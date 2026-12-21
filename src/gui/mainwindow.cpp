@@ -2049,7 +2049,7 @@ Status MainWindow::importMidiFile(const QString& path, midi::OpenOptions options
     const int tracks = static_cast<int>(song.tracks.size());
     QStringList remarks;  // MG-3549, MG-3552
     for (const std::string& remark : theory::completeOpenedSong(song, report.tracksWithoutProgram)) remarks += QString::fromStdString(remark);
-    doc_->loadSong(song, tr("Import MIDI"), &report);
+    doc_->loadSong(song, tr("Import MIDI"));
     doc_->detachPath();  // as for a song text
     QString message = tr("Imported %1: %2 tracks, %3 notes, %4 import warnings.").arg(name).arg(tracks).arg(notes).arg(report.warnings.size());
     for (const auto& w : report.warnings)  // MG-2234, MG-1602

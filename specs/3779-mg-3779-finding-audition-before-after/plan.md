@@ -37,17 +37,3 @@ src/gui/finding_audition_panel.h/.cpp          # the panel (glob-added)
 tests/core_standalone/findings_repair_check.cpp + tests/findings_repair.cmake   # core.finding_audition_plan
 tests/gui/test_finding_audition.cpp (glob-added) + tests/qt/CMakeLists.txt     # gui.critique.finding_audition_before_after
 ```
-
-## Amendment 2026-12-21: the place in the studio
-
-- **Where**: a tab of its own in the Roles dock, beside the agent findings tab in the page Review > AI findings, and View > Roles >
-  Finding audition. Not inside the agent findings tab: `RoleViewsHost` builds that tab only for a session on a workspace, and
-  the only findings with a repair preview today come from the SMF import report, which exists without either.
-- **Findings**: `shell::inspectorFindings(song, importReport)`, the list the context inspector shows. `StudioDocument`
-  keeps the import report with the song object it was read with; it is not stored in a project.
-- **Audition**: the panel's own `AbAuditionController` on the studio's transport and MIDI output, so a loaded comparison
-  stays. Its keys are `finding.ab*` in the scope `panel:dockRoles`.
-- **Files**: src/gui/{role_views_host,finding_audition_panel,document,mainwindow,studio_shell,panel_help}, src/shell/levels.cpp,
-  resources/ux/ia-catalogue.json, tools/repo_check/data/ux/{keyboard,capability-map}.md, tests/gui/test_finding_audition.cpp,
-  tests/gui/test_role_views_dock.cpp, tests/qt/CMakeLists.txt.
-- **Test**: `gui.critique.finding_audition_in_the_studio`.

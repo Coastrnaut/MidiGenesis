@@ -4,8 +4,6 @@
 #include <QLabel>
 #include <QListWidget>
 #include <QPushButton>
-#include <QShortcut>
-#include <QShowEvent>
 #include <QVBoxLayout>
 
 #include "ab_audition_panel.h"
@@ -30,14 +28,6 @@ FindingAuditionPanel::FindingAuditionPanel(AbAuditionController* controller, QWi
     result_->setWordWrap(true);
     result_->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
     abPanel_ = new AbAuditionPanel(ab_, this);
-    abPanel_->setAcceptState(false, tr("a finding audition never changes the song"));
-    // The Compare dock lists the same four keys under "compare.ab..."; this panel's own set is a separate entry of the
-    // keyboard action map, so changing one never changes the other.
-    for (auto* key : abPanel_->findChildren<QShortcut*>()) {
-        key->setProperty("mgKeyId", key->property("mgKeyId").toString().replace(QStringLiteral("compare."), QStringLiteral("finding.")));
-        key->setProperty("mgKeyLabel", key->property("mgKeyLabel").toString().replace(tr("Compare dock A/B"), tr("Finding audition")));
-        key->setProperty("mgKeyScope", QStringLiteral("panel:dockRoles"));
-    }
     lay->addWidget(listLabel);
     lay->addWidget(list_);
     lay->addWidget(audition_);
@@ -56,37 +46,6 @@ void FindingAuditionPanel::setSong(const Composition& song, std::vector<analysis
         list_->addItem(QString::fromStdString(f.code + " at " + analysis::locationText(f.location) + ": " + f.message));
     result_->setText(findings_.empty() ? tr("No findings in this song: nothing to audition.") : QString());
     updateButton();
-}
-
-void FindingAuditionPanel::setSource(Source source) {
-    source_ = std::move(source);
-    sourcePending_ = true;
-    if (isVisible()) readSource();
-}
-
-void FindingAuditionPanel::songChanged() {
-    if (ab_->loaded() && !ab_->stale()) ab_->invalidate();
-    sourcePending_ = true;
-    if (isVisible()) readSource();
-}
-
-void FindingAuditionPanel::showEvent(QShowEvent* event) {
-    QWidget::showEvent(event);
-    if (sourcePending_) readSource();
-}
-
-void FindingAuditionPanel::readSource() {
-    sourcePending_ = false;
-    if (!source_) return;
-    Composition song;
-    std::vector<analysis::Finding> findings;
-    source_(song, findings);
-    const QString chosen = list_->currentItem() ? list_->currentItem()->text() : QString();
-    setSong(song, std::move(findings));
-    if (!chosen.isEmpty())
-        if (const auto same = list_->findItems(chosen, Qt::MatchExactly); !same.isEmpty()) list_->setCurrentItem(same.front());
-    if (ab_->loaded() && ab_->stale()) result_->setText(tr("The song changed: audition the finding again to hear it as it is now."));
-    abPanel_->refresh();
 }
 
 void FindingAuditionPanel::selectFinding(int index) { list_->setCurrentRow(index); }

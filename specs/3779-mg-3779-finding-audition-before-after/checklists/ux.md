@@ -33,13 +33,6 @@ Ownership: `[x]` means the reviewer found the requirement-quality criterion met;
 
 - [x] CHK012 - Are the success criteria countable (actions, differences, unchanged state) and is the acceptance test named? [Measurability, Spec §SC-001..SC-004]
 
-## The place in the studio (2026-12-21)
-
-- [x] CHK013 - Is it stated where the panel is found, by menu and keyboard, and why there? [Completeness, Spec §FR-009, Clarifications 2026-12-21]
-- [x] CHK014 - Is it stated what the panel shows without a workspace, without an import report and after the song changed? [Coverage, Spec §US1 scenarios 4-5, Edge Cases]
-- [x] CHK015 - Is a key conflict with the compare panel ruled out by a requirement? [Consistency, Spec §FR-010]
-- [x] CHK016 - Is the place covered by a countable criterion with a named test? [Measurability, Spec §SC-005]
-
 ## Notes
 
 - `/speckit-implement` reads checklist state but does not modify markers.

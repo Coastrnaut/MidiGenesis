@@ -622,10 +622,10 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `agentFindingsCaveats` | control | Studio 2.0 shell, Roles dock (agent findings panel, MG-472) | Compose | Both | View > Roles > Findings | 2 | MG-472 metric caveats or the stated-finding label of the current finding |
 | `agentFindingsText` | control | Studio 2.0 shell, Roles dock (agent findings panel, MG-472) | Compose | Both | View > Roles > Findings | 2 | MG-472 all findings as text |
 | `agentFindingsStatus` | control | Studio 2.0 shell, Roles dock (agent findings panel, MG-472) | Compose | Both | View > Roles > Findings | 2 | MG-472 status |
-| `findingAuditionPanel` | control | Studio 2.0 shell, Roles dock, tab Finding audition (MG-3779) | Compose | Both | View > Roles > Finding audition | 2 | MG-3779 Finding audition panel |
-| `findingAuditionList` | control | Studio 2.0 shell, Roles dock, tab Finding audition (MG-3779) | Compose | Both | View > Roles > Finding audition | 2 | MG-3779 the located findings of the song |
-| `findingAuditionButton` | control | Studio 2.0 shell, Roles dock, tab Finding audition (MG-3779) | Compose | Both | View > Roles > Finding audition | 2 | MG-3779 loads the song before and after the repair into the A/B audition; never changes the song |
-| `findingAuditionResult` | control | Studio 2.0 shell, Roles dock, tab Finding audition (MG-3779) | Compose | Both | View > Roles > Finding audition | 2 | MG-3779 what is loaded, or why the repair was refused |
+| `findingAuditionPanel` | control | Not yet placed (finding audition panel, MG-3779) | Compose | Both | Roles dock > Findings once the studio shell hosts it | 2 | MG-3779 Finding audition panel; not docked yet |
+| `findingAuditionList` | control | Not yet placed (finding audition panel, MG-3779) | Compose | Both | Roles dock > Findings once the studio shell hosts it | 2 | MG-3779 the located findings of the song; not docked yet |
+| `findingAuditionButton` | control | Not yet placed (finding audition panel, MG-3779) | Compose | Both | Roles dock > Findings once the studio shell hosts it | 2 | MG-3779 loads the song before and after the repair into the A/B audition; never changes the song; not docked yet |
+| `findingAuditionResult` | control | Not yet placed (finding audition panel, MG-3779) | Compose | Both | Roles dock > Findings once the studio shell hosts it | 2 | MG-3779 what is loaded, or why the repair was refused; not docked yet |
 | `agentHandoffPanel` | control | Studio 2.0 shell, Roles dock (agent handoff panel, MG-473) | Compose | Both | View > Roles > Hand-offs | 2 | MG-473 Agent hand-off panel (read only) |
 | `agentHandoffTable` | control | Studio 2.0 shell, Roles dock (agent handoff panel, MG-473) | Compose | Both | View > Roles > Hand-offs | 2 | MG-473 tasks with input version, outputs and stale words |
 | `agentHandoffDetail` | control | Studio 2.0 shell, Roles dock (agent handoff panel, MG-473) | Compose | Both | View > Roles > Hand-offs | 2 | MG-473 selected task: inputs, hand-offs, outputs, edges and traces |
@@ -1383,7 +1383,6 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `actionShowRoleQueue` | action | View > Roles > Queue (Studio 2.0 shell) | Global | Both | View menu > Roles | 2 | MG-481 opens the Roles dock at queue |
 | `actionShowRoleSettings` | action | View > Roles > Role settings (Studio 2.0 shell) | Global | Both | View menu > Roles | 2 | MG-481 opens the Roles dock at role settings |
 | `actionShowReviewCoverage` | action | View > Roles > Review coverage (Studio 2.0 shell) | Global | Both | View menu > Roles | 2 | MG-481 opens the Roles dock at review coverage |
-| `actionShowFindingAudition` | action | View > Roles > Finding audition (Studio 2.0 shell) | Global | Both | View menu > Roles | 2 | MG-3779 opens the Roles dock at the finding audition |
 | `actionShowRoleFindings` | action | View > Roles > Findings (Studio 2.0 shell) | Global | Both | View menu > Roles | 2 | MG-481 opens the Roles dock at findings |
 | `actionShowRoleHandoffs` | action | View > Roles > Hand-offs (Studio 2.0 shell) | Global | Both | View menu > Roles | 2 | MG-481 opens the Roles dock at hand-offs |
 | `actionShowRoleConflicts` | action | View > Roles > Conflicts (Studio 2.0 shell) | Global | Both | View menu > Roles | 2 | MG-481 opens the Roles dock at conflicts |

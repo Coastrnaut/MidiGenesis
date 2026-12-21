@@ -323,7 +323,6 @@ and the header To start button.
 | `actionShowRoleSettings` | View > Roles > Role settings | window | none | Alt+V, R, S |
 | `actionShowReviewCoverage` | View > Roles > Review coverage | window | none | Alt+V, R, C |
 | `actionShowRoleFindings` | View > Roles > Findings | window | none | Alt+V, R, N |
-| `actionShowFindingAudition` | View > Roles > Finding audition | window | none | Alt+V, R, U |
 | `actionShowRoleHandoffs` | View > Roles > Hand-offs | window | none | Alt+V, R, H |
 | `actionShowRoleConflicts` | View > Roles > Conflicts | window | none | Alt+V, R, O |
 | `actionShowRoleResults` | View > Roles > Results | window | none | Alt+V, R, R |
@@ -338,10 +337,6 @@ and the header To start button.
 | `compare.abPlay` | Compare dock A/B: Play or pause | panel:dockCompare | Ctrl+P | Ctrl+P |
 | `compare.abStop` | Compare dock A/B: Stop | panel:dockCompare | Ctrl+. | Ctrl+. |
 | `compare.abAccept` | Compare dock A/B: Accept the candidate | panel:dockCompare | Ctrl+Shift+A | Ctrl+Shift+A |
-| `finding.abToggle` | Finding audition: Switch A/B | panel:dockRoles | Ctrl+T | Ctrl+T |
-| `finding.abPlay` | Finding audition: Play or pause | panel:dockRoles | Ctrl+P | Ctrl+P |
-| `finding.abStop` | Finding audition: Stop | panel:dockRoles | Ctrl+. | Ctrl+. |
-| `finding.abAccept` | Finding audition: Accept the candidate | panel:dockRoles | Ctrl+Shift+A | Ctrl+Shift+A |
 | `compose.export` | Compose page: Export MIDI (MG-1074) | panel:composePage | Alt+X | Alt+X |
 
 The top-level tabs Studio | Panels (MG-597, owner decision 2026-12-02) sit left of the page tabs: Ctrl+Tab switches
@@ -372,7 +367,7 @@ draft); with a song open it says so in the status bar and opens nothing. The Run
 composer has Promote draft... (Alt+M, MG-369) for autonomous and collaborative sessions: it asks for confirmation and
 merges the session's draft into main as one version.
 View > Roles (MG-481) opens the Roles dock at one view of the stored role work of the open song workspace (catalog,
-task cards, progress map, filters, queue, role settings, review coverage, finding audition, findings, hand-offs, conflicts, results,
+task cards, progress map, filters, queue, role settings, review coverage, findings, hand-offs, conflicts, results,
 stage history); the Session box above the views chooses the session (catalog, cards and progress map keep their own
 source choice). The task event strip (MG-470) sits under the arrangement timeline of the Arrange page: Tab reaches it,
 Left and Right move between events, Enter selects the task's bars and tracks in the shared selection. Inside a view: filters toggle with Space, Alt+L clears and Alt+U refreshes; the queue

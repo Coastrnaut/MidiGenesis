@@ -14,7 +14,3 @@
   "finding:B:<hash>"); setStartBar(startBar); setLoopRegion(startBar, lastBar, 1, 1) (a loop error is stated, the
   audition stays loaded at the start bar); result text = plan text.
 - `resultText()`: the last sentence. Embeds AbAuditionPanel for play/switch/stop.
-
-`gui::FindingAuditionPanel::setSource(Source)` (2026-12-21): `Source` returns the open song and its findings; the panel reads it when
-it is shown and on `songChanged()` while it is visible. `StudioDocument::importReport()` is null unless the open song was
-imported in this session. Tab id `finding_audition`, action `actionShowFindingAudition`, keys `finding.ab*`.

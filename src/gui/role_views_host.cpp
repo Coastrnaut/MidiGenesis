@@ -9,14 +9,11 @@
 #include <QTabWidget>
 #include <QVBoxLayout>
 
-#include "ab_audition_controller.h"
 #include "accessible_naming.h"
 #include "agent_filters_panel.h"
 #include "agent_findings_panel.h"
 #include "agent_handoff_panel.h"
 #include "document.h"
-#include "finding_audition_panel.h"
-#include "midigenesis/shell/inspector.h"
 #include "midigenesis/workspace/service.h"
 #include "progress_map_panel.h"
 #include "queue_controls_panel.h"
@@ -34,8 +31,7 @@ namespace {
 QString q(const std::string& s) { return QString::fromStdString(s); }
 }  // namespace
 
-RoleViewsHost::RoleViewsHost(StudioDocument* doc, ai::ProviderProfileRegistry registry, QWidget* parent, qt::TransportService* transport,
-                             qt::MidiOutputService* midi)
+RoleViewsHost::RoleViewsHost(StudioDocument* doc, ai::ProviderProfileRegistry registry, QWidget* parent)
     : QWidget(parent), doc_(doc), registry_(std::move(registry)) {
     setObjectName("roleViewsHost");
     setAccessibleName(tr("Roles"));
@@ -59,18 +55,6 @@ RoleViewsHost::RoleViewsHost(StudioDocument* doc, ai::ProviderProfileRegistry re
         if (!building_) buildViews();
     });
     if (doc_) connect(doc_, &StudioDocument::projectOpened, this, [this] { rebuild(); });
-    if (doc_ && transport) {
-        audition_ = new FindingAuditionPanel(new AbAuditionController(transport, midi, this), this);
-        audition_->setProperty("roleView", QStringLiteral("finding_audition"));
-        audition_->hide();
-        audition_->setSource([this](Composition& song, std::vector<analysis::Finding>& findings) {
-            song = doc_->comp();
-            findings = shell::inspectorFindings(song, doc_->importReport());
-        });
-        connect(doc_, &StudioDocument::changed, audition_, &FindingAuditionPanel::songChanged);
-        connect(doc_, &StudioDocument::songLoaded, audition_, &FindingAuditionPanel::songChanged);
-        connect(doc_, &StudioDocument::projectOpened, audition_, &FindingAuditionPanel::songChanged);
-    }
     exposeLabelTextTree(this);
     rebuild();
 }
@@ -81,13 +65,8 @@ void RoleViewsHost::clearViews() {
     while (tabs_ && tabs_->count() > 0) {
         QWidget* w = tabs_->widget(0);
         tabs_->removeTab(0);
-        if (w == audition_) w->setParent(this);  // kept: its loaded audition and its keys outlive a rebuild
-        else delete w;
+        delete w;
     }
-}
-
-void RoleViewsHost::addAudition() {
-    if (audition_) tabs_->addTab(audition_, tr("Finding audition"));
 }
 
 void RoleViewsHost::rebuild() {
@@ -101,7 +80,6 @@ void RoleViewsHost::rebuild() {
         auto* catalog = new RoleCatalogPanel(doc_, tabs_);
         catalog->setProperty("roleView", QStringLiteral("catalog"));
         tabs_->addTab(catalog, tr("Catalog"));
-        addAudition();
         status_->setText(tr("Open or create a song workspace to see the work of the roles; a .mgproj file has no stored sessions."));
         building_ = false;
         return;
@@ -139,7 +117,6 @@ void RoleViewsHost::buildViews() {
     add(new AgentFiltersPanel(*sessions_, &registry_, tabs_), "filters", tr("Filters"));
     add(new RoleConfigPanel(*song, *sessions_, registry_, ai::ConsentPolicy{}, tabs_), "settings", tr("Role settings"));
     add(new ReviewerDashboardPanel(*song, *sessions_, tabs_), "coverage", tr("Review coverage"));
-    addAudition();
     // MG-1596: run the autonomous album loop offline on draft branches and watch its curve, decisions and faults.
     if (auto factory = doc_->workerStoreFactory()) add(new AlbumLoopPanel(song, factory, tabs_), "album_loop", tr("Album loop"));
     const QString sid = session_->currentData().toString();

@@ -7,6 +7,5 @@
   says "uses the existing A/B audition"; one transport, switch keeps position, stale handling. **Alternatives**: a new player.
 - **Decision**: the plan step is Qt-free in mg_core shell. **Rationale**: bar arithmetic and refusal order are testable
   without Qt and reusable by a later CLI or MCP path.
-- **Decision (2026-12-21, replaces "not docked")**: a tab of its own in the Roles dock with a menu action; see plan.md, amendment. **Rationale**: the agent
-  findings tab exists only with a session on a workspace, while repairable findings come from a MIDI import. **Alternatives**: inside the agent findings tab (often absent), the compare
-  page (its pair would be replaced).
+- **Decision**: the panel is not docked by this feature. **Rationale**: the A/B panel itself is not docked (MG-500);
+  docking is a layout change with its own tests.

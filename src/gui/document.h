@@ -34,10 +34,6 @@
 
 class QTimer;
 
-namespace mg::midi {
-struct ImportReport;
-}
-
 namespace mg::tl {
 class SharedSelection;
 struct CarriedSelection;
@@ -68,11 +64,7 @@ public:
     // Applies a mutation as one undoable step; returns false (and leaves the document unchanged) on failure.
     bool apply(const QString& label, const std::function<Status(Composition&)>& op, QString* error = nullptr);
     void setComposition(const Composition& c, const QString& label);
-    // MG-1562: the same, and the song is another one. MG-3779: `report` is the import report of a song read from a MIDI file.
-    void loadSong(const Composition& c, const QString& label, const midi::ImportReport* report = nullptr);
-    // MG-3779: the import report of the song shown, or null. Kept in this session only and tied to that song: edits keep
-    // it, and undoing back to another song gives that song's report (or none).
-    const midi::ImportReport* importReport() const;
+    void loadSong(const Composition& c, const QString& label);  // MG-1562: the same, and the song is another one
     bool canUndo() const;
     bool canRedo() const;
     void undo();
@@ -366,7 +358,6 @@ private:
     // MG-1562: which song each version seen in this session belongs to, by a number made from its tracks and notes.
     std::map<std::uint64_t, int> songOf_;
     int song_ = 0, songs_ = 0;  // the song shown; how many there were
-    std::map<int, std::shared_ptr<const midi::ImportReport>> importReports_;  // MG-3779: by song
     std::unique_ptr<WorkspaceLink> ws_;
     RecoveryDecider recoveryDecider_;                 // MG-346
     std::shared_ptr<const ws::RecoveryScan> scan_;    // MG-346: the last startup scan

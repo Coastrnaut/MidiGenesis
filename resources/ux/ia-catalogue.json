@@ -2660,38 +2660,6 @@
    "reachable_today": true
   },
   {
-   "id": "tab:dockRoles/finding_audition",
-   "kind": "tab",
-   "shells": [
-    "studio2"
-   ],
-   "name": "Finding audition",
-   "purpose": "Hear a located finding of the song before and after its repair.",
-   "users": [
-    "composer",
-    "reviewer"
-   ],
-   "frequency": "sometimes",
-   "task": "review",
-   "primary": false,
-   "current": "Roles > Finding audition (MG-3779)",
-   "home": {
-    "type": "panels",
-    "target": "ai_roles"
-   },
-   "panels_group": "ai_roles",
-   "routes": [
-    "View > Roles > Finding audition"
-   ],
-   "keys": "Ctrl+Tab, then AI roles",
-   "help": "Choose a finding and hear its bars as A (before the repair) and B (after the repair). The song is not changed and nothing is sent.",
-   "moved_by": "MG-600",
-   "covers": [
-    "action:actionShowFindingAudition"
-   ],
-   "reachable_today": true
-  },
-  {
    "id": "panel:RegionLockPanel",
    "kind": "panel",
    "shells": [
