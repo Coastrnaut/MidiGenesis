@@ -63,8 +63,8 @@ A person asks an assistant that works through the musical tools for a song whose
 ### Functional Requirements
 
 - **FR-001**: The composition dialog MUST offer a switch for drums that follow the other parts. It is off when the dialog opens, has a spoken name, can be reached and changed with the keyboard, and is not remembered.
-- **FR-002**: With the switch on, the request the dialog makes MUST have the rule on, on every way the dialog can create a song (offline, with a local model, with the cloud model). The text sent to a model MUST NOT change.
-- **FR-003**: The song composition tool `song.compose_draft` MUST accept an optional true/false field `drums_follow_parts`, default false, and pass it to the request it composes.
+- **FR-002**: With the switch on, the request the dialog makes MUST have the rule on, on every way the dialog can create a song (offline, with a local model, with the cloud model). The text sent to a model, the number of requests and the chosen provider MUST NOT change, and nothing is sent again.
+- **FR-003**: The song composition tool `song.compose_draft` MUST accept an optional true/false field `drums_follow_parts`, default false, and pass it to the request it composes. Any other value MUST be refused with nothing written.
 - **FR-004**: With the rule on, the notes MUST equal those of `generate --drums-follow-parts` for the same request. In the tool, whose drafts are stored window by window, this holds for the starts and pitches of every track before any revision round.
 - **FR-005**: Without the rule, requests, songs and tool results MUST be the same as before.
 - **FR-006**: The tool's result MUST say that the drums follow the parts when the field is on.
