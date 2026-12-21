@@ -47,5 +47,5 @@
 - [X] T028 MCP `mgl.compile_candidate` and `workspace.create_song` (`src/mcp/`)
 - [X] T029 The window: menu switch, documents, brief, album and saved compose jobs (`src/gui/`)
 - [X] T030 Tests `backlog.cap_0182.ac02_new_songs_guarded`, `cli.pad_bass_guard_new_songs`, the changed routes, switches and window tests; planted failure per route
-- [ ] T031 Old songs made by the build before the change replay with the same bytes; every changed golden listed with its reason
-- [ ] T032 Help, `docs/cli/README.md`, spec and generated references
+- [X] T031 Old songs made by the build before the change replay with the same bytes; every changed golden listed with its reason
+- [X] T032 Help, `docs/cli/README.md`, spec and generated references

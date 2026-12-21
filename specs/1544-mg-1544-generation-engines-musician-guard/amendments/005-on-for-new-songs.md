@@ -55,3 +55,22 @@ The owner decided on 2026-12-21, in the lead session: "yes, turn the guard on fo
 `backlog.cap_0182.ac02_new_songs_guarded` (core routes: on for a new song, off for an old one, explicit off, unchanged revision id),
 `cli.pad_bass_guard_routes` (each command: default, off, replay of an old song) and `backlog.cap_0182.ac02_window_guard` (the window).
 Planted failure for each: the default is off again.
+
+## Results (2026-12-21)
+
+Old songs: workspace songs and a project made by the build before this amendment replay as `reproduced` with the same SMF
+sha256 and store no guard; `mgl compile --base old.mgproj` gives the same MIDI bytes.
+
+Goldens and pins that changed, each checked with `--no-guard-pad-bass`, which gives back the old bytes:
+
+- `tests/cli/expected/presets_unchanged_mg3743/hashes.txt`: `polymetric_additive` 0f5dd6d908ef... to 4b14c77939af...; the guard
+  repairs the held bass in sections a1, b and outro. The other 56 presets are unchanged.
+- `tests/journeys/r6/goldens/cli.txt`: `a-plan-apply content_hash`, `a-song-mid result.score_hash` and `a-song-mgproj
+  result.output.sha256`; the new song stores the guard setting, while its notes and MIDI bytes stay the same.
+- MCP catalogue (`tests/fixtures/mcp/interop/tools.catalog.txt`, `mgl.compile_candidate` and `workspace.create_song`), the
+  CLI reference, command catalogue, studio action audit and the generated `scripts/experiments/studio.py` client: the new
+  `guard_pad_bass` argument and its default.
+
+Kept as it was: `regression.x1_census` (a paper determinism pin) runs its `mgl compile` and `generate` commands with
+`--no-guard-pad-bass`, as X1 ran before the guard existed, so `hashes_v2.tsv` is unchanged. Without the switch, B17 seeds 1
+and 2 would change (bass repaired by the guard).
