@@ -21,7 +21,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Edit | Note, chord and track editing panels. | Tracks, Chords, Context inspector, Region locks |
 | Arrange and sound | Sections, tracks, lanes, instruments and mixing. | Sound (instrument preview), Instrument browser, Track mixer, Energy curve, Harmony lane, Motif lane, Album, Section inspector, Track manager, Arrangement templates |
 | Review and compare | Proposals, candidates, quality and alternatives. | Quality, Alternatives (Variations), Evaluation, Compare candidates, Composer workbench, Approvals, Proposal details, Variant generation, Candidates, Differences, Side by side, A/B listening, Metric comparison, Candidate notes, Preferences, Revision requests, Ranking, Timeline comparison |
-| AI roles | What each AI role is doing and did. | Roles, Role catalogue, Task cards, Progress map, Filters, Role settings, Review coverage, Queue, Findings, Hand-offs, Conflicts, Results, Stage history, Album loop, AI work overlay |
+| AI roles | What each AI role is doing and did. | Roles, Role catalogue, Task cards, Progress map, Filters, Role settings, Review coverage, Queue, Findings, Hand-offs, Conflicts, Results, Stage history, Album loop, Finding audition, AI work overlay |
 | AI setup and cost | Providers, consent, budgets and cost. | AI providers, AI setup (Models), Provider studio, Cost and tokens |
 | Song, files and history | Library, backups and versions. | Library |
 | Status and tasks | Background jobs and notifications. | Jobs, AI activity, Notifications |
@@ -37,7 +37,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | In Header:  | 68 |
 | In Review:  | 41 |
 | In Start:  | 20 |
-| Panels > AI roles | 7 |
+| Panels > AI roles | 8 |
 | Panels > Create and AI composer | 3 |
 | Retire | 2 |
 | Settings > AI | 10 |
@@ -104,7 +104,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Section inspector (`dock:dockSectionEdit`) | Rename, move, resize and split song sections. | composer, producer | sometimes | arrange | no | Shown on the Edit page (professional level); Arrange page (professional level) (MG-596) | In Arrange: right | Arrange and sound | Ctrl+3, then F6 | MG-596 | Change the sections of the song: name, length, order. Each change is one undo step. |
 | Track manager (`dock:dockTrackManager`) | Add, remove, rename and reorder tracks. | composer, producer | sometimes | arrange | no | Shown on the Edit page (professional level); Arrange page (professional level) (MG-596) | In Arrange: left | Arrange and sound | Ctrl+3, then F6 | MG-596 | Add, remove, rename and reorder tracks. Removing a track asks first. |
 
-## Dock tabs (45)
+## Dock tabs (46)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -153,6 +153,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Results (`tab:dockRoles/results`) | Result summary of the session. | composer, reviewer, developer | sometimes | review | no | Roles > Results | In Review: results | AI roles | Ctrl+Tab, then AI roles | MG-600 | A summary of what the session produced. |
 | Stage history (`tab:dockRoles/stages`) | Stages the session went through. | composer, reviewer, developer | sometimes | create | no | Panels tab > AI roles (Ctrl+Tab); View > Panels mirror (MG-597) | Panels > AI roles | AI roles | Ctrl+Tab, then AI roles | MG-597 | The stages of the session in order, with times. |
 | Album loop (`tab:dockRoles/album_loop`) | Run the autonomous album loop offline and watch its anytime curve, decision log and fault counts. | composer, producer | rare | create | no | Roles > Album loop (MG-1596) | Panels > AI roles | AI roles | Ctrl+Tab, then AI roles | MG-596 | Runs the album loop offline from an album brief; the view is the same one `studio auto album-status` prints. Nothing is sent. |
+| Finding audition (`tab:dockRoles/finding_audition`) | Hear a located finding of the song before and after its repair. | composer, reviewer | sometimes | review | no | Roles > Finding audition (MG-3779) | Panels > AI roles | AI roles | Ctrl+Tab, then AI roles | MG-600 | Choose a finding and hear its bars as A (before the repair) and B (after the repair). The song is not changed and nothing is sent. |
 
 ## Built panels not hosted today (4)
 

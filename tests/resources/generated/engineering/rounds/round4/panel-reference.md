@@ -26,7 +26,7 @@ Every panel has one anchor group in the Panels tab.
 | Edit | Note, chord and track editing panels. | [Tracks](#ref-dock-docktracks), [Chords](#ref-dock-dockchords), [Context inspector](#ref-dock-dockinspector), [Region locks](#ref-panel-regionlockpanel) |
 | Arrange and sound | Sections, tracks, lanes, instruments and mixing. | [Sound (instrument preview)](#ref-dock-instrumentpreviewdock), [Instrument browser](#ref-dock-instrumentbrowserdock), [Track mixer](#ref-dock-trackmixerdock), [Energy curve](#ref-dock-dockenergycurve), [Harmony lane](#ref-dock-dockharmonylane), [Motif lane](#ref-dock-dockmotiflane), [Album](#ref-dock-dockalbum), [Section inspector](#ref-dock-docksectionedit), [Track manager](#ref-dock-docktrackmanager), [Arrangement templates](#ref-panel-arrangementtemplatepanel) |
 | Review and compare | Proposals, candidates, quality and alternatives. | [Quality](#ref-dock-dockquality), [Alternatives (Variations)](#ref-dock-dockvariations), [Evaluation](#ref-dock-dockevaluation), [Compare candidates](#ref-dock-dockcompare), [Composer workbench](#ref-tab-dockcomposer-workbench), [Approvals](#ref-tab-dockcomposer-approvals), [Proposal details](#ref-tab-dockcomposer-proposal), [Variant generation](#ref-tab-dockcomposer-variants), [Candidates](#ref-tab-dockcompare-browser), [Differences](#ref-tab-dockcompare-diff), [Side by side](#ref-tab-dockcompare-side-by-side), [A/B listening](#ref-tab-dockcompare-ab), [Metric comparison](#ref-tab-dockcompare-metrics), [Candidate notes](#ref-tab-dockcompare-notes), [Preferences](#ref-tab-dockcompare-preferences), [Revision requests](#ref-tab-dockcompare-revision), [Ranking](#ref-tab-dockcompare-ranking), [Timeline comparison](#ref-panel-timelinecomparepanel) |
-| AI roles | What each AI role is doing and did. | [Roles](#ref-dock-dockroles), [Role catalogue](#ref-tab-dockroles-catalog), [Task cards](#ref-tab-dockroles-cards), [Progress map](#ref-tab-dockroles-progress), [Filters](#ref-tab-dockroles-filters), [Role settings](#ref-tab-dockroles-settings), [Review coverage](#ref-tab-dockroles-coverage), [Queue](#ref-tab-dockroles-queue), [Findings](#ref-tab-dockroles-findings), [Hand-offs](#ref-tab-dockroles-handoffs), [Conflicts](#ref-tab-dockroles-conflicts), [Results](#ref-tab-dockroles-results), [Stage history](#ref-tab-dockroles-stages), [Album loop](#ref-tab-dockroles-album-loop), [AI work overlay](#ref-panel-agentoverlaypanel) |
+| AI roles | What each AI role is doing and did. | [Roles](#ref-dock-dockroles), [Role catalogue](#ref-tab-dockroles-catalog), [Task cards](#ref-tab-dockroles-cards), [Progress map](#ref-tab-dockroles-progress), [Filters](#ref-tab-dockroles-filters), [Role settings](#ref-tab-dockroles-settings), [Review coverage](#ref-tab-dockroles-coverage), [Queue](#ref-tab-dockroles-queue), [Findings](#ref-tab-dockroles-findings), [Hand-offs](#ref-tab-dockroles-handoffs), [Conflicts](#ref-tab-dockroles-conflicts), [Results](#ref-tab-dockroles-results), [Stage history](#ref-tab-dockroles-stages), [Album loop](#ref-tab-dockroles-album-loop), [Finding audition](#ref-tab-dockroles-finding-audition), [AI work overlay](#ref-panel-agentoverlaypanel) |
 | AI setup and cost | Providers, consent, budgets and cost. | [AI providers](#ref-dock-dockproviders), [AI setup (Models)](#ref-tab-dockproviders-setup), [Provider studio](#ref-tab-dockproviders-providerstudio), [Cost and tokens](#ref-tab-dockcomposer-cost-tokens) |
 | Song, files and history | Library, backups and versions. | [Library](#ref-dock-docklibrary) |
 | Status and tasks | Background jobs and notifications. | [Jobs](#ref-dock-dockjobs), [AI activity](#ref-dock-dockaiactivity), [Notifications](#ref-dock-docknotifications) |
@@ -1877,6 +1877,19 @@ Every panel has one anchor group in the Panels tab.
 - **Help line:** Runs the album loop offline from an album brief; the view is the same one `studio auto album-status` prints. Nothing is sent.
 - **Today:** Roles > Album loop (MG-1596)
 - **Moved by:** MG-596
+
+<a id="ref-tab-dockroles-finding-audition"></a>
+### Finding audition
+
+- **Id:** `tab:dockRoles/finding_audition` (panel (tab inside a dock))
+- **What it does:** Hear a located finding of the song before and after its repair.
+- **When you need it:** Sometimes; task: review; for composer, reviewer
+- **On the Studio tab:** Not on a Studio page: open it from the Panels tab, group AI roles
+- **In the Panels tab:** Group AI roles
+- **Keys:** Ctrl+Tab, then AI roles
+- **Help line:** Choose a finding and hear its bars as A (before the repair) and B (after the repair). The song is not changed and nothing is sent.
+- **Today:** Roles > Finding audition (MG-3779)
+- **Moved by:** MG-600
 
 <a id="ref-dialog-qfiledialog-export-preview-as-midi"></a>
 ### Export preview as MIDI
