@@ -75,6 +75,8 @@ int fillOnlyThatBar() {
     CHECK(p->text().find("Notes removed: 4.") != std::string::npos);
     // The same request gives the same fill; commit is exactly the preview; another song is refused.
     CHECK(json(previewSectionFill(base, r)->result) == json(p->result));
+    // Another variation number gives another fill.
+    CHECK(json(previewSectionFill(base, {1, base.tracks[1].id, 4}).value().result) != json(p->result));
     Composition c = base;
     CHECK(commitSectionFill(c, p.value()).ok());
     CHECK(json(c) == json(p->result));

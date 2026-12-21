@@ -180,6 +180,7 @@ DrawList buildDrawListAfter(const DrawList& background, const Scene& scene, cons
         b.barrier();
         idx.clear();
         t->query(ticks, pitches, idx);
+        if (!active && edges.size() + idx.size() > edges.capacity()) edges.reserve(2 * (edges.size() + idx.size()));  // MG-3081
         const Rgba base = theme.trackColor ? theme.trackColor(lv.trackId) : theme.text;
         DrawStyle st{base, base, FillPattern::Solid, active ? Outline::None : Outline::Thin};
         if (!active) st.fill.a = effectiveGhostAlpha(theme);
@@ -198,7 +199,7 @@ DrawList buildDrawListAfter(const DrawList& background, const Scene& scene, cons
             } else if (!b.rect(layer, s, r, n.noteId)) {
                 continue;
             }
-            if (std::binary_search(sel.begin(), sel.end(), n.noteId)) selRects.push_back({r, n.noteId});
+            if (!sel.empty() && std::binary_search(sel.begin(), sel.end(), n.noteId)) selRects.push_back({r, n.noteId});
             // MG-410: label (track number and state badges) when the visible part of the note is large enough.
             const std::int64_t vx0 = std::max<std::int64_t>(r.x, 0), vx1 = std::min<std::int64_t>(r.x + r.w, dl.width);
             if (theme.noteLabel && vx1 - vx0 >= theme.labelMinWidth && vp.rowHeight >= theme.labelMinRowHeight) {

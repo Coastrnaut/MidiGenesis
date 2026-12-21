@@ -270,11 +270,16 @@ RenderTheme makeRenderTheme(const TrackPalette& p, Theme t, const TrackLayerMode
         return last->second;
     };
     th.trackColor = [lastStyle](StableId id) mutable { return lastStyle(id).color; };
-    th.noteStyle = [lastStyle](const NoteItem& n, bool active, DrawStyle base) mutable {
-        const TrackStyle& s = lastStyle(n.trackId);
-        const NoteCues cues = cuesFor((active ? 0u : std::uint32_t(kContext)) | (n.locked ? std::uint32_t(kLocked) : 0u), s.label);
-        base.pattern = cues.overlay ? *cues.overlay : s.pattern;
-        base.outline = cues.outline;
+    struct LastLook { StableId track; std::uint32_t states; FillPattern pattern; Outline outline; };
+    th.noteStyle = [lastStyle, look = std::optional<LastLook>{}](const NoteItem& n, bool active, DrawStyle base) mutable {
+        const std::uint32_t states = (active ? 0u : std::uint32_t(kContext)) | (n.locked ? std::uint32_t(kLocked) : 0u);
+        if (!look || look->track != n.trackId || look->states != states) {
+            const TrackStyle& s = lastStyle(n.trackId);
+            const NoteCues cues = cuesFor(states, s.label);
+            look = LastLook{n.trackId, states, cues.overlay ? *cues.overlay : s.pattern, cues.outline};
+        }
+        base.pattern = look->pattern;
+        base.outline = look->outline;
         return base;
     };
     th.noteLabel = [style](const NoteItem& n, bool active) {
