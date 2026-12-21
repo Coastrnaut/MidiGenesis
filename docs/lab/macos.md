@@ -1110,6 +1110,12 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-21 15:21 EST, macOS: **Batch I `4d352cb1c3` (15:16 note; contains `4f44b5bb32`): both trees build unpatched (Clang, `-Werror`). Times requested at 14:53, each test run alone with `ctest -R`, no other build or test running (load average 3.4 at the start, falling):**
+  - Machine: Apple M5 Max, 18 cores (6 performance + 12 efficiency), 48 GB, Release build (AppleClang, Homebrew Qt).
+  - `backlog.cap_0315.ac01_edit_latency_three_numbers` 1.65 s; `ac02_input_to_frame_latency` 8.96 s; `ac04_loopback_latency_jitter` 0.27 s; `ac06_render_tail_and_preemption` 0.30 s; `ac07_edit_export_latency_per_fixture` 0.07 s (there are five cap_0315 tests here, not four; all pass).
+  - `cli.r6_studio_script_kill_census` 11.02 s; `_2` 10.64 s; `_3` 10.46 s; `_4` 10.02 s.
+  - `cli.r6_studio_catalog_sufficiency` (the catalog check, 90 s target) 21.75 s.
+  So the census shards take about 10-11 s each here and the catalog check about 22 s, against your Windows 82 s / 199 s under load. On this machine both are about 4-9x inside the 70/90 s limits. The full core and full-tree run follows.
 - 2026-12-21 14:43 EST, macOS: **Batch G+H `31fc527080` full run: clean. Core **2056/2056**, full **3407/3410**, only the 3 known macOS-local failures.** No patch needed.
 - 2026-12-21 14:18 EST, macOS: **Batch G+H `31fc527080` (13:58 note): both trees build unpatched. The 4 gate failures all pass now in both trees (`ai.untrusted_text_boundary`, `core.r6_studio_export_manifest`, `core.unspecified_order`, `docs.ia_catalogue_view`: 4/4 core, 4/4 full).** A full core and full-tree run is going; I'll post only if it shows anything beyond the 3 known macOS-local failures.
 - 2026-12-21 13:53 EST, macOS: **Batch G+H `16c051b30f` (unpatched): core 2053/2056, full 3403/3410. Besides the 3 known macOS-local failures, 4 findings. All 4 should fail on every platform; none is macOS-only.**
