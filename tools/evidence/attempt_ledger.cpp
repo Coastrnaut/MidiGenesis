@@ -10,6 +10,7 @@
 
 #include "midigenesis/core/json.h"
 
+#include <algorithm>
 #include <set>
 
 namespace mgevidence::ledger {
@@ -23,6 +24,18 @@ const std::set<std::string> kBackends = {"api", "cli", "none"};
 [[noreturn]] void damaged(const std::string& m) { throw EvidenceError(kExitRefused, "evidence.attempt_ledger.damaged", m); }
 
 std::string str(const mg::Json& v) { return dumps(v, Form::Compact); }
+
+bool isHex64(const std::string& s) {
+    return s.size() == 64 && s.find_first_not_of("0123456789abcdef") == std::string::npos;
+}
+
+// MG-1325: written only with a claim, so a line without one keeps its earlier bytes.
+std::string networkFields(const Event& e) {
+    if (e.network.empty()) return {};
+    std::string out = ",\"network\":" + str(mg::Json(e.network));
+    if (!e.captureSha256.empty()) out += ",\"capture_sha256\":" + str(mg::Json(e.captureSha256));
+    return out;
+}
 
 }  // namespace
 
@@ -42,7 +55,7 @@ std::string line(const Event& e) {
     return std::string("{\"schema\":") + str(mg::Json(std::string(kEventSchema))) + ",\"stage\":" + str(mg::Json(e.stage)) +
            ",\"cell\":" + str(mg::Json(e.cell)) + ",\"attempt\":" + std::to_string(e.attempt) +
            ",\"status\":" + str(mg::Json(e.status)) + ",\"backend\":" + str(mg::Json(e.backend)) +
-           ",\"note\":" + str(mg::Json(e.note)) + ",\"utc\":" + str(mg::Json(e.utc)) + "}\n";
+           ",\"note\":" + str(mg::Json(e.note)) + ",\"utc\":" + str(mg::Json(e.utc)) + networkFields(e) + "}\n";
 }
 
 Ledger read(const fs::path& runDir) {
@@ -69,13 +82,46 @@ Ledger read(const fs::path& runDir) {
             !o["backend"].isString() || !o["note"].isString() || !o["utc"].isString())
             damaged(where + " lacks an event field");
         Event e{o["stage"].asString(), o["cell"].asString(), o["attempt"].asInt(), o["status"].asString(),
-                o["backend"].asString(), o["note"].asString(), o["utc"].asString()};
+                o["backend"].asString(), o["note"].asString(), o["utc"].asString(), {}, {}};
+        // MG-1325: a no-network claim is labelled observed (with its capture's hash) or declared; anything else, a bare
+        // "none" included, is not a claim this tool writes.
+        if (o.asObject().count("network")) {
+            e.network = o["network"].isString() ? o["network"].asString() : std::string("?");
+            if (o.asObject().count("capture_sha256") && o["capture_sha256"].isString()) e.captureSha256 = o["capture_sha256"].asString();
+            const bool observed = e.network == "observed_none" && isHex64(e.captureSha256);
+            const bool declared = e.network == "declared_none" && !o.asObject().count("capture_sha256");
+            if (!observed && !declared)
+                damaged(where + " has a network claim that is neither observed_none with a capture hash nor declared_none");
+        } else if (o.asObject().count("capture_sha256")) {
+            damaged(where + " has a capture hash without a network claim");
+        }
         l.events.push_back(std::move(e));
     }
     return l;
 }
 
+std::vector<std::string> doubleHalts(const std::vector<Event>& events) {
+    std::vector<std::string> out;
+    for (const auto& x : events) {
+        if (x.attempt != 1 || x.status != "spend_refusal") continue;
+        if (std::find(out.begin(), out.end(), x.cell) != out.end()) continue;
+        for (const auto& y : events)
+            if (y.cell == x.cell && y.attempt == 2 && y.status == "spend_refusal") {
+                out.push_back(x.cell);
+                break;
+            }
+    }
+    return out;
+}
+
 void checkAppend(const std::vector<Event>& events, const Event& e) {
+    if (e.attempt >= 3) {
+        const auto halted = doubleHalts(events);
+        if (std::find(halted.begin(), halted.end(), e.cell) != halted.end())
+            throw EvidenceError(kExitRefused, "evidence.attempt_ledger.double_halt",
+                                "cell " + e.cell + " halted on a spend refusal at attempt 1 and at its rerun (attempt 2); "
+                                "no further attempt is made: report the double halt");
+    }
     long long highest = 0;
     for (const auto& x : events) {
         if (x.cell != e.cell) continue;
@@ -110,6 +156,38 @@ fs::path runDirOf(const Args& a) {
     return d;
 }
 
+// MG-1325: --network none [--egress-capture FILE]. The label comes from the capture, never from the operator.
+void applyNetworkClaim(const Args& a, ledger::Event& e) {
+    const auto net = a.value("network");
+    const auto cap = a.value("egress-capture");
+    if (!net) {
+        if (cap) throw EvidenceError(kExitUsage, "evidence.usage.argument", "--egress-capture needs --network none");
+        return;
+    }
+    if (*net != "none") throw EvidenceError(kExitUsage, "evidence.usage.argument", "--network must be none");
+    if (!cap) {
+        e.network = "declared_none";
+        return;
+    }
+    auto refuse = [](const std::string& m) { throw EvidenceError(kExitRefused, "evidence.attempt_ledger.capture", m); };
+    const auto bytes = readBytes(pathFromUtf8(*cap));
+    if (!bytes) refuse("cannot read the egress capture " + *cap);
+    const auto j = parseJson(*bytes);
+    if (!j || !j->isObject() || (*j)["schema"].asString() != ledger::kCaptureSchema)
+        refuse("the egress capture is not a " + std::string(ledger::kCaptureSchema) + " object");
+    std::int64_t seen = 0;
+    for (const char* k : {"transport_attempts", "network_objects", "host_lookups"}) {
+        const mg::Json& v = (*j)[k];
+        if (!v.isInt() || v.asInt() < 0) refuse(std::string("the egress capture lacks a whole-number ") + k);
+        seen += v.asInt();
+    }
+    if (seen > 0)
+        throw EvidenceError(kExitRefused, "evidence.attempt_ledger.egress_observed",
+                            "the egress capture shows network use (" + std::to_string(seen) + " events); the attempt cannot claim no network");
+    e.network = "observed_none";
+    e.captureSha256 = sha256(*bytes);
+}
+
 mg::Json eventJson(const ledger::Event& e) {
     auto j = parseJson(ledger::line(e));
     return j ? *j : mg::Json::object();
@@ -129,6 +207,7 @@ Outcome runAppend(const Args& a) {
     e.note = a.value("note").value_or("");
     e.utc = a.value("now").value_or(run::utcNow());
     ledger::validate(e);
+    applyNetworkClaim(a, e);
     const ledger::Ledger old = ledger::read(dir);
     ledger::checkAppend(old.events, e);
     ledger::append(dir, old, ledger::line(e));
@@ -155,6 +234,12 @@ Outcome runList(const Args& a) {
     r["path"] = pathToUtf8(dir / ledger::kLedgerName);
     r["events"] = mg::Json(std::move(events));
     r["count"] = static_cast<std::int64_t>(l.events.size());
+    mg::JsonArray halts;  // MG-1325: reported, never retried
+    for (const auto& c : ledger::doubleHalts(l.events)) {
+        halts.push_back(mg::Json(c));
+        text += "double halt: " + c + "\n";
+    }
+    r["double_halts"] = mg::Json(std::move(halts));
     Outcome o = Outcome::ok(r);
     o.text = text;
     return o;
@@ -167,8 +252,9 @@ Command attemptLedgerAppendCommand() {
     c.name = "attempt-ledger append";
     c.summary = "append one attempt event to a stage's append-only attempt ledger (MG-2092)";
     c.schema = "mg.evidence.attempt_ledger/1";
-    c.usage = "--run-dir DIR --stage S --cell C --attempt N --status STATUS [--backend api|cli|none] [--note TEXT] [--now UTC] [--json]";
-    c.valueOptions = {"run-dir", "stage", "cell", "attempt", "status", "backend", "note", "now"};
+    c.usage = "--run-dir DIR --stage S --cell C --attempt N --status STATUS [--backend api|cli|none] [--note TEXT] [--now UTC] "
+              "[--network none [--egress-capture FILE]] [--json]";
+    c.valueOptions = {"run-dir", "stage", "cell", "attempt", "status", "backend", "note", "now", "network", "egress-capture"};
     c.run = runAppend;
     return c;
 }
