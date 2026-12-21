@@ -10811,3 +10811,15 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3842 — MG-1109 part 2: scoped paid request builder kit operations
 
 **Dependency:** MG-1109. **Spec slug:** mg-3842-mg-1109-kit-operations. **Scope:** The remainder of MG-1109 (its tasks T001-T002 kit part, T010-T021 and T023): the kit operations of the scoped request builder. New op ids follow MG-1042's simple-id rule. Mock providers only. **Acceptance:** AC-1: the kit operations build scoped requests that checkScopedBeforeSend accepts; planted out-of-scope operations are refused with nothing sent.
+
+#### MG-3843 — Generation specialists' requests carry their role label
+
+**Dependency:** MG-833. **Spec slug:** mg-3843-specialist-requests-role-label. **Scope:** The form, melody, bass, rhythm and orchestrator specialists send provider requests with an empty MG-833 role label. Fill the label so records and summaries can name the role. **Acceptance:** AC-1: each specialist's mock request carries its role label; records and the role summary find the request by label; a planted empty label is caught.
+
+#### MG-3844 — Theme recurrence respects the theme track's entry energy
+
+**Dependency:** MG-2964. **Spec slug:** mg-3844-theme-respects-entry-energy. **Scope:** The theme recurrence in song.cpp plays the theme on the theme track below that track's minimum energy (19 sections in 17 profiles), against the genre profile's entry rule. Make it respect the threshold; default songs change and each change is listed. **Acceptance:** AC-1: no default song plays the theme track below its entry energy; every changed default song and golden is listed with its new hash; a planted early theme is caught.
+
+#### MG-3845 — Theme fragment search needs a longer minimum fragment
+
+**Dependency:** MG-3046. **Spec slug:** mg-3845-theme-fragment-minimum-length. **Scope:** The two-note minimum for a theme fragment gives about 15 fragment hits in unrelated music (every distractor). Raise the minimum under a new report version so the MG-680 output stays readable for old reports. **Acceptance:** AC-1: the new report version finds no fragment hits in the six distractors and still finds the planted fragments; the old version's output is unchanged; the change is named in the report.
