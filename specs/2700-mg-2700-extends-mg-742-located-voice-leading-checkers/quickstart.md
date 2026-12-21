@@ -19,4 +19,7 @@ Windows Release build of the feature branch, 2026-12-21. Every fault was planted
 | Mixolydian has a leading tone | `core.voice_details`: "none applies in mixolydian" |
 | A theory command without a test case | `cli.studio_theory_commands`: "the command 'theory export-notes' has no case here" |
 
-TESTS
+Final run after `git merge main` (batches G and H), 2026-12-21: `ctest --preset agent-ninja-release` over the language, command line,
+MCP, prompt, planner, studio, editor, theory, key, critique, UX, untrusted-text, tool-safety and generated-reference tests
+(regex in the group report): 847 of 847 passed, 1 skipped (`mcp.export_musicxml_xsd`, no XSD validator on this machine).
+`governance.interface_index` and `governance.r6_test_honesty` passed.

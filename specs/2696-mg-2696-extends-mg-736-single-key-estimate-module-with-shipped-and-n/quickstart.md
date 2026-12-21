@@ -21,4 +21,7 @@ Windows Release build of the feature branch, 2026-12-21. Every fault was planted
 
 The record `tests/r6/theory/key/key_all_modes.txt` was written by the program from the shipped estimator and read through once.
 
-TESTS
+Final run after `git merge main` (batches G and H), 2026-12-21: `ctest --preset agent-ninja-release` over the language, command line,
+MCP, prompt, planner, studio, editor, theory, key, critique, UX, untrusted-text, tool-safety and generated-reference tests
+(regex in the group report): 847 of 847 passed, 1 skipped (`mcp.export_musicxml_xsd`, no XSD validator on this machine).
+`governance.interface_index` and `governance.r6_test_honesty` passed.

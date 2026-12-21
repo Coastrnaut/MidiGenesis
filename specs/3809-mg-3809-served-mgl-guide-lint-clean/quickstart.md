@@ -16,4 +16,7 @@ Windows Release build of the feature branch, 2026-12-21. Every fault was planted
 The second fault made the plan prompt checks (versions 1 to 7) fail as well, because they compare with the served text.
 The regenerated reference has the corrected examples; the older text is unchanged for plan prompt versions 1, 2, 3, 5 and 6.
 
-TESTS
+Final run after `git merge main` (batches G and H), 2026-12-21: `ctest --preset agent-ninja-release` over the language, command line,
+MCP, prompt, planner, studio, editor, theory, key, critique, UX, untrusted-text, tool-safety and generated-reference tests
+(regex in the group report): 847 of 847 passed, 1 skipped (`mcp.export_musicxml_xsd`, no XSD validator on this machine).
+`governance.interface_index` and `governance.r6_test_honesty` passed.

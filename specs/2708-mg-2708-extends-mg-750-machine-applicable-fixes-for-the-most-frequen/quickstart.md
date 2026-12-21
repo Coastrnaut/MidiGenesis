@@ -20,4 +20,7 @@ The four planted faults of User Story 3 are part of the four `mgl.fix_*` tests: 
 The locked-phrase check uses another engine for the pad. A changed tempo is refused earlier, by the compiler
 (`mgl.compile.timeline_mismatch`), so it does not reach the lock check.
 
-TESTS
+Final run after `git merge main` (batches G and H), 2026-12-21: `ctest --preset agent-ninja-release` over the language, command line,
+MCP, prompt, planner, studio, editor, theory, key, critique, UX, untrusted-text, tool-safety and generated-reference tests
+(regex in the group report): 847 of 847 passed, 1 skipped (`mcp.export_musicxml_xsd`, no XSD validator on this machine).
+`governance.interface_index` and `governance.r6_test_honesty` passed.
