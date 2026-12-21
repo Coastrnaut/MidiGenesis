@@ -265,6 +265,7 @@ backlog.cap_0534.ac02_stale_proposal_merged_when_asked	same test, same sources, 
 backlog.cap_0535b.ac01_propose_tempo_pedal_cc_curves	same test, same sources, runs in test-release	yes
 backlog.cap_0536.ac01_critique_subset_within_20_tools	same test, same sources, runs in test-release	yes
 backlog.cap_0536.ac02_every_role_dispatched_or_listed	same test, same sources, runs in test-release	yes
+backlog.cap_0541.ac01_import_map_names_source_track	same test, same sources, runs in test-release	yes
 backlog.cap_0542c.ac01_thin_backup_retention_tiers	same test, same sources, runs in test-release	yes
 backlog.cap_0543.ac01_atomic_under_injected_post_apply_failure	same test, same sources, runs in test-release	yes
 backlog.cap_0543.ac02_verify_checkpoint_origin	same test, same sources, runs in test-release	yes

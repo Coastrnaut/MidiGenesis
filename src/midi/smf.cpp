@@ -956,6 +956,8 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
             tr.engine = "import";
             tr.sourcePort = std::max(port, 0);  // MG-3591: the route the track came from, replayed at export (MG-3582)
             tr.sourceChannel = ch;
+            tr.sourceTrack = static_cast<int>(ti);  // MG-2177
+            rep.sourceTracks.push_back({tr.id, static_cast<int>(ti), name});
             tr.sortEvents();
             c.tracks.push_back(std::move(tr));
         }
@@ -982,6 +984,8 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
             lane.id = c.allocateId();
             lane.name = name;
             lane.engine = "import";
+            lane.sourceTrack = static_cast<int>(ti);  // MG-2177
+            rep.sourceTracks.push_back({lane.id, static_cast<int>(ti), name});
             if (byChannel.empty()) rep.tracksWithoutProgram.push_back(lane.id);  // MG-3552: the file names no program for it
             c.tracks.push_back(std::move(lane));
         }
