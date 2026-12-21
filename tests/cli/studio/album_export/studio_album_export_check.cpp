@@ -21,6 +21,7 @@
 #include "midigenesis/core/daw_layout.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/export/audio.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/workspace/album_store.h"
@@ -207,7 +208,7 @@ int modeExport(const std::string& song, const fs::path& work) {
         EXPECT(ow.code == 0, "--overwrite replaces");
         auto inside = runStudio(cmd({"export", "--format", "mid", "--out", proj.dir.generic_string()}, proj.dir), host);
         EXPECT(inside.code == 7 && errCode(inside) == "studio.output.inside_project", "output inside the project refused (7)");
-        auto badFormat = runStudio(cmd({"export", "--format", "wav", "--out", out3.generic_string()}, proj.dir), host);
+        auto badFormat = runStudio(cmd({"export", "--format", "ogg", "--out", out3.generic_string()}, proj.dir), host);
         EXPECT(badFormat.code == 2, "unknown format is a usage error");
         std::string missing = firstId;
         missing.back() = missing.back() == '0' ? '1' : '0';  // well-formed id of no revision
@@ -610,11 +611,122 @@ int modeProfile(const fs::path& songsDir, const fs::path& work) {
     return 0;
 }
 
+// MG-1725: `studio export --format wav` renders the version that is asked for, not the newest one.
+int modeRenderRevision(const std::string& songFile, const fs::path& work) {
+    TestProject proj;
+    proj.dir = work / "project";
+    fs::create_directories(proj.dir);
+    auto created = ws::WorkspaceService::create(*proj.store, "render check");
+    auto read = ws::readLegacy(songFile, ws::LegacyFormat::Mgl, 1);
+    if (!created.ok() || !read.ok()) return std::fprintf(stderr, "no project\n"), 1;
+    ws::WorkspaceService svc = std::move(created).take();
+    if (!ws::importLegacy(svc, read.value(), std::nullopt, ws::hostActor(ws::Host::Cli)).ok()) return std::fprintf(stderr, "no song\n"), 1;
+    const auto addVersion = [&](const mg::Composition& song) {
+        const ws::Snapshot now = svc.snapshot("main").value();
+        ws::ChangeRequest change;
+        change.branch = "main";
+        change.baseToken = now.token.str();
+        change.reason = "test version";
+        auto edited = ws::applyManualEdit(now.envelope, song, change.reason);
+        if (!edited.ok()) return false;
+        change.proposed = edited.value();
+        return svc.commit(change, ws::hostActor(ws::Host::Cli)).ok();
+    };
+    const auto sound = [](const mg::Composition& song) {
+        const auto wav = mg::audio::encodeWav16(mg::audio::render(song).value());
+        return std::string(wav.begin(), wav.end());
+    };
+    const ws::Snapshot first = svc.snapshot("main").value();
+    mg::Composition song = first.envelope.score;
+    for (auto& t : song.tracks)
+        for (auto& n : t.notes) n.pitch = std::min(n.pitch + 1, 127);
+    EXPECT(addVersion(song), "second version");
+    const ws::Snapshot head = svc.snapshot("main").value();
+    const std::string firstId = first.revision.id.str(), wantFirst = sound(first.envelope.score), wantHead = sound(head.envelope.score);
+    EXPECT(wantFirst != wantHead, "the two versions sound different");
+
+    const st::Host host = proj.host();
+    const auto folder = [&](const char* name) {
+        const fs::path p = work / name;
+        fs::create_directories(p);
+        return p;
+    };
+    const auto exportTo = [&](const fs::path& out, std::vector<std::string> more) {
+        auto args = cmd({"export", "--format", "wav", "--out", out.generic_string()}, proj.dir);
+        args.insert(args.end(), more.begin(), more.end());
+        return runStudio(args, host);
+    };
+    for (const bool older : {true, false}) {
+        const fs::path out = folder(older ? "older" : "newest");
+        const std::string& want = older ? wantFirst : wantHead;
+        const auto r = exportTo(out, older ? std::vector<std::string>{"--revision", firstId} : std::vector<std::string>{});
+        EXPECT(r.code == 0, "export: " + r.err);
+        EXPECT(readFile(out / "song.wav") == want, older ? "the sound is the older version's" : "without a version the sound is the newest one's");
+        const auto manifest = Json::parse(readFile(out / "song.wav.manifest.json"));
+        EXPECT(manifest.ok(), "manifest parses");
+        if (!manifest.ok()) return 1;
+        const auto level = mg::audio::describe(mg::audio::render(older ? first.envelope.score : head.envelope.score).value());
+        for (const Json& j : {r.env["result"], manifest.value()}) {
+            EXPECT(j["revision"]["id"].asString() == (older ? firstId : head.revision.id.str()), "the version is named");
+            const Json& file = j["files"].asArray().at(0);
+            EXPECT(file["name"].asString() == "song.wav" && file["bytes"].asInt() == static_cast<std::int64_t>(want.size()) &&
+                       file["sha256"].asString() == mg::sha256Hex(want), "name, size and hash of the file");
+            const Json& render = j["render"];
+            EXPECT(render["instrument_set"].asString() == mg::audio::kInstrumentSetId && render["sample_rate"].asInt() == 44100, "instrument set and rate");
+            EXPECT(render["seconds"].asDouble() > 1 && render["peak_dbfs"].asDouble() == level.peakDbfs &&
+                       render["clipped_samples"].asInt() == static_cast<std::int64_t>(level.clippedSamples), "length and level");
+        }
+    }
+
+    // Refusals write nothing.
+    const fs::path empty = folder("empty");
+    std::string missing = firstId;
+    missing.back() = missing.back() == '0' ? '1' : '0';
+    const auto refused = [&](std::vector<std::string> more, int code, const char* error) {
+        const auto r = exportTo(empty, more);
+        EXPECT(r.code == code && (!*error || errCode(r) == error), std::string("refused as ") + error + ", got " + std::to_string(r.code) + " " + errCode(r));
+        EXPECT(fs::is_empty(empty), "a refused export writes nothing");
+    };
+    refused({"--revision", "rev_bad"}, 2, "studio.usage.revision");
+    refused({"--revision", missing}, 2, "");
+    refused({"--exclude-muted"}, 2, "studio.usage.exclude_muted");
+    refused({"--licence", "mine"}, 2, "studio.usage.licence");
+    refused({"--ai-provenance"}, 2, "studio.usage.ai_provenance");
+    refused({"--song-marks"}, 2, "studio.usage.song_marks");
+    refused({"--export-report"}, 2, "studio.usage.export_report");
+    const auto dry = exportTo(empty, {"--dry-run"});
+    EXPECT(dry.code == 0 && fs::is_empty(empty) && !dry.env["result"]["written"].asBool(), "a dry run writes nothing");
+    const auto inside = exportTo(proj.dir, {});
+    EXPECT(errCode(inside) == "studio.output.inside_project", "not inside the project");
+
+    const fs::path used = work / "older";
+    const auto exists = exportTo(used, {});
+    EXPECT(errCode(exists) == "studio.output.exists" && readFile(used / "song.wav") == wantFirst, "an existing file stays");
+    EXPECT(exportTo(used, {"--overwrite"}).code == 0 && readFile(used / "song.wav") == wantHead, "--overwrite replaces it");
+
+    // A silent version has no peak; one that is too long is refused with the renderer's reason.
+    mg::Composition silent = head.envelope.score;
+    for (auto& t : silent.tracks) t.muted = true;
+    EXPECT(addVersion(silent), "silent version");
+    const auto quiet = exportTo(folder("silent"), {});
+    EXPECT(quiet.code == 0 && quiet.env["result"]["render"]["peak_dbfs"].isNull(), "no peak in silence");
+    mg::Composition tooLong = head.envelope.score;
+    tooLong.tracks[0].notes[0].start = mg::Tick{tooLong.timeMap.ppq()} * 60 * 200;
+    tooLong.tracks[0].sortEvents();
+    EXPECT(addVersion(tooLong), "long version");
+    const auto r = exportTo(empty, {});
+    EXPECT(errCode(r) == "studio.export.wav" && r.env["error"]["message"].asString().find("audio.too_long") != std::string::npos && fs::is_empty(empty),
+           "too long: " + errCode(r) + " " + r.env["error"]["message"].asString());
+
+    if (g_failures == 0) std::printf("r6_studio_album_export_check: OK render_revision\n");
+    return g_failures == 0 ? 0 : 1;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(r6_studio_album_export_check, int argc, char** argv) {
     if (argc != 4) {
-        std::fprintf(stderr, "usage: r6_studio_album_export_check export|album|links|profile ARG SCRATCH\n");
+        std::fprintf(stderr, "usage: r6_studio_album_export_check export|render_revision|album|links|profile ARG SCRATCH\n");
         return 2;
     }
     const std::string mode = argv[1];
@@ -622,6 +734,7 @@ MG_TEST_MAIN_ARGS(r6_studio_album_export_check, int argc, char** argv) {
         std::error_code ec;
         fs::remove_all(argv[3], ec);
         fs::create_directories(argv[3]);
+        if (mode == "render_revision") return modeRenderRevision(argv[2], argv[3]);
         if (mode == "export") return modeExport(argv[2], argv[3]);
         if (mode == "album") return modeAlbum(argv[2], argv[3]);
         if (mode == "links") return modeLinks(argv[2], argv[3]);

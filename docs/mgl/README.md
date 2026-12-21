@@ -8,7 +8,7 @@ below.
 MGL (MidiGenesis Language) is a small, deterministic plan language: a plan states the form, harmony, themes and
 tracks of a piece, and the compiler turns it into notes with the product's own engines. Plans are what language
 models and the MCP tools exchange with MidiGenesis; they never contain URLs, paths or code. MGL 1 has
-<!--count:mgl-constructs-->154 constructs (aliases not counted).
+<!--count:mgl-constructs-->155 constructs (aliases not counted).
 
 ## A minimal plan
 
@@ -109,7 +109,7 @@ models and the MCP tools exchange with MidiGenesis; they never contain URLs, pat
 | [mgl-1.schema.json](mgl-1.schema.json) | JSON Schema of the JSON form of MGL 1 | `midigenesis mgl schema` |
 
 The last three pages are generated; the documentation checker regenerates them with the built tool and fails when a
-committed copy is stale. MGL 1 has <!--count:mgl-constructs-->154 constructs (aliases not counted).
+committed copy is stale. MGL 1 has <!--count:mgl-constructs-->155 constructs (aliases not counted).
 
 model-reference.md is the short quick reference given to models and is regenerated from the product, so it is
 not edited by hand; it states the rules for `BPM`, `TENSION`, harmony `LOCK` and patch `CLEAR` in one line each.
@@ -272,6 +272,23 @@ spaces, hyphens and underscores separate words), and when the brief names a pres
 contradiction is `mgl.sem.brief_genre_mismatch` or `mgl.sem.brief_style_mismatch` (exit 5); a brief without a genre
 gives the note `mgl.sem.brief_no_genre`, a plan with neither field the note `mgl.sem.brief_unstated`, and a brief that
 cannot be read exits 3.
+
+### Tuning (MG-1424)
+
+`TUNING EDO19 0 189.474 378.947 505.263 694.737 884.211 1073.684` names a tuning and gives the cents of each degree of the
+scale above the tonic (or 12 values, one for each semitone). The score keeps its usual keys. The exported MIDI file plays the
+tuning: each part gets its own channels, and before each note its channel is bent by the difference to the usual pitch, within
+1 cent. No bends have to be drawn by hand, and the part's own bends are added. The drum part is not tuned.
+
+- The first value is 0, the values rise, stay below 1200 and are at most 200 cents from the usual place of their degree. A name
+  or list that breaks a rule is refused where it stands (`mgl.sem.bad_tuning_name`, `mgl.sem.tuning_length`, `mgl.sem.tuning_value`).
+- A note outside the scale lies in proportion between its two neighbours (warning `mgl.compile.tuning_between`).
+- The parts together may need at most 15 melodic channels (`mgl.compile.tuning_channels`). Two notes of one part that sound together
+  with different bends need two channels.
+- The synthesizer must follow pitch bend with the usual range of 2 semitones, which the file also sets. The built-in sound plays
+  the usual semitones (note `mgl.compile.tuning_export_only`).
+
+A plan without `TUNING` exports the same bytes as before.
 
 ### More than 15 melodic tracks (MG-3546)
 

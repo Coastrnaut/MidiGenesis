@@ -58,6 +58,15 @@ add_test(NAME daw.reaper_template_config COMMAND "${CMAKE_COMMAND}"
     -P "${MG_DAW_TESTS}/ReaperTemplateConfig.cmake")
 set_tests_properties(daw.reaper_template_config PROPERTIES TIMEOUT 120 LABELS daw PASS_REGULAR_EXPRESSION "reaper_template_config: OK")
 
+# MG-1156: the sandbox runner and its receipt with a stand-in program: settings template, user profile, instance, song status.
+add_executable(mg_fake_reaper "${MG_DAW_TESTS}/fake_reaper.cpp")
+mg_apply_flags(mg_fake_reaper)
+add_test(NAME daw.sandbox_runner_planted COMMAND "${CMAKE_COMMAND}"
+    "-DOWNER_DIR=${CMAKE_CURRENT_SOURCE_DIR}/../cmake/owner" "-DFAKE=$<TARGET_FILE:mg_fake_reaper>" "-DRC=$<TARGET_FILE:mg_repo_check>"
+    "-DFIXTURE=${MG_DAW_TESTS}/fixtures/fresh_export" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/daw_sandbox_runner"
+    -P "${MG_DAW_TESTS}/SandboxRunner.cmake")
+set_tests_properties(daw.sandbox_runner_planted PROPERTIES TIMEOUT 120 LABELS daw PASS_REGULAR_EXPRESSION "sandbox_runner: OK")
+
 # MG-1156: the REAPER import script never waits on REAPER inside one step (static check with planted busy waits).
 add_test(NAME daw.reaper_script_loops COMMAND "${CMAKE_COMMAND}"
     "-DSCRIPT=${CMAKE_CURRENT_SOURCE_DIR}/../tools/daw/reaper_import_check.lua" -P "${MG_DAW_TESTS}/ReaperScriptLoops.cmake")

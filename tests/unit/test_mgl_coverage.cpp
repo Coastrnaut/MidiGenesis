@@ -113,6 +113,7 @@ std::map<std::string, Case> cases() {
     m["track.key_change"] = {P("KEY C_MAJOR\n" + S2 + "HARMONY { C | D; MODULATE D_MAJOR AT BAR 2 }\nTHEME M { MOTIF C5 }\nTRACK T { ROLE LEAD; THEME M; KEY_CHANGE KEEP }\n"),
                              P("KEY C_MAJOR\n" + S2 + "HARMONY { C | D; MODULATE D_MAJOR AT BAR 2 }\nTHEME M { MOTIF C5 }\nTRACK T { ROLE LEAD; THEME M }\n")};  // MG-3760
     m["document.channels"] = {P("CHANNELS REPEAT\n" + S1 + leads(16)), P(S1 + leads(15))};  // 16 without CHANNELS is refused
+    m["document.tuning"] = {P("TUNING JUST 0 204 386 498 702 884 1088\n" + S1 + kEngineTrack), P(S1 + kEngineTrack), P("TUNING JUST 0 204\n" + S1), "mgl.sem.tuning_length", "/tuning"};  // MG-1424
     m["document.genre"] = {P("GENRE POP\n" + S1 + kEngineTrack), P(S1 + kEngineTrack)};  // MG-3763: the open BASS track takes the preset's instrument
     m["document.style"] = {P("STYLE LOFI\n" + S1 + kEngineTrack), P(S1 + kEngineTrack), "", "", "/style"};  // MG-1959: recorded (mgl.style), the score is unchanged
     m["document.key"] ={P("KEY D_MINOR\n" + S1), P("KEY C_MAJOR\n" + S1)};

@@ -33,6 +33,7 @@ constexpr const char* kImport = "raised while reading ABC text or a JSON note li
 constexpr const char* kClone = "raised by the clone-a-theme-for-one-cell call (MG-3577), not by plan input; protect_writes_check covers it";
 constexpr const char* kSchemaAuthor = "raised only for a malformed schema; the published MGL JSON Schema has none";
 constexpr const char* kFill = "raised by the fill-into-the-next-section call (MG-3758, `mgl fill`), not by plan input; mgl_arrange_group_check covers it";
+constexpr const char* kTuning = "mgl.tuning_table.refused covers it (MG-1424); the recorded quality census keeps its sample";
 constexpr const char* kBrief = "raised by the brief comparison (MG-1959, `mgl validate --brief`), not by plan input alone; mgl.genre_style_field covers it";
 constexpr const char* kEngineCells = "raised only when the lint is asked for engine cells (MG-3793: `mgl validate --lint`, MCP `mgl.lint`); the census lints with the default options; mgl_lint_engine_preconditions_check covers it";
 constexpr const char* kScaffold = "raised by the template skeleton call (MG-3761, `mgl scaffold`), not by plan input; mgl_arrange_group_check covers it";
@@ -95,6 +96,9 @@ const Row kRows[] = {
     {"mgl.compile.theme_loop", 'w', 'a', "", ""},
     {"mgl.compile.timeline_mismatch", 'e', 's', "the plan's PPQ, tempo or meter map differs from the base composition's time map", kBase},
     {"mgl.compile.too_large", 'e', 's', "the plan would produce more than {n} notes", kLimit},
+    {"mgl.compile.tuning_between", 'w', 's', "{n} note(s) lie between two degrees of TUNING {x} and are placed in proportion between them", kTuning},
+    {"mgl.compile.tuning_channels", 'e', 's', "TUNING {x} needs {n} melodic channels, but a MIDI file has {n}", kTuning},
+    {"mgl.compile.tuning_export_only", 'n', 'n', "TUNING {x} is played by the exported MIDI, on a synthesizer that follows pitch bend; the built-in sound plays the usual semitones", kTuning},
     {"mgl.compile.unrealized", 'n', 'n', "", ""},
     {"mgl.compile.upbeat_silent", 'w', 'a', "", ""},
     {"mgl.compile.voicing_heard", 'n', 'n', "", ""},
@@ -247,6 +251,7 @@ const Row kRows[] = {
     {"mgl.schema.unknown_field", 'e', 'a', "", ""},
     {"mgl.schema.unsupported_version", 'e', 'a', "", ""},
     {"mgl.sem.bad_style", 'e', 'a', "invalid style '{v}'", "mgl.genre_style_field covers it (MG-1959, a word over 32 characters); the parser refuses other bad words first"},
+    {"mgl.sem.bad_tuning_name", 'e', 's', "invalid tuning name '{x}'", kTuning},
     {"mgl.sem.brief_genre_mismatch", 'e', 'a', "GENRE {x} contradicts the brief genre '{x}'", kBrief},
     {"mgl.sem.brief_no_genre", 'n', 'n', "the brief states no genre, so GENRE and STYLE were not compared", kBrief},
     {"mgl.sem.brief_style_mismatch", 'e', 'a', "STYLE {x} contradicts the brief genre '{x}'", kBrief},
@@ -264,6 +269,8 @@ const Row kRows[] = {
     {"mgl.sem.params_without_engine", 'e', 'a', "", ""},
     {"mgl.sem.range", 'e', 'a', "", ""},
     {"mgl.sem.role_mismatch", 'w', 'a', "", ""},
+    {"mgl.sem.tuning_length", 'e', 's', "TUNING {x} has {n} values, but the scale {x} has {n} degrees", kTuning},
+    {"mgl.sem.tuning_value", 'e', 's', "TUNING {x} value {n}, {n} cents, {why}", kTuning},
     {"mgl.sem.unknown_chord", 'e', 'a', "", ""},
     {"mgl.sem.unknown_engine", 'e', 'a', "", ""},
     {"mgl.sem.unknown_genre", 'e', 'a', "unknown genre '{v}'", "mgl.genre.kept_and_checked covers it; the recorded quality census keeps its sample"},
@@ -387,6 +394,7 @@ const std::vector<NonDiagnosticKey>& nonDiagnosticKeys() {
         {"mgl.compiler", "composition metadata key written by compile (compiler id)"},
         {"mgl.genre", "composition metadata key written by compile (stated genre, MG-1396)"},
         {"mgl.style", "composition metadata key written by compile (stated style, MG-1959)"},
+        {"mgl.tuning", "composition metadata key written by compile (name and pitch-class shifts of TUNING, MG-1424; only then)"},
         {"mgl.seed", "composition metadata key written by compile (seed)"},
         {"mgl.follow_chords", "composition metadata key written by compile (chord-following switch, MG-1539; only when on)"},
         {"mgl.theme_stream", "composition metadata key written by compile (song-level theme stream, MG-1474; only when on)"},

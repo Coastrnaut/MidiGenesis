@@ -105,6 +105,7 @@ analysis.range_profile_sources	same test, same sources, runs in test-release	yes
 analysis.range_profile_stats	same test, same sources, runs in test-release	yes
 analysis.theme_recurrence_mgl	same test, same sources, runs in test-release	yes
 analysis.voice_pairs_tracks	same test, same sources, runs in test-release	yes
+audio.shared_channel_programs	same test, same sources, runs in test-release	yes
 backlog.cap_0001.ac01_audition_section_local_render_within	same test, same sources, runs in test-release	yes
 backlog.cap_0002.ac01_leave_tempo_metre_unset_unless_state	same test, same sources, runs in test-release	yes
 backlog.cap_0003.ac01_fail_middle_role_handoff_offline	same test, same sources, runs in test-release	yes
@@ -237,6 +238,7 @@ backlog.cap_0254.ac02_plan_size_limit_parity	same test, same sources, runs in te
 backlog.cap_0259.ac03_offline_lane_song	same test, same sources, runs in test-release	yes
 backlog.cap_0264.ac01_lint_summary_counts_match	same test, same sources, runs in test-release	yes
 backlog.cap_0264.ac02_decompile_whole_tempo	same test, same sources, runs in test-release	yes
+backlog.cap_0266.ac01_render_revision_audio_headless	same test, same sources, runs in test-release	yes
 backlog.cap_0270.ac04_same_midi_hashes_three_platforms	same test, same sources, runs in test-release	yes
 backlog.cap_0270.ac05_packaged_start_smoke	same test, same sources, runs in test-release	yes
 backlog.cap_0271.ac02_licence_register_primary_sources	same test, same sources, runs in test-release	yes
@@ -767,6 +769,7 @@ daw.reaper_template_config	same test, same sources, runs in test-release	yes
 daw.rp218_fixtures	same test, same sources, runs in test-release	yes
 daw.sandbox_receipt	same test, same sources, runs in test-release	yes
 daw.sandbox_receipt_planted	same test, same sources, runs in test-release	yes
+daw.sandbox_runner_planted	same test, same sources, runs in test-release	yes
 daw.smf_roundtrip_metrics_table	same test, same sources, runs in test-release	yes
 daw.support	same test, same sources, runs in test-release	yes
 daw.support_selftest	same test, same sources, runs in test-release	yes
@@ -1038,6 +1041,10 @@ mgl.theme.anacrusis_without_patch	same test, same sources, runs in test-release	
 mgl.theme.remeter_3_4	same test, same sources, runs in test-release	yes
 mgl.theme.upbeat_sections	same test, same sources, runs in test-release	yes
 mgl.theme.upbeat_without_room	same test, same sources, runs in test-release	yes
+mgl.tuning_table.no_table_same_bytes	same test, same sources, runs in test-release	yes
+mgl.tuning_table.realised	same test, same sources, runs in test-release	yes
+mgl.tuning_table.refused	same test, same sources, runs in test-release	yes
+midi.import_preview_lead	same test, same sources, runs in test-release	yes
 midi.song_text	same test, same sources, runs in test-release	yes
 ne5.independent_multiset	same test, same sources, runs in test-release	yes
 ne5.lineage_receipts	same test, same sources, runs in test-release	yes

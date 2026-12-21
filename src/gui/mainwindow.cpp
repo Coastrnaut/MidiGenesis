@@ -1,4 +1,7 @@
 #include "mainwindow.h"
+
+#include "import_preview_dialog.h"
+#include "midigenesis/analysis/import_preview.h"
 #include "dock_reach.h"  // MG-1660
 
 #include <QDebug>
@@ -1923,7 +1926,7 @@ Status MainWindow::importMidiFileCommand(midi::OpenOptions options) {
         statusBar()->showMessage(tr("Import cancelled; the song is unchanged."));
         return Status::fail("import.cancelled", "no file chosen");
     }
-    return importMidiFile(path, options);
+    return importMidiFile(path, options, !importPathProvider_ || importPreviewShown_);
 }
 
 Status MainWindow::askAboutUnsavedSong(const QString& title) {
@@ -1999,7 +2002,7 @@ bool MainWindow::setSongTuning(const std::string& id) {
     return done;
 }
 
-Status MainWindow::importMidiFile(const QString& path, midi::OpenOptions options) {
+Status MainWindow::importMidiFile(const QString& path, midi::OpenOptions options, bool preview) {
     if (songtext::isSongTextPath(path.toStdString())) return importSongText(path);
     const QString name = QFileInfo(path).fileName();
     auto refuse = [&](const char* code, const QString& why) {
@@ -2048,6 +2051,14 @@ Status MainWindow::importMidiFile(const QString& path, midi::OpenOptions options
     if (notes == 0) return refuse("import.empty", tr("has no notes"));
     if (const Status kept = askAboutUnsavedSong(tr("Import MIDI")); !kept.ok()) return kept;
     Composition song = std::move(opened->song);
+    if (preview) {  // MG-2995: the person sees the roles and may name the lead before anything changes
+        ImportPreviewDialog dialog(name, song, this);
+        if (dialog.exec() != QDialog::Accepted) {
+            statusBar()->showMessage(tr("Import cancelled; the song is unchanged."));
+            return Status::fail("import.cancelled", "the preview was cancelled");
+        }
+        if (const auto lead = dialog.chosenLead()) analysis::applyLead(song, *lead);
+    }
     const int tracks = static_cast<int>(song.tracks.size());
     QStringList remarks;  // MG-3549, MG-3552
     for (const std::string& remark : theory::completeOpenedSong(song, report.tracksWithoutProgram)) remarks += QString::fromStdString(remark);

@@ -268,3 +268,9 @@ add_test(NAME backlog.cap_0521.ac01_q9_rule_initial_state_and_injection COMMAND 
 set_tests_properties(backlog.cap_0521.ac01_q9_rule_initial_state_and_injection PROPERTIES PASS_REGULAR_EXPRESSION "reference_guard_check ac01: OK" TIMEOUT 300)
 add_test(NAME backlog.cap_0521.ac02_run_guard_empty_state_no_reference COMMAND mg_core_tests reference_guard_check ac02)
 set_tests_properties(backlog.cap_0521.ac02_run_guard_empty_state_no_reference PROPERTIES PASS_REGULAR_EXPRESSION "reference_guard_check ac02: OK" TIMEOUT 300)
+# MG-2995: the parts and roles shown before a MIDI file is opened, and the choice of the lead track (Qt-free).
+mg_test_program(mg_core_tests import_preview_check core_standalone/import_preview_check.cpp)
+target_link_libraries(import_preview_check PRIVATE mg_core)
+mg_apply_flags(import_preview_check)
+add_test(NAME midi.import_preview_lead COMMAND mg_core_tests import_preview_check)
+set_tests_properties(midi.import_preview_lead PROPERTIES PASS_REGULAR_EXPRESSION "import_preview_check: OK")

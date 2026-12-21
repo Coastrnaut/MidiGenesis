@@ -10,6 +10,7 @@
 #include <cstdio>
 #include <tuple>
 #include <map>
+#include <numeric>
 #include <optional>
 #include <set>
 
@@ -31,6 +32,7 @@
 #include "midigenesis/mgl/semantic.h"
 #include "midigenesis/mgl/theme_follow.h"
 #include "midigenesis/mgl/timeline.h"
+#include "midigenesis/midi/tuning_table.h"
 #include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/theory/theory.h"
 
@@ -243,6 +245,35 @@ void reportUnrealized(const Document& doc, std::vector<Diagnostic>& ds) {
         note(ds, code, "GENRE " + *doc.genre + " is recorded with the song and changes no note", "/genre", tokenSpan(doc, "/genre", doc.loc));
     if (doc.style)  // MG-1959
         note(ds, code, "STYLE " + *doc.style + " is recorded with the song and changes no note", "/style", tokenSpan(doc, "/style", doc.loc));
+}
+
+// MG-1424: keeps the shifts of the plan's tuning with the song; compositionToSmf plays them. False when a MIDI file has too few channels.
+bool recordTuning(const Document& doc, Composition& c, std::vector<Diagnostic>& ds) {
+    const SourceLocation at = tokenSpan(doc, "/tuning", doc.loc);
+    const auto scale = theory::findScale(doc.scale ? *doc.scale : doc.key ? doc.key->mode : KeySignature{}.scale);
+    const int tonic = doc.key ? theory::pitchClassFromName(doc.key->tonic).value() : KeySignature{}.tonic;
+    std::vector<int> steps = scale->intervals;
+    if (doc.tuning->cents.size() != steps.size()) {  // one value for each semitone
+        steps.resize(12);
+        std::iota(steps.begin(), steps.end(), 0);
+    }
+    c.metadata[midi::kTuningMetadata] = midi::tuningText(midi::tuningFromTable(doc.tuning->name, doc.tuning->cents, steps, tonic));
+    if (const int needed = midi::tunedChannelsNeeded(c); needed > midi::kMelodicChannels) {
+        error(ds, "mgl.compile.tuning_channels", "TUNING " + doc.tuning->name + " needs " + std::to_string(needed) + " melodic channels, but a MIDI file has " +
+              std::to_string(midi::kMelodicChannels), "/tuning", at, "use fewer melodic tracks, or fewer different notes at the same time");
+        return false;
+    }
+    int between = 0;
+    for (const Track& t : c.tracks)
+        if (t.channel != kPercussionChannel)
+            for (const Note& n : t.notes) between += std::find(steps.begin(), steps.end(), ((n.pitch - tonic) % 12 + 12) % 12) == steps.end();
+    if (between > 0) {
+        note(ds, "mgl.compile.tuning_between", std::to_string(between) + " note(s) lie between two degrees of TUNING " + doc.tuning->name + " and are placed in proportion between them",
+             "/tuning", at, "give 12 values, one for each semitone, to place them yourself");
+        ds.back().severity = Severity::Warning;
+    }
+    note(ds, "mgl.compile.tuning_export_only", "TUNING " + doc.tuning->name + " is played by the exported MIDI, on a synthesizer that follows pitch bend; the built-in sound plays the usual semitones", "/tuning", at);
+    return true;
 }
 
 // Research mismatch item 10 (C08): the song key map from the realized harmony. Walking the chord spans in time order,
@@ -1243,6 +1274,7 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
     if (doc.genre) c.metadata["mgl.genre"] = *doc.genre;  // MG-1396: `analyze` compares it with the brief
     if (doc.style) c.metadata["mgl.style"] = *doc.style;  // MG-1959: `mgl validate --brief` compares it with the brief
     c.metadata["mgl.seed"] = std::to_string(options.seed);
+    if (doc.tuning && !recordTuning(doc, c, ds)) return fail();  // MG-1424
     if (base)  // MG-3558: the region locks stay with the song
         if (const auto locks = base->metadata.find(kRegionLocksKey); locks != base->metadata.end()) c.metadata[kRegionLocksKey] = locks->second;
     // MG-1539 / MG-760: the compile switches that change the notes are stored with the song (only when not the

@@ -14,6 +14,12 @@ target_link_libraries(soundfont_record_check PRIVATE mg_core)
 mg_apply_flags(soundfont_record_check)
 add_test(NAME core.soundfont_record COMMAND mg_core_tests soundfont_record_check)
 set_tests_properties(core.soundfont_record PROPERTIES PASS_REGULAR_EXPRESSION "soundfont_record_check: OK")
+# MG-1992: tracks on one MIDI channel each sound with their own program (mock table and built-in sounds, Qt-free).
+mg_test_program(mg_core_tests shared_channel_programs_check core_standalone/shared_channel_programs_check.cpp)
+target_link_libraries(shared_channel_programs_check PRIVATE mg_core)
+mg_apply_flags(shared_channel_programs_check)
+add_test(NAME audio.shared_channel_programs COMMAND mg_core_tests shared_channel_programs_check)
+set_tests_properties(audio.shared_channel_programs PROPERTIES PASS_REGULAR_EXPRESSION "shared_channel_programs_check: OK")
 if(MIDIGENESIS_BUILD_QT)
     # Original substitute libraries exporting the FluidSynth entry points (not FluidSynth; never real evidence).
     add_library(fake_fluidsynth SHARED tools/fake_fluidsynth.cpp)

@@ -20,6 +20,9 @@ struct FluidMockState {
     std::vector<std::pair<int, int>> banks;     // (channel, bank)
     std::vector<std::pair<int, int>> channelTypes;  // (channel, type)
     std::vector<std::string> sfloaded;
+    // MG-1992: what the synthesizer was told about programs, banks, drum channels and note starts, in the order of the calls.
+    struct Told { char what; int channel, value; long long frame; };  // what: p program, b bank, t channel type, n key of a note
+    std::vector<Told> told;
     int noteOns = 0, noteOffs = 0, ccs = 0, bends = 0;
     std::set<std::pair<int, int>> sounding;
     std::set<int> channelsWithNotes;
@@ -52,12 +55,13 @@ inline int sfload(void*, const char* path, int) {
     mockState().sfloaded.push_back(path);
     return 1;
 }
-inline int programChange(void*, int ch, int p) { mockState().programs.push_back({ch, p}); return 0; }
-inline int bankSelect(void*, int ch, int b) { mockState().banks.push_back({ch, b}); return 0; }
-inline int setChannelType(void*, int ch, int type) { mockState().channelTypes.push_back({ch, type}); return 0; }
+inline int programChange(void*, int ch, int p) { mockState().programs.push_back({ch, p}); mockState().told.push_back({'p', ch, p, mockState().frame}); return 0; }
+inline int bankSelect(void*, int ch, int b) { mockState().banks.push_back({ch, b}); mockState().told.push_back({'b', ch, b, mockState().frame}); return 0; }
+inline int setChannelType(void*, int ch, int type) { mockState().channelTypes.push_back({ch, type}); mockState().told.push_back({'t', ch, type, mockState().frame}); return 0; }
 inline int noteon(void*, int ch, int key, int vel) {
     ++mockState().noteOns;
     mockState().channelsWithNotes.insert(ch);
+    if (vel > 0) mockState().told.push_back({'n', ch, key, mockState().frame});
     if (vel > 0) mockState().sounding.insert({ch, key}); else mockState().sounding.erase({ch, key});
     return 0;
 }

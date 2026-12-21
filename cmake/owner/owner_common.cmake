@@ -232,6 +232,46 @@ function(owner_reaper_config_from_template template dst midiimport outdir files_
     set(${skipped_out} "[${skipped}]" PARENT_SCOPE)
 endfunction()
 
+# MG-1156: one entry "<relative path>|<bytes>|<time of the last change>" for each file below `dir`, sorted; empty when there is
+# no such folder. No file is opened.
+function(owner_folder_stamp dir out)
+    set(stamp "")
+    if(IS_DIRECTORY "${dir}")
+        file(GLOB_RECURSE rels LIST_DIRECTORIES false RELATIVE "${dir}" "${dir}/*")
+        list(SORT rels)
+        foreach(rel IN LISTS rels)
+            file(SIZE "${dir}/${rel}" bytes)
+            file(TIMESTAMP "${dir}/${rel}" changed "%s" UTC)
+            list(APPEND stamp "${rel}|${bytes}|${changed}")
+        endforeach()
+    endif()
+    set(${out} "${stamp}" PARENT_SCOPE)
+endfunction()
+
+# MG-1156: the file names of stamp `after` that are new, changed or gone since stamp `before`, as JSON strings with commas.
+function(owner_stamp_changes before after out)
+    set(names "")
+    foreach(entry IN LISTS before)
+        if(NOT entry IN_LIST after)
+            list(APPEND names "${entry}")
+        endif()
+    endforeach()
+    foreach(entry IN LISTS after)
+        if(NOT entry IN_LIST before)
+            list(APPEND names "${entry}")
+        endif()
+    endforeach()
+    list(TRANSFORM names REPLACE "\\|[0-9]*\\|[0-9]*$" "")
+    list(REMOVE_DUPLICATES names)
+    set(json "")
+    foreach(name IN LISTS names)
+        owner_json_string(quoted "${name}")
+        list(APPEND json "${quoted}")
+    endforeach()
+    list(JOIN json ", " json)
+    set(${out} "${json}" PARENT_SCOPE)
+endfunction()
+
 # Sets KEY=VALUE in the [REAPER] section of the ini text in variable `var`: replaces an existing line, else inserts one
 # right after the section header (any case), keeping the file's line ending.
 function(_owner_ini_set var key value)

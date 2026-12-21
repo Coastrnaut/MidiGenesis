@@ -104,8 +104,8 @@
       "kind": "statement",
       "limits": {},
       "name": "statement",
-      "note": "Canonical order written by `mgl format`: COMPOSITION, GENRE, STYLE, CHANNELS, ARRANGE, PPQ, PICKUP, KEY, SCALE, TEMPO, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH.",
-      "rhs": "composition | genre | style | channels | arrange | ppq | pickup | tempo | key | scale | meter | section | harmony | theme | phrase | track | patch",
+      "note": "Canonical order written by `mgl format`: COMPOSITION, GENRE, STYLE, CHANNELS, ARRANGE, PPQ, PICKUP, KEY, SCALE, TUNING, TEMPO, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH.",
+      "rhs": "composition | genre | style | channels | arrange | ppq | pickup | tempo | key | scale | tuning | meter | section | harmony | theme | phrase | track | patch",
       "sentences": [
         "PPQ 480",
         "TEMPO 120"
@@ -324,6 +324,33 @@
       "rhs": "'SCALE' , word",
       "sentences": [
         "SCALE BLUES"
+      ]
+    },
+    {
+      "ast": "TuningStmt",
+      "codes": [
+        "mgl.parse.duplicate_statement",
+        "mgl.parse.expected",
+        "mgl.parse.bad_enum"
+      ],
+      "context": "MGL 1\n%s\n",
+      "follow": [
+        "mgl.sem.bad_tuning_name",
+        "mgl.sem.tuning_length",
+        "mgl.sem.tuning_value",
+        "mgl.compile.tuning_channels",
+        "mgl.compile.tuning_between",
+        "mgl.compile.tuning_export_only"
+      ],
+      "kind": "statement",
+      "limits": {
+        "TUNING": "once_per_document"
+      },
+      "name": "tuning",
+      "note": "MG-1424: the cents of each degree of the scale in use above the tonic (or 12 values, one per semitone), first 0; at most once. The exported MIDI plays it with pitch bends on separate channels; the built-in sound does not.",
+      "rhs": "'TUNING' , word , number , { number }",
+      "sentences": [
+        "TUNING EDO19 0 189.474 378.947 505.263 694.737 884.211 1073.684"
       ]
     },
     {
@@ -1467,13 +1494,13 @@
     "=",
     ".."
   ],
-  "revision": 6,
+  "revision": 7,
   "semantics": "docs/mgl/README.md",
   "start": [
     "document",
     "patch"
   ],
-  "table_sha256": "f37905ebfbec1f80a38f36ba46d093203021d64300a6c8ea4aa18181e3c7e1a1",
+  "table_sha256": "c5a44f65442029321a13cb27d8e5d555ea9e5eeff0efefc0a70c4e6e003dc09f",
   "terminals": [
     {
       "codes": [

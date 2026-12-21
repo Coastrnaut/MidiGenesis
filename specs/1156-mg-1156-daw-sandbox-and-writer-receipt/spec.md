@@ -44,6 +44,18 @@ Autonomous run (lead brief): each answer is a documented reversible default; no 
   folder when one is named (otherwise NOT RUN, exit 77); a separate always-running test `daw.sandbox_receipt_planted`
   checks the planted good and bad receipts with no host.
 
+### Session 2026-12-20
+
+- Q: How exactly must a host report agree with the input file? → A: Exactly: every note and control event at the file's own
+  tick. One note that starts or ends one tick away fails; there is no tolerance.
+- Q: Which origins may an output have? → A: Two, `host` and `writer`; any other word is refused by name.
+- Q: What proves that the settings were left alone? → A: The sha256 of every copied template file before and after the run,
+  and the names, sizes and times of the files in the user's own REAPER folder before and after it (no file there is opened).
+- Q: What proves which REAPER ran? → A: The run folder's name and whether REAPER used that run's settings folder, both
+  written by the script inside REAPER into each report and copied to the receipt.
+- Q: What happens to receipts written before these fields existed? → A: They are reported as incomplete. The receipt format
+  becomes version 2; the old version is not accepted as a proof.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the lead (Windows operator), who runs the scripted host step, and research (RP-218), who compares only
@@ -130,6 +142,8 @@ defined event class.
 - An input path with non-ASCII characters: hashes and paths in the receipt are recorded exactly.
 - The owner has not yet approved the install or licence: every Windows execution stays NOT RUN; nothing is installed
   or bought by this feature.
+- Another REAPER is open during the run (for example the owner's): it may write its own profile, and the check then fails.
+  The run is repeated when no other REAPER is open; the finding says so.
 - A user's own REAPER configuration: the sandbox uses its own scratch settings folder and never reads or writes the
   user's settings.
 
@@ -166,9 +180,24 @@ defined event class.
 - **FR-015**: CTest MUST NOT start REAPER: `daw.sandbox_receipt` validates the latest receipt in a named operator
   evidence folder (NOT RUN otherwise) and `daw.sandbox_receipt_planted` always checks the planted receipts.
 
+- **FR-016**: The check MUST fail when a note or control event of a host report is not at the file's own tick, with no
+  tolerance (a note ending one tick late fails), or when a host report lists no single notes.
+- **FR-017**: The check MUST fail for an origin other than `host` or `writer`, and for any receipt path that is absolute or
+  leaves the run folder.
+- **FR-018**: The receipt MUST state the sha256 of each copied settings-template file before and after the run; the check
+  MUST fail when one changed, went away or was added.
+- **FR-019**: The receipt MUST state whether a file of the user's own REAPER folder changed during the run (name, size and
+  time only; no file there is opened); the check MUST fail when one did or when it was not looked at.
+- **FR-020**: Each host report and the receipt MUST name the run and whether REAPER used that run's own settings; the check
+  MUST fail for a report of another run or other settings.
+- **FR-021**: The receipt MUST state for each input song whether it was `loaded`, reached `load_timeout` or has
+  `no_report`; the check prints one line for each song and MUST fail for every state other than `loaded`.
+- **FR-022**: The runner MUST be tested without REAPER through a stand-in program and a planted user folder.
+
 ### Key Entities
 
-- **Receipt**: host build, script sha256, inputs (path, sha256), outputs (path, sha256, role), time EST, status.
+- **Receipt**: host build, script sha256, inputs (path, sha256), outputs (path, sha256, role), settings template before and
+  after, user profile, instance, status of each song, time EST, status.
 - **Sandbox**: an isolated folder holding scratch settings, inputs, outputs and the receipt for one run.
 - **Fixture set F01-F12**: name, defining property, sha256, or "not written" with reason.
 
@@ -181,6 +210,7 @@ defined event class.
 - **SC-003**: On machines without a sandbox the check is reported skipped in 100% of runs, never passed.
 - **SC-004**: 0 files changed outside the sandbox folder per run (listing before and after).
 - **SC-005**: 12 of 12 fixtures written or each missing one listed with a reason.
+- **SC-006**: 100% of the planted changes of FR-016 to FR-021 are rejected, each with its own message.
 
 ## Assumptions
 

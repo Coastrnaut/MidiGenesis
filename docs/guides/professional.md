@@ -616,6 +616,10 @@ A MIDI file or a score holds less than a song. This page says what comes back wh
 
 #### MIDI
 
+When you open a MIDI file in the studio, it first shows how it read each track: name, notes and role. Choose the track that
+carries the melody under *Lead track*; the table shows the roles that follow from your choice, and nothing is opened until you press
+*Import*. Leave the first entry to keep the roles as they were read, or cancel to keep the song you have open.
+
 Export, import and export again: the two MIDI files are equal, byte for byte, with three exceptions. A track without notes and
 controllers has nothing that an import could keep, so it is missing from the second file. A song without a title gets the name of the
 file when it is opened. And when two notes of one key start
