@@ -112,6 +112,8 @@ int refused(ws::WorkspaceService& s, ws::DocumentBridge& person, const std::vect
             Note* n = findNote(c, h);
             CHECK(n != nullptr);
             CHECK(n->start < kChange && n->start + n->duration > kChange);
+            // Deleting a note also removes its own lock, which the service refuses as a lock change with other content.
+            const char* code = edit == 2 && n->locked ? "ws.service.lock_change_content" : "ws.service.locked";
             if (edit == 0) n->duration = kChange - n->start;
             if (edit == 1) n->start += 60;
             if (edit == 2) {
@@ -119,7 +121,7 @@ int refused(ws::WorkspaceService& s, ws::DocumentBridge& person, const std::vect
                 notes.erase(notes.begin() + (n - notes.data()));
             }
             auto r = person.edit(c, "change a held note");
-            if (r.ok() || r.error().code != "ws.service.locked") {
+            if (r.ok() || r.error().code != code) {
                 std::fprintf(stderr, "track %d, edit %d: %s\n", h.track, edit, r.ok() ? "accepted" : r.error().code.c_str());
                 return 1;
             }
