@@ -109,29 +109,29 @@ OriginalityPanel::OriginalityPanel(StudioDocument* doc, QWidget* parent) : QWidg
                              this);
     about->setWordWrap(true);
 
-    const auto field = [this](const char* objectName, const QString& name, const QString& hint) {
+    const auto field = [this](const QString& name, const QString& hint) {
         auto* edit = new QLineEdit(this);
-        edit->setObjectName(objectName);
         edit->setAccessibleName(name);
         edit->setPlaceholderText(hint);
         return edit;
     };
-    name_ = field("originalityName", tr("Name of the reference"), tr("empty: the name of the file"));
-    approver_ = field("originalityApprover", tr("Approved by"), tr("the person who allowed this use"));
-    version_ = field("originalityVersion", tr("Version of the reference"), tr("optional; empty: made from its notes"));
+    name_ = field(tr("Name of the reference"), tr("empty: the name of the file"));
+    approver_ = field(tr("Approved by"), tr("the person who allowed this use"));
+    version_ = field(tr("Version of the reference"), tr("optional; empty: made from its notes"));
+    name_->setObjectName("originalityName");
+    approver_->setObjectName("originalityApprover");
+    version_->setObjectName("originalityVersion");
     approval_ = new QComboBox(this);
     approval_->setObjectName("originalityApproval");
     approval_->setAccessibleName(tr("Approval of the reference"));
     approval_->addItems({tr("My own work"), tr("Approved for this use")});  // kOwnWork, kApproved
 
-    const auto button = [this](const char* objectName, const QString& caption) {
-        auto* b = new QPushButton(caption, this);
-        b->setObjectName(objectName);
-        return b;
-    };
-    add_ = button("originalityAdd", tr("Add reference file..."));
-    remove_ = button("originalityRemove", tr("Remove reference"));
-    run_ = button("originalityRun", tr("Run screen"));
+    add_ = new QPushButton(tr("Add reference file..."), this);
+    add_->setObjectName("originalityAdd");
+    remove_ = new QPushButton(tr("Remove reference"), this);
+    remove_->setObjectName("originalityRemove");
+    run_ = new QPushButton(tr("Run screen"), this);
+    run_->setObjectName("originalityRun");
 
     table_ = new QTableWidget(0, 5, this);
     table_->setObjectName("originalityReferences");

@@ -115,7 +115,7 @@ const std::vector<std::string_view>& catalogueItems() {
         "dialog:CompositionWizard", "dialog:ConsentDialog", "dialog:ExportAssistantDialog", "dialog:QDialog",
         "dialog:ExtensionsDialog", "dialog:HistorySearchDialog", "dialog:KeyboardReferenceDialog", "dialog:GuidedTourDialog",
         "dialog:KeyboardShortcutsDialog", "dialog:MergeDialog", "dialog:MidiDevicesDialog",
-        "dialog:PayloadInspectorDialog", "dialog:QFileDialog:Choose a backup folder",
+        "dialog:PayloadInspectorDialog", "dialog:QFileDialog:Add reference file", "dialog:QFileDialog:Choose a backup folder",
         "dialog:QFileDialog:Choose a portable archive", "dialog:QFileDialog:Export evaluation",
         "dialog:QFileDialog:Export into", "dialog:QFileDialog:Export MIDI file", "dialog:QFileDialog:Export portable archive",
         "dialog:QFileDialog:Export preview as MIDI", "dialog:QFileDialog:Export production MIDI into",

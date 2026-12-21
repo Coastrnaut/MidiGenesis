@@ -2806,6 +2806,10 @@
       "kind": "exempt",
       "class": "storage"
     },
+    "dialog:QFileDialog:Add reference file": {
+      "kind": "exempt",
+      "class": "storage"
+    },
     "dialog:QFileDialog:Export evaluation": {
       "kind": "divergent",
       "command": "analyze",

@@ -5923,6 +5923,35 @@
    "reachable_today": true
   },
   {
+   "id": "dialog:QFileDialog:Add reference file",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Add reference file",
+   "purpose": "Choose a reference song for the originality screen.",
+   "users": [
+    "reviewer",
+    "developer"
+   ],
+   "frequency": "rare",
+   "task": "review",
+   "primary": false,
+   "current": "Evaluation > Originality > Add reference file",
+   "home": {
+    "type": "contextual",
+    "target": "review/evaluation"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Ctrl+4, then Originality, then Add reference file",
+   "help": "Choose the reference song that the originality screen compares with.",
+   "moved_by": "MG-600",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
    "id": "dialog:QFileDialog:Export evaluation",
    "kind": "dialog",
    "shells": [
