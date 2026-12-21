@@ -1981,9 +1981,9 @@
     },
     {
       "command": "check-archive",
-      "coverage": "unmapped",
+      "coverage": "legacy",
       "program": "midigenesis_ws",
-      "value": ""
+      "value": "workspace upkeep command of midigenesis_ws outside the studio family; stays available"
     },
     {
       "command": "command",
@@ -2726,10 +2726,9 @@
         "studio": 46
       },
       "legacy": {
-        "legacy": 99,
+        "legacy": 100,
         "planned": 5,
-        "studio": 20,
-        "unmapped": 1
+        "studio": 20
       },
       "mcp": {
         "mcp": 79,
@@ -2741,7 +2740,7 @@
     "ia": 150,
     "legacy": 125,
     "mcp": 102,
-    "unmapped": 1,
+    "unmapped": 0,
     "violations": 0
   }
 }

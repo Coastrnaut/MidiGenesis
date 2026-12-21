@@ -1075,11 +1075,11 @@
     {
       "kind": "cli",
       "name": "check-archive",
-      "owner": "",
-      "owner_source": "",
+      "owner": "MG-2645",
+      "owner_source": "map",
       "program": "midigenesis_ws",
       "registry": "audit",
-      "spec_path": "",
+      "spec_path": "specs/2645-mg-2645-extends-mg-676-archive-data-only-renders-and-cross-version-f",
       "support": "supported"
     },
     {

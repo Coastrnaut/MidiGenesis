@@ -1454,6 +1454,10 @@ class api:
         return client.call("song lineage", *words, **given(locals()))
 
     @staticmethod
+    def song_replay(client, *words, branch: str = None, **host) -> Result:
+        return client.call("song replay", *words, **given(locals()))
+
+    @staticmethod
     def song_sections(client, *words, branch: str = None, **host) -> Result:
         return client.call("song sections", *words, **given(locals()))
 
