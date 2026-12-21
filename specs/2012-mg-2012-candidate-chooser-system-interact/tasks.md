@@ -24,4 +24,4 @@ MVP: T001-T004 (both stories are P1).
 
 ## Phase 4: Convergence
 
-- [ ] T007 Cover the no-fingerprint edge case in tests/core_standalone/candidate_archive_check.cpp: on a song without notes, two candidates of three notes each are kept once (the second left out as similar) per Spec Edge Cases (partial)
+- [X] T007 Cover the no-fingerprint edge case in tests/core_standalone/candidate_archive_check.cpp: on a song without notes, two candidates of three notes each are kept once (the second left out as similar) per Spec Edge Cases (partial)

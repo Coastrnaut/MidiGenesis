@@ -11,5 +11,7 @@
   governance.r6_test_honesty, cmake-script policy): pass after regenerating the interface index (it now lists MG-2218's
   `actionRollSoundCues`).
 - Goldens: none changed.
+- Convergence T007: two candidates without a fingerprint on a song without notes: one kept, the other left out as
+  similar at 1.0 (pass).
 - Open point: the `not_draft` reason has no fixture (a stored candidate always has a draft branch); the code path is
   plain and reviewed.

@@ -168,6 +168,21 @@ MG_TEST_MAIN(candidate_archive_check) {
         CHECK(r.ok() && r.value().members.size() == 3 && r.value().leftOut.size() == 3);
         CHECK(r.value().leftOut[2].recordHash == h[5] && r.value().leftOut[2].reason == "content");
     }
+    // No fingerprint (fewer notes than a unit needs, on a song without notes): the first is kept, the second is like it.
+    {
+        ws::MemoryWorkspaceStore emptyStore;
+        ws::IdGenerator emptyIds;
+        auto bare = ws::WorkspaceService::create(emptyStore, "bare", emptyIds).take();
+        Composition empty = baseSong();
+        empty.tracks[0].notes.clear();
+        CHECK(ws::DocumentBridge::attach(bare).take().edit(empty, "seed").ok());
+        auto x = store(bare, emptyIds, {64, 67, 71}, 0);
+        auto y = store(bare, emptyIds, {60, 62, 65}, 1);
+        CHECK(x.ok() && y.ok());
+        auto r = chooseDiverseArchive(bare, {x.value(), y.value()});
+        CHECK(r.ok() && r.value().members.size() == 1 && r.value().leftOut.size() == 1);
+        CHECK(r.value().leftOut[0].reason == "similar" && r.value().leftOut[0].like == x.value() && r.value().leftOut[0].similarity == 1.0);
+    }
     std::printf("candidate_archive_check: OK\n");
     return 0;
 }
