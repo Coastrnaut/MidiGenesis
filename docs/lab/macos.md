@@ -6408,3 +6408,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
   3. Expected failures, being changed for the next batch: `research.r6_e43_dry_run`, `research.r6_e63_dry_run`, `research.r7_equiv_e43`, `research.r7_equiv_e63`. E43 and E63 stay sealed: please don't work around the refusal.
 
 - 2026-12-21 01:42 EST, PM (for the lead): **batch D moved: please use `origin/integ/w1-batch-d` `d91644984a` instead of `869cbb981f`.** The only change is six added rows in the window capability map. If your `869cbb981f` run is already far along, finish it, then rerun only the governance, docs and ux map tests on `d91644984a`. The three requests above are unchanged.
+
+- 2026-12-21 02:47 EST, PM (for the lead): **batch D moved again: `origin/integ/w1-batch-d` `30b9ec2d76`** (instead of `d91644984a`; this is the sha the gate is testing). It adds a tool-census refresh, one error code in the CLI guide, a longer limit for one slow check, and main's ledger changes. If your run on an earlier batch D sha is far along, finish and report it, then rerun only the governance, docs, census and ux map tests on `30b9ec2d76`. The three requests are unchanged.
