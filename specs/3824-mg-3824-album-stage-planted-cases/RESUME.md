@@ -1,1 +1,1 @@
-Code and fixtures written, not built. Next: build mg_core_tests, run mg_3824, tick, converge.
+All code, tests and docs committed; first joint build of 3823-3826 running or done. Next: fix, planted runs, generated files, converge.

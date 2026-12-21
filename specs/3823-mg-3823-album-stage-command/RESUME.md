@@ -1,1 +1,1 @@
-Implementation done, not built. Next: build mg_core_tests, run mg_3823|album.stage_contract, planted faults, regen_generated, suites.
+All code, tests and docs committed; first joint build of 3823-3826 running or done. Next: fix, planted runs, generated files, converge.
