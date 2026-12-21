@@ -7,6 +7,15 @@
 proposal, before the person accepts it. Test `backlog.cap_0247.ac05_changes_outside_part_listed` [fail: the summary
 shows only the requested part].
 
+## Clarifications
+
+### Session 2026-12-20
+
+- Q: How are both a section and an instrument combined? → A: a change is inside only when its section and its lane both match; several sections or several instruments widen each side.
+- Q: What does the summary read? → A: "Requested part: Chorus; bass." then "Outside the requested part:" with one line per range, or "Nothing outside the requested part changes.".
+- Q: Which words name a lane? → A: the lane's own number or name words are not used; a fixed table maps words such as "bass", "guitar", "kick", "drums" to lanes by role and by the lane name.
+- Q: What if the named instrument has no lane in the song? → A: the word narrows nothing.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - I see what the AI changed beyond what I asked (Priority: P1)

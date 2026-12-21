@@ -6,6 +6,13 @@
 **Input**: MG-2573, the residual after MG-584: selection, loop location, unsaved control values and transport position
 kept across a panel switch while playing. Test `backlog.r8_300.ac01` [fail: a switch loses one of the four].
 
+## Clarifications
+
+### Session 2026-12-20
+
+- Q: Which switches count? → A: the Studio/Panels tab, the workspace pages, and moving one panel between its page and the Panels tab.
+- Q: How is "playhead kept" checked while playing a loop? → A: the song is still playing and the position lies inside the loop, never outside it; when stopped it is exactly the same.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Switching panels while the song loops loses nothing (Priority: P1)

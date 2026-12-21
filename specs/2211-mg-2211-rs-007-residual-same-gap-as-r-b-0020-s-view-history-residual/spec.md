@@ -6,6 +6,14 @@
 **Input**: MG-2211 (CAP-0570). Test `backlog.cap_0570.ac01_back_forward_view_history` [fail: only one saved view exists,
 so there is no way back to the earlier view].
 
+## Clarifications
+
+### Session 2026-12-20
+
+- Q: When does a view become a history entry? → A: when the person has rested on it for 0.6 seconds, or at once when they press Alt+Left or Alt+Right.
+- Q: What do Alt+Left and Alt+Right do today in the roll? → A: the same as Left and Right without Alt except that Alt flips snapping for that nudge; the plain, Shift, Ctrl and Alt+Shift/Ctrl keys stay, only Alt alone with Left/Right now belongs to the history.
+- Q: Which status texts are shown? → A: "Previous view." and "Next view."; at the ends "There is no earlier view." and "There is no later view.".
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Go back to where I was looking, and forward again (Priority: P1)

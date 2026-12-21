@@ -6,6 +6,13 @@
 **Input**: MG-2542, an addition to MG-497 (candidate browser) using the tags of MG-503 (candidate annotations). Test
 `backlog.r8_269.ac01` [fail: the browser has no tag filter].
 
+## Clarifications
+
+### Session 2026-12-20
+
+- Q: Is the tag also a column of the table? → A: no; the tags are in the row's spoken and tooltip text, so the nine columns stay.
+- Q: What happens to a chosen tag that disappears on refresh? → A: the filter falls back to "Any", as the other filters do.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Show only the candidates I tagged (Priority: P1)
