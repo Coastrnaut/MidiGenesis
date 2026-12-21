@@ -16,6 +16,17 @@ velocities is seen (CX007-0066, CX015-0092); audition the before and after with 
 (CX015-0244, CX016-0059); a person working by keyboard rejects a proposal without losing their selection (CX016-0060);
 an edit that makes one track double another (same notes in unison or octaves) is a side effect to name (CX016-0089).
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: When is a moved note inside the target? → A: When its before or its after side is on a target track and starts
+  inside the range; only a note with both sides outside is a non-target change.
+- Q: What makes a controller event "changed" rather than removed and added? → A: Same track, tick, type and number (a)
+  with a different value (b); everything else is removed plus added.
+- Q: Does a doubling need the notes to overlap beyond the shared onset? → A: No: same onset tick and pitch equal or a
+  multiple of 12 apart is a doubling; length is not considered.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Exact event counts per track (Priority: P1)
@@ -50,8 +61,7 @@ change.
 
 ### User Story 3 - Ensemble side effect (Priority: P2)
 
-When an edit makes a note double a note of another track (same onset, pitch equal or a whole number of octaves apart,
-both sounding), and that doubling was not there before, the review names it: both tracks, the bar and beat, the pitches.
+When an edit makes a note double a note of another track (same onset, pitch equal or a whole number of octaves apart), and that doubling was not there before, the review names it: both tracks, the bar and beat, the pitches.
 
 **Acceptance Scenarios**:
 
@@ -81,7 +91,7 @@ The before and after are auditioned with the same instrument, gain and position.
 - Controller events have no ids: they are compared as sorted lists per track; the counts are the multiset difference
   (an event present in both with a different value at the same tick and type and number counts as changed).
 - An empty target (no tracks) means every change is outside it.
-- A doubling needs both notes sounding at the shared onset; drum tracks are not checked for doubling.
+- A doubling is the same onset tick and pitches equal or 12, 24, ... apart; drum tracks are not checked for doubling.
 
 ## Requirements *(mandatory)*
 
@@ -91,10 +101,12 @@ The before and after are auditioned with the same instrument, gain and position.
   length, pitch, velocity, articulation and lock.
 - **FR-002**: Per track, count controller events added, removed and changed, as in Edge Cases.
 - **FR-003**: Given a target (track set, tick range [start, end)), list every note or controller change that is not on a
-  target track or whose before and after both fall outside the range; a note is inside when it starts in the range.
+  target track starting in the range on its before or its after side; a controller is inside when it is on a target
+  track at a tick in the range.
 - **FR-004**: Flag as a lock change every change to a locked track, a locked note, or a note under a notes region lock.
 - **FR-005**: Name each new doubling: a note of track X changed or added by the edit that starts at the same tick as a
-  note of track Y (X ≠ Y, neither a drum track), pitches equal or a multiple of 12 apart, not present before.
+  note of track Y (X ≠ Y, neither a drum track), pitches equal or a multiple of 12 apart, where that pair (by note
+  ids) was not a doubling before.
 - **FR-006**: An oracle recomputes the counts independently and refuses a review whose counts differ; the velocity-swap
   case refuses a summary-only reviewer.
 - **FR-007**: Rejecting a workbench proposal by keyboard leaves the shared selection unchanged and the focus in the
