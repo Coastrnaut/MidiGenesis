@@ -50,6 +50,8 @@ src/analysis/findings.cpp	1	values	whole numbers	std::sort(ids.begin(), ids.end(
 src/analysis/findings.cpp	1	values	whole numbers	std::sort(pcs.begin(), pcs.end());
 src/analysis/groove_baseline.cpp	1	values	numbers; 0.0 and -0.0 count as one value	std::sort(draws.begin(), draws.end());
 src/analysis/hook_checks.cpp	1	values	whole numbers	std::sort(durs.begin(), durs.end());
+src/analysis/hook_recurrence.cpp	1	total	MG-3831: the start, then the track line, then the place in the line; no two entries share all three	std::sort(at.begin(), at.end(), [&](const auto& a, const auto& b) { return std::tuple(startOf(a), a.first, a.second) < std::tuple(startOf(b), b.first, b.second); });
+src/analysis/hook_recurrence.cpp	1	values	lists of whole numbers	std::sort(groups.begin(), groups.end());
 src/analysis/import_estimate.cpp	1	values	pairs of a number and a bar	std::sort(cuts.begin(), cuts.end());
 src/analysis/import_estimate.cpp	1	values	whole numbers	std::sort(starts.begin(), starts.end());
 src/analysis/level_summary.cpp	2	values	numbers; 0.0 and -0.0 count as one value	std::sort(v.begin(), v.end());

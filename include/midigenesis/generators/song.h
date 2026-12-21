@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/core/json.h"
 #include "midigenesis/generators/engine_limits.h"
 #include "midigenesis/generators/math.h"
 
@@ -126,6 +127,33 @@ struct ComposeRequest {
     bool boundaryMelody = false;
 };
 
+// MG-1544: what the pad and bass guard did in one section (every route that runs the guard reports these).
+struct PadBassRepair {
+    std::string track, section, engine;  // engine: the one that really played the section
+    int startBar = 0, bars = 0;           // 0-based first bar and length of the section (or of the written bars)
+    std::vector<std::string> reasons;     // finding codes with their bar and pitch, e.g. "pad_bass.long_run bar 5 pitch 38"
+    std::vector<std::string> left;        // findings no repair could remove (locked notes, a range of one pitch); empty = none
+};
+// "pad_bass_repair: section=verse track=Bass bars=1-8 engine=... reasons=...; ..." (the line `generate` prints)
+std::string padBassRepairText(const PadBassRepair& r);
+// [{track, section, engine, start_bar (from 1), bars, reasons, left (only when not empty)}]
+Json padBassRepairsJson(const std::vector<PadBassRepair>& repairs);
+
+// MG-1544: the guard setting of a song. It is stored with the song (metadata pad_bass_guard = "on", and
+// pad_bass_one_note_riff = "Bass,Pad" when named), only when it is on, so a later regenerate, plan compile, pipeline or
+// candidate of the same song keeps it without being told again.
+inline constexpr const char* kPadBassGuardMetadata = "pad_bass_guard";
+inline constexpr const char* kPadBassRiffMetadata = "pad_bass_one_note_riff";
+struct PadBassGuard {
+    bool on = false;
+    std::vector<TrackRole> oneNoteRiff;  // roles whose one-note line is intended
+    bool covers(TrackRole role) const;   // on, Pad or Bass, and not named in oneNoteRiff
+};
+PadBassGuard padBassGuardOf(const Composition& c);
+void storePadBassGuard(Composition& c, const PadBassGuard& g);  // off: both keys are removed
+// A route's own switch wins; without one the song's stored setting holds.
+PadBassGuard padBassGuardFor(const Composition* song, const std::optional<bool>& asked, const std::vector<TrackRole>& oneNoteRiff);
+
 struct ComposeReport {
     std::vector<std::string> notes;          // human-readable decisions
     std::map<std::string, std::string> engines;  // track name -> strategy id (the requested engine)
@@ -134,11 +162,7 @@ struct ComposeReport {
     std::vector<Fallback> fallbacks;
     std::map<std::string, int> rangeMoves;  // MG-1068: track name -> notes moved into the declared range (roleSpecs only)
     // MG-1544: one entry per section whose pad or bass line the guard repaired (guardPadBass only).
-    struct PadBassRepair {
-        std::string track, section, engine;  // engine: the one that really played the section
-        int startBar = 0, bars = 0;           // 0-based first bar and length of the section
-        std::vector<std::string> reasons;     // finding codes with their bar and pitch, e.g. "pad_bass.long_run bar 5 pitch 38"
-    };
+    using PadBassRepair = gen::PadBassRepair;
     std::vector<PadBassRepair> padBassRepairs;
 };
 
@@ -159,6 +183,7 @@ struct PadBassFinding {
     int bar = 0;     // absolute bar where the run or window starts
     int pitch = 0;   // the repeated pitch
     int endBar = 0;  // lead 2026-12-12 21:36: the bar after the run's last sounding bar, or the window's end bar
+    Tick from = 0, to = 0;  // the run's first start and last end, or the window
 };
 // wholeChord (pads, lead 2026-12-12): a run is not stuck while other pitches sound with it for at least 3/4 of its
 // span (a held chord), and an 8-bar window counts every pitch sounding in it, not only the new starts.
@@ -169,10 +194,29 @@ std::string padBassReason(const PadBassFinding& f);  // "<code> bar <1-based bar
 // notes longer than 2 bars at 2-bar steps, gives a note that continues a same-pitch run already 2 bars old the nearest
 // other chord tone (else scale pitch) inside [low, high], then re-pitches the last start of each found single-pitch
 // window still left single-pitch, counting held notes as the check does (wholeChord). A new pitch is never the pitch of
-// the note that follows it, and the check runs again after each repair (at most 4 rounds) so no stuck line is left or
+// the note that follows it, and the check runs again after each repair so no stuck line is left or
 // made beside the repaired bars (MG-1544 follow-up, lead 2026-12-13). Starts, durations and velocities kept.
+// Amendment 004: a locked note is never changed, and a finding without an unlocked note of its pitch is not the guard's;
+// the check repeats until nothing is found or nothing more can be changed.
 std::vector<Note> guardPadBassLine(std::vector<Note> notes, const Context& ctx, int startBar, int bars, int low, int high,
                                    bool wholeChord = false);
+// MG-1544 amendment 004: the guard over a whole track, so a line that is only stuck across a section boundary is found
+// too. `open` are the notes the engines wrote, `fixed` every other note of the track (kept, locked or authored; read,
+// never changed or returned). `spans` say which engine wrote which bars: notes in a span of a sustained engine, or in no
+// span, are left alone. Returns `open` repaired; one PadBassRepair is added to `out` for each span that changed or in
+// which a finding could not be removed.
+struct PadBassSpan {
+    std::string section, engine;
+    int startBar = 0, bars = 0;
+};
+struct PadBassTrack {
+    std::string name;
+    TrackRole role = TrackRole::Bass;
+    int low = 0, high = 127;
+    std::vector<PadBassSpan> spans;
+};
+std::vector<Note> guardPadBassTrack(std::vector<Note> open, const std::vector<Note>& fixed, const Context& ctx, const PadBassTrack& track,
+                                    const GeneratorRegistry& reg, std::vector<PadBassRepair>& out);
 // MG-2073: the kicks (GM 35/36) of `drums` in bars [startBar, startBar + bars) follow `bass`: in a bar where the bass
 // has onsets on the eighth-note grid, every such onset gets a kick and a kick elsewhere goes, except the bar's
 // downbeat. A bar without such bass onsets and every non-kick note (hats, snares, the closing fill's toms) are

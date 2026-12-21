@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <functional>
 #include <set>
 
 #include "midigenesis/core/project.h"
@@ -175,7 +176,7 @@ Result<Pipeline> parsePipeline(const Json& doc) {
     using R = Result<Pipeline>;
     if (!doc.isObject() || doc["schema"].asString() != kPipelineSchema) return R(err("bad_schema", std::string("document schema must be '") + kPipelineSchema + "'"));
     if (!doc["version"].isInt() || doc["version"].asInt() != kPipelineVersion) return R(err("bad_version", "unsupported pipeline version (expected 1)"));
-    static const std::set<std::string> top = {"schema", "version", "seed", "startBar", "bars", "stages", "outputs", "description"};
+    static const std::set<std::string> top = {"schema", "version", "seed", "startBar", "bars", "stages", "outputs", "description", "guardPadBass", "oneNoteRiff"};
     for (const auto& [k, v] : doc.asObject()) if (!top.count(k)) return R(err("bad_param", "unknown document key '" + k + "'"));
     Pipeline p;
     if (doc.contains("seed")) {
@@ -185,6 +186,14 @@ Result<Pipeline> parsePipeline(const Json& doc) {
     }
     if (doc.contains("startBar")) { auto v = intField(doc, "startBar", "document"); if (!v) return R(v.error()); p.startBar = v.value(); }
     if (doc.contains("bars")) { auto v = intField(doc, "bars", "document"); if (!v) return R(v.error()); p.bars = v.value(); }
+    if (doc.contains("guardPadBass")) {  // MG-1544
+        if (!doc["guardPadBass"].isBool()) return R(err("bad_param", "'guardPadBass' must be true or false"));
+        p.guardPadBass = doc["guardPadBass"].asBool();
+    }
+    if (doc.contains("oneNoteRiff")) {
+        if (!doc["oneNoteRiff"].isArray() || !p.guardPadBass.value_or(false)) return R(err("bad_param", "'oneNoteRiff' is a list of roles and needs 'guardPadBass': true"));
+        for (const auto& x : doc["oneNoteRiff"].asArray()) { auto v = roleField(x, "document 'oneNoteRiff'"); if (!v) return R(v.error()); p.oneNoteRiff.push_back(v.value()); }
+    }
     if (doc.contains("description") && !doc["description"].isString()) return R(err("bad_param", "'description' must be a string"));
     if (doc.contains("stages")) {
         if (!doc["stages"].isArray()) return R(err("bad_param", "'stages' must be an array"));
@@ -678,6 +687,23 @@ Result<ApplyReport> applyPipeline(Composition& c, const Pipeline& p, const Pipel
     const Tick S = w.timeMap.barToTick(p.startBar), E = w.timeMap.barToTick(p.startBar + p.bars);
     ApplyReport rep;
     std::set<StableId> used;
+    const PadBassGuard guard = padBassGuardFor(&c, p.guardPadBass, p.oneNoteRiff);  // MG-1544
+    if (p.guardPadBass) storePadBassGuard(w, guard);
+    // The engine of a layer: its generate stage; a layer made from others is sustained when any engine under it is.
+    std::function<std::string(const std::string&)> engineOf = [&](const std::string& id) -> std::string {
+        std::string first;
+        for (const auto& s : p.stages) {
+            if (s.id != id) continue;
+            if (!s.strategy.empty()) return s.strategy;
+            for (const auto& input : s.inputs) {
+                const std::string e = engineOf(input);
+                const auto info = GeneratorRegistry::builtin().info(e);
+                if (info.ok() && info.value().sustained) return e;
+                if (first.empty()) first = e;
+            }
+        }
+        return first;
+    };
     for (const auto& o : p.outputs) {
         const PipelineLayer* layer = r.layer(o.layer);
         if (!layer) return R(err("unknown_layer", "output refers to unknown layer '" + o.layer + "'"));
@@ -717,7 +743,7 @@ Result<ApplyReport> applyPipeline(Composition& c, const Pipeline& p, const Pipel
         out.regionStart = S;
         out.regionEnd = E;
         out.layerNotes = layer->notes.size();
-        std::vector<Note> kept;
+        std::vector<Note> kept, written;
         for (const auto& n : t->notes) {
             if (!n.locked && n.start >= S && n.start < E) { ++out.removed; continue; }
             kept.push_back(n);
@@ -731,10 +757,22 @@ Result<ApplyReport> applyPipeline(Composition& c, const Pipeline& p, const Pipel
             }
             if (n.end() > E) { n.duration = E - n.start; ++out.clipped; }
             out.writtenEnd = std::max(out.writtenEnd, n.end());
-            n.id = w.allocateId();
             n.locked = false;
-            kept.push_back(n);
+            written.push_back(n);
             ++out.added;
+        }
+        if (guard.covers(t->role)) {  // MG-1544
+            const auto inst = theory::defaultInstrumentFor(t->role);
+            int low = inst.low, high = inst.high;
+            for (const auto& s : p.stages)
+                if (s.id == o.layer) { low = s.low.value_or(low); high = s.high.value_or(high); }
+            written = guardPadBassTrack(std::move(written), kept, contextFromComposition(w, p.startBar),
+                                        {t->name, t->role, low, high, {{"region", engineOf(o.layer), p.startBar, p.bars}}}, GeneratorRegistry::builtin(),
+                                        rep.padBassRepairs);
+        }
+        for (auto& n : written) {
+            n.id = w.allocateId();
+            kept.push_back(n);
         }
         t->notes = std::move(kept);
         t->sortEvents();

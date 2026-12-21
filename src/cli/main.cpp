@@ -166,7 +166,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"midi-export", {{"dir", "name", "articulations", "lanes", "clips", "dialect", "out", "credit", "occurrences", "lineage-sidecar", "lineage-trace"}, {"exclude-muted", "preview", "no-program-changes", "song-marks", "reader-check", "legacy-reader", "strict-warnings", "sound-programs"}}},
         {"shape", {{"track", "strategy", "seed", "out"}, {"tempo-map", "pedal", "expression"}}},
         {"score-check", {{}, {"json"}}},
-        {"song-from-source", {{"plan", "preset", "seed", "out"}, {"no-transitions"}}},
+        {"song-from-source", {{"plan", "preset", "seed", "out", "one-note-riff"}, {"no-transitions", "guard-pad-bass"}}},
         {"batch", {{"dir"}, {}}},
         {"campaign", {{"dir", "max-jobs", "resume", "guard"}, {}}},
         {"reproduce", {{}, {}}},
@@ -177,7 +177,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"preview", {{"param", "seed", "pins", "role", "start-bar", "bars", "manifest", "out", "key", "chords", "fit-parent",
                       "dialect", "section", "lane", "fit-report"}, {"strict"}}},
         {"additive-compare", {{"groups", "with", "hats-per-unit", "bars", "out"}, {}}},
-        {"pipeline", {{"seed", "project", "out"}, {"json"}}},
+        {"pipeline", {{"seed", "project", "out", "one-note-riff"}, {"json", "guard-pad-bass"}}},
     };
     return t;
 }
@@ -297,7 +297,7 @@ const char* usageText() {
                  "  midigenesis kick-lock SONG.mid|SONG.mgproj|SONG.mgchart --bass NAME --drums NAME [--window TICKS] [--kick-pitches A,B] [--dialect funk|industrial] [--json] --out OUT.mid|OUT.mgproj|OUT.mgchart\n"
                  "  midigenesis harmonize FILE.mgproj|FILE.mid --melody NAME [--grammar pop|classical|jazz|trance|ambient|modal] [--name TRACK] [--no-split] --out FILE.mgproj|FILE.mid\n"
                  "  midigenesis restyle FILE.mgproj|FILE.mid --track NAME --bars A-B [--seed N] [--ornament X] [--passing X] [--neighbor X] [--syncopation X] [--octave X] --out FILE.mgproj|FILE.mid\n"
-                 "  midigenesis song-from-source SOURCE.mgproj|SOURCE.mid --plan PLAN.json [--preset ID] [--seed N] [--no-transitions] --out FILE.mgproj|FILE.mid\n"
+                 "  midigenesis song-from-source SOURCE.mgproj|SOURCE.mid --plan PLAN.json [--preset ID] [--seed N] [--no-transitions] [--guard-pad-bass [--one-note-riff ROLE,ROLE]] --out FILE.mgproj|FILE.mid\n"
                  "  midigenesis adherence FILE.mid|FILE.mgproj (--brief BRIEF.json|BRIEF.mgl | --prompt TEXT)   (brief adherence JSON)\n"
                  "  midigenesis tension-rank --curve V1,V2,... FILE.mid|FILE.mgproj [FILE...]   (rank candidates toward a drawn tension curve, JSON)\n";
 }
@@ -410,6 +410,22 @@ std::string partsLine(const gen::ComposeRequest& r, const std::vector<TrackRole>
            (added.empty() ? "" : "; " + added + " (from --strategy)");
 }
 
+// MG-1544 (off by default): --guard-pad-bass switches the pad and bass guard on; --one-note-riff names the roles whose
+// one-note line is intended (left alone by the guard).
+Status readPadBassGuard(const Args& a, bool& on, std::vector<TrackRole>& riff) {
+    if (a.has("guard-pad-bass")) on = true;
+    if (!a.has("one-note-riff")) return okStatus();
+    if (!on) return Status::fail("cli.one_note_riff", "--one-note-riff needs --guard-pad-bass");
+    std::stringstream ss(a.get("one-note-riff"));
+    std::string item;
+    while (std::getline(ss, item, ',')) {
+        auto role = roleFromName(item);
+        if (!role) return Status::fail("cli.one_note_riff", "unknown role '" + item + "'");
+        if (std::find(riff.begin(), riff.end(), role.value()) == riff.end()) riff.push_back(role.value());
+    }
+    return okStatus();
+}
+
 Result<gen::ComposeRequest> requestFrom(const Args& a, const cli::BriefOptions& brief) {
     using R = Result<gen::ComposeRequest>;
     gen::ComposeRequest r;
@@ -515,18 +531,8 @@ Result<gen::ComposeRequest> requestFrom(const Args& a, const cli::BriefOptions& 
     }
     // MG-1544 (lead 2026-12-12 21:23: off by default again): --guard-pad-bass switches the pad and bass guard on;
     // --one-note-riff names the roles whose one-note line is intended (left alone by the guard).
-    r.guardPadBass = a.has("guard-pad-bass");
+    if (auto st = readPadBassGuard(a, r.guardPadBass, r.oneNoteRiff); !st) return st.error();
     r.boundaryMelody = a.has("boundary-melody");  // MG-1530: cadential section endings of the lead (off by default)
-    if (a.has("one-note-riff")) {
-        if (!r.guardPadBass) return R::fail("cli.one_note_riff", "--one-note-riff needs --guard-pad-bass");
-        std::stringstream ss(a.get("one-note-riff"));
-        std::string item;
-        while (std::getline(ss, item, ',')) {
-            auto role = roleFromName(item);
-            if (!role) return R::fail("cli.one_note_riff", "unknown role '" + item + "'");
-            if (std::find(r.oneNoteRiff.begin(), r.oneNoteRiff.end(), role.value()) == r.oneNoteRiff.end()) r.oneNoteRiff.push_back(role.value());
-        }
-    }
     r.seed = seed;
     return r;
 }
@@ -693,12 +699,7 @@ int cmdGenerate(const Args& a) {
     if (!req.value().lyrics.empty())  // MG-1613: how many syllables were set and whether stress marks were given
         for (const auto& n : report.notes)
             if (n.rfind("lyric", 0) == 0) std::cout << "note: " << n << "\n";
-    for (const auto& r : report.padBassRepairs) {
-        std::cout << "pad_bass_repair: section=" << r.section << " track=" << r.track << " bars=" << (r.startBar + 1) << "-"
-                  << (r.startBar + r.bars) << " engine=" << r.engine << " reasons=";
-        for (std::size_t i = 0; i < r.reasons.size(); ++i) std::cout << (i ? "; " : "") << r.reasons[i];
-        std::cout << "\n";
-    }
+    for (const auto& r : report.padBassRepairs) std::cout << gen::padBassRepairText(r) << "\n";
     std::vector<gen::FitTrack> fitTracks;
     std::vector<gen::FitMove> fitMoves;
     if (fit.value().on) {  // MG-3646: the song's chords become the plan, then every pitched non-drum track is fitted
@@ -2056,6 +2057,18 @@ int cmdSongFromSource(const Args& a) {
         req.seed = static_cast<std::uint64_t>(std::get<long long>(s));
     }
     req.transitions = !a.has("no-transitions");
+    // MG-1544: "guard_pad_bass": true and "one_note_riff": ["Bass"] of the plan, or the switches.
+    if (p.contains("guard_pad_bass") && !p["guard_pad_bass"].isBool()) return fail(5, "[song_from_source.bad_plan] \"guard_pad_bass\" must be true or false");
+    req.guardPadBass = p["guard_pad_bass"].asBool(false);
+    if (p.contains("one_note_riff")) {
+        if (!p["one_note_riff"].isArray() || !req.guardPadBass) return fail(5, "[song_from_source.bad_plan] \"one_note_riff\" is a list of roles and needs \"guard_pad_bass\": true");
+        for (const auto& name : p["one_note_riff"].asArray()) {
+            auto role = roleFromName(name.asString());
+            if (!role) return fail(5, "[song_from_source.bad_plan] unknown role '" + name.asString() + "' in \"one_note_riff\"");
+            req.oneNoteRiff.push_back(role.value());
+        }
+    }
+    if (auto st = readPadBassGuard(a, req.guardPadBass, req.oneNoteRiff); !st) return fail(2, "[" + st.error().code + "] " + st.error().message);
     arrange::SongFromSourceReport report;
     auto song = arrange::songFromSource(req, &report);
     if (!song) return fail(5, "[" + song.error().code + "] " + song.error().message);
@@ -2070,6 +2083,7 @@ int cmdSongFromSource(const Args& a) {
         exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(out).filename()), midiReport);
     }
     for (const auto& n : report.notes) std::cout << "note: " << n << "\n";
+    for (const auto& r : report.padBassRepairs) std::cout << gen::padBassRepairText(r) << "\n";
     std::size_t notes = 0;
     for (const auto& t : song.value().tracks) notes += t.notes.size();
     std::cout << "wrote " << out << " bars=" << song.value().totalBars() << " tracks=" << song.value().tracks.size() << " notes=" << notes
@@ -3129,6 +3143,9 @@ int cmdPipeline(const Args& a) {
     auto p = gen::parsePipelineText(text.value());
     if (!p) return fail(4, "[" + p.error().code + "] " + p.error().message);
     if (a.has("seed")) p.value().seed = std::stoull(a.get("seed"));
+    bool guard = p.value().guardPadBass.value_or(false);  // MG-1544: the document's key or the switch
+    if (auto st = readPadBassGuard(a, guard, p.value().oneNoteRiff); !st) return fail(2, "[" + st.error().code + "] " + st.error().message);
+    if (guard) p.value().guardPadBass = true;
     if (auto st = gen::validatePipeline(p.value()); !st) return fail(5, "[" + st.error().code + "] " + st.error().message);
     Composition c;
     if (a.has("project")) {
@@ -3157,6 +3174,7 @@ int cmdPipeline(const Args& a) {
     for (const auto& o : rep.value().outputs)
         std::cout << "output " << o.layer << " track=" << o.track << (o.created ? " created" : "") << " removed=" << o.removed << " added=" << o.added
                   << " dropped=" << o.dropped << " clipped=" << o.clipped << "\n" << gen::applyReportText(o, c.timeMap);  // MG-2543
+    for (const auto& r : rep.value().padBassRepairs) std::cout << gen::padBassRepairText(r) << "\n";
     if (a.has("out")) {
         if (int rc = refuseLocked(before, c); rc != 0) return rc;  // MG-3558
         auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(c)));

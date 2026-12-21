@@ -58,6 +58,10 @@ struct RegenSpec {
     bool songMotif = false;
     std::optional<InfillControls> controls;  // MG-1496
     Steering steering;  // MG-2582: density, register and contour against the replaced notes (default: unchanged)
+    // MG-1544 pad and bass guard on the fresh notes (heard with the notes that stay). Unset: the song's stored setting
+    // (gen::padBassGuardOf), which is off for a song that never switched it on. A value is stored with the song.
+    std::optional<bool> guardPadBass;
+    std::vector<TrackRole> oneNoteRiff;  // with guardPadBass = true: roles whose one-note line is intended
 };
 
 // MG-1059 FR-001: the regeneration scope, in the form the workspace's declared-scope check reads.
@@ -126,6 +130,7 @@ struct RegenReport {
     int controlsFolded = 0, controlsLeftOutRange = 0, controlsLeftOutBusyness = 0, controlsLeftOutDensity = 0, controlsLeftOutPolyphony = 0;
     std::vector<std::pair<StableId, ResolvedStrategy>> strategies;  // per selected track
     std::string eventHash;          // canonicalEventHash of the result over the selected tracks
+    std::vector<gen::PadBassRepair> padBassRepairs;  // MG-1544: every repair (only with the guard); also one log line each
     RegenScope scope;
     std::vector<RegenTrackReport> tracks;  // one entry for each selected track
     std::vector<std::string> log;          // one line for each entry: "regenerated ..." only when notes changed, else "unchanged ..."

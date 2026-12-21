@@ -91,6 +91,8 @@ tool's revision rounds may then change notes, as in any song.
   `midiSha256`. `midigenesis reproduce <bundle>\generation_settings.json` composes the song again and exits
   0 with `identical: ...` only when the canonical MIDI matches (`cli.reproduce` test). Otherwise it prints
   `not reproduced: <reason>` and exits 5.
+  The file also says what the seed covers (`seedScope`), which model wrote the plan if one is known (`modelRequest`) and which
+  plan was compiled (`plan`), as three separate entries. The seed never covers what a model answers.
 - Release builds are reproducible: two clean rebuilds gave identical `mg_core.lib` and `midigenesis.exe`
   (MG-004).
 

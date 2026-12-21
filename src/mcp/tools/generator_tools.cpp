@@ -389,6 +389,14 @@ ToolOutcome apply(const Json& a, ToolContext& ctx) {
     // ("mgl.tx.locked_track: adjust_track: ..."); regenerate_phrase then refuses a locked section and keeps locked
     // notes. The input candidate_id is the base candidate to start from; the result's candidate_id is the new one.
     tx.ops = {adjust, regen};
+    if (a["one_note_riff"].asBool(false) && !a["guard_pad_bass"].asBool(false))
+        return fail("mcp.generator.one_note_riff", "one_note_riff needs guard_pad_bass", "/one_note_riff");
+    if (a.contains("guard_pad_bass")) {  // MG-1544: stored with the candidate, so candidates made from it keep it
+        tx.guardPadBass = a["guard_pad_bass"].asBool();
+        if (a["one_note_riff"].asBool(false) && *tx.guardPadBass)
+            for (const auto& t : target.value().project->score.tracks)
+                if (t.name == track) tx.oneNoteRiff = {t.role};
+    }
     auto c = ctx.workspace->createCandidate(a["session_id"].asString(), a["project_id"].asString(), tx, a["candidate_id"].asString(""));
     if (!c.ok()) return fail(c.error());
     const Candidate& cand = *c.value();
@@ -401,6 +409,7 @@ ToolOutcome apply(const Json& a, ToolContext& ctx) {
     r["notes_removed"] = Json(static_cast<std::int64_t>(cand.diff.notesRemoved.size()));
     r["notes_modified"] = Json(static_cast<std::int64_t>(cand.diff.notesModified.size()));
     addHeard(r, cand.notes);
+    if (gen::padBassGuardOf(cand.project.score).on) r["pad_bass_repairs"] = gen::padBassRepairsJson(cand.padBassRepairs);  // MG-1544: only with the guard
     Json prov = Json::object();
     prov["tool"] = Json("generator.apply");
     prov["tool_version"] = Json(kToolVersion);
@@ -519,7 +528,11 @@ void registerGeneratorTools(ToolRegistry& r) {
                             {"track", laneRefSchema("track name in the plan")}, {"strategy", strategyIdSchema()},
                             {"seed", seedSchema()}, {"section", stringSchema(1, 64, "section to regenerate (or give from_bar/to_bar)")},
                             {"from_bar", intSchema(1, 100000, "first bar to regenerate (1-based, inclusive)")},
-                            {"to_bar", intSchema(1, 100000, "last bar to regenerate (1-based, inclusive)")}},
+                            {"to_bar", intSchema(1, 100000, "last bar to regenerate (1-based, inclusive)")},
+                            {"guard_pad_bass", parse(R"js({"type":"boolean","description":
+      "switch the song's pad and bass guard on or off: with it on a stuck pad or bass line is repaired and each repair is listed; stored with the candidate and kept by candidates made from it (MG-1544; without it the song's stored setting, off at first)"})js")},
+                            {"one_note_riff", parse(R"js({"type":"boolean","description":
+      "with guard_pad_bass: this part's one-note line is intended (a riff), so the guard leaves it alone (MG-1544; default false)"})js")}},
                            {"session_id", "project_id", "base_revision", "track", "strategy", "seed"});
     addTool(r, "generator.apply", "Regenerate a track region as a candidate",
             "Sets a track's strategy and regenerates one section or bar range with an explicit seed, as a temporary candidate of an "
@@ -529,6 +542,9 @@ void registerGeneratorTools(ToolRegistry& r) {
             withHeard(parse(R"({"type":"object","required":["candidate_id","project_id","base_revision","revision","notes_added","notes_removed","notes_modified","provenance"],"properties":{
               "candidate_id":{"type":"string","pattern":"^c_[0-9a-f]{32}$"},"project_id":{"type":"string"},"base_revision":{"type":"string"},"revision":{"type":"string"},
               "notes_added":{"type":"integer","minimum":0},"notes_removed":{"type":"integer","minimum":0},"notes_modified":{"type":"integer","minimum":0},
+              "pad_bass_repairs":{"type":"array","maxItems":4096,"items":{"type":"object","required":["track","section","engine","start_bar","bars","reasons"],"properties":{
+                "track":{"type":"string"},"section":{"type":"string"},"engine":{"type":"string"},"start_bar":{"type":"integer","minimum":1},"bars":{"type":"integer","minimum":1},
+                "reasons":{"type":"array","items":{"type":"string"}},"left":{"type":"array","items":{"type":"string"}}}}},
               "provenance":{"type":"object","required":["tool","tool_version","strategy","version","seed","track","section","from_bar","to_bar","method_origin","transaction"],"properties":{
                 "tool":{"type":"string"},"tool_version":{"type":"integer"},"strategy":{"type":"string"},"version":{"type":"integer"},"seed":{"type":"integer"},
                 "track":{"type":"string"},"section":{"type":"string"},"from_bar":{"type":"integer"},"to_bar":{"type":"integer"},

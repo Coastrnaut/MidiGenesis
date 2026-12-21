@@ -232,6 +232,8 @@ mg_apply_flags(mg_evidence)
 if(NOT CMAKE_RUNTIME_OUTPUT_DIRECTORY AND TARGET midigenesis_studio_core)
     get_target_property(_mg_studio_core_dir midigenesis_studio_core BINARY_DIR)
     set_target_properties(mg_evidence PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${_mg_studio_core_dir}")
+    # run-all starts mg_repo_check as its outbound observer and looks for it beside mg_evidence (Mac report, 2026-12-21).
+    set_target_properties(mg_repo_check PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${_mg_studio_core_dir}")
 endif()
 
 # MG-915: the E15 endpoint poller is its own program in its own folder (tools/evidence/poll/CMakeLists.txt); mg_evidence

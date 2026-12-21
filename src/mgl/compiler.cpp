@@ -321,6 +321,8 @@ struct Cell {
     std::string astPath;
     SourceLocation loc;
     std::vector<Note> notes;
+    bool byEngine = false;     // MG-1544: an ENGINE cell, with the range its engine was given
+    int low = 0, high = 127;
 };
 
 // MG-615: diatonic degree of a pitch in the key (octave-aware; a chromatic pitch takes the scale degree below it).
@@ -745,6 +747,9 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
             }
             if (followCell && !run.fallback) gen::snapStrongBeatsToChordTones(run.notes, in.ctx, in.low, in.high);  // MG-1539
             out1.origin = cellEngine;
+            out1.byEngine = true;
+            out1.low = in.low;
+            out1.high = in.high;
             if (run.fallback) {
                 note(ds, "mgl.compile.engine_fallback", gen::describeFallback(*run.fallback, at.name, sec.name), tpath, ts.loc,
                      gen::fallbackHint(reg, cellEngine, sec.bars, in.high - in.low));
@@ -1208,6 +1213,36 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
         }
     }
 
+    // 5e. MG-1544: the pad and bass guard, last, over each whole track, so that a line that is stuck only across a section
+    // boundary or beside a locked note is found too. Only the notes of engines may change.
+    const gen::PadBassGuard guard = gen::padBassGuardFor(base, options.guardPadBass, options.oneNoteRiff);
+    for (std::size_t ti = 0; ti < c.tracks.size() && guard.on; ++ti) {
+        if (!guard.covers(c.tracks[ti].role) || lockedTrack[ti]) continue;
+        gen::PadBassTrack line{c.tracks[ti].name, c.tracks[ti].role, 127, 0, {}};
+        std::vector<Note> open, fixed;
+        for (const auto& x : cells) {
+            if (x.track != ti) continue;
+            auto& to = x.byEngine ? open : fixed;
+            to.insert(to.end(), x.notes.begin(), x.notes.end());
+            if (!x.byEngine) continue;
+            line.low = std::min(line.low, x.low);
+            line.high = std::max(line.high, x.high);
+            const Section& s = c.sections[x.sectionIndex];
+            line.spans.push_back({x.section, x.origin, s.startBar, s.bars});
+        }
+        const std::size_t repairsBefore = out.padBassRepairs.size();
+        open = gen::guardPadBassTrack(std::move(open), fixed, ctx, line, reg, out.padBassRepairs);
+        if (out.padBassRepairs.size() == repairsBefore) continue;
+        for (auto& x : cells) {
+            if (x.track != ti || !x.byEngine) continue;
+            const Section& s = c.sections[x.sectionIndex];
+            const Tick s0 = c.timeMap.barToTick(s.startBar), s1 = c.timeMap.barToTick(s.startBar + s.bars);
+            x.notes.clear();
+            for (const auto& n : open)
+                if (n.start >= s0 && n.start < s1) x.notes.push_back(n);
+        }
+    }
+
     std::vector<RegionLock> lockedBars;  // MG-3558: locked sections and region locks of the base that protect notes
     if (base) {
         lockedBars = lockedSectionRegions(*base);
@@ -1320,6 +1355,7 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
     if (tensionApart) c.metadata[kSoundRulesMetadata] = "3";  // MG-3833
     else if (newSoundRules) c.metadata[kSoundRulesMetadata] = "2";  // MG-3487
     if (options.songTheme) c.metadata["mgl.theme_stream"] = "song";  // MG-1474
+    gen::storePadBassGuard(c, guard);  // MG-1544
     if (voicingHeard) c.metadata[kVoicingMetadataKey] = "heard";  // MG-1518
     else c.metadata.erase(kVoicingMetadataKey);
     if (const auto* tuning = planTuning(doc)) c.metadata[theory::kLowTunedMetadata] = tuning->id;  // MG-3538: for the range checks of the song

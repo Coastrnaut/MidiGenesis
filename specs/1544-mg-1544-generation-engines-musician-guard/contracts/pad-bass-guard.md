@@ -8,3 +8,12 @@
   split notes longer than 2 bars at 2-bar steps; in start order, a note whose pitch equals the run pitch while the run
   started at least 2 bars earlier takes the nearest other chord tone of the chord at its start inside [low, high]
   (else the nearest other scale pitch), and starts a new run. Unchanged when no finding.
+
+## Every route (amendment 004)
+
+- Song metadata, written only when the guard is on: `pad_bass_guard` = `on`; `pad_bass_one_note_riff` = role names separated by commas.
+- `padBassGuardFor(song, asked, oneNoteRiff)`: the value asked for, else the setting stored with the song, else off.
+- `guardPadBassTrack(open, fixed, ctx, track, registry, repairs)`: returns `open` repaired; `fixed` notes are read and never changed; spans
+  of sustained engines are left alone; one `PadBassRepair` for each span that changed or could not be mended (`left` names what stays).
+- Text of a repair: `pad_bass_repair: section=... track=... bars=A-B engine=... reasons=...`. JSON: `pad_bass_repairs`, a list of objects.
+- MCP `generator.apply`: `one_note_riff` without `guard_pad_bass` is refused with `mcp.generator.one_note_riff`.
