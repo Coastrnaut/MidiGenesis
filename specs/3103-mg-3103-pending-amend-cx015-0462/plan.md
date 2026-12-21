@@ -32,7 +32,7 @@ include/midigenesis/evolution/comparative_benchmark.h   # TurnRecord comment; tu
 src/evolution/comparative_benchmark.cpp                 # uncut turn list; reportFromJson refuses bench.turns_incomplete
 tests/evolution/turns_full_check.cpp                    # new test program
 tests/evolution/CMakeLists.txt                          # registers core.bench_turns_full_diagnostics
-tests/r6/end_user_paths/honesty-reasons.json            # entry for the new program (PASS_REGULAR_EXPRESSION)
+tests/r6/end_user_paths/honesty-reasons.json            # unchanged: the test-runners entry covers mg_core_tests.exe
 tests/governance/gate_core_step/core-step-dropped-tests.tsv  # only if the core filter drops the test
 ```
 
