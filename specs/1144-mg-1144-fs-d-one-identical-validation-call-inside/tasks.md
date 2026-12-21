@@ -125,9 +125,8 @@ MVP = Phases 1-3 (one shared formatter and one counted call per draft). Then US2
 
 ## Phase 9: Check record and planted removals (lead's review, 2026-12-21)
 
-- [ ] T029 Write `DraftRecord` and `fsd.windows[].checks` in `fswh`/`fsw`/`rv` (FR-014)
-  Written, open until T031 has built and run it.
-- [ ] T030 Write the `qt` slot `record`, register `fullsong.fsd_record`, and assert in `planFeedback` that the rejected draft stands before the feedback (SC-007)
-  Written, open until T031 has built and run it.
-- [ ] T031 Configure, build `mg_qt_tests`, `mg_core_tests` and the programs that link the fullsong harness; run `^fullsong\.`, `core.full_song_standalone`, `^gen\.`, `test_real_validation`
+- [X] T029 Write `DraftRecord` and `fsd.windows[].checks` in `fswh`/`fsw`/`rv` (FR-014)
+- [X] T030 Write the `qt` slot `record`, register `fullsong.fsd_record`, and assert in `planFeedback` that the rejected draft stands before the feedback (SC-007)
+- [X] T031 Configure, build `mg_qt_tests`, `mg_core_tests` and the programs that link the fullsong harness; run `^fullsong\.`, `core.full_song_standalone`, `^gen\.`, `test_real_validation`
+  Done: built and run 2026-12-21 on c91ffb61d0 (main 343fd9281c merged in), Release; 57 of 57 targeted tests passed.
 - [ ] T032 Planted removals, one at a time, each built, seen to fail the named test and reverted; record the output in evidence/planted.md: (a) no check call in arm T, (b) P+ without the rejected draft, (c) P+ sends codes instead of lines, (d) no `checks` in the record, (e) a rejected draft's notes kept in the song, (f) no feedback turn
