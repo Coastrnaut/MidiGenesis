@@ -400,11 +400,20 @@ void TestLayeredRollRaster::framedPaintMatchesDirect() {
     const int W = 300, H = 200;
     std::uint32_t seed = 3081;
     const auto next = [&](int n) { return int((seed = seed * 1664525u + 1013904223u) >> 8) % n; };
+    bool cut = true;  // rectangles across and outside the edges too
     const auto rects = [&](int n) {
         std::vector<RectCmd> v;
-        for (int i = 0; i < n; ++i) v.push_back({next(W + 20) - 15, next(H + 20) - 15, 1 + next(24), 1 + next(16), StableId(i + 1)});
+        for (int i = 0; i < n; ++i) {
+            const int w = 1 + next(24), h = 1 + next(16);
+            v.push_back({cut ? next(W + 20) - 15 : next(W - w + 1), cut ? next(H + 20) - 15 : next(H - h + 1), w, h, StableId(i + 1)});
+        }
         return v;
     };
+    for (QPoint offset : {QPoint(0, 0), QPoint(7, 4)}) {
+    // Qt draws a dashed or thick outline that a clip cuts a little differently from one that the picture's edge cuts, so
+    // the cut ones are compared on a picture of the list's own size, and the moved list has none.
+    cut = offset.isNull();
+    const QSize device = cut ? QSize(W, H) : QSize(W + 20, H + 20);
     DrawList dl;
     dl.width = W;
     dl.height = H;
@@ -428,9 +437,8 @@ void TestLayeredRollRaster::framedPaintMatchesDirect() {
     add({{}, {0, 0, 0, 255}, FillPattern::Solid, Outline::Thin}, {}, {{10, 0, 10, H}, {0, 50, W, 90}});
     add({{}, {255, 255, 255, 255}, FillPattern::Solid, Outline::None}, {}, {}, {{20, 20, "Bar 4"}});
     add({{40, 60, 210, 96}, {220, 40, 30, 255}, FillPattern::Solid, Outline::Thin}, rects(60));  // over the text
-    QImage frame;
-    for (QPoint offset : {QPoint(0, 0), QPoint(7, 4)}) {
-        QImage want(W + 20, H + 20, QImage::Format_RGB32), got(W + 20, H + 20, QImage::Format_RGB32);
+        QImage frame;
+        QImage want(device, QImage::Format_RGB32), got(device, QImage::Format_RGB32);
         for (QImage* img : {&want, &got}) {
             img->fill(QColor(1, 2, 3));
             QPainter p(img);

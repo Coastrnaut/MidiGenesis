@@ -102,6 +102,7 @@ private slots:
         const std::string original = json(doc->comp());
         const int base = undoDepth(doc);
         const bool dirty = doc->dirty();
+        const bool couldUndo = doc->canUndo();
         panel->setSection(1);
         QCOMPARE(c.part->currentText(), QStringLiteral("Kit"));
         QVERIFY(c.preview->isEnabled() && !c.keep->isEnabled() && !c.discard->isEnabled());
@@ -109,9 +110,10 @@ private slots:
         // The preview shows the fill and writes nothing.
         QTest::mouseClick(c.preview, Qt::LeftButton);
         QVERIFY2(panel->fillPreview(), qPrintable(panel->summaryText()));
-        QCOMPARE(json(doc->comp()), original);  // the planted failure (written before Keep) stops here
-        QCOMPARE(undoDepth(doc), base);
+        QCOMPARE(json(doc->comp()), original);  // the planted failure (written before Keep) stops here; the undo steps are
+                                                // counted after Discard, because counting them moves through the song's versions
         QCOMPARE(doc->dirty(), dirty);
+        QCOMPARE(doc->canUndo(), couldUndo);
         QVERIFY(panel->summaryText().contains("Drum fill in bar 4, before chorus."));
         QVERIFY(panel->summaryText().contains("Notes removed: 4."));
         QVERIFY(panel->statusText().contains("nothing has changed yet"));

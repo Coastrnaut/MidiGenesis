@@ -44,6 +44,13 @@ void PixelTarget::fill(QRect r, const Ink& ink) {
     r &= bounds_;
     if (r.isEmpty()) return;
     const int x0 = r.left(), x1 = r.right() + 1;
+    if (!ink.uniform && r.width() <= 8) {  // a narrow bar of a pattern: go straight to the few pixels that have ink
+        for (int x = x0; x < x1; ++x)
+            for (int k = 0; k < 8; ++k)
+                if (const QRgb c = ink.cell[std::size_t(k * 8 + (x & 7))])
+                    for (int y = r.top() + ((k - r.top()) & 7); y <= r.bottom(); y += 8) bits_[y * stride_ + x] = over(c, bits_[y * stride_ + x]);
+        return;
+    }
     for (int y = r.top(); y <= r.bottom(); ++y) {
         QRgb* line = bits_ + y * stride_;
         if (ink.uniform) {
