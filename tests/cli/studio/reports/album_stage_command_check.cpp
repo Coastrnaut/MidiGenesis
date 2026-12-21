@@ -181,12 +181,11 @@ Json fullRecord() {
     }
     Composition c = songOf("one", 0, 120, kHook);
     const Composition other = songOf("one", 0, 120, kOther);
+    // On a track of its own: on one line, the notes across the joins of the figures would be stated twice as well.
+    addTrack(c, "Second", TrackRole::Lead);
     for (Note n : other.tracks[0].notes) {
-        // A fourth higher: with the same first note, "the end of a figure and the next first note" would be stated twice as well.
-        n.pitch += 5;
-        n.start += c.timeMap.barToTick(4);
         n.id = c.allocateId();
-        c.tracks[0].notes.push_back(n);
+        c.tracks[1].notes.push_back(n);
     }
     const std::vector<const Composition*> scores{&c, &c, nullptr};
     auto r = album::buildStageRecord(a, "a1-test", std::string(64, 'b'), scores);
