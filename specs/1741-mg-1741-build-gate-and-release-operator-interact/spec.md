@@ -29,6 +29,8 @@ Autonomous run; reversible lead defaults.
   Tools > Extensions; nothing restarts or reruns behind the person's back.
 - Q: Where is "unavailable" said? → A: On the command itself (its status tip and accessible description), in the
   Extensions window's row, and in the refusal when the command is used anyway.
+- Q: When does the studio notice that a worker stopped? → A: Each time the Tools menu opens, the Extensions window
+  refreshes, or the command is used; there is no timer and no background check.
 
 ## User Scenarios & Testing *(mandatory)*
 
