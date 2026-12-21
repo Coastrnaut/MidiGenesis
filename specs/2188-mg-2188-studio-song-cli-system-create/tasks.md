@@ -4,7 +4,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register `backlog.cap_0550.ac01_re_check_whole_song_after_local_repa` in tests/task_runs.cmake and include it from tests/CMakeLists.txt
+- [x] T001 Register `backlog.cap_0550.ac01_re_check_whole_song_after_local_repa` in tests/task_runs.cmake and include it from tests/CMakeLists.txt
 
 ## Phase 2: User Story 1 - A repair that harms another place is not kept (P1)
 
@@ -12,14 +12,14 @@
 
 **Independent test**: three authored runs and three planted logs.
 
-- [ ] T002 [P] [US1] Write the three cases in tests/orchestration/recheck/whole_song/ (FR-001, FR-003, FR-004)
-- [ ] T003 [US1] Write judge() and the three runs in tests/orchestration/recheck/whole_song_recheck.cmake (FR-001..FR-004, SC-001, SC-002)
-- [ ] T004 [US1] Planted logs in the same script: only the repaired span, no re-check step, a broken check called kept (FR-005, SC-003)
-- [ ] T005 [US1] Run the test and record it in specs/2188-mg-2188-studio-song-cli-system-create/evidence/run.md
+- [x] T002 [P] [US1] Write the three cases in tests/orchestration/recheck/whole_song/ (FR-001, FR-003, FR-004)
+- [x] T003 [US1] Write judge() and the three runs in tests/orchestration/recheck/whole_song_recheck.cmake (FR-001..FR-004, SC-001, SC-002)
+- [x] T004 [US1] Planted logs in the same script: only the repaired span, no re-check step, a broken check called kept (FR-005, SC-003)
+- [x] T005 [US1] Run the test and record it in specs/2188-mg-2188-studio-song-cli-system-create/evidence/run.md
 
 ## Phase 3: Polish
 
-- [ ] T006 Reviewed entry in tests/r6/end_user_paths/honesty-reasons.json if governance.r6_test_honesty asks for one
+- [x] T006 Reviewed entry in tests/r6/end_user_paths/honesty-reasons.json if governance.r6_test_honesty asks for one
 
 ## Dependencies
 
