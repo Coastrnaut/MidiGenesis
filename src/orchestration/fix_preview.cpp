@@ -307,7 +307,7 @@ std::string fixPreviewText(const FixPreview& p) {
         out += std::to_string(n.total) + ", from the " + n.source + "\n";
         for (const PreviewNote& x : n.notes)
             out += "  " + mgl::sanitizeText(x.track, 64) + ": bar " + std::to_string(x.bar) + " beat " + plainNumber(x.beat) + " " +
-                   midi::noteName(x.pitch) + " length " + plainNumber(x.length) + " velocity " + std::to_string(x.velocity) + "\n";
+                   midi::live::noteName(x.pitch) + " length " + plainNumber(x.length) + " velocity " + std::to_string(x.velocity) + "\n";
         if (n.total > n.notes.size()) out += "  ... " + std::to_string(n.total - n.notes.size()) + " more\n";
     }
     if (p.compared) {
