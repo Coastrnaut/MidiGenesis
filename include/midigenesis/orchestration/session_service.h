@@ -87,6 +87,10 @@ public:
     // revision = branch head), dependencies and a session.created event. Errors: orch.session.config,
     // orch.session.branch, orch.session.actor (agents cannot create sessions), ws.store.*.
     Result<SessionView> create(const DurableSessionConfig& config, const TaskGraph& plan, const TaskActor& actor);
+    // MG-2582: appends one planned task (queued, last in the queue, base revision = branch head) to an active session, with
+    // a session.task_added event, in one transaction. The plan changes, so an earlier plan approval no longer covers it.
+    // Errors: orch.session.actor, orch.session.not_found, orch.session.closed (not active), orch.dag.*, ws.store.*.
+    Result<ws::TaskId> addTask(const ws::SessionId& session, const PlannedTask& task, std::uint64_t seed, const TaskActor& actor);
     // Reconstructs from durable records. Errors: orch.session.not_found, orch.session.corrupt, ws.store.*.
     Result<SessionView> load(const ws::SessionId& id);
     Result<std::vector<ws::WorkspaceSessionRecord>> list();

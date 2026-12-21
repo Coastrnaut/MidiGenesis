@@ -41,6 +41,9 @@ public:
     void setAcceptHandler(std::function<QString()> accept) { accept_ = std::move(accept); }
     void setAcceptState(bool available, const QString& why);
     void requestAccept();
+    // MG-3794: for a host whose side B is only heard: no accept button and key, `nameA` and `nameB` in the side buttons,
+    // and the panel's keys listed under `idPrefix` ("<prefix>.abPlay") with the label `where` and the scope `scope`.
+    void listenOnly(const QString& idPrefix, const QString& where, const QString& scope, const QString& nameA, const QString& nameB);
     QString outcomeText() const;
     QString keysText() const;
 

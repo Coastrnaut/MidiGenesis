@@ -45,6 +45,9 @@ public:
     // Prepares both sides and loads A (paused at 0). Errors: transport.* / render errors of the load.
     Status load(const Composition& original, const Composition& candidate, const exporter::PreviewMix& mix, const QString& idA,
                 const QString& idB, const exporter::SynthBackend* backend = nullptr);
+    // MG-3794: run at the start of every load. Two controllers on the one transport use the same owner and side names, so
+    // the host cancels the other one here: only one of them ever holds a pair.
+    void setBeforeLoad(std::function<void()> run) { beforeLoad_ = std::move(run); }
     bool loaded() const { return pair_.has_value(); }
     Status setOutput(Output o);  // ExternalMidi requires a connected device (midi.no_output)
     Output output() const { return output_; }
@@ -115,6 +118,7 @@ private:
     std::int64_t externalStartMs_ = 0;
     bool externalPlaying_ = false;
     std::function<std::int64_t()> clock_;
+    std::function<void()> beforeLoad_;  // MG-3794
     std::int64_t now() const;
     std::optional<transport::LoopRegion> loop_;
     QString lastSwitch_;

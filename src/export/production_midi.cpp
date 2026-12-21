@@ -423,11 +423,15 @@ Result<ProductionSmf> buildProductionSmf(const Composition& src, const Productio
         auto& ev = out.song.tracks[ti + 1].events;
         auto firstNote = std::find_if(ev.begin(), ev.end(), [](const midi::RawEvent& e) { return !e.isMeta() && !e.isSysEx() && (e.kind() == 0x90 || e.kind() == 0x80); });
         std::vector<midi::RawEvent> ins;
-        const int ch = c.tracks[ti].channel & 0x0F;
-        for (const auto& k : keyswitches[ti]) {
-            ins.push_back(chanEvent(k.on, 0x90, ch, {static_cast<std::uint8_t>(k.pitch), static_cast<std::uint8_t>(std::clamp(map.velocity, 1, 127))}));
-            ins.push_back(chanEvent(k.off, 0x80, ch, {static_cast<std::uint8_t>(k.pitch), 64}));
-        }
+        std::set<int> channels;  // one, except for a tuned part (MG-1424): its notes are on several
+        for (const auto& e : ev)
+            if (!e.isMeta() && !e.isSysEx() && e.kind() == 0x90) channels.insert(e.channel());
+        if (channels.empty()) channels.insert(c.tracks[ti].channel & 0x0F);
+        for (const auto& k : keyswitches[ti])
+            for (const int ch : channels) {
+                ins.push_back(chanEvent(k.on, 0x90, ch, {static_cast<std::uint8_t>(k.pitch), static_cast<std::uint8_t>(std::clamp(map.velocity, 1, 127))}));
+                ins.push_back(chanEvent(k.off, 0x80, ch, {static_cast<std::uint8_t>(k.pitch), 64}));
+            }
         ev.insert(firstNote, ins.begin(), ins.end());
     }
     if (!opt.programChanges)
@@ -481,6 +485,11 @@ midi::SmfExportReport songFileReport(const ProductionSmf& p, const ProductionOpt
         if (w.track < 0 || ti >= place.size() || place[ti] < 0) continue;
         w.track = place[ti];
         r.rewrites.push_back(std::move(w));
+    }
+    for (auto g : p.midiReport.tuningGaps) {  // MG-1424
+        if (g.track >= 0 && place[static_cast<std::size_t>(g.track)] < 0) continue;
+        if (g.track >= 0) g.track = place[static_cast<std::size_t>(g.track)];
+        r.tuningGaps.push_back(std::move(g));
     }
     return r;
 }

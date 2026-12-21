@@ -52,6 +52,20 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.r8_350.ac01 COMMAND mg_qt_tests test_tool_result_alias_routes)
     set_tests_properties(backlog.r8_350.ac01 PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3799 (R8-350): no way around the allowlist; the input limit; three figures per route (stand-ins only).
+    foreach(_mg3799 IN ITEMS "ac02_allowlist_no_bypass|test_allowlist_no_bypass"
+                             "ac03_cumulative_input_bound|test_send_report|inputLimitHoldsBeforeEachRequest|cutRequestsAreCountedPerModel"
+                             "ac04_separate_counts_per_route|test_send_report|figuresStayApart|claudeCodeIsNotCounted|bindCheckPerRoute|repeatAfterRateLimit|twoRoutesAtOnce")
+        string(REPLACE "|" ";" _mg3799 "${_mg3799}")
+        list(POP_FRONT _mg3799 _name)
+        add_test(NAME backlog.r8_350.${_name} COMMAND mg_qt_tests ${_mg3799})
+        set_tests_properties(backlog.r8_350.${_name} PROPERTIES TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-1330 (CAP-0044, US1): the caching setting from the stored value to the bytes of the request.
+    add_test(NAME backlog.cap_0044.ac01_cache_setting COMMAND mg_qt_tests test_cache_prefix_body)
+    set_tests_properties(backlog.cap_0044.ac01_cache_setting PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1425: loop playback that takes a change at the next loop start (preview PCM, logical) and loops a region to an
     # external MIDI output (mock port, mock clock).
     foreach(_mg1425 IN ITEMS "gui.transport.swap_at_next_loop_start|swapAtNextLoopStart" "gui.transport.external_midi_loop|externalMidiLoop")
@@ -358,6 +372,30 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(fullsong.fsb_${_fsb_name} PROPERTIES TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-1144 FS-D: one identical validation call inside the fullsong window loop (fsd_* mock scripts, transport spy; no
+    # key, no transport). One program, one ctest per slot.
+    mg_test_program(mg_qt_tests fsd_same_call qt/fs/fsd_same_call.cpp)
+    target_link_libraries(fsd_same_call PRIVATE mg_real_validation mg_core Qt6::Test Qt6::Core)
+    set_target_properties(fsd_same_call PROPERTIES AUTOMOC ON)
+    mg_apply_flags(fsd_same_call)
+    foreach(_fsd IN ITEMS same_call_both_arms:sameCall record:record formatter:formatter plan_feedback:planFeedback strict_options:strictOptions
+                          matched_requests:matched planted_negatives:negatives defaults:defaults)
+        string(REPLACE ":" ";" _fsd_pair "${_fsd}")
+        list(GET _fsd_pair 0 _fsd_name)
+        list(GET _fsd_pair 1 _fsd_slot)
+        add_test(NAME fullsong.fsd_${_fsd_name} COMMAND mg_qt_tests fsd_same_call ${_fsd_slot})
+        set_tests_properties(fullsong.fsd_${_fsd_name} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-3820: the position of each issue in that text (same program)
+    foreach(_fsp IN ITEMS issue_text_positions:positions issue_text_positions_limits:positionLimits issue_text_hash:textHash)
+        string(REPLACE ":" ";" _fsp_pair "${_fsp}")
+        list(GET _fsp_pair 0 _fsp_name)
+        list(GET _fsp_pair 1 _fsp_slot)
+        add_test(NAME fullsong.${_fsp_name} COMMAND mg_qt_tests fsd_same_call ${_fsp_slot})
+        set_tests_properties(fullsong.${_fsp_name} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-1134 FS-C: fullsong records and resume (scripted mock adapters, planted stops in a child process). The local-model
     # slot is an operator step: it reports skipped (77) unless MG1134_LOCAL_QUALIFY=1 and a loopback server answers.
     mg_test_program(mg_qt_tests fsc_run_child tools/fsc_run_child.cpp)
@@ -429,9 +467,37 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.r8_301.ac01 COMMAND mg_studio_tests test_declined_consent_offline)
     set_tests_properties(backlog.r8_301.ac01 PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3797 (R8-301): a restart after a declined offer, and no contact from level, tour, help or project file.
+    add_test(NAME backlog.r8_301.ac02_reopen_no_key_prompt_no_tour COMMAND mg_studio_tests test_declined_offer_reopen reopen tourIsNotRepeated)
+    add_test(NAME backlog.r8_301.ac03_no_request_on_any_route COMMAND mg_studio_tests test_declined_offer_reopen ordinaryActions)
+    set_tests_properties(backlog.r8_301.ac02_reopen_no_key_prompt_no_tour backlog.r8_301.ac03_no_request_on_any_route PROPERTIES
+        RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3798 (R8-347): the provider window names the served and the pinned model (offscreen, loopback stand-in).
+    add_test(NAME backlog.r8_347.ac02_studio_names_served_and_pinned COMMAND mg_studio_tests test_served_model_text)
+    set_tests_properties(backlog.r8_347.ac02_studio_names_served_and_pinned PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3799 (R8-350): the send report in the provider window (offscreen, loopback stand-in).
+    add_test(NAME backlog.r8_350.ac04_window COMMAND mg_studio_tests test_send_report_window)
+    set_tests_properties(backlog.r8_350.ac04_window PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1330 (CAP-0044): the uncached-equivalent counter, its allowance and the batch part of the provider window.
+    foreach(_mg1330 IN ITEMS "ac02_an_uncached_equivalent_booked_counte|counter" "ac03_uncached_equivalent_allowance_is_a_d|allowance"
+                             "ac01_batch_offer_control|batchOfferControl")
+        string(REPLACE "|" ";" _mg1330 "${_mg1330}")
+        list(GET _mg1330 0 _name)
+        list(GET _mg1330 1 _slot)
+        add_test(NAME backlog.cap_0044.${_name} COMMAND mg_studio_tests test_uncached_counter ${_slot})
+        set_tests_properties(backlog.cap_0044.${_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-2107: the Region Lock panel and `studio lock add|remove --kind region` give the same lock state (offscreen).
     add_test(NAME backlog.cap_0492c.ac01_region_lock_panel_cli_golden COMMAND mg_studio_tests test_region_lock_cli_golden)
     set_tests_properties(backlog.cap_0492c.ac01_region_lock_panel_cli_golden PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2255 AC-1: every version of a 1,005-version branch is listed after reopening, and a restore appends one (offscreen).
+    add_test(NAME backlog.cap_0614.ac01_show_revision_across_reopen COMMAND mg_studio_tests test_history_reopen everyVersionAfterReopen)
+    set_tests_properties(backlog.cap_0614.ac01_show_revision_across_reopen PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1397: apply a diagnostic's fix in the studio MGL editor, then Undo (offscreen).
     add_test(NAME gui.mgl_editor.apply_fix_and_undo COMMAND mg_studio_tests test_mgl_editor applyFixAndUndo)
@@ -655,6 +721,10 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-1604: the Studio asks before it opens a damaged MIDI file (offscreen).
     add_test(NAME backlog.mg_1604.studio_asks_before_opening_damaged_file COMMAND mg_studio_tests test_import_damaged asksBeforeOpening refusesWithoutNotes)
     set_tests_properties(backlog.mg_1604.studio_asks_before_opening_damaged_file PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2995: the parts and roles of a MIDI file are shown before it opens, and the person may name the lead (offscreen).
+    add_test(NAME gui.import_preview_lead COMMAND mg_studio_tests test_import_preview)
+    set_tests_properties(gui.import_preview_lead PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1602: sections and chords are estimated only when the box in "Develop an idea" is ticked (offscreen).
     add_test(NAME backlog.mg_1602.studio_estimates_on_request COMMAND mg_studio_tests test_import_estimate estimatesOnlyWhenTicked)
@@ -1012,9 +1082,30 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME gui.critique.finding_audition_before_after COMMAND mg_studio_tests test_finding_audition beforeAfterAtLocation)
     set_tests_properties(gui.critique.finding_audition_before_after PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3794: the panel docked in the studio window, and kept on the song the studio shows (one ctest per acceptance slot).
+    foreach(_fa "gui.critique.finding_audition_docked;docked" "gui.critique.finding_audition_refreshes_on_revision;refreshesOnRevision")
+        list(GET _fa 0 _fa_name)
+        list(GET _fa 1 _fa_slot)
+        add_test(NAME ${_fa_name} COMMAND mg_studio_tests test_finding_audition ${_fa_slot})
+        set_tests_properties(${_fa_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-2582: steering of a regeneration, and one session for contextual edits.
+    foreach(_ctx "backlog.r8_309.ac01;steering" "backlog.r8_309.ac02;oneSelectionEditsSession")
+        list(GET _ctx 0 _ctx_name)
+        list(GET _ctx 1 _ctx_slot)
+        add_test(NAME ${_ctx_name} COMMAND mg_studio_tests test_context_ai_actions ${_ctx_slot})
+        set_tests_properties(${_ctx_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     if(TEST test_finding_audition)  # the glob's whole-program test drives the same transport
         set_tests_properties(test_finding_audition PROPERTIES RESOURCE_LOCK qt-offscreen)
     endif()
+    # MG-3050: the merge window names the parts that need another look. MG-3038: the inspector shows the album's id.
+    add_test(NAME gui.merge.stale_parts_shown COMMAND mg_studio_tests test_studio_merge stalePartsShown)
+    add_test(NAME gui.album.inspector_album_id COMMAND mg_studio_tests test_context_inspector albumIdShown)
+    set_tests_properties(gui.merge.stale_parts_shown gui.album.inspector_album_id PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1385 section values in the Compare metrics panel: one ctest for the acceptance slot.
     add_test(NAME gui.compare_metrics.section_trajectory_unmeasured COMMAND mg_studio_tests test_compare_metrics_panel sectionTrajectoryUnmeasured)
     set_tests_properties(gui.compare_metrics.section_trajectory_unmeasured PROPERTIES TIMEOUT 300 ENVIRONMENT

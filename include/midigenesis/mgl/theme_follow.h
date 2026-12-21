@@ -3,6 +3,9 @@
 // One implementation shared by the compiler, the validator (preview) and the plan lint: the theme/harmony-loop fit
 // predicate, the strong-beat definition and the FOLLOW HARMONY realization of a tiled theme. Part of mg_core: no Qt,
 // no I/O, deterministic.
+#include <cstddef>
+#include <optional>
+#include <string>
 #include <vector>
 
 #include "midigenesis/core/score.h"
@@ -34,6 +37,23 @@ bool followsHarmony(const TrackStmt& t);
 // chord stay. Results are folded by octaves into 0..127. Starts, durations, velocities and motif ids are kept.
 void followHarmony(std::vector<Note>& notes, const std::vector<ChordEvent>& chords, const MusicalTimeline& tl, const KeySignature& key,
                    FollowMode mode);
+
+// The length of a theme and of the harmony loop of the section that plays it, in whole notes. Empty when the section has
+// no harmony. One answer for themeLoopDiagnostics and for the repeat rule below.
+struct ThemeLoop {
+    Rational theme, loop;
+    bool fits = true;  // themeFitsLoop
+};
+std::optional<ThemeLoop> themeLoopOf(const Document& doc, const ArrangementSection& sec, const std::string& theme, const std::vector<MotifNote>& notes,
+                                     const MusicalTimeline& tl);
+
+// MG-2796 (sound rules 2): a pitched theme without FOLLOW HARMONY that does not fit the harmony loop meets other chords in
+// each repeat. The notes from index `repeatsFrom` on (the second and later statements) are snapped like FOLLOW HARMONY;
+// the first statement stays as written. Returns the indices of the notes whose pitch changed.
+bool repeatsLoopBlindly(const Document& doc, const TrackStmt& track, const ArrangementTrack& arranged, const ArrangementSection& sec,
+                        const std::string& theme, const std::vector<MotifNote>& notes, const MusicalTimeline& tl);
+std::vector<std::size_t> repeatsFollowHarmony(std::vector<Note>& notes, std::size_t repeatsFrom, const std::vector<ChordEvent>& chords,
+                                              const MusicalTimeline& tl, const KeySignature& key);
 
 // MG-3760: the tonic move of a modulation for one note: the key of the chord span in force at `tick` (the last span that starts at or
 // before it); 0 when that span has no key, an unreadable key or the song tonic. d = (span tonic - song tonic) mod 12, then d > 6 -> d - 12

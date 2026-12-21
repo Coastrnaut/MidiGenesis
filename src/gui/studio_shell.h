@@ -66,6 +66,8 @@ class TrackManagerPanel;
 class AuxWindow;
 class ExpressionLaneWidget;
 class CompareDock;
+class AbAuditionController;
+class FindingAuditionPanel;
 class AiConnectionFlow;
 class StudioAiConnection;
 class StartScreenDialog;
@@ -197,6 +199,7 @@ public:
     // Follow-ups of the MG-552..557 journeys.
     // View > Compare candidates: the Compare dock (MG-497..506 panels; A/B through the single transport).
     CompareDock* compareDock() const;
+    FindingAuditionPanel* findingAudition() const;  // MG-3794
     void showCompare();
     // File > New song... (MG-448): the quick-start wizard on this window's document when no song is open; null (with a
     // status message) when a song is open.
@@ -300,6 +303,8 @@ private:
     QPointer<FocusRecovery> focusRecovery_;       // MG-1076
     QPointer<ContextInspectorPanel> inspector_;   // MG-398 (the dock may be destroyed before the shell)
     QPointer<RoleViewsHost> roleViews_;           // MG-481 Roles dock
+    AbAuditionController* findingAb_ = nullptr;    // MG-3794
+    QPointer<FindingAuditionPanel> findingAudition_;
     QPointer<CompareDock> compare_;                // journey follow-up: Compare dock
     QPointer<AiSongFlow> aiFlow_;                  // MG-592 AI song creation flow
     std::unique_ptr<QSettings> wizardSettings_;    // MG-448 wizard draft settings (alive while a wizard is open)

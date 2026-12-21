@@ -32,6 +32,7 @@
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/ai/response_isolation.h"
+#include "midigenesis/ai/send_report.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/qt/claude.h"
 #include "midigenesis/qt/claude_cli.h"
@@ -218,6 +219,7 @@ public:
     RetryOwner retryOwner() const { return retryOwner_; }
 
 private:
+    mg::ai::StructuredRequest withCaching(const mg::ai::StructuredRequest& req) const;  // MG-1330
     mg::ws::PersistentBudgetProvider* persistentBudget_ = nullptr;  // MG-494
     RetryOwner retryOwner_ = RetryOwner::Pipeline;
     std::atomic<bool> cancelSeen_{false};  // MG-832
@@ -253,6 +255,8 @@ private:
     ChainOutcomeObserver outcome_;  // MG-590; called on the sending thread
     mg::ai::ProviderKind kind_ = mg::ai::ProviderKind::Offline;
     bool mock_ = false;
+    mg::ai::PrivacyFilteredProvider* privacy_ = nullptr;
+    std::shared_ptr<mg::ai::SendReport> sendReport_;  // MG-3799: the factory's report
 };
 
 class ProviderFactory {
@@ -270,6 +274,8 @@ public:
     // and a request refused by an outer layer is not. A record that cannot be written stops the send
     // (identity.write_failed). Empty (the default): no layer.
     void setCallIdentityLog(std::shared_ptr<mg::ai::CallIdentityLog> log);
+    // MG-3799: what every chain of this factory did, per route. Filled after each send.
+    const mg::ai::SendReport& sendReport() const { return *sendReport_; }
     // Codes: factory.adapter_config, factory.cli_entry, factory.cli_options (MG-1208), factory.consent_incomplete, factory.consent_missing, factory.accounts_local,
     // factory.adapter_null, budget.invalid_limits, isolation.invalid_limits (MG-489), factory.persistent_budget (MG-485:
     // a binding without a port; factory.persistent_audit for an MG-490 audit binding without a port). No I/O; nothing is sent.
@@ -280,6 +286,7 @@ private:
     AdapterBuilder builder_;
     std::function<void(const ChainRecord&)> observer_;
     ChainOutcomeObserver outcomeObserver_;
+    std::shared_ptr<mg::ai::SendReport> sendReport_ = std::make_shared<mg::ai::SendReport>();  // MG-3799
     std::shared_ptr<mg::ai::CallIdentityLog> identityLog_;  // MG-1228
 };
 

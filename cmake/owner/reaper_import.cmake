@@ -229,6 +229,7 @@ set(ENV{MG_REAPER_DONE} "${done}")
 set(started "${out_abs}/lua-started.txt")
 file(REMOVE "${started}")
 set(ENV{MG_REAPER_STARTED} "${started}")
+set(ENV{MG_REAPER_RUN} "${RUN_ID}")  # MG-1156: empty unless the sandbox names its run; the script puts it into each report
 if(DEFINED RENDER)
     set(ENV{MG_REAPER_RENDER} "${RENDER}")
 else()
@@ -253,6 +254,8 @@ if((NOT DEFINED CFGFILE OR CFGFILE STREQUAL "") AND DEFINED TEMPLATE_CONFIG AND 
 endif()
 if(DEFINED CFGFILE AND NOT CFGFILE STREQUAL "")
     get_filename_component(cfg_abs "${CFGFILE}" ABSOLUTE)
+    get_filename_component(cfg_dir "${cfg_abs}" DIRECTORY)
+    set(ENV{MG_REAPER_CONFIG_DIR} "${cfg_dir}")
     set(cfg_args -cfgfile "${cfg_abs}" -newinst)  # MG-1156: own instance with the scratch settings, never a running one
 endif()
 execute_process(COMMAND "${REAPER}" ${cfg_args} -nosplash -new "${script}"

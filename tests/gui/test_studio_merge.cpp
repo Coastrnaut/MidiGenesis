@@ -45,6 +45,7 @@ class TestStudioMerge : public QObject {
     Q_OBJECT
 private slots:
     void prepareResolveAndMerge();
+    void stalePartsShown();
     void noAncestorRefused();
 };
 
@@ -88,6 +89,42 @@ void TestStudioMerge::prepareResolveAndMerge() {
     auto meta = svc->revisionMetadata(doc.bridge()->head().revision.id.str()).take();
     QCOMPARE(QString::fromStdString(meta.operation), QStringLiteral("merge"));
     QCOMPARE(meta.mergeParents.size(), std::size_t(1));
+}
+
+// MG-3050: a draft that brings other chords under the bass and the lead of the song: the window names both parts, the bar and "chords".
+void TestStudioMerge::stalePartsShown() {
+    QTemporaryDir dir;
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(dir.filePath("ws")).ok());
+    doc.setComposition(seed(), "seed");
+    auto* svc = doc.workspaceService();
+    for (const char* name : {"chords", "note"}) {
+        QVERIFY(svc->createBranch(name, ws::BranchKind::Alternative, "main", ws::Actor::user()).ok());
+        auto alt = ws::DocumentBridge::attach(*svc, name).take();
+        Composition a = alt.score();
+        if (std::string(name) == "note") {
+            a.tracks[0].notes[1].pitch = 41 - 2;
+        } else {
+            ChordEvent e;
+            e.start = a.timeMap.barToTick(1);
+            e.duration = a.timeMap.ticksPerBar(1);
+            e.root = 9;
+            e.pitchClasses = {9, 0, 4};
+            a.chords.push_back(e);
+        }
+        QVERIFY(alt.edit(a, name).ok());
+    }
+    MergeDialog dlg(&doc, 0);
+    dlg.sourceBox()->setCurrentText("note");
+    QVERIFY(dlg.prepare());
+    QVERIFY2(!dlg.statusText().contains("Look at these parts"), qPrintable(dlg.statusText()));
+    dlg.sourceBox()->setCurrentText("chords");
+    dlg.scopeBox()->setCurrentIndex(2);  // bars 1-8: chords come with a bar range only
+    const std::size_t before = versions(doc);
+    QVERIFY(dlg.prepare());
+    QVERIFY2(dlg.statusText().contains("Look at these parts again: Bass, bar 2 (chords); Lead, bar 2 (chords)."), qPrintable(dlg.statusText()));
+    QCOMPARE(versions(doc), before);
+    QVERIFY2(dlg.mergeNow(), qPrintable(dlg.statusText()));  // a warning, not a refusal
 }
 
 void TestStudioMerge::noAncestorRefused() {

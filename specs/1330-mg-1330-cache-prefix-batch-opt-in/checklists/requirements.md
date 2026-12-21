@@ -35,4 +35,4 @@
 - Refusal codes, test names and the settings' labels are product-facing names, kept on purpose.
 - "Feature meets measurable outcomes" was judged as: each success criterion names the test and scenarios that decide it.
   Whether the code meets them is decided by those tests, not here.
-- Scope: three things are named as not included (live route, restart, studio task); the opt-in has no control yet.
+- Scope: two things are named as not included (live route, continuing after a restart); the studio control is in (FR-022).

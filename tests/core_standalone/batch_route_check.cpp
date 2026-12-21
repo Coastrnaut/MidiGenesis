@@ -1,14 +1,14 @@
-// MG-1330 (CAP-0044) Qt-free check backlog.cap_0044.ac01_cache_prompt_prefix_offer_batch_rout: the batch route is taken
-// only with the person's opt-in, recorded consent and a passed cap check (spent totals plus the preflight estimate
-// against every non-zero limit); each missing condition refuses with its own code, a cost cap without a known cost
-// refuses instead of being skipped, and the cache-prefix option is recorded in the request hash only when set. Planted
-// inputs only: nothing is sent.
+// MG-1330 (CAP-0044) Qt-free check backlog.cap_0044.ac01_cache_prompt_prefix_offer_batch_rout: a batch is offered and sent
+// only with the person's opt-in, recorded consent and a passed check of every limit; one accepted offer leads to at most
+// one submission; results are matched by name and booked. Mock and replay routes only: nothing can be sent.
 #include "mg_test_main.h"
 
+#include <cmath>
 #include <cstdio>
 #include <string>
 
 #include "midigenesis/ai/audit.h"
+#include "batch_send_cases.h"
 #include "midigenesis/ai/batch_route.h"
 
 namespace {
@@ -40,6 +40,7 @@ BatchRouteInput ready() {
     in.estimate.cost.known = true;
     in.estimate.cost.amount = 0.05;
     in.estimate.cost.currency = "USD";
+    in.uncachedAdds = in.estimate.cost;
     return in;
 }
 
@@ -49,6 +50,201 @@ void expectRefused(const BatchRouteInput& in, const char* code, const std::strin
     check(d.code == code, what + ": code " + d.code);
     check(d.message.find("nothing was sent") != std::string::npos, what + ": says nothing was sent");
     if (!dim.empty()) check(d.message.find(dim) != std::string::npos, what + ": names " + dim);
+}
+
+namespace batch = mg::test::batch;
+
+// A sender with its mock route, conditions and saved records in one place.
+struct Bench {
+    batch::MockRoute route;
+    BatchConditions now = batch::ready();
+    BudgetLedger ledger;
+    std::vector<BatchRecord> saved;
+    bool saveWorks = true;
+    int submissionsAtFirstSave = -1;
+    BatchSender sender{route,
+                       [this](const std::string&) {
+                           auto c = now;
+                           c.spent = ledger.totals();
+                           return c;
+                       },
+                       batch::prices(), PrivacyPolicy{},
+                       [this](const BatchRecord& r) -> mg::Status {
+                           if (!saveWorks) return mg::Status::fail("disk", "full");
+                           if (saved.empty()) submissionsAtFirstSave = route.submissions;
+                           saved.push_back(r);
+                           return mg::okStatus();
+                       },
+                       ledger};
+    std::vector<BatchItem> items{batch::item("a", "Write bar 1."), batch::item("b", "Write bar 2."), batch::item("c", "Write bar 3.")};
+
+    int accepted() {
+        const auto o = sender.offer(items);
+        sender.accept(o.id);
+        return o.id;
+    }
+};
+
+void offers() {
+    // 1-4: each missing condition, for the three requests together.
+    Bench b;
+    b.now.optedIn = false;
+    check(b.sender.offer(b.items).code == kBatchNotOptedInCode, "US2-1 offer without opt-in");
+    b.now = batch::ready();
+    b.now.consentRecorded = false;
+    check(b.sender.offer(b.items).code == kBatchConsentMissingCode, "US2-2 offer without consent");
+    b.now = batch::ready();
+    b.now.limits.maxRequests = 2;
+    const auto over = b.sender.offer(b.items);
+    check(over.code == kBatchOverCapCode && over.message.find("requests") != std::string::npos, "US2-3 three requests over a limit of two");
+    b.now = batch::ready();
+    b.now.limits.maxOutputTokens = 299;
+    check(b.sender.offer(b.items).code == kBatchOverCapCode, "US2-3 the outputs are added up");
+    b.now = batch::ready();
+    auto unpriced = b.items;
+    for (auto& i : unpriced) i.request.model = "no-price";
+    check(b.sender.offer(unpriced).code == kBatchCapUncheckedCode, "US2-4 cost limit and unknown cost");
+    // The offer states its amounts.
+    const auto o = b.sender.offer(b.items);
+    check(o.allowed && o.checked.requests == 3 && o.checked.estimate.outputTokens == 300, "offer amounts");
+    const std::string text = o.text();
+    for (const char* part : {"3 requests", "at most", "as if nothing were cached", "allowance", "24 hours"})
+        check(text.find(part) != std::string::npos, std::string("offer states: ") + part);
+    // Not one batch.
+    check(b.sender.offer({}).code == kBatchInvalidCode, "empty batch");
+    check(b.sender.offer(std::vector<BatchItem>(101, b.items[0])).code == kBatchInvalidCode, "101 requests");
+    auto bad = b.items;
+    bad[1].name = "a";
+    check(b.sender.offer(bad).code == kBatchInvalidCode, "repeated name");
+    bad = b.items;
+    bad[1].name = "";
+    check(b.sender.offer(bad).code == kBatchInvalidCode, "empty name");
+    bad = b.items;
+    bad[1].request.model = "other";
+    check(b.sender.offer(bad).code == kBatchInvalidCode, "mixed models");
+    check(b.route.submissions == 0, "no offer contacts the route");
+}
+
+void sends() {
+    {  // 5: one submission, filtered, after the record was saved.
+        Bench b;
+        b.items[0].request.turns[0].text = "Write bar 1. Contact me at planted@example.com";
+        const auto r = b.sender.send(b.accepted(), b.items);
+        check(r.ok && b.route.submissions == 1 && b.route.received.size() == 3, "US2-5 one submission with every request");
+        check(b.route.received.size() == 3 && b.route.received[2].name == "c", "US2-5 names kept");
+        check(!b.route.received.empty() && b.route.received[0].request.turns[0].text.find("planted@example.com") == std::string::npos,
+              "US2-5 personal data removed");
+        check(b.submissionsAtFirstSave == 0, "US2-5 saved before the submission");
+        check(b.saved.size() == 2 && b.saved[0].state == BatchState::Saved && b.saved[1].state == BatchState::Submitted, "US2-5 record states");
+        check(!b.saved.empty() && b.saved[0].toJson().dump().find("Write bar") == std::string::npos, "US2-5 the record holds no text");
+    }
+    {  // 6: not accepted, changed.
+        Bench b;
+        const auto o = b.sender.offer(b.items);
+        check(b.sender.send(o.id, b.items).code == kBatchNotAcceptedCode, "US2-6 nobody accepted");
+        check(!b.sender.accept(99) && b.sender.send(99, b.items).code == kBatchNotAcceptedCode, "US2-6 unknown offer");
+        b.sender.accept(o.id);
+        auto changed = b.items;
+        changed[2].request.turns[0].text = "Write bar 4.";
+        check(b.sender.send(o.id, changed).code == kBatchOfferChangedCode, "US2-6 changed request");
+        changed = b.items;
+        changed.pop_back();
+        check(b.sender.send(o.id, changed).code == kBatchOfferChangedCode, "US2-6 fewer requests");
+        check(b.route.submissions == 0, "US2-6 route untouched");
+    }
+    {  // 7: conditions change between the offer and the send.
+        Bench b;
+        const int id = b.accepted();
+        b.now.consentRecorded = false;
+        check(b.sender.send(id, b.items).code == kBatchConsentMissingCode, "US2-7 consent withdrawn");
+        b.now = batch::ready();
+        b.now.optedIn = false;
+        check(b.sender.send(id, b.items).code == kBatchNotOptedInCode, "US2-7 opt-in withdrawn");
+        b.now = batch::ready();
+        b.now.limits.maxRequests = 2;
+        check(b.sender.send(id, b.items).code == kBatchOverCapCode, "US2-7 limit reached");
+        check(b.route.submissions == 0, "US2-7 route untouched");
+    }
+    {  // 8: the record cannot be saved.
+        Bench b;
+        const int id = b.accepted();
+        b.saveWorks = false;
+        check(b.sender.send(id, b.items).code == kBatchNotSavedCode && b.route.submissions == 0, "US2-8 not saved, not sent");
+    }
+    {  // 9: unknown outcome, and any second use of an offer.
+        Bench b;
+        b.route.reply = {BatchSubmitReply::Outcome::Unknown, "", "connection lost"};
+        const int id = b.accepted();
+        check(b.sender.send(id, b.items).code == kBatchUncertainCode, "US2-9 unknown outcome reported");
+        check(b.sender.send(id, b.items).code == kBatchUncertainCode && b.route.submissions == 1, "US2-9 never resent");
+        check(b.ledger.totals().requestsSent == 3 && b.ledger.totals().outputTokens == 300, "US2-9 booked at the worst case");
+        Bench used;
+        const int again = used.accepted();
+        check(used.sender.send(again, used.items).ok, "first use");
+        check(used.sender.send(again, used.items).code == kBatchOfferUsedCode && used.route.submissions == 1, "one submission per offer");
+        Bench refused;
+        refused.route.reply = {BatchSubmitReply::Outcome::Refused, "", "no"};
+        const int no = refused.accepted();
+        check(refused.sender.send(no, refused.items).code == kBatchRefusedCode && refused.ledger.attempts().empty(), "a refused batch costs nothing");
+    }
+    {  // A submitted batch counts in later checks until it is booked.
+        Bench b;
+        b.now.limits.maxRequests = 5;
+        check(b.sender.send(b.accepted(), b.items).ok, "first batch");
+        check(b.sender.offer(b.items).code == kBatchOverCapCode, "FR-021 open batch counted");
+    }
+}
+
+void collects() {
+    {  // 10: any order, one failed, one missing.
+        Bench b;
+        check(b.sender.send(b.accepted(), b.items).ok, "sent");
+        check(b.sender.collect("batch-1").pending && b.ledger.attempts().empty(), "still working: nothing booked");
+        StructuredResponse failed;
+        failed.failure = makeFailure(FailureKind::ServerError, "http.500", "error", 500);
+        b.route.answer = {true, true, {{"b", failed}, {"a", batch::answer("bar one")}}, ""};
+        const auto c = b.sender.collect("batch-1");
+        check(c.ok && c.items.size() == 3, "US2-10 collected");
+        if (c.items.size() == 3) {
+            check(c.items[0].name == "a" && c.items[0].response.ok && c.items[0].response.text == "bar one", "US2-10 a");
+            check(!c.items[1].response.ok && !c.items[1].missing, "US2-10 b failed");
+            check(c.items[2].missing, "US2-10 c missing");
+        }
+        const auto& at = b.ledger.attempts();
+        check(at.size() == 3 && at[0].usageReported && at[0].chargedInput == 40 && at[1].chargedInput == 0 && at[2].chargedOutput == 100,
+              "FR-015 reported, not billed, worst case");
+        check(b.saved.back().state == BatchState::Finished && b.sender.collect("batch-1").code == kBatchUnknownCode, "closed after collecting");
+    }
+    for (const char* extra : {"zzz", "a"}) {  // 11: unknown or repeated name.
+        Bench b;
+        check(b.sender.send(b.accepted(), b.items).ok, "sent");
+        b.route.answer = {true, true, {{"a", batch::answer("one")}, {extra, batch::answer("two")}}, ""};
+        const auto c = b.sender.collect("batch-1");
+        check(!c.ok && c.code == kBatchResultsMismatchCode && c.items.empty() && b.ledger.attempts().empty(), std::string("US2-11 ") + extra);
+    }
+    {  // Cancelled: nothing resent, what is missing is booked at the worst case.
+        Bench b;
+        check(b.sender.send(b.accepted(), b.items).ok, "sent");
+        const auto c = b.sender.cancel("batch-1");
+        check(b.route.cancels == 1 && b.route.submissions == 1 && c.items.size() == 3 && b.ledger.totals().outputTokens == 300, "cancelled batch");
+        check(b.saved.back().state == BatchState::Cancelled, "cancelled state");
+    }
+    {  // Replay: recorded answers come back to their own requests; an untrusted reply is denied.
+        const std::vector<BatchItem> items{batch::item("x", "One."), batch::item("y", "Two."), batch::item("z", "Three.")};
+        batch::ReplayRoute replay;
+        replay.recorded[batchFingerprint(items[0].request)] = batch::answer("first");
+        replay.recorded[batchFingerprint(items[1].request)] = batch::answer(std::string(300 * 1024, 'x'));
+        BudgetLedger ledger;
+        BatchSender sender(replay, [](const std::string&) { return batch::ready(); }, batch::prices(), PrivacyPolicy{},
+                           [](const BatchRecord&) { return mg::okStatus(); }, ledger);
+        const auto o = sender.offer(items);
+        sender.accept(o.id);
+        check(sender.send(o.id, items).ok, "replay sent");
+        const auto c = sender.collect("replay-1");
+        check(c.ok && c.items.size() == 3 && c.items[0].response.text == "first" && c.items[2].missing, "replayed answers");
+        check(c.items.size() == 3 && !c.items[1].response.ok && c.items[1].response.text.empty(), "FR-014 oversized reply denied");
+        check(ledger.attempts().size() == 3 && ledger.attempts()[1].usageReported, "a denied reply is still booked");
+    }
 }
 }  // namespace
 
@@ -92,6 +288,16 @@ MG_TEST_MAIN(batch_route_check) {
     in.estimate.cost.known = false;
     d = decideBatchRoute(in);
     check(d.allowed && d.capChecked, "unlimited limits");
+    // The allowance: the counter plus this batch against the cost limit; requests that could not be counted refuse.
+    in = ready();
+    in.uncachedBooked.amount = 0.96;
+    expectRefused(in, kBatchOverAllowanceCode, "allowance");
+    in = ready();
+    in.uncachedBooked.notCounted = 1;
+    expectRefused(in, kBatchCapUncheckedCode, "uncounted request");
+    offers();
+    sends();
+    collects();
     // The cache-prefix option is hashed only when set.
     StructuredRequest r;
     r.model = "m";

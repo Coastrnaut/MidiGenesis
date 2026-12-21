@@ -10,6 +10,7 @@
 #include <cstdio>
 #include <tuple>
 #include <map>
+#include <numeric>
 #include <optional>
 #include <set>
 
@@ -31,6 +32,7 @@
 #include "midigenesis/mgl/semantic.h"
 #include "midigenesis/mgl/theme_follow.h"
 #include "midigenesis/mgl/timeline.h"
+#include "midigenesis/midi/tuning_table.h"
 #include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/theory/theory.h"
 
@@ -243,6 +245,35 @@ void reportUnrealized(const Document& doc, std::vector<Diagnostic>& ds) {
         note(ds, code, "GENRE " + *doc.genre + " is recorded with the song and changes no note", "/genre", tokenSpan(doc, "/genre", doc.loc));
     if (doc.style)  // MG-1959
         note(ds, code, "STYLE " + *doc.style + " is recorded with the song and changes no note", "/style", tokenSpan(doc, "/style", doc.loc));
+}
+
+// MG-1424: keeps the shifts of the plan's tuning with the song; compositionToSmf plays them. False when a MIDI file has too few channels.
+bool recordTuning(const Document& doc, Composition& c, std::vector<Diagnostic>& ds) {
+    const SourceLocation at = tokenSpan(doc, "/tuning", doc.loc);
+    const auto scale = theory::findScale(doc.scale ? *doc.scale : doc.key ? doc.key->mode : KeySignature{}.scale);
+    const int tonic = doc.key ? theory::pitchClassFromName(doc.key->tonic).value() : KeySignature{}.tonic;
+    std::vector<int> steps = scale->intervals;
+    if (doc.tuning->cents.size() != steps.size()) {  // one value for each semitone
+        steps.resize(12);
+        std::iota(steps.begin(), steps.end(), 0);
+    }
+    c.metadata[midi::kTuningMetadata] = midi::tuningText(midi::tuningFromTable(doc.tuning->name, doc.tuning->cents, steps, tonic));
+    if (const int needed = midi::tunedChannelsNeeded(c); needed > midi::kMelodicChannels) {
+        error(ds, "mgl.compile.tuning_channels", "TUNING " + doc.tuning->name + " needs " + std::to_string(needed) + " melodic channels, but a MIDI file has " +
+              std::to_string(midi::kMelodicChannels), "/tuning", at, "use fewer melodic tracks, or fewer different notes at the same time");
+        return false;
+    }
+    int between = 0;
+    for (const Track& t : c.tracks)
+        if (t.channel != kPercussionChannel)
+            for (const Note& n : t.notes) between += std::find(steps.begin(), steps.end(), ((n.pitch - tonic) % 12 + 12) % 12) == steps.end();
+    if (between > 0) {
+        note(ds, "mgl.compile.tuning_between", std::to_string(between) + " note(s) lie between two degrees of TUNING " + doc.tuning->name + " and are placed in proportion between them",
+             "/tuning", at, "give 12 values, one for each semitone, to place them yourself");
+        ds.back().severity = Severity::Warning;
+    }
+    note(ds, "mgl.compile.tuning_export_only", "TUNING " + doc.tuning->name + " is played by the exported MIDI, on a synthesizer that follows pitch bend; the built-in sound plays the usual semitones", "/tuning", at);
+    return true;
 }
 
 // Research mismatch item 10 (C08): the song key map from the realized harmony. Walking the chord spans in time order,
@@ -578,6 +609,8 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
     ctx.timeMap = c.timeMap;
     ctx.key = c.key;
     ctx.chords = c.chords;
+    ctx.arpMajorThird = options.soundRules < 2;  // MG-3487
+    bool newSoundRules = false;                   // MG-3487: a rule of sound rules 2 was at work
     std::vector<Cell> cells;
     std::vector<bool> hasMaterial(doc.tracks.size(), false);
     const std::vector<CadencePoint> cadences = cadencePoints(doc, harm.spans);  // research mismatch item 14
@@ -721,6 +754,14 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
                                                       run.fallback->stage});  // MG-2605
             } else if (familyPick || options.engineFamily == gen::EngineFamily::Declared) {
                 ++out.familyCounts.ownEngine;
+            }
+            // MG-3487: name each arpeggio cell that plays the minor third of the key where no chord sounds.
+            if (auto wrote = reg.info(out1.origin); wrote.ok() && wrote.value().category == "arpeggio" && gen::arpFallbackThird(ctx) == 3 &&
+                std::any_of(run.notes.begin(), run.notes.end(), [&](const Note& n) { return ctx.chordAt(n.start) == nullptr; })) {
+                newSoundRules = true;
+                note(ds, "mgl.compile.sound_rules",
+                     "track " + at.name + " in section " + sec.name + ": no chord sounds under part of the arpeggio, so it plays the minor third of the key (sound rules 1 played the major third)",
+                     tpath, ts.loc, "add a HARMONY to choose the chords, or compile with --sound-rules 1 for the earlier notes");
             }
             for (Note n : run.notes) {
                 if (n.start < s0 || n.start >= s1) { ++clipped; continue; }
@@ -868,6 +909,8 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
             Tick upbeatTicks = 0;
             for (std::size_t i = 0; i < upbeat; ++i) upbeatTicks += items[i].second;
             const bool upbeatFirst = sec.startBar == 1 && tl.pickupTicks() >= upbeatTicks;
+            std::size_t repeatsFrom = 0;                                  // MG-2796: the first note of the second statement
+            std::vector<std::pair<std::size_t, std::size_t>> statements;  // MG-2796: (motif occurrence, notes in this cell so far)
             for (Tick pos = upbeatFirst ? s0 - upbeatTicks : s0, statement = 0; pos < s1; ++statement) {
                 int folded = 0;
                 const std::vector<ThemeItem> developed =
@@ -917,13 +960,31 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
                 if (from > 0) operation += ", without the first upbeat";
                 if (meterBars && regrouped != played) operation += ", its bars fitted to the metre of the section";  // MG-1400
                 if (placed < static_cast<std::size_t>(whole)) operation += ", cut at the section end";
-                if (placed > 0)
+                if (placed > 0) {
+                    statements.emplace_back(out.motifOccurrences.size(), out1.notes.size());
                     out.motifOccurrences.push_back({theme, at.name, sec.name, c.timeMap.tickToBar(statementStart).bar + 1, static_cast<int>(statement) + 1, operation, placed});
+                }
+                if (statement == 0) repeatsFrom = out1.notes.size();
             }
             // MG-3760: KEY_CHANGE FOLLOW (default) moves the authored notes by the tonic move of a modulation; KEEP leaves them as written.
             if (doc.key && ts.keyChange.value_or("follow") != "keep") followKeyChanges(out1.notes, harm.spans, c.key.tonic);
             // MG-620: FOLLOW HARMONY bends the tiled theme to the sounding chords (snap strong beats or transpose per chord).
             if (followsHarmony(ts)) followHarmony(out1.notes, c.chords, tl, c.key, ts.follow->mode.value_or(FollowMode::Snap));
+            // MG-2796: the repeats of a theme that does not fit the harmony loop follow the chords; the first statement stays as written.
+            if (options.soundRules >= 2 && repeatsLoopBlindly(doc, ts, at, sec, theme, *material, tl))
+                if (const auto changed = repeatsFollowHarmony(out1.notes, repeatsFrom, c.chords, tl, c.key); !changed.empty()) {
+                    newSoundRules = true;
+                    std::size_t begin = 0;
+                    for (const auto& [occurrence, end] : statements) {
+                        if (std::any_of(changed.begin(), changed.end(), [&](std::size_t i) { return i >= begin && i < end; }))
+                            out.motifOccurrences[occurrence].operation += ", repeats fitted to the harmony";
+                        begin = end;
+                    }
+                    note(ds, "mgl.compile.sound_rules",
+                         "track " + at.name + " in section " + sec.name + ": theme " + theme + " does not fit the harmony loop, so " +
+                             std::to_string(changed.size()) + " strong-beat note(s) of its repeats moved to the chords (sound rules 1 repeated it unchanged)",
+                         tpath, ts.loc, "make the theme as long as the harmony loop to keep every repeat as written, or compile with --sound-rules 1");
+                }
         } else {
             continue;
         }
@@ -1213,11 +1274,13 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
     if (doc.genre) c.metadata["mgl.genre"] = *doc.genre;  // MG-1396: `analyze` compares it with the brief
     if (doc.style) c.metadata["mgl.style"] = *doc.style;  // MG-1959: `mgl validate --brief` compares it with the brief
     c.metadata["mgl.seed"] = std::to_string(options.seed);
+    if (doc.tuning && !recordTuning(doc, c, ds)) return fail();  // MG-1424
     if (base)  // MG-3558: the region locks stay with the song
         if (const auto locks = base->metadata.find(kRegionLocksKey); locks != base->metadata.end()) c.metadata[kRegionLocksKey] = locks->second;
     // MG-1539 / MG-760: the compile switches that change the notes are stored with the song (only when not the
     // default, so every existing song keeps its bytes), so a later replay of the stored plan gives the same notes.
     if (options.followChords) c.metadata["mgl.follow_chords"] = "on";
+    if (newSoundRules) c.metadata[kSoundRulesMetadata] = "2";  // MG-3487
     if (options.songTheme) c.metadata["mgl.theme_stream"] = "song";  // MG-1474
     if (voicingHeard) c.metadata[kVoicingMetadataKey] = "heard";  // MG-1518
     else c.metadata.erase(kVoicingMetadataKey);

@@ -5,6 +5,11 @@
 // anything is stored, Create stores candidates that wait in the approval inbox while main stays unchanged, and the
 // provider route without a provider is unavailable with the offline engine offered. A scripted mock seam (labelled mock)
 // is the only provider used. Automated offscreen checks only.
+// MG-2582: slot steering (backlog.r8_309.ac01): density, register and contour reach their goal over five seeds on a 4-bar
+// melody, are stored with the request and the variant job, shown to the person in the provider payload, refused with
+// Revise, and leave a request without choices as it was. Slot oneSelectionEditsSession (backlog.r8_309.ac02): five
+// contextual actions beside a full-song session are five tasks of one session, the Create page keeps the full-song
+// session, each candidate is decided on its own, and a paused edits session is not worked in.
 #include "mg_test_main.h"
 #include <QAction>
 #include <QContextMenuEvent>
@@ -13,16 +18,23 @@
 #include <QPushButton>
 #include <QComboBox>
 #include <QSpinBox>
+#include <QDockWidget>
+#include <QTabWidget>
+#include <QTemporaryDir>
 #include <QToolBar>
 #include <QtTest>
 
 #include "../core_standalone/session_mode_fixture.h"
 #include "context_action_dialog.h"
+#include "composer_tabs.h"
 #include "context_ai_actions.h"
 #include "document.h"
 #include "editors.h"
+#include "mainwindow.h"
+#include "session_controls_bar.h"
 #include "midigenesis/orchestration/approval_inbox.h"
 #include "midigenesis/orchestration/parallel_roles.h"
+#include "midigenesis/orchestration/variant_jobs.h"
 #include "midigenesis/timeline/selection.h"
 #include "pianoroll_raster.h"
 #include "timeline_view.h"
@@ -47,6 +59,52 @@ Composition song() {
     n.pitch = 60;
     keys.notes.push_back(n);
     c.tracks.push_back(keys);
+    return c;
+}
+
+// Four bars of quarter notes up and down in C major over C, F, G and C, with a locked last note, and a drum track.
+Composition tune() {
+    Composition c;
+    c.title = "Tune";
+    Track lead;
+    lead.id = c.allocateId();
+    lead.name = "Lead";
+    lead.role = TrackRole::Lead;
+    int i = 0;
+    for (int pitch : {60, 64, 67, 72, 69, 67, 65, 64, 62, 65, 67, 71, 72, 67, 64, 60}) {
+        Note n;
+        n.id = c.allocateId();
+        n.start = 480 * i++;
+        n.duration = 420;
+        n.pitch = pitch;
+        lead.notes.push_back(n);
+    }
+    lead.notes.back().locked = true;
+    Track drums;
+    drums.id = c.allocateId();
+    drums.name = "Drums";
+    drums.role = TrackRole::Drums;
+    drums.channel = 9;
+    for (i = 0; i < 8; ++i) {
+        Note n;
+        n.id = c.allocateId();
+        n.start = 960 * i;
+        n.duration = 120;
+        n.pitch = i % 2 ? 38 : 36;
+        drums.notes.push_back(n);
+    }
+    c.tracks = {lead, drums};
+    const char* names[] = {"C", "F", "G", "C"};
+    const std::vector<int> tones[] = {{0, 4, 7}, {5, 9, 0}, {7, 11, 2}, {0, 4, 7}};
+    for (int bar = 0; bar < 4; ++bar) {
+        ChordEvent e;
+        e.start = 1920 * bar;
+        e.duration = 1920;
+        e.symbol = names[bar];
+        e.pitchClasses = tones[bar];
+        e.root = tones[bar].front();
+        c.chords.push_back(e);
+    }
     return c;
 }
 
@@ -137,6 +195,7 @@ private slots:
         QVERIFY(regenSel);
         QVERIFY(!regenSel->isEnabled());
         QVERIFY(regenSel->text().contains(QStringLiteral("select notes first")));
+        QVERIFY(m->toolTipsVisible() && regenSel->toolTip().contains(QStringLiteral("select notes first")));  // MG-2582 AC-3
         for (const char* n : {"aiActionVarySelection", "aiActionReviseSelection", "aiActionRegenerateSection", "aiActionVarySection",
                               "aiActionReviseSection", "aiActionRegenerateTrack", "aiActionVaryTrack", "aiActionReviseTrack"})
             QVERIFY2(item(m, n), n);
@@ -220,6 +279,199 @@ private slots:
         QVERIFY(!item(acts.lastMenu(), "aiActionRegenerateSelection")->isEnabled());
         QVERIFY(item(acts.lastMenu(), "aiActionRegenerateSelection")->text().contains(QStringLiteral("read-only")));
         store.setReadOnly(false);
+    }
+
+    void steering() {
+        using edit::Steering;
+        using D = edit::SteerDensity;
+        using R = edit::SteerRegister;
+        using C = edit::SteerContour;
+        ws::MemoryWorkspaceStore store;
+        ws::IdGenerator ids;
+        auto svc = ws::WorkspaceService::create(store, "steer", ids).take();
+        auto person = ws::DocumentBridge::attach(svc).take();
+        QVERIFY(person.edit(tune(), "seed").ok());
+        const Composition stored = svc.snapshot("main").value().envelope.score;
+        const std::string head = svc.snapshot("main").value().revision.id.str();
+        SessionService sessions(store, ids);
+        ContextActionService actions(svc, sessions, ids);
+        EditorContext all;
+        all.fromBar = 1;
+        all.toBar = 4;
+        all.tracks = {stored.tracks[0].id};
+        const auto request = [&](const Steering& s, std::uint64_t seed) {
+            ContextActionRequest r = contextActionRequest(all, ContextActionKind::Regenerate, ContextTargetKind::Section, seed);
+            r.steering = s;
+            return r;
+        };
+
+        // Every choice, five seeds each.
+        const Steering choices[] = {{D::Sparser, R::Free, C::Free}, {D::Same, R::Free, C::Free},   {D::Denser, R::Free, C::Free}, {D::Free, R::Lower, C::Free},
+                                    {D::Free, R::Same, C::Free},    {D::Free, R::Higher, C::Free}, {D::Free, R::Free, C::Rising}, {D::Free, R::Free, C::Falling},
+                                    {D::Free, R::Free, C::Arch},    {D::Denser, R::Free, C::Same}};
+        for (const auto& s : choices)
+            for (std::uint64_t seed = 1; seed <= 5; ++seed) {
+                auto p = actions.preview("main", request(s, seed), false);
+                QVERIFY2(p.ok(), p.ok() ? "" : p.error().message.c_str());
+                const auto& a = p.value().alternatives.front();
+                QCOMPARE(a.outcome, std::string("change"));
+                QCOMPARE(a.steered.size(), std::size_t(1));
+                const auto& got = a.steered.front();
+                QVERIFY2(got.reached() && got.onsetsBefore == 15, (s.text() + ", seed " + std::to_string(seed) + ": " + got.text).c_str());
+                QVERIFY2(p.value().text().find("Asked for: " + s.text()) != std::string::npos && p.value().text().find(got.text) != std::string::npos, p.value().text().c_str());
+            }
+        qInfo().noquote() << "[LOGICAL]" << QString::fromStdString(actions.preview("main", request(choices[9], 1), false).value().text());
+
+        // Moved notes are chord or scale tones (C major), in the region, and the locked note is untouched.
+        Composition risen = stored;
+        edit::RegenSpec spec;
+        spec.tracks = {stored.tracks[0].id};
+        spec.endBar = 4;
+        spec.steering = {D::Denser, R::Higher, C::Rising};
+        QVERIFY(edit::regenerateRegion(risen, spec).ok());
+        const Note lock = stored.tracks[0].notes.back();
+        QVERIFY(std::find(risen.tracks[0].notes.begin(), risen.tracks[0].notes.end(), lock) != risen.tracks[0].notes.end());
+        for (const auto& n : risen.tracks[0].notes) {
+            QVERIFY(n.start >= 0 && n.end() <= 4 * 1920);
+            QVERIFY(theory::inScale(n.pitch, 0, theory::findScale("major").value()));
+        }
+        QCOMPARE(risen.tracks[1], stored.tracks[1]);
+
+        // Drums: density works, the other two are named as not applicable.
+        auto drums = request({D::Denser, R::Higher, C::Arch}, 1);
+        drums.context.tracks = {stored.tracks[1].id};
+        auto beat = actions.preview("main", drums, false);
+        QVERIFY(beat.ok());
+        const auto& hit = beat.value().alternatives.front().steered.front();
+        QVERIFY2(hit.onsetsAfter > hit.onsetsBefore && hit.text.find("do not apply to drums") != std::string::npos, hit.text.c_str());
+
+        // No choice: no trace in the record, and the same result as the plain engine.
+        const auto plain = request({}, 3);
+        QVERIFY(contextRequestToJson(plain).dump().find("steering") == std::string::npos);
+        auto p = actions.preview("main", plain, false);
+        QVERIFY(p.ok() && p.value().alternatives.front().steered.empty());
+        QVERIFY(p.value().text().find("Asked for") == std::string::npos);
+        auto steered = actions.preview("main", request(choices[2], 3), false);
+        QVERIFY(steered.value().digest != p.value().digest);
+
+        // Refused with Revise; shown in the payload of the provider route.
+        auto revise = contextActionRequest(all, ContextActionKind::Revise, ContextTargetKind::Section, 1);
+        revise.steering = choices[0];
+        QCOMPARE(actions.preview("main", revise, false).error().code, std::string("ctx.steering"));
+        auto remote = request(choices[9], 1);
+        remote.route = ContextRoute::Provider;
+        remote.providerProfile = "pp_0011223344556677";
+        remote.text = "busier";
+        auto sent = actions.preview("main", remote, true);
+        QVERIFY(sent.ok());
+        const auto payload = Json::parse(sent.value().payload);
+        QCOMPARE(payload.value()["steering"]["density"].asString(), std::string("denser"));
+        QCOMPARE(payload.value()["steering"]["contour"].asString(), std::string("same"));
+
+        // In the dialog, then stored with the job: a continued job uses the same choices.
+        ContextActionDialog dialog(svc, "main", request({}, 1), {});
+        auto* density = dialog.findChild<QComboBox*>("contextActionDensity");
+        auto* contour = dialog.findChild<QComboBox*>("contextActionContour");
+        QVERIFY(density && contour && dialog.findChild<QComboBox*>("contextActionRegister"));
+        density->setCurrentIndex(3);
+        contour->setCurrentIndex(1);
+        QCOMPARE(dialog.request().steering, choices[9]);
+        QVERIFY(dialog.previewText().contains("Asked for: denser, same contour"));
+        QVERIFY(dialog.createCandidates());
+        const auto view = actions.list().value().back();
+        VariantJobService jobs(svc, sessions, ids);
+        const auto job = jobs.list(view.task).value().front();
+        QCOMPARE(job.spec.steering, choices[9]);
+        QCOMPARE(job.stored(), 1);
+        QCOMPARE(svc.snapshot("main").value().revision.id.str(), head);
+        QCOMPARE(toJson(svc.snapshot("main").value().envelope.score).dump(), toJson(stored).dump());
+        ContextActionDialog edits(svc, "main", contextActionRequest(all, ContextActionKind::Revise, ContextTargetKind::Section, 1), {});
+        QVERIFY(!edits.findChild<QComboBox*>("contextActionDensity")->isEnabled());
+    }
+
+    void oneSelectionEditsSession() {
+        QTemporaryDir d;
+        MainWindow::Options o;
+        o.settingsFile = d.filePath("settings.ini");
+        o.journalPath = d.filePath("recovery.mgj");
+        o.libraryPath = d.filePath("library.sqlite");
+        o.extensionDir = d.filePath("extensions");
+        o.autosaveMs = 0;
+        o.audioDevice = false;
+        o.shell = QStringLiteral("studio2");
+        o.workspaceDir = d.filePath("edits.mgworkspace");
+        MainWindow w(o);
+        w.show();
+        w.document()->setComposition(mgtest::modeSong(), QStringLiteral("seed"));
+        QString why;
+        QVERIFY2(w.document()->flushAutosave(&why), qPrintable(why));
+        ws::WorkspaceService& svc = *w.document()->workspaceService();
+        SessionService sessions(svc.store());
+        const auto full = mgtest::createModeSession(sessions, ws::SessionMode::Guided, "main");
+        QVERIFY(full.ok());
+        const std::string head = svc.snapshot("main").value().revision.id.str();
+        const std::string before = toJson(svc.snapshot("main").value().envelope.score).dump();
+
+        ContextActionService actions(svc, sessions);
+        const auto act = [&](int bar) {
+            EditorContext c;
+            c.fromBar = c.toBar = bar;
+            auto r = contextActionRequest(c, ContextActionKind::Revise, ContextTargetKind::Section, 1);
+            auto p = actions.preview("main", r, false);
+            return p.ok() ? actions.create("main", r, p.value().digest, TaskActor::user()) : Result<ContextActionView>(p.error());
+        };
+        std::vector<ContextActionView> made;
+        for (int bar = 1; bar <= 5; ++bar) {
+            auto v = act(bar);
+            QVERIFY2(v.ok() && v.value().state == ContextActionState::Stored, v.ok() ? v.value().stateText().c_str() : v.error().message.c_str());
+            made.push_back(v.value());
+        }
+        QCOMPARE(sessions.list().value().size(), std::size_t(2));
+        const auto edits = sessions.load(made.front().session).value();
+        QVERIFY(edits.record.id != full.value());
+        QCOMPARE(edits.brief, std::string(kSelectionEditsBrief));
+        QCOMPARE(edits.tasks.size(), std::size_t(5));
+        for (std::size_t i = 0; i < made.size(); ++i) {
+            QCOMPARE(made[i].session.str(), edits.record.id.str());
+            QCOMPARE(made[i].task.str(), edits.tasks[i].record.id.str());
+            QVERIFY(edits.tasks[i].state == TaskState::WaitingApproval);
+        }
+        QCOMPARE(inboxPatches(svc, sessions), std::size_t(5));
+
+        // The Create page: its four parts take this session, and the run controls show it.
+        ComposerServices create(svc);
+        QCOMPARE(create.latestOpenSession()->str(), full.value().str());
+        auto* dock = w.findChild<QDockWidget*>("dockComposer");
+        dock->show();
+        auto* tabs = dock->findChild<QTabWidget*>("composerTabs");
+        for (int i = 0; i < tabs->count(); ++i)
+            if (tabs->widget(i)->property("mgTab").toString() == QStringLiteral("run_controls")) tabs->setCurrentIndex(i);
+        QCoreApplication::processEvents();
+        auto* bar = w.findChild<SessionControlsBar*>("sessionControlsBar");
+        QVERIFY(bar && bar->lastState());
+        QCOMPARE(bar->lastState()->session.str(), full.value().str());
+
+        // One decision concerns one candidate; the song changes only by the person's approval.
+        QCOMPARE(svc.snapshot("main").value().revision.id.str(), head);
+        QCOMPARE(toJson(svc.snapshot("main").value().envelope.score).dump(), before);
+        ApprovalInboxActions decide(svc, sessions);
+        const auto inbox = buildApprovalInbox(svc, sessions).take();
+        const auto second = std::find_if(inbox.items.begin(), inbox.items.end(), [&](const InboxItem& i) { return i.candidate == made[1].candidates.front(); });
+        QVERIFY(second != inbox.items.end());
+        auto decided = decide.decide(*second, DecisionChoice::Approve, TaskActor::user(), "the second edit");
+        QVERIFY2(decided.ok(), decided.ok() ? "" : decided.error().message.c_str());
+        QVERIFY(svc.snapshot("main").value().revision.id.str() != head);
+        const auto after = sessions.load(edits.record.id).value();
+        QVERIFY(after.tasks[1].state == TaskState::Succeeded);
+        for (std::size_t i : {0u, 2u, 3u, 4u}) QVERIFY(after.tasks[i].state == TaskState::WaitingApproval);
+
+        // A paused edits session is not worked in: the next action starts a new one.
+        QVERIFY(sessions.pause(edits.record.id, TaskActor::user()).ok());
+        auto next = act(7);
+        QVERIFY(next.ok());
+        QVERIFY(next.value().session.str() != edits.record.id.str());
+        QCOMPARE(sessions.load(edits.record.id).value().tasks.size(), std::size_t(5));
+        QCOMPARE(create.latestOpenSession()->str(), full.value().str());
     }
 
     void noWorkspace() {

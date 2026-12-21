@@ -66,6 +66,9 @@ struct Track {
     // Serialized as "source" only when set, so songs without one keep their bytes. Port is 0-based, channel 0..15.
     int sourcePort = -1;
     int sourceChannel = -1;
+    // MG-2177: 0-based SMF track index the part was imported from; -1 when not imported. Saved as "source_track" only
+    // when set, so songs made otherwise keep their bytes. Plain data after import: edits keep it as is.
+    int sourceTrack = -1;
     void sortEvents();
     bool operator==(const Track&) const = default;
 };

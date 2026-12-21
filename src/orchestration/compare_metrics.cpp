@@ -8,6 +8,7 @@
 #include <set>
 #include <utility>
 
+#include "midigenesis/ai/model_names.h"
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/analysis/calibration.h"
 #include "midigenesis/analysis/localization.h"
@@ -97,6 +98,7 @@ Json MetricComparison::toJson() const {
         o["role"] = Json(c.role);
         o["providerProfile"] = Json(c.providerProfile);
         o["model"] = Json(c.model);
+        if (!c.servedModel.empty()) o["servedModel"] = Json(c.servedModel);  // MG-3798
         o["mock"] = Json(c.mock);
         o["revision"] = Json(c.revision);
         o["versionHash"] = Json(c.versionHash);
@@ -157,7 +159,7 @@ std::string MetricComparison::text() const {
         const auto& c = columns[i];
         if (i) t += "; ";
         t += c.label + (i == 0 ? " (reference)" : "") + " = version " + c.revision + " (hash " + c.versionHash.substr(0, 12) + ")";
-        if (!c.base) t += ", role " + c.role + ", " + (c.mock ? "scripted test result" : c.providerProfile + " " + c.model);
+        if (!c.base) t += ", role " + c.role + ", " + (c.mock ? "scripted test result" : c.providerProfile + " " + ai::modelNamesText(c.servedModel, c.model));
     }
     t += "\nMetric registry " + metricSchema + " (" + std::to_string(registeredMetrics) + " metrics); target ranges: " +
          (style.empty() ? std::string("registry neutral ranges (no style)") : "style " + style + " (" + styleSource + ")") + ".";
@@ -227,6 +229,7 @@ Result<MetricComparison> compareCandidateMetrics(ws::WorkspaceService& song, con
         c.info.role = l.record.provenance.role;
         c.info.providerProfile = l.record.provenance.providerProfile;
         c.info.model = l.record.provenance.model;
+        c.info.servedModel = l.record.provenance.servedModel;
         c.info.mock = l.record.provenance.mock;
         c.info.revision = l.record.candidateRevision.str();
         c.info.versionHash = l.record.candidateHash;

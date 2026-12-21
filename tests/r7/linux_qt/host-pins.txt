@@ -26,3 +26,7 @@ mgl-grammar-ebnf windows 1cd88fbf4c1cdec9c85d7f5b70dab774298c9abd9fa7066f25130f9
 # bump); both grammar forms are pinned anew; the earlier lines stay as records.
 mgl-grammar-json windows 0c79b2e6058075fcbad70510a2b011f4d42b73ce097f359faaa2ed95d629a22e midigenesis mgl grammar --json
 mgl-grammar-ebnf windows ba98ee3ae4d75bd2c64a6f07a4b451a9bb0ffa023c01a9c795f743b5d59b7632 midigenesis mgl grammar
+# MG-1424 grammar revision 7 (TUNING; snapshot mgl-1.r7.grammar.json in the MGL grammar versions manifests): both grammar
+# forms are pinned anew; the earlier lines stay as records.
+mgl-grammar-json windows 019882a171768e5613094a313329f623967f05b83e908d3520e5dd2bff8f0611 midigenesis mgl grammar --json
+mgl-grammar-ebnf windows b7e7dfc861dff9d73435e347ebb3eda4147e98b290825eb47c2611ee60ce70b3 midigenesis mgl grammar

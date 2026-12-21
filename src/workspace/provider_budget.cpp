@@ -499,7 +499,7 @@ ReservationRequest PersistentBudgetProvider::reservationFor(const mg::ai::Struct
     r.model = model.size() <= 128 ? model : model.substr(0, 128);
     r.inputTokens = worst.inputTokens;
     r.outputTokens = worst.outputTokens;
-    r.costMicros = costToMicros(estimateCost(worst, prices_, model), true);
+    r.costMicros = costToMicros(preflightEstimate(req, prices_, model).cost, true);
     return r;
 }
 

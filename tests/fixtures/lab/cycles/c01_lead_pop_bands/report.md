@@ -19,6 +19,8 @@ Warning: `pitch.range_semitones` uses a whole-piece band (calibrated:pop_rock, s
 
 Warning: `interval.leap_ratio` uses a whole-piece band (calibrated:pop_rock, scope=whole_piece) on single-role material (lead); the band was measured on whole pieces, not on one lead track.
 
+Warning: the band 0.7633 .. 0.9433 of `pitch.range_semitones` does not separate the candidates: all 63 with a known value get the score 0.0000, so this target has no influence on the order.
+
 ## Batch
 
 | Strategies | Combinations | Evaluated | Not evaluated (budget) | Valid | Refused | Invalid | Unstable |

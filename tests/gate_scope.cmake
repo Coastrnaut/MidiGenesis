@@ -80,12 +80,13 @@ set(MG_GATE_FULL_TESTS
     oracle.theory_parity oracle.stats_bootstrap_mc oracle.stats_methods_contract oracle.study_statistics
     oracle.validity_statistics oracle.rng_reference
     cli.r8_explicit_inputs cli.r6_studio_catalog_sufficiency cli.r6_compose_rounds_run cli.r7_plan_set
-    cli.r6_studio_analyze_seams_block cli.r7_theory_fixtures_generate ne6.reserve_last_2u)
+    cli.r6_studio_analyze_seams_block cli.r7_theory_fixtures_generate ne6.reserve_last_2u
+    core.archive_container_zip64_large)
 
 # --- gate: governance.* and docs.* product guards (exact names; every other governance/docs name is refused) ---
 set(MG_GATE_GOVERNANCE
     accessibility_claims accessibility_claims_negative accessibility_review accessibility_review_negative
-    frozen_files frozen_files_selftest interface_index interface_index_selftest architecture architecture_negative cli_auth cli_auth_selftest
+    frozen_files frozen_files_selftest interface_index interface_index_selftest architecture architecture_indirect architecture_negative hashed_files_lf cli_auth cli_auth_selftest
     edit_paths edit_paths_negative generated_staleness_labels handoff handoff_negative ia_catalogue
     ia_catalogue_negative keyboard_journey keyboard_journey_negative msvc_flags_guard
     offline_probe_negative offline_probe_selftest oracle_independence owner_scripts

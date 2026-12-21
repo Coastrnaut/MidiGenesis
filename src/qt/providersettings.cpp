@@ -23,6 +23,8 @@ constexpr const char* kLimitTokens = "providers/limits/maxOutputTokens";
 constexpr const char* kLimitTimeout = "providers/limits/timeoutSeconds";
 constexpr const char* kLimitRequests = "providers/limits/maxRequestsPerSession";
 constexpr const char* kClaudeStream = "providers/claude/stream";
+constexpr const char* kClaudeCache = "providers/claude/cachePrompts";  // MG-1330
+constexpr const char* kClaudeBatch = "providers/claude/batchOptIn";    // MG-1330
 constexpr const char* kClaudeEffort = "providers/claude/effort";  // MG-588
 constexpr const char* kClaudePinned = "providers/claude/pinnedModel";  // fix 2026-12-03: empty = newest Opus
 // MG-178 local model settings
@@ -75,7 +77,7 @@ QString claudeBase(const ProviderSettings& p) {
 bool secretKeyName(const QString& key) {
     // Known schema keys are never secrets by name (e.g. maxOutputTokens); their values are still checked.
     for (const char* known : {kVersionKey, kKindKey, kClaudeModel, kClaudeEndpoint, kClaudeWorkspace, kLocalModel, kLocalEndpoint,
-                              kLimitTokens, kLimitTimeout, kLimitRequests, kClaudeStream, kLocalContext, kLocalTimeout, kLocalTools,
+                              kLimitTokens, kLimitTimeout, kLimitRequests, kClaudeStream, kClaudeCache, kClaudeBatch, kLocalContext, kLocalTimeout, kLocalTools,
                               kLocalStructured, kClaudeKeyFile, kClaudeAccount, kLoopbackConsent, kClaudePinned})
         if (key == QLatin1String(known)) return false;
     const QString leaf = key.section('/', -1).toLower();
@@ -148,6 +150,8 @@ ProviderSettings loadProviderSettings(QSettings& s) {
     p.limits.timeoutSeconds = intOr(s, kLimitTimeout, def.timeoutSeconds, 1, 600);
     p.limits.maxRequestsPerSession = intOr(s, kLimitRequests, def.maxRequestsPerSession, 0, 10000);
     p.streaming = s.value(kClaudeStream).toString() == "true";
+    p.cachePrompts = s.value(kClaudeCache).toString() == "true";  // MG-1330: anything else is off
+    p.batchOptIn = s.value(kClaudeBatch).toString() == "true";
     if (auto e = validateEffort(s.value(kClaudeEffort).toString()); e.ok()) p.claudeEffort = e.value();  // MG-588: invalid -> empty
     p.claudePinnedModel = modelOrEmpty(s.value(kClaudePinned));  // invalid -> no pin
     LocalModelSettings local;
@@ -177,6 +181,8 @@ void saveProviderSettings(QSettings& s, const ProviderSettings& p) {
     s.setValue(kLimitTimeout, v.timeoutSeconds);
     s.setValue(kLimitRequests, v.maxRequestsPerSession);
     s.setValue(kClaudeStream, p.streaming ? "true" : "false");
+    s.setValue(kClaudeCache, p.cachePrompts ? "true" : "false");
+    s.setValue(kClaudeBatch, p.batchOptIn ? "true" : "false");
     if (validateEffort(p.claudeEffort).ok()) s.setValue(kClaudeEffort, p.claudeEffort);  // MG-588
     else s.remove(kClaudeEffort);
     if (const QString pin = modelOrEmpty(p.claudePinnedModel); !pin.isEmpty()) s.setValue(kClaudePinned, pin);
@@ -281,6 +287,7 @@ ClaudeConfig claudeConfigFrom(const ProviderSettings& p, const NetworkSettings& 
     c.consent = std::move(consent);
     c.workspaceId = p.workspaceId;
     c.stream = p.streaming;
+    c.cachePrefix = p.cachePrompts;  // MG-1330
     if (validateEffort(p.claudeEffort).ok()) c.effort = p.claudeEffort;  // MG-588: derived or overridden effort; empty = not sent
     return c;
 }

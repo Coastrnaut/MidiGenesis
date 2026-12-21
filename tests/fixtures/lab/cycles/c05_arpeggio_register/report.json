@@ -1,5 +1,21 @@
 {
  "author": "implementing agent (offline, autonomous run); no model was contacted by the lab",
+ "bandWarnings": [
+  {
+   "candidates": 40,
+   "high": 1.0,
+   "low": 0.8,
+   "metric": "harmony.chord_tone_ratio",
+   "score": 1.0
+  },
+  {
+   "candidates": 40,
+   "high": 0.5,
+   "low": 0.1,
+   "metric": "pitch.range_semitones",
+   "score": 1.0
+  }
+ ],
  "bars": 8,
  "brief": "c05_arpeggio_register",
  "budget": 84,
@@ -23,6 +39,9 @@
     17.0
    ],
    "role": "arpeggio",
+   "sameNotesSeeds": [
+    2
+   ],
    "seed": 1,
    "status": "valid",
    "strategy": "arp_converge",
@@ -30,35 +49,7 @@
     1.0,
     0.2833333333333333
    ],
-   "version": 1
-  },
-  {
-   "fingerprint": "fd853d11f16c33d6f5e1eb493f7a21bf195a16244524956d848ea2f3287d384e",
-   "front": 0,
-   "id": "c05_arpeggio_register-001",
-   "insideAll": true,
-   "notes": 128,
-   "objectives": [
-    1.0,
-    1.0
-   ],
-   "params": {
-    "gate": 0.7
-   },
-   "rank": 3,
-   "raw": [
-    null,
-    17.0
-   ],
-   "role": "arpeggio",
-   "seed": 2,
-   "status": "valid",
-   "strategy": "arp_converge",
-   "values": [
-    1.0,
-    0.2833333333333333
-   ],
-   "version": 1
+   "version": 2
   },
   {
    "fingerprint": "4111604c03e43dd8ef39d5d4ad1718ea18f73d7e240f3afd5cec0250a4de8ff7",
@@ -73,12 +64,15 @@
    "params": {
     "gate": 0.20012754302591312
    },
-   "rank": 4,
+   "rank": 3,
    "raw": [
     null,
     17.0
    ],
    "role": "arpeggio",
+   "sameNotesSeeds": [
+    2
+   ],
    "seed": 1,
    "status": "valid",
    "strategy": "arp_converge",
@@ -86,35 +80,7 @@
     1.0,
     0.2833333333333333
    ],
-   "version": 1
-  },
-  {
-   "fingerprint": "4111604c03e43dd8ef39d5d4ad1718ea18f73d7e240f3afd5cec0250a4de8ff7",
-   "front": 0,
-   "id": "c05_arpeggio_register-003",
-   "insideAll": true,
-   "notes": 128,
-   "objectives": [
-    1.0,
-    1.0
-   ],
-   "params": {
-    "gate": 0.20012754302591312
-   },
-   "rank": 5,
-   "raw": [
-    null,
-    17.0
-   ],
-   "role": "arpeggio",
-   "seed": 2,
-   "status": "valid",
-   "strategy": "arp_converge",
-   "values": [
-    1.0,
-    0.2833333333333333
-   ],
-   "version": 1
+   "version": 2
   },
   {
    "fingerprint": "271f741831f36ac789d513caf03c8df0ff4d3fa65f3dbc23119da7b93e1f9db3",
@@ -129,12 +95,15 @@
    "params": {
     "gate": 0.6078001878789874
    },
-   "rank": 6,
+   "rank": 4,
    "raw": [
     null,
     17.0
    ],
    "role": "arpeggio",
+   "sameNotesSeeds": [
+    2
+   ],
    "seed": 1,
    "status": "valid",
    "strategy": "arp_converge",
@@ -142,12 +111,12 @@
     1.0,
     0.2833333333333333
    ],
-   "version": 1
+   "version": 2
   },
   {
-   "fingerprint": "271f741831f36ac789d513caf03c8df0ff4d3fa65f3dbc23119da7b93e1f9db3",
+   "fingerprint": "6c48e0d973c11f199331db09863b07dd86b1a57d33d181f473e321f558f8829e",
    "front": 0,
-   "id": "c05_arpeggio_register-005",
+   "id": "c05_arpeggio_register-006",
    "insideAll": true,
    "notes": 128,
    "objectives": [
@@ -155,7 +124,69 @@
     1.0
    ],
    "params": {
-    "gate": 0.6078001878789874
+    "gate": 0.7
+   },
+   "rank": 5,
+   "raw": [
+    null,
+    17.0
+   ],
+   "role": "arpeggio",
+   "sameNotesSeeds": [
+    2
+   ],
+   "seed": 1,
+   "status": "valid",
+   "strategy": "arp_diverge",
+   "values": [
+    1.0,
+    0.2833333333333333
+   ],
+   "version": 2
+  },
+  {
+   "fingerprint": "b69a7bda417c103dcbdb573244ee8a897f5f12c5af65f451f87c8877a44c9153",
+   "front": 0,
+   "id": "c05_arpeggio_register-008",
+   "insideAll": true,
+   "notes": 128,
+   "objectives": [
+    1.0,
+    1.0
+   ],
+   "params": {
+    "gate": 0.15416481690544903
+   },
+   "rank": 6,
+   "raw": [
+    null,
+    17.0
+   ],
+   "role": "arpeggio",
+   "sameNotesSeeds": [
+    2
+   ],
+   "seed": 1,
+   "status": "valid",
+   "strategy": "arp_diverge",
+   "values": [
+    1.0,
+    0.2833333333333333
+   ],
+   "version": 2
+  },
+  {
+   "fingerprint": "85516cfb9fe336b67565531539788d2c4af10fdd2f0d0b36061fda1e767f015a",
+   "front": 0,
+   "id": "c05_arpeggio_register-010",
+   "insideAll": true,
+   "notes": 128,
+   "objectives": [
+    1.0,
+    1.0
+   ],
+   "params": {
+    "gate": 0.3925467376860703
    },
    "rank": 7,
    "raw": [
@@ -163,19 +194,22 @@
     17.0
    ],
    "role": "arpeggio",
-   "seed": 2,
+   "sameNotesSeeds": [
+    2
+   ],
+   "seed": 1,
    "status": "valid",
-   "strategy": "arp_converge",
+   "strategy": "arp_diverge",
    "values": [
     1.0,
     0.2833333333333333
    ],
-   "version": 1
+   "version": 2
   },
   {
-   "fingerprint": "6c48e0d973c11f199331db09863b07dd86b1a57d33d181f473e321f558f8829e",
+   "fingerprint": "43c032d50b96b45d710a72963dd0749c661a057606f1cb5038e3e62bf4d0019c",
    "front": 0,
-   "id": "c05_arpeggio_register-006",
+   "id": "c05_arpeggio_register-012",
    "insideAll": true,
    "notes": 128,
    "objectives": [
@@ -191,19 +225,84 @@
     17.0
    ],
    "role": "arpeggio",
+   "sameNotesSeeds": [
+    2
+   ],
    "seed": 1,
    "status": "valid",
-   "strategy": "arp_diverge",
+   "strategy": "arp_down",
    "values": [
     1.0,
     0.2833333333333333
    ],
-   "version": 1
+   "version": 2
   },
   {
-   "fingerprint": "6c48e0d973c11f199331db09863b07dd86b1a57d33d181f473e321f558f8829e",
+   "fingerprint": "8f42c1ceb6bfe11e98ac87b1cdc80522c391dd24b0f611789e292466e76369ca",
    "front": 0,
-   "id": "c05_arpeggio_register-007",
+   "id": "c05_arpeggio_register-014",
+   "insideAll": true,
+   "notes": 128,
+   "objectives": [
+    1.0,
+    1.0
+   ],
+   "params": {
+    "gate": 0.3778167456348476
+   },
+   "rank": 9,
+   "raw": [
+    null,
+    17.0
+   ],
+   "role": "arpeggio",
+   "sameNotesSeeds": [
+    2
+   ],
+   "seed": 1,
+   "status": "valid",
+   "strategy": "arp_down",
+   "values": [
+    1.0,
+    0.2833333333333333
+   ],
+   "version": 2
+  },
+  {
+   "fingerprint": "c727cddc1abfddbcc3f885074889149d62760f8cfe6ffaa7c29a39285687bc04",
+   "front": 0,
+   "id": "c05_arpeggio_register-016",
+   "insideAll": true,
+   "notes": 128,
+   "objectives": [
+    1.0,
+    1.0
+   ],
+   "params": {
+    "gate": 0.896430339550281
+   },
+   "rank": 10,
+   "raw": [
+    null,
+    17.0
+   ],
+   "role": "arpeggio",
+   "sameNotesSeeds": [
+    2
+   ],
+   "seed": 1,
+   "status": "valid",
+   "strategy": "arp_down",
+   "values": [
+    1.0,
+    0.2833333333333333
+   ],
+   "version": 2
+  },
+  {
+   "fingerprint": "279bcf6a4f17bfd74e1f968e03b1971d5a1fbc7cf7d6e6b4ec25ef103670b17f",
+   "front": 0,
+   "id": "c05_arpeggio_register-018",
    "insideAll": true,
    "notes": 128,
    "objectives": [
@@ -213,81 +312,28 @@
    "params": {
     "gate": 0.7
    },
-   "rank": 9,
-   "raw": [
-    null,
-    17.0
-   ],
-   "role": "arpeggio",
-   "seed": 2,
-   "status": "valid",
-   "strategy": "arp_diverge",
-   "values": [
-    1.0,
-    0.2833333333333333
-   ],
-   "version": 1
-  },
-  {
-   "fingerprint": "b69a7bda417c103dcbdb573244ee8a897f5f12c5af65f451f87c8877a44c9153",
-   "front": 0,
-   "id": "c05_arpeggio_register-008",
-   "insideAll": true,
-   "notes": 128,
-   "objectives": [
-    1.0,
-    1.0
-   ],
-   "params": {
-    "gate": 0.15416481690544903
-   },
-   "rank": 10,
-   "raw": [
-    null,
-    17.0
-   ],
-   "role": "arpeggio",
-   "seed": 1,
-   "status": "valid",
-   "strategy": "arp_diverge",
-   "values": [
-    1.0,
-    0.2833333333333333
-   ],
-   "version": 1
-  },
-  {
-   "fingerprint": "b69a7bda417c103dcbdb573244ee8a897f5f12c5af65f451f87c8877a44c9153",
-   "front": 0,
-   "id": "c05_arpeggio_register-009",
-   "insideAll": true,
-   "notes": 128,
-   "objectives": [
-    1.0,
-    1.0
-   ],
-   "params": {
-    "gate": 0.15416481690544903
-   },
    "rank": 11,
    "raw": [
     null,
     17.0
    ],
    "role": "arpeggio",
-   "seed": 2,
+   "sameNotesSeeds": [
+    2
+   ],
+   "seed": 1,
    "status": "valid",
-   "strategy": "arp_diverge",
+   "strategy": "arp_downup",
    "values": [
     1.0,
     0.2833333333333333
    ],
-   "version": 1
+   "version": 2
   },
   {
-   "fingerprint": "85516cfb9fe336b67565531539788d2c4af10fdd2f0d0b36061fda1e767f015a",
+   "fingerprint": "dbe82b1b79701a8ef259bf2061584fd94d14d3e115c7475bffb1c94a47c578a4",
    "front": 0,
-   "id": "c05_arpeggio_register-010",
+   "id": "c05_arpeggio_register-020",
    "insideAll": true,
    "notes": 128,
    "objectives": [
@@ -295,7 +341,7 @@
     1.0
    ],
    "params": {
-    "gate": 0.3925467376860703
+    "gate": 0.790711100506697
    },
    "rank": 12,
    "raw": [
@@ -303,19 +349,22 @@
     17.0
    ],
    "role": "arpeggio",
+   "sameNotesSeeds": [
+    2
+   ],
    "seed": 1,
    "status": "valid",
-   "strategy": "arp_diverge",
+   "strategy": "arp_downup",
    "values": [
     1.0,
     0.2833333333333333
    ],
-   "version": 1
+   "version": 2
   },
   {
-   "fingerprint": "85516cfb9fe336b67565531539788d2c4af10fdd2f0d0b36061fda1e767f015a",
+   "fingerprint": "19973ae86030faeda07044fe7200e6fbcba650597fbabd5823dde3abd0e2b400",
    "front": 0,
-   "id": "c05_arpeggio_register-011",
+   "id": "c05_arpeggio_register-022",
    "insideAll": true,
    "notes": 128,
    "objectives": [
@@ -323,7 +372,7 @@
     1.0
    ],
    "params": {
-    "gate": 0.3925467376860703
+    "gate": 0.7401040730750535
    },
    "rank": 13,
    "raw": [
@@ -331,19 +380,22 @@
     17.0
    ],
    "role": "arpeggio",
-   "seed": 2,
+   "sameNotesSeeds": [
+    2
+   ],
+   "seed": 1,
    "status": "valid",
-   "strategy": "arp_diverge",
+   "strategy": "arp_downup",
    "values": [
     1.0,
     0.2833333333333333
    ],
-   "version": 1
+   "version": 2
   },
   {
-   "fingerprint": "43c032d50b96b45d710a72963dd0749c661a057606f1cb5038e3e62bf4d0019c",
+   "fingerprint": "f67973347aba97416c314c1bc3261b779d1060de91f69ddc10bf8c02405b3e8b",
    "front": 0,
-   "id": "c05_arpeggio_register-012",
+   "id": "c05_arpeggio_register-024",
    "insideAll": true,
    "notes": 128,
    "objectives": [
@@ -361,17 +413,17 @@
    "role": "arpeggio",
    "seed": 1,
    "status": "valid",
-   "strategy": "arp_down",
+   "strategy": "arp_evolving",
    "values": [
     1.0,
     0.2833333333333333
    ],
-   "version": 1
+   "version": 2
   },
   {
-   "fingerprint": "43c032d50b96b45d710a72963dd0749c661a057606f1cb5038e3e62bf4d0019c",
+   "fingerprint": "068b16780bb93d5e73d8601dcaad23a44d8662d8114157fa617e2520679c84fa",
    "front": 0,
-   "id": "c05_arpeggio_register-013",
+   "id": "c05_arpeggio_register-025",
    "insideAll": true,
    "notes": 128,
    "objectives": [
@@ -389,17 +441,17 @@
    "role": "arpeggio",
    "seed": 2,
    "status": "valid",
-   "strategy": "arp_down",
+   "strategy": "arp_evolving",
    "values": [
     1.0,
     0.2833333333333333
    ],
-   "version": 1
+   "version": 2
   },
   {
-   "fingerprint": "8f42c1ceb6bfe11e98ac87b1cdc80522c391dd24b0f611789e292466e76369ca",
+   "fingerprint": "1bda55c8bde8756a0b4e84498ba602dbcf251a661e82382c435102f9789325ef",
    "front": 0,
-   "id": "c05_arpeggio_register-014",
+   "id": "c05_arpeggio_register-026",
    "insideAll": true,
    "notes": 128,
    "objectives": [
@@ -407,7 +459,7 @@
     1.0
    ],
    "params": {
-    "gate": 0.3778167456348476
+    "gate": 0.8455266851788761
    },
    "rank": 16,
    "raw": [
@@ -417,17 +469,17 @@
    "role": "arpeggio",
    "seed": 1,
    "status": "valid",
-   "strategy": "arp_down",
+   "strategy": "arp_evolving",
    "values": [
     1.0,
     0.2833333333333333
    ],
-   "version": 1
+   "version": 2
   },
   {
-   "fingerprint": "8f42c1ceb6bfe11e98ac87b1cdc80522c391dd24b0f611789e292466e76369ca",
+   "fingerprint": "1f137776feb0c39177daf3be274f57fd7b64bcbfdb8dba93cec1408a2886b182",
    "front": 0,
-   "id": "c05_arpeggio_register-015",
+   "id": "c05_arpeggio_register-027",
    "insideAll": true,
    "notes": 128,
    "objectives": [
@@ -435,7 +487,7 @@
     1.0
    ],
    "params": {
-    "gate": 0.3778167456348476
+    "gate": 0.8455266851788761
    },
    "rank": 17,
    "raw": [
@@ -445,17 +497,17 @@
    "role": "arpeggio",
    "seed": 2,
    "status": "valid",
-   "strategy": "arp_down",
+   "strategy": "arp_evolving",
    "values": [
     1.0,
     0.2833333333333333
    ],
-   "version": 1
+   "version": 2
   },
   {
-   "fingerprint": "c727cddc1abfddbcc3f885074889149d62760f8cfe6ffaa7c29a39285687bc04",
+   "fingerprint": "5a8a63655ee8194275f2e63e432a4c8217c62add404aeed8473574a840058311",
    "front": 0,
-   "id": "c05_arpeggio_register-016",
+   "id": "c05_arpeggio_register-028",
    "insideAll": true,
    "notes": 128,
    "objectives": [
@@ -463,7 +515,7 @@
     1.0
    ],
    "params": {
-    "gate": 0.896430339550281
+    "gate": 0.5185224381297597
    },
    "rank": 18,
    "raw": [
@@ -473,17 +525,17 @@
    "role": "arpeggio",
    "seed": 1,
    "status": "valid",
-   "strategy": "arp_down",
+   "strategy": "arp_evolving",
    "values": [
     1.0,
     0.2833333333333333
    ],
-   "version": 1
+   "version": 2
   },
   {
-   "fingerprint": "c727cddc1abfddbcc3f885074889149d62760f8cfe6ffaa7c29a39285687bc04",
+   "fingerprint": "f3a4f1c2c454fb4f9d90edda600802cc187cb78a833b8c38eade5316838e87f4",
    "front": 0,
-   "id": "c05_arpeggio_register-017",
+   "id": "c05_arpeggio_register-029",
    "insideAll": true,
    "notes": 128,
    "objectives": [
@@ -491,7 +543,7 @@
     1.0
    ],
    "params": {
-    "gate": 0.896430339550281
+    "gate": 0.5185224381297597
    },
    "rank": 19,
    "raw": [
@@ -501,17 +553,17 @@
    "role": "arpeggio",
    "seed": 2,
    "status": "valid",
-   "strategy": "arp_down",
+   "strategy": "arp_evolving",
    "values": [
     1.0,
     0.2833333333333333
    ],
-   "version": 1
+   "version": 2
   },
   {
-   "fingerprint": "279bcf6a4f17bfd74e1f968e03b1971d5a1fbc7cf7d6e6b4ec25ef103670b17f",
+   "fingerprint": "ac8688d1265d6b2fed4b3da51a400e0ae6297daaa26e6ff539ad0c3ad6672b99",
    "front": 0,
-   "id": "c05_arpeggio_register-018",
+   "id": "c05_arpeggio_register-030",
    "insideAll": true,
    "notes": 128,
    "objectives": [
@@ -529,17 +581,17 @@
    "role": "arpeggio",
    "seed": 1,
    "status": "valid",
-   "strategy": "arp_downup",
+   "strategy": "arp_random",
    "values": [
     1.0,
     0.2833333333333333
    ],
-   "version": 1
+   "version": 2
   },
   {
-   "fingerprint": "279bcf6a4f17bfd74e1f968e03b1971d5a1fbc7cf7d6e6b4ec25ef103670b17f",
+   "fingerprint": "ac996146bca6d534f8bd7f3bd8e8e1095fd0ec2bf69ab0c03f539d0bdb0acab9",
    "front": 0,
-   "id": "c05_arpeggio_register-019",
+   "id": "c05_arpeggio_register-031",
    "insideAll": true,
    "notes": 128,
    "objectives": [
@@ -557,17 +609,17 @@
    "role": "arpeggio",
    "seed": 2,
    "status": "valid",
-   "strategy": "arp_downup",
+   "strategy": "arp_random",
    "values": [
     1.0,
     0.2833333333333333
    ],
-   "version": 1
+   "version": 2
   },
   {
-   "fingerprint": "dbe82b1b79701a8ef259bf2061584fd94d14d3e115c7475bffb1c94a47c578a4",
+   "fingerprint": "19d715918fa6dbcd579d5e330624c3913c70817e0f514031a3f8df76bc60a14c",
    "front": 0,
-   "id": "c05_arpeggio_register-020",
+   "id": "c05_arpeggio_register-032",
    "insideAll": true,
    "notes": 128,
    "objectives": [
@@ -575,7 +627,7 @@
     1.0
    ],
    "params": {
-    "gate": 0.790711100506697
+    "gate": 0.4973565258086384
    },
    "rank": 22,
    "raw": [
@@ -585,17 +637,17 @@
    "role": "arpeggio",
    "seed": 1,
    "status": "valid",
-   "strategy": "arp_downup",
+   "strategy": "arp_random",
    "values": [
     1.0,
     0.2833333333333333
    ],
-   "version": 1
+   "version": 2
   },
   {
-   "fingerprint": "dbe82b1b79701a8ef259bf2061584fd94d14d3e115c7475bffb1c94a47c578a4",
+   "fingerprint": "530b8ac3d615ab8cb7f58aac6dab15b8c5a5fe79623a20ae6a57778e89dca52a",
    "front": 0,
-   "id": "c05_arpeggio_register-021",
+   "id": "c05_arpeggio_register-033",
    "insideAll": true,
    "notes": 128,
    "objectives": [
@@ -603,7 +655,7 @@
     1.0
    ],
    "params": {
-    "gate": 0.790711100506697
+    "gate": 0.4973565258086384
    },
    "rank": 23,
    "raw": [
@@ -613,17 +665,17 @@
    "role": "arpeggio",
    "seed": 2,
    "status": "valid",
-   "strategy": "arp_downup",
+   "strategy": "arp_random",
    "values": [
     1.0,
     0.2833333333333333
    ],
-   "version": 1
+   "version": 2
   },
   {
-   "fingerprint": "19973ae86030faeda07044fe7200e6fbcba650597fbabd5823dde3abd0e2b400",
+   "fingerprint": "80092c81f777f34ac53bae201fea4ee2a7343ec916a3c997461e8a71dea5f6c3",
    "front": 0,
-   "id": "c05_arpeggio_register-022",
+   "id": "c05_arpeggio_register-034",
    "insideAll": true,
    "notes": 128,
    "objectives": [
@@ -631,7 +683,7 @@
     1.0
    ],
    "params": {
-    "gate": 0.7401040730750535
+    "gate": 0.6866633973888675
    },
    "rank": 24,
    "raw": [
@@ -641,17 +693,17 @@
    "role": "arpeggio",
    "seed": 1,
    "status": "valid",
-   "strategy": "arp_downup",
+   "strategy": "arp_random",
    "values": [
     1.0,
     0.2833333333333333
    ],
-   "version": 1
+   "version": 2
   },
   {
-   "fingerprint": "19973ae86030faeda07044fe7200e6fbcba650597fbabd5823dde3abd0e2b400",
+   "fingerprint": "d7fcd36d3144f7053dbcae0e77e91caf274ab9242ca27054a7ab1faafefc08ea",
    "front": 0,
-   "id": "c05_arpeggio_register-023",
+   "id": "c05_arpeggio_register-035",
    "insideAll": true,
    "notes": 128,
    "objectives": [
@@ -659,7 +711,7 @@
     1.0
    ],
    "params": {
-    "gate": 0.7401040730750535
+    "gate": 0.6866633973888675
    },
    "rank": 25,
    "raw": [
@@ -669,17 +721,17 @@
    "role": "arpeggio",
    "seed": 2,
    "status": "valid",
-   "strategy": "arp_downup",
+   "strategy": "arp_random",
    "values": [
     1.0,
     0.2833333333333333
    ],
-   "version": 1
+   "version": 2
   },
   {
-   "fingerprint": "f67973347aba97416c314c1bc3261b779d1060de91f69ddc10bf8c02405b3e8b",
+   "fingerprint": "ff48477712bc1208e3292543e0cab060e884b6ce21dce4d50f37c4d374368903",
    "front": 0,
-   "id": "c05_arpeggio_register-024",
+   "id": "c05_arpeggio_register-036",
    "insideAll": true,
    "notes": 128,
    "objectives": [
@@ -695,342 +747,9 @@
     17.0
    ],
    "role": "arpeggio",
-   "seed": 1,
-   "status": "valid",
-   "strategy": "arp_evolving",
-   "values": [
-    1.0,
-    0.2833333333333333
+   "sameNotesSeeds": [
+    2
    ],
-   "version": 1
-  },
-  {
-   "fingerprint": "068b16780bb93d5e73d8601dcaad23a44d8662d8114157fa617e2520679c84fa",
-   "front": 0,
-   "id": "c05_arpeggio_register-025",
-   "insideAll": true,
-   "notes": 128,
-   "objectives": [
-    1.0,
-    1.0
-   ],
-   "params": {
-    "gate": 0.7
-   },
-   "rank": 27,
-   "raw": [
-    null,
-    17.0
-   ],
-   "role": "arpeggio",
-   "seed": 2,
-   "status": "valid",
-   "strategy": "arp_evolving",
-   "values": [
-    1.0,
-    0.2833333333333333
-   ],
-   "version": 1
-  },
-  {
-   "fingerprint": "1bda55c8bde8756a0b4e84498ba602dbcf251a661e82382c435102f9789325ef",
-   "front": 0,
-   "id": "c05_arpeggio_register-026",
-   "insideAll": true,
-   "notes": 128,
-   "objectives": [
-    1.0,
-    1.0
-   ],
-   "params": {
-    "gate": 0.8455266851788761
-   },
-   "rank": 28,
-   "raw": [
-    null,
-    17.0
-   ],
-   "role": "arpeggio",
-   "seed": 1,
-   "status": "valid",
-   "strategy": "arp_evolving",
-   "values": [
-    1.0,
-    0.2833333333333333
-   ],
-   "version": 1
-  },
-  {
-   "fingerprint": "1f137776feb0c39177daf3be274f57fd7b64bcbfdb8dba93cec1408a2886b182",
-   "front": 0,
-   "id": "c05_arpeggio_register-027",
-   "insideAll": true,
-   "notes": 128,
-   "objectives": [
-    1.0,
-    1.0
-   ],
-   "params": {
-    "gate": 0.8455266851788761
-   },
-   "rank": 29,
-   "raw": [
-    null,
-    17.0
-   ],
-   "role": "arpeggio",
-   "seed": 2,
-   "status": "valid",
-   "strategy": "arp_evolving",
-   "values": [
-    1.0,
-    0.2833333333333333
-   ],
-   "version": 1
-  },
-  {
-   "fingerprint": "5a8a63655ee8194275f2e63e432a4c8217c62add404aeed8473574a840058311",
-   "front": 0,
-   "id": "c05_arpeggio_register-028",
-   "insideAll": true,
-   "notes": 128,
-   "objectives": [
-    1.0,
-    1.0
-   ],
-   "params": {
-    "gate": 0.5185224381297597
-   },
-   "rank": 30,
-   "raw": [
-    null,
-    17.0
-   ],
-   "role": "arpeggio",
-   "seed": 1,
-   "status": "valid",
-   "strategy": "arp_evolving",
-   "values": [
-    1.0,
-    0.2833333333333333
-   ],
-   "version": 1
-  },
-  {
-   "fingerprint": "f3a4f1c2c454fb4f9d90edda600802cc187cb78a833b8c38eade5316838e87f4",
-   "front": 0,
-   "id": "c05_arpeggio_register-029",
-   "insideAll": true,
-   "notes": 128,
-   "objectives": [
-    1.0,
-    1.0
-   ],
-   "params": {
-    "gate": 0.5185224381297597
-   },
-   "rank": 31,
-   "raw": [
-    null,
-    17.0
-   ],
-   "role": "arpeggio",
-   "seed": 2,
-   "status": "valid",
-   "strategy": "arp_evolving",
-   "values": [
-    1.0,
-    0.2833333333333333
-   ],
-   "version": 1
-  },
-  {
-   "fingerprint": "ac8688d1265d6b2fed4b3da51a400e0ae6297daaa26e6ff539ad0c3ad6672b99",
-   "front": 0,
-   "id": "c05_arpeggio_register-030",
-   "insideAll": true,
-   "notes": 128,
-   "objectives": [
-    1.0,
-    1.0
-   ],
-   "params": {
-    "gate": 0.7
-   },
-   "rank": 32,
-   "raw": [
-    null,
-    17.0
-   ],
-   "role": "arpeggio",
-   "seed": 1,
-   "status": "valid",
-   "strategy": "arp_random",
-   "values": [
-    1.0,
-    0.2833333333333333
-   ],
-   "version": 1
-  },
-  {
-   "fingerprint": "ac996146bca6d534f8bd7f3bd8e8e1095fd0ec2bf69ab0c03f539d0bdb0acab9",
-   "front": 0,
-   "id": "c05_arpeggio_register-031",
-   "insideAll": true,
-   "notes": 128,
-   "objectives": [
-    1.0,
-    1.0
-   ],
-   "params": {
-    "gate": 0.7
-   },
-   "rank": 33,
-   "raw": [
-    null,
-    17.0
-   ],
-   "role": "arpeggio",
-   "seed": 2,
-   "status": "valid",
-   "strategy": "arp_random",
-   "values": [
-    1.0,
-    0.2833333333333333
-   ],
-   "version": 1
-  },
-  {
-   "fingerprint": "19d715918fa6dbcd579d5e330624c3913c70817e0f514031a3f8df76bc60a14c",
-   "front": 0,
-   "id": "c05_arpeggio_register-032",
-   "insideAll": true,
-   "notes": 128,
-   "objectives": [
-    1.0,
-    1.0
-   ],
-   "params": {
-    "gate": 0.4973565258086384
-   },
-   "rank": 34,
-   "raw": [
-    null,
-    17.0
-   ],
-   "role": "arpeggio",
-   "seed": 1,
-   "status": "valid",
-   "strategy": "arp_random",
-   "values": [
-    1.0,
-    0.2833333333333333
-   ],
-   "version": 1
-  },
-  {
-   "fingerprint": "530b8ac3d615ab8cb7f58aac6dab15b8c5a5fe79623a20ae6a57778e89dca52a",
-   "front": 0,
-   "id": "c05_arpeggio_register-033",
-   "insideAll": true,
-   "notes": 128,
-   "objectives": [
-    1.0,
-    1.0
-   ],
-   "params": {
-    "gate": 0.4973565258086384
-   },
-   "rank": 35,
-   "raw": [
-    null,
-    17.0
-   ],
-   "role": "arpeggio",
-   "seed": 2,
-   "status": "valid",
-   "strategy": "arp_random",
-   "values": [
-    1.0,
-    0.2833333333333333
-   ],
-   "version": 1
-  },
-  {
-   "fingerprint": "80092c81f777f34ac53bae201fea4ee2a7343ec916a3c997461e8a71dea5f6c3",
-   "front": 0,
-   "id": "c05_arpeggio_register-034",
-   "insideAll": true,
-   "notes": 128,
-   "objectives": [
-    1.0,
-    1.0
-   ],
-   "params": {
-    "gate": 0.6866633973888675
-   },
-   "rank": 36,
-   "raw": [
-    null,
-    17.0
-   ],
-   "role": "arpeggio",
-   "seed": 1,
-   "status": "valid",
-   "strategy": "arp_random",
-   "values": [
-    1.0,
-    0.2833333333333333
-   ],
-   "version": 1
-  },
-  {
-   "fingerprint": "d7fcd36d3144f7053dbcae0e77e91caf274ab9242ca27054a7ab1faafefc08ea",
-   "front": 0,
-   "id": "c05_arpeggio_register-035",
-   "insideAll": true,
-   "notes": 128,
-   "objectives": [
-    1.0,
-    1.0
-   ],
-   "params": {
-    "gate": 0.6866633973888675
-   },
-   "rank": 37,
-   "raw": [
-    null,
-    17.0
-   ],
-   "role": "arpeggio",
-   "seed": 2,
-   "status": "valid",
-   "strategy": "arp_random",
-   "values": [
-    1.0,
-    0.2833333333333333
-   ],
-   "version": 1
-  },
-  {
-   "fingerprint": "ff48477712bc1208e3292543e0cab060e884b6ce21dce4d50f37c4d374368903",
-   "front": 0,
-   "id": "c05_arpeggio_register-036",
-   "insideAll": true,
-   "notes": 128,
-   "objectives": [
-    1.0,
-    1.0
-   ],
-   "params": {
-    "gate": 0.7
-   },
-   "rank": 38,
-   "raw": [
-    null,
-    17.0
-   ],
-   "role": "arpeggio",
    "seed": 1,
    "status": "valid",
    "strategy": "arp_up",
@@ -1038,35 +757,7 @@
     1.0,
     0.2833333333333333
    ],
-   "version": 1
-  },
-  {
-   "fingerprint": "ff48477712bc1208e3292543e0cab060e884b6ce21dce4d50f37c4d374368903",
-   "front": 0,
-   "id": "c05_arpeggio_register-037",
-   "insideAll": true,
-   "notes": 128,
-   "objectives": [
-    1.0,
-    1.0
-   ],
-   "params": {
-    "gate": 0.7
-   },
-   "rank": 39,
-   "raw": [
-    null,
-    17.0
-   ],
-   "role": "arpeggio",
-   "seed": 2,
-   "status": "valid",
-   "strategy": "arp_up",
-   "values": [
-    1.0,
-    0.2833333333333333
-   ],
-   "version": 1
+   "version": 2
   },
   {
    "fingerprint": "9b050ccea8859fae621d0376bf75e382e416a51ab9570623bd26f9f0e474945a",
@@ -1081,12 +772,15 @@
    "params": {
     "gate": 0.49692503164561763
    },
-   "rank": 40,
+   "rank": 27,
    "raw": [
     null,
     17.0
    ],
    "role": "arpeggio",
+   "sameNotesSeeds": [
+    2
+   ],
    "seed": 1,
    "status": "valid",
    "strategy": "arp_up",
@@ -1094,35 +788,7 @@
     1.0,
     0.2833333333333333
    ],
-   "version": 1
-  },
-  {
-   "fingerprint": "9b050ccea8859fae621d0376bf75e382e416a51ab9570623bd26f9f0e474945a",
-   "front": 0,
-   "id": "c05_arpeggio_register-039",
-   "insideAll": true,
-   "notes": 128,
-   "objectives": [
-    1.0,
-    1.0
-   ],
-   "params": {
-    "gate": 0.49692503164561763
-   },
-   "rank": 41,
-   "raw": [
-    null,
-    17.0
-   ],
-   "role": "arpeggio",
-   "seed": 2,
-   "status": "valid",
-   "strategy": "arp_up",
-   "values": [
-    1.0,
-    0.2833333333333333
-   ],
-   "version": 1
+   "version": 2
   },
   {
    "fingerprint": "11b51e02b685e2502ff1a676d7bfc0cf8c68c921768f5cdf0e20b046998b1de9",
@@ -1137,12 +803,15 @@
    "params": {
     "gate": 0.7202929161779517
    },
-   "rank": 42,
+   "rank": 28,
    "raw": [
     null,
     17.0
    ],
    "role": "arpeggio",
+   "sameNotesSeeds": [
+    2
+   ],
    "seed": 1,
    "status": "valid",
    "strategy": "arp_up",
@@ -1150,35 +819,7 @@
     1.0,
     0.2833333333333333
    ],
-   "version": 1
-  },
-  {
-   "fingerprint": "11b51e02b685e2502ff1a676d7bfc0cf8c68c921768f5cdf0e20b046998b1de9",
-   "front": 0,
-   "id": "c05_arpeggio_register-041",
-   "insideAll": true,
-   "notes": 128,
-   "objectives": [
-    1.0,
-    1.0
-   ],
-   "params": {
-    "gate": 0.7202929161779517
-   },
-   "rank": 43,
-   "raw": [
-    null,
-    17.0
-   ],
-   "role": "arpeggio",
-   "seed": 2,
-   "status": "valid",
-   "strategy": "arp_up",
-   "values": [
-    1.0,
-    0.2833333333333333
-   ],
-   "version": 1
+   "version": 2
   },
   {
    "fingerprint": "02ff394b058f5d7f92baf1a601b1ac0b7c857858c73863620d907af56a0c5ef8",
@@ -1193,12 +834,15 @@
    "params": {
     "gate": 0.7
    },
-   "rank": 44,
+   "rank": 29,
    "raw": [
     null,
     17.0
    ],
    "role": "arpeggio",
+   "sameNotesSeeds": [
+    2
+   ],
    "seed": 1,
    "status": "valid",
    "strategy": "arp_updown",
@@ -1206,35 +850,7 @@
     1.0,
     0.2833333333333333
    ],
-   "version": 1
-  },
-  {
-   "fingerprint": "02ff394b058f5d7f92baf1a601b1ac0b7c857858c73863620d907af56a0c5ef8",
-   "front": 0,
-   "id": "c05_arpeggio_register-043",
-   "insideAll": true,
-   "notes": 128,
-   "objectives": [
-    1.0,
-    1.0
-   ],
-   "params": {
-    "gate": 0.7
-   },
-   "rank": 45,
-   "raw": [
-    null,
-    17.0
-   ],
-   "role": "arpeggio",
-   "seed": 2,
-   "status": "valid",
-   "strategy": "arp_updown",
-   "values": [
-    1.0,
-    0.2833333333333333
-   ],
-   "version": 1
+   "version": 2
   },
   {
    "fingerprint": "19ec89aee88fdfe0aa44b27437c3fd63fd88f24a18b34852095b5977c2e04559",
@@ -1249,12 +865,15 @@
    "params": {
     "gate": 0.4137187601619885
    },
-   "rank": 46,
+   "rank": 30,
    "raw": [
     null,
     17.0
    ],
    "role": "arpeggio",
+   "sameNotesSeeds": [
+    2
+   ],
    "seed": 1,
    "status": "valid",
    "strategy": "arp_updown",
@@ -1262,35 +881,7 @@
     1.0,
     0.2833333333333333
    ],
-   "version": 1
-  },
-  {
-   "fingerprint": "19ec89aee88fdfe0aa44b27437c3fd63fd88f24a18b34852095b5977c2e04559",
-   "front": 0,
-   "id": "c05_arpeggio_register-045",
-   "insideAll": true,
-   "notes": 128,
-   "objectives": [
-    1.0,
-    1.0
-   ],
-   "params": {
-    "gate": 0.4137187601619885
-   },
-   "rank": 47,
-   "raw": [
-    null,
-    17.0
-   ],
-   "role": "arpeggio",
-   "seed": 2,
-   "status": "valid",
-   "strategy": "arp_updown",
-   "values": [
-    1.0,
-    0.2833333333333333
-   ],
-   "version": 1
+   "version": 2
   },
   {
    "fingerprint": "177088eb95e123a8cd6d12ec7437062a7d76c674cb42c68dfd859adce4c3a644",
@@ -1305,12 +896,15 @@
    "params": {
     "gate": 0.84697412188211
    },
-   "rank": 48,
+   "rank": 31,
    "raw": [
     null,
     17.0
    ],
    "role": "arpeggio",
+   "sameNotesSeeds": [
+    2
+   ],
    "seed": 1,
    "status": "valid",
    "strategy": "arp_updown",
@@ -1318,35 +912,7 @@
     1.0,
     0.2833333333333333
    ],
-   "version": 1
-  },
-  {
-   "fingerprint": "177088eb95e123a8cd6d12ec7437062a7d76c674cb42c68dfd859adce4c3a644",
-   "front": 0,
-   "id": "c05_arpeggio_register-047",
-   "insideAll": true,
-   "notes": 128,
-   "objectives": [
-    1.0,
-    1.0
-   ],
-   "params": {
-    "gate": 0.84697412188211
-   },
-   "rank": 49,
-   "raw": [
-    null,
-    17.0
-   ],
-   "role": "arpeggio",
-   "seed": 2,
-   "status": "valid",
-   "strategy": "arp_updown",
-   "values": [
-    1.0,
-    0.2833333333333333
-   ],
-   "version": 1
+   "version": 2
   },
   {
    "fingerprint": "e61414ac5a1d0ea45a2a130389cc492aa4946d591e85a878739f230e210165f6",
@@ -1359,39 +925,16 @@
     1.0
    ],
    "params": {},
-   "rank": 50,
+   "rank": 32,
    "raw": [
     null,
     19.0
    ],
    "role": "arpeggio",
+   "sameNotesSeeds": [
+    2
+   ],
    "seed": 1,
-   "status": "valid",
-   "strategy": "ax_alternating_inversion",
-   "values": [
-    1.0,
-    0.31666666666666665
-   ],
-   "version": 1
-  },
-  {
-   "fingerprint": "e61414ac5a1d0ea45a2a130389cc492aa4946d591e85a878739f230e210165f6",
-   "front": 0,
-   "id": "c05_arpeggio_register-049",
-   "insideAll": true,
-   "notes": 128,
-   "objectives": [
-    1.0,
-    1.0
-   ],
-   "params": {},
-   "rank": 51,
-   "raw": [
-    null,
-    19.0
-   ],
-   "role": "arpeggio",
-   "seed": 2,
    "status": "valid",
    "strategy": "ax_alternating_inversion",
    "values": [
@@ -1411,7 +954,7 @@
     1.0
    ],
    "params": {},
-   "rank": 52,
+   "rank": 33,
    "raw": [
     null,
     22.0
@@ -1437,7 +980,7 @@
     1.0
    ],
    "params": {},
-   "rank": 53,
+   "rank": 34,
    "raw": [
     null,
     22.0
@@ -1463,39 +1006,16 @@
     1.0
    ],
    "params": {},
-   "rank": 54,
+   "rank": 35,
    "raw": [
     null,
     22.0
    ],
    "role": "arpeggio",
+   "sameNotesSeeds": [
+    2
+   ],
    "seed": 1,
-   "status": "valid",
-   "strategy": "ax_pendulum_skip",
-   "values": [
-    1.0,
-    0.36666666666666664
-   ],
-   "version": 1
-  },
-  {
-   "fingerprint": "5ba8526492ae47dde4e0da3368d28f02cf6c47f8590d859d25d2c6ede30c21b1",
-   "front": 0,
-   "id": "c05_arpeggio_register-053",
-   "insideAll": true,
-   "notes": 128,
-   "objectives": [
-    1.0,
-    1.0
-   ],
-   "params": {},
-   "rank": 55,
-   "raw": [
-    null,
-    22.0
-   ],
-   "role": "arpeggio",
-   "seed": 2,
    "status": "valid",
    "strategy": "ax_pendulum_skip",
    "values": [
@@ -1515,7 +1035,7 @@
     1.0
    ],
    "params": {},
-   "rank": 56,
+   "rank": 36,
    "raw": [
     null,
     22.0
@@ -1541,7 +1061,7 @@
     1.0
    ],
    "params": {},
-   "rank": 57,
+   "rank": 37,
    "raw": [
     null,
     22.0
@@ -1567,7 +1087,7 @@
     1.0
    ],
    "params": {},
-   "rank": 58,
+   "rank": 38,
    "raw": [
     null,
     22.0
@@ -1593,7 +1113,7 @@
     1.0
    ],
    "params": {},
-   "rank": 59,
+   "rank": 39,
    "raw": [
     null,
     22.0
@@ -1619,7 +1139,7 @@
     1.0
    ],
    "params": {},
-   "rank": 60,
+   "rank": 40,
    "raw": [
     null,
     22.0
@@ -1664,14 +1184,15 @@
  "context": "catalog fixture context: D minor, 128 BPM, 4/4, i-VI-III-VII; one track of the candidate's role",
  "counts": {
   "combinations": 60,
-  "evaluated": 60,
+  "duplicates": 20,
+  "evaluated": 40,
   "invalid": 0,
   "noEffect": 0,
   "notEvaluated": 0,
   "refused": 0,
   "strategies": 14,
   "unstable": 0,
-  "valid": 60
+  "valid": 40
  },
  "disclaimer": "Values are measurements of generated note data against the stated bands; they are not quality judgements, and no listening was performed.",
  "hypothesis": "Arpeggio strategies with default octave span keep the chord-tone ratio high and the range compact; wider-span samples leave the range band.",

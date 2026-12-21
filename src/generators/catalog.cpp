@@ -379,10 +379,14 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
         add(r, S("bass_" + style, "Bass: " + style, "bass", kBass, "Bass line in " + style + " style aligned to chord roots with bounded leaps.",
                  "Common bass idioms (walking, pedal, root-fifth); original implementation"),
             [style](const StrategyInput& in, RandomStream& rng) -> R { BassSpec s; s.style = style; s.startBar = in.startBar; s.bars = in.bars; s.low = in.low; s.high = in.high; return generateBass(s, in.ctx, rng); });
-    for (const auto& pat : arpPatterns())
-        add(r, S("arp_" + pat, "Arpeggio: " + pat, "arpeggio", kArp, "Sixteenth-note chord arpeggio using the " + pat + " ordering with gate control.",
-                 "Arpeggiator conventions; original implementation", {{"gate", 0.1, 1.0, 0.7, "note length as fraction of step"}}),
+    // MG-3487: version 2, a step without a chord plays the third of the key's scale (version 1: always the major third).
+    for (const auto& pat : arpPatterns()) {
+        StrategyInfo arpInfo = S("arp_" + pat, "Arpeggio: " + pat, "arpeggio", kArp, "Sixteenth-note chord arpeggio using the " + pat + " ordering with gate control.",
+                                 "Arpeggiator conventions; original implementation", {{"gate", 0.1, 1.0, 0.7, "note length as fraction of step"}});
+        arpInfo.version = 2;
+        add(r, std::move(arpInfo),
             [pat](const StrategyInput& in, RandomStream& rng) -> R { ArpSpec s; s.pattern = pat; s.startBar = in.startBar; s.bars = in.bars; s.gate = in.param("gate"); s.basePitch = in.low + 5; s.notesPerBeat = 4; return generateArpeggio(s, in.ctx, rng); });
+    }
     // Mismatch item 15 (MG-041): the energy description states exactly what generateDrums does with the value (checked
     // by core.chord_aware_engines step drum_energy); the engine itself is unchanged, so every fixture hash stays.
     auto drumEnergy = [](const std::string& style) {

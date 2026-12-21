@@ -6,7 +6,7 @@ Build `mg_core_tests`, `mg_qt_tests`, `mg_studio_tests` and `mg_evidence`, then 
 ctest --preset agent-ninja-release -R "^backlog\.cap_0044\."
 ```
 
-Expected: five tests pass (AC-1 to AC-4 and the companion `ac01_cache_setting`). Nothing contacts a provider.
+Expected: six tests pass (AC-1 to AC-4 and the companions `ac01_cache_setting` and `ac01_batch_offer_control`). Nothing contacts a provider.
 
 Fail checks (record the result in analysis.md): remove one step, build, see the named test fail, restore, see it pass.
 

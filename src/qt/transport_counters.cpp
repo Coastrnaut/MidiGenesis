@@ -9,6 +9,7 @@ namespace {
 std::atomic<std::uint64_t> gAttempts{0};
 std::atomic<std::uint64_t> gLookups{0};
 std::atomic<std::uint64_t> gObjects{0};
+thread_local std::uint64_t tObjects = 0;  // MG-3799
 }  // namespace
 
 TransportCounters transportCounters() {
@@ -19,10 +20,15 @@ TransportCounters transportCounters() {
     return c;
 }
 
+std::uint64_t networkRequestsOfThisThread() { return tObjects; }
+
 namespace detail {
 void countTransportAttempt() { ++gAttempts; }
 void countHostLookup() { ++gLookups; }
-void countNetworkObject() { ++gObjects; }
+void countNetworkObject() {
+    ++gObjects;
+    ++tObjects;
+}
 }  // namespace detail
 
 }  // namespace mg::qt

@@ -211,6 +211,9 @@ public:
     const qt::ProviderMigrationReport& migrationReport() const { return migration_; }
     // MG-175: Claude streaming (persisted, off by default) and the stream idle timeout (advanced; default 30 s).
     void setStreaming(bool on);
+    // MG-1330: cache the repeated part of Claude requests, and the opt-in to the batch route (persisted, off by default).
+    void setCachePrompts(bool on);
+    void setBatchOptIn(bool on);
     // MG-486: explicit consent policy for model servers on this computer (persisted; default off = MG-171 exemption).
     void setLoopbackConsentRequired(bool on);
     bool loopbackConsentRequired() const { return prov_.loopbackConsent == mg::ai::LoopbackConsent::Require; }
@@ -269,6 +272,7 @@ private:
     QLabel* apiKeyStatus_ = nullptr;
     QListWidget* localProfiles_ = nullptr;
     QCheckBox* streaming_ = nullptr;
+    QCheckBox* cachePrompts_ = nullptr;  // MG-1330
     QCheckBox* loopbackConsent_ = nullptr;  // MG-486
     int streamIdleMs_ = 30000;
     void persistProvider();

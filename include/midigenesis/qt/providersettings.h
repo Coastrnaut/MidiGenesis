@@ -55,6 +55,8 @@ struct ProviderSettings {
     QString localEndpoint;
     ProviderLimits limits;
     bool streaming = false;  // MG-175: Claude server-sent-event streaming (off by default)
+    bool cachePrompts = false;  // MG-1330: cache the repeated part of Claude requests (off by default)
+    bool batchOptIn = false;    // MG-1330: the person's opt-in to the batch route (off by default)
     LocalModelSettings local;  // MG-178
     // MG-169/MG-172 amendment (owner decision 2026-11-30): optional, git-ignored key file (empty = not used) and the
     // explicitly selected account: a key-file e-mail or mg::ai::kCredentialManagerAccount; empty = automatic (the

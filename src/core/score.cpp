@@ -182,6 +182,7 @@ Json toJson(const Composition& c) {
             route["channel"] = t.sourceChannel;
             e["source"] = route;
         }
+        if (t.sourceTrack >= 0) e["source_track"] = t.sourceTrack;  // MG-2177: absent when unset (existing bytes unchanged)
         Json notes = Json::array();
         for (const auto& n : t.notes) {
             // compact positional form: [id,start,duration,pitch,velocity,articulation,locked,motif]
@@ -380,6 +381,11 @@ Result<Composition> compositionFromJson(const Json& raw) {
                 return R::fail("schema.range", "track source port must be 0..255 and channel 0..15");
             tr.sourcePort = static_cast<int>(port);
             tr.sourceChannel = static_cast<int>(channel);
+        }
+        if (t.contains("source_track")) {  // MG-2177: the SMF track an imported part came from
+            const Json& st = t["source_track"];
+            if (!st.isInt() || !inRange(st.asInt(), 0, 65535)) return R::fail("schema.range", "track source_track must be 0..65535");
+            tr.sourceTrack = static_cast<int>(st.asInt());
         }
         for (const auto& n : t["notes"].asArray()) {
             const auto& a = n.asArray();

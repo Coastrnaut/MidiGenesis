@@ -430,7 +430,7 @@ void TestMcpRhythm::applyRefusals() {
 // (the opened project is unchanged), changes DRUMS only in the one bar before the section (bar 4 of the waltz, ticks
 // 3*1440..4*1440), keeps every other track and the track's engine, and edit.undo returns the opened project's exact
 // revision. The first section, an unknown section and fill_before beside section are refused with nothing written.
-// Written and compiled, not run.
+// Committing the previewed transaction gives the candidate, and undoing it gives the exact project back.
 void TestMcpRhythm::fillBeforeSectionLastBarOnly() {
     mgtest::McpWorkspaceFixture f({{"waltz.mgl", kDrumPlan}});
     const auto o = f.open("waltz.mgl");
@@ -468,6 +468,18 @@ void TestMcpRhythm::fillBeforeSectionLastBarOnly() {
     QVERIFY(notesOf(before, "BASS", false) == notesOf(cand, "BASS", false) && notesOf(before, "BASS", true) == notesOf(cand, "BASS", true));
     for (const auto& t : cand.plan.tracks)
         if (t.name == "DRUMS") QCOMPARE(t.engine.value_or(""), std::string("drums_four_on_floor"));
+
+    // Keep the fill, then undo it: the transaction shown with the preview, on the opened project.
+    const auto shown = mgl::loadTransactionJson(r.structured["provenance"]["transaction"].asString());
+    QVERIFY(shown.ok());
+    mgl::Project kept = before;
+    const auto commit = mgl::applyTransaction(kept, *shown.transaction);
+    QVERIFY(commit.ok);
+    QCOMPARE(mgl::revisionOf(kept), r.structured["revision"].asString());
+    QVERIFY(notesOf(kept, "DRUMS", true) == notesOf(cand, "DRUMS", true));
+    QVERIFY(mgl::undoTransaction(kept, commit).ok);
+    QCOMPARE(mgl::revisionOf(kept), o.revision);
+    QVERIFY(notesOf(kept, "DRUMS", true) == notesOf(before, "DRUMS", true));
 
     auto undo = f.call("edit.undo", args({{"session_id", Json(o.session)}, {"candidate_id", r.structured["candidate_id"]},
                                           {"expected_revision", r.structured["revision"]}}));

@@ -52,6 +52,7 @@ const std::vector<std::pair<const char*, const char*>> kCommands = {
     // MG-1650: commands that gained music-term synonyms.
     {"actionShowMotifLane", "View > Panels > Motif lane"}, {"actionShowHarmonyLane", "View > Panels > Harmony lane"},
     {"actionShowEnergyCurve", "View > Panels > Energy curve"}, {"actionShowSectionEdit", "View > Panels > Section inspector"},
+    {"actionShowFindingAudition", "View > Panels > Finding audition"},
     {"actionImportMidi", "File > Import MIDI..."}, {"actionSongTuning", "Edit > Tuning..."},
 };
 
@@ -154,7 +155,7 @@ int musicQueries() {
         {"motif", "actionShowMotifLane"}, {"riff", "actionShowMotifLane"}, {"hook", "actionShowMotifLane"},
         {"figure", "actionShowMotifLane"}, {"chord lane", "actionShowHarmonyLane"}, {"changes", "actionShowHarmonyLane"},
         {"progression", "actionShowHarmonyLane"}, {"dynamics", "actionShowEnergyCurve"}, {"intensity", "actionShowEnergyCurve"},
-        {"build up", "actionShowEnergyCurve"}, {"verse", "actionShowSectionEdit"}, {"chorus", "actionShowSectionEdit"},
+        {"build up", "actionShowEnergyCurve"}, {"hanging note", "actionShowFindingAudition"}, {"hear a repair", "actionShowFindingAudition"}, {"verse", "actionShowSectionEdit"}, {"chorus", "actionShowSectionEdit"},
         {"bridge", "actionShowSectionEdit"}, {"form", "actionShowSectionEdit"}, {"song structure", "actionShowSectionEdit"},
         {"import midi", "actionImportMidi"}, {"load midi", "actionImportMidi"}, {"smf", "actionImportMidi"},
         {"temperament", "actionSongTuning"}, {"concert pitch", "actionSongTuning"}, {"a440", "actionSongTuning"},

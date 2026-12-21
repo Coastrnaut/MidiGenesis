@@ -37,7 +37,18 @@ std::vector<ai::ClientTool> RoleToolSession::clientTools(const std::optional<Jso
             if (auto tool = policy_->registryTool(e)) out.push_back(std::move(*tool));
         }
     }
+    if (!fixedTools_) {
+        fixedTools_.emplace();
+        for (const auto& t : out) fixedTools_->push_back(t.definition);
+    }
     return out;
+}
+
+bool RoleToolSession::offersFixedTools(const ai::StructuredRequest& req) const {
+    if (req.tools.empty()) return true;  // the final turn without tools
+    return fixedTools_ && std::equal(req.tools.begin(), req.tools.end(), fixedTools_->begin(), fixedTools_->end(), [](const auto& a, const auto& b) {
+        return a.name == b.name && a.description == b.description && a.strict == b.strict && a.inputSchema.dump() == b.inputSchema.dump();
+    });
 }
 
 ai::ToolLoopResult RoleToolSession::run(ai::ModelProvider& provider, const ai::StructuredRequest& req, const std::vector<ai::ClientTool>& tools,

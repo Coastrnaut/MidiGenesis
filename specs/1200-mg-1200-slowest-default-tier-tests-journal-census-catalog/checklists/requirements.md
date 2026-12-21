@@ -33,3 +33,6 @@
 
 - Test-infrastructure feature: the CTest property names (FIXTURES_SETUP/REQUIRED, RUN_SERIAL, PROCESSORS), test names, shard options and assertion ids are
   product-facing names of the test suite, not implementation details (CLAUDE.md generic requirements rule).
+- Re-reviewed 2026-12-21 after the scope amendment: every remaining FR has a scenario or a named test, "Scope is clearly
+  bounded" holds through the amendment section, and "Feature meets measurable outcomes" holds with SC-002 reported as missed
+  (the criterion allows a reported miss), not as met.

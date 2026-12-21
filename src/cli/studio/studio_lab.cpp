@@ -480,6 +480,27 @@ R cmdRank(Invocation& inv) {
         kept.push(row);
         cands.emplace_back(m.id, s.value());
     }
+    const auto poolJson = [&] {
+        Json pj = Json::object();
+        pj["mode"] = mode;
+        pj["source"] = source;
+        pj["requested"] = static_cast<std::int64_t>(members.size());
+        pj["compiled"] = static_cast<std::int64_t>(cands.size());
+        pj["members"] = kept;
+        pj["excluded"] = excluded;
+        return pj;
+    };
+    if (const std::string saved = str(inv, "resolve"); !saved.empty()) {  // MG-2138: check a saved ranking, rank nothing
+        for (const char* key : {"objectives", "weight_profile", "previous_weights", "previous_profile"})
+            if (!str(inv, key).empty()) return R::fail("studio.usage.resolve", "--resolve checks a saved ranking; give no objectives or weights with it");
+        auto doc = readJsonFile(saved, "rank_result");
+        if (!doc) return doc.error();
+        auto resolved = labcmd::resolveRanks(doc.value(), ranker, kept, excluded);
+        if (!resolved) return mapError(resolved.error());
+        Json j = resolved.value();
+        j["pool"] = poolJson();
+        return j;
+    }
     if (cands.empty()) {
         std::string why;
         for (const auto& x : excluded.asArray()) why += (why.empty() ? "" : "; ") + x["id"].asString() + ": " + x["code"].asString();
@@ -491,14 +512,7 @@ R cmdRank(Invocation& inv) {
     auto r = labcmd::rank(cands, ranker, str(inv, "objectives"), presentation);
     if (!r) return mapError(r.error());
     Json j = r.value();
-    Json pj = Json::object();
-    pj["mode"] = mode;
-    pj["source"] = source;
-    pj["requested"] = static_cast<std::int64_t>(members.size());
-    pj["compiled"] = static_cast<std::int64_t>(cands.size());
-    pj["members"] = kept;
-    pj["excluded"] = excluded;
-    j["pool"] = pj;
+    j["pool"] = poolJson();
     return j;
 }
 
@@ -698,7 +712,8 @@ void addLabCommand(Registry& r) {
     addRow(r, "lab rank",
            "rank a pool of candidate songs with an R6-010 ranker (--ranker pareto|composite|chebyshev|sweep): the .mgl files of --pool DIR "
            "at one --compile-seed, or one seed per file (repeated --compile-seed), or a plan at each seed (--plan FILE --seeds LIST, or "
-           "pool.json in DIR); a candidate that does not compile is reported and excluded; ties go to the lowest seed",
+           "pool.json in DIR); a candidate that does not compile is reported and excluded; ties go to the lowest seed; --resolve FILE "
+           "checks each rank of a saved answer against the pool instead and marks stale ranks",
            false, cmdRank,
            info("\"pool\": " + file("directory of candidate .mgl songs, or holding pool.json {plan, seeds} or {candidates: [{file, seed}]}") +
                 ", \"plan\": " + file("one .mgl plan realised at each seed of --seeds or of the repeated --compile-seed") +
@@ -708,11 +723,13 @@ void addLabCommand(Registry& r) {
                 "\"weight_profile\": {\"type\": \"string\", \"minLength\": 1, \"maxLength\": 64, \"description\": \"MG-1551: rank with a genre weight profile (shown, labelled a developer preference); not with --objectives\"}, "
                 "\"previous_weights\": {\"type\": \"string\", \"minLength\": 1, \"maxLength\": 4000, \"description\": \"MG-1551: an earlier id[:more|less][:weight],... setting; pairs whose order reversed are marked\"}, "
                 "\"previous_profile\": {\"type\": \"string\", \"minLength\": 1, \"maxLength\": 64, \"description\": \"MG-1551: an earlier genre weight profile; pairs whose order reversed are marked\"}, "
+                "\"resolve\": " + file("MG-2138: a saved answer of lab rank; each rank is checked against the pool as it is now (current or stale), nothing is ranked") + ", "
                 "\"compile_seed\": " + wholeSchema("MGL compile seed (default 20261203); repeated: one per candidate") +
                 ", \"compile_seeds\": {\"type\": \"array\", \"minItems\": 2, \"maxItems\": 200, \"items\": " + wholeSchema("compile seed") +
                 ", \"description\": \"the values of a repeated --compile-seed\"}",
                 "[\"ranker\"]",
-                R"js({"type": "object", "required": ["ranker", "objectives", "candidates", "ranking", "missing_objectives", "pool"], "properties": {
+                R"js({"type": "object", "required": ["ranker", "pool"], "properties": {
+                    "resolved": {"type": "array", "items": {"type": "object", "required": ["rank", "id", "state"], "properties": {"rank": {"type": "integer"}, "id": {"type": "string"}, "state": {"type": "string", "enum": ["current", "stale"]}, "reason": {"type": "string", "enum": ["not_in_pool", "does_not_compile", "song_changed", "seed_changed"]}, "file": {"type": "string"}, "seed": {"type": "integer"}, "sha256": {"type": "string"}}}}, "stale": {"type": "integer"},
                     "ranker": {"type": "string"}, "objectives": {"type": "array", "items": {"type": "object"}}, "candidates": {"type": "array", "items": {"type": "string"}}, "ranking": {"type": "object"},
                     "missing_objectives": {"type": "array", "items": {"type": "object"}},
                     "weight_profile": {"type": "object", "properties": {"name": {"type": "string"}, "version": {"type": "string"}, "label": {"type": "string"}, "weights": {"type": "array", "items": {"type": "object"}}}, "required": ["name", "version", "label", "weights"]}, "previous": {"type": "object"},
@@ -726,7 +743,7 @@ void addLabCommand(Registry& r) {
                 {}, "read",
                 {{{"studio", "lab", "rank", "--pool", "{outdir}", "--ranker", "nosuch", "--json"}, 2, "an unknown ranker is a usage error"},
                  {{"studio", "lab", "rank", "--pool", "{outdir}", "--ranker", "pareto", "--json"}, 5, "a pool without candidate songs is refused"}}),
-           {"weight-profile", "previous-weights", "previous-profile"});
+           {"weight-profile", "previous-weights", "previous-profile", "resolve"});
     addRow(r, "lab critic-ablation", "MG-281 critic ablation: critique-guided versus random search from a song with equal budgets", false, cmdCriticAblation,
            info(kSongProps + ", \"budget\": " + wholeSchema("proposals per run, 1..100000 (default 24)") + ", \"seeds\": " + wholeSchema("ablation seeds from --seed, 1..64 (default 1)"),
                 "[\"song\"]", R"js({"type": "object", "required": ["ablation", "manifest"], "properties": {"ablation": {"type": "object"}, "manifest": {"type": "object"}}})js",

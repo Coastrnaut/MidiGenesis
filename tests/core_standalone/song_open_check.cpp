@@ -224,7 +224,7 @@ int limits() {
     events.maxEventsTotal = 5;
     CHECK(refusedWith(small, size, "midi.too_large", ": " + std::to_string(small.size()) + " bytes, limit 50 bytes"));
     CHECK(refusedWith(small, tracks, "midi.too_many_tracks", ": 3 tracks, limit 2 tracks"));
-    CHECK(refusedWith(small, events, "midi.too_many_events", ": more than 5 events"));
+    CHECK(refusedWith(small, events, "midi.too_many_events", ": at least 6 events, limit 5 events"));
 
     // The real limits: a message of 1 MiB and one byte, as a text and as a system message.
     const Bytes length = {0xC0, 0x80, 0x01};  // 1048577

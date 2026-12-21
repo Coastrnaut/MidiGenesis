@@ -93,11 +93,26 @@ mg_apply_flags(album_check)
 add_test(NAME core.album COMMAND mg_core_tests album_check "${MG_FIXTURE_DIR}/album")
 set_tests_properties(core.album PROPERTIES PASS_REGULAR_EXPRESSION "album_check: OK")
 # MG-630: cross-track album metrics (motif recurrence in four forms, energy/tempo/density curves; every preset).
+# MG-2599: every song states an album motif (ac04); the album arc is rechecked on the compiled songs (ac03).
+mg_test_program(mg_core_tests album_motif_rule_check core_standalone/album_motif_rule_check.cpp)
+target_link_libraries(album_motif_rule_check PRIVATE mg_core)
+mg_apply_flags(album_motif_rule_check)
+add_test(NAME backlog.r8_326.ac03 COMMAND mg_core_tests album_motif_rule_check arc "${MG_FIXTURE_DIR}/album")
+add_test(NAME backlog.r8_326.ac04 COMMAND mg_core_tests album_motif_rule_check motifs "${MG_FIXTURE_DIR}/album")
+add_test(NAME backlog.mg_2599.ac05_energy_inputs COMMAND mg_core_tests album_motif_rule_check energy "${MG_FIXTURE_DIR}/album")
+set_tests_properties(backlog.r8_326.ac03 backlog.r8_326.ac04 backlog.mg_2599.ac05_energy_inputs PROPERTIES PASS_REGULAR_EXPRESSION "album_motif_rule_check: OK")
+
 mg_test_program(mg_core_tests album_metrics_check core_standalone/album_metrics_check.cpp)
 target_link_libraries(album_metrics_check PRIVATE mg_core)
 mg_apply_flags(album_metrics_check)
 add_test(NAME core.album_metrics COMMAND mg_core_tests album_metrics_check "${MG_FIXTURE_DIR}/album")
 set_tests_properties(core.album_metrics PROPERTIES PASS_REGULAR_EXPRESSION "album_metrics_check: OK")
+# MG-1161: the album stage record (round trip, one bible, per-song receipts, planted bad records).
+mg_test_program(mg_core_tests album_stage_check core_standalone/album_stage_check.cpp)
+target_link_libraries(album_stage_check PRIVATE mg_core)
+mg_apply_flags(album_stage_check)
+add_test(NAME album.stage_contract COMMAND mg_core_tests album_stage_check "${MG_FIXTURE_DIR}/album" "${MG_FIXTURE_DIR}/album_stage/lantern-hours.json")
+set_tests_properties(album.stage_contract PROPERTIES PASS_REGULAR_EXPRESSION "album_stage_check: OK")
 # MG-623: Qt-free song-level metrics (known-answer fixtures for fit, contrast, hook, energy; registry kinds; every preset).
 mg_test_program(mg_core_tests song_metrics_check core_standalone/song_metrics_check.cpp)
 target_link_libraries(song_metrics_check PRIVATE mg_core)
@@ -961,6 +976,22 @@ add_test(NAME core.r6_studio_core_host COMMAND mg_core_tests r6_studio_core_chec
 add_test(NAME core.r6_exit_table_unified COMMAND mg_core_tests r6_studio_core_check exit_table "${PROJECT_SOURCE_DIR}/docs/cli/README.md")
 set_tests_properties(core.r6_studio_envelope core.r6_studio_exit_codes core.r6_studio_dry_run core.r6_studio_core_host
                      core.r6_exit_table_unified PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_core_check: OK")
+# MG-2137: a renamed field in a lab output fails the contract of the analysis that reads it (in process, Qt-free).
+mg_test_program(mg_core_tests lab_output_contract_check ${PROJECT_SOURCE_DIR}/tests/cli/studio/lab/check/lab_output_contract_check.cpp)
+target_link_libraries(lab_output_contract_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(lab_output_contract_check)
+add_test(NAME backlog.cap_0511d.ac01_contract_test_refuses_renamed_field
+         COMMAND mg_core_tests lab_output_contract_check "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/lab_output_contract")
+set_tests_properties(backlog.cap_0511d.ac01_contract_test_refuses_renamed_field PROPERTIES
+    PASS_REGULAR_EXPRESSION "lab_output_contract_check: OK" TIMEOUT 300)
+# MG-2138 (CAP-0512 AC-1): each rank of a saved lab ranking resolves to one validated candidate; stale ranks are flagged.
+mg_test_program(mg_core_tests lab_rank_resolve_check ${PROJECT_SOURCE_DIR}/tests/cli/studio/lab/check/lab_rank_resolve_check.cpp)
+target_link_libraries(lab_rank_resolve_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(lab_rank_resolve_check)
+add_test(NAME backlog.cap_0512.ac01_resolve_ranked_item_unique_candidate
+         COMMAND mg_core_tests lab_rank_resolve_check "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/lab_rank_resolve")
+set_tests_properties(backlog.cap_0512.ac01_resolve_ranked_item_unique_candidate PROPERTIES
+    PASS_REGULAR_EXPRESSION "lab_rank_resolve_check: OK" TIMEOUT 300)
 # MG-691: `studio export` (byte identity with the studio export of a revision, export manifest) and `studio
 # album ...` (album store, palette and order results, album export) in process on an in-memory persistent host (Qt-free,
 # every preset; sources and README in tests/cli/studio/album_export).
@@ -983,6 +1014,11 @@ add_test(NAME cli.studio.album_sequence_user_profile COMMAND mg_core_tests r6_st
          "${MG_FIXTURE_DIR}/r6/main/songs" "${CMAKE_CURRENT_BINARY_DIR}/cli_studio_album_sequence_user_profile")
 set_tests_properties(cli.studio.album_sequence_user_profile PROPERTIES
     PASS_REGULAR_EXPRESSION "r6_studio_album_export_check: OK profile" TIMEOUT 600)
+# MG-1725: `studio export --format wav` renders the version that is asked for (in process, offline, built-in sounds).
+add_test(NAME backlog.cap_0266.ac01_render_revision_audio_headless COMMAND mg_core_tests r6_studio_album_export_check render_revision
+         "${MG_FIXTURE_DIR}/r6/main/songs/main-01.mgl" "${CMAKE_CURRENT_BINARY_DIR}/cli_studio_render_revision")
+set_tests_properties(backlog.cap_0266.ac01_render_revision_audio_headless PROPERTIES
+    PASS_REGULAR_EXPRESSION "r6_studio_album_export_check: OK render_revision" TIMEOUT 600)
 # MG-676: data-only renders of portable archives (an SMF and a JSON note list per branch head, read from the
 # archive file without the project database, checked by an independent SMF reader) and the committed cross-version
 # fixture archive tests/fixtures/r6/archive. Full builds run the program with the SQLite project store (real exports
@@ -1106,6 +1142,16 @@ foreach(_mg_script_mode atomic refs)
     add_test(NAME core.r6_studio_script_${_mg_script_mode} COMMAND mg_core_tests r6_studio_script_check ${_mg_script_mode}
              "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs/main-01.mgl" "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_script_${_mg_script_mode}")
     set_tests_properties(core.r6_studio_script_${_mg_script_mode} PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_script_check: OK" TIMEOUT 300)
+endforeach()
+# MG-2663 core.r6_studio_branch_stock_<mode>: the MG-690 branch verbs on the stock song examples/morning_canon.mgl
+# (semantic sentences, pinned head hashes with studio-path parity, stale refusals, a named run replayed line by line).
+mg_test_program(mg_core_tests r6_studio_branch_stock_check cli/studio/branch/studio_branch_stock_check.cpp)
+target_link_libraries(r6_studio_branch_stock_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(r6_studio_branch_stock_check)
+foreach(_mg_stock_mode semantic hashes stale replay)
+    add_test(NAME core.r6_studio_branch_stock_${_mg_stock_mode} COMMAND mg_core_tests r6_studio_branch_stock_check ${_mg_stock_mode}
+             "${PROJECT_SOURCE_DIR}/examples/morning_canon.mgl" "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_branch_stock_${_mg_stock_mode}")
+    set_tests_properties(core.r6_studio_branch_stock_${_mg_stock_mode} PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_branch_stock_check: OK" TIMEOUT 300)
 endforeach()
 # MG-689 (R6-067) core.r6_studio_edit_ops / core.r6_studio_locks: `studio edit apply` (piano-roll edit rules, one version,
 # lock and stale refusals, equality with the studio edit path) and `studio lock add|remove|list` on MemoryWorkspaceStore.

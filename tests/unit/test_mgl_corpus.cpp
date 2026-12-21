@@ -86,6 +86,7 @@ std::string midiSha(const Composition& c) {
 
 struct Loaded {
     std::string file, kind, family, purpose, sha;
+    std::string shaRules2;  // MG-2796: the pin under sound rules 2; equal to sha when the song did not change
     std::uint64_t seed = 1;
     std::string text;
 };
@@ -104,6 +105,7 @@ std::vector<Loaded> manifest(Json* rootOut = nullptr) {
         l.seed = static_cast<std::uint64_t>(e["seed"].asInt(1));
         // MG-894: a version 2 pin (midi_sha256_v2, reason pin_change_v2) supersedes midi_sha256, which is kept
         l.sha = e["midi_sha256_v2"].asString().empty() ? e["midi_sha256"].asString() : e["midi_sha256_v2"].asString();
+        l.shaRules2 = e["midi_sha256_rules2"].asString().empty() ? l.sha : e["midi_sha256_rules2"].asString();
         l.text = readFile(kCorpus + "/" + QString::fromStdString(l.file));
         out.push_back(std::move(l));
     }
@@ -229,7 +231,11 @@ void TestMglCorpus::everyPlanCompilesAndReproducesItsPin() {
         QVERIFY2(a.ok() && b.ok(), e.file.c_str());
         const std::string sa = midiSha(*a.composition), sb = midiSha(*b.composition);
         QCOMPARE(sa, sb);
-        if (sa != e.sha) mismatches += e.file + ": pinned " + e.sha + ", compiled " + sa + "\n";
+        if (sa != e.shaRules2) mismatches += e.file + ": pinned " + e.shaRules2 + ", compiled " + sa + "\n";
+        o.soundRules = 1;  // the earlier pin stays exact under the earlier rules
+        auto old = mgl::compile(*p.document, o);
+        QVERIFY2(old.ok(), e.file.c_str());
+        if (const std::string so = midiSha(*old.composition); so != e.sha) mismatches += e.file + " (sound rules 1): pinned " + e.sha + ", compiled " + so + "\n";
         // the bytes read back as a valid MIDI file
         auto back = midi::readSmf(midi::writeSmf(midi::compositionToSmf(*a.composition)));
         QVERIFY2(back.ok(), e.file.c_str());
@@ -304,6 +310,7 @@ void TestMglCorpus::preRepairPopCopyIsPinned() {
         QVERIFY2(p.ok(), file.c_str());
         mgl::CompileOptions o;
         o.seed = static_cast<std::uint64_t>(e["seed"].asInt(1));
+        o.soundRules = 1;  // historical copies: the rules before MG-3487 and MG-2796
         auto c = mgl::compile(*p.document, o);
         QVERIFY2(c.ok(), (file + "\n" + joined(c.diagnostics)).c_str());
         const std::string sha = midiSha(*c.composition);
@@ -349,6 +356,16 @@ void TestMglCorpus::changedPinsRecordOldHashAndReason() {
         if (v2.empty()) continue;
         QVERIFY2(v2.size() == 64 && v2 != e["midi_sha256"].asString() && why2.rfind("MG-894 ", 0) == 0, e["file"].asString().c_str());
     }
+    // MG-2796: a pin under sound rules 2 keeps the earlier pin and names its reason
+    std::size_t rules2 = 0;
+    for (const auto& e : root["entries"].asArray()) {
+        const std::string pin = e["midi_sha256_rules2"].asString(), why = e["pin_change_rules2"].asString();
+        QVERIFY2(pin.empty() == why.empty(), (e["file"].asString() + ": sound rules 2 hash and reason come together").c_str());
+        if (pin.empty()) continue;
+        ++rules2;
+        QVERIFY2(pin.size() == 64 && why.rfind("MG-2796 ", 0) == 0, e["file"].asString().c_str());
+    }
+    QCOMPARE(rules2, std::size_t(4));
     QCOMPARE(changed, std::size_t(11));  // the nine songs and exercise ex11 (MG-616), exercise ex04 (MG-152)
 }
 

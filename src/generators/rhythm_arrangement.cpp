@@ -472,6 +472,13 @@ static int arpPosition(const ArpSpec& s, std::string& pattern, int& lastBar, int
     return pos;
 }
 
+int arpFallbackThird(const Context& ctx) {
+    if (ctx.arpMajorThird) return 4;
+    const Scale scale = ctx.scale();
+    const auto has = [&](int interval) { return std::find(scale.intervals.begin(), scale.intervals.end(), interval) != scale.intervals.end(); };
+    return has(3) && !has(4) ? 3 : 4;
+}
+
 Result<std::vector<Note>> generateArpeggio(const ArpSpec& s, const Context& ctx, RandomStream& rng) {
     auto pats = arpPatterns();
     if (std::find(pats.begin(), pats.end(), s.pattern) == pats.end()) return Result<std::vector<Note>>::fail("gen.unknown_pattern", "unknown arpeggio pattern '" + s.pattern + "'");
@@ -482,9 +489,10 @@ Result<std::vector<Note>> generateArpeggio(const ArpSpec& s, const Context& ctx,
     const Tick step = arpStep(s, ctx, s.startBar);
     std::string pattern = s.pattern;
     int idx = 0, lastBar = -1;
+    const std::vector<int> tonicTriad{ctx.key.tonic, pc(ctx.key.tonic + arpFallbackThird(ctx)), pc(ctx.key.tonic + 7)};
     for (Tick t = t0; t < t1; t += step, ++idx) {
         const ChordEvent* ch = ctx.chordAt(t);
-        std::vector<int> pcs = ch ? ch->pitchClasses : std::vector<int>{ctx.key.tonic, pc(ctx.key.tonic + 4), pc(ctx.key.tonic + 7)};
+        std::vector<int> pcs = ch ? ch->pitchClasses : tonicTriad;
         int root = ch ? ch->root : ctx.key.tonic;
         std::vector<int> tones;
         int rootPitch = s.basePitch + pc(root - s.basePitch);

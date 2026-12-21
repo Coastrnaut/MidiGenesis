@@ -504,6 +504,8 @@ void checkThemeHarmony(Collector& c, const Document& doc, const MotifResolution&
         struct Tiled { Tick pos; std::size_t k; };
         std::vector<Tiled> tiled;
         std::vector<Note> realized;
+        std::size_t repeatsFrom = 0;  // MG-2796: the first note of the second statement
+        bool firstStatement = true;
         {
             Tick pos = sec.startTick;
             const Tick wholeTicks = static_cast<Tick>(tl.ppq()) * 4;
@@ -536,6 +538,7 @@ void checkThemeHarmony(Collector& c, const Document& doc, const MotifResolution&
                     }
                     pos += length;
                 }
+                if (std::exchange(firstStatement, false)) repeatsFrom = realized.size();
             }
         }
         // MG-3760: the compiler's KEY_CHANGE FOLLOW move (default) before FOLLOW HARMONY
@@ -543,6 +546,9 @@ void checkThemeHarmony(Collector& c, const Document& doc, const MotifResolution&
         if (followsHarmony(t)) {
             if (!chords) chords = toChordEvents(harm);
             followHarmony(realized, *chords, tl, key, t.follow->mode.value_or(FollowMode::Snap));
+        } else if (repeatsLoopBlindly(doc, t, a.tracks[cell.track], sec, *theme, *notes, tl)) {  // MG-2796, as the compiler does by default
+            if (!chords) chords = toChordEvents(harm);
+            repeatsFollowHarmony(realized, repeatsFrom, *chords, tl, key);
         }
         for (std::size_t i = 0; i < tiled.size(); ++i) {
             const Tick pos = tiled[i].pos;

@@ -16,7 +16,7 @@
    "params": {
     "energy": 0.7
    },
-   "rank": 33,
+   "rank": 31,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 1,
@@ -39,7 +39,7 @@
    "params": {
     "energy": 0.7
    },
-   "rank": 35,
+   "rank": 33,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 2,
@@ -62,7 +62,7 @@
    "params": {
     "energy": 0.7108672868927396
    },
-   "rank": 36,
+   "rank": 34,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 1,
@@ -85,7 +85,7 @@
    "params": {
     "energy": 0.7108672868927396
    },
-   "rank": 34,
+   "rank": 32,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 2,
@@ -108,7 +108,7 @@
    "params": {
     "energy": 0.7
    },
-   "rank": 15,
+   "rank": 13,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 1,
@@ -131,7 +131,7 @@
    "params": {
     "energy": 0.7
    },
-   "rank": 9,
+   "rank": 7,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 2,
@@ -154,7 +154,7 @@
    "params": {
     "energy": 0.36622004024387866
    },
-   "rank": 25,
+   "rank": 23,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 1,
@@ -177,7 +177,7 @@
    "params": {
     "energy": 0.36622004024387866
    },
-   "rank": 12,
+   "rank": 10,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 2,
@@ -200,7 +200,7 @@
    "params": {
     "energy": 0.7
    },
-   "rank": 18,
+   "rank": 16,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 1,
@@ -223,7 +223,7 @@
    "params": {
     "energy": 0.7
    },
-   "rank": 21,
+   "rank": 19,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 2,
@@ -246,7 +246,7 @@
    "params": {
     "energy": 0.4903255270647907
    },
-   "rank": 19,
+   "rank": 17,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 1,
@@ -269,7 +269,7 @@
    "params": {
     "energy": 0.4903255270647907
    },
-   "rank": 23,
+   "rank": 21,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 2,
@@ -384,7 +384,7 @@
    "params": {
     "energy": 0.7
    },
-   "rank": 16,
+   "rank": 14,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 1,
@@ -407,7 +407,7 @@
    "params": {
     "energy": 0.7
    },
-   "rank": 10,
+   "rank": 8,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 2,
@@ -430,7 +430,7 @@
    "params": {
     "energy": 0.6347911713573081
    },
-   "rank": 17,
+   "rank": 15,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 1,
@@ -453,7 +453,7 @@
    "params": {
     "energy": 0.6347911713573081
    },
-   "rank": 11,
+   "rank": 9,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 2,
@@ -476,7 +476,7 @@
    "params": {
     "energy": 0.7
    },
-   "rank": 24,
+   "rank": 22,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 1,
@@ -499,7 +499,7 @@
    "params": {
     "energy": 0.7
    },
-   "rank": 20,
+   "rank": 18,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 2,
@@ -522,7 +522,7 @@
    "params": {
     "energy": 0.13875898092157168
    },
-   "rank": 29,
+   "rank": 27,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 1,
@@ -545,7 +545,7 @@
    "params": {
     "energy": 0.13875898092157168
    },
-   "rank": 27,
+   "rank": 25,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 2,
@@ -572,31 +572,10 @@
    "rank": 6,
    "rankClass": "drum_groove",
    "role": "drums",
+   "sameNotesSeeds": [
+    2
+   ],
    "seed": 1,
-   "status": "valid",
-   "strategy": "euclid_drum_layers",
-   "values": [
-    0.4166666666666667
-   ],
-   "version": 1
-  },
-  {
-   "fingerprint": "26c63c05806d937cbf44f4417650d84366bea4f2c6dc238caeb6c79dfa9f618b",
-   "front": 0,
-   "id": "c08_drums_syncopation_band-025",
-   "insideAll": true,
-   "notes": 120,
-   "objectives": [
-    1.0
-   ],
-   "params": {
-    "hat": 9.0,
-    "kick": 4.0
-   },
-   "rank": 7,
-   "rankClass": "drum_groove",
-   "role": "drums",
-   "seed": 2,
    "status": "valid",
    "strategy": "euclid_drum_layers",
    "values": [
@@ -617,34 +596,13 @@
     "hat": 10.0,
     "kick": 4.0
    },
-   "rank": 8,
-   "rankClass": "drum_groove",
-   "role": "drums",
-   "seed": 1,
-   "status": "valid",
-   "strategy": "euclid_drum_layers",
-   "values": [
-    0.4375
-   ],
-   "version": 1
-  },
-  {
-   "fingerprint": "62fe617e7c5a417e820e36f8c83ae3f61fddc25379dbd86cc51244697d340161",
-   "front": 0,
-   "id": "c08_drums_syncopation_band-027",
-   "insideAll": true,
-   "notes": 128,
-   "objectives": [
-    1.0
-   ],
-   "params": {
-    "hat": 10.0,
-    "kick": 4.0
-   },
    "rank": 2,
    "rankClass": "drum_groove",
    "role": "drums",
-   "seed": 2,
+   "sameNotesSeeds": [
+    2
+   ],
+   "seed": 1,
    "status": "valid",
    "strategy": "euclid_drum_layers",
    "values": [
@@ -662,7 +620,7 @@
     0.41144480519480575
    ],
    "params": {},
-   "rank": 30,
+   "rank": 28,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 1,
@@ -683,7 +641,7 @@
     0.5338384665792925
    ],
    "params": {},
-   "rank": 28,
+   "rank": 26,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 2,
@@ -704,7 +662,7 @@
     0.9514204545454549
    ],
    "params": {},
-   "rank": 13,
+   "rank": 11,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 1,
@@ -725,7 +683,7 @@
     0.9514204545454549
    ],
    "params": {},
-   "rank": 14,
+   "rank": 12,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 2,
@@ -746,7 +704,7 @@
     0.08524159663865571
    ],
    "params": {},
-   "rank": 32,
+   "rank": 30,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 1,
@@ -767,7 +725,7 @@
     0.6231672932330831
    ],
    "params": {},
-   "rank": 26,
+   "rank": 24,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 2,
@@ -788,7 +746,7 @@
     0.7470063025210091
    ],
    "params": {},
-   "rank": 22,
+   "rank": 20,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 1,
@@ -809,7 +767,7 @@
     0.1587710084033619
    ],
    "params": {},
-   "rank": 31,
+   "rank": 29,
    "rankClass": "drum_groove",
    "role": "drums",
    "seed": 2,
@@ -908,14 +866,15 @@
  "context": "catalog fixture context: D minor, 128 BPM, 4/4, i-VI-III-VII; one track of the candidate's role",
  "counts": {
   "combinations": 40,
-  "evaluated": 40,
+  "duplicates": 2,
+  "evaluated": 38,
   "invalid": 0,
   "noEffect": 0,
   "notEvaluated": 0,
   "refused": 0,
   "strategies": 13,
   "unstable": 0,
-  "valid": 40
+  "valid": 38
  },
  "disclaimer": "Values are measurements of generated note data against the stated bands; they are not quality judgements, and no listening was performed.",
  "hypothesis": "Grid-based drum patterns fall inside the electronic syncopation band on their own.",
@@ -948,7 +907,7 @@
  "shortlist": [
   "c08_drums_syncopation_band-012",
   "c08_drums_syncopation_band-038",
-  "c08_drums_syncopation_band-027",
+  "c08_drums_syncopation_band-026",
   "c08_drums_syncopation_band-013",
   "c08_drums_syncopation_band-036"
  ],

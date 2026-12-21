@@ -120,6 +120,8 @@
 #include <QFileInfo>
 #include "motif_lane_panel.h"
 #include "album_panel.h"  // MG-1414
+#include "ab_audition_controller.h"
+#include "finding_audition_panel.h"  // MG-3794
 #include "section_edit_panel.h"
 #include "track_manager_panel.h"
 #include "velocity_lane.h"
@@ -996,6 +998,13 @@ void StudioShell::buildShellDocks() {
     inspector_ = new ContextInspectorPanel(w_->document(), &selection_, w_);
     d = shellDock(w_, inspector_, tr("Inspector"), "dockInspector", Qt::RightDockWidgetArea);
     if (chords) w_->tabifyDockWidget(chords, d);
+    // MG-3794: a finding heard before and after its repair (MG-3779), on the song shown now. Its own A/B controller; the
+    // Compare dock's is cancelled before it loads and the other way round (consolidateDocks), so one pair exists at a time.
+    findingAb_ = new AbAuditionController(w_->transport(), w_->midiOutput(), this);
+    findingAudition_ = new FindingAuditionPanel(findingAb_, w_);
+    findingAudition_->followDocument(w_->document());
+    d = shellDock(w_, findingAudition_, tr("Finding audition"), "dockFindingAudition", Qt::RightDockWidgetArea);
+    if (chords) w_->tabifyDockWidget(chords, d);
     // MG-400: notification history, details and actual job counts, tabbed with the Jobs panel.
     d = shellDock(w_, new NotificationsPanel(notifications_, w_, w_), tr("Notifications"), "dockNotifications", Qt::BottomDockWidgetArea);
     if (auto* jobs = w_->findChild<QDockWidget*>(QStringLiteral("dockJobs"))) w_->tabifyDockWidget(jobs, d);
@@ -1014,7 +1023,7 @@ void StudioShell::buildShellDocks() {
     d = shellDock(w_, new AgentOverlayPanel(w_->document(), w_), tr("AI work overlay"), "dockAgentOverlay", Qt::BottomDockWidgetArea);
     if (quality) w_->tabifyDockWidget(quality, d);
     // (Timeline comparison: its one instance lives in Review > History, created by the MG-600 hub.)
-    for (const char* name : {"dockTrackManager", "dockSectionEdit", "dockHarmonyLane", "dockMotifLane", "dockEnergyCurve", "dockInspector",
+    for (const char* name : {"dockTrackManager", "dockSectionEdit", "dockHarmonyLane", "dockMotifLane", "dockEnergyCurve", "dockInspector", "dockFindingAudition",
                              "dockNotifications", "dockRoles", "dockRegionLocks", "dockArrangementTemplates", "dockAgentOverlay"})
         if (auto* x = w_->findChild<QDockWidget*>(QString::fromLatin1(name))) x->hide();
 }
@@ -1407,6 +1416,10 @@ void StudioShell::consolidateDocks() {
         auto workspace = [this]() -> ws::WorkspaceService* { return w_->document() ? w_->document()->workspaceService() : nullptr; };
         auto* cmp = new CompareDock(workspace, w_->transport(), w_->midiOutput(), w_);
         compare_ = cmp;
+        if (findingAb_) {  // MG-3794
+            cmp->abController()->setBeforeLoad([other = QPointer<AbAuditionController>(findingAb_)] { if (other && other->loaded()) other->cancel(); });
+            findingAb_->setBeforeLoad([other = QPointer<AbAuditionController>(cmp->abController())] { if (other && other->loaded()) other->cancel(); });
+        }
         QDockWidget* compareDock = shellDock(w_, cmp, tr("Compare candidates"), "dockCompare", Qt::RightDockWidgetArea);
         w_->tabifyDockWidget(cd, compareDock);
         compareDock->hide();
@@ -1715,6 +1728,10 @@ void StudioShell::installMenus() {
                 [this] { w_->showPanel(QStringLiteral("dockAlbum")); });  // MG-1414
         connect(shellAction(panels, "actionShowInspector", tr("Conte&xt inspector")), &QAction::triggered, this,
                 [this] { w_->showPanel(QStringLiteral("dockInspector")); });  // MG-398
+        QAction* findingAction = shellAction(panels, "actionShowFindingAudition", tr("Finding &audition"));  // MG-3794
+        findingAction->setShortcut(QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_F));
+        findingAction->setStatusTip(tr("Hear a finding of the song before and after its repair; the song is not changed"));
+        connect(findingAction, &QAction::triggered, this, [this] { w_->showPanel(QStringLiteral("dockFindingAudition")); });
         connect(shellAction(panels, "actionShowNotifications", tr("Noti&fications")), &QAction::triggered, this,
                 [this] { w_->showPanel(QStringLiteral("dockNotifications")); });  // MG-400
     }
@@ -1787,6 +1804,7 @@ void StudioShell::installMenus() {
 }
 
 CompareDock* StudioShell::compareDock() const { return compare_.data(); }
+FindingAuditionPanel* StudioShell::findingAudition() const { return findingAudition_.data(); }
 
 void StudioShell::showCompare() {
     if (!compare_) return;

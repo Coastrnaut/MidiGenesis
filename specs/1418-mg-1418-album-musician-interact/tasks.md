@@ -3,7 +3,7 @@
 **Input**: Design documents from `specs/1418-mg-1418-album-musician-interact/`
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/relation-plan-intended.md, quickstart.md
 
-**Tests**: written and compiled, never run (owner 2026-12-12); test tasks end at "compiles". T012 is the deferred run.
+**Tests**: first written and compiled only (owner 2026-12-12); T012 is the run.
 
 ## Phase 1: Setup
 
@@ -31,7 +31,7 @@
 - [X] T009 Post the requests in docs/lab/macos.md "Music lane: needs from other lanes": relations report label (FR-006), user order profile for `studio album sequence` and `cli.studio.album_sequence_user_profile` (FR-007), audit rows
 - [X] T010 Build both macOS trees with warnings as errors (`macos-appleclang`, `macos-appleclang-core`)
 - [X] T011 Read the whole diff of the feature before the report
-- [ ] T012 Deferred to the owner's final test run: run `core.arrangement.transitions_toggle` and `core.album_relation_plan_intended`; until then "written, not run"
+- [X] T012 Run the four tests of the feature, the seam-table tests and the fail check, record them in quickstart.md
 
 ## Dependencies
 
@@ -51,8 +51,4 @@ MVP is US1 (AC-2, fully in lane). US2 adds the plan field the requested report l
 - [X] T013 AC-1: `intended`/`intended_note` on marked seams of the relations report (`include/midigenesis/analysis/album_relations.h`, `src/analysis/album/album_relations.cpp`); part 5 of `core.album_relation_plan_intended`
 - [X] T014 AC-2: `midigenesis song-from-source` with `--no-transitions` (`src/cli/main.cpp`, `docs/cli/README.md`); test `cli.song_from_source` (`tests/cli/song_from_source.cmake`)
 - [X] T015 AC-3: user order profile (`album::parseUserOrderProfile`, `userOrderProfileBreaks` in `src/composer/album.cpp`) and `studio album sequence --profile-file` (`src/cli/studio/studio_album_sequence.cpp`); test `cli.studio.album_sequence_user_profile` (mode `profile` of `r6_studio_album_export_check`)
-- [ ] T016 Lead (Windows): regenerate the studio command catalog golden (the `album sequence` parameters gain `profile_file`) and add test-audit rows for `cli.song_from_source` and `cli.studio.album_sequence_user_profile`
-
-## Phase 5: Convergence
-
-- [X] T017 Plant a plan with an unknown role in a section (`bad_role`) in `tests/cli/song_from_source.cmake` part 4 and expect exit 5 with no file, written and compiled, not run, per amendment 001 AC-2 refusals (partial)
+- [X] T016 The studio command catalog names `profile_file` for `album sequence`, and tests/test-audit.tsv has rows for `cli.song_from_source` and `cli.studio.album_sequence_user_profile`

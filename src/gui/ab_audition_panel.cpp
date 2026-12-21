@@ -20,6 +20,7 @@
 #include "accessible_naming.h"
 
 #include <algorithm>
+#include <utility>
 
 namespace mg::gui {
 
@@ -174,17 +175,39 @@ QShortcut* AbAuditionPanel::addKey(const char* id, const QString& label, const Q
     return shortcut;
 }
 
+void AbAuditionPanel::listenOnly(const QString& idPrefix, const QString& where, const QString& scope, const QString& nameA, const QString& nameB) {
+    delete std::exchange(acceptKey_, nullptr);
+    acceptAvailable_ = false;
+    acceptButton_->hide();
+    outcome_->hide();
+    struct Key { QShortcut* key; const char* id; QString what; };
+    for (const Key& k : {Key{toggleKey_, ".abToggle", tr("Switch A/B")}, Key{playKey_, ".abPlay", tr("Play or pause")}, Key{stopKey_, ".abStop", tr("Stop")}}) {
+        k.key->setProperty("mgKeyId", idPrefix + QLatin1String(k.id));
+        k.key->setProperty("mgKeyLabel", QStringLiteral("%1: %2").arg(where, k.what));
+        k.key->setProperty("mgKeyScope", scope);
+    }
+    hearA_->setText(tr("Hear &A (%1)").arg(nameA));
+    hearB_->setText(tr("Hear &B (%1)").arg(nameB));
+    hearA_->setAccessibleDescription(tr("Switch to %1 at the same position").arg(nameA));
+    hearB_->setAccessibleDescription(tr("Switch to %1 at the same position").arg(nameB));
+    aligned_->hide();  // both sides are the same song: there are no settings to replace
+    refresh();
+}
+
 void AbAuditionPanel::showKeys() {
     auto keyOf = [](const QShortcut* s) {
         const QString key = s->key().toString(QKeySequence::NativeText);
         return key.isEmpty() ? AbAuditionPanel::tr("no key") : key;
     };
-    const QString play = keyOf(playKey_), swap = keyOf(toggleKey_), stop = keyOf(stopKey_), accept = keyOf(acceptKey_);
-    keys_->setText(tr("Keys in this panel: play or pause %1, switch A/B %2, stop %3, accept %4.").arg(play, swap, stop, accept));
+    const QString play = keyOf(playKey_), swap = keyOf(toggleKey_), stop = keyOf(stopKey_);
+    keys_->setText(acceptKey_ ? tr("Keys in this panel: play or pause %1, switch A/B %2, stop %3, accept %4.").arg(play, swap, stop, keyOf(acceptKey_))
+                              : tr("Keys in this panel: play or pause %1, switch A/B %2, stop %3.").arg(play, swap, stop));
     play_->setAccessibleDescription(tr("Play or pause the side you are hearing (%1)").arg(play));
     toggle_->setAccessibleDescription(tr("Switch between original and candidate at the same position (%1)").arg(swap));
     stop_->setAccessibleDescription(
         tr("Stop: release every sounding note, send all-notes-off and go back to the start bar (%1)").arg(stop));
+    if (!acceptKey_) return;  // MG-3794: listen only
+    const QString accept = keyOf(acceptKey_);
     const QString what = tr("Work out the result, ask, and add the candidate's changes to your song as one new version (%1)").arg(accept);
     acceptButton_->setAccessibleDescription(acceptButton_->isEnabled() ? what : tr("%1. Not available: %2").arg(what, acceptWhy_));
     acceptButton_->setToolTip(acceptButton_->accessibleDescription());

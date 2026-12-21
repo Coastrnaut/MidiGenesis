@@ -35,10 +35,10 @@ std::vector<GrammarProduction> buildProductions() {
          {"MGL 1\nTEMPO 90; KEY C_MAJOR\nSECTION A 4 BARS", "MGL 1;"},
          "A plan: the header MGL 1 first, then statements separated by line breaks or ';'."});
     add({"statement", "statement",
-         "composition | genre | style | channels | arrange | ppq | pickup | tempo | key | scale | meter | section | harmony | theme | phrase | track | patch", "",
+         "composition | genre | style | channels | arrange | ppq | pickup | tempo | key | scale | tuning | meter | section | harmony | theme | phrase | track | patch", "",
          {"mgl.parse.unexpected_token", "mgl.parse.duplicate_statement"}, {}, {}, kStmt,
          {"PPQ 480", "TEMPO 120"},
-         "Canonical order written by `mgl format`: COMPOSITION, GENRE, STYLE, CHANNELS, ARRANGE, PPQ, PICKUP, KEY, SCALE, TEMPO, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH."});
+         "Canonical order written by `mgl format`: COMPOSITION, GENRE, STYLE, CHANNELS, ARRANGE, PPQ, PICKUP, KEY, SCALE, TUNING, TEMPO, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH."});
     add({"composition", "statement", R"("COMPOSITION" , String)", "Document", {"mgl.parse.duplicate_statement", "mgl.parse.expected"},
          {"mgl.schema.string_length"}, {{"COMPOSITION", kOncePerDocument}}, kStmt, {"COMPOSITION \"Night Bus\""},
          "The title (1..256 bytes)."});
@@ -70,6 +70,11 @@ std::vector<GrammarProduction> buildProductions() {
     add({"scale", "statement", R"('SCALE' , word)", "Document", {"mgl.parse.duplicate_statement", "mgl.parse.expected", "mgl.parse.bad_enum"},
          {"mgl.sem.unknown_scale"}, {{"SCALE", kOncePerDocument}}, kStmt, {"SCALE BLUES"},
          "The scale the engines use on the tonic of KEY; chord numerals and key changes keep to KEY."});
+    add({"tuning", "statement", R"('TUNING' , word , number , { number })", "TuningStmt", {"mgl.parse.duplicate_statement", "mgl.parse.expected", "mgl.parse.bad_enum"},
+         {"mgl.sem.bad_tuning_name", "mgl.sem.tuning_length", "mgl.sem.tuning_value", "mgl.compile.tuning_channels", "mgl.compile.tuning_between", "mgl.compile.tuning_export_only"},
+         {{"TUNING", kOncePerDocument}}, kStmt, {"TUNING EDO19 0 189.474 378.947 505.263 694.737 884.211 1073.684"},
+         "MG-1424: the cents of each degree of the scale in use above the tonic (or 12 values, one per semitone), first 0; at most once. "
+         "The exported MIDI plays it with pitch bends on separate channels; the built-in sound does not."});
     add({"meter", "statement", R"("METER" , Fraction , [ "AT" , "BAR" , Integer ])", "MeterStmt", {"mgl.parse.bad_meter", "mgl.parse.expected"},
          {"mgl.time.meter_range", "mgl.time.meter_bar"}, {{"METER", kRepeatable}}, kStmt, {"METER 4/4", "METER 7/8 AT BAR 5"},
          "Digits only (6/8, not 6/8.)."});

@@ -59,12 +59,13 @@ std::optional<Document> parse(const std::string& text) {
     return *r.document;
 }
 
-CompileResult run(const std::string& text, std::uint64_t seed = 1, const Composition* base = nullptr) {
+CompileResult run(const std::string& text, std::uint64_t seed = 1, const Composition* base = nullptr, int soundRules = 2) {
     auto d = parse(text);
     if (!d) return {};
     CompileOptions o;
     o.seed = seed;
     o.base = base;
+    o.soundRules = soundRules;
     auto r = compile(*d, o);
     if (!r.ok())
         for (const auto& x : r.diagnostics) std::fprintf(stderr, "%s\n", formatDiagnostic(x).c_str());
@@ -301,7 +302,7 @@ MG_TEST_MAIN_ARGS(mgl_directives_check, int argc, char** argv) {
     {
         const std::string pop = readFile(fixtures / "round5" / "pre-repair" / "pop_bright_window.mgl");
         CHECK(!pop.empty());
-        auto r = run(pop, 1);
+        auto r = run(pop, 1, nullptr, 1);  // sound rules 1: the pin is from before MG-2796
         CHECK(r.ok());
         const std::string sha = scoreSha(*r.composition);
         CHECK_MSG(sha == kPopMidiShaMg894, "pop MIDI sha " + sha);

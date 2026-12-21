@@ -112,6 +112,7 @@
     "dialog:FactoryAskView": "none:claude_code_send",
     "dialog:GuidedTourDialog": "none:help",
     "dialog:HistorySearchDialog": "studio:history search",
+    "dialog:ImportPreviewDialog": "none:open",
     "dialog:KeyboardReferenceDialog": "none:help",
     "dialog:KeyboardShortcutsDialog": "none:settings",
     "dialog:MergeDialog": "studio:branch merge",

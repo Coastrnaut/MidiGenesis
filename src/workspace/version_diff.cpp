@@ -66,7 +66,7 @@ std::vector<std::string> trackFields(const Track& a, const Track& b) {
     if (a.controls != b.controls) f.push_back("controls");
     if (a.engine != b.engine) f.push_back("engine");
     if (a.group != b.group) f.push_back("group");
-    if (a.sourcePort != b.sourcePort || a.sourceChannel != b.sourceChannel) f.push_back("source");  // MG-3582
+    if (a.sourcePort != b.sourcePort || a.sourceChannel != b.sourceChannel || a.sourceTrack != b.sourceTrack) f.push_back("source");  // MG-3582, MG-2177
     if (a.muted != b.muted) f.push_back("muted");
     if (a.name != b.name) f.push_back("name");
     if (a.program != b.program) f.push_back("program");

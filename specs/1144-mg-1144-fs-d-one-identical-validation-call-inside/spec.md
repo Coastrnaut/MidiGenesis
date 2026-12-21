@@ -46,6 +46,22 @@ Autonomous run (lead brief): each answer is a documented reversible default; no 
   under the one machine-wide convention (the marker file `.claude/worktrees/build-tokens/quiet-window` in the main
   checkout, MG-1145 and MG-1152).
 
+### Session 2026-12-21 (lead's review of ledger criterion 2, research's ruling)
+
+- Q: Is the model shown its previous answer while a window is repaired? → A: Yes. P+ sends the rejected draft back before the
+  feedback, and T's own tool call stays in its transcript.
+- Q: Is the failing location part of this feature? → A: No. A change to the issue text is a new MG id, never an edit of the text
+  frozen here. MG-3820 adds the position of each issue, with its own hash.
+- Q: How does a person read why a draft was refused? → A: From the record: the outcome and the issue lines of every draft
+  (FR-014). The record repeats the lines the model was sent, in whichever text is in use.
+
+**Split (lead, 2026-12-21)**. These parts of ledger criterion 2 are not requirements of this feature:
+
+- MG-3817: previous answer and issue lines in the repair turn between attempts (a setting, off by default).
+- MG-3818: changes to notes that were correct.
+- MG-3819: generator output and explicit tool selections told apart in the record.
+- MG-3820: the musical position in the issue text.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the research lead, who needs the tools study's arms to differ only in what the protocol says, and the
@@ -187,7 +203,7 @@ validation result, the same information P+ gets.
 - **FR-010**: `result.json` MUST record per window and arm the number of validation calls and drafts, which must be
   equal. A draft is an answer given as the window's result (the final text of a request in P and P+, of the tool loop
   or the MG-1101 final turn in T); drafts passed to `window_check_draft` are tool calls and are not counted. These
-  fields, the issue-text hash (FR-004), the full issue counts (FR-005) and the quoted constants (FR-009) form one new
+  fields, the checks (FR-014), the issue-text hash (FR-004), the full issue counts (FR-005) and the quoted constants (FR-009) form one new
   `fsd` block written only in study mode: when the variant is `plan_feedback` or any of `--issue-text-sha256` and
   `--check-draft-metric` is given.
 - **FR-011**: Runs without the new options and with variant `plan_only`, `tool_use` or `offline` MUST be byte-identical
@@ -197,6 +213,8 @@ validation result, the same information P+ gets.
 - **FR-012**: All tests MUST use the mock adapter and the transport spy (0 real sends); no test reads a key file.
 - **FR-013**: Issue lines and recorded `fsd` fields MUST contain only fixed validator text, codes, paths, counts,
   hashes and the quoted constants, never model text, so the new records add no private or provider content.
+- **FR-014**: The `fsd` record MUST hold, per window and draft in order, the outcome (accepted, summarized or quarantined) and
+  the issue lines of its validation call, so a person can read why a draft was refused, also when it was not JSON.
 
 ### Key Entities
 
@@ -210,7 +228,8 @@ validation result, the same information P+ gets.
 
 ### Measurable Outcomes
 
-SC-001 to SC-005 are measured by `fullsong.fsd_same_call_both_arms`; SC-006 by the existing fullsong tests.
+SC-001 to SC-005 are measured by the `fullsong.fsd_*` tests (quickstart.md names the test per case); SC-006 by the existing
+fullsong tests; SC-007 by `fullsong.fsd_record`.
 
 - **SC-001**: In the mock test, validation calls equal drafts in every arm (3 of 3 arms), with 0 real sends.
 - **SC-002**: For every planted draft, issue text is byte-equal across route, P+ feedback turn and check tool.
@@ -221,6 +240,8 @@ SC-001 to SC-005 are measured by `fullsong.fsd_same_call_both_arms`; SC-006 by t
 - **SC-005**: Invalid `--variant` and `--check-draft-metric` values exit 2 with 0 sends (2 of 2 cases).
 - **SC-006**: Existing fullsong tests and recorded fixtures pass unchanged with no new options (FR-011, with its one
   stated exception).
+- **SC-007**: The record of the rejected draft and of the draft that is not JSON is byte-equal in all 3 arms, and the final
+  song hash is the same with and without the rejected drafts (3 of 3 arms).
 
 ## Assumptions
 
