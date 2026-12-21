@@ -539,6 +539,10 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.cap_0104.ac01_restore_pre_upgrade_migration_safety COMMAND mg_studio_tests test_restore_upgrade_copy)
     set_tests_properties(backlog.cap_0104.ac01_restore_pre_upgrade_migration_safety PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1741: score edits go on while an extension's worker process is stopped; the command says why (offscreen).
+    add_test(NAME backlog.cap_0272.ac01_edit_without_worker COMMAND mg_studio_tests test_edit_without_worker)
+    set_tests_properties(backlog.cap_0272.ac01_edit_without_worker PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-3813: what uses the space of a 1,005-edit song, and that a removal is permanent (offscreen).
     set_tests_properties(test_storage_use PROPERTIES TIMEOUT 300)
     add_test(NAME backlog.cap_0614.ac02_show_storage_use_large_history COMMAND mg_studio_tests test_storage_use largeHistory)

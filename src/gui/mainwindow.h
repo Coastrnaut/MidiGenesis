@@ -332,6 +332,10 @@ public:
     ExtensionsDialog* extensionsDialog();
     qt::ExtensionHost& extensionHost() { return extHost_; }
     Status generateFromExtension(const QString& id);  // MG-3575: a proposal beside the selected track's notes, accepted as one step
+    // MG-1741: names Tools > Generate into selected track (extension) unavailable (text, status tip, tool tip) while every
+    // enabled extension's worker process has stopped, and restores it otherwise. Run when the Tools menu opens.
+    void refreshExtensionCommand();
+    QStringList stoppedExtensionIds();  // MG-1741: enabled extensions whose worker process no longer runs
 
     // MG-492: the open workspace's transcript port (writer-queue path); null while no workspace project is open.
     void setTranscriptPort(std::shared_ptr<mg::ws::TranscriptPort> port) { transcriptPort_ = std::move(port); }

@@ -1025,9 +1025,15 @@ void MainWindow::buildMenus() {
         d->activateWindow();
     });
     act(tools, tr("&Transcripts..."), "actionTranscriptControls", QKeySequence(), [this] { openTranscriptControls(); });
+    connect(tools, &QMenu::aboutToShow, this, [this] { refreshExtensionCommand(); });  // MG-1741: read when the menu opens
     act(tools, tr("&Generate into selected track (extension)"), "actionGenerateExtension", QKeySequence(), [this] {
         QStringList ids = enabledExtensionIds();
-        if (ids.isEmpty()) { statusBar()->showMessage(tr("No extension is enabled. Enable one in Tools > Extensions first.")); return; }
+        if (ids.isEmpty()) {
+            const QStringList stopped = stoppedExtensionIds();  // MG-1741: name the worker, not "not enabled"
+            if (!stopped.isEmpty()) { statusBar()->showMessage(QString::fromStdString(generateFromExtension(stopped.front()).error().message)); return; }
+            statusBar()->showMessage(tr("No extension is enabled. Enable one in Tools > Extensions first."));
+            return;
+        }
         QString id = ids.front();
         if (ids.size() > 1) {
             bool ok = false;
@@ -2278,6 +2284,31 @@ ExtensionsDialog* MainWindow::extensionsDialog() {
     return extDialog_;
 }
 
+QStringList MainWindow::stoppedExtensionIds() {
+    QStringList ids;
+    if (!extDialog_) return ids;  // nothing was ever enabled; opening a menu creates no window
+    auto* d = extDialog_;
+    for (int i = 0; i < d->rows(); ++i) if (extHost_.workerStopped(d->idAt(i))) ids << d->idAt(i);
+    return ids;
+}
+
+void MainWindow::refreshExtensionCommand() {
+    auto* a = findChild<QAction*>(QStringLiteral("actionGenerateExtension"));
+    if (!a) return;
+    const QString base = tr("&Generate into selected track (extension)");
+    const QStringList stopped = stoppedExtensionIds();
+    if (stopped.isEmpty() || !enabledExtensionIds().isEmpty()) {
+        a->setText(base);
+        a->setStatusTip(QString());
+        a->setToolTip(QString());
+        return;
+    }
+    const QString why = tr("Unavailable: the worker process of extension %1 stopped. Enable it again in Tools > Extensions.").arg(stopped.join(", "));
+    a->setText(base + tr(" - unavailable"));  // text, so it is read aloud and not shown by colour only
+    a->setStatusTip(why);
+    a->setToolTip(why);
+}
+
 QStringList MainWindow::enabledExtensionIds() {
     QStringList ids;
     auto* d = extensionsDialog();
@@ -2286,6 +2317,9 @@ QStringList MainWindow::enabledExtensionIds() {
 }
 
 Status MainWindow::generateFromExtension(const QString& id) {
+    if (extHost_.workerStopped(id))  // MG-1741: the edits go on; only this command waits for the person to enable it again
+        return Status::fail("extension.worker_unavailable", "extension '" + id.toStdString() +
+                                                                "' is unavailable: its worker process stopped; enable it again in Tools > Extensions");
     if (!extHost_.enabled(id)) return Status::fail("extension.not_enabled", "extension '" + id.toStdString() + "' is not enabled; enable it in Tools > Extensions");
     Tick a = timeline_->selectionStart(), b = timeline_->selectionEnd();
     if (b <= a) return Status::fail("ui.no_selection", "select a bar range in the timeline first");
