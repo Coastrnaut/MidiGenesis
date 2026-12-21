@@ -16,6 +16,21 @@ Tools > Storage and cleanup (MG-389) shows one total, internal content names ("e
 only the newest version. A musician with a long history cannot see what takes the space. Before a removal, only the last
 question says that it cannot be undone; the rest of the window does not, while the studio has an Undo command.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run; reversible lead defaults.
+
+- Q: Which window shows it? → A: The existing Storage and cleanup window; no new window.
+- Q: What does "large history" mean for the test? → A: 1,005 edits on a real song folder, as in MG-2255 AC-1.
+- Q: Are the shares taken of the stored content or of the file on disk? → A: Of the stored content (sums to 100%); the
+  file size on disk is a separate line, because a database file also holds indexes and free space.
+- Q: Does the word "cleanup" stay in the window's name? → A: Yes (other pages and the settings map name it); the
+  statement that removal is permanent stands next to the list of candidates.
+- Q: How is a removal's wording checked? → A: By the words "permanent" or "cannot be undone" in the statement, the
+  preview result and the question, and by the absence of any undo control in the window.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See what takes the space (Priority: P1)
