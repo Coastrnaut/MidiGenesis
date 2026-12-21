@@ -1,2 +1,2 @@
 # RESUME MG-1687
-Stage: plan done. Next: checklist.
+Stage: checklist generated (17 items, unreviewed). Next: review items, tasks.
