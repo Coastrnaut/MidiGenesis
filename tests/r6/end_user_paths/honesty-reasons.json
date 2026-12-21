@@ -227,6 +227,7 @@
         "av_package_test.cmake",
         "ci_signal_policy_test.cmake",
         "repro_manifest_test.cmake",
+        "repro_policy_test.cmake",
         "core_only_test.cmake",
         "oracle_warnings_test.cmake",
         "core_warnings_fatal_test.cmake",

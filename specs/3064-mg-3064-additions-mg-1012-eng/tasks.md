@@ -48,3 +48,6 @@ MVP: US1 (T002-T004, T007 partial).
 - 12 of 12 planted faults caught with their own reason; benign comment copy and missing-input case behave as specified.
 - `git diff f4fb99e790 -- .github cmake/MidiGenesisCompilerFlags.cmake` is empty (SC-004).
 - Open point: no equal-manifest result on main until a person dispatches windows-ci with `repro` ticked.
+
+Note 2026-12-21: governance.r6_test_honesty needed `repro_policy_test.cmake` under the cmake-scripts reason of
+tests/r6/end_user_paths/honesty-reasons.json (added; rerun passed, build/s6-tc-t2.log).
