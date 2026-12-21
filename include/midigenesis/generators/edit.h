@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "midigenesis/generators/song.h"
+#include "midigenesis/generators/steering.h"
 
 namespace mg::edit {
 
@@ -56,6 +57,7 @@ struct RegenSpec {
     bool listen = false;
     bool songMotif = false;
     std::optional<InfillControls> controls;  // MG-1496
+    Steering steering;  // MG-2582: density, register and contour against the replaced notes (default: unchanged)
 };
 
 // MG-1059 FR-001: the regeneration scope, in the form the workspace's declared-scope check reads.

@@ -433,6 +433,10 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.cap_0492c.ac01_region_lock_panel_cli_golden COMMAND mg_studio_tests test_region_lock_cli_golden)
     set_tests_properties(backlog.cap_0492c.ac01_region_lock_panel_cli_golden PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2255 AC-1: every version of a 1,005-version branch is listed after reopening, and a restore appends one (offscreen).
+    add_test(NAME backlog.cap_0614.ac01_show_revision_across_reopen COMMAND mg_studio_tests test_history_reopen everyVersionAfterReopen)
+    set_tests_properties(backlog.cap_0614.ac01_show_revision_across_reopen PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1397: apply a diagnostic's fix in the studio MGL editor, then Undo (offscreen).
     add_test(NAME gui.mgl_editor.apply_fix_and_undo COMMAND mg_studio_tests test_mgl_editor applyFixAndUndo)
     set_tests_properties(gui.mgl_editor.apply_fix_and_undo PROPERTIES TIMEOUT 300 ENVIRONMENT
@@ -1012,6 +1016,22 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME gui.critique.finding_audition_before_after COMMAND mg_studio_tests test_finding_audition beforeAfterAtLocation)
     set_tests_properties(gui.critique.finding_audition_before_after PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3794: the panel docked in the studio window, and kept on the song the studio shows (one ctest per acceptance slot).
+    foreach(_fa "gui.critique.finding_audition_docked;docked" "gui.critique.finding_audition_refreshes_on_revision;refreshesOnRevision")
+        list(GET _fa 0 _fa_name)
+        list(GET _fa 1 _fa_slot)
+        add_test(NAME ${_fa_name} COMMAND mg_studio_tests test_finding_audition ${_fa_slot})
+        set_tests_properties(${_fa_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-2582: steering of a regeneration, and one session for contextual edits.
+    foreach(_ctx "backlog.r8_309.ac01;steering" "backlog.r8_309.ac02;oneSelectionEditsSession")
+        list(GET _ctx 0 _ctx_name)
+        list(GET _ctx 1 _ctx_slot)
+        add_test(NAME ${_ctx_name} COMMAND mg_studio_tests test_context_ai_actions ${_ctx_slot})
+        set_tests_properties(${_ctx_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     if(TEST test_finding_audition)  # the glob's whole-program test drives the same transport
         set_tests_properties(test_finding_audition PROPERTIES RESOURCE_LOCK qt-offscreen)
     endif()

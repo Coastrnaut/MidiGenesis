@@ -293,6 +293,9 @@ public:
     Result<BranchRecord> createBranchFromVersion(std::string name, BranchKind kind, std::string_view versionName, const Actor& caller);
     // Newest first along first parents; limit 1..1000 (ws.service.limit).
     Result<std::vector<RevisionSummary>> history(std::string_view branch, std::size_t limit);
+    // MG-2255: the same walk starting at `from`, a version on the branch's first-parent line (else ws.service.revision),
+    // so a caller can page a long history 1..1000 versions at a time (ws.service.limit).
+    Result<std::vector<RevisionSummary>> historyFrom(std::string_view branch, std::string_view from, std::size_t limit);
 
     // Records the branch head with an optional unsaved draft (stored as a draft blob, never as the accepted plan).
     // MG-2181: `session` is the checkpoint's origin session (stored in CheckpointRecord::session; an id the workspace

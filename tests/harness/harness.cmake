@@ -95,7 +95,8 @@ set_tests_properties(core.r7_harness_helpers PROPERTIES LABELS core TIMEOUT 120
 add_test(NAME governance.r7_test_oracle_allowlist
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_test_oracle_allowlist"
                  -P "${PROJECT_SOURCE_DIR}/tests/governance/portability/test_oracle_allowlist.cmake")
-set_tests_properties(governance.r7_test_oracle_allowlist PROPERTIES LABELS governance TIMEOUT 120
+# TIMEOUT 600 (was 120): it reads every converted test; 36 s alone, 71 s in gate 1220m, 237 s on a loaded machine.
+set_tests_properties(governance.r7_test_oracle_allowlist PROPERTIES LABELS governance TIMEOUT 600
                      PASS_REGULAR_EXPRESSION "r7_test_oracle_allowlist: OK")
 
 # ---- governance.r7_tests_no_holdout_names (US3, 6.5).

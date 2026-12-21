@@ -5,21 +5,40 @@
 // preview; the panel loads A = the song and B = the repaired copy, both at bar 3, loops bars 3-4 with one bar either side,
 // only that note's end differs, a switch keeps the position, the song is unchanged; a locked note and a song-wide finding
 // are refused in words and the earlier audition stays; an empty song disables the button.
+// MG-3794, on the studio window with a MIDI file whose note 72 of bar 1 is never ended: slot docked
+// (gui.critique.finding_audition_docked): the menu command and Ctrl+Alt+F show and focus the docked panel, the finding is
+// listed and auditioned, the Compare A/B and the panel never both hold a pair, the song is unchanged. Slot
+// refreshesOnRevision (gui.critique.finding_audition_refreshes_on_revision): after an edit, an undo and another song the
+// older pair is refused, the list is the new song's, and a finding that is gone can't be auditioned.
 #include "mg_test_main.h"
+#include <QAction>
+#include <QApplication>
+#include <QDockWidget>
+#include <QFile>
 #include <QLabel>
 #include <QListWidget>
 #include <QPushButton>
+#include <QShortcut>
+#include <QTemporaryDir>
 #include <QtTest>
 
+#include <algorithm>
 #include <cmath>
+#include <functional>
 #include <string>
 #include <vector>
 
 #include "ab_audition_controller.h"
+#include "ab_audition_panel.h"
+#include "compare_dock.h"
+#include "document.h"
 #include "finding_audition_panel.h"
+#include "keymap.h"
+#include "mainwindow.h"
 #include "midigenesis/analysis/findings.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/qt/transport.h"
+#include "studio_shell.h"
 
 using namespace mg;
 using namespace mg::gui;
@@ -74,6 +93,50 @@ const Note* noteById(const Composition& c, StableId id) {
         for (const auto& n : t.notes)
             if (n.id == id) return &n;
     return nullptr;
+}
+
+MainWindow::Options studio(QTemporaryDir& d) {
+    MainWindow::Options o;
+    o.settingsFile = d.filePath("settings.ini");
+    o.journalPath = d.filePath("recovery.mgj");
+    o.libraryPath = d.filePath("library.sqlite");
+    o.extensionDir = d.filePath("extensions");
+    o.autosaveMs = 0;
+    o.autosaveDebounceMs = 0;
+    o.audioDevice = false;
+    o.shell = QStringLiteral("studio2");
+    return o;
+}
+
+// One track, 480 ticks per quarter: note 72 on at tick 0 and never off, note 60 on every beat, note 72 again at tick
+// 1920 to 2400. The import closes the first 72 at the end of the track and reports it.
+QString hangingFile(QTemporaryDir& d) {
+    QByteArray t;
+    auto ev = [&t](int delta, int status, int a, int b) {
+        if (delta >= 128) t.append(char(0x80 | (delta >> 7)));
+        t.append(char(delta & 0x7f));
+        t.append(char(status)).append(char(a)).append(char(b));
+    };
+    ev(0, 0x90, 72, 90);  // never ended
+    for (int beat = 0; beat < 16; ++beat) {
+        ev(beat == 0 ? 0 : 80, 0x90, 60, 90);
+        ev(400, 0x80, 60, 0);
+    }
+    t.append('\0').append('\xff').append('\x2f').append('\0');  // end of track
+    QByteArray f("MThd\0\0\0\6\0\0\0\1\1\xe0", 14);
+    f.append("MTrk");
+    for (int s : {24, 16, 8, 0}) f.append(char((t.size() >> s) & 0xff));
+    f.append(t);
+    const QString path = d.filePath("hanging.mid");
+    QFile out(path);
+    if (!out.open(QIODevice::WriteOnly) || out.write(f) != f.size()) return {};
+    return path;
+}
+
+int hangingRow(const FindingAuditionPanel& p) {
+    for (int i = 0; i < p.findingsList()->count(); ++i)
+        if (p.findingsList()->item(i)->text().contains("had no note-off")) return i;
+    return -1;
 }
 
 }  // namespace
@@ -165,6 +228,137 @@ private slots:
 
         // The song itself never changed.
         QCOMPARE(toJson(s).dump(), before);
+    }
+
+    // MG-3794 AC-1.
+    void docked() {
+        QTemporaryDir d;
+        MainWindow w(studio(d));
+        w.show();
+        w.activateWindow();
+        QVERIFY(QTest::qWaitForWindowActive(&w));
+        const QString file = hangingFile(d);
+        QVERIFY(!file.isEmpty());
+        QVERIFY(w.importMidiFile(file).ok());
+        const std::string before = toJson(w.document()->comp()).dump();
+        auto* panel = w.studioShell()->findingAudition();
+        auto* dock = w.findChild<QDockWidget*>("dockFindingAudition");
+        QVERIFY(panel && dock && dock->isAncestorOf(panel));
+        dock->hide();
+        QAction* show = w.findChild<QAction*>("actionShowFindingAudition");
+        QVERIFY(show);
+        QCOMPARE(w.keyActionMap()->keyboardPath("actionShowFindingAudition"), QString("Ctrl+Alt+F or Alt+V, P, A"));
+
+        // The menu command, then the key.
+        show->trigger();
+        QTRY_VERIFY(panel->isVisible());
+        QTRY_VERIFY(dock->isAncestorOf(QApplication::focusWidget()));
+        dock->hide();
+        QTest::keyClick(&w, Qt::Key_F, Qt::ControlModifier | Qt::AltModifier);
+        QTRY_VERIFY(panel->isVisible());
+        QTRY_VERIFY(dock->isAncestorOf(QApplication::focusWidget()));
+
+        // The current song's finding, auditioned at its place.
+        const int row = hangingRow(*panel);
+        QVERIFY2(row >= 0, "the hanging note of the imported file is not listed");
+        QVERIFY(!panel->auditionButton()->isEnabled());
+        panel->selectFinding(row);
+        QTest::mouseClick(panel->auditionButton(), Qt::LeftButton);
+        AbAuditionController* own = panel->abPanel()->controller();
+        QVERIFY2(own->loaded() && !own->stale(), qPrintable(panel->resultText()));
+        QCOMPARE(toJson(own->pair()->a).dump(), before);
+        QVERIFY(toJson(own->pair()->b).dump() != before);
+        QCOMPARE(own->startBar(), 1);
+
+        // A repair is only heard: no accept button and no accept key here.
+        auto* accept = panel->findChild<QPushButton*>("abAuditionAccept");
+        QVERIFY(accept && accept->isHidden());
+        for (auto* key : panel->findChildren<QShortcut*>()) QVERIFY(!key->property("mgKeyId").toString().contains("accept", Qt::CaseInsensitive));
+
+        // One pair at a time: the Compare A/B unloads this one, and the other way round.
+        AbAuditionController* compare = w.studioShell()->compareDock()->abController();
+        QVERIFY(compare != own && !compare->loaded());
+        QVERIFY(compare->load(w.document()->comp(), w.document()->comp(), {}, "a", "b").ok());
+        QVERIFY(compare->loaded() && !own->loaded());
+        QCOMPARE(own->play().error().code, std::string("ab.not_loaded"));
+        QVERIFY(panel->auditionSelected().ok());
+        QVERIFY(own->loaded() && !compare->loaded());
+        QVERIFY(own->switchTo(AbSide::B).ok());
+
+        QCOMPARE(toJson(w.document()->comp()).dump(), before);
+        qInfo().noquote() << "[LOGICAL]" << panel->resultText();
+    }
+
+    // MG-3794 AC-2.
+    void refreshesOnRevision() {
+        QTemporaryDir d;
+        MainWindow w(studio(d));
+        w.show();
+        QVERIFY(w.importMidiFile(hangingFile(d)).ok());
+        auto* panel = w.studioShell()->findingAudition();
+        w.showPanel("dockFindingAudition");
+        QTRY_VERIFY(panel->isVisible());
+        AbAuditionController* ab = panel->abPanel()->controller();
+        StudioDocument* doc = w.document();
+        const auto edit = [doc](const std::function<void(Track&)>& change) {
+            return doc->apply("edit", [&change](Composition& c) {
+                change(c.tracks[0]);
+                return okStatus();
+            });
+        };
+        const auto hanging = [](Track& t) -> Note& {
+            return *std::find_if(t.notes.begin(), t.notes.end(), [](const Note& n) { return n.pitch == 72; });
+        };
+        panel->selectFinding(hangingRow(*panel));
+        QVERIFY(panel->auditionSelected().ok());
+        QVERIFY(ab->play().ok());
+
+        // A change notice with the same song keeps the pair and the choice.
+        emit doc->changed();
+        panel->refreshNow();
+        QVERIFY(!ab->stale() && panel->selectedFinding() == hangingRow(*panel));
+
+        // An edit elsewhere: stale at once, refused; the finding is still there and stays chosen.
+        QVERIFY(edit([](Track& t) { t.notes.back().velocity = 33; }));
+        QVERIFY(ab->stale() && !ab->playing());
+        QCOMPARE(ab->play().error().code, std::string("ab.stale"));
+        QCOMPARE(ab->switchTo(AbSide::B).error().code, std::string("ab.stale"));
+        QTRY_VERIFY(!panel->refreshPending());
+        QVERIFY(panel->resultText().contains("The song changed"));
+        QCOMPARE(panel->selectedFinding(), hangingRow(*panel));
+        QVERIFY(panel->auditionSelected().ok());
+        QCOMPARE(toJson(ab->pair()->a).dump(), toJson(doc->comp()).dump());
+
+        // Undo: the older pair is refused; an audition asked at once is made from the song shown now.
+        doc->undo();
+        QVERIFY(ab->stale() && panel->refreshPending());
+        QVERIFY(panel->auditionSelected().ok());
+        QCOMPARE(toJson(ab->pair()->a).dump(), toJson(doc->comp()).dump());
+
+        // The note is ended by hand: its finding is gone, nothing is chosen, and an audition asked at once is refused.
+        QVERIFY(edit([&hanging](Track& t) { hanging(t).duration = 480; }));
+        QCOMPARE(panel->auditionSelected().error().code, std::string("finding.none"));
+        QVERIFY(ab->stale());
+        QCOMPARE(panel->selectedFinding(), -1);
+        QVERIFY(!panel->auditionButton()->isEnabled());
+
+        // Hidden, another song: nothing is worked out until the panel is shown; then the list is the new song's.
+        auto* dock = w.findChild<QDockWidget*>("dockFindingAudition");
+        dock->hide();
+        doc->loadSong(song(), "another song");
+        QTest::qWait(250);
+        QVERIFY(panel->refreshPending());
+        w.showPanel("dockFindingAudition");
+        QTRY_VERIFY(!panel->refreshPending());
+        QCOMPARE(hangingRow(*panel), -1);  // this song has no import details: not estimable
+        QVERIFY(panel->findingsList()->count() > 0 && panel->findingsList()->item(0)->text().contains("not estimable"));
+
+        // Undo back to the imported song finds its details again.
+        for (int i = 0; i < 3 && hangingRow(*panel) < 0; ++i) {
+            doc->undo();
+            panel->refreshNow();
+        }
+        QVERIFY(hangingRow(*panel) >= 0);
     }
 };
 

@@ -60,6 +60,11 @@ public:
             refused.failure = ai::makeFailure(ai::FailureKind::Cancelled, "budget.cancelled", "the session was cancelled before request");
             return refused;
         }
+        if (!tools_.offersFixedTools(req)) {  // MG-2588
+            refused.failure = ai::makeFailure(ai::FailureKind::Unsupported, "orch.role.tools_changed",
+                                              "the role's tools changed after the task started; nothing sent");
+            return refused;
+        }
         if (sent_ >= maxCalls_) {
             refused.failure = ai::makeFailure(ai::FailureKind::LimitExceeded, "budget.calls", "the role's provider call budget is spent");
             return refused;

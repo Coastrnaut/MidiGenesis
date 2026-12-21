@@ -16,6 +16,15 @@ add_test(NAME backlog.cap_0534.ac02_stale_proposal_merged_when_asked
 set_tests_properties(backlog.cap_0534.ac02_stale_proposal_merged_when_asked PROPERTIES
     PASS_REGULAR_EXPRESSION "r6_studio_roles_check: OK merge_stale")
 
+# MG-2588: every propose command of the catalogue leaves the song unchanged; a role's tools are fixed first.
+mg_test_program(mg_core_tests propose_only_check "${_mg688_dir}/propose_only_check.cpp")
+target_link_libraries(propose_only_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(propose_only_check)
+add_test(NAME backlog.r8_315.ac01 COMMAND mg_core_tests propose_only_check catalogue "${CMAKE_CURRENT_BINARY_DIR}/propose_only")
+set_tests_properties(backlog.r8_315.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "propose_only_check: OK catalogue")
+add_test(NAME backlog.r8_315.ac02 COMMAND mg_core_tests propose_only_check fixed)
+set_tests_properties(backlog.r8_315.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "propose_only_check: OK fixed")
+
 # Through midigenesis_ws on a temporary project directory (the quickstart).
 if(TARGET midigenesis_ws)
     add_test(NAME cli.r6_studio_roles COMMAND mg_core_tests r6_studio_roles_check cli $<TARGET_FILE:midigenesis_ws>

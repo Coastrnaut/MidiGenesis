@@ -6,7 +6,7 @@
 // memory exactly as the engines compute them (MG-457 native generator = MG-113 selective regeneration; MG-456 native
 // corrections), each checked with MG-362; the provider route shows the MG-453 minimized payload. A digest binds the
 // preview to the branch head and the request. `create` (person only) refuses a changed digest, then stores the MG-453
-// region instruction, one guided MG-359 session with one task over the target, one context.action record, and produces
+// region instruction, one task over the target in the branch's open "Selection edits" session (MG-2582), one context.action record, and produces
 // MG-363 candidates (offline: an MG-457 variant job or the MG-456 operation; provider: the host's seam after a
 // context.dispatch record and the task's dispatch intent). The first stored candidate is held for approval (MG-454
 // inbox); exactly one context.result record closes the action. The branch is never written: the person approves.
@@ -16,6 +16,7 @@
 #include <cstdint>
 #include <functional>
 #include <optional>
+#include <set>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -24,6 +25,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
+#include "midigenesis/generators/steering.h"
 #include "midigenesis/orchestration/inline_correction.h"
 #include "midigenesis/orchestration/result_ingestion.h"
 #include "midigenesis/orchestration/session_service.h"
@@ -98,6 +100,7 @@ struct ContextActionRequest {
     std::uint64_t seed = 1;              // 0..2^53-1
     int count = 1;                       // vary 1..8; regenerate and revise 1
     std::optional<NativeCorrection> edit;  // revise offline: the MG-456 operation
+    edit::Steering steering;               // MG-2582: regenerate and vary; stored and sent only when a choice is made
     ContextRoute route = ContextRoute::Offline;
     std::string providerProfile = "offline";  // provider: "pp_" + 16 hex
     std::string model;                        // provider: display label (<= 128 bytes)
@@ -113,7 +116,7 @@ std::optional<ContextTargetKind> toolbarTarget(const std::vector<TargetAvailabil
 // person reads, edits and sends them. Nothing is sent by this, and the provider route still refuses empty words (ctx.text).
 // Errors: those of resolveContextTarget.
 Result<std::string> suggestedContextWords(const Composition& song, const ContextActionRequest& request);
-// Errors: ctx.count, ctx.seed, ctx.text, ctx.edit, ctx.profile.
+// Errors: ctx.count, ctx.seed, ctx.text, ctx.edit, ctx.steering, ctx.profile.
 Status validateContextRequest(const ContextActionRequest& request);
 Json contextRequestToJson(const ContextActionRequest& request);  // canonical
 
@@ -124,6 +127,7 @@ struct ContextAlternative {
     std::string code;     // refused: issue or error code
     std::size_t added = 0, removed = 0, modified = 0;
     std::vector<StableId> skipped;  // locked notes left alone (revise)
+    std::vector<edit::SteeringResult> steered;  // MG-2582: one per target track of a change, when steering was asked
     NotePatch patch;
 };
 
@@ -182,6 +186,13 @@ struct ContextActionView {
     std::string stateText() const;
 };
 
+// MG-2582: contextual actions of one branch are tasks of one guided session with this brief; a new one starts when none is
+// active or the newest has kMaxSelectionEdits tasks.
+inline constexpr const char* kSelectionEditsBrief = "Selection edits";
+inline constexpr std::size_t kMaxSelectionEdits = 100;
+// The sessions named by context.action records (older ones held one action each).
+Result<std::set<ws::SessionId>> contextActionSessions(ws::WorkspaceStore& store);
+
 class ContextActionService {
 public:
     using Clock = std::function<ws::UtcTime()>;
@@ -201,6 +212,8 @@ public:
 private:
     ws::UtcTime now() const;
     Status append(const char* kind, const Json& payload);
+    // Adds `task` to the branch's selection-edits session, or starts one with it.
+    Result<std::pair<ws::SessionId, ws::TaskId>> addEdit(std::string_view branch, PlannedTask task, std::uint64_t seed, const TaskActor& actor);
     ws::WorkspaceService* song_;
     SessionService* sessions_;
     ws::IdGenerator* ids_;

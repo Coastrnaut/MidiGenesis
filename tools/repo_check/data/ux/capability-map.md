@@ -789,6 +789,9 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `contextActionEditKind` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-594 typed edit kind (revise offline) |
 | `contextActionAmount` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-594 typed edit amount |
 | `contextActionWords` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-594 what the person wants, in words |
+| `contextActionDensity` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-2582 steering: sparser, same or denser than the notes there now |
+| `contextActionRegister` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-2582 steering: lower, same or higher register |
+| `contextActionContour` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-2582 steering: same, rising, falling or arch contour |
 | `contextActionRoute` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-594 offline engine or connected model (unavailable without a provider) |
 | `contextActionPreview` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-594 read-only preview text: counts, locked tracks, route, engine |
 | `contextActionRefresh` | control | AI action preview dialog | Edit | Both | Editor context menu or AI actions toolbar > an action | 2 | MG-594 preview again |
@@ -1690,6 +1693,12 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `albumPanel` | control | Studio 2.0 shell, Album dock (MG-1414) | Arrange | Both | View menu > Panels > Album | 2 | MG-1414 the album panel over the studio album commands |
 | `albumTrackList` | control | Studio 2.0 shell, Album dock (MG-1414) | Arrange | Both | View menu > Panels > Album | 2 | MG-1414 the album's tracks in order with key, tempo and whether each has music |
 | `albumTitle` | control | Studio 2.0 shell, Album dock (MG-1414) | Arrange | Both | View menu > Panels > Album | 3 | MG-1414 album title for Create |
+| `actionShowFindingAudition` | action | View > Panels > Finding audition (Studio 2.0 shell) | Edit | Both | Ctrl+Alt+F; View menu > Panels | 1 | MG-3794: shows, raises and focuses `dockFindingAudition` |
+| `dockFindingAudition` | dock | Studio 2.0 shell, right (Edit, Professional level) | Edit | Professional | View menu > Panels > Finding audition (Ctrl+Alt+F); level switch | 1 | MG-3794 hosts `findingAuditionPanel` |
+| `findingAuditionPanel` | control | Studio 2.0 shell, Finding audition dock (MG-3794) | Edit | Both | View menu > Panels > Finding audition (Ctrl+Alt+F) | 1 | MG-3779 a finding heard before and after its repair |
+| `findingAuditionList` | control | Studio 2.0 shell, Finding audition dock (MG-3794) | Edit | Both | View menu > Panels > Finding audition (Ctrl+Alt+F) | 1 | MG-3779 the findings of the song shown now |
+| `findingAuditionButton` | control | Studio 2.0 shell, Finding audition dock (MG-3794) | Edit | Both | View menu > Panels > Finding audition (Ctrl+Alt+F) | 1 | MG-3779 loads the song and its repaired copy at the bars of the finding |
+| `findingAuditionResult` | control | Studio 2.0 shell, Finding audition dock (MG-3794) | Edit | Both | View menu > Panels > Finding audition (Ctrl+Alt+F) | 1 | MG-3779 what is loaded, or why nothing was |
 | `albumKeys` | control | Studio 2.0 shell, Album dock (MG-1414) | Arrange | Both | View menu > Panels > Album | 3 | MG-1414 album keys for Create |
 | `albumTrackMgl` | control | Studio 2.0 shell, Album dock (MG-1414) | Arrange | Both | View menu > Panels > Album | 3 | MG-1414 MGL plan of the track to add |
 | `albumTrackId` | control | Studio 2.0 shell, Album dock (MG-1414) | Arrange | Both | View menu > Panels > Album | 3 | MG-1414 id of the track to add |

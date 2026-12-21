@@ -236,6 +236,31 @@ SessionService::SessionService(ws::WorkspaceStore& store, ws::IdGenerator& ids, 
 
 ws::UtcTime SessionService::now() const { return clock_ ? clock_() : ws::utcNow(); }
 
+namespace {
+// One planned task: queued, offline, on `head`, with assignment version 1 (MG-360: default role, planned region, no
+// constraints).
+Result<ws::TaskId> insertPlannedTask(ws::StoreTransaction& t, ws::IdGenerator& ids, const ws::SessionId& session, const PlannedTask& p, std::size_t queue,
+                                     const ws::RevisionId& head, std::int64_t seed, const TaskActor& actor, ws::UtcTime at) {
+    auto tid = ids.next<ws::IdKind::Task>();
+    if (!tid.ok()) return tid.error();
+    ws::TaskRecord tr;
+    tr.id = tid.value();
+    tr.session = session;
+    tr.role = p.role;
+    tr.scope = scopeJson(p, static_cast<int>(queue));
+    tr.baseRevision = head;
+    tr.providerProfile = "offline";
+    tr.seed = seed;
+    tr.status = storeStatusOf(TaskState::Queued);
+    tr.createdAt = tr.updatedAt = at;
+    const TaskAssignment initial = initialAssignment(p, tr.baseRevision, tr.seed);
+    mirrorAssignment(tr, initial);
+    if (auto s = t.insertTask(tr); !s.ok()) return s.error();
+    if (auto s = t.appendEvent(assignmentEvent(ids, tr.id, 1, initial, actor.label(), "initial plan", at)); !s.ok()) return s.error();
+    return tid;
+}
+}  // namespace
+
 Result<SessionView> SessionService::create(const DurableSessionConfig& config, const TaskGraph& plan, const TaskActor& actor) {
     if (!sessionActorOk(actor)) return fail("orch.session.actor", "only the user or the system may start a session");
     if (auto s = validateConfig(config); !s.ok()) return s.error();
@@ -268,26 +293,11 @@ Result<SessionView> SessionService::create(const DurableSessionConfig& config, c
     const auto order = plan.topologicalOrder();
     for (std::size_t q = 0; q < order.size(); ++q) {
         const PlannedTask* p = plan.find(order[q]);
-        auto tid = ids_->next<ws::IdKind::Task>();
+        auto tid = insertPlannedTask(t, *ids_, rec.id, *p, q, *branch.value().head, static_cast<std::int64_t>(config.seed) + static_cast<std::int64_t>(q), actor, at);
         if (!tid.ok()) return tid.error();
-        ws::TaskRecord tr;
-        tr.id = tid.value();
-        tr.session = rec.id;
-        tr.role = p->role;
-        tr.scope = scopeJson(*p, static_cast<int>(q));
-        tr.baseRevision = *branch.value().head;
-        tr.providerProfile = "offline";
-        tr.seed = static_cast<std::int64_t>(config.seed) + static_cast<std::int64_t>(q);
-        tr.status = storeStatusOf(TaskState::Queued);
-        tr.createdAt = tr.updatedAt = at;
-        // MG-360: assignment version 1 (default role, offline, planned region, branch head, no constraints).
-        const TaskAssignment initial = initialAssignment(*p, tr.baseRevision, tr.seed);
-        mirrorAssignment(tr, initial);
-        if (auto s = t.insertTask(tr); !s.ok()) return s.error();
-        if (auto s = t.appendEvent(assignmentEvent(*ids_, tr.id, 1, initial, actor.label(), "initial plan", at)); !s.ok()) return s.error();
-        idOf.emplace(p->key, tr.id);
+        idOf.emplace(p->key, tid.value());
         for (const auto& pre : p->prerequisites)
-            if (auto s = t.insertTaskDependency({tr.id, idOf.at(pre)}); !s.ok()) return s.error();
+            if (auto s = t.insertTaskDependency({tid.value(), idOf.at(pre)}); !s.ok()) return s.error();
     }
     Json payload = Json::object();
     payload["mode"] = Json(ws::sessionModeName(config.mode));
@@ -298,6 +308,34 @@ Result<SessionView> SessionService::create(const DurableSessionConfig& config, c
     if (auto s = t.commit(); !s.ok()) return s.error();
     tx.value().reset();  // a store has one transaction at a time: release it before reading
     return load(rec.id);
+}
+
+Result<ws::TaskId> SessionService::addTask(const ws::SessionId& session, const PlannedTask& task, std::uint64_t seed, const TaskActor& actor) {
+    if (!sessionActorOk(actor)) return fail("orch.session.actor", "only the user or the system may extend a session");
+    auto tx = store_->write();
+    if (!tx.ok()) return tx.error();
+    auto& t = *tx.value();
+    auto view = loadSessionFrom(t, session);
+    if (!view.ok()) return view.error();
+    if (view.value().record.status != SessionStatus::Active) return fail("orch.session.closed", "only an active session takes a new task");
+    if (auto s = view.value().graph.addTask(task); !s.ok()) return s.error();  // key, region and prerequisites
+    auto branch = findBranch(t, view.value().record.branch.str());
+    if (!branch.ok()) return branch.error();
+    if (!branch.value().head) return fail("orch.session.branch", "the target branch has no head revision");
+    const ws::UtcTime at = now();
+    int last = -1;
+    for (const auto& existing : view.value().tasks) last = std::max(last, existing.queue);
+    auto tid = insertPlannedTask(t, *ids_, session, task, static_cast<std::size_t>(last + 1), *branch.value().head, static_cast<std::int64_t>(seed), actor, at);
+    if (!tid.ok()) return tid.error();
+    for (const auto& pre : task.prerequisites)
+        if (auto s = t.insertTaskDependency({tid.value(), view.value().task(pre)->record.id}); !s.ok()) return s.error();
+    Json payload = Json::object();
+    payload["key"] = Json(task.key);
+    payload["task"] = Json(tid.value().str());
+    payload["actor"] = Json(actor.label());
+    if (auto s = t.appendEvent(event(*ids_, "session.task_added", session.str(), payload, at)); !s.ok()) return s.error();
+    if (auto s = t.commit(); !s.ok()) return s.error();
+    return tid;
 }
 
 Result<SessionView> SessionService::load(const ws::SessionId& id) {
