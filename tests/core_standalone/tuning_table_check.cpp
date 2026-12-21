@@ -338,6 +338,7 @@ int sameBytes(const std::string& manifest) {
         CHECK(document && !document->tuning);
         mgl::CompileOptions options;
         options.seed = static_cast<std::uint64_t>(e["seed"].asInt(1));
+        options.soundRules = 1;  // the recorded files are from the rules before MG-3487 and MG-2796
         const auto r = mgl::compile(*document, options);
         CHECK(r.ok() && r.composition->metadata.count(midi::kTuningMetadata) == 0);
         const std::string got = sha256Hex(exported(*r.composition));
