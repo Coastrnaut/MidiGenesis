@@ -8,6 +8,17 @@
 
 **Input**: Ledger MG-3789: "Engine catalogue limits provenance and section substitution". Moved from MG-2605 AC-2 and AC-3; rests on MG-636 (measured limits, replacement engines).
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run: each answer is the recommended, reversible default.
+
+- Q: Which two situations does the ledger mean by "both contexts"? → A: The engine alone on the catalogue fixture, and the engine in a section inside a whole song.
+- Q: Which input stands for "inside a song"? → A: One fixed, published input: C major, I V vi IV, 100 BPM, 4/4, section from bar 9, the fixture's register and seed.
+- Q: Do the replacement hint and the planner prompt take the stricter of the two limits? → A: No. Both texts are fixed today; the second measurement is shown in the catalogue only.
+- Q: May engines be changed so that their two limits agree? → A: No, that would change songs. A difference is shown, not repaired.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Limits that also hold inside a song (Priority: P1)

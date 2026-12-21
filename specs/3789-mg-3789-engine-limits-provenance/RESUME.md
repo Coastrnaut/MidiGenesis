@@ -1,1 +1,1 @@
-Next: speckit-clarify, then plan.
+Next: speckit-plan.
