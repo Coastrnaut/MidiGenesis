@@ -9,7 +9,7 @@
 ## Phase 2: Foundational
 
 - [ ] T002 Add `bool engineCells = false;` to `mgl::LintOptions` in include/midigenesis/mgl/lint.h with a comment (MG-3793, opt-in, compiles once)
-- [ ] T003 Register the code `lint.engine.precondition` wherever lint codes must be listed (diagnostic registry/census), found by grep for `lint.register.engine_minimum`
+- [ ] T003 Register the code `lint.engine.precondition` wherever lint codes must be listed (diagnostic registry/census), found by grep for `lint.register.engine_minimum`: a registry row in src/mgl/diagnostic_registry.cpp with an unreachable note (the census lints with default options); regenerate resources/mgl/diagnostics.json with `mg_core_tests r6_mgl_diag_registry_fresh ROOT --write` and update its digest in resources/MANIFEST.json
 
 ## Phase 3: User Story 1 - every failing engine cell (P1)
 
@@ -19,7 +19,7 @@
 - [ ] T005 [US1] Set `engineCells` in the CLI `mgl validate --lint` path in src/cli/mgl_cli.cpp (FR-004)
 - [ ] T006 [US1] Set `engineCells` in MCP `mgl.lint` and drop `mgl.compile.engine_failed` engine-stage errors whose track and section a new finding covers, in src/mcp/tools/mgl_tools.cpp (FR-004, FR-006)
 - [ ] T007 [US1] Write tests/mgl/lint_engine_preconditions_check.cpp: planted plan with a 5-bar-minimum piano engine in a 2-bar and an 8-bar section plus a second refusing cell in another track; default options report no new finding (and no compile); with engineCells both cells are reported with track and section and the 8-bar section is not; a narrow bass register yields `lint.register.engine_minimum` and no duplicate; the MCP `mgl.lint` result carries both findings and no duplicated engine-stage error; a clean plan's report equals the default report (SC-001, SC-002); time the pilot-size lint (SC-005)
-- [ ] T008 [US1] Register `core.mgl_lint_engine_preconditions` in tests/mgl/CMakeLists.txt (mg_core + mg_mcp, TIMEOUT 300)
+- [ ] T008 [US1] Register `core.mgl_lint_engine_preconditions` in tests/mgl/CMakeLists.txt (mg_core + mg_mcp, TIMEOUT 300), plus `cli.mgl_lint_engine_cells` (`midigenesis mgl validate tests/fixtures/mgl/engine_cells/planted.mgl --lint`, FR-004) with its fixture and a dropped-list row
 
 ## Phase 4: User Story 2 - planners told ranges and minimums (P2)
 
