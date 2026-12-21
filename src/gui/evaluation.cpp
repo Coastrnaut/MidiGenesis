@@ -8,6 +8,7 @@
 #include <QLabel>
 #include <QPainter>
 #include <QPushButton>
+#include <QScrollArea>
 #include <QSaveFile>
 #include <QTabWidget>
 #include <QTableView>
@@ -16,6 +17,7 @@
 
 #include "editors.h"
 #include "midigenesis/analysis/calibration.h"
+#include "originality_panel.h"
 
 namespace mg::gui {
 
@@ -212,6 +214,12 @@ EvaluationPanel::EvaluationPanel(StudioDocument* doc, QWidget* parent) : QWidget
     tabs->addTab(makeTable(curves_, tr("Tension and energy curves"), this), tr("Curves"));
     tabs->addTab(makeTable(breakdown_, tr("Per-track metric breakdown"), this), tr("Tracks"));
     tabs->addTab(makeTable(diff_, tr("Candidate differences"), this), tr("Differences"));
+    originality_ = new OriginalityPanel(doc_, this);  // MG-3808; scrolls, so that the dock can stay low
+    auto* originalityPage = new QScrollArea(this);
+    originalityPage->setAccessibleName(tr("Originality page"));
+    originalityPage->setWidgetResizable(true);
+    originalityPage->setWidget(originality_);
+    tabs->addTab(originalityPage, tr("Originality"));
     refreshBtn_ = new QPushButton(tr("Refresh"), this);
     refreshBtn_->setObjectName("evaluationRefresh");
     refreshBtn_->setAccessibleName(tr("Refresh evaluation"));

@@ -23,6 +23,8 @@ Range instrumentRange(const std::string& id);
 // True when the pitches can be played as one guitar chord: distinct pitches on strictly increasing strings in pitch
 // order, frets 0..12, fretted (non-zero) frets spanning at most 3; open strings are free.
 bool fingerable(std::vector<int> pitches);
+// Every shape of three to six of `tones` one hand can hold (see fingerable), each ascending, the list in ascending order.
+std::vector<std::vector<int>> guitarShapes(const std::vector<int>& tones);
 
 // The notes strategy `id` renders from the stream the registered strategy receives (sorted by start, then pitch).
 // Errors: idiom.infeasible, idiom.budget, idiom.unknown_strategy.

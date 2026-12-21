@@ -68,6 +68,7 @@
 #include "midigenesis/export/production_midi.h"
 #include "midigenesis/generators/catalog_metadata.h"
 #include "midigenesis/generators/harmonize.h"
+#include "midigenesis/generators/family_strategies.h"
 #include "midigenesis/generators/restyle.h"
 #include "midigenesis/generators/rhythm_guide.h"
 #include "midigenesis/generators/genre_profiles.h"
@@ -140,7 +141,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"generate", {{"preset", "prompt", "seed", "tempo", "key", "form", "bars", "meter", "strategy", "out", "project", "title", "one-note-riff", "drum-rules",
                        "bass-budget", "duration", "mood", "instruments", "constraints", "layers", "tuning", "lyrics", "beats",
                        "chords", "fit-parent", "dialect", "section", "lane", "fit-report"},
-                      {"strict", "reuse-theme", "independent-bass", "guard-pad-bass", "drums-follow-bass", "kick-bass", "boundary-melody"}}},
+                      {"strict", "reuse-theme", "independent-bass", "guard-pad-bass", "drums-follow-bass", "drums-follow-parts", "kick-bass", "boundary-melody"}}},
         {"beat-feel", {{"track", "delay-beats", "delay-ms", "swing", "regions", "out"}, {}}},
         {"bass-lag", {{"bass", "drums", "window"}, {}}},
         {"kick-lock", {{"bass", "drums", "window", "kick-pitches", "dialect", "out"}, {"json"}}},
@@ -223,7 +224,7 @@ const char* usageText() {
                  "usage:   (a song file may also be a MusicXML score: .musicxml or .xml)\n"
                  "exit codes: 0 ok, 2 bad argument (unknown option, value or name), 3 file not readable or writable, 4 input not understood, 5 refused by a rule, 6 export or write failed, 7 unknown (chart check)\n"
                  "  midigenesis --version [--json]   (--json: build provenance as one JSON object)\n"
-                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N | --duration SECONDS|M:SS] [--meter N/D] [--beats dotted] [--instruments A,B] [--mood TEXT] [--constraints A;B] [--layers N] [--tuning ID] [--lyrics TEXT] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--drums-follow-bass | --kick-bass [--bass-budget N]] [--drum-rules 1|2] [--guard-pad-bass [--one-note-riff ROLE[,ROLE]]] [--boundary-melody] --out FILE.mid [--project FILE.mgproj] [--chords PLAN | --fit-parent CHART --dialect D --section N|NAME|KIND[N]|KIND[last] [--lane CODE]] [--fit-report FILE.json]\n"
+                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N | --duration SECONDS|M:SS] [--meter N/D] [--beats dotted] [--instruments A,B] [--mood TEXT] [--constraints A;B] [--layers N] [--tuning ID] [--lyrics TEXT] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--drums-follow-bass | --drums-follow-parts | --kick-bass [--bass-budget N]] [--drum-rules 1|2] [--guard-pad-bass [--one-note-riff ROLE[,ROLE]]] [--boundary-melody] --out FILE.mid [--project FILE.mgproj] [--chords PLAN | --fit-parent CHART --dialect D --section N|NAME|KIND[N]|KIND[last] [--lane CODE]] [--fit-report FILE.json]\n"
                  "  midigenesis validate FILE.mid|FILE.musicxml [--lenient]   (does not list mistakes in the notation of a score; score-check does)\n"
                  "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--weight-details] [--all] [--brief BRIEF.json] [--melody-track NAME]   (--all: every catalogue metric, not only the 39 baseline ones; --brief: compare the genre the plan states with the brief; --melody-track: exact name of one pitched track)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
@@ -467,6 +468,11 @@ Result<gen::ComposeRequest> requestFrom(const Args& a, const cli::BriefOptions& 
             auto role = roleFromName(item.substr(0, eq));
             if (!role) return R::fail("cli.strategy", "unknown role '" + item.substr(0, eq) + "'");
             std::string id = item.substr(eq + 1);
+            if (id == "own") {  // MG-1546: the first strategy written for this instrument family
+                const auto* family = gen::fam::familyProfile(role.value());
+                if (!family) return R::fail("cli.strategy", "role '" + item.substr(0, eq) + "' has no strategies of its own family; 'own' works for brass, guitar and winds");
+                id = family->strategies.front();
+            }
             auto info = reg.info(id);
             if (!info) return R::fail("cli.strategy", "unknown strategy '" + id + "' (see: midigenesis catalog)");
             if (!reg.enabled(id)) return R::fail("cli.strategy", "strategy '" + id + "' is disabled");
@@ -485,10 +491,13 @@ Result<gen::ComposeRequest> requestFrom(const Args& a, const cli::BriefOptions& 
     r.reuseTheme = a.has("reuse-theme");            // MG-1543 (off by default)
     r.independentBass = a.has("independent-bass");  // MG-1543 (off by default)
     r.drumsFollowBass = a.has("drums-follow-bass");  // MG-2073 (off by default)
+    r.drumsFollowParts = a.has("drums-follow-parts");
     // MG-3496 AC-2: --kick-bass guides each section's bass by its kick (MG-1063 route, off by default); --bass-budget N
     // caps the bass notes per section and names every dropped kick.
     r.coordinatedKickBass = a.has("kick-bass");
     // MG-3496 follow-up: the bass following the kick and the kick following the bass would chase each other.
+    if (r.coordinatedKickBass && r.drumsFollowParts)
+        return R::fail("cli.kick_bass_conflict", "--kick-bass (the bass follows the kick) and --drums-follow-parts (the kick follows the bass) cannot be combined");
     if (r.coordinatedKickBass && r.drumsFollowBass)
         return R::fail("cli.kick_bass_conflict", "--kick-bass (the bass follows the kick) and --drums-follow-bass (the kick follows the bass) cannot be combined");
     if (a.has("bass-budget")) {
@@ -666,10 +675,11 @@ int cmdGenerate(const Args& a) {
     if (!c) return fail(6, c.error().message);
     for (const auto& f : report.fallbacks) std::cout << "fallback: " << gen::describeFallback(f.detail, f.track, f.section) << "\n";  // MG-636
     // MG-1544: every section the pad and bass guard repaired, with its bars, the engine that played and the reasons.
-    // MG-2073: only with --drums-follow-bass, one line per section whose kicks moved (other notes stay unprinted).
-    if (req.value().drumsFollowBass)
+    // MG-2073: only with --drums-follow-bass or --drums-follow-parts, one line per section whose kicks moved and, with
+    // the latter, one per fill fitted to the parts (other notes stay unprinted).
+    if (req.value().drumsFollowBass || req.value().drumsFollowParts)
         for (const auto& n : report.notes)
-            if (n.find(" kicks follow the bass (") != std::string::npos) std::cout << "note: " << n << "\n";
+            if (n.find(" kicks follow the bass (") != std::string::npos || n.find(" fill fits the parts (") != std::string::npos) std::cout << "note: " << n << "\n";
     // MG-3496 AC-2: only with --bass-budget, one line per kick (and per section's in-between notes) the budget dropped.
     // MG-3496 follow-up: with --kick-bass, a section whose bass fell back to its ordinary engine is named too (the budget
     // does not apply there).
@@ -1875,63 +1885,20 @@ int cmdHarmonize(const Args& a) {
     const Composition before = comp;
     auto mel = std::find_if(comp.tracks.begin(), comp.tracks.end(), [&](const Track& t) { return t.name == a.get("melody"); });
     if (mel == comp.tracks.end()) return fail(5, "no track named '" + a.get("melody") + "'");
-    if (mel->role == TrackRole::Drums || mel->role == TrackRole::Percussion || mel->channel == 9)
-        return fail(5, "[harmonize.drum_melody] track '" + mel->name + "' is a drum track, not a melody");
-    if (mel->notes.empty()) return fail(5, "[harmonize.empty] track '" + mel->name + "' has no notes");
     const std::string melName = mel->name;
-    const std::vector<Note> melody = mel->notes;  // copies: the track list grows below
-    const std::string name = a.has("name") ? a.get("name") : "Harmony";
-    if (std::any_of(comp.tracks.begin(), comp.tracks.end(), [&](const Track& t) { return t.name == name; }))
-        return fail(5, "[harmonize.name_taken] a track named '" + name + "' already exists; pass --name");
-    int channel = -1;
-    {
-        std::set<int> used;
-        for (const auto& x : comp.tracks) used.insert(x.channel);
-        for (int ch = 0; ch < 16 && channel < 0; ++ch)
-            if (ch != 9 && !used.count(ch)) channel = ch;
-    }
-    if (channel < 0) return fail(5, "[harmonize.no_channel] every melodic MIDI channel is taken; remove or merge a track first");
-    gen::HarmonizeOptions o;
+    gen::HarmonizeSongOptions o;
+    if (a.has("name")) o.name = a.get("name");
     if (a.has("grammar")) o.grammar = a.get("grammar");
     o.splitBars = !a.has("no-split");
-    o.strongTolerance = std::max<Tick>(1, comp.timeMap.ppq() / 8);  // a 32nd note: played timing still counts
-    // Lead 2026-12-13: only the melody's own bars, from its first bar to its last; every other chord stays.
-    const auto [firstBar, lastBar] = gen::melodyBarRange(melody, comp.timeMap, o.strongTolerance);
-    if (!comp.keyDeclared) std::cout << "note: the file declares no key; harmonizing in " << assumedKeyText(comp.key) << " (assumed)\n";
-    gen::HarmonizeReport rep;
-    auto chords = gen::harmonizeMelody(melody, comp.timeMap, comp.key, firstBar, lastBar - firstBar + 1, o, &rep);
-    if (!chords) return fail(5, "[" + chords.error().code + "] " + chords.error().message);
-    // Protected: locked chords, locked sections and region locks that cover chords keep what they have.
-    std::vector<std::pair<Tick, Tick>> prot;
-    for (const auto& c : comp.chords)
-        if (c.locked) prot.push_back({c.start, c.start + std::max<Tick>(c.duration, 1)});
-    for (const auto& l : lockedSectionRegions(comp)) prot.push_back({l.start, l.end});
-    if (auto locks = regionLocksOf(comp))
-        for (const auto& l : locks.value())
-            if (l.kinds & kRegionChords) prot.push_back({l.start, l.end});
-    const Tick a0 = comp.timeMap.barToTick(firstBar), b0 = comp.timeMap.barToTick(lastBar + 1);
-    auto merged = gen::mergeHarmonizedChords(comp.chords, chords.value(), a0, b0, prot);
-    comp.chords = merged.chords;
-    Track t;
-    t.name = name;
-    t.role = TrackRole::Chords;
-    t.channel = channel;
-    t.program = 0;
-    t.engine = "harmonize";
-    t.notes = gen::chordTrackNotes(merged.added, o.low, o.high);
-    t.id = comp.allocateId();
-    for (auto& n : t.notes) n.id = comp.allocateId();
-    std::vector<std::string> oldPlayers;  // tracks that still play the chords from before
-    for (const auto& x : comp.tracks)
-        if ((x.role == TrackRole::Chords || x.role == TrackRole::Pad || x.role == TrackRole::Piano || x.role == TrackRole::Strings ||
-             x.role == TrackRole::Guitar) &&
-            x.name != melName &&
-            std::any_of(x.notes.begin(), x.notes.end(), [&](const Note& n) { return n.start >= a0 && n.start < b0; }))
-            oldPlayers.push_back(x.name);
-    comp.tracks.push_back(std::move(t));
+    gen::HarmonizeSongReport r;
+    // MG-3827: the step itself is shared with the tool melody.harmonize.
+    const auto done = gen::harmonizeSong(comp, static_cast<std::size_t>(mel - comp.tracks.begin()), o, &r);
+    if (r.keyAssumed) std::cout << "note: the file declares no key; harmonizing in " << assumedKeyText(before.key) << " (assumed)\n";
+    if (!done) return fail(5, "[" + done.error().code + "] " + done.error().message + (done.error().code == "harmonize.name_taken" ? "; pass --name" : ""));
+    const gen::HarmonizeReport& rep = r.chords;
     if (int rc = refuseLockViolations("harmonize.lock_violation", before, comp); rc != 0) return rc;
     if (int rc = saveAny(a.get("out"), comp); rc != 0) return rc;
-    std::cout << "harmonize melody=" << melName << " grammar=" << o.grammar << " bars=" << (firstBar + 1) << "-" << (lastBar + 1)
+    std::cout << "harmonize melody=" << melName << " grammar=" << o.grammar << " bars=" << (r.firstBar + 1) << "-" << (r.lastBar + 1)
               << " spans=" << rep.spans << " strong_notes=" << rep.strongNotes << " chord_tones=" << rep.strongChordTones << " share=";
     if (rep.strongNotes == 0) {
         std::cout << "none_found";
@@ -1940,12 +1907,12 @@ int cmdHarmonize(const Args& a) {
         std::snprintf(share, sizeof share, "%.2f", rep.strongShare);
         std::cout << share;
     }
-    std::cout << " distinct_chords=" << rep.distinctChords << " tolerance_ticks=" << o.strongTolerance << " chords_replaced=" << merged.replaced
-              << " protected_spans=" << prot.size() << "\nprogression:";
-    for (const auto& r : rep.romans) std::cout << " " << r;
+    std::cout << " distinct_chords=" << rep.distinctChords << " tolerance_ticks=" << r.strongTolerance << " chords_replaced=" << r.replaced
+              << " protected_spans=" << r.protectedSpans << "\nprogression:";
+    for (const auto& roman : rep.romans) std::cout << " " << roman;
     std::cout << "\n";
-    if (rep.strongNotes == 0) std::cout << "note: no melody note falls on a strong beat (within " << o.strongTolerance << " ticks), so no share was measured\n";
-    for (const auto& n : oldPlayers) std::cout << "note: track '" << n << "' still plays the chords from before in these bars\n";
+    if (rep.strongNotes == 0) std::cout << "note: no melody note falls on a strong beat (within " << r.strongTolerance << " ticks), so no share was measured\n";
+    for (const auto index : r.oldPlayers) std::cout << "note: track '" << comp.tracks[index].name << "' still plays the chords from before in these bars\n";
     return 0;
 }
 

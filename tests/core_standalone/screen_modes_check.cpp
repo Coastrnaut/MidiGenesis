@@ -24,19 +24,26 @@
 //               an unrelated reference flags none; the exclude policy keeps no flagged candidate and counts the
 //               excluded; without references the report has no reference_screen and the final set equals the flag run;
 //               a refused provenance stops the search; reruns are identical.
+//   spans, both_spans, combined, baseline - MG-3806: the combined mode and the piano-roll baseline (see each case).
 // Usage: screen_modes_check <case>.
 #include "mg_test_main.h"
 
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <optional>
 #include <string>
+#include <system_error>
 #include <vector>
 
 #include "midigenesis/analysis/originality_screen.h"
+#include "midigenesis/analysis/originality_spans.h"
 #include "midigenesis/analysis/transform_suite.h"
 #include "midigenesis/evolution/diversity_search.h"
+#include "midigenesis/export/package.h"
 
 #define CHECK(x)                                                                         \
     do {                                                                                 \
@@ -700,6 +707,289 @@ int caseInnerVoiceLocate() {
     CHECK(again.ok() && again.value().dump() == a.dump());
     return 0;
 }
+
+// ---------------- MG-3806 ----------------
+
+constexpr Tick kQuarter = 480;
+constexpr int kReferenceLow = 48;  // reference lines stay in 48..59, so filler notes never line up with them
+constexpr int kFillerLow = 96;
+
+// A line of made-up pitches in one octave from `low`, no two neighbours equal. The same seed gives the same line.
+std::vector<int> wander(std::uint32_t seed, int count, int low) {
+    std::vector<int> out;
+    std::uint32_t state = seed;
+    while (static_cast<int>(out.size()) < count) {
+        state = state * 1664525u + 1013904223u;
+        const int pitch = low + static_cast<int>((state >> 16) % 12);
+        if (out.empty() || out.back() != pitch) out.push_back(pitch);
+    }
+    return out;
+}
+
+void append(std::vector<Note>& line, const std::vector<int>& pitches, Tick step) {
+    Tick at = line.empty() ? 0 : line.back().end();
+    for (const int p : pitches) {
+        line.push_back(makeNote(static_cast<StableId>(line.size() + 1), at, step, p));
+        at += step;
+    }
+}
+
+std::vector<int> part(const std::vector<int>& line, int first, int count, int shift = 0) {
+    std::vector<int> out(line.begin() + first, line.begin() + first + count);
+    for (int& p : out) p += shift;
+    return out;
+}
+
+Composition quarters(const std::string& track, const std::vector<int>& pitches) {
+    std::vector<Note> notes;
+    append(notes, pitches, kQuarter);
+    return oneTrack(track, notes);
+}
+
+Json screened(const Composition& song, const std::vector<analysis::ScreenSource>& refs, analysis::ScreenMode mode) {
+    analysis::ScreenOptions options;
+    options.mode = mode;
+    auto r = analysis::originalityScreenJson(song, refs, analysis::kScreenDefaultThreshold, false, options);
+    return r.ok() ? r.value() : Json::object();
+}
+
+bool barsAre(const Json& place, int first, int last) {
+    const auto& bars = place["bars"].asArray();
+    return bars.size() == 2 && bars[0].asInt() == first && bars[1].asInt() == last;
+}
+
+// The song: four bars of filler, `quote`, four bars of filler; every note lasts `step`.
+Composition quoting(const std::vector<int>& quote, Tick step) {
+    std::vector<Note> notes;
+    append(notes, wander(71, 16, kFillerLow), kQuarter);
+    append(notes, quote, step);
+    append(notes, wander(72, 16, kFillerLow), kQuarter);
+    return oneTrack("LEAD", notes);
+}
+
+Composition inSteps(const std::vector<int>& pitches, Tick step) {
+    std::vector<Note> notes;
+    append(notes, pitches, step);
+    return oneTrack("REF", notes);
+}
+
+// AC-2: changed, transposed and moved copies are located at the right bars of both songs; a passage below the minimum
+// span is no hit, also when it is the whole reference. Planted failures: a locator that needs identical input finds no
+// span of the full length; without the minimum the short excerpts are hits.
+int caseSpans() {
+    using analysis::ScreenMode;
+    const std::vector<int> line = wander(5, 64, kReferenceLow);  // 16 bars of quarter notes
+    const std::vector<analysis::ScreenSource> refs = {sourceOf("reference", quarters("REF", line))};
+
+    // Reference bars 5-12, five semitones up, three of 32 notes changed, at song bars 5-12 and then at bars 17-24.
+    std::vector<int> copy = part(line, 16, 32, 5);
+    for (const int changed : {10, 11, 20}) copy[static_cast<std::size_t>(changed)] += 1;
+    for (const int barsBefore : {4, 16}) {
+        std::vector<Note> notes;
+        append(notes, wander(73, barsBefore * 4, kFillerLow), kQuarter);
+        append(notes, copy, kQuarter);
+        append(notes, wander(74, 16, kFillerLow), kQuarter);
+        const Json r = screened(oneTrack("LEAD", notes), refs, ScreenMode::Combined);
+        CHECK(r["outcome"].asString() == "hit");
+        const auto& entries = r["spans"]["entries"].asArray();
+        CHECK(entries.size() == 1);
+        CHECK(barsAre(entries[0]["song"], barsBefore + 1, barsBefore + 8));
+        CHECK(barsAre(entries[0]["reference"], 5, 12));
+        CHECK(entries[0]["notes_equal"].asInt() == 29 && entries[0]["notes_changed"].asInt() == 3);
+        CHECK(entries[0]["transposition"].asInt() == 5);
+        CHECK(entries[0]["beats"].asDouble() == 32.0);
+    }
+
+    const Json minimum = screened(quoting(part(line, 16, 8), kQuarter), refs, ScreenMode::Combined);
+    CHECK(minimum["spans"]["minimum"]["notes"].asInt() == 8);
+    CHECK(minimum["spans"]["minimum"]["beats"].asInt() == 8);
+    CHECK(minimum["spans"]["minimum"]["pitches"].asInt() == 3);
+    CHECK(minimum["outcome"].asString() == "hit");  // exactly the minimum
+    CHECK(minimum["spans"]["entries"].asArray().size() == 1);
+
+    // One rule short each time: notes, beats, pitches. The excerpt sits in a long reference, then is all of it.
+    struct Excerpt { const char* name; std::vector<int> pitches; Tick step; };
+    std::vector<int> twoPitches;
+    for (int i = 0; i < 16; ++i) twoPitches.push_back(i % 2 ? 50 : 57);
+    const std::vector<Excerpt> excerpts = {{"seven notes", part(line, 16, 7), 2 * kQuarter},
+                                           {"seven beats", part(line, 16, 14), kQuarter / 2},
+                                           {"two pitches", twoPitches, kQuarter}};
+    for (const auto& x : excerpts) {
+        const Composition song = quoting(x.pitches, x.step);
+        std::vector<int> longLine = wander(91, 40, kReferenceLow + 24);
+        longLine.insert(longLine.end(), x.pitches.begin(), x.pitches.end());
+        for (const auto& reference : {longLine, x.pitches}) {
+            const Json r = screened(song, {sourceOf("reference", inSteps(reference, x.step))}, ScreenMode::Combined);
+            if (r["outcome"].asString() != "clear") std::fprintf(stderr, "excerpt: %s\n", x.name);
+            CHECK(r["outcome"].asString() == "clear");
+            CHECK(r["spans"]["entries"].asArray().empty());
+            CHECK(r["spans"]["short_matches"].asInt() > 0);  // counted, not hidden
+            CHECK(r["spans"]["longest_short"].asArray().size() == 1);
+            for (const auto& m : r["matches"].asArray()) {
+                CHECK(!m["hit"].asBool());
+                CHECK(!m["run_hit"].asBool());
+            }
+        }
+    }
+
+    // More places than the list holds: 64 are listed and the rest counted.
+    std::vector<Note> many;
+    for (int i = 0; i < 70; ++i) {
+        append(many, part(line, 0, 8), kQuarter);
+        append(many, {kFillerLow, kFillerLow + 1 + i % 7, kFillerLow + 9}, kQuarter);
+    }
+    const Json r = screened(oneTrack("LEAD", many), {sourceOf("theme", quarters("REF", part(line, 0, 8)))}, ScreenMode::Combined);
+    CHECK(r["spans"]["entries"].asArray().size() == 64);
+    CHECK(r["spans"]["dropped"].asInt() == 6);
+    return 0;
+}
+
+// AC-3: a hit gives the bars of both occurrences, and a theme that comes back in the song is listed in its own block and
+// is no hit. Planted failures: one span only; reuse counted as a hit.
+int caseBothSpans() {
+    using analysis::ScreenMode;
+    const std::vector<int> reference = wander(5, 32, kReferenceLow);
+    const std::vector<int> theme = wander(21, 16, kReferenceLow + 24);
+    std::vector<Note> notes;
+    append(notes, theme, kQuarter);                         // bars 1-4
+    append(notes, wander(75, 16, kFillerLow), kQuarter);    // bars 5-8
+    append(notes, theme, kQuarter);                         // bars 9-12
+    append(notes, part(reference, 8, 16), kQuarter);        // bars 13-16: reference bars 3-6
+    const Composition song = oneTrack("LEAD", notes);
+    const std::vector<analysis::ScreenSource> refs = {sourceOf("unrelated", unrelatedRef()),
+                                                      sourceOf("reference", quarters("REF", reference))};
+
+    const Json r = screened(song, refs, ScreenMode::Combined);
+    CHECK(r["outcome"].asString() == "hit");
+    const auto& entries = r["spans"]["entries"].asArray();
+    CHECK(entries.size() == 1);
+    CHECK(entries[0]["source"].asString() == "reference");
+    CHECK(barsAre(entries[0]["song"], 13, 16));
+    CHECK(barsAre(entries[0]["reference"], 3, 6));
+    CHECK(entries[0]["song"]["tracks"].asArray()[0].asString() == "LEAD");
+    CHECK(entries[0]["reference"]["tracks"].asArray()[0].asString() == "REF");
+    const auto& reuse = r["within_song_reuse"]["entries"].asArray();
+    CHECK(reuse.size() == 1);
+    CHECK(barsAre(reuse[0]["first"], 1, 4));
+    CHECK(barsAre(reuse[0]["again"], 9, 12));
+    CHECK(!reuse[0].contains("source"));
+
+    // The same song against the unrelated reference: the reuse is still listed and the outcome is clear.
+    const Json clear = screened(song, {refs[0]}, ScreenMode::Combined);
+    CHECK(clear["outcome"].asString() == "clear");
+    CHECK(clear["spans"]["entries"].asArray().empty());
+    CHECK(clear["within_song_reuse"]["entries"].asArray().size() == 1);
+
+    // Two tracks that play one line together do not reuse it.
+    Composition unison = quarters("A", theme);
+    unison.tracks.push_back(unison.tracks[0]);
+    unison.tracks[1].name = "B";
+    CHECK(screened(unison, refs, ScreenMode::Combined)["within_song_reuse"]["entries"].asArray().empty());
+    CHECK(screened(song, refs, ScreenMode::Combined).dump() == r.dump());
+    return 0;
+}
+
+// AC-4: a line split note by note over two tracks, with a bass between the beats, is a hit in the combined mode, which
+// names both tracks. Planted failure: a screen of each track on its own, as in top and all_voice, finds no place. Their
+// reports get no new field.
+int caseCombined() {
+    using analysis::ScreenMode;
+    const std::vector<int> line = wander(5, 32, kReferenceLow + 12);
+    std::vector<Note> whole;
+    append(whole, line, kQuarter);
+    std::vector<Note> parts[2], bassNotes;
+    for (std::size_t i = 0; i < whole.size(); ++i) {
+        parts[i % 2].push_back(whole[i]);
+        bassNotes.push_back(makeNote(static_cast<StableId>(i + 1), whole[i].start + kQuarter / 2, kQuarter / 2, 36 + static_cast<int>(i % 3)));
+    }
+    Composition song = oneTrack("LEFT", parts[0]);
+    song.tracks.push_back(oneTrack("RIGHT", parts[1]).tracks[0]);
+    song.tracks.push_back(oneTrack("BASS", bassNotes).tracks[0]);
+    song.tracks.back().role = TrackRole::Bass;
+    const std::vector<analysis::ScreenSource> refs = {sourceOf("reference", quarters("REF", line)), sourceOf("unrelated", unrelatedRef())};
+
+    for (const auto mode : {ScreenMode::Top, ScreenMode::AllVoice}) {
+        const Json r = screened(song, refs, mode);
+        for (const auto& m : r["matches"].asArray()) CHECK(!m["hit"].asBool() && !m["run_hit"].asBool());
+        if (mode == ScreenMode::Top) CHECK(r["outcome"].asString() == "clear");
+        // all_voice finds no place and no equal intervals. Its contour share alone calls a hit here, for the unrelated
+        // reference as well, so that hit does not point to the copy.
+        CHECK(r["voice_locations"]["entries"].asArray().empty());
+        for (const auto& e : r["representations"].asArray()) CHECK(!e["hit"].asBool() || e["representation"].asString() == "contour");
+        for (const char* added : {"spans", "within_song_reuse", "baseline", "outcome_rule"}) CHECK(!r.contains(added));
+    }
+    const Json r = screened(song, refs, ScreenMode::Combined);
+    CHECK(r["mode"].asString() == "combined");
+    CHECK(r["outcome"].asString() == "hit");
+    CHECK(!r["outcome_rule"].asString().empty());
+    const auto& entries = r["spans"]["entries"].asArray();
+    CHECK(entries.size() == 1);
+    CHECK(entries[0]["source"].asString() == "reference");
+    CHECK(entries[0]["notes_equal"].asInt() == 32);
+    const auto& tracks = entries[0]["song"]["tracks"].asArray();
+    CHECK(tracks.size() == 2 && tracks[0].asString() == "LEFT" && tracks[1].asString() == "RIGHT");
+    CHECK(barsAre(entries[0]["song"], 1, 8) && barsAre(entries[0]["reference"], 1, 8));
+    CHECK(screened(song, {refs[1]}, ScreenMode::Combined)["outcome"].asString() == "clear");
+    CHECK(analysis::screenModeFromName("combined") == ScreenMode::Combined);
+    return 0;
+}
+
+Json exportedScreen(const Composition& song, const std::vector<analysis::ScreenSource>& refs, const std::string& name) {
+    namespace fs = std::filesystem;
+    const fs::path work = fs::current_path() / "screen_modes_baseline_work";
+    std::error_code ec;
+    fs::create_directories(work, ec);
+    fs::remove_all(work / name, ec);
+    exporter::BundleOptions opt;
+    opt.renderAudio = opt.includeVariations = opt.includeMusicXml = false;
+    opt.originalityScreen = true;
+    opt.screenSources = refs;
+    if (!exporter::exportBundle(song, nullptr, work.string(), name, opt).ok()) return Json::object();
+    std::ifstream in(work / name / "originality_screen.json", std::ios::binary);
+    const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    in.close();
+    fs::remove_all(work / name, ec);
+    auto doc = Json::parse(text);
+    return doc.ok() ? doc.value() : Json::object();
+}
+
+// AC-1: the exported originality_screen.json has the piano-roll baseline beside the unchanged screen result. Planted
+// failure: the file without the baseline.
+int caseBaseline() {
+    using analysis::ScreenMode;
+    const std::vector<int> line = wander(5, 32, kReferenceLow);
+    const Composition song = quarters("LEAD", line);
+    const std::vector<analysis::ScreenSource> refs = {sourceOf("copy", quarters("REF", part(line, 0, 32, 3))),
+                                                      sourceOf("unrelated", unrelatedRef())};
+    const Json file = exportedScreen(song, refs, "refs");
+    CHECK(file.contains("baseline"));
+    const Json& b = file["baseline"];
+    CHECK(b["name"].asString() == "piano_roll_cosine");
+    CHECK(!b["version"].asString().empty() && !b["rule"].asString().empty());
+    CHECK(b["status"].asString() == "computed");
+    const auto& entries = b["entries"].asArray();
+    CHECK(entries.size() == 2);
+    CHECK(entries[0]["source"].asString() == "copy" && entries[0]["similarity"].asDouble() == 1.0);
+    CHECK(entries[0]["transposition"].asInt() == -3 && entries[0]["offset_beats"].asInt() == 0);
+    CHECK(entries[1]["source"].asString() == "unrelated");
+    CHECK(entries[1]["similarity"].asDouble() > 0.0 && entries[1]["similarity"].asDouble() < 0.8);
+
+    // Everything else in the file is the top report.
+    Json top = screened(song, refs, ScreenMode::Top);
+    CHECK(!top.contains("baseline"));
+    top["baseline"] = b;
+    CHECK(top.dump() == file.dump());
+
+    const Json without = exportedScreen(song, {}, "none");
+    CHECK(without["outcome"].asString() == "not_screened");
+    CHECK(without["baseline"]["status"].asString() == "absent");
+    CHECK(without["baseline"]["reason"].asString() == "no reference sources");
+
+    // A quote in the middle of a longer song is found where it is: beat 16.
+    const Json inside = screened(quoting(part(line, 0, 32), kQuarter), {refs[0]}, ScreenMode::Combined);
+    CHECK(inside["baseline"]["entries"].asArray()[0]["offset_beats"].asInt() == 16);
+    return 0;
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(screen_modes_check, int argc, char** argv) {
@@ -715,6 +1005,10 @@ MG_TEST_MAIN_ARGS(screen_modes_check, int argc, char** argv) {
     else if (which == "passage") rc = casePassage();
     else if (which == "qd_reference") rc = caseQdReference();
     else if (which == "inner_voice_locate") rc = caseInnerVoiceLocate();
+    else if (which == "spans") rc = caseSpans();
+    else if (which == "both_spans") rc = caseBothSpans();
+    else if (which == "combined") rc = caseCombined();
+    else if (which == "baseline") rc = caseBaseline();
     else std::fprintf(stderr, "unknown case %s\n", which.c_str());
     if (rc == 0) std::printf("screen_modes_check %s: OK\n", which.c_str());
     return rc;

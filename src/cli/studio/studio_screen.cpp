@@ -10,6 +10,7 @@
 #include <set>
 #include <string>
 #include <system_error>
+#include <utility>
 #include <vector>
 
 #include "studio_core.h"
@@ -17,7 +18,7 @@
 #include "midigenesis/analysis/originality_screen.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
-#include "midigenesis/workspace/legacy_import.h"
+#include "midigenesis/workspace/screen_reference.h"
 
 namespace mg::studio {
 
@@ -42,6 +43,7 @@ struct Loaded {
 };
 
 // One list of manifest entries {label, provenance, file} (sources, or the MG-1242 background), files relative to `base`.
+// MG-3807: a source may also state its version and who approved it.
 Result<std::vector<analysis::ScreenSource>> loadEntries(const Json& list, const std::filesystem::path& base, const std::string& kind) {
     namespace fs = std::filesystem;
     using R = Result<std::vector<analysis::ScreenSource>>;
@@ -49,26 +51,30 @@ Result<std::vector<analysis::ScreenSource>> loadEntries(const Json& list, const 
     for (const auto& e : list.asArray()) {
         if (!e.isObject() || !e["label"].isString() || !e["provenance"].isString() || !e["file"].isString())
             return R::fail("studio.parse.references", "every " + kind + " needs string fields label, provenance and file");
-        for (const auto& [k, v] : e.asObject())
-            if (k != "label" && k != "provenance" && k != "file") return R::fail("studio.parse.references", "unknown " + kind + " field '" + k + "'");
         analysis::ScreenSource s;
+        for (const auto& [k, v] : e.asObject()) {
+            if (k == "label" || k == "provenance" || k == "file") continue;
+            if (kind != "source" || (k != "version" && k != "approved_by"))
+                return R::fail("studio.parse.references", "unknown " + kind + " field '" + k + "'");
+            if (!v.isString() || v.asString().empty())
+                return R::fail("studio.parse.references", "the source field '" + k + "' must be a text that is not empty");
+            (k == "version" ? s.version : s.approvedBy) = v.asString();
+        }
         s.label = e["label"].asString();
         s.provenance = e["provenance"].asString();
         fs::path file = pathFromUtf8(e["file"].asString());
         if (file.is_relative()) file = base / file;
         const std::string filePath = pathToUtf8(file);
-        const auto fmt = ws::legacyFormatForPath(filePath);
-        if (!fmt) return R::fail("studio.usage.input_format", kind + " '" + s.label + "': the file must be .mgl, .json, .mid, .midi, .mgproj or a song text (.txt)");
-        std::error_code ec;
-        if (!fs::is_regular_file(file, ec))
-            return R::fail("studio.io.reference", kind + " '" + s.label + "': cannot read " + pathToUtf8(file.filename()));
-        auto read = ws::readLegacy(filePath, *fmt, 1);  // an MGL plan is realised with seed 1
-        if (!read.ok()) return R::fail("studio.parse.reference", kind + " '" + s.label + "': [" + read.error().code + "] " + read.error().message);
-        s.identity = Json::object();
-        s.identity["file"] = read->fileName;
-        s.identity["sha256"] = read->sourceSha256;
-        s.lines = analysis::screenLinesOf(read->envelope.score);
-        s.score = read->envelope.score;  // MG-1241: the all_voice mode screens every voice of the reference
+        auto read = ws::readScreenReference(filePath);  // MG-3808: the same reader as the studio's page "Originality"
+        if (!read.ok()) {
+            const std::string message = kind + " '" + s.label + "': " + read.error().message;
+            if (read.error().code == ws::kReferenceFormatError) return R::fail("studio.usage.input_format", message);
+            if (read.error().code == ws::kReferenceReadError) return R::fail("studio.io.reference", message);
+            return R::fail("studio.parse.reference", message);
+        }
+        s.identity = std::move(read->identity);
+        s.lines = std::move(read->lines);
+        s.score = std::move(read->score);
         out.push_back(std::move(s));
     }
     return out;
@@ -120,7 +126,7 @@ Result<Json> cmdScreen(Invocation& inv) {
     analysis::ScreenOptions options;
     if (!inv.params["mode"].isNull()) {  // MG-1241
         const auto mode = analysis::screenModeFromName(inv.params["mode"].asString());
-        if (!mode) return Result<Json>::fail("studio.usage.mode", "--mode must be top or all_voice");
+        if (!mode) return Result<Json>::fail("studio.usage.mode", "--mode must be top, all_voice or combined");
         options.mode = *mode;
     }
     auto loaded = loadManifest(refs.asString());
@@ -153,24 +159,29 @@ CatalogInfo screenCatalog() {
         "threshold": {"type": "string", "minLength": 1, "maxLength": 16, "pattern": "^[0-9.]+$",
                       "description": "hit threshold in (0, 1]; default 0.35 (uncalibrated until E04)"},
         "mode": {"type": "string", "minLength": 1, "maxLength": 16,
-                 "description": "top (default: the top-line screen) or all_voice (also interval and contour over every voice line)"}}})js");
+                 "description": "top (default: the top-line screen), all_voice (also interval and contour over every voice line) or combined (all tracks read together; a hit needs a passage of the stated minimum span)"}}})js");
     c.output = schemaOf(R"js({"type": "object", "required": ["schema", "kind", "statement", "disclaimer", "detector", "threshold",
         "outcome", "max_overlap", "song_lines", "sources", "matches", "inputs", "mode", "weighting", "run_rule"], "properties": {
         "run_rule": {"type": "object", "description": "absolute shared-run rule: min_notes, min_beats, exact, rule, version; every match carries shared_run {notes, beats} and run_hit, and passage {located, song and reference spans: track, start_tick, end_tick, bars [first, last]} or {located false, reason}"},
         "weighting": {"type": "object", "description": "status (weighted | absent), rule, pieces, background, or reason when absent"},
-        "mode": {"type": "string", "enum": ["top", "all_voice"]},
+        "mode": {"type": "string", "enum": ["top", "all_voice", "combined"]},
+        "outcome_rule": {"type": "string", "description": "combined: when the outcome is a hit"},
+        "spans": {"type": "object", "description": "combined: version, lines, minimum {notes, beats, pitches}, tolerance, entries [{source, song and reference places: tracks, voice, start_tick, end_tick, bars [first, last]; notes_equal, notes_changed, transposition, beats}], dropped, short_matches, longest_short"},
+        "within_song_reuse": {"type": "object", "description": "combined: note, entries [{first, again: places; notes_equal, notes_changed, transposition, beats}], dropped; never a hit"},
+        "baseline": {"type": "object", "description": "combined: piano-roll similarity for comparison: name, version, rule, status, entries [{source, similarity, transposition, offset_beats}]; never changes the outcome"},
         "representations": {"type": "array", "items": {"type": "object", "description": "all_voice: source, representation, rhythm, transposition, n, version, voices, known, reference_size, shared, containment, hit"}},
         "representation_hits": {"type": "array", "items": {"type": "string"}},
         "schema": {"type": "string", "enum": ["midigenesis.originality_screen/1"]},
         "kind": {"type": "string", "enum": ["near_literal_screen"]},
         "statement": {"type": "string"},
         "disclaimer": {"type": "string"},
+        "error_rates": {"type": "object", "description": "how often this mode erred on planted synthetic pairs, not on real music: detector {name, version, outcome_rules}, mode, basis, threshold, threshold_matches, false_hits {count, of, meaning}, misses {count, of, meaning}, adjudication"},
         "detector": {"type": "object", "description": "name, version, n, unit, symbols, transposition, transposition_rule"},
         "threshold": {"type": "object", "description": "value, status (uncalibrated | caller_set), rule, note"},
         "outcome": {"type": "string", "enum": ["hit", "clear"]},
         "max_overlap": {"type": "number"},
         "song_lines": {"type": "array", "items": {"type": "object"}},
-        "sources": {"type": "array", "items": {"type": "object", "description": "label, provenance, file, sha256, lines"}},
+        "sources": {"type": "array", "items": {"type": "object", "description": "label, provenance, version, version_source (stated or content), approval (own_work or approved), approved_by, file, sha256, lines"}},
         "matches": {"type": "array", "items": {"type": "object", "description": "source, provenance, reference_track, track, overlap, hit, weighted_overlap (with a background)"}},
         "inputs": {"type": "object", "description": "references: {file, sha256}"}}})js");
     c.outcomes = {"hit", "clear"};
@@ -190,7 +201,7 @@ Result<std::vector<analysis::ScreenSource>> loadScreenReferences(const std::stri
 }
 
 void addScreenCommand(Registry& r) {
-    CommandRow row{"screen", "near-literal originality screen against labelled reference sources (--references FILE [--threshold X] [--mode top|all_voice] --score FILE)",
+    CommandRow row{"screen", "near-literal originality screen against labelled reference sources (--references FILE [--threshold X] [--mode top|all_voice|combined] --score FILE)",
                    nullptr, false, {0, 1, 2, 3, 4, 5, 7}, cmdScreen};
     row.catalog = screenCatalog();
     r.add(std::move(row));

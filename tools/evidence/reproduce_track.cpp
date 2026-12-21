@@ -5,6 +5,7 @@
 
 #include "canonjson.h"
 #include "cli.h"
+#include "coverage.h"
 #include "equiv_classes.h"
 #include "proc.h"
 #include "reproduce.h"
@@ -377,8 +378,13 @@ mg::Json reproduceTrack(const fs::path& root, const fs::path& out, const mg::Jso
     doc["report_outcome"] = report["outcome"];
     Builder b(track, causes);
     if (report["outcome"].asString() != "wrong_build") {
+        // MG-3811: an entry the re-run skipped gets no label; it is listed apart below
+        const std::set<std::string> skipped = coverage::skippedIds(report);
+        std::vector<std::string> ids;
+        for (const auto& id : reproduceEntryOrder(root))
+            if (!skipped.count(id)) ids.push_back(id);
         // every compared entry is listed, in the experiments file's order
-        for (const auto& id : reproduceEntryOrder(root)) {
+        for (const auto& id : ids) {
             const std::string folder = "E-" + id.substr(1);
             const fs::path oldDir = root / pathFromUtf8(kReproduceResults) / folder, newDir = out / "pipeline" / folder;
             if (isFile(oldDir / "result.json") || isFile(newDir / "result.json")) b.entry(id);
@@ -387,7 +393,7 @@ mg::Json reproduceTrack(const fs::path& root, const fs::path& out, const mg::Jso
             for (const auto& d : report["differences"].asArray())
                 b.add(d["where"].asString(), d["path"].asString(), d["committed"], d["rebuilt"]);
         // track-only comparisons: raw.json and the stored SMF files (never written into the report)
-        for (const auto& id : reproduceEntryOrder(root)) {
+        for (const auto& id : ids) {
             const std::string folder = "E-" + id.substr(1);
             const fs::path oldDir = root / pathFromUtf8(kReproduceResults) / folder, newDir = out / "pipeline" / folder;
             const auto ra = loadJson(oldDir / "raw.json"), rb = loadJson(newDir / "raw.json");
@@ -403,6 +409,7 @@ mg::Json reproduceTrack(const fs::path& root, const fs::path& out, const mg::Jso
     Json counts;
     doc["entries"] = b.entriesJson(counts);
     doc["counts"] = counts;
+    if (coverage::has(report)) doc["skipped"] = report["coverage"]["skipped_entries"];
     return doc;
 }
 

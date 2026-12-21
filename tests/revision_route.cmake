@@ -10,6 +10,14 @@ mg_apply_flags(compose_route_check)
 add_test(NAME core.revision_route_compose COMMAND mg_core_tests compose_route_check)
 set_tests_properties(core.revision_route_compose PROPERTIES PASS_REGULAR_EXPRESSION "compose_route_check: OK" TIMEOUT 600)
 
+# MG-3830: song.compose_draft with drums_follow_parts composes the command's song.
+mg_test_program(mg_core_tests drums_follow_parts_tool_check core_standalone/drums_follow_parts_tool_check.cpp)
+target_link_libraries(drums_follow_parts_tool_check PRIVATE mg_mcp)
+mg_apply_flags(drums_follow_parts_tool_check)
+add_test(NAME backlog.cap_0477c.drums_follow_parts_routes COMMAND mg_core_tests drums_follow_parts_tool_check)
+set_tests_properties(backlog.cap_0477c.drums_follow_parts_routes PROPERTIES
+    PASS_REGULAR_EXPRESSION "drums_follow_parts_tool_check: OK" TIMEOUT 600)
+
 if(MIDIGENESIS_BUILD_QT)
     mg_r7_converted_test(
         NAME workspace.ws_compose_cli

@@ -1289,6 +1289,19 @@ Every panel has one anchor group in the Panels tab.
 - **Today:** Edit > Merge from branch
 - **Moved by:** MG-600
 
+<a id="ref-dialog-qfiledialog-add-reference-file"></a>
+### Add reference file
+
+- **Id:** `dialog:QFileDialog:Add reference file` (window or dialog)
+- **What it does:** Choose a reference song for the originality screen.
+- **When you need it:** Rarely; task: review; for reviewer, developer
+- **On the Studio tab:** The Review page (Ctrl+4); region: evaluation
+- **In the Panels tab:** Not anchored in the Panels tab
+- **Keys:** Ctrl+4, then Originality, then Add reference file
+- **Help line:** Choose the reference song that the originality screen compares with.
+- **Today:** Evaluation > Originality > Add reference file
+- **Moved by:** MG-600
+
 <a id="ref-dialog-qfiledialog-export-evaluation"></a>
 ### Export evaluation
 

@@ -6,15 +6,20 @@
 #include <QCheckBox>
 #include <QDir>
 #include <QFile>
+#include <QPlainTextEdit>
 #include <QSettings>
 #include <QTemporaryDir>
 #include <QtTest>
+#include <algorithm>
 #include <map>
 #include <mutex>
+#include <tuple>
 
 #include "mainwindow.h"
 #include "midigenesis/ai/consent_policy.h"
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/export/package.h"
+#include "midigenesis/generators/song.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/qt/provider_profiles.h"
@@ -62,6 +67,7 @@ struct Recorder {
     std::mutex m;
     std::vector<qt::ChainRecord> records;
     std::atomic<int> adapterSends{0};
+    std::vector<std::string> sent;  // the text of every request (system and turns)
     void install(qt::ProviderFactory& f) {
         f.setAdapterBuilder([this](const qt::AdapterSpec& spec) -> std::unique_ptr<ai::ModelProvider> {
             ai::StructuredResponse r;
@@ -73,7 +79,7 @@ struct Recorder {
             caps.maxOutputTokens = spec.claude ? spec.claude->maxTokens : spec.local->maxTokens;  // as the real adapters report
             return std::make_unique<Counting>(std::make_unique<ai::ScriptedModelProvider>("mock-" + ai::providerKindName(spec.kind), caps,
                                                                                          std::vector<ai::StructuredResponse>{r}),
-                                              adapterSends);
+                                              adapterSends, m, sent);
         });
         f.setObserver([this](const qt::ChainRecord& rec) {
             std::lock_guard lock(m);
@@ -91,16 +97,25 @@ struct Recorder {
         return records.back();
     }
     struct Counting : ai::ModelProvider {
-        Counting(std::unique_ptr<ai::ModelProvider> in, std::atomic<int>& n) : inner(std::move(in)), sends(n) {}
+        Counting(std::unique_ptr<ai::ModelProvider> in, std::atomic<int>& n, std::mutex& mx, std::vector<std::string>& texts)
+            : inner(std::move(in)), sends(n), lock(mx), sent(texts) {}
         std::string name() const override { return inner->name(); }
         bool isMock() const override { return true; }
         ai::ProviderCapabilities capabilities() const override { return inner->capabilities(); }
         ai::StructuredResponse send(const ai::StructuredRequest& req) override {
             ++sends;
+            std::string text = req.system;
+            for (const auto& t : req.turns) text += "\n" + t.text;
+            {
+                std::lock_guard g(lock);
+                sent.push_back(std::move(text));
+            }
             return inner->send(req);
         }
         std::unique_ptr<ai::ModelProvider> inner;
         std::atomic<int>& sends;
+        std::mutex& lock;
+        std::vector<std::string>& sent;
     };
 };
 
@@ -182,6 +197,93 @@ private slots:
         QVERIFY(hasLayers(rec.last(), {"audit", "privacy", "budget", "call_identity"}));
         QVERIFY(rec.adapterSends.load() >= 1);
         QCOMPARE(identityRecords(d), rec.adapterSends.load());
+    }
+
+    // MG-3830: Generate > Compose... with "Drums follow the other parts" on each of its three ways to a song.
+    void drumsFollowPartsReachesEverySong() {
+        struct Song {
+            Composition comp;
+            std::vector<std::string> sent;
+        };
+        const auto sameNotes = [](const Composition& a, const Composition& b) {
+            if (a.tracks.size() != b.tracks.size()) return false;
+            for (std::size_t i = 0; i < a.tracks.size(); ++i) {
+                using Row = std::tuple<Tick, int, Tick, int>;
+                std::vector<Row> x, y;
+                for (const auto& n : a.tracks[i].notes) x.emplace_back(n.start, n.pitch, n.duration, n.velocity);
+                for (const auto& n : b.tracks[i].notes) y.emplace_back(n.start, n.pitch, n.duration, n.velocity);
+                std::sort(x.begin(), x.end());
+                std::sort(y.begin(), y.end());
+                if (x != y) return false;
+            }
+            return true;
+        };
+        enum class Way { Offline, Local, Cloud };
+        const auto make = [](Way way, bool on, Song& out) {
+            QTemporaryDir d;
+            MainWindow w(opts(d));
+            Recorder rec;
+            rec.install(w.providerFactory());
+            if (way == Way::Local) readyForLocal(w.models());
+            if (way == Way::Cloud) {
+                readyForClaude(w.models());
+                w.setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+            }
+            CompositionWizard wz;
+            w.configureWizard(wz);
+            auto* box = wz.findChild<QCheckBox*>("wizardDrumsFollowParts");
+            QVERIFY(box && box == wz.drumsFollowPartsCheck());
+            QVERIFY(!box->isChecked() && !box->accessibleName().isEmpty());
+            QVERIFY((box->focusPolicy() & Qt::TabFocus) == Qt::TabFocus);
+            wz.promptEdit()->setPlainText("pop at 110 bpm in C major, 1 minute");
+            wz.applyPrompt();
+            if (way != Way::Offline) {
+                QVERIFY(wz.llmCheck()->isEnabled());
+                wz.llmCheck()->setChecked(true);
+            }
+            if (on) QTest::keyClick(box, Qt::Key_Space);
+            QCOMPARE(box->isChecked(), on);
+            const int id = w.composeFromWizard(wz);
+            QVERIFY(id > 0);
+            QVERIFY(w.jobs()->waitFor(id, 60000));
+            settle();
+            QCOMPARE(w.jobs()->state(id), QString("done"));
+            QCOMPARE(rec.adapterSends.load() > 0, way != Way::Offline);
+            out.comp = w.document()->comp();
+            std::lock_guard g(rec.m);
+            out.sent = rec.sent;
+        };
+        for (const Way way : {Way::Offline, Way::Local, Way::Cloud}) {
+            Song on, off;
+            make(way, true, on);
+            if (QTest::currentTestFailed()) return;
+            make(way, false, off);
+            if (QTest::currentTestFailed()) return;
+            const auto stored = [](const Composition& c) {
+                const auto it = c.metadata.find("request");
+                return it == c.metadata.end() ? Json() : Json::parse(it->second).value();
+            };
+            const Json onRequest = stored(on.comp), offRequest = stored(off.comp);
+            QVERIFY(onRequest["drumsFollowParts"].asBool(false));
+            QVERIFY(!offRequest.isNull() && !offRequest.contains("drumsFollowParts"));  // as before this feature
+            // The song is the one the command composes from the same request, and the rule is what tells the two apart.
+            // A stored request does not keep the lead's chord snap, which ai::requestFromPlan sets for every planned song.
+            const auto compose = [](const Json& request) {
+                auto r = exporter::requestFromJson(request);
+                r.roleParams[TrackRole::Lead]["chord_snap"] = 1.0;
+                return gen::composeSong(r);
+            };
+            const auto wantOn = compose(onRequest);
+            const auto wantOff = compose(offRequest);
+            QVERIFY(wantOn.ok() && wantOff.ok());
+            QVERIFY2(sameNotes(on.comp, wantOn.value()), qPrintable(QStringLiteral("way %1").arg(static_cast<int>(way))));
+            QVERIFY2(sameNotes(off.comp, wantOff.value()), qPrintable(QStringLiteral("way %1").arg(static_cast<int>(way))));
+            QVERIFY(!sameNotes(off.comp, wantOn.value()));  // planted: a way that ignores the switch makes this song
+            auto sameButRule = exporter::requestFromJson(onRequest);
+            sameButRule.drumsFollowParts = false;
+            QCOMPARE(exporter::requestToJson(sameButRule).dump(), offRequest.dump());
+            QCOMPARE(on.sent, off.sent);  // same requests to the model, same text
+        }
     }
 
     void modelsConnectionTestUsesFactory() {

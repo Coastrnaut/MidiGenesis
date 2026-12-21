@@ -380,6 +380,72 @@ std::vector<Note> kicksFollowBass(std::vector<Note> drums, const std::vector<Not
     return drums;
 }
 
+std::vector<Note> drumsFollowParts(std::vector<Note> drums, const std::vector<Note>& bass, const std::vector<Note>& parts,
+                                   const std::vector<ChordEvent>& chords, const TimeMap& tm, int startBar, int bars, bool closing,
+                                   DrumFollowCounts* counts) {
+    DrumFollowCounts done;
+    auto isKick = [](const Note& n) { return n.pitch == 35 || n.pitch == 36; };
+    auto isTom = [](const Note& n) { return n.pitch == 41 || n.pitch == 43 || n.pitch == 45 || n.pitch == 47 || n.pitch == 48 || n.pitch == 50; };
+    auto isFill = [&](const Note& n) { return isTom(n) || n.pitch == 38 || n.pitch == 40; };
+    auto within = [](const Note& n, Tick from, Tick to) { return n.start >= from && n.start < to; };
+    for (int b = startBar; b < startBar + bars; ++b) {
+        const Tick a = tm.barToTick(b), z = tm.barToTick(b + 1), eighth = std::max<Tick>(1, tm.ticksPerBeat(b) / 2);
+        if (std::none_of(drums.begin(), drums.end(), [&](const Note& n) { return within(n, a, z); })) continue;
+        if (std::any_of(bass.begin(), bass.end(), [&](const Note& n) { return within(n, a, z) && (n.start - a) % eighth == 0; })) {
+            int moved = 0;
+            drums = kicksFollowBass(std::move(drums), bass, tm, b, 1, &moved);
+            done.kicks += moved;
+            continue;
+        }
+        for (const auto& chord : chords) {
+            if (chord.start < a || chord.start >= z || (chord.start - a) % eighth != 0) continue;
+            if (std::any_of(drums.begin(), drums.end(), [&](const Note& n) { return isKick(n) && n.start == chord.start; })) continue;
+            drums.push_back({0, chord.start, std::min<Tick>(60, z - chord.start), 36, 100});
+            ++done.kicks;
+        }
+    }
+    if (closing && bars > 0) {
+        const int last = startBar + bars - 1;
+        const Tick a = tm.barToTick(last), z = tm.barToTick(last + 1), eighth = std::max<Tick>(1, tm.ticksPerBeat(last) / 2);
+        const Tick sixteenth = std::max<Tick>(1, eighth / 2);
+        Tick from = z;  // the fill starts at the bar's first tom
+        for (const auto& n : drums)
+            if (isTom(n) && within(n, a, z)) from = std::min(from, n.start);
+        std::set<Tick> onsets;
+        for (const auto& n : parts)
+            if (within(n, from, z) && (n.start - a) % sixteenth == 0) onsets.insert(n.start);
+        if (!onsets.empty()) {
+            std::vector<Note> fill;
+            for (const auto& n : drums)
+                if (isFill(n) && within(n, from, z)) fill.push_back(n);
+            std::stable_sort(fill.begin(), fill.end(), [](const Note& x, const Note& y) { return x.start < y.start; });
+            const std::size_t before = drums.size();
+            drums.erase(std::remove_if(drums.begin(), drums.end(),
+                                       [&](const Note& n) { return isFill(n) && !n.locked && within(n, from, z) && (n.start - a) % eighth != 0 && !onsets.count(n.start); }),
+                        drums.end());
+            done.fillHits += static_cast<int>(before - drums.size());
+            for (auto& n : drums)
+                if (isFill(n) && !n.locked && within(n, from, z) && onsets.count(n.start)) n.velocity = std::min(127, n.velocity + 8);
+            done.fillOnsets = static_cast<int>(onsets.size());
+            for (Tick t : onsets) {
+                if (std::any_of(fill.begin(), fill.end(), [&](const Note& n) { return n.start == t; })) {
+                    ++done.metBefore;
+                    continue;
+                }
+                // The drum and loudness of the last fill hit before it (the fill starts with a tom, so there is one).
+                Note hit = fill.front();
+                for (const auto& n : fill)
+                    if (n.start < t) hit = n;
+                drums.push_back({0, t, std::min<Tick>(60, z - t), hit.pitch, std::min(127, hit.velocity + 8)});
+                ++done.fillHits;
+            }
+        }
+    }
+    std::stable_sort(drums.begin(), drums.end(), [](const Note& x, const Note& y) { return x.start < y.start; });
+    if (counts) *counts = done;
+    return drums;
+}
+
 namespace {
 // MG-1530 (CAP-0175 AC-1): the pitch classes of the chord sounding at `t`: the chord with start <= t < start + duration,
 // else the latest chord that starts before t, else the tonic triad of the song's key (minor third for minor-like scales).
@@ -954,7 +1020,26 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
         }
 
     // MG-2073 (opt-in): the kicks of every Drums track follow the Bass tracks' onsets, section by section.
-    if (req.drumsFollowBass) {
+    if (req.drumsFollowParts) {
+        std::vector<Note> bassAll, partsAll;
+        for (const auto& t : c.tracks) {
+            if (t.role == TrackRole::Drums || t.role == TrackRole::Percussion) continue;
+            partsAll.insert(partsAll.end(), t.notes.begin(), t.notes.end());
+            if (t.role == TrackRole::Bass) bassAll.insert(bassAll.end(), t.notes.begin(), t.notes.end());
+        }
+        for (auto& t : c.tracks) {
+            if (t.role != TrackRole::Drums) continue;
+            for (std::size_t si = 0; si < c.sections.size(); ++si) {
+                const auto& s = c.sections[si];
+                DrumFollowCounts done;
+                t.notes = drumsFollowParts(std::move(t.notes), bassAll, partsAll, c.chords, c.timeMap, s.startBar, s.bars, si + 1 < c.sections.size(), &done);
+                if (done.kicks > 0) rep.notes.push_back("section " + s.label + ": " + t.name + " kicks follow the bass (" + std::to_string(done.kicks) + " kicks added or removed)");
+                if (done.fillOnsets > 0)
+                    rep.notes.push_back("section " + s.label + ": " + t.name + " fill fits the parts (" + std::to_string(done.metBefore) + " of " + std::to_string(done.fillOnsets) +
+                                        " part onsets met before, all now; " + std::to_string(done.fillHits) + " hits added or removed)");
+            }
+        }
+    } else if (req.drumsFollowBass) {
         std::vector<Note> bassAll;
         for (const auto& t : c.tracks)
             if (t.role == TrackRole::Bass) bassAll.insert(bassAll.end(), t.notes.begin(), t.notes.end());

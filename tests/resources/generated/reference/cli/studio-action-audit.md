@@ -8,9 +8,9 @@ Coverage: `studio` (a studio command does it headless), `planned` (the feature t
 
 | Section | Rows | Coverage |
 |---|---|---|
-| ia | 149 | none 103, studio 46 |
+| ia | 150 | none 104, studio 46 |
 | legacy | 124 | legacy 99, planned 5, studio 20 |
-| mcp | 101 | mcp 78, planned 3, studio 20 |
+| mcp | 102 | mcp 79, planned 3, studio 20 |
 | experiments | 18 | planned 1, studio 17 |
 
 Violations: 0. Unmapped: 0.
@@ -115,6 +115,7 @@ None.
 | dialog:PayloadInspectorDialog | dialog | Payload inspector | studio | provider send |
 | dialog:ProviderHandoffDialog | dialog | Provider hand-off | studio | provider select |
 | dialog:QDialog | dialog | Export MIDI file (choices) | studio | export |
+| dialog:QFileDialog:Add reference file | dialog | Add reference file | none | studio commands open a song with --project DIR or --input FILE |
 | dialog:QFileDialog:Choose a backup folder | dialog | Choose a backup folder | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
 | dialog:QFileDialog:Choose a portable archive | dialog | Choose a portable archive | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
 | dialog:QFileDialog:Export MIDI file | dialog | Export MIDI file (file) | studio | export |
@@ -369,6 +370,7 @@ None.
 | melody.apply_motif | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | melody.constrained | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | melody.counterpoint | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
+| melody.harmonize | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | melody.motif | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | melody.phrase | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | melody.vary | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |

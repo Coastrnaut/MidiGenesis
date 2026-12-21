@@ -28,6 +28,7 @@
 #include "midigenesis/orchestration/parallel_roles.h"
 #include "midigenesis/orchestration/result_ingestion.h"
 #include "midigenesis/orchestration/task_dag.h"
+#include "midigenesis/orchestration/window_answers.h"
 #include "midigenesis/workspace/service.h"
 
 namespace mg::orch {
@@ -68,8 +69,10 @@ Result<TaskGraph> studyPlan(const std::vector<StudyWindow>& windows);
 NotePatch windowPatch(const Composition& reference, const StudyWindow& w, int* clipped = nullptr);
 // From the window start to the last bar the window's (clipped) notes touch, never beyond the section.
 IngestScope windowScope(const Composition& reference, const StudyWindow& w);
-// The canonical request text of a window (user turn); `repair` > 0 adds the attempt and the issue codes.
-std::string windowRequestText(const StudyWindow& w, int repair = 0, const std::vector<std::string>& issues = {});
+// The canonical request text of a window (user turn); `repair` > 0 adds the attempt and the issue codes, and MG-3817 the lines
+// with the place of every issue when there are any.
+std::string windowRequestText(const StudyWindow& w, int repair = 0, const std::vector<std::string>& issues = {},
+                              const std::vector<std::string>& issueLines = {});
 
 using ProviderFactory = std::function<std::unique_ptr<ai::ModelProvider>()>;
 
@@ -81,6 +84,7 @@ struct DraftCheck {
     std::vector<std::string> lines;  // shared issue text (formatIssueLinesWithPositions / formatUnparsableDraftLine)
     std::size_t issuesTotal = 0;     // the full issue count before the cut
     std::vector<std::string> codes;  // issue codes in validator order (the repair turn's text)
+    std::vector<IngestIssue> issues;  // the issues in validator order, not cut; empty for a draft that is not JSON
     Json value;                      // the parsed draft (parsed only)
     NotePatch patch;                 // accepted only
 };
@@ -98,6 +102,9 @@ struct FsdWindowCounts {
     int drafts = 0, validationCalls = 0;
     std::size_t issuesTotal = 0;  // summed full issue counts of the window's drafts
     std::vector<DraftRecord> checks;  // one per draft, in order
+    std::vector<std::string> baseRevisions;  // MG-3818: per check, the hash of the song version the draft was checked against
+    std::vector<RepairComparison> repairs;   // MG-3818: each readable answer after a rejected one, compared with that one
+    NoteOrigins origins;                     // MG-3819: of the notes the accepted answer adds
 };
 
 struct FullSongOptions {
@@ -110,6 +117,8 @@ struct FullSongOptions {
     SharedBudgetLimits budget;      // shared by every worker and stage
     int workers = kDefaultParallelWorkers;
     int maxRepairs = 2;      // 0..kMaxWorkflowRepairs
+    // MG-3817: the repair turn between two attempts also names the place of every issue, in every arm. Off = codes only.
+    bool repairTurnLocation = false;
     int critiqueRounds = 1;  // 0..kMaxWorkflowCritiqueRounds (0 = no review stage)
     std::int64_t inputTokenEstimate = 2000;
     int maxOutputTokens = 4096;
@@ -168,6 +177,9 @@ struct WindowReport {
     int drafts = 0, validationCalls = 0;  // MG-1144: each job writes only its own record
     std::size_t issuesTotal = 0;
     std::vector<DraftRecord> checks;
+    std::vector<std::string> baseRevisions;  // MG-3818, MG-3819: as in FsdWindowCounts
+    std::vector<RepairComparison> repairs;
+    NoteOrigins origins;
     JobOutcome outcome = JobOutcome::Failed;
     std::string errorCode;
 };

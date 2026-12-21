@@ -572,11 +572,11 @@ section 9 damaging-edit gate of a range profile over funk200, industrial96 and l
 
 ### studio screen
 
-near-literal originality screen against labelled reference sources (--references FILE [--threshold X] [--mode top|all_voice] --score FILE)
+near-literal originality screen against labelled reference sources (--references FILE [--threshold X] [--mode top|all_voice|combined] --score FILE)
 
 - Side effect: read
 - Needs: base revision optional
-- Answer fields: `detector`, `disclaimer`, `inputs`, `kind`, `matches`, `max_overlap`, `mode`, `outcome`, `representation_hits`, `representations`, `run_rule`, `schema`, `song_lines`, `sources`, `statement`, `threshold`, `weighting`
+- Answer fields: `baseline`, `detector`, `disclaimer`, `error_rates`, `inputs`, `kind`, `matches`, `max_overlap`, `mode`, `outcome`, `outcome_rule`, `representation_hits`, `representations`, `run_rule`, `schema`, `song_lines`, `sources`, `spans`, `statement`, `threshold`, `weighting`, `within_song_reuse`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio branch list

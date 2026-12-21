@@ -16,7 +16,8 @@ Each rule is applied per ENGINE cell, using the role of the cell's track and the
 - `alternate`: the engine is replaced by `fallbackChain(role)[1]`.
 - `contrast`: the engine is replaced by the first engine, in ascending id order over the enabled engines of the
   built-in registry, whose registered roles include the track role and that is neither `fallbackChain(role)[0]`, nor
-  `fallbackChain(role)[1]`, nor the cell's declared engine.
+  `fallbackChain(role)[1]`, nor the cell's declared engine. Engines that are played only when they are named
+  (`pickedOnlyByName`, MG-1546) are skipped, so the picks below stay as they were.
 
 Common rules:
 

@@ -247,6 +247,7 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/adherence.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/privacy_provider.cmake")  # MG-2299, MG-2574, MG-2620, MG-2623, MG-1325, MG-1330
 include("${CMAKE_CURRENT_SOURCE_DIR}/originality_screen.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/screen_modes_core.cmake")  # MG-1241..1245
+include("${CMAKE_CURRENT_SOURCE_DIR}/originality_error_rates.cmake")  # MG-3807
 include("${CMAKE_CURRENT_SOURCE_DIR}/campaign_guards.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/qt_headless.cmake")
 # Platform and tooling G4 (MG-920..MG-923): analysis-output commands (form score, seam table, lock cases, auto trace, attributes).

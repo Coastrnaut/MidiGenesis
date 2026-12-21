@@ -108,6 +108,23 @@ execute_process(COMMAND "${EXE}" generate --preset pop --seed 4 --bars 16 --kick
 if(NOT _r4c EQUAL 5 OR NOT _e4c MATCHES "cannot be combined")
     fail("4: --kick-bass with --drums-follow-bass exits ${_r4c} (want 5): ${_e4c}")
 endif()
+# MG-2073: --drums-follow-parts prints its notes, is stored in the project, and is refused with --kick-bass.
+execute_process(COMMAND "${EXE}" generate --preset pop --seed 4 --bars 16 --drums-follow-parts --out "${WORK}/fp.mid" --project "${WORK}/fp.mgproj"
+                OUTPUT_VARIABLE _o4d ERROR_VARIABLE _e4d RESULT_VARIABLE _r4d)
+if(NOT _r4d EQUAL 0 OR NOT _o4d MATCHES "note: section [^\n]* (kicks follow the bass|fill fits the parts) \\(")
+    fail("4: --drums-follow-parts exit ${_r4d}: ${_o4d}${_e4d}")
+else()
+    file(READ "${WORK}/fp.mgproj" _p4d)
+    string(FIND "${_p4d}" "drumsFollowParts" _at4d)
+    if(_at4d EQUAL -1)
+        fail("4: the --drums-follow-parts project does not store the switch")
+    endif()
+endif()
+execute_process(COMMAND "${EXE}" generate --preset pop --seed 4 --bars 16 --kick-bass --drums-follow-parts --out "${WORK}/kb4.mid"
+                OUTPUT_QUIET ERROR_VARIABLE _e4f RESULT_VARIABLE _r4f)
+if(NOT _r4f EQUAL 5 OR NOT _e4f MATCHES "cannot be combined")
+    fail("4: --kick-bass with --drums-follow-parts exits ${_r4f} (want 5): ${_e4f}")
+endif()
 execute_process(COMMAND "${EXE}" --help OUTPUT_VARIABLE _h4 ERROR_VARIABLE _h4e RESULT_VARIABLE _rh)
 if(NOT "${_h4}${_h4e}" MATCHES "--kick-bass \\[--bass-budget N\\]")
     fail("4: the help does not name --kick-bass [--bass-budget N]")

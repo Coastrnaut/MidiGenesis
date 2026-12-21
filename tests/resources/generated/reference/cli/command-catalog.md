@@ -8429,7 +8429,7 @@ Output schema (`result`):
 
 ## studio screen
 
-near-literal originality screen against labelled reference sources (--references FILE [--threshold X] [--mode top|all_voice] --score FILE)
+near-literal originality screen against labelled reference sources (--references FILE [--threshold X] [--mode top|all_voice|combined] --score FILE)
 
 - Side effect: read
 - Needs: consent no, budget no, base revision optional, persistent project no
@@ -8454,7 +8454,7 @@ Parameter schema:
       "type": "string"
     },
     "mode": {
-      "description": "top (default: the top-line screen) or all_voice (also interval and contour over every voice line)",
+      "description": "top (default: the top-line screen), all_voice (also interval and contour over every voice line) or combined (all tracks read together; a hit needs a passage of the stated minimum span)",
       "maxLength": 16,
       "minLength": 1,
       "type": "string"
@@ -8485,12 +8485,20 @@ Output schema (`result`):
 ```json
 {
   "properties": {
+    "baseline": {
+      "description": "combined: piano-roll similarity for comparison: name, version, rule, status, entries [{source, similarity, transposition, offset_beats}]; never changes the outcome",
+      "type": "object"
+    },
     "detector": {
       "description": "name, version, n, unit, symbols, transposition, transposition_rule",
       "type": "object"
     },
     "disclaimer": {
       "type": "string"
+    },
+    "error_rates": {
+      "description": "how often this mode erred on planted synthetic pairs, not on real music: detector {name, version, outcome_rules}, mode, basis, threshold, threshold_matches, false_hits {count, of, meaning}, misses {count, of, meaning}, adjudication",
+      "type": "object"
     },
     "inputs": {
       "description": "references: {file, sha256}",
@@ -8515,7 +8523,8 @@ Output schema (`result`):
     "mode": {
       "enum": [
         "top",
-        "all_voice"
+        "all_voice",
+        "combined"
       ],
       "type": "string"
     },
@@ -8524,6 +8533,10 @@ Output schema (`result`):
         "hit",
         "clear"
       ],
+      "type": "string"
+    },
+    "outcome_rule": {
+      "description": "combined: when the outcome is a hit",
       "type": "string"
     },
     "representation_hits": {
@@ -8557,10 +8570,14 @@ Output schema (`result`):
     },
     "sources": {
       "items": {
-        "description": "label, provenance, file, sha256, lines",
+        "description": "label, provenance, version, version_source (stated or content), approval (own_work or approved), approved_by, file, sha256, lines",
         "type": "object"
       },
       "type": "array"
+    },
+    "spans": {
+      "description": "combined: version, lines, minimum {notes, beats, pitches}, tolerance, entries [{source, song and reference places: tracks, voice, start_tick, end_tick, bars [first, last]; notes_equal, notes_changed, transposition, beats}], dropped, short_matches, longest_short",
+      "type": "object"
     },
     "statement": {
       "type": "string"
@@ -8571,6 +8588,10 @@ Output schema (`result`):
     },
     "weighting": {
       "description": "status (weighted | absent), rule, pieces, background, or reason when absent",
+      "type": "object"
+    },
+    "within_song_reuse": {
+      "description": "combined: note, entries [{first, again: places; notes_equal, notes_changed, transposition, beats}], dropped; never a hit",
       "type": "object"
     }
   },

@@ -2,7 +2,10 @@
 # Every experiment is made in the scratch root ${WORK}/root (never in the repository's docs/lab/experiments).
 include("${CMAKE_CURRENT_LIST_DIR}/../client/client_common.cmake")
 set(R "${WORK}/root")
-file(MAKE_DIRECTORY "${R}")
+file(MAKE_DIRECTORY "${R}/docs/lab/engineering/rounds/round6/results")
+# MG-3810: a prereg run passes the sealed guard, which fails closed without the dated list
+file(COPY_FILE "${REPO}/docs/lab/engineering/rounds/round6/results/sealed-entries-2026-12-20.json"
+     "${R}/docs/lab/engineering/rounds/round6/results/sealed-entries-2026-12-20.json")
 
 # mg_sc_op(<prefix> <verb> <name>): `studio.py op <verb> <name> --root ${R}`.
 function(mg_sc_op prefix verb name)

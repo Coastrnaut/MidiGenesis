@@ -16,6 +16,8 @@ class QTableView;
 
 namespace mg::gui {
 
+class OriginalityPanel;
+
 // Bar x bar similarity; DisplayRole "0.000", BackgroundRole heat colour, ToolTipRole "bars i / j: value".
 class SimilarityHeatmapModel : public QAbstractTableModel {
     Q_OBJECT
@@ -115,6 +117,7 @@ public:
     CandidateDiffModel* diffModel() const { return diff_; }
     EvaluationPlot* plot() const { return plot_; }
     bool stale() const { return stale_; }
+    OriginalityPanel* originality() const { return originality_; }  // MG-3808: references and the near-literal screen
 
 protected:
     void showEvent(QShowEvent* e) override;
@@ -130,6 +133,7 @@ private:
     TrackBreakdownModel* breakdown_;
     CandidateDiffModel* diff_;
     EvaluationPlot* plot_;
+    OriginalityPanel* originality_;
     QLabel* status_;
     QPushButton *refreshBtn_, *jsonBtn_, *csvBtn_;
 };

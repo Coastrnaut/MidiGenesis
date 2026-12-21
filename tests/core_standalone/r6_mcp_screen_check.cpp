@@ -91,6 +91,11 @@ int run(const fs::path& src) {
     CHECK(s["statement"].asString().find("not a judgement of overlap risk or merit") != std::string::npos);
     CHECK(r.structured["revision"].asString() == o.revision);
 
+    // MG-3807: the version of each reference and the error rates of the detector stand beside the hits.
+    CHECK(s["error_rates"]["detector"]["version"].asString() == "mg-085/1");
+    CHECK(s["error_rates"]["false_hits"]["of"].asInt() == 100 && s["error_rates"]["misses"]["of"].asInt() == 160);
+    for (const auto& reference : s["sources"].asArray()) CHECK(reference["version"].asString().starts_with("sha256:"));
+
     // Transposed +5: hit per the transposition rule; caller threshold reported as caller_set.
     Json t = target;
     t["references"] = Json(JsonArray{reference("up a fourth", "approved:fixture", items, 5)});

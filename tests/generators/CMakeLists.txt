@@ -585,3 +585,9 @@ add_test(NAME backlog.r8_441.ac02 COMMAND mg_core_tests position_response_check 
 set_tests_properties(backlog.r8_441.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "position_response_check told: OK" TIMEOUT 300)
 add_test(NAME backlog.r8_441.ac03 COMMAND mg_core_tests position_response_check response)
 set_tests_properties(backlog.r8_441.ac03 PROPERTIES PASS_REGULAR_EXPRESSION "position_response_check response: OK" TIMEOUT 300)
+# MG-1546: brass, guitar and winds name strategies of their own (six new catalog strategies, family profiles).
+mg_test_program(mg_core_tests family_strategies_check core_standalone/family_strategies_check.cpp)
+target_link_libraries(family_strategies_check PRIVATE mg_core)
+mg_apply_flags(family_strategies_check)
+add_test(NAME backlog.cap_0184.ac01_family_specific_strategies COMMAND mg_core_tests family_strategies_check)
+set_tests_properties(backlog.cap_0184.ac01_family_specific_strategies PROPERTIES PASS_REGULAR_EXPRESSION "family_strategies_check: OK" TIMEOUT 300)

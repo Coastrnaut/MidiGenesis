@@ -592,6 +592,18 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 |  |  | Quarter-beat notes with velocities rising to 120 and a pitch line that never falls, building into the boundary. |  |  |  |  |  |  |
 | 293 | `seq_recurrence` | Recurrence by transposed sequence | 1 | melody | lead | seq_step [1.00..3.00]; ascending [0.00..1.00]; statements [2.00..6.00]; statement_beats [2.00..8.00]; variety [3.00..4.00] | Melodic sequence (real and tonal sequence, standard harmony texts); original implementation | `309576a81fe8` |
 |  |  | States a varied five-note cell as a melodic sequence moving by scale steps; each statement repeats the cell's exact intervals when that stays in key, else moves diatonically, so the line recurs without flattening. |  |  |  |  |  |  |
+| 294 | `ii_brass_chorale` | Brass chorale | 1 | technique | brass | - | general instrumental practice; original implementation | `06bd710da74d` |
+|  |  | Held section chords of three neighbouring chord tones under a calm top line, with a breath of half a beat before every bar line. |  |  |  |  |  |  |
+| 295 | `ii_brass_section_hits` | Brass section hits | 1 | technique | brass | - | general instrumental practice; original implementation | `a67bd8320bd5` |
+|  |  | Short section chords on a two-bar rhythm with at least one attack off the beat per bar; more than half of every bar is silent. |  |  |  |  |  |  |
+| 296 | `ii_picked_guitar` | Picked guitar | 1 | technique | guitar | - | general instrumental practice; original implementation | `2213971ec0f4` |
+|  |  | Plucks one string of a held shape every half beat: the thumb alternates the two lowest notes on the beats, the fingers play the others between them. |  |  |  |  |  |  |
+| 297 | `ii_strummed_guitar` | Strummed guitar | 1 | technique | guitar | - | general instrumental practice; original implementation | `520f277bc7fa` |
+|  |  | Down strokes over the whole shape on every beat and up strokes over the top three strings between beats, the strings sounding one after another. |  |  |  |  |  |  |
+| 298 | `ii_wind_runs` | Wind runs | 1 | technique | winds | - | general instrumental practice; original implementation | `d19242820517` |
+|  |  | A held chord tone, a breath, then up to four quick scale notes that lead by step into the next bar's held note. |  |  |  |  |  |  |
+| 299 | `ii_wind_thirds` | Winds in thirds and sixths | 1 | technique | winds | - | general instrumental practice; original implementation | `d811bd3d813c` |
+|  |  | Two players move together a third to a sixth apart, the upper one by scale steps, and breathe together at the end of every second bar. |  |  |  |  |  |  |
 
 ## Counts by category
 
@@ -626,10 +638,10 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 - serial: 4
 - spectral: 7
 - stochastic: 15
-- technique: 2
+- technique: 8
 - texture: 2
 - tonal: 6
 - transition: 8
 - voice_leading: 6
 
-Total: 293 strategies.
+Total: 299 strategies.

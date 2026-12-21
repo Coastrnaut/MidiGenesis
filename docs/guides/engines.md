@@ -6,7 +6,7 @@ written by these engines. Nothing on this page needs a network connection.
 
 ## Algorithmic strategies
 
-The catalog holds <!--count:strategies-->293 strategies; each is a distinct, versioned, parameterised generator with
+The catalog holds <!--count:strategies-->299 strategies; each is a distinct, versioned, parameterised generator with
 roles, parameter ranges, provenance and a fixture hash. `midigenesis catalog` lists them as `id`, `category`, version
 and name, `midigenesis catalog ID` describes one and runs it on the catalog fixture, and `midigenesis strategies`
 searches them by text, category, role and seed policy. The full table is in the
@@ -24,6 +24,11 @@ wrote lead.mid bars=8 ...
 ...
 track lead strategy=contour_wave notes=...
 ```
+
+Brass, guitar and winds each have three strategies written for the instrument: section hits, chorale and call and response;
+strummed, picked and voiced chords; thirds and sixths, runs and breathed phrases. `--strategy brass=own` (or `guitar=own`,
+`winds=own`) picks the first of them instead of the general chord or melody strategy that a genre names for the part.
+`midigenesis strategies --role brass` lists them.
 
 ## Genre presets and profiles
 
@@ -60,6 +65,14 @@ B bass, K piano, C chords, P pad, S strings, A arpeggio, G guitar, L lead, W win
 template declares a duration window between 1 and 20 minutes at its nominal tempo; other tempi scale the length.
 Templates are generic form conventions; none reproduces the structure of a specific song or recording. More detail:
 [arrangement templates](#arrangement-templates-mg-251).
+
+## Drums that follow the other parts
+
+Off unless you ask for it. The kicks then land with the bass (or on the chord changes where the bass rests), and the
+fill at the end of a section fits the other parts. Ask for it with `midigenesis generate ... --drums-follow-parts`, with
+the box **Drums follow the other parts** in *Generate > Compose...*, or, for an assistant, with
+`drums_follow_parts: true` in the tool `song.compose_draft`. The same request gives the same song on every route; the
+tool's revision rounds may then change notes, as in any song.
 
 ## Determinism, seeds and reproduction
 
@@ -425,7 +438,7 @@ written by these engines. Nothing on this page needs a network connection.
 
 ### Algorithmic strategies
 
-The catalog holds <!--count:strategies-->293 strategies; each is a distinct, versioned, parameterised generator with
+The catalog holds <!--count:strategies-->299 strategies; each is a distinct, versioned, parameterised generator with
 roles, parameter ranges, provenance and a fixture hash. `midigenesis catalog` lists them as `id`, `category`, version
 and name, `midigenesis catalog ID` describes one and runs it on the catalog fixture, and `midigenesis strategies`
 searches them by text, category, role and seed policy. The full table is

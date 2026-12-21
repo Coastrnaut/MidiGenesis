@@ -222,6 +222,8 @@ RV brassCallResponse(const StrategyInput& in, const Setup& s, RandomStream& rng)
 
 }  // namespace
 
+std::vector<std::vector<int>> guitarShapes(const std::vector<int>& tones) { return guitarVoicings(tones); }
+
 Result<std::vector<Note>> instrumentIdiomStrategy(const std::string& id, const StrategyInput& in, RandomStream& rng) {
     static const char* ids[] = {"ii_piano_hands", "ii_string_divisi", "ii_guitar_voicing", "ii_wind_breath", "ii_brass_call_response"};
     if (std::find_if(std::begin(ids), std::end(ids), [&](const char* x) { return id == x; }) == std::end(ids))

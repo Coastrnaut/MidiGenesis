@@ -12,6 +12,7 @@
 #include "midigenesis/core/platform.h"
 #include "proc.h"
 #include "pyvalue.h"
+#include "status_guard.h"
 
 #include <algorithm>
 #include <chrono>
@@ -51,6 +52,26 @@ Outcome runPreregCommand(const Args& a, const std::string& entry) {
         !samePath(folder.parent_path(), resolvePath(root / "docs/lab/experiments")) || !fs::is_regular_file(prereg, ec))
         throw EvidenceError(kExitUsage, "evidence.usage.entry", "--entry names docs/lab/experiments/<name>/prereg.md");
     const std::string name = pathToUtf8(folder.filename());
+    // MG-3810: a prereg is no way around the sealed guard of `run --entry Exx`. It comes before the lock, so a sealed
+    // prereg is never reported as merely not frozen. Nothing has started and nothing is written before this.
+    {
+        std::optional<fs::path> records, list;
+        if (auto v = a.value("status-records")) records = resolvePath(pathFromUtf8(*v));
+        if (auto v = a.value("sealed-list")) list = resolvePath(pathFromUtf8(*v));
+        const std::string md = readBytes(prereg).value_or(""), py = readBytes(folder / "run.py").value_or(""),
+                          fixtureList = readBytes(folder / "fixtures.json").value_or("");
+        std::vector<std::string> named, pointed;
+        for (const auto& id : guard::sealedIds(guard::loadGuardInputs(root, records, list))) {
+            if (guard::preregNamesEntry(name, md, py, id)) named.push_back(id);
+            for (const std::string* text : {&md, &py, &fixtureList})
+                if (guard::pointsToEntryCode(*text, id)) {
+                    pointed.push_back(id);
+                    break;
+                }
+        }
+        guard::refuseSealed(named, "prereg " + name + " names as its entry the sealed entries");
+        guard::refuseSealed(pointed, "prereg " + name + " points to the analysis of the sealed entries");
+    }
     const auto lock = readJson(folder / "prereg.lock.json");
     if (!lock || !lock->isObject())
         throw EvidenceError(kExitRefused, "evidence.refused.not_frozen",

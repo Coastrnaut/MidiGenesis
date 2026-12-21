@@ -45,7 +45,7 @@ const std::vector<std::string>& generateClassTools() {
             "evolve.search", "generator.apply", "generator.arpeggio", "generator.bass", "generator.chords",
             "generator.drums", "generator.melody", "generator.run", "harmony.apply", "harmony.cadence",
             "harmony.modulation", "harmony.progression", "harmony.substitute", "harmony.voicing", "melody.apply_motif",
-            "melody.constrained", "melody.counterpoint", "melody.motif", "melody.phrase", "melody.vary",
+            "melody.constrained", "melody.counterpoint", "melody.harmonize", "melody.motif", "melody.phrase", "melody.vary",
             "mgl.compile_candidate", "mgl.registers", "rhythm.accent", "rhythm.apply", "rhythm.drums", "rhythm.fill",
             "rhythm.groove", "rhythm.polyrhythm", "song.compose_draft", "song.propose"};
         std::sort(v.begin(), v.end());
