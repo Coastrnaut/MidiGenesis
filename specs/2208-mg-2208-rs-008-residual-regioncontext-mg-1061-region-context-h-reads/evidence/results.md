@@ -7,6 +7,8 @@
   leave the tracks unchanged. Without windows the four-argument form equals the three-argument form.
 - Planted fault: buildRegionContext ignores the chosen window. Result: `section [13440,15360) available 0` and
   `CHECK failed: chosen.before.available && chosen.before.windowBegin == 0 ...`. Reverted.
+- Area run (20 tests: regeneration, region context, motif continuity, fair A/B, variants, the MG-2012/2791 checks,
+  governance.interface_index, governance.r6_test_honesty): pass.
 - Goldens: none changed. Without a section the code path is the old one (default windows).
 - Open point (proposed split): studio, CLI and MCP routes to choose the section; the context arm has no studio control
   yet. src/generators is slot 4's area (additive change: one RegenSpec field, report fields, one overload).
