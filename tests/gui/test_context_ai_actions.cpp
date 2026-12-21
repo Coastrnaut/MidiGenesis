@@ -403,7 +403,8 @@ private slots:
         MainWindow w(o);
         w.show();
         w.document()->setComposition(mgtest::modeSong(), QStringLiteral("seed"));
-        QVERIFY(w.document()->flushWorkspace());
+        QString why;
+        QVERIFY2(w.document()->flushAutosave(&why), qPrintable(why));
         ws::WorkspaceService& svc = *w.document()->workspaceService();
         SessionService sessions(svc.store());
         const auto full = mgtest::createModeSession(sessions, ws::SessionMode::Guided, "main");
@@ -453,12 +454,11 @@ private slots:
         // One decision concerns one candidate; the song changes only by the person's approval.
         QCOMPARE(svc.snapshot("main").value().revision.id.str(), head);
         QCOMPARE(toJson(svc.snapshot("main").value().envelope.score).dump(), before);
-        auto person = ws::DocumentBridge::attach(svc, "main").take();
         ApprovalInboxActions decide(svc, sessions);
         const auto inbox = buildApprovalInbox(svc, sessions).take();
         const auto second = std::find_if(inbox.items.begin(), inbox.items.end(), [&](const InboxItem& i) { return i.candidate == made[1].candidates.front(); });
         QVERIFY(second != inbox.items.end());
-        auto decided = decide.decide(*second, DecisionChoice::Approve, person, TaskActor::user(), "the second edit");
+        auto decided = decide.decide(*second, DecisionChoice::Approve, TaskActor::user(), "the second edit");
         QVERIFY2(decided.ok(), decided.ok() ? "" : decided.error().message.c_str());
         QVERIFY(svc.snapshot("main").value().revision.id.str() != head);
         const auto after = sessions.load(edits.record.id).value();
