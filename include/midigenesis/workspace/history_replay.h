@@ -46,8 +46,5 @@ Json historyReplayJson(const HistoryReplay& h, const Toolchain& running);
 
 // The model recorded with one version (the plan's writer, or the provider of an accepted proposal).
 std::optional<std::string> recordedModel(const RevisionMetadata& m);
-// The model that served the plan of `shown`: that of the earliest version of the unbroken first-parent run with this plan.
-// Empty when none is recorded.
-std::optional<std::string> servedModel(WorkspaceService& service, const Snapshot& shown);
 
 }  // namespace mg::ws

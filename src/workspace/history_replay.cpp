@@ -5,6 +5,7 @@
 #include <map>
 
 #include "midigenesis/core/project.h"
+#include "midigenesis/generators/song.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/revision_graph.h"
@@ -30,7 +31,8 @@ void replayOne(const Snapshot& snap, ReplayedVersion& v) {
     }
     const mgl::StoredCompile how = mgl::storedCompile(snap.envelope.score.metadata);
     const mgl::Replay r = mgl::replayPlan(plan.planText, how.seed.value_or(1), how.engineMode, gen::EngineFamily::Declared, how.followChords,
-                                          how.drumFeelPercent, how.songTheme, how.soundRules);
+                                          how.drumFeelPercent, how.songTheme, how.soundRules,
+                                          gen::padBassGuardOf(snap.envelope.score));  // MG-1544, as studio reproduce
     if (!r.ok()) {
         v.state = "failed";
         v.reason = firstProblem(r);
@@ -61,20 +63,6 @@ std::optional<std::string> recordedModel(const RevisionMetadata& m) {
     if (m.planOrigin) return m.planOrigin->model;
     if (m.provider) return m.provider->model;
     return std::nullopt;
-}
-
-std::optional<std::string> servedModel(WorkspaceService& service, const Snapshot& shown) {
-    if (!shown.revision.planHash) return std::nullopt;
-    auto graph = service.graph();
-    if (!graph.ok()) return std::nullopt;
-    const RevisionRecord* saver = &shown.revision;
-    while (!saver->parents.empty()) {
-        const RevisionRecord* parent = graph->node(saver->parents.front());
-        if (!parent || parent->planHash != shown.revision.planHash) break;
-        saver = parent;
-    }
-    auto meta = service.revisionMetadata(saver->id.str());
-    return meta.ok() ? recordedModel(meta.value()) : std::nullopt;
 }
 
 Result<HistoryReplay> replayHistory(WorkspaceService& service, std::string_view branch, std::size_t limit) {

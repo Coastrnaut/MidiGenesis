@@ -28,6 +28,7 @@
 #include "midigenesis/core/section_place.h"
 #include "midigenesis/pianoroll/edit.h"
 #include "midigenesis/pianoroll/snap.h"
+#include "midigenesis/analysis/hook_recurrence.h"
 #include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/workspace/document_bridge.h"
 
@@ -412,6 +413,31 @@ Result<std::optional<int>> intParam(const Json& params, const char* key) {
     return std::optional<int>(v);
 }
 
+// MG-3831: marks bars of one part as the hook of the song, or removes the mark, as one version; no note changes.
+Result<Json> cmdEditHook(Invocation& inv) {
+    const bool clear = inv.params["clear"].isBool() && inv.params["clear"].asBool();
+    const auto track = intParam(inv.params, "track"), first = intParam(inv.params, "start_bar"), end = intParam(inv.params, "end_bar");
+    const bool numbers = track.ok() && first.ok() && end.ok();
+    const bool all = numbers && track.value() && first.value() && end.value();
+    const bool any = !numbers || track.value() || first.value() || end.value();
+    if (clear ? any : !all)
+        return Result<Json>::fail("studio.usage.hook", "give --track ID --start-bar N --end-bar N (whole numbers, bars from 0, end not included), or --clear alone");
+    auto head = writableHead(inv);
+    if (!head.ok()) return Result<Json>(head.error());
+    Composition work = head->envelope.score;
+    if (clear) {
+        if (!work.metadata.contains(analysis::kHookMarkMetadata))
+            return Result<Json>::fail("studio.validation.hook", "the song has no hook mark; nothing was written");
+        analysis::clearHookMark(work);
+    } else if (auto st = analysis::markHook(work, static_cast<StableId>(*track.value()), *first.value(), *end.value()); !st.ok()) {
+        return Result<Json>::fail("studio.validation.hook", st.error().message + "; nothing was written");
+    }
+    const Json hook = analysis::hookRecurrenceJson(work, analysis::hookRecurrence(work))["declared_hook"];
+    auto out = commitScore(inv, head.value(), std::move(work), std::nullopt, clear ? "hook mark removed (studio cli)" : "hook marked (studio cli)");
+    if (out.ok()) out.value()["declared_hook"] = hook;
+    return out;
+}
+
 // Edits the lock of one unit on `c`; returns the lock in words.
 Result<std::string> editLock(Composition& c, const Json& params, bool add) {
     using R = Result<std::string>;
@@ -676,6 +702,22 @@ void addEditCommands(Registry& r) {
              "write",
              {{{"studio", "edit", "tuning", "--tuning", "drop_c", "--input", "{song}", "--dry-run", "--json"}, 0,
                "the bass may go down to C1 and the guitars to C2 (dry run on a copy)"}},
+             "required"));
+
+    add(r, "edit hook",
+        "mark bars of one part as the hook of the song (--track ID --start-bar N --end-bar N, bars from 0, end not included) or remove the mark (--clear) "
+        "as one version; no note changes (needs --base-revision unless --dry-run)",
+        true, cmdEditHook,
+        info(std::string(R"js({"type": "object", "additionalProperties": false, "properties": {)js") + branch +
+                 R"js(, "track": {"type": "string", "minLength": 1, "maxLength": 20, "description": "id of the part"},
+                "start_bar": {"type": "string", "minLength": 1, "maxLength": 10, "description": "first bar, from 0"},
+                "end_bar": {"type": "string", "minLength": 1, "maxLength": 10, "description": "bar after the last one"},
+                "clear": {"type": "boolean", "description": "remove the mark; given alone"}}})js",
+             std::string(R"js({"type": "object", "required": ["declared_hook", "revision", "token", "sequence", "content_hash", "score_hash"],
+                "properties": {"declared_hook": {"type": "object", "description": "the hook the song has now, as in studio melody recurrence"}, )js") + kCommitProps + "}}",
+             "write",
+             {{{"studio", "edit", "hook", "--clear", "--input", "{song}", "--dry-run", "--json"}, 5,
+               "a song without a hook mark has nothing to remove (studio.validation.hook); nothing is written"}},
              "required"));
 
     add(r, "lock list", "locked tracks, sections, notes, chords and region locks of the head or --revision", false, cmdLockList,

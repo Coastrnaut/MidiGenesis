@@ -45,6 +45,7 @@
 #include "midigenesis/workspace/content_hash.h"
 #include "midigenesis/workspace/history_replay.h"
 #include "midigenesis/workspace/legacy_import.h"
+#include "midigenesis/workspace/lineage_check.h"
 #include "midigenesis/workspace/merge_action.h"
 
 namespace mg::studio {
@@ -365,12 +366,12 @@ Result<Json> cmdExport(Invocation& inv) {
             exporter::BundleOptions opt;
             opt.originalityScreen = originalityScreen;
             opt.aiProvenance = aiMark;
+            opt.recordedPlan = ws::recordedPlanOf(inv.service, snap.value());  // MG-3832
             opt.chordSymbols = chordSymbols;
             opt.licence = licence;  // MG-2120
             opt.excludeMuted = excludeMuted;
             opt.songMarks = songMarks;
             if (exportReport) opt.revision = versionOf;
-            opt.servedModel = ws::servedModel(inv.service, snap.value());  // MG-2609
             // MG-1041: --overwrite is the person's explicit replace choice (checkTargets already refused without it).
             opt.replace = inv.params["overwrite"].asBool();
             auto b = exporter::exportBundle(score, nullptr, pathToUtf8(dir.value()), folder, opt);

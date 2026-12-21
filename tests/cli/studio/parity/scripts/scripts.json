@@ -12,6 +12,7 @@
     {"command": "consent record", "script": "consent-record.jsonl", "exit": 7, "files": []},
     {"command": "consent show", "script": "consent-show.jsonl", "exit": 0, "files": []},
     {"command": "edit tuning", "script": "edit-tuning.jsonl", "exit": 0, "files": []},
+    {"command": "edit hook", "script": "edit-hook.jsonl", "exit": 0, "files": []},
     {"command": "lock add", "script": "lock-add.jsonl", "exit": 0, "files": []},
     {"command": "lock remove", "script": "lock-remove.jsonl", "exit": 7, "files": []}
   ]

@@ -22,6 +22,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/fluidsynth.h"
 #include "midigenesis/core/reference_licence.h"
+#include "midigenesis/core/seed_scope.h"
 #include "midigenesis/generators/catalog_metadata.h"
 #include "midigenesis/generators/edit.h"
 #include "midigenesis/generators/pipeline.h"
@@ -121,6 +122,7 @@ Result<Composition> makeVariation(const Composition& base, const Variation& v, s
     for (auto& n : t->notes) if (n.locked) fresh.push_back(n);
     RandomStream root(seed);
     int idx = 0;
+    std::vector<gen::PadBassSpan> spans;
     std::vector<Section> secs = c.sections;
     if (secs.empty()) secs.push_back({"all", "all", 0, std::max(1, c.totalBars()), 0.5, 0.5, false});
     for (const auto& s : secs) {
@@ -131,6 +133,18 @@ Result<Composition> makeVariation(const Composition& base, const Variation& v, s
         auto notes = gen::GeneratorRegistry::builtin().run(v.strategy, in, root.substream("var" + std::to_string(idx++)));
         if (!notes) return notes.error();
         for (auto n : notes.value()) { n.id = c.allocateId(); fresh.push_back(n); }
+        spans.push_back({s.label, v.strategy, s.startBar, s.bars});
+    }
+    if (const auto guard = gen::padBassGuardOf(c); guard.covers(t->role)) {  // MG-1544: the song's stored setting
+        std::vector<Note> locked, open;
+        for (const auto& n : fresh) (n.locked ? locked : open).push_back(n);
+        std::vector<gen::PadBassRepair> repairs;
+        open = gen::guardPadBassTrack(std::move(open), locked, ctx, {t->name, t->role, std::max(inst.low, lo - 3), std::min(inst.high, std::max(hi + 3, lo + 12)), spans},
+                                      gen::GeneratorRegistry::builtin(), repairs);
+        for (auto& n : open) n.id = c.allocateId();
+        fresh = std::move(locked);
+        fresh.insert(fresh.end(), open.begin(), open.end());
+        if (!repairs.empty()) c.metadata["pad_bass_repairs"] = gen::padBassRepairsJson(repairs).dump();
     }
     t->notes = std::move(fresh);
     t->engine = v.strategy;
@@ -816,8 +830,50 @@ gen::ComposeRequest requestFromImpl(const Json& j) {
 Json requestToJson(const gen::ComposeRequest& r) { return requestJsonImpl(r); }
 gen::ComposeRequest requestFromJson(const Json& j) { return requestFromImpl(j); }
 
+namespace {
+// MG-3832: the three entries of the manifest that say what can be brought back and what cannot.
+void addSeedAndPlanRecords(const Composition& c, const gen::ComposeRequest* request, const RecordedPlan* recorded, Json& manifest) {
+    const auto text = [&](const char* key) {
+        const auto it = c.metadata.find(key);
+        return it == c.metadata.end() ? std::string() : it->second;
+    };
+    const std::string plan = text("mgl.plan");
+    const std::string planHash = recorded && !recorded->planSha256.empty() ? recorded->planSha256 : plan.empty() ? std::string() : sha256Hex(plan);
+    const std::string planSeed = text("mgl.seed");
+    Json scope = Json::object();
+    if (request) scope["seed"] = Json(request->seed);
+    else scope["seed"] = planSeed.empty() ? Json() : Json(planSeed);
+    scope["governs"] = textList(seedGoverns());
+    scope["doesNotGovern"] = textList(seedDoesNotGovern());
+    manifest["seedScope"] = scope;
+
+    std::set<std::string> models;
+    Json model = Json::object();
+    if (recorded && !recorded->model.empty()) {
+        models.insert(recorded->model);
+        if (recorded->auditId) model["auditId"] = Json(*recorded->auditId);
+    } else {
+        for (const auto& t : c.tracks)
+            if (t.engine.rfind("llm:", 0) == 0) models.insert(t.engine.substr(4));
+        const std::string written = text("planProvenance");  // the compose window: who wrote the plan
+        if (written.rfind("llm:", 0) == 0) models.insert(written.substr(4));
+    }
+    model["state"] = models.empty() ? "not_recorded" : "recorded";
+    model["models"] = textList({models.begin(), models.end()});
+    manifest["modelRequest"] = model;
+
+    Json planRecord = Json::object();
+    planRecord["state"] = planHash.empty() ? "none" : "recorded";
+    if (!planHash.empty()) {
+        planRecord["sha256"] = planHash;
+        planRecord["seed"] = planSeed.empty() ? Json() : Json(planSeed);
+    }
+    manifest["plan"] = planRecord;
+}
+}  // namespace
+
 Json reproducibilityManifest(const Composition& c, const gen::ComposeRequest* request, const std::map<std::string, std::string>& environment,
-                             const std::optional<std::string>& servedModel) {
+                             const RecordedPlan* recorded) {
     Json j = Json::object();
     j["schema"] = "midigenesis.reproducibility";
     j["engineVersion"] = std::string("midigenesis ") + MIDIGENESIS_VERSION;
@@ -845,16 +901,16 @@ Json reproducibilityManifest(const Composition& c, const gen::ComposeRequest* re
     j["environment"] = env;
     {  // MG-2609: how the song was made, as recorded in the song; null when not recorded
         Json made = Json::object();
-        const auto recorded = [&](const char* key) {
+        const auto stored = [&](const char* key) {
             const auto it = c.metadata.find(key);
             return it == c.metadata.end() ? Json() : Json(it->second);
         };
-        made["seed"] = recorded("mgl.seed");
-        made["planSha256"] = recorded("mgl.source_sha256");
-        made["servedModel"] = servedModel ? Json(*servedModel) : Json();
+        made["seed"] = stored("mgl.seed");
+        made["planSha256"] = stored("mgl.source_sha256");
+        made["servedModel"] = recorded && !recorded->model.empty() ? Json(recorded->model) : Json();  // MG-2609
         Json parameters = Json::object();
         for (const char* key : {"compiler", "genre", "style", "engine_mode", "follow_chords", "theme_stream", "drum_feel", "sound_rules", "voicing"})
-            if (const Json v = recorded((std::string("mgl.") + key).c_str()); !v.isNull()) parameters[key] = v;
+            if (const Json v = stored((std::string("mgl.") + key).c_str()); !v.isNull()) parameters[key] = v;
         made["parameters"] = parameters.asObject().empty() ? Json() : parameters;
         j["creation"] = made;
     }
@@ -863,6 +919,7 @@ Json reproducibilityManifest(const Composition& c, const gen::ComposeRequest* re
     j["midiExportVersion"] = midi::kSmfExportVersion;
     j["midiSha256"] = sha256Hex(midi::writeSmf(midi::compositionToSmf(c)));
     j["dependencies"] = "see docs/licenses/dependencies.json";
+    addSeedAndPlanRecords(c, request, recorded, j);  // MG-3832
     return j;
 }
 
@@ -1251,7 +1308,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     structure["bars"] = c.totalBars();
     structure["seconds"] = c.timeMap.tickToSeconds(c.endTick());
     MG_TRY(writeText("musical_structure.json", structure.dump(1) + "\n"));
-    MG_TRY(writeText("generation_settings.json", reproducibilityManifest(c, request, {}, opt.servedModel).dump(1) + "\n"));
+    MG_TRY(writeText("generation_settings.json", reproducibilityManifest(c, request, {}, opt.recordedPlan ? &*opt.recordedPlan : nullptr).dump(1) + "\n"));
     auto metrics = analysis::computeMetrics(c);
     Json q = Json::object();
     Json ms = Json::array();
