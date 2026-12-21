@@ -33,9 +33,9 @@
 
 ## Phase: Every route (amendment 004, 2026-12-21)
 
-- [ ] T020 Setting stored with the song and the track repair by spans (`include/midigenesis/generators/song.h`, `src/generators/song.cpp`)
-- [ ] T021 MGL compile, load, transaction and replay (`src/mgl/compiler.cpp`, `src/mgl/transaction.cpp`, `src/mgl/replay.cpp`, `src/orchestration/workbench.cpp`)
-- [ ] T022 Regenerate, scoped writes, new parts, pipeline, recipes, song from a source (`src/generators/edit.cpp`, `src/generators/pipeline.cpp`, `src/generators/recipes.cpp`, `src/arrange/`)
-- [ ] T023 Switches: command line (`src/cli/`), MCP `generator.apply` (`src/mcp/tools/generator_tools.cpp`), window (`src/gui/mainwindow.cpp`)
-- [ ] T024 Tests: `tests/core_standalone/pad_bass_routes_check.cpp`, `tests/cli/pad_bass_guard_routes.cmake`, `tests/unit/test_mcp_generators.cpp`, `tests/gui/test_pad_bass_guard_window.cpp`; planted failure on every route (R-001 to R-005)
-- [ ] T025 Help, `docs/cli/README.md`, spec, plan and contract
+- [X] T020 Setting stored with the song and the track repair by spans (`include/midigenesis/generators/song.h`, `src/generators/song.cpp`)
+- [X] T021 MGL compile, load, transaction and replay (`src/mgl/compiler.cpp`, `src/mgl/transaction.cpp`, `src/mgl/replay.cpp`, `src/orchestration/workbench.cpp`)
+- [X] T022 Regenerate, scoped writes, new parts, pipeline, recipes, song from a source (`src/generators/edit.cpp`, `src/generators/pipeline.cpp`, `src/generators/recipes.cpp`, `src/arrange/`)
+- [X] T023 Switches: command line (`src/cli/`), MCP `generator.apply` (`src/mcp/tools/generator_tools.cpp`), window (`src/gui/mainwindow.cpp`)
+- [X] T024 Tests: `tests/core_standalone/pad_bass_routes_check.cpp`, `tests/cli/pad_bass_guard_routes.cmake`, `tests/unit/test_mcp_generators.cpp`, `tests/gui/test_pad_bass_guard_window.cpp`; planted failure on every route (R-001 to R-005)
+- [X] T025 Help, `docs/cli/README.md`, spec, plan and contract

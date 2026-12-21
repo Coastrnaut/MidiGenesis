@@ -29,3 +29,7 @@ Each acceptance test was run once with the old behaviour put back (ac06 in the s
 | `backlog.r8_362.ac06` | a difference from the archive leaves the lineage verified | the replay is invalid after one changed value |
 | `backlog.r8_362.ac07` | the number of results over seeds is given as sampling spread | sampling spread is "not estimated" |
 | `backlog.r8_362.ac08` | the build comparison answers same for named builds | the build is different |
+
+## Existing tests (SC-007)
+
+2026-12-21, before the last merge of main: the existing reproduce, export and replay tests passed unchanged in the slot (two MusicXML schema tests were skipped there). After the merge the acceptance tests, the reproduce and MGL tests that finished, and the generated-file checks passed; the full suite is left to the gate.
