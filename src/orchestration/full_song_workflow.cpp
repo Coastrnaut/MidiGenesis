@@ -54,7 +54,7 @@ DraftCheck checkWindowDraft(const Composition& base, const IngestScope& scope, c
     const IngestResult r = ingestRoleResultJson(base, scope, c.value);
     c.accepted = r.ok();
     c.outcome = r.outcome;
-    c.lines = formatIngestIssueLines(base, c.value, r.issues);
+    c.lines = formatIssueLinesWithPositions(base, c.value, r.issues);
     c.issuesTotal = r.issues.size();
     for (const auto& i : r.issues) c.codes.push_back(i.code);
     if (c.accepted) c.patch = r.patch;

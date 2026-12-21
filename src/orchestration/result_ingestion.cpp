@@ -230,97 +230,111 @@ std::string_view ingestOutcomeName(IngestOutcome o) {
 }
 
 namespace {
-// The place of a tick in words; "" for a tick outside the range the checks allow.
-std::string placeOf(const Composition& c, const std::string& track, std::optional<Tick> at) {
-    std::string out;
-    const auto part = [&out](const std::string& s) { out += (out.empty() ? "" : ", ") + s; };
-    const bool known = at && *at >= 0 && *at <= kMaxPatchTick;
-    const MusicalPosition p = known ? c.timeMap.positionAt(*at) : MusicalPosition{};
-    if (known)
-        for (std::size_t s = 0; s < c.sections.size(); ++s)
-            if (p.bar >= c.sections[s].startBar && p.bar < c.sections[s].startBar + c.sections[s].bars) {
-                part("section " + std::to_string(s));
-                break;
-            }
-    if (!track.empty()) part("track " + track);
-    if (known) {
-        part("bar " + std::to_string(p.bar + 1) + " beat " + std::to_string(p.beat + 1) + (p.tick > 0 ? " tick " + std::to_string(p.tick) : ""));
-    }
-    return out;
-}
-}  // namespace
-
-std::string issueLocation(const Composition& base, const Json& draft, const IngestIssue& issue) {
-    struct Kind {
-        std::string_view prefix;
-        const char* list;
-        const char* words;
-    };
-    static constexpr Kind kKinds[] = {{"/patch/add/", "add", "added note "},
-                                      {"/patch/remove/", "remove", "removed note "},
-                                      {"/patch/modify/", "modify", "changed note "},
-                                      {"/findings/", "findings", "finding "}};
-    for (const Kind& k : kKinds) {
-        if (issue.path.rfind(k.prefix, 0) != 0) continue;
-        std::size_t i = 0, digits = 0;
-        for (std::size_t c = k.prefix.size(); c < issue.path.size() && digits < 6 && issue.path[c] >= '0' && issue.path[c] <= '9'; ++c, ++digits)
-            i = i * 10 + static_cast<std::size_t>(issue.path[c] - '0');
-        const bool finding = k.prefix == "/findings/";
-        const Json& list = finding ? draft["findings"] : draft["patch"][std::string_view(k.list)];
-        if (digits == 0 || !list.isArray() || i >= list.size()) return {};
-        const Json& entry = list.asArray()[i];
-        const ai::SentTrackNames names(base);
-        std::string track;
-        std::optional<Tick> at;
-        if (k.words[0] == 'a' || finding) {  // the entry names its track; only a track of the song is repeated
-            const auto found = names.tracksNamed(entry["track"].asString());
-            if (found.size() == 1) track = names.at(found.front());
-            if (!finding && entry["start"].isInt()) at = entry["start"].asInt();
-            if (finding && entry["bar"].isInt() && entry["bar"].asInt() >= 1 && entry["bar"].asInt() <= 100'000)
-                at = base.timeMap.barToTick(static_cast<int>(entry["bar"].asInt()) - 1);
-        } else {  // a note of the song, by id: where it is now
-            const Json& id = entry.isObject() ? entry["id"] : entry;
-            if (id.isInt())
-                for (std::size_t t = 0; t < base.tracks.size() && !at; ++t)
-                    for (const auto& n : base.tracks[t].notes)
-                        if (static_cast<std::int64_t>(n.id) == id.asInt()) {
-                            track = names.at(t);
-                            at = n.start;
-                            break;
-                        }
-        }
-        const std::string place = placeOf(base, track, at);
-        return k.words + std::to_string(i + 1) + (place.empty() ? "" : ": " + place);
-    }
-    return {};
-}
-
-// MG-1144 (D1): the shared issue text. Stable byte-order sort by code, path, message, then the cut.
-std::vector<std::string> formatIngestIssueLines(const Composition& base, const Json& draft, const std::vector<IngestIssue>& issues) {
-    std::vector<IngestIssue> sorted = issues;
-    std::stable_sort(sorted.begin(), sorted.end(), [](const IngestIssue& a, const IngestIssue& b) {
+// The issues in the order of the issue text, cut to kIssueLineLimit.
+std::vector<IngestIssue> issuesToTell(std::vector<IngestIssue> issues) {
+    std::stable_sort(issues.begin(), issues.end(), [](const IngestIssue& a, const IngestIssue& b) {
         if (a.code != b.code) return a.code < b.code;
         if (a.path != b.path) return a.path < b.path;
         return a.message < b.message;
     });
+    if (issues.size() > kIssueLineLimit) issues.resize(kIssueLineLimit);
+    return issues;
+}
+std::string issueLine(const IngestIssue& i) { return i.code + " " + i.path + ": " + i.message; }
+
+// The number after `prefix` in an issue path; nothing when the path does not start with it.
+std::optional<std::size_t> entryNumber(const std::string& path, std::string_view prefix) {
+    if (path.rfind(prefix, 0) != 0) return std::nullopt;
+    std::size_t at = prefix.size(), n = 0;
+    const std::size_t first = at;
+    for (; at < path.size() && at - first < 6 && path[at] >= '0' && path[at] <= '9'; ++at) n = n * 10 + static_cast<std::size_t>(path[at] - '0');
+    if (at == first || (at < path.size() && path[at] != '/')) return std::nullopt;
+    return n;
+}
+}  // namespace
+
+// MG-1144 (D1): the issue text without positions.
+std::vector<std::string> formatIngestIssueLines(const std::vector<IngestIssue>& issues) {
     std::vector<std::string> lines;
-    for (std::size_t i = 0; i < sorted.size() && i < kIssueLineLimit; ++i) {
-        const std::string where = issueLocation(base, draft, sorted[i]);
-        lines.push_back(sorted[i].code + " " + sorted[i].path + ": " + sorted[i].message + (where.empty() ? "" : " (" + where + ")"));
+    for (const auto& i : issuesToTell(issues)) lines.push_back(issueLine(i));
+    return lines;
+}
+
+std::string issuePosition(const Composition& song, const Json& draft, const IngestIssue& issue) {
+    const Json& patch = draft["patch"];
+    struct Kind {
+        std::string_view path;
+        const Json& entries;
+        std::string words;
+    };
+    const Kind kinds[] = {{"/patch/add/", patch["add"], "added note "},
+                          {"/patch/remove/", patch["remove"], "removed note "},
+                          {"/patch/modify/", patch["modify"], "changed note "},
+                          {"/findings/", draft["findings"], "finding "}};
+    for (const Kind& kind : kinds) {
+        const auto number = entryNumber(issue.path, kind.path);
+        if (!number) continue;
+        if (!kind.entries.isArray() || *number >= kind.entries.size()) return {};
+        const Json& entry = kind.entries.asArray()[*number];
+        // the bar (from 0) and beat (from 0) of the entry's own start or bar
+        std::optional<int> bar, beat;
+        if (entry["start"].isInt() && entry["start"].asInt() >= 0 && entry["start"].asInt() <= kMaxPatchTick) {
+            const MusicalPosition p = song.timeMap.positionAt(entry["start"].asInt());
+            bar = p.bar;
+            beat = p.beat;
+        } else if (entry["bar"].isInt() && entry["bar"].asInt() >= 1 && entry["bar"].asInt() <= 1'000'000) {
+            bar = static_cast<int>(entry["bar"].asInt()) - 1;
+        }
+        std::string out = "counted from 0: " + kind.words + std::to_string(*number);
+        if (bar)
+            for (std::size_t s = 0; s < song.sections.size(); ++s)
+                if (*bar >= song.sections[s].startBar && *bar < song.sections[s].startBar + song.sections[s].bars) {
+                    out += ", section " + std::to_string(s);
+                    break;
+                }
+        if (entry["track"].isString()) {
+            const ai::SentTrackNames names(song);
+            if (const auto found = names.tracksNamed(entry["track"].asString()); found.size() == 1) out += "; track " + names.at(found.front());
+        }
+        if (bar) out += "; counted from 1: bar " + std::to_string(*bar + 1);
+        if (beat) out += ", beat " + std::to_string(*beat + 1);
+        return out;
+    }
+    return {};
+}
+
+std::vector<std::string> formatIssueLinesWithPositions(const Composition& song, const Json& draft, const std::vector<IngestIssue>& issues) {
+    std::vector<std::string> lines;
+    for (const auto& i : issuesToTell(issues)) {
+        const std::string position = issuePosition(song, draft, i);
+        lines.push_back(issueLine(i) + (position.empty() ? "" : " (" + position + ")"));
     }
     return lines;
 }
 
 std::string formatUnparsableDraftLine() { return "ingest.json: the draft is not valid JSON"; }
 
-std::string issueTextFormatSha256() {
-    // The canonical issue set, given out of order so that the sort is part of the hash, on a small fixed song and draft
-    // so that the location text is part of it too.
-    static const std::vector<IngestIssue> kCanonicalIssueSet = {
+namespace {
+// The canonical issue set, given out of order so that the sort is part of the hash.
+const std::vector<IngestIssue>& canonicalIssues() {
+    static const std::vector<IngestIssue> issues = {
         {"ingest.track", "/patch/add/1/track", "unknown track"},
         {"ingest.pitch", "/patch/add/0/pitch", "pitch outside 0..127"},
         {"ingest.pitch", "/patch/add/0/pitch", "a pitch outside the track range"},
     };
+    return issues;
+}
+std::string linesSha256(const std::vector<std::string>& lines) {
+    std::string joined;
+    for (std::size_t i = 0; i < lines.size(); ++i) joined += (i ? "\n" : "") + lines[i];
+    return sha256Hex(joined);
+}
+}  // namespace
+
+std::string issueTextFormatSha256() { return linesSha256(formatIngestIssueLines(canonicalIssues())); }
+
+std::string issueTextWithPositionsSha256() {
+    // One track, one 4/4 section and two notes: one the song can place fully and one on a track it does not have.
     Composition song;
     song.tracks.resize(1);
     song.tracks[0].name = "Piano";
@@ -330,10 +344,7 @@ std::string issueTextFormatSha256() {
     patch.add = {{"Piano", 200, 0, 480, 90}, {"no_such_track", 60, 2640, 480, 90}};
     Json draft = Json::object();
     draft["patch"] = notePatchToJson(patch);
-    const std::vector<std::string> lines = formatIngestIssueLines(song, draft, kCanonicalIssueSet);
-    std::string joined;
-    for (std::size_t i = 0; i < lines.size(); ++i) joined += (i ? "\n" : "") + lines[i];
-    return sha256Hex(joined);
+    return linesSha256(formatIssueLinesWithPositions(song, draft, canonicalIssues()));
 }
 
 Json roleResultSchema() {

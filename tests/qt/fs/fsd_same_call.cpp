@@ -2,7 +2,6 @@
 // temporary folders and the transport spy only (no key file, no provider, no transport). One QTest program; each ctest
 // runs one slot:
 //   fullsong.fsd_same_call_both_arms   sameCall      US1 one counted check per draft in P, P+ and T; byte-equal issue text
-//   fullsong.fsd_location              location      the repairing model sees its previous answer and which note is wrong
 //   fullsong.fsd_record                record        the run record shows each check's outcome and reason, equal in every arm
 //   fullsong.fsd_formatter             formatter     D1 line form, order, cut, unparsable line and the frozen format hash
 //   fullsong.fsd_plan_feedback         planFeedback  US2 the P+ feedback turn, the 20-line cut, the bound N, no tools
@@ -10,6 +9,10 @@
 //   fullsong.fsd_matched_requests      matched       US3 (C7 extended) first requests byte-equal across P, P+ and T
 //   fullsong.fsd_planted_negatives     negatives     US3 a changed format, sentence or arm validator is detected
 //   fullsong.fsd_defaults              defaults      FR-011 no fsd block and today's lines without the new options
+// MG-3820 (the position of each issue in that text):
+//   fullsong.issue_text_positions         positions       P+ and T are sent the same lines, each with its position
+//   fullsong.issue_text_positions_limits  positionLimits  counts, sort and cut first, no guessed position
+//   fullsong.issue_text_hash              textHash        the old and the new hash in the record, the old pin refused
 #include "mg_test_main.h"
 #include <QDir>
 #include <QFile>
@@ -38,7 +41,8 @@ using namespace mg;
 namespace {
 
 // Frozen copies (spec Assumptions: any change is a new MG id).
-const char* kFrozenIssueTextSha256 = "87532f2e9ff149623ebb878f73dd3fae1551c0748589a15f4e4200c1ac359ae4";
+const char* kFrozenIssueTextSha256 = "f3e8ba12483a6b170b75f6e3168dacf2eac455d62be4ab7e68e24bb287aee37b";
+const char* kFrozenPositionsSha256 = "b0053d7eac830b6c59b158b35e689a64165ad6426d155cf914097f0d6ab9b396";  // MG-3820
 const char* kFrozenFeedbackSentence = "The draft was checked and has these issues: <issue lines>. Fix them and answer again.";
 const char* kFeedbackHead = "The draft was checked and has these issues: ";
 
@@ -182,7 +186,6 @@ private slots:
         QVERIFY(w_.twoKeys.count(',') == 1 && !w_.twoKeys.endsWith(','));
     }
     void sameCall();
-    void location();
     void record();
     void formatter();
     void planFeedback();
@@ -190,6 +193,9 @@ private slots:
     void matched();
     void negatives();
     void defaults();
+    void positions();
+    void positionLimits();
+    void textHash();
 };
 
 // US1 (FR-001, FR-002, FR-010; SC-001, SC-002): every draft gets exactly one validation call, in every arm.
@@ -217,6 +223,7 @@ void TestFsdSameCall::sameCall() {
         QCOMPARE(QString::fromStdString(fsd["windows"].asArray().front()["key"].asString()), QString::fromStdString(w_.all.front().key));
         // P and T repair between attempts with the codes-only text in validator order (track issue first); P+ sends feedback.
         bool repairSeen = false, feedbackSeen = false;
+        int previousSeen = 0;
         for (const auto& q : r.requests) {
             repairSeen = repairSeen || q.find("\"repair\":1") != std::string::npos;
             feedbackSeen = feedbackSeen || q.find(kFeedbackHead) != std::string::npos;
@@ -230,6 +237,12 @@ void TestFsdSameCall::sameCall() {
                 if (q.find(std::string("\"task\":\"") + w_.first.key + "\"") == std::string::npos || q.find(kFeedbackHead) == std::string::npos) continue;
                 const auto check = orch::checkWindowDraft(orch::studySkeleton(w_.reference), orch::windowScope(w_.reference, w_.first), feedbackDraft(q, orch::studySkeleton(w_.reference)));
                 QVERIFY(!check.accepted);
+                // the model's previous answer stands before the feedback: the rejected draft with its wrong pitch
+                const auto previous = Json::parse(feedbackDraft(q, orch::studySkeleton(w_.reference)));
+                QVERIFY(previous.ok());
+                const Json rejected = previous.value();
+                QCOMPARE(rejected["patch"]["add"].asArray().back()["pitch"].asInt(), std::int64_t(200));
+                ++previousSeen;
                 // the recorded turn is what the transport saw: the same privacy layer (MG-611) every arm's turns pass
                 // through, which withholds track names and replaces path-like text; the workflow's own turn is the
                 // shared check's lines, so the recorded turn equals that turn after the same sanitising
@@ -260,46 +273,123 @@ void TestFsdSameCall::sameCall() {
                 QVERIFY(check.lines[0] < check.lines[1]);                                 // sorted
                 QVERIFY(check.codes.front() > check.codes.back() || check.codes.size() == 1);  // validator order differs
             }
+            QCOMPARE(previousSeen, 1);
         }
     }
 }
 
-// FR-014: while a window is repaired the model sees its previous answer and which note is wrong. Read from the request the
-// transport saw (after the privacy layer), in P+, and from the sanitised window_check_draft result, which is T's.
-void TestFsdSameCall::location() {
-    const Composition skeleton = orch::studySkeleton(w_.reference);
-    const auto aliases = ai::effectiveTrackAliases(ai::songTrackAliases(skeleton));
-    const std::size_t good = orch::windowPatch(w_.reference, w_.first).add.size();  // the script appends its two bad notes
-    const std::string place = "section " + std::to_string(w_.first.section) + ", ";
-    const std::string bar = "bar " + std::to_string(w_.first.fromBar) + " beat 1)";
-    const std::string badPitch = "pitch must be 0..127 (added note " + std::to_string(good + 2) + ": " + place + "track " +
-                                 ai::replaceTrackNames(w_.first.track, aliases, false) + ", " + bar;
-    const std::string badTrack = "the track does not exist in the base version (added note " + std::to_string(good + 1) + ": " + place + bar;
-    const QString out = fresh("location");
-    const Run r = recorded(mock(out, "plan_feedback", "fsd_invalid_then_valid", QString::fromStdString("keys:" + w_.first.key)), out);
-    QCOMPARE(r.rc, 0);
-    QCOMPARE(r.requests.size(), std::size_t(2));
-    const std::string& repair = r.requests[1];
-    QVERIFY2(repair.find(badPitch) != std::string::npos, qPrintable(QString::fromStdString(badPitch)));
-    QVERIFY2(repair.find(badTrack) != std::string::npos, qPrintable(QString::fromStdString(badTrack)));
-    // the previous answer: the rejected draft itself, with its bad note, stands before the feedback turn
-    const std::string draft = feedbackDraft(repair, skeleton);
-    const auto previous = Json::parse(draft);
-    QVERIFY(previous.ok());
-    const Json sentDraft = previous.value();
-    QCOMPARE(sentDraft["patch"]["add"].asArray().size(), good + 2);
-    QCOMPARE(sentDraft["patch"]["add"].asArray().back()["pitch"].asInt(), std::int64_t(200));
-    // arm T: the check tool's result for that draft, as the model sees it
-    ai::StructuredRequest toolTurn;
-    const auto probe = mgrv::testing::windowCheckDraftProbe(skeleton, w_.first, orch::windowScope(w_.reference, w_.first), false, draft);
-    toolTurn.turns = {{"user", "", {}, {{"call-1", probe.output, false}}}};
-    toolTurn.songTracks = ai::songTrackAliases(skeleton);
-    const std::string seen = ai::sanitizeRequest(toolTurn, ai::PrivacyPolicy{}).turns.front().toolResults.front().content;
-    QVERIFY2(seen.find(badPitch) != std::string::npos, qPrintable(QString::fromStdString(seen)));
-    QVERIFY2(seen.find(badTrack) != std::string::npos, qPrintable(QString::fromStdString(seen)));
+// MG-3820 AC-1: the text the model is really sent (recorded at the adapter, after the privacy layer) ends each line with the
+// position of the wrong note, the same bytes in arm P+ and in arm T's window_check_draft result.
+void TestFsdSameCall::positions() {
+    // a late window, so that a wrong count of the section or the bar shows
+    const auto late = std::find_if(w_.all.rbegin(), w_.all.rend(), [](const orch::StudyWindow& w) { return w.kind == orch::TaskKind::Harmony; });
+    QVERIFY(late != w_.all.rend());
+    QVERIFY(late->section >= 1 && late->fromBar > 8);
+    const QString key = QString::fromStdString("keys:" + late->key);
+    const auto aliases = ai::effectiveTrackAliases(ai::songTrackAliases(w_.reference));
+    // the script appends its two wrong notes, both at the window's first tick, to the window's own notes
+    const std::size_t firstWrong = orch::windowPatch(w_.reference, *late).add.size();
+    const std::string section = ", section " + std::to_string(late->section);
+    const std::string place = "; counted from 1: bar " + std::to_string(late->fromBar) + ", beat 1)";
+    const std::string noTrack = "ingest.track [path] the track does not exist in the base version (counted from 0: added note " +
+                                std::to_string(firstWrong) + section + place;
+    const std::string badPitch = "ingest.range [path] pitch must be 0..127 (counted from 0: added note " + std::to_string(firstWrong + 1) + section +
+                                 "; track " + ai::replaceTrackNames(late->track, aliases, false) + place;
+
+    const QString outP = fresh("positions-p");
+    const Run p = recorded(mock(outP, "plan_feedback", "fsd_check_tool", key) + QStringList{"--check-draft-metric", "no"}, outP);
+    QCOMPARE(p.rc, 0);
+    QCOMPARE(p.requests.size(), std::size_t(2));
+    const std::vector<std::string> toP = feedbackLines(p.requests[1]);
+    QCOMPARE(toP.size(), std::size_t(3));
+    QVERIFY2(std::count(toP.begin(), toP.end(), noTrack) == 1, qPrintable(QString::fromStdString(p.requests[1].substr(p.requests[1].size() - 900))));
+    QVERIFY(std::count(toP.begin(), toP.end(), badPitch) == 1);
+
+    const QString outT = fresh("positions-t");
+    const Run t = recorded(mock(outT, "tool_use", "fsd_check_tool", key) + QStringList{"--rich-tools", "yes", "--check-draft-metric", "no"}, outT);
+    QCOMPARE(t.rc, 0);
+    QCOMPARE(t.requests.size(), std::size_t(2));
+    const std::string head = "tool_result: ";
+    const auto at = t.requests[1].rfind(head);
+    QVERIFY(at != std::string::npos);
+    const std::size_t from = at + head.size();
+    const auto result = Json::parse(t.requests[1].substr(from, t.requests[1].find('\n', from) - from));
+    QVERIFY(result.ok());
+    const Json sent = result.value();
+    std::vector<std::string> toT;
+    for (const auto& line : sent["issues"].asArray()) toT.push_back(line.asString());
+    QVERIFY(toT == toP);
+    QVERIFY(!sent["accepted"].asBool());
 }
 
-// FR-010, FR-015: the run record shows each check's outcome and reason, the same in every arm, for wrong notes and for an
+// MG-3820 AC-1, AC-2: every kind of entry, its counts, and what gets no position.
+void TestFsdSameCall::positionLimits() {
+    Composition song;
+    song.tracks.resize(1);
+    song.tracks[0].name = "Piano";
+    song.sections.resize(2);
+    song.sections[0].bars = 1;
+    song.sections[1].startBar = 1;
+    song.sections[1].bars = 1;
+    const Json draft = Json::parse(R"({"findings":[{"bar":2,"message":"m","track":"Piano"},{"bar":0,"message":"m"}],"patch":{"add":[
+        {"track":"Piano","start":600},{"track":"private words","start":7680},{"track":"Piano","start":-1},{"track":5,"start":"x"}],
+        "remove":[7],"modify":[{"id":7,"pitch":200},{"id":7,"start":2400}]}})").value();
+    const auto at = [&](const char* path) { return QString::fromStdString(orch::issuePosition(song, draft, {"c", path, "m"})); };
+    QCOMPARE(at("/patch/add/0/pitch"), QString("counted from 0: added note 0, section 0; track Piano; counted from 1: bar 1, beat 2"));
+    QCOMPARE(at("/patch/add/1/track"), QString("counted from 0: added note 1; counted from 1: bar 5, beat 1"));  // no section, not the song's track
+    QCOMPARE(at("/patch/add/2/start"), QString("counted from 0: added note 2; track Piano"));                    // no valid start
+    QCOMPARE(at("/patch/add/3"), QString("counted from 0: added note 3"));
+    QCOMPARE(at("/patch/remove/0"), QString("counted from 0: removed note 0"));  // the draft gives only an id
+    QCOMPARE(at("/patch/modify/0/pitch"), QString("counted from 0: changed note 0"));
+    QCOMPARE(at("/patch/modify/1/start"), QString("counted from 0: changed note 1, section 1; counted from 1: bar 2, beat 2"));
+    QCOMPARE(at("/findings/0/bar"), QString("counted from 0: finding 0, section 1; track Piano; counted from 1: bar 2"));  // a finding has no beat
+    QCOMPARE(at("/findings/1/bar"), QString("counted from 0: finding 1"));
+    const char* const none[] = {"", "/patch", "/footprint", "/summary", "/patch/add", "/patch/add/4/pitch", "/patch/add/x", "/patch/add/0x", "lock:note:7"};
+    for (const char* path : none) {
+        QCOMPARE(at(path), QString());
+        const auto line = orch::formatIssueLinesWithPositions(song, draft, {{"c", path, "m"}});
+        QVERIFY(line == orch::formatIngestIssueLines({{"c", path, "m"}}));
+    }
+    QCOMPARE(QString::fromStdString(orch::formatUnparsableDraftLine()), QString("ingest.json: the draft is not valid JSON"));
+    QVERIFY(orch::checkWindowDraft(song, orch::IngestScope::song("r"), "not JSON").lines == std::vector<std::string>{orch::formatUnparsableDraftLine()});
+    // sorted and cut first: with 25 issues each told line is the line without a position plus its own suffix
+    Json many = Json::object();
+    orch::NotePatch patch;
+    std::vector<orch::IngestIssue> issues;
+    for (int i = 0; i < 25; ++i) {
+        patch.add.push_back({"Piano", 200, 480 * i, 60, 90});
+        issues.push_back({"ingest.range", "/patch/add/" + std::to_string(i) + "/pitch", "pitch must be 0..127"});
+    }
+    many["patch"] = orch::notePatchToJson(patch);
+    const auto bare = orch::formatIngestIssueLines(issues), told = orch::formatIssueLinesWithPositions(song, many, issues);
+    QCOMPARE(told.size(), orch::kIssueLineLimit);
+    for (std::size_t i = 0; i < told.size(); ++i) {
+        const std::string number = bare[i].substr(24, bare[i].find("/pitch") - 24);  // after "ingest.range /patch/add/"
+        const std::string start = bare[i] + " (counted from 0: added note " + number;
+        QVERIFY2(told[i].rfind(start, 0) == 0, qPrintable(QString::fromStdString(told[i])));
+        QVERIFY(told[i][start.size()] == ',' || told[i][start.size()] == ';');
+    }
+}
+
+// MG-3820 AC-3: the record holds the hash of the text in use beside the hash of the text without positions; a run pinned to
+// the old text is refused.
+void TestFsdSameCall::textHash() {
+    QCOMPARE(QString::fromStdString(orch::issueTextWithPositionsSha256()), QString(kFrozenPositionsSha256));
+    QCOMPARE(QString::fromStdString(orch::issueTextFormatSha256()), QString(kFrozenIssueTextSha256));
+    const QString key = QString::fromStdString("keys:" + w_.first.key);
+    const QString out = fresh("hash"), rich = fresh("hash-rich"), old = fresh("hash-old");
+    QCOMPARE(run(mock(out, "plan_feedback", "window_ok", key)), 0);
+    QCOMPARE(run(mock(rich, "tool_use", "window_ok", key) + QStringList{"--rich-tools", "yes"}), 0);
+    const Json fsd = readJson(out + "/result.json")["fsd"], text = readJson(rich + "/result.json")["issue_text"];
+    for (const Json* record : {&fsd, &text}) {
+        QCOMPARE(QString::fromStdString((*record)["issue_text_sha256"].asString()), QString(kFrozenPositionsSha256));
+        QCOMPARE(QString::fromStdString((*record)["issue_text_without_positions_sha256"].asString()), QString(kFrozenIssueTextSha256));
+    }
+    QCOMPARE(run(mock(old, "plan_feedback", "window_ok", key) + QStringList{"--issue-text-sha256", kFrozenIssueTextSha256}), 7);
+    QVERIFY(!QFileInfo::exists(old));
+}
+
+// FR-010, FR-014: the run record shows each check's outcome and reason, the same in every arm, for wrong notes and for an
 // answer that is not JSON; a rejected draft leaves nothing in the song.
 void TestFsdSameCall::record() {
     const QString key = QString::fromStdString("keys:" + w_.first.key);
@@ -319,8 +409,7 @@ void TestFsdSameCall::record() {
         QCOMPARE(QString::fromStdString(rejected["outcome"].asString()), QString("quarantined"));
         QCOMPARE(rejected["issues"].asArray().size(), std::size_t(3));
         const std::string text = rejected["issues"].dump();
-        QVERIFY(text.find("/pitch: pitch must be 0..127 (added note ") != std::string::npos);
-        QVERIFY(text.find("bar " + std::to_string(w_.first.fromBar) + " beat 1)") != std::string::npos);
+        QVERIFY(text.find("/pitch: pitch must be 0..127") != std::string::npos);
         QCOMPARE(QString::fromStdString(accepted["outcome"].asString()), QString("accepted"));
         QCOMPARE(accepted["issues"].asArray().size(), std::size_t(0));
         QVERIFY(badWindow["checks"].asArray().size() >= 2);
@@ -345,46 +434,19 @@ void TestFsdSameCall::formatter() {
     const std::vector<orch::IngestIssue> issues = {{"ingest.track", "/patch/add/1/track", "unknown track"},
                                                    {"ingest.pitch", "/patch/add/0/pitch", "pitch outside 0..127"},
                                                    {"ingest.pitch", "/patch/add/0/pitch", "a pitch outside the track range"}};
-    const auto lines = orch::formatIngestIssueLines(Composition{}, Json(), issues);  // no such entry in the draft: no location
+    const auto lines = orch::formatIngestIssueLines(issues);
     QCOMPARE(lines.size(), std::size_t(3));
     QCOMPARE(QString::fromStdString(lines[0]), QString("ingest.pitch /patch/add/0/pitch: a pitch outside the track range"));
     QCOMPARE(QString::fromStdString(lines[1]), QString("ingest.pitch /patch/add/0/pitch: pitch outside 0..127"));
     QCOMPARE(QString::fromStdString(lines[2]), QString("ingest.track /patch/add/1/track: unknown track"));
     std::vector<orch::IngestIssue> many;
     for (int i = 24; i >= 0; --i) many.push_back({"ingest.pitch", "/patch/add/" + std::to_string(100 + i) + "/pitch", "pitch outside 0..127"});
-    const auto cut = orch::formatIngestIssueLines(Composition{}, Json(), many);
+    const auto cut = orch::formatIngestIssueLines(many);
     QCOMPARE(cut.size(), orch::kIssueLineLimit);
     QCOMPARE(orch::kIssueLineLimit, std::size_t(20));
     QVERIFY(std::is_sorted(cut.begin(), cut.end()));
     QVERIFY(cut.front().find("/patch/add/100/") != std::string::npos);
     QCOMPARE(QString::fromStdString(orch::formatUnparsableDraftLine()), QString("ingest.json: the draft is not valid JSON"));
-    {  // the location of each kind of entry; unknown parts are left out and no text of the draft is copied
-        Composition song;
-        song.tracks.resize(1);
-        song.tracks[0].name = "Piano";
-        Note n;
-        n.id = 7;
-        n.start = 1920 + 480;
-        n.duration = 480;
-        song.tracks[0].notes = {n};
-        song.sections.resize(2);
-        song.sections[0].bars = 1;
-        song.sections[1].startBar = 1;
-        song.sections[1].bars = 1;
-        const Json draft = Json::parse(R"({"findings":[{"bar":1,"message":"m","track":"Piano"}],"patch":{"add":[
-            {"track":"Piano","start":600},{"track":"private words","start":7680},{"track":"Piano","start":-1},{"track":5,"start":"x"}],
-            "remove":[7,99],"modify":[{"id":7,"pitch":200}]}})").value();
-        const auto at = [&](const char* path) { return QString::fromStdString(orch::issueLocation(song, draft, {"c", path, "m"})); };
-        QCOMPARE(at("/patch/add/0/pitch"), QString("added note 1: section 0, track Piano, bar 1 beat 2 tick 120"));
-        QCOMPARE(at("/patch/add/1/track"), QString("added note 2: bar 5 beat 1"));  // no section there; the name is not the song's
-        QCOMPARE(at("/patch/add/2/start"), QString("added note 3: track Piano"));
-        QCOMPARE(at("/patch/add/3"), QString("added note 4"));
-        QCOMPARE(at("/patch/remove/0"), QString("removed note 1: section 1, track Piano, bar 2 beat 2"));
-        QCOMPARE(at("/patch/remove/1"), QString("removed note 2"));
-        QCOMPARE(at("/patch/modify/0/pitch"), QString("changed note 1: section 1, track Piano, bar 2 beat 2"));
-        QCOMPARE(at("/findings/0/bar"), QString("finding 1: section 0, track Piano, bar 1 beat 1"));
-        for (const char* none : {"", "/patch", "/patch/add/9/pitch", "/patch/add/x", "/summary", "lock:note:7"}) QCOMPARE(at(none), QString());
-    }
     const std::string hash = orch::issueTextFormatSha256();
     QCOMPARE(QString::fromStdString(hash), QString(kFrozenIssueTextSha256));
     QVERIFY(std::all_of(hash.begin(), hash.end(), [](char c) { return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'); }));
@@ -402,17 +464,15 @@ void TestFsdSameCall::planFeedback() {
         QCOMPARE(r.requests.size(), std::size_t(2));
         const auto lines = feedbackLines(r.requests[1]);
         QCOMPARE(lines.size(), std::size_t(20));
-        // the first 20 of the shared check's lines, in its order, each naming its own note
+        // the first 20 of the shared check's lines, in its order, as the privacy layer sends them
         const Composition skeleton = orch::studySkeleton(w_.reference);
         const auto check = orch::checkWindowDraft(skeleton, orch::windowScope(w_.reference, w_.first), feedbackDraft(r.requests[1], skeleton));
         QCOMPARE(check.issuesTotal, std::size_t(25));
-        QCOMPARE(check.lines.size(), std::size_t(20));
-        for (std::size_t i = 0; i < lines.size(); ++i) {
-            const auto note = check.lines[i].find("(added note ");
-            QVERIFY(note != std::string::npos);
-            const std::string number = check.lines[i].substr(note, check.lines[i].find(':', note) - note + 1);
-            QVERIFY2(lines[i].find(number) != std::string::npos, qPrintable(QString::fromStdString(lines[i])));
-        }
+        ai::StructuredRequest expected;
+        expected.turns = {{"user", orch::planFeedbackTurn(check.lines), {}, {}}};
+        expected.songTracks = ai::songTrackAliases(skeleton);
+        const std::string sent = ai::sanitizeRequest(expected, ai::PrivacyPolicy{}).turns.front().text;
+        QVERIFY(feedbackLines("user: " + sent + "\n") == lines);
         for (const auto& t : r.tools) QVERIFY(t.empty());  // P+ sends no tools
         for (const auto& win : r.result["fsd"]["windows"].asArray())
             if (win["key"].asString() == w_.first.key) {
@@ -483,10 +543,10 @@ void TestFsdSameCall::strictOptions() {
     }
     // the right pin runs and is recorded with the build's hash
     const QString out = fresh("pinned");
-    QCOMPARE(run(mock(out, "plan_only", "window_ok", key) + QStringList{"--issue-text-sha256", kFrozenIssueTextSha256}), 0);
+    QCOMPARE(run(mock(out, "plan_only", "window_ok", key) + QStringList{"--issue-text-sha256", kFrozenPositionsSha256}), 0);
     const Json fsd = readJson(out + "/result.json")["fsd"];
-    QCOMPARE(QString::fromStdString(fsd["issue_text_sha256"].asString()), QString(kFrozenIssueTextSha256));
-    QCOMPARE(QString::fromStdString(fsd["issue_text_pinned"].asString()), QString(kFrozenIssueTextSha256));
+    QCOMPARE(QString::fromStdString(fsd["issue_text_sha256"].asString()), QString(kFrozenPositionsSha256));
+    QCOMPARE(QString::fromStdString(fsd["issue_text_pinned"].asString()), QString(kFrozenPositionsSha256));
     QCOMPARE(QString::fromStdString(fsd["constants"]["plan_feedback_sentence"].asString()), QString(kFrozenFeedbackSentence));
     QVERIFY(!fsd["constants"]["shared_check_sentence"].asString().empty());
     QVERIFY(!fsd["constants"]["t_only_sentence"].asString().empty());
@@ -562,12 +622,8 @@ void TestFsdSameCall::negatives() {
                                                   {"ingest.pitch", "/patch/add/0/pitch", "pitch outside 0..127"},
                                                   {"ingest.pitch", "/patch/add/0/pitch", "a pitch outside the track range"}};
     std::string changed;
-    for (const auto& l : orch::formatIngestIssueLines(Composition{}, Json(), canon)) changed += (changed.empty() ? "" : "\n") + l + ";";
+    for (const auto& l : orch::formatIngestIssueLines(canon)) changed += (changed.empty() ? "" : "\n") + l + ";";
     QVERIFY(sha256Hex(changed) != kFrozenIssueTextSha256);
-    // ... and so does the same text without the musical locations
-    std::string bare;
-    for (const auto& l : orch::formatIngestIssueLines(Composition{}, Json(), canon)) bare += (bare.empty() ? "" : "\n") + l;
-    QVERIFY(sha256Hex(bare) != kFrozenIssueTextSha256);
     // a changed feedback sentence differs from the frozen copy
     std::string sentence = orch::kPlanFeedbackSentence;
     sentence.replace(sentence.find("Fix"), 3, "Mend");

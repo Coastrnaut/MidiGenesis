@@ -3704,7 +3704,7 @@ constexpr int kScoreSectionsBehaviourVersion = 1;
 constexpr int kScoreNotesBehaviourVersion = 1;
 constexpr int kScoreHarmonyBehaviourVersion = 1;
 constexpr int kScoreMotifsBehaviourVersion = 1;
-constexpr int kWindowCheckDraftBehaviourVersion = 2;  // MG-1144: shared issue lines, sorted and with the musical location (FR-011 exception)
+constexpr int kWindowCheckDraftBehaviourVersion = 3;  // MG-1144: issue lines in the shared sorted order; MG-3820: with positions
 // MG-1144 (FR-008): `metric` false = window_check_draft without its metric part (`--check-draft-metric no`).
 std::vector<ai::ClientTool> windowTools(const mcp::ToolRegistry& registry, std::shared_ptr<const Composition> base, const orch::StudyWindow& w,
                                         const orch::IngestScope& scope, bool metric = true) {
@@ -3878,7 +3878,7 @@ std::vector<ai::ClientTool> windowTools(const mcp::ToolRegistry& registry, std::
                          j["accepted"] = r.ok();
                          j["outcome"] = std::string(orch::ingestOutcomeName(r.outcome));
                          Json is = Json::array();
-                         for (const auto& line : orch::formatIngestIssueLines(*base, parsed.value(), r.issues)) is.push(Json(line));  // MG-1144 D1: shared order
+                         for (const auto& line : orch::formatIssueLinesWithPositions(*base, parsed.value(), r.issues)) is.push(Json(line));
                          j["issues"] = is;
                          if (!metric) return toolJson(j);  // MG-1144: accepted, outcome and issues only
                          j["notes_added"] = static_cast<std::int64_t>(r.patch.add.size());
@@ -4685,7 +4685,8 @@ struct FullsongOptions {
 const std::set<std::string>& fullsongMockScripts() {
     static const std::set<std::string> k = {"ok", "local_fail", "gen_f16", "gen_f16_fail_window", "window_ok", "window_repair", "window_tools", "window_loop",
                                             "window_uncertain", "comparison_planted",
-                                            "fsd_invalid_then_valid", "fsd_25_issues", "fsd_all_invalid"};  // MG-1144
+                                            "fsd_invalid_then_valid", "fsd_25_issues", "fsd_all_invalid",  // MG-1144
+                                            "fsd_check_tool"};  // MG-3820
     return k;
 }
 std::optional<FullsongOptions> fullsongOptions(const Args& a, const std::string& provider) {
@@ -4906,11 +4907,19 @@ Json studyBriefRecord(const StudyBrief& b) {
     return j;
 }
 
+// MG-3820: the hash of the issue text in use, beside the hash of the text without positions. Runs whose first hash differs
+// told the model different text and are never pooled.
+Json issueTextRecord() {
+    Json f = Json::object();
+    f["issue_text_sha256"] = orch::issueTextWithPositionsSha256();
+    f["issue_text_without_positions_sha256"] = orch::issueTextFormatSha256();
+    return f;
+}
+
 // MG-1144 (contracts/result-fsd.md): the fsd block of result.json, study mode only. Validator lines, codes, counts,
 // hashes and the quoted constants only (FR-013).
 Json fsdRecord(const FullsongOptions& fo, const orch::FullSongReport* rep) {
-    Json f = Json::object();
-    f["issue_text_sha256"] = orch::issueTextFormatSha256();
+    Json f = issueTextRecord();
     f["issue_text_pinned"] = fo.issueTextPin.empty() ? Json() : Json(fo.issueTextPin);
     f["check_draft_metric"] = fo.checkDraftMetric ? "yes" : "no";
     Json c = Json::object();
@@ -5065,6 +5074,8 @@ std::vector<std::pair<std::string, Json>> fullsongSettings(const Args& a, const 
         v.push_back({"issue_text_sha256", fo.issueTextPin.empty() ? Json() : Json(fo.issueTextPin)});
         v.push_back({"check_draft_metric", flag(fo.checkDraftMetric)});
     }
+    // MG-3820: a run that sends issue text resumes only on a build with the same text
+    if (fo.fsd || fo.richTools) v.push_back({"issue_text_in_use_sha256", Json(orch::issueTextWithPositionsSha256())});
     return v;
 }
 constexpr const char* kCheckpointSchema = "mg.fullsong_checkpoint/1";
@@ -5402,8 +5413,8 @@ int cmdFullSong(const Args& a) {
     if (!parsed) return 2;
     const FullsongOptions& fo = *parsed;
     // MG-1144 FR-004: a pinned issue-text format hash that differs from this build's refuses the run before anything else.
-    if (!fo.issueTextPin.empty() && fo.issueTextPin != orch::issueTextFormatSha256()) {
-        std::fprintf(stderr, "fullsong: issue-text format hash mismatch (build %s, pinned %s)\n", orch::issueTextFormatSha256().c_str(),
+    if (!fo.issueTextPin.empty() && fo.issueTextPin != orch::issueTextWithPositionsSha256()) {
+        std::fprintf(stderr, "fullsong: issue-text format hash mismatch (build %s, pinned %s)\n", orch::issueTextWithPositionsSha256().c_str(),
                      fo.issueTextPin.c_str());
         return 7;
     }
@@ -6002,6 +6013,7 @@ int cmdFullSong(const Args& a) {
     out["form"] = formRecord(reference, windows.size());
     if (variant == orch::WorkflowVariant::ToolUse) out["tool_turns"] = fo.toolTurns;
     if (fo.fsd) out["fsd"] = fsdRecord(fo, r.ok() ? &r.value() : nullptr);  // MG-1144 FR-010 (study mode only)
+    else if (fo.richTools) out["issue_text"] = issueTextRecord();  // MG-3820: window_check_draft sends issue text too
     out["final_turn_without_tools"] = false;
     out["mock"] = mock;
     out["song_cap_usd"] = fo.songCapMicros ? Json(static_cast<double>(*fo.songCapMicros) / 1e6) : Json();
@@ -6210,7 +6222,8 @@ private:
                     // MG-1144: the fsd_* scripts answer the first draft of a window (first attempt, first request) with planted
                     // issues and later drafts validly; fsd_all_invalid plants them in every draft. fsd_invalid_then_valid
                     // plants an unknown track before an out-of-range pitch (validator order differs from the sorted order);
-                    // fsd_25_issues plants 25 out-of-range pitches.
+                    // fsd_25_issues plants 25 out-of-range pitches. MG-3820: fsd_check_tool is fsd_invalid_then_valid, but
+                    // where window_check_draft is offered the first draft goes to that tool instead of being the answer.
                     const bool firstDraft = !task.contains("repair") && r.turns.size() == 1;
                     if (s_->script.rfind("fsd_", 0) == 0 && (firstDraft || s_->script == "fsd_all_invalid")) {
                         const Tick at = s_->reference->timeMap.barToTick(w.fromBar - 1);
@@ -6222,6 +6235,15 @@ private:
                         }
                     }
                     out.text = orch::roleResultDocument("scripted mock window", {}, patch).dump();
+                    const bool checkOffered = std::any_of(r.tools.begin(), r.tools.end(), [](const auto& t) { return t.name == "window_check_draft"; });
+                    if (s_->script == "fsd_check_tool" && firstDraft && checkOffered) {
+                        Json input = Json::object();
+                        input["draft"] = out.text;
+                        out.text.clear();
+                        out.toolCalls = {ai::ToolCall{"call-" + std::to_string(s_->calls.load()), "window_check_draft", input}};
+                        out.stopReason = ai::StopReason::ToolUse;
+                        out.stopReasonRaw = "tool_use";
+                    }
                     return out;
                 }
         out.text = R"({"commentary":"scripted mock, not a window request"})";

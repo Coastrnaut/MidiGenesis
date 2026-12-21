@@ -139,20 +139,21 @@ IngestResult checkNotePatch(const Composition& base, const IngestScope& scope, c
 // The same rules as an MG-173 semantic validator ("<code> <path>", never model text); for requestStructured repairs.
 ai::SemanticValidator roleResultValidator(Composition base, IngestScope scope);
 
-// MG-1144 (FS-D, D1): the one shared issue-text formatter of the fullsong window check, its P+ feedback turn and the
-// window_check_draft tool. Each line is `<code> <path>: <message>`, followed by ` (<musical location>)` when the issue is
-// about one note or finding of the draft; the lines are stably sorted by code, then path, then message (byte order) and
-// cut to the first kIssueLineLimit. A draft that is not JSON has the single line
-// formatUnparsableDraftLine(). issueTextFormatSha256() is the lower-case SHA-256 of the formatter's lines for a fixed
-// built-in canonical issue set joined with '\n' (its expected value is frozen in fullsong.fsd_same_call_both_arms).
+// MG-1144 (FS-D, D1): the issue text of the fullsong window check. Each line is `<code> <path>: <message>`; the lines are
+// stably sorted by code, then path, then message (byte order) and cut to the first kIssueLineLimit. A draft that is not
+// JSON has the single line formatUnparsableDraftLine(). issueTextFormatSha256() is the lower-case SHA-256 of the lines of a
+// fixed built-in canonical issue set joined with '\n' (its expected value is frozen in fullsong.fsd_formatter).
 inline constexpr std::size_t kIssueLineLimit = 20;
-std::vector<std::string> formatIngestIssueLines(const Composition& base, const Json& draft, const std::vector<IngestIssue>& issues);
-// Where an issue is in the music, e.g. "added note 2: section 0, track Piano, bar 3 beat 2 tick 120" (section as in the
-// window request; bar, beat and note number from 1; tick only off the beat). The privacy layer replaces the line's JSON
-// path with [path] before anything is sent, so this is what tells the model which note is wrong. Parts that are not known
-// are left out and no text of the draft is copied: the track is the song's own name for it. Empty when the issue is not
-// about one entry of the draft.
-std::string issueLocation(const Composition& base, const Json& draft, const IngestIssue& issue);
+std::vector<std::string> formatIngestIssueLines(const std::vector<IngestIssue>& issues);
+// MG-3820: the same lines (sorted and cut first) with the position in the checked draft at the end, for example
+// " (counted from 0: added note 1, section 0; track Piano; counted from 1: bar 3, beat 2)". This is the one formatter of the
+// route, the P+ feedback turn and window_check_draft. The privacy layer replaces the JSON path of a line with [path], so
+// without the position the model cannot tell which note is wrong.
+std::vector<std::string> formatIssueLinesWithPositions(const Composition& song, const Json& draft, const std::vector<IngestIssue>& issues);
+// The text inside the parentheses; "" when the issue is not about one entry of the draft. Read from the draft only: a part
+// the draft does not give is left out, never guessed, and a track name the song does not have is not repeated.
+std::string issuePosition(const Composition& song, const Json& draft, const IngestIssue& issue);
+std::string issueTextWithPositionsSha256();  // as issueTextFormatSha256(), for the lines with positions
 std::string formatUnparsableDraftLine();
 std::string issueTextFormatSha256();
 

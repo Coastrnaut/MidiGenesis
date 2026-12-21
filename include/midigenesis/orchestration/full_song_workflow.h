@@ -78,7 +78,7 @@ struct DraftCheck {
     bool parsed = false;    // the draft is one JSON value
     bool accepted = false;  // the role-result checks passed
     IngestOutcome outcome = IngestOutcome::Quarantined;
-    std::vector<std::string> lines;  // shared issue text (formatIngestIssueLines / formatUnparsableDraftLine)
+    std::vector<std::string> lines;  // shared issue text (formatIssueLinesWithPositions / formatUnparsableDraftLine)
     std::size_t issuesTotal = 0;     // the full issue count before the cut
     std::vector<std::string> codes;  // issue codes in validator order (the repair turn's text)
     Json value;                      // the parsed draft (parsed only)
@@ -86,12 +86,12 @@ struct DraftCheck {
 };
 // The shared check: parse, then ingestRoleResultJson on the window's base snapshot and scope.
 DraftCheck checkWindowDraft(const Composition& base, const IngestScope& scope, const std::string& text);
-// MG-1144: per window, drafts received and validation calls made (always equal); native windows have 0/0.
-// One validation call as the run record keeps it: accepted, summarized or quarantined, and the shared issue lines.
+// MG-1144: one validation call as the run record keeps it: accepted, summarized or quarantined, and the shared issue lines.
 struct DraftRecord {
     std::string outcome;
     std::vector<std::string> lines;
 };
+// MG-1144: per window, drafts received and validation calls made (always equal); native windows have 0/0.
 struct FsdWindowCounts {
     std::string key;
     bool native = true;
