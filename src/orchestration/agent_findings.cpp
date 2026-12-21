@@ -245,6 +245,17 @@ std::vector<std::string> metricCaveats(std::string_view metric) {
 
 std::string AgentFinding::where() const { return target.text(); }
 
+std::string AgentFinding::sourceText() const {
+    std::string place = "bars " + std::to_string(target.fromBar) + "-" + std::to_string(target.toBar);
+    if (!target.sections.empty()) {
+        place += " (";
+        for (std::size_t i = 0; i < target.sections.size(); ++i) place += (i ? ", " : "") + target.sections[i];
+        place += ")";
+    }
+    if (metric.empty() || !value) return "Source: no measured value was recorded; " + place + ".";
+    return "Source: " + metric + " measured " + num(*value) + (typical ? ", typical " + num(*typical) : std::string()) + ", " + place + ".";
+}
+
 std::string AgentFinding::text() const {
     std::string t = severity ? std::string(severityLevelName(level)) + " severity (" + num(*severity) + ")" : std::string("severity not recorded");
     t += " - " + role + " (" + std::string(findingSourceName(source)) + ", task " + taskKey + ") - " + where() + ": " + explanation;
