@@ -30,8 +30,9 @@ feature proves the rest and mends what the proof finds broken.
   sessions without tools (Edge Cases, FR-003).
 - Q: Does a stop break off a call that is under way? → A: No; the call returns, its result is not staged, and nothing
   further starts (FR-005).
-- Q: What counts as touching a window? → A: Notes added, removed or changed, by track and bar; a change to the whole track
-  is outside (FR-001).
+- Q: What counts as touching a window? → A: Notes added, removed or changed, by track and bar. A specialist may
+  name another engine for its own track; the bars outside the window keep their notes and the record of the engine that
+  wrote them (MG-2232). Any other change to a whole track is outside (FR-001).
 - Q: Is product code changed? → A: Only if a check finds a gap (Assumptions).
 
 ## User Scenarios & Testing *(mandatory)*
@@ -105,7 +106,7 @@ person presses stop while a role is waiting for its model, no further role start
 ### Functional Requirements
 
 - **FR-001**: Each generation specialist MUST run in the proposal stage with at most one window, and its proposals MUST touch
-  only that window.
+  only that window; the engine named for the window's own track is the one exception (Clarifications).
 - **FR-002**: A stale proposal, one that fails its trial run and one without effect MUST be decided "invalid" with a reason
   that says which of the three it is, and MUST NOT wait for approval.
 - **FR-003**: Without a tool conversation, no role MUST make more model calls than the calls per role.

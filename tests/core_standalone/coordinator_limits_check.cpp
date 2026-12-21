@@ -9,6 +9,7 @@
 #include <condition_variable>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -20,6 +21,7 @@
 
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/engine_coverage.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/orchestration/coordinator.h"
 #include "midigenesis/orchestration/specialist_stage.h"
@@ -64,7 +66,8 @@ struct WindowUse {
     int fromBar = 0, toBar = 0;
     bool proposalStage = false;
     std::set<std::pair<std::string, int>> touched;  // (track, bar)
-    bool other = false;                             // a change to a whole track, the chords or the plan
+    bool other = false;                             // a change to another track, the chords or the plan
+    std::map<int, std::string> before, after;       // bar -> engine that wrote it, for the window's track
 };
 
 std::string judgeWindows(const std::vector<WindowUse>& uses) {
@@ -78,10 +81,26 @@ std::string judgeWindows(const std::vector<WindowUse>& uses) {
         if (u.other) return u.role + " changes more than notes";
         for (const auto& [track, bar] : u.touched)
             if (track != u.track || bar < u.fromBar || bar > u.toBar) return u.role + " touches " + track + " bar " + std::to_string(bar);
+        // the track may name a new engine; the bars outside the window still say which engine wrote them
+        if (u.before.empty()) return u.role + ": the engines of its track are unknown";
+        for (const auto& [bar, engine] : u.before)
+            if ((bar < u.fromBar || bar > u.toBar) && (!u.after.count(bar) || u.after.at(bar) != engine)) return u.role + " changes the engine of bar " + std::to_string(bar);
     }
     for (const auto& r : specialistRoles())
         if (!roles.count(r)) return r + " did not run";
     return {};
+}
+
+std::map<int, std::string> enginesOf(const mgl::Project& p, const std::string& track) {
+    std::map<int, std::string> out;
+    for (const auto& t : p.score.tracks) {
+        if (t.name != track) continue;
+        const auto bars = mgl::engineBars(p.plan, p.score, t);
+        if (!bars) continue;
+        for (const auto& e : *bars)
+            for (int bar = e.from; bar <= e.to; ++bar) out[bar] = e.engine;
+    }
+    return out;
 }
 
 int windows() {
@@ -94,13 +113,22 @@ int windows() {
     CHECK(c.run() == SessionStatus::Completed);
     std::vector<WindowUse> uses;
     for (const auto& a : assignSpecialists(*snap)) {
-        WindowUse u{a.role, a.track, a.section, a.fromBar, a.toBar, false, {}, false};
+        WindowUse u{a.role, a.track, a.section, a.fromBar, a.toBar, false, {}, false, enginesOf(snap->project, a.track), {}};
+        u.after = u.before;
         for (const auto& e : c.log().entries())
             if (e.role == a.role && e.event == "start") u.proposalStage = e.stage == "proposal";
         for (const auto& p : c.proposals()) {
             if (p.role != a.role) continue;
             u.touched.insert(p.footprint.cells.begin(), p.footprint.cells.end());
-            u.other = u.other || p.footprint.whole || !p.footprint.tracks.empty() || !p.footprint.chordBars.empty() || !p.footprint.planPaths.empty();
+            u.other = u.other || p.footprint.whole || !p.footprint.chordBars.empty();
+            for (const auto& t : p.footprint.tracks) u.other = u.other || t != a.track;
+            for (const auto& path : p.footprint.planPaths) {
+                const auto index = std::find_if(snap->project.plan.tracks.begin(), snap->project.plan.tracks.end(), [&](const auto& t) { return t.name == a.track; }) - snap->project.plan.tracks.begin();
+                u.other = u.other || path != "/tracks/" + std::to_string(index) + "/engine";
+            }
+            auto changed = snap->project;
+            CHECK(mgl::applyTransaction(changed, p.request.transaction).ok);
+            u.after = enginesOf(changed, a.track);
         }
         std::printf("%s: %s in %s, bars %d-%d, %zu bar(s) touched\n", u.role.c_str(), u.track.c_str(), u.section.c_str(), u.fromBar, u.toBar, u.touched.size());
         uses.push_back(std::move(u));
@@ -127,18 +155,21 @@ int windows() {
     planted = uses;
     planted[4].proposalStage = false;
     CHECK(rejects(judgeWindows(planted), "another stage"));
-    std::printf("coordinator_limits_check: windows OK, 5 planted faults rejected\n");
+    planted = uses;
+    planted[2].after[planted[2].toBar + 1] = "another_engine";
+    CHECK(rejects(judgeWindows(planted), "the engine of a bar outside the window"));
+    std::printf("coordinator_limits_check: windows OK, 6 planted faults rejected\n");
     return 0;
 }
 
 // ---------------- invalid ----------------
-ChangeRequest change(const Snapshot& s, const std::string& track, std::optional<int> velocity, std::optional<int> program) {
+ChangeRequest change(const Snapshot& s, const std::string& track, std::optional<int> velocity, std::optional<bool> mute) {
     auto r = requestOn(s, "transition_specialist", ChangeKind::Transaction);
     mgl::TxOp o;
     o.kind = mgl::TxOpKind::AdjustTrack;
     o.track = track;
     if (velocity) o.velocityOffset = *velocity;
-    o.program = program;
+    o.mute = mute;
     r.transaction.ops = {o};
     r.rationale = "limits check";
     return r;
@@ -171,10 +202,6 @@ int invalid() {
     CHECK(staged.ok() && st->approve({staged.pending->id, staged.pending->baseRevision, "user"}).ok());
     const auto now = st->current();
     CHECK(now->sequence == old->sequence + 1);
-    int leadProgram = -1;
-    for (const auto& t : now->project.score.tracks)
-        if (t.name == "LEAD") leadProgram = t.program;
-    CHECK(leadProgram >= 0);
 
     SessionConfig cfg;
     cfg.roles = {kReviewerRole};
@@ -182,7 +209,7 @@ int invalid() {
     const std::vector<std::pair<std::string, const char*>> sent = {
         {c.submit("transition_specialist", change(*old, "BASS", -4, std::nullopt)), "prepared on sequence"},
         {c.submit("transition_specialist", change(*now, "NO_SUCH_TRACK", -4, std::nullopt)), "NO_SUCH_TRACK"},
-        {c.submit("transition_specialist", change(*now, "LEAD", std::nullopt, leadProgram)), "no effect"}};
+        {c.submit("transition_specialist", change(*now, "LEAD", std::nullopt, false)), "no effect"}};
     const std::string good = c.submit("transition_specialist", change(*now, "BASS", -4, std::nullopt));
     CHECK(c.run() == SessionStatus::Completed);
     std::vector<Refusal> refusals;
@@ -302,10 +329,13 @@ Spent session(int callsPerRole, std::int64_t tokens, int tokensPerAnswer) {
     s.tokenLimit = tokens;
     s.tokensPerAnswer = tokensPerAnswer;
     s.asked = model.asked;
+    // by the role that ran: a role may use the review of another one, whose name then stands in roleOutcomes()
     int recorded = 0;
-    for (const auto& o : c.roleOutcomes()) {
-        s.calls[o.role] += o.calls;
-        recorded += o.calls;
+    for (const auto& e : c.log().entries()) {
+        if (e.event != "provider") continue;
+        const int n = std::atoi(e.message.c_str());
+        s.calls[e.role] += n;
+        recorded += n;
     }
     if (recorded != static_cast<int>(model.asked.size())) s.calls["(calls without a role)"] = 99;
     for (const auto& e : c.log().entries()) s.offlineLogged = s.offlineLogged || (e.event == "budget" && contains(e.message, "offline"));

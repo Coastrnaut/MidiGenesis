@@ -207,7 +207,7 @@ void edge() {
     }
     // The wider selection holds both changes.
     const auto wide = look(bass, 2, 3);
-    EXPECT(wide.ok() && wide->safe() && wide->held.size() == 1 && wide->held[0].note == held && wide->held[0].taken == true, "bars 2-3 are safe");
+    EXPECT(wide.ok() && wide->safe() && wide->held.empty(), "bars 2-3 are safe: both notes are inside, nothing crosses an edge");
     // Bar 2 alone: the shortened note is taken, nothing clashes.
     EXPECT(look(bass, 2, 2).ok() && look(bass, 2, 2)->safe(), "bar 2 alone is safe");
     // The same pitch on another track is no clash, and a note that ends on the bar line does not cross it.

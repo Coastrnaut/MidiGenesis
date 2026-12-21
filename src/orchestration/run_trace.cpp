@@ -91,7 +91,8 @@ Result<Found> requestStep(ws::StoreReader& reader, const ws::AttemptRecord& a, c
         s.candidate = candidate.value()->id.str();
         if (const auto v = appliedIn.find(s.candidate); v != appliedIn.end()) s.applied = v->second;
     }
-    s.unknown = s.sent && s.answer == "none" && (a.state == ws::DispatchState::Uncertain || a.state == ws::DispatchState::Dispatched);
+    // giving up does not tell what happened to the request: it stays unknown
+    s.unknown = s.sent && s.answer == "none" && (a.state == ws::DispatchState::Uncertain || a.state == ws::DispatchState::Dispatched || s.abandoned);
     return f;
 }
 

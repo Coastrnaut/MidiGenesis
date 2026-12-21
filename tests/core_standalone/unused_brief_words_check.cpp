@@ -51,7 +51,7 @@ const std::vector<Pair> kPairs = {
     {"a rock song in E minor", "a spicy rock song in E minor", "spicy"},
     {"a pop song for piano", "a pop song for piano, dark", "dark"},
     {"techno, 2 minutes", "techno, 2 minutes, mostly", "mostly"},
-    {"a waltz at 90 bpm", "a waltz at 90 crispy bpm at 90 bpm", "crispy"},
+    {"a waltz at 90 bpm", "a crispy waltz at 90 bpm", "crispy"},
     {"a song at 100 bpm", "a jazz song at 100 bpm", ""},
     {"a jazz song", "a jazz song at 133 bpm", ""},
     {"a jazz song", "a jazz song in F# minor", ""},
@@ -96,6 +96,9 @@ MG_TEST_MAIN(unused_brief_words_check) {
     CHECK(unused("a pop song called \"Bagpipes at Dawn\"").empty());
     CHECK((unused("Wobbly pop song, wobbly and SHINY") == Words{"Wobbly", "SHINY"}));
     CHECK(unused("").empty());
+
+    // a word between two others is not taken out of the text: "90 bpm" is not made up
+    CHECK((unused("a jazz song at 90 crispy bpm") == Words{"90", "crispy"}));
 
     // what replaces the text makes its words unused
     CHECK((composer::unusedBriefWords(brief("a jazz song"), "pop") == Words{"jazz"}));
