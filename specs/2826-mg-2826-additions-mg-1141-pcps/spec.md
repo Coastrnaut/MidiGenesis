@@ -20,6 +20,19 @@ Terms:
 - **Output limit**: the most output a session may use; each role's answer is bounded by what is left.
 - **Realized note changes**: notes added and removed between the song before the session and after its approved proposals, per track.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run: each answer is the recommended, reversible default.
+
+- Q: Which roles count as "optional"? → A: The runnable roles the session did not list; the always-run review step is requested in every
+  session.
+- Q: What are "identical edit requests" in the paired comparison? → A: The same song, seed and role list, identified by one request hash per
+  arm given by the caller; the arms may differ only in the session output limit.
+- Q: Which notes count as changed? → A: A note is the same when its track, pitch, start, length and velocity match; notes are compared as
+  multisets per track (added = only after, removed = only before).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The summary says which role fell back and why (Priority: P1)
