@@ -65,6 +65,7 @@ void collectSchemaProps(const Json& j, std::set<std::string>& out) {
 // necessarily semantically valid).
 const char* kMaximal = R"({
  "mgl_version": 1, "title": "Maximal", "genre": "pop", "style": "dreamy", "channels": "repeat", "arrange": "energy", "ppq": 480, "pickup": "1/4", "scale": "blues",
+ "tuning": {"name": "SEMI", "cents": [0, 90, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100]},
  "key": {"tonic": "D", "mode": "minor"},
  "tempos": [{"bpm": 120, "at": {"bar": 1, "beat": "3/2"}}],
  "meters": [{"numerator": 3, "denominator": 4, "bar": 1}],

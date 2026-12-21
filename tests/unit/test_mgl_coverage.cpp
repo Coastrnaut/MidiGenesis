@@ -14,6 +14,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/midi/smf.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/coverage.h"
 #include "midigenesis/mgl/format.h"
@@ -48,6 +49,8 @@ mgl::CompileResult compileText(const std::string& text, std::uint64_t seed = 1, 
     o.base = base;
     return mgl::compile(*p.document, o);
 }
+
+auto exportOf(const Composition& c) { return midi::writeSmf(midi::compositionToSmf(c, midi::SmfExportVersion::V3)); }
 
 std::string scoreOf(const Composition& c) {
     Json j = toJson(c);
@@ -353,7 +356,9 @@ void TestMglCoverage::everyConstructHasAPassingConformanceCase() {
         QVERIFY2(f.ok() && mgl::sameAst(*mgl::parseText(*f.text).document, *parsed.document), e.id.c_str());
         if (e.kind != mgl::ConstructKind::Notation)
             QVERIFY2(hasIdentity(mgl::toJson(*parsed.document), e.json), (e.id + " identity " + e.json + " not in its plan").c_str());
-        const bool differs = scoreOf(*with.composition) != scoreOf(*alt.composition);
+        // TUNING (MG-1424) moves no note of the score: it is heard in the exported MIDI, so its files are compared instead.
+        const bool differs = e.id == "document.tuning" ? exportOf(*with.composition) != exportOf(*alt.composition)
+                                                       : scoreOf(*with.composition) != scoreOf(*alt.composition);
         bool unrealized = false;
         for (const auto& d : with.diagnostics)  // MG-637: or the no-effect warning (DEVELOPMENT NONE)
             unrealized = unrealized || ((d.code == "mgl.compile.unrealized" || (d.code == "mgl.compile.no_effect" && d.severity == mgl::Severity::Warning)) &&

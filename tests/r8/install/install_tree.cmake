@@ -29,7 +29,8 @@ set(scripts_ok 0)
 # a later value is appended (never replacing one) only by a feature that changes the script's content on purpose:
 # MG-1088 (Round 8 F22-1, shared file S10) adds report schema 2 to reaper_import_check.lua.
 # MG-3608 (F27 kit) changes reaper_import_check.lua (template config, empty-import refusal, script loops).
-foreach(spec "tools/daw/reaper_import_check.lua=b712500c012c739a89973c453a503ca010c6c9f5b255bcaeef93fe3b7922264a|2b7681c5fe9d525ab8c4fdaab2f6f8e3d197ae1042db650b11ac04a4d6799b88|2f8d76376028d718cf857a4fef80533aad0f9404d1d5e0417e1a051c33b75679"
+# MG-1156 changes reaper_import_check.lua (receipt version 2: exact notes, settings and profile, song status).
+foreach(spec "tools/daw/reaper_import_check.lua=b712500c012c739a89973c453a503ca010c6c9f5b255bcaeef93fe3b7922264a|2b7681c5fe9d525ab8c4fdaab2f6f8e3d197ae1042db650b11ac04a4d6799b88|2f8d76376028d718cf857a4fef80533aad0f9404d1d5e0417e1a051c33b75679|f43b4ae9854260f9f693c869b40ec497f5bfb6670c9f16b24bcecc03fa6cd630"
              "tools/daw/ableton/MidiGenesisCheck/__init__.py=2eec7c9325b51b1b0ce98ecd73e9c1e69bb17f5c8442d0f94c790998027bbddb")
     string(FIND "${spec}" "=" eq)
     string(SUBSTRING "${spec}" 0 ${eq} rel)
