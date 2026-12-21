@@ -320,6 +320,13 @@ target_link_libraries(pad_bass_guard_check PRIVATE mg_core)
 mg_apply_flags(pad_bass_guard_check)
 add_test(NAME backlog.cap_0182.ac02_pad_bass_degeneracy_guard COMMAND mg_core_tests pad_bass_guard_check)
 set_tests_properties(backlog.cap_0182.ac02_pad_bass_degeneracy_guard PROPERTIES PASS_REGULAR_EXPRESSION "pad_bass_guard_check: OK" TIMEOUT 300)
+# MG-1544 amendment 004: the guard on every route that makes notes (MGL, transactions, regenerate, parts, pipeline,
+# recipe, song from source, a model's plan), stored with the song.
+mg_test_program(mg_core_tests pad_bass_routes_check core_standalone/pad_bass_routes_check.cpp)
+target_link_libraries(pad_bass_routes_check PRIVATE mg_core)
+mg_apply_flags(pad_bass_routes_check)
+add_test(NAME backlog.cap_0182.ac02_pad_bass_guard_on_every_route COMMAND mg_core_tests pad_bass_routes_check)
+set_tests_properties(backlog.cap_0182.ac02_pad_bass_guard_on_every_route PROPERTIES PASS_REGULAR_EXPRESSION "pad_bass_routes_check: OK" TIMEOUT 300)
 # MG-1550 / MG-1493: drum rules 2 (no closed hat under an open hat; thinner pattern at low energy), opt-in. Written, not run.
 mg_test_program(mg_core_tests drum_rules_check core_standalone/drum_rules_check.cpp)
 target_link_libraries(drum_rules_check PRIVATE mg_core)
