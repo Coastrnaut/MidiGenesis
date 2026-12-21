@@ -50,7 +50,7 @@ std::string limitProvenance(const StrategyInfo& s, LimitSituation situation) {
     const MeterChange meter = in.ctx.timeMap.meterAtBar(in.startBar);
     std::string chords;
     for (std::size_t i = 0; i < 4 && i < in.ctx.chords.size(); ++i) chords += " " + in.ctx.chords[i].roman;
-    return std::string(names[theory::pc(in.ctx.key.tonic)]) + " " + in.ctx.key.mode + ", " +
+    return std::string(names[theory::pc(in.ctx.key.tonic)]) + " " + in.ctx.key.scale + ", " +
            std::to_string(static_cast<int>(in.ctx.timeMap.bpmAt(start) + 0.5)) + " BPM, " + std::to_string(meter.numerator) + "/" +
            std::to_string(meter.denominator) + ", chords" + chords + ", from bar " + std::to_string(in.startBar + 1) + ", role " + roleName(in.role) +
            ", register " + std::to_string(in.low) + ".." + std::to_string(in.high) + ", seed " + std::to_string(kCatalogFixtureSeed) +

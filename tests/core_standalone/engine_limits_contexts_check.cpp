@@ -45,7 +45,7 @@ int contexts() {
         differing += sameLimits(alone, song) ? 0 : 1;
 
         const auto in = gen::limitProbeInput(s, Song);
-        CHECK_MSG(in.startBar == 8 && in.ctx.key.tonic == 0 && in.ctx.key.mode == "major" && in.ctx.chords.size() == 16, s.id);
+        CHECK_MSG(in.startBar == 8 && in.ctx.key.tonic == 0 && in.ctx.key.scale == "major" && in.ctx.chords.size() == 16, s.id);
         // a limit is tight: the engine plays at it and fails one step below
         if (song.minBars > 0) CHECK_MSG(plays(s.id, in, song.minBars, song.fixtureSpan), s.id);
         if (song.minBars > 1) CHECK_MSG(!plays(s.id, in, song.minBars - 1, song.fixtureSpan) && !song.barsReason.empty(), s.id);
