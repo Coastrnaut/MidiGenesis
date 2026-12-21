@@ -274,7 +274,7 @@ private slots:
         QVERIFY(ledger.totals().knownCost > 0 && ledger.totals().requestsSent == 3);  // the kept amounts, without any price
     }
 
-    // US1 scenario 6 and the same song opened twice.
+    // US1 scenario 6 and the same song opened twice. A document attaches to one song only, so the window is told directly.
     void recordsStayWithTheirSong() {
         QTemporaryDir dir;
         const QString one = dir.filePath("one.mgworkspace"), two = dir.filePath("two.mgworkspace");
@@ -283,11 +283,11 @@ private slots:
         s.ready();
         QVERIFY(s.send().contains("Sent once"));
         const QString counted = s.openCost();
-        QVERIFY(s.window->document()->attachWorkspace(two).ok());
+        s.studio->setSongFolder(two, false);
         QCOMPARE(s.openCost(), counted);
-        QVERIFY(s.window->document()->attachWorkspace(one).ok());
+        s.studio->setSongFolder(one, false);
         QCOMPARE(s.openCost(), counted);  // not twice
-        QVERIFY(s.window->document()->attachWorkspace(two).ok());
+        s.studio->setSongFolder(two, false);
         endBatch(server);
         QVERIFY2(s.press("studioBatchCollect").contains("finished"), qPrintable(s.note()));
         QVERIFY(onlyRecord(one).contains(stateText("finished")));
