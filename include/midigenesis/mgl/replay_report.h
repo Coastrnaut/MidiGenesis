@@ -26,12 +26,6 @@ struct ReplaySettings {
 };
 Replay replayPlan(std::string_view source, const ReplaySettings& settings);
 
-// What a seed covers and what it does not, one sentence each. The report of `studio reproduce` and the export manifest
-// use the same sentences.
-const std::vector<std::string>& seedGoverns();
-const std::vector<std::string>& seedDoesNotGovern();
-Json textList(const std::vector<std::string>& texts);
-
 // How far the notes of ONE stored plan vary with the seed. It says nothing about how far the answers of a model vary.
 inline constexpr int kDefaultSeedCount = 8;
 inline constexpr int kMaxSeedCount = 64;

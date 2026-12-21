@@ -20,6 +20,7 @@
 #include "midigenesis/core/build_provenance.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/seed_scope.h"
 #include "midigenesis/mgl/directives.h"
 #include "midigenesis/mgl/exit_codes.h"
 #include "midigenesis/mgl/replay.h"
@@ -461,7 +462,7 @@ Result<Json> cmdReproduce(Invocation& inv) {
     Json invocation = Json::object();
     invocation["state"] = again.smf == r.smf ? "repeated" : "not_repeated";
     invocation["runs"] = 2;
-    invocation["sha256"] = mgl::textList({r.smfSha256, again.smfSha256});
+    invocation["sha256"] = textList({r.smfSha256, again.smfSha256});
     invocation["note"] = "This program on this machine only.";
 
     Json identities = Json::object();
@@ -475,8 +476,8 @@ Result<Json> cmdReproduce(Invocation& inv) {
     Json scope = Json::object();
     scope["seed"] = Json(seed);
     scope["source"] = seedSource;
-    scope["governs"] = mgl::textList(mgl::seedGoverns());
-    scope["does_not_govern"] = mgl::textList(mgl::seedDoesNotGovern());
+    scope["governs"] = textList(seedGoverns());
+    scope["does_not_govern"] = textList(seedDoesNotGovern());
     out["seed_scope"] = scope;
     planRecord["sha256"] = r.planSha256;
     out["model_request"] = modelRequest;

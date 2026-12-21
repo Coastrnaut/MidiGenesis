@@ -22,10 +22,10 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/fluidsynth.h"
 #include "midigenesis/core/reference_licence.h"
+#include "midigenesis/core/seed_scope.h"
 #include "midigenesis/generators/catalog_metadata.h"
 #include "midigenesis/generators/edit.h"
 #include "midigenesis/generators/pipeline.h"
-#include "midigenesis/mgl/replay_report.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/midi/song_marks.h"
 #include "midigenesis/theory/low_tuning.h"
@@ -841,8 +841,8 @@ void addSeedAndPlanRecords(const Composition& c, const gen::ComposeRequest* requ
     Json scope = Json::object();
     if (request) scope["seed"] = Json(request->seed);
     else scope["seed"] = planSeed.empty() ? Json() : Json(planSeed);
-    scope["governs"] = mgl::textList(mgl::seedGoverns());
-    scope["doesNotGovern"] = mgl::textList(mgl::seedDoesNotGovern());
+    scope["governs"] = textList(seedGoverns());
+    scope["doesNotGovern"] = textList(seedDoesNotGovern());
     manifest["seedScope"] = scope;
 
     std::set<std::string> models;
@@ -857,7 +857,7 @@ void addSeedAndPlanRecords(const Composition& c, const gen::ComposeRequest* requ
         if (written.rfind("llm:", 0) == 0) models.insert(written.substr(4));
     }
     model["state"] = models.empty() ? "not_recorded" : "recorded";
-    model["models"] = mgl::textList({models.begin(), models.end()});
+    model["models"] = textList({models.begin(), models.end()});
     manifest["modelRequest"] = model;
 
     Json planRecord = Json::object();

@@ -5,6 +5,8 @@
 #include <map>
 #include <set>
 
+#include "midigenesis/core/seed_scope.h"
+
 namespace mg::mgl {
 
 namespace {
@@ -21,24 +23,6 @@ Json count(std::size_t n) { return Json(static_cast<std::uint64_t>(n)); }
 
 Replay replayPlan(std::string_view source, const ReplaySettings& s) {
     return replayPlan(source, s.seed, s.engineMode, s.engineFamily, s.followChords, s.drumFeelPercent, s.songTheme, s.guard);
-}
-
-const std::vector<std::string>& seedGoverns() {
-    static const std::vector<std::string> texts = {"the notes that the engines draw for the stored plan",
-                                                   "the small moves in time and loudness of a stored drum feel"};
-    return texts;
-}
-
-const std::vector<std::string>& seedDoesNotGovern() {
-    static const std::vector<std::string> texts = {"the text of the plan", "the answer of a model that wrote the plan",
-                                                   "notes that are written in the plan", "the result of another build of the program"};
-    return texts;
-}
-
-Json textList(const std::vector<std::string>& texts) {
-    Json a = Json::array();
-    for (const auto& t : texts) a.push(Json(t));
-    return a;
 }
 
 SeedDistribution seedDistribution(std::string_view source, ReplaySettings settings, int wanted) {
