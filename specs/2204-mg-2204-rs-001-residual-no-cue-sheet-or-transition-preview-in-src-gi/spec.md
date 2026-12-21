@@ -19,6 +19,23 @@ Terms used below:
 - **Gap**: the silence placed after a song and before the next one. The last song has a gap of 0.
 - **Start time**: the time at which a song begins when the album is played in album order with its gaps; the first song starts at 0.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run: each answer is the recommended, reversible default.
+
+- Q: Which version of each song do the cue sheet and the transition use? → A: The song version that `studio album export` writes for that
+  track (the head of the track's song branch), so the cue sheet matches the exported album files.
+- Q: How are titles with commas or quotes written in the plain table? → A: Standard CSV quoting: a field with a comma, quote or line break
+  is put in double quotes and its quotes are doubled; lines end with LF.
+- Q: What happens when both songs use the drum channel? → A: Drums stay on the drum channel; when the two drum kits differ, the second
+  part's kit is sent again where that part starts.
+- Q: Which exit codes do the refusals use? → A: The existing ones: usage errors (`studio.usage.*`) exit 2, album errors (`ws.album.*`)
+  exit 7, output errors as the other export commands.
+- Q: Is the transition shown in the album check or the album export? → A: No. Both are separate commands; existing commands keep their
+  output.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Export a cue sheet of the album (Priority: P1)
@@ -108,7 +125,8 @@ Exporting a cue sheet or a transition never changes the album, the songs or any 
 - **FR-004**: Start times MUST be the sum of all earlier lengths and gaps; times MUST be written in seconds with millisecond precision and as
   `H:MM:SS.mmm`.
 - **FR-005**: The cue sheet MUST be written as `album.cues.json` (schema `mg.album.cue_sheet/1`) and `album.cues.csv` (header row, one row per
-  song), with an export manifest that names both files with size and SHA-256 and no time stamp or path.
+  song, standard CSV quoting, LF line ends), with an export manifest that names both files with size and SHA-256 and no time stamp or
+  path. Each song's version is the one `studio album export` writes for that track.
 - **FR-006**: A track without a song version MUST make the cue sheet refuse with code `ws.album.cue_track`, naming the track; no file is
   written.
 - **FR-007**: The studio command `studio album transition --from N` MUST write one MIDI file holding the notes of song N in its last T seconds
@@ -119,12 +137,14 @@ Exporting a cue sheet or a transition never changes the album, the songs or any 
   the part's start), so bars in a DAW follow the songs.
 - **FR-009**: Each part MUST play with its own sounds: each track keeps its program and channel when no earlier track of the file uses that
   channel with another program; otherwise it gets a free channel, and when none is free its program is sent again where its part starts.
+  Drum tracks stay on the drum channel and their kit is sent again where the second part starts when the kits differ.
   Controller values in force at the window start (volume, pan and the like) MUST be placed at the part's start.
 - **FR-010**: With `--wav` the transition MUST also be rendered with the built-in sounds as a WAV file beside the MIDI file.
 - **FR-011**: The transition report MUST name both tracks, the time range taken from each song, the time at which song N+1 starts in the
   file, the gap and the start tempo of each part, and the files written with size and SHA-256.
 - **FR-012**: `--from` MUST be a position from 1 to the number of tracks minus 1; otherwise the command is refused with `studio.usage.from`.
-  A missing song version is refused with `ws.album.cue_track`.
+  A missing song version is refused with `ws.album.cue_track`. Usage refusals exit 2 and album refusals exit 7, as in the other album
+  commands.
 - **FR-013**: Both commands MUST read only; they MUST NOT change the album, any song or any existing file unless `--overwrite` is given, and
   MUST refuse an output folder inside the project.
 - **FR-014**: Both commands MUST run offline: no provider, no network, no other process. The work is in the Qt-free core.
