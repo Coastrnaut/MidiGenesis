@@ -21,6 +21,19 @@ lock-free copy, an ablation) and **W** (the whole-song request without the scope
 copy). The **pre-send check** is `checkScopedBeforeSend` of MG-1109 T025 (already on this branch). The **transport spy**
 is the kit's mock transport, which counts every request it would have sent.
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: Where does the pre-send check run, when the request is stored or when it is dispatched? → A: At dispatch, on the
+  bytes read back from the store, right before the transport; storing alone never counts as accepted.
+- Q: Which registered template digest does each arm check against? → A: The run's pins (`mg.kit.pins/1`) carry the
+  registered T_S and T_W digests; S and S-nolock check T_S, W checks T_W; a run without the pin is refused
+  `template_mismatch` before send, and tests use the committed `.sha256` files of the goldens as the pins.
+- Q: What is built if the whole remainder does not fit about 3 hours? → A: Stories 1 and 4 (stored requests, the
+  pre-send check at dispatch, pre-send refusals, records) stand alone; stories 2 and 3 (apply through the plan path,
+  the lock-free copy) are then proposed as a split with their tasks left open and named.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Requests stored once, before any dispatch (Priority: P1)
@@ -129,8 +142,9 @@ each leave the spy count at 0.
 - **FR-003**: S-nolock MUST dispatch S's stored bytes unchanged; S-nolock and W records MUST name their S pair
   (`paired_attempt_id`); a stored request whose bytes no longer hash to its recorded hash MUST be refused
   `request_differs` before send (MG-1109 FR-006, T011).
-- **FR-004**: Every stored request MUST pass the pre-send check against the registered template digest before it is
-  dispatched; a request the check refuses is recorded with the check's code and nothing is sent (AC-1).
+- **FR-004**: Every stored request MUST pass the pre-send check at dispatch, on the bytes read back from the store,
+  against the registered template digest of its arm (T_S for S and S-nolock, T_W for W, from the run's pins; a missing
+  pin is `template_mismatch`); a request the check refuses is recorded with the check's code and nothing is sent (AC-1).
 - **FR-005**: S MUST apply the reply through the studio plan path with lock table L and copy the plan path's refusal code
   verbatim into `refusal_code`; at most one repair turn, using the bench compile-error text and, after a lock refusal,
   the T_S lock line; a second failure ends the cell with no output (MG-1109 FR-007, FR-009, T014, T015).
