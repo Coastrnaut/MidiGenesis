@@ -315,7 +315,7 @@ void TestMglCoverage::catalogInvariants() {
 
 void TestMglCoverage::catalogCoversSchema() {
     // every property the MG-163 schema describes is a segment of some catalog identity, except the documented parts of compound
-    // constructs (KEY tonic/mode, METER denominator, LOCK/PATCH range end)
+    // constructs (KEY tonic/mode, METER denominator, LOCK/PATCH range end, TUNING cents)
     std::set<std::string> segments;
     for (const auto& e : mgl::constructCatalog()) {
         std::string p = e.json.substr(0, e.json.find('='));
@@ -327,7 +327,7 @@ void TestMglCoverage::catalogCoversSchema() {
             s = slash + 1;
         }
     }
-    const std::set<std::string> compoundParts = {"tonic", "mode", "denominator", "to"};
+    const std::set<std::string> compoundParts = {"tonic", "mode", "denominator", "to", "cents"};
     std::set<std::string> props;
     std::function<void(const Json&)> walk = [&](const Json& j) {
         if (j.isObject()) {
