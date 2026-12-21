@@ -21,3 +21,11 @@ target_link_libraries(sent_effort_audit_check PRIVATE mg_core)
 mg_apply_flags(sent_effort_audit_check)
 add_test(NAME backlog.r8_347.ac01 COMMAND mg_core_tests sent_effort_audit_check)
 set_tests_properties(backlog.r8_347.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "sent_effort_audit_check: OK" TIMEOUT 300)
+
+# MG-1330 (CAP-0044, AC-1): the batch route needs opt-in, consent and a passed cap check; the cache option is hashed.
+mg_test_program(mg_core_tests batch_route_check core_standalone/batch_route_check.cpp)
+target_link_libraries(batch_route_check PRIVATE mg_core)
+mg_apply_flags(batch_route_check)
+add_test(NAME backlog.cap_0044.ac01_cache_prompt_prefix_offer_batch_rout COMMAND mg_core_tests batch_route_check)
+set_tests_properties(backlog.cap_0044.ac01_cache_prompt_prefix_offer_batch_rout PROPERTIES
+                     PASS_REGULAR_EXPRESSION "batch_route_check: OK" TIMEOUT 300)

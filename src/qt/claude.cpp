@@ -101,14 +101,26 @@ QByteArray buildMessagesBody(const mg::ai::StructuredRequest& req, const QString
         messages.append(QJsonObject{{"role", QString::fromStdString(t.role)}, {"content", content}});
     }
     QJsonObject body{{"model", model}, {"max_tokens", req.maxTokens}, {"messages", messages}};
-    if (!req.system.empty()) body["system"] = QString::fromStdString(req.system);
+    // MG-1330: with cachePrefix the stable prefix (system, tools) carries an ephemeral cache breakpoint; without it the
+    // body keeps its earlier bytes.
+    const QJsonObject cacheMark{{"type", "ephemeral"}};
+    if (!req.system.empty()) {
+        if (req.cachePrefix)
+            body["system"] = QJsonArray{QJsonObject{{"type", "text"}, {"text", QString::fromStdString(req.system)}, {"cache_control", cacheMark}}};
+        else
+            body["system"] = QString::fromStdString(req.system);
+    }
     if (!req.tools.empty()) {
         QJsonArray tools;
-        for (const auto& t : req.tools)
-            tools.append(QJsonObject{{"name", QString::fromStdString(t.name)},
-                                     {"description", QString::fromStdString(t.description)},
-                                     {"input_schema", toQJson(t.inputSchema)},
-                                     {"strict", t.strict}});
+        for (std::size_t i = 0; i < req.tools.size(); ++i) {
+            const auto& t = req.tools[i];
+            QJsonObject o{{"name", QString::fromStdString(t.name)},
+                          {"description", QString::fromStdString(t.description)},
+                          {"input_schema", toQJson(t.inputSchema)},
+                          {"strict", t.strict}};
+            if (req.cachePrefix && i + 1 == req.tools.size()) o["cache_control"] = cacheMark;
+            tools.append(o);
+        }
         body["tools"] = tools;
     }
     QJsonObject outputConfig;

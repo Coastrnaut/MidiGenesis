@@ -102,6 +102,7 @@ std::string requestHash(const StructuredRequest& r) {
                  {"system", Json(r.system)}, {"turns", Json(turns)}};
     if (!r.reasoning.empty()) o["reasoning"] = Json(r.reasoning);  // MG-625: only when set, so earlier hashes stay
     if (r.grammar) o["grammar_sha256"] = Json(r.grammar->sha256);  // MG-1254: only when attached
+    if (r.cachePrefix) o["cache_prefix"] = Json(true);  // MG-1330: only when asked for
     return sha256Hex(Json(std::move(o)).dump());
 }
 
