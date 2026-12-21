@@ -17,6 +17,7 @@
 #include "midigenesis/analysis/metamorphic_relations.h"
 #include "midigenesis/analysis/planted_rates.h"
 #include "midigenesis/analysis/transform_suite.h"
+#include "midigenesis/evolution/campaign_guards.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/parser.h"
 
@@ -165,9 +166,15 @@ void labels(const fs::path& fixtures, const fs::path& transforms) {
             if (number <= 4 && last != l["transform"].asString()) errors(s.song, made->output, l, tag);
             last = l["transform"].asString();
         }
-        std::uint64_t seed = 6810000 + 100 * static_cast<std::uint64_t>(number);  // the seeds of the fault set (MG-681)
+        std::uint64_t seed = 6810000 + 100 * static_cast<std::uint64_t>(number);  // seeds and acceptance of the fault set (MG-681)
         for (const std::string& cls : faultClasses()) {
-            const auto made = plantFault(s.song, {s.id, cls, ++seed, {}});
+            FaultRequest request{s.id, cls, seed++, {}};
+            if (cls == "recurrence_over_ceiling")
+                request.accept = [](const Composition& in, const Composition& out) {
+                    const auto was = evo::exactRecurrence(in), is = evo::exactRecurrence(out);
+                    return was.known && is.known && is.value > was.value;
+                };
+            const auto made = plantFault(s.song, request);
             if (!made.ok()) continue;  // a named refusal; MG-681 counts them
             none(s.song, made->output, made->label, s.id + " " + cls);
             errors(s.song, made->output, made->label, s.id + " " + cls);
