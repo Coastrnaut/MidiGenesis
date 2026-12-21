@@ -48,7 +48,8 @@
 //            runs), the 800 USD ring credit gate, Claude mock runs on a mock key ring only (no key file). MG-1133: study
 //            mode --brief-file PATH --brief-sha256 HEX --brief-id ID --seed N (mg.fullsong.brief/1; exit 4 on a bad
 //            brief) chooses the song, its form and the window text; --tool-turns N (1..32, default 8) bounds every T
-//            attempt; with a brief, --check-draft yes gives both arms one shared sentence and T one more.
+//            attempt; with a brief, --check-draft yes gives both arms one shared sentence and T one more. MG-3817:
+//            --repair-turn-location yes|no (not given = no) lets the turn between two attempts name each issue's place.
 //   bench    MG-286: the real-model arms of the comparative benchmark (matched budgets) against one real provider.
 //   connect  MG-607: the studio's one-step Claude connect (model list, newest Opus, derived parameters, consent) with a
 //            test-scoped Credential Manager target that is deleted and verified absent, and the studio's local detect.
@@ -4681,6 +4682,7 @@ struct FullsongOptions {
     std::string issueTextPin;      // MG-1144 FR-004: --issue-text-sha256 (empty = not pinned)
     bool checkDraftMetric = true;  // MG-1144 FR-008: --check-draft-metric
     bool fsd = false;              // MG-1144 FR-010: study mode (plan_feedback or a new option given)
+    std::optional<bool> repairTurnLocation;  // MG-3817: --repair-turn-location (not given = off and not recorded)
 };
 const std::set<std::string>& fullsongMockScripts() {
     static const std::set<std::string> k = {"ok", "local_fail", "gen_f16", "gen_f16_fail_window", "window_ok", "window_repair", "window_tools", "window_loop",
@@ -4722,7 +4724,16 @@ std::optional<FullsongOptions> fullsongOptions(const Args& a, const std::string&
         }
         o.checkDraftMetric = m == "yes";
     }
-    o.fsd = o.variant == orch::WorkflowVariant::PlanFeedback || a.v.count("issue-text-sha256") || a.v.count("check-draft-metric");
+    if (a.v.count("repair-turn-location")) {
+        const QString m = a.get("repair-turn-location");
+        if (m != "yes" && m != "no") {
+            std::fprintf(stderr, "fullsong: --repair-turn-location must be yes or no\n");
+            return std::nullopt;
+        }
+        o.repairTurnLocation = m == "yes";
+    }
+    o.fsd = o.variant == orch::WorkflowVariant::PlanFeedback || a.v.count("issue-text-sha256") || a.v.count("check-draft-metric") ||
+            o.repairTurnLocation.has_value();
     const auto range = [&](const char* name, int def, int lo, int hi, int& into) {
         const auto v = strictRange(a, name, def, lo, hi);
         if (!v) return false;
@@ -4922,6 +4933,10 @@ Json fsdRecord(const FullsongOptions& fo, const orch::FullSongReport* rep) {
     Json f = issueTextRecord();
     f["issue_text_pinned"] = fo.issueTextPin.empty() ? Json() : Json(fo.issueTextPin);
     f["check_draft_metric"] = fo.checkDraftMetric ? "yes" : "no";
+    if (fo.repairTurnLocation) {  // MG-3817
+        f["repair_turn_location"] = *fo.repairTurnLocation ? "yes" : "no";
+        if (*fo.repairTurnLocation) f["repair_turn_text_sha256"] = orch::repairIssueTextSha256();
+    }
     Json c = Json::object();
     c["shared_check_sentence"] = kFullsongCheckShared;
     c["t_only_sentence"] = kFullsongCheckToolsOnly;
@@ -5033,6 +5048,21 @@ std::string fullsongSystemSuffix(const FullsongOptions& o) {
 
 // MG-1134 FR-001: the settings of one fullsong checkpoint, in the order they are compared. Canonical text only: no path,
 // no key, no prompt text. The mock script is left out: it describes the simulated provider, not the requests.
+// MG-3817: a repair turn with as many issues as the check keeps, each with a long message and the longest place, for the dry
+// run's worst case.
+std::string longestRepairTurn(const Composition& reference, const orch::StudyWindow& w) {
+    orch::NotePatch patch;
+    std::vector<orch::IngestIssue> issues;
+    for (std::size_t i = 0; i < orch::kMaxIngestIssues; ++i) {
+        patch.add.push_back({"unknown track", 60, reference.timeMap.barToTick(w.toBar - 1), 1, 90});
+        issues.push_back({"ingest.instrument_range", "/patch/add/" + std::to_string(i) + "/duration", std::string(120, 'm')});
+    }
+    Json draft = Json::object();
+    draft["patch"] = orch::notePatchToJson(patch);
+    const auto lines = orch::formatRepairIssueLines(reference, draft, issues, {w.section, w.track, w.fromBar, w.toBar});
+    return orch::windowRequestText(w, 1, std::vector<std::string>(issues.size(), issues.front().code), lines);
+}
+
 std::vector<std::pair<std::string, Json>> fullsongSettings(const Args& a, const FullsongOptions& fo, const std::optional<GenSettings>& gen) {
     const auto num = [](std::int64_t v) { return Json(std::to_string(v)); };
     const auto flag = [](bool v) { return Json(v ? "yes" : "no"); };
@@ -5076,6 +5106,10 @@ std::vector<std::pair<std::string, Json>> fullsongSettings(const Args& a, const 
     }
     // MG-3820: a run that sends issue text resumes only on a build with the same text
     if (fo.fsd || fo.richTools) v.push_back({"issue_text_in_use_sha256", Json(orch::issueTextWithPositionsSha256())});
+    if (fo.repairTurnLocation) {  // MG-3817: only a run that gives the option has these settings
+        v.push_back({"repair_turn_location", flag(*fo.repairTurnLocation)});
+        if (*fo.repairTurnLocation) v.push_back({"repair_turn_text_sha256", Json(orch::repairIssueTextSha256())});
+    }
     return v;
 }
 constexpr const char* kCheckpointSchema = "mg.fullsong_checkpoint/1";
@@ -5511,8 +5545,12 @@ int cmdFullSong(const Args& a) {
             for (const auto& w : all) {
                 if (sel == "first-window-per-track" && !(w.section == 0 && w.index == 0)) continue;
                 if (sel.startsWith("keys:") && !fo.keys.count(w.key)) continue;
-                const auto req = fullsongFirstRequest(refDry.value(), skeleton, w, fo, model, systemSuffix, gen, studyPtr);
-                const std::int64_t first = ai::estimateInputTokensUpperBound(req) + 400;  // the wire guard's margin
+                auto req = fullsongFirstRequest(refDry.value(), skeleton, w, fo, model, systemSuffix, gen, studyPtr);
+                std::int64_t first = ai::estimateInputTokensUpperBound(req) + 400;  // the wire guard's margin
+                if (fo.repairTurnLocation.value_or(false) && repairs > 0) {  // MG-3817: the longest repair turn is the longer request
+                    req.turns.front().text = longestRepairTurn(refDry.value(), w);
+                    first = std::max(first, ai::estimateInputTokensUpperBound(req) + 400);
+                }
                 const double worst = price ? dryCellUsd(first, requests, maxTokens, *price) : 0.0;
                 runWorst += worst;
                 Json c = Json::object();
@@ -5712,6 +5750,7 @@ int cmdFullSong(const Args& a) {
     static const mcp::ToolRegistry registry = mcp::inAppRegistry();
     const bool richTools = fo.richTools;
     o.maxRepairs = fo.repairs;
+    o.repairTurnLocation = fo.repairTurnLocation.value_or(false);
     o.critiqueRounds = fo.critique;
     if (study) o.request = study->request;  // MG-1133 FR-003: the workflow composes the brief's song
     if (variant == orch::WorkflowVariant::ToolUse || variant == orch::WorkflowVariant::PlanFeedback)
@@ -9480,7 +9519,7 @@ const std::set<std::string>* commandRow(const std::string& cmd) {
                       "cli-help", "cli-loop-program", "cli-loop-program-args", "cli-program", "cli-program-args", "cli-version", "critique", "effort",
                       "guard-families", "guard-families-sha256", "issue-text-sha256", "kill-ms", "kill-send", "loop-turn-budget", "max-tokens", "mock-fail-window", "mock-script", "no-think",
                       "pause-file", "repairs",
-                      "request-bytes", "rich-tools", "seed", "song-cap-usd", "target", "timeout", "tool-result-bytes", "tool-subset", "tool-turns",
+                      "repair-turn-location", "request-bytes", "rich-tools", "seed", "song-cap-usd", "target", "timeout", "tool-result-bytes", "tool-subset", "tool-turns",
                       "usage-file", "usage-start", "windows", "work", "workers"}},
         {"bench", {"a4", "arms", "checkpoint", "critique-budget", "effort", "keep-copy", "key-file", "max-tokens", "prompts", "repairs", "repo", "seeds",
                    "target", "timeout", "tool-iterations"}},

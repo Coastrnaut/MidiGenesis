@@ -154,6 +154,18 @@ std::vector<std::string> formatIssueLinesWithPositions(const Composition& song, 
 // the draft does not give is left out, never guessed, and a track name the song does not have is not repeated.
 std::string issuePosition(const Composition& song, const Json& draft, const IngestIssue& issue);
 std::string issueTextWithPositionsSha256();  // as issueTextFormatSha256(), for the lines with positions
+// MG-3817: the lines of the repair turn between two attempts of a window (only with FullSongOptions::repairTurnLocation): every
+// issue, sorted but not cut, each with a section, a track, a bar and a beat. Where the entry does not give all four, the
+// place of the window is added and named as the window's. An empty issue list means that the draft was not JSON.
+struct WindowPlace {
+    int section = 0;             // from 0
+    std::string track;           // as in the song
+    int fromBar = 1, toBar = 1;  // from 1, inclusive
+};
+std::vector<std::string> formatRepairIssueLines(const Composition& song, const Json& draft, const std::vector<IngestIssue>& issues, const WindowPlace& window);
+std::string repairIssueTextSha256();  // as issueTextFormatSha256(), for the lines of the repair turn
+// The number after `prefix` in an issue path ("/patch/add/3/pitch" with "/patch/add/" gives 3).
+std::optional<std::size_t> issueEntryNumber(const std::string& path, std::string_view prefix);
 std::string formatUnparsableDraftLine();
 std::string issueTextFormatSha256();
 

@@ -57,6 +57,7 @@ DraftCheck checkWindowDraft(const Composition& base, const IngestScope& scope, c
     c.lines = formatIssueLinesWithPositions(base, c.value, r.issues);
     c.issuesTotal = r.issues.size();
     for (const auto& i : r.issues) c.codes.push_back(i.code);
+    c.issues = r.issues;
     if (c.accepted) c.patch = r.patch;
     return c;
 }
@@ -208,7 +209,7 @@ IngestScope windowScope(const Composition& reference, const StudyWindow& w) {
     return IngestScope::bars(w.role, w.fromBar, last, {w.track});
 }
 
-std::string windowRequestText(const StudyWindow& w, int repair, const std::vector<std::string>& issues) {
+std::string windowRequestText(const StudyWindow& w, int repair, const std::vector<std::string>& issues, const std::vector<std::string>& issueLines) {
     Json j = Json::object();
     j["task"] = w.key;
     j["track"] = w.track;
@@ -222,6 +223,11 @@ std::string windowRequestText(const StudyWindow& w, int repair, const std::vecto
         Json is = Json::array();
         for (const auto& i : issues) is.push(Json(i));
         j["issues"] = is;
+        if (!issueLines.empty()) {
+            Json lines = Json::array();
+            for (const auto& line : issueLines) lines.push(Json(line));
+            j["issue_lines"] = lines;
+        }
     }
     return j.dump();
 }
@@ -523,7 +529,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                             // MG-611/MG-179: requests carry the song's tracks so a privacy layer withholds their names.
                             ai::SongScopedProvider scopedProvider(*provider, b.envelope.score);
                             SharedBudgetProvider guarded(scopedProvider, shared, options.inputTokenEstimate);
-                            std::vector<std::string> issues;
+                            std::vector<std::string> issues, issueLines;  // of the last rejected draft, for the repair turn
                             Json last;
                             // MG-1144 (FR-001, FR-002): exactly one validation call per received draft, the same in every arm;
                             // drafts and calls are counted together in this window's own record.
@@ -541,7 +547,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                                 if (attempt > 0) ++repairs;
                                 ai::StructuredRequest req;
                                 req.maxTokens = options.maxOutputTokens;
-                                req.turns = {{"user", windowRequestText(w, attempt, issues), {}, {}}};
+                                req.turns = {{"user", windowRequestText(w, attempt, issues, issueLines), {}, {}}};
                                 std::string text;
                                 std::optional<DraftCheck> checked;  // P+ checks its drafts inside the attempt
                                 WindowAttempt& att = record->attempts.emplace_back();
@@ -589,6 +595,8 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                                     text = lr.text;
                                 }
                                 const DraftCheck check = checked ? std::move(*checked) : checkDraft(text);
+                                if (options.repairTurnLocation)
+                                    issueLines = formatRepairIssueLines(b.envelope.score, check.value, check.issues, {w.section, w.track, w.fromBar, w.toBar});
                                 if (!check.parsed) {
                                     issues = check.codes;  // {"ingest.json"}, as before
                                     att.issues = issues;

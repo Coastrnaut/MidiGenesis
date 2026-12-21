@@ -68,8 +68,10 @@ Result<TaskGraph> studyPlan(const std::vector<StudyWindow>& windows);
 NotePatch windowPatch(const Composition& reference, const StudyWindow& w, int* clipped = nullptr);
 // From the window start to the last bar the window's (clipped) notes touch, never beyond the section.
 IngestScope windowScope(const Composition& reference, const StudyWindow& w);
-// The canonical request text of a window (user turn); `repair` > 0 adds the attempt and the issue codes.
-std::string windowRequestText(const StudyWindow& w, int repair = 0, const std::vector<std::string>& issues = {});
+// The canonical request text of a window (user turn); `repair` > 0 adds the attempt and the issue codes, and MG-3817 the lines
+// with the place of every issue when there are any.
+std::string windowRequestText(const StudyWindow& w, int repair = 0, const std::vector<std::string>& issues = {},
+                              const std::vector<std::string>& issueLines = {});
 
 using ProviderFactory = std::function<std::unique_ptr<ai::ModelProvider>()>;
 
@@ -81,6 +83,7 @@ struct DraftCheck {
     std::vector<std::string> lines;  // shared issue text (formatIssueLinesWithPositions / formatUnparsableDraftLine)
     std::size_t issuesTotal = 0;     // the full issue count before the cut
     std::vector<std::string> codes;  // issue codes in validator order (the repair turn's text)
+    std::vector<IngestIssue> issues;  // the issues in validator order, not cut; empty for a draft that is not JSON
     Json value;                      // the parsed draft (parsed only)
     NotePatch patch;                 // accepted only
 };
@@ -110,6 +113,8 @@ struct FullSongOptions {
     SharedBudgetLimits budget;      // shared by every worker and stage
     int workers = kDefaultParallelWorkers;
     int maxRepairs = 2;      // 0..kMaxWorkflowRepairs
+    // MG-3817: the repair turn between two attempts also names the place of every issue, in every arm. Off = codes only.
+    bool repairTurnLocation = false;
     int critiqueRounds = 1;  // 0..kMaxWorkflowCritiqueRounds (0 = no review stage)
     std::int64_t inputTokenEstimate = 2000;
     int maxOutputTokens = 4096;
