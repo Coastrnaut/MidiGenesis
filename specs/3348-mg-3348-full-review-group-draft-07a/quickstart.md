@@ -10,4 +10,6 @@ output still equals golden_screen.json.
 
 ## Results
 
-(filled in after the run)
+
+2026-12-21, slot 7, build/windows-msvc-ninja Release: all pass in one targeted run (32 tests, 0 failed apart from governance.interface_index before the index regeneration, see the last id). core.screen_alerts (2 alerts; 6 planted incomplete alerts refused with their codes; bad stage and non-report refused),
+cli.r6_studio_screen (--alerts block; default output still equals golden_screen.json), cli.screen_*, core.r6_screen, mcp.r6_screen.
