@@ -30,6 +30,8 @@ Autonomous run; reversible lead defaults.
   The instrument name is the DAW-facing label and is kept in the dictionary and the export report; track names stay.
 - Q: What if the channel plan has to move a lane off its dictionary channel (two roles on one channel that cannot share)?
   → A: The export is refused with the lanes named and nothing is written; it never silently changes the musician's map.
+- Q: Is an existing routing file ever rewritten by the export? → A: No. An existing file is only read; the export writes it
+  only when it does not exist, so the musician's edits are never lost.
 - Q: Studio window? → A: Out of scope for this id; the command line export and the core function are the surface.
 
 ## User Scenarios & Testing *(mandatory)*
