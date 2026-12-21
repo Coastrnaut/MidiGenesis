@@ -169924,14 +169924,14 @@
         "MG-411"
       ],
       "slug": "mg-2966-additions-mg-411-eng",
-      "spec_path": "specs/2966-mg-2966-additions-mg-411-eng",
+      "spec_path": "specs/2966-mg-2966-additions-mg-411",
       "scope": "Rule-8 additions to passed MG-411 from the full review (1 asks, sets r8_covered)",
       "acceptance": "AC-1: non-colour cues, lasso, keyboard cursor, overlap picker, gesture undo steps, zoom/fit, guides, GM drum lanes, keyboard strip; editing gestures, lasso, keyboard cursor, overlap picker, zoom/fit, guides, drum lanes and keyboard strip are outside MG-411 [r8_covered R-IDEA-6223]",
-      "state": "pending",
+      "state": "pass",
       "attempts": 1,
       "source_revision": "31fc527080e8fda6461f5ed9333d1cd9f3df0c73",
       "started_utc": null,
-      "updated_utc": "2026-12-21T19:29:33+00:00",
+      "updated_utc": "2026-12-21T19:30:27+00:00",
       "checks": [
         {
           "name": "configure",
@@ -169986,14 +169986,14 @@
         "MG-109"
       ],
       "slug": "mg-2967-additions-mg-109-eng",
-      "spec_path": "specs/2967-mg-2967-additions-mg-109-eng",
+      "spec_path": "specs/2967-mg-2967-additions-mg-109",
       "scope": "Rule-8 additions to passed MG-109 from the full review (1 asks, sets r8_covered)",
       "acceptance": "AC-1: section inspector preview-then-commit, track manager, harmony/motif lanes, energy curve; section inspector, track manager, harmony lane, motif lane, energy curve not covered by MG-109 [r8_covered R-IDEA-6229]",
-      "state": "pending",
+      "state": "pass",
       "attempts": 1,
       "source_revision": "31fc527080e8fda6461f5ed9333d1cd9f3df0c73",
       "started_utc": null,
-      "updated_utc": "2026-12-21T19:29:44+00:00",
+      "updated_utc": "2026-12-21T19:30:54+00:00",
       "checks": [
         {
           "name": "configure",
@@ -203706,7 +203706,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-21T19:29:44+00:00",
+  "updated_utc": "2026-12-21T19:31:06+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
