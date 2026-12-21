@@ -1,0 +1,100 @@
+# Feature Specification: Attempt ledger network claim and double-halt rule
+
+**Feature Branch**: `feat/g-privacy`
+
+**Created**: 2026-12-20
+
+**Status**: Draft
+
+**Input**: MG-1325 (CAP-0039, experiment runner (mg_evidence), operator, persist; R-IDEA-30421, R-IDEA-8032,
+R-IDEA-10966). AC-1 "back no network claim egress capture": network none is backed by a capture or labelled declared
+(fail: network none written with no capture or label); test `backlog.cap_0039.ac01_back_no_network_claim_egress_capture`.
+AC-2 "rerun provider halt same cell": attempt 1 kept, one rerun made, double halts reported (fail: second halt triggers
+third attempt); test `backlog.cap_0039.ac02_rerun_provider_halt_same_cell`. The research finding behind AC-1: a run's
+"network: none" and zero provider calls were declared, not observed.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - A "no network" claim says how it is known (Priority: P1)
+
+An operator records an attempt of a cell in the stage's attempt ledger and claims the attempt used no network. If the
+operator gives an egress capture of the attempt (counters of transport attempts, network objects and host lookups),
+and every counter is zero, the event records the claim as observed together with the capture's fingerprint. Without
+a capture, the event records the claim as declared. A capture that shows any egress refuses the claim. A ledger line
+that says only "none" (neither observed nor declared) is treated as a damaged ledger.
+
+**Why this priority**: a reader must never take a declared "no network" for a measured one.
+
+**Independent Test**: append events with and without a planted capture and read the ledger back.
+
+**Acceptance Scenarios**:
+
+1. **Given** a planted capture with all counters 0, **When** an attempt is appended with the no-network claim and the
+   capture, **Then** the event says `observed_none` and carries the capture's SHA-256.
+2. **Given** no capture, **When** the claim is made, **Then** the event says `declared_none` and carries no capture hash.
+3. **Given** a capture with 1 transport attempt, **When** the claim is made, **Then** the append is refused
+   (`evidence.attempt_ledger.egress_observed`), nothing is written.
+4. **Given** a ledger line whose network value is a bare "none", **When** the ledger is read, **Then** it is refused as
+   damaged.
+5. **Given** an append without the claim, **When** it is written, **Then** the line is byte-identical to the format
+   before this feature (no network field).
+
+---
+
+### User Story 2 - A provider halt gets exactly one rerun (Priority: P1)
+
+A cell halts on a provider spend refusal at attempt 1. The rerun is the same cell as attempt 2; attempt 1's events are
+kept. If attempt 2 halts too, the ledger reports the cell as a double halt and refuses any attempt 3 of that cell.
+
+**Independent Test**: append attempt 1 halt, attempt 2 halt, then try attempt 3; list the ledger.
+
+**Acceptance Scenarios**:
+
+1. **Given** attempt 1 spend_refusal, **When** attempt 2 started is appended, **Then** it is accepted and attempt 1's
+   line is unchanged.
+2. **Given** attempts 1 and 2 both spend_refusal, **When** any attempt 3 event is appended, **Then** it is refused
+   (`evidence.attempt_ledger.double_halt`) and nothing is written.
+3. **Given** that ledger, **When** it is listed, **Then** the result names the cell under double halts (JSON
+   `double_halts`, text line `double halt: <cell>`).
+4. **Given** attempt 1 spend_refusal and attempt 2 ok, **When** listed, **Then** no double halt is reported.
+
+### Edge Cases
+
+- A rate limit (429) is not a halt (it never switches keys); only `spend_refusal` counts.
+- A capture file that is not a JSON object with the three whole-number counters is refused as unusable
+  (`evidence.attempt_ledger.capture`).
+- The announced lane switch writes through the same rules (it appends attempts 1 and 2 only).
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: An append MAY carry a no-network claim; with a capture whose counters are all 0 it is recorded as
+  `observed_none` with the capture's SHA-256; without a capture as `declared_none`.
+- **FR-002**: A capture with any counter above 0 MUST refuse the append; a malformed capture MUST refuse it.
+- **FR-003**: The reader MUST refuse a line whose network value is anything other than `observed_none` or
+  `declared_none`, or an `observed_none` without a 64-character capture hash.
+- **FR-004**: Lines without the claim MUST keep the existing byte format.
+- **FR-005**: For a cell whose attempts 1 and 2 both have a `spend_refusal` event, any event of attempt 3 or higher MUST
+  be refused.
+- **FR-006**: The list MUST report every double-halted cell.
+- **FR-007**: Attempt 1's lines are never changed by a rerun (append-only, unchanged).
+
+### Key Entities
+
+- **Attempt event** (mg.evidence.attempt/1): gains optional `network` and `capture_sha256`.
+- **Egress capture**: a JSON object with whole-number `transport_attempts`, `network_objects`, `host_lookups`.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: `backlog.cap_0039.ac01_back_no_network_claim_egress_capture` passes: 5 scenarios of US1.
+- **SC-002**: `backlog.cap_0039.ac02_rerun_provider_halt_same_cell` passes: 4 scenarios of US2.
+- **SC-003**: The existing attempt-ledger and lane-switch tests stay green.
+
+## Assumptions
+
+- The capture is produced by whatever observes the run (for example the in-process counters E15 reads); this feature
+  records and checks it, it does not capture traffic itself.
+- Planted ledgers and captures only; no provider, CLI or network.
