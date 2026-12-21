@@ -150,6 +150,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `actionTextSize175` | control | View > Text size > 175 % | Global | Both | View menu > Text size > 175 % | 2 | MG-535 fixed studio text size |
 | `actionTextSize200` | control | View > Text size > 200 % | Global | Both | View menu > Text size > 200 % | 2 | MG-535 fixed studio text size |
 | `actionTextSize225` | control | View > Text size > 225 % | Global | Both | View menu > Text size > 225 % | 2 | MG-535 fixed studio text size |
+| `wizardDrumsFollowParts` | control | Composition wizard > Drums follow the other parts | Compose | Both | File > New song (wizard) > Drums follow the other parts | 1 | MG-3830: kicks land with the bass and closing fills fit the other parts; off by default |
 | `wizardPrompt` | control | Composition wizard > Prompt | Compose | Both | File > New song (wizard) > Prompt | 1 | MG-535: wraps, at least 3 lines at every text size |
 | `actionNextPanel` | action | View > Next panel (F6) | Global | Both | F6 from any workspace; View menu > Next panel | 1 | MG-528 region focus cycling |
 | `actionPreviousPanel` | action | View > Previous panel (Shift+F6) | Global | Both | Shift+F6 from any workspace; View menu > Previous panel | 1 | MG-528 region focus cycling |

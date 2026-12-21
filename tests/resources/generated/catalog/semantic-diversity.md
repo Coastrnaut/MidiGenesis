@@ -22,7 +22,7 @@ listening, perceptual or quality judgements (S063).
 
 ## Seed policies
 
-- open: 219; limited: 13; independent: 61 (of 293 enabled strategies)
+- open: 225; limited: 13; independent: 61 (of 299 enabled strategies)
 
 ### Declared exemptions
 
@@ -105,7 +105,7 @@ listening, perceptual or quality judgements (S063).
 
 ### Open strategies
 
-- Count 219; fewest classes 4; lowest mean distance 0.547; average mean distance 0.930.
+- Count 225; fewest classes 4; lowest mean distance 0.547; average mean distance 0.929.
 
 Least diverse open strategies (lowest mean pairwise seed distance):
 
@@ -174,11 +174,11 @@ Contexts: 1 = fixture D minor 4/4; 2 = E major 3/4; 3 = D minor 6/8; 4 = narrow 
 
 | context | valid | typed refusal | empty | strategies with any refusal |
 |---|---|---|---|---|
-| fixture D minor 4/4 | 2344 | 0 | 0 | 0 |
-| E major 3/4 | 2341 | 3 | 0 | 1 |
-| D minor 6/8 | 2344 | 0 | 0 | 0 |
-| narrow register | 1810 | 534 | 0 | 67 |
-| G major, no harmony | 2270 | 74 | 0 | 10 |
+| fixture D minor 4/4 | 2392 | 0 | 0 | 0 |
+| E major 3/4 | 2389 | 3 | 0 | 1 |
+| D minor 6/8 | 2392 | 0 | 0 | 0 |
+| narrow register | 1858 | 534 | 0 | 67 |
+| G major, no harmony | 2318 | 74 | 0 | 10 |
 
 Strategies that refuse or return nothing in some context (typed refusals are documented limits, not instability):
 
@@ -253,11 +253,11 @@ Strategies that refuse or return nothing in some context (typed refusals are doc
 | `ii_string_divisi` | 8/8/8/0/8 | 0/0/0/8/0 | 0/0/0/0/0 | narrow register: idiom.infeasible |
 | `seq_recurrence` | 8/8/8/2/8 | 0/0/0/6/0 | 0/0/0/0/0 | narrow register: seq_recurrence.register |
 
-Strategies valid in all 40 runs: 225 of 293.
+Strategies valid in all 40 runs: 231 of 299.
 
 ## Alias audit
 
-- Exact output fingerprints compared across strategies for every (context, seed) with valid output: 11109 outputs; aliases found: 0.
+- Exact output fingerprints compared across strategies for every (context, seed) with valid output: 11349 outputs; aliases found: 0.
 
 ## Instability
 

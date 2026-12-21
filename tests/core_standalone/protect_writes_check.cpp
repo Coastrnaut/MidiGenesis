@@ -48,7 +48,7 @@ int tools() {
     }
     const auto inApp = mcp::inAppRegistry();
     // Named apply tools store candidates only.
-    for (const char* n : {"arrangement.apply", "rhythm.apply", "harmony.apply", "melody.apply_motif", "generator.apply",
+    for (const char* n : {"arrangement.apply", "rhythm.apply", "harmony.apply", "melody.apply_motif", "melody.harmonize", "generator.apply",
                           "evolve.refine_keep", "evolve.search"}) {
         const mcp::ToolSpec* s = inApp.find(n);
         if (!s) continue;  // reported as not registered, never a failure

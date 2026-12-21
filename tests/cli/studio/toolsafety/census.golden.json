@@ -1,10 +1,10 @@
 {
  "counts": {
   "findings": 0,
-  "registry_tools": 109,
+  "registry_tools": 110,
   "roles": 20,
   "song_tools": 11,
-  "tools": 120
+  "tools": 121
  },
  "findings": [],
  "format": "mg.toolsafety.census",
@@ -2106,6 +2106,31 @@
    "bounded": true,
    "bounds": "schema",
    "capabilities": [
+    "candidate.write",
+    "score.read"
+   ],
+   "class": "candidate_write",
+   "closed": true,
+   "description_sha256": "03be33cc44bc36441be8af13b7fe7c1d8433047b4b148e05a3c0d19128ca43a4",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "melody.harmonize",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "4706961099ce846f6347c89593a113d7e21c2710dcddc9791bfba036d2fc9bb7",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
     "catalog.read"
    ],
    "class": "read_only",
@@ -2897,7 +2922,7 @@
    "name": "song.compose_draft",
    "required_ok": true,
    "roles": [],
-   "schema_sha256": "6b45b14e7258bf8a70421bfb2e19f131a2489392965548340f98e6c2985cc5b8",
+   "schema_sha256": "35c68b5c9f335126f48b1be2c15c212255d6c220bdb67385d8cb9e6a8367ad53",
    "source": "registry",
    "strict": false,
    "unbounded_numbers": 0,

@@ -1,5 +1,5 @@
 {
- "count": 293,
+ "count": 299,
  "entries": [
   {
    "category": "rhythm",
@@ -4671,6 +4671,48 @@
    "version": 1
   },
   {
+   "category": "technique",
+   "class": "other",
+   "enabled": true,
+   "id": "ii_brass_chorale",
+   "name": "Brass chorale",
+   "params": [],
+   "prefix": "ii",
+   "roles": [
+    "brass"
+   ],
+   "seed_policy": "open",
+   "surfaces": {
+    "generator": true,
+    "policy_action": false,
+    "policy_selector": false,
+    "profile": null
+   },
+   "sustained": false,
+   "version": 1
+  },
+  {
+   "category": "technique",
+   "class": "other",
+   "enabled": true,
+   "id": "ii_brass_section_hits",
+   "name": "Brass section hits",
+   "params": [],
+   "prefix": "ii",
+   "roles": [
+    "brass"
+   ],
+   "seed_policy": "open",
+   "surfaces": {
+    "generator": true,
+    "policy_action": false,
+    "policy_selector": false,
+    "profile": null
+   },
+   "sustained": false,
+   "version": 1
+  },
+  {
    "category": "idiom",
    "class": "selector",
    "enabled": true,
@@ -4723,6 +4765,27 @@
    "version": 1
   },
   {
+   "category": "technique",
+   "class": "other",
+   "enabled": true,
+   "id": "ii_picked_guitar",
+   "name": "Picked guitar",
+   "params": [],
+   "prefix": "ii",
+   "roles": [
+    "guitar"
+   ],
+   "seed_policy": "open",
+   "surfaces": {
+    "generator": true,
+    "policy_action": false,
+    "policy_selector": false,
+    "profile": null
+   },
+   "sustained": false,
+   "version": 1
+  },
+  {
    "category": "idiom",
    "class": "profile",
    "enabled": true,
@@ -4754,6 +4817,27 @@
    "version": 1
   },
   {
+   "category": "technique",
+   "class": "other",
+   "enabled": true,
+   "id": "ii_strummed_guitar",
+   "name": "Strummed guitar",
+   "params": [],
+   "prefix": "ii",
+   "roles": [
+    "guitar"
+   ],
+   "seed_policy": "open",
+   "surfaces": {
+    "generator": true,
+    "policy_action": false,
+    "policy_selector": false,
+    "profile": null
+   },
+   "sustained": false,
+   "version": 1
+  },
+  {
    "category": "idiom",
    "class": "profile",
    "enabled": true,
@@ -4780,6 +4864,48 @@
      ],
      "percussion_only": false
     }
+   },
+   "sustained": false,
+   "version": 1
+  },
+  {
+   "category": "technique",
+   "class": "other",
+   "enabled": true,
+   "id": "ii_wind_runs",
+   "name": "Wind runs",
+   "params": [],
+   "prefix": "ii",
+   "roles": [
+    "winds"
+   ],
+   "seed_policy": "open",
+   "surfaces": {
+    "generator": true,
+    "policy_action": false,
+    "policy_selector": false,
+    "profile": null
+   },
+   "sustained": false,
+   "version": 1
+  },
+  {
+   "category": "technique",
+   "class": "other",
+   "enabled": true,
+   "id": "ii_wind_thirds",
+   "name": "Winds in thirds and sixths",
+   "params": [],
+   "prefix": "ii",
+   "roles": [
+    "winds"
+   ],
+   "seed_policy": "open",
+   "surfaces": {
+    "generator": true,
+    "policy_action": false,
+    "policy_selector": false,
+    "profile": null
    },
    "sustained": false,
    "version": 1

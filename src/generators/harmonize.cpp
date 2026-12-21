@@ -6,6 +6,7 @@
 #include <limits>
 #include <set>
 
+#include "midigenesis/core/region_locks.h"
 #include "midigenesis/theory/theory.h"
 
 namespace mg::gen {
@@ -267,6 +268,75 @@ std::vector<Note> chordTrackNotes(const std::vector<ChordEvent>& chords, int low
 }
 
 // ---------------- MG-1535 accompaniment for a played part ----------------
+// MG-3827: moved unchanged from the command `harmonize` (MG-1469).
+Status harmonizeSong(Composition& song, std::size_t melodyTrack, const HarmonizeSongOptions& options, HarmonizeSongReport* report) {
+    HarmonizeSongReport local;
+    HarmonizeSongReport& rep = report ? *report : local;
+    rep = {};
+    if (melodyTrack >= song.tracks.size()) return Error{"harmonize.unknown_track", "the song has no such track"};
+    const Track& mel = song.tracks[melodyTrack];
+    if (mel.role == TrackRole::Drums || mel.role == TrackRole::Percussion || mel.channel == 9)
+        return Error{"harmonize.drum_melody", "track '" + mel.name + "' is a drum track, not a melody"};
+    if (mel.notes.empty()) return Error{"harmonize.empty", "track '" + mel.name + "' has no notes"};
+    const std::string& name = options.name;
+    if (std::any_of(song.tracks.begin(), song.tracks.end(), [&](const Track& t) { return t.name == name; }))
+        return Error{"harmonize.name_taken", "a track named '" + name + "' already exists"};
+    int channel = -1;
+    std::set<int> used;
+    for (const auto& x : song.tracks) used.insert(x.channel);
+    for (int ch = 0; ch < 16 && channel < 0; ++ch)
+        if (ch != 9 && !used.count(ch)) channel = ch;
+    if (channel < 0) return Error{"harmonize.no_channel", "every melodic MIDI channel is taken; remove or merge a track first"};
+
+    HarmonizeOptions o;
+    o.grammar = options.grammar;
+    o.splitBars = options.splitBars;
+    o.strongTolerance = std::max<Tick>(1, song.timeMap.ppq() / 8);  // a 32nd note: played timing still counts
+    rep.strongTolerance = o.strongTolerance;
+    rep.keyAssumed = !song.keyDeclared;
+    // Only the melody's own bars, from its first bar to its last; every other chord stays.
+    const auto [firstBar, lastBar] = melodyBarRange(mel.notes, song.timeMap, o.strongTolerance);
+    rep.firstBar = firstBar;
+    rep.lastBar = lastBar;
+    auto chords = harmonizeMelody(mel.notes, song.timeMap, song.key, firstBar, lastBar - firstBar + 1, o, &rep.chords);
+    if (!chords) return chords.error();
+
+    // Protected: locked chords, locked sections and region locks that cover chords keep what they have.
+    std::vector<std::pair<Tick, Tick>> prot;
+    for (const auto& c : song.chords)
+        if (c.locked) prot.push_back({c.start, c.start + std::max<Tick>(c.duration, 1)});
+    for (const auto& l : lockedSectionRegions(song)) prot.push_back({l.start, l.end});
+    if (auto locks = regionLocksOf(song))
+        for (const auto& l : locks.value())
+            if (l.kinds & kRegionChords) prot.push_back({l.start, l.end});
+    rep.protectedSpans = prot.size();
+    const Tick a = song.timeMap.barToTick(firstBar), b = song.timeMap.barToTick(lastBar + 1);
+    auto merged = mergeHarmonizedChords(song.chords, chords.value(), a, b, prot);
+    rep.replaced = merged.replaced;
+
+    for (std::size_t i = 0; i < song.tracks.size(); ++i) {
+        const Track& x = song.tracks[i];
+        const bool playsChords = x.role == TrackRole::Chords || x.role == TrackRole::Pad || x.role == TrackRole::Piano ||
+                                 x.role == TrackRole::Strings || x.role == TrackRole::Guitar;
+        if (playsChords && x.name != mel.name &&
+            std::any_of(x.notes.begin(), x.notes.end(), [&](const Note& n) { return n.start >= a && n.start < b; }))
+            rep.oldPlayers.push_back(i);
+    }
+
+    Track t;
+    t.name = name;
+    t.role = TrackRole::Chords;
+    t.channel = channel;
+    t.program = 0;
+    t.engine = "harmonize";
+    t.notes = chordTrackNotes(merged.added, o.low, o.high);
+    t.id = song.allocateId();
+    for (auto& n : t.notes) n.id = song.allocateId();
+    song.chords = std::move(merged.chords);
+    song.tracks.push_back(std::move(t));
+    return Unit{};
+}
+
 Result<Composition> accompanyPlayedPart(const Composition& played, StableId track, const AccompanyOptions& options, AccompanyReport* report) {
     using R = Result<Composition>;
     const Track* part = nullptr;

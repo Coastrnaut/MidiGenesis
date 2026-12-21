@@ -129,7 +129,7 @@ Splitter (vertical): TimelineWidget, QWidget.
 | Id | Found | Modal | Entry points | Source files | Controls |
 |---|---|---|---|---|---:|
 | `dialog:CliSendPreviewDialog` | source-scan | yes | function:CliRouteVerbTransport::runPreview | src/gui/cli_verb_transport.cpp | 0 |
-| `dialog:CompositionWizard` | live | yes | action:actionCompose | src/gui/mainwindow.cpp | 14 |
+| `dialog:CompositionWizard` | live | yes | action:actionCompose | src/gui/mainwindow.cpp | 15 |
 | `dialog:ConsentDialog` | source-scan | yes | dock:dockProviderStudio, function:ComposerSessionService::grantProvider, function:MainWindow::build, function:MainWindow::ensureConsent, function:StudioAiConnection::route, function:StudioShell::StudioShell, function:requestConsent | src/gui/ai_connection.cpp, src/gui/composer_session.cpp, src/gui/consentdialog.cpp, src/gui/mainwindow.cpp, src/gui/provider_studio.cpp, src/gui/studio_shell.cpp | 0 |
 | `dialog:ExportAssistantDialog` | live | no | action:actionExportAssistant |  | 14 |
 | `dialog:ExtensionsDialog` | live | no | action:actionExtensions |  | 5 |
@@ -571,6 +571,7 @@ Menu mnemonics: File (Alt+F), Edit (Alt+E), Generate (Alt+G), Tools (Alt+T), Tra
 | `control:CompositionWizard/QListWidget:Instruments` | QListWidget |  | Instruments | no | no |
 | `control:CompositionWizard/planWithLocalLlm` | QCheckBox | Plan with local LLM | Plan with local LLM | yes | no |
 | `control:CompositionWizard/QPushButton:Apply prompt` | QPushButton | Apply prompt | Apply prompt to fields | no | no |
+| `control:CompositionWizard/wizardDrumsFollowParts` | QCheckBox | Drums follow the other parts | Drums follow the other parts | yes | no |
 | `control:CompositionWizard/QPushButton:OK` | QPushButton | OK |  | no | no |
 | `control:CompositionWizard/QPushButton:Cancel` | QPushButton | Cancel |  | no | no |
 

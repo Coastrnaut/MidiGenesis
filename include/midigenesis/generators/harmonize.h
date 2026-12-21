@@ -60,6 +60,27 @@ struct HarmonizeMerge {
 HarmonizeMerge mergeHarmonizedChords(const std::vector<ChordEvent>& existing, const std::vector<ChordEvent>& generated, Tick a, Tick b,
                                      std::vector<std::pair<Tick, Tick>> protectedSpans);
 
+// MG-3827: the whole step of `midigenesis harmonize`, shared by the command and by the tool melody.harmonize: checks the
+// melody (tracks[melody]), harmonizes its own bars in the song's starting key, keeps protected chords, and adds the chord
+// track (role Chords, program 0, first free channel that is not the drum channel, engine "harmonize"). The song is changed
+// only when the call succeeds. The caller checks locks before it stores the song. Refusals, in this order:
+// harmonize.drum_melody, harmonize.empty, harmonize.name_taken, harmonize.no_channel, then harmonizeMelody's.
+struct HarmonizeSongOptions {
+    std::string grammar = "pop";
+    bool splitBars = true;
+    std::string name = "Harmony";  // of the chord track
+};
+struct HarmonizeSongReport {
+    HarmonizeReport chords;
+    int firstBar = 0, lastBar = -1;     // 0-based, inclusive
+    Tick strongTolerance = 0;           // a 32nd note
+    bool keyAssumed = false;            // the song declares no key; set before the chords are chosen, also when that is refused
+    int replaced = 0;                   // existing chords replaced
+    std::size_t protectedSpans = 0;
+    std::vector<std::size_t> oldPlayers;  // tracks that still play the chords from before in these bars
+};
+Status harmonizeSong(Composition& song, std::size_t melody, const HarmonizeSongOptions& options = {}, HarmonizeSongReport* report = nullptr);
+
 // MG-1535 (contract: specs/1535-mg-1535-generation-engines-musician-create-part-1-of-2/contracts/accompany.md): an
 // accompaniment for a played part. The result copies the played song's time map (ticks per quarter, every tempo and
 // meter change), key, key changes and the key/tempo declared flags, so every bar starts at the same time as in the

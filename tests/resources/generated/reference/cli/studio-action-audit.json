@@ -2468,6 +2468,12 @@
     {
       "coverage": "mcp",
       "matched": "melody.*",
+      "tool": "melody.harmonize",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "melody.*",
       "tool": "melody.motif",
       "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
     },
@@ -2711,7 +2717,7 @@
         "studio": 20
       },
       "mcp": {
-        "mcp": 78,
+        "mcp": 79,
         "planned": 3,
         "studio": 20
       }
@@ -2719,7 +2725,7 @@
     "experiments": 18,
     "ia": 149,
     "legacy": 124,
-    "mcp": 101,
+    "mcp": 102,
     "unmapped": 0,
     "violations": 0
   }

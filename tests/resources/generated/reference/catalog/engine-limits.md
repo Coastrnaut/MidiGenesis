@@ -37,14 +37,14 @@ Each chain starts with a conventional engine of the role measured at one bar and
 
 ## Summary
 
-- minimum 1 bar(s): 176 engines
+- minimum 1 bar(s): 182 engines
 - minimum 2 bar(s): 81 engines
 - minimum 3 bar(s): 2 engines
 - minimum 4 bar(s): 20 engines
 - minimum 5 bar(s): 7 engines
 - minimum 6 bar(s): 2 engines
 - minimum 8 bar(s): 5 engines
-- minimum register span above 12 semitones: 72 engines
+- minimum register span above 12 semitones: 74 engines
 
 ## Engines
 
@@ -343,5 +343,11 @@ Each chain starts with a conventional engine of the role measured at one bar and
 | `tr_register_sweep` | lead | 2 | 12 / 31 | bars: `transition.infeasible`; register: `transition.infeasible` |
 | `tr_energy_ramp` | lead | 2 | 12 / 31 | bars: `transition.infeasible`; register: `transition.infeasible` |
 | `seq_recurrence` | lead | 1 | 12 / 31 | register: `seq_recurrence.register` |
+| `ii_brass_chorale` | brass | 1 | 12 / 31 | register: `idiom.infeasible` |
+| `ii_brass_section_hits` | brass | 1 | 12 / 31 | register: `idiom.infeasible` |
+| `ii_picked_guitar` | guitar | 1 | 22 / 31 | register: `idiom.infeasible` |
+| `ii_strummed_guitar` | guitar | 1 | 22 / 31 | register: `idiom.infeasible` |
+| `ii_wind_runs` | winds | 1 | 12 / 31 | register: `idiom.infeasible` |
+| `ii_wind_thirds` | winds | 1 | 12 / 31 | register: `idiom.infeasible` |
 
-Total: 293 engines.
+Total: 299 engines.

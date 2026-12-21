@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "midigenesis/generators/generators.h"
+#include "midigenesis/generators/harmonize.h"
 #include "midigenesis/generators/melody_search.h"
 #include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/mcp/tool_registry.h"
@@ -514,6 +515,79 @@ ToolOutcome applyMotif(const Json& a, ToolContext& ctx) {
     return ok(std::move(r));
 }
 
+// MG-3827 (contract: specs/3827-mg-3827-harmonize-tool/contracts/melody-harmonize.md): the step of `midigenesis harmonize`
+// on a copy of the open song (or of one of its candidates), kept as a candidate. The project itself never changes.
+ToolOutcome harmonizeTool(const Json& a, ToolContext& ctx) {
+    auto target = resolveTarget(a, ctx);
+    if (!target.ok()) return fail(target.error());
+    const mgl::Project& start = *target.value().project;
+    if (a["base_revision"].asString() != target.value().revision)
+        return fail("mcp.workspace.transaction_refused", "mgl.tx.stale_revision: base_revision is not the current revision; reload and retry", "/base_revision");
+    const ai::SentTrackNames shown(start.score);  // MG-3551: names that came from a file are plain lines in the answer
+    const auto melody = resolveLaneRef(start.score, shown.songName(a["melody"].asString()));
+    if (!melody.ok()) return fail(melody.error().code, melody.error().message, "/melody");
+    gen::HarmonizeSongOptions options;
+    options.grammar = a["grammar"].asString("pop");
+    options.splitBars = a["split"].asBool(true);
+    options.name = a["name"].asString("Harmony");
+    mgl::Project result = start;
+    gen::HarmonizeSongReport rep;
+    if (const auto st = gen::harmonizeSong(result.score, melody.value(), options, &rep); !st.ok()) {
+        const std::string& code = st.error().code;
+        if (code == "harmonize.drum_melody" || code == "harmonize.empty")
+            return fail(code, "track '" + shown.at(melody.value()) + (code == "harmonize.empty" ? "' has no notes" : "' is a drum track, not a melody"), "/melody");
+        return fail(code, clip(st.error().message), code == "harmonize.name_taken" ? "/name" : "");
+    }
+    if (const auto st = orch::checkLocksBeforeSaving(start.score, result.score); !st.ok())
+        return fail("mcp.workspace.transaction_refused", st.error().code + ": " + clip(st.error().message));
+    if (ctx.expired()) return fail("mcp.tool.timeout", "the call took too long; nothing was stored");
+
+    std::string note = "a proposal: the song changes only when the person accepts it. The chord track is in the notes, not in the "
+                       "written plan; a song written again from the plan text does not have it.";
+    if (rep.keyAssumed) {
+        static const char* const kNames[12] = {"C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"};
+        note += std::string(" The song declares no key; ") + kNames[((start.score.key.tonic % 12) + 12) % 12] + " " + start.score.key.scale + " was assumed.";
+    }
+    if (rep.chords.strongNotes == 0) note += " No melody note falls on a strong beat, so no share of chord tones was measured.";
+    JsonArray players;
+    for (std::size_t i = 0; i < rep.oldPlayers.size() && i < 64; ++i) players.push_back(Json(clip(shown.at(rep.oldPlayers[i]))));
+    JsonArray progression;
+    for (std::size_t i = 0; i < rep.chords.romans.size() && i < 512; ++i) progression.push_back(Json(rep.chords.romans[i]));
+    const std::string trackName = ai::SentTrackNames(result.score).at(result.score.tracks.size() - 1);
+    const auto whole = [](auto n) { return Json(static_cast<std::int64_t>(n)); };
+
+    auto stored = ctx.workspace->storeCandidate(a["session_id"].asString(), a["project_id"].asString(), std::move(result),
+                                                a["candidate_id"].asString(""), "melody.harmonize", a.dump());
+    if (!stored.ok()) return fail(stored.error());
+    const Candidate& c = *stored.value();
+    Json r = Json::object();
+    r["candidate_id"] = Json(c.id);
+    r["project_id"] = Json(c.projectId);
+    r["base_revision"] = Json(c.baseRevision);
+    r["revision"] = Json(c.revision);
+    r["track"] = Json(trackName);
+    Json bars = Json::object();
+    bars["first"] = whole(rep.firstBar + 1);
+    bars["last"] = whole(rep.lastBar + 1);
+    r["bars"] = std::move(bars);
+    r["progression"] = Json(std::move(progression));
+    r["progression_total"] = whole(rep.chords.romans.size());
+    r["strong_notes"] = whole(rep.chords.strongNotes);
+    r["strong_chord_tones"] = whole(rep.chords.strongChordTones);
+    r["distinct_chords"] = whole(rep.chords.distinctChords);
+    r["chords_replaced"] = whole(rep.replaced);
+    r["protected_spans"] = whole(rep.protectedSpans);
+    r["notes_added"] = whole(c.diff.notesAdded.size());
+    r["old_players"] = Json(std::move(players));
+    r["note"] = Json(note);
+    Json prov = Json::object();
+    prov["tool"] = Json("melody.harmonize");
+    prov["tool_version"] = Json(kToolVersion);
+    prov["grammar"] = Json(options.grammar);
+    r["provenance"] = std::move(prov);
+    return ok(std::move(r));
+}
+
 // ---------------- schemas ----------------
 
 Json melodyInput(std::initializer_list<std::pair<const char*, Json>> extra, std::initializer_list<const char*> required, bool withBars = true,
@@ -656,6 +730,25 @@ void registerMelodyTools(ToolRegistry& r) {
               "notes_added":{"type":"integer","minimum":0},"notes_removed":{"type":"integer","minimum":0},"notes_modified":{"type":"integer","minimum":0},
               "provenance":{"type":"object"},"theme_clone":{"type":"string"},"note":{"type":"string"}}})"),
             {"candidate.write", "score.read"}, SideEffect::CandidateWrite, applyMotif);
+    addTool(r, "melody.harmonize", "Propose chords under a melody",
+            "Writes a chord track under a melody track, the same chords and notes as the command midigenesis harmonize, and keeps the "
+            "result as a temporary candidate: the song's chords in the melody's bars become the new ones and every other track stays. "
+            "Locked chords, sections and regions keep theirs, the base revision must match, and neither the project nor any file is changed.",
+            objectSchema({{"session_id", parse(kSessionIdSchema)}, {"project_id", parse(kProjectIdSchema)}, {"candidate_id", parse(kCandidateIdSchema)},
+                          {"base_revision", parse(kRevisionSchema)}, {"melody", laneRefSchema("the melody track")},
+                          {"grammar", enumSchema({"pop", "classical", "jazz", "trance", "ambient", "modal"}, "style of the chord steps (default pop)")},
+                          {"split", parse(R"J({"type":"boolean","description":"allow two chords in a bar when one does not fit (default true)"})J")},
+                          {"name", stringSchema(1, 64, "name of the new chord track (default Harmony); must be free")}},
+                         {"session_id", "project_id", "base_revision", "melody"}),
+            parse(R"({"type":"object","required":["candidate_id","project_id","base_revision","revision","track","bars","progression","progression_total",
+              "strong_notes","strong_chord_tones","distinct_chords","chords_replaced","protected_spans","notes_added","old_players","note","provenance"],"properties":{
+              "candidate_id":{"type":"string","pattern":"^c_[0-9a-f]{32}$"},"project_id":{"type":"string"},"base_revision":{"type":"string"},"revision":{"type":"string"},
+              "track":{"type":"string"},"bars":{"type":"object","required":["first","last"],"properties":{"first":{"type":"integer","minimum":1},"last":{"type":"integer","minimum":1}}},
+              "progression":{"type":"array","maxItems":512,"items":{"type":"string"}},"progression_total":{"type":"integer","minimum":0},
+              "strong_notes":{"type":"integer","minimum":0},"strong_chord_tones":{"type":"integer","minimum":0},"distinct_chords":{"type":"integer","minimum":0},
+              "chords_replaced":{"type":"integer","minimum":0},"protected_spans":{"type":"integer","minimum":0},"notes_added":{"type":"integer","minimum":0},
+              "old_players":{"type":"array","maxItems":64,"items":{"type":"string"}},"note":{"type":"string"},"provenance":{"type":"object"}}})"),
+            {"candidate.write", "score.read"}, SideEffect::CandidateWrite, harmonizeTool);
 }
 
 }  // namespace mg::mcp

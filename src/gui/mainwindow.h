@@ -299,7 +299,7 @@ public:
     int composeAsync(const gen::ComposeRequest& req);
     // Plans with the approved local LLM endpoint (fallback: offline planner) and composes; returns -1 and touches
     // no network when the Model manager has no approved loopback endpoint. The plan provenance is recorded.
-    int composeWithLocalLlm(const QString& prompt, std::uint64_t seed, const QString& title = QString());
+    int composeWithLocalLlm(const QString& prompt, std::uint64_t seed, const QString& title = QString(), bool drumsFollowParts = false);
     void configureWizard(CompositionWizard& w) const;
     // MG-172: plans with the provider selected in the Models panel and composes. A provider that requires consent
     // (Claude) asks the consent prompter first (MG-171 dialog by default) unless a grant exists; without Allow, or
@@ -307,7 +307,10 @@ public:
     using ConsentPrompter = std::function<qt::ConsentScope(const qt::ConsentRequest&)>;
     void setConsentPrompter(ConsentPrompter p) { consentPrompter_ = std::move(p); }
     qt::ConsentStore& consentStore() { return *consent_; }
-    int composeWithProvider(const QString& prompt, std::uint64_t seed, const QString& title = QString());
+    int composeWithProvider(const QString& prompt, std::uint64_t seed, const QString& title = QString(), bool drumsFollowParts = false);
+    // MG-3830: what Generate > Compose... does with an accepted dialog: offline, local model or cloud model, each with
+    // the dialog's drums switch (applied to the song after planning; nothing sent to a model changes).
+    int composeFromWizard(const CompositionWizard& w);
     // MG-3575: Ctrl+R makes a proposal on a copy for the exact selection; the song changes only on accept.
     Status regenerateSelection(std::uint64_t seed);
     // MG-3575: the pending selection proposal (Ctrl+R or an extension). Accept writes it as one step through the song's
