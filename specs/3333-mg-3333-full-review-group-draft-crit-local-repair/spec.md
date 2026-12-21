@@ -10,6 +10,16 @@
 one text (CX016-0002, CX016-0005, codex-wave-027:9/child): "finding resolved only when target bar events changed as
 requested".
 
+## Clarifications
+
+### Session 2026-12-21
+
+Answered by the agent with the recommended option under the owner's standing rule for routine, reversible choices.
+
+- Q: Does a change in only the plan or a control (no note) in the cited bars count? → A: No; only note events count, as the ask says "events changed" and the critique metrics read notes.
+- Q: When one citation is cited by several kept rounds, which round decides? → A: The first kept round in record order that resolves it; if none does, the first round's reason is listed (one entry per citation, as today).
+- Q: Does the not-resolved list change the "no longer flagged" wording? → A: Resolved entries keep "no longer flagged at this version"; not-resolved entries read "no longer flagged at this version, not counted as resolved: <reason>".
+
 ## Scope of this feature
 
 Before this feature the reviewer dashboard (MG-480) lists every finding that a kept critique round (MG-374) cited and that
@@ -48,6 +58,7 @@ compare".
 - A note moved out of the bars counts as a change in the bars (its old onset was inside); a note moved into the bars counts too (its new onset is inside).
 - Two kept rounds of one loop: the second round is compared with the first round's version, not with the loop's base, so a change made by the first round is not credited to the second.
 - A round that changed the plan only (no note changed): not resolved, reason "the round changed no note in bars ...".
+- One citation cited by several kept rounds: one entry; the first round that resolves it decides, else the first round's reason is listed.
 - A finding still measured: it stays an unresolved finding as before (targeted by the round); this feature changes only the "no longer flagged" list.
 
 ## Requirements *(mandatory)*
