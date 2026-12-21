@@ -16030,8 +16030,19 @@ Output schema (`result`):
       "description": "with --plan-prompt: the prompt version of the plan request",
       "type": "integer"
     },
+    "prerequisites": {
+      "description": "with --dry-run when a plan request would be sent (also in the error result of a consent or budget refusal): brief, provider, consent and budget, each name, status (ok, refused, not_checked) and detail",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
     "provider": {
       "description": "class, name, is_mock (absent offline)",
+      "type": "object"
+    },
+    "refused_plan": {
+      "description": "after a plan refused after its one repair turn (error result; also with --fallback offline): attempt, text_sha256, lines, located (code, where, message), reasons, repair_turns_used, repair_limit",
       "type": "object"
     },
     "resumed": {
@@ -16154,6 +16165,10 @@ Output schema (`result`):
       "type": "string"
     },
     "plan": {
+      "type": "object"
+    },
+    "refused_plan": {
+      "description": "when the flow's plan was refused after its repair turn: attempt, text_sha256, lines, located (code, where, message), reasons, repair_turns_used, repair_limit",
       "type": "object"
     },
     "revision": {
