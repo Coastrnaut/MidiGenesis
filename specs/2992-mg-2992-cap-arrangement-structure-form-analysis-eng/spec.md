@@ -8,6 +8,17 @@
 
 **Input**: Ledger MG-2992: "New capability arrangement-structure: form-analysis. Each section shows plan label and note-derived boundary or unknown; planted run where it does not (test must reject)." The ledger states this sentence three times (AC-1, AC-2 and AC-3, from three source rows); it is one requirement here and covers all three.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Decided with documented defaults under the standing rule for autonomous work.
+
+- Q: What does a section show when the change in the notes is 2 or more bars away from its start? â†’ A: "unknown"; the change itself is listed among the changes that no section names (FR-004, FR-006).
+- Q: What is the boundary of the first section, before which there is nothing to compare? â†’ A: The first bar in which a note sounds, when it is at most 1 bar from the planned start; otherwise "unknown" (Edge Cases).
+- Q: Can a song without a stored plan be reported? â†’ A: Yes. The label is the name the song keeps for the section, and the report says whether the names came from a plan (Assumptions).
+- Q: Does a muted part count for the changes? â†’ A: No. Muted parts do not sound, so they are left out (FR-003).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See whether the music really changes where a section starts (Priority: P1)
@@ -44,13 +55,13 @@ as a change that no section names.
 
 - **FR-001** (AC-1, AC-2, AC-3): Every section of the song MUST be listed once, in order, with its plan label, its planned first bar and its length in bars.
 - **FR-002** (AC-1, AC-2, AC-3): Every section MUST show a boundary that is either a bar found from the notes alone, with its distance in bars from the planned start, or the word "unknown" with a reason.
-- **FR-003**: The boundary MUST be worked out without the labels, the plan, the markers or the metadata: changing only the labels MUST leave the list of changes found in the notes the same.
+- **FR-003**: The boundary MUST be worked out without the labels, the plan, the markers or the metadata, and from the parts that are not muted: changing only the labels MUST leave the list of changes found in the notes the same.
 - **FR-004**: A change in the notes MUST count for a section only when it is at most 1 bar from the planned start, and for at most one section.
 - **FR-005**: The reasons for "unknown" MUST be: no notes in the song, or no change in the notes near the planned start.
 - **FR-006**: Changes in the notes that no section names MUST be listed, so a missing section label is visible too.
 - **FR-007** (oracle of AC-1, AC-2, AC-3): A report MUST be checkable against the song: a missing section, a missing or wrong label, a boundary that the notes do not have, and an empty boundary that is not "unknown" are rejected with the section named. The command checks its own report this way before it prints it.
 - **FR-008**: The outcome MUST be "all_found", "some_unknown" or "no_sections".
-- **FR-009**: The report MUST be available as the studio command `studio song sections`, read-only: it writes nothing and sends nothing. It states that it finds changes in the notes and is not a judgement of the form.
+- **FR-009**: The report MUST be available as the studio command `studio song sections`, read-only: it writes nothing and sends nothing. It states that it finds changes in the notes and is not a judgement of the form, and whether the labels came from a plan.
 
 ### Key Entities
 
