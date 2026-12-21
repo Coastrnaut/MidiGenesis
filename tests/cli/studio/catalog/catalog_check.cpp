@@ -999,6 +999,9 @@ int modeSufficiency(const std::string& ws, const std::string& core, const std::s
     };
     std::vector<std::size_t> lane0, rest;
     for (std::size_t i = 0; i < jobs.size(); ++i) (jobs[i].lane0 ? lane0 : rest).push_back(i);
+    // The requests with default parameters run whole commands and are the longest children: they start first, so that no
+    // worker is left alone with one at the end. The order changes nothing else; results are judged in catalog order.
+    std::stable_partition(rest.begin(), rest.end(), [&](std::size_t i) { return jobs[i].kind == Kind::Ablation; });
     std::atomic<std::size_t> next{0};
     auto timeJob = [&](Job& j) {
         const auto t0 = std::chrono::steady_clock::now();

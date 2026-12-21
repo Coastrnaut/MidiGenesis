@@ -28,5 +28,11 @@ Neither target was met in any of these gates.
 |---|---|---|---|---|---|---|
 | 1, 2026-12-21 10:50 EST | before (42f462578f) | 141.1 | 143.1 | 138.1 | 133.2 | 166.3 |
 | 2, 2026-12-21 12:26 EST | after (a3761ced8a) | 18.5 | 17.6 | 41.1 | 48.1 | 102.4 |
+| 3, 2026-12-21 13:06 EST | after, with the four new bench tests | 60.8 | 61.7 | 97.5 | 63.9 | 175.6 |
 
 Run 2 has the same counts and the same census reports as run 1 (compared line by line; the only new line is the time).
+
+Run 3 is the same code as run 2 on a machine at 100% load (32 compilers and 3 builds of other agents); shard 3 and the
+catalog miss their targets in it. The catalog's 983 child programs took 609 s together, so 4 at a time need at least 152 s
+at that load. The longest: `bench run` with default parameters 83.6 s, `validity levels` 67.4 s, `critique counterfactual`
+31.1 s, `validity metamorphic` 28.6 s. They now start first, so none of them is left alone at the end.
