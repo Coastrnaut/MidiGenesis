@@ -5,5 +5,5 @@
 
 ## Fail-check
 
-Recorded in the implement step: rename `ranking` in the output of `lab rank` (src/cli/studio/studio_lab.cpp), build, run the
-test, restore the file.
+Release build, 2026-12-21. With `defaulted` of `lab arm` renamed to `defaults` in src/evolution/lab_commands.cpp the test failed with
+"arm defaulted: missing or renamed (read by tools/evidence/entries/e63.cpp)". With the file restored it passes.

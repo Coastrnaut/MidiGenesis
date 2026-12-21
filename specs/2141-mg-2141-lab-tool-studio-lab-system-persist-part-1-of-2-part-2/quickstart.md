@@ -5,7 +5,8 @@
 
 ## Fail-check
 
-Recorded in the implement step: put 100,000 back as the bound, build, run the new test, restore the file.
+Release build, 2026-12-21. With 100,000 back as the bound the new test ended with a segmentation fault (stack overflow). With 128
+restored it passes.
 
 ## Debug
 

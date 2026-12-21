@@ -31,7 +31,7 @@
 
 ## Phase 4: Polish
 
-- [ ] T006 Build and run the test; rename a field in src/cli/studio/studio_lab.cpp, see it fail, restore the file, and record
+- [ ] T006 Build and run the test; rename a field in src/evolution/lab_commands.cpp, see it fail, restore the file, and record
   both runs in quickstart.md (SC-003, SC-004)
 - [ ] T007 Add the governance rows a new test needs (tests/governance/gate_core_step/core-step-dropped-tests.tsv and, when
   asked for, tests/r6/end_user_paths/honesty-reasons.json)
