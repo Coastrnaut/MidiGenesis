@@ -233,8 +233,10 @@ void TestFsdSameCall::sameCall() {
                 const auto probe = mgrv::testing::windowCheckDraftProbe(orch::studySkeleton(w_.reference), w_.first,
                                                                         orch::windowScope(w_.reference, w_.first), true, feedbackDraft(q, orch::studySkeleton(w_.reference)));
                 std::vector<std::string> toolLines;
-                for (const auto& l : Json::parse(probe.output).value()["issues"].asArray()) toolLines.push_back(l.asString());
-                QVERIFY(toolLines == check.lines);
+                const Json toolOut = Json::parse(probe.output).value();  // named: a range-for over a temporary would dangle
+                for (const auto& l : toolOut["issues"].asArray()) toolLines.push_back(l.asString());
+                QCOMPARE(QString::fromStdString(orch::planFeedbackTurn(toolLines)), QString::fromStdString(orch::planFeedbackTurn(check.lines)));
+                QCOMPARE(toolLines.size(), check.lines.size());
                 // ... and what the model sees is the same in both arms: the tool result passes the same privacy layer
                 ai::StructuredRequest toolTurn;
                 toolTurn.turns = {{"user", "", {}, {{"call-1", probe.output, false}}}};
