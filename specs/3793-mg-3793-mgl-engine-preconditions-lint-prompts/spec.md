@@ -49,6 +49,9 @@ Resolved autonomously (owner rule: routine reversible decisions use documented d
   above 12 semitones, with those two numbers. It is appended to the system text of plan and repair requests of prompt
   versions 2 and 3 only when the planner opts in (`ranges`), like the MG-1975 lessons block; version 1, the default
   options and every pinned prompt hash are unchanged.
+- Q: How much time may the extra compile add? → A: One compile per lint (seed 1), the same work MG-1258's validation already
+  does; a pilot-size plan (8 sections, 9 tracks) lints with the rule in under 10 seconds on the development machine, and the
+  rule's tests stay within the 300-second test timeout.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -142,6 +145,7 @@ before writing the plan.
   reports of the MG-619 fixtures.
 - **SC-003**: 0 changed pinned prompt hashes other than the new `plan.ranges` v1 pin; default requests byte-identical.
 - **SC-004**: Every engine line of the block equals the measured limits (100%).
+- **SC-005**: A pilot-size plan lints with the rule on in under 10 seconds.
 
 ## Assumptions
 
