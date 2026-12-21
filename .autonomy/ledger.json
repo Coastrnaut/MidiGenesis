@@ -197141,7 +197141,7 @@
       "slug": "mg-3792-mgl-guide-examples-lint-clean",
       "spec_path": "specs/3792-mg-3792-mgl-guide-examples-lint-clean",
       "scope": "Every MGL example in the guides lints with 0 warnings under the plan lint",
-      "acceptance": "AC-1: Every guide example lints with 0 warnings (residual after MG-619); a planted example with a register collision is reported",
+      "acceptance": "AC-1: Every guide example lints with 0 warnings (residual after MG-619); a planted example with a register collision is reported (exception: the frozen reference served by mgl examples and the MCP guide keeps its 10 listed warnings, moved to MG-3809: lead split 2026-12-21)",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -197607,9 +197607,37 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3809",
+      "name": "The served MGL guide (mgl examples command and MCP guide) uses the corrected, lint-clean examples",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3792"
+      ],
+      "slug": "mg-3809-served-mgl-guide-lint-clean",
+      "spec_path": "specs/3809-mg-3809-served-mgl-guide-lint-clean",
+      "scope": "The rest of MG-3792: the reference text of plan prompt versions 1 to 3 stays byte-identical for replay, but the text served to people and MCP clients still carries its 10 known warnings",
+      "acceptance": "AC-1: Every example served by midigenesis mgl examples and by the MCP guide lints with 0 warnings, while the reference text of plan prompt versions 1 to 3 stays byte-identical. Test mgl.served_guide_examples_lint_clean [fail: the command or the MCP guide serves an example with a known warning, or the pin of an old prompt version changes.]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T05:21:55+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split 2026-12-21 (cycle-time rule 7, decision 322) from MG-3792, found in slot 3's hand-back."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-21T04:47:42+00:00",
+  "updated_utc": "2026-12-21T05:24:40+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -197837,7 +197865,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2522,
+    "count": 2523,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }

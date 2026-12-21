@@ -10675,3 +10675,7 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3808 — Originality screen in the studio: choose references, run the screen, tested export
 
 **Dependency:** MG-2633. **Spec slug:** mg-3808-originality-screen-studio-references-and-export. **Scope:** The rest of MG-2633 (AC-10, AC-11 and AC-12 there), on top of MG-669. **Acceptance:** AC-1: The studio lets a person choose references and run the screen, and shows who approved each reference in the provenance record. Test backlog.r8_360.ac10_studio_reference_picker [fail: the screen can only be run without references.] | AC-2: The studio's export writes originality_screen.json with the same content as the core bundle writer. Test backlog.r8_360.ac11_studio_export_screen_file [fail: the file is missing or differs.].
+
+#### MG-3809 — The served MGL guide (mgl examples command and MCP guide) uses the corrected, lint-clean examples
+
+**Dependency:** MG-3792. **Spec slug:** mg-3809-served-mgl-guide-lint-clean. **Scope:** The rest of MG-3792: the reference text of plan prompt versions 1 to 3 stays byte-identical for replay, but the text served to people and MCP clients still carries its 10 known warnings. **Acceptance:** AC-1: Every example served by midigenesis mgl examples and by the MCP guide lints with 0 warnings, while the reference text of plan prompt versions 1 to 3 stays byte-identical. Test mgl.served_guide_examples_lint_clean [fail: the command or the MCP guide serves an example with a known warning, or the pin of an old prompt version changes.].
