@@ -284,8 +284,9 @@ private:
         return true;
     }
     bool value(Json& out, int depth) {
-        if (depth > 100000 || p_ >= t_.size()) return false;
+        if (p_ >= t_.size()) return false;
         const char c = t_[p_];
+        if ((c == '{' || c == '[') && depth >= kOracleMaxDepth) return false;  // MG-2141: bounded recursion
         if (c == '{') return object(out, depth);
         if (c == '[') return array(out, depth);
         if (c == '"') {

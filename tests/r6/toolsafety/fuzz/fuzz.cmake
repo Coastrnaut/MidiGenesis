@@ -10,6 +10,10 @@ add_test(NAME core.r6_schema_fuzz COMMAND mg_core_tests r6_schema_fuzz_check fuz
 set_tests_properties(core.r6_schema_fuzz PROPERTIES PASS_REGULAR_EXPRESSION "r6_schema_fuzz_check: OK fuzz" TIMEOUT 900)
 add_test(NAME governance.r6_fuzz_oracle_selftest COMMAND mg_core_tests r6_schema_fuzz_check oracle_selftest "${_mg698_dir}/oracle-selftest.json")
 set_tests_properties(governance.r6_fuzz_oracle_selftest PROPERTIES PASS_REGULAR_EXPRESSION "r6_schema_fuzz_check: OK oracle_selftest" TIMEOUT 300)
+# MG-2141 (CAP-0514 AC-2): the fuzz ends without a stack overflow, because the oracle's parser bounds its nesting depth.
+add_test(NAME backlog.cap_0514b.ac01_tool_safety_fuzz_bounded_depth COMMAND mg_core_tests r6_schema_fuzz_check depth)
+set_tests_properties(backlog.cap_0514b.ac01_tool_safety_fuzz_bounded_depth PROPERTIES
+    PASS_REGULAR_EXPRESSION "r6_schema_fuzz_check: OK depth" TIMEOUT 900)
 
 if(TARGET midigenesis_ws)
     add_test(NAME cli.r6_toolsafety_fuzz COMMAND mg_core_tests r6_schema_fuzz_check cli $<TARGET_FILE:midigenesis_ws>
