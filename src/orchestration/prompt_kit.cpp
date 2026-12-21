@@ -151,8 +151,8 @@ const char* kPlanLessonsV1 =
     "- steps_and_skips: " MG_LESSON_STEPS MG_LESSON_SOURCE "\n"
     "- chant_contour: " MG_LESSON_CONTOUR MG_LESSON_SOURCE;
 
-// MG-3793: role ranges and measured engine minimums, added to plan and repair requests only when opted in
-// (PlanPromptOptions::ranges). The lists are filled by planRangesText() from the same sources as the lint and the compile.
+// MG-3793: role ranges and measured engine minimums, sent only by plan prompt version 4
+// (composedPlanSystemPrompt). The lists are filled by planRangesText() from the same sources as the lint and the compile.
 const char* kPlanRangesV1 =
     "Ranges and engine minimums (facts of this build; a part outside them is refused or rewritten, so plan inside them):\n"
     "Role ranges: keep each part's REGISTER inside the range of its ROLE (the range the final check uses for the role's "
@@ -444,7 +444,7 @@ std::vector<PromptEntry> buildCatalogue() {
         {"plan.layers", 1, "added to the plan prompt when the person chose a number of layers", "MG-3538", kPlanLayersV1},
         {"plan.lessons", 1, "advisory songs2 register and texture lessons, added only when opted in", "MG-1975", kPlanLessonsV1},
         {"plan.names.user", 1, "added to the plan request: a harmony name is declared before it is used", "MG-3553", kPlanNamesV1},
-        {"plan.ranges", 1, "role ranges and measured engine minimums, added only when opted in", "MG-3793", kPlanRangesV1},
+        {"plan.ranges", 1, "role ranges and measured engine minimums, sent by plan prompt version 4 only", "MG-3793", kPlanRangesV1},
         {"plan.outline", 1, "long plan: the outline without harmony statements, asked first", "MG-1974", kPlanOutlineV1},
         {"plan.repair", 1, "plan repair turn naming reason codes (historical)", "MG-593", kPlanRepairV1},
         {"plan.repair", 2, "plan repair turn: check, where, found, required, plus the lint report", kLabPlan, kPlanRepairV2},
@@ -671,6 +671,8 @@ std::string composedPlanSystemPrompt(int version) {
     if (version == 3)
         return findPrompt("plan.system", 3)->text + sep + findPrompt("songwriter.guide", 1)->text + sep + mgl::modelReference() + sep +
                findPrompt("mgl.reference.songwriting", 1)->text;
+    if (version == 4)  // MG-3793
+        return findPrompt("plan.system", 2)->text + sep + mgl::modelReferenceLintClean() + sep + planRangesText();
     const int v = version == 1 ? 1 : 2;
     return findPrompt("plan.system", v)->text + sep + mgl::modelReference();
 }

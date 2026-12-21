@@ -1054,6 +1054,14 @@ target_link_libraries(studio_song_accept_plan_value_check PRIVATE mg_studio_cli 
 mg_apply_flags(studio_song_accept_plan_value_check)
 add_test(NAME core.studio_song_accept_plan_value COMMAND mg_core_tests studio_song_accept_plan_value_check "${CMAKE_CURRENT_BINARY_DIR}/studio_song_accept_plan_value")
 set_tests_properties(core.studio_song_accept_plan_value PROPERTIES PASS_REGULAR_EXPRESSION "studio_song_accept_plan_value_check: OK" TIMEOUT 600)
+# MG-3793: core.studio_song_plan_prompt. `studio song create --plan-prompt 4` sends the plan request of prompt version 4 (role
+# ranges, engine minimums, lint-clean examples), proven by the recorded request digest; without the flag the default request is
+# unchanged; a bad value, the offline planner or a flow that has a plan is refused. Scripted mock provider; Qt-free, every preset.
+mg_test_program(mg_core_tests studio_song_plan_prompt_check cli/studio/song/plan_prompt_check.cpp)
+target_link_libraries(studio_song_plan_prompt_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(studio_song_plan_prompt_check)
+add_test(NAME core.studio_song_plan_prompt COMMAND mg_core_tests studio_song_plan_prompt_check "${CMAKE_CURRENT_BINARY_DIR}/studio_song_plan_prompt")
+set_tests_properties(core.studio_song_plan_prompt PROPERTIES PASS_REGULAR_EXPRESSION "studio_song_plan_prompt_check: OK" TIMEOUT 600)
 # MG-1406: cli.studio_song.best_of_n_plan. `studio song create --attempts N` keeps the attempt with the best composite
 # (exact ties: lowest seed), lists every attempt (failed ones with a reason) and stores the list with the flow. Planted
 # selection cases plus an in-memory run; Qt-free, every preset.

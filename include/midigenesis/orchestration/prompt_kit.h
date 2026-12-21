@@ -63,7 +63,8 @@ const PromptEntry* songwriterRoleExcerpt(std::string_view role);
 std::string roleCommentarySystem(std::string_view roleTitle, std::string_view guideRole = {});
 // The planner system prompt of a plan prompt version. 1 and 2: plan.system vN, a blank line, mgl::modelReference()
 // (unchanged since MG-625). 3: plan.system v3, songwriter.guide, mgl::modelReference() and
-// mgl.reference.songwriting. Any other value: version 2.
+// mgl.reference.songwriting. 4 (MG-3793): plan.system v2, mgl::modelReferenceLintClean() and planRangesText(). Any other value:
+// version 2.
 std::string composedPlanSystemPrompt(int version);
 
 // Engines and constructs the plan prompt tells the model to avoid (lab K3/K4, engine cookbook, songs trials).
@@ -192,8 +193,8 @@ struct PlanLesson {
 };
 const std::vector<PlanLesson>& planLessons();
 
-// MG-3793: role ranges and measured engine minimums for planners, rendered as plan.ranges v1 and added to plan and repair
-// requests only when PlanPromptOptions::ranges is on. Role lines: the role default instrument's range (the gate range when
+// MG-3793: role ranges and measured engine minimums for planners, rendered as plan.ranges v1 in the system text of plan
+// prompt version 4 only. Role lines: the role default instrument's range (the gate range when
 // no PROGRAM or INSTRUMENT is given). Engine lines: gen::measureCatalogLimits on the builtin registry, engines whose
 // minimum section bars exceed 1 or minimum register span exceeds 12 semitones, by id; measured once per process.
 struct PlanEngineMinimum {

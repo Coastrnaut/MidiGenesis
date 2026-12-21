@@ -34,7 +34,15 @@ struct ModelExample {
 // 9514885827ad69351f8afe79078f54c280f3a12c81ae356b59c31a6f3dc99ea9 (the branch text, 8 bytes over the budget).
 inline constexpr const char* kModelReferenceSha256 = "8523eaa4f1088fa3c736dbe69e4154921a6103d810a4e1e2039a06d70dca6bc5";
 
+// Frozen for the prompt bytes of plan prompt versions 1..3 and the MCP guide: some of these examples have known plan-check or lint
+// warnings, listed one by one in tests/mgl/guide_examples_lint_check.cpp (MG-3792).
 const std::vector<ModelExample>& modelExamples();
 std::string modelReference();
+
+// MG-3792: the same reference (rules unchanged) with every example clean under the plan check and the lint. Plan prompt version 4
+// (MG-3793) embeds it.
+inline constexpr const char* kModelReferenceLintCleanSha256 = "@@PIN@@";
+const std::vector<ModelExample>& modelExamplesLintClean();
+std::string modelReferenceLintClean();
 
 }  // namespace mg::mgl

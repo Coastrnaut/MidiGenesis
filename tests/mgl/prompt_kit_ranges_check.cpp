@@ -1,7 +1,7 @@
-// MG-3793: ai.prompt_kit_ranges. The opt-in plan.ranges v1 block tells planners each role's range and the measured
-// minimum section bars and register span of engines that need more than 1 bar or an octave. It ends the system text of
-// plan and repair requests of versions 2 and 3 only when PlanPromptOptions::ranges is on; default and v1 requests are
-// byte-identical. Every engine line equals the measured limits. Qt-free; offline; no provider call.
+// MG-3793: ai.prompt_kit_ranges. Plan prompt version 4 tells planners each role's range and the measured minimum section bars and
+// register span of engines that need more than 1 bar or an octave (plan.ranges v1), with the lint-clean model reference (MG-3792).
+// Plan and repair requests of version 4 carry both; versions 1 to 3 and the default carry neither. Every engine line equals the
+// measured limits. The way from the command line to the request: core.studio_song_plan_prompt. Qt-free; offline; no provider call.
 #include "mg_test_main.h"
 
 #include <cstdio>
@@ -10,6 +10,7 @@
 #include "midigenesis/core/score.h"
 #include "midigenesis/generators/engine_limits.h"
 #include "midigenesis/generators/math.h"
+#include "midigenesis/mgl/examples.h"
 #include "midigenesis/orchestration/llm_song_plan.h"
 #include "midigenesis/orchestration/prompt_kit.h"
 #include "midigenesis/theory/theory.h"
@@ -47,39 +48,33 @@ MG_TEST_MAIN(prompt_kit_ranges_check) {
     PR_CHECK(block.find("- vl_contrary_outer: 5 bars, 18 semitones") != std::string::npos);
     PR_CHECK(block.find("- af_rondo: 5 bars, 12 semitones") != std::string::npos);
 
-    // FR-008: opt-in, v2 and v3 only; user turns unchanged; repair requests likewise.
+    // FR-008: version 4 carries the block and the lint-clean reference; versions 1 to 3 and the default carry neither.
     const PlanDraft base = defaultPlanDraft();
-    PR_CHECK(!PlanPromptOptions{}.ranges);
-    for (int version : {kPlanPromptVersionKit, kPlanPromptVersionGuide}) {
-        PlanPromptOptions off;
-        off.version = version;
-        PlanPromptOptions on = off;
-        on.ranges = true;
-        const auto a = llmPlanRequest(base, "m", kDefaultLlmPlanMaxTokens, {}, off);
-        const auto b = llmPlanRequest(base, "m", kDefaultLlmPlanMaxTokens, {}, on);
-        PR_CHECK(b.system == a.system + "\n\n" + block);
-        PR_CHECK(b.turns.size() == a.turns.size() && b.turns[0].text == a.turns[0].text);
-        PlanRepairPayload repair;
-        repair.lintText = "Lint report (MG-619): 1 error, 0 warnings";
-        const auto ra = llmPlanRepairRequest(base, "m", kDefaultLlmPlanMaxTokens, repair, off);
-        const auto rb = llmPlanRepairRequest(base, "m", kDefaultLlmPlanMaxTokens, repair, on);
-        PR_CHECK(rb.system == ra.system + "\n\n" + block);
-        PR_CHECK(rb.turns.size() == ra.turns.size());
-        for (std::size_t i = 0; i < ra.turns.size(); ++i) PR_CHECK(rb.turns[i].text == ra.turns[i].text);
-        // With lessons on as well, the ranges block comes after the lessons block.
-        PlanPromptOptions both = on;
-        both.lessons = true;
-        const auto c = llmPlanRequest(base, "m", kDefaultLlmPlanMaxTokens, {}, both);
-        PR_CHECK(c.system.size() > block.size() && c.system.compare(c.system.size() - block.size(), block.size(), block) == 0);
+    PR_CHECK(PlanPromptOptions{}.version == kPlanPromptVersionKit);
+    const std::string fixedRef = mgl::modelReferenceLintClean();
+    PR_CHECK(fixedRef != mgl::modelReference());
+    const auto request = [&](int version, bool lessons = false) {
+        PlanPromptOptions o;
+        o.version = version;
+        o.lessons = lessons;
+        return llmPlanRequest(base, "m", kDefaultLlmPlanMaxTokens, {}, o);
+    };
+    const auto v4 = request(kPlanPromptVersionRanges);
+    PR_CHECK(v4.system == findPrompt("plan.system", 2)->text + "\n\n" + fixedRef + "\n\n" + block);
+    PR_CHECK(request(kPlanPromptVersionRanges, true).system.rfind(v4.system + "\n\n", 0) == 0);  // the lessons block follows
+    for (int version : {kPlanPromptVersionMg593, kPlanPromptVersionKit, kPlanPromptVersionGuide}) {
+        const auto r = request(version);
+        PR_CHECK(r.system.find("Ranges and engine minimums") == std::string::npos && r.system.find(fixedRef) == std::string::npos);
     }
-    {
-        PlanPromptOptions v1;
-        v1.version = kPlanPromptVersionMg593;
-        PlanPromptOptions v1on = v1;
-        v1on.ranges = true;
-        PR_CHECK(llmPlanRequestDigest(llmPlanRequest(base, "m", kDefaultLlmPlanMaxTokens, {}, v1)) ==
-                 llmPlanRequestDigest(llmPlanRequest(base, "m", kDefaultLlmPlanMaxTokens, {}, v1on)));
-    }
+    PR_CHECK(v4.turns.size() == 1 && v4.turns[0].text == request(kPlanPromptVersionKit).turns[0].text);
+    PlanPromptOptions four;
+    four.version = kPlanPromptVersionRanges;
+    PlanRepairPayload repair;
+    repair.reasons = {PlanReason{"plan.kit.no_bass", "plan", "no BASS track", "add a BASS track"}};
+    repair.lintText = "Lint report (MG-619): 1 error, 0 warnings";
+    const auto again = llmPlanRepairRequest(base, "m", kDefaultLlmPlanMaxTokens, repair, four);
+    const auto kitAgain = llmPlanRepairRequest(base, "m", kDefaultLlmPlanMaxTokens, repair, PlanPromptOptions{});
+    PR_CHECK(again.system == v4.system && again.turns[0].text == kitAgain.turns[0].text);
     std::printf("prompt_kit_ranges_check: engines=%zu chars=%zu\n", planEngineMinimums().size(), block.size());
     std::printf("prompt_kit_ranges_check: OK\n");
     return 0;
