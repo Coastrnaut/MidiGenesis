@@ -6,6 +6,16 @@
 **Input**: MG-3473 (source CX012-0172, from MG-1102): no locked-note case joins a metre change with mixed sustains. A broken lock
 found here is a bug at once.
 
+## Clarifications
+
+### Session 2026-12-21 (documented defaults, no question to the owner)
+
+- Q: Is the metre itself edited, or do the edited bars contain an existing metre change? → A: The song already has the change; the
+  edit works on bars on both sides of it.
+- Q: Which edits count? → A: A regeneration over the change and a hand move over the change. Whole-section edits already refuse bars
+  of different length.
+- Q: What does "shortened" mean for the planted fault? → A: The note keeps its start and pitch and ends at the metre change.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Rework the bars around a metre change without losing locked notes (Priority: P1)
