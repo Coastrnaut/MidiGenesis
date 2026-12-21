@@ -8,7 +8,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register `backlog.cap_0577.ac01_piano_roll_earcons` in tests/pianoroll.cmake and `gui.piano_roll_earcons` in tests/shell.cmake
+- [ ] T001 Register `backlog.cap_0577.ac01_piano_roll_earcons` in tests/pianoroll.cmake (the file tests/gui/test_roll_sound_cues.cpp registers itself as `test_roll_sound_cues`)
 
 ## Phase 2: Foundational
 

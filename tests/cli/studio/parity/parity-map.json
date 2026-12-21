@@ -2471,6 +2471,10 @@
       "kind": "exempt",
       "class": "playback"
     },
+    "action:actionRollSoundCues": {
+      "kind": "exempt",
+      "class": "playback"
+    },
     "action:actionGenerateExtension": {
       "kind": "exempt",
       "class": "extension"

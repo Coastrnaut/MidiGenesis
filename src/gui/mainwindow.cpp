@@ -15,6 +15,7 @@
 #include "settings_window.h"
 #include "command_palette.h"
 #include "register_planner_dialog.h"
+#include "roll_sound_cues.h"
 #include "originality_panel.h"
 #include "panel_help.h"
 #include "text_scale.h"
@@ -754,9 +755,11 @@ void MainWindow::build() {
         if (b == QMessageBox::Discard) return confirmJournalDiscard(this) ? JournalOffer::Discard : JournalOffer::Keep;
         return JournalOffer::Keep;
     };
+    rollCues_ = new RollSoundCues(transport_, settingsPath(), this);  // MG-2218: off until switched on
     // MG-393 migration flag: the Studio 2.0 shell is built only on request; classic stays the default.
     if (opt_.shell == QStringLiteral("studio2")) {
         shell_ = new StudioShell(this);
+        if (LayeredRollWidget* roll = shell_->layeredRoll()) rollCues_->attach(roll);  // MG-2218
         // MG-549: a fallback of the roll's drawing to software is told once, politely, without moving focus.
         if (LayeredRollWidget* roll = shell_->layeredRoll(); roll && alerts_)
             connect(roll, &LayeredRollWidget::renderFallback, alerts_,
@@ -1128,6 +1131,10 @@ void MainWindow::buildMenus() {
     auto* fp = act(view, tr("&Follow playhead"), "actionFollowPlayhead", QKeySequence(), [this] { setFollowPlayhead(!followPlayhead_); });
     fp->setCheckable(true);
     fp->setChecked(true);
+    // MG-2218: a short sound for a note, a rest and a locked place when the position in the layered roll moves.
+    auto* cues = act(view, tr("Piano roll sound c&ues"), "actionRollSoundCues", QKeySequence(), [this] { rollCues_->setEnabled(!rollCues_->enabled()); });
+    cues->setCheckable(true);
+    cues->setChecked(rollCues_->enabled());
     // MG-535: text size follows Windows (default) or a per-user studio choice; applied before the window is shown.
     textScale_ = new TextScaleController(settingsPath(), this);
     textScale_->load();

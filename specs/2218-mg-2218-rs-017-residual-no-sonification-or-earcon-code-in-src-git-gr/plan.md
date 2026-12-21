@@ -19,7 +19,7 @@ when nothing else is playing. A checkable View command switches it.
 
 **Storage**: per-user settings key `ui/rollSoundCues`; absent means off
 
-**Testing**: CTest `backlog.cap_0577.ac01_piano_roll_earcons` (Qt-free) and `gui.piano_roll_earcons` (studio, offscreen, no device)
+**Testing**: CTest `backlog.cap_0577.ac01_piano_roll_earcons` (Qt-free) and `test_roll_sound_cues` (studio, offscreen, no device)
 
 **Target Platform**: Windows x64 of record; Linux and macOS development
 
@@ -53,7 +53,7 @@ src/gui/mainwindow.h/.cpp                                                  # Vie
 src/gui/shortcut_help.cpp, tools/repo_check/data/ux/keyboard.md            # keys in the help
 src/shell/levels.cpp, resources/ux/ia-catalogue.json, tests/cli/studio/    # maps of commands
 tests/core_standalone/pianoroll_sound_cues_check.cpp, tests/pianoroll.cmake
-tests/gui/test_roll_sound_cues.cpp, tests/shell.cmake
+tests/gui/test_roll_sound_cues.cpp
 ```
 
 **Structure Decision**: the existing split of roll logic (core) and roll widget (studio).
