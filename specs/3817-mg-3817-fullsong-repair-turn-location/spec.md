@@ -83,7 +83,9 @@ repair text as before.
 - **FR-007**: When the option is given, the result MUST record its value, and with yes the hash of the repair text; the resume
   settings MUST hold the same facts, so that a resume with another value or another text is refused. When it is not given, no
   new field appears in either.
-- **FR-008**: Tests MUST use scripted answers only; no provider is contacted.
+- **FR-008**: With the setting on, the dry run's worst-case price MUST be based on a repair turn with the largest number of issue
+  lines when that is longer than the first request.
+- **FR-009**: Tests MUST use scripted answers only; no provider is contacted.
 
 ### Key Entities
 
