@@ -23,7 +23,7 @@ usage: midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--grant candidate.wr
 ...
 ```
 
-The server currently registers <!--count:mcp-tools-->101 tools (counted from its own `tools/list` answer by the
+The server currently registers <!--count:mcp-tools-->102 tools (counted from its own `tools/list` answer by the
 documentation checker). Every tool, with its capabilities and side-effect class, is in the [tool catalog](../../tests/resources/generated/mcp/tool-catalog.md).
 
 ## Set up
@@ -392,7 +392,7 @@ usage: midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--grant candidate.wr
 ...
 ```
 
-The server currently registers <!--count:mcp-tools-->101 tools (counted from its own `tools/list` answer by the
+The server currently registers <!--count:mcp-tools-->102 tools (counted from its own `tools/list` answer by the
 documentation checker). Tools that change a project or write candidates need `--grant candidate.write`; rendering
 and export need `--grant export.render`. Every tool, its capabilities and its side-effect class are listed in
 [the protocol page](#tools-mg-183).
@@ -732,6 +732,12 @@ Contract: `specs/189-mg-189-melody-tools/contracts/melody-tools.md`.
   for the cell (named `<theme>_<track>_<section>`; the result's `theme_clone` and `note` name it), so every other track and
   section that plays the theme keeps its notes. A cell that cannot be cloned is refused with its `mgl.clone.*` code (for
   example `mgl.clone.via_phrase`) and nothing is staged; `track` without `section` is `mcp.melody.cell`.
+- `melody.harmonize` (candidate_write; `candidate.write`, `score.read`; MG-3827): proposes a chord track under the track `melody`
+  (a name or `id:<n>`), with the same chords and notes as the command `midigenesis harmonize`. `grammar`, `split` and `name` are
+  the command's options. The answer lists the bars, the progression, how many strong melody notes the chords hold, and the tracks
+  that still play the old chords (`old_players`). The song changes only when the person accepts the candidate. The chord track is
+  in the notes, not in the written plan. Refusals have the command's codes (`harmonize.*`) and store nothing.
+  Contract: `specs/3827-mg-3827-harmonize-tool/contracts/melody-harmonize.md`.
 
 ### Rhythm tools (MG-190)
 

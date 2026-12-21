@@ -747,6 +747,14 @@ add_test(NAME cli.harmonize COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigen
     "-DSRC=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/musicxml/tempo_key_changes.mgproj"
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/harmonize" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/harmonize.cmake")
 set_tests_properties(cli.harmonize PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "harmonize: OK")
+# MG-3827: the MCP tool melody.harmonize proposes what the command writes and leaves the open song as it was.
+mg_test_program(mg_core_tests mcp_melody_harmonize_check ${CMAKE_CURRENT_SOURCE_DIR}/core_standalone/mcp_melody_harmonize_check.cpp)
+target_link_libraries(mcp_melody_harmonize_check PRIVATE mg_mcp mg_core)
+target_include_directories(mcp_melody_harmonize_check PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/support)
+mg_apply_flags(mcp_melody_harmonize_check)
+add_test(NAME mcp.melody_harmonize COMMAND mg_core_tests mcp_melody_harmonize_check $<TARGET_FILE:midigenesis>
+         "${CMAKE_CURRENT_BINARY_DIR}/mcp_melody_harmonize")
+set_tests_properties(mcp.melody_harmonize PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "mcp_melody_harmonize_check: OK")
 # MG-1473: `midigenesis restyle` (selected bars, motif relations kept). Written and compiled, not run.
 add_test(NAME cli.restyle COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
     "-DSRC=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/musicxml/tempo_key_changes.mgproj"

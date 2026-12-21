@@ -1885,63 +1885,20 @@ int cmdHarmonize(const Args& a) {
     const Composition before = comp;
     auto mel = std::find_if(comp.tracks.begin(), comp.tracks.end(), [&](const Track& t) { return t.name == a.get("melody"); });
     if (mel == comp.tracks.end()) return fail(5, "no track named '" + a.get("melody") + "'");
-    if (mel->role == TrackRole::Drums || mel->role == TrackRole::Percussion || mel->channel == 9)
-        return fail(5, "[harmonize.drum_melody] track '" + mel->name + "' is a drum track, not a melody");
-    if (mel->notes.empty()) return fail(5, "[harmonize.empty] track '" + mel->name + "' has no notes");
     const std::string melName = mel->name;
-    const std::vector<Note> melody = mel->notes;  // copies: the track list grows below
-    const std::string name = a.has("name") ? a.get("name") : "Harmony";
-    if (std::any_of(comp.tracks.begin(), comp.tracks.end(), [&](const Track& t) { return t.name == name; }))
-        return fail(5, "[harmonize.name_taken] a track named '" + name + "' already exists; pass --name");
-    int channel = -1;
-    {
-        std::set<int> used;
-        for (const auto& x : comp.tracks) used.insert(x.channel);
-        for (int ch = 0; ch < 16 && channel < 0; ++ch)
-            if (ch != 9 && !used.count(ch)) channel = ch;
-    }
-    if (channel < 0) return fail(5, "[harmonize.no_channel] every melodic MIDI channel is taken; remove or merge a track first");
-    gen::HarmonizeOptions o;
+    gen::HarmonizeSongOptions o;
+    if (a.has("name")) o.name = a.get("name");
     if (a.has("grammar")) o.grammar = a.get("grammar");
     o.splitBars = !a.has("no-split");
-    o.strongTolerance = std::max<Tick>(1, comp.timeMap.ppq() / 8);  // a 32nd note: played timing still counts
-    // Lead 2026-12-13: only the melody's own bars, from its first bar to its last; every other chord stays.
-    const auto [firstBar, lastBar] = gen::melodyBarRange(melody, comp.timeMap, o.strongTolerance);
-    if (!comp.keyDeclared) std::cout << "note: the file declares no key; harmonizing in " << assumedKeyText(comp.key) << " (assumed)\n";
-    gen::HarmonizeReport rep;
-    auto chords = gen::harmonizeMelody(melody, comp.timeMap, comp.key, firstBar, lastBar - firstBar + 1, o, &rep);
-    if (!chords) return fail(5, "[" + chords.error().code + "] " + chords.error().message);
-    // Protected: locked chords, locked sections and region locks that cover chords keep what they have.
-    std::vector<std::pair<Tick, Tick>> prot;
-    for (const auto& c : comp.chords)
-        if (c.locked) prot.push_back({c.start, c.start + std::max<Tick>(c.duration, 1)});
-    for (const auto& l : lockedSectionRegions(comp)) prot.push_back({l.start, l.end});
-    if (auto locks = regionLocksOf(comp))
-        for (const auto& l : locks.value())
-            if (l.kinds & kRegionChords) prot.push_back({l.start, l.end});
-    const Tick a0 = comp.timeMap.barToTick(firstBar), b0 = comp.timeMap.barToTick(lastBar + 1);
-    auto merged = gen::mergeHarmonizedChords(comp.chords, chords.value(), a0, b0, prot);
-    comp.chords = merged.chords;
-    Track t;
-    t.name = name;
-    t.role = TrackRole::Chords;
-    t.channel = channel;
-    t.program = 0;
-    t.engine = "harmonize";
-    t.notes = gen::chordTrackNotes(merged.added, o.low, o.high);
-    t.id = comp.allocateId();
-    for (auto& n : t.notes) n.id = comp.allocateId();
-    std::vector<std::string> oldPlayers;  // tracks that still play the chords from before
-    for (const auto& x : comp.tracks)
-        if ((x.role == TrackRole::Chords || x.role == TrackRole::Pad || x.role == TrackRole::Piano || x.role == TrackRole::Strings ||
-             x.role == TrackRole::Guitar) &&
-            x.name != melName &&
-            std::any_of(x.notes.begin(), x.notes.end(), [&](const Note& n) { return n.start >= a0 && n.start < b0; }))
-            oldPlayers.push_back(x.name);
-    comp.tracks.push_back(std::move(t));
+    gen::HarmonizeSongReport r;
+    // MG-3827: the step itself is shared with the tool melody.harmonize.
+    const auto done = gen::harmonizeSong(comp, static_cast<std::size_t>(mel - comp.tracks.begin()), o, &r);
+    if (r.keyAssumed) std::cout << "note: the file declares no key; harmonizing in " << assumedKeyText(before.key) << " (assumed)\n";
+    if (!done) return fail(5, "[" + done.error().code + "] " + done.error().message + (done.error().code == "harmonize.name_taken" ? "; pass --name" : ""));
+    const gen::HarmonizeReport& rep = r.chords;
     if (int rc = refuseLockViolations("harmonize.lock_violation", before, comp); rc != 0) return rc;
     if (int rc = saveAny(a.get("out"), comp); rc != 0) return rc;
-    std::cout << "harmonize melody=" << melName << " grammar=" << o.grammar << " bars=" << (firstBar + 1) << "-" << (lastBar + 1)
+    std::cout << "harmonize melody=" << melName << " grammar=" << o.grammar << " bars=" << (r.firstBar + 1) << "-" << (r.lastBar + 1)
               << " spans=" << rep.spans << " strong_notes=" << rep.strongNotes << " chord_tones=" << rep.strongChordTones << " share=";
     if (rep.strongNotes == 0) {
         std::cout << "none_found";
@@ -1950,12 +1907,12 @@ int cmdHarmonize(const Args& a) {
         std::snprintf(share, sizeof share, "%.2f", rep.strongShare);
         std::cout << share;
     }
-    std::cout << " distinct_chords=" << rep.distinctChords << " tolerance_ticks=" << o.strongTolerance << " chords_replaced=" << merged.replaced
-              << " protected_spans=" << prot.size() << "\nprogression:";
-    for (const auto& r : rep.romans) std::cout << " " << r;
+    std::cout << " distinct_chords=" << rep.distinctChords << " tolerance_ticks=" << r.strongTolerance << " chords_replaced=" << r.replaced
+              << " protected_spans=" << r.protectedSpans << "\nprogression:";
+    for (const auto& roman : rep.romans) std::cout << " " << roman;
     std::cout << "\n";
-    if (rep.strongNotes == 0) std::cout << "note: no melody note falls on a strong beat (within " << o.strongTolerance << " ticks), so no share was measured\n";
-    for (const auto& n : oldPlayers) std::cout << "note: track '" << n << "' still plays the chords from before in these bars\n";
+    if (rep.strongNotes == 0) std::cout << "note: no melody note falls on a strong beat (within " << r.strongTolerance << " ticks), so no share was measured\n";
+    for (const auto index : r.oldPlayers) std::cout << "note: track '" << comp.tracks[index].name << "' still plays the chords from before in these bars\n";
     return 0;
 }
 
