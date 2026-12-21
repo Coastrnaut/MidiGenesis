@@ -1,6 +1,6 @@
 {
   "inputs": {
-    "engines": 293,
+    "engines": 299,
     "fixture": "catalogFixtureInput, D minor i-VI-III-VII, 8 bars, seed 2026",
     "transpositions": "+3, -5"
   },
@@ -2241,6 +2241,38 @@
     {
       "applied": 2,
       "cases": 2,
+      "component": "ii_brass_chorale",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ii_brass_chorale",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ii_brass_section_hits",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ii_brass_section_hits",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
       "component": "ii_guitar_voicing",
       "inapplicable": {},
       "relation": "register_after_transpose",
@@ -2280,6 +2312,23 @@
     {
       "applied": 2,
       "cases": 2,
+      "component": "ii_picked_guitar",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ii_picked_guitar",
+      "counterexample": "k 3: note 1 expected {start 240, dur 480, pitch 77, vel 74} got {start 240, dur 480, pitch 72, vel 74}",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "fails"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
       "component": "ii_string_divisi",
       "inapplicable": {},
       "relation": "register_after_transpose",
@@ -2303,6 +2352,23 @@
     {
       "applied": 2,
       "cases": 2,
+      "component": "ii_strummed_guitar",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ii_strummed_guitar",
+      "counterexample": "k 3: note 3 expected {start 30, dur 210, pitch 77, vel 92} got {start 240, dur 240, pitch 72, vel 70}",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "fails"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
       "component": "ii_wind_breath",
       "inapplicable": {},
       "relation": "register_after_transpose",
@@ -2312,6 +2378,38 @@
       "applied": 2,
       "cases": 2,
       "component": "ii_wind_breath",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ii_wind_runs",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ii_wind_runs",
+      "inapplicable": {},
+      "relation": "transpose_equivariant",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ii_wind_thirds",
+      "inapplicable": {},
+      "relation": "register_after_transpose",
+      "verdict": "holds"
+    },
+    {
+      "applied": 2,
+      "cases": 2,
+      "component": "ii_wind_thirds",
       "inapplicable": {},
       "relation": "transpose_equivariant",
       "verdict": "holds"

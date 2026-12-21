@@ -1,5 +1,5 @@
 {
- "count": 293,
+ "count": 299,
  "fixtures": {
   "additive_meter_riff": {
    "notes": 64,
@@ -829,6 +829,18 @@
    "sha256": "ce824e8ba7c5162e73a586bdb032669572ba55b5b67a0ba21ef58a1212f19cd9",
    "version": 1
   },
+  "ii_brass_chorale": {
+   "notes": 24,
+   "provenance": "general instrumental practice; original implementation",
+   "sha256": "06bd710da74db27919c9c72c2b8ec817f5e9cb46bd41a8d7bbfe43a9eb57e62a",
+   "version": 1
+  },
+  "ii_brass_section_hits": {
+   "notes": 60,
+   "provenance": "general instrumental practice; original implementation",
+   "sha256": "a67bd8320bd5d9d9a7b4a8ee0a64f66c6a4cd528d081fb688d65d773353a0a34",
+   "version": 1
+  },
   "ii_guitar_voicing": {
    "notes": 102,
    "provenance": "general instrumental practice (hand span, divisi, standard guitar tuning, breathing; cf. McAdams, Goodchild and Soden 2022); original implementation",
@@ -841,16 +853,40 @@
    "sha256": "636e2ea51b75d8f1f9976225f306e1a9f25a474786628438c76e8eeab431c214",
    "version": 1
   },
+  "ii_picked_guitar": {
+   "notes": 64,
+   "provenance": "general instrumental practice; original implementation",
+   "sha256": "2213971ec0f4886b24c1ff61597d85f9655e61634b6fb50bd7dace4178aaa6c9",
+   "version": 1
+  },
   "ii_string_divisi": {
    "notes": 68,
    "provenance": "general instrumental practice (hand span, divisi, standard guitar tuning, breathing; cf. McAdams, Goodchild and Soden 2022); original implementation",
    "sha256": "92867df8b6b689868839bda69f6cc49323a7a02379877aeab0cea7d7838cd5a7",
    "version": 1
   },
+  "ii_strummed_guitar": {
+   "notes": 152,
+   "provenance": "general instrumental practice; original implementation",
+   "sha256": "520f277bc7fac8dba2d8750fd323a999368bcea0d6abbf6c052f8ca0b207bd94",
+   "version": 1
+  },
   "ii_wind_breath": {
    "notes": 40,
    "provenance": "general instrumental practice (hand span, divisi, standard guitar tuning, breathing; cf. McAdams, Goodchild and Soden 2022); original implementation",
    "sha256": "0f3b4b3a47f169afb6d58e6a613940b3bad415b5ce71e8369ff78a925f4b6186",
+   "version": 1
+  },
+  "ii_wind_runs": {
+   "notes": 36,
+   "provenance": "general instrumental practice; original implementation",
+   "sha256": "d192428205171afde2f647a67aa243559788b4a10ee3c20b4cfeaebd20e60af1",
+   "version": 1
+  },
+  "ii_wind_thirds": {
+   "notes": 54,
+   "provenance": "general instrumental practice; original implementation",
+   "sha256": "d811bd3d813c4155f35f5d341a479ac1d48f76822ad502bdeb7d49a67a7b4a77",
    "version": 1
   },
   "is_beatty_hocket": {
