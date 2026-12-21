@@ -76,3 +76,10 @@ set_tests_properties(backlog.cap_0214.ac02_all_20_roles_in_song_flow PROPERTIES 
 if(MIDIGENESIS_BUILD_QT AND TEST test_ai_song_flow_roles)
     set_tests_properties(test_ai_song_flow_roles PROPERTIES TIMEOUT 300)
 endif()
+
+# MG-3843: the generation specialists' provider requests carry their role label (mock providers only).
+mg_test_program(mg_core_tests specialist_role_label_check core_standalone/specialist_role_label_check.cpp)
+target_link_libraries(specialist_role_label_check PRIVATE mg_core)
+mg_apply_flags(specialist_role_label_check)
+add_test(NAME core.mg3843_specialist_role_label COMMAND mg_core_tests specialist_role_label_check)
+set_tests_properties(core.mg3843_specialist_role_label PROPERTIES PASS_REGULAR_EXPRESSION "mg3843_specialist_role_label_check: OK" TIMEOUT 300)
