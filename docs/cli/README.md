@@ -3067,6 +3067,16 @@ of the request body that was sent (`request_sha256`; in `hashes.json` it is `req
 
 `midigenesis_studio_core` has no network code and refuses with `studio.host.no_local_model` (exit 7) after the consent and loopback checks, before anything is written.
 
+`studio critique run --provider local:qwen` (MG-1459) is the role critic on the same local model: the findings are the
+offline measured ones and the model adds its short commentary in one request (the summary and up to 24 located
+findings, never the plan). `--endpoint`, `--model` and `--timeout-s` work as above and belong to `local:qwen` only
+(`studio.usage.local_option`, exit 2, otherwise). The order is the same: the recorded consent for that server and model
+(`studio.consent.required`, exit 8, no connection), the loopback host (`studio.provider.not_loopback`, exit 7) and the
+host's network code (`studio.host.no_local_model`, exit 7). When no local model is reachable, so nothing was sent, the
+run is refused with `studio.provider.unavailable` (exit 7); an error after sending exits 10. Neither is retried, resent
+or sent to another provider, and nothing is recorded. A successful run records one staged critique whose provenance names
+provider class `local`, `remote` false, 0 USD, the endpoint, the model and `sent`.
+
 **New segment.** Any run on a build containing MG-1196 is a new segment. It is never pooled with runs of record made on
 the frozen binaries; `hashes.json` names the build so the two can always be told apart.
 
@@ -3105,7 +3115,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio proposals reject` | record the decision to reject a staged proposal (--reason TEXT); the song is unchanged | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-proposals-reject) |
 | `studio part add` | write one new part that follows the chords, sections and tempo of the song, as a proposal (--role pad [--name TEXT] [--engine ID] [--section LABEL ...] [--seed N]); every other part stays as it is (needs --base-revision unless --dry-run) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-part-add) |
 | `studio part alternatives` | write several versions of bars of one part, each as a proposal (--track ID --start-bar A --end-bar B [--n 3] [--engine ID] [--seed N]); everything outside the bars stays as it is (needs --base-revision unless --dry-run) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-part-alternatives) |
-| `studio critique run` | the studio's critique of a revision (--revision, else the head of --branch): the independent critic, or --critic role on the mock or replay provider (a staged critique); diagnostic, not quality; never commits | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-critique-run) |
+| `studio critique run` | the studio's critique of a revision (--revision, else the head of --branch): the independent critic, or --critic role on the mock or replay provider or, with --provider local:qwen, on a loopback LM Studio model (consent recorded first; unreachable is refused with exit 7 and never sent elsewhere) (a staged critique); diagnostic, not quality; never commits | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-critique-run) |
 | `studio critique list` | the critiques recorded in the song, oldest first (--critic independent/role filters) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-critique-list) |
 | `studio critique show` | one recorded critique by id, with its report | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-critique-show) |
 | `studio critique check` | labels each statement of a critique supported, contradicted, unsupported or not checkable against measured facts (--facts, or --input for a song's own facts); marks, never removes; support by facts, not quality | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-critique-check) |
