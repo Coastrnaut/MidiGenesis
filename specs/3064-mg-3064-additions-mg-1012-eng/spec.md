@@ -46,6 +46,11 @@ Autonomous defaults (reversible lead decisions under owner decision 323; nobody 
   `-ffile-prefix-map`.
 - Q: Which workflows are read? → A: every `*.yml` file of `.github/workflows`. Only the `repro-release` job of
   windows-ci may run `repro_manifest.cmake` with `MODE=compare`.
+- Q: May linux-ci and macos-ci keep their own `workflow_dispatch` trigger? → A: Yes. Only the manifest compare is
+  limited to the windows-ci job; their manual triggers are untouched and not checked (FR-005).
+- Q: Does a `pull_request` trigger of windows-ci count as a fault? → A: No; windows-ci runs on pull requests today. The
+  job's own condition is what keeps the comparison manual, so the condition is checked, not the workflow's triggers
+  (FR-002), except `schedule`, which has no reason to exist there (FR-004).
 
 ## User Scenarios & Testing *(mandatory)*
 
