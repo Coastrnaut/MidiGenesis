@@ -11,6 +11,23 @@ and the booking, but no route that reaches a provider. This feature adds that ro
 It is built and tested only against a stand-in server on this computer. A real batch is a paid send: it needs the person's
 opt-in, consent and cap, and the owner's approval of spend (decision 324).
 
+## Clarifications
+
+### Session 2026-12-21
+
+Answered with documented defaults (no blocking questions, project rule); each default is the cautious choice.
+
+- Q: Which provider answers to a submission count as a definite refusal? → A: Only the request errors (status 400 to 499 except
+  408). A server error, a time-out answer, a redirect or anything unreadable is uncertain, because the batch may have been taken.
+- Q: What are the size limits? → A: 64 KiB for a status or submission answer, 32 MiB for results, and at most as many result
+  lines as a batch may hold (100).
+- Q: How is a request booked that the provider cancelled or let expire? → A: At its worst case. The provider says it does not
+  bill them, but the result line carries no proof of use; a request that failed with an error is booked at 0 as in MG-1330.
+- Q: When does the window withdraw an offer? → A: On any change of a provider, consent, price or limit setting, and when the
+  batch was sent. The person asks for a new offer.
+- Q: Does the program delete the batch at the provider after collecting? → A: No, and the offer says so. Deleting is a
+  separate, irreversible action nobody asked for.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One accepted offer is sent once (Priority: P1)
@@ -74,7 +91,8 @@ the request it belongs to.
    be read, **When** they are collected, **Then** none is used and the batch stays open.
 5. **Given** results that name an unknown request, or one twice, **When** they are collected, **Then** none is used.
 6. **Given** requests that failed, were cancelled or expired at the provider, **When** results are collected, **Then** each one
-   is reported with that reason beside the ones that succeeded.
+   is reported with that reason beside the ones that succeeded. A failed one is booked at 0, a cancelled or expired one at
+   its worst case.
 7. **Given** a batch sent to one address and a window now set to another, **When** results are collected, **Then** nothing is
    contacted and the reason is shown.
 
@@ -109,7 +127,7 @@ In the provider window the person sees the offer, accepts it with a separate but
 3. **Given** an offer on screen, **When** the person accepts it, **Then** the batch reaches the stand-in once and the window
    shows it as submitted; pressing again sends nothing.
 4. **Given** an offer on screen, **When** the provider, model, address, opt-in, consent, prices or limits change, **Then** the
-   offer is withdrawn or checked again, and an offer that no longer fits is not sent.
+   offer is withdrawn and the send button is off.
 5. **Given** a submitted batch, **When** the person collects, **Then** the window shows that it is still being worked on, or the
    result, and the session's use and cost include it.
 6. **Given** "Show the payload before sending" is on, **When** the person accepts, **Then** the exact content is shown first and
@@ -132,15 +150,16 @@ In the provider window the person sees the offer, accepts it with a separate but
   function: allowed hosts only, encryption outside this computer, no redirects, the body never sent again.
 - **FR-002**: Every contact of the batch route (send, status, results, stop) MUST check the network mode, consent for the
   destination and model, and the key, in that order before connecting.
-- **FR-003**: A definite refusal, or a batch that never left the program, MUST be reported as refused. Any other end without a
+- **FR-003**: A definite refusal (status 400 to 499 except 408), or a batch that never left the program, MUST be reported as refused. Any other end without a
   readable acceptance MUST be reported as uncertain, booked at the worst case and never sent again.
 - **FR-004**: No message, record or result of the route may hold the key.
 - **FR-005**: Status and results MUST be read only from the address the batch was sent to. An address in the provider's answer
   is only compared, never contacted, when its scheme, host or port differs.
-- **FR-006**: Status and results MUST have a size limit; a larger or unreadable answer is refused as a whole.
+- **FR-006**: Status and results MUST have a size limit: 64 KiB for a submission or status answer, 32 MiB
+  and 100 lines for results. A larger or unreadable answer is refused as a whole.
 - **FR-007**: Results MUST be matched by request name. Order means nothing.
 - **FR-008**: Every offer MUST state how long the provider keeps batch data, the source and the check date. Without all three
-  the offer MUST be refused.
+  the offer MUST be refused. The Claude statement also says that this program does not delete the batch there.
 - **FR-009**: The provider window MUST send only an offer the person accepted there, and MUST NOT say that batch sending is
   unavailable.
 - **FR-010**: Payload approval, when switched on, MUST cover the exact bytes of the batch.
