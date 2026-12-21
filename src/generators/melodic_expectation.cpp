@@ -137,7 +137,7 @@ R generate(const StrategyInput& in, RandomStream& rng, Variant& var) {
             w.push_back(s);
         }
         double mx = *std::max_element(w.begin(), w.end());
-        for (auto& x : w) x = std::exp(x - mx);
+        for (auto& x : w) x = pmath::exp(x - mx);
         int pick = ok[static_cast<std::size_t>(rng.weighted(w))];
         var.commit(st, pick);
         line.push_back(pick);

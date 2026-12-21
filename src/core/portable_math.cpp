@@ -1,7 +1,7 @@
-// Portable, bit-reproducible sin, cos and log (RP-179, claim C20); see include/midigenesis/core/portable_math.h.
+// Portable, bit-reproducible sin, cos, log (RP-179, claim C20), exp, exp2 and pow (MG-3786); see include/midigenesis/core/portable_math.h.
 // Algorithms and coefficients follow fdlibm 5.3 (Sun Microsystems, freely redistributable) as kept in musl libc
-// (__rem_pio2 medium-size Cody-Waite reduction, __sin, __cos, log); this is an original transcription restricted to
-// IEEE basic operations, std::frexp and std::floor, all of which are exact or correctly rounded.
+// (__rem_pio2 medium-size Cody-Waite reduction, __sin, __cos, log, exp); this is an original transcription restricted to
+// IEEE basic operations, std::frexp, std::ldexp, std::fmod and std::floor, all of which are exact or correctly rounded.
 #include "midigenesis/core/portable_math.h"
 
 #include <cfloat>
@@ -64,6 +64,12 @@ constexpr double kLg4 = 2.222219843214978396e-01;
 constexpr double kLg5 = 1.818357216161805012e-01;
 constexpr double kLg6 = 1.531383769920937332e-01;
 constexpr double kLg7 = 1.479819860511658591e-01;
+// exp (fdlibm e_exp.c)
+constexpr double kP1 = 1.66666666666666019037e-01;
+constexpr double kP2 = -2.77777777770155933842e-03;
+constexpr double kP3 = 6.61375632143793436117e-05;
+constexpr double kP4 = -1.65339022054652515390e-06;
+constexpr double kP5 = 4.13813679705723846039e-08;
 constexpr double kSqrtHalf = 7.07106781186547524401e-01;
 
 constexpr double kTwoPi = 6.283185307179586476925286766559;
@@ -164,6 +170,46 @@ double log2(double x) {
 }
 
 double sqrt(double x) { return std::sqrt(x); }
+
+double exp(double x) {
+    if (std::isnan(x)) return x;
+    if (x > 7.09782712893383973096e+02) return std::numeric_limits<double>::infinity();
+    if (x < -7.45133219101941108420e+02) return 0.0;
+    // x = k ln 2 + (hi - lo), |hi - lo| <= ln 2 / 2; k * kLn2Hi is exact.
+    const double k = std::floor(x * 1.44269504088896338700e+00 + 0.5);
+    const double hi = x - k * kLn2Hi, lo = k * kLn2Lo;
+    const double r = hi - lo, z = r * r;
+    const double c = r - z * (kP1 + z * (kP2 + z * (kP3 + z * (kP4 + z * kP5))));
+    const double y = 1.0 + (r * c / (2.0 - c) - lo + hi);
+    return std::ldexp(y, static_cast<int>(k));  // exact, or rounded once below the normal range
+}
+
+double exp2(double x) {
+    if (std::isnan(x)) return x;
+    if (x > 1100) return std::numeric_limits<double>::infinity();
+    if (x < -1100) return 0.0;
+    const double n = std::floor(x + 0.5);
+    return std::ldexp(exp((x - n) * 6.93147180559945286227e-01), static_cast<int>(n));  // x - n is exact
+}
+
+double pow(double x, double y) {
+    if (y == 0 || x == 1) return 1.0;
+    if (std::isnan(x) || std::isnan(y)) return x + y;
+    const bool whole = std::floor(y) == y;
+    if (whole && std::fabs(y) <= 64) {
+        double r = 1.0, b = x;
+        for (int n = static_cast<int>(std::fabs(y)); n > 0; n >>= 1) {
+            if (n & 1) r = r * b;
+            if (n > 1) b = b * b;
+        }
+        return y < 0 ? 1.0 / r : r;
+    }
+    if (x < 0 && !whole) return std::numeric_limits<double>::quiet_NaN();
+    if (x == -1) return std::fmod(y, 2.0) == 0 ? 1.0 : -1.0;
+    if (x == 0) return y < 0 ? std::numeric_limits<double>::infinity() : 0.0;
+    const double r = exp(y * log(std::fabs(x)));
+    return x < 0 && std::fmod(y, 2.0) != 0 ? -r : r;
+}
 
 double boxMuller(double u1, double u2) {
     return std::sqrt(-2.0 * log(u1)) * cos(kTwoPi * u2);

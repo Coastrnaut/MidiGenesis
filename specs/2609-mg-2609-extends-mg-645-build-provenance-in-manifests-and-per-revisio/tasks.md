@@ -90,3 +90,8 @@ T011 is in another program than T013 and T016.
 ## Implementation strategy
 
 US1 and US2 first: they answer the question of the feature. US3 and US4 add the records around it.
+
+## Phase 8: Convergence
+
+- [ ] T019 Test the states `failed` (with the first message), `edited` and `no_plan` in
+  `tests/cli/studio/reports/song_replay_check.cpp` per FR-003 (partial)

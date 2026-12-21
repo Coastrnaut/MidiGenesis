@@ -291,7 +291,7 @@ const Curve* findCurve(const std::string& id) {
             [](const StrategyInput&, RandomStream& rng) -> Result<Values> {
                 Values v{0};
                 for (int i=1;i<64;++i) {
-                    double d=std::min(7.0,std::floor(std::pow(std::max(1e-9,rng.uniform()),-1.0/1.5)));
+                    double d=std::min(7.0,std::floor(pmath::pow(std::max(1e-9,rng.uniform()),-1.0/1.5)));
                     v.push_back(std::clamp(v.back()+(rng.chance(0.5)?d:-d),-6.0,9.0));
                 }
                 return v;

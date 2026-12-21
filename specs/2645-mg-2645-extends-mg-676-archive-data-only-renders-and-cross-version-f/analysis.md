@@ -23,7 +23,7 @@ open question.
 | --- | --- | --- |
 | US2 | a take file of a later format is read as if it were known | `ac05` |
 | US3 | the loss list counts no chords | `ac04` |
-| US1, US4 | an archive written with the first two faults | `ac01`: the kept archive of an earlier build does not pass |
+| US1, US4 | the check with the two faults above | `ac01`: the kept archive of an earlier build does not pass |
 
 `ac03` changes every listed file in turn on each run, and `ac02` a note in each kind of take file.
 

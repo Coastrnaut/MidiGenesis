@@ -1,12 +1,12 @@
-// portable-math-calls (CTest governance.portable_math_calls, MG-1246): generator and specialist code calls the
-// bit-reproducible mg::pmath functions, never the platform's sin, cos, tan, log, log2, log10 or sqrt, so the same seed
+// portable-math-calls (CTest governance.portable_math_calls, MG-1246, MG-3786): code that makes or writes notes calls the
+// bit-reproducible mg::pmath functions, never the platform's functions whose last digit may differ (kNames), so the same seed
 // gives the same song on every platform.
 //   mg_repo_check portable-math-calls [--root DIR] [--files FILE]
-// Scanned: .cpp and .h files under src/generators/ and src/orchestration/specialists/. Comments and string literals are
+// Scanned: .cpp and .h files under the folders of kFolders. sqrt is exact everywhere, so only src/generators/ and
+// src/orchestration/specialists/ must send it through mg::pmath. Comments and string literals are
 // ignored. A direct call is one of the names followed by optional spaces and `(`, where the name is not part of a
-// longer identifier or a member access (`x.log(`) and is not qualified by `pmath::`. exp and pow are out of scope.
+// longer identifier or a member access (`x.log(`) and is not qualified by `pmath::`.
 // Defects (`DEFECT <file>:<line> direct <name>( call; use mg::pmath::<name>`, exit 1); exit 2 for an unreadable file.
-#include <array>
 #include <cctype>
 #include <iostream>
 
@@ -15,7 +15,10 @@
 namespace mg::repo_check {
 namespace {
 
-constexpr std::array<const char*, 7> kNames = {"sin", "cos", "tan", "log", "log2", "log10", "sqrt"};
+constexpr const char* kNames[] = {"sin", "cos", "tan", "asin", "acos", "atan", "atan2", "sinh", "cosh", "tanh", "exp", "exp2", "expm1",
+                                  "pow", "log", "log2", "log10", "log1p", "cbrt", "hypot", "tgamma", "lgamma", "erf", "erfc", "sqrt"};
+constexpr const char* kFolders[] = {"src/generators/", "src/orchestration/specialists/", "src/mgl/", "src/composer/", "src/evolution/",
+                                    "src/midi/", "src/theory/"};
 
 bool startsWith(const std::string& s, std::string_view p) { return s.rfind(p, 0) == 0; }
 
@@ -72,6 +75,7 @@ std::string codeOnly(const std::string& text) {
 void scanLine(const std::string& line, const std::string& rel, int lineNo, Reporter& rep) {
     for (const char* name : kNames) {
         const std::string n = name;
+        if (n == "sqrt" && !startsWith(rel, kFolders[0]) && !startsWith(rel, kFolders[1])) continue;
         for (std::size_t at = line.find(n); at != std::string::npos; at = line.find(n, at + 1)) {
             if (at > 0 && (identChar(line[at - 1]) || line[at - 1] == '.')) continue;
             std::size_t after = at + n.size();
@@ -92,7 +96,9 @@ int run(const Context& ctx) {
     Reporter rep;
     std::size_t scanned = 0;
     for (const auto& rel : listFiles(ctx.root, ctx.files)) {
-        if (!startsWith(rel, "src/generators/") && !startsWith(rel, "src/orchestration/specialists/")) continue;
+        bool inScope = false;
+        for (const char* folder : kFolders) inScope = inScope || startsWith(rel, folder);
+        if (!inScope) continue;
         if (!endsWith(rel, ".cpp") && !endsWith(rel, ".h")) continue;
         const auto text = readText(ctx.root / pathFromUtf8(rel));
         if (!text) {
@@ -122,7 +128,7 @@ void selfTest(Cases& c, const Context&) {
     {
         const auto o = runTree("src/generators/clean.cpp",
                                "// std::sin(x) in a comment\n/* sqrt(2) */\nauto a = mg::pmath::sin(x) + pmath::log(y);\n"
-                               "auto b = sinc(x) + x.log(2) + asin(1) + \"cos(1)\";\nauto d = std::exp(1) + pow(2, 3);\n");
+                               "auto b = sinc(x) + x.log(2) + basin(1) + \"cos(1)\";\nauto d = pmath::exp(1) + std::fmod(2, 3);\n");
         c.expect("clean-file-passes", o.exit == kExitOk && o.contains("portable math calls: OK files=1"));
     }
     {
@@ -137,6 +143,15 @@ void selfTest(Cases& c, const Context&) {
         const auto o = runTree("src/generators/g.cpp", "auto a = ::log10(x) + std::log2(y);\n");
         c.expect("global-and-log2-fail", o.exit == kExitDefects && o.contains("direct log10(") && o.contains("direct log2("));
     }
+    for (const char* name : {"exp", "pow", "tanh", "atan2", "exp2", "hypot"}) {  // MG-3786
+        const std::string n = name;
+        const auto o = runTree("src/generators/planted.cpp", "auto a = 1;\nauto b = std::" + n + "(x);\n");
+        c.expect("planted-" + n + "-fails", o.exit == kExitDefects && o.contains("planted.cpp:2 direct " + n + "( call"));
+    }
+    for (const char* folder : {"src/mgl/", "src/composer/", "src/evolution/", "src/midi/", "src/theory/"}) {
+        const auto o = runTree(std::string(folder) + "a.cpp", "auto a = std::sqrt(x);\nauto b = std::log(x);\n");
+        c.expect(std::string("folder-") + folder, o.exit == kExitDefects && o.contains("a.cpp:2 direct log( call") && !o.contains("sqrt"));
+    }
     {
         const auto o = runTree("src/core/other.cpp", "auto a = std::sin(x);\n");
         c.expect("outside-scope-ignored", o.exit == kExitOk && o.contains("files=0"));
@@ -146,7 +161,7 @@ void selfTest(Cases& c, const Context&) {
 }  // namespace
 
 MG_REPO_CHECK(portable_math_calls, "portable-math-calls",
-              "MG-1246: generator and specialist code uses mg::pmath, never the platform sin/cos/tan/log/log2/log10/sqrt",
+              "MG-1246, MG-3786: code that makes or writes notes uses mg::pmath, never a platform function whose last digit may differ",
               run, selfTest);
 
 }  // namespace mg::repo_check

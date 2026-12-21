@@ -762,7 +762,7 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
             return out;
         });
     add(r, S("levy_flight_melody", "Levy-flight melody", "stochastic", kLead, "Heavy-tailed (Pareto) step sizes give mostly small moves with occasional large leaps.", "Levy flight (Mandelbrot); original implementation"),
-        [](const StrategyInput& in, RandomStream& rng) -> R { std::vector<int> d = {0}; for (int i = 0; i < 63; ++i) { double u = std::max(1e-9, rng.uniform()); int step = std::min(7, static_cast<int>(std::pow(u, -1.0 / 1.5))) * (rng.chance(0.5) ? 1 : -1); d.push_back(std::clamp(d.back() + step, -6, 9)); } return fromDegrees(in, d, {240}); });
+        [](const StrategyInput& in, RandomStream& rng) -> R { std::vector<int> d = {0}; for (int i = 0; i < 63; ++i) { double u = std::max(1e-9, rng.uniform()); int step = std::min(7, static_cast<int>(pmath::pow(u, -1.0 / 1.5))) * (rng.chance(0.5) ? 1 : -1); d.push_back(std::clamp(d.back() + step, -6, 9)); } return fromDegrees(in, d, {240}); });
     // MG-1477: the opt-in harmonicity dial is the chord-tone weight against other scale pitches (default 4, the 4:1 every
     // stored song was made with, so the default output is unchanged); higher settings raise the share of chord tones.
     add(r, S("chord_tone_weighted", "Chord-tone weighted melody", "stochastic", kLead, "Weighted choice favoring current chord tones (4:1) and pitches near the previous note.", "Weighted probability composition; original implementation",
@@ -897,7 +897,7 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
                 for (int oct = -2; oct <= 2; ++oct) {
                     int p = degPitch(in, k % 7) + 12 * oct;
                     if (p < in.low || p > in.high) continue;
-                    double g = std::exp(-std::pow((p - center) / width, 2) * 2.0);
+                    double g = pmath::exp(-pmath::pow((p - center) / width, 2) * 2.0);
                     out.push_back({0, t, 220, p, std::max(1, static_cast<int>(25 + 90 * g))});
                 }
             return out;

@@ -85,6 +85,34 @@ void replay() {
     EXPECT(song.studio({"song", "replay", "--branch", "nowhere"}).code != 0, "an unknown branch is refused");
 }
 
+// A version without a plan, one edited by hand after its plan, and one whose kept plan gives no music any more.
+void otherStates() {
+    Song song(oneBass());
+    mgl::Project p = planned(120, 7);
+    const std::string kept = saveCompiled(song, p);
+    auto edited = ws::envelopeFromProject(p).value();
+    edited.score.tracks[0].notes[0].velocity += 1;
+    edited.planState = ws::PlanState::Detached;
+    edited.detachReason = "a note was changed";
+    std::string byHand;
+    {
+        auto svc = song.service();
+        const auto done = svc.commit({"main", svc.snapshot("main").value().token.str(), edited, ws::ChangeKind::ManualEdit, "edit", "song", {}}, ws::Actor::user());
+        EXPECT(done.ok(), "the edit is stored" + (done.ok() ? std::string() : ": " + done.error().message));
+        if (done.ok()) byHand = done->revision.str();
+    }
+    p.plan.tracks[0].engine = "no_such_engine";
+    const std::string broken = saveCompiled(song, p);
+    const Answer r = song.studio({"song", "replay"});
+    EXPECT(r.result()["versions"].asArray()[1]["reason"].asString() == "no_plan", "the song given at the start has no plan: " + r.text());
+    EXPECT(versionOf(r.result(), kept)["state"].asString() == "reproduced", "the planned version is made again");
+    EXPECT(versionOf(r.result(), byHand)["state"].asString() == "not_replayable" && versionOf(r.result(), byHand)["reason"].asString() == "edited", "the edit is no difference: " + versionOf(r.result(), byHand).dump());
+    const Json& f = versionOf(r.result(), broken);
+    EXPECT(f["state"].asString() == "failed" && f["reason"].asString().find("no_such_engine") != std::string::npos, "the first message is the reason: " + f.dump());
+    const Json& d = r.result()["first_difference"];
+    EXPECT(r.result()["outcome"].asString() == "differs" && d["revision"].asString() == broken && d["state"].asString() == "failed", "the failed version is named: " + d.dump());
+}
+
 // One changed note in the second of three planned versions: that version, part and event are named, and nothing later.
 void difference() {
     Song song(oneBass());
@@ -330,7 +358,10 @@ void audit() {
 MG_TEST_MAIN_ARGS(song_replay_check, int argc, char** argv) {
     const std::string mode = argc > 1 ? argv[1] : "";
     try {
-        if (mode == "replay") replay();
+        if (mode == "replay") {
+            replay();
+            otherStates();
+        }
         else if (mode == "difference") difference();
         else if (mode == "toolchain") toolchain();
         else if (mode == "creation" && argc == 3) creation(argv[2]);
