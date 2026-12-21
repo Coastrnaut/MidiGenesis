@@ -29,7 +29,7 @@
 **Independent Test**: compare the version with the one the stage before finished with.
 
 - [ ] T006 [US2] Extend slot `repairPreservesNotes` in tests/qt/fs/fsd_same_call.cpp: both checks name the version of the preceding stage's draft; two versions give "not kept"
-- [ ] T007 [US2] Take the revision hash at every check in src/orchestration/full_song_workflow.cpp and write `base_revision` and `base_revision_kept` in tests/tools/real_validation.cpp (FR-005)
+- [ ] T007 [US2] Take the revision hash at every check in src/orchestration/full_song_workflow.cpp and write `base_revisions` and `base_revision_kept` in tests/tools/real_validation.cpp (FR-005)
 
 ## Phase 5: Polish and proof
 
