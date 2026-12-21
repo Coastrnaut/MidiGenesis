@@ -38,7 +38,7 @@ std::size_t notes(const gen::ComposeRequest& r) {
 
 void TestWizardDials::slidersChangeTheSong() {
     CompositionWizard w;
-    w.durationBox()->setValue(60);
+    // the default length (180 s): later sections repeat the kind of earlier ones
     const auto at = [&](int complexity, int creativity) {
         w.complexitySlider()->setValue(complexity);
         w.creativitySlider()->setValue(creativity);
@@ -67,15 +67,19 @@ void TestWizardDials::slidersChangeTheSong() {
     for (const auto& s : at(100, 50).sections) QVERIFY(s.energy >= 0.0 && s.energy <= 1.0);
     for (const auto& s : at(0, 50).sections) QVERIFY(s.energy >= 0.0 && s.energy <= 1.0);
 
-    // Creativity: restating below 31, a freer lead above 69, nothing in between
+    // Creativity: restating below 31, a freer lead above 69, nothing in between. Pop repeats its verses and choruses
+    // (the default genre has no section kind twice, so restating changes nothing there; spec edge case).
+    w.genreBox()->setCurrentIndex(w.genreBox()->findData(QString("pop")));
+    QVERIFY(w.genreBox()->currentData().toString() == "pop");
+    const std::string popMiddle = song(at(50, 50));
     const auto plain = at(50, 10), free = at(50, 90);
     QVERIFY(plain.shareLabelMaterial && plain.reuseTheme);
-    QVERIFY(song(plain) != middleSong);
+    QVERIFY(song(plain) != popMiddle);
     const auto lead = free.roleParams.find(TrackRole::Lead);
     QVERIFY(lead != free.roleParams.end() && lead->second.at("chord_snap") == 0.0);
-    QVERIFY(song(free) != middleSong);
-    QCOMPARE(song(at(50, 40)), middleSong);
-    QCOMPARE(song(at(50, 60)), middleSong);
+    QVERIFY(song(free) != popMiddle);
+    QCOMPARE(song(at(50, 40)), popMiddle);
+    QCOMPARE(song(at(50, 60)), popMiddle);
 
     // the sliders say what they change
     QVERIFY(w.complexitySlider()->accessibleDescription().contains("busy"));
