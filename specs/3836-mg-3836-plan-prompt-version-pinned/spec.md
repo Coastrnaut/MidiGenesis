@@ -11,6 +11,19 @@ of taking the shared default, so a later new default cannot change their request
 from the plans only and with nothing sent, of which X3 and X4 cells use this path and whether their pinned build can be reached by a
 default on main." Predecessor: MG-3829 (corrected prompt versions 5 to 7; version 2 stays the default).
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run: each answer is the recommended, reversible default.
+
+- Q: The ledger says version 2, but the first requests of the arms carry the older version 1 text. Which wins? → A: The bytes. "No request
+  text changes" and AC-1 decide: the first requests name version 1, the repair turn names version 2.
+- Q: What does a factory batch take from the plan prompt? → A: Nothing: a cell is the brief's create request or its pinned prompt sheet.
+  So no factory code changes; the test holds that independence.
+- Q: Do the studio route and the window name a version too? → A: No. A new default is meant for them; `--plan-prompt` names one for a run.
+- Q: How is the default set to another version in a test? → A: Through a switch that only tests use; no command, setting or tool sets it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A new default leaves the experiment arms alone (Priority: P1)
@@ -92,5 +105,5 @@ Before a new default is chosen, the owner wants to know whether it could touch t
 ## Assumptions
 
 - "Before this change" is the state of `integ/w1-batch-h`; its hashes are kept in the test as literals.
-- The shared default can be set in a test only through a seam that is clearly named for tests; no command, setting or tool sets it.
+- The shared default can be set in a test only through a switch that is named for tests; no command, setting or tool sets it.
 - Offline: no provider, network or spending is involved.
