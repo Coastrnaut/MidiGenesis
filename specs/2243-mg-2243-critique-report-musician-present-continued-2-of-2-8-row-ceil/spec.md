@@ -117,10 +117,10 @@ AC-2 and AC-4 are met by passed features; this feature names their tests so the 
 - **FR-003**: A finding MUST be whole-song when the song has at least one bar, the finding cites no notes, and its bars run from bar 1 to the song's last bar or beyond.
 - **FR-004**: A whole-song finding's Where text MUST read "whole song" (after the track name when it has one) instead of the bar range.
 - **FR-005**: Activating a whole-song finding MUST NOT request navigation; the status MUST say the finding is about the whole song and the view stays where it is.
-- **FR-006**: `mgl.arr.too_many_tracks` MUST get a text fix that inserts `CHANNELS REPEAT` on its own line right before the first TRACK statement, offered only when the plan text has no CHANNELS statement yet; the code joins the list of fixed codes.
+- **FR-006**: `mgl.arr.too_many_tracks` MUST get a text fix that inserts `CHANNELS REPEAT` on its own line right before the first TRACK statement, offered only for MGL text (not MGL JSON, whose fixes must name an existing member) that has no CHANNELS statement yet; the code joins the list of fixed codes.
 - **FR-007**: The fix MUST leave every other byte of the plan unchanged and the fixed plan MUST have no `mgl.arr.too_many_tracks` and no new error.
 - **FR-008**: Viewing and fixing MUST contact no provider; viewing stores nothing.
-- **FR-009**: The new column has the accessible header "Support"; no new shortcut is added, so no Alt shortcut can clash.
+- **FR-009**: The new column has the accessible header "Support" and is reached by the table's existing keyboard route (Tab to the table, arrow keys between cells, Enter to activate); no new shortcut is added, so no Alt shortcut can clash.
 - **FR-010**: AC-2 and AC-4 MUST be proved by the named passing tests listed in User Story 4; no output of those features changes.
 
 ### Key Entities
