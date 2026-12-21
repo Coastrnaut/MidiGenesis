@@ -80,7 +80,7 @@ song with no source tracks keeps its exact saved bytes.
 - A named empty file track kept as an empty lane (MG-3581 `keepEmptyLanes`) records its file track too.
 - A format 0 file: every part comes from file track 0.
 - The conductor track (track 0 of a format 1 file) makes no part; nothing maps to it unless it holds notes.
-- A saved source track that is negative or above 65535 is refused on load with a schema range error.
+- A saved source track that is not an integer, negative or above 65535 is refused on load with a schema range error.
 - An edit that copies or merges parts keeps the field as data only; nothing recomputes it after import.
 
 ## Requirements *(mandatory)*
