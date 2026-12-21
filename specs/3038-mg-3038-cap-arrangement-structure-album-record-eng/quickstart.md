@@ -12,6 +12,7 @@ Build `mg_core_tests mg_studio_tests midigenesis_ws`, then:
 ## Fail-check (2026-12-21, on the branch merged with batch E)
 
 - The album left out of `branch list` and `revision show`, and its rows left out of the inspector: `ac01_same_album_id` and `gui.album.inspector_album_id` fail.
+- The id left out of the album loop panel: `test_album_loop_panel` and `backlog.cap_0218.ac03_album_loop_panel_live` fail.
 - The comparison of the places drops its findings: `ac01_other_album_id_refused` fails (another id, no id and an unlisted track branch are accepted).
 
 Afterwards the code was restored, rebuilt and the tests passed again.
