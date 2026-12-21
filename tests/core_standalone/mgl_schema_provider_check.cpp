@@ -70,13 +70,11 @@ MG_TEST_MAIN_ARGS(mgl_schema_provider_check, int argc, char** argv) {
     // The asserted result: refused. Pinned tally of the shipped schema at this revision (update with any schema edit).
     CHECK(!rep.ok);
     const std::map<std::string, int> pinned = {
-        // PINNED-TALLY
+        {"additionalProperties", 2}, {"keyword:maxLength", 25}, {"keyword:maximum", 37}, {"keyword:minLength", 25},
+        {"keyword:minimum", 37},     {"keyword:oneOf", 3},      {"optional_limit", 1},
     };
-    const int pinnedOptional = -1;  // PINNED-OPTIONAL
-    if (!pinned.empty()) {
-        CHECK(tally == pinned);
-        CHECK(rep.optionalParameters == pinnedOptional);
-    }
+    CHECK(tally == pinned && rep.problems.size() == 130);
+    CHECK(rep.optionalParameters == 90 && rep.unionParameters == 0);
     CHECK(rep.optionalParameters > ai::kMaxOptionalParameters && tally.count("optional_limit") == 1);
     CHECK(tally.count("other") == 0);
 
