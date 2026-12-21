@@ -22,7 +22,7 @@
 
 **Independent test**: Tab order and spoken names of the section edit panel.
 
-- [ ] T006 [US2] Check Tab order, label field and spoken name of Harmony, Notes and Shorten to bars, a text set later, a button with its own shortcut and a dialog letter in `tests/gui/test_menu_letters_free.cpp`
+- [ ] T006 [US2] Check Tab order, label field and spoken name of Harmony, Notes and Shorten to bars, a text set later, a button with its own shortcut, a floating dock and a dialog letter in `tests/gui/test_menu_letters_free.cpp`
 
 ## Phase 5: Polish
 
