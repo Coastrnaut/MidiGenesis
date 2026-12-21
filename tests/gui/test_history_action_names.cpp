@@ -130,7 +130,8 @@ void TestHistoryActionNames::distinctNamesSameVersion() {
     auto* doc = w.document();
     doc->setComposition(seed(), "seed");
     const auto edit = [&](int note) {
-        return doc->apply("edit", [note](Composition& c) { c.tracks[0].notes[static_cast<std::size_t>(note)].pitch += 5; return okStatus(); });
+        return doc->apply("edit", [note](Composition& c) { c.tracks[0].notes[static_cast<std::size_t>(note)].pitch += 5; return okStatus(); }) &&
+               !doc->revisionToken().isEmpty();  // stored now, so each edit is a version of its own
     };
     QVERIFY(edit(0));
     const QString before = hash(w), beforeId = QString::fromStdString(doc->bridge()->head().revision.id.str());

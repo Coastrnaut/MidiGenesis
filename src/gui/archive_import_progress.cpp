@@ -33,8 +33,9 @@ QString importArchiveWithProgress(QWidget* parent, const QString& archive, const
     window.setAutoReset(false);
     window.setRange(0, 100);
     window.setMinimumWidth(420);
-    auto* cancel = new QPushButton(tr("Cancel"), &window);
-    window.setCancelButton(cancel);
+    // The button the window already has: setCancelButton would add a second Escape shortcut, and then neither works.
+    window.setCancelButtonText(tr("Cancel"));
+    auto* cancel = window.findChild<QPushButton*>();
     window.setLabelText(tr("%1: %2%").arg(q(ws::importStepText(ws::ImportStep::Check))).arg(0));
     // Cancel asks the import to stop; the window stays until it has stopped and cleaned up.
     QObject::disconnect(&window, &QProgressDialog::canceled, &window, &QProgressDialog::cancel);
