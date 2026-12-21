@@ -11,6 +11,17 @@ guitar voicing stays inside the guitar range on a guitar track. AC-2: engine equ
 composed song in both keys needs a paired fixture. AC-3: a subset of engine invariance checks cannot close the whole verdict
 matrix.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run: each answer is the recommended, reversible default.
+
+- Q: Which guitar range is checked, the fixed range of the voicing engines or the range of each guitar instrument? → A: The fixed guitar range [40, 76] of the MG-884 exemptions, for every track whose role is Guitar.
+- Q: Are the songs composed with humanization on? → A: Yes, with every default of the song engine; only the key differs inside a pair.
+- Q: May a pair's key B use another scale than key A? → A: No. A pair moves the tonic only; the scale is the same, so exact equivariance is the expected result.
+- Q: Is a pair with a whole song longer than the preset form needed? → A: No. The preset form is the whole song; the paired fixture fixes the preset, seed and both keys.
+
 ## What already exists (MG-715, MG-884)
 
 - `core.r6_mt_engines` runs every catalog engine alone on one fixture input in two moved keys (+3, -5) and records a verdict
