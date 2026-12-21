@@ -81,7 +81,7 @@ MG_TEST_MAIN(theme_repeat_check) {
     TR_CHECK(now.motifOccurrences.size() == 4 && now.motifOccurrences[0].operation == "as written");
     TR_CHECK(now.motifOccurrences[1].operation == "as written, repeats fitted to the harmony");
     TR_CHECK(before.motifOccurrences[1].operation == "as written");
-    for (const auto& f : mgl::lintPlan(*mgl::loadPlanSource(text).document).findings) TR_CHECK(f.rule != "lint.theme.strong_beat");
+    for (const auto& f : mgl::lintPlan(*mgl::loadPlanSource(text).document).findings) TR_CHECK(f.rule != "lint.theme.strong_beat_chord");
     // 2
     const std::vector<std::string> controls = {
         plan(12, kLoop, kFourBars, "TRACK LEAD { ROLE LEAD; THEME T }"),
