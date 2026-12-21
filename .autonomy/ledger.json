@@ -196648,9 +196648,37 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3796",
+      "name": "Bar-count errors in factory chart replies: repair coverage and a clearer rule in a new industrial sheet version",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3596"
+      ],
+      "slug": "mg-3796-factory-chart-bar-count-errors",
+      "spec_path": "specs/3796-mg-3796-factory-chart-bar-count-errors",
+      "scope": "Research finding (f200-compare report, research commit e6affed5): 21 of 100 industrial factory replies had chart-text errors against 12 of 200 originals, mostly chart.count.bar_steps and chart.count.bar_fill. First establish whether those replies went through the MG-3596 repair loop. The pinned X3 and X4 sheets stay byte-identical. Measuring the effect on live replies is not part of this id: it needs its own approved plan",
+      "acceptance": "AC-1: A factory reply with a planted bar_steps or bar_fill error goes through the MG-3596 repair loop and ends clean, or is reported as unrepaired; it is never counted as clean. Test backlog.mg_3796.ac01_factory_bar_count_repair [fail: the reply is stored without a repair turn or a report.] | AC-2: A new version of the industrial sheet states the bar-count rule with one worked example, and every sheet that existed before keeps its exact bytes. Test backlog.mg_3796.ac02_new_sheet_version_old_bytes_kept [fail: an existing sheet's hash changes.]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T02:17:06+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead allocation under owner decision 322 (2026-12-20), from the PM's relay of a research finding; not urgent, behind Wave 1."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-21T02:00:31+00:00",
+  "updated_utc": "2026-12-21T02:17:39+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -196878,7 +196906,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2509,
+    "count": 2510,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
