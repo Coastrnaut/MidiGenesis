@@ -115998,7 +115998,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-1325-privacy-provider-experiment-runner-mg-evidence-operator-pers",
-      "spec_path": "specs/1325-mg-1325-privacy-provider-experiment-runner-mg-evidence-operator-pers",
+      "spec_path": "specs/1325-mg-1325-attempt-ledger-network-claim-double-halt",
       "scope": "One capability on one artifact for one actor (owner option C granularity). Actor operator; artifact experiment runner (mg_evidence); class privacy-provider-consent-spend; drafted by research. Source CAP-0039; source units: R-IDEA-30421; R-IDEA-8032; R-IDEA-10966. Nearest: MG-071; MG-180; MG-833; MG-588; MG-1133. Start: owner-start",
       "acceptance": "AC-1: back no network claim egress capture: network none is backed by a capture or labelled declared. Test backlog.cap_0039.ac01_back_no_network_claim_egress_capture [fail: network none written with no capture or label] | AC-2: rerun provider halt same cell: attempt 1 kept, one rerun made, double halts reported. Test backlog.cap_0039.ac02_rerun_provider_halt_same_cell [fail: second halt triggers third attempt]",
       "state": "pending",
@@ -116132,7 +116132,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-1330-privacy-provider-provider-keys-and-connection-operator-persi",
-      "spec_path": "specs/1330-mg-1330-privacy-provider-provider-keys-and-connection-operator-persi",
+      "spec_path": "specs/1330-mg-1330-cache-prefix-batch-opt-in",
       "scope": "One capability on one artifact for one actor (owner option C granularity). Actor operator; artifact provider keys and connection; class privacy-provider-consent-spend; drafted by research. Source CAP-0044; source units: R-IDEA-11909; NA-0289; NA-0313; NA-0314. Nearest: MG-255. Start: owner-start",
       "acceptance": "AC-1: cache prompt prefix offer batch route: stable prefix cached, batch opt-in keeps consent and caps. Test backlog.cap_0044.ac01_cache_prompt_prefix_offer_batch_rout [fail: Batch used without opt-in or skipping the cap check] | AC-2: an uncached equivalent booked counter: An uncached-equivalent booked counter. Test backlog.cap_0044.ac02_an_uncached_equivalent_booked_counte [fail: planted: studio window where the an uncached equivalent booked counter step is skipped, so \"An uncached-equivalent booked counter\" does not hold] | AC-3: uncached equivalent allowance is a design counter the route: Uncached-equivalent allowance is a design counter the route must add. Test backlog.cap_0044.ac03_uncached_equivalent_allowance_is_a_d [fail: planted: studio window where the uncached equivalent allowance is a design counter the route step is skipped, so \"Uncached-equivalent allowance is a design counter the route must add\" does not hold] | AC-4: study logs cache write tokens per request: Study logs cache-write tokens per request. Test backlog.cap_0044.ac04_study_logs_cache_write_tokens_per_re [fail: planted: research records where the study logs cache write tokens per request step is skipped, so \"Study logs cache-write tokens per request\" does not hold]",
       "state": "pending",
@@ -146592,7 +146592,7 @@
         "MG-062"
       ],
       "slug": "mg-2299-extends-mg-062-local-llm-connection-privacy-provider-consent",
-      "spec_path": "specs/2299-mg-2299-extends-mg-062-local-llm-connection-privacy-provider-consent",
+      "spec_path": "specs/2299-mg-2299-local-request-status-states",
       "scope": "Rule-8 addition to the passed MG-062 (a change to a passed feature gets a new id). Class rule-8. Source R8-026; source units: CX015-0273. Start: owner-start",
       "acceptance": "AC-1: musician-visible status at UI action naming the three states (residual after MG-062)",
       "state": "pending",
@@ -154637,9 +154637,9 @@
         "MG-585"
       ],
       "slug": "mg-2574-extends-mg-585-online-offer-default-policy-privacy-provider",
-      "spec_path": "specs/2574-mg-2574-extends-mg-585-online-offer-default-policy-privacy-provider",
+      "spec_path": "specs/2574-mg-2574-declined-consent-offline-compose",
       "scope": "Rule-8 addition to the passed MG-585 (a change to a passed feature gets a new id). Class rule-8. Source R8-301; source units: RR06-0011. Start: owner-start",
-      "acceptance": "AC-1: AC1 decline-to-offline-compose flow: offer shown, song made, offline status, nothing sent (residual after MG-585) | AC-2: No credential dialog, no automatic redisplay of tour, prior song preserved.; reopen path showing no key prompt and no repeated tour [covered codex-wave-010:174] | AC-3: Network spy stays zero through all routes; no silent credential probe.; no-request checks for level selection, guide opening and project import [covered CX014-0152]",
+      "acceptance": "AC-1: AC1 decline-to-offline-compose flow: offer shown, song made, offline status, nothing sent (residual after MG-585) (AC-2 and AC-3 moved to MG-3797: lead split 2026-12-20)",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -155986,9 +155986,9 @@
         "MG-657"
       ],
       "slug": "mg-2620-extends-mg-657-pinned-model-id-in-audit-and-run-records-priv",
-      "spec_path": "specs/2620-mg-2620-extends-mg-657-pinned-model-id-in-audit-and-run-records-priv",
+      "spec_path": "specs/2620-mg-2620-sent-effort-served-model-per-call",
       "scope": "Rule-8 addition to the passed MG-657 (a change to a passed feature gets a new id). Class rule-8. Source R8-347; source units: R-IDEA-7768. Start: owner-start",
-      "acceptance": "AC-1: Join actual sent effort and returned model per call; pin audit alone insufficient. (residual after MG-657) | AC-2: Pin persistence and unpinned notice do not prove dual-identity response display.; studio text naming served and pinned model [covered RR10-0006] | AC-3: Pinning and probe metadata are tested; complete projection to every run and audit output remains open. [covered eng-e1-remainder-receipts:58] | AC-4: per-draft provenance comparison for two distinct configured models unasserted; needs new id; draft-level provenance with two distinct configured ids [covered codex-wave-009:189]",
+      "acceptance": "AC-1: Join actual sent effort and returned model per call; pin audit alone insufficient. (residual after MG-657) (AC-2, AC-3 and AC-4 moved to MG-3798: lead split 2026-12-20)",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -156073,9 +156073,9 @@
         "MG-660"
       ],
       "slug": "mg-2623-extends-mg-660-tool-result-redaction-and-loopback-bind-check",
-      "spec_path": "specs/2623-mg-2623-extends-mg-660-tool-result-redaction-and-loopback-bind-check",
+      "spec_path": "specs/2623-mg-2623-tool-result-alias-serialized-routes",
       "scope": "Rule-8 addition to the passed MG-660 (a change to a passed feature gets a new id). Class rule-8. Source R8-350; source units: R-IDEA-22507; R-IDEA-23202; R-IDEA-30324; R-IDEA-32010. Start: owner-start",
-      "acceptance": "AC-1: Inspect serialized next request and role aliases; textual redaction alone cannot prove notes scope across all routes. (residual after MG-660) | AC-2: Check that the provider host allowlist cannot be bypassed through an allowed host: the included CSP study shows most hos. Test backlog.r8_350.ac02 [fail: planted: MG-660 behaviour reverted to its passed state, so this ask fails] | AC-3: Bound cumulative input before each send and report per-model truncation denominator. (residual after MG-660) | AC-4: Separate input redaction, bind check and actual egress count on all supported routes. (residual after MG-660)",
+      "acceptance": "AC-1: Inspect serialized next request and role aliases; textual redaction alone cannot prove notes scope across all routes. (residual after MG-660) (AC-2, AC-3 and AC-4 moved to MG-3799: lead split 2026-12-20)",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -197270,9 +197270,93 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3797",
+      "name": "Offline compose after declined consent: no key prompt, no repeated tour, no network call on any route",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2574"
+      ],
+      "slug": "mg-3797-declined-consent-reopen-and-no-network",
+      "spec_path": "specs/3797-mg-3797-declined-consent-reopen-and-no-network",
+      "scope": "The rest of MG-2574 (AC-2 and AC-3 there), on top of MG-585",
+      "acceptance": "AC-1: Reopening after a declined offer shows no credential dialog and no repeated tour, and the earlier song is preserved. Test backlog.r8_301.ac02_reopen_no_key_prompt_no_tour [fail: a key prompt or the tour appears again.] | AC-2: Level selection, guide opening and project import make no network call and no silent credential probe. Test backlog.r8_301.ac03_no_request_on_any_route [fail: a planted request on one route is not reported.]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T04:18:54+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split 2026-12-20 (cycle-time rule 7, owner decision 322): the remaining criteria of MG-2574."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3798",
+      "name": "Served and pinned model shown and recorded everywhere: studio text, every run record, per-draft comparison",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2620"
+      ],
+      "slug": "mg-3798-served-and-pinned-model-everywhere",
+      "spec_path": "specs/3798-mg-3798-served-and-pinned-model-everywhere",
+      "scope": "The rest of MG-2620 (AC-2, AC-3 and AC-4 there), on top of MG-657",
+      "acceptance": "AC-1: The studio names both the served and the pinned model after a reply. Test backlog.r8_347.ac02_studio_names_served_and_pinned [fail: only one is shown when they differ.] | AC-2: Every run and audit output that names a model carries both. Test backlog.r8_347.ac03_every_output_carries_both [fail: a planted output without the served model is not reported.] | AC-3: Two drafts made with two different configured models show different provenance when compared. Test backlog.r8_347.ac04_two_models_per_draft_provenance [fail: both drafts name the same model.]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T04:19:55+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split 2026-12-20 (cycle-time rule 7, owner decision 322): the remaining criteria of MG-2620."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3799",
+      "name": "Provider sends: allowlist bypass through an allowed host, cumulative input bound, separate egress counts per route",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2623"
+      ],
+      "slug": "mg-3799-provider-send-bounds-and-egress-counts",
+      "spec_path": "specs/3799-mg-3799-provider-send-bounds-and-egress-counts",
+      "scope": "The rest of MG-2623 (AC-2, AC-3 and AC-4 there), on top of MG-660",
+      "acceptance": "AC-1: The provider host allowlist cannot be bypassed through an allowed host, redirects included. Test backlog.r8_350.ac02_allowlist_no_bypass [fail: a planted redirect from an allowed host is followed.] | AC-2: Cumulative input is bounded before each send, and truncation is reported per model with its denominator. Test backlog.r8_350.ac03_cumulative_input_bound [fail: a send over the bound goes out.] | AC-3: Input redaction, the bind check and the actual egress count are reported separately for every supported route. Test backlog.r8_350.ac04_separate_counts_per_route [fail: one combined figure hides a route with no count.]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T04:20:16+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split 2026-12-20 (cycle-time rule 7, owner decision 322): the remaining criteria of MG-2623."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-21T03:01:50+00:00",
+  "updated_utc": "2026-12-21T04:20:44+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -197500,7 +197584,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2510,
+    "count": 2513,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
