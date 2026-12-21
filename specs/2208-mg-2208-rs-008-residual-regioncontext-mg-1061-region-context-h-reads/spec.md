@@ -56,6 +56,7 @@ just before the regenerated bars.
 
 - A chosen section with no notes and no chords: that side is unavailable with reason "empty_window", as before.
 - A section of zero bars: refused as outside the list.
+- A section that runs past the end of the song: its window ends at the song end.
 - The chosen section is the one directly before the regenerated bars: its whole length is read, not only its last bar.
 
 ## Requirements *(mandatory)*
