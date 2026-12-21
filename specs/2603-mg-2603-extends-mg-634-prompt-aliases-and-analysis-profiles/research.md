@@ -14,4 +14,9 @@
   "in g" stay unread (the "a"-article and "eb" ambiguities).
 
 ## Implementation notes
-(Filled after the first run.)
+Measured: lofi_hiphop band 60-84 BPM (slow = 60), pop 96-124 (upbeat = 124, mid-tempo = 112), techno 125-135
+(fast = 135). "upbeat pop song in D minor at 3/4, 100 seconds" prints key, tempo, metre (3/4 stated), length (69 bars,
+100.2 seconds) and preset lines in order. "in e-flat" reads Eb major; "in eb", "lost in a flat field", "a hit in a #1
+spot" read no key. X1 census (no tempo word in its briefs) and cli.r6_studio_lab_commands (P-text equals generate) pass
+unchanged. Targeted run after `git merge main`: 81/81 passed, governance.interface_index and governance.r6_test_honesty
+included.
