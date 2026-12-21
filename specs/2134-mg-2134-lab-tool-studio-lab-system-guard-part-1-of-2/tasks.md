@@ -54,3 +54,7 @@ T001 and T002 first; T003 to T005 before T006 and T007; T008 after T001; T009 be
 ## Implementation Strategy
 
 One program; the three stories ship together.
+
+## Phase 6: Convergence
+
+- [X] T011 Test that two differing answers give no score, in tests/oracles/q1q8/planted.cpp, per FR-005 (partial)

@@ -62,12 +62,8 @@ int scoreMode(const fs::path& folder) {
         std::printf("\n");
     }
     for (const auto& r : s.first.reports) std::printf("report %s\n", r.c_str());
-    if (s.first.bits() != s.second.bits()) {
-        std::printf("NO SCORE: the implementations differ: %s and %s\n", s.first.bits().c_str(), s.second.bits().c_str());
-        return 4;
-    }
-    std::printf("Q1-Q8 %s\n", s.first.bits().c_str());
-    return 0;
+    std::printf("%s\n", verdict(s).c_str());
+    return s.agree() ? 0 : 4;
 }
 
 int frozenMode(const fs::path& folder) {
@@ -88,6 +84,11 @@ int frozenMode(const fs::path& folder) {
 }
 
 }  // namespace
+
+std::string verdict(const Scored& s) {
+    if (s.agree()) return "Q1-Q8 " + s.first.bits();
+    return "NO SCORE: the implementations differ: " + s.first.bits() + " and " + s.second.bits();
+}
 
 std::vector<std::vector<std::string>> rowsOf(const std::string& text) {
     std::vector<std::vector<std::string>> rows;

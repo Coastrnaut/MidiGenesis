@@ -248,6 +248,17 @@ int plantedMode(const fs::path& work) {
             ++failures;
             std::printf("FAIL Q%d lacks a passing or a failing planted song\n", row);
         }
+    // Two answers that differ in one row give no score.
+    Scored differing;
+    if (verdict(differing) != "Q1-Q8 11111111") {
+        ++failures;
+        std::printf("FAIL two equal answers get no score\n");
+    }
+    differing.second.fail(7, "planted difference");
+    if (verdict(differing) != "NO SCORE: the implementations differ: 11111111 and 11111101") {
+        ++failures;
+        std::printf("FAIL differing answers get a score: %s\n", verdict(differing).c_str());
+    }
     // A table that leaves something out is refused, never filled with a default.
     for (const char* key : {"bpm", "conductor", "expected_meta", "role", "drums", "drum_note", "section", "required"}) {
         std::string less;
