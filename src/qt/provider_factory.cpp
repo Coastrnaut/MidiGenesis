@@ -7,6 +7,7 @@
 #include <algorithm>
 
 #include "midigenesis/qt/payload.h"
+#include "midigenesis/qt/transport_counters.h"
 
 namespace mg::qt {
 
@@ -145,7 +146,21 @@ mg::ai::StructuredResponse ProviderChain::send(const mg::ai::StructuredRequest& 
     }
     QElapsedTimer t;
     t.start();
+    // MG-3799: the transport runs on this thread, so the difference is what this send started (repeats included).
+    const std::int64_t preparedBefore = privacy_->preparedCount();
+    const std::uint64_t startedBefore = networkRequestsOfThisThread();
     auto r = top_->send(withCaching(req));
+    mg::ai::SendObservation seen;
+    seen.route = cliCfg_ ? mg::ai::SendRoute::ClaudeCode : localCfg_ ? mg::ai::SendRoute::LocalServer : mg::ai::SendRoute::ClaudeApi;
+    seen.model = req.model.empty() ? planModel_ : req.model;
+    seen.prepared = privacy_->preparedCount() > preparedBefore;
+    if (seen.prepared) {
+        seen.cut = privacy_->lastReport().truncated;
+        seen.replacements = privacy_->lastReport().total();
+    }
+    if (localCfg_) seen.bind = endpointIsLoopback(localCfg_->baseUrl) ? mg::ai::BindCheck::ThisComputer : mg::ai::BindCheck::NotThisComputer;
+    seen.networkRequests = networkRequestsOfThisThread() - startedBefore;
+    sendReport_->add(seen);
     if (cancelSeen_.exchange(false)) top_->resetCancel();  // MG-832: the cancel stopped this request only
     lastWallMs_ = std::max<qint64>(0, t.elapsed() - r.credentialReadMs);  // MG-1356: the key lookup is not provider time
     if (outcome_) {
@@ -399,7 +414,10 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
     chain->claudeCfg_ = o.claude;
     chain->localCfg_ = o.local;
     chain->cliCfg_ = o.claudeCli;
-    push(std::make_unique<PrivacyFilteredProvider>(*cur, policy), "privacy");
+    auto privacyLayer = std::make_unique<PrivacyFilteredProvider>(*cur, policy);
+    chain->privacy_ = privacyLayer.get();
+    chain->sendReport_ = sendReport_;
+    push(std::move(privacyLayer), "privacy");
     if (o.persistentAudit) {
         chain->auditPort_ = o.persistentAudit->port;
         mg::ws::PersistentAuditProvider::AttemptSource attempts;

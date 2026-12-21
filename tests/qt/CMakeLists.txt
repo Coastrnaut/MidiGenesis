@@ -52,6 +52,16 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.r8_350.ac01 COMMAND mg_qt_tests test_tool_result_alias_routes)
     set_tests_properties(backlog.r8_350.ac01 PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3799 (R8-350): no way around the allowlist; the input limit; three figures per route (stand-ins only).
+    foreach(_mg3799 IN ITEMS "ac02_allowlist_no_bypass|test_allowlist_no_bypass"
+                             "ac03_cumulative_input_bound|test_send_report|inputLimitHoldsBeforeEachRequest|cutRequestsAreCountedPerModel"
+                             "ac04_separate_counts_per_route|test_send_report|figuresStayApart|claudeCodeIsNotCounted|bindCheckPerRoute|repeatAfterRateLimit|twoRoutesAtOnce")
+        string(REPLACE "|" ";" _mg3799 "${_mg3799}")
+        list(POP_FRONT _mg3799 _name)
+        add_test(NAME backlog.r8_350.${_name} COMMAND mg_qt_tests ${_mg3799})
+        set_tests_properties(backlog.r8_350.${_name} PROPERTIES TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-1330 (CAP-0044, US1): the caching setting from the stored value to the bytes of the request.
     add_test(NAME backlog.cap_0044.ac01_cache_setting COMMAND mg_qt_tests test_cache_prefix_body)
     set_tests_properties(backlog.cap_0044.ac01_cache_setting PROPERTIES TIMEOUT 300 ENVIRONMENT
@@ -428,6 +438,10 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-3798 (R8-347): the provider window names the served and the pinned model (offscreen, loopback stand-in).
     add_test(NAME backlog.r8_347.ac02_studio_names_served_and_pinned COMMAND mg_studio_tests test_served_model_text)
     set_tests_properties(backlog.r8_347.ac02_studio_names_served_and_pinned PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3799 (R8-350): the send report in the provider window (offscreen, loopback stand-in).
+    add_test(NAME backlog.r8_350.ac04_window COMMAND mg_studio_tests test_send_report_window)
+    set_tests_properties(backlog.r8_350.ac04_window PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1330 (CAP-0044): the uncached-equivalent counter, its allowance and the batch part of the provider window.
     foreach(_mg1330 IN ITEMS "ac02_an_uncached_equivalent_booked_counte|counter" "ac03_uncached_equivalent_allowance_is_a_d|allowance"

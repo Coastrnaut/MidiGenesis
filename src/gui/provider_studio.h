@@ -100,6 +100,9 @@ public:
     QString lastCheckText() const { return lastCheck_; }
     void refresh();
 
+protected:
+    void showEvent(QShowEvent* e) override;  // MG-3799: other windows may have sent requests meanwhile
+
 signals:
     void modeChanged();
 
@@ -128,6 +131,7 @@ private:
     QComboBox* mode_ = nullptr;
     QLabel* status_ = nullptr;
     QLabel* lastCheckLabel_ = nullptr;
+    QLabel* sendReport_ = nullptr;  // MG-3799
     QPushButton* check_ = nullptr;
     QLabel* consentLabel_ = nullptr;
     QLabel* retentionNote_ = nullptr;
