@@ -948,6 +948,15 @@ where a phrase came from (--track N --bars FROM-TO): every version that changed 
 - Answer fields: `history`, `note_origins`, `phrase`, `references`, `revision`, `schema`, `steps`, `token`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
+### studio song replay
+
+make every version again from its kept plan and name the first version, part and event that differ
+
+- Side effect: read
+- Needs: base revision none
+- Answer fields: `branch`, `builds`, `counts`, `head`, `not_established`, `outcome`, `running`, `schema`, `versions`
+- Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
+
 ### studio album record
 
 the album's one id, and whether every branch, version view and album run shows it

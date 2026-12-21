@@ -17,6 +17,7 @@
 #include <string_view>
 #include <vector>
 
+#include "midigenesis/core/build_provenance.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/workspace/envelope.h"
 #include "midigenesis/workspace/ids.h"
@@ -184,6 +185,7 @@ struct RevisionMetadata {
     std::string scope, rationale;
     std::optional<ProviderRef> provider;
     std::optional<PlanOrigin> planOrigin;  // MG-1236: compiled versions whose plan a provider wrote
+    Toolchain build;  // MG-2609: of the build that saved the version; "unknown" where not recorded
     UtcTime createdAt;
     bool recorded = false;  // false: derived from the version record (initial version, or saved before MG-378)
 };

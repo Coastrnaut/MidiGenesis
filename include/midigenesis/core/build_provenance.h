@@ -5,6 +5,8 @@
 // (compiler id and full version, /fp mode, build type, engine version, source commit, Qt flag): never paths, user names
 // or credentials. Part of mg_core: no Qt, no network, no filesystem.
 #include <string>
+#include <string_view>
+#include <vector>
 
 #include "midigenesis/core/json.h"
 
@@ -27,5 +29,26 @@ struct BuildProvenance {
 
 // The provenance of the running build (computed once).
 const BuildProvenance& thisBuild();
+
+// MG-2609: every tool behind a build, by exact version. Each value is text of 1 to 64 bytes without a path: a version,
+// "unknown" (not recorded) or "not_used" (qt and platformSdk only). `--version --json` keeps its six fields; this is what
+// versions, audit records, export settings and experiment runs keep.
+struct Toolchain {
+    std::string compiler = "unknown", fpMode = "unknown", buildType = "unknown", engineVersion = "unknown", sourceCommit = "unknown";
+    std::string qt = "unknown", python = "unknown", cmake = "unknown", platformSdk = "unknown";
+    bool operator==(const Toolchain&) const = default;
+
+    Json toJson() const;                       // the nine values
+    std::vector<std::string> missing() const;  // names of the values that are "unknown", sorted
+    std::vector<std::string> differsFrom(const Toolchain& other) const;  // names of the values that are not equal, sorted
+    bool valid() const;                        // every value within the bounds above
+};
+
+// The toolchain of the running build (computed once).
+const Toolchain& thisToolchain();
+// toJson() with "missing": the names of the unknown values.
+Json toolchainReport(const Toolchain& t);
+// Reads exactly the nine keys; false (and `out` unchanged) for another key, a missing one or a value out of bounds.
+bool toolchainFromJson(const Json& j, Toolchain& out);
 
 }  // namespace mg

@@ -416,13 +416,13 @@ double sampleDistribution(const std::string& name, double a, double b, RandomStr
     if (name == "gaussian") return rng.gaussian(a, b);
     if (name == "exponential") return a > 0 ? -pmath::log(1.0 - rng.uniform()) / a : 0.0;
     if (name == "triangular") { double u = rng.uniform(), c = 0.5; return u < c ? a + pmath::sqrt(u * c) * (b - a) : b - pmath::sqrt((1 - u) * (1 - c)) * (b - a); }
-    if (name == "poisson") { double L = std::exp(-a), p = 1.0; int k = 0; do { ++k; p *= rng.uniform(); } while (p > L && k < 10000); return double(k - 1); }
+    if (name == "poisson") { double L = pmath::exp(-a), p = 1.0; int k = 0; do { ++k; p *= rng.uniform(); } while (p > L && k < 10000); return double(k - 1); }
     return rng.uniform(a, b);
 }
 
 int zipf(int n, double s, RandomStream& rng) {
     std::vector<double> w;
-    for (int k = 1; k <= std::max(1, n); ++k) w.push_back(1.0 / std::pow(double(k), s));
+    for (int k = 1; k <= std::max(1, n); ++k) w.push_back(1.0 / pmath::pow(double(k), s));
     return rng.weighted(w) + 1;
 }
 

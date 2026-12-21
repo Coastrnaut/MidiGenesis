@@ -35,6 +35,7 @@
 #include "midigenesis/theory/theory.h"
 #include "midigenesis/workspace/album_store.h"
 #include "midigenesis/workspace/archive.h"
+#include "midigenesis/workspace/archive_check.h"
 #include "midigenesis/workspace/archive_import.h"
 #include "midigenesis/workspace/backup.h"
 #include "midigenesis/workspace/branch_switch.h"
@@ -98,6 +99,7 @@ const OptionTable* optionTableFor(const std::string& sub, const std::string& ver
         {"create", {{"title"}, {"json"}}},
         {"backup", {{"label", "into"}, {"json"}}},
         {"restore", {{"into"}, {"json"}}},
+        {"check-archive", {{}, {"json"}}},
         {"command", {{"request", "min-free-mb"}, {"json", "allow-lock-override"}}},
         {"import", {{"into", "journal", "format", "title", "seed", "min-free-mb"}, {"lenient", "estimate", "json"}}},
         {"reimport", {{"branch", "min-free-mb"}, {"json"}}},
@@ -177,6 +179,7 @@ int usage(std::ostream& o) {
          "  midigenesis_ws export DIR --out FILE.mgarchive [--format archive] [--overwrite] [--json]   (the whole song in one file)\n"
          "  midigenesis_ws backup DIR [--label TEXT] [--into FOLDER] [--json]   (a checked copy in DIR/backups, or in FOLDER)\n"
          "  midigenesis_ws restore BACKUP_FOLDER|FILE.mgarchive --into NEWDIR [--json]   (makes a new song; never replaces one)\n"
+         "  midigenesis_ws check-archive FILE.mgarchive [--json]   (is it the whole song, here? restores a temporary copy)\n"
          "  midigenesis_ws command DIR --request FILE|- [--min-free-mb N] [--allow-lock-override]   (mg.workspace.command/1 request;\n"
          "                 response on stdout; a change that clears a lock is refused without --allow-lock-override)\n"
          "  midigenesis_ws import [SOURCE] --into DIR [--journal FILE] [--format mgproj|midi|mgl|songtext] [--title TEXT] [--seed N] [--min-free-mb N] [--json]\n"
@@ -417,9 +420,11 @@ int cmdValidate(Ctx& c, const Args& a) {
     else problems = integrity.value();
     // MG-1718: the provider audit hash chain (read-only; never repaired here).
     AuditChainReport chain;
+    Result<AuditBuilds> builds = AuditBuilds{};
     Result<std::vector<ProviderAuditRecord>> audits = std::vector<ProviderAuditRecord>{};
     {
         auto reader = store.value()->read();  // released at once: the checks after this one open their own transaction
+        if (reader.ok()) builds = auditBuilds(*reader.value());  // MG-2609
         audits = reader.ok() ? reader.value()->providerAuditEntries(static_cast<std::size_t>(std::numeric_limits<std::int64_t>::max()))
                              : Result<std::vector<ProviderAuditRecord>>(reader.error());
     }
@@ -430,6 +435,19 @@ int cmdValidate(Ctx& c, const Args& a) {
         chain = verifyAuditChain(audits.value());
         if (chain.status == "broken")
             problems.push_back("audit_chain_broken: provider audit row " + std::to_string(chain.brokenAt) + ": " + chain.reason);
+    }
+    std::map<std::string, std::uint64_t> rowsPerBuild;  // MG-2609
+    std::uint64_t rowsWithoutBuild = 0;
+    if (audits.ok()) {
+        if (!builds.ok()) problems.push_back(builds.error().code + ": " + builds.error().message);
+        else if (builds->damaged) problems.push_back("audit_build_damaged: " + std::to_string(builds->damaged) + " audit build record(s) cannot be read");
+        for (const auto& row : audits.value()) {
+            const Toolchain* t = nullptr;
+            if (builds.ok())
+                if (auto it = builds->byRow.find(row.seq); it != builds->byRow.end()) t = &it->second;
+            if (t) ++rowsPerBuild[t->engineVersion + " " + t->sourceCommit];
+            else ++rowsWithoutBuild;
+        }
     }
     std::size_t branchCount = 0, versions = 0;
     auto svc = WorkspaceService::open(*store.value());
@@ -471,6 +489,15 @@ int cmdValidate(Ctx& c, const Args& a) {
             ac["brokenAt"] = Json(static_cast<std::int64_t>(chain.brokenAt));
             ac["reason"] = chain.reason;
         }
+        Json perBuild = Json::array();
+        for (const auto& [name, rows] : rowsPerBuild) {
+            Json b = Json::object();
+            b["build"] = name;
+            b["rows"] = Json(rows);
+            perBuild.push(b);
+        }
+        ac["builds"] = perBuild;  // MG-2609
+        ac["withoutBuild"] = Json(rowsWithoutBuild);
         j["auditChain"] = ac;
         Json ps = Json::array();
         for (const auto& p : problems) ps.push(p);
@@ -484,6 +511,8 @@ int cmdValidate(Ctx& c, const Args& a) {
             c.out << "audit chain: intact, " << chain.chained << " chained rows, " << chain.unchained << " unchained rows\n";
         else
             c.out << "audit chain: " << chain.status << "\n";
+        for (const auto& [name, rows] : rowsPerBuild) c.out << "audit rows written by " << name << ": " << rows << "\n";
+        if (rowsWithoutBuild) c.out << "audit rows without a recorded build: " << rowsWithoutBuild << "\n";
         if (clean) c.out << "no problems found\n";
         for (const auto& p : problems) c.out << "problem: " << p << "\n";
         if (!clean)
@@ -740,6 +769,51 @@ int cmdRestore(Ctx& c, const Args& a) {
               << "the original song was not opened; the new folder is a copy with the same song identity\n";
     }
     return kExitOk;
+}
+
+// ---------------- check-archive (MG-2645) ----------------
+int cmdCheckArchive(Ctx& c, const Args& a) {
+    if (a.positional.size() != 1) return usage(c.err);
+    std::error_code ec;
+    if (!fs::is_regular_file(pathFromUtf8(a.positional[0]), ec)) return refuse(c, {"ws.cli.not_found", "'" + a.positional[0] + "' is not a file"}, kExitIo);
+    const fs::path temp = fs::temp_directory_path(ec);
+    const auto id = processIdGenerator().next<IdKind::Workspace>();
+    if (ec || !id.ok()) return refuse(c, {"ws.archive.scratch", "there is no temporary folder for the check"}, kExitIo);
+    auto report = checkArchive(a.positional[0], pathToUtf8(temp / ("mgcheck-" + id.value().str())), sqliteStoreOpener());
+    if (!report.ok()) return refuseCopy(c, report.error());
+    const Json& r = report.value();
+    const bool ok = r["ok"].asBool();
+    if (c.json) {
+        c.out << r.dump(1) << "\n";
+        return ok ? kExitOk : kExitValidation;
+    }
+    c.out << (ok ? "the archive is the whole song\n" : "the archive does NOT pass\n");
+    for (const Json& p : r["problems"].asArray()) {
+        c.out << "  problem";
+        if (p["take"].isString()) c.out << " in the take '" << p["take"].asString() << "'";
+        if (p["file"].isString()) c.out << ", file " << p["file"].asString();
+        c.out << ": " << p["message"].asString() << "\n";
+    }
+    const Json& from = r["written_by"];
+    c.out << "written on: " << (from["system"].isString() ? from["system"].asString() + " by " + from["toolchain"]["engineVersion"].asString() : std::string("not recorded"))
+          << "; checked on: " << r["checked_by"]["system"].asString() << "\n";
+    for (const Json& t : r["takes"].asArray()) {
+        c.out << "take '" << t["branch"].asString() << "': " << t["notes"].asInt() << " notes, "
+              << (t["readable_without_program"].asBool() ? "readable without this program" : "only readable with this program") << "\n";
+        for (const Json& f : t["files"].asArray())
+            for (const Json& e : f["events"].asArray())
+                if (e["fate"].asString() != "carried")
+                    c.out << "  " << fs::path(f["name"].asString()).extension().string() << " " << e["kind"].asString() << " "
+                          << (e["fate"].asString() == "changed" ? "changed" : "left out") << " (" << e["song"].asInt() << " in the song, " << e["file"].asInt()
+                          << " in the file): " << e["reason"].asString() << "\n";
+    }
+    c.out << "versions with the same music after a restore: " << r["versions"]["same"].asInt() << " of " << r["versions"]["compared"].asInt() << "\n";
+    for (const Json& p : r["replay"].asArray())
+        c.out << "made again from the kept plan in '" << p["branch"].asString() << "': " << p["reproduced"].asInt() << " the same, " << p["differs"].asInt()
+              << " different, " << p["failed"].asInt() << " failed, " << p["not_replayable"].asInt() << " without a plan to repeat\n";
+    c.out << "not shown by this check:\n";
+    for (const Json& n : r["not_established"].asArray()) c.out << "  " << n.asString() << "\n";
+    return ok ? kExitOk : kExitValidation;
 }
 
 // ---------------- create ----------------
@@ -2236,6 +2310,7 @@ int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& e
         if (sub == "create") return cmdCreate(c, a);
         if (sub == "backup") return cmdBackup(c, a);
         if (sub == "restore") return cmdRestore(c, a);
+        if (sub == "check-archive") return cmdCheckArchive(c, a);
         if (sub == "command") return cmdCommand(c, a, in);
         if (sub == "import") return cmdImport(c, a);
         if (sub == "reimport") return cmdReimport(c, a);

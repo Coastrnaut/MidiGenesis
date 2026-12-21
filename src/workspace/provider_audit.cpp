@@ -4,6 +4,7 @@
 
 #include "midigenesis/ai/record_text.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/workspace/revision_provenance.h"
 #include "midigenesis/workspace/utc_time.h"
 
 #include "midigenesis/ai/audit.h"
@@ -127,8 +128,36 @@ Result<std::int64_t> ProviderAuditLog::append(const ProviderAuditRecord& entry) 
     }
     auto seq = tx.value()->appendProviderAudit(entry);
     if (!seq.ok()) return seq.error();
+    {  // MG-2609: the build that wrote the row
+        auto info = tx.value()->workspace();
+        if (!info.ok()) return info.error();
+        auto id = processIdGenerator().next<IdKind::Event>();
+        if (!id.ok()) return id.error();
+        Json p = Json::object();
+        p["audit_id"] = Json(seq.value());
+        p["build"] = recordedBuildJson(thisToolchain(), std::to_string(seq.value()));
+        const std::optional<std::string> subject = info.value() ? std::optional<std::string>(info.value()->id.str()) : std::nullopt;
+        if (auto s = tx.value()->appendEvent(EventRecord{id.value(), std::string(kAuditBuildEvent), subject, p.dump(), now()}); !s.ok()) return s.error();
+    }
     if (auto s = tx.value()->commit(); !s.ok()) return s.error();
     return seq;
+}
+
+Result<AuditBuilds> auditBuilds(StoreReader& reader) {
+    auto info = reader.workspace();
+    if (!info.ok()) return info.error();
+    AuditBuilds out;
+    if (!info.value()) return out;
+    auto events = reader.eventsFor(info.value()->id.str());
+    if (!events.ok()) return events.error();
+    for (const auto& e : events.value()) {
+        if (e.kind != kAuditBuildEvent) continue;
+        auto j = Json::parse(e.payload);
+        const bool named = j.ok() && j->isObject() && j->asObject().size() == 2 && j.value()["audit_id"].isNumber();
+        auto build = named ? recordedBuildFromJson(j.value()["build"], std::to_string(j.value()["audit_id"].asInt())) : std::nullopt;
+        if (!build || !out.byRow.emplace(j.value()["audit_id"].asInt(), std::move(*build)).second) ++out.damaged;
+    }
+    return out;
 }
 
 Status ProviderAuditLog::link(std::int64_t seq, const ResultLink& link) {

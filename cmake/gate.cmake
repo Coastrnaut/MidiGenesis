@@ -35,7 +35,10 @@
 # .autonomy/evidence/<feature>/<run id>/{<step>.log, manifest.json}. The manifest keeps the keys, key order and
 # log_sha256 meaning of run-gates.ps1 manifests (`mg_ledger record` reads them): a step is passed only with exit code 0
 # and a log whose SHA-256 (lowercase, of the raw log bytes) is recorded. Resume re-runs only missing or failed steps
-# and reuses the run's recorded step list. Worktree mode pins a persistent detached gate worktree (default
+# and reuses the run's recorded step list. In worktree mode the pinned commit's own gate.cmake does the work (MG-1285): the
+# started script checks the commit out into the gate worktree, then runs that worktree's cmake/gate.cmake once with the
+# same options, so steps, defaults and filters are the candidate's; the manifest's build block names the script that ran
+# (gate_script_sha256). Worktree mode pins a persistent detached gate worktree (default
 # .claude/worktrees/gate) and mirrors the run directory into the invoking checkout after every step.
 # Build job limits: CMAKE_BUILD_PARALLEL_LEVEL (default 24, as in run-gates.ps1).
 #
@@ -75,8 +78,8 @@ endif()
 # MG-1202: a run on a family other than the host default records it as "preset_family" after "kind" in its manifest
 # (host-default manifests keep the run-gates.ps1 keys); a resume with another family is refused; a run whose steps all
 # passed writes pins-digest.txt (see _gate_pins_digest), which cmake/gate_family_parity.cmake compares between the VS
-# and the Ninja gate of one revision. The step definitions come from the checkout that runs this script, not from the
-# pinned GATE_COMMIT: run a Ninja gate from a checkout at the candidate commit (docs/guides/build.md#regression-and-ci).
+# and the Ninja gate of one revision. With a pinned commit the step definitions
+# are those of that commit (MG-1285).
 set(_GATE_INSTALL_FAMILY "${_GATE_FAMILY}")
 set(_GATE_ENV_WRAP OFF)
 if(_GATE_FAMILY STREQUAL "windows-msvc-ninja")
@@ -808,9 +811,9 @@ function(_gate_waiver_inventory step out_count out_total)
 endfunction()
 
 # ---------------------------------------------------------------------------------------------------------------
-# Prepare: inputs, worktree pinning, resume checks, environment. Sets GATE_* variables in the caller's scope.
+# Pin: run id, worktree and the pinned commit in it. Step names are not judged here: they are the pinned script's to know.
 # ---------------------------------------------------------------------------------------------------------------
-macro(_gate_prepare)
+macro(_gate_pin)
     if(NOT DEFINED GATE_REPO OR GATE_REPO STREQUAL "")
         get_filename_component(GATE_REPO "${_GATE_SCRIPT}/../.." ABSOLUTE)
     endif()
@@ -818,18 +821,6 @@ macro(_gate_prepare)
     if(NOT "${GATE_FEATURE}" MATCHES "${_GATE_FEATURE_RX}")
         _gate_fail("Gate feature id '${GATE_FEATURE}' is missing or malformed (expected MG-NNN; set MG_GATE_FEATURE or -DGATE_FEATURE)")
     endif()
-    _gate_split_steps(GATE_STEP_LIST "${GATE_STEPS}")
-    set(_gate_steps_explicit OFF)
-    if(GATE_STEP_LIST)
-        set(_gate_steps_explicit ON)
-    else()
-        set(GATE_STEP_LIST ${_GATE_DEFAULT_STEPS})
-    endif()
-    foreach(_s IN LISTS GATE_STEP_LIST)
-        if(NOT _s IN_LIST _GATE_KNOWN_STEPS)
-            _gate_fail("Unknown step '${_s}'. Known: ${_GATE_KNOWN_STEPS}")
-        endif()
-    endforeach()
     if(NOT "${GATE_RESUME}" STREQUAL "")
         set(GATE_RUN_ID "${GATE_RESUME}")
     elseif("${GATE_RUN_ID}" STREQUAL "")
@@ -912,6 +903,84 @@ macro(_gate_prepare)
             set(GATE_WT_FIELD "${GATE_EXEC_REPO}")
         endif()
     endif()
+endmacro()
+
+# MG-1285: SHA-256 of a gate script with CRLF line ends read as LF, so it equals the hash of the committed file.
+function(_gate_script_sha out path)
+    file(READ "${path}" text)
+    string(REPLACE "\r\n" "\n" text "${text}")
+    string(SHA256 h "${text}")
+    set(${out} "${h}" PARENT_SCOPE)
+endfunction()
+
+# MG-1285: the worktree's own gate.cmake carries out the action (run, prepare, step). The first call starts it with its
+# own options plus GATE_SCRIPT_PINNED and ends with its exit code; the call with GATE_SCRIPT_PINNED does the work itself.
+# The guard is an option, not an environment variable, because the tests a gate runs would inherit a variable. It
+# cannot be used to run another commit's script on the worktree. Without a worktree nothing is handed over.
+function(_gate_hand_over)
+    if(NOT GATE_USE_WT)
+        return()
+    endif()
+    set(script "${GATE_EXEC_REPO}/cmake/gate.cmake")
+    _gate_git(commit -C "${GATE_EXEC_REPO}" rev-parse HEAD)
+    set(text "")
+    if(EXISTS "${script}")
+        file(READ "${script}" text)
+    endif()
+    string(FIND "${text}" "GATE_SCRIPT_PINNED" pos)
+    if(pos LESS 0)
+        _gate_fail("Gate refused: the gate script of ${commit} cannot take over (no cmake/gate.cmake with GATE_SCRIPT_PINNED). Start the gate from a checkout at that commit.")
+    endif()
+    _gate_script_sha(want "${script}")
+    _gate_is_on(pinned "${GATE_SCRIPT_PINNED}")
+    if(pinned)
+        _gate_script_sha(own "${_GATE_SCRIPT}")
+        if(NOT own STREQUAL want)
+            _gate_fail("Gate refused: GATE_SCRIPT_PINNED is set but this script is not the one of ${commit} (sha256 ${own}, expected ${want})")
+        endif()
+        return()
+    endif()
+    set(args "")
+    math(EXPR last "${CMAKE_ARGC} - 1")
+    foreach(i RANGE 1 ${last})
+        if(CMAKE_ARGV${i} STREQUAL "-P")
+            break()
+        endif()
+        string(REPLACE ";" "\\;" arg "${CMAKE_ARGV${i}}")
+        list(APPEND args "${arg}")
+    endforeach()
+    message("[gate] handing over to ${script} (sha256 ${want})")
+    execute_process(COMMAND "${CMAKE_COMMAND}" ${args} "-DGATE_REPO=${GATE_MAIN_REPO}" "-DGATE_RUN_ID=${GATE_RUN_ID}"
+                            -DGATE_SCRIPT_PINNED=ON -P "${script}"
+                    RESULT_VARIABLE rc)
+    if(NOT "${rc}" MATCHES "^-?[0-9]+$")
+        message("gate: ${rc}")
+        set(rc 1)
+    endif()
+    if(rc EQUAL 0)
+        # The caller returns at once: nothing of this script runs after the pinned one.
+        set(GATE_HANDED_OVER ON PARENT_SCOPE)
+        return()
+    endif()
+    _gate_exit(${rc})
+endfunction()
+
+# ---------------------------------------------------------------------------------------------------------------
+# Prepare: inputs, resume checks, environment, after _gate_pin. Sets GATE_* variables in the caller's scope.
+# ---------------------------------------------------------------------------------------------------------------
+macro(_gate_prepare)
+    _gate_split_steps(GATE_STEP_LIST "${GATE_STEPS}")
+    set(_gate_steps_explicit OFF)
+    if(GATE_STEP_LIST)
+        set(_gate_steps_explicit ON)
+    else()
+        set(GATE_STEP_LIST ${_GATE_DEFAULT_STEPS})
+    endif()
+    foreach(_s IN LISTS GATE_STEP_LIST)
+        if(NOT _s IN_LIST _GATE_KNOWN_STEPS)
+            _gate_fail("Unknown step '${_s}'. Known: ${_GATE_KNOWN_STEPS}")
+        endif()
+    endforeach()
     set(GATE_RUN_DIR "${GATE_EXEC_REPO}/${_gate_rel_run}")
     file(MAKE_DIRECTORY "${GATE_RUN_DIR}")
     _gate_git(GATE_HEAD -C "${GATE_EXEC_REPO}" rev-parse HEAD)
@@ -1101,6 +1170,8 @@ function(_gate_build_block out)
     string(APPEND t "    \"preset\": ${q},\n")
     _gate_json_str(q "${GATE_HEAD}")
     string(APPEND t "    \"commit\": ${q},\n    \"clean_tree\": ${clean},\n")
+    _gate_script_sha(h "${_GATE_SCRIPT}")  # MG-1285
+    string(APPEND t "    \"gate_script_sha256\": \"${h}\",\n")
     _gate_json_str(q "${rel}")
     string(APPEND t "    \"output_dir\": ${q},\n    \"output_present\": ${present},\n    \"binaries\": [")
     set(sep "")
@@ -1227,6 +1298,8 @@ macro(_gate_write_manifest)
     if(GATE_USE_WT)
         file(MAKE_DIRECTORY "${GATE_MAIN_RUN_DIR}")
         file(COPY "${GATE_RUN_DIR}/" DESTINATION "${GATE_MAIN_RUN_DIR}")
+        # file(COPY) skips a file whose time differs by less than a second, so the manifest of a quick next step was lost.
+        file(COPY_FILE "${GATE_RUN_DIR}/manifest.json" "${GATE_MAIN_RUN_DIR}/manifest.json")
     endif()
 endmacro()
 
@@ -1678,6 +1751,8 @@ set(_GATE_KNOWN_OPTIONS
     GATE_WAIVER_FILE
     # MG-1014 extended test tier, merged at gate/c-r8-2
     GATE_EXTENDED
+    # MG-1285: set by the hand-over to the pinned commit's gate.cmake
+    GATE_SCRIPT_PINNED
     # the gate workflow preset driver and its steps; no parentheses in these comments, the test reads this list
     GATE_RUN_ID GATE_STATE GATE_STEP GATE_CTEST_DRIVER GATE_REGISTERED_STEPS
     # other actions: probe, redact, preflight, repro, commands
@@ -1755,6 +1830,8 @@ if(GATE_ACTION MATCHES "^(run|prepare|step)$" AND NOT GATE_TOKEN_DIR STREQUAL "O
             endif()
             file(WRITE "${_gate_tokdir}/gate.owner"
                  "${GATE_ACTION} ${GATE_FEATURE} ${GATE_STEP} at ${_gate_owner_c}, started ${_gate_owner_t}, repo ${GATE_REPO}\n")
+        elseif(GATE_SCRIPT_PINNED)
+            message(STATUS "[gate] gate.lock is held by the script that handed over")
         else()
             message(STATUS "[gate] gate.lock already held (another gate); continuing")
         endif()
@@ -1825,6 +1902,11 @@ elseif(GATE_ACTION STREQUAL "commands")
         message("${_gate_s}: ${_gate_disp}")
     endforeach()
 elseif(GATE_ACTION STREQUAL "prepare")
+    _gate_pin()
+    _gate_hand_over()
+    if(GATE_HANDED_OVER)
+        return()
+    endif()
     _gate_prepare()
     _gate_prune_temp()
     if(DEFINED GATE_REGISTERED_STEPS)
@@ -1843,6 +1925,10 @@ elseif(GATE_ACTION STREQUAL "step")
         _gate_fail("gate state ${GATE_STATE} missing: gate.prepare did not pass")
     endif()
     include("${GATE_STATE}")
+    _gate_hand_over()
+    if(GATE_HANDED_OVER)
+        return()
+    endif()
     set(_gate_rel_run_dir ".autonomy/evidence/${GATE_FEATURE}/${GATE_RUN_ID}")
     _gate_load_steps()
     _gate_do_step("${GATE_STEP}")
@@ -1854,6 +1940,11 @@ elseif(GATE_ACTION STREQUAL "step")
     endif()
     _gate_exit(${_gate_rc})
 elseif(GATE_ACTION STREQUAL "run")
+    _gate_pin()
+    _gate_hand_over()
+    if(GATE_HANDED_OVER)
+        return()
+    endif()
     _gate_prepare()
     _gate_prune_temp()
     set(_gate_rel_run_dir ".autonomy/evidence/${GATE_FEATURE}/${GATE_RUN_ID}")

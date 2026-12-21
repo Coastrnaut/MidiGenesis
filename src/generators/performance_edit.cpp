@@ -610,10 +610,10 @@ R envelope(const std::string& id, Events notes, const StrategyInput& in, RandomS
             const double width = (in.high - in.low) / 2.0;
             if (width <= 0) return R::fail("edit.range","Register needs a positive width");
             const double x = (n.pitch - (in.low + in.high) / 2.0) / width;
-            n.velocity = static_cast<int>(25 + 90 * std::exp(-2 * x * x));
+            n.velocity = static_cast<int>(25 + 90 * pmath::exp(-2 * x * x));
         } else if (id == "sa_beat_accents") {
             const double f = sac::noteFrequency(n.pitch);
-            const double df = sac::beatFrequency(f, f * std::exp2(sac::detuningCents().front() / 1200.0));
+            const double df = sac::beatFrequency(f, f * pmath::exp2(sac::detuningCents().front() / 1200.0));
             const double seconds = static_cast<double>(t) / in.ctx.timeMap.ppq() * 60.0 / in.ctx.timeMap.bpmAt(n.start);
             n.velocity = 30 + static_cast<int>(std::lround(90 * std::abs(pmath::cos(pi * df * seconds))));
         } else if (id == "sa_modal_contour") {

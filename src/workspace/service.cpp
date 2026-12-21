@@ -470,7 +470,8 @@ Result<WorkspaceService> WorkspaceService::create(WorkspaceStore& store, std::st
     if (auto s = w.insertRevision(root); !s.ok()) return s.error();
     if (auto s = w.setBranchHead(main.id, root.id); !s.ok()) return s.error();
     EventRecord ev{evtId.value(), "workspace.created", info.id.str(),
-                   eventPayload(Actor::system(), {{"revision", Json(root.id.str())}, {"branch", Json(main.id.str())}}), t};
+                   eventPayload(Actor::system(), {{"revision", Json(root.id.str())}, {"branch", Json(main.id.str())},
+                                           {"build", recordedBuildJson(thisToolchain(), root.id.str())}}), t};  // MG-2609
     if (auto s = w.appendEvent(ev); !s.ok()) return s.error();
     if (auto s = w.commit(); !s.ok()) return s.error();
     return WorkspaceService(store, ids, std::move(clock), std::move(info));
@@ -858,7 +859,8 @@ Result<CommitResult> WorkspaceService::writeCommit(StoreTransaction& w, const Ch
                                                 {"merge_parents", merged},
                                                 {"target", request.restoreTarget ? Json(request.restoreTarget->str()) : Json()},
                                                 {"provider", provider},
-                                                {"history", historyJson}});
+                                                {"history", historyJson},
+                                                {"build", recordedBuildJson(thisToolchain(), r.id.str())}});  // MG-2609
     if (decId) {  // only commits that carry a decision name it (existing payloads unchanged)
         Json j = Json::parse(payload).value();
         j["decision"] = decId->str();
@@ -1087,7 +1089,9 @@ Result<GraphReport> WorkspaceService::verifyGraph(bool content) {
                 if (e.kind != "workspace.created") continue;
                 ++created;
                 auto j = Json::parse(e.payload);
-                if (!j.ok() || !j->isObject() || j->asObject().size() != 3 || j.value()["actor"].asString() != Actor::system().label()) {
+                const bool named = j.ok() && j->contains("build");  // MG-2609
+                if (!j.ok() || !j->isObject() || j->asObject().size() != (named ? 4u : 3u) ||
+                    (named && !recordedBuildFromJson(j.value()["build"], j.value()["revision"].asString())) || j.value()["actor"].asString() != Actor::system().label()) {
                     intact = false;
                     continue;
                 }
@@ -1138,6 +1142,7 @@ Result<RevisionMetadata> WorkspaceService::revisionMetadata(std::string_view rev
     m.scope = r.scope;
     m.createdAt = r.createdAt;
     m.resultHash = r.envelopeHash;
+    m.build = toolchainOf(r);
     if (r.author == "user" || r.author == kImportAuthor || isLockOverrideAuthor(r.author)) m.authorType = ActorKind::User;  // MG-1226: all three override authors
     else if (r.author == "system") m.authorType = ActorKind::System;
     else if (r.author.rfind("agent:", 0) == 0 && r.author.size() > 6) {
@@ -1162,6 +1167,16 @@ Result<RevisionMetadata> WorkspaceService::revisionMetadata(std::string_view rev
     if (commits.empty()) {
         if (!r.parents.empty()) return mismatch("no commit record");
         m.operation = "create";  // the initial version is written with workspace.created
+        auto created = reader.eventsFor(info_.id.str());
+        if (!created.ok()) return created.error();
+        for (const auto& e : created.value()) {  // MG-2609
+            if (e.kind != "workspace.created") continue;
+            auto c = Json::parse(e.payload);
+            if (!c.ok() || c.value()["revision"].asString() != r.id.str() || !c->contains("build")) continue;
+            auto build = recordedBuildFromJson(c.value()["build"], r.id.str());
+            if (!build) return mismatch("damaged build data");
+            m.build = std::move(*build);
+        }
         return m;
     }
     auto j = Json::parse(commits.front()->payload);
@@ -1176,13 +1191,21 @@ Result<RevisionMetadata> WorkspaceService::revisionMetadata(std::string_view rev
     // or in one of these values is reported rather than read past.
     static const std::set<std::string, std::less<>> kCommitKeys{
         "actor",     "branch",        "kind",          "revision", "sequence", "meta",    "author_type", "role",
-        "base_revision", "base_hash", "result_hash", "merge_parents", "target", "provider", "history", "decision", "plan_origin"};
+        "base_revision", "base_hash", "result_hash", "merge_parents", "target", "provider", "history", "decision", "plan_origin", "build"};
     for (const auto& field : p.asObject())
         if (!kCommitKeys.count(field.first)) return mismatch("unknown field in the commit record");
     for (const char* key : {"actor", "branch", "kind", "revision", "sequence"})
         if (!p.contains(key)) return mismatch(std::string("commit record without '") + key + "'");
     if (p["revision"].asString() != r.id.str()) return mismatch("revision differs");
     if (!p["sequence"].isNumber() || p["sequence"].asInt() != static_cast<std::int64_t>(r.sequence)) return mismatch("sequence differs");
+    if (p.contains("build")) {  // MG-2609
+        auto build = recordedBuildFromJson(p["build"], r.id.str());
+        if (!build) return mismatch("damaged build data");
+        if (build->compiler != m.build.compiler || build->fpMode != m.build.fpMode || build->buildType != m.build.buildType ||
+            build->engineVersion != m.build.engineVersion)
+            return mismatch("build differs");
+        m.build = std::move(*build);
+    }
     if (p.contains("history")) {
         const Json& h = p["history"];
         auto names = [&](const Json& ref, bool nullable) {

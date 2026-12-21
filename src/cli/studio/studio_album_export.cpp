@@ -44,6 +44,7 @@
 #include "midigenesis/workspace/archive.h"
 #include "midigenesis/workspace/commands.h"
 #include "midigenesis/workspace/content_hash.h"
+#include "midigenesis/workspace/history_replay.h"
 #include "midigenesis/workspace/legacy_import.h"
 #include "midigenesis/workspace/lineage_check.h"
 #include "midigenesis/workspace/merge_action.h"

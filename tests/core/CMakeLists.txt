@@ -13,6 +13,14 @@ target_link_libraries(portable_math_check PRIVATE mg_core)
 mg_apply_flags(portable_math_check)
 add_test(NAME core.portable_math COMMAND mg_core_tests portable_math_check "${MG_FIXTURE_DIR}")
 set_tests_properties(core.portable_math PROPERTIES PASS_REGULAR_EXPRESSION "portable_math_check: OK")
+# MG-3786: the notes of every generator, editor and three songs equal one table on every system.
+mg_test_program(mg_core_tests note_table_check core_standalone/note_table_check.cpp)
+target_link_libraries(note_table_check PRIVATE mg_core)
+mg_apply_flags(note_table_check)
+add_test(NAME backlog.cap_0504.ac02_generator_output_identical_across_libm COMMAND mg_core_tests note_table_check
+         "${MG_FIXTURE_DIR}/portable_math/note_table_v1.tsv")
+set_tests_properties(backlog.cap_0504.ac02_generator_output_identical_across_libm PROPERTIES
+    PASS_REGULAR_EXPRESSION "note_table_check: OK" TIMEOUT 300)
 
 # MG-147+: Qt-free MGL check, built and run in every preset including the core-only one.
 mg_test_program(mg_core_tests mgl_core_check core_standalone/mgl_check.cpp)
@@ -722,6 +730,21 @@ mg_apply_flags(r6_transform_suite_check)
 add_test(NAME core.r6_transform_suite COMMAND mg_core_tests r6_transform_suite_check "${MG_FIXTURE_DIR}"
          "${PROJECT_SOURCE_DIR}/tests/r6/transforms/labels-v2")
 set_tests_properties(core.r6_transform_suite PROPERTIES PASS_REGULAR_EXPRESSION "r6_transform_suite_check: OK")
+# MG-2644: recall and false-positive rates of the two motif detectors, labels against the changed events, findings judged from the
+# notes, and tempo, metre and key that move with a reordered section (Qt-free, offline).
+mg_test_program(mg_core_tests planted_rates_check r6/transforms/planted_rates_check.cpp)
+target_link_libraries(planted_rates_check PRIVATE mg_core)
+mg_apply_flags(planted_rates_check)
+add_test(NAME backlog.r8_371.ac01 COMMAND mg_core_tests planted_rates_check rates "${MG_FIXTURE_DIR}" "${PROJECT_SOURCE_DIR}/tests/r6/transforms")
+add_test(NAME backlog.r8_371.ac02 COMMAND mg_core_tests planted_rates_check labels "${MG_FIXTURE_DIR}" "${PROJECT_SOURCE_DIR}/tests/r6/transforms")
+add_test(NAME backlog.r8_371.ac03 COMMAND mg_core_tests planted_rates_check voices)
+add_test(NAME backlog.r8_371.ac04 COMMAND mg_core_tests planted_rates_check reorder)
+foreach(_t rates:ac01 labels:ac02 voices:ac03 reorder:ac04)
+    string(REPLACE ":" ";" _t "${_t}")
+    list(GET _t 0 _mode)
+    list(GET _t 1 _ac)
+    set_tests_properties(backlog.r8_371.${_ac} PROPERTIES PASS_REGULAR_EXPRESSION "planted_rates_check: OK ${_mode}" TIMEOUT 900)
+endforeach()
 # MG-681 (R6-036): seeded-fault set: regenerates the 24 x 5 fault set (classes frozen in tests/r6/faults/README.md),
 # compares answer-key.json and manifest.json byte for byte, verifies every label, round-trips every fault song as a
 # Standard MIDI File and runs the tampering cases (Qt-free; Release suite; governance.* is excluded from core presets).
@@ -1068,6 +1091,24 @@ if(TARGET mg_workspace_qt)
     set_tests_properties(core.archive_replace_existing core.archive_manifest_not_saved PROPERTIES
         PASS_REGULAR_EXPRESSION "archive_replace_check: OK" ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2645: midigenesis_ws check-archive: the whole song, on this computer.
+    mg_test_program(mg_qt_tests archive_check_check core/r6_archive/archive_check_check.cpp)
+    target_link_libraries(archive_check_check PRIVATE mg_workspace_qt mg_core Qt6::Core)
+    mg_apply_flags(archive_check_check)
+    set(_mg2645_env "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    foreach(_row "ac02|takes" "ac03|members" "ac04|losses" "ac05|versions")
+        string(REPLACE "|" ";" _row "${_row}")
+        list(GET _row 0 _ac)
+        list(GET _row 1 _mode)
+        add_test(NAME backlog.r8_372.${_ac} COMMAND mg_qt_tests archive_check_check ${_mode} "${CMAKE_CURRENT_BINARY_DIR}/r8_372_${_ac}")
+        set_tests_properties(backlog.r8_372.${_ac} PROPERTIES PASS_REGULAR_EXPRESSION "archive_check_check: OK" TIMEOUT 600 ENVIRONMENT "${_mg2645_env}")
+    endforeach()
+    if(TARGET midigenesis_ws)
+        add_test(NAME backlog.r8_372.ac01 COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DTESTS=$<TARGET_FILE:mg_qt_tests>"
+                 "-DFIXTURES=${_mg_r6_archive_fixture}" "-DDIR=${CMAKE_BINARY_DIR}/ac372"  # short: SQLite refuses paths over 260 characters
+                 -P "${CMAKE_CURRENT_SOURCE_DIR}/core/r6_archive/check_archive_cli.cmake")
+        set_tests_properties(backlog.r8_372.ac01 PROPERTIES TIMEOUT 600 ENVIRONMENT "${_mg2645_env}")
+    endif()
     set_tests_properties(core.r6_archive_data_only core.r6_archive_cross_version PROPERTIES ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 else()

@@ -15048,6 +15048,107 @@ Output schema (`result`):
 }
 ```
 
+## studio song replay
+
+make every version again from its kept plan and name the first version, part and event that differ
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `reproduced`, `differs`, `nothing_to_replay`
+
+Examples:
+
+- `studio song replay --input {song} --json` -> exit 0: every version made again from its kept plan, and the first one that differs
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch whose history is replayed, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "description": "first_difference is always present besides the typed fields: null, or revision, sequence, state and for differs track, track_name, event, kept and replayed (tick and event, null where that side has ended)",
+  "properties": {
+    "branch": {
+      "type": "string"
+    },
+    "builds": {
+      "items": {
+        "description": "toolchain (compiler, fpMode, buildType, engineVersion, sourceCommit, qt, python, cmake, platformSdk), missing (names of unknown values), differs_from_running",
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "counts": {
+      "description": "versions per state",
+      "type": "object"
+    },
+    "head": {
+      "type": "string"
+    },
+    "not_established": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "outcome": {
+      "description": "differs: a kept plan gives other music, or none",
+      "enum": [
+        "reproduced",
+        "differs",
+        "nothing_to_replay"
+      ],
+      "type": "string"
+    },
+    "running": {
+      "description": "the toolchain of this program, with missing",
+      "type": "object"
+    },
+    "schema": {
+      "enum": [
+        "mg.studio.song_replay/1"
+      ],
+      "type": "string"
+    },
+    "versions": {
+      "items": {
+        "description": "first to last: revision, sequence, operation, author, author_type, model (null when none is recorded), build (index in builds), state (reproduced, differs, failed, not_replayable), reason (initial, edited, no_plan, or the message of a failed plan), music_sha256, replay_sha256",
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema",
+    "outcome",
+    "branch",
+    "head",
+    "versions",
+    "counts",
+    "builds",
+    "running",
+    "not_established"
+  ],
+  "type": "object"
+}
+```
+
 ## studio album record
 
 the album's one id, and whether every branch, version view and album run shows it

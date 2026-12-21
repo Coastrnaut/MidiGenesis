@@ -1,7 +1,7 @@
 {
   "counts": {
     "binding": 1,
-    "cli": 124,
+    "cli": 125,
     "ia": 153,
     "matcher": 3,
     "mcp": 108,
@@ -1070,6 +1070,16 @@
       "program": "midigenesis_ws",
       "registry": "audit",
       "spec_path": "specs/1644-mg-1644-studio-song-cli-musician-create",
+      "support": "supported"
+    },
+    {
+      "kind": "cli",
+      "name": "check-archive",
+      "owner": "MG-2645",
+      "owner_source": "map",
+      "program": "midigenesis_ws",
+      "registry": "audit",
+      "spec_path": "specs/2645-mg-2645-extends-mg-676-archive-data-only-renders-and-cross-version-f",
       "support": "supported"
     },
     {
@@ -3994,6 +4004,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.archive.check/1",
+      "owner": "MG-2645",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/2645-mg-2645-extends-mg-676-archive-data-only-renders-and-cross-version-f",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.archive.notes/1",
       "owner": "MG-676",
       "owner_source": "source-header",
@@ -5804,6 +5823,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.planted_rates/1",
+      "owner": "MG-2644",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/2644-mg-2644-extends-mg-675-planted-transform-suite",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.profile_calibration/1",
       "owner": "MG-3683",
       "owner_source": "source-header",
@@ -6700,6 +6728,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/3039-mg-3039-cap-evaluation-metrics-completeness-check-eng",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.studio.song_replay/1",
+      "owner": "MG-2609",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/2609-mg-2609-extends-mg-645-build-provenance-in-manifests-and-per-revisio",
       "support": "supported"
     },
     {
@@ -8572,6 +8609,15 @@
       "owner_source": "spec",
       "registry": "parity-map",
       "spec_path": "specs/2802-mg-2802-additions-mg-508-eng",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
+      "name": "song replay",
+      "owner": "MG-2609",
+      "owner_source": "source-header",
+      "registry": "parity-map",
+      "spec_path": "specs/2609-mg-2609-extends-mg-645-build-provenance-in-manifests-and-per-revisio",
       "support": "supported"
     },
     {

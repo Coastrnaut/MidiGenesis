@@ -897,7 +897,23 @@ Json reproducibilityManifest(const Composition& c, const gen::ComposeRequest* re
     env["compiler"] = "MSVC " + std::to_string(_MSC_FULL_VER);
 #endif
     for (const auto& [k, v] : environment) env[k] = v;
+    env["toolchain"] = toolchainReport(thisToolchain());  // MG-2609
     j["environment"] = env;
+    {  // MG-2609: how the song was made, as recorded in the song; null when not recorded
+        Json made = Json::object();
+        const auto stored = [&](const char* key) {
+            const auto it = c.metadata.find(key);
+            return it == c.metadata.end() ? Json() : Json(it->second);
+        };
+        made["seed"] = stored("mgl.seed");
+        made["planSha256"] = stored("mgl.source_sha256");
+        made["servedModel"] = recorded && !recorded->model.empty() ? Json(recorded->model) : Json();  // MG-2609
+        Json parameters = Json::object();
+        for (const char* key : {"compiler", "genre", "style", "engine_mode", "follow_chords", "theme_stream", "drum_feel", "sound_rules", "voicing"})
+            if (const Json v = stored((std::string("mgl.") + key).c_str()); !v.isNull()) parameters[key] = v;
+        made["parameters"] = parameters.asObject().empty() ? Json() : parameters;
+        j["creation"] = made;
+    }
     auto lin = c.metadata.find("lineage");
     j["lineage"] = lin == c.metadata.end() ? std::string("direct") : lin->second;
     j["midiExportVersion"] = midi::kSmfExportVersion;
@@ -905,6 +921,30 @@ Json reproducibilityManifest(const Composition& c, const gen::ComposeRequest* re
     j["dependencies"] = "see docs/licenses/dependencies.json";
     addSeedAndPlanRecords(c, request, recorded, j);  // MG-3832
     return j;
+}
+
+Status checkBundleFiles(const std::string& folder) {
+    const auto changed = [](const std::string& file, const std::string& why) { return Status::fail("bundle.changed", file + ": " + why); };
+    const fs::path root = pathFromUtf8(folder), list = root / "manifest.json";
+    std::error_code ec;
+    if (!fs::exists(list, ec)) return okStatus();
+    auto text = readText(pathToUtf8(list), 16u * 1024u * 1024u);
+    if (!text) return changed("manifest.json", "it cannot be read");
+    auto m = Json::parse(text.value());
+    if (!m) return changed("manifest.json", "it is not valid JSON");
+    if (m.value()["schema"].asString() != "midigenesis.bundle") return okStatus();
+    if (!m.value()["files"].isObject()) return changed("manifest.json", "it has no list of files");
+    for (const auto& [name, hash] : m.value()["files"].asObject()) {
+        const fs::path rel = pathFromUtf8(name);
+        if (name.empty() || name.find_first_of("\\:") != std::string::npos || rel.is_absolute() || rel.has_root_path() ||
+            std::any_of(rel.begin(), rel.end(), [](const fs::path& part) { return part == ".."; }))
+            return changed("manifest.json", "it lists a file outside the folder");
+        if (!fs::is_regular_file(root / rel, ec)) return changed(name, "the file is missing");
+        const auto got = sha256File(pathToUtf8(root / rel));
+        if (!got) return changed(name, "the file cannot be read");
+        if (got.value().first != hash.asString()) return changed(name, "the file was changed after the export");
+    }
+    return okStatus();
 }
 
 ReproCheck reproduce(const Json& m, const std::string& expected) {
@@ -1353,7 +1393,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
         for (const char* pattern : {"*.mid", "*.json", "score.musicxml"}) same.push(Json(std::string(pattern)));
         identity["byte_identical"] = same;
         Json build = Json::array();
-        for (const char* field : {"generation_settings.json:engineVersion", "generation_settings.json:build", "generation_settings.json:environment.compiler"})
+        for (const char* field : {"generation_settings.json:engineVersion", "generation_settings.json:build", "generation_settings.json:environment.compiler", "generation_settings.json:environment.toolchain"})
             build.push(Json(std::string(field)));
         identity["build_dependent"] = build;
         identity["audio"] = "preview.wav depends on the audio backend and is outside the MIDI identity";
