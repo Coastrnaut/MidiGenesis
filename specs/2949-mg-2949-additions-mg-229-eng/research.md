@@ -16,7 +16,6 @@
 - Alternatives: separating by velocity (followers are quieter): rejected, velocity is not part of the relationship.
 
 ## R3. How is "the nearest key pitch" for the mirror canon computed independently?
-- Decision: from the pitch 2 x axis - p, search outward 0, then -1/+1, -2/+2 ... for the first pitch in the key, preferring
-  the lower pitch on a tie. If the test finds the generator prefers the other direction on ties, the oracle accepts
-  either nearest pitch (both are "nearest"); the choice is recorded in tasks.md.
+- Decision: from the pitch q = 2 x axis - p: q itself when it is in the key; otherwise the key pitches at the smallest
+  distance below and above; on a tie both are accepted (spec FR-003).
 - Rationale: the spec says "the nearest pitch of the key"; an independent rule avoids calling theory::snapToScale.

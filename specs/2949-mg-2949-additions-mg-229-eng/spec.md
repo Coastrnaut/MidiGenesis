@@ -103,12 +103,12 @@ leader note whose image falls after the end of the span).
   each follower is (start + 1 bar, pitch - 12, same duration cut to the span end) of exactly one leader note, and every
   leader note without a follower has its image start at or after the span end.
 - **FR-003**: An inversion-canon oracle MUST do the same with the image (start + 2 beats, pitch = the key pitch nearest to
-  2 x axis - pitch, same duration cut to the span end), where the axis is the pitch of the earliest note.
+  2 x axis - pitch, same duration cut to the span end), where the axis is the pitch of the earliest note; when that pitch is not in the key and the key pitches one step below and above are equally near, either is accepted.
 - **FR-004**: A crab-canon oracle MUST accept a note set only when all notes pair up into (note, retrograde image) pairs,
   the image being (t0 + t1 - end, same pitch, same duration).
 - **FR-005**: Each oracle MUST hold for its own form on 5 seeds x 4 contexts (D minor 4/4, E major 3/4, D minor 6/8,
   G major without harmony) and MUST fail for each of the other two forms on at least one seed and context, and for each
-  planted mutation (one follower moved by a semitone; one follower removed).
+  planted mutation (one follower moved by a semitone; one follower removed). A run that gives no notes counts as a failure, never as a skip.
 - **FR-006**: The six MG-230 forms stay proved by test_canonic_forms unchanged; this feature does not edit that test.
 - **FR-007**: No product code, default song, catalogue fixture or baseline fingerprint changes (the 118 baseline
   fingerprints are checked again by the new test).
