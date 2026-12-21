@@ -52,6 +52,8 @@ struct CompileRequest {
     // typed. Must exist, be completed and name a model (ws.plan.audit); its model label and id are recorded with the
     // mgl_compile version. Never inferred from earlier exchanges.
     std::optional<std::int64_t> planAuditId;
+    std::optional<bool> guardPadBass;  // MG-1544: orch::wb::loadPlan (unset = the setting stored with the song)
+    std::vector<gen::PadBassRepair>* padBassRepairs = nullptr;  // MG-1544: receives what the guard repaired
 };
 // Parses, checks and compiles `source` with the existing compiler over the bridge head (locks kept or refused by the
 // compiler), then commits kind mgl_compile prepared against `baseToken`. Errors: ws.plan.too_large, ws.plan.invalid

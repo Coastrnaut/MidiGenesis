@@ -5,6 +5,8 @@
 //    (contract specs/1648-mg-1648-studio-song-cli-musician-measure/contracts/melody-motifs.md).
 //  - MG-1649 `studio song dead-sections`: whole bars where no part sounds, as advisory located findings; a lead rest
 //    over a playing band is not dead (contract specs/1649-mg-1649-studio-song-cli-musician-measure-part-2/contracts/).
+//  - MG-3831 `studio melody recurrence`: how often the themes and the hook come back, read from the notes; whether an
+//    untagged song repeats a figure (contract specs/3831-mg-3831-theme-recurrence-from-notes/contracts/hook-recurrence.md).
 // Nothing is written to the workspace. Qt-free, offline: no provider, no network, no process launches.
 #include <algorithm>
 #include <cctype>
@@ -15,6 +17,7 @@
 
 #include "midigenesis/analysis/dead_sections.h"
 #include "midigenesis/analysis/expectancy_explain.h"
+#include "midigenesis/analysis/hook_recurrence.h"
 #include "midigenesis/analysis/motif_discovery.h"
 #include "midigenesis/analysis/shared_motifs.h"
 
@@ -116,6 +119,36 @@ CatalogInfo motifsCatalog() {
     return c;
 }
 
+Result<Json> cmdMelodyRecurrence(Invocation& inv) {
+    auto song = songOf(inv);
+    if (!song.ok()) return Result<Json>(song.error());
+    return analysis::hookRecurrenceJson(song.value(), analysis::hookRecurrence(song.value()));
+}
+
+CatalogInfo recurrenceCatalog() {
+    CatalogInfo c;
+    c.params = schemaOf(R"json({"type": "object", "additionalProperties": false, "properties": {
+        "branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "branch whose head is read (--project)"}}})json");
+    c.output = schemaOf(R"json({"type": "object", "required": ["schema", "sections", "themes", "declared_hook", "outcome", "figures", "figures_total", "note"], "properties": {
+        "schema": {"type": "string", "enum": ["mg.hook_recurrence/1"]},
+        "sections": {"type": "integer", "minimum": 0},
+        "themes": {"type": "array", "items": {"type": "object", "description": "every recorded theme: theme, theme_notes, checkable, reason, places [{track, track_name, bar, position, start, end, section, semitones or moved_in_scale, tagged, note_ids}], sections_with_theme, realised_interval_recurrence (share of sections that play it, tagged or not)"}},
+        "declared_hook": {"type": "object", "description": "source (marked, theme_named_hook, first_theme, none), state (measured, not_declared, mark_empty, not_played), theme or mark, places, sections_with_hook, recurrence, return_match, distinctiveness (null when it cannot be measured)"},
+        "outcome": {"type": "string", "enum": ["repeated", "not_repeated", "unknown"]},
+        "reason": {"type": "string"},
+        "figures": {"type": "array", "items": {"type": "object", "description": "track, track_name, notes (5 to 16), places (two or more); at most 32"}},
+        "figures_total": {"type": "integer", "minimum": 0},
+        "note": {"type": "string"}}})json");
+    c.outcomes = {"repeated", "not_repeated", "unknown"};
+    c.sideEffect = "read";
+    c.baseRevision = "none";
+    c.examples = {{{"studio", "melody", "recurrence", "--input", "{song}", "--json"}, 0,
+                   "where the themes and the hook come back, read from the notes, and whether any figure repeats"},
+                  {{"studio", "melody", "recurrence", "--input", "{song}", "--params", "{\"min_notes\":2}", "--json"}, 2,
+                   "an unknown parameter is refused (studio.usage.params)"}};
+    return c;
+}
+
 Result<Json> cmdSongDeadSections(Invocation& inv) {
     auto song = songOf(inv);
     if (!song.ok()) return Result<Json>(song.error());
@@ -154,6 +187,10 @@ void addSongMeasureCommands(Registry& r) {
                   {0, 1, 2, 3, 4, 5, 7}, cmdMelodyMotifs};
     mo.catalog = motifsCatalog();
     r.add(std::move(mo));
+    CommandRow re{"melody recurrence", "how often the themes and the hook come back, read from the notes and not from tags (MG-3831)", nullptr, false,
+                  {0, 1, 2, 3, 4, 5, 7}, cmdMelodyRecurrence};
+    re.catalog = recurrenceCatalog();
+    r.add(std::move(re));
     CommandRow dead{"song dead-sections", "whole bars where no part sounds, as located findings (MG-1649)", nullptr, false,
                     {0, 1, 2, 3, 4, 5, 7}, cmdSongDeadSections};
     dead.catalog = deadSectionsCatalog();

@@ -508,6 +508,8 @@ Result<RecipeComposeResult> composeRecipe(const Recipe& r, const RecipeComposeOp
     req.meterDenominator = r.meterDenominator;
     req.form = r.form;
     req.seed = options.seed;
+    req.guardPadBass = options.guardPadBass;  // MG-1544
+    req.oneNoteRiff = options.oneNoteRiff;
     for (const auto& x : r.roles) {
         RoleSpec rs;
         rs.role = x.role;
@@ -598,6 +600,15 @@ Json recipeComposeManifest(const Recipe& r, const std::optional<RecipeMigration>
     Json fb = Json::array();
     for (const auto& f : result.report.fallbacks) fb.push(Json(describeFallback(f.detail, f.track, f.section)));
     m["fallbacks"] = std::move(fb);
+    if (options.guardPadBass) {  // MG-1544: written only when on, so other manifests keep their bytes
+        m["guard_pad_bass"] = Json(true);
+        if (!options.oneNoteRiff.empty()) {
+            Json riff = Json::array();
+            for (auto role : options.oneNoteRiff) riff.push(Json(roleName(role)));
+            m["one_note_riff"] = std::move(riff);
+        }
+        m["pad_bass_repairs"] = padBassRepairsJson(result.report.padBassRepairs);
+    }
     Json midi = Json::object();
     midi["bytes"] = Json(static_cast<std::int64_t>(midiBytes.size()));
     midi["sha256"] = Json(sha256Hex(midiBytes));

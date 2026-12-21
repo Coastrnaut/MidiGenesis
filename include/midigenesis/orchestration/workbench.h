@@ -53,11 +53,14 @@ std::string lockDigest(const Composition& c);
 struct LoadResult {
     std::optional<Composition> composition;  // compiled piece with the plan stored; set iff no error diagnostics
     std::vector<mgl::Diagnostic> diagnostics;
+    std::vector<gen::PadBassRepair> padBassRepairs;  // MG-1544: only with the pad and bass guard
     bool ok() const { return composition.has_value(); }
 };
 // Parses `text` (MGL text or JSON), compiles it with `seed` over `current` when `current` holds locks (locks kept or
 // refused by the compiler), and stores the plan. Never modifies `current`.
-LoadResult loadPlan(std::string_view text, std::uint64_t seed, const Composition* current = nullptr);
+// guardPadBass (MG-1544): the pad and bass guard; unset = the setting stored with `current`. A value is stored with the song.
+LoadResult loadPlan(std::string_view text, std::uint64_t seed, const Composition* current = nullptr,
+                    std::optional<bool> guardPadBass = std::nullopt);
 
 // ---------------- proposals ----------------
 

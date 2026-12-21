@@ -755,6 +755,12 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (p.has("start-bar")) params["start_bar"] = p.get("start-bar");
             if (p.has("end-bar")) params["end_bar"] = p.get("end-bar");
             if (p.has("recorded")) params["recorded"] = p.get("recorded");  // MG-670: reproduce
+            if (row->name == "reproduce" && p.has("archive")) params["archive"] = p.get("archive");  // MG-3832
+            if (row->name == "reproduce" && p.has("other-plan")) {                                    // MG-3832: repeatable
+                Json files = Json::array();
+                for (const auto& f : p.all["other-plan"]) files.push(f);
+                params["other_plan"] = files;
+            }
             if (p.has("expect-sha256")) params["expect_sha256"] = p.get("expect-sha256");
             if (p.has("engine-mode")) params["engine_mode"] = p.get("engine-mode");  // MG-760: reproduce
             if (p.has("engine-family")) params["engine_family"] = p.get("engine-family");  // MG-897: reproduce, validity matrix

@@ -29,6 +29,7 @@
 #include "midigenesis/core/score.h"
 #include "midigenesis/arrange/region_locks.h"
 #include "midigenesis/export/package.h"
+#include "midigenesis/analysis/hook_recurrence.h"
 #include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/workspace/branch_switch.h"
 #include "midigenesis/workspace/consent_store.h"
@@ -648,6 +649,25 @@ int modeGolden(const fs::path& root, const fs::path& scratch, const fs::path& tr
                          }
                          return std::make_pair(r.result()["score_hash"].asString(), direct);
                      }});
+    // MG-3831: Edit > Mark selection as hook applies analysis::markHook to the shown song as one gesture; the CLI commits
+    // the same envelope.
+    cases.push_back({"edit hook", [] {
+                         Fixture a, b;
+                         const auto part = a.head().envelope.score.tracks.front().id;
+                         RunOut r = studio({"studio", "edit", "hook", "--track", std::to_string(part), "--start-bar", "0", "--end-bar", "4", "--base-revision",
+                                            a.head().revision.id.str()}, a.store);
+                         EXPECT(r.code == 0, "edit hook through the CLI " + describe(r));
+                         auto svc = b.service();
+                         auto bridge = ws::DocumentBridge::attach(svc, "main");
+                         std::string direct = "?";
+                         if (bridge.ok()) {
+                             mg::Composition next = bridge->head().envelope.score;
+                             if (mg::analysis::markHook(next, part, 0, 4).ok())
+                                 if (auto c = bridge->edit(std::move(next), "Mark hook"); c.ok())
+                                     if (auto s = b.service().snapshotAt(c->revision.str()); s.ok()) direct = s->revision.scoreHash;
+                         }
+                         return std::make_pair(r.result()["score_hash"].asString(), direct);
+                     }});
     // MG-2107: the Region Lock panel adds each lock with arrange::addRegionLock (StudioDocument::apply, then the
     // autosave's DocumentBridge::edit) and removes it with arrange::removeRegionLock; `studio lock add|remove --kind region`
     // commits the same change. The compared value is the song's region locks after five adds, and after five removes.
@@ -1038,6 +1058,9 @@ int modeRepeat(const std::string& wsExe, const fs::path& root, const fs::path& s
     const std::string mgl = mg::pathToUtf8(root / "tests/fixtures/r6/main/songs/main-02.mgl");
     dry.push_back({"plan apply", [mgl](Fixture&) { return std::vector<std::string>{"studio", "plan", "apply", "--mgl", mgl, "--replace"}; }, contentHash});
     dry.push_back({"edit tuning", [](Fixture&) { return std::vector<std::string>{"studio", "edit", "tuning", "--tuning", "drop_c"}; }, contentHash});
+    dry.push_back({"edit hook", [](Fixture& f) {
+                       return std::vector<std::string>{"studio", "edit", "hook", "--track", std::to_string(f.head().envelope.score.tracks.front().id), "--start-bar", "0", "--end-bar", "4"};
+                   }, contentHash});
     for (const auto& c : dry) {
         // midigenesis_ws serves a dry run a scratch copy of the song folder; here the copy is an equal fixture.
         Fixture f, copy;

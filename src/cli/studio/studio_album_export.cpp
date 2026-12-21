@@ -45,6 +45,7 @@
 #include "midigenesis/workspace/commands.h"
 #include "midigenesis/workspace/content_hash.h"
 #include "midigenesis/workspace/legacy_import.h"
+#include "midigenesis/workspace/lineage_check.h"
 #include "midigenesis/workspace/merge_action.h"
 
 namespace mg::studio {
@@ -365,6 +366,7 @@ Result<Json> cmdExport(Invocation& inv) {
             exporter::BundleOptions opt;
             opt.originalityScreen = originalityScreen;
             opt.aiProvenance = aiMark;
+            opt.recordedPlan = ws::recordedPlanOf(inv.service, snap.value());  // MG-3832
             opt.chordSymbols = chordSymbols;
             opt.licence = licence;  // MG-2120
             opt.excludeMuted = excludeMuted;

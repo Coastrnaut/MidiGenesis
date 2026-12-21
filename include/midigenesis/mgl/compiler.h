@@ -70,6 +70,11 @@ struct CompileOptions {
     // The variation, tension and tension-shape substreams keep their per-section keys. Off (and no option) leaves every
     // output byte-identical.
     bool songTheme = false;
+    // MG-1544 pad and bass guard on the ENGINE cells of Pad and Bass tracks (THEME, PHRASE, PATCH and locked notes are the
+    // writer's own and are never changed). Unset: the setting stored with `base`; off without one, and then every output is
+    // byte-identical. On is stored with the song (gen::kPadBassGuardMetadata); CompileResult::padBassRepairs names every repair.
+    std::optional<bool> guardPadBass;
+    std::vector<TrackRole> oneNoteRiff;
     // MG-3487 sound rules: 2 = an arpeggio step without a chord plays the third of the key's scale; 1 = the notes of the
     // builds before (always the major third). A song in which rule 2 could change a note stores kSoundRulesMetadata = "2".
     int soundRules = 2;
@@ -176,6 +181,7 @@ struct CompileResult {
     FamilyCounts familyCounts;  // MG-897
     std::vector<MotifOccurrence> motifOccurrences;  // MG-1982: in compile order; none for a locked base track
     std::vector<PhraseStructureEntry> phraseStructure;  // MG-1474: only with CompileOptions::songTheme; track then section order
+    std::vector<gen::PadBassRepair> padBassRepairs;     // MG-1544: only with the guard; track then section order
     std::vector<CadenceEvidence> cadenceEvidence;       // MG-2639: per realised cadence point, in time order
     bool ok() const { return composition.has_value(); }
 };
