@@ -42,5 +42,5 @@ Post-design re-check: unchanged, PASS.
 
 ```text
 include/midigenesis/orchestration/candidate_archive.h, src/orchestration/candidate_archive.cpp
-tests/core_standalone/candidate_archive_check.cpp, tests/core/CMakeLists.txt
+tests/core_standalone/candidate_archive_check.cpp, tests/candidate_comparison.cmake
 ```
