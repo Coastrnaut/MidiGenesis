@@ -179,7 +179,7 @@ struct Compare {
     }
 
     // `leftOut` names the skipped entries (MG-3811): a line that names one is not compared, only counted. Returns that
-    // count of the committed and rebuilt lines.
+    // count over the committed and the rebuilt text.
     std::int64_t text(const std::string& where, const std::string& oldT, const std::string& newT,
                       const std::set<std::string>& leftOut) {
         std::int64_t dropped = 0;
@@ -202,7 +202,16 @@ struct Compare {
             }
             return out;
         };
-        const auto a = split(oldT), b = split(newT);
+        auto a = split(oldT), b = split(newT);
+        if (dropped > 0) {  // a table's marker holds the hash of all its lines, so it is about the left out ones too
+            const auto marker = [&](const std::pair<std::size_t, std::string>& l) {
+                const bool is = l.second.rfind("<!-- r6:table ", 0) == 0;
+                dropped += is;
+                return is;
+            };
+            a.erase(std::remove_if(a.begin(), a.end(), marker), a.end());
+            b.erase(std::remove_if(b.begin(), b.end(), marker), b.end());
+        }
         static const std::regex e46(R"(^\| E46 \||r6:num E-46/)");
         for (std::size_t i = 0; i < std::max(a.size(), b.size()); ++i) {
             const std::string x = i < a.size() ? a[i].second : "<absent>", y = i < b.size() ? b[i].second : "<absent>";

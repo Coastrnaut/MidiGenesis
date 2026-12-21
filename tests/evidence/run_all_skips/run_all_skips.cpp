@@ -219,7 +219,7 @@ void counts(mgh::Report& rep, const Bins& bins) {
             if (hb::text(c.find("check")) == "results_complete") line = mgh::canonical(c);
     rep.check(contains(line, "1 of 4 entries complete, 3 not run"), "RSK-043", "a skipped entry counts as complete: " + line);
     rep.check(covers(readJson(out / "bundle-manifest.json").find("coverage")), "RSK-044", "bundle manifest without the coverage");
-    const auto verified = p.run({"bundle", "verify", (out / "bundle.zip").string()});
+    const auto verified = hb::runEvidence(bins, {"bundle", "verify", (out / "bundle.zip").string()}, {}, p.tmp());
     rep.check(verified.code() == 0 && verified.str("outcome") == "verified", "RSK-045", "bundle verify: " + verified.brief());
 
     const std::vector<std::string> child = {"--python", bins.python.string(), "--runner",
