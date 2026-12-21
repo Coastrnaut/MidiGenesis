@@ -1427,6 +1427,12 @@ target_link_libraries(r6_mt_export_check PRIVATE mg_core)
 mg_apply_flags(r6_mt_export_check)
 add_test(NAME core.r6_mt_export COMMAND mg_core_tests r6_mt_export_check "${MG_FIXTURE_DIR}/r6/main/songs" "${CMAKE_CURRENT_SOURCE_DIR}/r6/metamorphic/export/verdicts.json")
 set_tests_properties(core.r6_mt_export PROPERTIES PASS_REGULAR_EXPRESSION "r6_mt_export_check: OK" TIMEOUT 600)
+# MG-2683: a whole composed song in two keys (paired fixtures, guitar range in both keys, whole verdict matrix).
+mg_test_program(mg_core_tests r6_mt_song_check r6/metamorphic/song/song_check.cpp)
+target_link_libraries(r6_mt_song_check PRIVATE mg_core)
+mg_apply_flags(r6_mt_song_check)
+add_test(NAME core.r6_mt_song COMMAND mg_core_tests r6_mt_song_check "${CMAKE_CURRENT_SOURCE_DIR}/r6/metamorphic/song/pairs.json" "${CMAKE_CURRENT_SOURCE_DIR}/r6/metamorphic/song/verdicts.json")
+set_tests_properties(core.r6_mt_song PROPERTIES PASS_REGULAR_EXPRESSION "r6_mt_song_check: OK" TIMEOUT 600)
 # MG-717: graded construct planting classes of the one planting library (level set reproducible, level 0
 # byte-identical, regenerated manifest equals tests/r6/metamorphic/levels/manifest.json; labels equal an independent
 # recount; MG-287 degradation is the pitch_order level-5 preset).
