@@ -410,9 +410,9 @@ MG_TEST_MAIN_ARGS(register_planner_check, int argc, char** argv) {
         };
         // Score level: a composition without sections puts every colliding note outside; with two sections the
         // partition adds up, and the pair counts add up to the song's pair totals.
-        Composition score = crowdedScore();
-        const auto total = arrange::registerCollisions(score);
-        auto none = arrange::registerCollisionsBySection(score);
+        Composition secScore = crowdedScore();
+        const auto total = arrange::registerCollisions(secScore);
+        auto none = arrange::registerCollisionsBySection(secScore);
         CHECK(none.sections.empty() && none.outsideSections == total.collidingNotes);
         Section s1, s2;
         s1.label = "A";
@@ -421,8 +421,8 @@ MG_TEST_MAIN_ARGS(register_planner_check, int argc, char** argv) {
         s2.label = "B";
         s2.startBar = 4;
         s2.bars = 4;
-        score.sections = {s1, s2};
-        const auto two = arrange::registerCollisionsBySection(score);
+        secScore.sections = {s1, s2};
+        const auto two = arrange::registerCollisionsBySection(secScore);
         CHECK(two.sections.size() == 2 && two.outsideSections == 0);
         CHECK(sumOf(two) == total.collidingNotes && total.collidingNotes > 0);
         CHECK(two.sections[0].collidingNotes > 0 && two.sections[1].collidingNotes > 0);
@@ -434,11 +434,11 @@ MG_TEST_MAIN_ARGS(register_planner_check, int argc, char** argv) {
         }
         CHECK(pitched == total.pitchedNotes);
         std::map<std::pair<std::string, std::string>, std::size_t> songPairs;
-        for (const auto& q : total.pairs) songPairs[{score.tracks[q.a].name, score.tracks[q.b].name}] += q.total();
+        for (const auto& q : total.pairs) songPairs[{secScore.tracks[q.a].name, secScore.tracks[q.b].name}] += q.total();
         CHECK(pairSums(two) == songPairs);
-        CHECK(std::abs(metricValue(score) - total.rate) < 1e-12);  // the metric is unchanged by the breakdown
+        CHECK(std::abs(metricValue(secScore) - total.rate) < 1e-12);  // the metric is unchanged by the breakdown
 
-        // Plan level: on every fixture that plans, the before/after breakdowns add up to the compiled songs' totals.
+        // Plan level: on every fixture that plans, the secBefore/after breakdowns add up to the compiled songs' totals.
         std::size_t planned = 0;
         for (const char* name : {"crowded.mgl", "layered.mgl", "theme_only.mgl"}) {
             auto doc = parseFile(dir / name);
@@ -450,10 +450,10 @@ MG_TEST_MAIN_ARGS(register_planner_check, int argc, char** argv) {
             mgl::CompileOptions co;
             co.seed = 1;
             co.engineFallback = false;
-            auto before = mgl::compile(*doc, co);
-            CHECK_MSG(before.ok(), name);
-            CHECK_MSG(sumOf(pl.sectionsBefore) == arrange::registerCollisions(*before.composition).collidingNotes, name);
-            CHECK_MSG(pl.sectionsBefore.sections.size() == before.composition->sections.size(), name);
+            auto secBefore = mgl::compile(*doc, co);
+            CHECK_MSG(secBefore.ok(), name);
+            CHECK_MSG(sumOf(pl.sectionsBefore) == arrange::registerCollisions(*secBefore.composition).collidingNotes, name);
+            CHECK_MSG(pl.sectionsBefore.sections.size() == secBefore.composition->sections.size(), name);
             if (pl.changed) {
                 auto after = mgl::compile(*pl.proposed, co);
                 CHECK_MSG(after.ok(), name);
