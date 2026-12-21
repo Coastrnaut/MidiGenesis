@@ -6,9 +6,9 @@
     "matcher": 3,
     "mcp": 108,
     "mcp-route": 3,
-    "schema": 376,
+    "schema": 377,
     "sidecar": 1,
-    "studio": 185,
+    "studio": 186,
     "trace": 2
   },
   "generated_by": "mg_repo_check interface-index --write (MG-3694); do not edit",
@@ -996,7 +996,7 @@
       "kind": "cli",
       "name": "album check",
       "owner": "MG-630",
-      "owner_source": "spec",
+      "owner_source": "map",
       "program": "midigenesis_ws",
       "registry": "audit",
       "spec_path": "specs/630-mg-630-cross-track-album-metrics",
@@ -1046,7 +1046,7 @@
       "kind": "cli",
       "name": "album set",
       "owner": "MG-640",
-      "owner_source": "spec",
+      "owner_source": "map",
       "program": "midigenesis_ws",
       "registry": "audit",
       "spec_path": "specs/640-mg-640-song-and-album-guide",
@@ -3814,11 +3814,11 @@
     },
     {
       "kind": "schema",
-      "name": "mg.album.cue_sheet/1",
-      "owner": "MG-2204",
+      "name": "mg.album.call/1",
+      "owner": "MG-3825",
       "owner_source": "source-header",
       "registry": "source",
-      "spec_path": "specs/2204-mg-2204-rs-001-residual-no-cue-sheet-or-transition-preview-in-src-gi",
+      "spec_path": "specs/3825-mg-3825-album-bible-call",
       "support": "supported"
     },
     {
@@ -3877,6 +3877,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.album.opinion/1",
+      "owner": "MG-3825",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3825-mg-3825-album-bible-call",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.album.order_profile/1",
       "owner": "MG-629",
       "owner_source": "source-header",
@@ -3931,20 +3940,20 @@
     },
     {
       "kind": "schema",
+      "name": "mg.album.stage/2",
+      "owner": "MG-3823",
+      "owner_source": "map",
+      "registry": "source",
+      "spec_path": "specs/3823-mg-3823-album-stage-command",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.album.track_list/1",
       "owner": "MG-625",
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/625-mg-625-prompt-kit-in-the-product",
-      "support": "supported"
-    },
-    {
-      "kind": "schema",
-      "name": "mg.album.transition/1",
-      "owner": "MG-2204",
-      "owner_source": "source-header",
-      "registry": "source",
-      "spec_path": "specs/2204-mg-2204-rs-001-residual-no-cue-sheet-or-transition-preview-in-src-gi",
       "support": "supported"
     },
     {
@@ -7199,6 +7208,15 @@
     },
     {
       "kind": "studio",
+      "name": "album bible",
+      "owner": "MG-3825",
+      "owner_source": "source-header",
+      "registry": "parity-map",
+      "spec_path": "specs/3825-mg-3825-album-bible-call",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
       "name": "album check",
       "owner": "MG-691",
       "owner_source": "spec",
@@ -7213,15 +7231,6 @@
       "owner_source": "spec",
       "registry": "parity-map",
       "spec_path": "specs/691-mg-691-album-export-analyze-and-metrics-commands-on-wor",
-      "support": "supported"
-    },
-    {
-      "kind": "studio",
-      "name": "album cue-sheet",
-      "owner": "MG-2204",
-      "owner_source": "spec",
-      "registry": "parity-map",
-      "spec_path": "specs/2204-mg-2204-rs-001-residual-no-cue-sheet-or-transition-preview-in-src-gi",
       "support": "supported"
     },
     {
@@ -7280,6 +7289,15 @@
     },
     {
       "kind": "studio",
+      "name": "album opinion",
+      "owner": "MG-3825",
+      "owner_source": "source-header",
+      "registry": "parity-map",
+      "spec_path": "specs/3825-mg-3825-album-bible-call",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
       "name": "album order",
       "owner": "MG-691",
       "owner_source": "spec",
@@ -7316,11 +7334,11 @@
     },
     {
       "kind": "studio",
-      "name": "album transition",
-      "owner": "MG-2204",
-      "owner_source": "spec",
+      "name": "album stage",
+      "owner": "MG-3823",
+      "owner_source": "map",
       "registry": "parity-map",
-      "spec_path": "specs/2204-mg-2204-rs-001-residual-no-cue-sheet-or-transition-preview-in-src-gi",
+      "spec_path": "specs/3823-mg-3823-album-stage-command",
       "support": "supported"
     },
     {
@@ -8550,10 +8568,10 @@
     {
       "kind": "studio",
       "name": "song lineage",
-      "owner": "MG-3048",
+      "owner": "MG-2802",
       "owner_source": "spec",
       "registry": "parity-map",
-      "spec_path": "specs/3048-mg-3048-cap-provenance-audit-revision-provenance-record-eng",
+      "spec_path": "specs/2802-mg-2802-additions-mg-508-eng",
       "support": "supported"
     },
     {

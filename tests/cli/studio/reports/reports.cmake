@@ -1,4 +1,4 @@
-# Song and album reports that check themselves (MG-2992, 3038, 3039, 3048, 3050). Included by tests/CMakeLists.txt. The studio commands run
+# Song and album reports that check themselves (MG-2802, 2992, 3038, 3039, 3048, 3050, 3823, 3825, 3826). Included by tests/CMakeLists.txt. The studio commands run
 # in the test process on songs in memory: offline, no provider, 0 USD.
 function(mg_reports_program name)
     mg_test_program(mg_core_tests ${name} "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/reports/${name}.cpp")
@@ -14,6 +14,10 @@ mg_reports_program(song_plan_reports_check)
 mg_reports_program(song_lineage_check)
 mg_reports_program(stale_parts_check)
 mg_reports_program(album_record_check)
+mg_reports_program(album_stage_command_check)
+mg_reports_program(album_slot_fields_check)
+mg_reports_program(album_bible_call_check)
+mg_reports_program(note_origin_check)
 
 mg_reports_test(backlog.mg_3039.ac01_every_planned_place song_plan_reports_check completeness)
 mg_reports_test(backlog.mg_3039.ac01_false_report_refused song_plan_reports_check completeness_false)
@@ -28,3 +32,8 @@ mg_reports_test(backlog.mg_3050.ac02_conflicting_stale_refused stale_parts_check
 mg_reports_test(backlog.mg_3050.ac03_merge_flags_dependent_parts stale_parts_check merge_flags)
 mg_reports_test(backlog.mg_3038.ac01_same_album_id album_record_check record "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/album_record")
 mg_reports_test(backlog.mg_3038.ac01_other_album_id_refused album_record_check other_id)
+mg_reports_test(backlog.mg_3823.ac01_album_stage_command album_stage_command_check command "${CMAKE_CURRENT_BINARY_DIR}/album_stage_command")
+mg_reports_test(backlog.mg_3826.ac01_album_slot_fields album_slot_fields_check fields "${PROJECT_SOURCE_DIR}")
+mg_reports_test(backlog.r8_326.ac02 album_bible_call_check calls "${CMAKE_CURRENT_BINARY_DIR}/album_bible_call")
+mg_reports_test(backlog.mg_2802.ac01_note_origin note_origin_check origin)
+mg_reports_test(backlog.mg_2802.ac02_held_note_at_the_edge note_origin_check edge)

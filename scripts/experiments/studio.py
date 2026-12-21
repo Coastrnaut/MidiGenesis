@@ -753,6 +753,11 @@ class api:
         return client.call("album arc", *words, **given(locals()))
 
     @staticmethod
+    def album_bible(client, *words, approval: str = None, max_tokens: int = None, model: str = None, prompt: str = None,
+                    provider: str = None, session: str = None, **host) -> Result:
+        return client.call("album bible", *words, **given(locals()))
+
+    @staticmethod
     def album_check(client, *words, album_revision: str = None, **host) -> Result:
         return client.call("album check", *words, **given(locals()))
 
@@ -760,11 +765,6 @@ class api:
     def album_create(client, *words, file: str = None, keys: str = None, reason: str = None, title: str = None,
                      track_titles: str = None, tracks: str = None, **host) -> Result:
         return client.call("album create", *words, **given(locals()))
-
-    @staticmethod
-    def album_cue_sheet(client, *words, album: str = None, gap: str = None, gaps: str = None, out: str = None,
-                        overwrite: bool = None, **host) -> Result:
-        return client.call("album cue-sheet", *words, **given(locals()))
 
     @staticmethod
     def album_duplicates(client, *words, album: str = None, **host) -> Result:
@@ -794,6 +794,11 @@ class api:
         return client.call("album motif-map", *words, **given(locals()))
 
     @staticmethod
+    def album_opinion(client, *words, approval: str = None, max_tokens: int = None, model: str = None,
+                      prompt: str = None, provider: str = None, session: str = None, **host) -> Result:
+        return client.call("album opinion", *words, **given(locals()))
+
+    @staticmethod
     def album_order(client, *words, album_base: str = None, apply: bool = None, reason: str = None, **host) -> Result:
         return client.call("album order", *words, **given(locals()))
 
@@ -811,9 +816,8 @@ class api:
         return client.call("album sequence", *words, **given(locals()))
 
     @staticmethod
-    def album_transition(client, *words, album: str = None, from_: str = None, gap: str = None, head: str = None,
-                         out: str = None, overwrite: bool = None, tail: str = None, wav: bool = None, **host) -> Result:
-        return client.call("album transition", *words, **given(locals()))
+    def album_stage(client, *words, album: str = None, out: str = None, overwrite: bool = None, **host) -> Result:
+        return client.call("album stage", *words, **given(locals()))
 
     @staticmethod
     def analyze(client, *words, all: bool = None, branch: str = None, composite: bool = None, engine_mode: str = None,
@@ -1468,8 +1472,8 @@ class api:
         return client.call("song dead-sections", *words, **given(locals()))
 
     @staticmethod
-    def song_lineage(client, *words, bars: str = None, branch: str = None, revision: str = None, track: str = None,
-                     **host) -> Result:
+    def song_lineage(client, *words, bars: str = None, branch: str = None, notes: bool = None, revision: str = None,
+                     track: str = None, **host) -> Result:
         return client.call("song lineage", *words, **given(locals()))
 
     @staticmethod

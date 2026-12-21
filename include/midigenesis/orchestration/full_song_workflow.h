@@ -107,6 +107,16 @@ struct FsdWindowCounts {
     NoteOrigins origins;                     // MG-3819: of the notes the accepted answer adds
 };
 
+// MG-3019: where one stage is. Parts are windows; the review stage counts rounds. `deferred` parts were not written because
+// a limit was reached (they are the time stop's remaining parts); `notAccepted` parts were tried and refused.
+struct StageProgress {
+    std::string name;          // plan | foundation | rhythm | orchestration | review
+    int index = 1, count = 1;  // place from 1, stages of this compose (no review stage: one fewer)
+    std::string state;         // running | done | partly deferred | deferred
+    std::size_t planned = 0, written = 0, deferred = 0, notAccepted = 0;
+    double seconds = 0;  // since the stage started
+};
+
 struct FullSongOptions {
     WorkflowVariant variant = WorkflowVariant::Offline;
     // Research mismatch item 12 (product route): the song the workflow composes. Unset = the MG-060 reference study
@@ -149,6 +159,8 @@ struct FullSongOptions {
     // arm) and an observer called after every check.
     std::function<DraftCheck(const Composition& base, const IngestScope& scope, const std::string& text)> draftValidator;
     std::function<void(const StudyWindow& w, const DraftCheck& check)> onDraftChecked;
+    // MG-3019: called when a stage starts, after each batch of parts and when it ends. Empty = no call and no clock reading.
+    std::function<void(const StageProgress& progress)> onStage;
 };
 
 struct StageReport {

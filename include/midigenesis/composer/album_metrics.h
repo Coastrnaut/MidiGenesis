@@ -49,6 +49,8 @@ struct MotifShape {
 };
 // Resolves the bible motif's MGL THEME body. Errors: ws.album.bible.
 Result<MotifShape> motifShape(const Motif& m);
+// The motif as notes at `ppq`: each note lasts until the next pitched onset, the last one a quarter note.
+std::vector<Note> motifNotes(const MotifShape& shape, int ppq);
 
 struct MotifHit {
     std::size_t trackIndex = 0;  // album position, 0-based

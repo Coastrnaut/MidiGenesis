@@ -16,6 +16,7 @@
 #include <set>
 #include <sstream>
 
+#include "midigenesis/analysis/corpus.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/paths.h"
 #include "midigenesis/core/project.h"
@@ -628,7 +629,9 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
         if (auto v = registry.validate(); !v.ok()) return fail(v.error().code, v.error().message);
         if (p.has("help")) {
             if (!json) {
-                out << usageText(host, registry);
+                const CommandRow* named = registry.match(p.words);
+                if (named && !named->details.empty()) out << host.program << " studio " << named->name << "\n" << named->summary << "\n\n" << named->details;
+                else out << usageText(host, registry);
                 return kExitOk;
             }
             // MG-684: the machine-readable catalog of the registration table (one envelope, command "help"); no song opens.
@@ -815,6 +818,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             // MG-702/703/746/765: album analysis commands.
             if (p.has("order-profile")) params["order_profile"] = p.get("order-profile");
             if (p.has("album")) params["album"] = p.get("album");
+            if (p.has("approval")) params["approval"] = p.get("approval");  // MG-3825: album bible, album opinion
             if (p.has("base-revision")) baseRevision = p.get("base-revision");
             for (const char* k : {"explain", "info"})  // MG-751: mgl diagnostics --explain, mgl repair --info
                 if (p.has(k)) params[k] = p.get(k);
@@ -1035,6 +1039,10 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
 
         // ---- open the song ----
         const bool hasProject = p.has("project");
+        if (row->refusesHoldout)
+            for (const char* k : {"project", "input", "score", "out"})
+                if (p.has(k) && !analysis::corpus::holdoutGuard(p.get(k)).ok())
+                    return fail("studio.refused.holdout_path", std::string("--") + k + " names the sealed holdout or its backup; nothing was opened");
         // MG-668: --score FILE is the song, exactly like --input FILE; never together with --project or --input.
         if (p.has("score") && (hasProject || p.has("input")))
             return fail("studio.usage.song", "give the song once: --score FILE, --input FILE or --project DIR");

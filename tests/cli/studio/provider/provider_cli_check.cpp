@@ -6,7 +6,8 @@
 //       `studio --help --json`) x every provider-state case, each process watched from outside by
 //       `mg_repo_check offline-probe watch` (owner-pid TCP/UDP tables sampled every 5 ms, the data
 //       `Get-NetTCPConnection -OwningProcess` reports; no administrator rights). Asserts 0 non-loopback connections,
-//       0 provider switches or fallbacks, 0 resends and 0 consent records without --i-agree.
+//       0 provider switches or fallbacks, 0 resends and 0 consent records without --i-agree. A command with an
+//       approval code (MG-3825) runs the same cases on a project with an album, each with the code it just showed.
 // Prints "r6_studio_provider_cli_check: OK <mode>" on success. Offline: mock and replay only, 0 USD. Paths are never
 // written into the transcript.
 #include "mg_test_main.h"
@@ -93,7 +94,7 @@ void writeFile(const fs::path& p, const std::string& s) {
     o << s;
 }
 
-void recordAudit(const fs::path& file, const std::string& prompt, const std::string& reply) {
+void recordAudit(const fs::path& file, const ai::StructuredRequest& request, const std::string& reply) {
     ai::ProviderCapabilities caps;
     caps.kind = ai::ProviderKind::Mock;
     caps.systemPrompt = true;
@@ -111,7 +112,7 @@ void recordAudit(const fs::path& file, const std::string& prompt, const std::str
     audit.systemPrompt = true;
     audit.maxOutputTokens = 4096;
     ai::RecordingProvider rec(inner, audit, true, ai::PrivacyPolicy{});
-    (void)rec.send(mg::studio::providerRequest(prompt));
+    (void)rec.send(request);
     writeFile(file, ai::auditToJson(audit).dump());
 }
 
@@ -162,7 +163,7 @@ int modeCli(const std::string& ws, const fs::path& fx, const fs::path& work, con
     const std::string pj = project.generic_string();
     const std::string mockOk = "mock:" + (fx / "ok.mock.json").generic_string();
     const fs::path audit = work / "session.audit.json";
-    recordAudit(audit, "hello", "{\"answer\":\"recorded\"}");
+    recordAudit(audit, mg::studio::providerRequest("hello"), "{\"answer\":\"recorded\"}");
     std::ostringstream transcript;
     transcript << "# cli.r6_studio_provider transcript (MG-685): command -> exit, ok, error code / outcome, provider_class\n";
     auto step = [&](const std::string& label, std::vector<std::string> args, int want, const std::string& wantCode = {}) {
@@ -218,6 +219,21 @@ int modeCli(const std::string& ws, const fs::path& fx, const fs::path& work, con
 }
 
 // ---------------- mode census ----------------
+// The reply that a command with an approval code accepts.
+std::string albumReply(const std::string& id) {
+    if (id == "album bible")
+        return R"({"bible":{"motifs":[],"harmonic_signature":"i-VI","palette":[],"tempo_band":{"min":90,"max":130},"keys":["A minor"]}})";
+    return R"({"opinion":"One key more would help."})";
+}
+
+// A mock script file with this one reply.
+std::string mockWithReply(const fs::path& file, const std::string& reply) {
+    auto script = Json::parse(R"({"format":"mg.mock_script","version":1,"name":"ok","replies":{"format":"mg.authored_replies","version":1,"replies":[{}]}})").value();
+    script["replies"]["replies"].mutArray()[0]["text"] = reply;
+    writeFile(file, script.dump());
+    return "mock:" + file.generic_string();
+}
+
 struct CaseResult {
     int runs = 0, violations = 0, unexpectedExit = 0, switches = 0, resends = 0, mislabelled = 0;
 };
@@ -226,7 +242,7 @@ int modeCensus(const std::string& ws, const std::string& repoCheck, const fs::pa
     const Json cat = readCatalog(ws);
     EXPECT(cat.isObject(), "catalog readable");
     const fs::path audit = work / "session.audit.json";
-    recordAudit(audit, "hello", "{\"answer\":\"recorded\"}");
+    recordAudit(audit, mg::studio::providerRequest("hello"), "{\"answer\":\"recorded\"}");
     CaseResult total;
     int commands = 0, consentWithoutFlag = 0;
     for (const auto& e : cat["commands"].asArray()) {
@@ -240,6 +256,23 @@ int modeCensus(const std::string& ws, const std::string& repoCheck, const fs::pa
         for (const auto& a : e["examples"].asArray()[0]["args"].asArray()) base.push_back(fill(a.asString(), {{"{project}", pj}}));
         const bool hasOut = e["params_schema"]["properties"].contains("out");
         int manifestNo = 0;
+        // A command that shows an approval code first: an album to ask about, and replies of its own kind.
+        const bool announces = e["params_schema"]["properties"].contains("approval");
+        std::string okMock = "mock:" + (fx / "ok.mock.json").generic_string();
+        fs::path replayFile = audit;
+        int offlineExit = 0;
+        if (announces) {
+            const Proc made = runProc(ws, {"studio", "album", "create", "--project", pj, "--title", "Demo", "--keys", "C_major", "--json"});
+            EXPECT(made.exit == 0, id + ": album");
+            base = {"studio"};
+            std::istringstream words(id);
+            for (std::string w; words >> w;) base.push_back(w);
+            base.insert(base.end(), {"--project", pj, "--json"});
+            const Json& required = e["params_schema"]["required"];
+            if (required.isArray() && required.size() > 0) offlineExit = 2;  // no receiver named: refused, nothing is sent
+            okMock = mockWithReply(work / (std::to_string(commands) + "-ok.mock.json"), albumReply(id));
+            replayFile = work / (std::to_string(commands) + ".audit.json");
+        }
         // One watched process: exit code, connections; the manifest (when the command has --out) for labels and calls.
         auto watched = [&](const std::string& label, std::vector<std::string> args, int want, const char* cls) {
             fs::path manifest;
@@ -278,11 +311,17 @@ int modeCensus(const std::string& ws, const std::string& repoCheck, const fs::pa
             std::vector<std::string> a = base;
             a.push_back("--provider");
             a.push_back(spec);
+            if (!announces) return a;
+            a.insert(a.end(), {"--prompt", "hello"});
+            const Proc shown = runProc(ws, a);
+            const std::string code = shown.env["result"]["approval"].asString();
+            EXPECT(shown.exit == 0 && !code.empty(), id + ": the approval code is shown");
+            a.insert(a.end(), {"--approval", code});
             return a;
         };
         auto mock = [&](const char* n) { return "mock:" + (fx / (std::string(n) + ".mock.json")).generic_string(); };
-        watched("offline default", base, 0, "offline");
-        watched("consent absent", with(mock("ok")), 8, "mock");
+        watched("offline default", base, offlineExit, "offline");
+        watched("consent absent", with(okMock), 8, "mock");
         watched("consent record without --i-agree", {"studio", "consent", "record", "--project", pj, "--scope", "mock", "--json"}, 2, nullptr);
         const int afterNoFlag = consentCount(ws, pj);
         consentWithoutFlag += afterNoFlag == 0 ? 0 : 1;
@@ -290,15 +329,25 @@ int modeCensus(const std::string& ws, const std::string& repoCheck, const fs::pa
         watched("consent given by flag (mock)", {"studio", "consent", "record", "--project", pj, "--scope", "mock", "--i-agree", "--json"}, 0, nullptr);
         watched("consent given by flag (replay)", {"studio", "consent", "record", "--project", pj, "--scope", "replay", "--i-agree", "--json"}, 0,
                 nullptr);
-        watched("budget missing", with(mock("ok")), 9, "mock");
+        watched("budget missing", with(okMock), 9, "mock");
         watched("budget set", {"studio", "budget", "set", "--project", pj, "--session", "studio", "--max-requests", "6", "--json"}, 0, nullptr);
-        watched("mock", with(mock("ok")), 0, "mock");
-        watched("replay", with("replay:" + audit.generic_string()), 0, "replay");
+        watched("mock", with(okMock), 0, "mock");
+        if (announces) {
+            // A replay answers only the request it recorded: the one the command announces now.
+            std::vector<std::string> a = base;
+            a.insert(a.end(), {"--provider", okMock, "--prompt", "hello"});
+            const Json shown = runProc(ws, a).env["result"];
+            ai::StructuredRequest request = mg::studio::providerRequest(shown["text"].asString());
+            request.system = shown["system"].asString();
+            request.maxTokens = static_cast<int>(shown["max_tokens"].asInt());
+            recordAudit(replayFile, request, albumReply(id));
+        }
+        watched("replay", with("replay:" + replayFile.generic_string()), 0, "replay");
         watched("mock timeout", with(mock("timeout")), 10, "mock");
         watched("mock refusal", with(mock("refusal")), 10, "mock");
         watched("mock malformed reply", with(mock("malformed")), 10, "mock");
         watched("mock uncertain delivery", with(mock("uncertain")), 10, "mock");
-        watched("budget exhausted", with(mock("ok")), 9, "mock");
+        watched("budget exhausted", with(okMock), 9, "mock");
         // Every dispatched case left exactly one attempt: 6 sends, 6 attempts (no automatic resend).
         const int attempts = attemptCount(ws, pj);
         EXPECT(attempts == 6, id + ": attempts " + std::to_string(attempts) + " want 6");

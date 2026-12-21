@@ -1,7 +1,7 @@
 // MG-1161 album.stage_contract: the album stage record mg.album.stage/1. Builds the record of the fixture album with its
 // compiled songs, compares it with the stored fixture, reads it back byte for byte, checks declared and realised facts,
 // and refuses each planted bad record with its own reason: unknown version, cut text, changed value, missing field, no
-// bible, two bibles, a bible inside a receipt, another bible, another field twice, another form.
+// bible, two bibles, a bible inside a receipt, another bible, another field twice, another form. MG-3823: version 2.
 // Usage: album_stage_check <tests/fixtures/album> <stored record> [--write]
 #include "mg_test_main.h"
 
@@ -119,12 +119,29 @@ MG_TEST_MAIN_ARGS(album_stage_check, int argc, char** argv) {
     ST_CHECK(o["seams"].asArray()[0]["tempo"]["outcome"].asString() == "outside_band" && o["seams"].asArray()[0]["key"].asString() == "relative");
     ST_CHECK(reasonOf(stageRecordText(other.value())) == "read");
 
+    // MG-3823, version 2: titles, hooks and key results; a version 1 text stays as it is and is no version 2 text.
+    StageRecord second = other.value();
+    ST_CHECK(addStageFacts(second, bare, scores).ok() && second.version == 2);
+    const std::string text2 = stageRecordText(second);
+    const auto back2 = readStageRecord(text2);
+    ST_CHECK(back2.ok() && back2.value() == second && stageRecordText(back2.value()) == text2);
+    const Json j2 = Json::parse(text2).value();
+    ST_CHECK(j2["schema"].asString() == "mg.album.stage/2" && j2["songs"].asArray()[0]["declared"]["title"].asString() == bare.tracks[0].title);
+    ST_CHECK(j2["songs"].asArray()[0]["realised"]["title"].asString() == songs[0].title && !songs[0].title.empty());
+    ST_CHECK(j2["seams"].asArray()[0]["key_outcome"].asString() == "holds");  // G major to E minor
+    ST_CHECK(j2["seams"].asArray()[1]["key_outcome"].asString() == "undeclared");
+    ST_CHECK(reasonOf(resigned(text, [](Json& r) { r["schema"] = "mg.album.stage/2"; })) == "album_stage.truncated");
+    ST_CHECK(reasonOf(resigned(text2, [](Json& r) { r["schema"] = "mg.album.stage/1"; })) == "album_stage.not_canonical");
+    ST_CHECK(reasonOf(resigned(text2, [](Json& r) { r["seams"].mutArray()[0].mutObject().erase("key_outcome"); })) == "album_stage.truncated");
+    ST_CHECK(reasonOf(resigned(text2, [](Json& r) { r["seams"].mutArray()[0]["key_outcome"] = "violated"; })) == "album_stage.not_canonical");
+    ST_CHECK(reasonOf(resigned(text2, [](Json& r) { r["songs"].mutArray()[0]["realised"].mutObject().erase("hooks"); })) == "album_stage.truncated");
+
     // Planted bad records.
     for (std::size_t n = 0; n < text.size(); n += 97) ST_CHECK(reasonOf(text.substr(0, n)) == "album_stage.truncated");
     ST_CHECK(reasonOf(text.substr(0, text.size() - 1)) == "album_stage.truncated");
-    const std::string next = resigned(text, [](Json& r) { r["schema"] = "mg.album.stage/2"; });
+    const std::string next = resigned(text, [](Json& r) { r["schema"] = "mg.album.stage/3"; });
     ST_CHECK(reasonOf(next) == "album_stage.unknown_version");
-    ST_CHECK(readStageRecord(next).error().message.find("mg.album.stage/2") != std::string::npos);
+    ST_CHECK(readStageRecord(next).error().message.find("mg.album.stage/3") != std::string::npos);
     ST_CHECK(reasonOf(resigned(text, [](Json& r) { r.mutObject().erase("songs"); })) == "album_stage.truncated");
     Json changed = j;
     changed.mutObject()["album_revision"] = "rev_other";

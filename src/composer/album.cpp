@@ -1,5 +1,6 @@
 // Album layer (MG-629). See include/midigenesis/composer/album.h and specs/629-mg-629-album-layer/.
 #include "midigenesis/composer/album.h"
+#include "midigenesis/composer/album_slots.h"
 
 #include <algorithm>
 #include <array>
@@ -344,6 +345,7 @@ Status validateAlbum(const Album& a) {
         if (!isArcSlot(t.slot)) return err("ws.album.track", "track " + t.id + ": slot must be opener, up, down, closer or unassigned");
         if (t.branch && !ws::BranchId::parse(*t.branch).ok())
             return err("ws.album.track", "track " + t.id + ": branch must be a branch id (brn_...)");
+        if (auto s = checkSlotValues(t, b); !s.ok()) return s;  // MG-3826
     }
     if (a.laneLayout)
         if (auto s = exporter::checkLayout(*a.laneLayout); !s.ok()) return err("ws.album.lane_layout", s.error().message);
@@ -398,6 +400,13 @@ Json albumToJson(const Album& a) {
         x["energy"] = t.energy;
         x["slot"] = t.slot;
         if (t.branch) x["branch"] = *t.branch;
+        // MG-3826: only when stated.
+        if (t.brightness) x["brightness"] = *t.brightness;
+        if (t.metre) x["metre"] = *t.metre;
+        if (t.formTemplate) x["form_template"] = *t.formTemplate;
+        if (t.bars) x["bars"] = *t.bars;
+        if (t.motif) x["motif"] = *t.motif;
+        if (t.transform) x["transform"] = *t.transform;
         tracks.push(x);
     }
     j["tracks"] = tracks;
@@ -473,7 +482,9 @@ Result<Album> albumFromJson(const Json& j) {
 
     MG_TRY(tracks, array(j, "tracks", "album"));
     for (const auto& t : *tracks) {
-        if (auto s = onlyKeys(t, "track", {"id", "title", "key", "tempo", "energy", "slot", "branch"}); !s.ok()) return s.error();
+        if (auto s = onlyKeys(t, "track", {"id", "title", "key", "tempo", "energy", "slot", "branch", "brightness", "metre", "form_template", "bars", "motif", "transform"});
+            !s.ok())
+            return s.error();
         Track tr;
         MG_TRY(id, str(t, "id", "track", true));
         tr.id = id;
@@ -491,6 +502,18 @@ Result<Album> albumFromJson(const Json& j) {
         if (t.contains("branch")) {
             MG_TRY(branch, str(t, "branch", "track", true));
             tr.branch = branch;
+        }
+        // MG-3826: the optional slot fields; validateAlbum checks their values.
+        for (const auto& [name, field] : {std::pair<const char*, std::optional<std::string>*>{"brightness", &tr.brightness}, {"metre", &tr.metre},
+                                          {"form_template", &tr.formTemplate}, {"motif", &tr.motif}, {"transform", &tr.transform}}) {
+            if (!t.contains(name)) continue;
+            MG_TRY(text, str(t, name, "track", true));
+            *field = text;
+        }
+        if (t.contains("bars")) {
+            MG_TRY(bars, integer(t, "bars", "track"));
+            if (bars < 1 || bars > 2048) return err("ws.album.slot_field", "track " + id + ": bars must be 1 to 2048");
+            tr.bars = static_cast<int>(bars);
         }
         a.tracks.push_back(std::move(tr));
     }
