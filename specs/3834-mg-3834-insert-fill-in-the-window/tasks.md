@@ -18,7 +18,7 @@
 - [ ] T003 [US1] Write tests/core_standalone/section_fill_check.cpp and register `core.section_fill` in tests/arrangement.cmake: only the part's notes in the fill bar differ, engine name kept, song unchanged by the preview, commit equals preview, repeatable, stale refused
 - [ ] T004 [US1] Fill row in src/gui/section_edit_panel.h/.cpp: part, variation "1..9999", Preview fill, Keep fill, Discard fill; one preview at a time; `fillPreviewChanged()`
 - [ ] T005 [US1] Shell in src/gui/studio_shell.cpp: set or clear the piano roll's proposal preview from the panel's fill preview
-- [ ] T006 [US1] Write tests/gui/test_insert_fill.cpp and register `gui.insert_fill_preview_keep_undo` in tests/qt/CMakeLists.txt: preview changes nothing and shows on the roll, Discard, Keep is one undo step, Undo exact, workspace stores exactly one version on Keep and none on preview or Discard
+- [ ] T006 [US1] Write tests/gui/test_insert_fill.cpp and register `gui.insert_fill_preview_keep_undo` in tests/qt/CMakeLists.txt: preview changes nothing and shows on the roll, Discard, Keep is one undo step, Undo exact, workspace stores exactly one version on Keep and none on preview or Discard; the path by keyboard alone and accessible names (FR-012, SC-004)
 
 ## Phase 4: User Story 2 - refusals (P2)
 
