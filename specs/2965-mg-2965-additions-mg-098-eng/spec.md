@@ -44,7 +44,7 @@ planted backend whose second render differs.
 
 1. **Given** the stand-in FluidSynth table that starts each synthesizer fresh, **When** the report is made for a song,
    **Then** both render fingerprints are equal and the report says reproducible.
-2. **Given** a planted backend whose second render differs by one sample, **When** the report is made, **Then** the two
+2. **Given** a planted backend whose second render differs by one sample, or the stand-in table without a fresh start per synthesizer, **When** the report is made, **Then** the two
    fingerprints differ and the report says not reproducible, with the reason.
 3. **Given** a backend that cannot render (unavailable), **When** the report is made, **Then** it fails with the backend's
    own error and no report is made.
