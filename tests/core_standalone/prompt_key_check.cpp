@@ -83,6 +83,11 @@ const Expect kPhrasings[] = {
     {"X19", "jig in C-sharp dorian", 1, "dorian"},
     {"X20", "a dark track in e minor", 4, "minor"},                       // Round 1 form: lowercase with a mode word
     {"X21", "ambient in B", 11, "major"},
+    // MG-2603: a lowercase note with a joined accidental after "in"/"key"/"key of" is a bare-tonic major key
+    {"X22", "lofi hip hop in e-flat, 2 minutes", 3, "major"},
+    {"X23", "a reel in f-sharp", 6, "major"},
+    {"X24", "a ballad in f#", 6, "major"},
+    {"X25", "a hymn in the key of a-flat", 8, "major"},
 };
 
 // Controls: no key is stated, so none may be read (and the planner announces its default).
@@ -92,6 +97,10 @@ const char* kNoKey[] = {
     "I am in love with this groove",
     "be calm in bed",
     "music in c for kids",
+    // MG-2603 controls: a lowercase note needs a joined accidental ("eb" and "a flat" stay unread)
+    "a groove in eb",
+    "lost in a flat field",
+    "a hit in a #1 spot",
     "a song about the sea",
     "a piece in g, slow",
     "played in A4 register",
