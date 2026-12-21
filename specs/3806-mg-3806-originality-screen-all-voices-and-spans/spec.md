@@ -9,6 +9,26 @@
 **Input**: MG-3806, the rest of MG-2633 (AC-2, AC-4, AC-7 and AC-9 there), on top of MG-669. "The top mode result stays
 unchanged."
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run: each question was answered with the recommended default, recorded as a reversible agent decision.
+
+- Q: What is the minimum span, and how many notes may differ? → A: At least 8 equal notes, 8 quarter-note beats in the
+  reference and 3 different pitches. At most 2 changed notes in a row and at most a quarter of the notes may differ; a
+  passage begins and ends with an equal note and holds one run of 4 equal notes. Added or removed notes end a passage.
+- Q: What decides the outcome of the combined mode? → A: Only a span of a reference that reaches the minimum. A
+  whole-line share or a short exact run that is a hit in the mode `top` is no hit here without such a span, and its row
+  says that it is below the minimum.
+- Q: Which voices does the combined mode read? → A: The voice lines of all pitched tracks merged into one, the merged top
+  line of every pair of the first 16 pitched tracks, and the top line of each track; for the reference, the voice lines
+  of all its tracks merged and the top line of each track.
+- Q: Where is reuse within the song searched? → A: In the top line of every pitched track against itself and the others,
+  at two places that do not overlap in time, with the same minimum.
+- Q: Which reports carry the baseline? → A: The exported `originality_screen.json` and the combined report. The answers of
+  the studio command and the tool for the other modes stay as they are.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A copy spread over two tracks is found (Priority: P1)
@@ -95,18 +115,20 @@ lower one for an unrelated reference; every field that was there before is the s
   MUST report a copy of a reference line whose notes are spread over two tracks.
 - **FR-002**: The reports of the modes `top` and `all_voice` MUST NOT change; the only addition for `top` is the
   baseline in the exported file (FR-008).
-- **FR-003**: The combined report MUST state the minimum span (notes, beats and different pitches) and the tolerance. A
-  match below any of them MUST NOT be a hit, and it MUST be counted as short.
+- **FR-003**: The combined report MUST state the minimum span (8 equal notes, 8 beats, 3 different pitches) and the
+  tolerance (at most 2 changed notes in a row, at most a quarter changed). A match below the minimum MUST NOT be a hit,
+  and it MUST be counted as short.
 - **FR-004**: Every hit in the combined mode MUST give the reference and, for both the song and the reference, the
   tracks, the first and last bar and the ticks, with the numbers of equal and of changed notes.
 - **FR-005**: The locator MUST give the right bars in both songs when notes of the copy were changed within the stated
   tolerance, and at any transposition.
 - **FR-006**: Reuse within the song MUST be listed in its own block with the bars of both occurrences, and MUST NOT
   change the outcome.
-- **FR-007**: The combined mode MUST state the rule of its outcome. The report MUST list at most a stated number of
-  places and count the rest.
+- **FR-007**: The outcome of the combined mode MUST be a hit only when a span of a reference reaches the minimum, and the
+  report MUST state this rule. It MUST list at most 64 spans and 64 reuses and count the rest.
 - **FR-008**: `originality_screen.json` MUST report a baseline: a similarity of all sounding notes of the song and of
-  each reference over time, with the name, version and rule of the measure. It MUST NOT change the outcome.
+  each reference over time, with the name, version and rule of the measure. The combined report carries it too. It MUST
+  NOT change the outcome.
 - **FR-009**: The screen MUST stay read-only, offline and deterministic. It states that it is no judgement of merit or
   of rights.
 - **FR-010**: Tests MUST use synthetic material made for them only.
