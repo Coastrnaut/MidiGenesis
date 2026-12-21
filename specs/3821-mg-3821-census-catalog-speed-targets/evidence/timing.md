@@ -36,3 +36,7 @@ Run 3 is the same code as run 2 with builds of other agents (read shortly after 
 catalog miss their targets in it. The catalog's 983 child programs took 609 s together, so 4 at a time need at least 152 s
 at that load. The longest: `bench run` with default parameters 83.6 s, `validity levels` 67.4 s, `critique counterfactual`
 31.1 s, `validity metamorphic` 28.6 s. They now start first, so none of them is left alone at the end.
+
+The run with the planted faults (13:45 EST, one case fewer in two tests, longest children first): 36, 35.6, 37.4, 33.2 s and
+112 s. Its 982 catalog children took 434 s together, so 4 at a time need at least 108.5 s: starting the longest first leaves
+3 to 4 s of waiting at the end.
