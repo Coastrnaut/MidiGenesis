@@ -4,7 +4,7 @@
 
 ## Phase 1: Foundational
 
-- [ ] T001 Steering value, names, JSON, applySteering, measureSteering and steeringText in include/midigenesis/generators/steering.h and src/generators/steering.cpp (FR-001 to FR-004)
+- [ ] T001 Steering value, names, JSON, applySteering and measureSteering in include/midigenesis/generators/steering.h and src/generators/steering.cpp (FR-001 to FR-004)
 
 ## Phase 2: User Story 1 - steering (P1)
 

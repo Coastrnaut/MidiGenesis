@@ -278,6 +278,8 @@ backlog.mg_3550.ac02_same_as_one_by_one	same test, same sources, runs in test-re
 backlog.mg_3551.ac01_names_are_plain_for_ai	same test, same sources, runs in test-release	yes
 backlog.mg_3551.ac02_sent_requests_are_plain	same test, same sources, runs in test-release	yes
 backlog.mg_3551.ac03_mcp_names_are_plain	same test, same sources, runs in test-release	yes
+backlog.r8_315.ac01	same test, same sources, runs in test-release	yes
+backlog.r8_315.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_492.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_493.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_493.ac02	same test, same sources, runs in test-release	yes
