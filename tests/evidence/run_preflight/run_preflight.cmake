@@ -98,6 +98,11 @@ macro(plant case)
     set(B "${WORK}/${case}/bin")
     file(REMOVE_RECURSE "${WORK}/${case}")
     file(COPY "${PLANT}/repo/" DESTINATION "${R}")
+    # MG-2084: the guard of run and run-all fails closed without the dated sealed list (the repository's own copy)
+    get_filename_component(_mg_repo "${PLANT}/../../../.." ABSOLUTE)
+    get_filename_component(_mg_list_dir "${R}/docs/lab/engineering/rounds/round6/results/sealed-entries-2026-12-20.json" DIRECTORY)
+    file(MAKE_DIRECTORY "${_mg_list_dir}")
+    file(COPY_FILE "${_mg_repo}/docs/lab/engineering/rounds/round6/results/sealed-entries-2026-12-20.json" "${R}/docs/lab/engineering/rounds/round6/results/sealed-entries-2026-12-20.json")
     foreach(e e01 e02 e03)
         file(CONFIGURE OUTPUT "${R}/scripts/experiments/${e}/analysis.py"
              CONTENT "\"\"\"Planted analysis (run preflight self-test): no product call.\"\"\"\n\n\ndef analyze(ctx):\n    return {\"outcome\": \"not_run\", \"reason\": \"planted\"}\n"

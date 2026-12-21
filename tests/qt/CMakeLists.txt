@@ -608,6 +608,13 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.cap_0192.ac03_roll_uses_system_contrast_palette COMMAND mg_studio_tests test_theme_tokens systemContrastPairs)
     set_tests_properties(backlog.cap_0192.ac03_roll_uses_system_contrast_palette PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1565 (CAP-0198 AC-1/AC-2): Enter on a voice-leading finding selects its two notes; Shift+F10 opens the note menu
+    # at the note and focus returns to it (offscreen).
+    add_test(NAME backlog.cap_0198.ac01_enter_selects_finding_note_pair COMMAND mg_studio_tests test_layered_roll_interact enterSelectsFindingPair)
+    add_test(NAME backlog.cap_0198.ac02_shift_f10_note_menu COMMAND mg_studio_tests test_layered_roll_interact shiftF10NoteMenu)
+    set_tests_properties(backlog.cap_0198.ac01_enter_selects_finding_note_pair backlog.cap_0198.ac02_shift_f10_note_menu
+        PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1604: the Studio asks before it opens a damaged MIDI file (offscreen).
     add_test(NAME backlog.mg_1604.studio_asks_before_opening_damaged_file COMMAND mg_studio_tests test_import_damaged asksBeforeOpening refusesWithoutNotes)
     set_tests_properties(backlog.mg_1604.studio_asks_before_opening_damaged_file PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT

@@ -17,9 +17,11 @@
 #include "midigenesis/pianoroll/authorship.h"
 #include "midigenesis/pianoroll/backend_select.h"
 #include "midigenesis/pianoroll/clipboard.h"
+#include "midigenesis/pianoroll/scoped_undo.h"
 #include "midigenesis/pianoroll/drawlist.h"
 #include "midigenesis/pianoroll/drums.h"
 #include "midigenesis/pianoroll/expression.h"
+#include "midigenesis/pianoroll/finding_pair.h"
 #include "midigenesis/pianoroll/gesture.h"
 #include "midigenesis/pianoroll/guides.h"
 #include "midigenesis/pianoroll/layers.h"
@@ -34,6 +36,7 @@
 
 class QPainter;
 class QListWidget;
+class QMenu;
 class QTimer;
 
 namespace mg::gui {
@@ -171,6 +174,21 @@ public:
     bool pasteAtBar(int bar, const mg::roll::TrackMapping& mapping);
     bool duplicateSelection();
     int nextPasteBar() const;
+    // MG-3777: how a paste lands (merge, replace, insert); view state, merge by default and after another song is opened.
+    void setPasteMode(mg::roll::PasteMode mode);
+    // MG-1576: the scope of Ctrl+Alt+Z - the active track, limited to the bars spanned by its selected notes when some
+    // are selected (1-based, inclusive).
+    mg::roll::UndoScope scopedUndoScope() const;
+    mg::roll::PasteMode pasteMode() const { return pasteMode_; }
+    // MG-1565: voice-leading findings listed below the roll (hidden while empty). Enter on a row (or selectFinding)
+    // resolves the finding against the current song and selects its two notes, the note cursor on the first voice's.
+    void setVoiceFindings(const std::vector<mg::theory::Finding>& findings);
+    QListWidget* voiceFindingsList() const { return findingsList_; }
+    bool selectFinding(int row);
+    // MG-1565: the note menu of the note under the cursor (Shift+F10, the Menu key, a keyboard context-menu event), at
+    // that note; closing it returns focus to the roll with the same cursor note. False (status) without a cursor note.
+    bool openNoteMenu();
+    QMenu* noteMenu() const { return noteMenu_; }
 
     // MG-426 drum lanes (view state; never written to the song). The active track's channel decides: channel 10 shows
     // drum lanes (GM percussion names) in an attached keyboard strip and drum names in percussion note labels; other
@@ -295,6 +313,7 @@ signals:
     void sceneChanged();  // MG-423: emitted after setScene (song change)
     void isolateTracksRequested();  // MG-1562
     void isolateBarsRequested();    // MG-1562
+    void scopedUndoRequested();     // MG-1576: Ctrl+Alt+Z; the editor reads scopedUndoScope()
     void isolationEndRequested();   // MG-1562
     void isolationChanged();        // MG-1562
     void snapSettingsChanged();                // MG-1566
@@ -318,6 +337,7 @@ protected:
     void wheelEvent(QWheelEvent* e) override;
     void keyPressEvent(QKeyEvent* e) override;
     void focusOutEvent(QFocusEvent* e) override;
+    void contextMenuEvent(QContextMenuEvent* e) override;  // MG-1565: keyboard reason opens the note menu
     bool eventFilter(QObject* watched, QEvent* event) override;
 
 private:
@@ -352,7 +372,13 @@ private:
     bool authorshipSet_ = false;
     mg::roll::GuideSettings guides_{false, false};
     mg::roll::NoteClipboard clipboard_;
+    QListWidget* findingsList_ = nullptr;          // MG-1565
+    std::vector<mg::theory::Finding> findings_;    // MG-1565
+    QMenu* noteMenu_ = nullptr;                    // MG-1565
+    StableId menuCursor_ = 0;                      // MG-1565: the cursor note when the menu opened
+    void placeFindings();
     mg::roll::TrackMapping mapping_;
+    mg::roll::PasteMode pasteMode_ = mg::roll::PasteMode::Merge;  // MG-3777
     int nextPasteBar_ = -1;
     bool submitPaste(const mg::roll::NoteEdit& edit, int bar, std::size_t barSpan);
     void cancelGesture();

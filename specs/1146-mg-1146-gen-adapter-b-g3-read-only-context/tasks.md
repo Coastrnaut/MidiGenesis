@@ -71,7 +71,7 @@ MG-1133 interface is consumed as written in contracts §"Consumed from MG-1133";
 - [X] T023 Confirm runs without the GEN route are byte-identical (FR-010): an existing fullsong mock run's outputs hash-equal before and after, in tests/qt/test_gen_readonly_context.cpp
 - [X] T024 [P] Run the regression set of quickstart.md (SC-005: tool-loop, role-tools, real_validation and fullsong tests; `^(governance|docs)\.`) through the test token, with `--timeout 900`
 - [X] T025 [P] Record the residual limits (self-implemented metric formula, undeclared handler constraint; research D3, D7) in the census notes field written by tests/tools/real_validation.cpp and in the feature's evidence note
-- [ ] T026 Run the configure-time mg_core link check and `governance.qt_free_core` to confirm `call_guard` keeps mg_core Qt-free
+- [X] T026 Run the configure-time mg_core link check and `governance.qt_free_core` to confirm `call_guard` keeps mg_core Qt-free
   (run deferred to the final test run. No code is missing, checked by reading 2026-12-12: `call_guard.h` and
   `call_guard.cpp` include only the standard library and core headers, src/CMakeLists.txt calls
   `mg_assert_qt_free mg_core` at the end of every configure, and `governance.qt_free_core` is registered)

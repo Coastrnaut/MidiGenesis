@@ -499,6 +499,7 @@ EntryRoot::EntryRoot(const Args& args, const fs::path& tmp, const std::string& e
     mgh::writeBytes(root_ / kExperiments, top + row + "\n\n" + body + "\n");
     auto copy = [&](const std::string& rel) { mgh::writeBytes(root_ / rel, readOr(args_.src / rel)); };
     copy("docs/lab/engineering/rounds/round6/claim-table-rules.md");
+    copy("docs/lab/engineering/rounds/round6/results/sealed-entries-2026-12-20.json");  // MG-2084: the guard fails closed without it
     copy("tests/fixtures/r6/manifest.json");
     std::string nn = entry.substr(1);
     if (nn.size() < 2) nn = "0" + nn;

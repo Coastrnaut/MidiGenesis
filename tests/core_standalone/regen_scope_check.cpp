@@ -109,6 +109,19 @@ int ac01(const Composition& base, Composition& result) {
     CHECK(r.scope.begin == kA && r.scope.end == kB);
     CHECK(r.notesAdded > 0 && r.notesRemoved > 0);
     CHECK(r.leftOutProtected > 0);  // fresh Lead notes under rl1 and fresh notes in the locked section
+    // Amendment 001 (CX014-0085): the report lists the kept crossing note (Lead, onset 7440, sounding into bar 5) by id;
+    // the in-scope Lead note at 7680 and the Bass and Drums tracks (nothing crosses bar 5) list none.
+    {
+        StableId crossing = 0, inScope = 0;
+        for (const auto& n : base.tracks[0].notes) {
+            if (n.start == 7440) crossing = n.id;
+            if (n.start == 7680) inScope = n.id;
+        }
+        CHECK(r.tracks.size() == 3 && r.tracks[0].crossingKept == std::vector<StableId>{crossing} && crossing != 0);
+        CHECK(std::find(r.tracks[0].crossingKept.begin(), r.tracks[0].crossingKept.end(), inScope) == r.tracks[0].crossingKept.end());
+        CHECK(r.tracks[1].crossingKept.empty() && r.tracks[2].crossingKept.empty());
+        CHECK(hasNote(result.tracks[0], base.tracks[0].notes[4]) && base.tracks[0].notes[4].id == crossing);
+    }
     // Every protected or outside note is present unchanged.
     for (std::size_t i = 0; i < 3; ++i) {
         const Track& bt = base.tracks[i];
@@ -313,6 +326,8 @@ int ac05(const Composition& base) {
         auto r = edit::regenerateRegion(c, spec(c, 7));
         CHECK(CODE(r, "regen.unknown_stored_strategy"));
         CHECK(r.error().message.find("no_such_engine") != std::string::npos);
+        // Amendment 001 (RR22-0002): the refusal offers choices for the track's role, the role default first.
+        CHECK(r.error().message.find("; choices for drums: drums_rock (role default)") != std::string::npos);
         CHECK(projectText(c) == before);
         // Research rulings 2026-12-10 section 21 (FR-009a): the "import" and "pipeline" engine sentinels are track
         // origins, not engine ids: they resolve to the role default, announced with the origin, never refused.
@@ -337,7 +352,10 @@ int ac05(const Composition& base) {
         CHECK(!edit::isEngineSentinel("no_such_engine") && !edit::isEngineSentinel(""));
         auto s = spec(c3, 7);
         s.strategy = "no_such_strategy";
-        CHECK(CODE(edit::regenerateRegion(c3, s), "regen.unknown_strategy"));
+        auto ru = edit::regenerateRegion(c3, s);
+        CHECK(CODE(ru, "regen.unknown_strategy"));
+        CHECK(ru.error().message.find("unknown strategy 'no_such_strategy'; choices for lead: contour_arch (role default)") != std::string::npos);
+        CHECK(std::count(ru.error().message.begin(), ru.error().message.end(), ',') <= 5);
         CHECK(projectText(c3) == projectText(base));
     }
     return 0;
