@@ -36,7 +36,7 @@
 
 - [x] T010 [P] Add `stats-entry-parity` (sorted) to tests/governance/repo_structure/repo_check_subcommands.txt
 - [x] T011 [P] Add sorted rows for backlog.r8_526.ac01 and backlog.r8_526.ac02 to tests/governance/gate_core_step/core-step-dropped-tests.tsv (CRLF kept)
-- [ ] T012 Re-run `cmake --preset windows-msvc-ninja`, build `mg_repo_check` through the build token, run `^backlog\.r8_526\.ac0[12]$` and `^governance\.(r8_repo_check_subcommands|r8_stats_oracle_coverage.*|interface_index|r6_test_honesty|gate_core_step_dropped_list)$` through the test token; record results below
+- [x] T012 Re-run `cmake --preset windows-msvc-ninja`, build `mg_repo_check` through the build token, run `^backlog\.r8_526\.ac0[12]$` and `^governance\.(r8_repo_check_subcommands|r8_stats_oracle_coverage.*|interface_index|r6_test_honesty|gate_core_step_dropped_list)$` through the test token; record results below
 - [x] T013 Confirm no file under scripts/experiments is changed or removed (FR-006): `git diff --stat main -- scripts/experiments` is empty
 
 ## Dependencies & Execution Order
@@ -48,3 +48,10 @@ US2 depends on T002 only for the shared source; it could precede US1 but shares 
 
 MVP is US1 (the retirement guard, AC-1). US2 (per-entry record, AC-2) completes the ledger acceptance. No Python is
 retired: the real tree prints "every method covered: no".
+
+## Evidence (2026-12-21, branch merged with main at f0470e149f)
+
+- Targeted run through the test token, log build/s6-tc-t3.log: 22/22 passed (the feature tests, the MG-2149 and
+  MG-3064 tests, evidence.r8_sources_*, governance.interface_index, r6_test_honesty, gate_core_step_dropped_list,
+  r8_repo_check_subcommands, cmake_script_policy, r8_stats_oracle_coverage and its self-test).
+- speckit-converge on this tasks.md: converged, no findings.

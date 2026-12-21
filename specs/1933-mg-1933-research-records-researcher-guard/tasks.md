@@ -39,7 +39,7 @@
 ## Phase 5: Polish & Cross-Cutting
 
 - [x] T011 Add sorted rows for evidence.r8_drift_markers and evidence.r8_sources_report to tests/governance/gate_core_step/core-step-dropped-tests.tsv (CRLF kept)
-- [ ] T012 Run the targeted tests through the test token: `^evidence\.r8_(drift_markers|sources_.*)$` and `^governance\.(interface_index|r6_test_honesty|gate_core_step_dropped_list)$`; record results below
+- [x] T012 Run the targeted tests through the test token: `^evidence\.r8_(drift_markers|sources_.*)$` and `^governance\.(interface_index|r6_test_honesty|gate_core_step_dropped_list)$`; record results below
 - [x] T013 Confirm no research file changed: `git diff --stat main -- docs/lab` shows nothing from this feature
 
 ## Dependencies & Execution Order
@@ -50,3 +50,10 @@ US1 and US2 are independent (disjoint files): T003 and T008 can run in parallel.
 ## Implementation Strategy
 
 MVP is US1 (AC-1); US2 (AC-2) follows and is independently testable. Both are P1 and needed for the ledger acceptance.
+
+## Evidence (2026-12-21, branch merged with main at f0470e149f)
+
+- Targeted run through the test token, log build/s6-tc-t3.log: 22/22 passed (the feature tests, the MG-2149 and
+  MG-3064 tests, evidence.r8_sources_*, governance.interface_index, r6_test_honesty, gate_core_step_dropped_list,
+  r8_repo_check_subcommands, cmake_script_policy, r8_stats_oracle_coverage and its self-test).
+- speckit-converge on this tasks.md: converged, no findings.
