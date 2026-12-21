@@ -105,5 +105,7 @@ finished with.
   whole answer names no entry.
 - A note has no identity in an answer, so "changed" and "removed" are told apart by the rule of FR-003. Both mean that a correct
   note is no longer as it was.
+- A track named by the alias the model was given and the same track named as in the song are one track. A name that is not a track
+  of the song is compared as it is written.
 - The report is a record, not a refusal: a repair that changes correct notes is still accepted when it passes the checks.
 - Depends on MG-1144 (per-window checks). Out of scope: MG-3817, MG-3819.
