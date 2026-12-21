@@ -8,7 +8,7 @@ cost), allowance.
 
 | Code | When | Route contacted |
 |---|---|---|
-| `batch.invalid` | 0 or more than 100 requests, bad or repeated name, mixed models | no |
+| `batch.invalid` | 0 or more than 100 requests, bad or repeated name, mixed models, a request a normal send would refuse, or one that continues an answer with kept thinking | no |
 | `batch.not_opted_in` | opt-in is off | no |
 | `batch.consent_missing` | no recorded consent | no |
 | `batch.over_cap` | a limit would be passed; the message names it | no |
@@ -21,6 +21,7 @@ cost), allowance.
 | `batch.not_saved` | the record cannot be saved | no |
 | `batch.refused` | the provider refused the submission | yes, once |
 | `batch.uncertain` | the outcome of the submission is unknown | yes, once |
+| `batch.unknown` | collecting or cancelling a batch this sender does not hold | no |
 | `batch.results_mismatch` | a result has an unknown or repeated name | yes, reading results |
 
 **Provider window**: the cost text ends with "Counted as if nothing were cached: A CUR" and, with a cost limit, " of L CUR
