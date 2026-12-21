@@ -42,7 +42,13 @@ std::string propose(Song& song, const std::string& name, const std::function<voi
     auto svc = song.service();
     const std::string base = svc.snapshot("main").value().revision.id.str(), branch = "proposal-" + name;
     EXPECT(svc.createBranch(branch, ws::BranchKind::Draft, "main", ws::Actor::user()).ok(), "a draft for " + name);
-    const std::string id = song.edit(name, change, branch);
+    Composition c = song.notes(branch);
+    change(c);
+    const ws::ChangeRequest req{branch, svc.snapshot(branch).value().token.str(), ws::envelopeFromScore(c).value(), ws::ChangeKind::AgentPatch, name, "song", {}};
+    const auto done = svc.commit(req, ws::Actor::agent("bass_specialist"));
+    EXPECT(done.ok(), "the proposal " + name + " is stored" + (done.ok() ? std::string() : ": " + done.error().message));
+    if (!done.ok()) return {};
+    const std::string id = done->revision.str();
     st::ProposalRecord r;
     r.id = id;
     r.role = "bass_specialist";
@@ -118,8 +124,11 @@ void proposals(bool accept) {
         if (p["state"].asString() == "stale") EXPECT(p["detail"].asString().find("chords bars 5") != std::string::npos, "it names what changed and where: " + p.dump());
 }
 
-Json mergeReport(Song& song, const std::string& from) {
-    const Answer r = song.studio({"branch", "merge", "--branch", "main", "--from", from, "--dry-run"});
+// A merge of the whole song takes notes and tracks; chords come with a bar range.
+Json mergeReport(Song& song, const std::string& from, const std::string& bars = {}) {
+    std::vector<std::string> args{"branch", "merge", "--branch", "main", "--from", from, "--dry-run"};
+    if (!bars.empty()) args.insert(args.end(), {"--bars", bars});
+    const Answer r = song.studio(args);
     EXPECT(r.code == 0, "the merge of " + from + " is possible: " + r.text());
     return r.result();
 }
@@ -138,9 +147,9 @@ void mergeFlags() {
 
     // Nothing that the draft changed touches another part: no flag, and the report has no new field.
     EXPECT(!mergeReport(song, "lead").contains("stale_parts"), "an unrelated merge names no part");
-    EXPECT(!mergeReport(song, "spelling").contains("stale_parts"), "a chord written another way is no change");
+    EXPECT(!mergeReport(song, "spelling", "5-6").contains("stale_parts"), "a chord written another way is no change");
     // New chords under the parts the song already has: both pitched parts, bars 5-6; the drums follow no chord.
-    const std::string flagged = mergeReport(song, "chords")["stale_parts"].dump();
+    const std::string flagged = mergeReport(song, "chords", "5-6")["stale_parts"].dump();
     const auto part = [&](std::size_t i, const char* name, const char* from, const char* bars) {
         return "{\"bars\":" + std::string(bars) + ",\"from\":\"" + from + "\",\"kinds\":[\"chords\"],\"track\":" + std::to_string(song.notes().tracks[i].id) +
                ",\"track_name\":\"" + name + "\"}";
@@ -153,7 +162,7 @@ void mergeFlags() {
     EXPECT(same(bass, "[" + part(0, "Bass", "draft", "[5]") + "]"), "the draft's bass in the changed bar: " + bass);
 
     // A warning blocks nothing: the merge is still done.
-    const Answer done = song.studio({"branch", "merge", "--branch", "main", "--from", "bass", "--base-revision", song.head().token.str()});
+    const Answer done = song.studio({"branch", "merge", "--branch", "main", "--from", "bass", "--base-revision", song.head().revision.id.str()});
     EXPECT(done.code == 0 && done.result()["applied"].asBool(), "the flagged merge is possible: " + done.text());
     EXPECT(ws::describeStaleParts({{1, "Bass", "song", {"chords"}, {5, 6, 9}}, {2, "Lead", "draft", {"chords", "key"}, {3}}}) ==
                "Bass, bars 5-6, 9 (chords); Lead, bar 3 (chords, key)",

@@ -119,6 +119,7 @@ void TestStudioMerge::stalePartsShown() {
     QVERIFY(dlg.prepare());
     QVERIFY2(!dlg.statusText().contains("Look at these parts"), qPrintable(dlg.statusText()));
     dlg.sourceBox()->setCurrentText("chords");
+    dlg.scopeBox()->setCurrentIndex(2);  // bars 1-8: chords come with a bar range only
     const std::size_t before = versions(doc);
     QVERIFY(dlg.prepare());
     QVERIFY2(dlg.statusText().contains("Look at these parts again: Bass, bar 2 (chords); Lead, bar 2 (chords)."), qPrintable(dlg.statusText()));

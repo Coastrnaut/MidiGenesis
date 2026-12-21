@@ -55,7 +55,7 @@ before applying: the bass is listed under stale parts with those bars, and a par
 **Acceptance Scenarios**:
 
 1. **Given** a draft whose bass was written before the song's chords changed in the same bars, **When** the merge is prepared, **Then** the report lists the bass, the bars and "chords".
-2. **Given** a draft that brings new chords under a part the song already has, **When** the merge is prepared, **Then** that part is listed for those bars.
+2. **Given** a draft that brings new chords under a part the song already has, **When** the merge of those bars is prepared (chords come with a bar range; a merge of the whole song takes notes and tracks), **Then** that part is listed for those bars.
 3. **Given** a draft whose changes have nothing to do with the changed bars, **When** the merge is prepared, **Then** the list is empty and the report is as it was before this feature.
 
 ### Edge Cases

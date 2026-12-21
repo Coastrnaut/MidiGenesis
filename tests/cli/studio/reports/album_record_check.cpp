@@ -77,7 +77,7 @@ void record(const fs::path& root, const fs::path& dir) {
     }
     EXPECT(shown == 2, "both tracks are in the list");
     EXPECT(!song.studio({"revision", "show"}).result().contains("album"), "the main song is no track of the album");
-    EXPECT(song.studio({"auto", "album-status"}).result()["album_id"].asString() == id, "the history of the run");
+    EXPECT(song.studio({"auto", "album-status", "--album-run", "1"}).result()["album_id"].asString() == id, "the history of the run");
 
     // Another title and another order: the id stays.
     auto svc = song.service();
