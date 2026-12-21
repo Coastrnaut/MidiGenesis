@@ -22,6 +22,7 @@
 #include "midigenesis/orchestration/candidate_store.h"
 #include "midigenesis/orchestration/compare_metrics.h"
 #include "midigenesis/orchestration/factory_record.h"
+#include "midigenesis/orchestration/parallel_roles.h"
 #include "midigenesis/orchestration/variant_jobs.h"
 #include "session_mode_fixture.h"
 
