@@ -7,7 +7,7 @@ only with `--out`), `note`. The file is the canonical text without a line end.
 
 | Refusal | Exit | When |
 |---|---|---|
-| `corpus.holdout_path` | 7 | the project, the song or the output file lies inside the sealed holdout or its backup |
+| `studio.refused.holdout_path` | 7 | the project, the song or the output file lies inside the sealed holdout or its backup |
 | `ws.album.none` | 7 | the workspace has no album |
 | `ws.album.token` | 2 | no such album revision |
 | `studio.output.exists` | 7 | the file exists and `--overwrite` is not given |
