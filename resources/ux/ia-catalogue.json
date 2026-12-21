@@ -3134,10 +3134,8 @@
    "name": "View > Go submenu",
    "purpose": "Go back and forward through the views of the piano roll.",
    "users": [
-    "new_user",
     "composer",
-    "producer",
-    "reviewer"
+    "producer"
    ],
    "frequency": "sometimes",
    "task": "navigate",
