@@ -54,7 +54,7 @@ A musician who works on a brass, guitar or wind part finds several strategies wr
 2. **Given** `ii_brass_section_hits`, **Then** the section plays short chords of three close parts, each at most half a beat long, at least one per bar off the beat, and at least half of every bar is silent; the rhythm repeats every two bars.
 3. **Given** `ii_picked_guitar`, **Then** one string is plucked at a time on every half beat, the thumb plays the two lowest notes of the shape in turn on the beats, the fingers play the other notes off the beats, and all notes under one chord form a shape a hand can hold.
 4. **Given** `ii_strummed_guitar`, **Then** a down stroke on every beat sounds the whole shape from the lowest string up, an up stroke off the beat sounds at most the three highest strings from the top down, and every shape can be held by a hand.
-5. **Given** `ii_wind_runs`, **Then** each bar starts on a held chord tone, then a breath of half a beat, then a stepwise run of up to four quick notes that leads by step into the next bar's held note.
+5. **Given** `ii_wind_runs`, **Then** each bar starts on a held chord tone, then a breath of at least half a beat, then a stepwise run of up to four quick notes that leads by step into the next bar's held note.
 6. **Given** `ii_wind_thirds`, **Then** two players move together, 3 to 9 semitones apart, the upper one by step inside a bar, and both breathe for half a beat at the end of every second bar.
 
 ### User Story 3 - A song can use them by family (Priority: P2)
@@ -72,6 +72,7 @@ A musician makes a song from a genre and asks for the family's own playing inste
 ### Edge Cases
 
 - A register of fewer than 12 semitones, a bar of fewer than two beats, or a chord no hand shape fits: refused with `idiom.infeasible`, as the MG-247 strategies do. In a whole song the known fallback plays and is announced.
+- A chord of which only two notes are in the register: the brass chord has two parts instead of three; with fewer it is refused with `idiom.infeasible`.
 - A scale with few notes in the register: a wind run is shorter than four notes, never empty when a neighbour exists.
 - A chord that changes inside a bar: the brass and guitar strategies follow the chord at each attack.
 - More than 8192 half-beat steps: refused with `idiom.budget`.
