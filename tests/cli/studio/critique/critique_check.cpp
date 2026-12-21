@@ -2,6 +2,9 @@
 // only for the role critic (labelled mock, never a real model), 0 outbound connections, 0 USD.
 //   r6_studio_critique_check run <scratch dir>                                    core.r6_studio_critique_run
 //   r6_studio_critique_check cli <midigenesis_ws|none> <work dir> <transcript>    cli.r6_studio_critique
+//   r6_studio_critique_check local <scratch dir>                                  core.studio_critique_local_qwen (MG-1459)
+// Mode local drives `critique run --provider local:qwen` through a stand-in for the host's loopback call (no socket; its
+// reply is never a model result) with a scratch consent store.
 // Prints "r6_studio_critique_check: OK <mode>" on success; mode cli prints "skip: ..." first when midigenesis_ws is absent.
 #include "mg_test_main.h"
 
@@ -14,13 +17,17 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/orchestration/independent_critic.h"
+#include "midigenesis/workspace/consent_store.h"
 #include "midigenesis/workspace/envelope.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
+#include "midigenesis/workspace/utc_time.h"
 #include "studio_core.h"
 
 namespace fs = std::filesystem;
@@ -270,7 +277,8 @@ int modeRun(const fs::path& dir) {
     EXPECT(r.code == 7 && r.errCode() == "studio.critique.provider_required", "role critic without --provider exits 7 " + describe(r));
     r = runStudio({"studio", "critique", "run", "--critic", "role", "--provider", "offline", "--project", "p"}, song.host);
     EXPECT(r.code == 7 && r.errCode() == "studio.critique.provider_required", "--provider offline exits 7 " + describe(r));
-    r = runStudio({"studio", "critique", "run", "--critic", "role", "--provider", "local:qwen", "--project", "p"}, song.host);
+    // MG-1459: local:qwen is now the local critic (mode local); any other local provider is still refused here.
+    r = runStudio({"studio", "critique", "run", "--critic", "role", "--provider", "local:other", "--project", "p"}, song.host);
     EXPECT(r.code == 7 && r.errCode() == "studio.provider.unavailable_in_cli", "a local provider exits 7 " + describe(r));
     r = runStudio({"studio", "critique", "run", "--critic", "role", "--role", "nosuch", "--provider", "offline", "--project", "p"}, song.host);
     EXPECT(r.code == 2 && r.errCode() == "studio.usage.role", "an unknown role exits 2 " + describe(r));
@@ -425,6 +433,109 @@ int modeCli(const std::string& wsExe, const fs::path& work, const fs::path& tran
     return 0;
 }
 
+
+// ---------------- mode local (MG-1459) ----------------
+struct LocalStandIn {
+    std::vector<st::LocalModelCall> calls;
+    std::vector<st::LocalModelOutcome> replies;
+};
+
+int modeLocal(const fs::path& dir) {
+    const fs::path storePath = dir / "consent-store.json";
+    EXPECT(mg::platform::setEnv(ws::kConsentStoreEnv, mg::pathToUtf8(storePath)), "scratch consent store");
+    const std::string model = "qwen/qwen3.8-27b";
+    Song song;
+    auto standIn = std::make_shared<LocalStandIn>();
+    st::Host host = song.host;
+    host.localModel = [standIn](const st::LocalModelCall& c) -> st::LocalModelOutcome {
+        standIn->calls.push_back(c);
+        if (standIn->replies.empty()) return {mg::Result<st::LocalModelReply>::fail("studio.provider.failed", "stand-in: connection refused"), false, false, {}};
+        auto r = standIn->replies.front();
+        standIn->replies.erase(standIn->replies.begin());
+        return r;
+    };
+    const auto events = [&] {
+        RunOut l = runStudio({"studio", "critique", "list", "--project", "p"}, host);
+        return l.result()["count"].asInt();
+    };
+    const std::vector<std::string> base = {"studio", "critique", "run", "--provider", "local:qwen", "--project", "p"};
+    auto with = [&](std::vector<std::string> extra) {
+        auto a = base;
+        a.insert(a.end(), extra.begin(), extra.end());
+        return a;
+    };
+
+    // No consent: refused (8), the host is never called, nothing recorded.
+    RunOut r = runStudio(base, host);
+    EXPECT(r.code == 8 && r.errCode() == "studio.consent.required", "no consent: exit 8 " + describe(r));
+    EXPECT(standIn->calls.empty() && events() == 0, "no consent: no call, nothing recorded");
+
+    ws::ConsentStoreFile store(storePath);
+    EXPECT(store.recordProvider("openai-compatible@127.0.0.1:1234", "http://127.0.0.1:1234", model, "studio", ws::utcNow(), "recorded", {},
+                                ws::kLocalConsentTextVersion).ok(), "grant the default endpoint");
+    EXPECT(store.recordProvider("openai-compatible@192.0.2.1:1234", "http://192.0.2.1:1234", model, "studio", ws::utcNow(), "recorded", {},
+                                ws::kLocalConsentTextVersion).ok(), "grant a non-loopback endpoint");
+
+    // Not loopback: refused (7) before the host is called.
+    r = runStudio(with({"--endpoint", "http://192.0.2.1:1234"}), host);
+    EXPECT(r.code == 7 && r.errCode() == "studio.provider.not_loopback", "not loopback: exit 7 " + describe(r));
+    EXPECT(standIn->calls.empty(), "not loopback: no call");
+
+    // A host without network code (the Qt-free mg_studio): refused (7).
+    r = runStudio(base, song.host);
+    EXPECT(r.code == 7 && r.errCode() == "studio.host.no_local_model", "no network code: exit 7 " + describe(r));
+
+    // Usage: local-only options without local:qwen; the independent critic with local:qwen; other local names.
+    r = runStudio({"studio", "critique", "run", "--endpoint", "http://127.0.0.1:1234", "--project", "p"}, host);
+    EXPECT(r.code == 2 && r.errCode() == "studio.usage.local_option", "endpoint without local:qwen: exit 2 " + describe(r));
+    r = runStudio(with({"--critic", "independent"}), host);
+    EXPECT(r.code == 2 && r.errCode() == "studio.usage.critic", "independent with local:qwen: exit 2 " + describe(r));
+    r = runStudio({"studio", "critique", "run", "--critic", "role", "--provider", "local:other", "--project", "p"}, host);
+    EXPECT(r.code == 7 && r.errCode() == "studio.provider.unavailable_in_cli", "local:other: exit 7 " + describe(r));
+    EXPECT(standIn->calls.empty() && events() == 0, "usage refusals: no call, nothing recorded");
+
+    // Dry run: every check, nothing sent or recorded.
+    r = runStudio(with({"--dry-run"}), host);
+    EXPECT(r.code == 0 && !r.result()["recorded"].asBool() && standIn->calls.empty(), "dry run: exit 0, no call " + describe(r));
+
+    // Unreachable (nothing sent): unavailable (7), one attempt only, nothing recorded, no other provider.
+    r = runStudio(base, host);
+    EXPECT(r.code == 7 && r.errCode() == "studio.provider.unavailable", "unreachable: exit 7 studio.provider.unavailable " + describe(r));
+    EXPECT(standIn->calls.size() == 1 && events() == 0, "unreachable: one attempt, nothing recorded");
+    EXPECT(r.result()["provenance"]["provider_class"].asString() == "local" && !r.result()["provenance"]["sent"].asBool() &&
+               !r.result()["provenance"]["remote"].asBool(),
+           "unreachable: local, not sent, not remote " + describe(r));
+
+    // Sent, then the server failed: a provider error (10), not retried, nothing recorded.
+    standIn->replies.push_back({mg::Result<st::LocalModelReply>::fail("studio.provider.failed", "stand-in: HTTP 503"), true, false, "ab"});
+    r = runStudio(base, host);
+    EXPECT(r.code == 10 && r.errCode() == "studio.provider.failed", "failed after sending: exit 10 " + describe(r));
+    EXPECT(standIn->calls.size() == 2 && events() == 0, "failed after sending: one call, nothing recorded");
+
+    // Success: one call to the default endpoint and model; a staged critique with the offline findings.
+    Json body = Json::object();
+    body["commentary"] = "The melody leaps in bar 6; the bass stays low.";
+    standIn->replies.push_back({st::LocalModelReply{body.dump(), false}, true, false, "cd"});
+    r = runStudio(base, host);
+    EXPECT(r.code == 0, "success: exit 0 " + describe(r));
+    EXPECT(standIn->calls.size() == 3 && standIn->calls.back().endpoint == "http://127.0.0.1:1234" && standIn->calls.back().request.model == model,
+           "success: one call to the default endpoint and model");
+    const Json& res = r.result();
+    EXPECT(res["critic"].asString() == "role" && res["state"].asString() == "staged" && res["recorded"].asBool(), "success: staged role critique recorded");
+    EXPECT(res["report"]["findings"].dump() == Json::parse(studioReport(song.head().envelope.score)).value()["findings"].dump(),
+           "success: the findings are the offline measured ones");
+    const Json& pv = res["provenance"];
+    EXPECT(pv["provider_class"].asString() == "local" && !pv["is_mock"].asBool() && !pv["remote"].asBool() && pv["cost_usd"].asDouble() == 0 &&
+               pv["sent"].asBool() && pv["endpoint"].asString() == "http://127.0.0.1:1234" && pv["model"].asString() == model && pv["calls"].asInt() == 1,
+           "success: provenance local, sent, 0 USD " + pv.dump());
+    EXPECT(events() == 1, "success: one critique recorded");
+
+    mg::platform::setEnv(ws::kConsentStoreEnv, "");
+    if (g_failures) return 1;
+    std::printf("r6_studio_critique_check: OK local\n");
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(r6_studio_critique_check, int argc, char** argv) {
@@ -437,6 +548,12 @@ MG_TEST_MAIN_ARGS(r6_studio_critique_check, int argc, char** argv) {
             fs::create_directories(dir, ec);
             return modeRun(dir);
         }
+        if (mode == "local" && argc == 3) {
+            const fs::path dir = fs::path(argv[2]) / mode;
+            fs::remove_all(dir, ec);
+            fs::create_directories(dir, ec);
+            return modeLocal(dir);
+        }
         if (mode == "cli" && argc == 5) {
             const fs::path work = argv[3];
             fs::remove_all(work, ec);
@@ -447,6 +564,6 @@ MG_TEST_MAIN_ARGS(r6_studio_critique_check, int argc, char** argv) {
         std::printf("FAIL exception: %s\n", e.what());
         return 1;
     }
-    std::printf("usage: r6_studio_critique_check run <scratch> | cli <midigenesis_ws|none> <work> <transcript>\n");
+    std::printf("usage: r6_studio_critique_check run <scratch> | local <scratch> | cli <midigenesis_ws|none> <work> <transcript>\n");
     return 2;
 }

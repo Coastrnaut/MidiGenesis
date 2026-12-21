@@ -60,4 +60,29 @@ struct HarmonizeMerge {
 HarmonizeMerge mergeHarmonizedChords(const std::vector<ChordEvent>& existing, const std::vector<ChordEvent>& generated, Tick a, Tick b,
                                      std::vector<std::pair<Tick, Tick>> protectedSpans);
 
+// MG-1535 (contract: specs/1535-mg-1535-generation-engines-musician-create-part-1-of-2/contracts/accompany.md): an
+// accompaniment for a played part. The result copies the played song's time map (ticks per quarter, every tempo and
+// meter change), key, key changes and the key/tempo declared flags, so every bar starts at the same time as in the
+// played song; it holds the played track unchanged, a CHORDS track (chordTrackNotes of the chords) and a BASS track
+// (each chord's root at the chord's start, held for its span, the lowest pitch with that pitch class in the bass register).
+// The chords are harmonizeMelody over the played notes' bars (melodyBarRange), in the key sounding at the first played
+// bar. Refusals: accompany.unknown_track, accompany.unpitched_part (drums or percussion), accompany.empty_part, then the
+// harmonizer's codes. Deterministic, Qt-free. Tempo estimation from unquantised timing is out of scope.
+struct AccompanyOptions {
+    std::string grammar = "pop";
+    bool splitBars = true;
+    int chordLow = 48, chordHigh = 67;
+    int bassLow = 36, bassHigh = 52;
+    Tick strongTolerance = -1;  // ticks a played note may sit off a strong beat; -1 = ppq / 8
+};
+struct AccompanyReport {
+    int spans = 0;
+    int strongNotes = 0, strongChordTones = 0;
+    double strongShare = 0.0;
+    double firstBarBpm = 0.0;  // tempo at the first played bar
+    int firstBar = 0, lastBar = -1;
+};
+Result<Composition> accompanyPlayedPart(const Composition& played, StableId track, const AccompanyOptions& options = {},
+                                        AccompanyReport* report = nullptr);
+
 }  // namespace mg::gen

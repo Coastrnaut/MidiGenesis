@@ -7,7 +7,8 @@
 //   mg_repo_check studio-action-audit [--root DIR] --inputs DIR [--write | --rows] [--self-test]
 // --inputs holds studio-catalog.json (`midigenesis_ws studio --help --json`), midigenesis-help.txt and
 // midigenesis_ws-help.txt (captured by tests/cli/studio/audit/studio_action_audit.cmake; this program starts no
-// process). Check mode prints one `AUDIT <kind> <detail>` line per defect and the summary line; --write rewrites both
+// process). MG-1860: a planned value naming a feature the ledger records as pass is a `planned_passed` defect (rows and
+// every planned_commands entry). Check mode prints one `AUDIT <kind> <detail>` line per defect and the summary line; --write rewrites both
 // files first; --rows checks the committed JSON's row coverage and counts (docs test). Reads files only; offline.
 #include <algorithm>
 #include <iostream>
@@ -30,11 +31,13 @@ const char* kOutJson = "tests/resources/generated/reference/cli/studio-action-au
 const char* kOutMd = "tests/resources/generated/reference/cli/studio-action-audit.md";
 const char* kSchema = "mg.studio.action_audit/1";
 const char* kMapSchema = "mg.studio.action_audit.map/1";
+const char* kPassedHint = "mark the row studio with its command or name the open feature";
 
 struct Inputs {
     Json ia, catalog, map;
     std::string mgHelp, wsHelp, mcpList, experiments;
     std::optional<std::set<std::string>> ledgerIds;  // feature ids of the ledger; absent when it cannot be read
+    std::set<std::string> passedIds;                  // MG-1860: ledger features whose state is pass
     std::string ledgerProblem;                        // why the ledger could not be read (real runs)
     bool formOnlyMgIds = false;                       // self-test only: check MG ids by form when no ledger is given
 };
@@ -214,6 +217,7 @@ Audit generate(const Inputs& in) {
         }
         if (kind == "planned") {
             if (!isPlannedId(value, in.ledgerIds)) defect("bad_planned", where + ": '" + value + "' is not R6-NNN or an MG id of the ledger");
+            else if (in.passedIds.count(value)) defect("planned_passed", where + ": '" + value + "' has passed; " + kPassedHint);
             return {kind, value};
         }
         if (!m["reasons"][value].isString()) {
@@ -357,6 +361,11 @@ Audit generate(const Inputs& in) {
         ++counts["experiments"][coverage];
         exps.push(r);
     }
+    // MG-1860: every planned_commands entry, used by a row or not, must name an open feature.
+    if (m["planned_commands"].isObject())
+        for (const auto& [k, v] : m["planned_commands"].asObject())
+            if (v.isString() && in.passedIds.count(v.asString()))
+                defect("planned_passed", "planned_commands " + k + ": '" + v.asString() + "' has passed; " + kPassedHint);
     if (m["reasons"].isObject())
         for (const auto& [k, v] : m["reasons"].asObject())
             if (!usedReasons.count(k)) defect("stale_map", "reason " + k + " is used by no row");
@@ -554,7 +563,10 @@ int run(const Context& ctx) {
     if (auto ledger = readJson(ctx.root / pathFromUtf8(kLedger), ledgerError); ledger && (*ledger)["features"].isArray()) {
         std::set<std::string> ids;
         for (const auto& f : (*ledger)["features"].asArray())
-            if (f["id"].isString()) ids.insert(f["id"].asString());
+            if (f["id"].isString()) {
+                ids.insert(f["id"].asString());
+                if (f["state"].isString() && f["state"].asString() == "pass") in.passedIds.insert(f["id"].asString());
+            }
         in.ledgerIds = std::move(ids);
     } else {
         in.ledgerProblem = ledger ? "no features array" : (ledgerError.empty() ? "not readable" : ledgerError);
@@ -681,6 +693,25 @@ void selfTest(Cases& c, const Context&) {
         const Audit missing = generate(real);
         c.expect("ledger-missing-real-run", has(missing.defects, "ledger .autonomy/ledger.json has no readable features array"),
                  "a real run without a readable ledger is a defect");
+    }
+    {
+        // MG-1860: a planned value naming a passed feature (row or planned_commands entry) is refused; a pending one is not.
+        Inputs in = planted();
+        in.passedIds = {"MG-1064"};
+        in.map["legacy"]["midigenesis generate"] = "planned:MG-064";
+        in.map["planned_commands"]["song"] = "MG-064";
+        c.expect("planned-pending-accepted", generate(in).defects.empty(), "a pending planned feature is accepted");
+        in.map["legacy"]["midigenesis generate"] = "planned:MG-1064";
+        in.map["planned_commands"]["unused words"] = "MG-1064";
+        const Audit a = generate(in);
+        c.expect("planned-passed-row", has(a.defects, "planned_passed legacy midigenesis generate: 'MG-1064' has passed"),
+                 "a planned row naming a passed feature");
+        c.expect("planned-passed-command", has(a.defects, "planned_passed planned_commands unused words: 'MG-1064' has passed"),
+                 "a planned_commands entry naming a passed feature, used by no row");
+        Inputs relabel = planted();
+        relabel.map["legacy"]["midigenesis generate"] = "studio:render";
+        c.expect("relabel-without-command", has(generate(relabel).defects, "unknown_command legacy midigenesis generate"),
+                 "a planned row relabelled studio with no such command");
     }
     {
         Inputs in = planted();

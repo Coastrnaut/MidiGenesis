@@ -52,6 +52,9 @@ bool feasible(const MelodyProblem& p);
 long double countSolutions(const MelodyProblem& p);
 
 // Exact minimum of sum |interval| (+ seeded per-node noise in [0, noise)) over all satisfying lines.
+// MG-2121 tie-break (contract specs/2121-mg-2121-generation-engines-system-create/contracts/tie-break.md): among lines
+// of exactly equal cost the lowest line compared cell by cell is returned (pitch values decide, never the order of a
+// cell's allowed list). With noise 0 nothing is drawn from rng, so every seed gives the same line.
 Result<std::vector<int>> solveMinCost(const MelodyProblem& p, RandomStream& rng, double noise = 0.0);
 Result<std::vector<int>> solveForwardChecking(const MelodyProblem& p, const ForwardCheckOptions& o, RandomStream& rng);
 bool satisfiesHistory(const MelodyProblem& p, const ForwardCheckOptions& o, const std::vector<int>& pitches);
@@ -72,11 +75,12 @@ struct MelodyAnchor {
     int velocity = 96;  // 1..127
 };
 // The beat grid of `in` (strong beats on chord tones, other beats on scale pitches, all inside [low, high]) with every
-// anchor as a one-pitch cell at its exact span; grid cells are cut around anchors. Solved exactly (solveMinCost, noise
-// 0.5); if no line exists, solved once more with scale pitches on strong beats too. Every anchor is a note of the
+// anchor as a one-pitch cell at its exact span; grid cells are cut around anchors. Solved exactly (solveMinCost with
+// `noise`, default 0.5; MG-2121: 0 = the exact route, equal-cost joins settled by the tie-break above); if no line exists, solved once more with scale pitches on strong beats too. Every anchor is a note of the
 // result with its start, duration, pitch and velocity; neighbouring notes differ by at most maxLeap semitones.
 // Errors: melody.anchor_invalid, melody.anchor_out_of_range, melody.anchor_overlap, melody.anchor_infeasible.
-Result<std::vector<Note>> anchoredMelody(const StrategyInput& in, const std::vector<MelodyAnchor>& anchors, int maxLeap, RandomStream& rng);
+Result<std::vector<Note>> anchoredMelody(const StrategyInput& in, const std::vector<MelodyAnchor>& anchors, int maxLeap, RandomStream& rng,
+                                         double noise = 0.5);
 
 // Appends the seven MG-222 catalog strategies (search_*). Called at the end of registerBuiltinStrategies.
 void registerConstrainedSearchStrategies(GeneratorRegistry& r);

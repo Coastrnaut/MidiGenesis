@@ -46,6 +46,12 @@ std::vector<int> cyclicUpdate(const std::vector<int>& s, int n);
 // Returns the voices that fired at each step (ascending).
 std::vector<std::vector<int>> coupledRun(std::vector<int> phases, int period, int coupling, int steps);
 
+// MG-3788 exact retrograde (offsets from spanStart, span = spanEnd - spanStart): keeps every note with
+// 2 s + d <= span, adds for each kept note with 2 s + d < span its mirror at span - s - d (same length, pitch and
+// velocity) and drops every other note. Sorted by start, then pitch. Used by ra_reversible_palindrome when its opt-in
+// parameter exact_retrograde is 1.
+std::vector<Note> exactRetrograde(const std::vector<Note>& notes, Tick spanStart, Tick spanEnd);
+
 // The notes strategy `id` renders from the same stream the registered strategy receives.
 Result<std::vector<Note>> automataStrategy(const std::string& id, const StrategyInput& in, RandomStream& rng);
 

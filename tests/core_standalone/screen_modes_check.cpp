@@ -637,6 +637,69 @@ int caseQdReference() {
     return 0;
 }
 
+
+// MG-2633 AC-1 (backlog.r8_360.ac01): the all_voice report locates the planted inner voice (song track and voice,
+// reference track and voice, both spans, run length) and states the tolerance; the unrelated reference is not located
+// and its whole-piece entries say why; the top report carries no voice_locations; reruns are identical.
+int caseInnerVoiceLocate() {
+    const Composition dev = devSong();
+    analysis::ScreenOptions top, all;
+    all.mode = analysis::ScreenMode::AllVoice;
+    auto inner = analysis::plantTransform(dev, {"dev", "inner_voice", 1, 7});
+    CHECK(inner.ok());
+    const Json& label = inner.value().label;
+    const Composition reference = oneTrack("REF", labelNotes(label["source"]["notes"]));
+    const std::vector<Note> planted = labelNotes(label["occurrences"].asArray()[0]["notes"]);
+    CHECK(planted.size() >= 7);
+    Track pad;
+    pad.name = "PAD";
+    pad.role = TrackRole::Pad;
+    StableId id = 1;
+    for (std::size_t i = 0; i < planted.size(); ++i) {
+        const Note& m = planted[i];
+        pad.notes.push_back(makeNote(id++, m.start, m.duration, 100 + static_cast<int>((i * 5) % 7)));
+        pad.notes.push_back(makeNote(id++, m.start, m.duration, m.pitch));
+        pad.notes.push_back(makeNote(id++, m.start, m.duration, 30));
+    }
+    Composition padSong;
+    padSong.tracks.push_back(pad);
+    const std::vector<analysis::ScreenSource> refs = {sourceOf("reference", reference), sourceOf("unrelated", unrelatedRef())};
+
+    auto topReport = analysis::originalityScreenJson(padSong, refs, analysis::kScreenDefaultThreshold, false, top);
+    CHECK(topReport.ok() && !topReport.value().contains("voice_locations"));
+
+    auto rep = analysis::originalityScreenJson(padSong, refs, analysis::kScreenDefaultThreshold, false, all);
+    CHECK(rep.ok());
+    const Json& a = rep.value();
+    CHECK(a.contains("voice_locations"));
+    const Json& vl = a["voice_locations"];
+    CHECK(vl["tolerance"]["min_notes"].asInt() == analysis::kScreenRunMinNotes);
+    CHECK(vl["tolerance"]["mismatches"].asInt() == 0);
+    CHECK(vl["tolerance"]["rhythm"].asString() == "ignored");
+    CHECK(vl["dropped"].asInt() == 0);
+    const auto& entries = vl["entries"].asArray();
+    CHECK(!entries.empty());
+    // The longest location of the planted source: the pad's middle voice against the reference line, whole length.
+    const Json& first = entries[0];
+    CHECK(first["source"].asString() == "reference");
+    CHECK(first["song"]["track"].asString() == "PAD");
+    CHECK(first["song"]["voice"].asString() == "top2" || first["song"]["voice"].asString() == "bottom2");
+    CHECK(first["reference"]["track"].asString() == "REF");
+    CHECK(first["notes"].asInt() == static_cast<std::int64_t>(planted.size()));
+    CHECK(first["song"]["start_tick"].asInt() == static_cast<std::int64_t>(planted.front().start));
+    CHECK(first["song"]["bars"].asArray().size() == 2);
+    CHECK(first["reference"]["bars"].asArray().size() == 2);
+    for (const auto& e : entries) CHECK(e["source"].asString() != "unrelated");
+    for (const auto& e : a["representations"].asArray()) {
+        if (e["source"].asString() == "reference") CHECK(e["located"].asBool());
+        if (e["source"].asString() == "unrelated")
+            CHECK(!e["located"].asBool() && !e["located_reason"].asString().empty());
+    }
+    CHECK(a["outcome"].asString() == "hit");  // unchanged outcome rule
+    auto again = analysis::originalityScreenJson(padSong, refs, analysis::kScreenDefaultThreshold, false, all);
+    CHECK(again.ok() && again.value().dump() == a.dump());
+    return 0;
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(screen_modes_check, int argc, char** argv) {
@@ -651,6 +714,7 @@ MG_TEST_MAIN_ARGS(screen_modes_check, int argc, char** argv) {
     else if (which == "shared_run") rc = caseSharedRun();
     else if (which == "passage") rc = casePassage();
     else if (which == "qd_reference") rc = caseQdReference();
+    else if (which == "inner_voice_locate") rc = caseInnerVoiceLocate();
     else std::fprintf(stderr, "unknown case %s\n", which.c_str());
     if (rc == 0) std::printf("screen_modes_check %s: OK\n", which.c_str());
     return rc;

@@ -3,6 +3,8 @@
 #include "ai_verb_transport.h"
 
 #include "midigenesis/shell/recovery.h"
+#include "midigenesis/shell/adherence_card.h"
+#include "midigenesis/shell/song_content.h"
 
 #include <QAccessible>
 #include <QDebug>
@@ -179,6 +181,14 @@ SimpleComposePage::SimpleComposePage(MainWindow* window, QWidget* parent) : QWid
     save_->setObjectName(QStringLiteral("simpleSaveState"));
     save_->setWordWrap(true);
     lay->addWidget(save_);
+    // MG-3780 (MG-1696 AC-4): what the song in the window misses from the description, as `adherence --prompt` prints it.
+    card_ = new QLabel(this);
+    card_->setObjectName(QStringLiteral("simpleAdherenceCard"));
+    card_->setAccessibleDescription(tr("Adherence card"));
+    card_->setTextFormat(Qt::PlainText);
+    card_->setWordWrap(true);
+    card_->hide();
+    lay->addWidget(card_);
     lay->addStretch(1);
 
     poll_ = new QTimer(this);
@@ -187,6 +197,7 @@ SimpleComposePage::SimpleComposePage(MainWindow* window, QWidget* parent) : QWid
     connect(prompt_, &QPlainTextEdit::textChanged, this, [this] {
         offline_->hide();  // MG-3660: the offline choice belongs to the refused text only
         briefChanged();
+        updateCard();
     });
     connect(style_, &QComboBox::currentIndexChanged, this, [this] { briefChanged(); });
     connect(key_, &QComboBox::currentIndexChanged, this, [this] { briefChanged(); });
@@ -231,6 +242,7 @@ SimpleComposePage::SimpleComposePage(MainWindow* window, QWidget* parent) : QWid
         if (!anyNotes) flow_.songEmptied();
     });
     connect(w_->document(), &StudioDocument::changed, this, [this] { refresh(); });
+    connect(w_->document(), &StudioDocument::changed, this, [this] { updateCard(); });
     connect(w_->document(), &StudioDocument::saveStateChanged, this, [this] { refresh(); });  // MG-397: committed state
     FocusNavigator::normalizeTabKeys(this);
     refreshGuide();
@@ -347,6 +359,21 @@ void SimpleComposePage::jobFinished(int id, const QString& state) {
     flow_.finished(id, state.toStdString(), state.toStdString());
     if (flow_.state() != mg::shell::FlowState::Creating) poll_->stop();
     refresh();
+}
+
+// MG-3780: hidden for an empty description or a song with no content (the MG-3782 rule); else the card's lines.
+void SimpleComposePage::updateCard() {
+    const QString text = prompt_->toPlainText().trimmed();
+    const auto& song = w_->document()->comp();
+    if (text.isEmpty() || !mg::shell::songHasContent(song)) {
+        card_->clear();
+        card_->hide();
+        return;
+    }
+    QStringList lines;
+    for (const auto& l : mg::shell::adherenceCardLines(mg::shell::adherenceCard(text.toStdString(), song))) lines << QString::fromStdString(l);
+    card_->setText(lines.join(QLatin1Char('\n')));
+    card_->show();
 }
 
 void SimpleComposePage::runNext() { perform(flow_.next().id); }

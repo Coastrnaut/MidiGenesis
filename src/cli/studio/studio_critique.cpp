@@ -10,13 +10,22 @@
 // Nothing is committed: every non-dry-run critique is one workspace event `studio.critique.recorded` (payload schema
 // mg.studio.critique/1; a role critique has state `staged`); the report itself is a content-addressed blob (kind
 // diagnostic) named by the record's report_hash, since an event payload holds at most 16 KiB. Records hold ids, hashes, labels, thresholds and the
-// report; never transcripts, prompts or credentials. Later verbs of the group (check, counterfactual, consistency)
+// report; never transcripts, prompts or credentials. MG-1459: `--provider local:qwen` is the role critic on a loopback LM
+// Studio model (contract specs/1459-mg-1459-critique-report-musician-create/contracts/critique-run-local.md): the recorded
+// local consent grant first (exit 8 without it, no connection), a loopback endpoint (studio.provider.not_loopback, 7), the
+// host's network code (studio.host.no_local_model, 7); the critic's one commentary request then goes through the host
+// (Host::localModel). A server that cannot be reached (nothing sent) is refused as studio.provider.unavailable (7); nothing
+// is recorded on any failure, nothing is retried, resent or sent to another provider. Later verbs of the group (check, counterfactual, consistency)
 // are registered by other features in their own files. Qt-free, network-free.
 #include <string>
 #include <vector>
 
 #include "studio_core.h"
+#include "studio_local_endpoint.h"
 #include "studio_provider.h"
+
+#include "midigenesis/ai/provider.h"
+#include "midigenesis/workspace/consent_store.h"
 
 #include "midigenesis/orchestration/independent_critic.h"
 #include "midigenesis/orchestration/role.h"
@@ -32,6 +41,51 @@ constexpr const char* kCritiqueSchema = "mg.studio.critique/1";
 constexpr const char* kCritiqueEvent = "studio.critique.recorded";
 constexpr const char* kBasis = "diagnostic, not quality";
 constexpr std::size_t kMaxEventsScanned = 100000;
+constexpr const char* kLocalProvider = "local:qwen";             // MG-1459
+constexpr const char* kLocalDefaultModel = "qwen/qwen3.8-27b";    // as critique s5a
+constexpr const char* kLocalDefaultEndpoint = "http://127.0.0.1:1234";
+constexpr int kLocalDefaultTimeoutSeconds = 300;
+constexpr int kLocalMaxTimeoutSeconds = 900;
+
+// MG-1459: the critic's provider for local:qwen. Every request goes to the host's loopback call; the last outcome is kept
+// so the command can tell "nothing was sent" (unavailable) from a failure after sending. Never remote, never a mock.
+class HostLocalCritic : public ai::ModelProvider {
+public:
+    HostLocalCritic(const Host& host, std::string endpoint, int timeoutSeconds)
+        : host_(host), endpoint_(std::move(endpoint)), timeout_(timeoutSeconds) {}
+    std::string name() const override { return kLocalProvider; }
+    bool isMock() const override { return false; }
+    ai::ProviderCapabilities capabilities() const override { return ai::localCompatibleCapabilities(false); }
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        LocalModelCall call;
+        call.endpoint = endpoint_;
+        call.timeoutSeconds = timeout_;
+        call.request = req;
+        last_ = host_.localModel(call);
+        ++sends_;
+        ai::StructuredResponse r;
+        r.providerName = name();
+        r.providerKind = ai::ProviderKind::LocalCompatible;
+        r.model = req.model;
+        if (!last_->reply.ok()) {
+            r.failure = ai::makeFailure(ai::FailureKind::Network, last_->reply.error().code, last_->reply.error().message);
+            return r;
+        }
+        r.ok = true;
+        r.text = last_->reply->text;
+        r.stopReason = last_->reply->truncated ? ai::StopReason::MaxTokens : ai::StopReason::EndTurn;
+        return r;
+    }
+    const std::optional<LocalModelOutcome>& last() const { return last_; }
+    int sends() const { return sends_; }
+
+private:
+    const Host& host_;
+    std::string endpoint_;
+    int timeout_;
+    std::optional<LocalModelOutcome> last_;
+    int sends_ = 0;
+};
 
 std::string str(const Json& j, const char* k) { return j[k].isString() ? j[k].asString() : std::string(); }
 
@@ -91,11 +145,14 @@ Result<std::vector<Json>> loadCritiques(ws::WorkspaceService& service, bool with
 
 // ---------------- run ----------------
 R cmdCritiqueRun(Invocation& inv) {
-    const std::string critic = inv.params["critic"].isString() ? inv.params["critic"].asString() : std::string("independent");
+    const std::string providerSpec = str(inv.params, "provider");
+    const bool local = providerSpec == kLocalProvider;  // MG-1459: local:qwen selects the role critic
+    const std::string critic = inv.params["critic"].isString() ? inv.params["critic"].asString() : std::string(local ? "role" : "independent");
     if (critic != "independent" && critic != "role")
         return R::fail("studio.usage.critic", "--critic must be independent or role (got '" + critic + "')");
-    const std::string providerSpec = str(inv.params, "provider");
     const bool roleGiven = inv.params["role"].isString();
+    if (!local && (inv.params.contains("endpoint") || inv.params.contains("model") || inv.params.contains("timeout_s")))
+        return R::fail("studio.usage.local_option", "--endpoint, --model and --timeout-s belong to --provider local:qwen only");
     if (critic == "independent" && (!providerSpec.empty() || roleGiven))
         return R::fail("studio.usage.critic", "the independent critic never consults a provider or a role; use --critic role with --provider and --role");
     std::string role = orch::kIndependentCriticRole;
@@ -114,11 +171,41 @@ R cmdCritiqueRun(Invocation& inv) {
     }
 
     ResolvedProvider provider;
-    if (critic == "role") {
+    std::unique_ptr<HostLocalCritic> localCritic;
+    Json localInfo;
+    if (critic == "role" && local) {
+        // MG-1459: endpoint, consent (no connection without it), loopback, the host's network code; in that order.
+        const int timeout = inv.params["timeout_s"].isInt() ? static_cast<int>(inv.params["timeout_s"].asInt()) : kLocalDefaultTimeoutSeconds;
+        if (timeout < 1 || timeout > kLocalMaxTimeoutSeconds) return R::fail("studio.usage.timeout", "--timeout-s must be 1 to 900 seconds");
+        const std::string model = inv.params["model"].isString() ? inv.params["model"].asString() : std::string(kLocalDefaultModel);
+        auto ep = parseLocalEndpoint(inv.params["endpoint"].isString() ? inv.params["endpoint"].asString() : std::string(kLocalDefaultEndpoint));
+        if (!ep.ok()) return ep.error();
+        {
+            ws::ConsentStoreFile store(ws::resolveConsentStorePath());
+            auto g = store.findProvider("openai-compatible@" + ep->authority, ep->origin, model, ws::kLocalConsentTextVersion);
+            if (!g.ok() || !g.value())
+                return R::fail("studio.consent.required",
+                               "no consent is recorded for " + ep->origin + " and model " + model +
+                                   " (allow this local server and model in the studio window and choose \"Always allow\"); the command line never "
+                                   "asks; nothing was sent or recorded");
+        }
+        if (!loopbackHostName(ep->host))
+            return R::fail("studio.provider.not_loopback", "the local critic reaches only a loopback server (127.0.0.1, ::1 or localhost); '" + ep->host +
+                                                              "' was refused before any connection; nothing was sent or recorded");
+        if (!inv.host || !inv.host->localModel)
+            return R::fail("studio.host.no_local_model", (inv.host ? inv.host->program : std::string("this host")) +
+                                                             " has no network code, so it cannot reach a local model; nothing was sent or recorded");
+        localCritic = std::make_unique<HostLocalCritic>(*inv.host, ep->origin, timeout);
+        localInfo = Json::object();
+        localInfo["endpoint"] = ep->origin;
+        localInfo["model"] = model;
+        provider.providerClass = "local";
+        provider.name = kLocalProvider;
+    } else if (critic == "role") {
         if (providerSpec.empty() || providerSpec == "offline")
             return R::fail("studio.critique.provider_required",
-                           "a role critic needs a provider and offline is the default: name the in-process mock or a recorded replay with --provider "
-                           "mock:<script> or --provider replay:<audit>; nothing was sent or recorded");
+                           "a role critic needs a provider and offline is the default: name the in-process mock, a recorded replay or the local model with "
+                           "--provider mock:<script>, --provider replay:<audit> or --provider local:qwen; nothing was sent or recorded");
         auto resolved = resolveProvider(providerSpec);
         if (!resolved.ok()) return resolved.error();
         provider = std::move(resolved).take();
@@ -132,16 +219,23 @@ R cmdCritiqueRun(Invocation& inv) {
     const orch::CriticOptions options;   // the critic's defaults (flag threshold 0.15, at most 64 findings)
     orch::RoleContext ctx;
     if (critic == "role" && !inv.dryRun) {
-        ctx.provider = provider.provider.get();
-        ctx.model = kDefaultRequestModel;
+        ctx.provider = localCritic ? static_cast<ai::ModelProvider*>(localCritic.get()) : provider.provider.get();
+        ctx.model = localCritic ? localInfo["model"].asString() : std::string(kDefaultRequestModel);
     }
     const orch::CriticReport report = orch::critique(input, options, ctx);  // at most one commentary call (budget maxCalls 1)
 
     Json prov = Json::object();
     prov["source"] = critic == "role" ? (inv.dryRun ? std::string("offline") : provider.providerClass) : std::string("offline");
     prov["provider_class"] = critic == "role" ? provider.providerClass : std::string("offline");
-    prov["is_mock"] = critic == "role";
-    prov["live"] = false;
+    prov["is_mock"] = critic == "role" && !localCritic;
+    const bool localSent = localCritic && localCritic->last() && localCritic->last()->requestSent;
+    prov["live"] = localSent;
+    if (localCritic) {  // MG-1459: the local model on this computer, 0 USD, never remote
+        prov["remote"] = false;
+        prov["endpoint"] = localInfo["endpoint"];
+        prov["model"] = localInfo["model"];
+        prov["sent"] = localSent;
+    }
     prov["cost_usd"] = Json(0);
     prov["calls"] = Json(static_cast<std::int64_t>(report.provenance.calls));
     prov["fallback_reason"] = report.provenance.fallbackReason;
@@ -168,6 +262,19 @@ R cmdCritiqueRun(Invocation& inv) {
         out["commentary_check"] = cc;
     }
 
+    if (localCritic && !inv.dryRun && localCritic->last() && !localCritic->last()->reply.ok()) {
+        // MG-1459: the host's own code; a connection that failed before sending anything is "unavailable" (7).
+        const auto& o = *localCritic->last();
+        std::string code = o.reply.error().code;
+        if (code.rfind("studio.provider.", 0) != 0) code = "studio.provider.failed";
+        if (!o.requestSent && code == "studio.provider.failed") code = "studio.provider.unavailable";
+        out["recorded"] = false;
+        inv.errorResult = out;
+        return R::fail(code, std::string(code == "studio.provider.unavailable" ? "no local model is reachable at " + localInfo["endpoint"].asString() + " (" +
+                                                                                       o.reply.error().message + ")"
+                                                                                 : o.reply.error().message) +
+                                 "; it is not retried, resent or sent to another provider; nothing was recorded");
+    }
     if (critic == "role" && !inv.dryRun) {
         if (const std::string code = providerFailureCode(report.provenance); !code.empty()) {
             out["recorded"] = false;
@@ -284,16 +391,22 @@ void addCritiqueCommands(Registry& r) {
     auto run = row(
         "critique run",
         "the studio's critique of a revision (--revision, else the head of --branch): the independent critic, or --critic role on the mock or replay "
-        "provider (a staged critique); diagnostic, not quality; never commits",
-        {0, 1, 2, 3, 4, 5, 7, 10}, cmdCritiqueRun,
+        "provider or, with --provider local:qwen, on a loopback LM Studio model (consent recorded first; unreachable is refused with exit 7 and "
+        "never sent elsewhere) (a staged critique); diagnostic, not quality; never commits",
+        {0, 1, 2, 3, 4, 5, 7, 8, 10}, cmdCritiqueRun,
         closed(std::string(kCriticProp) +
                R"J(, "branch": {"type": "string", "minLength": 1, "maxLength": 128}, "revision": {"type": "string", "minLength": 1, "maxLength": 256},
                "role": {"type": "string", "minLength": 1, "maxLength": 64, "description": "role critic: one of the 20 role ids (default independent_critic)"},
-               "provider": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "role critic: mock:<mock script> or replay:<session audit>"})J"),
+               "provider": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "role critic: mock:<mock script>, replay:<session audit> or local:qwen"},
+               "endpoint": {"type": "string", "minLength": 1, "maxLength": 2048, "description": "local:qwen only: the loopback server (default http://127.0.0.1:1234)"},
+               "model": {"type": "string", "minLength": 1, "maxLength": 256, "description": "local:qwen only: the local model (default qwen/qwen3.8-27b)"},
+               "timeout_s": {"type": "integer", "minimum": 1, "maximum": 900, "description": "local:qwen only: default 300"})J"),
         kRecord, {},
         {{{"studio", "critique", "run", "--input", "{song}", "--json"}, 0, "the independent critic's report of the head of main"},
          {{"studio", "critique", "run", "--critic", "role", "--input", "{song}", "--json"}, 7,
-          "a role critic without --provider is refused (offline default, studio.critique.provider_required)"}});
+          "a role critic without --provider is refused (offline default, studio.critique.provider_required)"},
+         {{"studio", "critique", "run", "--critic", "role", "--provider", "claude", "--input", "{song}", "--json"}, 7,
+          "a cloud provider is refused before anything is sent (studio.provider.unavailable_in_cli); local:qwen also needs the consent recorded in the studio window (exit 8 without it)"}});
     run.catalog.sideEffect = "write";            // one critique record event (never a revision)
     run.writes = [](const Json&) { return true; };
     r.add(std::move(run));

@@ -13,6 +13,7 @@
 #include <string>
 
 #include "midigenesis/orchestration/approval_inbox.h"
+#include "midigenesis/orchestration/candidate_annotations.h"
 #include "midigenesis/orchestration/candidate_browser.h"
 #include "midigenesis/orchestration/guided_mode.h"
 #include "midigenesis/workspace/utc_time.h"
@@ -55,6 +56,7 @@ std::vector<std::string> oracle(const CandidateBrowser& all, const CandidateFilt
         if (f.section && r.section != *f.section) continue;
         if (f.provider && r.providerProfile != *f.provider) continue;
         if (f.status && r.status != *f.status) continue;
+        if (f.tag && std::count(r.tags.begin(), r.tags.end(), *f.tag) == 0) continue;
         out.push_back(r.candidate);
     }
     return out;
@@ -209,6 +211,44 @@ MG_TEST_MAIN(candidate_browser_check) {
         CHECK(second.ok());
         CHECK(second.value().rows == all.rows);
         CHECK(second.value().text() == all.text());
+    }
+
+    // ---- MG-2542: the tags of the latest notes, alone and with another filter.
+    {
+        const auto me = TaskActor::user();
+        const std::string free = c4.recordHash;
+        const std::string first = all.rows.front().candidate;
+        CHECK(first != free && f.tags.empty());
+        CHECK(saveCandidateAnnotation(song, ids, first, AnnotationContent{"", true, {"dark", "keep"}}, me, ws::UtcTime{1700000006000}).ok());
+        CHECK(saveCandidateAnnotation(song, ids, free, AnnotationContent{"old", false, {"old"}}, me, ws::UtcTime{1700000006001}).ok());
+        CHECK(saveCandidateAnnotation(song, ids, free, AnnotationContent{"", false, {"dark"}}, me, ws::UtcTime{1700000006002}).ok());
+        const std::size_t stored = events(store);
+        auto r = browseCandidates(song, sessions);
+        CHECK(r.ok());
+        const CandidateBrowser tagged = std::move(r).take();
+        CHECK(tagged.rows.size() == all.rows.size() && (tagged.facets().tags == std::vector<std::string>{"dark", "keep"}));
+        for (const std::string t : {"dark", "keep", "old"}) {
+            CandidateFilter flt;
+            flt.tag = t;
+            CHECK(hashes(filterCandidates(tagged, flt)) == oracle(tagged, flt));
+            CHECK(filterCandidates(tagged, flt).rows.size() == (t == "dark" ? 2u : t == "keep" ? 1u : 0u));
+            flt.provider = "prof_local_test";
+            CHECK(hashes(filterCandidates(tagged, flt)) == oracle(tagged, flt));
+        }
+        CHECK(tagged.rows.front().text().find("Tags: dark, keep.") != std::string::npos);
+        CHECK(events(store) == stored);
+        // Unreadable notes hide no candidate: its task is named in a note, the other task keeps its tags.
+        auto eid = ids.next<ws::IdKind::Event>().take();
+        auto tx = store.write().take();
+        CHECK(tx->appendEvent(ws::EventRecord{eid, kAnnotationEvent, c4.record.task.str(), "{\"schema\":\"damaged\"}", ws::UtcTime{1700000008000}}).ok());
+        CHECK(tx->commit().ok());
+        auto partly = browseCandidates(song, sessions);
+        CHECK(partly.ok() && partly.value().rows.size() == all.rows.size());
+        CHECK((partly.value().facets().tags == std::vector<std::string>{"dark", "keep"}));
+        std::size_t named = 0;
+        for (const auto& n : partly.value().notes) named += n.find(c4.record.task.str()) != std::string::npos && n.find("without tags") != std::string::npos;
+        CHECK(named == 1);
+        for (const auto& row : partly.value().rows) CHECK(row.candidate != free || row.tags.empty());
     }
 
     // ---- Damaged candidate event: fails loudly, never a silently partial list.

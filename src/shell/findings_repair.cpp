@@ -201,4 +201,28 @@ Json toJson(const RepairResult& r) {
                            {"diff", Json(r.diff)}});
 }
 
+FindingAudition planFindingAudition(const Composition& song, const analysis::Finding& finding) {
+    FindingAudition a;
+    a.location = analysis::locationText(finding.location);
+    const auto refused = [&](std::string code, std::string message) {
+        a.status = "refused";
+        a.code = std::move(code);
+        a.message = std::move(message);
+        a.text = "Cannot audition " + finding.code + " at " + a.location + ": " + a.message + " (" + a.code + "). Nothing was loaded.";
+        return a;
+    };
+    if (finding.location.endTick <= finding.location.startTick)
+        return refused("finding.no_location", "the finding has no place in the song to play");
+    RepairResult r = requestRepair(song, finding);
+    if (r.status != "repaired" || !r.repaired) return refused(r.code.empty() ? std::string("repair.unavailable") : r.code, r.message);
+    a.status = "planned";
+    a.repaired = std::move(r.repaired);
+    a.diff = r.diff;
+    a.startBar = song.timeMap.tickToBar(finding.location.startTick).bar + 1;
+    a.lastBar = std::max(a.startBar, song.timeMap.tickToBar(finding.location.endTick - 1).bar + 1);
+    a.text = "Auditioning " + finding.code + " at " + a.location + ": bars " + std::to_string(a.startBar) +
+             (a.lastBar > a.startBar ? "-" + std::to_string(a.lastBar) : std::string()) + ", A before repair, B after repair (" + a.diff + ").";
+    return a;
+}
+
 }  // namespace mg::shell

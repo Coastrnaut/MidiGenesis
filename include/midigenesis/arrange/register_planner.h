@@ -50,6 +50,29 @@ struct CollisionStats {
 };
 CollisionStats registerCollisions(const Composition& c);
 
+// MG-2591: the same colliding notes partitioned by the section each note starts in (tick span
+// [barToTick(startBar), barToTick(startBar + bars))), so sum(sections.collidingNotes) + outsideSections equals
+// registerCollisions(c).collidingNotes. Pairs count both directions (as PairCollision::total()), notes > 0, ordered by
+// notes descending then names, at most kMaxSectionPairs per section. The metric itself is unchanged.
+inline constexpr std::size_t kMaxSectionPairs = 64;
+struct SectionPairCollision {
+    std::string a, b;  // track names, a before b in score order
+    std::size_t notes = 0;
+};
+struct SectionCollisions {
+    std::string section;
+    std::size_t pitchedNotes = 0;    // pitched-track notes starting in the section
+    std::size_t collidingNotes = 0;  // of those, notes in register collision
+    double rate = 0.0;               // collidingNotes / pitchedNotes, 0 when none
+    std::vector<SectionPairCollision> pairs;
+};
+struct SectionBreakdown {
+    std::vector<SectionCollisions> sections;  // one per composition section, song order
+    std::size_t outsideSections = 0;          // colliding notes starting in no section
+};
+SectionBreakdown registerCollisionsBySection(const Composition& c);
+Json sectionBreakdownJson(const SectionBreakdown& b);  // the sections array
+
 inline constexpr std::size_t kMaxOverlapFlags = 64;
 struct OverlapFlag {
     std::string a, b;

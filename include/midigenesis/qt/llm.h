@@ -149,6 +149,7 @@ private:
     std::atomic<bool> cancelled_{false};
     Telemetry last_;
     std::int64_t keyReadMs_ = 0;  // MG-1356: this request's token lookup time (0 when none was read)
+    bool handedOver_ = false;  // MG-2620: the last sendOnce handed its body to the transport
 };
 
 struct ModelProfile {

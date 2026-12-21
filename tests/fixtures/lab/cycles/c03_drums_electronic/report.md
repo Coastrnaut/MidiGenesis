@@ -27,30 +27,30 @@ Warning: `rhythm.onset_entropy` uses a whole-piece band (calibrated:electronic, 
 
 Seed-insensitive strategies (seeds 1 and 2 give the same notes with default parameters): `euclid_drum_layers`
 
-## Shortlist (rank order, semantic near-duplicates skipped)
+## Shortlist (rank order, semantic near-duplicates skipped; drum fills and grooves ranked separately, interleaved by rank)
 
 | Candidate | Strategy (version) | Params | Seed | Rank | Front | In all bands | `rhythm.syncopation` | `rhythm.onset_entropy` |
 |---|---|---|---|---|---|---|---|---|
-| c03_drums_electronic-030 | `pc_brush_accents` (v1) | - | 1 | 1 | 0 | no | 0.4545 | 1.0000 |
-| c03_drums_electronic-012 | `drums_four_on_floor` (v2) | energy=0.7 | 1 | 3 | 0 | no | 0.4137 | 0.9346 |
-| c03_drums_electronic-017 | `drums_half_time` (v2) | energy=0.7 | 2 | 4 | 1 | no | 0.3892 | 0.9323 |
-| c03_drums_electronic-014 | `drums_four_on_floor` (v2) | energy=0.178626 | 1 | 6 | 1 | no | 0.4010 | 0.9245 |
-| c03_drums_electronic-026 | `euclid_drum_layers` (v1) | hat=10, kick=5 | 1 | 7 | 1 | no | 0.5000 | 0.9518 |
+| c03_drums_electronic-030 | `pc_brush_accents` (v1, drum_groove) | - | 1 | 1 | 0 | no | 0.4545 | 1.0000 |
+| c03_drums_electronic-038 | `pc_tom_fill` (v1, drum_fill) | - | 1 | 1 | 0 | no | 0.4034 | 0.8962 |
+| c03_drums_electronic-012 | `drums_four_on_floor` (v2, drum_groove) | energy=0.7 | 1 | 3 | 0 | no | 0.4137 | 0.9346 |
+| c03_drums_electronic-036 | `pc_phrase_boundary_fills` (v1, drum_fill) | - | 1 | 3 | 1 | no | 0.3267 | 0.8480 |
+| c03_drums_electronic-017 | `drums_half_time` (v2, drum_groove) | energy=0.7 | 2 | 4 | 1 | no | 0.3892 | 0.9323 |
 
 ## Top ranked candidates (up to 10)
 
 | Candidate | Strategy (version) | Params | Seed | Rank | Front | In all bands | `rhythm.syncopation` | `rhythm.onset_entropy` |
 |---|---|---|---|---|---|---|---|---|
-| c03_drums_electronic-030 | `pc_brush_accents` (v1) | - | 1 | 1 | 0 | no | 0.4545 | 1.0000 |
-| c03_drums_electronic-031 | `pc_brush_accents` (v1) | - | 2 | 2 | 0 | no | 0.4545 | 1.0000 |
-| c03_drums_electronic-012 | `drums_four_on_floor` (v2) | energy=0.7 | 1 | 3 | 0 | no | 0.4137 | 0.9346 |
-| c03_drums_electronic-017 | `drums_half_time` (v2) | energy=0.7 | 2 | 4 | 1 | no | 0.3892 | 0.9323 |
-| c03_drums_electronic-019 | `drums_half_time` (v2) | energy=0.575158 | 2 | 5 | 1 | no | 0.3892 | 0.9323 |
-| c03_drums_electronic-014 | `drums_four_on_floor` (v2) | energy=0.178626 | 1 | 6 | 1 | no | 0.4010 | 0.9245 |
-| c03_drums_electronic-026 | `euclid_drum_layers` (v1) | hat=10, kick=5 | 1 | 7 | 1 | no | 0.5000 | 0.9518 |
-| c03_drums_electronic-027 | `euclid_drum_layers` (v1) | hat=10, kick=5 | 2 | 8 | 1 | no | 0.5000 | 0.9518 |
-| c03_drums_electronic-005 | `drums_breakbeat` (v2) | energy=0.7 | 2 | 9 | 2 | no | 0.3910 | 0.9219 |
-| c03_drums_electronic-007 | `drums_breakbeat` (v2) | energy=0.586477 | 2 | 10 | 2 | no | 0.3848 | 0.9266 |
+| c03_drums_electronic-030 | `pc_brush_accents` (v1, drum_groove) | - | 1 | 1 | 0 | no | 0.4545 | 1.0000 |
+| c03_drums_electronic-038 | `pc_tom_fill` (v1, drum_fill) | - | 1 | 1 | 0 | no | 0.4034 | 0.8962 |
+| c03_drums_electronic-031 | `pc_brush_accents` (v1, drum_groove) | - | 2 | 2 | 0 | no | 0.4545 | 1.0000 |
+| c03_drums_electronic-039 | `pc_tom_fill` (v1, drum_fill) | - | 2 | 2 | 0 | no | 0.4034 | 0.8962 |
+| c03_drums_electronic-012 | `drums_four_on_floor` (v2, drum_groove) | energy=0.7 | 1 | 3 | 0 | no | 0.4137 | 0.9346 |
+| c03_drums_electronic-036 | `pc_phrase_boundary_fills` (v1, drum_fill) | - | 1 | 3 | 1 | no | 0.3267 | 0.8480 |
+| c03_drums_electronic-017 | `drums_half_time` (v2, drum_groove) | energy=0.7 | 2 | 4 | 1 | no | 0.3892 | 0.9323 |
+| c03_drums_electronic-037 | `pc_phrase_boundary_fills` (v1, drum_fill) | - | 2 | 4 | 1 | no | 0.3267 | 0.8480 |
+| c03_drums_electronic-019 | `drums_half_time` (v2, drum_groove) | energy=0.575158 | 2 | 5 | 1 | no | 0.3892 | 0.9323 |
+| c03_drums_electronic-014 | `drums_four_on_floor` (v2, drum_groove) | energy=0.178626 | 1 | 6 | 1 | no | 0.4010 | 0.9245 |
 
 ## Candidates that failed a check
 
@@ -60,6 +60,11 @@ None.
 
 - c03_drums_electronic-002 `drums_ambient_pulse` energy=0.69984 seed 1: no_effect (same fingerprint f9413db5 as the defaults, c03_drums_electronic-000)
 - c03_drums_electronic-003 `drums_ambient_pulse` energy=0.69984 seed 2: no_effect (same fingerprint bbcb78bb as the defaults, c03_drums_electronic-001)
+
+## Parameter dead zones
+
+- `drums_ambient_pulse` drums seed 1: energy 0.69984 .. 0.7 give the same output (c03_drums_electronic-000, c03_drums_electronic-002)
+- `drums_ambient_pulse` drums seed 2: energy 0.69984 .. 0.7 give the same output (c03_drums_electronic-001, c03_drums_electronic-003)
 
 All candidates with their parameters, fingerprints and values are listed in `report.json`.
 

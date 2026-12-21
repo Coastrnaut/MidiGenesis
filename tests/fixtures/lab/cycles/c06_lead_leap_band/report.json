@@ -1457,6 +1457,53 @@
   "unstable": 0,
   "valid": 63
  },
+ "deadZones": [
+  {
+   "candidates": [
+    "c06_lead_leap_band-039",
+    "c06_lead_leap_band-042"
+   ],
+   "params": {
+    "rest": {
+     "high": 0.4171716413641433,
+     "low": 0.41691176250637485
+    }
+   },
+   "role": "lead",
+   "seed": 1,
+   "strategy": "contour_inverted_arch"
+  },
+  {
+   "candidates": [
+    "c06_lead_leap_band-040",
+    "c06_lead_leap_band-043"
+   ],
+   "params": {
+    "rest": {
+     "high": 0.4171716413641433,
+     "low": 0.41691176250637485
+    }
+   },
+   "role": "lead",
+   "seed": 2,
+   "strategy": "contour_inverted_arch"
+  },
+  {
+   "candidates": [
+    "c06_lead_leap_band-041",
+    "c06_lead_leap_band-044"
+   ],
+   "params": {
+    "rest": {
+     "high": 0.4171716413641433,
+     "low": 0.41691176250637485
+    }
+   },
+   "role": "lead",
+   "seed": 3,
+   "strategy": "contour_inverted_arch"
+  }
+ ],
  "disclaimer": "Values are measurements of generated note data against the stated bands; they are not quality judgements, and no listening was performed.",
  "hypothesis": "The leap-ratio band is a property of the melodic line itself, so several melody strategies fall inside it even though the arrangement-level range band does not transfer to a single track.",
  "question": "Follow-up to c01: the single-line pitch range (about 0.48..0.52) stayed below the pop_rock range band, which was calibrated on whole arrangements. Does the pop_rock leap-ratio band alone hold for melody-category lead lines?",

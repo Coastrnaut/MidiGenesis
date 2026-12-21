@@ -40,9 +40,6 @@ target_link_libraries(workspace_shutdown_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_shutdown_core_check)
 add_test(NAME core.workspace_shutdown_standalone COMMAND mg_core_tests workspace_shutdown_core_check)
 set_tests_properties(core.workspace_shutdown_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_shutdown_check: OK")
-if(TARGET test_studio_shutdown)
-    set_tests_properties(test_studio_shutdown PROPERTIES RESOURCE_LOCK qt-offscreen)
-endif()
 
 # Integration (MG-340/341 x MG-357/359): the request journal moves orchestration tasks only through lifecycle
 # transitions, so sessions stay loadable through dispatch, receipt, failure, graceful close and crash recovery.
@@ -59,9 +56,6 @@ target_link_libraries(workspace_recovery_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_recovery_core_check)
 add_test(NAME core.workspace_recovery_standalone COMMAND mg_core_tests workspace_recovery_core_check)
 set_tests_properties(core.workspace_recovery_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_recovery_check: OK")
-if(TARGET test_studio_recovery)
-    set_tests_properties(test_studio_recovery PROPERTIES RESOURCE_LOCK qt-offscreen)
-endif()
 
 # MG-351: process termination at every statement boundary of a save (helper terminates itself from the statement
 # hook), repeated kills between saves, and simulated write failures at every statement; acknowledged saves are never
@@ -87,9 +81,6 @@ if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
     mg_add_qtest(mg_qt_tests test_workspace_disk_faults workspace_qt/test_workspace_disk_faults.cpp)
     target_link_libraries(test_workspace_disk_faults PRIVATE mg_workspace_qt)
     set_tests_properties(test_workspace_disk_faults PROPERTIES RUN_SERIAL TRUE)
-endif()
-if(TARGET test_studio_disk_fault)
-    set_tests_properties(test_studio_disk_fault PROPERTIES RESOURCE_LOCK qt-offscreen)
 endif()
 
 # MG-349: restore verification - schema, folder, hash, integrity, summary and every version decoded before anything
@@ -120,9 +111,6 @@ mg_apply_flags(workspace_backup_thinning_check)
 add_test(NAME backlog.cap_0542c.ac01_thin_backup_retention_tiers COMMAND mg_core_tests workspace_backup_thinning_check)
 set_tests_properties(backlog.cap_0542c.ac01_thin_backup_retention_tiers PROPERTIES
                      PASS_REGULAR_EXPRESSION "workspace_backup_thinning_check: OK" TIMEOUT 300)
-if(TARGET test_studio_backup)
-    set_tests_properties(test_studio_backup PROPERTIES RESOURCE_LOCK qt-offscreen)
-endif()
 
 # MG-347: backup creation - manifest codec, snapshot summary, staged publish with verification, no overwrite, failures
 # publish nothing (Qt-free, scripted snapshot); real SQLite: VACUUM INTO snapshot while the write-ahead journal holds
@@ -244,9 +232,9 @@ endif()
 # MG-1632 (CAP-0228 AC-3): Escape keeps the recovery journal, and discarding it asks for confirmation
 # (tests/gui/test_recovery_journal_kept.cpp, offscreen; the real dialogs are answered from a timer).
 if(TARGET test_recovery_journal_kept)
-    set_tests_properties(test_recovery_journal_kept PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300)
+    set_tests_properties(test_recovery_journal_kept PROPERTIES TIMEOUT 300)
     get_test_property(test_recovery_journal_kept ENVIRONMENT _mg1632_env)
     add_test(NAME backlog.cap_0228.ac03_recovery_journal_kept_until_confirmed COMMAND mg_studio_tests test_recovery_journal_kept)
     set_tests_properties(backlog.cap_0228.ac03_recovery_journal_kept_until_confirmed PROPERTIES
-        ENVIRONMENT "${_mg1632_env}" RESOURCE_LOCK qt-offscreen TIMEOUT 300)
+        ENVIRONMENT "${_mg1632_env}" TIMEOUT 300)
 endif()

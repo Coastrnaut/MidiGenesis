@@ -22,6 +22,7 @@
 #include "mainwindow.h"
 #include "midigenesis/shell/consolidation.h"
 #include "midigenesis/shell/ia_catalogue.h"
+#include "midigenesis/shell/song_content.h"
 #include "palette_routes.h"
 
 namespace mg::gui {
@@ -287,12 +288,8 @@ const EmptyRule* emptyRuleFor(std::string_view panelId) {
 
 namespace {
 
-bool songHasNotes(MainWindow& w) {
-    if (!w.document()) return false;
-    for (const auto& t : w.document()->comp().tracks)
-        if (!t.notes.empty()) return true;
-    return false;
-}
+// MG-3782: a song with chords and no notes (a chord sketch) is not an empty song.
+bool songHasNotes(MainWindow& w) { return w.document() && mg::shell::songHasContent(w.document()->comp()); }
 
 QString firstAction(MainWindow& w, std::initializer_list<const char*> ids) {
     for (const char* id : ids)

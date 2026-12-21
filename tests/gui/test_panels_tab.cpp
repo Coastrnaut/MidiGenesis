@@ -12,6 +12,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QSpinBox>
 #include <QStackedWidget>
 #include <QTabBar>
 #include <QTabWidget>
@@ -92,6 +93,7 @@ private slots:
     void openFromPageMovesBack();
     void tabAnchorSelectsItsTab();
     void switchingKeepsSongSelectionTransport();
+    void switchingKeepsLoopSelectionAndUnsavedValues();
     void studioDocksComeBack();
     void resetLayoutReturnsPanels();
     void anchorSeam();
@@ -311,6 +313,77 @@ void TestPanelsTab::switchingKeepsSongSelectionTransport() {
         QCOMPARE(s->workspace(), Workspace::Arrange);  // the Studio page is remembered
     }
     w.findChild<QAction*>("actionStop")->trigger();
+}
+
+// MG-2573 (R8-300 AC-1): while the song plays in a loop, switching the top tab, the workspace page and the place of a
+// panel keeps the loop, the selected notes and track, the playhead (still in the loop) and values typed but not applied.
+void TestPanelsTab::switchingKeepsLoopSelectionAndUnsavedValues() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    w.resize(1600, 1000);
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    StudioShell* s = w.studioShell();
+    w.document()->setComposition(song(), "seed");
+    settle();
+    QVERIFY(s->setLevel(Level::Professional));
+    QVERIFY(s->switchTo(Workspace::Edit));
+    const QString rev = w.document()->revisionToken();
+    const Track lead = w.document()->comp().tracks[0];
+    QVERIFY(s->selection().selectTrack(lead.id));
+    QVERIFY(s->selection().setNotes({lead.notes[2].id, lead.notes[5].id}));
+    w.findChild<QAction*>("actionPlay")->trigger();
+    QVERIFY(w.transport()->isPlaying());
+    w.transport()->setLoop(1.0, 5.0);
+    w.transport()->seek(2.0);
+    // typed or chosen, not applied: the track name and the program of the Track manager
+    auto* name = w.findChild<QLineEdit*>("trackManagerName");
+    auto* program = w.findChild<QSpinBox*>("trackManagerProgram");
+    QVERIFY(name && program);
+    name->setText("Half-typed name");
+    program->setValue(program->value() + 7);
+    const int wantProgram = program->value();
+    const auto notes = s->selection().notes();
+    const auto tracks = s->selection().tracks();
+    auto kept = [&](const QString& after) {
+        settle();
+        const auto t = w.transport()->snapshot();
+        QString bad;
+        if (!w.transport()->isPlaying()) bad += " not playing;";
+        if (t.loopStart != 1.0 || t.loopEnd != 5.0) bad += QStringLiteral(" loop %1-%2;").arg(t.loopStart).arg(t.loopEnd);
+        if (t.position < 1.0 || t.position > 5.0) bad += QStringLiteral(" position %1;").arg(t.position);
+        if (s->selection().notes() != notes) bad += " selected notes;";
+        if (s->selection().tracks() != tracks || s->selection().activeTrack() != lead.id) bad += " selected track;";
+        if (name->text() != "Half-typed name") bad += " typed name '" + name->text() + "';";
+        if (program->value() != wantProgram) bad += " chosen program;";
+        if (w.document()->revisionToken() != rev) bad += " the song changed;";
+        return bad.isEmpty() ? QString() : after + ":" + bad;
+    };
+    QCOMPARE(kept("start"), QString());
+    QVERIFY(s->showTopTab(TopTab::Panels));
+    QCOMPARE(kept("Panels tab"), QString());
+    QVERIFY(s->panelsTab()->open("dock:dockTrackManager"));
+    QVERIFY(s->panelsTab()->host()->isAncestorOf(name));
+    name->setFocus();
+    QCOMPARE(kept("panel moved to the Panels tab"), QString());
+    QVERIFY(s->panelsTab()->open("dock:dockTracks"));
+    QCOMPARE(kept("another panel in the Panels tab"), QString());
+    QVERIFY(s->showTopTab(TopTab::Studio));
+    QCOMPARE(kept("Studio tab"), QString());
+    w.showPanel("dockTrackManager");
+    QCOMPARE(kept("panel back on its page"), QString());
+    for (Workspace ws : {Workspace::Arrange, Workspace::Analyze, Workspace::Compose, Workspace::Edit}) {
+        QVERIFY(s->switchTo(ws));
+        QCOMPARE(kept(q("page " + std::string(shell::workspaceId(ws)))), QString());
+    }
+    // stopped: the playhead stays exactly where it is
+    w.transport()->pause();
+    const double at = w.transport()->snapshot().position;
+    QVERIFY(s->showTopTab(TopTab::Panels));
+    QVERIFY(s->showTopTab(TopTab::Studio));
+    settle();
+    QCOMPARE(w.transport()->snapshot().position, at);
+    QCOMPARE(w.transport()->snapshot().loopEnd, 5.0);
 }
 
 void TestPanelsTab::studioDocksComeBack() {

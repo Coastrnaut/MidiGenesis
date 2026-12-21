@@ -35,11 +35,17 @@ std::vector<EngineLimits> measureCatalogLimits(const GeneratorRegistry& reg);  /
 // Ordered fallback engines per role (documented on tests/resources/generated/reference/catalog/engine-limits.md). Each is measured at 1 bar.
 const std::vector<std::string>& fallbackChain(TrackRole role);
 
+// MG-2605: where a refusal came from. "validation" for the registry's input checks before the engine ran (codes
+// beginning "registry.": unknown, disabled, unknown parameter, parameter out of range, bad input), "engine" for any
+// other code (the engine's own precondition), an empty code included.
+std::string refusalStage(const std::string& code);
+
 struct EngineFallback {
     std::string requested;              // engine named by the plan or preset
     std::string used;                   // engine that wrote the section; empty = the section is left silent
     std::string code, message;          // the requested engine's error
     std::vector<std::string> attempts;  // "engine: [code] message" for each fallback that also failed
+    std::string stage;                  // MG-2605: refusalStage(code); kept with code and message when a fallback succeeds
 };
 
 struct SectionRun {

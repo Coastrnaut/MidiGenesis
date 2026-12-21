@@ -13,6 +13,16 @@ bool hasAudibleNotes(const Composition& c) {
     return std::any_of(c.tracks.begin(), c.tracks.end(), [&](const Track& t) { return !t.notes.empty() && !t.muted && (!anySolo || t.solo); });
 }
 
+double contentEndSeconds(const Composition& c) {
+    const bool anySolo = std::any_of(c.tracks.begin(), c.tracks.end(), [](const Track& t) { return t.solo; });
+    Tick end = 0;
+    for (const auto& t : c.tracks) {
+        if (t.muted || (anySolo && !t.solo)) continue;
+        for (const auto& n : t.notes) end = std::max(end, n.end());
+    }
+    return end > 0 ? c.timeMap.tickToSeconds(end) : 0.0;
+}
+
 TransportService::TransportService(bool useDevice, QObject* parent) : QObject(parent), player_(new PreviewPlayer(this)), useDevice_(useDevice) {
     connect(player_, &PreviewPlayer::stateChanged, this, [this](bool) { emit stateChanged(); });
 }
@@ -50,6 +60,8 @@ Status TransportService::claimAndLoad(TransportOwner owner, const QString& label
     swappedOwner_ = TransportOwner::None;
     if (!hasAudibleNotes(c)) return Status::fail("transport.empty", "nothing to play: no unmuted track has notes");
     const TransportOwner previous = state_.snapshot().owner;
+    // MG-2549: the cut point is where the player is now (also inside the release tail), not the last synced value.
+    if (previous != TransportOwner::None) state_.sync(player_->position(), player_->isPlaying());
     player_->stop();  // nothing of the previous owner keeps sounding
     // MG-518: reuse immutable rendered audio of exactly this content, instrument and settings in this owner's scope.
     const exporter::RenderKey rk = exporter::makeRenderKey(cacheScope(owner, label), c, backend, opt);
@@ -79,7 +91,7 @@ Status TransportService::claimAndLoad(TransportOwner owner, const QString& label
         }
     }
     ++loads_;
-    Status claimed = st.ok() ? state_.claim(owner, label.toStdString(), key.toStdString(), player_->duration()) : Status(st.error());
+    Status claimed = st.ok() ? state_.claim(owner, label.toStdString(), key.toStdString(), player_->duration(), contentEndSeconds(c)) : Status(st.error());
     if (!claimed.ok()) {
         player_->source()->setPcm({}, 44100, 2);  // drop whatever the player still held
         state_.release(previous);

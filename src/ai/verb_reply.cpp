@@ -450,6 +450,8 @@ Result<VerbCheck> checkGlobal(const VerbRequest& req, const Composition& base, c
     if (!sameMetres(base, nx) || nx.sections != base.sections) return notPermitted("the reply changes the metre or the sections");
     Composition result = base;
     std::map<std::string, std::set<int>> rangesByOcc;  // "<occurrence> <lane>" -> bars
+    const NamedPart part = namedPart(req.sentence, base);  // MG-3795
+    std::set<std::string> outside;                         // keys of rangesByOcc outside the named part
     std::size_t changedTotal = 0;
     for (std::size_t i = 0; i < base.tracks.size(); ++i) {
         const Track& bt = base.tracks[i];
@@ -494,10 +496,14 @@ Result<VerbCheck> checkGlobal(const VerbRequest& req, const Composition& base, c
                 ++lc.changed;
                 const int bar = barOf(base, a.start);
                 std::string occ = "song";
+                std::optional<std::size_t> section;
                 for (std::size_t s = 0; s < base.sections.size(); ++s)
-                    if (bar - 1 >= base.sections[s].startBar && bar - 1 < base.sections[s].startBar + base.sections[s].bars)
+                    if (bar - 1 >= base.sections[s].startBar && bar - 1 < base.sections[s].startBar + base.sections[s].bars) {
                         occ = "s" + std::to_string(s + 1) + " \"" + base.sections[s].label + "\"";
+                        section = s;
+                    }
                 rangesByOcc[occ + " " + bt.name].insert(bar);
+                if (!part.contains(section, i)) outside.insert(occ + " " + bt.name);
             }
         }
         if (bt.controls != nt.controls) {
@@ -506,6 +512,7 @@ Result<VerbCheck> checkGlobal(const VerbRequest& req, const Composition& base, c
             rt.controls = nt.controls;
             ++lc.changed;
             rangesByOcc["song " + bt.name + " controllers"].insert(0);
+            if (!part.contains(std::nullopt, i)) outside.insert("song " + bt.name + " controllers");
         }
         rt.sortEvents();
         changedTotal += static_cast<std::size_t>(lc.changed);
@@ -513,12 +520,10 @@ Result<VerbCheck> checkGlobal(const VerbRequest& req, const Composition& base, c
     }
     if (changedTotal == 0) return refuse("ai.verb.no_op", "the reply changes no note of the song");
     for (const auto& [k, bars] : rangesByOcc) {
-        if (bars.count(0)) {
-            chk.affectedRanges.push_back(k);
-            continue;
-        }
-        chk.affectedRanges.push_back(k + " bars " + std::to_string(*bars.begin()) + "-" + std::to_string(*bars.rbegin()));
+        chk.affectedRanges.push_back(bars.count(0) ? k : k + " bars " + std::to_string(*bars.begin()) + "-" + std::to_string(*bars.rbegin()));
+        if (outside.count(k)) chk.outsidePart.push_back(chk.affectedRanges.back());
     }
+    chk.requestedPart = part.text;
     recordChart(result, nx);
     if (allowed.count(Field::Program)) chk.notChecked.push_back("program changes (MG Chart SOUND lines are not compared)");
     chk.notChecked.push_back("the sentence's musical intent (\"" + req.sentence + "\")");

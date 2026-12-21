@@ -358,7 +358,11 @@ StudioAiConnection::Route StudioAiConnection::route(qt::ProviderEntryPoint entry
                 return dlg.chosenScope();
             }();
             if (scope == qt::ConsentScope::None) {
-                r.unavailable = tr("network use was not allowed; nothing is sent");
+                // MG-2574: the decline is an announced fallback of the session's offer policy (never stored as consent or
+                // as a permanent refusal: the next AI request asks again), and the person is pointed to offline composing.
+                (void)policy_->fallback(mg::ai::FallbackReason::ConsentDeclined);
+                r.unavailable = tr("network use was not allowed, so nothing was sent; choose Continue offline to compose with the "
+                                   "built-in planner now");
                 return r;
             }
             w->consentStore().grant(req, scope);

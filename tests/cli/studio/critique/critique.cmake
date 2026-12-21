@@ -53,3 +53,18 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_qtsupport AND TARGET midigenesis_ws)
     set_tests_properties(cli.studio_critique_s5a_loopback PROPERTIES PASS_REGULAR_EXPRESSION "studio_critique_s5a_ws_check: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+
+# MG-1459 (AC-2): `critique run --provider local:qwen`. In-process (Qt-free): a stand-in for the host's loopback call (no
+# socket; its reply is never a model result) with a scratch consent store. Then the released midigenesis_ws host against a
+# planted loopback stand-in server on its own port and a closed port (no real LM Studio or provider is contacted; 0 USD).
+add_test(NAME core.studio_critique_local_qwen COMMAND mg_core_tests r6_studio_critique_check local "${CMAKE_CURRENT_BINARY_DIR}/studio_critique_local_qwen")
+set_tests_properties(core.studio_critique_local_qwen PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_critique_check: OK local" TIMEOUT 300)
+if(MIDIGENESIS_BUILD_QT AND TARGET mg_qtsupport AND TARGET midigenesis_ws)
+    mg_test_program(mg_qt_tests studio_critique_local_ws_check "${_mg731_dir}/critique_local_ws_check.cpp")
+    target_link_libraries(studio_critique_local_ws_check PRIVATE mg_core Qt6::Core Qt6::Network)
+    mg_apply_flags(studio_critique_local_ws_check)
+    add_test(NAME cli.studio_critique.local_qwen COMMAND mg_qt_tests studio_critique_local_ws_check "$<TARGET_FILE:midigenesis_ws>"
+             "${CMAKE_CURRENT_BINARY_DIR}/studio_critique_local_qwen_ws")
+    set_tests_properties(cli.studio_critique.local_qwen PROPERTIES PASS_REGULAR_EXPRESSION "studio_critique_local_ws_check: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()

@@ -16,7 +16,15 @@ struct Event {
     std::string stage, cell;
     long long attempt = 0;
     std::string status, backend = "none", note, utc;
+    // MG-1325: the no-network claim, written by the tool, never chosen by the operator: "observed_none" (an egress
+    // capture with every counter 0; captureSha256 is its SHA-256) or "declared_none" (no capture). Empty: no claim, and
+    // the line keeps the format it had before.
+    std::string network, captureSha256;
 };
+
+inline constexpr const char* kCaptureSchema = "mg.evidence.egress_capture/1";
+// MG-1325: cells with a spend_refusal event at two different attempts (a provider halt twice), in ledger order.
+std::vector<std::string> doubleHalts(const std::vector<Event>& events);
 
 struct Ledger {
     std::string bytes;          // the file as read ("" when absent)
@@ -28,8 +36,8 @@ struct Ledger {
 Ledger read(const fs::path& runDir);
 // Throws 2 `evidence.usage.argument` for a field outside its bounds.
 void validate(const Event& e);
-// Throws 7 `evidence.attempt_ledger.duplicate` (same cell, attempt and status) or `.order` (attempt below the cell's
-// highest written attempt).
+// Throws 7 `evidence.attempt_ledger.duplicate` (same cell, attempt and status), `.order` (attempt below the cell's
+// highest written attempt) or `.double_halt` (MG-1325: an attempt above the second halted one of a cell).
 void checkAppend(const std::vector<Event>& events, const Event& e);
 std::string line(const Event& e);  // compact JSON, keys in schema order, LF
 // Writes the old bytes followed by the new lines (atomic replace); throws 3 when the file cannot be written.

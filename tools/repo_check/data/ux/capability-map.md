@@ -197,6 +197,8 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `midiRefresh` | control | MIDI devices dialog | Global | Both | Transport menu > MIDI devices > Refresh list | 2 | MG-521 re-lists devices |
 | `midiInputStatus` | control | MIDI devices dialog | Global | Both | Transport menu > MIDI devices (status line) | 1 | MG-521: off, connected, disconnected or failed with the reason |
 | `midiInputActivity` | control | MIDI devices dialog | Global | Both | Transport menu > MIDI devices (activity line) | 1 | MG-521: last received message and count; never recorded |
+| `midiCheckLoopback` | control | MIDI devices dialog | Global | Both | Transport menu > MIDI devices > Check loopback | 2 | MG-2554: sends test notes to the chosen output and counts what comes back on the chosen input; runs only on this click |
+| `midiLoopbackReport` | control | MIDI devices dialog | Global | Both | Transport menu > MIDI devices (loopback report line) | 2 | MG-2554: notes sent, returned and lost, or the reason the check could not run |
 | `actionThemeDark` | action | View > Dark theme | Global | Both | View menu > Theme > Dark; Settings > Appearance | 2 |  |
 | `actionThemeHighContrast` | action | View > High contrast | Global | Both | View menu > Theme > High contrast; Settings > Appearance | 2 |  |
 | `actionThemeSystem` | action | View > Follow system theme | Global | Both | View menu > Follow system theme | 1 | MG-403 default; follows Windows dark and high contrast |
@@ -620,6 +622,10 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `agentFindingsCaveats` | control | Studio 2.0 shell, Roles dock (agent findings panel, MG-472) | Compose | Both | View > Roles > Findings | 2 | MG-472 metric caveats or the stated-finding label of the current finding |
 | `agentFindingsText` | control | Studio 2.0 shell, Roles dock (agent findings panel, MG-472) | Compose | Both | View > Roles > Findings | 2 | MG-472 all findings as text |
 | `agentFindingsStatus` | control | Studio 2.0 shell, Roles dock (agent findings panel, MG-472) | Compose | Both | View > Roles > Findings | 2 | MG-472 status |
+| `findingAuditionPanel` | control | Not yet placed (finding audition panel, MG-3779) | Compose | Both | Roles dock > Findings once the studio shell hosts it | 2 | MG-3779 Finding audition panel; not docked yet |
+| `findingAuditionList` | control | Not yet placed (finding audition panel, MG-3779) | Compose | Both | Roles dock > Findings once the studio shell hosts it | 2 | MG-3779 the located findings of the song; not docked yet |
+| `findingAuditionButton` | control | Not yet placed (finding audition panel, MG-3779) | Compose | Both | Roles dock > Findings once the studio shell hosts it | 2 | MG-3779 loads the song before and after the repair into the A/B audition; never changes the song; not docked yet |
+| `findingAuditionResult` | control | Not yet placed (finding audition panel, MG-3779) | Compose | Both | Roles dock > Findings once the studio shell hosts it | 2 | MG-3779 what is loaded, or why the repair was refused; not docked yet |
 | `agentHandoffPanel` | control | Studio 2.0 shell, Roles dock (agent handoff panel, MG-473) | Compose | Both | View > Roles > Hand-offs | 2 | MG-473 Agent hand-off panel (read only) |
 | `agentHandoffTable` | control | Studio 2.0 shell, Roles dock (agent handoff panel, MG-473) | Compose | Both | View > Roles > Hand-offs | 2 | MG-473 tasks with input version, outputs and stale words |
 | `agentHandoffDetail` | control | Studio 2.0 shell, Roles dock (agent handoff panel, MG-473) | Compose | Both | View > Roles > Hand-offs | 2 | MG-473 selected task: inputs, hand-offs, outputs, edges and traces |
@@ -659,6 +665,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `candidateBrowserArchive` | control | View > Compare candidates > Candidates (Compare dock) | Compose | Both | View menu > Compare candidates > Candidates tab | 2 | MG-1456 diverse archive of an autonomous run in the archive's own order (read only) |
 | `candidateBrowserAudition` | control | View > Compare candidates > Candidates (Compare dock) | Compose | Both | View menu > Compare candidates > Candidates tab | 2 | MG-1456 audition the selected archive song (Alt+L); reads the version only |
 | `candidateBrowserGenerate` | control | View > Compare candidates > Candidates (Compare dock) | Compose | Both | View menu > Compare candidates > Candidates tab | 2 | MG-1456 empty state: ask the host to generate candidates for the current selection (Alt+G); stores nothing |
+| `candidateBrowserTag` | control | View > Compare candidates > Candidates (Compare dock) | Compose | Both | View menu > Compare candidates > Candidates tab | 2 | MG-2542 filter by tag |
 | `candidateBrowserStatusText` | control | View > Compare candidates > Candidates (Compare dock) | Compose | Both | View menu > Compare candidates > Candidates tab | 2 | MG-497 status |
 | `candidateDiffPanel` | control | View > Compare candidates > Differences (Compare dock) | Compose | Both | View menu > Compare candidates > Differences tab | 2 | MG-498 Before and after note differences panel |
 | `candidateDiffSummary` | control | View > Compare candidates > Differences (Compare dock) | Compose | Both | View menu > Compare candidates > Differences tab | 2 | MG-498 added, removed, changed and unchanged counts |
@@ -1123,6 +1130,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `simpleBrief` | control | Studio 2.0 shell, Compose workspace (Simple mode) | Compose | AI-first | Compose tab > Brief | 1 | MG-3603 the description as an editable brief in the AI verbs panel; nothing sent |
 | `simpleWrite` | control | Studio 2.0 shell, Compose workspace (Simple mode) | Compose | AI-first | Compose tab > Write from brief | 1 | MG-3603 Write from the brief (preview first; offline announced when no AI) |
 | `simpleExportState` | control | Studio 2.0 shell, Compose workspace (Simple mode) | Compose | AI-first | Compose tab | 0 | MG-1074 export result in words: exported file name, cancelled, or not exported with the reason |
+| `simpleAdherenceCard` | control | Studio 2.0 shell, Compose workspace (Simple mode) | Compose | AI-first | Compose tab | 0 | MG-3780 items of the description the song does not meet, as `midigenesis adherence --prompt` prints them; hidden for an empty description or song |
 | `developIdeaPanel` | control | Studio 2.0 shell, Compose workspace, Develop an idea | Compose | Both | Compose tab, under the first-song page | 1 | MG-1075 import an idea, lock the hook, add bass and drums as a proposal, accept or reject, undo |
 | `developImport` | control | Studio 2.0 shell, Compose workspace, Develop an idea | Compose | Both | Compose tab > Develop an idea > Import MIDI idea | 1 | MG-1075 runs File > Import MIDI |
 | `developEstimate` | control | Studio 2.0 shell, Compose workspace, Develop an idea | Compose | Both | Compose tab > Develop an idea > Estimate sections and chords | 1 | MG-1602: off at the start; with the next import, guesses sections and chords the file does not name |
@@ -1141,6 +1149,9 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `simpleMoreOptions` | control | Studio 2.0 shell, Compose workspace (Simple mode) | Compose | AI-first | Compose tab > More options; also Ctrl+G | 1 | Opens Generate > Compose (model planning with consent) |
 | `actionToggleLevel` | action | View > Professional level (Studio 2.0 shell) | Global | Both | Header Professional button, Ctrl+Shift+L or View menu | 1 | MG-395; changes panels only, never the song |
 | `actionResetLayout` | action | View > Reset layout (Studio 2.0 shell) | Global | Both | View menu > Reset layout | 2 | Default panels for the current workspace and level |
+| `actionViewBack` | action | View > Go > Previous view (Studio 2.0 shell) | Edit | Both | Alt+Left or View menu > Go | 1 | MG-2211 earlier piano-roll view: same track, bars and zoom; never the song |
+| `actionViewForward` | action | View > Go > Next view (Studio 2.0 shell) | Edit | Both | Alt+Right or View menu > Go | 1 | MG-2211 later piano-roll view after going back |
+| `menuViewGo` | control | View > Go (Studio 2.0 shell) | Edit | Both | View menu | 1 | MG-2211 submenu of the two view history commands |
 | `actionFoldLeft` | action | View > Panel areas > Fold left panels (Studio 2.0 shell) | Global | Both | Ctrl+F7 or View menu > Panel areas | 1 | MG-402; again brings back the same panels |
 | `actionFoldRight` | action | View > Panel areas > Fold right panels (Studio 2.0 shell) | Global | Both | Ctrl+F8 or View menu > Panel areas | 1 | MG-402 |
 | `actionFoldBottom` | action | View > Panel areas > Fold bottom panels (Studio 2.0 shell) | Global | Both | Ctrl+F9 or View menu > Panel areas | 1 | MG-402 |
@@ -1220,6 +1231,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `inspectorLockTrack` | control | Studio 2.0 Inspector dock (Professional Edit and Arrange) | Edit | Professional | View menu > Panels > Context inspector | 3 | Lock change by the person |
 | `inspectorUnlockTrack` | control | Studio 2.0 Inspector dock (Professional Edit and Arrange) | Edit | Professional | View menu > Panels > Context inspector | 3 | Lock change by the person |
 | `inspectorStatus` | control | Studio 2.0 Inspector dock (Professional Edit and Arrange) | Edit | Professional | View menu > Panels > Context inspector | 2 | Result or refusal reason of the last edit |
+| `inspectorKeyCheck` | control | Studio 2.0 Inspector dock (Professional Edit and Arrange) | Edit | Professional | View menu > Panels > Context inspector | 2 | MG-3782 declared key next to the notes-only estimated key per song and section, with a MISMATCH flag; undefined for a section with no pitched note |
 | `dockProviders` | dock | Studio 2.0 shell, right (Compose, Professional level) | Global | Both | View menu > Panels > Models or Provider studio; header provider status | 2 | MG-399 AI providers: Setup (Models) and Provider studio tabs; never contacts a provider by itself |
 | `providersTabs` | control | Studio 2.0 AI providers dock | Global | Both | View menu > Panels > Models or Provider studio | 2 | MG-399 tabs Setup and Provider studio (the existing widgets) |
 | `dockComposer` | dock | Studio 2.0 shell, right (Compose, Professional level) | Compose | Both | View menu > Panels > Composer session; View menu > Composer workbench | 2 | MG-399 AI composer: Session and Workbench tabs |
@@ -1625,6 +1637,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `aiVerbCancelSend` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 cancels a running send; nothing is written |
 | `aiVerbAnswerText` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 the Ask answer with links to bars |
 | `aiVerbStatus` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 what happened, with the outcome code |
+| `aiVerbDifference` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3781 what an applied but unverified edit changed |
 | `aiVerbPreview` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 preview of a kept result before Apply |
 | `aiVerbPreviewText` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 changes per lane, boundary state, conflicts and unmet clauses |
 | `aiVerbAcceptConflicts` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3589 accept boundary conflicts before Apply |

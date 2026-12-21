@@ -42,11 +42,11 @@ const char* eventKindName(TransportEvent::Kind k) {
 }
 
 void TransportState::log(TransportEvent::Kind k, TransportOwner o) {
-    events_.push_back({k, o, s_.position});
+    events_.push_back({k, o, s_.position, s_.owner != TransportOwner::None && s_.position > s_.contentEnd});  // MG-2549
     if (events_.size() > 4096) events_.erase(events_.begin(), events_.begin() + 1024);  // bounded session log
 }
 
-Status TransportState::claim(TransportOwner owner, std::string label, std::string contentKey, double durationSeconds) {
+Status TransportState::claim(TransportOwner owner, std::string label, std::string contentKey, double durationSeconds, double contentEndSeconds) {
     if (owner == TransportOwner::None) return Status::fail("transport.bad_owner", "a transport claim needs an owner");
     if (!(durationSeconds > 0.0) || !std::isfinite(durationSeconds))
         return Status::fail("transport.empty", "nothing to play: the material is empty");
@@ -61,6 +61,7 @@ Status TransportState::claim(TransportOwner owner, std::string label, std::strin
     s_.label = std::move(label);
     s_.contentKey = std::move(contentKey);
     s_.duration = durationSeconds;
+    s_.contentEnd = std::isfinite(contentEndSeconds) && contentEndSeconds >= 0.0 ? std::min(contentEndSeconds, durationSeconds) : durationSeconds;
     log(TransportEvent::Kind::Claimed, owner);
     return okStatus();
 }

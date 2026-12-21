@@ -6,8 +6,12 @@ and its scope: [fast-gate-scope.md](fast-gate-scope.md).
 
 ## What the gate runs
 
-Default steps: `configure`, `build-release`, `test-product`.
+Default steps: `configure`, `build-release`, `test-governance`, `test-product`.
 
+- `test-governance` (fail fast, 2026-12-20) runs only the product suite's `governance.*` tests first
+  (`ctest --preset <family>-product --repeat until-pass:2 -j 24 -R ^governance\.`): the generated-staleness checks and
+  the governance checks a merge can trip stop the gate in a few minutes instead of after test-product. Skip it by
+  naming the steps (`-DGATE_STEPS=configure,build-release,test-product`).
 - `test-product` runs `ctest --preset <family>-product --repeat until-pass:2 -j 24`. The `<family>-product` test
   presets are the Release suite without the labels `history` and `full` (and without `tier_extended`, as before).
 - The earlier six steps stay available:

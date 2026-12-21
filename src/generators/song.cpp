@@ -7,6 +7,7 @@
 #include <map>
 #include <optional>
 #include <set>
+#include <sstream>
 
 #include "midigenesis/core/validate.h"
 #include "midigenesis/generators/algorithmic_form.h"
@@ -598,6 +599,15 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
     if (req.totalBars)
         if (auto st = fitSections(form.value(), *req.totalBars); !st) return st.error();
     if (auto st = planSections(c, form.value()); !st) return st.error();
+    if (req.tempoEnd && *req.tempoEnd != tempo) {  // MG-2550: accelerando, one tempo per bar, linear in BPM
+        const double end = *req.tempoEnd;
+        if (!(end >= 40 && end <= 200)) return R::fail("song.bad_tempo", "tempo_end must be within 40..200 BPM");
+        int bars = 0;
+        for (const auto& sec : c.sections) bars = std::max(bars, sec.startBar + sec.bars);
+        for (int b = 1; b < bars; ++b) c.timeMap.setTempo(c.timeMap.barToTick(b), tempo + (end - tempo) * b / (bars - 1));
+        auto bpm = [](double v) { std::ostringstream o; o << v; return o.str(); };
+        if (bars > 1) rep.notes.push_back("accelerando " + bpm(tempo) + " to " + bpm(end) + " BPM over " + std::to_string(bars) + " bars");
+    }
     // MG-1463: the final chorus (last section of type "chorus") is found before any generation work.
     std::optional<std::size_t> finalChorus;
     if (req.finalChorusLift != 0) {
