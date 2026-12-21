@@ -43,12 +43,15 @@ public:
     bool isMock() const override { return true; }
     ai::ProviderCapabilities capabilities() const override { return ai::claudeCapabilities(); }
     ai::StructuredResponse send(const ai::StructuredRequest& req) override {
-        const int n = ++byRole[req.role];
+        // The generation specialists' requests carry no role label; they are known by their system prompt's opening.
+        const bool mine = !cutRole.empty() && (req.role == cutRole || (req.role.empty() && !cutPrompt.empty() && req.system.rfind(cutPrompt, 0) == 0));
+        const int n = mine ? ++cutSeen : 0;
+        ++byRole[req.role];
         ai::StructuredResponse r;
         r.ok = true;
         r.providerName = name();
         r.isMock = true;
-        const bool cut = (!cutRole.empty() && req.role == cutRole && n == 1) || (req.maxTokens > 0 && req.maxTokens < kAnswerTokens);
+        const bool cut = (mine && n == 1) || (req.maxTokens > 0 && req.maxTokens < kAnswerTokens);
         if (cut) {
             r.text = std::string(kAnswer).substr(0, 20);
             r.stopReason = ai::StopReason::MaxTokens;
@@ -63,6 +66,8 @@ public:
         return r;
     }
     std::string cutRole;
+    std::string cutPrompt;  // the opening of the cut role's system prompt, for requests without a role label
+    int cutSeen = 0;
     std::map<std::string, int> byRole;
 };
 
@@ -82,6 +87,7 @@ mgl::Project project() {
 
 struct Run {
     std::vector<RoleOutcome> outcomes;
+    std::map<std::string, int> byRole;  // provider requests per request role
     Composition before, after;
 };
 
@@ -89,6 +95,7 @@ struct Run {
 Run session(const std::string& cutRole, std::int64_t outputLimit, std::vector<std::string> roles = aiSongSessionRoles(), int maxSteps = 16) {
     ReportMock mock;
     mock.cutRole = cutRole;
+    if (cutRole == "bass_specialist") mock.cutPrompt = "You are the Bass specialist role";
     auto st = CompositionState::create(project());
     Run out;
     out.before = st.state->current()->project.score;
@@ -120,6 +127,7 @@ Run session(const std::string& cutRole, std::int64_t outputLimit, std::vector<st
         coord.refresh();
     }
     out.outcomes = coord.roleOutcomes();
+    out.byRole = mock.byRole;
     out.after = st.state->current()->project.score;
     return out;
 }
@@ -143,6 +151,12 @@ void summaryCases() {
     int bassLines = 0;
     for (const auto& l : strings(s["lines"])) bassLines += l == "bass: truncated, fallback used" ? 1 : 0;
     check(bassLines == 1, "exactly one line 'bass: truncated, fallback used'");
+    if (bassLines != 1) {
+        for (const auto& [role, n] : r.byRole) std::printf("requests %s=%d\n", role.c_str(), n);
+        for (const auto& o : r.outcomes)
+            std::printf("outcome %s source=%s calls=%d truncated=%d fallback=%d code=%s\n", o.role.c_str(), o.source.c_str(), o.calls,
+                        o.truncatedResponses, o.fallback ? 1 : 0, o.fallbackReasonCode.c_str());
+    }
     const std::string text = s["text"].asString();
     const std::string end = "all_roles_model_written=false";
     check(text.size() >= end.size() && text.compare(text.size() - end.size(), end.size(), end) == 0, "text ends with the false aggregate");
