@@ -265,8 +265,8 @@ bool isLockDiagnostic(const std::string& code) { return code.find(".locked") != 
 
 // Compiles the checked plan over `head` exactly as ws::compilePlan does, without committing. A compile that would
 // change locked material is refused as ws.service.locked naming the lock; other compile errors as ws.plan.invalid.
-Result<Preview> preview(Invocation& inv, const PlanChecked& plan, const ws::Snapshot& head, std::uint64_t seed) {
-    auto loaded = orch::wb::loadPlan(plan.file.text, seed, &head.envelope.score);
+Result<Preview> preview(Invocation& inv, const PlanChecked& plan, const ws::Snapshot& head, std::uint64_t seed, std::optional<bool> guardPadBass = {}) {
+    auto loaded = orch::wb::loadPlan(plan.file.text, seed, &head.envelope.score, guardPadBass);
     if (!loaded.ok()) {
         Json report = plan.report;
         Json diags = report["diagnostics"];
@@ -358,9 +358,14 @@ Result<Json> cmdPlanApply(Invocation& inv) {
     if (decision.outcome != ws::CompileGuardOutcome::Allowed)
         return Result<Json>::fail("ws.plan.replace", decision.message + " Add --replace to replace the song's music with the plan's; nothing was written");
     const std::uint64_t seed = seedOf(inv);
-    auto p = preview(inv, c.value(), head, seed);
+    std::optional<bool> guard;  // MG-1544: without the option the setting stored with the song holds
+    if (inv.params["guard_pad_bass"].isBool() && inv.params["guard_pad_bass"].asBool()) guard = true;
+    auto p = preview(inv, c.value(), head, seed, guard);
     if (!p.ok()) return Result<Json>(p.error());
+    std::vector<gen::PadBassRepair> repairs;
     ws::CompileRequest req;
+    req.guardPadBass = guard;
+    req.padBassRepairs = &repairs;
     req.source = c->file.text;
     req.seed = seed;
     req.baseToken = bridge->token();
@@ -389,6 +394,7 @@ Result<Json> cmdPlanApply(Invocation& inv) {
     out["versions"] = Json(committed->sequence - head.revision.sequence);
     out["change"] = changeReport(head.envelope, snap->envelope);
     if (req.planAuditId) out["plan_audit_id"] = Json(*req.planAuditId);  // MG-1236
+    if (gen::padBassGuardOf(snap->envelope.score).on) out["pad_bass_repairs"] = gen::padBassRepairsJson(repairs);  // MG-1544
     Json warnings = Json::array();
     for (const auto& w : c->warnings) warnings.push(w);
     out["warnings"] = warnings;
@@ -485,7 +491,7 @@ void addPlanCommands(Registry& r) {
              "optional"));
 
     const std::string applyOutput = std::string(R"js({"type": "object", "required": ["file", "sha256", "seed", "revision", "token",
-        "sequence", "content_hash", "score_hash", "music_hash", "plan_state", "versions", "change", "warnings"], "properties": {
+        "sequence", "content_hash", "score_hash", "music_hash", "plan_state", "versions", "change", "warnings"], "properties": {"pad_bass_repairs": {"type": "array", "items": {"type": "object"}}, 
         "file": {"type": "string"}, "sha256": {"type": "string"}, "seed": {"type": "integer"}, "revision": {"type": "string"},
         "token": {"type": "string"}, "sequence": {"type": "integer"}, "content_hash": {"type": "string"}, "score_hash": {"type": "string"},
         "music_hash": {"type": "string"}, "plan_state": {"type": "string"}, "versions": {"type": "integer"}, "plan_audit_id": {"type": "integer"}, "change": )js") +
@@ -494,7 +500,7 @@ void addPlanCommands(Registry& r) {
         "check, compile (--seed) and commit --mgl FILE as the next version (needs --base-revision unless --dry-run; --replace to replace music not "
         "from the current plan)",
         true, cmdPlanApply,
-        info(closed(branch + ", " + mgl + R"js(, "replace": {"type": "boolean", "description": "replace music that did not come from the current plan (--replace)"}, "plan_audit_id": {"type": "string", "pattern": "^[1-9][0-9]{0,17}$", "description": "MG-1236: the provider audit row of the exchange that wrote this plan; its model label and id are recorded with the version (--plan-audit-id)"})js",
+        info(closed(branch + ", " + mgl + R"js(, "replace": {"type": "boolean", "description": "replace music that did not come from the current plan (--replace)"}, "plan_audit_id": {"type": "string", "pattern": "^[1-9][0-9]{0,17}$", "description": "MG-1236: the provider audit row of the exchange that wrote this plan; its model label and id are recorded with the version (--plan-audit-id)"}, "guard_pad_bass": {"type": "boolean", "description": "MG-1544: repair a stuck pad or bass line and list each repair; stored with the song, so later versions keep it (--guard-pad-bass)"})js",
                     "\"mgl\""),
              applyOutput, "write",
              {{{"studio", "plan", "apply", "--mgl", "{song}", "--input", "{song}", "--replace", "--dry-run", "--json"}, 5,

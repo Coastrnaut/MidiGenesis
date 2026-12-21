@@ -373,6 +373,14 @@
     },
     {
       "coverage": "studio",
+      "id": "action:actionMarkHook",
+      "kind": "action",
+      "name": "Mark selection as hook",
+      "task": "song",
+      "value": "edit hook"
+    },
+    {
+      "coverage": "studio",
       "id": "action:actionMergeFromBranch",
       "kind": "action",
       "name": "Merge from branch",
@@ -450,6 +458,14 @@
       "name": "Editor window",
       "task": "navigate",
       "value": "visual, layout, theme or navigation action of the window; no musical state to script"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionPadBassGuard",
+      "kind": "action",
+      "name": "Pad and bass guard",
+      "task": "song",
+      "value": "studio setting; headless commands take their options per call"
     },
     {
       "coverage": "none",
@@ -546,6 +562,14 @@
       "name": "Register planner",
       "task": "arrange",
       "value": "proposes a whole-mix register layout for the plan; headless through the MCP tool mgl.registers or midigenesis mgl registers, then plan apply"
+    },
+    {
+      "coverage": "studio",
+      "id": "action:actionRemoveHookMark",
+      "kind": "action",
+      "name": "Remove hook mark",
+      "task": "song",
+      "value": "edit hook"
     },
     {
       "coverage": "none",

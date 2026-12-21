@@ -425,6 +425,7 @@
         "input_builders.cmake",
         "mg965_wording_note.cmake",
         "open_notes.cmake",
+        "pad_bass_guard_routes.cmake",
         "presets_search.cmake",
         "restyle.cmake",
         "shape_expression.cmake",

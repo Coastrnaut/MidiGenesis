@@ -43,6 +43,8 @@
 #   8273739c0a97df662195fcadf5a36523a91964f2a8912cb4a4748d1b3857d23c
 # Re-pinned for batch E, feat/g-originality-2. Earlier value of resources/ux/ia-catalogue.json:
 #   d6a791a05157d918ee71471356900c360447ab63720e6d86631a8e8f6071e548
+# Re-pinned for batch H, feat/g-open-points. Earlier value of resources/ux/ia-catalogue.json:
+#   0978296bb374de5e1e95abcc03bec40962858f8e09434e3d223c80acae2f5631
 # Then the sources the product configure generated (GEN) must embed exactly the working-copy bytes of each file, with the icons in file-name
 # order. Reads files only.
 cmake_minimum_required(VERSION 3.25)
@@ -69,7 +71,7 @@ set(want
     "resources/design/icons/stop.svg=b301da4651f8b0ed0d089343e2fc74ef9ff9d5ee17d3ad9cbbce224a3598f0eb"
     "resources/design/icons/task.svg=13e81e20dc747eb31378a55d35ee3432b9fe4eb0f4ac5730293b2e7dcb9a8b53"
     "resources/design/icons/uncertain.svg=2a8415d7621f8716ef0437d65b7100acdc2987e43f3b2b6fe0a2ff0690b5a98e"
-    "resources/ux/ia-catalogue.json=0978296bb374de5e1e95abcc03bec40962858f8e09434e3d223c80acae2f5631")
+    "resources/ux/ia-catalogue.json=a40cdf6e20b3f0931e3d3ae49323c1ab381309b151b8e8b5f81e7b16f0362db5")
 set(bad "")
 set(equal 0)
 foreach(pair IN LISTS want)

@@ -29,9 +29,10 @@ tests; tests written and compiled, not run.
   `one_note_riff`.
 - **Every repair is named:** `generate` prints `pad_bass_repair: section=... track=... bars=A-B engine=... reasons=...`;
   MCP returns `pad_bass_repairs` ([{bar, pitch, reason}]).
-- **What "never" does not cover yet** (AC-2 stays open until these routes have the guard, with the setting stored; a
-  later step together with the default question, not started now): the window's compose, engine tracks in MGL plans
-  (so MCP `generator.apply`), the AI song path, `song-from-source`, pipeline, regenerate and recipes.
+- **Every route has the guard** since [amendment 004](amendments/004-every-route.md) (2026-12-21): the window's compose, engine
+  tracks in MGL plans (so MCP `generator.apply`), the AI song path, `song-from-source`, pipeline, regenerate and recipes. Each can
+  switch it on, stores the setting with the song and names every repair. It stays off by default; whether it should be on is a
+  decision for the lead.
 - AC-1 (cancelled preview) belongs to the window lane; the lead gives it to a Windows agent.
 
 ## Clarifications
@@ -78,11 +79,13 @@ Autonomous run: each answer is the recommended reversible default (no blocking q
   skipping pedal and drone engines, and report each repaired section.
 - **FR-004**: With the flag off the route MUST be byte-identical.
 - **FR-005**: Deterministic; Qt-free core.
+- **FR-006**: Every route that makes notes MUST meet R-001 to R-005 of [amendment 004](amendments/004-every-route.md).
 
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: 0 findings after repair on the planted line and in the guarded song.
 - **SC-002**: 0 changes to non-degenerate lines.
+- **SC-003**: On each of the 7 routes an engine that writes a stuck line gives at least 1 finding with the guard off and 0 with it on.
 
 ## Assumptions
 

@@ -44,7 +44,7 @@ QString q(const std::string& s) { return QString::fromStdString(s); }
 const char* kSessionSeedPlan = "MGL 1\nCOMPOSITION \"Composer session\"\nTEMPO 120\nSECTION A 4 BARS\nTRACK P { ENGINE pad_voice_led; ROLE pad }\n";
 constexpr const char* kSessionAgentRole = "composer";
 
-std::optional<mgl::Project> compilePlan(const QString& text, QString* why) {
+std::optional<mgl::Project> compilePlan(const QString& text, QString* why, const gen::PadBassGuard& guard) {
     auto parsed = mgl::parseText(text.toStdString());
     if (!parsed.ok()) {
         *why = parsed.diagnostics.empty() ? QStringLiteral("the plan does not parse") : q(mgl::formatDiagnostic(parsed.diagnostics.front()));
@@ -52,7 +52,10 @@ std::optional<mgl::Project> compilePlan(const QString& text, QString* why) {
     }
     mgl::Project p;
     p.plan = *parsed.document;
-    auto c = mgl::compile(p.plan);
+    mgl::CompileOptions options;
+    options.guardPadBass = guard.on;  // MG-1544: stored with the score, so every plan of the session keeps it
+    options.oneNoteRiff = guard.oneNoteRiff;
+    auto c = mgl::compile(p.plan, options);
     if (!c.ok()) {
         *why = c.diagnostics.empty() ? QStringLiteral("the plan does not compile") : q(mgl::formatDiagnostic(c.diagnostics.front()));
         return std::nullopt;
@@ -176,7 +179,7 @@ bool ComposerSessionService::startFromBrief(const StartParams& p) {
         return false;
     }
     QString why;
-    auto seedProject = compilePlan(QString::fromUtf8(kSessionSeedPlan), &why);
+    auto seedProject = compilePlan(QString::fromUtf8(kSessionSeedPlan), &why, gen::PadBassGuard{doc_->padBassGuard().value_or(false), {}});
     if (!seedProject) {
         setStatus(tr("Cannot start: %1").arg(why));
         emit updated();
@@ -219,7 +222,7 @@ bool ComposerSessionService::startFromPlanText(const QString& text, const StartP
         return false;
     }
     QString why;
-    auto project = compilePlan(text, &why);
+    auto project = compilePlan(text, &why, gen::padBassGuardFor(&doc_->comp(), doc_->padBassGuard(), {}));
     if (!project) {
         setStatus(tr("Cannot start: %1").arg(why));
         emit updated();
@@ -953,7 +956,7 @@ bool ComposerSessionService::resumeRun(std::shared_ptr<ai::ModelProvider> provid
         if (!st.ok()) return refuse(tr("Not resumed: %1 (%2)").arg(q(st.error().message), q(st.error().code)));
     }
     QString why;
-    auto project = compilePlan(q(resume_->plan), &why);
+    auto project = compilePlan(q(resume_->plan), &why, gen::padBassGuardFor(&doc_->comp(), doc_->padBassGuard(), {}));
     if (!project) return refuse(tr("Not resumed: %1").arg(why));
     const ResumeRecord rec = *resume_;
     params_ = rec.params;

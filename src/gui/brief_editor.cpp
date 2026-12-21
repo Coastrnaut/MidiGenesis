@@ -526,6 +526,7 @@ bool ProofEPanel::write() {
             return false;
         }
         gen::ComposeReport report;
+        if (padBassGuard_) plan.value().request.guardPadBass = padBassGuard_().value_or(false);  // MG-1544
         auto song = gen::composeSong(plan.value().request, &report);
         if (!song.ok()) {
             setStatus(tr("Offline Write failed (%1): %2").arg(q(song.error().code), q(song.error().message)));
@@ -544,6 +545,7 @@ bool ProofEPanel::write() {
         if (plan.value().notes.empty()) lines << tr("Brief mismatches: none known.");
         for (const auto& n : plan.value().notes) lines << tr("Brief mismatch: %1").arg(q(n));
         for (const auto& f : shell::fallbackNoticeLines(report)) lines << q(f);  // MG-1696 AC-1: never a silent fallback
+        for (const auto& r : report.padBassRepairs) lines << q(gen::padBassRepairText(r));
         result_->setPlainText(lines.join('\n'));
         setStatus(tr("No AI connected, so Write used the local engines offline (announced; 0 calls). Apply keeps it, Discard drops it."));
         updateButtons();

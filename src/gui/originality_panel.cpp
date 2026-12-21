@@ -25,7 +25,7 @@ namespace mg::gui {
 
 namespace {
 
-constexpr int kOwnWork = 0;  // rows of the approval list
+// Rows of the approval list: 0 is the person's own work, 1 is approved for this use.
 constexpr int kApproved = 1;
 
 QString text(const Json& j) { return QString::fromStdString(j.asString()); }
@@ -124,7 +124,7 @@ OriginalityPanel::OriginalityPanel(StudioDocument* doc, QWidget* parent) : QWidg
     approval_ = new QComboBox(this);
     approval_->setObjectName("originalityApproval");
     approval_->setAccessibleName(tr("Approval of the reference"));
-    approval_->addItems({tr("My own work"), tr("Approved for this use")});  // kOwnWork, kApproved
+    approval_->addItems({tr("My own work"), tr("Approved for this use")});  // row kApproved is the second one
 
     add_ = new QPushButton(tr("Add reference file..."), this);
     add_->setObjectName("originalityAdd");

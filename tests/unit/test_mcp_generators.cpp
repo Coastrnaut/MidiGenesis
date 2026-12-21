@@ -98,6 +98,7 @@ private slots:
     void deterministicWithProvenance();
     void parameterAndContextValidation();
     void convenienceTools();
+    void applyGuardsPadBass();
     void applyCreatesCandidate();
     void applyRefusals();
     void boundedResults();
@@ -522,6 +523,36 @@ void TestMcpGenerators::applyCreatesCandidate() {
                                                   {"strategy", Json("bass_octave")}, {"seed", Json(12)}, {"section", Json("A")}}));
     QVERIFY2(!chained.isError, chained.text.c_str());
     QCOMPARE(s->candidates.size(), std::size_t{2});
+}
+
+// MG-1544 amendment 004: generator.apply with guard_pad_bass repairs the stuck line, names the repair and stores the
+// setting with the candidate; without it the candidate holds the line as the engine wrote it.
+void TestMcpGenerators::applyGuardsPadBass() {
+    static const char* kOneChord = "MGL 1\nTEMPO 120\nMETER 4/4\nKEY D_MINOR\nSECTION A 8 BARS\nHARMONY { Dm }\n"
+                                   "TRACK BASS { ENGINE bass_root_fifth; ROLE bass; FOLLOW HARMONY }\n";
+    mgtest::McpWorkspaceFixture f({{"a.mgl", kOneChord}});
+    const auto o = f.open("a.mgl");
+    auto* s = f.ws()->session(o.session);
+    const auto apply = [&](const char* key, const Json& value) {
+        Json a = args({{"session_id", Json(o.session)}, {"project_id", Json(o.project)}, {"base_revision", Json(o.revision)},
+                       {"track", Json("BASS")}, {"strategy", Json("clave_son")}, {"seed", Json(5)}, {"from_bar", Json(1)}, {"to_bar", Json(8)}});
+        if (key) a[key] = value;
+        return f.call("generator.apply", a);
+    };
+    const auto found = [&](const auto& r) {
+        const Composition& c = s->candidates.at(r.structured["candidate_id"].asString()).project.score;
+        return gen::padBassFindings(c.tracks[0].notes, c.timeMap, 0, 8).size();
+    };
+    const auto off = apply(nullptr, Json());
+    QVERIFY2(!off.isError, off.text.c_str());
+    QVERIFY(found(off) > 0);
+    QVERIFY(!off.structured.contains("pad_bass_repairs"));
+    const auto on = apply("guard_pad_bass", Json(true));
+    QVERIFY2(!on.isError, on.text.c_str());
+    QCOMPARE(found(on), std::size_t{0});
+    QVERIFY(on.structured["pad_bass_repairs"].size() > 0);
+    QVERIFY(gen::padBassGuardOf(s->candidates.at(on.structured["candidate_id"].asString()).project.score).on);
+    QVERIFY(apply("one_note_riff", Json(true)).isError);  // needs the guard
 }
 
 void TestMcpGenerators::applyRefusals() {

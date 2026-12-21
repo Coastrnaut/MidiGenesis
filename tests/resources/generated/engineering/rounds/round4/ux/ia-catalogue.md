@@ -183,7 +183,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | View > Go submenu (`menu:View/Go`) | Go back and forward through the views of the piano roll. | composer, producer | sometimes | navigate | no | Menu bar | In Header: menu bar | - | Alt+V, G | MG-596 | Return to a place you looked at before, or go forward again. |
 | Transport > Count-in submenu (`menu:Transport/Count-in`) | Count-in before recording: off, 1 bar or 2 bars, with drums optional. | composer, producer | rare | edit | no | Transport > Count-in | In Header: transport | - | Alt+N, C | MG-596 | Hear a click for one or two bars before the recording starts. |
 
-## Menu commands (75)
+## Menu commands (78)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -215,6 +215,9 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Candidate decisions (`action:actionCandidateDecisions`) | List decisions taken on candidates. | composer, reviewer | rare | review | no | Edit > Candidate decisions... | In Review: compare | - | Alt+E, D | MG-600 | Decisions you took on candidates, with reasons. |
 | Search history (`action:actionSearchHistory`) | Search versions and decisions. | composer, reviewer | rare | review | no | Edit > Search history... | In Review: history | - | Ctrl+Alt+H | MG-600 | Search the song history by words, role or date. |
 | Tuning (`action:actionSongTuning`) | Choose how low the bass and the guitars of the song may play. | composer, producer | rare | song | no | Edit > Tuning... | In Header: song menu | - | Alt+E, G | MG-596 | Standard or a low tuning for bass and guitars; set from the lowest notes when a song is opened. One undo step, no note changes. |
+| Mark selection as hook (`action:actionMarkHook`) | Say which bars are the hook of the song. | composer, producer | rare | song | no | Edit > Mark selection as hook | In Header: song menu | - | Alt+E, K | MG-596 | The selected bars of the selected track become the hook; the recurrence report measures it. One undo step, no note changes. |
+| Remove hook mark (`action:actionRemoveHookMark`) | Forget which bars are the hook of the song. | composer, producer | rare | song | no | Edit > Remove hook mark | In Header: song menu | - | Alt+E, E | MG-596 | The song has no marked hook again. One undo step, no note changes. |
+| Pad and bass guard (`action:actionPadBassGuard`) | Let new music repair pad and bass lines that hold one pitch too long. | composer, producer | rare | song | no | Generate > Pad and bass guard | In Header: song menu | - | Alt+G, P | MG-596 | Off by default. When on, a song made or changed here keeps the setting and each repaired line is named in a notice. |
 | Compose (all options) (`action:actionCompose`) | Composition wizard with every setting, including planning with a configured model. | composer, producer | sometimes | create | no | Generate > Compose... | In Create: more options | - | Ctrl+G | MG-592 | Compose with every setting: genre, key, tempo, instruments, seed, and planning with a model you set up. |
 | Regenerate selection (`action:actionRegenerate`) | Regenerate the selected bars or track. | composer, producer | sometimes | edit | no | Generate > Regenerate selection | In Edit: selection actions | - | Ctrl+R | MG-594 | Make new music for the selected bars. Locked notes stay. |
 | Make variations (`action:actionMakeVariations`) | Generate variations of the song. | composer, reviewer | sometimes | review | no | Generate > Make variations | In Review: alternatives | - | Alt+G, V | MG-600 | Make alternative versions of the song to compare. |
