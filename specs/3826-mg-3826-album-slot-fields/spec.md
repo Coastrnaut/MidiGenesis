@@ -10,6 +10,16 @@
 is checked on the song and reported as pass, fail or not measured; an album without these fields is stored and read back byte for
 byte."
 
+## Clarifications
+
+### Session 2026-12-21 (autonomous, reversible defaults)
+
+- Q: Does "length" mean bars or minutes? → A: Bars. A planned time in minutes would change with the tempo, which the slot states already.
+- Q: May a length be a little off? → A: No. The musician states a whole number of bars and reads the found number when it differs.
+- Q: Must the section names match the form template too? → A: No, the types and their order only; names and bar counts are the song's own.
+- Q: Which transform results when a song states a motif in several forms? → A: The stated form must be among them; the report lists all.
+- Q: Where is the report shown? → A: In the album check of the studio commands. The older `midigenesis_ws album check` stays as it is.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Say what a slot needs and see whether the song does it (Priority: P1)
