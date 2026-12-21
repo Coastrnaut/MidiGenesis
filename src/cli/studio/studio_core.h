@@ -261,6 +261,7 @@ void addSongMeasureCommands(Registry& r);  // MG-1647..1649: melody expectancy, 
 void addSongReportCommands(Registry& r);  // MG-3039, MG-2992, MG-3048: song completeness|sections|lineage (studio_song_reports.cpp)
 void addAlbumRecordCommand(Registry& r);  // MG-3038: album record (studio_album_record.cpp)
 void addAlbumStageCommand(Registry& r);   // MG-3823: album stage (studio_album_stage.cpp)
+void addAlbumBibleCommands(Registry& r);  // MG-3825: album bible, album opinion (studio_album_bible.cpp)
 void addTheoryFixturesCommands(Registry& r);  // MG-924..926: theory fixtures ... (studio_theory_fixtures.cpp)
 void addScriptCommands(Registry& r);    // MG-697: run, replay (studio_script.cpp)
 void addSongCommands(Registry& r);      // MG-696: song create, song status (studio_song.cpp)

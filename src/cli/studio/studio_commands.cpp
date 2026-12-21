@@ -245,6 +245,7 @@ void addBuiltinCommands(Registry& r) {
     addSongReportCommands(r);   // MG-3039, MG-2992, MG-3048
     addAlbumRecordCommand(r);   // MG-3038
     addAlbumStageCommand(r);    // MG-3823
+    addAlbumBibleCommands(r);   // MG-3825
     addTheoryFixturesCommands(r);  // MG-924..926
     addScriptCommands(r);    // MG-697
     addSongCommands(r);      // MG-696
