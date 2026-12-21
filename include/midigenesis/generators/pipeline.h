@@ -21,6 +21,7 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/generators/math.h"
+#include "midigenesis/generators/song.h"
 
 namespace mg::gen {
 
@@ -82,6 +83,10 @@ struct Pipeline {
     int bars = 8;      // 1..64
     std::vector<PipelineStage> stages;
     std::vector<PipelineOutput> outputs;
+    // MG-1544 pad and bass guard ("guardPadBass": bool, "oneNoteRiff": [role, ...] in the document): applyPipeline runs it
+    // on the notes a Pad or Bass output writes. Unset: the setting stored with the song; a value is stored with it.
+    std::optional<bool> guardPadBass;
+    std::vector<TrackRole> oneNoteRiff;
 };
 
 struct PipelineLayer {
@@ -129,6 +134,7 @@ struct ApplyOutputReport {
 };
 struct ApplyReport {
     std::vector<ApplyOutputReport> outputs;
+    std::vector<PadBassRepair> padBassRepairs;  // MG-1544: only with the guard
 };
 
 // Errors (all "pipeline.*", messages name the stage): bad_json, bad_schema, bad_version, empty, too_many_stages,

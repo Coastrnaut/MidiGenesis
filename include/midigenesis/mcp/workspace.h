@@ -68,6 +68,7 @@ struct Candidate {
     // transaction JSON, or the compile seed, or the compact refinement request).
     std::string origin = "transaction";
     std::string replay;
+    std::vector<gen::PadBassRepair> padBassRepairs;  // MG-1544: what the song's pad and bass guard repaired
     std::vector<mgl::Diagnostic> notes;  // MG-3551: what the transaction's receipt said although it went well
     // MG-3590: the MG-3578 record of this candidate (whole-song scope; base token = the base revision; tool = the origin;
     // no prompts, transcripts or credentials). Candidate tools return it; nothing here applies a candidate to a song.

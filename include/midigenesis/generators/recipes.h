@@ -105,6 +105,8 @@ struct RecipeComposeOptions {
     std::uint64_t seed = 1;
     std::optional<double> tempo;  // inside [tempoMin, tempoMax], else recipe.tempo_range
     std::string title;            // empty = the recipe name
+    bool guardPadBass = false;    // MG-1544: ComposeRequest::guardPadBass; the manifest names it and every repair when on
+    std::vector<TrackRole> oneNoteRiff;
 };
 struct RecipeComposeResult {
     Composition composition;

@@ -90,7 +90,8 @@ Result<CommitResult> compilePlan(DocumentBridge& bridge, const CompileRequest& r
         if (auto st = validatePlanOrigin(*origin); !st.ok()) return R::fail("ws.plan.audit", st.error().message);
     }
     const Composition& current = bridge.score();
-    auto loaded = orch::wb::loadPlan(req.source, req.seed, &current);  // existing compiler; locks kept or refused
+    auto loaded = orch::wb::loadPlan(req.source, req.seed, &current, req.guardPadBass);  // existing compiler; locks kept or refused
+    if (req.padBassRepairs) *req.padBassRepairs = loaded.padBassRepairs;
     if (!loaded.ok()) {
         std::string msg = "the plan was not compiled";
         for (const auto& d : loaded.diagnostics)

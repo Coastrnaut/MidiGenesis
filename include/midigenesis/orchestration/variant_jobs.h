@@ -200,6 +200,7 @@ struct NativeVariantOptions {
     std::optional<int> registerLow, registerHigh;
     bool listen = false;     // MG-3560: RegenSpec::listen
     bool songMotif = false;  // MG-3560: RegenSpec::songMotif
+    std::optional<bool> guardPadBass;  // MG-1544: RegenSpec::guardPadBass (unset = the song's setting)
 };
 VariantGenerator nativeVariantGenerator(const NativeVariantOptions& options);
 

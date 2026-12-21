@@ -158,6 +158,16 @@ mg_apply_flags(mg2589_theme_recurrence_split_check)
 add_test(NAME backlog.r8_316.ac01 COMMAND mg_core_tests mg2589_theme_recurrence_split_check)
 set_tests_properties(backlog.r8_316.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2589_theme_recurrence_split_check: OK" TIMEOUT 300)
 
+# MG-3831 (backlog.r8_316.ac02 to ac06): theme and hook recurrence read from the notes, the hook marked by hand and the
+# outcome for an untagged import (Qt-free). One case per acceptance point.
+mg_test_program(mg_core_tests hook_recurrence_check core_standalone/hook_recurrence_check.cpp)
+target_link_libraries(hook_recurrence_check PRIVATE mg_core)
+mg_apply_flags(hook_recurrence_check)
+foreach(_mg_case IN ITEMS ac02 ac03 ac04 ac05 ac06)
+    add_test(NAME backlog.r8_316.${_mg_case} COMMAND mg_core_tests hook_recurrence_check ${_mg_case})
+    set_tests_properties(backlog.r8_316.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "hook_recurrence_check ${_mg_case}: OK" TIMEOUT 300)
+endforeach()
+
 # MG-483 (extended by MG-484): Qt-free provider profile and role routing check (every preset incl. core-only).
 mg_test_program(mg_core_tests provider_routing_check core_standalone/provider_routing_check.cpp)
 target_link_libraries(provider_routing_check PRIVATE mg_core)

@@ -1613,6 +1613,25 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
     set_tests_properties(backlog.r8_362.ac01 PROPERTIES TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-3832 (extends MG-670) backlog.r8_362.ac02 to ac08: the separate answers, the trace, the labels, the seed scope, the
+# lineage, the seed distribution and a planted other build. ac06 needs real archives, the others run the command core.
+mg_test_program(mg_core_tests reproduce_identities_check core_standalone/reproduce_identities_check.cpp)
+target_link_libraries(reproduce_identities_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(reproduce_identities_check)
+foreach(_mg_case IN ITEMS ac02 ac03 ac04 ac05 ac07 ac08)
+    add_test(NAME backlog.r8_362.${_mg_case} COMMAND mg_core_tests reproduce_identities_check ${_mg_case})
+    set_tests_properties(backlog.r8_362.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "reproduce_identities_check ${_mg_case}: OK" TIMEOUT 300)
+endforeach()
+if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
+    mg_test_program(mg_qt_tests mg3832_lineage cli/studio/reproduce/test_mg3832_lineage.cpp)
+    target_link_libraries(mg3832_lineage PRIVATE mg_core mg_ws_cli Qt6::Test Qt6::Core Qt6::Sql)
+    target_compile_definitions(mg3832_lineage PRIVATE MG_R6_SONGS_DIR="${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs")
+    set_target_properties(mg3832_lineage PROPERTIES AUTOMOC ON)
+    mg_apply_flags(mg3832_lineage)
+    add_test(NAME backlog.r8_362.ac06 COMMAND mg_qt_tests mg3832_lineage)
+    set_tests_properties(backlog.r8_362.ac06 PROPERTIES TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-2279: the motif answer report and `studio edit apply` name transposed notes that leave the key.
 if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
     mg_test_program(mg_qt_tests mg2279_left_key cli/studio/edit/test_mg2279_left_key.cpp)
@@ -2049,6 +2068,13 @@ if(TARGET midigenesis_studio_core)
         COMMAND ${CMAKE_COMMAND} "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_melody_motifs_shared"
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio_melody_motifs_shared.cmake")
     set_tests_properties(cli.studio_melody_motifs_shared PROPERTIES TIMEOUT 300)  # judged by its exit code (FATAL_ERROR on any failure)
+endif()
+# MG-3831: `studio melody recurrence` and `studio edit hook` (themes and the hook read from the notes, the mark, refusals).
+if(TARGET midigenesis_studio_core)
+    add_test(NAME cli.studio_hook_recurrence
+        COMMAND ${CMAKE_COMMAND} "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_hook_recurrence"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio_hook_recurrence.cmake")
+    set_tests_properties(cli.studio_hook_recurrence PROPERTIES TIMEOUT 300)  # judged by its exit code (FATAL_ERROR on any failure)
 endif()
 # MG-3743: the 57 presets that existed before industrial_metal and metal generate byte-identical seed-1 MIDI.
 add_test(NAME cli.presets_unchanged_mg3743
