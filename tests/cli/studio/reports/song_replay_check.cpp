@@ -167,7 +167,7 @@ void toolchain() {
 
 fs::path exportBundle(Song& song, const std::string& folder) {
     const fs::path dir = freshFolder(fs::path(folder));
-    const Answer r = song.studio({"export", "--mode", "package", "--no-wav", "--out", dir.string()});
+    const Answer r = song.studio({"export", "--format", "package", "--out", dir.generic_string()});
     EXPECT(r.code == 0, "the export: " + r.text());
     for (const auto& e : fs::recursive_directory_iterator(dir))
         if (e.path().filename() == "generation_settings.json") return e.path().parent_path();
@@ -314,7 +314,7 @@ void audit() {
     if (!row.ok()) return;
     auto found = ws::auditBuilds(*song.store->read().value());
     EXPECT(found.ok() && found->damaged == 0 && found->byRow.size() == 1 && found->byRow.at(row.value()) == thisToolchain(), "the row names its build");
-    EXPECT(log.verifyChain().ok(), "the hash chain is as before");
+    EXPECT(ws::verifyAuditChain(log.entries(10).value()).status == "intact", "the hash chain is as before");
     const auto info = song.store->read().value()->workspace().value();
     auto tx = song.store->write();
     Json p = Json::object();
