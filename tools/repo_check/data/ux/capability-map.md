@@ -197,6 +197,8 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `midiRefresh` | control | MIDI devices dialog | Global | Both | Transport menu > MIDI devices > Refresh list | 2 | MG-521 re-lists devices |
 | `midiInputStatus` | control | MIDI devices dialog | Global | Both | Transport menu > MIDI devices (status line) | 1 | MG-521: off, connected, disconnected or failed with the reason |
 | `midiInputActivity` | control | MIDI devices dialog | Global | Both | Transport menu > MIDI devices (activity line) | 1 | MG-521: last received message and count; never recorded |
+| `midiCheckLoopback` | control | MIDI devices dialog | Global | Both | Transport menu > MIDI devices > Check loopback | 2 | MG-2554: sends test notes to the chosen output and counts what comes back on the chosen input; runs only on this click |
+| `midiLoopbackReport` | control | MIDI devices dialog | Global | Both | Transport menu > MIDI devices (loopback report line) | 2 | MG-2554: notes sent, returned and lost, or the reason the check could not run |
 | `actionThemeDark` | action | View > Dark theme | Global | Both | View menu > Theme > Dark; Settings > Appearance | 2 |  |
 | `actionThemeHighContrast` | action | View > High contrast | Global | Both | View menu > Theme > High contrast; Settings > Appearance | 2 |  |
 | `actionThemeSystem` | action | View > Follow system theme | Global | Both | View menu > Follow system theme | 1 | MG-403 default; follows Windows dark and high contrast |
@@ -620,6 +622,10 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `agentFindingsCaveats` | control | Studio 2.0 shell, Roles dock (agent findings panel, MG-472) | Compose | Both | View > Roles > Findings | 2 | MG-472 metric caveats or the stated-finding label of the current finding |
 | `agentFindingsText` | control | Studio 2.0 shell, Roles dock (agent findings panel, MG-472) | Compose | Both | View > Roles > Findings | 2 | MG-472 all findings as text |
 | `agentFindingsStatus` | control | Studio 2.0 shell, Roles dock (agent findings panel, MG-472) | Compose | Both | View > Roles > Findings | 2 | MG-472 status |
+| `findingAuditionPanel` | control | Not yet placed (finding audition panel, MG-3779) | Compose | Both | Roles dock > Findings once the studio shell hosts it | 2 | MG-3779 Finding audition panel; not docked yet |
+| `findingAuditionList` | control | Not yet placed (finding audition panel, MG-3779) | Compose | Both | Roles dock > Findings once the studio shell hosts it | 2 | MG-3779 the located findings of the song; not docked yet |
+| `findingAuditionButton` | control | Not yet placed (finding audition panel, MG-3779) | Compose | Both | Roles dock > Findings once the studio shell hosts it | 2 | MG-3779 loads the song before and after the repair into the A/B audition; never changes the song; not docked yet |
+| `findingAuditionResult` | control | Not yet placed (finding audition panel, MG-3779) | Compose | Both | Roles dock > Findings once the studio shell hosts it | 2 | MG-3779 what is loaded, or why the repair was refused; not docked yet |
 | `agentHandoffPanel` | control | Studio 2.0 shell, Roles dock (agent handoff panel, MG-473) | Compose | Both | View > Roles > Hand-offs | 2 | MG-473 Agent hand-off panel (read only) |
 | `agentHandoffTable` | control | Studio 2.0 shell, Roles dock (agent handoff panel, MG-473) | Compose | Both | View > Roles > Hand-offs | 2 | MG-473 tasks with input version, outputs and stale words |
 | `agentHandoffDetail` | control | Studio 2.0 shell, Roles dock (agent handoff panel, MG-473) | Compose | Both | View > Roles > Hand-offs | 2 | MG-473 selected task: inputs, hand-offs, outputs, edges and traces |
