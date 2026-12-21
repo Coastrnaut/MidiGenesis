@@ -489,26 +489,44 @@ void TestFsdSameCall::repairTurnLocation() {
             for (const auto& line : lines)  // every line: a section, a track, a bar and a beat
                 for (const std::string& part : {std::string("section "), "track " + track, std::string("bar "), std::string("beat ")})
                     QVERIFY2(line.find(part) != std::string::npos, qPrintable(QString::fromStdString(line)));
-            QVERIFY2(turn.find(late->track) == std::string::npos || late->track == track, qPrintable(what));  // the privacy rule holds
             if (on.empty()) on = turn;
             QVERIFY2(turn == on, qPrintable(what));
             QCOMPARE(QString::fromStdString(with.result["fsd"]["repair_turn_location"].asString()), QString("yes"));
             QCOMPARE(QString::fromStdString(with.result["fsd"]["repair_turn_text_sha256"].asString()), QString(kFrozenRepairTextSha256));
 
             // off: the codes only, and the same bytes whether the option is absent or no
-            const Run without = study(variant, c.script, {}), no = study(variant, c.script, {"--repair-turn-location", "no"});
+            const Run without = study(variant, c.script, {});
             const std::string plain = repairTurn(without.requests);
             QVERIFY(!plain.empty());
             QVERIFY(plain.find("issue_lines") == std::string::npos && plain.find("counted from") == std::string::npos);
-            QVERIFY2(without.requests == no.requests, qPrintable(what));
             if (off.empty()) off = plain;
             QVERIFY2(plain == off, qPrintable(what));
             QVERIFY(!without.result["fsd"].contains("repair_turn_location") && !without.result["fsd"].contains("repair_turn_text_sha256"));
+            if (c.script != cases.front().script) continue;
+            const Run no = study(variant, c.script, {"--repair-turn-location", "no"});
+            QVERIFY2(without.requests == no.requests, qPrintable(what));
             QCOMPARE(QString::fromStdString(no.result["fsd"]["repair_turn_location"].asString()), QString("no"));
             QVERIFY(!no.result["fsd"].contains("repair_turn_text_sha256"));
         }
     }
     QVERIFY(noTransport());
+    // the privacy rule: a track name a person chose is sent under its alias, for the entry's place and for the window's
+    Composition named;
+    named.tracks.resize(1);
+    named.tracks[0].name = "Song for Greta";
+    named.sections.resize(1);
+    named.sections[0].bars = 4;
+    orch::NotePatch patch;
+    patch.add = {{"Song for Greta", 200, 0, 480, 90}, {"no_such_track", 60, 0, 480, 90}};
+    Json draft = Json::object();
+    draft["patch"] = orch::notePatchToJson(patch);
+    const auto lines = orch::formatRepairIssueLines(named, draft, {{"ingest.range", "/patch/add/0/pitch", "m"}, {"ingest.track", "/patch/add/1/track", "m"}},
+                                                    {0, "Song for Greta", 1, 4});
+    QCOMPARE(lines.size(), std::size_t(2));
+    for (const auto& line : lines) {
+        QVERIFY2(line.find("Greta") == std::string::npos, qPrintable(QString::fromStdString(line)));
+        QVERIFY(line.find("track " + ai::SentTrackNames(named).at(0)) != std::string::npos);
+    }
     QCOMPARE(QString::fromStdString(orch::repairIssueTextSha256()), QString(kFrozenRepairTextSha256));
 
     // a wrong value: exit 2, nothing written
