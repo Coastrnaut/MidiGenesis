@@ -174,7 +174,8 @@ void TestRecoveryApprovedTake::questionNamesTakeAndNotes() {
         QTimer timer;
         connect(&timer, &QTimer::timeout, this, [&] {
             auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
-            if (!box || box->windowTitle() != "Recover song") return;
+            // macOS: QMessageBox ignores its window title (Apple guidelines), so the box is found by its text.
+            if (!box || box->text() != "The last session of this song did not close normally.") return;
             ++asked;
             text = box->informativeText();
             details = box->detailedText();
