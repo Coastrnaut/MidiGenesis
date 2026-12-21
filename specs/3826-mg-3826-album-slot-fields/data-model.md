@@ -1,6 +1,6 @@
 # Data model: album slot fields
 
-Optional fields of an entry in `tracks` of `mg.album/1`. Each is written only when stated, after `slot` rules of the album:
+Optional fields of an entry in `tracks` of `mg.album/1`. Each is written only when stated:
 
 | JSON field | Type | Rule |
 |---|---|---|

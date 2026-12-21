@@ -84,7 +84,7 @@ An album that states none of these fields is stored, read and checked exactly as
 |---|---|---|
 | `brightness` | `dark`, `middle`, `bright` | the mean pitch of all pitched notes, each weighted by its length, is below 52 (dark), from 52 to below 62 (middle), or 62 and above (bright) |
 | `metre` | a metre such as `7/8` | the song starts in it and never leaves it |
-| `form_template` | the name of one of the program's form templates | the types of the song's sections are those of the template, in order |
+| `form_template` | the main name of one of the program's form templates; its other names are refused, so that one album has one spelling | the types of the song's sections are those of the template, in order |
 | `bars` | 1 to 2048 | the song has exactly this many bars |
 | `motif` | the name of a motif of the album | the motif is found in a pitched part of the song |
 | `transform` | `prime`, `transposition`, `inversion`, `retrograde`, `retrograde_inversion`, `scaled`; only together with `motif` | the motif is found in this form |
