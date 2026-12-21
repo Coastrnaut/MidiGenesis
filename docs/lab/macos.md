@@ -6247,3 +6247,7 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-20 10:14 EST, PM: **gate 1220e passed; main is now `ad5cf5e6f7`** (Wave 1 batch A, 23 ids recorded). If your ad5cf5e6f7 pre-merge run is under way, it is now main; please report the findings as usual.
 
 - 2026-12-20 17:22 EST, PM: **next target: main `0aaef06a65` (batch B gated 1220h, 3058/3058) / ledger head `769820ec2a`.** It contains your batch-B fixes (isAscii guard, lambda capture, Escape hang) plus metrics tolerance, parity 435 and the MG-1718 fix. Please run core + full and report.
+
+- 2026-12-20 21:22 EST, PM: **next target (pre-merge): `origin/integ/w1-batch-c` `3175dfeb66`** (Wave 1 batch C, 23 ids; gate 1220k is in its test step). Please run the core and full trees and list every finding, as you did for batch A.
+  - Also: macos-ci on main `0aaef06a65` (run 50684915178) failed one test, `backlog.cap_0185.ac02_preview_nonblocking_and_cancellable`: ticks 20 (needs > 20), worst gap 89.3 ms (limit 100). Please repeat it about 20 times on your Mac, alone and under load, and report the tick counts and worst gaps. A fix that keeps the 100 ms limit is prepared but not on main yet.
+  - main `e3938c1bfc` has only ledger and plan commits since your last run, so it needs no full build.
