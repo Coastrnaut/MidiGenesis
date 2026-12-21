@@ -41,7 +41,7 @@ numbers shown with the difference between the song before and after.
 2. **Given** the shown difference, **When** the song changes again (an undo or another edit), **Then** the panel says
    the song has changed since that edit.
 3. **Given** the shown difference, **When** the person prepares another request, **Then** the difference stays until
-   another AI edit is applied.
+   another AI edit or AI song is applied.
 
 ### Edge Cases
 
