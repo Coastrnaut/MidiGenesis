@@ -22,8 +22,8 @@
 
 ## Phase 4: Polish
 
-- [ ] T006 Build and run the quickstart regex of specs/3815-mg-3815-history-action-names/quickstart.md
-- [ ] T007 Fail check: without the keys of T003 the test fails; record it in specs/3815-mg-3815-history-action-names/quickstart.md
+- [X] T006 Build and run the quickstart regex of specs/3815-mg-3815-history-action-names/quickstart.md
+- [X] T007 Fail check: without the keys of T003 the test fails; record it in specs/3815-mg-3815-history-action-names/quickstart.md
 - [ ] T008 Run the ux checks of `mg_repo_check` and `^governance\.(interface_index|r6_test_honesty)$`; regenerate the tests/resources/generated files they name
 
 ## Dependencies

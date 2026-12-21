@@ -26,7 +26,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T007 Audit row for `cli.archive_deep_path` in tests/test-audit.tsv; run `archive` and `^(governance|docs)\.` tests (run deferred to the final test run: audit row not written (it needs the ctest listing) and checks not run)
+- [X] T007 Audit row for `cli.archive_deep_path` in tests/test-audit.tsv; run `archive` and `^(governance|docs)\.` tests (AUDIT-02507; run 2026-12-21: the archive tests, governance.r6_studio_cli_reference and the catalogue checks named in T016 pass; the full governance and docs suites run in CI, owner decision 96)
 
 ## Phase 6: Review fix - a refused or failed --overwrite keeps the old archive (FR-007)
 
@@ -41,7 +41,7 @@
 - [X] T013 Include the system's reason in the failed-replace message (src/workspace/archive.cpp)
 - [X] T014 Failed replace through exportArchive: tests/core/r6_archive/archive_replace_check.cpp, test `core.archive_replace_existing` (a forced replace fault, a folder flush fault, and on Windows an archive held open) (written, not run)
 - [X] T015 Name the too-long path in the help text of exit 7 (exitTable) and in docs/cli/README.md; use `ws::kArchivePathTooLong` in exitCodeFor
-- [ ] T016 Regenerate docs/lab/reference/cli/command-catalog.md and the evidence-release cli.md (needs a test program; run deferred to the final test run, reported to the lead)
+- [X] T016 Regenerate docs/lab/reference/cli/command-catalog.md and the evidence-release cli.md (now tests/resources/generated/reference/cli/command-catalog.md; it already names the too-long path in exit 7; evidence-release/cli.md is a held record and is not rewritten)
 - [X] T017 Audit rows and runs of `core.archive_manifest_not_saved` and `core.archive_replace_existing` (run 2026-12-21: pass)
 
 ## Phase 8: Review follow-ups 2 (FR-011..FR-014)

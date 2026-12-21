@@ -27,8 +27,8 @@
 
 ## Phase 5: Polish
 
-- [ ] T008 Build and run the quickstart regex of specs/3816-mg-3816-recovery-last-approved-take/quickstart.md
-- [ ] T009 Fail check: with the text left out of the question the test fails; record it in specs/3816-mg-3816-recovery-last-approved-take/quickstart.md
+- [X] T008 Build and run the quickstart regex of specs/3816-mg-3816-recovery-last-approved-take/quickstart.md
+- [X] T009 Fail check: with the text left out of the question the test fails; record it in specs/3816-mg-3816-recovery-last-approved-take/quickstart.md
 - [ ] T010 Run the ux checks of `mg_repo_check` and `^governance\.(interface_index|r6_test_honesty)$`; regenerate the tests/resources/generated files they name
 
 ## Dependencies
