@@ -1595,6 +1595,25 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
     set_tests_properties(backlog.r8_362.ac01 PROPERTIES TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-3832 (extends MG-670) backlog.r8_362.ac02 to ac08: the separate answers, the trace, the labels, the seed scope, the
+# lineage, the seed distribution and a planted other build. ac06 needs real archives, the others run the command core.
+mg_test_program(mg_core_tests reproduce_identities_check core_standalone/reproduce_identities_check.cpp)
+target_link_libraries(reproduce_identities_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(reproduce_identities_check)
+foreach(_mg_case IN ITEMS ac02 ac03 ac04 ac05 ac07 ac08)
+    add_test(NAME backlog.r8_362.${_mg_case} COMMAND mg_core_tests reproduce_identities_check ${_mg_case})
+    set_tests_properties(backlog.r8_362.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "reproduce_identities_check ${_mg_case}: OK" TIMEOUT 300)
+endforeach()
+if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
+    mg_test_program(mg_qt_tests mg3832_lineage cli/studio/reproduce/test_mg3832_lineage.cpp)
+    target_link_libraries(mg3832_lineage PRIVATE mg_core mg_ws_cli Qt6::Test Qt6::Core Qt6::Sql)
+    target_compile_definitions(mg3832_lineage PRIVATE MG_R6_SONGS_DIR="${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs")
+    set_target_properties(mg3832_lineage PROPERTIES AUTOMOC ON)
+    mg_apply_flags(mg3832_lineage)
+    add_test(NAME backlog.r8_362.ac06 COMMAND mg_qt_tests mg3832_lineage)
+    set_tests_properties(backlog.r8_362.ac06 PROPERTIES TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # Research bug audit RP-178 F6-01/F6-02: every legacy command has an option table; a value option without a value and
 # an unknown or misspelled option exit 2 naming the option (with a near-match hint) and write nothing.
 # One program for cli.option_needs_value, cli.unknown_option and workspace.cli_option_{needs_value,unknown}
