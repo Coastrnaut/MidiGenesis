@@ -1,0 +1,8 @@
+-- build_token: all 5 tokens are taken; waiting (0 s so far)
+-- build_token: token 2/5 taken
+[1/4] Building CXX object tests\CMakeFiles\r6_archive_sqlite_check.dir\Release\core\r6_archive\r6_archive_sqlite_check.cpp.obj
+[2/4] Building CXX object tests\CMakeFiles\archive_replace_check.dir\Release\core\r6_archive\archive_replace_check.cpp.obj
+[3/4] Building CXX object tests\CMakeFiles\archive_check_check.dir\Release\core\r6_archive\archive_check_check.cpp.obj
+[4/4] Linking CXX executable Release\mg_qt_tests.exe
+-- build_token: token 2/5 released (exit 0)
+BUILD_RC=0

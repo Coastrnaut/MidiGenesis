@@ -289,6 +289,7 @@ bool findingHolds(const Composition& song, const std::vector<Note>& passage, con
     };
     const Tick sixteenth = song.timeMap.ppq() / 4;
     if (f.type == "varied") {
+        if (shape(0, m.size(), f.startTick)) return false;  // an unchanged copy is exact or transposed
         // A grace note may open the place, so the passage begins at one of the first two onsets.
         for (const Note& first : t->notes)
             if (first.start >= f.startTick && first.start <= f.startTick + sixteenth && first.pitch == m[0].pitch + f.semitones &&

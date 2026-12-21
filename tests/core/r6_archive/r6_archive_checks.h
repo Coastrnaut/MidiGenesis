@@ -256,7 +256,7 @@ inline mg::Composition scoreB() {
     return c;
 }
 
-inline bool commitScore(WorkspaceService& svc, const std::string& branch, mg::Composition c) {
+inline bool commitScore(WorkspaceService& svc, const std::string& branch, mg::Composition c, ChangeKind kind = ChangeKind::ManualEdit) {
     auto head = svc.snapshot(branch);
     if (!head.ok()) return false;
     ChangeRequest r;
@@ -268,6 +268,7 @@ inline bool commitScore(WorkspaceService& svc, const std::string& branch, mg::Co
         return false;
     }
     r.proposed = env.value();
+    r.kind = kind;
     r.reason = "MG-676 fixture";
     auto done = svc.commit(r, Actor::user());
     if (!done.ok()) std::fprintf(stderr, "commit: %s %s\n", done.error().code.c_str(), done.error().message.c_str());

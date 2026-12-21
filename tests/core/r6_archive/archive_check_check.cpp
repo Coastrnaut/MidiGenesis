@@ -72,12 +72,11 @@ TRACK KEYS { ENGINE comp_block; ROLE PIANO; REGISTER C3..C5 }
     const auto compiled = mg::mgl::compile(p.plan, options);
     if (!compiled.ok()) return false;
     p.score = *compiled.composition;
-    ChangeRequest r{"main", svc.snapshot("main").value().token.str(), envelopeFromProject(p).value(), ChangeKind::MglCompile, "compiled", "song", {}};
-    r.planOrigin = PlanOrigin{};
+    const ChangeRequest r{"main", svc.snapshot("main").value().token.str(), envelopeFromProject(p).value(), ChangeKind::MglCompile, "compiled", "song", {}};
     return svc.commit(r, Actor::user()).ok();
 }
 
-// Three takes: "main" (a compiled plan, then scoreA), "ideas" (scoreB) and "every kind". Six versions with the empty first one.
+// Three takes: "main" (a compiled plan, then scoreA), "ideas" (scoreB) and "every kind". Five versions with the empty first one.
 int threeTakes(const fs::path& folder, const fs::path& target) {
     std::error_code ec;
     fs::remove_all(folder, ec);
@@ -89,7 +88,8 @@ int threeTakes(const fs::path& folder, const fs::path& target) {
     R6A_CHECK(r6a::commitScore(svc.value(), "main", r6a::scoreA()));
     for (const char* name : {"ideas", "every kind"}) {
         R6A_CHECK(svc->createBranch(name, BranchKind::Alternative, "main", Actor::user()).ok());
-        R6A_CHECK(r6a::commitScore(svc.value(), name, name[0] == 'i' ? r6a::scoreB() : everyKind()));
+        const bool ideas = name[0] == 'i';  // "every kind" locks a section and a note
+        R6A_CHECK(r6a::commitScore(svc.value(), name, ideas ? r6a::scoreB() : everyKind(), ideas ? ChangeKind::ManualEdit : ChangeKind::LockChange));
     }
     ArchiveRequest request;
     request.target = mg::pathToUtf8(target);
@@ -252,7 +252,7 @@ int members(const fs::path& work) {
     r6a::writeAll(bad, raw);
     const auto r = check(bad, work);
     R6A_CHECK(!r.ok() && r.error().code == "ws.archive.crc" && r.error().message.find(".mid") != std::string::npos);
-    R6A_CHECK(check(archive, work).value()["versions"].dump() == "{\"compared\":6,\"same\":6}");
+    R6A_CHECK(check(archive, work).value()["versions"].dump() == "{\"compared\":5,\"same\":5}");
     return 0;
 }
 
@@ -323,7 +323,7 @@ int versions(const fs::path& work) {
     const fs::path archive = work / "song.mgarchive", bad = work / "bad.mgarchive";
     if (threeTakes(work / "song", archive) != 0) return 1;
     const auto good = check(archive, work);
-    R6A_CHECK(good.ok() && good.value()["versions"]["compared"].asInt() == 6 && good.value()["versions"]["same"].asInt() == 6);
+    R6A_CHECK(good.ok() && good.value()["versions"]["compared"].asInt() == 5 && good.value()["versions"]["same"].asInt() == 5);
     const Json& replay = good.value()["replay"];
     R6A_CHECK(replay.size() == 3);
     for (const Json& b : replay.asArray())

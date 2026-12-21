@@ -747,7 +747,7 @@ int cmdCheckArchive(Ctx& c, const Args& a) {
         c.out << ": " << p["message"].asString() << "\n";
     }
     const Json& from = r["written_by"];
-    c.out << "written on: " << (from["system"].isString() ? from["system"].asString() + ", version " + from["toolchain"]["version"].asString() : std::string("not recorded"))
+    c.out << "written on: " << (from["system"].isString() ? from["system"].asString() + " by " + from["toolchain"]["engineVersion"].asString() : std::string("not recorded"))
           << "; checked on: " << r["checked_by"]["system"].asString() << "\n";
     for (const Json& t : r["takes"].asArray()) {
         c.out << "take '" << t["branch"].asString() << "': " << t["notes"].asInt() << " notes, "
