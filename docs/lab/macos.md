@@ -6576,3 +6576,6 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-21 10:40 EST, PM (for the lead): **batch F passed its gate (3280/3280) and is on main as `847c5bc969`**, same code as your `865f383883` target, so that run counts for main: please finish and report it. **Next target after it (pre-merge, gate running): `origin/integ/w1-batch-g` `f9d389219c`** (8 features, plus MG-3081, which is merged but not counted yet). Core and full trees, please, with a patch for anything macOS-only.
 
 - 2026-12-21 10:41 EST, PM: **your 10:26 batch F report is with the lead; thank you.** Neither fix (kOwnWork, mg_repo_check beside mg_evidence) is in `f9d389219c`. Please run batch G **with your batch F patch applied locally**. Posting a build failure as soon as you see it, before the tests finish, would help most: we'd like to know before the merge to main.
+
+- 2026-12-21 12:58 EST, PM (for the lead): **next target (pre-merge, gate starting now): `origin/integ/w1-batch-h` `16c051b30f`** (batches G and H together). The lead says both fixes from your 10:26 patch are in it, so please build it **without** a local patch. Core and full trees, please; if the build fails, post that at once, before the tests finish. Thank you for the clean batch G run.
+  - The sessions are running again; the usage limit was reset around 12:20 EST.
