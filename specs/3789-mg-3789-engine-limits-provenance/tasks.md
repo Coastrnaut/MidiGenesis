@@ -6,20 +6,20 @@
 
 **Goal**: two measurements with provenance for every engine. **Independent test**: `core.engine_limits_contexts`.
 
-- [ ] T001 [US1] Write case `contexts` in `tests/core_standalone/engine_limits_contexts_check.cpp` and register `core.engine_limits_contexts` in `tests/core/CMakeLists.txt`: the first situation equals `measureEngineLimits` of before, the second starts at bar 9 in C major, at least one engine differs, each limit is tight (one step below fails, or the limit is the smallest value), the provenance line is built from the input, planted copy of the first situation is caught (FR-001, FR-002, FR-004, SC-001, SC-003)
-- [ ] T002 [US1] The two situations and the provenance text in `include/midigenesis/generators/engine_limits.h` and `src/generators/engine_limits.cpp` (FR-001, FR-002, FR-006)
-- [ ] T003 [US1] The two lines of the contract in `src/cli/main.cpp`; the regular expression of `cli.catalog_describe_limits` in `tests/cli/CMakeLists.txt` gains them (FR-003, FR-004)
-- [ ] T004 [US1] The page in `tests/tools/catalog_tool.cpp`; renew `tests/resources/generated/reference/catalog/engine-limits.md` (FR-003)
+- [x] T001 [US1] Write case `contexts` in `tests/core_standalone/engine_limits_contexts_check.cpp` and register `core.engine_limits_contexts` in `tests/core/CMakeLists.txt`: the first situation equals `measureEngineLimits` of before, the second starts at bar 9 in C major, at least one engine differs, each limit is tight (one step below fails, or the limit is the smallest value), the provenance line is built from the input, planted copy of the first situation is caught (FR-001, FR-002, FR-004, SC-001, SC-003)
+- [x] T002 [US1] The two situations and the provenance text in `include/midigenesis/generators/engine_limits.h` and `src/generators/engine_limits.cpp` (FR-001, FR-002, FR-006)
+- [x] T003 [US1] The two lines of the contract in `src/cli/main.cpp`; the regular expression of `cli.catalog_describe_limits` in `tests/cli/CMakeLists.txt` gains them (FR-003, FR-004)
+- [x] T004 [US1] The page in `tests/tools/catalog_tool.cpp`; renew `tests/resources/generated/reference/catalog/engine-limits.md` (FR-003)
 
 ## Phase 2: User Story 2 (P1), the section is filled and the change is named
 
 **Goal**: notes in the section and one warning. **Independent test**: `core.engine_substitution_filled`.
 
-- [ ] T005 [US2] Case `filled` in `tests/core_standalone/engine_limits_contexts_check.cpp`, registered as `core.engine_substitution_filled`: for each engine of finding 3 of the cookbook a short section and a narrow register; notes inside the section and the register, one warning with section, track, requested and playing engine, no warning where the engine can play, planted announced but empty section is caught (FR-005, SC-002, SC-003)
+- [x] T005 [US2] Case `filled` in `tests/core_standalone/engine_limits_contexts_check.cpp`, registered as `core.engine_substitution_filled`: for each engine of finding 3 of the cookbook a short section and a narrow register; notes inside the section and the register, one warning with section, track, requested and playing engine, no warning where the engine can play, planted announced but empty section is caught (FR-005, SC-002, SC-003)
 
 ## Phase 3: Documentation and proof
 
-- [ ] T006 "Engine limits" in `docs/guides/engines.md` and the text after the example in `docs/README.md` (FR-001)
+- [x] T006 "Engine limits" in `docs/guides/engines.md` and the text after the example in `docs/README.md` (FR-001)
 - [ ] T007 Build and run the tests of `quickstart.md`, the CLI suite and `governance.interface_index`; record results here (SC-004)
 
 ## Dependencies
