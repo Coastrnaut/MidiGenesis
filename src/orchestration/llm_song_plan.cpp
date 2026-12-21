@@ -5,10 +5,11 @@
 
 #include <algorithm>
 #include <cctype>
+#include <charconv>
 #include <chrono>
-#include <cstdio>
 #include <map>
 #include <set>
+#include <system_error>
 #include <utility>
 
 #include "midigenesis/core/project.h"
@@ -395,7 +396,10 @@ std::vector<mgl::PlanCounterexample> planCounterexamplesOf(const PlanRepairPaylo
             c.found = reason.message;
             c.required = reason.hint;
             // "line:column", or the name of a plan field
-            if (std::sscanf(reason.where.c_str(), "%d:%d", &c.line, &c.column) != 2) {
+            const char* const end = reason.where.data() + reason.where.size();
+            const auto line = std::from_chars(reason.where.data(), end, c.line);
+            const bool colon = line.ec == std::errc() && line.ptr != end && *line.ptr == ':';
+            if (!colon || std::from_chars(line.ptr + 1, end, c.column).ec != std::errc()) {
                 c.line = c.column = 0;
                 c.statement = reason.where;
             }
