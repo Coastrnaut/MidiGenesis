@@ -700,7 +700,7 @@ add_test(NAME core.r6_transform_suite COMMAND mg_core_tests r6_transform_suite_c
 set_tests_properties(core.r6_transform_suite PROPERTIES PASS_REGULAR_EXPRESSION "r6_transform_suite_check: OK")
 # MG-2644: recall and false-positive rates of the two motif detectors, labels against the changed events, findings judged from the
 # notes, and tempo, metre and key that move with a reordered section (Qt-free, offline).
-mg_test_program(mg_core_tests planted_rates_check ../r6/transforms/planted_rates_check.cpp)
+mg_test_program(mg_core_tests planted_rates_check r6/transforms/planted_rates_check.cpp)
 target_link_libraries(planted_rates_check PRIVATE mg_core)
 mg_apply_flags(planted_rates_check)
 add_test(NAME backlog.r8_371.ac01 COMMAND mg_core_tests planted_rates_check rates "${MG_FIXTURE_DIR}" "${PROJECT_SOURCE_DIR}/tests/r6/transforms")
