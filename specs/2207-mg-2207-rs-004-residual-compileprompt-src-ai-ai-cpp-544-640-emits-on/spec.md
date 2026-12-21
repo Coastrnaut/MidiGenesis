@@ -53,6 +53,8 @@ supported words and read no such notice.
   before "minutes") is not named, because removing it changes the result.
 - A word that the compiler reads by part ("darkness" sets the mood dark, "guitars" adds a guitar) is supported: the
   notice names what the compiler really ignores, not what a reader might expect.
+- A genre word that names no preset ("polka") is already announced by the preset notice (its suggestions), so it is
+  read and not named again.
 - An empty prompt, or one with no unsupported word, gives an empty notice and no printed line.
 - When a configured model makes the plan, the model reads the whole prompt, so no unsupported-word notice is given;
   the notice belongs to the offline planner, as the key notice does.

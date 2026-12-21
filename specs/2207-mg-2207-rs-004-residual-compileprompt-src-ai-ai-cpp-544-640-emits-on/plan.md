@@ -57,7 +57,7 @@ include/midigenesis/ai/ai.h          # FallbackReport.unsupportedNote; unsupport
 src/ai/ai.cpp                        # the two functions; planWithFallback sets unsupportedNote
 src/cli/main.cpp                     # generate --prompt prints the notice after the key and tempo lines
 tests/core_standalone/prompt_key_check.cpp   # new mode "unsupported" (and "unsupported-planted")
-tests/adherence.cmake                # registers backlog.cap_0566.ac01_name_unsupported_prompt_words
+tests/core/CMakeLists.txt            # registers backlog.cap_0566.ac01_name_unsupported_prompt_words
 ```
 
 **Structure Decision**: extend the existing compiler and its existing key check program; no new program, so no new
