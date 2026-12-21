@@ -19,4 +19,4 @@
 
 - [X] T008 MCP `melody.constrained` takes `anchors` (start, duration, pitch, velocity default 96; 1-64 items inside the span) and calls `gen::search::anchoredMelody` in `src/mcp/tools/melody_tools.cpp`; without anchors the route is unchanged; `tests/resources/generated/mcp/tool-catalog.md` lists the new optional parameter
 - [X] T009 Test slot `constrainedAnchors` in `tests/unit/test_mcp_melody.cpp` (CTest `test_mcp_melody`): anchors kept exactly, leaps bounded, an anchor outside the span refused; written and compiled, not run
-- [ ] T010 MGL: anchor notes in a track section (needs a grammar addition; proposal posted to the lead)
+- T010 moved to MG-3812 (anchor notes in an MGL track section; this spec leaves MGL out)
