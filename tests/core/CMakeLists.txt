@@ -93,6 +93,14 @@ mg_apply_flags(album_check)
 add_test(NAME core.album COMMAND mg_core_tests album_check "${MG_FIXTURE_DIR}/album")
 set_tests_properties(core.album PROPERTIES PASS_REGULAR_EXPRESSION "album_check: OK")
 # MG-630: cross-track album metrics (motif recurrence in four forms, energy/tempo/density curves; every preset).
+# MG-2599: every song states an album motif (ac04); the album arc is rechecked on the compiled songs (ac03).
+mg_test_program(mg_core_tests album_motif_rule_check core_standalone/album_motif_rule_check.cpp)
+target_link_libraries(album_motif_rule_check PRIVATE mg_core)
+mg_apply_flags(album_motif_rule_check)
+add_test(NAME backlog.r8_326.ac03 COMMAND mg_core_tests album_motif_rule_check arc "${MG_FIXTURE_DIR}/album")
+add_test(NAME backlog.r8_326.ac04 COMMAND mg_core_tests album_motif_rule_check motifs "${MG_FIXTURE_DIR}/album")
+set_tests_properties(backlog.r8_326.ac03 backlog.r8_326.ac04 PROPERTIES PASS_REGULAR_EXPRESSION "album_motif_rule_check: OK")
+
 mg_test_program(mg_core_tests album_metrics_check core_standalone/album_metrics_check.cpp)
 target_link_libraries(album_metrics_check PRIVATE mg_core)
 mg_apply_flags(album_metrics_check)
