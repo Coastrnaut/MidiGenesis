@@ -16,5 +16,8 @@ key's triad. Errors: `idiom.infeasible`, `idiom.budget`.
 `familyProfileGaps(profile, registry)` gives one text per fault: fewer than two strategies; not in the catalog; disabled; "serves
 role X too" or "does not serve role X" (a generic strategy). Empty means the profile is in order.
 
+`pickedOnlyByName(id)`: true for the six ids above. The form role's own choice of a contrast strategy and `--engine-family contrast` skip
+them; naming them works everywhere.
+
 `generate --strategy ROLE=own`: first strategy of the profile. Other roles: exit 5,
 `role 'bass' has no strategies of its own family; 'own' works for brass, guitar and winds`.

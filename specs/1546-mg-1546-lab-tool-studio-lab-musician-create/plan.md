@@ -28,7 +28,8 @@ command `generate --strategy ROLE=own` looks the first one up. Existing strategi
 - `src/generators/catalog.cpp` (shared file): one include and one registration line, after MG-3643 and before the seed policies.
 - `src/cli/main.cpp` (shared file): `own` in the `--strategy` parser.
 - `tests/core_standalone/family_strategies_check.cpp`, `tests/generators/CMakeLists.txt`.
-- `tests/r6/engine_family/engine_family_check.cpp` and `docs/lab/engineering/rounds/round6/contracts/engine-families.md`: the
-  second contrast pick of the three roles.
+- `pickedOnlyByName(id)` in `family_strategies.h`: true for the six new strategies. Read by the two places that choose by
+  themselves, `src/orchestration/specialists/form_specialist.cpp` and `src/generators/engine_limits.cpp`.
+- `docs/lab/engineering/rounds/round6/contracts/engine-families.md`: the rule names the exception; the picks stay as they were.
 - Documents: `docs/guides/engines.md`, `docs/cli/README.md`, the counts 293 → 299.
 - Regenerated from the build: the catalog snapshots listed in [quickstart.md](quickstart.md).

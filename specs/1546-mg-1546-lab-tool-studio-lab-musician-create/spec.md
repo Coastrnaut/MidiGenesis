@@ -24,7 +24,8 @@ Autonomous run: each answer is a documented, reversible default of the feature a
 - Q: What counts as a strategy of the family's own? → A: One that declares the family's role and no other role.
 - Q: How many strategies per family? → A: Three: the MG-247 one and two new ones of a clearly different kind (held or short, plucked or strummed, one player or two).
 - Q: What does a chord note outside the key do? → A: It is left out, as in MG-247; the parts take the chord's notes that are in the key.
-- Q: May the engine-family experiment option (`--engine-family contrast`) change? → A: Its first pick per role must not. Its second pick, used only when a track already names the MG-247 strategy, becomes the next own strategy instead of "no change"; this follows from that option's own rule.
+- Q: May a command that exists today give another result for the same seed because of the new strategies? → A: No (lead, 2026-12-21; this replaces an earlier answer that allowed a new second pick of `--engine-family contrast`). Two places choose a strategy by themselves for these families: the form role's contrast proposals and `--engine-family contrast`. Both leave the six new strategies out and keep every old pick. The new ones are played only when a person, a plan or a request names them.
+- Q: And the strategy lab? → A: A lab brief that names no strategies searches the whole catalog by its own rule, so it also tries the new ones, as after every growth of the catalog. It makes a report, not a song.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -86,6 +87,7 @@ A musician makes a song from a genre and asks for the family's own playing inste
 - **FR-003**: The six new strategies MUST have the properties of User Story 2, stay inside the bars and the register asked for (guitar: also inside 40..76), use the notes of the key and give the same notes for the same input and seed.
 - **FR-004**: Strategies that existed before MUST keep their notes, and the new ones MUST be added at the end of the catalog.
 - **FR-005**: `generate --strategy ROLE=own` MUST choose the first strategy of the role's profile and MUST be refused (exit 5) for a role without one.
+- **FR-007**: No existing command may give another result for the same request and seed because of the new strategies: the form role's contrast proposals and `--engine-family contrast` MUST NOT choose them by themselves. Naming one in a request, a plan or `--strategy` MUST work everywhere. A stored song MUST replay its old notes.
 - **FR-006**: No artist, work or copied figure is named or used; the patterns are common instrumental practice.
 
 ### Key Entities
@@ -99,6 +101,7 @@ A musician makes a song from a genre and asks for the family's own playing inste
 - **SC-001**: `backlog.cap_0184.ac01_family_specific_strategies` passes: 3 families with 3 own strategies each, and the planted generic brass profile is refused with one finding per strategy.
 - **SC-002**: All six properties hold for 5 seeds in 4/4, 3/4, 6/8 and a 12-semitone register, with at least 2 different results per 5 seeds.
 - **SC-003**: Every catalog fingerprint from before is unchanged; the catalog grows from 293 to 299.
+- **SC-004**: For brass, guitar and winds, each with 40 seeds, no contrast proposal of the form role uses a new strategy by itself and the first one tried is the one the old catalog gives; both picks of `--engine-family contrast` are those from before for the three roles.
 
 ## Assumptions
 

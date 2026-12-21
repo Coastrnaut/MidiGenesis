@@ -58,6 +58,7 @@ As a musician I want drum fills only in the last bar before a section change, in
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: `backlog.cap_0477c.ac01_drums_conditioned_on_bass_chords` and `backlog.cap_0477c.ac02_drum_fill_at_section_edges` pass, including their planted failures.
+- **SC-003**: The thresholds above (0.6 and 0.3) were chosen before any run. If the first run misses one, the measured values and the cause are reported first; a threshold is never lowered to fit the result (lead, 2026-12-21).
 - **SC-002**: Without the switches every existing fixture and golden is unchanged.
 
 ## Assumptions

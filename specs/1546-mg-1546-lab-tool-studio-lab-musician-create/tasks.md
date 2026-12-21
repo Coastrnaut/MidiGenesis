@@ -38,6 +38,13 @@
 - [ ] T014 Build, write the catalog snapshots again as in quickstart.md, and check that every older fingerprint in tests/catalog/fixtures.json is unchanged (FR-004, SC-003)
 - [ ] T015 Run both feature tests and the catalog, engine-family, CLI and MCP tests (SC-001, SC-002)
 
+## Phase 6: Old picks stay (lead, 2026-12-21)
+
+- [ ] T016 Test first, in tests/core_standalone/family_strategies_check.cpp: form contrast proposals and `--engine-family contrast` for the three roles (FR-007, SC-004), with a planted pick from the grown list
+- [ ] T017 `pickedOnlyByName` in family_strategies.h and .cpp, read in src/orchestration/specialists/form_specialist.cpp and src/generators/engine_limits.cpp (FR-007)
+- [ ] T018 Undo T012: old second contrast picks in tests/r6/engine_family/engine_family_check.cpp and the contract table (FR-007)
+- [ ] T019 After the build: old songs. Replay the recorded songs of the existing replay and golden tests, and compare the form and contrast results with a build from before MG-1546 (FR-007, SC-004)
+
 ## Order
 
 T001, then T005 to T007 with T002 and T003, then the tests; T014 needs a build, T015 follows it. T011 to T013 are independent.
