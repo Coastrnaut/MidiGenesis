@@ -56,6 +56,8 @@ A person has a song with a melody open in a session with an assistant and asks f
 - The song declares no key: the assumed key is named in the answer.
 - No melody note falls on a strong beat: the answer says so instead of giving a share.
 - The call names an earlier candidate: the proposal builds on that candidate.
+- The call runs out of the time a tool call may take: it is refused as too slow and no candidate is left behind.
+- A track name that came from a file holds line breaks or other control text: the answer shows it as one plain line.
 
 ## Requirements *(mandatory)*
 
@@ -68,6 +70,7 @@ A person has a song with a melody open in a session with an assistant and asks f
 - **FR-005**: Every refusal of the command MUST be a refusal of the tool with the same reason, with nothing stored.
 - **FR-006**: The answer MUST name the candidate, the bars, the progression, the strong-note counts, the assumed key if any, and tracks that still play the old chords.
 - **FR-007**: The command's output, notes and files MUST be the same as before.
+- **FR-009**: Track names in the answer MUST be plain single lines, as in the other tools.
 - **FR-008**: The answer MUST say that the chord track belongs to the notes and not to the written plan, if the song has a plan.
 
 ### Key Entities
@@ -86,5 +89,6 @@ A person has a song with a melody open in a session with an assistant and asks f
 
 - The tool is offered by the session server for assistants outside the studio. The tool subsets of the studio's own roles stay as they are, so no text sent to a provider changes.
 - The key is the song's starting key, as in the command. Following a key change is MG-3828.
-- Accepting a candidate works as for every other candidate and is not changed.
+- Only the person accepts a candidate, in the way every other candidate is accepted; this tool cannot accept one, and that way is not changed.
+- The tool itself sends nothing anywhere: it works on the open song on the same computer.
 - Depends on MG-1469 (the harmonizer, on the same branch).

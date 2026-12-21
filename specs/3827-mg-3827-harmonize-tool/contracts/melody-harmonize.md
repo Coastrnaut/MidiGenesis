@@ -21,5 +21,7 @@ Output: `candidate_id`, `project_id`, `base_revision`, `revision`, `track` (name
 assumed key when the song declares none, and that no share was measured when no note is on a strong beat.
 
 Refusals, with nothing stored: `mcp.workspace.*` (session, project, candidate), `mcp.workspace.transaction_refused` with
-`mgl.tx.stale_revision` or `locks.refused`, `lane.*` (track), and those of the command: `harmonize.drum_melody`, `harmonize.empty`,
+`mgl.tx.stale_revision` or the lock check's code, `lane.*` (track), and those of the command: `harmonize.drum_melody`, `harmonize.empty`,
 `harmonize.name_taken`, `harmonize.no_channel`, `harmonize.bad_key`, `harmonize.bad_grammar`, `harmonize.bad_span`.
+
+A call past its time limit gives `mcp.tool.timeout` and stores nothing. Names in the answer are plain lines (MG-3551).
