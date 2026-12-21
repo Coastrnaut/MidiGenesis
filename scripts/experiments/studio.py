@@ -267,7 +267,8 @@ def run_child(session, verb, template_id, argv, bin_dir, scratch=None):
     argv = [session.expand(a, bin_dir, scratch) for a in recorded]
     flags = 0
     if os.name == "nt":
-        flags = subprocess.CREATE_NO_WINDOW | subprocess.BELOW_NORMAL_PRIORITY_CLASS
+        # Same priority as the caller: a below-normal child starves beside normal-priority builds (gate 1220m, 2026-12-20).
+        flags = subprocess.CREATE_NO_WINDOW
     settings, before = {}, files_in(cwd)
     env = qt_env(Path(bin_dir), settings)
     try:
