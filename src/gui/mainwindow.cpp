@@ -988,14 +988,15 @@ void MainWindow::buildMenus() {
         auto st = makeVariations(static_cast<std::uint64_t>(QDateTime::currentMSecsSinceEpoch()));
         if (!st) statusBar()->showMessage(QString::fromStdString(st.error().message));
     });
-    // MG-1544: the pad and bass guard for everything the studio makes (off by default; kept in the settings).
+    // MG-1544: the pad and bass guard. New songs have it unless it is unticked (kept in the settings). A saved song keeps
+    // its own setting until the person ticks or unticks the entry.
     auto* guard = act(gen, tr("&Pad and bass guard"), "actionPadBassGuard", QKeySequence(), [] {});
     guard->setCheckable(true);
-    guard->setStatusTip(tr("Repair a pad or bass line that stays on one pitch or one held note, and say what was repaired"));
-    if (padBassGuardSetting()) {
-        guard->setChecked(true);
-        doc_->setPadBassGuard(true);
-    }
+    guard->setStatusTip(tr("Repair a pad or bass line that stays on one pitch or one held note, and say what was repaired. New songs have it; a saved song keeps its own setting until you change this"));
+    const std::optional<bool> stored = padBassGuardSetting();
+    guard->setChecked(stored.value_or(true));
+    doc_->setGuardNewSongs(stored.value_or(true));
+    if (stored.value_or(false)) doc_->setPadBassGuard(true);
     connect(guard, &QAction::toggled, this, [this](bool on) { setPadBassGuard(on); });
     auto* tools = menuBar()->addMenu(tr("&Tools"));
     // MG-601: the one Settings window (installed after the menus); the other menu entries stay as shortcuts into it.
@@ -1544,22 +1545,24 @@ int MainWindow::startProviderComposeJob(const QString& name, std::function<Resul
 }
 
 // ---- MG-1544 pad and bass guard ----
-bool MainWindow::padBassGuardSetting() const {
+std::optional<bool> MainWindow::padBassGuardSetting() const {
     std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
-    return s->value(QStringLiteral("generate/padBassGuard"), false).toBool();
+    const QVariant v = s->value(QStringLiteral("generate/padBassGuard"));
+    return v.isValid() ? std::optional<bool>(v.toBool()) : std::nullopt;
 }
 
 void MainWindow::setPadBassGuard(bool on) {
     std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
     s->setValue(QStringLiteral("generate/padBassGuard"), on);
+    doc_->setGuardNewSongs(on);
     doc_->setPadBassGuard(on);  // off after on: said, so a song that stored the guard is made without it next time
     statusBar()->showMessage(on ? tr("Pad and bass guard on: stuck pad and bass lines are repaired in new music, and each repair is named.")
                                 : tr("Pad and bass guard off."));
 }
 
 // The guard for a whole new song, added to the request of every compose route (offline, Claude, local model).
-gen::ComposeRequest MainWindow::withPadBassGuard(gen::ComposeRequest req, std::optional<bool> guard) {
-    if (guard) req.guardPadBass = *guard;
+gen::ComposeRequest MainWindow::withPadBassGuard(gen::ComposeRequest req, bool guard) {
+    req.guardPadBass = guard;
     return req;
 }
 
@@ -1619,7 +1622,7 @@ int MainWindow::providerJobsActive() const {
 }
 
 int MainWindow::composeAsync(const gen::ComposeRequest& asked) {
-    const gen::ComposeRequest req = withPadBassGuard(asked, doc_->padBassGuard());  // MG-1544
+    const gen::ComposeRequest req = withPadBassGuard(asked, doc_->newSongGuard());  // MG-1544
     auto lines = std::make_shared<std::vector<std::string>>();
     auto repairs = std::make_shared<std::vector<gen::PadBassRepair>>();
     return startComposeJob(tr("Compose %1").arg(QString::fromStdString(req.preset)), [req, lines, repairs](JobContext) -> Result<Composition> {
@@ -1692,7 +1695,7 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
     applyStudioPricing(pricing);
     auto lines = std::make_shared<std::vector<std::string>>();
     auto repairs = std::make_shared<std::vector<gen::PadBassRepair>>();
-    return startProviderComposeJob(tr("Plan with Claude and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, pool = models_->accountPool(), sink, lines, repairs, guard = doc_->padBassGuard(),
+    return startProviderComposeJob(tr("Plan with Claude and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, pool = models_->accountPool(), sink, lines, repairs, guard = doc_->newSongGuard(),
                                                                  factory = providerFactory_](JobContext ctx) -> Result<Composition> {
         qt::ClaudeConfig jc = c;
         jc.cancelRequested = [flag = ctx.cancel] { return flag->load(); };  // MG-175: cancelling the job stops the request
@@ -1771,7 +1774,7 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
     applyStudioPricing(pricing);
     auto lines = std::make_shared<std::vector<std::string>>();
     auto repairs = std::make_shared<std::vector<gen::PadBassRepair>>();
-    return startProviderComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, lines, repairs, guard = doc_->padBassGuard(), factory = providerFactory_](JobContext ctx) -> Result<Composition> {
+    return startProviderComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, lines, repairs, guard = doc_->newSongGuard(), factory = providerFactory_](JobContext ctx) -> Result<Composition> {
         qt::ProviderChainOptions o;  // MG-482: shared pipeline (MG-486: consent per the explicit loopback policy)
         o.entry = qt::ProviderEntryPoint::StudioComposeLocal;
         o.local = c;

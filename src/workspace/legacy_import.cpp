@@ -167,7 +167,7 @@ Result<LegacyRead> readLegacyMidiBytes(const std::vector<std::uint8_t>& bytes, c
 }
 
 Result<LegacyRead> readLegacy(const std::string& path, LegacyFormat format, std::uint64_t seed, gen::EngineMode engineMode,
-                              gen::EngineFamily family, const midi::OpenOptions& open) {
+                              gen::EngineFamily family, const midi::OpenOptions& open, bool guardPadBass) {
     using R = Result<LegacyRead>;
     LegacyRead r;
     r.format = format;
@@ -215,6 +215,7 @@ Result<LegacyRead> readLegacy(const std::string& path, LegacyFormat format, std:
             o.seed = seed;
             o.engineMode = engineMode;  // MG-891: the realisation only
             o.engineFamily = family;  // MG-897
+            o.guardPadBass = guardPadBass;  // MG-1544
             auto compiled = mgl::compile(*parsed.document, o);
             if (!compiled.ok()) return planError(compiled.diagnostics);
             r.familyCounts = compiled.familyCounts;

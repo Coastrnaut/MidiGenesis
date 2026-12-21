@@ -153,6 +153,9 @@ PadBassGuard padBassGuardOf(const Composition& c);
 void storePadBassGuard(Composition& c, const PadBassGuard& g);  // off: both keys are removed
 // A route's own switch wins; without one the song's stored setting holds.
 PadBassGuard padBassGuardFor(const Composition* song, const std::optional<bool>& asked, const std::vector<TrackRole>& oneNoteRiff);
+// MG-1544 amendment 005: the switch of a step that may make a new song. `asked` wins; a song that has no note and no stored
+// setting (or no song at all) is new and gets `newSongs`; for any other song it is unset, so its stored setting holds.
+std::optional<bool> newSongGuard(const Composition* song, const std::optional<bool>& asked, bool newSongs = true);
 
 struct ComposeReport {
     std::vector<std::string> notes;          // human-readable decisions

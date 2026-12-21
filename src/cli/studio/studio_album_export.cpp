@@ -564,6 +564,9 @@ Result<Analysed> analysed(Invocation& inv) {
             mgl::CompileOptions o;
             o.seed = seeds[static_cast<std::size_t>(index - 1)];
             o.engineMode = inv.engineMode;  // MG-891: every listed seed is realised in the given mode
+            const gen::PadBassGuard guard = gen::padBassGuardOf(a.snap.envelope.score);  // MG-1544: as the song was made
+            o.guardPadBass = guard.on;
+            o.oneNoteRiff = guard.oneNoteRiff;
             auto compiled = mgl::compile(plan, o);
             if (!compiled.ok()) {
                 std::string m;

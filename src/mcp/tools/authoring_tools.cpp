@@ -100,6 +100,11 @@ void addSongReports(Json& r, const Composition& song, const std::vector<mgl::Mot
     r["motif_occurrences_total"] = Json(static_cast<std::int64_t>(occurrences.size()));
 }
 
+// MG-1544: without the argument a song that has no note yet gets the pad and bass guard, any other song keeps its setting.
+std::optional<bool> askedGuard(const Json& a) {
+    return a["guard_pad_bass"].isBool() ? std::optional<bool>(a["guard_pad_bass"].asBool()) : std::nullopt;
+}
+
 ToolOutcome compileSession(const Json& a, ToolContext& ctx, const std::string& source, std::uint64_t seed) {
     if (!ctx.workspace) return fail("mcp.workspace.unavailable", "workspace sessions are not available in this server");
     const std::string sid = a["session_id"].asString();
@@ -118,6 +123,7 @@ ToolOutcome compileSession(const Json& a, ToolContext& ctx, const std::string& s
     mgl::CompileOptions co;
     co.seed = seed;
     co.base = base;  // the compiler keeps the base's locked material or refuses
+    co.guardPadBass = gen::newSongGuard(base, askedGuard(a));  // MG-1544
     co.limits.maxNotes = ctx.workspace->limits().maxCompiledNotes;
     auto compiled = mgl::compile(*parsed.document, co);
     if (!compiled.ok()) return compileRefusal(compiled.diagnostics);
@@ -172,7 +178,7 @@ ToolOutcome compileSong(const Json& a, ToolContext& ctx, const std::string& sour
     const std::string base = a["base_revision"].asString();
     if (base != head->token.str())
         return fail("ws.service.stale", "the song changed since " + base + "; read it again and compile against " + head->token.str());
-    auto loaded = orch::wb::loadPlan(source, seed, &head->envelope.score);  // existing compiler; locks kept or refused
+    auto loaded = orch::wb::loadPlan(source, seed, &head->envelope.score, gen::newSongGuard(&head->envelope.score, askedGuard(a)));  // existing compiler; locks kept or refused
     if (!loaded.ok()) return compileRefusal(loaded.diagnostics);
     auto st = orch::wb::planState(*loaded.composition);
     if (!st.project) return fail("mcp.compile.invalid", "the compiled plan could not be read back");
@@ -223,6 +229,7 @@ void registerAuthoringTools(ToolRegistry& r) {
                             {"session_id", sid},
                             {"project_id", pid},
                             {"base_revision", parse(kSongTokenSchema)},
+                            {"guard_pad_bass", parse(R"({"type":"boolean","description":"Repair a pad or bass line that stays on one pitch or one held note. Stored with the song. Default true for a new song, else the stored setting"})")},
                             {"reason", stringSchema(1, 500, "song target: one line describing the change")}},
                            {"source"});
     Json out = parse(R"({"type":"object","required":["target"],"properties":{

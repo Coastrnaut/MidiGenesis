@@ -95,7 +95,7 @@ const OptionTable* optionTableFor(const std::string& sub, const std::string& ver
         {"backup", {{"label", "into"}, {"json"}}},
         {"restore", {{"into"}, {"json"}}},
         {"command", {{"request", "min-free-mb"}, {"json", "allow-lock-override"}}},
-        {"import", {{"into", "journal", "format", "title", "seed", "min-free-mb"}, {"lenient", "estimate", "json"}}},
+        {"import", {{"into", "journal", "format", "title", "seed", "min-free-mb"}, {"lenient", "estimate", "json", "no-guard-pad-bass"}}},
         {"reimport", {{"branch", "min-free-mb"}, {"json"}}},
         {"reference", {{"branch", "base", "reference", "licence", "declared-by", "url", "date", "min-free-mb"}, {"add", "json"}}},
         {"health", {{"min-free-mb"}, {"json"}}},
@@ -113,7 +113,7 @@ const OptionTable* optionTableFor(const std::string& sub, const std::string& ver
     static const std::map<std::string, OptionTable> album = {
         {"show", {{}, {"json"}}},
         {"set", {{"file", "base", "reason", "min-free-mb"}, {"json"}}},
-        {"add-track", {{"mgl", "id", "title", "slot", "seed", "base", "min-free-mb"}, {"json"}}},
+        {"add-track", {{"mgl", "id", "title", "slot", "seed", "base", "min-free-mb"}, {"json", "no-guard-pad-bass"}}},
         {"sequence", {{"base", "reason", "min-free-mb"}, {"apply", "json"}}},
         {"check", {{}, {"json", "motifs"}}},
         {"metrics", {{}, {"json"}}},
@@ -175,7 +175,7 @@ int usage(std::ostream& o) {
          "  midigenesis_ws restore BACKUP_FOLDER|FILE.mgarchive --into NEWDIR [--json]   (makes a new song; never replaces one)\n"
          "  midigenesis_ws command DIR --request FILE|- [--min-free-mb N] [--allow-lock-override]   (mg.workspace.command/1 request;\n"
          "                 response on stdout; a change that clears a lock is refused without --allow-lock-override)\n"
-         "  midigenesis_ws import [SOURCE] --into DIR [--journal FILE] [--format mgproj|midi|mgl|songtext] [--title TEXT] [--seed N] [--min-free-mb N] [--json]\n"
+         "  midigenesis_ws import [SOURCE] --into DIR [--journal FILE] [--format mgproj|midi|mgl|songtext] [--title TEXT] [--seed N] [--no-guard-pad-bass] [--min-free-mb N] [--json]\n"
          "                 [--lenient]   (read a damaged MIDI file as far as possible and list what was lost)\n"
          "                 [--estimate]  (guess sections and chords of a MIDI file that has none; the chords are marked as estimated)\n"
          "  midigenesis_ws reimport DIR FILE.mid [--branch NAME|ID] [--min-free-mb N] [--json]   (a MIDI file edited in a DAW, as a new\n"
@@ -880,7 +880,8 @@ int cmdImport(Ctx& c, const Args& a) {
     // Read and validate every source before the target is touched.
     std::optional<LegacyRead> primary, journal;
     if (!a.positional.empty()) {
-        auto r = readLegacy(a.positional[0], *format, seed, gen::EngineMode::Default, gen::EngineFamily::Declared, open);
+        auto r = readLegacy(a.positional[0], *format, seed, gen::EngineMode::Default, gen::EngineFamily::Declared, open,
+                            !a.has("no-guard-pad-bass"));  // MG-1544: the notes of a plan are made here
         if (!r.ok()) return refuse(c, r.error());
         primary = std::move(r).take();
     }
@@ -1426,7 +1427,7 @@ int albumUsage(std::ostream& o) {
     o << "usage:\n"
          "  midigenesis_ws album show DIR [--json]\n"
          "  midigenesis_ws album set DIR --file ALBUM.json [--base TOKEN] [--reason TEXT] [--json]\n"
-         "  midigenesis_ws album add-track DIR --mgl FILE --id ID [--title T] [--slot S] [--seed N] --base TOKEN [--json]\n"
+         "  midigenesis_ws album add-track DIR --mgl FILE --id ID [--title T] [--slot S] [--seed N] [--no-guard-pad-bass] --base TOKEN [--json]\n"
          "  midigenesis_ws album sequence DIR [--apply --base TOKEN] [--json]\n"
          "  midigenesis_ws album check DIR [--motifs] [--json]\n"
          "  midigenesis_ws album metrics DIR [--json]\n"
@@ -1553,7 +1554,7 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
                 return refuse(c, {"ws.cli.usage", "--seed must be a number"}, kExitUsage);
             }
         }
-        auto read = readLegacy(a.get("mgl"), LegacyFormat::Mgl, seed);
+        auto read = readLegacy(a.get("mgl"), LegacyFormat::Mgl, seed, gen::EngineMode::Default, gen::EngineFamily::Declared, {}, !a.has("no-guard-pad-bass"));  // MG-1544
         if (!read.ok()) return refuse(c, read.error());
         const RevisionEnvelope& env = read->envelope;
         album::Track t;

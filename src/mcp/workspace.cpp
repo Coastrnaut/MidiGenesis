@@ -410,7 +410,7 @@ std::string firstError(const std::vector<mgl::Diagnostic>& ds, std::string fallb
 }
 }  // namespace
 
-Result<SongState> WorkspaceSessions::createSong(const std::string& sessionId, const std::string& title, const std::string& mgl) {
+Result<SongState> WorkspaceSessions::createSong(const std::string& sessionId, const std::string& title, const std::string& mgl, bool guardPadBass) {
     Session* s = session(sessionId);
     if (!s) return Error{"mcp.workspace.unknown_session", "unknown or closed session"};
     if (title.empty() || title.size() > kMaxSongTitleBytes ||
@@ -422,6 +422,7 @@ Result<SongState> WorkspaceSessions::createSong(const std::string& sessionId, co
     auto parsed = mgl::parseAny(mgl);
     if (!parsed.ok()) return Error{"mcp.workspace.invalid_plan", "the plan is not valid MGL (" + firstError(parsed.diagnostics, "parse error") + ")"};
     mgl::CompileOptions co;
+    co.guardPadBass = guardPadBass;  // MG-1544
     co.limits.maxNotes = limits_.maxCompiledNotes;
     auto compiled = mgl::compile(*parsed.document, co);
     if (!compiled.ok()) return Error{"mcp.workspace.invalid_plan", "the plan does not compile (" + firstError(compiled.diagnostics, "compile error") + ")"};

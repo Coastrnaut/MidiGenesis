@@ -166,7 +166,7 @@ public:
     // a proposal against `baseRevision` (a restricted session may only propose: mcp.workspace.propose_only). Errors:
     // mcp.workspace.unknown_session, unknown_song, unknown_proposal, too_many_projects, too_many_candidates, invalid_plan,
     // bad_title, transaction_refused, propose_only; ws.service.stale, ws.service.noop and other service errors.
-    Result<SongState> createSong(const std::string& sessionId, const std::string& title, const std::string& mgl);
+    Result<SongState> createSong(const std::string& sessionId, const std::string& title, const std::string& mgl, bool guardPadBass = true);
     Result<SongState> openSong(const std::string& sessionId, const std::string& songId);
     Result<const SongProposal*> reviseSong(const std::string& sessionId, const std::string& songId, const std::string& baseRevision,
                                            const mgl::Transaction& tx);

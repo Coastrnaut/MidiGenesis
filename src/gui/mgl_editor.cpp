@@ -498,7 +498,7 @@ bool MglEditorPanel::applyPlan() {
     mgl::CompileOptions o;
     o.seed = seed();
     o.base = base;  // locks present: the compiler keeps them exactly or refuses
-    const gen::PadBassGuard guard = gen::padBassGuardFor(&doc_->comp(), doc_->padBassGuard(), {});  // MG-1544
+    const gen::PadBassGuard guard = gen::padBassGuardFor(&doc_->comp(), doc_->stepGuard(), {});  // MG-1544
     o.guardPadBass = guard.on;
     o.oneNoteRiff = guard.oneNoteRiff;
     auto res = mgl::compile(*c.document, o);

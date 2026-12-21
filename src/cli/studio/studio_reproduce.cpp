@@ -379,10 +379,10 @@ Result<Json> cmdReproduce(Invocation& inv) {
     mgl::Replay r = replay(soundRules);
     // MG-3487: a plan file carries no mark, so when rules 2 changed notes and miss the recording, rules 1 are tried.
     bool earlierRules = false;
+    const auto matches = [&](const mgl::Replay& x) {
+        return (!rec.expectSha || *rec.expectSha == x.smfSha256) && (!rec.smf || sha256Hex(*rec.smf) == x.smfSha256);
+    };
     if (r.ok() && soundRules == 2 && r.soundRules2 && !recordedWith && (rec.expectSha || rec.smf)) {
-        const auto matches = [&](const mgl::Replay& x) {
-            return (!rec.expectSha || *rec.expectSha == x.smfSha256) && (!rec.smf || sha256Hex(*rec.smf) == x.smfSha256);
-        };
         if (!matches(r))
             if (mgl::Replay earlier = replay(1); earlier.ok() && matches(earlier)) {
                 r = std::move(earlier);
@@ -392,6 +392,20 @@ Result<Json> cmdReproduce(Invocation& inv) {
     } else if (r.ok() && soundRules == 1) {
         earlierRules = replay(2).soundRules2;  // named only when the rules matter for this song
     }
+    // MG-1544 amendment 005: a plan file does not say either that its song was made with the pad and bass guard, so a
+    // recording that is still missed is tried with it.
+    if (r.ok() && !recordedWith && !guard.on && !matches(r))
+        for (const int rules : {2, 1}) {
+            settings.guard.on = true;
+            mgl::Replay guarded = replay(rules);
+            settings.guard.on = guarded.ok() && matches(guarded);
+            if (!settings.guard.on) continue;
+            r = std::move(guarded);
+            guard.on = true;
+            earlierRules = rules == 1;
+            settings.soundRules = rules;
+            break;
+        }
     if (!r.ok()) {
         Json report = Json::object();
         report["plan_sha256"] = r.planSha256;

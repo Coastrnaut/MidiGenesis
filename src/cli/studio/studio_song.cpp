@@ -355,8 +355,8 @@ R cmdSongCreate(Invocation& inv) {
         if (attemptCount > 1 && untilIdx < stepIndex("generate"))
             return fail("studio.usage.attempts", "--attempts makes the song several times at generate; use --until generate or approve; nothing was saved");
     }
-    std::optional<bool> guard;  // MG-1544: --guard-pad-bass (without it the setting stored with the song holds, off at first)
-    if (prm["guard_pad_bass"].isBool() && prm["guard_pad_bass"].asBool()) guard = true;
+    // MG-1544: a new song has the pad and bass guard (owner 2026-12-21); --guard-pad-bass false turns it off.
+    const bool guard = prm["guard_pad_bass"].asBool(true);
     // MG-3793: --plan-prompt N picks the planner's prompt version; it shapes a request, so it needs a provider.
     orch::PlanPromptOptions promptOptions;
     const bool choosesPrompt = !prm["plan_prompt"].isNull();
@@ -789,7 +789,7 @@ R cmdSongCreate(Invocation& inv) {
         auto committed = ws::compilePlan(bridge.value(), req);
         if (!committed.ok()) return mapped(committed.error(), "studio.song.plan");
         rec["revision"] = committed->revision.str();
-        if (!repairs.empty() || guard) out["pad_bass_repairs"] = gen::padBassRepairsJson(repairs);
+        if (!repairs.empty() || prm["guard_pad_bass"].asBool(false)) out["pad_bass_repairs"] = gen::padBassRepairsJson(repairs);
         if (auto s = saveRec("generate"); !s.ok()) return R(s.error());
     }
     auto head = svc.snapshot(draft);
@@ -909,7 +909,7 @@ const char* kCreateParams = R"js({"type": "object", "additionalProperties": fals
     "plan_prompt": {"type": "integer", "description": "--plan-prompt N: prompt version of the plan request to the provider, 1 to 7 (default 2; 4 adds the role ranges and engine minimums; 5, 6 and 7 are 2, 3 and 4 with VOICING described as heard); needs --provider and a flow without a plan (studio.usage.plan_prompt)"},
     "lane": {"type": "string", "minLength": 1, "maxLength": 16, "description": "--lane offline: run the offline stages only and list the skipped provider stages; a provider other than offline, or another value, exits 2 (studio.usage.lane)"},
     "out_dir": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "--out-dir DIR: write DIR/song.mid and DIR/song.mgl (the generation plan) at generate; not with --out, --plan-out or --until before generate (studio.usage.out_dir)"},
-    "guard_pad_bass": {"type": "boolean", "description": "--guard-pad-bass: repair a stuck pad or bass line of the finished song and list each repair; stored with the song (give it with the call that reaches generate)"},
+    "guard_pad_bass": {"type": "boolean", "description": "--guard-pad-bass true|false: repair a stuck pad or bass line of the finished song and list each repair; stored with the song (default true for a new song; give it with the call that reaches generate)"},
     "branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "branch the draft starts from, default main"}}})js";
 
 const char* kCreateOutput = R"js({"type": "object", "required": ["step", "outcome", "draft", "brief_sha256", "seed", "calls", "fallback", "abandoned"],

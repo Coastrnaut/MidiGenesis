@@ -429,6 +429,15 @@ void storePadBassGuard(Composition& c, const PadBassGuard& g) {
     if (!riff.empty()) c.metadata[kPadBassRiffMetadata] = riff;
 }
 
+std::optional<bool> newSongGuard(const Composition* song, const std::optional<bool>& asked, bool newSongs) {
+    if (asked) return asked;
+    if (!song) return newSongs;
+    if (padBassGuardOf(*song).on) return std::nullopt;
+    for (const auto& t : song->tracks)
+        if (!t.notes.empty()) return std::nullopt;
+    return newSongs;
+}
+
 PadBassGuard padBassGuardFor(const Composition* song, const std::optional<bool>& asked, const std::vector<TrackRole>& oneNoteRiff) {
     PadBassGuard stored = song ? padBassGuardOf(*song) : PadBassGuard{};
     if (!asked) return stored;
