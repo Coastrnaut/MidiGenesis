@@ -34,7 +34,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | In Arrange:  | 15 |
 | In Create:  | 26 |
 | In Edit:  | 12 |
-| In Header:  | 71 |
+| In Header:  | 72 |
 | In Review:  | 42 |
 | In Start:  | 21 |
 | Panels > AI roles | 7 |
@@ -183,7 +183,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | View > Go submenu (`menu:View/Go`) | Go back and forward through the views of the piano roll. | composer, producer | sometimes | navigate | no | Menu bar | In Header: menu bar | - | Alt+V, G | MG-596 | Return to a place you looked at before, or go forward again. |
 | Transport > Count-in submenu (`menu:Transport/Count-in`) | Count-in before recording: off, 1 bar or 2 bars, with drums optional. | composer, producer | rare | edit | no | Transport > Count-in | In Header: transport | - | Alt+N, C | MG-596 | Hear a click for one or two bars before the recording starts. |
 
-## Menu commands (78)
+## Menu commands (79)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -247,6 +247,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | High contrast (`action:actionThemeHighContrast`) | High-contrast colours. | new_user, composer, producer | rare | settings | no | View > High contrast | Settings > Appearance | - | Alt+V, then theme | MG-601 | Use high-contrast colours for easier reading. |
 | Reduce motion (`action:actionReducedMotion`) | Fewer animations. | new_user, composer, producer | rare | settings | no | View > Reduce motion | Settings > Appearance | - | Alt+V, R | MG-601 | Turn off moving effects such as smooth scrolling. |
 | Follow playhead (`action:actionFollowPlayhead`) | Scroll the editors with the playhead. | composer, producer | sometimes | edit | no | View > Follow playhead | In Header: transport | - | Alt+V, F | MG-596 | Keep the playhead in view while playing. |
+| Piano roll sound cues (`action:actionRollSoundCues`) | Hear a short sound for a note, a rest or a locked place when the position in the piano roll moves. | composer, producer | sometimes | edit | no | View > Piano roll sound cues | In Header: transport | - | Alt+V, U | MG-596 | Switch the short sounds of the piano roll on or off. Step with N and Shift+N. |
 | Save layout (`action:actionSaveLayout`) | Keep the panel arrangement of this page and level. | composer, producer | rare | navigate | no | View > Save layout | Command palette only | - | Alt+V, S | MG-598 | Keep the current panel arrangement for this page. |
 | Reset layout (`action:actionResetLayout`) | Restore the default panels of this page and level. | composer, producer | rare | navigate | no | View > Reset layout | Command palette only | - | Alt+V, E | MG-598 | Go back to the standard panel arrangement of this page. |
 | Next panel (`action:actionNextPanel`) | Move keyboard focus to the next panel. | new_user, composer, producer | every session | navigate | no | View > Next panel | In Header: global keys | - | F6 | MG-596 | Move to the next panel with the keyboard. |
