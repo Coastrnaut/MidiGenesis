@@ -6,7 +6,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Add the new core sources (`src/CMakeLists.txt` finds them by itself) and register the check program `reproduce_identities_check` in `tests/core/CMakeLists.txt`
+- [ ] T001 Add the new core sources (`src/CMakeLists.txt` finds them by itself) and register the check program `reproduce_identities_check` in `tests/cli/CMakeLists.txt`
 
 ## Phase 2: Foundational
 

@@ -18,4 +18,14 @@ The first report says identical, valid, repeated and lineage verified. The secon
 
 ## Planted failures
 
-Each acceptance test was run once with the old behaviour put back. The results are recorded here after the runs.
+Each acceptance test was run once with the old behaviour put back (a separate copy of the file was compiled; the repository file was not changed). All failed:
+
+| Test | Old behaviour put back | First failed check |
+|------|------------------------|--------------------|
+| `backlog.r8_362.ac02` | the replay answer follows the output answer | a replaced setting is invalid with equal notes |
+| `backlog.r8_362.ac03` | the trace is dropped before the report | four steps |
+| `backlog.r8_362.ac04` | both entries carry the reproduction label | the two labels differ |
+| `backlog.r8_362.ac05` | no seed scope in the report | seed and its source |
+| `backlog.r8_362.ac06` | LINEAGE_ROW |
+| `backlog.r8_362.ac07` | the number of results over seeds is given as sampling spread | sampling spread is "not estimated" |
+| `backlog.r8_362.ac08` | the build comparison answers same for named builds | the build is different |
