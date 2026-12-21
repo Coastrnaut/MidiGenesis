@@ -76,6 +76,7 @@ private slots:
     void widgetUsesLayerModel();    // MG-411
     void ghostOverlapOutlines();    // MG-412
     void outlineStripsMatchDrawRect();  // MG-551 follow-up
+    void largeBatchesMatchSingleRects();  // MG-3081
 };
 
 void TestLayeredRollRaster::sameCommandStream() {
@@ -391,6 +392,55 @@ void TestLayeredRollRaster::outlineStripsMatchDrawRect() {
                             ++compared;
                         }
     QCOMPARE(compared, 2 * 3 * 2 * 14 * 14 * 5);
+}
+
+// MG-3081: a large batch is collected into one picture; the pixels must be those of the same rectangles drawn one by one
+// (the path outlineStripsMatchDrawRect holds against drawRect), over any order of styles, with text and lines between.
+void TestLayeredRollRaster::largeBatchesMatchSingleRects() {
+    const int W = 300, H = 200;
+    std::uint32_t seed = 3081;
+    const auto next = [&](int n) { return int((seed = seed * 1664525u + 1013904223u) >> 8) % n; };
+    const auto rects = [&](int n, bool inside) {
+        std::vector<RectCmd> v;
+        for (int i = 0; i < n; ++i) {
+            const int w = 1 + next(12), h = 1 + next(12);
+            v.push_back({inside ? next(W - w + 1) : next(W + 20) - 15, inside ? next(H - h + 1) : next(H + 20) - 15, w, h, StableId(i + 1)});
+        }
+        return v;
+    };
+    struct Step { DrawStyle style; std::vector<RectCmd> cmds; };
+    const Rgba red{220, 40, 30, 255}, green{20, 160, 60, 255}, blue{40, 60, 210, 255}, faint{200, 200, 40, 96}, none{0, 0, 0, 0};
+    std::vector<Step> steps = {
+        {{none, red, FillPattern::Solid, Outline::Thin}, rects(1500, true)},      // starts the picture
+        {{none, green, FillPattern::Solid, Outline::Thin}, rects(40, true)},      // joins it, over the first
+        {{blue, blue, FillPattern::Solid, Outline::None}, rects(60, false)},      // opaque fills cut by the edges
+        {{faint, faint, FillPattern::Solid, Outline::None}, rects(1500, false)},  // see-through: drawn directly, over it
+        {{blue, red, FillPattern::Solid, Outline::Thin}, rects(1500, true)},
+        {{none, green, FillPattern::Solid, Outline::Thin}, rects(1500, false)},   // some outlines cut by the edges
+        {{none, blue, FillPattern::Solid, Outline::Thick}, rects(1500, false)},   // over them, sizes without strips too
+        {{green, blue, FillPattern::Diagonal, Outline::Thick}, rects(1100, true)},
+        {{blue, blue, FillPattern::Solid, Outline::None}, rects(1500, false)},
+    };
+    for (QImage::Format format : {QImage::Format_ARGB32_Premultiplied, QImage::Format_RGB32})
+        for (QPoint offset : {QPoint(0, 0), QPoint(7, -4)}) {
+            QImage want(W, H, format), got(W, H, format);
+            for (QImage* img : {&want, &got}) {
+                img->fill(QColor(90, 110, 130));
+                QPainter p(img);
+                p.translate(offset);
+                mg::gui::QPainterRollBackend backend(p);
+                backend.begin(W, H);
+                for (const Step& s : steps) {
+                    if (img == &got) backend.rects(DrawLayer::Ghost, s.style, s.cmds);
+                    else
+                        for (const RectCmd& c : s.cmds) backend.rects(DrawLayer::Ghost, s.style, std::span<const RectCmd>(&c, 1));
+                    const LineCmd line{10, 0, 10, H};
+                    if (&s == &steps[1]) backend.lines(DrawLayer::Grid, s.style, std::span<const LineCmd>(&line, 1));
+                }
+                backend.end();
+            }
+            QVERIFY2(want == got, qPrintable(QString("format %1 offset %2").arg(int(format)).arg(offset.x())));
+        }
 }
 
 MG_QTEST_MAIN(test_layered_roll_raster, TestLayeredRollRaster)

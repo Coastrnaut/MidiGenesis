@@ -2,6 +2,7 @@
 // Formulas mirror `mg_repo_check design-tokens` (WCAG 2.2 contrast; Machado et al. 2009 severity 1.0; CIELAB D65; dE76).
 #include "midigenesis/pianoroll/palette.h"
 
+#include <optional>
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -263,8 +264,14 @@ RenderTheme makeRenderTheme(const TrackPalette& p, Theme t, const TrackLayerMode
         return trackStyle(pal, id, t, it == overrides.end() ? nullptr : &it->second);
     };
     th.trackColor = [style](StableId id) { return style(id).color; };
-    th.noteStyle = [style](const NoteItem& n, bool active, DrawStyle base) {
-        const TrackStyle s = style(n.trackId);
+    // MG-3081: notes come track by track, so the style of the track asked for last is kept (looking it up checks a custom
+    // colour's contrast, which is far dearer than drawing the note).
+    auto lastStyle = [style, last = std::optional<std::pair<StableId, TrackStyle>>{}](StableId id) mutable -> const TrackStyle& {
+        if (!last || last->first != id) last.emplace(id, style(id));
+        return last->second;
+    };
+    th.noteStyle = [lastStyle](const NoteItem& n, bool active, DrawStyle base) mutable {
+        const TrackStyle& s = lastStyle(n.trackId);
         const NoteCues cues = cuesFor((active ? 0u : std::uint32_t(kContext)) | (n.locked ? std::uint32_t(kLocked) : 0u), s.label);
         base.pattern = cues.overlay ? *cues.overlay : s.pattern;
         base.outline = cues.outline;

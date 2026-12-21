@@ -7,6 +7,7 @@
 // itself and calls paintDrawList() with the same list (S421). The scene owns no GPU resources, so a context loss
 // needs no scene rebuild; the raster widget remains the always-available fallback (remote desktop, no driver).
 // The legacy single-track PianoRollWidget (editors.cpp) is unchanged; the scene can represent its view.
+#include <QImage>
 #include <QWidget>
 #include <QStringList>
 #include <functional>
@@ -55,6 +56,14 @@ private:
     QPainter& p_;
     mg::roll::RenderBackend* tee_;
     int clipW_ = 0, clipH_ = 0;  // MG-551 follow-up: the clip set by begin()
+    // MG-3081: opaque rectangles of large batches are collected here, pixel by pixel in drawing order, and put on the
+    // painter as one picture before anything else is drawn over them (flushLayer).
+    static constexpr std::size_t kLayerMinRects = 1024;
+    bool collect(const mg::roll::DrawStyle& s, std::span<const mg::roll::RectCmd> cmds);
+    void flushLayer();
+    void drawRects(const mg::roll::DrawStyle& s, std::span<const mg::roll::RectCmd> cmds);  // straight onto the painter
+    QImage layer_;
+    int layerTop_ = 0, layerBottom_ = 0;  // rows in use, half-open
 };
 
 // Executes `list` on any QPaintDevice the painter is open on (widget, QImage, QPicture, QOpenGLWidget).
