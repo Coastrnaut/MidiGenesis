@@ -69,7 +69,7 @@ together equal the 60 points of T002; KPT/JAT ids unchanged.
 - [X] T011 [US1] Planted reference failure and, separately, a planted KPT-005 mismatch (mutations in
   journal_reference.cpp): the fixture fails, dependents "Not Run", ctest non-zero; a planted HEAD change in one copy
   fails that shard with KPT-000; revert; record in EVD/planted.md
-  Done: planted reference and KPT-005 failures made the fixture fail in the 43c1f1a30f runs; superseded for the record by the retirement of the family (cf1b87619f), so no further run is possible on main.
+  Superseded, not done: no planted run of the reference, KPT-005 or a copied HEAD is recorded in the evidence or in 43c1f1a30f, and the family was retired by cf1b87619f, so none can be run on main.
 - [X] T012 [US1] `ctest -R "governance\.r6_journal_(reference|kill_points|atomic)" --repeat until-fail:20 -j 24` while
   a slot build runs; record in EVD/repeat-20.md; on any failure switch T009 to 4 shards (names and point lists as today,
   `_3` serial, no `_5`..`_8`), regenerate the map, repeat, and record the failed 8-shard run
