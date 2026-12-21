@@ -85,7 +85,7 @@ A song in Mixolydian has a flat seventh, so the semitone below the tonic is not 
 
 **Acceptance Scenarios**:
 
-1. **Given** a song in Mixolydian, Dorian, Phrygian, Aeolian or Locrian, **When** checked, **Then** the details say that the rule does not
+1. **Given** a song in Mixolydian, Dorian, Phrygian, Aeolian (natural minor) or Locrian, **When** checked, **Then** the details say that the rule does not
    apply, how many metric findings that leaves out, and list none.
 2. **Given** a song in major, Lydian or a minor key, **When** checked, **Then** the rule applies and the count equals the metric report.
 3. **Given** a song that changes from major to Mixolydian, **When** checked, **Then** each finding is judged by the key at its bar.
@@ -139,5 +139,6 @@ A song in Mixolydian has a flat seventh, so the semitone below the tonic is not 
 ## Assumptions
 
 - Lines come from the separation rule `sep/1` that version 2 of the definitions already fixes; no new separation is invented.
-- A minor key keeps the rule: its raised seventh is a leading tone.
+- A key named minor, harmonic minor or melodic minor keeps the rule: its raised seventh is a leading tone. A key named natural minor does
+  not.
 - The details are observations for a musician, not verdicts.
