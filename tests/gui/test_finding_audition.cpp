@@ -122,7 +122,7 @@ QString hangingFile(QTemporaryDir& d) {
         ev(beat == 0 ? 0 : 80, 0x90, 60, 90);
         ev(400, 0x80, 60, 0);
     }
-    t.append(char(0)).append(char(0xff)).append(char(0x2f)).append(char(0));
+    t.append('\0').append('\xff').append('\x2f').append('\0');  // end of track
     QByteArray f("MThd\0\0\0\6\0\0\0\1\1\xe0", 14);
     f.append("MTrk");
     for (int s : {24, 16, 8, 0}) f.append(char((t.size() >> s) & 0xff));
