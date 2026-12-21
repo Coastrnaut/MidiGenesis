@@ -110,7 +110,8 @@ A critique says "the reverb is 0.4". A MIDI score holds no reverb measurement.
 ### Functional Requirements
 
 - **FR-001**: On request the check MUST list, per statement, the fact id, metric, measured value, section, first and last
-  bar and one plain sentence; missing parts are left out, never guessed.
+  bar and one plain sentence; missing parts are left out, never guessed. Bars are
+  the bars of the section the fact was measured in; a fact about the whole song names no bars and the sentence says "whole song".
 - **FR-002**: On request with a list of recorded result ids the check MUST count cited, uncited and unknown statements and
   list each statement's cited and unknown ids. Ids match as whole words. An unknown id is one written as `[result:ID]`
   that is not in the list. A statement with both kinds counts as cited and its unknown id is still counted.
