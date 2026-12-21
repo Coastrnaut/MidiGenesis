@@ -4,7 +4,7 @@
 `code` (ingest.*), `path`, `message` (fixed text, never model text).
 
 ## IssueLine (new rendering, FR-003, FR-005)
-- Text: `<code> <path>: <message>`; unparsable draft: the single fixed line `ingest.json: the draft is not valid JSON`.
+- Text: `<code> <path>: <message>[ (<place>)]` (place: contracts/issue-text.md); unparsable draft: the single fixed line `ingest.json: the draft is not valid JSON`.
 - Order: stable byte-order sort by code, then path, then message; cut to `kIssueLineLimit` = 20.
 - Produced only by `formatIngestIssueLines` / `formatUnparsableDraftLine`.
 
@@ -19,7 +19,8 @@
 Rule: exactly one DraftCheck per draft; created only for a draft that was received.
 
 ## FsdWindowCounts (new, per window and run/arm)
-`key`, `drafts`, `validationCalls`, `issuesTotal` (sum over drafts). Invariant: `drafts == validationCalls`.
+`key`, `drafts`, `validationCalls`, `issuesTotal` (sum over drafts), `checks` (one DraftRecord {outcome, lines} per draft,
+in order). Invariant: `drafts == validationCalls == checks.size()`.
 Windows filled natively have 0/0 and are listed with `native: true`.
 
 ## FeedbackTurn (P+ only)

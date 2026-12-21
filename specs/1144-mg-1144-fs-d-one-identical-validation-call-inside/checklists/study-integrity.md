@@ -58,7 +58,20 @@
 - [x] CHK028 - Is ownership of the tool subset and `metrics_catalog` removal assigned to other features, so FS-D's boundary is clear? [Assumption, Spec §Assumptions]
 - [x] CHK029 - Is the rule that a later format change needs a new MG id stated? [Assumption, Spec §Assumptions]
 
+## Location and record (2026-12-21)
+
+- [x] CHK030 - Is it stated who must see the failing location, and what of ledger criterion 2 this feature does not cover? [Completeness, Spec §Clarifications 2026-12-21, Proposed split]
+- [x] CHK031 - Is the place text defined exactly (parts, order, counting from 0 or 1, unknown parts, issues without a place)? [Clarity, Spec §FR-014, contracts/issue-text.md]
+- [x] CHK032 - Is it required that the privacy rule stays unchanged and that both arms see the same text after it? [Consistency, Spec §FR-014, §SC-007]
+- [x] CHK033 - Is the record of each check defined, including a draft that is not JSON? [Completeness, Spec §FR-015, contracts/result-fsd.md]
+- [x] CHK034 - Is the change of the frozen hash justified, with the point from which it needs a new id? [Consistency, Spec §Clarifications 2026-12-21, §Assumptions]
+
 ## Notes
+
+- Re-reviewed 2026-12-21 after FR-014 and FR-015. CHK004, CHK005, CHK007, CHK015, CHK017 and CHK025 were read again against
+  the changed text and hold: the `checks` field is in the contract, the hash input is named, the sort is unchanged, the
+  FR-011 exception names the place, SC-007 and SC-008 name their tests, and FR-013 states that a track name invented by the
+  model is not repeated.
 
 - Product-facing names (CLI options, `result.json` fields, test names, exit codes) and constitution constraints are not implementation details.
 - Review 2026-12-10 (agent, against spec/plan/contracts): 22 items met as written; 7 met after spec fixes in this

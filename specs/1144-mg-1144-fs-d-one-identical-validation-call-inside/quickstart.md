@@ -3,7 +3,7 @@
 Predecessor names (T001, 2026-12-20, main 0a833f87ce): MG-1133's per-attempt bound N is `--tool-turns` (FullsongOptions
 `toolTurns` in tests/tools/real_validation.cpp), handed to the workflow as `FullSongOptions::toolLoop.maxIterations`
 (T arm, and now P+); the shared and T-only sentences are `kFullsongCheckShared` and `kFullsongCheckToolsOnly` in the
-same file. MG-1127, MG-1133 and MG-1101 are on main, built but not yet recorded pass (divergence note for the lead).
+same file. MG-1127, MG-1133 and MG-1101 are on main.
 
 Prerequisites: MG-1127 (mock adapter, transport spy), MG-1133 (bound N, matched prompts) and MG-1101 (final turn) are
 merged; agent Release build in the slot (`agent-ninja-release`) through the build token. Mock only: no key file, no
@@ -30,6 +30,10 @@ Cases the test checks (each must hold; each planted negative must fail):
    and P+ feedback turns (SC-004).
 8. Planted negatives (SC-003): arm-specific `draftValidator` for T → fails naming the arm; changed line format →
    hash mismatch; changed feedback sentence → constant mismatch.
+8a. `fullsong.fsd_location`: the request really sent in P+ and T's check result as sent name the place of both wrong notes;
+   P+ also holds the rejected draft (SC-007).
+8b. `fullsong.fsd_record`: outcome and issue lines per draft, equal in the 3 arms, also for an answer that is not JSON; the
+   final song hash does not depend on the rejected drafts (SC-008).
 9. `--variant maybe` and `--check-draft-metric maybe` exit 2 with 0 sends (SC-005); `--check-draft-metric no` gives a
    tool result with only `accepted`, `outcome`, `issues`.
 10. Default run (no new options, P and T): requests and `result.json` equal the recorded pre-feature constants (SC-006).

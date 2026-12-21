@@ -119,6 +119,17 @@ MVP = Phases 1-3 (one shared formatter and one counted call per draft). Then US2
 - [X] T026 Price every P+ attempt at its bound of N requests in the fullsong dry run (`requests`, `processes`, `iteration_bound`, worst cost) per FR-006 (partial)
   Done: a plan_feedback attempt is priced at --tool-turns requests; fullsong.fsd_plan_feedback compares the dry run (6) with the requests really sent (6).
 - [X] T027 Compare the issue text the model sees in arms P+ and T for one draft, after the privacy layer both pass through, per SC-002 (partial)
-  Done: fullsong.fsd_same_call_both_arms; both arms show the model the same text. In both, the privacy layer replaces each issue path with [path].
+  Done: fullsong.fsd_same_call_both_arms; both arms show the model the same text. In both, the privacy layer replaces each issue path with [path]; T029 adds the musical place.
 - [X] T028 Extend the matched-request case to the first request of every attempt with a script that needs a repair attempt per SC-004 (partial)
   Done: fullsong.fsd_matched_requests also runs fsd_all_invalid with one repair and compares the first request of both attempts.
+
+## Phase 9: Failing location and check record (lead's review, 2026-12-21)
+
+- [X] T029 Write `issueLocation` in `rih`/`ri`, add it to the shared lines, pass base and draft from the route and `window_check_draft` (FR-014); recompute the frozen hash
+  Written 2026-12-21, not compiled (slot-2 may not be rebuilt yet). The hash was computed by hand from the expected lines, so T032 also checks the code against it.
+- [X] T030 Write `DraftRecord` and `fsd.windows[].checks` in `fswh`/`fsw`/`rv` (FR-015)
+  Written 2026-12-21, not compiled.
+- [X] T031 Write the `qt` slots `location` and `record`, the place cases in `formatter`, the no-place negative in `negatives`; register `fullsong.fsd_location` and `fullsong.fsd_record`
+  Written 2026-12-21, not compiled.
+- [ ] T032 Configure, build `mg_qt_tests`, `mg_core_tests` and the programs that link the fullsong harness; run `^fullsong\.`, `core.full_song_standalone`, `^gen\.`, `test_real_validation`
+- [ ] T033 Planted runs, one at a time, each reverted; record the failing output in evidence/planted.md: (a) no place in the line, (b) P+ without the rejected draft, (c) P+ sends codes instead of lines, (d) no check call in arm T, (e) no `checks` in the record, (f) a rejected draft's notes kept in the song

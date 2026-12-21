@@ -46,6 +46,41 @@ Autonomous run (lead brief): each answer is a documented reversible default; no 
   under the one machine-wide convention (the marker file `.claude/worktrees/build-tokens/quiet-window` in the main
   checkout, MG-1145 and MG-1152).
 
+### Session 2026-12-21 (lead's review of ledger criterion 2)
+
+The criterion reads: "While repairing a window show previous answer and specific failing location, preserve unchanged notes and
+base-snapshot identity, and differentiate generator output, explicit tool selections, determin". The ledger text is cut off
+there; no longer copy was found on main or research/paper.
+
+- Q: Who must see the previous answer and the location? → A: The model. It is the one that repairs the window. The person
+  gets the same lines from the run record (FR-015).
+- Q: Was that met? → A: The previous answer was (P+ sends the rejected draft back; T's own tool call stays in its
+  transcript). The location was not. The privacy layer replaces the JSON path of every issue line with `[path]`, in both
+  arms, so neither arm saw which note was wrong.
+- Q: Can a musical place be sent under the unchanged privacy rule? → A: Yes. Section, track, bar and beat in words are not a
+  path. The rule still replaces the track name by its alias, the same way in both arms. So each line now ends with the
+  place of the note it is about (FR-014).
+- Q: The issue-text hash was frozen. May it change? → A: Yes, now (reversible default). The feature is not recorded yet and no file on main or research/paper names the old hash f3e8ba12. From the first
+  recorded pass on, a change is a new MG id as before.
+- Q: Does the repair turn between attempts show them too? → A: No, and this feature must not change that: it is codes-only
+  in every arm by design (Assumptions, FR-011), and arm P is the study's codes-only arm. See Proposed split.
+
+## Proposed split (2026-12-21, for the lead; no id allocated)
+
+These parts of ledger criterion 2 are not met by this feature:
+
+1. **Repair turn between attempts.** It carries codes only: no previous answer, no place. This is every repair in arm P, and
+   the repair after a rejected final answer in T or after N rejected drafts in P+. Proposed: one option, off by default,
+   that adds the previous answer and the shared issue lines to that turn in every arm. Research must rule first, because it
+   changes what arm P is.
+2. **Unchanged notes.** The song and the base version are safe (every draft is checked against the same base version, and a
+   rejected draft leaves nothing behind; `fullsong.fsd_record`). Nothing compares a repaired answer with the previous one,
+   so a model that also changes correct notes is not noticed. Proposed: record the notes that differ between two drafts
+   beyond those the issues name.
+3. **Origin of the notes.** The record separates native windows from model windows (`native`). It does not separate generator
+   output, explicit tool selections and the rest of the cut-off list. Proposed: restore the full criterion text, then
+   record the origin per window.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the research lead, who needs the tools study's arms to differ only in what the protocol says, and the
@@ -98,7 +133,10 @@ a first draft that is accepted gives exactly one request.
    every draft is rejected, **Then** P+ sends at most N requests in the attempt (the Nth carries the same feedback
    sentence, whose "answer again" asks for the final answer; no extra text), and then moves to the next repair attempt as today.
 3. **Given** a first draft that is accepted, **Then** it is final and no feedback turn is sent.
-4. **Given** `--variant` with any value other than `plan_only`, `plan_feedback` or `tool_use`, **Then** the run exits 2
+4. **Given** a rejected draft with a wrong pitch and an unknown track, **When** the model is asked again in P+, or reads the
+   check tool's result in T, **Then** the text that is really sent names the number, section, bar and beat of each wrong
+   note, and the alias of its track when the song has that track; in P+ the rejected draft stands before it.
+5. **Given** `--variant` with any value other than `plan_only`, `plan_feedback` or `tool_use`, **Then** the run exits 2
    with a message naming the allowed values, before anything is read or sent.
 
 ---
@@ -166,7 +204,7 @@ validation result, the same information P+ gets.
   output for a fixed built-in canonical issue set, recorded in the `fsd` block of `result.json` (FR-010); when the run
   pins the expected hash with the strict `--issue-text-sha256 HEX` option (64 lower-case hex digits, else exit 2) and
   the build's format hash differs, the run MUST exit 7 (refused) before anything is sent.
-- **FR-005**: Each issue line MUST carry the full code, path and message; lines MUST be in a deterministic order (a stable
+- **FR-005**: Each issue line MUST carry the full code, path and message, and the place of FR-014 when there is one; lines MUST be in a deterministic order (a stable
   byte-order sort by code, then path, then message, applied after the validator returns) and MUST be cut to the first
   20; the full issue count is recorded in `result.json` only.
 - **FR-006**: A new strict variant `plan_feedback` (P+) MUST send no tools; after a rejected draft it MUST send one
@@ -187,30 +225,39 @@ validation result, the same information P+ gets.
 - **FR-010**: `result.json` MUST record per window and arm the number of validation calls and drafts, which must be
   equal. A draft is an answer given as the window's result (the final text of a request in P and P+, of the tool loop
   or the MG-1101 final turn in T); drafts passed to `window_check_draft` are tool calls and are not counted. These
-  fields, the issue-text hash (FR-004), the full issue counts (FR-005) and the quoted constants (FR-009) form one new
+  fields, the checks (FR-015), the issue-text hash (FR-004), the full issue counts (FR-005) and the quoted constants (FR-009) form one new
   `fsd` block written only in study mode: when the variant is `plan_feedback` or any of `--issue-text-sha256` and
   `--check-draft-metric` is given.
 - **FR-011**: Runs without the new options and with variant `plan_only`, `tool_use` or `offline` MUST be byte-identical
   to the build before this feature (requests, results, recorded fixtures), with one stated exception: the
   `window_check_draft` tool (only offered with `--rich-tools yes`) returns its issue lines in the shared deterministic
-  order of FR-005 instead of the validator's order. No recorded fixture holds those lines.
+  order of FR-005 instead of the validator's order, with the place of FR-014. No recorded fixture holds those lines.
 - **FR-012**: All tests MUST use the mock adapter and the transport spy (0 real sends); no test reads a key file.
-- **FR-013**: Issue lines and recorded `fsd` fields MUST contain only fixed validator text, codes, paths, counts,
-  hashes and the quoted constants, never model text, so the new records add no private or provider content.
+- **FR-013**: Issue lines and recorded `fsd` fields MUST contain only fixed validator text, codes, paths, numbers, the
+  song's own track names, hashes and the quoted constants, never model text. A track name the draft invents is not
+  repeated. The song's track names are already in the window keys of the record, and the privacy layer withholds them
+  from what is sent.
+- **FR-014**: An issue line about one added, removed or changed note, or one finding, MUST end with its musical place:
+  ` (added note 2: section 0, track Piano, bar 3 beat 2 tick 120)`. The section number is the one in the window request; bar,
+  beat and entry number count from 1; the tick is given only off the beat; parts that are not known are left out. The
+  privacy rule MUST NOT change, and the text the model sees after it MUST be the same in P+ and in T's check tool.
+- **FR-015**: The `fsd` record MUST hold, per window and draft in order, the outcome (accepted, summarized or quarantined) and
+  the issue lines of its validation call, so a person can read why a draft was refused, also when it was not JSON.
 
 ### Key Entities
 
 - **Draft**: one model answer given as the window's result inside an attempt (before acceptance); not a draft passed
   to the check tool.
 - **Validation call**: one run of the shared check on a draft, giving an accepted flag, an outcome and issue lines.
-- **Issue line**: code, path and message of one issue, in the frozen text format.
+- **Issue line**: code, path, message and musical place of one issue, in the frozen text format.
 - **Feedback turn (P+)**: the plain user turn with the frozen sentence and up to 20 issue lines.
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
-SC-001 to SC-005 are measured by `fullsong.fsd_same_call_both_arms`; SC-006 by the existing fullsong tests.
+SC-001 to SC-005 are measured by the `fullsong.fsd_*` tests (quickstart.md names the test per case); SC-006 by the existing
+fullsong tests; SC-007 by `fullsong.fsd_location`; SC-008 by `fullsong.fsd_record`.
 
 - **SC-001**: In the mock test, validation calls equal drafts in every arm (3 of 3 arms), with 0 real sends.
 - **SC-002**: For every planted draft, issue text is byte-equal across route, P+ feedback turn and check tool.
@@ -221,6 +268,10 @@ SC-001 to SC-005 are measured by `fullsong.fsd_same_call_both_arms`; SC-006 by t
 - **SC-005**: Invalid `--variant` and `--check-draft-metric` values exit 2 with 0 sends (2 of 2 cases).
 - **SC-006**: Existing fullsong tests and recorded fixtures pass unchanged with no new options (FR-011, with its one
   stated exception).
+- **SC-007**: For the two planted wrong notes, the request really sent in P+ and the check tool's result as sent in T both
+  hold the exact place of each (2 of 2 notes, 2 of 2 arms), and P+ holds the rejected draft.
+- **SC-008**: The record of the rejected draft and of the draft that is not JSON is byte-equal in all 3 arms, and the final
+  song hash is the same with and without the rejected drafts (3 of 3 arms).
 
 ## Assumptions
 
@@ -231,5 +282,6 @@ SC-001 to SC-005 are measured by `fullsong.fsd_same_call_both_arms`; SC-006 by t
 - The fixed per-arm tool subset and the removal of `metrics_catalog` from the offered list belong to MG-1133 (fixed
   subset) and the GEN census (MG-1145); FS-D only makes the check tool's validation part identical and its metric part
   switchable.
-- The frozen issue-text hash is fixed in this feature's tests; a later format change is a new MG id, never an edit.
+- The frozen issue-text hash is fixed in this feature's tests; once this feature is recorded as passed, a format change is
+  a new MG id, never an edit.
 - Execution of mock runs pauses during quiet windows and never touches the frozen bin-root (steer §3).
