@@ -162,9 +162,10 @@ the short and the long cache lifetime. A usage file where a request lost them is
 - **FR-005**: With caching on, the worst-case cost before a send MUST use the dearer of the input and cache-write price,
   and MUST be unknown when the cache-write or cache-read price is missing.
 - **FR-006**: The batch opt-in MUST be a separate setting, off by default. Turning caching on never turns it on.
-- **FR-007**: A batch offer MUST be made only with opt-in, recorded consent and a passed check of every limit for all its
+- **FR-007**: A batch offer MUST be made only with opt-in, consent recorded for the batch's destination and model, and a passed check of every limit for all its
   requests together, at full prices without a batch discount; each missing condition refuses with its own code.
-- **FR-008**: A cost limit that cannot be checked MUST refuse, never pass.
+- **FR-008**: A cost limit that cannot be checked MUST refuse, never pass: when the batch's own cost is unknown, or when an
+  earlier request of the session has an unknown cost.
 - **FR-009**: An offer MUST state the number of requests, the worst-case cost, the uncached-equivalent amount it adds, the
   allowance left, and that results may take up to 24 hours.
 - **FR-010**: Only an offer the person explicitly accepted MUST be sendable, with exactly its requests; the conditions of FR-007 are checked
@@ -175,9 +176,11 @@ the short and the long cache lifetime. A usage file where a request lost them is
 - **FR-014**: Results MUST be matched by name; unknown or repeated names refuse the whole result set. A
   reply passes the same untrusted-reply check as a normal one before it is used.
 - **FR-015**: Each request of a batch MUST be booked: reported usage as reported, no reported usage, or an unknown submission outcome, at the worst case. A batch the provider refused is booked at 0.
+- **FR-021**: A submitted batch whose requests are not booked yet MUST count at its worst case in every later limit and
+  allowance check.
 - **FR-016**: No refusal in this feature chooses another route or provider.
 - **FR-017**: The provider window MUST show the uncached-equivalent counter of the session and the number of requests it
-  could not count.
+  could not count. It covers the same requests as the session cost shown beside it.
 - **FR-018**: The uncached-equivalent cost of a request is all its input tokens (new, cache-write and cache-read) at the
   input price plus its output tokens at the output price.
 - **FR-019**: The session cost limit is also the uncached-equivalent allowance: the batch route MUST add each batch to the
@@ -213,4 +216,6 @@ the short and the long cache lifetime. A usage file where a request lost them is
 - The batch sender works against a route it is given. The live route to the provider, continuing a batch after a restart
   and a studio task that builds a batch are not in this feature (proposed split), so no batch can leave the program yet
   and no batch control is shown in the studio. The opt-in is stored and read, and its control comes with the live route.
+- How long the provider keeps batch data is not stated in the offer yet; the live route must state it before it can be
+  used, as part of the proposed split.
 - The short cache lifetime (5 minutes) is used; the long one is only counted when the provider reports it.
