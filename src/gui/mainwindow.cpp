@@ -81,6 +81,7 @@
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "consentdialog.h"
+#include "guided_tour.h"
 #include "history_search_dialog.h"
 #include "storage_dialog.h"
 #include "merge_dialog.h"
