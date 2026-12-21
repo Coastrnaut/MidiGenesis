@@ -19,6 +19,16 @@ bagpipes" believes the song has them.
 - **Common word**: a word that asks for nothing by itself ("a", "the", "with", "song"). It is never named.
 - **Plan**: what the composer is asked for: genre, tempo, key, metre, sections and parts.
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: Which brief? → A: The one of `compose --brief`, the offline route from words to a song (Assumptions).
+- Q: How is "unsupported" decided? → A: By effect: the plan without the word is the same, and the composer does not know
+  the word (FR-002); no list of bad words is kept.
+- Q: Are mood words supported? → A: The plan reads them but no note depends on them, so they are named (Edge Cases).
+- Q: Is the note a warning that stops the compose? → A: No; the song is written and the exit code stays (FR-001, FR-005).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The person learns which words had no effect (Priority: P1)
