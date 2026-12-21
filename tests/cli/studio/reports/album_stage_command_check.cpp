@@ -182,6 +182,8 @@ Json fullRecord() {
     Composition c = songOf("one", 0, 120, kHook);
     const Composition other = songOf("one", 0, 120, kOther);
     for (Note n : other.tracks[0].notes) {
+        // A fourth higher: with the same first note, "the end of a figure and the next first note" would be stated twice as well.
+        n.pitch += 5;
         n.start += c.timeMap.barToTick(4);
         n.id = c.allocateId();
         c.tracks[0].notes.push_back(n);
@@ -191,7 +193,7 @@ Json fullRecord() {
     EXPECT(r.ok(), "the full record is built" + (r.ok() ? std::string() : ": " + r.error().message));
     if (!r.ok()) return Json();
     EXPECT(album::addStageFacts(r.value(), a, scores).ok(), "with the facts of version 2");
-    EXPECT(r->songs[0].realised->hooks.size() == 1, "a figure of an album motif is no hook");
+    EXPECT(r->songs[0].realised->hooks.size() == 1, "a figure of an album motif is no hook: " + std::to_string(r->songs[0].realised->hooks.size()));
     return Json::parse(album::stageRecordText(r.value())).value();
 }
 
