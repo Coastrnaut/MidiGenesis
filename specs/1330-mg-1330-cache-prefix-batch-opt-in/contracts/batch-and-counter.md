@@ -26,5 +26,8 @@ cost), allowance.
 **Provider window**: the cost text ends with "Counted as if nothing were cached: A CUR" and, with a cost limit, " of L CUR
 allowed"; with uncounted requests, " (N requests not counted: no price)".
 
+**Batch part of the provider window**: control "Offer the batch route for Claude work with several independent requests"; its
+text always ends with "Batch sending is not available in this version yet; nothing was sent."
+
 **Study usage file**: `cache_write_5m` and `cache_write_1h` per request. `mg_evidence token-bound` refuses a file without
 them (`token_bound.missing_column`) and a row that lost one (`token_bound.partial_usage`, naming the row).

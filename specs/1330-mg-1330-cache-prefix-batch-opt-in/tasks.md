@@ -25,8 +25,8 @@ T001 to T003 were built before this list was written (spec.md, Process record). 
 - [ ] T005 [US1] `cachePrompts` and `batchOptIn` settings (stored as `providers/claude/cachePrompts` and `providers/claude/batchOptIn`; "absent or unreadable = no") in include/midigenesis/qt/providersettings.h and src/qt/providersettings.cpp (FR-001, FR-006)
 - [ ] T006 [US1] `cachePrefix` in ClaudeConfig (include/midigenesis/qt/claude.h) from the setting; ProviderChain sets it on every Claude request before the first layer, in its reservation and in its preview (include/midigenesis/qt/provider_factory.h, src/qt/provider_factory.cpp) (FR-002, FR-004)
 - [ ] T007 [US1] Worst-case cost of a cached request, "the dearer of the input and cache-write price", unknown without both cache prices, in src/ai/keys/budget.cpp and src/workspace/provider_budget.cpp (FR-005)
-- [ ] T008 [US1] Checkbox "Cache the repeated part of Claude requests" in src/gui/panels.h and src/gui/panels.cpp (FR-001)
-- [ ] T009 [US1] The 7 scenarios of US1 in tests/qt/test_cache_prefix_body.cpp; register `backlog.cap_0044.ac01_cache_setting` in tests/qt/CMakeLists.txt
+- [ ] T008 [US1] Checkbox "Cache the repeated part of Claude requests" in src/gui/panels.h and src/gui/panels.cpp (FR-001); cache-write and cache-read price fields in include/midigenesis/qt/studioprefs.h, src/qt/studioprefs.cpp and src/gui/provider_studio.cpp (FR-005)
+- [ ] T009 [US1] The 8 scenarios of US1 in tests/qt/test_cache_prefix_body.cpp; register `backlog.cap_0044.ac01_cache_setting` in tests/qt/CMakeLists.txt
 
 ## Phase 4: User Story 2 - Batch offer and sender (P1)
 
@@ -34,7 +34,8 @@ T001 to T003 were built before this list was written (spec.md, Process record). 
 
 - [ ] T010 [US2] Decision for n requests with the allowance check and code `batch.over_uncached_allowance` in include/midigenesis/ai/batch_route.h and src/ai/provider/batch_route.cpp (FR-007, FR-019)
 - [ ] T011 [US2] Offer, accept, send and collect in include/midigenesis/ai/batch_send.h and src/ai/provider/batch_send.cpp: names of "1 to 64 letters, digits, `-`, `_`; unique in the batch"; at most 100 requests; record states "saved -> submitted | refused | uncertain; submitted -> finished | cancelled"; privacy filter and reply check on each request (FR-009 to FR-015, FR-021)
-- [ ] T012 [US2] Mock and replay routes and the 11 scenarios of US2, with the size, cancel and mixed-model edge cases, in tests/core_standalone/batch_route_check.cpp; keep the decision checks
+- [ ] T012 [US2] Mock and replay routes and scenarios 1 to 11 of US2, with the size, cancel and mixed-model edge cases, in tests/core_standalone/batch_route_check.cpp; keep the decision checks
+- [ ] T020 [US2] Batch part of the provider window (opt-in control, offer check, "not available" text) in src/gui/provider_studio.h and src/gui/provider_studio.cpp; scenarios 12 and 13 in tests/gui/test_uncached_counter.cpp, registered as `backlog.cap_0044.ac01_batch_offer_control` in tests/qt/CMakeLists.txt (FR-022, FR-006)
 
 ## Phase 5: User Story 3 - Uncached-equivalent counter (P2)
 
@@ -58,7 +59,7 @@ T001 to T003 were built before this list was written (spec.md, Process record). 
 
 ## Dependencies
 
-T004 before T010, T013 and T015. T005 before T006 and T008. T010 before T011, T011 before T012 and T015. US1, US3 (window)
+T004 before T010, T013 and T015. T005 before T006 and T008. T010 before T011, T011 before T012 and T015. T020 after T011 and T013. US1, US3 (window)
 and US4 are independent of US2. T018 after all code, T019 last.
 
 ## Parallel example

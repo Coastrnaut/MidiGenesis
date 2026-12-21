@@ -9,7 +9,10 @@ Run on 2026-12-20 through the Spec Kit analyze skill, before T004 to T019 were i
 | F2 | Inconsistency | MEDIUM | T016 | One named test cannot be both a program and a script | Fixed: the script runs the writer program, then the reader |
 | F3 | Inconsistency | LOW | plan.md, tasks.md | Different test file names | Fixed: plan follows the tasks |
 
+Added after this report, from the lead's decision of the same day and a gap found while reading the code: FR-022 with T020
+(the studio control stays in this feature) and the two cache prices (FR-005, T008). Both have a task and a test.
+
 Coverage: FR-001 T005, T008; FR-002 T002, T006; FR-003, FR-004 T001, T006; FR-005 T007; FR-006 T005; FR-007, FR-008 T003,
 T010; FR-009 to FR-015, FR-021 T011; FR-016 T003; FR-017 T004, T013; FR-018 T004; FR-019 T010, T013; FR-020 T016.
-SC-001 T009, T012; SC-002, SC-003 T014, T015; SC-004 T016; SC-005 T018. All 21 requirements and 5 criteria have a task;
-19 tasks, 0 duplications, 0 ambiguities, 0 critical.
+SC-001 T009, T012; SC-002, SC-003 T014, T015; SC-004 T016; SC-005 T018. FR-022 T020. All 22 requirements and 5 criteria have a task;
+20 tasks, 0 duplications, 0 ambiguities, 0 critical.
