@@ -90,16 +90,18 @@ void checkIntendedParallels() {
     check(styled.intended.size() == 2 && parallels(styled.voice.findings) == 0, "with the style both are intended");
     if (styled.intended.size() == 2) check(styled.intended[0].bar == 1 && styled.intended[0].beat == 3.0, "an intended parallel keeps its bar and beat");
 
-    const Composition triads = song({part("Keys", TrackRole::Piano, {{48, 52, 55}, {50, 53, 57}})});
-    const auto moved = detailsOf(triads, VoiceStyle::PowerChords);
-    check(moved.intended.empty() && parallels(moved.voice.findings) == 1, "parallel triads stay a finding");
+    for (const std::vector<int>& next : {std::vector<int>{50, 53, 57}, std::vector<int>{50, 54, 57}}) {  // a minor and a major triad
+        const Composition triads = song({part("Keys", TrackRole::Piano, {{48, 52, 55}, next})});
+        const auto moved = detailsOf(triads, VoiceStyle::PowerChords);
+        check(moved.intended.empty() && parallels(moved.voice.findings) == 1, "parallel triads stay a finding");
+    }
 
     const Composition between = song({part("Lead", TrackRole::Lead, {{67}, {69}}), part("Bass", TrackRole::Bass, {{36}, {38}})});
     const auto crossed = detailsOf(between, VoiceStyle::PowerChords);
     check(crossed.intended.empty() && parallels(crossed.voice.findings) == 1, "a parallel between two parts stays a finding");
 
     check(theory::isPowerChord({40, 47, 52}) && theory::isPowerChord({47, 52}) && theory::isPowerChord({40, 52}), "root, fifth and octave are a power chord");
-    check(!theory::isPowerChord({40}) && !theory::isPowerChord({40, 43, 47}) && !theory::isPowerChord({40, 46}), "one note, a triad and a tritone are not");
+    check(!theory::isPowerChord({40}) && !theory::isPowerChord({40, 43, 47}) && !theory::isPowerChord({40, 44, 47}) && !theory::isPowerChord({40, 46}), "one note, both triads and a tritone are not");
 }
 
 void checkPairs() {
