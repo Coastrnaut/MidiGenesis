@@ -54,6 +54,10 @@ struct Base {
 };
 Base compileBase(const mg::Json& scopedBrief);
 
+// The builder's brief of a scoped object over its compiled base (error scope_invalid from the scope payload). The kit
+// stores the requests built from it once (store.cpp) and rebuilds them at dispatch to check the stored bytes (apply.cpp).
+mg::Result<mg::bench::ScopedBrief> scopedBrief(const mg::Json& scopedObject, const Base& base);
+
 std::string wholeScopeSha256();   // G
 std::string emptyContextSha256(); // K0
 

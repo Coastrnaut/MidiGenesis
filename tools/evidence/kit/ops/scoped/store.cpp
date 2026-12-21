@@ -75,31 +75,11 @@ Base compileBase(const mg::Json& b) {
 }
 
 namespace {
-
-PrepOutcome refused(const std::string& code, const std::string& message) {
-    PrepOutcome p;
-    p.ok = false;
-    p.code = "evidence.kit." + code;
-    p.message = code + ": " + message;
-    p.fields["provider_calls"] = std::int64_t{0};
-    return p;
-}
-
 std::string text(const mg::Json& v) { return v.isString() ? v.asString() : ""; }
+}  // namespace
 
-// Reads the brief's store, or builds and writes it once (S.request, W.request, base.mid, then store.json last).
-std::optional<mg::Json> loadOrStore(const OpContext& c, const mg::Json& sb, const Base& base, std::string& code, std::string& message) {
-    const std::string briefId = c.brief["id"].asString();
-    const fs::path dir = c.runDir / "requests" / briefId;
-    if (const auto have = readBytes(dir / "store.json")) {
-        auto j = mg::Json::parse(*have);
-        if (!j.ok() || j.value()["schema"].asString() != kStoreSchema) {
-            code = "request_differs";
-            message = "the stored request record of brief " + briefId + " is unreadable; it is never rebuilt";
-            return std::nullopt;
-        }
-        return j.value();
-    }
+// The builder's brief from the scoped object and its compiled base (the scope payload built once from the locked base).
+mg::Result<mg::bench::ScopedBrief> scopedBrief(const mg::Json& sb, const Base& base) {
     mg::bench::ScopedBrief brief;
     brief.prompt = text(sb["prompt"]);
     brief.description = text(sb["description"]);
@@ -114,12 +94,42 @@ std::optional<mg::Json> loadOrStore(const OpContext& c, const mg::Json& sb, cons
     if (sb["scope"]["tracks"].isArray())
         for (const auto& t : sb["scope"]["tracks"].asArray()) ins.tracks.push_back(t.asString());
     auto payload = mg::bench::scopedScopePayload(base.locked, ins, base.baseSha256);
-    if (!payload.ok()) {
-        code = payload.error().code;
-        message = payload.error().message;
+    if (!payload.ok()) return mg::Result<mg::bench::ScopedBrief>::fail(payload.error().code, payload.error().message);
+    brief.scope = payload.value();
+    return brief;
+}
+
+namespace {
+
+PrepOutcome refused(const std::string& code, const std::string& message) {
+    PrepOutcome p;
+    p.ok = false;
+    p.code = "evidence.kit." + code;
+    p.message = code + ": " + message;
+    p.fields["provider_calls"] = std::int64_t{0};
+    return p;
+}
+
+// Reads the brief's store, or builds and writes it once (S.request, W.request, base.mid, then store.json last).
+std::optional<mg::Json> loadOrStore(const OpContext& c, const mg::Json& sb, const Base& base, std::string& code, std::string& message) {
+    const std::string briefId = c.brief["id"].asString();
+    const fs::path dir = c.runDir / "requests" / briefId;
+    if (const auto have = readBytes(dir / "store.json")) {
+        auto j = mg::Json::parse(*have);
+        if (!j.ok() || j.value()["schema"].asString() != kStoreSchema) {
+            code = "request_differs";
+            message = "the stored request record of brief " + briefId + " is unreadable; it is never rebuilt";
+            return std::nullopt;
+        }
+        return j.value();
+    }
+    auto built = scopedBrief(sb, base);
+    if (!built.ok()) {
+        code = built.error().code;
+        message = built.error().message;
         return std::nullopt;
     }
-    brief.scope = payload.value();
+    const mg::bench::ScopedBrief& brief = built.value();
     auto s = mg::bench::buildScopedRequest(brief, ScopedMode::S);
     auto w = mg::bench::buildScopedRequest(brief, ScopedMode::W);
     if (!s.ok() || !w.ok()) {

@@ -6,6 +6,7 @@
 
 #include "files.h"
 #include "midigenesis/evolution/comparative_benchmark.h"
+#include "midigenesis/evolution/scoped_request.h"
 #include "midigenesis/orchestration/workbench.h"
 
 namespace mgevidence::kit::scoped {
@@ -73,6 +74,38 @@ OpOutcome run(const OpContext& c, ScopedMode mode) {
                     "request_differs: the stored request bytes differ from the recorded first_request_sha256; nothing was sent");
     const Base base = compileBase(c.brief["scoped"]);
     if (!base.error.empty()) return fail("failed", "evidence.kit." + base.error, base.error + ": " + base.message);
+    // MG-3842 FR-004: the pre-send check at dispatch, on the bytes read back from the store. The request is rebuilt from
+    // the brief (the builder is deterministic): stored bytes that differ from a fresh build are request_differs; then
+    // checkScopedBeforeSend against the arm's registered template digest from the run's pins (t_s_sha256 for S and
+    // S_nolock, t_w_sha256 for W; a missing pin is template_mismatch) and the stored S request. Nothing is sent on a
+    // refusal.
+    {
+        auto brief = scopedBrief(c.brief["scoped"], base);
+        if (!brief.ok()) return fail("failed", "evidence.kit." + brief.error().code, brief.error().code + ": " + brief.error().message + "; nothing was sent");
+        auto rebuilt = mg::bench::buildScopedRequest(brief.value(), mode);
+        auto rebuiltS = mg::bench::buildScopedRequest(brief.value(), ScopedMode::S);
+        if (!rebuilt.ok() || !rebuiltS.ok()) {
+            const auto& e = !rebuilt.ok() ? rebuilt.error() : rebuiltS.error();
+            return fail("failed", "evidence.kit." + e.code, e.code + ": " + e.message + "; nothing was sent");
+        }
+        if (rebuilt.value().firstRequestBytes != *bytes)
+            return fail("failed", "evidence.kit.request_differs",
+                        "request_differs: the stored request is not the request the builder makes from the brief; nothing was sent");
+        mg::bench::ScopedRequest storedS = rebuiltS.value();
+        const auto sBytes = readBytes(c.runDir / "requests" / pathFromUtf8(c.brief["id"].asString()) / "S.request");
+        if (!sBytes) return fail("failed", "evidence.kit.request_differs", "request_differs: no stored S request for the brief; nothing was sent");
+        storedS.firstRequestBytes = *sBytes;
+        storedS.firstRequestSha256 = sha256(*sBytes);
+        const mg::Json& pin = c.pins[mode == ScopedMode::W ? "t_w_sha256" : "t_s_sha256"];
+        const std::string registered = pin.isString() ? pin.asString() : "";
+        f["registered_template_sha256"] = registered;
+        if (registered.empty())
+            return fail("failed", "evidence.kit.template_mismatch",
+                        "template_mismatch: the run's pins name no registered template digest for this arm; nothing was sent");
+        const mg::Status checked = mg::bench::checkScopedBeforeSend(rebuilt.value(), registered, &storedS);
+        if (!checked.ok())
+            return fail("failed", "evidence.kit." + checked.error().code, checked.error().code + ": " + checked.error().message + "; nothing was sent");
+    }
     // the base the reply is applied to: S keeps the locks L; S_nolock and W use the recorded lock-free copy (L0)
     const mg::Composition& target = mode == ScopedMode::S ? base.locked : base.copy;
     if (!c.transport) return fail("failed", "evidence.kit.no_reply", "no_reply: no transport");
