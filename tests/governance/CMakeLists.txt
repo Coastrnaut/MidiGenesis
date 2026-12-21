@@ -516,7 +516,7 @@ if(TARGET mg_job_run)
              COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DRUNNER=$<TARGET_FILE:mg_job_run>"
                      "-DPROBE=$<TARGET_FILE:mg_error_mode_probe>"
                      "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/job_run" -P "${CMAKE_CURRENT_LIST_DIR}/job_run_test.cmake")
-    set_tests_properties(governance.job_run PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "job run: OK [(]15 cases[)]")
+    set_tests_properties(governance.job_run PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "job run: OK [(]19 cases[)]")
 endif()
 # MG-760: the boundary-aware engine names no held-out measure (seam metrics, cadence classifiers); self-test on a
 # planted file and an existence check of every held-out function (cmake -P; exit code decides).
