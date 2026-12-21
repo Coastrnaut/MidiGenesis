@@ -52,6 +52,10 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.r8_350.ac01 COMMAND mg_qt_tests test_tool_result_alias_routes)
     set_tests_properties(backlog.r8_350.ac01 PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1330 (CAP-0044, US1): the caching setting from the stored value to the bytes of the request.
+    add_test(NAME backlog.cap_0044.ac01_cache_setting COMMAND mg_qt_tests test_cache_prefix_body)
+    set_tests_properties(backlog.cap_0044.ac01_cache_setting PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1425: loop playback that takes a change at the next loop start (preview PCM, logical) and loops a region to an
     # external MIDI output (mock port, mock clock).
     foreach(_mg1425 IN ITEMS "gui.transport.swap_at_next_loop_start|swapAtNextLoopStart" "gui.transport.external_midi_loop|externalMidiLoop")
@@ -415,6 +419,16 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.r8_301.ac01 COMMAND mg_studio_tests test_declined_consent_offline)
     set_tests_properties(backlog.r8_301.ac01 PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1330 (CAP-0044): the uncached-equivalent counter, its allowance and the batch part of the provider window.
+    foreach(_mg1330 IN ITEMS "ac02_an_uncached_equivalent_booked_counte|counter" "ac03_uncached_equivalent_allowance_is_a_d|allowance"
+                             "ac01_batch_offer_control|batchOfferControl")
+        string(REPLACE "|" ";" _mg1330 "${_mg1330}")
+        list(GET _mg1330 0 _name)
+        list(GET _mg1330 1 _slot)
+        add_test(NAME backlog.cap_0044.${_name} COMMAND mg_studio_tests test_uncached_counter ${_slot})
+        set_tests_properties(backlog.cap_0044.${_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-2107: the Region Lock panel and `studio lock add|remove --kind region` give the same lock state (offscreen).
     add_test(NAME backlog.cap_0492c.ac01_region_lock_panel_cli_golden COMMAND mg_studio_tests test_region_lock_cli_golden)
     set_tests_properties(backlog.cap_0492c.ac01_region_lock_panel_cli_golden PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT

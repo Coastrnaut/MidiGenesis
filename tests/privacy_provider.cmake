@@ -29,3 +29,15 @@ mg_apply_flags(batch_route_check)
 add_test(NAME backlog.cap_0044.ac01_cache_prompt_prefix_offer_batch_rout COMMAND mg_core_tests batch_route_check)
 set_tests_properties(backlog.cap_0044.ac01_cache_prompt_prefix_offer_batch_rout PROPERTIES
                      PASS_REGULAR_EXPRESSION "batch_route_check: OK" TIMEOUT 300)
+
+# MG-1330 (CAP-0044, AC-2): the uncached-equivalent counter and the worst case of a cached request.
+mg_test_program(mg_core_tests uncached_equivalent_check core_standalone/uncached_equivalent_check.cpp)
+target_link_libraries(uncached_equivalent_check PRIVATE mg_core)
+mg_apply_flags(uncached_equivalent_check)
+add_test(NAME core.uncached_equivalent COMMAND mg_core_tests uncached_equivalent_check)
+set_tests_properties(core.uncached_equivalent PROPERTIES PASS_REGULAR_EXPRESSION "uncached_equivalent_check: OK" TIMEOUT 300)
+
+# MG-1330 (CAP-0044, AC-4): writes planted study usage rows for tests/evidence/token_bound/cache_write.cmake.
+mg_test_program(mg_core_tests study_cache_write_check core_standalone/study_cache_write_check.cpp)
+target_link_libraries(study_cache_write_check PRIVATE mg_core)
+mg_apply_flags(study_cache_write_check)

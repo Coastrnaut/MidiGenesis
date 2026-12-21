@@ -116,6 +116,7 @@ backlog.cap_0014.ac03_statuses_apart	same test, same sources, runs in test-relea
 backlog.cap_0039.ac01_back_no_network_claim_egress_capture	same test, same sources, runs in test-release	yes
 backlog.cap_0039.ac02_rerun_provider_halt_same_cell	same test, same sources, runs in test-release	yes
 backlog.cap_0044.ac01_cache_prompt_prefix_offer_batch_rout	same test, same sources, runs in test-release	yes
+backlog.cap_0044.ac04_study_logs_cache_write_tokens_per_re	same test, same sources, runs in test-release	yes
 backlog.cap_0103.ac01_express_pressure_mpe_mgl	same test, same sources, runs in test-release	yes
 backlog.cap_0108.ac01_control_attribute_bar_level	same test, same sources, runs in test-release	yes
 backlog.cap_0108.ac02_declare_intended_range_drum_map_lock	same test, same sources, runs in test-release	yes

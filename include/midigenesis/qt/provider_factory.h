@@ -218,6 +218,7 @@ public:
     RetryOwner retryOwner() const { return retryOwner_; }
 
 private:
+    mg::ai::StructuredRequest withCaching(const mg::ai::StructuredRequest& req) const;  // MG-1330
     mg::ws::PersistentBudgetProvider* persistentBudget_ = nullptr;  // MG-494
     RetryOwner retryOwner_ = RetryOwner::Pipeline;
     std::atomic<bool> cancelSeen_{false};  // MG-832

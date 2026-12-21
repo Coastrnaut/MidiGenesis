@@ -17,6 +17,7 @@
 
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/keyfile.h"
+#include "midigenesis/ai/uncached_equivalent.h"
 #include "midigenesis/qt/consent.h"
 #include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/qt/studioprefs.h"
@@ -76,6 +77,7 @@ public:
 
     // Prices per million tokens (blank = unknown) for `model`; false (unchanged) if invalid.
     bool setPrices(const QString& model, const QString& inputPerMTok, const QString& outputPerMTok, const QString& currency);
+    bool setCachePrices(const QString& writePerMTok, const QString& readPerMTok);  // MG-1330: blank = unknown; false (unchanged) if invalid
     bool setBudget(int maxRequests, qint64 maxTotalTokens, double maxCost);  // 0 = unlimited; false if out of range
     bool setTranscriptRetention(int days);                                   // 0 (off) .. 365
     void setSharing(bool title, bool trackNames);
@@ -86,6 +88,9 @@ public:
     void setAllowUnpricedBillable(bool on);
     void setPayloadInspector(PayloadInspector i) { inspector_ = std::move(i); }
     int deleteAllTranscripts();
+    // MG-1330: the batch route as this window offers it, checked for the status-check request: the first condition that is
+    // not met, or the amounts of the offer. It asks nothing and sends nothing; no live batch route exists yet.
+    QString batchOfferText() const;
     const qt::StudioProviderPrefs& prefs() const { return prefs_; }
 
     QString statusText() const;
@@ -118,6 +123,7 @@ private:
     qint64 usedTokens_ = 0;
     double usedCost_ = 0;
     int unknownCostAttempts_ = 0;
+    mg::ai::UncachedEquivalent uncached_;  // MG-1330: the session's spend as if nothing were cached
 
     QComboBox* mode_ = nullptr;
     QLabel* status_ = nullptr;
@@ -135,6 +141,8 @@ private:
     QLineEdit* priceModel_ = nullptr;
     QLineEdit* inputPrice_ = nullptr;
     QLineEdit* outputPrice_ = nullptr;
+    QLineEdit* cacheWritePrice_ = nullptr;  // MG-1330
+    QLineEdit* cacheReadPrice_ = nullptr;
     QLineEdit* currency_ = nullptr;
     QPushButton* applyPrices_ = nullptr;
     QSpinBox* maxRequests_ = nullptr;
@@ -146,6 +154,9 @@ private:
     QCheckBox* shareTracks_ = nullptr;
     QCheckBox* inspectPayload_ = nullptr;  // MG-487
     QCheckBox* allowUnpriced_ = nullptr;   // RP-179 C12-R1
+    QCheckBox* batchOptIn_ = nullptr;      // MG-1330
+    QPushButton* batchOffer_ = nullptr;
+    QLabel* batchNote_ = nullptr;
     QPushButton* deleteTranscripts_ = nullptr;
     QLabel* transcriptNote_ = nullptr;
 

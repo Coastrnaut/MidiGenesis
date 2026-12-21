@@ -648,6 +648,12 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     streaming_->setObjectName("providerStreaming");
     streaming_->setAccessibleName(tr("Stream Claude answers"));
     connect(streaming_, &QCheckBox::toggled, this, [this](bool on) { setStreaming(on); });
+    cachePrompts_ = new QCheckBox(tr("Cache the repeated part of Claude requests"), this);  // MG-1330
+    cachePrompts_->setObjectName("providerCachePrompts");
+    cachePrompts_->setAccessibleName(tr("Cache the repeated part of Claude requests"));
+    cachePrompts_->setToolTip(tr("Asks the provider to keep the instructions and tools of a request for a short time. "
+                                 "With a cost limit, also enter the two cache prices in the Provider studio."));
+    connect(cachePrompts_, &QCheckBox::toggled, this, [this](bool on) { setCachePrompts(on); });
     // MG-486: by default servers on this computer need no consent (MG-171); a local server may forward requests
     // elsewhere, so the musician can require consent for them too. Applies to composing, checks and model lists.
     loopbackConsent_ = new QCheckBox(tr("Ask before contacting model servers on this computer"), this);
@@ -789,6 +795,7 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     lay->addWidget(capabilities_);
     lay->addWidget(workspace_);
     lay->addWidget(streaming_);
+    lay->addWidget(cachePrompts_);
     lay->addWidget(loopbackConsent_);
     lay->addLayout(keyRow);
     lay->addWidget(apiKeyStatus_);
@@ -985,6 +992,11 @@ void ModelManager::refreshProvider() {
     }
     streaming_->setEnabled(claude);
     {
+        QSignalBlocker b(cachePrompts_);
+        cachePrompts_->setChecked(prov_.cachePrompts);
+    }
+    cachePrompts_->setEnabled(claude);
+    {
         QSignalBlocker b(loopbackConsent_);
         loopbackConsent_->setChecked(loopbackConsentRequired());
     }
@@ -1064,6 +1076,16 @@ void ModelManager::setLoopbackConsentRequired(bool on) {
 }
 void ModelManager::setStreaming(bool on) {
     prov_.streaming = on;
+    persistProvider();
+    refreshProvider();
+}
+void ModelManager::setCachePrompts(bool on) {
+    prov_.cachePrompts = on;
+    persistProvider();
+    refreshProvider();
+}
+void ModelManager::setBatchOptIn(bool on) {
+    prov_.batchOptIn = on;
     persistProvider();
     refreshProvider();
 }

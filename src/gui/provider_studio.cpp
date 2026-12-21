@@ -27,6 +27,7 @@
 #include <memory>
 
 #include "consentdialog.h"
+#include "midigenesis/ai/batch_send.h"
 #include "keys_panel.h"
 #include "panels.h"
 #include "midigenesis/ai/privacy.h"
@@ -188,6 +189,10 @@ void ProviderStudio::build() {
     priceModel_ = named(new QLineEdit(costBox), "studioPriceModel", tr("Model the prices apply to"));
     inputPrice_ = named(new QLineEdit(costBox), "studioInputPrice", tr("Input price per million tokens"));
     outputPrice_ = named(new QLineEdit(costBox), "studioOutputPrice", tr("Output price per million tokens"));
+    cacheWritePrice_ = named(new QLineEdit(costBox), "studioCacheWritePrice", tr("Cache-write price per million tokens"));
+    cacheReadPrice_ = named(new QLineEdit(costBox), "studioCacheReadPrice", tr("Cache-read price per million tokens"));
+    cacheWritePrice_->setPlaceholderText(tr("blank = unknown"));
+    cacheReadPrice_->setPlaceholderText(tr("blank = unknown"));
     currency_ = named(new QLineEdit(costBox), "studioCurrency", tr("Price currency label"));
     inputPrice_->setPlaceholderText(tr("blank = unknown"));
     outputPrice_->setPlaceholderText(tr("blank = unknown"));
@@ -195,6 +200,8 @@ void ProviderStudio::build() {
     costForm->addRow(tr("Model"), priceModel_);
     costForm->addRow(tr("Input / MTok"), inputPrice_);
     costForm->addRow(tr("Output / MTok"), outputPrice_);
+    costForm->addRow(tr("Cache write / MTok"), cacheWritePrice_);
+    costForm->addRow(tr("Cache read / MTok"), cacheReadPrice_);
     costForm->addRow(tr("Currency"), currency_);
     costForm->addRow(applyPrices_);
     maxRequests_ = named(new QSpinBox(costBox), "studioMaxRequests", tr("Session request limit (0 = unlimited)"));
@@ -215,6 +222,18 @@ void ProviderStudio::build() {
     cost_->setWordWrap(true);
     costForm->addRow(cost_);
     root->addWidget(costBox);
+
+    auto* batchBox = new QGroupBox(tr("Batch route"), this);  // MG-1330
+    auto* batchForm = new QFormLayout(batchBox);
+    batchOptIn_ = named(new QCheckBox(tr("Offer the batch route for Claude work with several independent requests"), batchBox), "studioBatchOptIn",
+                        tr("Offer the batch route for Claude work with several independent requests"));
+    batchOffer_ = named(new QPushButton(tr("Show the batch offer"), batchBox), "studioBatchOffer", tr("Show the batch offer; nothing is sent"));
+    batchNote_ = named(new QLabel(batchBox), "studioBatchNote", tr("Batch route note"));
+    batchNote_->setWordWrap(true);
+    batchForm->addRow(batchOptIn_);
+    batchForm->addRow(batchOffer_);
+    batchForm->addRow(batchNote_);
+    root->addWidget(batchBox);
 
     auto* trBox = new QGroupBox(tr("Transcripts and sharing"), this);
     auto* trForm = new QFormLayout(trBox);
@@ -245,7 +264,15 @@ void ProviderStudio::build() {
     connect(switch_, &QPushButton::clicked, this, [this] { switchAccount(accounts_->currentData().toString()); });
     connect(loadKeyFile_, &QPushButton::clicked, this, [this] { loadKeyFile(keyFilePath_->text()); });
     connect(applyPrices_, &QPushButton::clicked, this,
-            [this] { setPrices(priceModel_->text(), inputPrice_->text(), outputPrice_->text(), currency_->text()); });
+            [this] {
+                const QString write = cacheWritePrice_->text(), read = cacheReadPrice_->text();  // setPrices() refreshes the fields
+                if (setPrices(priceModel_->text(), inputPrice_->text(), outputPrice_->text(), currency_->text())) setCachePrices(write, read);
+            });
+    connect(batchOptIn_, &QCheckBox::toggled, this, [this](bool on) {
+        models_->setBatchOptIn(on);
+        refresh();
+    });
+    connect(batchOffer_, &QPushButton::clicked, this, [this] { batchNote_->setText(batchOfferText()); });
     auto applyBudget = [this] { setBudget(maxRequests_->value(), maxTokens_->value(), maxCost_->value()); };
     connect(maxRequests_, &QSpinBox::valueChanged, this, applyBudget);
     connect(maxTokens_, &QSpinBox::valueChanged, this, applyBudget);
@@ -345,11 +372,54 @@ QString ProviderStudio::costText() const {
              .arg(usedTokens_)
              .arg(QString::number(usedCost_, 'f', 6), prefs_.currency,
                   unknownCostAttempts_ > 0 ? tr(" (lower bound: %1 attempts without a price)").arg(unknownCostAttempts_) : QString());
+    // MG-1330: what the session would have cost without a cache, against the cost limit.
+    const QString counted = QString::number(uncached_.amount, 'f', 6), uncounted = QString::number(uncached_.notCounted);
+    s += prefs_.budgetMaxCost > 0
+             ? tr(" Counted as if nothing were cached: %1 %3 of %2 %3 allowed").arg(counted, QString::number(prefs_.budgetMaxCost, 'f', 4), prefs_.currency)
+             : tr(" Counted as if nothing were cached: %1 %2 (no cost limit)").arg(counted, prefs_.currency);
+    s += uncached_.notCounted > 0 ? tr(" (%1 requests not counted: no price).").arg(uncounted) : QStringLiteral(".");
     s += tr(" Limits: %1 requests, %2 tokens, %3 %4 (0 = unlimited). Prices are yours; none are built in.")
              .arg(prefs_.budgetMaxRequests)
              .arg(prefs_.budgetMaxTotalTokens)
              .arg(QString::number(prefs_.budgetMaxCost, 'f', 4), prefs_.currency);
     return s;
+}
+
+QString ProviderStudio::batchOfferText() const {
+    const QString unavailable = tr("Batch sending is not available in this version yet; nothing was sent.");
+    if (mode() != Mode::Claude) return tr("The batch route is offered only for Claude.") + QLatin1Char(' ') + unavailable;
+    // The offer never reaches a route: there is none.
+    class NoRoute : public mg::ai::BatchRoute {
+        mg::ai::BatchSubmitReply submit(const std::vector<mg::ai::BatchItem>&) override {
+            return {mg::ai::BatchSubmitReply::Outcome::Refused, "", "no batch route exists"};
+        }
+        mg::ai::BatchResultsReply results(const std::string&) override { return {}; }
+        void cancel(const std::string&) override {}
+    } route;
+    const auto conditions = [this](const std::string&) {
+        const auto& ps = models_->providerSettings();
+        mg::ai::BatchConditions c;
+        c.optedIn = ps.batchOptIn;
+        const auto consent = currentConsentRequest();
+        c.consentRecorded = consent && qt::consentCheckFor(*consent_, *consent)();
+        c.limits = qt::budgetLimitsFor(prefs_);
+        c.spent.requestsSent = usedRequests_;
+        c.spent.inputTokens = usedTokens_;  // the session keeps one token total; only the total limit is set here
+        c.spent.knownCost = usedCost_;
+        c.spent.unknownCostAttempts = unknownCostAttempts_;
+        c.uncached = uncached_;
+        return c;
+    };
+    mg::ai::BudgetLedger ledger;
+    mg::ai::BatchSender sender(route, conditions, qt::priceTableFor(prefs_), qt::defaultPrivacyPolicy(), nullptr, ledger);
+    mg::ai::BatchItem item;
+    item.name = "status-check";
+    item.request.model = currentModel().toStdString();
+    item.request.system = kCheckSystem;
+    item.request.turns = {{"user", kCheckUser, {}, {}}};
+    item.request.maxTokens = kCheckMaxTokens;
+    item.request.cachePrefix = models_->providerSettings().cachePrompts;
+    return QString::fromStdString(sender.offer({item}).text()) + QLatin1Char(' ') + unavailable;
 }
 
 void ProviderStudio::refresh() {
@@ -396,7 +466,10 @@ void ProviderStudio::refresh() {
     }
     {
         QSignalBlocker b1(priceModel_), b2(inputPrice_), b3(outputPrice_), b4(currency_), b5(maxRequests_), b6(maxTokens_), b7(maxCost_),
-            b8(retention_), b9(shareTitle_), b10(shareTracks_), b11(inspectPayload_), b12(allowUnpriced_);
+            b8(retention_), b9(shareTitle_), b10(shareTracks_), b11(inspectPayload_), b12(allowUnpriced_), b13(batchOptIn_);
+        batchOptIn_->setChecked(models_->providerSettings().batchOptIn);
+        cacheWritePrice_->setText(prefs_.cacheWritePerMTok ? QString::number(*prefs_.cacheWritePerMTok, 'g', 12) : QString());
+        cacheReadPrice_->setText(prefs_.cacheReadPerMTok ? QString::number(*prefs_.cacheReadPerMTok, 'g', 12) : QString());
         priceModel_->setText(prefs_.priceModel.isEmpty() ? currentModel() : prefs_.priceModel);
         inputPrice_->setText(prefs_.inputPerMTok ? QString::number(*prefs_.inputPerMTok, 'g', 12) : QString());
         outputPrice_->setText(prefs_.outputPerMTok ? QString::number(*prefs_.outputPerMTok, 'g', 12) : QString());
@@ -411,6 +484,7 @@ void ProviderStudio::refresh() {
         allowUnpriced_->setChecked(prefs_.allowUnpricedBillable);
     }
     cost_->setText(costText());
+    batchNote_->setText(tr("Batch sending is not available in this version yet; nothing is sent."));
     if (!transcriptError_.isEmpty()) transcriptNote_->setText(transcriptError_);
     else transcriptNote_->setText(prefs_.transcriptRetentionDays == 0
                                  ? tr("Transcripts are off: nothing is written.")
@@ -434,6 +508,22 @@ bool ProviderStudio::setPrices(const QString& model, const QString& inputPerMTok
         return false;
     }
     prefs_ = next;
+    persist();
+    refresh();
+    return true;
+}
+
+bool ProviderStudio::setCachePrices(const QString& writePerMTok, const QString& readPerMTok) {
+    auto write = qt::parsePrice(writePerMTok);
+    auto read = qt::parsePrice(readPerMTok);
+    if (!write.ok() || !read.ok()) {
+        const auto& e = !write.ok() ? write.error() : read.error();
+        refresh();
+        cost_->setText(tr("Rejected: %1. ").arg(QString::fromStdString(e.message)) + costText());
+        return false;
+    }
+    prefs_.cacheWritePerMTok = write.value();
+    prefs_.cacheReadPerMTok = read.value();
     persist();
     refresh();
     return true;
@@ -678,6 +768,9 @@ ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
     usedTokens_ += totals.inputTokens + totals.outputTokens;
     usedCost_ += totals.knownCost;
     unknownCostAttempts_ += totals.unknownCostAttempts;
+    const auto uncached = mg::ai::uncachedEquivalentOf(chain.budgetLedger(), qt::priceTableFor(prefs_));  // MG-1330
+    uncached_.amount += uncached.amount;
+    uncached_.notCounted += uncached.notCounted;
 
     const QString name = QString::fromStdString(providerName);
     if (!r.ok) {

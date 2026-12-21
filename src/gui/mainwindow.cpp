@@ -274,12 +274,13 @@ QString MainWindow::spendSafetyKey() const {
     std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
     const qt::StudioProviderPrefs p = qt::loadStudioProviderPrefs(*s);
     auto num = [](const std::optional<double>& v) { return v ? QString::number(*v, 'g', 17) : QStringLiteral("-"); };
-    return QStringLiteral("%1|%2|%3|%4|%5|%6|%7|%8|%9")
+    return QStringLiteral("%1|%2|%3|%4|%5|%6|%7|%8|%9|")
         .arg(p.budgetMaxRequests)
         .arg(p.budgetMaxTotalTokens)
         .arg(QString::number(p.budgetMaxCost, 'g', 17), p.priceModel, num(p.inputPerMTok), num(p.outputPerMTok), p.currency)
         .arg(doc_->workerStoreFactory() ? QString::number(quintptr(doc_->workspaceService()), 16) : QStringLiteral("none"))
-        .arg(p.allowUnpricedBillable ? 1 : 0);  // RP-179 C12-R1
+        .arg(p.allowUnpricedBillable ? 1 : 0)  // RP-179 C12-R1
+        + num(p.cacheWritePerMTok) + QLatin1Char('|') + num(p.cacheReadPerMTok);  // MG-1330
 }
 
 Status MainWindow::loadSongPaused() {  // MG-525: same material and key as Play, without starting playback

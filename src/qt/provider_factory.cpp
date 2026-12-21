@@ -100,10 +100,18 @@ Status ProviderChain::adoptReservation(const mg::ws::ProviderAttemptId& id) {
     return persistentBudget_->adoptReservation(id);
 }
 
+// MG-1330: with the caching setting on, every Claude request of this chain asks for a cached prefix. Set before the first
+// layer, so the price check, the audit, the reservation and the payload preview all see what is sent.
+mg::ai::StructuredRequest ProviderChain::withCaching(const mg::ai::StructuredRequest& req) const {
+    mg::ai::StructuredRequest r = req;
+    if (claudeCfg_ && claudeCfg_->cachePrefix) r.cachePrefix = true;
+    return r;
+}
+
 Result<mg::ws::ReservationRequest> ProviderChain::reservationFor(const mg::ai::StructuredRequest& req) const {
     if (!persistentBudget_)
         return Result<mg::ws::ReservationRequest>::fail("factory.no_persistent_budget", "this chain has no workspace provider budget");
-    return persistentBudget_->reservationFor(req);
+    return persistentBudget_->reservationFor(withCaching(req));
 }
 
 std::optional<mg::ws::UnsettledAttempt> ProviderChain::unsettledAttempt() const {
@@ -137,7 +145,7 @@ mg::ai::StructuredResponse ProviderChain::send(const mg::ai::StructuredRequest& 
     }
     QElapsedTimer t;
     t.start();
-    auto r = top_->send(req);
+    auto r = top_->send(withCaching(req));
     if (cancelSeen_.exchange(false)) top_->resetCancel();  // MG-832: the cancel stopped this request only
     lastWallMs_ = std::max<qint64>(0, t.elapsed() - r.credentialReadMs);  // MG-1356: the key lookup is not provider time
     if (outcome_) {
@@ -181,7 +189,7 @@ PayloadPreview ProviderChain::previewPayload(const mg::ai::StructuredRequest& re
         (void)req;
         return p;
     }
-    return claudeCfg_ ? previewClaudePayload(*claudeCfg_, req, policy_) : previewCompatiblePayload(*localCfg_, req, policy_);
+    return claudeCfg_ ? previewClaudePayload(*claudeCfg_, withCaching(req), policy_) : previewCompatiblePayload(*localCfg_, req, policy_);
 }
 
 qint64 ProviderChain::adapterElapsedMs() const {

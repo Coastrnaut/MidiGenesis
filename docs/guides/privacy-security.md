@@ -49,6 +49,14 @@ With **Show the payload before sending** in the provider studio you see the exac
 moment of sending, nothing is sent. Everything a model returns is untrusted: answers that call a tool not offered,
 contain instruction-override text, or are malformed or oversized are dropped. Locks and your approvals still apply.
 
+**Caching and batches (both off by default).** "Cache the repeated part of Claude requests" in the Models panel asks the
+provider to keep a request's instructions and tool list for a few minutes. With a cost limit you must also enter the two
+cache prices in the provider studio; a blank price is unknown, and the request is refused. No price is built in. On
+2026-12-01 [Anthropic's price page](https://platform.claude.com/docs/en/about-claude/pricing) listed, for Claude Opus 5.5,
+5.00 USD to write and 0.20 USD to read a million cached tokens. The provider studio also shows what your session would
+have cost with nothing cached. Batches need your opt-in, your consent and a passed limit check. This version shows the
+offer but cannot send a batch.
+
 ## What is sent and what is not
 
 **Sent:** the role's instructions, your brief or constraints (redacted), and a minimal musical context: tempo, meter
