@@ -10,28 +10,29 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Is it defined for each gate action whether it hands over? [Completeness, Spec §FR-001]
-- [ ] CHK002 - Is the handling of a pinned commit without a capable gate script specified, with the remedy? [Completeness, Spec §FR-005]
-- [ ] CHK003 - Is it specified what holds the build-share lock during the pinned run? [Completeness, Spec §FR-007]
-- [ ] CHK004 - Are requirements given for a resumed run? [Coverage, Spec §Edge Cases]
+- [x] CHK001 - Is it defined for each gate action whether it hands over? [Completeness, Spec §FR-001]
+- [x] CHK002 - Is the handling of a pinned commit without a capable gate script specified, with the remedy? [Completeness, Spec §FR-005]
+- [x] CHK003 - Is it specified what holds the build-share lock during the pinned run? [Completeness, Spec §FR-007]
+- [x] CHK004 - Are requirements given for a resumed run? [Coverage, Spec §Edge Cases]
 
 ## Requirement Clarity
 
-- [ ] CHK005 - Is "new run" defined by an exact, checkable limit? [Clarity, Spec §FR-008, §Assumptions]
-- [ ] CHK006 - Is it exact which bytes are hashed, also with other line ends? [Clarity, Spec §FR-006]
-- [ ] CHK007 - Is the guard named and its misuse defined? [Clarity, Spec §FR-003, §FR-004]
+- [x] CHK005 - Is "new run" defined by an exact, checkable limit? [Clarity, Spec §FR-008, §Assumptions]
+- [x] CHK006 - Is it exact which bytes are hashed, also with other line ends? [Clarity, Spec §FR-006]
+- [x] CHK007 - Is the guard named and its misuse defined? [Clarity, Spec §FR-003, §FR-004]
 
 ## Consistency
 
-- [ ] CHK008 - Do the requirements for workflow and direct runs agree? [Consistency, Spec §US1-5, §Clarifications]
-- [ ] CHK009 - Is the verdict for earlier manifests stated without contradiction to the new rule? [Consistency, Spec §US3-3, §SC-004]
+- [x] CHK008 - Do the requirements for workflow and direct runs agree? [Consistency, Spec §US1-5, §Clarifications]
+- [x] CHK009 - Is the verdict for earlier manifests stated without contradiction to the new rule? [Consistency, Spec §US3-3, §SC-004]
 
 ## Measurability and scope
 
-- [ ] CHK010 - Can each success criterion be counted? [Measurability, Spec §SC-001 to §SC-004]
-- [ ] CHK011 - Are the tests barred from the machine's real gate folders? [Coverage, Spec §FR-009]
-- [ ] CHK012 - Is it stated what the evidence check does not prove? [Assumption, Spec §Assumptions]
+- [x] CHK010 - Can each success criterion be counted? [Measurability, Spec §SC-001 to §SC-004]
+- [x] CHK011 - Are the tests barred from the machine's real gate folders? [Coverage, Spec §FR-009]
+- [x] CHK012 - Is it stated what the evidence check does not prove? [Assumption, Spec §Assumptions]
 
 ## Notes
 
 - `/speckit-implement` reads these marks and does not change them.
+- Reviewed 2026-12-21 item by item against the spec: all hold. CHK008 needed the workflow answer that clarify added.
