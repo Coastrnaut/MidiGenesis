@@ -733,6 +733,22 @@
     },
     {
       "coverage": "none",
+      "id": "action:actionViewBack",
+      "kind": "action",
+      "name": "Previous view",
+      "task": "navigate",
+      "value": "visual, layout, theme or navigation action of the window; no musical state to script"
+    },
+    {
+      "coverage": "none",
+      "id": "action:actionViewForward",
+      "kind": "action",
+      "name": "Next view",
+      "task": "navigate",
+      "value": "visual, layout, theme or navigation action of the window; no musical state to script"
+    },
+    {
+      "coverage": "none",
       "id": "dialog:CliSendPreviewDialog",
       "kind": "dialog",
       "name": "Send to Claude Code (subscription)",
@@ -2678,7 +2694,7 @@
         "studio": 17
       },
       "ia": {
-        "none": 100,
+        "none": 102,
         "planned": 15,
         "studio": 31
       },
@@ -2694,7 +2710,7 @@
       }
     },
     "experiments": 18,
-    "ia": 146,
+    "ia": 148,
     "legacy": 124,
     "mcp": 101,
     "unmapped": 0,
