@@ -121,18 +121,20 @@ Exporting a cue sheet or a transition never changes the album, the songs or any 
   order with position (1-based), track id, title, start time, length and gap, and write the sheet to an output folder.
 - **FR-002**: Song length MUST be the time of the latest note end of the song, read through its tempo map; a song without notes has length 0.
 - **FR-003**: The gap after each song MUST come from one album-wide value (default 2 seconds) or from a list with exactly one value per
-  transition; the last song's gap MUST be 0. Each value MUST be a number from 0 to 600 seconds.
+  transition; the last song's gap MUST be 0. Each value MUST be a number from 0 to 600 seconds; any other value, a list of the
+  wrong length or both options together are refused with `studio.usage.gap` (exit 2) and nothing is written.
 - **FR-004**: Start times MUST be the sum of all earlier lengths and gaps; times MUST be written in seconds with millisecond precision and as
   `H:MM:SS.mmm`.
 - **FR-005**: The cue sheet MUST be written as `album.cues.json` (schema `mg.album.cue_sheet/1`) and `album.cues.csv` (header row, one row per
   song, standard CSV quoting, LF line ends), with an export manifest that names both files with size and SHA-256 and no time stamp or
   path. Each song's version is the one `studio album export` writes for that track.
-- **FR-006**: A track without a song version MUST make the cue sheet refuse with code `ws.album.cue_track`, naming the track; no file is
-  written.
+- **FR-006**: A track without a song version MUST make the cue sheet refuse with code `ws.album.cue_track` (exit 7), naming the track; no
+  file is written.
 - **FR-007**: The studio command `studio album transition --from N` MUST write one MIDI file holding the notes of song N in its last T seconds
   (`--tail`, default 15), then a silence of the gap (`--gap`, default 2), then the notes of song N+1 in its first H seconds (`--head`,
   default 15). Notes keep their pitch, velocity and time inside their window; notes crossing a window edge are cut at the edge; notes of
-  length 0 after cutting are dropped.
+  length 0 after cutting are dropped. Tail and head MUST be above 0 and at most 600 seconds (else `studio.usage.window`, exit 2); the gap
+  follows FR-003.
 - **FR-008**: Each part of the transition MUST keep its tempo changes inside its window (the tempo in force at the window start is placed at
   the part's start), so bars in a DAW follow the songs.
 - **FR-009**: Each part MUST play with its own sounds: each track keeps its program and channel when no earlier track of the file uses that
