@@ -54,6 +54,10 @@ const ComposedPin kComposedPins[] = {
     // MG-3793: v4 embeds the lint-clean reference and the rendered ranges block (both masked: the reference has its own pin, the
     // ranges template its catalogue pin, and its numbers follow the engines; ai.prompt_kit_ranges checks them).
     {"composed.plan.system", 4, "443e5b5363b91738a370f9926beb6db98f7f86fd36e7b64e9da0a82da3d3c8be"},
+    // MG-3829: versions 2 to 4 with VOICING right.
+    {"composed.plan.system", 5, "b5d55df8b3c082d3a6a1263c5473de6c2308f9c23e660f8899139e5c1128a81b"},
+    {"composed.plan.system", 6, "2f30c983a21b4473c0e0548aed8f97850003fecd9704a706f4ff9ecadf149156"},
+    {"composed.plan.system", 7, "3bf1fdd56a66ad4d35c9b96ab3355eae88685d5f8aebb55a850e4db11f49756a"},
 };
 
 // The composed prompt with its (single) embedded model reference replaced by a fixed token.

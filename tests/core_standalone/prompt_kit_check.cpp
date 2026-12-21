@@ -75,6 +75,12 @@ const Pin kPins[] = {
     {"songwriter.role.melody_specialist", 1, "4ee461112a5aee857e7ab8fb3ac5ade611021d20599dd6202f8c278cb5e73033"},
     {"songwriter.role.orchestrator", 1, "9e561fe5496ec22e57749420d8d795e769f19530622dd9a4937eacf5110b4107"},
     {"songwriter.role.rhythm_specialist", 1, "73c5417206e274989c75e7d1caeddafecdd9becf7803893bf38898be18655434"},
+    // MG-3829: VOICING no longer among the statements without effect (new; no earlier pin changed).
+    {"mgl.reference.songwriting", 2, "84e5081c3767b8ee93e88745b578c69e7c3684a41032d3792e75e74de9f58eb6"},
+    {"plan.system", 4, "ff052e1201393263bfb6dc5efb8709c3c44d142e9b847bb82c1a61ff4b47ba22"},
+    {"plan.system", 5, "9d4c3d4ac8d073120e21a807b9c27827a4be31863a49813f88ebad5e3f9cc40e"},
+    {"songwriter.guide", 2, "9c0a21129326046efc85f800d08cea1f811cbcefdda9e8ee62759b6fbe68e790"},
+    {"songwriter.role.form_specialist", 2, "f8b8a1e0831dc66a3e8c6f062bb175c829ee608b2b36c2a33af5415813dce0f9"},
 };
 
 bool contains(const std::string& s, const std::string& x) { return s.find(x) != std::string::npos; }
