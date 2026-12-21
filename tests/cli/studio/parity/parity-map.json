@@ -2278,6 +2278,28 @@
         }
       ]
     },
+    "album bible": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_album_bible.cpp",
+          "calls": [
+            "ws::albumWithBibleReply("
+          ]
+        }
+      ]
+    },
+    "album opinion": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_album_bible.cpp",
+          "calls": [
+            "ws::storeAlbumOpinion("
+          ]
+        }
+      ]
+    },
     "album stage": {
       "kind": "cli_only",
       "cli": [

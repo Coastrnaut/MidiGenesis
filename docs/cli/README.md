@@ -88,6 +88,22 @@ fingerprints of its hooks). Per join it says whether the album's tempo band and 
 declare is `undeclared`, a song without a version is `missing`; neither counts as kept. `studio album stage --help` explains every field.
 The command changes nothing, makes no quality claim and refuses paths inside the sealed holdout. The record is `mg.album.stage/2`.
 
+## What an album slot wants of its song (MG-3826)
+
+Beside key, tempo and energy, a track in the album file can state `brightness` (`dark`, `middle`, `bright`), `metre` (`7/8`),
+`form_template` (the main name of a form template), `bars`, `motif` (a motif of the album) and `transform` (the form of that motif:
+`prime`, `transposition`, `inversion`, `retrograde`, `retrograde_inversion`, `scaled`). `studio album check` then adds `slot_fields`: per
+stated field `pass`, `fail` or `not_measured`, what was wanted and what the song holds. One `fail` makes the check fail. Brightness is the
+mean pitch of the song (dark below 52, bright from 62), a stand-in with first default limits. An album without these fields stays as it was.
+
+## Ask for an album bible or a second opinion (MG-3825)
+
+`studio album bible --project DIR --prompt TEXT --provider mock:FILE|replay:FILE` first shows the exact text, the receiver and an approval
+code, and sends nothing. The same command with `--approval CODE` makes one call. A bible that the album accepts becomes a new album
+revision; after a refused, invalid, failed or cancelled reply the album stays as it is and nothing is sent again. `studio album opinion`
+asks for a second opinion in the same way; it is stored beside the album and changes nothing. Without `--provider` it lists the opinions.
+Consent and a budget are needed as for `studio provider send`. No real model can be chosen here.
+
 ## Write or revise MG Chart source
 
 To review an existing performance, extract the complete section first.
@@ -3184,6 +3200,8 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio album check` | palette and order results of the album (outcome pass/fail; guards, not quality) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-check) |
 | `studio album record` | the album's one id, and whether every branch, version view and album run shows it (MG-3038) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-record) |
 | `studio album stage` | the album-stage record: what the album declares beside what each song holds (--out FILE writes it) (MG-3823) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-stage) |
+| `studio album bible` | announce, then with the shown approval code make one call for the album bible; mock or replay only (MG-3825) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-bible) |
+| `studio album opinion` | a second opinion on the album bible, stored beside it and changing nothing (MG-3825) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-opinion) |
 | `studio album export` | the album store's export bundle (one .mid and .mgl per track, manifest.json) plus an export manifest (--out DIR) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-export) |
 | `studio album lanes` | show the album's DAW lane layout, store one (--set industrial-26 or a layout file) or remove it (--clear) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-lanes) |
 | `studio album export-lanes` | one MIDI file per song on the lanes of the album's layout, every lane in every file, plus a manifest (--out DIR) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-export-lanes) |
