@@ -1107,6 +1107,16 @@ foreach(_mg_script_mode atomic refs)
              "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs/main-01.mgl" "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_script_${_mg_script_mode}")
     set_tests_properties(core.r6_studio_script_${_mg_script_mode} PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_script_check: OK" TIMEOUT 300)
 endforeach()
+# MG-2663 core.r6_studio_branch_stock_<mode>: the MG-690 branch verbs on the stock song examples/morning_canon.mgl
+# (semantic sentences, pinned head hashes with studio-path parity, stale refusals, a named run replayed line by line).
+mg_test_program(mg_core_tests r6_studio_branch_stock_check cli/studio/branch/studio_branch_stock_check.cpp)
+target_link_libraries(r6_studio_branch_stock_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(r6_studio_branch_stock_check)
+foreach(_mg_stock_mode semantic hashes stale replay)
+    add_test(NAME core.r6_studio_branch_stock_${_mg_stock_mode} COMMAND mg_core_tests r6_studio_branch_stock_check ${_mg_stock_mode}
+             "${PROJECT_SOURCE_DIR}/examples/morning_canon.mgl" "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_branch_stock_${_mg_stock_mode}")
+    set_tests_properties(core.r6_studio_branch_stock_${_mg_stock_mode} PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_branch_stock_check: OK" TIMEOUT 300)
+endforeach()
 # MG-689 (R6-067) core.r6_studio_edit_ops / core.r6_studio_locks: `studio edit apply` (piano-roll edit rules, one version,
 # lock and stale refusals, equality with the studio edit path) and `studio lock add|remove|list` on MemoryWorkspaceStore.
 mg_test_program(mg_core_tests r6_studio_edit_check cli/studio/edit/studio_edit_core_check.cpp)

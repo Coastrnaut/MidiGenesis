@@ -847,12 +847,26 @@ bool StudioDocument::restoreVersion(const QString& target, QString* error) {
 QList<StudioDocument::HistoryEntry> StudioDocument::historyEntries(int limit) const {
     QList<HistoryEntry> out;
     if (!ws_) return out;
-    auto h = ws_->service->history(ws_->bridge->head().branch.id.str(), static_cast<std::size_t>(std::clamp(limit, 1, 1000)));
-    if (!h.ok()) return out;
+    const std::string branch = ws_->bridge->head().branch.id.str();
+    std::vector<ws::RevisionSummary> all;
+    if (limit > 0) {
+        auto h = ws_->service->history(branch, static_cast<std::size_t>(std::min(limit, 1000)));
+        if (!h.ok()) return out;
+        all = std::move(h.value());
+    } else {  // MG-2255: every version, one bounded page at a time
+        auto h = ws_->service->history(branch, 1000);
+        if (!h.ok()) return out;
+        all = std::move(h.value());
+        while (!all.empty() && !all.back().record.parents.empty()) {
+            auto next = ws_->service->historyFrom(branch, all.back().record.parents.front().str(), 1000);
+            if (!next.ok() || next->empty()) break;
+            all.insert(all.end(), next->begin(), next->end());
+        }
+    }
     std::map<std::string, std::string> names;
     if (auto n = ws_->service->namedVersions(); n.ok())
         for (const auto& v : n.value()) names[v.revision.str()] += (names[v.revision.str()].empty() ? "" : ", ") + v.name;
-    for (const auto& r : h.value()) {
+    for (const auto& r : all) {
         QString text = tr("Version %1: %2").arg(r.record.sequence).arg(qs(r.record.reason.substr(0, 80)));
         if (auto it = names.find(r.record.id.str()); it != names.end()) text += tr(" (%1)").arg(qs(it->second));
         out.push_back(HistoryEntry{qs(r.record.id.str()), text, r.record.sequence});

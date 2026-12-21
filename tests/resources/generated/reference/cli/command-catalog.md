@@ -8990,6 +8990,9 @@ Output schema (`result`):
           "rule": {
             "type": "string"
           },
+          "text": {
+            "type": "string"
+          },
           "tick": {
             "type": "integer"
           },
@@ -9265,6 +9268,9 @@ Output schema (`result`):
             "type": "string"
           },
           "rule": {
+            "type": "string"
+          },
+          "text": {
             "type": "string"
           },
           "tick": {
