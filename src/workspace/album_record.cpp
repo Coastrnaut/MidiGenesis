@@ -17,7 +17,7 @@ Result<std::optional<AlbumRecord>> albumRecord(WorkspaceService& service) {
     auto head = AlbumService(service).head();
     if (!head.ok()) return R(head.error());
     if (!head.value()) return std::optional<AlbumRecord>();
-    const AlbumRevision& a = **head;
+    const AlbumRevision& a = *head.value();
     AlbumRecord out;
     out.albumId = service.info().id.str();
     out.title = a.album.title;

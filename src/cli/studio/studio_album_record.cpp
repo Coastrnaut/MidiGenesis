@@ -44,7 +44,7 @@ Result<Json> cmdAlbumRecord(Invocation& inv) {
         out["note"] = Json("This song workspace has no album.");
         return out;
     }
-    const ws::AlbumRecord& a = **album;
+    const ws::AlbumRecord& a = *album.value();
     auto branches = answerOf(inv, "branch list", Json::object());
     if (!branches.ok()) return branches;
     std::vector<ws::AlbumPlace> places;
