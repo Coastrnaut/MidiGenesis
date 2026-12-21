@@ -25,6 +25,9 @@ struct TransportSnapshot {
     PlayState state = PlayState::Stopped;
     double loopStart = 0.0, loopEnd = 0.0;  // active only when loopEnd > loopStart
     bool stale = false;      // the loaded material no longer matches its source; play is refused
+    // MG-2549: end of the last audible note (seconds); after it only the render's release tail sounds. Equals duration
+    // when the claimer gives none.
+    double contentEnd = 0.0;
 };
 
 struct TransportEvent {
@@ -32,13 +35,17 @@ struct TransportEvent {
     Kind kind = Kind::Claimed;
     TransportOwner owner = TransportOwner::None;
     double position = 0.0;
+    bool releaseTail = false;  // MG-2549: position strictly after the owner's content end (in the release tail)
 };
 const char* eventKindName(TransportEvent::Kind k);
 
 class TransportState {
 public:
     // Errors: transport.bad_owner (None), transport.empty (duration <= 0 or not finite). A refused claim changes nothing.
-    Status claim(TransportOwner owner, std::string label, std::string contentKey, double durationSeconds);
+    // MG-2549: contentEndSeconds is where the material's notes end (negative or not finite = duration; clamped to
+    // [0, duration]). The previous owner's "stopped"/"preempted" entries carry its position at the call (the cut point;
+    // the caller syncs it from the player first) and its release-tail mark.
+    Status claim(TransportOwner owner, std::string label, std::string contentKey, double durationSeconds, double contentEndSeconds = -1.0);
     bool isCurrent(TransportOwner owner, std::string_view contentKey) const;
     // Errors: transport.nothing_loaded, transport.stale. Playing from the end restarts at 0.
     Status play();

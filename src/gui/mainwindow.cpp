@@ -382,6 +382,7 @@ MidiDevicesDialog* MainWindow::midiDevicesDialog() {  // MG-521
             std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
             return s->value("midi/outputDevice").toString();
         });
+        midiDevicesDialog_->setRecordingActive([this] { return recorder_ && recorder_->recording(); });  // MG-2554
     }
     return midiDevicesDialog_;
 }

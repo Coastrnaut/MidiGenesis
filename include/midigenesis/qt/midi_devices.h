@@ -189,8 +189,11 @@ public:
     void setClock(std::function<std::int64_t()> clock) { clock_ = std::move(clock); }
     void unplug() { lost_ = true; }  // the next send fails as a lost device
     std::shared_ptr<Log> log() const { return log_; }
+    // MG-2554: called after every successful send (tests wire it to a mock input to build a loopback).
+    void setOnSend(std::function<void(std::uint32_t)> fn) { onSend_ = std::move(fn); }
 
 private:
+    std::function<void(std::uint32_t)> onSend_;
     QStringList devices_;
     std::function<std::int64_t()> clock_;
     std::shared_ptr<Log> log_ = std::make_shared<Log>();
@@ -222,6 +225,9 @@ public:
     Status queueLoopChange(const Composition& c);
     bool looping() const { return playing_ && looping_; }
     int loopPasses() const { return passes_; }
+    // MG-2554: sends one message now, outside any playback (the loopback check). Struck notes are tracked, so stop()'s
+    // safe reset ends them. Errors: midi.no_output (not connected), midi.output_busy (playing), midi.device_lost.
+    Status sendNow(std::uint32_t packed);
     // Stops playback and sends the safe reset (also when idle: the panic command).
     void stop();
     void panic() { stop(); }
