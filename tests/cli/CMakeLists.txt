@@ -1090,6 +1090,14 @@ if(TARGET midigenesis_ws)
         set_tests_properties(${_mg757_name} PROPERTIES PASS_REGULAR_EXPRESSION "${_mg757_pass}" TIMEOUT 900
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-2700: the details view, and one good and one refused call per theory command.
+    foreach(_mg2700 details commands)
+        add_test(NAME cli.studio_theory_${_mg2700}
+            COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DSONG=${MG_FIXTURE_DIR}/r6/main/songs/main-01.mgl"
+                    -P "${PROJECT_SOURCE_DIR}/tests/r6/theory/cli/theory_${_mg2700}_cli.cmake")
+        set_tests_properties(cli.studio_theory_${_mg2700} PROPERTIES TIMEOUT 300
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
 endif()
 # the platform plan G5a (MG-924..MG-926): studio theory fixtures generate|check|write-manifest|check-definitions.
 include("${PROJECT_SOURCE_DIR}/tests/theory/fixtures/cli_tests.cmake")

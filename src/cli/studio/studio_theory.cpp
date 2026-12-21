@@ -25,6 +25,7 @@
 #include "midigenesis/analysis/plan_fields.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/theory/theory.h"
+#include "midigenesis/theory/voice_details.h"
 #include "midigenesis/theory/checkers.h"
 #include "midigenesis/theory/checkers_harmony.h"
 #include "midigenesis/theory/low_tuning.h"
@@ -179,6 +180,21 @@ Result<Json> readNoteList(const std::string& path) {
     return j.value();
 }
 
+// MG-2700: the style of --details, or nothing without --details. Wrong combinations are usage errors.
+Result<std::optional<theory::VoiceStyle>> detailsStyle(const Invocation& inv, bool fromNotes) {
+    using R = Result<std::optional<theory::VoiceStyle>>;
+    const Json& style = inv.params["style"];
+    if (!inv.params["details"].asBool()) {
+        if (style.isString()) return R::fail("studio.usage.details", "--style applies to --details only");
+        return R(std::optional<theory::VoiceStyle>());
+    }
+    if (fromNotes) return R::fail("studio.usage.details", "--details reads a song, not a note list");
+    if (!style.isString()) return R(std::optional<theory::VoiceStyle>(theory::VoiceStyle::None));
+    const auto known = theory::voiceStyleFromName(style.asString());
+    if (!known) return R::fail("studio.usage.details", "unknown style '" + style.asString() + "'; use none or power_chords");
+    return R(known);
+}
+
 Result<Json> cmdTheoryCheck(Invocation& inv) {
     auto rules = selectedRules(inv.params["rules"]);
     if (!rules.ok()) return Result<Json>(rules.error());
@@ -188,6 +204,8 @@ Result<Json> cmdTheoryCheck(Invocation& inv) {
         return Result<Json>::fail("studio.usage.input", "give either --notes FILE or a song (--input or --project), not both");
     if (!fromNotes && !hasSong)
         return Result<Json>::fail("studio.usage.input", "give a song (--input FILE or --project DIR) or --notes FILE");
+    const auto details = detailsStyle(inv, fromNotes);
+    if (!details.ok()) return Result<Json>(details.error());
     const Json realisation = fromNotes ? Json() : realisationOf(inv);
     if (!fromNotes) {
         auto h = checkHumanize(inv, realisation);
@@ -315,6 +333,10 @@ Result<Json> cmdTheoryCheck(Invocation& inv) {
     if (notesSha.isString()) j["notes_sha256"] = notesSha;
     if (noteListSha.isString()) j["note_list_sha256"] = noteListSha;
     if (realisation.isObject()) j["realisation"] = realisation;
+    if (details.value()) {
+        const auto report = theory::voiceDetails(c, *details.value());
+        j["details"] = report.ok() ? theory::voiceDetailsJson(report.value()) : errorJson(report.error());
+    }
     return j;
 }
 
@@ -661,7 +683,9 @@ CatalogInfo checkCatalog() {
                   "description": "all (default) or comma-separated rule ids: the eight vl.* ids, the six metric.voice.* ids, cad.type"},
         "notes": {"type": "string", "minLength": 1, "maxLength": 4096,
                   "description": "check a mg.theory.notes/1 note list file instead of a song (declared voices, ranges, key, chords, phrase ends); the vl.* rules run, metric.voice.* and cad.type are not_applicable"},
-        "humanize": {"type": "string", "enum": ["off"], "description": "require the unhumanised realisation (an MGL plan input); a recorded input is refused"}}})json");
+        "humanize": {"type": "string", "enum": ["off"], "description": "require the unhumanised realisation (an MGL plan input); a recorded input is refused"},
+        "details": {"type": "boolean", "description": "adds the details view of a song: lines inside polyphonic parts, intended parallels, part pairs, leading tones by key"},
+        "style": {"type": "string", "enum": ["none", "power_chords"], "description": "with --details: power_chords lists the parallels between one part's power chords as intended, apart from the findings (default none)"}}})json");
     c.output = schemaOf(R"json({"type": "object", "required": ["schema", "rules", "families", "family_outcomes", "rule_outcomes", "outcome", "input"], "properties": {
         "schema": {"type": "string", "enum": ["mg.studio.theory_check/1"]},
         "rules": {"type": "array", "items": {"type": "string"}},
@@ -672,7 +696,8 @@ CatalogInfo checkCatalog() {
         "input": {"type": "string", "enum": ["song", "notes"]},
         "notes_sha256": {"type": "string", "description": "sha256 of the song's notes (the same value theory export-notes reports); with --notes the note list's own notes_sha256 when it has one (else omitted)"},
         "note_list_sha256": {"type": "string", "description": "only with --notes: sha256 of the parsed note list (canonical JSON)"},
-        "realisation": {"type": "object", "description": "song input only: source (mgl_plan | recorded | workspace), seed, humanize (off | unknown), groove"}}})json");
+        "realisation": {"type": "object", "description": "song input only: source (mgl_plan | recorded | workspace), seed, humanize (off | unknown), groove"},
+        "details": {"type": "object", "description": "only with --details: mg.theory.voice_details/1 (split_parts, voice, intended, pairs, leading_tone), or {error} when the song cannot be read as voices; the outcome does not depend on it"}}})json");
     c.outcomes = {"findings", "refused", "classified", "clean", "not_applicable"};
     c.sideEffect = "read";
     c.baseRevision = "none";
@@ -680,6 +705,8 @@ CatalogInfo checkCatalog() {
                    "every theory checker's report for the song (voice, metric, cadence)"},
                   {{"studio", "theory", "check", "--input", "{song}", "--rules", "vl.parallel_fifths,cad.type", "--json"}, 0,
                    "only the parallel-fifths rule and the cadence checker"},
+                  {{"studio", "theory", "check", "--input", "{song}", "--details", "--style", "power_chords", "--json"}, 0,
+                   "the reports and the details view; parallels between one part's power chords are listed as intended"},
                   {{"studio", "theory", "check", "--input", "{song}", "--rules", "vl.no_such_rule", "--json"}, 2,
                    "an unknown rule id is refused with studio.usage.rules"},
                   {{"studio", "theory", "check", "--notes", "{outdir}/missing.notes.json", "--rules", "vl.range", "--json"}, 3,
@@ -763,6 +790,8 @@ void addTheoryCommands(Registry& r) {
                      {0, 1, 2, 3, 4, 5, 7}, cmdTheoryCheck};
     check.catalog = checkCatalog();
     check.songOptional = true;  // --notes FILE needs no song (red-team B3)
+    check.flags = {"details"};
+    check.valueOptions = {"style"};
     r.add(std::move(check));
     CommandRow key{"theory key", "key estimate with a chosen mode, profile and bass weight (MG-736 key module)", nullptr, false,
                    {0, 1, 2, 3, 4, 5, 7}, cmdTheoryKey};

@@ -110,7 +110,8 @@ A song in Mixolydian has a flat seventh, so the semitone below the tonic is not 
   the crossings, their share, and the mean distance between the higher part's lowest and the lower part's highest note in semitones.
   A pair without an order has no crossings and no share. Crossings and moments added over all ordered pairs MUST equal the counts of the metric `voice.crossing_rate`.
 - **FR-005**: The details MUST judge each leading-tone finding of the metric reading by the key at its bar, and MUST report the number
-  that applies, the number left out and the modes left out.
+  that applies, the number left out and the keys at those places. A finding applies when its key has a leading tone and its pitch is that
+  leading tone.
 - **FR-006**: A value that cannot be computed MUST be shown as not available, never as 0.
 - **FR-007**: One check MUST prove on the 24 reference songs, song by song, both that the six voice metrics equal the committed baseline and
   that findings by observations equal each rate.

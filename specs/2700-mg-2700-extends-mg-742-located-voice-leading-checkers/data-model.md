@@ -7,4 +7,4 @@
 - `pairs`: `{higher, higher_track, lower, lower_track, ordered, moments, crossings, crossing_share, mean_distance}`. `ordered` is false for equal
   medians; then `crossings` and `crossing_share` are `null`. `crossing_share` and `mean_distance` are `null` when `moments` is 0.
   Order: higher track, then lower track.
-- `leading_tone`: `{applies, left_out, modes_left_out}`; `applies` + `left_out` = metric leading-tone findings.
+- `leading_tone`: `{applies, left_out, keys_left_out}`; `applies` + `left_out` = metric leading-tone findings.

@@ -228,6 +228,15 @@ mg_apply_flags(r6_theory_voice_consistency_check)
 add_test(NAME core.r6_theory_voice_consistency COMMAND mg_core_tests r6_theory_voice_consistency_check
          "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs" "${PROJECT_SOURCE_DIR}/tests/r6/theory/voice/voice_metrics_baseline.json")
 set_tests_properties(core.r6_theory_voice_consistency PROPERTIES PASS_REGULAR_EXPRESSION "r6_theory_voice_consistency_check: OK" TIMEOUT 300)
+# MG-2700: the voice-leading details, the joined no-change check on the 24 songs and the chord names.
+mg_test_program(mg_core_tests voice_details_check ${PROJECT_SOURCE_DIR}/tests/r6/theory/voice/voice_details_check.cpp)
+target_link_libraries(voice_details_check PRIVATE mg_core)
+mg_apply_flags(voice_details_check)
+add_test(NAME core.voice_details COMMAND mg_core_tests voice_details_check details)
+add_test(NAME core.voice_no_change COMMAND mg_core_tests voice_details_check nochange
+         "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs" "${PROJECT_SOURCE_DIR}/tests/r6/theory/voice/voice_metrics_baseline.json")
+add_test(NAME core.voice_chord_labels COMMAND mg_core_tests voice_details_check chords)
+set_tests_properties(core.voice_details core.voice_no_change core.voice_chord_labels PROPERTIES TIMEOUT 300)
 # core.r6_theory_voice_checkers: definitions reading on the worked examples, the development-split rule and cadence
 # passages, micro-cases, song adapter, refusals and scope; the MG-728 reference `check` command is the black-box oracle
 # (required: without Python the test prints oracle=skipped and fails).
