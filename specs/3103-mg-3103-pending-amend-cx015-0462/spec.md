@@ -17,6 +17,18 @@ count larger than its list, so the record no longer says what the model got wron
 record's list is shorter than its count. This feature removes the cut and makes reading a record refuse a turn list
 that is not full.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Resolved by the agent under the autonomous-run rule (documented reversible defaults; no question was asked).
+
+- Q: Is any new upper bound put on a turn's list? → A: No; the list is bounded only by what the MGL reader reports (it
+  stops after its own bound and adds one "too many diagnostics" error), so the record holds exactly what was found.
+- Q: Which reader refuses an incomplete record? → A: The benchmark's report reader, the one reader of the report and
+  its cells (FR-002); a record that is refused is reported, never repaired.
+- Q: Are warnings now kept too? → A: No; errors only, as MG-1255 and the repair message use (FR-001).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A turn with many errors keeps all of them (Priority: P1)
