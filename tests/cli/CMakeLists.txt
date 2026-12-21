@@ -229,17 +229,22 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
     add_test(NAME cli.morph_score_batch
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/morph_score_batch_test.py"
                 "$<TARGET_FILE_DIR:midigenesis>")
-    # RUN_SERIAL kept: no shared file (its own TemporaryDirectory; the fixture is only read), but it asserts that wall-clock
-    # budgets finish (--batch-score 300 s scores all 50 settings, --deep scores every proposed setting in 300 s, the
-    # 600 s full review is complete); under a parallel load a budget can run out and the counts change.
-    set_tests_properties(cli.morph_score_batch PROPERTIES TIMEOUT 1500 RUN_SERIAL TRUE)  # exit status decides
+    # Runs beside other tests: no shared file (its own TemporaryDirectory; the fixture is only read), and the runs that
+    # must finish get --seconds 900.
+    set_tests_properties(cli.morph_score_batch PROPERTIES TIMEOUT 1500)  # exit status decides
+    # The --deep part of the same script. RUN_SERIAL: it asserts that up to 200 settings are scored within the default
+    # 300 s, and under a parallel load that budget can run out.
+    add_test(NAME cli.morph_score_deep
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/morph_score_batch_test.py"
+                "$<TARGET_FILE_DIR:midigenesis>" deep)
+    set_tests_properties(cli.morph_score_deep PROPERTIES TIMEOUT 600 RUN_SERIAL TRUE)  # exit status decides
     # MG-3644: lane replace entries, generator add/remove, auto-split and final-state overlap, end to end on funk-002.
     add_test(NAME cli.experiment_atomic_bundles
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/atomic_bundles_test.py"
                 "$<TARGET_FILE_DIR:midigenesis>")
     # RUN_SERIAL: the runner gives each choice's chart review a wall-clock cap and waits on CPU pressure, so under a
     # parallel ctest load a choice can come back unscored and the row loses its expected acceptance (seen 2026-12-17).
-    # It shares no file (private package folder and workspace), so the old experiment_review_scratch lock is dropped.
+    # It also holds the experiment_review_scratch lock, as the rest of the experiment review family does.
     set_tests_properties(cli.experiment_atomic_bundles PROPERTIES RUN_SERIAL TRUE RESOURCE_LOCK experiment_review_scratch TIMEOUT 900 ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:mg_evidence>")
     # MG-3678: the product's must-sound guards (studio sound check) against the review scripts' oracle, field by field.
     add_test(NAME cli.sound_parity
@@ -276,7 +281,7 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
     # MG-3618 (F11): the review package hashes and writes sorted JSON through mg_evidence review-serve.
     set_tests_properties(core.experiment_rows_equiv core.review_modules_equiv core.experiment_runner_equiv core.experiment_contract core.experiment_entry_points cli.score_audit cli.term_explanation
         core.experiment_card core.experiment_audibility_guard core.experiment_silent_keys core.experiment_register
-        cli.chart_accept cli.chart_velocity_official cli.chart_score_batch core.experiment_witness cli.morph_score_batch cli.events cli.industrial_profile PROPERTIES
+        cli.chart_accept cli.chart_velocity_official cli.chart_score_batch core.experiment_witness cli.morph_score_batch cli.morph_score_deep cli.events cli.industrial_profile PROPERTIES
         ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:mg_evidence>")
 endif()
 # MG-3649: chart-morph results carry the mg.edit.trace/1 directive-to-occurrence trace.
