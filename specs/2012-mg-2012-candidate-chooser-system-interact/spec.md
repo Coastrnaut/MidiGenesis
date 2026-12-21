@@ -20,6 +20,8 @@ opens as draft."
   later one is kept only when it is below the threshold against every kept one.
 - Q: What does "opens as a draft" mean? → A: The kept candidate's own draft branch opens, and its content is the content the
   record names; nothing is written, and main is not touched.
+- Q: Where does the list of candidates come from, and how long can it be? → A: Any list of stored candidate record
+  hashes, usually one task's candidates in storage order; up to 100 candidates (SC-004).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -81,6 +83,7 @@ pairwise unlike each other, so a person compares real alternatives.
   a kept one.
 - **SC-002**: Every kept member opens as a draft whose content hash equals the record's.
 - **SC-003**: A planted archive with the diversity step skipped fails the test.
+- **SC-004**: An archive is chosen from 100 candidates in under one second.
 
 ## Assumptions
 
