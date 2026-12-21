@@ -19,6 +19,16 @@ stage came or how long it took.
 - **Deferred part**: a part of the plan that was not written because the time limit was reached. It is not lost and not
   failed; a later compose can write it.
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: Which command? → A: `compose`; it is the staged command that can leave parts for later (Background).
+- Q: Is progress on by default? → A: No; `--progress` asks for it, so recorded outputs stay the same (FR-006).
+- Q: Does a deferred part count as a failure? → A: No; it has a count and a word of its own (FR-003).
+- Q: Where does the review stage stand after a time stop? → A: Deferred, with the planned rounds as its parts; they are not
+  in the list of remaining parts, which holds parts of the song only (FR-003, FR-004).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A person sees where a compose is (Priority: P1)
@@ -60,7 +70,8 @@ it took. With a time limit, the stages that were cut short say how many parts ar
 - **FR-003**: A stage that the time limit cut short MUST be marked "partly deferred"; a stage in which nothing was written for
   that reason MUST be marked "deferred". Deferred parts MUST NOT be shown as written or failed.
 - **FR-004**: For every ended stage, written + deferred + not accepted MUST equal planned, and deferred parts over all stages
-  MUST equal the list of remaining parts.
+  of the song MUST equal the list of remaining parts. The review counts rounds, planned
+  and run; rounds that were not needed are not deferred.
 - **FR-005**: Progress lines MUST go to the message output, never into the data output. The data output MUST hold the final
   state of each stage when progress was asked for.
 - **FR-006**: Without the request nothing changes: the same output, the same song, no extra reading of the clock.
