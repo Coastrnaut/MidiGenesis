@@ -137,7 +137,7 @@ int kept(const std::string& fixture) {
     // Text and JSON carry the same anchors.
     const auto parsed = mgl::parseText(plan);
     const auto json = mgl::fromJson(mgl::toJson(*parsed.document));
-    const auto text = mgl::parseText(mgl::formatText(*parsed.document).text);
+    const auto text = mgl::parseText(*mgl::formatText(*parsed.document).text);
     CHECK(json.ok() && text.ok());
     CHECK(mgl::toJson(*text.document) == mgl::toJson(*parsed.document) && mgl::toJson(*json.document) == mgl::toJson(*parsed.document));
     const auto fromJson = mgl::compile(*json.document, {});
