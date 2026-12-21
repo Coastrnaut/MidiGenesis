@@ -203346,9 +203346,37 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3837",
+      "name": "No page control takes an Alt letter of the menu bar",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2966"
+      ],
+      "slug": "mg-3837-menu-letters-kept-free",
+      "spec_path": "specs/3837-mg-3837-menu-letters-kept-free",
+      "scope": "The access letters of the page controls and docks in the main window. A field that uses the Alt letter of a menu makes the key ambiguous, and then the menu does not open from the keyboard. Known: Harmony, Notes and Shorten to bars in the section edit panel use H, N and T, the letters of Help, Transport and Tools",
+      "acceptance": "AC-1: on every page and with every dock shown, each menu bar letter with Alt opens its menu. Test gui.menu_letters_free [fail: planted: a page field is given the letter of the View menu] | AC-2: a control whose letter was removed is still reached with Tab and keeps its accessible name. Test gui.menu_letters_free [fail: planted: the label loses its field]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T17:24:38+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead allocation under owner decision 322 (2026-12-21). Found by gate G (20261221T154110Z): the Variation field of the drum fill took Alt+V and the View menu did not open; that one is fixed in batch H, the older ones are this feature."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-21T15:46:06+00:00",
+  "updated_utc": "2026-12-21T17:25:25+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -203576,7 +203604,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2550,
+    "count": 2551,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
