@@ -64,13 +64,14 @@ A maintainer wants proof that the notes follow the declared position and are not
 
 **Acceptance Scenarios**:
 
-1. **Given** the same seed with and without a declared phrase end, **When** compiled, **Then** only the last note in the
-   cadence chord differs, and it is a target note held to the end of the phrase.
+1. **Given** the same seed with and without a declared phrase end, **When** compiled, **Then** only the last two
+   notes of a phrase differ (the closing note and the note that leads to it), and the closing note is a target note held
+   to the end of the phrase.
 2. **Given** a phrase end each four bars and one each eight bars, **When** compiled, **Then** the long closing note is at
    bars 4 and 8 in the first and at bar 8 only in the second.
-3. **Given** a planted engine that ignores the position, **When** the same check runs, **Then** it reports that engine.
-4. **Given** a lead engine that is not a phrase engine, **When** compiled in the default mode with and without phrase
-   ends, **Then** its notes are identical (default unchanged), and in the boundary-aware mode its section closes.
+3. **Given** planted notes that ignore the declared phrase ends, **When** the same check runs, **Then** it reports them.
+4. **Given** a lead engine that is not a phrase engine, **When** compiled from a plan without
+   phrase ends, **Then** the boundary-aware mode closes every section and the default mode does not (default unchanged).
 
 ### Edge Cases
 
@@ -88,7 +89,7 @@ A maintainer wants proof that the notes follow the declared position and are not
   seam, by the seam report and by an independent reading.
 - **FR-004**: A check MUST show that notes change only at the declared phrase ends, that the change is a target note
   held to the end, and that moving the phrase end moves the change.
-- **FR-005**: The check of FR-004 MUST report a planted engine that ignores the position.
+- **FR-005**: The check of FR-004 MUST report planted notes that ignore the declared phrase ends.
 - **FR-006**: The parts marked covered MUST be verified against their tests and cited in `research.md`.
 - **FR-007**: The null result of E17 MUST be stated, and the default flip MUST be proposed as a parked split.
 

@@ -6,7 +6,7 @@
     "matcher": 3,
     "mcp": 107,
     "mcp-route": 3,
-    "schema": 364,
+    "schema": 365,
     "sidecar": 1,
     "studio": 176,
     "trace": 2
@@ -195,11 +195,11 @@
     {
       "kind": "cli",
       "name": "chart-write",
-      "owner": "MG-3487",
+      "owner": "MG-3634",
       "owner_source": "spec",
       "program": "midigenesis",
       "registry": "audit",
-      "spec_path": "specs/3487-mg-3487-arpeggio-minor-fallback",
+      "spec_path": "specs/3634-mg-3634-mgchart-cli-mcp-parity",
       "support": "supported"
     },
     {
@@ -3818,6 +3818,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/765-mg-765-album-sequencing-with-relation-objectives-and-ex",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.album.stage/1",
+      "owner": "MG-1161",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/1161-mg-1161-album-stage-contract",
       "support": "supported"
     },
     {
