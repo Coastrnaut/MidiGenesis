@@ -361,7 +361,7 @@
       "shortcut": "Ctrl+Z",
       "shortcut_native": "Ctrl+Z",
       "checkable": false,
-      "status_tip": "",
+      "status_tip": "Step back over the last change; Redo brings it back",
       "shows_dock": ""
     },
     {
@@ -373,7 +373,7 @@
       "shortcut": "Ctrl+Y",
       "shortcut_native": "Ctrl+Y",
       "checkable": false,
-      "status_tip": "",
+      "status_tip": "Bring back the change that Undo stepped over",
       "shows_dock": ""
     },
     {
@@ -418,10 +418,10 @@
       "text": "Restore version...",
       "objectName": "actionRestoreVersion",
       "mnemonic": "T",
-      "shortcut": "",
-      "shortcut_native": "",
+      "shortcut": "Ctrl+Alt+R",
+      "shortcut_native": "Ctrl+Alt+R",
       "checkable": false,
-      "status_tip": "",
+      "status_tip": "Choose any earlier version and copy it forward as a new version; nothing is deleted",
       "shows_dock": ""
     },
     {
@@ -1552,6 +1552,8 @@
         "control:dockProviderStudio/studioAllowUnpriced",
         "control:dockProviderStudio/studioBatchOptIn",
         "control:dockProviderStudio/studioBatchOffer",
+        "control:dockProviderStudio/studioBatchSend",
+        "control:dockProviderStudio/studioBatchCollect",
         "control:dockProviderStudio/studioRetention",
         "control:dockProviderStudio/studioShareTitle",
         "control:dockProviderStudio/studioShareTracks",
@@ -4826,6 +4828,36 @@
       "focusable": true
     },
     {
+      "id": "control:dockProviderStudio/studioBatchSend",
+      "owner": "dock:dockProviderStudio",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Accept and send this batch",
+      "tool_tip": "",
+      "accessible_name": "Accept the batch offer and send the batch once",
+      "spoken_name": "Accept the batch offer and send the batch once",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": false,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:dockProviderStudio/studioBatchCollect",
+      "owner": "dock:dockProviderStudio",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Get the batch results",
+      "tool_tip": "",
+      "accessible_name": "Ask once for the results of the open batch",
+      "spoken_name": "Ask once for the results of the open batch",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": false,
+      "hidden": false,
+      "focusable": true
+    },
+    {
       "id": "control:dockProviderStudio/studioRetention",
       "owner": "dock:dockProviderStudio",
       "type": "QSpinBox",
@@ -6760,6 +6792,12 @@
       ]
     },
     {
+      "sequence": "Ctrl+Alt+R",
+      "ids": [
+        "action:actionRestoreVersion"
+      ]
+    },
+    {
       "sequence": "Ctrl+Alt+Y",
       "ids": [
         "shortcut:window/Ctrl+Alt+Y"
@@ -6897,7 +6935,6 @@
       "action:actionBackupStatus",
       "action:actionRetrySave",
       "action:actionSaveRecoveryCopy",
-      "action:actionRestoreVersion",
       "action:actionMergeFromBranch",
       "action:actionPromoteCandidate",
       "action:actionCandidateDecisions",
@@ -7048,7 +7085,7 @@
     "menus": 10,
     "actions": 86,
     "docks": 16,
-    "controls": 253,
+    "controls": 255,
     "dialogs": 68
   }
 }
