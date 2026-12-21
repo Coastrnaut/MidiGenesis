@@ -93,7 +93,8 @@ bool oneLine(const std::vector<Note>& notes, Tick from, Tick to, int low, int hi
 int kept(const std::string& fixture) {
     const std::string plan = readText(fixture);
     // Worked out by hand from the plan: CHORUS starts at bar 5 of the song; a beat has 480 ticks.
-    const std::vector<Fixed> anchors = {{4 * kBar, 960, 69}, {5 * kBar + 720, 240, 74}, {7 * kBar + 480, 480, 77}};
+    // F#5 is outside the key, so no melody holds it by chance.
+    const std::vector<Fixed> anchors = {{4 * kBar, 960, 69}, {5 * kBar + 720, 240, 74}, {7 * kBar + 480, 480, 78}};
     const std::string bare = without(plan, "  IN CHORUS {", "  } }").insert(plan.find("  IN CHORUS {"), "}");
     const auto before = play(bare);
     if (!before.ok()) print(before.diagnostics);
