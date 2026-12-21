@@ -200,7 +200,7 @@ void TestFsdSameCall::sameCall() {
             }
             ++provider;
             QVERIFY2(win["drafts"].asInt() == 2, qPrintable(variant + " " + QString::fromStdString(win["key"].asString())));  // invalid, then valid
-            QVERIFY(win["issues_total"].asInt() >= 2);  // the planted unknown track and out-of-range pitch (and what follows from them)
+            QCOMPARE(win["issues_total"].asInt(), std::int64_t(3));  // unknown track, out of the task scope, pitch out of range
         }
         QCOMPARE(provider, 2);
         QCOMPARE(fsd["windows"].asArray().size(), w_.all.size());  // every window, in window order
@@ -235,7 +235,7 @@ void TestFsdSameCall::sameCall() {
                 std::vector<std::string> toolLines;
                 for (const auto& l : Json::parse(probe.output).value()["issues"].asArray()) toolLines.push_back(l.asString());
                 QVERIFY(toolLines == check.lines);
-                QVERIFY(check.lines.size() >= 2);
+                QCOMPARE(check.lines.size(), std::size_t(3));
                 QVERIFY(check.lines[0] < check.lines[1]);                                 // sorted
                 QVERIFY(check.codes.front() > check.codes.back() || check.codes.size() == 1);  // validator order differs
             }
@@ -349,10 +349,15 @@ void TestFsdSameCall::strictOptions() {
     // yes (the default) keeps today's schema, description and fields
     {
         const Composition skeleton = orch::studySkeleton(w_.reference);
-        const auto scope = orch::windowScope(w_.reference, w_.first);
-        const std::string draft = orch::roleResultDocument("probe", {}, orch::windowPatch(w_.reference, w_.first)).dump();
-        const auto no = mgrv::testing::windowCheckDraftProbe(skeleton, w_.first, scope, false, draft);
-        const auto yes = mgrv::testing::windowCheckDraftProbe(skeleton, w_.first, scope, true, draft);
+        // a window whose material has notes: the tool measures only a draft that adds some
+        const auto withNotes = std::find_if(w_.all.begin(), w_.all.end(), [&](const orch::StudyWindow& w) {
+            return !orch::windowPatch(w_.reference, w).add.empty();
+        });
+        QVERIFY(withNotes != w_.all.end());
+        const orch::IngestScope noteScope = orch::windowScope(w_.reference, *withNotes);
+        const std::string draft = orch::roleResultDocument("probe", {}, orch::windowPatch(w_.reference, *withNotes)).dump();
+        const auto no = mgrv::testing::windowCheckDraftProbe(skeleton, *withNotes, noteScope, false, draft);
+        const auto yes = mgrv::testing::windowCheckDraftProbe(skeleton, *withNotes, noteScope, true, draft);
         const Json noSchema = Json::parse(no.schema).value(), yesSchema = Json::parse(yes.schema).value();
         QCOMPARE(noSchema["properties"].asObject().size(), std::size_t(1));
         QVERIFY(noSchema["properties"].contains("draft"));
@@ -363,7 +368,8 @@ void TestFsdSameCall::strictOptions() {
         QCOMPARE(noOut.asObject().size(), std::size_t(3));
         QVERIFY(noOut.contains("accepted") && noOut.contains("outcome") && noOut.contains("issues"));
         QVERIFY(noOut["accepted"].asBool());
-        QVERIFY(yesOut.contains("notes_added"));
+        QVERIFY(yesOut["notes_added"].asInt() > 0);
+        QVERIFY(yesOut.contains("metrics") && !yesOut["metrics"].asArray().empty());
         QVERIFY(noOut["issues"].dump() == yesOut["issues"].dump());
     }
     // --check-draft-metric no is recorded; with --rich-tools the check tool is still offered
