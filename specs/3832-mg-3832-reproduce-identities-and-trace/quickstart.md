@@ -26,6 +26,6 @@ Each acceptance test was run once with the old behaviour put back (a separate co
 | `backlog.r8_362.ac03` | the trace is dropped before the report | four steps |
 | `backlog.r8_362.ac04` | both entries carry the reproduction label | the two labels differ |
 | `backlog.r8_362.ac05` | no seed scope in the report | seed and its source |
-| `backlog.r8_362.ac06` | LINEAGE_ROW |
+| `backlog.r8_362.ac06` | a difference from the archive leaves the lineage verified | the replay is invalid after one changed value |
 | `backlog.r8_362.ac07` | the number of results over seeds is given as sampling spread | sampling spread is "not estimated" |
 | `backlog.r8_362.ac08` | the build comparison answers same for named builds | the build is different |

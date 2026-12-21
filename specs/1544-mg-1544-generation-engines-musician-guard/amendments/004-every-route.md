@@ -46,7 +46,8 @@ tracks in MGL plans (with MCP `generator.apply`), the AI song path, song-from-so
 guard off, gone with it on, and each repair is named), `cli.pad_bass_guard_routes` (the switches of the commands),
 `TestMcpGenerators::applyGuardsPadBass` and `backlog.cap_0182.ac02_window_guard` (the menu switch, the setting and the notices).
 Planted failure: a route drops the setting; the stuck line comes out and the test fails. Run once for each of plan compile, plan patch
-(which MCP `generator.apply` uses), regenerate, pipeline, new part versions, song from a source, recipe and new song: all eight failed as expected (2026-12-21).
+(which MCP `generator.apply` uses), regenerate, pipeline, new part versions, song from a source, recipe and new song: all eight failed as expected (2026-12-21). The window switch, the MCP argument and the
+`mgl compile` switch were dropped in the same way and their three tests failed too.
 
 Two limits of the tests. No engine that a recipe accepts was found stuck over a recipe's chords (every such engine was tried with each
 parameter at its lowest and highest value), so for recipes the test sees the switch and the stored setting, not a repair. A genre whose
