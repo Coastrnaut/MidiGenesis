@@ -22,6 +22,15 @@ the s5a run does not print the facts it sent, and the reply's findings are count
 no bar, note, fact or uncertainty would be passed on as advice. The S5a system text is frozen by research (core.s5a_reference)
 and is not changed; the check is done by MidiGenesis on the reply.
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: Does the check change what is sent or the frozen S5a text? → A: No; it reads the reply only, after it is written with its hash (research owns the prompt; a prompt asking for bars and uncertainty is a research ruling, reported as an open point).
+- Q: Where does facts_text appear? → A: in every s5a result that measured facts, success or refusal after the facts step, so the person always sees what was or would be sent.
+- Q: What counts as a cited bar in free text? → A: the word "bar" or "bars" (any letter case) followed by optional spaces and a number of at least 1, in the problem or change text.
+- Q: Does an AC-1 real LM Studio run belong to this id? → A: No; the loopback request path is proved by cli.studio_critique_s5a_loopback against a loopback stand-in server; a run on the owner's LM Studio is reported as an owner step, not done here.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The run shows what was measured and sent (Priority: P1)
