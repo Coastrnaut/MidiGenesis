@@ -6,7 +6,7 @@
     "matcher": 3,
     "mcp": 107,
     "mcp-route": 3,
-    "schema": 365,
+    "schema": 372,
     "sidecar": 1,
     "studio": 181,
     "trace": 2
@@ -3728,6 +3728,24 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/3629-mg-3629-mgchart-experiment-lifecycle",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.ai.batch/1",
+      "owner": "MG-1330",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/1330-mg-1330-cache-prefix-batch-opt-in",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.ai.send_report/1",
+      "owner": "MG-3799",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3799-mg-3799-provider-send-bounds-and-egress-counts",
       "support": "supported"
     },
     {
