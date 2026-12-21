@@ -54,8 +54,12 @@ provider to keep a request's instructions and tool list for a few minutes. With 
 cache prices in the provider studio; a blank price is unknown, and the request is refused. No price is built in. On
 2026-12-01 [Anthropic's price page](https://platform.claude.com/docs/en/about-claude/pricing) listed, for Claude Opus 5.5,
 5.00 USD to write and 0.20 USD to read a million cached tokens. The provider studio also shows what your session would
-have cost with nothing cached. Batches need your opt-in, your consent and a passed limit check. This version shows the
-offer but cannot send a batch.
+have cost with nothing cached. Batches need your opt-in, your consent and a passed limit check. The offer
+shows the request, the most it can cost and how long Anthropic keeps the batch data: up to 29 days after the batch is
+made ([batch page](https://platform.claude.com/docs/en/build-with-claude/batch-processing), checked 2026-12-21).
+MidiGenesis does not delete the batch there. An accepted offer is sent once, to the address in your settings. If the
+answer is lost, the batch is shown as uncertain, counted at its highest cost and never sent again. "Get the batch
+results" reads the results from the same address only.
 
 ## What is sent and what is not
 
