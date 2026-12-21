@@ -13,6 +13,7 @@
 
 #include "accessible_naming.h"
 #include "document.h"
+#include "editors.h"
 #include "energy_curve_panel.h"
 #include "harmony_lane_panel.h"
 #include "mainwindow.h"
