@@ -28,6 +28,8 @@ research's narrow ruling.
 - Q: When does a file "point to" the analysis script? → A: When it holds the entry's own folder below an `experiments`
   folder or package, the path `<id>/analysis`, or the entry's own module `entries/<id>.`; letter case and the slash
   form do not matter. The whole folder counts, not only `analysis.py`, because every file in it belongs to the entry.
+- Q: When does an extra runner argument name a sealed entry? → A: When it holds the id as a whole word, in any letter
+  case; a path to its script holds the id too. An argument has no prose, so nothing finer is needed.
 - Q: Which ids count? → A: The ids the MG-2084 guard holds sealed for the root in use: E43 and E63 always, those of the
   dated list, and entries recorded `not_run` with `holdout_sealed`. An id in a later list is covered without a change.
 - Q: Where does the guard stand among the other refusals? → A: For a prereg, right after the path is accepted and before
@@ -111,7 +113,7 @@ The same, for a prereg that does not name the entry but points to its analysis s
 - **FR-004**: `mg_evidence run` with a prereg file MUST refuse when `prereg.md`, `run.py` or `fixtures.json` points to
   the analysis script of a sealed entry, at the same place.
 - **FR-005**: Each refusal MUST be exit 7 with code `evidence.refused.sealed` and name the sealed ids and the kind of
-  file, without any holdout path.
+  file, without any holdout path. The guard opens nothing under a holdout folder.
 - **FR-006**: A prereg that neither names a sealed entry as its entry nor points to its analysis script MUST still run,
   with unchanged output; so MUST an equivalence run of an unsealed entry.
 - **FR-007**: The guard MUST fail closed: without a readable sealed list both commands refuse. No option of either
