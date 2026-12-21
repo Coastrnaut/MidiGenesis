@@ -4,7 +4,7 @@
     "cli": 124,
     "ia": 148,
     "matcher": 3,
-    "mcp": 107,
+    "mcp": 108,
     "mcp-route": 3,
     "schema": 364,
     "sidecar": 1,
@@ -3249,6 +3249,16 @@
       "program": "main",
       "registry": "audit",
       "spec_path": "specs/189-mg-189-melody-tools",
+      "support": "supported"
+    },
+    {
+      "kind": "mcp",
+      "name": "melody.harmonize",
+      "owner": "MG-3827",
+      "owner_source": "map",
+      "program": "main",
+      "registry": "audit",
+      "spec_path": "specs/3827-mg-3827-harmonize-tool",
       "support": "supported"
     },
     {

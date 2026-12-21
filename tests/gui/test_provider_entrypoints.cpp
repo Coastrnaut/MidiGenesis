@@ -267,11 +267,17 @@ private slots:
             QVERIFY(onRequest["drumsFollowParts"].asBool(false));
             QVERIFY(!offRequest.isNull() && !offRequest.contains("drumsFollowParts"));  // as before this feature
             // The song is the one the command composes from the same request, and the rule is what tells the two apart.
-            const auto wantOn = gen::composeSong(exporter::requestFromJson(onRequest));
-            const auto wantOff = gen::composeSong(exporter::requestFromJson(offRequest));
+            // A stored request does not keep the lead's chord snap, which ai::requestFromPlan sets for every planned song.
+            const auto compose = [](const Json& request) {
+                auto r = exporter::requestFromJson(request);
+                r.roleParams[TrackRole::Lead]["chord_snap"] = 1.0;
+                return gen::composeSong(r);
+            };
+            const auto wantOn = compose(onRequest);
+            const auto wantOff = compose(offRequest);
             QVERIFY(wantOn.ok() && wantOff.ok());
-            QVERIFY(sameNotes(on.comp, wantOn.value()));
-            QVERIFY(sameNotes(off.comp, wantOff.value()));
+            QVERIFY2(sameNotes(on.comp, wantOn.value()), qPrintable(QStringLiteral("way %1").arg(static_cast<int>(way))));
+            QVERIFY2(sameNotes(off.comp, wantOff.value()), qPrintable(QStringLiteral("way %1").arg(static_cast<int>(way))));
             QVERIFY(!sameNotes(off.comp, wantOn.value()));  // planted: a way that ignores the switch makes this song
             auto sameButRule = exporter::requestFromJson(onRequest);
             sameButRule.drumsFollowParts = false;

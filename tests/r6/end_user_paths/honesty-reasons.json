@@ -905,6 +905,13 @@
         "edit_growth_check.cmake"
       ],
       "reason": "MG-2561 edit growth and claim driver (backlog.r8_288.ac01 and ac02): each failed check is collected, and a non-empty list calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-20 (feat/g-originality-perf)."
+    },
+    {
+      "id": "generate-strategy-own-mg1546",
+      "programs": [
+        "generate_strategy_own.cmake"
+      ],
+      "reason": "MG-1546 own-strategy driver (cli.generate_strategy_own): every failed check calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-21 (feat/g-engines-4)."
     }
   ]
 }
