@@ -15,7 +15,7 @@ One test drives the real tool server through the journey for every motif and phr
 
 **Storage**: none; candidates live in a temporary session
 
-**Testing**: CTest `mcp.chord_snap_candidate_gate` (new); `mcp.authoring` and `core.chord_aware_engines` stay as they are
+**Testing**: CTest `mcp.chord_snap_candidate_gate` (new); `core.mcp_authoring_standalone` and `core.chord_aware_engines` stay as they are
 
 **Target Platform**: Windows x64 first; Linux and macOS as they are
 
@@ -49,7 +49,7 @@ Checked again after the design below: no change.
 
 ```text
 tests/core_standalone/mcp_chord_snap_gate_check.cpp   the journey and the refusals
-tests/mcp/CMakeLists.txt or the file that registers mcp.authoring
+tests/workspace_bridges.cmake                         registration, beside core.mcp_authoring_standalone
 ```
 
 **Structure Decision**: a test program of its own, since the journey runs over all engines.

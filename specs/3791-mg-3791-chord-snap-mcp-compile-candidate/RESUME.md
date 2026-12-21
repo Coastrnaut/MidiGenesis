@@ -1,1 +1,1 @@
-Next: clarify, plan, checklist, tasks, analyze, implement.
+Next: speckit-analyze, implement T001..T004.
