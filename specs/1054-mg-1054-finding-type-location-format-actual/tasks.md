@@ -78,9 +78,3 @@ the core presets, never Debug.
 ## Implementation strategy
 
 MVP = Phases 1-4 (record + key verdict, the D5/D6 fix). Then US3, US4, US5, each verified by its case.
-
-## Phase 9: Convergence
-
-- [X] T023 Verify `register.range_summary` (actual low, high, notes and ticks in range, time_in_range; met when all inside, violated otherwise; track-span location without note ids) in case register_role of `tests/core_standalone/findings_check.cpp` per amendment 001 / CX013-0021 (partial)
-- [X] T024 Verify a note finding lists its location and duration (`[start, start + duration)` in the location and `locationText`) in case ambiguous_chromatic per amendment 001 / CX012-0221 (partial)
-- [X] T025 Run `core.findings` (case json with `register.range_summary` in the code list) and the inspector and key-estimate consumers through the test token per amendment 001 (partial)
