@@ -11,3 +11,6 @@
 - **Finding row**: `kind`, `half` (`odd`, `even`), `holds` (a rate).
 - **Report**: `schema` `mg.planted_rates/1`, `songs`, `detectors[]` (`name`, `transforms[]`, `voices[]`, `findings[]`),
   `not_established[]`.
+- **Kind that belongs to a transform**: transpose: transposed; re_rhythm: re_rhythmed; ornament: varied; reharmonise:
+  reharmonised; fragment: fragmented; augment: augmented; inner_voice: transposed, or exact and reharmonised when the copy
+  is not moved by an octave.

@@ -105,7 +105,7 @@ Result<HistoryReplay> replayHistory(WorkspaceService& service, std::string_view 
         v.sequence = meta->sequence;
         v.operation = meta->operation;
         v.author = meta->author;
-        v.authorType = std::string(actorKindName(meta->authorType));
+        v.authorType = meta->authorType == ActorKind::Agent ? "agent" : meta->authorType == ActorKind::System ? "system" : "user";
         v.model = recordedModel(meta.value());
         const auto known = std::find(out.builds.begin(), out.builds.end(), meta->build);
         v.build = static_cast<std::size_t>(known - out.builds.begin());
