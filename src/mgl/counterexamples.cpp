@@ -125,14 +125,24 @@ CounterexampleSet counterexampleSet(std::string_view plan, const std::vector<Cou
 
 CounterexampleSet planCounterexamples(std::string_view plan) {
     std::vector<Counterexample> all;
-    const auto add = [&all](std::vector<Diagnostic> found) {
-        for (const Diagnostic& d : found)
-            if (d.severity != Severity::Note) all.push_back(counterexampleOf(d));
-    };
     PlanCheck checked = checkPlan(plan);
     attachFixes(checked.diagnostics, plan);
-    add(std::move(checked.diagnostics));
-    if (checked.document) add(lintPlan(*checked.document).findings);
+    for (const Diagnostic& d : checked.diagnostics)
+        if (d.severity != Severity::Note) all.push_back(counterexampleOf(d));
+    if (checked.document) {
+        for (const LintFinding& f : lintPlan(*checked.document).findings) {
+            Counterexample c;
+            c.type = "lint";
+            c.hard = false;
+            c.code = f.rule;
+            c.line = f.location.line;
+            c.column = f.location.column;
+            if (!f.location.known()) c.statement = f.path;
+            c.found = f.message;
+            c.required = f.hint;
+            all.push_back(std::move(c));
+        }
+    }
     return counterexampleSet(plan, all);
 }
 
@@ -140,7 +150,6 @@ std::vector<std::string> changedKeptStatements(const CounterexampleSet& set, std
     // Each statement of the reply answers for one statement of the plan, so two equal names are told apart by their number.
     std::vector<PlanStatement> after = planStatements(repaired);
     std::vector<std::string> keep = set.keep;
-    std::vector<std::string> changed;
     for (const PlanStatement& s : planStatements(plan)) {
         const auto kept = std::find(keep.begin(), keep.end(), s.name);
         if (kept == keep.end()) continue;
@@ -151,8 +160,7 @@ std::vector<std::string> changedKeptStatements(const CounterexampleSet& set, std
             keep.erase(kept);
         }
     }
-    changed = std::move(keep);
-    return changed;
+    return keep;
 }
 
 std::string counterexamplesText(const CounterexampleSet& set) {
