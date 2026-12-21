@@ -9,14 +9,14 @@ namespace mg::mgl {
 
 namespace {
 
-// The engine of the track in a section; empty when a theme or nothing plays there.
+// The engine of the track in a section; empty when a theme, an anchored melody (MG-3812) or nothing plays there.
 std::string engineInSection(const TrackStmt& t, const std::string& section) {
     if (!t.sections.empty() && std::find(t.sections.begin(), t.sections.end(), section) == t.sections.end()) return {};
     for (const auto& o : t.overrides) {
         if (o.section != section) continue;
         if (o.mute) return {};
         if (o.engine) return *o.engine;
-        if (o.theme) return {};
+        if (o.theme || !o.anchors.empty()) return {};
     }
     return t.engine.value_or("");
 }

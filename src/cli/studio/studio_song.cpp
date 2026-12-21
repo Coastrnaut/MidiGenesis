@@ -360,7 +360,7 @@ R cmdSongCreate(Invocation& inv) {
     const bool choosesPrompt = !prm["plan_prompt"].isNull();
     if (choosesPrompt) {
         if (!prm["plan_prompt"].isNumber() || !orch::isPlanPromptVersion(prm["plan_prompt"].asInt()))
-            return fail("studio.usage.plan_prompt", "--plan-prompt must be a whole number from 1 to " + std::to_string(orch::kPlanPromptVersionRanges) +
+            return fail("studio.usage.plan_prompt", "--plan-prompt must be a whole number from 1 to " + std::to_string(orch::kPlanPromptVersionLast) +
                                                         "; nothing was saved or sent");
         if (spec == "offline")
             return fail("studio.usage.plan_prompt", "--plan-prompt changes the request to a model; add --provider (the offline planner reads no prompt); nothing was saved");
@@ -900,7 +900,7 @@ const char* kCreateParams = R"js({"type": "object", "additionalProperties": fals
     "plan_out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "write the generation plan MGL after review"},
     "overwrite": {"type": "boolean", "description": "replace existing output files"},
     "attempts": {"type": "integer", "description": "--attempts N: make the reviewed plan at seeds seed..seed+N-1 and keep the best composite (ties: lowest seed); N above 1 needs --until generate or approve (studio.usage.attempts)"},
-    "plan_prompt": {"type": "integer", "description": "--plan-prompt N: prompt version of the plan request to the provider, 1 to 4 (default 2; 4 adds the role ranges and engine minimums); needs --provider and a flow without a plan (studio.usage.plan_prompt)"},
+    "plan_prompt": {"type": "integer", "description": "--plan-prompt N: prompt version of the plan request to the provider, 1 to 7 (default 2; 4 adds the role ranges and engine minimums; 5, 6 and 7 are 2, 3 and 4 with VOICING described as heard); needs --provider and a flow without a plan (studio.usage.plan_prompt)"},
     "lane": {"type": "string", "minLength": 1, "maxLength": 16, "description": "--lane offline: run the offline stages only and list the skipped provider stages; a provider other than offline, or another value, exits 2 (studio.usage.lane)"},
     "out_dir": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "--out-dir DIR: write DIR/song.mid and DIR/song.mgl (the generation plan) at generate; not with --out, --plan-out or --until before generate (studio.usage.out_dir)"},
     "branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "branch the draft starts from, default main"}}})js";

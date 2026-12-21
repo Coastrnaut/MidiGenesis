@@ -251,8 +251,8 @@ std::string referenceText(const std::string& origin, const std::vector<ModelExam
     r += "- `GENRE POP` (an id of `midigenesis presets`) fills missing ENGINE and INSTRUMENT.\n";
     r += "- `STYLE LOFI` (a free word) changes no note.\n";
     r += "- CADENCE (checked against the chords) shapes ENGINE notes at the goal bar's last chord: melody arrival and\n"
-         "  approach, bass roots, top voice of chords and pads. VOICING changes no note (warning `mgl.compile.no_effect`, as for\n"
-         "  any directive that cannot act). FOLLOW on ENGINE tracks and FOLLOW TRACK are recorded only (with a note). Prefer the\n"
+         "  approach, bass roots, top voice of chords and pads. VOICING CLOSE|OPEN|DROP2|DROP3|SPREAD shapes chords of ENGINE\n"
+         "  tracks (else `mgl.compile.no_effect`). FOLLOW on ENGINE tracks and FOLLOW TRACK are recorded only (with a note). Prefer the\n"
          "  realized constructs of the examples; `midigenesis mgl coverage` lists every construct.\n";
     r += "- PATCH TRACK t BARS a..b { CLEAR [NOTES|CONTROLS|ALL]; NOTE ...; CC ...; BEND ...; PRESSURE ... } writes exact events in order\n"
          "  (CLEAR alone = ALL); locked material stays.\n";

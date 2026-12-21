@@ -295,7 +295,8 @@ kitem = "ENGINE" Identifier
       | "DENSITY" number
       | "IN" name "{" oitem { ";" oitem } [";"] "}" ;
 oitem = "ENGINE" Identifier | "THEME" name | "DENSITY" number | "VARIATION" number
-      | "PARAM" Identifier "=" number | "CC" Integer "=" Integer [ "TO" Integer ] | "MUTE" ;
+      | "PARAM" Identifier "=" number | "CC" Integer "=" Integer [ "TO" Integer ]
+      | "ANCHOR" pitch "AT" position "LENGTH" duration [ "VELOCITY" Integer ] | "MUTE" ;
 ```
 
 - `ENGINE` names a registered generator; a track without an engine plays its `THEME` (a theme or a phrase) or stays
@@ -316,8 +317,9 @@ oitem = "ENGINE" Identifier | "THEME" name | "DENSITY" number | "VARIATION" numb
 - `VARIATION v` moves about v/2 of engine notes to neighbouring chord tones; `DENSITY` (0..1) thins engine notes;
   `PARAM name = value` sets an engine parameter (repeatable, each name once).
 - `SECTIONS a, b` limits the track to those sections. `IN <section> { ... }` overrides the engine, theme, density,
-  variation or parameters in one section, or silences it with `MUTE`. `IN` and `PARAM` are repeatable; every other
-  item may appear once.
+  variation or parameters in one section, or silences it with `MUTE`. `ANCHOR` (repeatable, MG-3812) fixes a note of the section,
+  counted from its first bar; a melody is made around the anchors instead of the engine or theme
+  ([Anchor notes](README.md#anchor-notes-mg-3812)). `IN` and `PARAM` are repeatable; every other item may appear once.
 
 ```mgl
 MGL 1

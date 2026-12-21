@@ -290,6 +290,9 @@ private:
             std::vector<std::string> ov;
             if (o.engine) ov.push_back("ENGINE " + nameOnly(*o.engine, op + "/engine"));
             if (o.theme) ov.push_back("THEME " + *o.theme);  // MG-617; MG-880: a keyword is a valid theme name (parser name rule)
+            for (const AnchorStmt& n : o.anchors)  // MG-3812
+                ov.push_back("ANCHOR " + n.pitch + " AT " + position(n.at) + " LENGTH " + n.length.toString() +
+                             (n.velocity ? " VELOCITY " + std::to_string(*n.velocity) : ""));
             if (o.density) ov.push_back("DENSITY " + number(*o.density, op + "/density"));
             for (const auto& [pk, pv] : o.params) ov.push_back("PARAM " + nameOnly(pk, op + "/params/" + pk) + " = " + number(pv, op + "/params/" + pk));
             if (o.variation) ov.push_back("VARIATION " + number(*o.variation, op + "/variation"));

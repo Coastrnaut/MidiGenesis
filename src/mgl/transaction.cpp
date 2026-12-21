@@ -154,6 +154,7 @@ std::optional<std::string> cellEngine(const TrackStmt& t, const std::string& sec
         if (o.section == section) {
             if (o.mute) return std::nullopt;
             if (o.engine) return *o.engine;
+            if (!o.anchors.empty()) return std::string();  // MG-3812: a melody around the anchors plays there
             if (o.theme) return std::string();  // MG-617: an override THEME replaces the track engine in that section
         }
     return t.engine.value_or("");
@@ -162,7 +163,8 @@ std::optional<std::string> cellEngine(const TrackStmt& t, const std::string& sec
 // MG-617: theme or phrase a track tiles in a section (override THEME, else track THEME), or empty.
 std::string cellTheme(const TrackStmt& t, const std::string& section) {
     for (const auto& o : t.overrides)
-        if (o.section == section && o.theme) return *o.theme;
+        if (o.section == section && !o.anchors.empty()) return {};  // MG-3812
+        else if (o.section == section && o.theme) return *o.theme;
     return t.theme.value_or("");
 }
 

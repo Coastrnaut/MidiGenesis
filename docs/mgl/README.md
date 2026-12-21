@@ -8,7 +8,7 @@ below.
 MGL (MidiGenesis Language) is a small, deterministic plan language: a plan states the form, harmony, themes and
 tracks of a piece, and the compiler turns it into notes with the product's own engines. Plans are what language
 models and the MCP tools exchange with MidiGenesis; they never contain URLs, paths or code. MGL 1 has
-<!--count:mgl-constructs-->155 constructs (aliases not counted).
+<!--count:mgl-constructs-->159 constructs (aliases not counted).
 
 ## A minimal plan
 
@@ -109,7 +109,7 @@ models and the MCP tools exchange with MidiGenesis; they never contain URLs, pat
 | [mgl-1.schema.json](mgl-1.schema.json) | JSON Schema of the JSON form of MGL 1 | `midigenesis mgl schema` |
 
 The last three pages are generated; the documentation checker regenerates them with the built tool and fails when a
-committed copy is stale. MGL 1 has <!--count:mgl-constructs-->155 constructs (aliases not counted).
+committed copy is stale. MGL 1 has <!--count:mgl-constructs-->159 constructs (aliases not counted).
 
 model-reference.md is the short quick reference given to models and is regenerated from the product, so it is
 not edited by hand; it states the rules for `BPM`, `TENSION`, harmony `LOCK` and patch `CLEAR` in one line each.
@@ -289,6 +289,20 @@ tuning: each part gets its own channels, and before each note its channel is ben
   the usual semitones (note `mgl.compile.tuning_export_only`).
 
 A plan without `TUNING` exports the same bytes as before.
+
+### Anchor notes (MG-3812)
+
+`IN CHORUS { ANCHOR G4 AT BAR 1 LENGTH 1/4; ANCHOR D5 AT BAR 3 BEAT 5/2 LENGTH 1/8 VELOCITY 110 }` in a track fixes notes of that
+section. A melody is made around them: every anchor keeps its time, length and pitch, and the other notes follow the key and the
+chords, stay in the range of the track (`REGISTER`, or that of its instrument) and take steps of at most 7 semitones, or `MAX_LEAP`.
+
+- Bar 1 is the first bar of the section. A block holds 1 to 64 anchors. The velocity is 96 unless it is written.
+- In that section the melody replaces the `ENGINE` or `THEME` of the track. `DENSITY`, `VARIATION`, `TENSION` and `CADENCE` do not
+  change it; `ENERGY`, `VELOCITY`, bar levels and `ENDING FADE` change only its loudness.
+- An anchor outside the section or the range is refused at its line (`mgl.sem.range`), as is one that overlaps another or shares its
+  block with `ENGINE`, `THEME`, `PARAM`, `DENSITY`, `VARIATION` or `MUTE` (`mgl.sem.contradiction`). Anchors too far apart for the
+  leap limit are refused when the plan is compiled (`mgl.compile.engine_failed`).
+- `ANCHOR` is not a reserved word. A plan without anchors keeps its notes.
 
 ### More than 15 melodic tracks (MG-3546)
 
