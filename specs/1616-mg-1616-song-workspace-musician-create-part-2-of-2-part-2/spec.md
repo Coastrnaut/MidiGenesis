@@ -1,0 +1,84 @@
+# Feature Specification: Portable archives past 4 GiB (MG-1616, AC-2 first slice)
+
+**Feature Branch**: `feat/g-workspace` (group branch; spec folder
+`specs/1616-mg-1616-song-workspace-musician-create-part-2-of-2-part-2`)
+
+**Created**: 2026-12-20
+
+**Status**: Draft
+
+**Input**: Ledger MG-1616 "song workspace, musician: create (part 2 of 2), portable archive (size and encryption)"
+(source CAP-0224). AC-2 (AC-5 and AC-6 merged into it): a compact archive of a long history is smaller than the
+snapshot, imports with identical version hashes, and archives over 4 GiB, with compression and optional encryption,
+round-trip intact. Test `backlog.cap_0224.ac02_archive_compact_large_encrypted_round_trip` [fail: the writer truncates
+at 4 GiB, or import changes a version hash].
+
+## Scope of this pass
+
+The first slice of AC-2: the archive file format holds entries and archives larger than 4 GiB. The writer no longer
+refuses (or truncates) at 4 GiB, and the reader accepts the large-archive records. The other parts are proposed to the
+lead as a split, and the ledger test name above stays unclaimed until they land:
+
+- Compression (the repository has no compression library; adding one is a dependency decision).
+- Optional encryption (algorithm and key handling need an owner decision under the credential rules).
+- Compact history (an archive of a long history smaller than the snapshot, with identical version hashes on import).
+- Raising the default import size limit above 4 GiB (a policy change once the parts above exist).
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - A large archive is written and read back intact (Priority: P1)
+
+A musician exports a song workspace whose archive would pass 4 GiB. The archive is written in full, any ZIP tool can
+list it, and MidiGenesis reads every entry back with the same bytes.
+
+**Why this priority**: Without it a large workspace cannot be exported at all (today: "the archive would exceed 4 GiB").
+
+**Independent Test**: `core.archive_container_zip64` (planted: the large-archive threshold is lowered for the test so
+the large-archive records are written for small files; plus one real archive over 4 GiB in the `full` test set).
+
+**Acceptance Scenarios**:
+
+1. **Given** entries whose sizes or positions pass the large-archive threshold, **When** the archive is written and read
+   back, **Then** every entry has its declared size, position and checksum and extracts to the same bytes.
+2. **Given** an archive under the threshold, **When** it is written, **Then** its bytes are identical to what the
+   current writer produces (no large-archive records).
+3. **Given** a damaged large-archive record (the pointer to it is wrong, or its sizes disagree with the entry), **When**
+   it is read, **Then** it is refused as a malformed archive and nothing is extracted.
+
+### Edge Cases
+
+- An entry exactly at the threshold uses the large-archive form (the 32-bit fields hold "see the large record").
+- Only the entries that need it carry a large-archive record; the archive end gets one when any position or size passes.
+- More than 65,534 entries are out of scope (the import limit is 256 entries).
+- The import limit stays at 4 GiB - 1 by default; a caller may raise it.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: The writer MUST write archives and entries larger than 4 GiB without refusing or truncating them, using
+  the standard ZIP large-archive (ZIP64) records.
+- **FR-002**: Archives whose every size and position stays under the threshold MUST be byte-identical to today's.
+- **FR-003**: The reader MUST accept large-archive records in the archive end, the directory and the local headers,
+  and report 64-bit sizes and positions.
+- **FR-004**: The reader MUST refuse inconsistent large-archive records (wrong pointer, wrong signature, missing record
+  when a field says "see the large record", sizes differing between directory and local header) as `ws.archive.format`.
+- **FR-005**: The default import limit and every other import check stay as they are.
+- **FR-006**: The writer threshold can be lowered for tests only; the product always uses 4 GiB - 1.
+
+### Key Entities
+
+- **Large-archive records**: the ZIP64 end record, its locator, and the per-entry extended-size field.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: An archive over 4 GiB round-trips with 100% of entries byte-identical.
+- **SC-002**: 0 byte changes in archives under the threshold.
+- **SC-003**: 100% of the planted damaged records are refused.
+
+## Assumptions
+
+- The real over-4-GiB test needs about 4.1 GiB of temporary disk and runs only in the `full` set.
+- The format follows PKWARE APPNOTE 4.3.14-4.3.15 and 4.5.3.
