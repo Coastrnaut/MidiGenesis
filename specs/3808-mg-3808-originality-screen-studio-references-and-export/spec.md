@@ -8,6 +8,21 @@
 
 **Input**: MG-3808, the rest of MG-2633 (AC-10, AC-11 and AC-12 there), on top of MG-669.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run: each question was answered with the recommended default, recorded as a reversible agent decision.
+
+- Q: Where in the studio does the screen live? → A: On a page "Originality" of the Evaluation panel. It needs no new menu
+  entry and no new window.
+- Q: Which mode does the exported file use? → A: The mode `top`, as the bundle writer does everywhere. The page starts
+  with this mode and says that the exported file always uses it.
+- Q: Are chosen references kept with the song? → A: No, only until the program closes. A stored list with paths would
+  put private file names into the project.
+- Q: What does the page do while a screen runs? → A: The buttons are off and the page says that it is running; the
+  window keeps painting.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Choose references and run the screen in the studio (Priority: P1)
@@ -68,9 +83,9 @@ with and without references.
 - **FR-005**: The page MUST show the error rates of the mode with the statement that they come from planted synthetic
   pairs, and MUST say that the screen is no judgement of rights or merit.
 - **FR-006**: The bundle export of the studio MUST write the screen file with the chosen references, equal byte for byte
-  to the file of the bundle writer.
+  to the file of the bundle writer. The page MUST say that this file always uses the mode `top`.
 - **FR-007**: The page MUST say when its result belongs to an earlier state of the song.
-- **FR-008**: Every control MUST have a name for a screen reader and MUST be reachable by keyboard.
+- **FR-008**: While a screen runs, the page MUST say so and a second run MUST NOT start. Every control MUST have a name for a screen reader and MUST be reachable by keyboard.
 - **FR-009**: The screen MUST change nothing in the song, open no connection and keep no reference after the program ends.
 - **FR-010**: Reading a reference file MUST follow the same rules as the command (`studio screen`).
 
