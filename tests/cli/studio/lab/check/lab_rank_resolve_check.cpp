@@ -43,7 +43,7 @@ struct Answer {
     const Json& result() const { return envelope["result"]; }
 };
 Answer rank(std::vector<std::string> more) {
-    std::vector<std::string> args{"lab", "rank", "--json"};
+    std::vector<std::string> args{"studio", "lab", "rank", "--json"};
     args.insert(args.end(), more.begin(), more.end());
     mg::studio::Host host;
     host.program = "lab_rank_resolve_check";

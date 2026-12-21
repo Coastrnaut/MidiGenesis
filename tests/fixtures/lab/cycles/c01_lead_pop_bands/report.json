@@ -1,5 +1,14 @@
 {
  "author": "implementing agent (offline, autonomous run); no model was contacted by the lab",
+ "bandWarnings": [
+  {
+   "candidates": 63,
+   "high": 0.9433333333333334,
+   "low": 0.7633333333333333,
+   "metric": "pitch.range_semitones",
+   "score": 0.0
+  }
+ ],
  "bars": 8,
  "brief": "c01_lead_pop_bands",
  "budget": 63,

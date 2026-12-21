@@ -808,7 +808,7 @@ std::string labReportMarkdown(const LabReport& r) {
         for (const auto& c : r.candidates) {
             if (c.sameNotes.empty()) continue;
             std::string seeds;
-            for (const auto& s : c.sameNotes) seeds += (seeds.empty() ? "" : ", ") + std::to_string(s.seed);
+            for (const auto& skipped : c.sameNotes) seeds += (seeds.empty() ? "" : ", ") + std::to_string(skipped.seed);
             line("- " + c.id + " `" + c.strategy + "` seed " + std::to_string(c.seed) + " stands for seed " + seeds);
         }
         line("");

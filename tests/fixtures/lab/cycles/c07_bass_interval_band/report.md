@@ -20,7 +20,15 @@ Warning: `interval.mean_abs` uses a whole-piece band (calibrated:common_practice
 
 | Strategies | Combinations | Evaluated | Not evaluated (budget) | Valid | Refused | Invalid | Unstable |
 |---|---|---|---|---|---|---|---|
-| 13 | 26 | 26 | 0 | 26 | 0 | 0 | 0 |
+| 13 | 26 | 21 | 0 | 21 | 0 | 0 | 0 |
+
+Skipped duplicates: 5 (same strategy and values, another seed, the same notes; listed once)
+
+- c07_bass_interval_band-000 `bass_arpeggiated` seed 1 stands for seed 2
+- c07_bass_interval_band-002 `bass_octave` seed 1 stands for seed 2
+- c07_bass_interval_band-006 `bass_root_fifth` seed 1 stands for seed 2
+- c07_bass_interval_band-008 `bass_syncopated` seed 1 stands for seed 2
+- c07_bass_interval_band-024 `tresillo_bass` seed 1 stands for seed 2
 
 Seed-insensitive strategies (seeds 1 and 2 give the same notes with default parameters): `bass_arpeggiated`, `bass_octave`, `bass_root_fifth`, `bass_syncopated`, `tresillo_bass`
 
@@ -30,9 +38,9 @@ Seed-insensitive strategies (seeds 1 and 2 give the same notes with default para
 |---|---|---|---|---|---|---|---|
 | c07_bass_interval_band-006 | `bass_root_fifth` (v1) | - | 1 | 1 | 0 | yes | 0.3167 (3.8 semitones) |
 | c07_bass_interval_band-023 | `bi_syncopated_anticipation` (v1) | - | 2 | 2 | 0 | yes | 0.2719 (3.26316 semitones) |
-| c07_bass_interval_band-010 | `bass_walking` (v1) | - | 1 | 4 | 0 | yes | 0.2876 (3.45161 semitones) |
-| c07_bass_interval_band-012 | `bi_call_response` (v1) | - | 1 | 6 | 0 | yes | 0.2222 (2.66667 semitones) |
-| c07_bass_interval_band-014 | `bi_chromatic_walk` (v1) | - | 1 | 7 | 0 | yes | 0.3038 (3.64516 semitones) |
+| c07_bass_interval_band-010 | `bass_walking` (v1) | - | 1 | 3 | 0 | yes | 0.2876 (3.45161 semitones) |
+| c07_bass_interval_band-012 | `bi_call_response` (v1) | - | 1 | 5 | 0 | yes | 0.2222 (2.66667 semitones) |
+| c07_bass_interval_band-014 | `bi_chromatic_walk` (v1) | - | 1 | 6 | 0 | yes | 0.3038 (3.64516 semitones) |
 
 ## Top ranked candidates (up to 10)
 
@@ -40,14 +48,14 @@ Seed-insensitive strategies (seeds 1 and 2 give the same notes with default para
 |---|---|---|---|---|---|---|---|
 | c07_bass_interval_band-006 | `bass_root_fifth` (v1) | - | 1 | 1 | 0 | yes | 0.3167 (3.8 semitones) |
 | c07_bass_interval_band-023 | `bi_syncopated_anticipation` (v1) | - | 2 | 2 | 0 | yes | 0.2719 (3.26316 semitones) |
-| c07_bass_interval_band-007 | `bass_root_fifth` (v1) | - | 2 | 3 | 0 | yes | 0.3167 (3.8 semitones) |
-| c07_bass_interval_band-010 | `bass_walking` (v1) | - | 1 | 4 | 0 | yes | 0.2876 (3.45161 semitones) |
-| c07_bass_interval_band-011 | `bass_walking` (v1) | - | 2 | 5 | 0 | yes | 0.2876 (3.45161 semitones) |
-| c07_bass_interval_band-012 | `bi_call_response` (v1) | - | 1 | 6 | 0 | yes | 0.2222 (2.66667 semitones) |
-| c07_bass_interval_band-014 | `bi_chromatic_walk` (v1) | - | 1 | 7 | 0 | yes | 0.3038 (3.64516 semitones) |
-| c07_bass_interval_band-016 | `bi_contrary_to_lead` (v1) | - | 1 | 8 | 0 | yes | 0.3172 (3.80645 semitones) |
-| c07_bass_interval_band-022 | `bi_syncopated_anticipation` (v1) | - | 1 | 9 | 0 | yes | 0.2685 (3.22222 semitones) |
-| c07_bass_interval_band-013 | `bi_call_response` (v1) | - | 2 | 10 | 1 | no | 0.1957 (2.34783 semitones) |
+| c07_bass_interval_band-010 | `bass_walking` (v1) | - | 1 | 3 | 0 | yes | 0.2876 (3.45161 semitones) |
+| c07_bass_interval_band-011 | `bass_walking` (v1) | - | 2 | 4 | 0 | yes | 0.2876 (3.45161 semitones) |
+| c07_bass_interval_band-012 | `bi_call_response` (v1) | - | 1 | 5 | 0 | yes | 0.2222 (2.66667 semitones) |
+| c07_bass_interval_band-014 | `bi_chromatic_walk` (v1) | - | 1 | 6 | 0 | yes | 0.3038 (3.64516 semitones) |
+| c07_bass_interval_band-016 | `bi_contrary_to_lead` (v1) | - | 1 | 7 | 0 | yes | 0.3172 (3.80645 semitones) |
+| c07_bass_interval_band-022 | `bi_syncopated_anticipation` (v1) | - | 1 | 8 | 0 | yes | 0.2685 (3.22222 semitones) |
+| c07_bass_interval_band-013 | `bi_call_response` (v1) | - | 2 | 9 | 1 | no | 0.1957 (2.34783 semitones) |
+| c07_bass_interval_band-008 | `bass_syncopated` (v1) | - | 1 | 10 | 2 | no | 0.3457 (4.14894 semitones) |
 
 ## Candidates that failed a check
 

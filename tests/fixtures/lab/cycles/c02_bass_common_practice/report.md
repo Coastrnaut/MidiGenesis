@@ -19,11 +19,21 @@ Warning: `interval.mean_abs` uses a whole-piece band (calibrated:common_practice
 
 Warning: `harmony.chord_tone_ratio` uses a whole-piece band (calibrated:common_practice, scope=whole_piece) on single-role material (bass); the band was measured on whole pieces, not on one bass track.
 
+Warning: the band 0.8550 .. 0.8950 of `harmony.chord_tone_ratio` does not separate the candidates: all 21 with a known value get the score 0.0000, so this target has no influence on the order.
+
 ## Batch
 
 | Strategies | Combinations | Evaluated | Not evaluated (budget) | Valid | Refused | Invalid | Unstable |
 |---|---|---|---|---|---|---|---|
-| 13 | 26 | 26 | 0 | 26 | 0 | 0 | 0 |
+| 13 | 26 | 21 | 0 | 21 | 0 | 0 | 0 |
+
+Skipped duplicates: 5 (same strategy and values, another seed, the same notes; listed once)
+
+- c02_bass_common_practice-000 `bass_arpeggiated` seed 1 stands for seed 2
+- c02_bass_common_practice-002 `bass_octave` seed 1 stands for seed 2
+- c02_bass_common_practice-006 `bass_root_fifth` seed 1 stands for seed 2
+- c02_bass_common_practice-008 `bass_syncopated` seed 1 stands for seed 2
+- c02_bass_common_practice-024 `tresillo_bass` seed 1 stands for seed 2
 
 Seed-insensitive strategies (seeds 1 and 2 give the same notes with default parameters): `bass_arpeggiated`, `bass_octave`, `bass_root_fifth`, `bass_syncopated`, `tresillo_bass`
 
@@ -33,9 +43,9 @@ Seed-insensitive strategies (seeds 1 and 2 give the same notes with default para
 |---|---|---|---|---|---|---|---|---|
 | c02_bass_common_practice-006 | `bass_root_fifth` (v1) | - | 1 | 1 | 0 | no | 0.3167 (3.8 semitones) | 1.0000 |
 | c02_bass_common_practice-023 | `bi_syncopated_anticipation` (v1) | - | 2 | 2 | 0 | no | 0.2719 (3.26316 semitones) | 1.0000 |
-| c02_bass_common_practice-010 | `bass_walking` (v1) | - | 1 | 4 | 0 | no | 0.2876 (3.45161 semitones) | 0.7500 |
-| c02_bass_common_practice-012 | `bi_call_response` (v1) | - | 1 | 6 | 0 | no | 0.2222 (2.66667 semitones) | 1.0000 |
-| c02_bass_common_practice-014 | `bi_chromatic_walk` (v1) | - | 1 | 7 | 0 | no | 0.3038 (3.64516 semitones) | 0.5625 |
+| c02_bass_common_practice-010 | `bass_walking` (v1) | - | 1 | 3 | 0 | no | 0.2876 (3.45161 semitones) | 0.7500 |
+| c02_bass_common_practice-012 | `bi_call_response` (v1) | - | 1 | 5 | 0 | no | 0.2222 (2.66667 semitones) | 1.0000 |
+| c02_bass_common_practice-014 | `bi_chromatic_walk` (v1) | - | 1 | 6 | 0 | no | 0.3038 (3.64516 semitones) | 0.5625 |
 
 ## Top ranked candidates (up to 10)
 
@@ -43,14 +53,14 @@ Seed-insensitive strategies (seeds 1 and 2 give the same notes with default para
 |---|---|---|---|---|---|---|---|---|
 | c02_bass_common_practice-006 | `bass_root_fifth` (v1) | - | 1 | 1 | 0 | no | 0.3167 (3.8 semitones) | 1.0000 |
 | c02_bass_common_practice-023 | `bi_syncopated_anticipation` (v1) | - | 2 | 2 | 0 | no | 0.2719 (3.26316 semitones) | 1.0000 |
-| c02_bass_common_practice-007 | `bass_root_fifth` (v1) | - | 2 | 3 | 0 | no | 0.3167 (3.8 semitones) | 1.0000 |
-| c02_bass_common_practice-010 | `bass_walking` (v1) | - | 1 | 4 | 0 | no | 0.2876 (3.45161 semitones) | 0.7500 |
-| c02_bass_common_practice-011 | `bass_walking` (v1) | - | 2 | 5 | 0 | no | 0.2876 (3.45161 semitones) | 0.7500 |
-| c02_bass_common_practice-012 | `bi_call_response` (v1) | - | 1 | 6 | 0 | no | 0.2222 (2.66667 semitones) | 1.0000 |
-| c02_bass_common_practice-014 | `bi_chromatic_walk` (v1) | - | 1 | 7 | 0 | no | 0.3038 (3.64516 semitones) | 0.5625 |
-| c02_bass_common_practice-016 | `bi_contrary_to_lead` (v1) | - | 1 | 8 | 0 | no | 0.3172 (3.80645 semitones) | 1.0000 |
-| c02_bass_common_practice-022 | `bi_syncopated_anticipation` (v1) | - | 1 | 9 | 0 | no | 0.2685 (3.22222 semitones) | 1.0000 |
-| c02_bass_common_practice-013 | `bi_call_response` (v1) | - | 2 | 10 | 1 | no | 0.1957 (2.34783 semitones) | 1.0000 |
+| c02_bass_common_practice-010 | `bass_walking` (v1) | - | 1 | 3 | 0 | no | 0.2876 (3.45161 semitones) | 0.7500 |
+| c02_bass_common_practice-011 | `bass_walking` (v1) | - | 2 | 4 | 0 | no | 0.2876 (3.45161 semitones) | 0.7500 |
+| c02_bass_common_practice-012 | `bi_call_response` (v1) | - | 1 | 5 | 0 | no | 0.2222 (2.66667 semitones) | 1.0000 |
+| c02_bass_common_practice-014 | `bi_chromatic_walk` (v1) | - | 1 | 6 | 0 | no | 0.3038 (3.64516 semitones) | 0.5625 |
+| c02_bass_common_practice-016 | `bi_contrary_to_lead` (v1) | - | 1 | 7 | 0 | no | 0.3172 (3.80645 semitones) | 1.0000 |
+| c02_bass_common_practice-022 | `bi_syncopated_anticipation` (v1) | - | 1 | 8 | 0 | no | 0.2685 (3.22222 semitones) | 1.0000 |
+| c02_bass_common_practice-013 | `bi_call_response` (v1) | - | 2 | 9 | 1 | no | 0.1957 (2.34783 semitones) | 1.0000 |
+| c02_bass_common_practice-008 | `bass_syncopated` (v1) | - | 1 | 10 | 2 | no | 0.3457 (4.14894 semitones) | 1.0000 |
 
 ## Candidates that failed a check
 

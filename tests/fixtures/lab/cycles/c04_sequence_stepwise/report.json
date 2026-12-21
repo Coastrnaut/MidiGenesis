@@ -15,39 +15,16 @@
     1.0
    ],
    "params": {},
-   "rank": 23,
+   "rank": 14,
    "raw": [
     null,
     31.0
    ],
    "role": "lead",
+   "sameNotesSeeds": [
+    2
+   ],
    "seed": 1,
-   "status": "valid",
-   "strategy": "catalan_contour",
-   "values": [
-    0.125,
-    0.5166666666666667
-   ],
-   "version": 1
-  },
-  {
-   "fingerprint": "edaf90cca634a7dd74b093ec35b8168691b77b7ef739d527b39430ca40724d54",
-   "front": 3,
-   "id": "c04_sequence_stepwise-001",
-   "insideAll": false,
-   "notes": 64,
-   "objectives": [
-    0.0,
-    1.0
-   ],
-   "params": {},
-   "rank": 25,
-   "raw": [
-    null,
-    31.0
-   ],
-   "role": "lead",
-   "seed": 2,
    "status": "valid",
    "strategy": "catalan_contour",
    "values": [
@@ -67,39 +44,16 @@
     1.0
    ],
    "params": {},
-   "rank": 13,
+   "rank": 9,
    "raw": [
     null,
     18.0
    ],
    "role": "lead",
+   "sameNotesSeeds": [
+    2
+   ],
    "seed": 1,
-   "status": "valid",
-   "strategy": "collatz_melody",
-   "values": [
-    0.23809523809523808,
-    0.3
-   ],
-   "version": 1
-  },
-  {
-   "fingerprint": "38e8b3d312248ffa6d08e98b921abca102c743db5b265c5d33630c11048fbad1",
-   "front": 1,
-   "id": "c04_sequence_stepwise-003",
-   "insideAll": false,
-   "notes": 64,
-   "objectives": [
-    0.09523809523809534,
-    1.0
-   ],
-   "params": {},
-   "rank": 15,
-   "raw": [
-    null,
-    18.0
-   ],
-   "role": "lead",
-   "seed": 2,
    "status": "valid",
    "strategy": "collatz_melody",
    "values": [
@@ -119,39 +73,16 @@
     0.9166666666666666
    ],
    "params": {},
-   "rank": 11,
+   "rank": 8,
    "raw": [
     null,
     10.0
    ],
    "role": "lead",
+   "sameNotesSeeds": [
+    2
+   ],
    "seed": 1,
-   "status": "valid",
-   "strategy": "fibonacci_degrees",
-   "values": [
-    0.41818181818181815,
-    0.16666666666666666
-   ],
-   "version": 1
-  },
-  {
-   "fingerprint": "d9d4ff1e7ce97589ac028062245aec7617e5113b03353663bc5f1659c9e545f6",
-   "front": 1,
-   "id": "c04_sequence_stepwise-005",
-   "insideAll": false,
-   "notes": 64,
-   "objectives": [
-    0.5454545454545454,
-    0.9166666666666666
-   ],
-   "params": {},
-   "rank": 12,
-   "raw": [
-    null,
-    10.0
-   ],
-   "role": "lead",
-   "seed": 2,
    "status": "valid",
    "strategy": "fibonacci_degrees",
    "values": [
@@ -171,39 +102,16 @@
     0.7916666666666666
    ],
    "params": {},
-   "rank": 9,
+   "rank": 7,
    "raw": [
     null,
     7.0
    ],
    "role": "lead",
+   "sameNotesSeeds": [
+    2
+   ],
    "seed": 1,
-   "status": "valid",
-   "strategy": "fibonacci_word_rhythm",
-   "values": [
-    0.8571428571428571,
-    0.11666666666666667
-   ],
-   "version": 1
-  },
-  {
-   "fingerprint": "764423f48426d88768d500f00975568fa38dd505cf1eea6ffc4b4ca3a7b0e8c0",
-   "front": 1,
-   "id": "c04_sequence_stepwise-007",
-   "insideAll": false,
-   "notes": 79,
-   "objectives": [
-    1.0,
-    0.7916666666666666
-   ],
-   "params": {},
-   "rank": 10,
-   "raw": [
-    null,
-    7.0
-   ],
-   "role": "lead",
-   "seed": 2,
    "status": "valid",
    "strategy": "fibonacci_word_rhythm",
    "values": [
@@ -223,39 +131,16 @@
     0.7916666666666666
    ],
    "params": {},
-   "rank": 45,
+   "rank": 29,
    "raw": [
     null,
     7.0
    ],
    "role": "lead",
+   "sameNotesSeeds": [
+    2
+   ],
    "seed": 1,
-   "status": "valid",
-   "strategy": "golomb_durations",
-   "values": [
-    0.0,
-    0.11666666666666667
-   ],
-   "version": 1
-  },
-  {
-   "fingerprint": "1ac1ce5ffb67e99ac5968f5b8afb48281ceb0328306a9824d53aab457e8b56df",
-   "front": 5,
-   "id": "c04_sequence_stepwise-009",
-   "insideAll": false,
-   "notes": 53,
-   "objectives": [
-    0.0,
-    0.7916666666666666
-   ],
-   "params": {},
-   "rank": 47,
-   "raw": [
-    null,
-    7.0
-   ],
-   "role": "lead",
-   "seed": 2,
    "status": "valid",
    "strategy": "golomb_durations",
    "values": [
@@ -275,7 +160,7 @@
     1.0
    ],
    "params": {},
-   "rank": 26,
+   "rank": 16,
    "raw": [
     null,
     29.0
@@ -301,7 +186,7 @@
     1.0
    ],
    "params": {},
-   "rank": 27,
+   "rank": 17,
    "raw": [
     null,
     29.0
@@ -379,7 +264,7 @@
     1.0
    ],
    "params": {},
-   "rank": 28,
+   "rank": 18,
    "raw": [
     null,
     26.0
@@ -405,7 +290,7 @@
     1.0
    ],
    "params": {},
-   "rank": 29,
+   "rank": 19,
    "raw": [
     null,
     31.0
@@ -483,7 +368,7 @@
     1.0
    ],
    "params": {},
-   "rank": 30,
+   "rank": 20,
    "raw": [
     null,
     31.0
@@ -509,7 +394,7 @@
     1.0
    ],
    "params": {},
-   "rank": 31,
+   "rank": 21,
    "raw": [
     null,
     31.0
@@ -535,7 +420,7 @@
     1.0
    ],
    "params": {},
-   "rank": 32,
+   "rank": 22,
    "raw": [
     null,
     31.0
@@ -561,7 +446,7 @@
     1.0
    ],
    "params": {},
-   "rank": 33,
+   "rank": 23,
    "raw": [
     null,
     29.0
@@ -587,39 +472,16 @@
     0.9166666666666666
    ],
    "params": {},
-   "rank": 39,
+   "rank": 26,
    "raw": [
     null,
     10.0
    ],
    "role": "lead",
+   "sameNotesSeeds": [
+    2
+   ],
    "seed": 1,
-   "status": "valid",
-   "strategy": "kolakoski_rhythm",
-   "values": [
-    0.12195121951219512,
-    0.16666666666666666
-   ],
-   "version": 1
-  },
-  {
-   "fingerprint": "36eecf7b8b072667f6803e1803869aa3d0f71658f36630f9aed739c349b32aab",
-   "front": 4,
-   "id": "c04_sequence_stepwise-023",
-   "insideAll": false,
-   "notes": 43,
-   "objectives": [
-    0.0,
-    0.9166666666666666
-   ],
-   "params": {},
-   "rank": 41,
-   "raw": [
-    null,
-    10.0
-   ],
-   "role": "lead",
-   "seed": 2,
    "status": "valid",
    "strategy": "kolakoski_rhythm",
    "values": [
@@ -639,39 +501,16 @@
     0.9166666666666666
    ],
    "params": {},
-   "rank": 42,
+   "rank": 28,
    "raw": [
     null,
     10.0
    ],
    "role": "lead",
+   "sameNotesSeeds": [
+    2
+   ],
    "seed": 1,
-   "status": "valid",
-   "strategy": "look_and_say_density",
-   "values": [
-    0.05714285714285714,
-    0.16666666666666666
-   ],
-   "version": 1
-  },
-  {
-   "fingerprint": "4bb68b13a224ab17a232997ba69308fca755d3b4d95e8f49325bdccaff14208c",
-   "front": 4,
-   "id": "c04_sequence_stepwise-025",
-   "insideAll": false,
-   "notes": 37,
-   "objectives": [
-    0.0,
-    0.9166666666666666
-   ],
-   "params": {},
-   "rank": 43,
-   "raw": [
-    null,
-    10.0
-   ],
-   "role": "lead",
-   "seed": 2,
    "status": "valid",
    "strategy": "look_and_say_density",
    "values": [
@@ -691,39 +530,16 @@
     0.9166666666666666
    ],
    "params": {},
-   "rank": 17,
+   "rank": 11,
    "raw": [
     null,
     10.0
    ],
    "role": "lead",
+   "sameNotesSeeds": [
+    2
+   ],
    "seed": 1,
-   "status": "valid",
-   "strategy": "lucas_degrees",
-   "values": [
-    0.35714285714285715,
-    0.16666666666666666
-   ],
-   "version": 1
-  },
-  {
-   "fingerprint": "5291b7c246e0ac4aff9e2b7a2338aa268f62dd106b451d7064815f656e13feae",
-   "front": 2,
-   "id": "c04_sequence_stepwise-027",
-   "insideAll": false,
-   "notes": 43,
-   "objectives": [
-    0.392857142857143,
-    0.9166666666666666
-   ],
-   "params": {},
-   "rank": 18,
-   "raw": [
-    null,
-    10.0
-   ],
-   "role": "lead",
-   "seed": 2,
    "status": "valid",
    "strategy": "lucas_degrees",
    "values": [
@@ -743,39 +559,16 @@
     1.0
    ],
    "params": {},
-   "rank": 16,
+   "rank": 10,
    "raw": [
     null,
     19.0
    ],
    "role": "lead",
+   "sameNotesSeeds": [
+    2
+   ],
    "seed": 1,
-   "status": "valid",
-   "strategy": "norgard_infinity_series",
-   "values": [
-    0.23809523809523808,
-    0.31666666666666665
-   ],
-   "version": 1
-  },
-  {
-   "fingerprint": "89b3c931263722592113d2151946a84a74db61677fc22a8d9a4fec46edfc5e01",
-   "front": 1,
-   "id": "c04_sequence_stepwise-029",
-   "insideAll": false,
-   "notes": 64,
-   "objectives": [
-    0.09523809523809534,
-    1.0
-   ],
-   "params": {},
-   "rank": 14,
-   "raw": [
-    null,
-    19.0
-   ],
-   "role": "lead",
-   "seed": 2,
    "status": "valid",
    "strategy": "norgard_infinity_series",
    "values": [
@@ -801,33 +594,10 @@
     14.0
    ],
    "role": "lead",
+   "sameNotesSeeds": [
+    2
+   ],
    "seed": 1,
-   "status": "valid",
-   "strategy": "padovan_rhythm",
-   "values": [
-    1.0,
-    0.23333333333333334
-   ],
-   "version": 1
-  },
-  {
-   "fingerprint": "eca5e2230a887ccb8416736899223e4502392376b35d1c4ada0bad8d04ad6d8c",
-   "front": 0,
-   "id": "c04_sequence_stepwise-031",
-   "insideAll": true,
-   "notes": 33,
-   "objectives": [
-    1.0,
-    1.0
-   ],
-   "params": {},
-   "rank": 7,
-   "raw": [
-    null,
-    14.0
-   ],
-   "role": "lead",
-   "seed": 2,
    "status": "valid",
    "strategy": "padovan_rhythm",
    "values": [
@@ -847,39 +617,16 @@
     0.9166666666666666
    ],
    "params": {},
-   "rank": 44,
+   "rank": 27,
    "raw": [
     null,
     10.0
    ],
    "role": "lead",
+   "sameNotesSeeds": [
+    2
+   ],
    "seed": 1,
-   "status": "valid",
-   "strategy": "pell_rhythm",
-   "values": [
-    0.03389830508474576,
-    0.16666666666666666
-   ],
-   "version": 1
-  },
-  {
-   "fingerprint": "166e075ed57af28be72fa15f32507c61bc124fecf23a119c41bf975051bfc351",
-   "front": 4,
-   "id": "c04_sequence_stepwise-033",
-   "insideAll": false,
-   "notes": 64,
-   "objectives": [
-    0.0,
-    0.9166666666666666
-   ],
-   "params": {},
-   "rank": 40,
-   "raw": [
-    null,
-    10.0
-   ],
-   "role": "lead",
-   "seed": 2,
    "status": "valid",
    "strategy": "pell_rhythm",
    "values": [
@@ -899,39 +646,16 @@
     0.9166666666666666
    ],
    "params": {},
-   "rank": 21,
+   "rank": 13,
    "raw": [
     null,
     10.0
    ],
    "role": "lead",
+   "sameNotesSeeds": [
+    2
+   ],
    "seed": 1,
-   "status": "valid",
-   "strategy": "prime_degrees",
-   "values": [
-    0.35,
-    0.16666666666666666
-   ],
-   "version": 1
-  },
-  {
-   "fingerprint": "3c4c45b99adb3fdaa12515d3ce32f40beb968a9aa002974802bd96bad25d18d4",
-   "front": 3,
-   "id": "c04_sequence_stepwise-035",
-   "insideAll": false,
-   "notes": 42,
-   "objectives": [
-    0.375,
-    0.9166666666666666
-   ],
-   "params": {},
-   "rank": 22,
-   "raw": [
-    null,
-    10.0
-   ],
-   "role": "lead",
-   "seed": 2,
    "status": "valid",
    "strategy": "prime_degrees",
    "values": [
@@ -951,39 +675,16 @@
     1.0
    ],
    "params": {},
-   "rank": 34,
+   "rank": 24,
    "raw": [
     null,
     24.0
    ],
    "role": "lead",
+   "sameNotesSeeds": [
+    2
+   ],
    "seed": 1,
-   "status": "valid",
-   "strategy": "recaman_melody",
-   "values": [
-    0.11864406779661017,
-    0.4
-   ],
-   "version": 1
-  },
-  {
-   "fingerprint": "277ade5e2e07438d34541435a558dbbf06a965ed76b130ccc39735eaea7580be",
-   "front": 3,
-   "id": "c04_sequence_stepwise-037",
-   "insideAll": false,
-   "notes": 64,
-   "objectives": [
-    0.0,
-    1.0
-   ],
-   "params": {},
-   "rank": 35,
-   "raw": [
-    null,
-    24.0
-   ],
-   "role": "lead",
-   "seed": 2,
    "status": "valid",
    "strategy": "recaman_melody",
    "values": [
@@ -1003,39 +704,16 @@
     1.0
    ],
    "params": {},
-   "rank": 8,
-   "raw": [
-    null,
-    12.0
-   ],
-   "role": "lead",
-   "seed": 1,
-   "status": "valid",
-   "strategy": "rudin_shapiro_accents",
-   "values": [
-    1.0,
-    0.2
-   ],
-   "version": 1
-  },
-  {
-   "fingerprint": "eba3159b3870d713eb4fb31f0e26103d2cb6b41e8de84f84f4731fdb1fd05d5c",
-   "front": 0,
-   "id": "c04_sequence_stepwise-039",
-   "insideAll": true,
-   "notes": 64,
-   "objectives": [
-    1.0,
-    1.0
-   ],
-   "params": {},
    "rank": 2,
    "raw": [
     null,
     12.0
    ],
    "role": "lead",
-   "seed": 2,
+   "sameNotesSeeds": [
+    2
+   ],
+   "seed": 1,
    "status": "valid",
    "strategy": "rudin_shapiro_accents",
    "values": [
@@ -1055,39 +733,16 @@
     1.0
    ],
    "params": {},
-   "rank": 36,
+   "rank": 25,
    "raw": [
     null,
     17.0
    ],
    "role": "lead",
+   "sameNotesSeeds": [
+    2
+   ],
    "seed": 1,
-   "status": "valid",
-   "strategy": "stern_diatomic_melody",
-   "values": [
-    0.1774193548387097,
-    0.2833333333333333
-   ],
-   "version": 1
-  },
-  {
-   "fingerprint": "66e08cf24d636345b70ed11580eaaa432161e623cfeb95417c4d5e456437b005",
-   "front": 3,
-   "id": "c04_sequence_stepwise-041",
-   "insideAll": false,
-   "notes": 64,
-   "objectives": [
-    0.0,
-    1.0
-   ],
-   "params": {},
-   "rank": 37,
-   "raw": [
-    null,
-    17.0
-   ],
-   "role": "lead",
-   "seed": 2,
    "status": "valid",
    "strategy": "stern_diatomic_melody",
    "values": [
@@ -1107,39 +762,16 @@
     0.7916666666666666
    ],
    "params": {},
-   "rank": 48,
+   "rank": 30,
    "raw": [
     null,
     7.0
    ],
    "role": "lead",
+   "sameNotesSeeds": [
+    2
+   ],
    "seed": 1,
-   "status": "valid",
-   "strategy": "thue_morse_rhythm",
-   "values": [
-    0.0,
-    0.11666666666666667
-   ],
-   "version": 1
-  },
-  {
-   "fingerprint": "34091e20044e1f4e7755d742ea25eb2c1e81a9ff579c0b5b2048c3af5966da25",
-   "front": 5,
-   "id": "c04_sequence_stepwise-043",
-   "insideAll": false,
-   "notes": 64,
-   "objectives": [
-    0.0,
-    0.7916666666666666
-   ],
-   "params": {},
-   "rank": 46,
-   "raw": [
-    null,
-    7.0
-   ],
-   "role": "lead",
-   "seed": 2,
    "status": "valid",
    "strategy": "thue_morse_rhythm",
    "values": [
@@ -1159,39 +791,16 @@
     1.0
    ],
    "params": {},
-   "rank": 19,
+   "rank": 12,
    "raw": [
     null,
     14.0
    ],
    "role": "lead",
+   "sameNotesSeeds": [
+    2
+   ],
    "seed": 1,
-   "status": "valid",
-   "strategy": "tribonacci_degrees",
-   "values": [
-    0.22448979591836735,
-    0.23333333333333334
-   ],
-   "version": 1
-  },
-  {
-   "fingerprint": "d622c4055d3f801f04d78eb15031474ee4ed7bcacd19b2dc7e3432cc2ec30cab",
-   "front": 2,
-   "id": "c04_sequence_stepwise-045",
-   "insideAll": false,
-   "notes": 61,
-   "objectives": [
-    0.061224489795918546,
-    1.0
-   ],
-   "params": {},
-   "rank": 20,
-   "raw": [
-    null,
-    14.0
-   ],
-   "role": "lead",
-   "seed": 2,
    "status": "valid",
    "strategy": "tribonacci_degrees",
    "values": [
@@ -1211,39 +820,16 @@
     1.0
    ],
    "params": {},
-   "rank": 38,
+   "rank": 15,
    "raw": [
     null,
     31.0
    ],
    "role": "lead",
+   "sameNotesSeeds": [
+    2
+   ],
    "seed": 1,
-   "status": "valid",
-   "strategy": "van_der_corput_melody",
-   "values": [
-    0.0,
-    0.5166666666666667
-   ],
-   "version": 1
-  },
-  {
-   "fingerprint": "aa805089de18db53d9bd0188098b0a05eeaba5dc1c04e8ac4b0e484f97760ce0",
-   "front": 3,
-   "id": "c04_sequence_stepwise-047",
-   "insideAll": false,
-   "notes": 64,
-   "objectives": [
-    0.0,
-    1.0
-   ],
-   "params": {},
-   "rank": 24,
-   "raw": [
-    null,
-    31.0
-   ],
-   "role": "lead",
-   "seed": 2,
    "status": "valid",
    "strategy": "van_der_corput_melody",
    "values": [
@@ -1256,14 +842,15 @@
  "context": "catalog fixture context: D minor, 128 BPM, 4/4, i-VI-III-VII; one track of the candidate's role",
  "counts": {
   "combinations": 48,
-  "evaluated": 48,
+  "duplicates": 18,
+  "evaluated": 30,
   "invalid": 0,
   "noEffect": 0,
   "notEvaluated": 0,
   "refused": 0,
   "strategies": 24,
   "unstable": 0,
-  "valid": 48
+  "valid": 30
  },
  "disclaimer": "Values are measurements of generated note data against the stated bands; they are not quality judgements, and no listening was performed.",
  "hypothesis": "Some sequence mappings (for example slowly varying sequences) give a stepwise ratio of at least 0.6 with a range of at most about an octave and a half.",
@@ -1299,7 +886,7 @@
  },
  "shortlist": [
   "c04_sequence_stepwise-012",
-  "c04_sequence_stepwise-039",
+  "c04_sequence_stepwise-038",
   "c04_sequence_stepwise-013",
   "c04_sequence_stepwise-016",
   "c04_sequence_stepwise-030"
