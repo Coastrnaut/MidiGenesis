@@ -42,8 +42,8 @@ T001 → T002/T003 → US1 (T004 → T005, T006 → T007 → T008); US2 (T009 �
 
 ## Phase 6: Convergence
 
-- [ ] T016 Give planners the block through the real request path (lead decision, spec.md Clarifications): plan prompt version 4 in include/midigenesis/orchestration/llm_song_plan.h, src/orchestration/llm_song_plan.cpp and src/orchestration/prompt_kit.cpp replaces the test-only `ranges` option of T010 per FR-008 (partial)
+- [x] T016 Give planners the block through the real request path (lead decision, spec.md Clarifications): plan prompt version 4 in include/midigenesis/orchestration/llm_song_plan.h, src/orchestration/llm_song_plan.cpp and src/orchestration/prompt_kit.cpp replaces the test-only `ranges` option of T010 per FR-008 (partial)
 - [x] T017 Assert SC-005 on a pilot-size plan (8 sections, 9 tracks) in tests/mgl/lint_engine_preconditions_check.cpp per SC-005 (partial)
-- [ ] T018 Add `--plan-prompt N` to `studio song create` in src/cli/studio/studio_song.cpp and docs/cli/README.md, and regenerate the command catalog per FR-012 (missing)
-- [ ] T019 Pin composed version 4 and the lint-clean reference in tests/core_standalone/songwriter_guide_check.cpp and include/midigenesis/mgl/examples.h; show versions 1 to 3 without the block in tests/mgl/prompt_kit_ranges_check.cpp per FR-009, SC-003 (missing)
-- [ ] T020 Write tests/cli/studio/song/plan_prompt_check.cpp and register `core.studio_song_plan_prompt` in tests/core/CMakeLists.txt: recorded digest with 4, 2 and no option; refusals save and send nothing per US2/AC1, US2/AC5 (missing)
+- [x] T018 Add `--plan-prompt N` to `studio song create` in src/cli/studio/studio_song.cpp and docs/cli/README.md, and regenerate the command catalog per FR-012 (missing)
+- [x] T019 Pin composed version 4 and the lint-clean reference in tests/core_standalone/songwriter_guide_check.cpp and include/midigenesis/mgl/examples.h; show versions 1 to 3 without the block in tests/mgl/prompt_kit_ranges_check.cpp per FR-009, SC-003 (missing)
+- [x] T020 Write tests/cli/studio/song/plan_prompt_check.cpp and register `core.studio_song_plan_prompt` in tests/core/CMakeLists.txt: recorded digest with 4, 2 and no option; refusals save and send nothing per US2/AC1, US2/AC5 (missing)
