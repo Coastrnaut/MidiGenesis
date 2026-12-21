@@ -3035,7 +3035,7 @@ and `--resume`. Every attempt failing exits with `studio.song.attempts_failed` a
 generate, or outside 1 to 8, exits 2 (`studio.usage.attempts`). `--plan-prompt N` (MG-3793, 1 to 7, default 2) picks the
 prompt version of the plan request: 1 the first plan prompt, 2 the kit rules, 3 the kit rules with the songwriter guide, 4
 the kit rules with every role's range, the engines' minimum lengths and registers and examples that pass the lint, and
-5, 6 and 7 the texts of 2, 3 and 4 that say VOICING shapes the chords (MG-3829). No version is shown to make better songs. Without `--provider`, outside 1 to 7, or when the flow already has a plan it exits 2
+5, 6 and 7 the texts of 2, 3 and 4 that say `VOICING` shapes the chords (MG-3829). No version is shown to make better songs. Without `--provider`, outside 1 to 7, or when the flow already has a plan it exits 2
 (`studio.usage.plan_prompt`). With `--provider` the plan request goes
 through consent (8) and budget (9) and is sent once; a mock or replay reply is the JSON object `{"mgl": "<MGL plan>"}`.
 A provider failure exits 10 with `result.fallback {used: false, reason}`; only `--fallback offline` continues with the

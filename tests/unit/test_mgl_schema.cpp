@@ -82,7 +82,7 @@ const char* kMaximal = R"({
  "tracks": [{"name": "L", "instrument": "synth_lead", "density": 0.5, "engine": "contour_arch", "role": "lead",
    "follow": {"kind": "track", "target": "B"}, "register": {"low": "C4", "high": "C6"}, "theme": "T", "variation": 0.2,
    "params": {"rest": 0.1}, "sections": ["A"], "channel": 2, "program": 81,
-   "overrides": [{"section": "A", "engine": "contour_wave", "density": 0.9, "params": {"rest": 0.3}, "variation": 0.4, "mute": true,
+   "overrides": [{"section": "A", "anchors": [{"pitch": "A4", "at": {"bar": 1, "beat": "1"}, "length": "1/4", "velocity": 90}], "engine": "contour_wave", "density": 0.9, "params": {"rest": 0.3}, "variation": 0.4, "mute": true,
      "theme": "T", "controllers": [{"controller": 74, "from": 10, "to": 90}]}], "max_leap": 7, "drum_map": [36, 38], "key_change": "keep"}],
  "patches": [{"track": "L", "from": 1, "to": 2, "ops": [{"op": "note", "target": "notes", "pitch": "E5", "at": {"bar": 1, "beat": "2"},
    "length": "1/8", "velocity": 90, "articulation": "staccato", "controller": 64, "value": 127}]}]
