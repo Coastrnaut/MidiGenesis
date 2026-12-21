@@ -10583,3 +10583,43 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3785 — Package check reports the loader status of an abnormal program end
 
 **Dependency:** MG-1734. **Spec slug:** mg-3785-package-check-loader-status. **Scope:** cmake/check_package.cmake starts each program through cmake -E env, which turns an abnormal end such as 0xC0000135 (DLL not found) into a plain exit 1. Report the real status in the FAIL line. **Acceptance:** AC-1: A planted program that ends with a loader status (for example 0xC0000135) makes the package check's FAIL line name that status, not exit 1; a normal exit code is reported unchanged. Test build.package_check_loader_status [fail: The FAIL line shows exited 1 for a loader error.].
+
+#### MG-3786 — Generator output identical across C math libraries (MG-2121 AC-2)
+
+**Dependency:** MG-2121. **Spec slug:** mg-3786-generator-portable-math. **Scope:** Move generator std::sin/cos/log/pow calls to portable_math; explicit fixture version note for any golden change. **Acceptance:** AC-1: The same plan and seed give identical generated MIDI on every supported C math library, checked against the runtime-pin goldens. Test backlog.cap_0504.ac02_generator_output_identical_across_libm [fail: A generator calls the platform math library directly, so output differs on one runtime.].
+
+#### MG-3787 — Zipf melody rhythm choice (MG-2121 AC-3)
+
+**Dependency:** MG-2121. **Spec slug:** mg-3787-zipf-melody-rhythm-choice. **Scope:** Zipf melody engine rhythm choice. **Acceptance:** AC-1: The Zipf melody engine has a rhythm choice, and two different rhythm choices give different onset-interval histograms. Test backlog.cap_0504.ac03_zipf_melody_rhythm_choice [fail: The rhythm choice is ignored, so both settings give the same rhythm.].
+
+#### MG-3788 — Palindrome engine exact retrograde (MG-2121 AC-4)
+
+**Dependency:** MG-2121. **Spec slug:** mg-3788-palindrome-exact-retrograde. **Scope:** Palindrome engine second half is the exact retrograde. **Acceptance:** AC-1: The palindrome engine makes the second half the exact retrograde of the first half, notes and durations both. Test backlog.cap_0504.ac04_exact_retrograde_palindrome [fail: The second half reverses pitches but not durations.].
+
+#### MG-3789 — Engine catalogue limits provenance and section substitution (MG-2605 AC-2/AC-3)
+
+**Dependency:** MG-2605. **Spec slug:** mg-3789-engine-limits-provenance. **Scope:** Catalogue measured limits and provenance for both contexts; section filled with a named substitution warning. **Acceptance:** AC-1: Catalog publishes measured limits and provenance for both contexts, not just a single canonical input. (residual after MG-636) | AC-2: Song compiles with that section filled and a warning naming the substitution; generic short-section test is narrower. (residual after MG-636).
+
+#### MG-3790 — Register validation before compile and engine plan rules (MG-2605 AC-4/AC-5)
+
+**Dependency:** MG-2605. **Spec slug:** mg-3790-engine-register-plan-rules. **Scope:** Validator explains incompatible register before compile; 7 plan rules and engine limits. Schedule after MG-2591/2639 merge. **Acceptance:** AC-1: Validator rejects or explains the incompatible register before compile; late recovery is distinct. (residual after MG-636) | AC-2: Split into K3 spec + K4 plan; add 7 plan rules and engine limits {source docs/lab/songwriter-guide.md:165}. Test backlog.r8_332.ac05 [fail: planted: MG-636 behaviour reverted to its passed state, so this ask fails].
+
+#### MG-3791 — chord_snap and MCP compile_candidate/evaluate.gate (MG-2605 AC-6)
+
+**Dependency:** MG-2605. **Spec slug:** mg-3791-chord-snap-mcp-compile-candidate. **Scope:** chord_snap for motif/phrase engines; MCP compile_candidate with candidate-write grant and evaluate.gate. **Acceptance:** AC-1: chord_snap for motif/phrase engines (MG-621 scope); MCP compile_candidate with candidate-write grant and evaluate.gate; chord_snap parameter and MCP compile_candidate/evaluate.gate not covered by MG-636 [r8_covered R-IDEA-6293].
+
+#### MG-3792 — Every MGL guide example lints with 0 warnings (MG-2591 AC-1 part 2)
+
+**Dependency:** MG-2591. **Spec slug:** mg-3792-mgl-guide-examples-lint-clean. **Scope:** Every MGL example in the guides lints with 0 warnings under the plan lint. **Acceptance:** AC-1: Every guide example lints with 0 warnings (residual after MG-619); a planted example with a register collision is reported.
+
+#### MG-3793 — Engine compile preconditions in plan lint and planner prompts (MG-2591 AC-1 part 3, AC-3)
+
+**Dependency:** MG-2591. **Spec slug:** mg-3793-mgl-engine-preconditions-lint-prompts. **Scope:** Plan lint checks engine compile preconditions beyond register span; planner prompts state role ranges and engine minimums. **Acceptance:** AC-1: Engine compile preconditions beyond register span are linted before compile (residual after MG-619). | AC-2: Planners are told the role ranges and engine minimums in prompts; not specified or tested in MG-619 or MG-625. [r8_covered R-IDEA-44318].
+
+#### MG-3794 — Finding audition panel docked in the studio (MG-3779 follow-up)
+
+**Dependency:** MG-3779. **Spec slug:** mg-3794-finding-audition-panel-docked. **Scope:** Make the finding audition panel reachable in the studio window; refresh its published song and findings on each revision. **Acceptance:** AC-1: The finding audition panel opens from the studio window by menu and keyboard, and shows the current song's findings. Test gui.critique.finding_audition_docked [fail: the panel is only built in tests and no studio action opens it.] | AC-2: After a new revision the panel refreshes its song and findings, and never auditions a finding from an older revision. Test gui.critique.finding_audition_refreshes_on_revision [fail: a stale finding is auditioned after an edit.].
+
+#### MG-3795 — AI edit change summary lists changes outside the requested part (MG-3781 AC-5)
+
+**Dependency:** MG-3781. **Spec slug:** mg-3795-ai-edit-summary-outside-part. **Scope:** Lead ruling 2026-12-20 (reversible): the change summary is the one shown with an AI edit proposal, before the person accepts it. It lists changes outside the part the person asked to edit. **Acceptance:** AC-1: The change summary lists changes outside the part the person asked to edit. Test backlog.cap_0247.ac05_changes_outside_part_listed [fail: The summary shows only the requested part.].
