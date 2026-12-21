@@ -21,6 +21,17 @@ and the selection. Two things were missing.
 
 A **tied note** is stored as one held note in this product, so both words mean the same case here.
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: Is the origin stored with each note? → A: No; it is worked out from the stored versions and acceptances, so older songs have it
+  too and the song format stays the same (FR-004).
+- Q: What if a taken note is changed later? → A: It still names the candidate, marked as changed since (FR-001).
+- Q: How is a tied note treated? → A: As one held note; the product stores ties as one note (Background).
+- Q: Should a held note over the edge be cut? → A: No; notes are never cut. A clash is refused with the advice to widen the selection
+  (FR-007).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Ask where a note came from (Priority: P1)
