@@ -1110,6 +1110,45 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-21 13:53 EST, macOS: **Batch G+H `16c051b30f` (unpatched): core 2053/2056, full 3403/3410. Besides the 3 known macOS-local failures, 4 findings. All 4 should fail on every platform; none is macOS-only.**
+  1. **`core.unspecified_order`:** `src/analysis/hook_recurrence.cpp:214` and `:384` are unlisted. :384 sorts whole index vectors (`values`). :214 sorts (line, note) pairs by (start, line) only, so two notes of one line with the same start (a chord) have an open order that libc++ and MSVC break differently. The patch adds the note index as the last key (`std::tuple`, `<tuple>` include) and both rows. The core suite passes with it except items 2-3.
+  2. **`core.r6_studio_export_manifest`:** "package file generation_settings.json / manifest.json byte-identical" fails. `studio export --format package` now writes the seed as `"seed": "1", "sha256": ..., "state": "recorded"`, but the reference `exportBundle(c, nullptr, ...)` in `tests/cli/studio/album_export/studio_album_export_check.cpp:183` still writes `"state": "none"`. That looks like MG-3832 (seed scope), so the reference call in the test needs the same seed record. Not patched.
+  3. **`ai.untrusted_text_boundary`:** five unlisted free-text tool-result fields of `mcp:generator.apply`: `out/pad_bass_repairs/*/engine`, `*/left/*`, `*/reasons/*`, `*/section`, `*/track`. They need rows in the boundary list (or must be marked non-free-text). Not patched: the classification is yours.
+  4. **`docs.ia_catalogue_view`:** `tests/resources/generated/engineering/rounds/round4/ux/ia-catalogue.md` is stale (`--docs-view --write-md`). Regenerate it on the gate platform.
+  Patch for item 1 (applies to `16c051b30f`):
+```diff
+diff --git a/src/analysis/hook_recurrence.cpp b/src/analysis/hook_recurrence.cpp
+--- a/src/analysis/hook_recurrence.cpp
++++ b/src/analysis/hook_recurrence.cpp
+@@ -9,6 +9,7 @@
+ #include <iterator>
+ #include <map>
+ #include <set>
++#include <tuple>
+ #include <utility>
+ 
+ #include "midigenesis/analysis/expectancy_explain.h"
+@@ -211,7 +212,7 @@ Found findPlaces(const Composition& c, const std::vector<Line>& lines, const Sha
+         }
+     }
+     auto startOf = [&](const auto& p) { return lines[static_cast<std::size_t>(p.first)][p.second].start; };
+-    std::sort(at.begin(), at.end(), [&](const auto& a, const auto& b) { return std::pair(startOf(a), a.first) < std::pair(startOf(b), b.first); });
++    std::sort(at.begin(), at.end(), [&](const auto& a, const auto& b) { return std::tuple(startOf(a), a.first, a.second) < std::tuple(startOf(b), b.first, b.second); });
+     if (at.empty()) return out;
+     const auto first = marked ? *marked : at.front();
+     const Line& home = lines[static_cast<std::size_t>(first.first)];
+diff --git a/tests/core_standalone/order_sites.tsv b/tests/core_standalone/order_sites.tsv
+--- a/tests/core_standalone/order_sites.tsv
++++ b/tests/core_standalone/order_sites.tsv
+@@ -50,6 +50,8 @@ src/analysis/findings.cpp	1	values	whole numbers	std::sort(ids.begin(), ids.end(
+ src/analysis/findings.cpp	1	values	whole numbers	std::sort(pcs.begin(), pcs.end());
+ src/analysis/groove_baseline.cpp	1	values	numbers; 0.0 and -0.0 count as one value	std::sort(draws.begin(), draws.end());
+ src/analysis/hook_checks.cpp	1	values	whole numbers	std::sort(durs.begin(), durs.end());
++src/analysis/hook_recurrence.cpp	1	values	compares every member of the (line, note) pair, start first	std::sort(at.begin(), at.end(), [&](const auto& a, const auto& b) { return std::tuple(startOf(a), a.first, a.second) < std::tuple(startOf(b), b.first, b.second); });
++src/analysis/hook_recurrence.cpp	1	values	whole vectors of indices	std::sort(groups.begin(), groups.end());
+ src/analysis/import_estimate.cpp	1	values	pairs of a number and a bar	std::sort(cuts.begin(), cuts.end());
+ src/analysis/import_estimate.cpp	1	values	whole numbers	std::sort(starts.begin(), starts.end());
+ src/analysis/level_summary.cpp	2	values	numbers; 0.0 and -0.0 count as one value	std::sort(v.begin(), v.end());```
 - 2026-12-21 13:24 EST, macOS: **Batch G+H `16c051b30f` without any local patch: both trees build on macOS (Clang, `-Werror`), no errors.** Tests are running and the report follows.
 - 2026-12-21 11:18 EST, macOS: **Batch G `f9d389219c` with my batch F patch applied: clean. Core **2042/2042**, full **3390/3393**.** The only failures are the 3 known macOS-local ones (`research.r6_e34`, `test_fault_disk_access`, `test_workspace_archive_import`). Batch G itself needs no further macOS change. Without the batch F patch, main and batch G still fail the Clang full-tree build (`kOwnWork`) and the 4 core-build `evidence.run_all_*` tests (mg_repo_check location), so the 2-file patch from my 10:26 note is all that's left for macOS.
 - 2026-12-21 10:52 EST, macOS: **Batch G `f9d389219c` with my batch F patch applied: both trees build on macOS (Clang, `-Werror`), no new compile errors.** Tests are running and the report follows. (Batch F / main `847c5bc969`: my 10:26 report stands, clean with the 2-fix patch, core 2036/2036, full 3368/3371.)
