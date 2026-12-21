@@ -22,3 +22,16 @@ fixture (a new `v2-...` file beside this one), never an edit of this one.
 
 Size: 641 671 bytes, of which the renders are 152 kB (one head: 10 228 bytes of MIDI and 141 909 bytes of note list).
 The renders are readable with any ZIP tool, a MIDI player and a JSON parser.
+
+## `takes-01.mgarchive` (MG-2645)
+
+Three takes and six versions: `main` (a compiled plan, then a hand-made score with an overlap), `ideas` and `every kind` (one of
+each kind of event that the loss list counts). It records its origin (Windows x64) and its loss list. Written once by the
+MG-2645 build and never regenerated:
+
+```text
+mg_qt_tests archive_check_check make <tmp>/takes-01.mgarchive
+```
+
+`backlog.r8_372.ac01` checks both archives with `midigenesis_ws check-archive` on every system that runs the suite. On Linux
+and macOS that is another system than the one that wrote them; on Windows it is not, and the report says so.

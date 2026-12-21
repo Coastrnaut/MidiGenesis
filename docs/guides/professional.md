@@ -168,6 +168,11 @@ failure and when the next backup is due. Manual and named backups are never remo
 **File > Export Portable Archive...** writes one `.mgarchive` file to move a song; keep the song folder itself on a local drive, not a network
 share or cloud-sync folder.
 
+To see whether an archive is the whole song on this computer, run `midigenesis_ws check-archive FILE.mgarchive`. It reads every take's
+MIDI file and note list, compares them with the kept music, restores a temporary copy, compares every version and makes the
+planned ones again. It lists what the plain files leave out (chord names and motifs, for example), and changes nothing. A pass
+holds for the computer it ran on; to know about another computer, run it there.
+
 To get a whole earlier state back as a separate copy, use **File > Restore Backup as New Workspace...** or
 **File > Import Portable Archive as New Workspace...**. Both verify the backup first and always create a new song
 folder; they never overwrite an existing song. More detail, including the command-line checks, is in the

@@ -99,7 +99,8 @@ A musician makes a song again that was made before this change. On Windows the n
 
 - **FR-001**: Every exponential, power, sine, cosine, tangent, logarithm, hyperbolic or arc function used by the code that generates,
   compiles, performs, refines or writes notes MUST be the program's own portable function. Functions that the arithmetic standard makes
-  exact (square root, remainder, rounding, scaling by a power of two) are free; the source check still sends square roots through the helper.
+  exact (square root, remainder, rounding, scaling by a power of two) are free; the source check of MG-1246 still sends the generators' square
+  roots through the helper.
 - **FR-002**: The portable exponential, power of two and power MUST give the same bits on every supported system. Their relative error MUST
   be at most 2.3e-16 for the exponential and 1e-14 for the other two over the inputs of the kept reference values. The power of
   two of a whole number and a whole-number power whose products are exact MUST be exact.
