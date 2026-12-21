@@ -5,6 +5,18 @@
 **Status**: Draft
 **Input**: MG-3818 (split from MG-1144 criterion 2: nothing notices when a repaired answer changes notes that were correct)
 
+## Clarifications
+
+### Session 2026-12-21 (documented defaults, no question to the owner)
+
+- Q: Do the wrong entries take part in the matching? → A: No. A corrected wrong note can therefore stand in for a removed correct
+  note at the same start, which is then listed as changed. It is reported either way.
+- Q: In which order are entries matched? → A: First all exact matches, then same track and start (nearest pitch), then same track
+  and pitch (nearest start); the entry with the lower number goes first, and so does the earlier note of the repair on a tie.
+- Q: How are removed and changed-note entries compared? → A: By the note id they name. The same id with other fields is changed; an
+  id that is no longer named is removed.
+- Q: Does a comparison that finds a change stop the repair? → A: No, it is only recorded.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See what a repair did to the correct notes (Priority: P1)
@@ -61,8 +73,8 @@ finished with.
 - **FR-002**: The comparison MUST cover every entry of the rejected answer's patch (added, removed and changed notes) that no issue
   names, and put each in exactly one of three lists: unchanged, changed, removed. A changed entry MUST name the fields that differ.
 - **FR-003**: An added note is unchanged when the repair has a note with the same track, start, duration, pitch and velocity. Else
-  it is changed when a note of the repair that matches no other entry has the same track and start, or the same track and pitch
-  with the nearest start. Else it is removed. Every note of the repair is used at most once.
+  it is changed when a note of the repair that is not yet used has the same track and start, or the same track and pitch with the
+  nearest start. Else it is removed. Every note of the repair is used at most once.
 - **FR-004**: The record MUST name the entries by kind and number in the rejected answer, never by track name or model text.
 - **FR-005**: The record MUST hold, for every check, the identity of the song version it was made against, and for every
   comparison whether both were the same.
