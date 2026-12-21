@@ -22,6 +22,22 @@ rule, bar, beat and part names, but with no sentence a musician can read. MG-697
 replay that re-runs a transcript. What is missing: fixed expected results for the verbs, a readable sentence for each
 clash, the same checks on a real song shipped with MidiGenesis, and a replay of the verbs line by line.
 
+## Clarifications
+
+### Session 2026-12-20
+
+Autonomous run; each answer is a reversible lead default.
+
+- Q: Which reports get the new sentence? → A: The `semantic` list of a merge report (MG-745), the only place semantic
+  conflicts are reported; promotion's harmonic-interference report (MG-1240) already has its own wording and is unchanged.
+- Q: How is the beat written in the sentence? → A: As in the finding: "beat 1", "beat 2.5" (at most two decimals,
+  trailing zeros dropped).
+- Q: How is the clash planted on the stock song without changing the shipped file? → A: The test edits a copy in the
+  workspace (a branch edit that makes one part move in parallel fifths with another); `examples/morning_canon.mgl` is
+  read only.
+- Q: What wording is used for each kind? → A: "Parallel fifths between A and B", "Parallel octaves between A and B",
+  "Register collision between A and B", "Chord fit of A falls by N%"; then " at bar X, beat Y.".
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A refused merge says what is musically wrong (Priority: P1)
