@@ -1,0 +1,32 @@
+# Tasks: Prompt fields honoured or announced (MG-2603, part 1 of 2)
+
+**Input**: spec.md, plan.md, research.md, data-model.md, contracts/prompt-fields.md
+
+## Phase 1: Setup
+
+- [ ] T001 Add TempoWord, tempoWordsInPrompt, applyTempoWords, the TempoResolution word fields ("set only by applyTempoWords") and ConstraintSet durationText/meterText ("the prompt text that stated it, \"\" when none") in include/midigenesis/ai/ai.h
+
+## Phase 2: User Story 1 - Tempo words (P1)
+
+- [ ] T002 [US1] Implement tempoWordsInPrompt (whole word; first used, later ones named) and applyTempoWords (slow = tempoMin, fast = tempoMax, moderate = tempoDefault of the chosen preset) in src/ai/ai.cpp
+- [ ] T003 [US1] Announce the tempo word with the preset band in tempoAnnouncement in src/ai/ai.cpp
+- [ ] T004 [US1] Read tempo words in requestFrom before planFromConstraints and print the "not used" notice in src/cli/main.cpp
+
+## Phase 3: User Story 2 - Every field announced (P1)
+
+- [ ] T005 [US2] Record durationText and meterText in compilePrompt in src/ai/ai.cpp
+- [ ] T006 [US2] Print the metre and length lines (stated, default, overridden by a flag) between the tempo and preset lines in src/cli/main.cpp
+
+## Phase 4: User Story 3 - Lowercase keys (P1)
+
+- [ ] T007 [US3] Accept a lowercase note with a joined accidental after the key context words in currentKeys in src/ai/ai.cpp and document it in include/midigenesis/ai/ai.h
+
+## Phase 5: Tests and polish
+
+- [ ] T008 Add cli.prompt_fields.* (tempo slow/fast/moderate, stated wins, flag wins, whole words, all fields, defaults, lowercase key, unknown genre, flags win) in tests/cli/CMakeLists.txt
+- [ ] T009 Add key cases X22-X25 and three controls in tests/core_standalone/prompt_key_check.cpp
+- [ ] T010 Build midigenesis and mg_core_tests; run `ctest -R "^(cli\.prompt_|cli\.aliases|cli\.generate|core\.prompt_|core\.ai)"`; record results in research.md
+
+## Dependencies
+
+T001 first; US1-US3 independent; T008-T010 last.
