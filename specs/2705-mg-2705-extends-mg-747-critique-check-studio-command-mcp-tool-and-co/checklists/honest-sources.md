@@ -8,26 +8,26 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is every part of a source entry named, with the rule for a missing part? [Completeness, Spec FR-001]
-- [ ] CHK002 Is it stated where bars come from and what a whole-song fact shows? [Clarity, Spec FR-001]
-- [ ] CHK003 Are the three citation counts and their overlap defined? [Completeness, Spec FR-002, Clarifications]
-- [ ] CHK004 Is the numerator and denominator of each rate defined? [Clarity, Spec FR-006]
-- [ ] CHK005 Is every refusal of bad input named with its exit code? [Completeness, Contract]
+- [x] CHK001 Is every part of a source entry named, with the rule for a missing part? [Completeness, Spec FR-001]
+- [x] CHK002 Is it stated where bars come from and what a whole-song fact shows? [Clarity, Spec FR-001]
+- [x] CHK003 Are the three citation counts and their overlap defined? [Completeness, Spec FR-002, Clarifications]
+- [x] CHK004 Is the numerator and denominator of each rate defined? [Clarity, Spec FR-006]
+- [x] CHK005 Is every refusal of bad input named with its exit code? [Completeness, Contract]
 
 ## Requirement Clarity
 
-- [ ] CHK006 Is a citation defined so that a longer id cannot match a shorter one? [Clarity, Spec FR-002, US2-2]
-- [ ] CHK007 Is the result for an empty total defined as not available instead of 0? [Clarity, Spec FR-007]
-- [ ] CHK008 Is the label of a production claim given for the numeric and the taste case? [Clarity, Spec FR-008, US4]
+- [x] CHK006 Is a citation defined so that a longer id cannot match a shorter one? [Clarity, Spec FR-002, US2-2]
+- [x] CHK007 Is the result for an empty total defined as not available instead of 0? [Clarity, Spec FR-007]
+- [x] CHK008 Is the label of a production claim given for the numeric and the taste case? [Clarity, Spec FR-008, US4]
 
 ## Requirement Consistency
 
-- [ ] CHK009 Does the unchanged-default rule cover the command, the tool and stored results? [Consistency, Spec FR-003, SC-002]
-- [ ] CHK010 Is the same content required from the command and the tool? [Consistency, Spec FR-004]
+- [x] CHK009 Does the unchanged-default rule cover the command, the tool and stored results? [Consistency, Spec FR-003, SC-002]
+- [x] CHK010 Is the same content required from the command and the tool? [Consistency, Spec FR-004]
 
 ## Coverage and Non-Functional
 
-- [ ] CHK011 Are read-only, offline, no storage and the limits for AI roles stated? [Coverage, Spec FR-009, FR-010]
-- [ ] CHK012 Are empty input, a split labelled text and a finding without values covered? [Edge Case, Spec Edge Cases, FR-005]
-- [ ] CHK013 Is each success criterion measurable, with planted faults named? [Measurability, SC-001 to SC-004]
-- [ ] CHK014 Are the parts owned by other features listed so that nothing is built twice? [Scope, Spec Context]
+- [x] CHK011 Are read-only, offline, no storage and the limits for AI roles stated? [Coverage, Spec FR-009, FR-010]
+- [x] CHK012 Are empty input, a split labelled text and a finding without values covered? [Edge Case, Spec Edge Cases, FR-005]
+- [x] CHK013 Is each success criterion measurable, with planted faults named? [Measurability, SC-001 to SC-004]
+- [x] CHK014 Are the parts owned by other features listed so that nothing is built twice? [Scope, Spec Context]
