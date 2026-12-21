@@ -6,9 +6,9 @@
 
 ## Phase 1: Foundation
 
-- [ ] T001 Copy design v6.9 section 6.1 and the onset rule word for word to tests/oracles/q1q8/frozen-rules.md, and write sources,
+- [X] T001 Copy design v6.9 section 6.1 and the onset rule word for word to tests/oracles/q1q8/frozen-rules.md, and write sources,
   song folder, readings and limits in tests/oracles/q1q8/PROTOCOL.md (FR-001)
-- [ ] T002 Declare song table and answer in tests/oracles/q1q8/q18.h and score.h; read the table in tests/oracles/q1q8/main.cpp and
+- [X] T002 Declare song table and answer in tests/oracles/q1q8/q18.h and score.h; read the table in tests/oracles/q1q8/main.cpp and
   refuse one that leaves something out ("none has a default") (FR-008)
 
 ## Phase 2: User Story 1 - A song file gets its eight verdicts (P1)
@@ -17,10 +17,10 @@
 
 **Independent test**: `backlog.cap_0511.ac01_q1_q8_planted_songs`
 
-- [ ] T003 [US1] Judge Q1 and Q2, the rule for missing files and the stated limit of Q1 in tests/oracles/q1q8/main.cpp
+- [X] T003 [US1] Judge Q1 and Q2, the rule for missing files and the stated limit of Q1 in tests/oracles/q1q8/main.cpp
   (FR-002, FR-006, FR-007)
-- [ ] T004 [US1] Judge Q3 to Q8 on the MG-1037 reader in tests/oracles/q1q8/first.cpp (FR-002, FR-009)
-- [ ] T005 [US1] Plant one song per rule sentence with hand-worked verdicts in tests/oracles/q1q8/planted.cpp, and fail when a row
+- [X] T004 [US1] Judge Q3 to Q8 on the MG-1037 reader in tests/oracles/q1q8/first.cpp (FR-002, FR-009)
+- [X] T005 [US1] Plant one song per rule sentence with hand-worked verdicts in tests/oracles/q1q8/planted.cpp, and fail when a row
   lacks a passing or a failing song (FR-003, SC-002)
 
 ## Phase 3: User Story 2 - Two implementations agree (P1)
@@ -29,8 +29,8 @@
 
 **Independent test**: the same test; every planted song is judged by both.
 
-- [ ] T006 [US2] Judge Q3 to Q8 with a reader and pairing of its own in tests/oracles/q1q8/second.cpp (FR-004)
-- [ ] T007 [US2] Give no score when the two differ, in tests/oracles/q1q8/main.cpp (FR-005)
+- [X] T006 [US2] Judge Q3 to Q8 with a reader and pairing of its own in tests/oracles/q1q8/second.cpp (FR-004)
+- [X] T007 [US2] Give no score when the two differ, in tests/oracles/q1q8/main.cpp (FR-005)
 
 ## Phase 4: User Story 3 - The rules stay the frozen rules (P2)
 
@@ -38,11 +38,11 @@
 
 **Independent test**: `backlog.cap_0511.ac01_q1_q8_frozen_text`
 
-- [ ] T008 [US3] Check the hash of the text and the separation of second.cpp in tests/oracles/q1q8/main.cpp (FR-001, FR-004)
+- [X] T008 [US3] Check the hash of the text and the separation of second.cpp in tests/oracles/q1q8/main.cpp (FR-001, FR-004)
 
 ## Phase 5: Polish
 
-- [ ] T009 Register target and tests in tests/oracles/CMakeLists.txt, with rows in
+- [X] T009 Register target and tests in tests/oracles/CMakeLists.txt, with rows in
   tests/governance/gate_core_step/core-step-dropped-tests.tsv
 - [ ] T010 Build; run both tests and `governance.oracle_independence`; remove a rule from each implementation and change a character
   of the text, see the tests fail, restore, and record it in quickstart.md (SC-001, SC-003, SC-004)

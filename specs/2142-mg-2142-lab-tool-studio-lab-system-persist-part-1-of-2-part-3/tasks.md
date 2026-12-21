@@ -2,7 +2,7 @@
 
 **Input**: design documents in `specs/2142-mg-2142-lab-tool-studio-lab-system-persist-part-1-of-2-part-3/`
 
-**Tests**: written and compiled, not run; every run is deferred to the final test run.
+**Tests**: the new test and the catalog checks.
 
 ## Phase 1: User Story 1 - See which strategies are close (P1)
 
@@ -18,8 +18,8 @@
 ## Phase 2: Polish
 
 - [X] T005 Compile the touched targets, warnings as errors
-- [ ] T006 Write tests/resources/generated/catalog/semantic-diversity.md with the catalog program (left to the lead's final run; SC-003)
-- [ ] T007 Run the new test and the catalog checks (run deferred to the final test run; SC-002)
+- [X] T006 Write tests/resources/generated/catalog/semantic-diversity.md with the catalog program (SC-003)
+- [ ] T007 Run the new test and the catalog checks (SC-002)
 
 ## Dependencies
 

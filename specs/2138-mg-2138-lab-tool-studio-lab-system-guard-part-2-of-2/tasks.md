@@ -10,9 +10,9 @@
 
 **Independent test**: `backlog.cap_0512.ac01_resolve_ranked_item_unique_candidate`
 
-- [ ] T001 [US1] `resolveRanks` in include/midigenesis/evolution/lab_commands.h and src/evolution/lab_commands.cpp (FR-001 to FR-003)
-- [ ] T002 [US1] Option `--resolve` of `lab rank` in src/cli/studio/studio_lab.cpp (FR-004)
-- [ ] T003 [US1] Test program tests/cli/studio/lab/check/lab_rank_resolve_check.cpp and its entry in tests/core/CMakeLists.txt
+- [X] T001 [US1] `resolveRanks` in include/midigenesis/evolution/lab_commands.h and src/evolution/lab_commands.cpp (FR-001 to FR-003)
+- [X] T002 [US1] Option `--resolve` of `lab rank` in src/cli/studio/studio_lab.cpp (FR-004)
+- [X] T003 [US1] Test program tests/cli/studio/lab/check/lab_rank_resolve_check.cpp and its entry in tests/core/CMakeLists.txt
 
 ## Phase 2: User Story 2 - A seed without effect is listed once (P1)
 
@@ -20,9 +20,9 @@
 
 **Independent test**: `backlog.cap_0512.ac02_skip_duplicate_fingerprint_lab_candi`
 
-- [ ] T004 [US2] Skip and record duplicates in src/generators/discovery_lab.cpp; `candidate(id)` follows a skipped id (FR-005, FR-006)
-- [ ] T005 [US2] Mode `seed-duplicates` in tests/tools/lab_tool.cpp, entry in tests/catalog/CMakeLists.txt
-- [ ] T006 [US2] Write the affected reports in tests/fixtures/lab/cycles again and list them in quickstart.md (FR-009)
+- [X] T004 [US2] Skip and record duplicates in src/generators/discovery_lab.cpp; `candidate(id)` follows a skipped id (FR-005, FR-006)
+- [X] T005 [US2] Mode `seed-duplicates` in tests/tools/lab_tool.cpp, entry in tests/catalog/CMakeLists.txt
+- [X] T006 [US2] Write the affected reports in tests/fixtures/lab/cycles again and list them in quickstart.md (FR-009)
 
 ## Phase 3: User Story 3 - The lab says when it cannot answer its question (P2)
 
@@ -30,13 +30,14 @@
 
 **Independent test**: `backlog.cap_0512.ac03_warn_when_band_do_not_separate_candi`, `backlog.cap_0512.ac04_warn_when_hypothesis_factor_not_vari`
 
-- [ ] T007 [US3] Band warning in src/generators/discovery_lab.cpp (FR-007)
-- [ ] T008 [US3] Brief field `factor` ("1 to 64 characters, a-z, 0-9, _") and the factor warning in src/generators/discovery_lab.cpp (FR-008)
-- [ ] T009 [US3] Modes `band-warning` and `factor-warning` in tests/tools/lab_tool.cpp, entries in tests/catalog/CMakeLists.txt
+- [X] T007 [US3] Band warning in src/generators/discovery_lab.cpp (FR-007)
+- [X] T008 [US3] Brief field `factor` ("1 to 64 characters, a-z, 0-9, _") and the factor warning in src/generators/discovery_lab.cpp (FR-008)
+- [X] T009 [US3] Modes `band-warning` and `factor-warning` in tests/tools/lab_tool.cpp, entries in tests/catalog/CMakeLists.txt
 
 ## Phase 4: Polish
 
-- [ ] T010 Governance rows (dropped-tests table, interface index, command catalogue) for the new option and tests
+- [ ] T010 Governance rows for the new tests (dropped-tests table, order sites). The command catalogue and interface
+  index are generated files that the lead writes once after the merge (cmake/regen_generated.cmake)
 - [ ] T011 Run the tests; put each old behaviour back once, see its test fail, restore, and record it in quickstart.md
 
 ## Dependencies
