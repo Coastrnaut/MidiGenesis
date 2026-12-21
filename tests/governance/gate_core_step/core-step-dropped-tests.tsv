@@ -932,6 +932,7 @@ evidence.r8_audit_text	same test, same sources, runs in test-release	yes
 evidence.r8_call_provenance	same test, same sources, runs in test-release	yes
 evidence.r8_crosswalk	same test, same sources, runs in test-release	yes
 evidence.r8_crosswalk_selftest	same test, same sources, runs in test-release	yes
+evidence.r8_drift_markers	same test, same sources, runs in test-release	yes
 evidence.r8_e32_nonfinite	same test, same sources, runs in test-release	yes
 evidence.r8_inv_by_construction	same test, same sources, runs in test-release	yes
 evidence.r8_inv_by_construction_mutant	same test, same sources, runs in test-release	yes
@@ -996,6 +997,7 @@ evidence.r8_sources_keys	same test, same sources, runs in test-release	yes
 evidence.r8_sources_no_network	same test, same sources, runs in test-release	yes
 evidence.r8_sources_privacy	same test, same sources, runs in test-release	yes
 evidence.r8_sources_recount	same test, same sources, runs in test-release	yes
+evidence.r8_sources_report	same test, same sources, runs in test-release	yes
 evidence.r8_token_bound	same test, same sources, runs in test-release	yes
 evidence.r8_token_bound_refusals	same test, same sources, runs in test-release	yes
 evidence.role_passk	same test, same sources, runs in test-release	yes
