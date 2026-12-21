@@ -108,9 +108,9 @@ A musician makes a song again that was made before this change. On Windows the n
 - **FR-004**: One table MUST keep the notes' checksum of every registered generator at three seeds, of the performance shaping
   and of the refinement search, and the MIDI checksum of three whole songs. It MUST be compared on every supported system, without
   a version per system.
+  A generator that refuses the fixed input has a row with its refusal, so it is not skipped unseen.
 - **FR-005**: The table MUST be written first by the build before the change. A row that the change moves MUST go into a new version of the
   table with its reason; no kept song or table of another test may change without a note.
-  A generator that refuses the fixed input has a row with its refusal, so it is not skipped unseen.
 - **FR-006**: A missing, extra or repeated row MUST fail the comparison.
 
 ### Key Entities
