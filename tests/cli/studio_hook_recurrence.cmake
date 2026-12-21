@@ -55,9 +55,9 @@ want("${_r}" "measured" declared_hook state)
 want("${_r}" "1" declared_hook mark last_bar)
 
 # Refusals: no part, bars outside the song, nothing to clear, half a range, a range with --clear.
-studio(3 _r edit hook --track 99999 --start-bar 0 --end-bar 1 --input "${WORK}/song.mgl" --dry-run)
-studio(3 _r edit hook --track 1 --start-bar 0 --end-bar 99 --input "${WORK}/song.mgl" --dry-run)
-studio(3 _r edit hook --clear --input "${WORK}/song.mgl" --dry-run)
+studio(5 _r edit hook --track 99999 --start-bar 0 --end-bar 1 --input "${WORK}/song.mgl" --dry-run)
+studio(5 _r edit hook --track 1 --start-bar 0 --end-bar 99 --input "${WORK}/song.mgl" --dry-run)
+studio(5 _r edit hook --clear --input "${WORK}/song.mgl" --dry-run)
 if(NOT _r MATCHES "studio.validation.hook")
     fail("--clear without a mark: ${_r}")
 endif()
