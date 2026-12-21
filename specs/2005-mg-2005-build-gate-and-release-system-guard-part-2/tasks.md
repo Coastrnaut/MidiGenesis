@@ -35,8 +35,8 @@
 
 - [X] T006 Add `--indirect`, register governance.architecture_indirect in tests/repo_check/batches/mg-2005.cmake and list it in tests/gate_scope.cmake (FR-007)
 - [X] T007 Update "How the rules are enforced" in docs/architecture/README.md
-- [ ] T008 Run the three architecture tests, the check of the present tree and docs.guide_developer_architecture; record violations and notes in quickstart.md (SC-001, SC-003, SC-004)
-- [ ] T009 Fail check: put the former behaviour back, see governance.architecture_indirect fail, restore, record in quickstart.md (SC-002)
+- [X] T008 Run the three architecture tests, the check of the present tree and docs.guide_developer_architecture; record violations and notes in quickstart.md (SC-001, SC-003, SC-004)
+- [X] T009 Fail check: put the former behaviour back, see governance.architecture_indirect fail, restore, record in quickstart.md (SC-002)
 
 ## Dependencies
 

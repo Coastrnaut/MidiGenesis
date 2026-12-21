@@ -19,3 +19,8 @@ Expected: `governance.architecture`, `governance.architecture_negative` and `gov
     netpolicy.h and one QtNetwork header).
   - `src/cli_ws/studio_host.cpp:54`, providersettings.h: 6 notes (claude.h, consent.h, credentials.h, llm.h, netpolicy.h).
   So the workspace command line reaches the provider headers through approved ones; no allow-list was changed.
+
+- Fail check (SC-002): with the walk, the conditional links and the aliases switched off,
+  `governance.architecture_indirect` fails: 8 of the 12 planted cases are not found (the other 4 are allowed cases).
+  Restored, it passes with `governance.architecture`, `governance.architecture_negative` and
+  `docs.guide_developer_architecture` (SC-004).

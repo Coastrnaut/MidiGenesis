@@ -52,7 +52,7 @@ compiled first; test tasks end at "compiles", and T013 is the run.
 
 - [X] T011 Post under "Needs from other lanes" in `docs/lab/macos.md`: the CLI lane wires `links` into `cmdAlbumCheck` (`src/cli/studio/studio_album_export.cpp`), adds `links` as an optional object to its output schema, and adds `cli.studio.album_check_undeclared_links` (tests/cli); the lead adds the test-audit and dispositions rows for `core.album_links_undeclared`
 - [X] T012 Build both macOS trees with warnings as errors (`macos-appleclang`, `macos-appleclang-core`): no errors
-- [ ] T013 Run `core.album_links_undeclared` and `cli.studio.album_check_undeclared_links` and the fail check, record both in quickstart.md
+- [X] T013 Run `core.album_links_undeclared` and `cli.studio.album_check_undeclared_links` and the fail check, record both in quickstart.md
 
 ## Status (2026-12-12)
 

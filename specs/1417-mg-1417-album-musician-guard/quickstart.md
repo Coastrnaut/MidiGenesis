@@ -22,3 +22,9 @@ Expected: `album_undeclared_links_check: OK`. The program checks, on constructed
 9. the same JSON bytes twice, and the MG-695 constraint results byte-identical before and after measuring links.
 
 `studio album check --project <dir> --json` shows `links` beside `palette`.
+
+## Results (2026-12-21, slot 1, Release build)
+
+- `core.album_links_undeclared` and `cli.studio.album_check_undeclared_links` pass.
+- Fail check: with the undeclared count set to 0, both fail ("a song shared by two tracks gives undeclared links, not
+  zero"). Restored, both pass.

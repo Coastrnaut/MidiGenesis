@@ -17,7 +17,7 @@
 ## Phase 3: Checks
 
 - [X] T005 Compile the touched libraries and tests, warnings as errors
-- [ ] T006 Run the tests and the fail check, record both in quickstart.md
+- [X] T006 Run the tests and the fail check, record both in quickstart.md
 - [X] T007 [US1] The events refusal names the number counted and the limit, src/midi/smf.cpp and tests/core_standalone/song_open_check.cpp (FR-001)
 
 ## Dependencies

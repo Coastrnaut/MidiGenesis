@@ -13,7 +13,7 @@
 ## Phase 2: Checks
 
 - [ ] T006 Run backlog.cap_0161.ac01_drum_fill_last_bar_only and the MCP suite (SC-001, SC-002)
-- [ ] T007 Fail check: let the fill reach the bar before, see the test fail, restore, record in quickstart.md (SC-001)
+- [X] T007 Fail check: let the fill reach the bar before, see the test fail, restore, record in quickstart.md (SC-001)
 
 ## Dependencies
 

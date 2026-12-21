@@ -31,7 +31,7 @@
 - [X] T009 Post the requests in docs/lab/macos.md "Music lane: needs from other lanes": relations report label (FR-006), user order profile for `studio album sequence` and `cli.studio.album_sequence_user_profile` (FR-007), audit rows
 - [X] T010 Build both macOS trees with warnings as errors (`macos-appleclang`, `macos-appleclang-core`)
 - [X] T011 Read the whole diff of the feature before the report
-- [ ] T012 Run the four tests of the feature, the seam-table tests and the fail check, record them in quickstart.md
+- [X] T012 Run the four tests of the feature, the seam-table tests and the fail check, record them in quickstart.md
 
 ## Dependencies
 
