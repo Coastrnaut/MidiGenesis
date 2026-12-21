@@ -248,9 +248,11 @@ void TestContextInspector::albumIdShown() {
     auto* svc = w.document()->workspaceService();
     album::Album a;
     a.title = "Night Drive";
+    a.bible.keys = {"C major"};
     album::Track t;
     t.id = "t1";
     t.title = "First Song";
+    t.key = "C major";
     t.branch = w.document()->bridge()->head().branch.id.str();
     a.tracks.push_back(t);
     const auto stored = ws::AlbumService(*svc).commit(a, "", "album", ws::Actor::user());
