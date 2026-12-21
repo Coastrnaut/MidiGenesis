@@ -62,7 +62,7 @@ smf.overlap_shortened entry with the earlier note's bar, beat, old and new end, 
 1. **Given** the planted overlap, **When** the risks are listed, **Then** one entry gives track, pitch, bar, beat, the earlier note's end and new end, and the ticks lost.
 2. **Given** a unison double that the writer moves, **When** listed, **Then** its entry is smf.overlap_moved with the later note's old and new start.
 3. **Given** a song whose key the MIDI key signature cannot hold, **When** listed, **Then** one smf.key_approximated entry names its bar.
-4. **Given** the listing, **When** the same song is exported, **Then** the count of overlap entries equals the export's overlap rewrite count.
+4. **Given** the listing, **When** the same song is exported, **Then** the count of smf.overlap_shortened entries equals the export's overlap rewrite count.
 
 ### User Story 3 - What a score import dropped (Priority: P2)
 
@@ -94,8 +94,9 @@ A musician imports a MusicXML score and sees each thing that was not taken over,
 - **FR-005**: A read-only studio command `smf risks` MUST list, for the branch head, every at-risk event of the MIDI export
   (current writer version): smf.overlap_shortened, smf.overlap_moved, smf.key_approximated, smf.tuning_gap, each with
   track (where it applies), bar and beat; schema mg.smf.risks/1.
-- **FR-006**: The overlap entries MUST be the export's own rewrites (the same writer, not a second guess), so their count
-  equals the export report's overlap rewrite count.
+- **FR-006**: The overlap entries MUST be the export's own rewrites (the same writer, not a second guess), one smf.overlap_shortened
+  entry per rewrite (a moved unison double adds an smf.overlap_moved entry), so the shortened count equals the export
+  report's overlap rewrite count.
 - **FR-007**: No exported file, golden, pinned hash or existing command output changes.
 
 ### Key Entities

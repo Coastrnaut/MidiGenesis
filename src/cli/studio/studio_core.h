@@ -258,6 +258,7 @@ void addReproduceCommand(Registry& r);  // MG-670: reproduce (studio_reproduce.c
 void addLabCommand(Registry& r);
 void addTheoryCommands(Registry& r);  // MG-757: theory check|key|export-notes (studio_theory.cpp)
 void addHarmonyNotesCommand(Registry& r);  // MG-3320: theory harmony-notes (studio_harmony_notes.cpp)
+void addSmfRisksCommand(Registry& r);  // MG-3334: smf risks (studio_smf_risks.cpp)
 void addSongMeasureCommands(Registry& r);  // MG-1647..1649: melody expectancy, melody motifs, song dead-sections (studio_song_measure.cpp)
 void addSongReplayCommand(Registry& r);   // MG-2609: song replay (studio_song_replay.cpp)
 void addSongReportCommands(Registry& r);  // MG-3039, MG-2992, MG-3048: song completeness|sections|lineage (studio_song_reports.cpp)

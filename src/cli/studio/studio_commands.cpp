@@ -266,6 +266,7 @@ void addBuiltinCommands(Registry& r) {
     addLabLockCasesCommand(r);  // MG-922
     addListenCommands(r);  // MG-1140
     addMusicInputCommands(r);  // MG-917..919
+    addSmfRisksCommand(r);  // MG-3334
     addCorpusCommands(r);    // MG-913
     addChartCommands(r);     // MG-3572..3574
     addProofDCommands(r);    // MG-3592
