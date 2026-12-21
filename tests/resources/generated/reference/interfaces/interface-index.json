@@ -815,11 +815,11 @@
     {
       "kind": "cli",
       "name": "pipeline",
-      "owner": "MG-830",
+      "owner": "MG-2543",
       "owner_source": "spec",
       "program": "midigenesis",
       "registry": "audit",
-      "spec_path": "specs/830-mg-830-midi-fidelity-markers-key-changes-and-one-export",
+      "spec_path": "specs/2543-mg-2543-extends-mg-498-before-after-note-diff",
       "support": "supported"
     },
     {

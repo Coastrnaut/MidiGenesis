@@ -75,7 +75,7 @@ void TestPlanAccelerando::steadyRangeUnchanged() {
     QCOMPARE(plan.tempo, 124.0);
     QVERIFY(!plan.tempoEnd);
     QCOMPARE(int(song.timeMap.tempos().size()), 1);
-    QVERIFY(std::abs(song.timeMap.tempos().front().bpm() - 124.0) < 1e-6);
+    QVERIFY(std::abs(song.timeMap.tempos().front().bpm() - 124.0) < 0.01);  // stored as whole microseconds per quarter
     QVERIFY(!ai::planToJson(plan).contains("tempo_end"));
     const auto c = ai::compilePrompt("trance at 120-128 bpm");
     QVERIFY(!c.tempoStart && !c.tempoEnd);
