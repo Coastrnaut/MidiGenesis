@@ -77,6 +77,7 @@ restores it.
 - Several upgrades: every copy is listed, newest first; a damaged one is marked as damaged.
 - The restore stops in the middle (disk full, failed check): no half-made song folder is left.
 - An ordinary backup is chosen: it is restored exactly as before.
+- The musician cancels at the list, the folder choice or the new folder's name: nothing is created or changed.
 - The copies folder of the song cannot be read: the choice of a backup folder still works.
 
 ## Requirements *(mandatory)*
