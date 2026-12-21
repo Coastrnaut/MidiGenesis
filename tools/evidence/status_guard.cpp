@@ -5,6 +5,7 @@
 #include "cli.h"
 #include "files.h"
 
+#include <iterator>
 #include <system_error>
 
 namespace mgevidence::guard {
@@ -57,9 +58,9 @@ StatusRecords loadStatusRecords(const fs::path& root, const std::optional<fs::pa
     return out;
 }
 
-std::set<std::string> loadSealedList(const fs::path& root, const std::optional<fs::path>& named) {
+// One list file, checked; any defect refuses the run.
+static std::set<std::string> readSealedList(const fs::path& file) {
     std::error_code ec;
-    const fs::path file = named ? *named : root / pathFromUtf8(kSealedListFile);
     const std::string name = pathToUtf8(file.filename());
     auto refuse = [&](const std::string& why) -> void {
         throw EvidenceError(kExitRefused, "evidence.refused.sealed_list",
@@ -79,6 +80,17 @@ std::set<std::string> loadSealedList(const fs::path& root, const std::optional<f
         if (!v.isString() || v.asString().empty()) refuse("has an id that is not a non-empty string");
         ids.insert(v.asString());
     }
+    return ids;
+}
+
+std::set<std::string> loadSealedList(const fs::path& root, const std::optional<fs::path>& named) {
+    std::set<std::string> ids(std::begin(kAlwaysSealed), std::end(kAlwaysSealed));
+    std::error_code ec;
+    const fs::path standard = root / pathFromUtf8(kSealedListFile);
+    // The list under the root always counts. It may be absent only when another list is named (a clean-room archive of an
+    // older revision has none); a broken one refuses.
+    if (!named || fs::exists(standard, ec)) ids.merge(readSealedList(standard));
+    if (named) ids.merge(readSealedList(*named));
     return ids;
 }
 

@@ -954,7 +954,7 @@ the studio's AI song flow headless (brief, plan, review, generate, approve) on t
 
 - Side effect: write
 - Needs: consent, budget, base revision none
-- Answer fields: `abandoned`, `attempts`, `brief_file`, `brief_sha256`, `calls`, `draft`, `fallback`, `flags`, `generation_plan_sha256`, `genre`, `lane`, `layers`, `outcome`, `output`, `plan`, `plan_output`, `provider`, `resumed`, `review`, `revision`, `seed`, `shared_channels`, `specialists`, `step`
+- Answer fields: `abandoned`, `attempts`, `brief_file`, `brief_sha256`, `calls`, `draft`, `fallback`, `flags`, `generation_plan_sha256`, `genre`, `lane`, `layers`, `outcome`, `output`, `plan`, `plan_output`, `plan_prompt`, `provider`, `resumed`, `review`, `revision`, `seed`, `shared_channels`, `specialists`, `step`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused, 8 consent_required, 9 budget, 10 provider_failure
 
 ### studio song status

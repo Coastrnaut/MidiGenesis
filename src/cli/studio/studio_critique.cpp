@@ -405,8 +405,8 @@ void addCritiqueCommands(Registry& r) {
         {{{"studio", "critique", "run", "--input", "{song}", "--json"}, 0, "the independent critic's report of the head of main"},
          {{"studio", "critique", "run", "--critic", "role", "--input", "{song}", "--json"}, 7,
           "a role critic without --provider is refused (offline default, studio.critique.provider_required)"},
-         {{"studio", "critique", "run", "--provider", "local:qwen", "--endpoint", "http://192.0.2.1:1234", "--input", "{song}", "--json"}, 8,
-          "the local critic needs the consent recorded in the studio window for that server and model first; nothing is sent (studio.consent.required)"}});
+         {{"studio", "critique", "run", "--critic", "role", "--provider", "claude", "--input", "{song}", "--json"}, 7,
+          "a cloud provider is refused before anything is sent (studio.provider.unavailable_in_cli); local:qwen also needs the consent recorded in the studio window (exit 8 without it)"}});
     run.catalog.sideEffect = "write";            // one critique record event (never a revision)
     run.writes = [](const Json&) { return true; };
     r.add(std::move(run));

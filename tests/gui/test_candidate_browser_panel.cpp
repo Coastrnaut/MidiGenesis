@@ -11,6 +11,7 @@
 #include "../core_standalone/session_mode_fixture.h"
 #include "accessible_naming.h"
 #include "candidate_browser_panel.h"
+#include "midigenesis/orchestration/candidate_annotations.h"
 
 #include <string>
 #include <utility>
@@ -75,6 +76,55 @@ private slots:
         QCOMPARE(chosen.count(), 1);
         QCOMPARE(chosen.at(0).at(0).toString(), QString::fromStdString(b.recordHash));
         QCOMPARE(store.read().value()->events(100000).value().size(), before);
+    }
+
+    // MG-2542: the tag filter offers the tags of the candidates' latest notes, shows only the candidates that carry the
+    // chosen tag, combines with the other filters and forgets a tag nobody uses any more. Browsing stores nothing.
+    void filterByTag() {
+        ws::MemoryWorkspaceStore store;
+        ws::IdGenerator ids;
+        auto song = ws::WorkspaceService::create(store, "tags", ids).take();
+        auto person = ws::DocumentBridge::attach(song).take();
+        QVERIFY(person.edit(mgtest::modeSong(), "seed").ok());
+        SessionService sessions(store, ids, mgtest::StepClock{});
+        const auto sid = mgtest::createModeSession(sessions, ws::SessionMode::Guided, "main").take();
+        const auto a = mgtest::produceCandidate(song, sessions, sid, "bass@s01", "main", 43).take();
+        const auto b = mgtest::produceCandidate(song, sessions, sid, "bass@s02", "main", 47).take();
+        CandidateBrowserPanel panel(song, sessions);
+        auto* tag = panel.findChild<QComboBox*>("candidateBrowserTag");
+        QVERIFY(tag);
+        QCOMPARE(tag->accessibleName(), QString("Filter by tag"));
+        QCOMPARE(tag->count(), 1);  // nobody tagged anything: only "Any"
+        const auto me = TaskActor::user();
+        QVERIFY(saveCandidateAnnotation(song, ids, a.recordHash, AnnotationContent{"", false, {"Keep", "dark"}}, me, ws::UtcTime{1700000001000}).ok());
+        QVERIFY(saveCandidateAnnotation(song, ids, b.recordHash, AnnotationContent{"", false, {"dark"}}, me, ws::UtcTime{1700000002000}).ok());
+        const std::size_t before = store.read().value()->events(100000).value().size();
+        QVERIFY(panel.refresh());
+        QStringList offered;
+        for (int i = 0; i < tag->count(); ++i) offered << tag->itemText(i);
+        QCOMPARE(offered, QStringList({"Any", "dark", "keep"}));
+        QVERIFY(panel.rowText(0).contains("Tags: dark, keep."));
+        tag->setCurrentIndex(tag->findData("keep"));
+        QCOMPARE(panel.rowCount(), 1);
+        QCOMPARE(panel.recordHashAt(0), QString::fromStdString(a.recordHash));
+        tag->setCurrentIndex(tag->findData("dark"));
+        QCOMPARE(panel.rowCount(), 2);
+        auto* section = panel.findChild<QComboBox*>("candidateBrowserSection");
+        section->setCurrentIndex(section->findData("verse"));
+        QCOMPARE(panel.rowCount(), 1);
+        QCOMPARE(panel.recordHashAt(0), QString::fromStdString(b.recordHash));
+        QVERIFY(namingDefects(&panel).isEmpty());
+        QCOMPARE(store.read().value()->events(100000).value().size(), before);
+        // the tag is removed: it is no longer offered and the filter falls back to "Any"
+        CandidateFilter keep;
+        keep.tag = "keep";
+        panel.setFilter(keep);
+        QCOMPARE(panel.rowCount(), 1);
+        QVERIFY(clearCandidateAnnotation(song, ids, a.recordHash, me, ws::UtcTime{1700000003000}).ok());
+        QVERIFY(panel.refresh());
+        QVERIFY(tag->findData("keep") < 0);
+        QCOMPARE(tag->currentText(), QString("Any"));
+        QCOMPARE(panel.rowCount(), 2);
     }
 
     // MG-1456 (CAP-0135) gui.candidate_browser.archive_order: the diverse archive is listed in the report's own order

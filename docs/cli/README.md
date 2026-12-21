@@ -2988,7 +2988,7 @@ identical or differs with the differing lines and fields. Provider-backed lines 
 
 `song create --brief FILE [--until brief|plan|review|generate|approve] [--approve] [--provider mock:FILE|replay:FILE]
 [--fallback offline] [--resume] [--abandon-uncertain] [--seed N] [--out FILE.mid] [--plan-out FILE.mgl] [--lane offline]
-[--out-dir DIR] [--attempts N]` runs the
+[--out-dir DIR] [--attempts N] [--plan-prompt N]` runs the
 studio's AI song flow without the window: it saves the brief (an `mg.composer.brief/1` object or an R6-004
 `midigenesis.r6.brief_targets.v1` sidecar) before anything is asked, plans it, reviews the plan with the brief's tempo,
 metre, key and sections, generates (adopts the plan as a guided session and compiles it with `--seed`) and stops at
@@ -3004,7 +3004,11 @@ reviewed plan at the seeds seed..seed+N-1 at generate, scores each with the comp
 reports, keeps the highest score (an exact tie goes to the lowest seed) and saves only that one; `attempts` lists every
 attempt (`kept`, `scored`, or `failed` with its reason), is stored with the flow and is reported again by `song status`
 and `--resume`. Every attempt failing exits with `studio.song.attempts_failed` and saves nothing; N above 1 before
-generate, or outside 1 to 8, exits 2 (`studio.usage.attempts`). With `--provider` the plan request goes
+generate, or outside 1 to 8, exits 2 (`studio.usage.attempts`). `--plan-prompt N` (MG-3793, 1 to 4, default 2) picks the
+prompt version of the plan request: 1 the first plan prompt, 2 the kit rules, 3 the kit rules with the songwriter guide, 4
+the kit rules with every role's range, the engines' minimum lengths and registers and examples that pass the lint. No version
+is shown to make better songs. Without `--provider`, outside 1 to 4, or when the flow already has a plan it exits 2
+(`studio.usage.plan_prompt`). With `--provider` the plan request goes
 through consent (8) and budget (9) and is sent once; a mock or replay reply is the JSON object `{"mgl": "<MGL plan>"}`.
 A provider failure exits 10 with `result.fallback {used: false, reason}`; only `--fallback offline` continues with the
 built-in planner, and the result, a warning and the plan's provenance say so. A second `song create` of the same brief
@@ -3569,6 +3573,7 @@ Studio error codes and their exit codes (`.*` is a family). Workspace codes (`ws
 | studio.critique.reply_not_json | 10 |
 | studio.host.no_local_model | 7 |
 | studio.provider.not_loopback | 7 |
+| studio.provider.unavailable | 7 |
 | studio.provider.unavailable_in_cli | 7 |
 | studio.song.plan | 5 |
 | studio.song.uncertain | 7 |
@@ -3911,6 +3916,7 @@ Studio error codes and their exit codes (`.*` is a family). Workspace codes (`ws
 | studio.output.exists | 7 |
 | studio.output.inside_project | 7 |
 | studio.host.no_persistent_store | 7 |
+| studio.provider.unavailable | 7 |
 | studio.provider.unavailable_in_cli | 7 |
 | studio.consent.* | 8 |
 | studio.budget.* | 9 |

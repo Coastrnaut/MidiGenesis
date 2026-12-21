@@ -87,7 +87,9 @@ Result<std::vector<Prepared>> prepare(const std::vector<GuardReference>& refs) {
             if (isDrumTrack(t) || t.notes.empty()) continue;
             std::vector<Note> notes = t.notes;
             std::sort(notes.begin(), notes.end(), [](const Note& a, const Note& b) {
-                return a.start != b.start ? a.start < b.start : a.pitch < b.pitch;
+                if (a.start != b.start) return a.start < b.start;
+                if (a.pitch != b.pitch) return a.pitch < b.pitch;
+                return a.duration < b.duration;  // the hashed block holds all three, so ties leave no open order
             });
             std::string block;
             for (const auto& n : notes)

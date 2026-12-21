@@ -72,6 +72,9 @@ public:
     // may edit. Adopted selections are not re-published (no feedback loop). nullptr detaches. `sel` must outlive this.
     void setSharedSelection(mg::tl::SharedSelection* sel);
 
+signals:
+    void activeTrackShown(mg::StableId trackId);  // MG-2211: another track became the active one
+
 public slots:
     void confirmScope();  // confirms the CURRENT scope; any later scope change needs a new confirmation
     void toggleTrackIsolation();  // the active track and the tracks of selected notes, or off

@@ -9,6 +9,9 @@
 #include <utility>
 
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/score.h"
+#include "midigenesis/generators/engine_limits.h"
+#include "midigenesis/generators/math.h"
 #include "midigenesis/mgl/examples.h"
 #include "midigenesis/theory/theory.h"
 
@@ -147,6 +150,18 @@ const char* kPlanLessonsV1 =
     "- extended_chords: " MG_LESSON_CHORDS MG_LESSON_SOURCE "\n"
     "- steps_and_skips: " MG_LESSON_STEPS MG_LESSON_SOURCE "\n"
     "- chant_contour: " MG_LESSON_CONTOUR MG_LESSON_SOURCE;
+
+// MG-3793: role ranges and measured engine minimums, sent only by plan prompt version 4
+// (composedPlanSystemPrompt). The lists are filled by planRangesText() from the same sources as the lint and the compile.
+const char* kPlanRangesV1 =
+    "Ranges and engine minimums (facts of this build; a part outside them is refused or rewritten, so plan inside them):\n"
+    "Role ranges: keep each part's REGISTER inside the range of its ROLE (the range the final check uses for the role's "
+    "default instrument; a PROGRAM or INSTRUMENT can change it):\n"
+    "{{ROLE_RANGES}}\n"
+    "Engine minimums: an engine listed here refuses a section shorter than its bars or a REGISTER narrower than its "
+    "semitones (measured on the catalogue fixture; other engines need 1 bar and an octave at most):\n"
+    "{{ENGINE_MINIMUMS}}\n"
+    "These are limits, not musical advice: the song stays original.";
 
 // MG-1974: a long plan in pieces: the outline first (every section names its harmony), then each harmony alone.
 const char* kPlanOutlineV1 =
@@ -429,6 +444,7 @@ std::vector<PromptEntry> buildCatalogue() {
         {"plan.layers", 1, "added to the plan prompt when the person chose a number of layers", "MG-3538", kPlanLayersV1},
         {"plan.lessons", 1, "advisory songs2 register and texture lessons, added only when opted in", "MG-1975", kPlanLessonsV1},
         {"plan.names.user", 1, "added to the plan request: a harmony name is declared before it is used", "MG-3553", kPlanNamesV1},
+        {"plan.ranges", 1, "role ranges and measured engine minimums, sent by plan prompt version 4 only", "MG-3793", kPlanRangesV1},
         {"plan.outline", 1, "long plan: the outline without harmony statements, asked first", "MG-1974", kPlanOutlineV1},
         {"plan.repair", 1, "plan repair turn naming reason codes (historical)", "MG-593", kPlanRepairV1},
         {"plan.repair", 2, "plan repair turn: check, where, found, required, plus the lint report", kLabPlan, kPlanRepairV2},
@@ -655,6 +671,8 @@ std::string composedPlanSystemPrompt(int version) {
     if (version == 3)
         return findPrompt("plan.system", 3)->text + sep + findPrompt("songwriter.guide", 1)->text + sep + mgl::modelReference() + sep +
                findPrompt("mgl.reference.songwriting", 1)->text;
+    if (version == 4)  // MG-3793
+        return findPrompt("plan.system", 2)->text + sep + mgl::modelReferenceLintClean() + sep + planRangesText();
     const int v = version == 1 ? 1 : 2;
     return findPrompt("plan.system", v)->text + sep + mgl::modelReference();
 }
@@ -788,6 +806,51 @@ std::array<JudgeRun, 2> pairwiseJudgeRequests(std::string_view brief, std::strin
                                     maxTokens);
     }
     return runs;
+}
+
+namespace {
+std::string rangePitchName(int midi) {
+    static const char* names[] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
+    if (midi < 0 || midi > 127) return std::to_string(midi);
+    return std::string(names[midi % 12]) + std::to_string(midi / 12 - 1);
+}
+std::string upper(std::string s) {
+    for (auto& ch : s) ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
+    return s;
+}
+}  // namespace
+
+std::string planRoleRangesText() {
+    std::string out;
+    for (TrackRole r : {TrackRole::Bass, TrackRole::Piano, TrackRole::Lead, TrackRole::Pad, TrackRole::Strings, TrackRole::Arpeggio,
+                        TrackRole::Guitar, TrackRole::Winds, TrackRole::Brass, TrackRole::Chords, TrackRole::Other}) {
+        const auto& d = theory::defaultInstrumentFor(r);
+        out += (out.empty() ? "" : "\n") + ("- " + upper(roleName(r)) + ": " + rangePitchName(d.low) + ".." + rangePitchName(d.high) + " (" +
+                                            std::to_string(d.low) + ".." + std::to_string(d.high) + ")");
+    }
+    return out;
+}
+
+const std::vector<PlanEngineMinimum>& planEngineMinimums() {
+    static const std::vector<PlanEngineMinimum> v = [] {
+        std::vector<PlanEngineMinimum> out;
+        for (const auto& l : gen::measureCatalogLimits(gen::GeneratorRegistry::builtin())) {
+            if (l.minBars <= 0 || l.minSpan < 0) continue;  // not measurable on the fixture
+            if (l.minBars <= 1 && l.minSpan <= 12) continue;
+            out.push_back({l.id, l.minBars, l.minSpan});
+        }
+        std::sort(out.begin(), out.end(), [](const PlanEngineMinimum& a, const PlanEngineMinimum& b) { return a.engine < b.engine; });
+        return out;
+    }();
+    return v;
+}
+
+std::string planRangesText() {
+    std::string engines;
+    for (const auto& m : planEngineMinimums())
+        engines += (engines.empty() ? "" : "\n") + ("- " + m.engine + ": " + std::to_string(m.minBars) + (m.minBars == 1 ? " bar, " : " bars, ") +
+                                                    std::to_string(m.minSpan) + " semitones");
+    return renderOrDie("plan.ranges", 1, {{"ROLE_RANGES", planRoleRangesText()}, {"ENGINE_MINIMUMS", engines.empty() ? "- none" : engines}});
 }
 
 const std::vector<PlanLesson>& planLessons() {
