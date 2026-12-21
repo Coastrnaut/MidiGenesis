@@ -129,7 +129,8 @@ soft. The turn also lists the statements that are right and must be kept.
 - **FR-003**: The notes "before" MUST come from the song given with `--base`, else from the plan as it is when it can be played, else be
   reported as not available. The notes "after" come from the corrected plan, compiled with the same seed (`--seed`, default 1) and over the
   same song, so that its locks are respected.
-- **FR-004**: The preview MUST mark a fix as safe only when the problem is gone, no new error appears, the metre is equal everywhere and
+- **FR-004**: The preview MUST mark a fix as safe only when the problem is gone, no new error appears, the metre is not changed (a metre before
+  that is not known is reported and is no reason against the fix) and
   everything locked in the song stays. Every reason against it is listed with a code: `mgl.fix.problem_remains`, `mgl.fix.new_error`,
   `mgl.fix.metre_changed`, `mgl.fix.locked_changed`.
 - **FR-005**: The preview MUST NOT change the plan, the song or any file. `--json` gives the same content as a record with the schema name

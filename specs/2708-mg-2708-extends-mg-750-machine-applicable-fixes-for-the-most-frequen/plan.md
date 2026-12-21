@@ -31,7 +31,7 @@ asked. Four small tests separate the four properties that larger tests prove tog
 
 **Constraints**: the plan, the song and all output without the new options stay byte-identical; offline; core without Qt
 
-**Scale/Scope**: 2 new core files pairs, 1 command, 1 option, 1 planner option, 1 button
+**Scale/Scope**: 2 new core file pairs, 1 command, 1 option, 1 planner option, 1 button
 
 ## Constitution Check
 
