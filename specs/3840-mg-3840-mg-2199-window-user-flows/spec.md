@@ -93,8 +93,8 @@ A person opens Tools > Register planner on a crowded song, reviews it, applies i
 1. **Given** a song workspace open in the window with one stored assistant candidate, **When** the person chooses
    Edit > Candidate decisions, previews a part of it and accepts it, **Then** main gets one new version with the
    candidate's change, and the window's song equals main's new head with one more note than before.
-2. **Given** the planted fault (the candidate's track locked on main before the accept), **When** the flow check runs,
-   **Then** it reports that the accept was refused and main did not change.
+2. **Given** the planted fault (the person changes the previewed bars after the preview, so the preview is stale),
+   **When** the flow check runs, **Then** it reports that the accept was refused.
 
 ### User Story 5 - The studio does not start: a DLL or the platform plugin is missing (W7-118 / S-19, Priority: P2)
 

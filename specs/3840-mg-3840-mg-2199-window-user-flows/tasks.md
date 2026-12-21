@@ -24,7 +24,7 @@
 
 ## Phase 6: US4 Candidate decisions (W7-67)
 
-- [ ] T006 [US4] Add `candidateDecisionsFromWindow`: window on a temporary song workspace, seed through the document, store one assistant candidate (as test_candidate_decisions_panel), `actionCandidateDecisions`, select, Bass bars 3-3, preview safe, accept; main has a new head, the window song equals main, +1 note; plant `locked-track` gives `accept refused`, in tests/gui/test_window_user_flows.cpp
+- [ ] T006 [US4] Add `candidateDecisionsFromWindow`: window on a temporary song workspace, seed through the document, store one assistant candidate (as test_candidate_decisions_panel), `actionCandidateDecisions`, select, Bass bars 3-3, preview safe, accept; main has a new head, the window song equals main, +1 note; plant `stale-preview` gives `accept refused`, in tests/gui/test_window_user_flows.cpp
 
 ## Phase 7: US5 Missing runtime (W7-118, S-19)
 
