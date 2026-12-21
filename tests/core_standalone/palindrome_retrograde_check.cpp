@@ -113,15 +113,15 @@ MG_TEST_MAIN(palindrome_retrograde_check) {
     // Planted: span 0..1920; long (480) then short (240) opening, a centred note, and a pitch-only reversal.
     const Tick t0 = 0, t1 = 1920;
     const std::vector<Note> line = {note(0, 480, 60, 90), note(480, 240, 64, 70)};
-    const auto rg = exactRetrograde(line, t0, t1);
+    const auto rg = ra::exactRetrograde(line, t0, t1);
     const std::vector<Note> want = {note(0, 480, 60, 90), note(480, 240, 64, 70), note(1200, 240, 64, 70), note(1440, 480, 60, 90)};
     check(keys(rg) == keys(want), "planted long-short opening ends short-long");
     check(isExactRetrograde(rg, t0, t1), "planted retrograde passes the definition");
     const std::vector<Note> pitchOnly = {note(0, 480, 60, 90), note(480, 240, 64, 70), note(960, 480, 64, 70), note(1440, 240, 60, 90)};
     check(!isExactRetrograde(pitchOnly, t0, t1), "a pitch-only reversal (durations not mirrored) is refused");
-    const auto centred = exactRetrograde({note(720, 480, 67, 80), note(1500, 100, 50, 60)}, t0, t1);
+    const auto centred = ra::exactRetrograde({note(720, 480, 67, 80), note(1500, 100, 50, 60)}, t0, t1);
     check(keys(centred) == keys(std::vector<Note>{note(720, 480, 67, 80)}), "a note centred on the middle appears once; second-half notes are dropped");
-    check(exactRetrograde({}, t0, t1).empty(), "an empty first half gives an empty result");
+    check(ra::exactRetrograde({}, t0, t1).empty(), "an empty first half gives an empty result");
 
     const StrategyInput base = catalogFixtureInput(info.value());
     for (double bad : {2.0, -1.0}) {
