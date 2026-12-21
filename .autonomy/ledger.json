@@ -198111,9 +198111,121 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3827",
+      "name": "Harmonize tool for AI sessions",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1469"
+      ],
+      "slug": "mg-3827-harmonize-tool",
+      "spec_path": "specs/3827-mg-3827-harmonize-tool",
+      "scope": "A tool melody.harmonize over the existing harmonize command, proposals only",
+      "acceptance": "AC-1: given a melody and an open session, melody.harmonize called with the melody track proposes the same chords and chord track as midigenesis harmonize, and changes nothing until the proposal is accepted. Test mcp.melody_harmonize [fail: planted: the tool writes the track at once; its chords differ from the command's]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T09:05:18+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead follow-up 2026-12-21 (decision 322, reversible), from slot 4's report."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3828",
+      "name": "Harmonize a melody whose key changes",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1469"
+      ],
+      "slug": "mg-3828-harmonize-key-change",
+      "spec_path": "specs/3828-mg-3828-harmonize-key-change",
+      "scope": "The harmonize command on a song with a key change",
+      "acceptance": "AC-1: given a song whose key changes at bar N, midigenesis harmonize takes the chords from bar N on from the vocabulary of the new key; a song without a key change keeps its output. Test core.harmony.harmonize_key_change [fail: planted: the first key is used for the whole song]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T09:05:37+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead follow-up 2026-12-21 (decision 322, reversible), from slot 4's report."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3829",
+      "name": "AI texts say that VOICING changes the notes",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1518"
+      ],
+      "slug": "mg-3829-voicing-prompt-texts",
+      "spec_path": "specs/3829-mg-3829-voicing-prompt-texts",
+      "scope": "New versions of the prompt texts that still say VOICING changes nothing",
+      "acceptance": "AC-1: none of the texts the AI reads before it writes a plan, in their new version, says that VOICING changes nothing, and every registered older version keeps its hash. Test core.prompt_voicing_text [fail: planted: the old sentence is put back in the new version]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T09:05:48+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead follow-up 2026-12-21 (decision 322, reversible), from slot 4's report."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3830",
+      "name": "Drums that follow the parts in the tools and the window",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2073"
+      ],
+      "slug": "mg-3830-drums-follow-parts-routes",
+      "spec_path": "specs/3830-mg-3830-drums-follow-parts-routes",
+      "scope": "The tool and window routes of generate --drums-follow-parts",
+      "acceptance": "AC-1: when a person asks for drums that follow the parts in a tool that makes a song or in the window, drumsFollowParts is set and the notes equal generate --drums-follow-parts for the same request; without it the output is unchanged. Test backlog.cap_0477c.drums_follow_parts_routes [fail: planted: the switch is ignored on one route]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T09:05:59+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead follow-up 2026-12-21 (decision 322, reversible), from slot 4's report."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-21T08:32:08+00:00",
+  "updated_utc": "2026-12-21T09:06:09+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -198341,7 +198453,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2540,
+    "count": 2544,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }

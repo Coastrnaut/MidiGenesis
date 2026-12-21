@@ -10747,3 +10747,19 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3826 — Album slot fields
 
 **Dependency:** MG-2599. **Spec slug:** mg-3826-album-slot-fields. **Scope:** MG-2599 AC-6: per-slot brightness, metre, form template, length, album motif and transform **Acceptance:** AC-1: each album slot can state brightness, metre, form template, length, album motif and transform; each stated field is checked on the song and reported as pass, fail or not measured; an album without these fields is stored and read back byte for byte. Test backlog.mg_3826.ac01_album_slot_fields [fail: planted: a stated field that the song misses is reported as pass].
+
+#### MG-3827 — Harmonize tool for AI sessions
+
+**Dependency:** MG-1469. **Spec slug:** mg-3827-harmonize-tool. **Scope:** A tool melody.harmonize over the existing harmonize command, proposals only. **Acceptance:** AC-1: given a melody and an open session, melody.harmonize called with the melody track proposes the same chords and chord track as midigenesis harmonize, and changes nothing until the proposal is accepted. Test mcp.melody_harmonize [fail: planted: the tool writes the track at once; its chords differ from the command's].
+
+#### MG-3828 — Harmonize a melody whose key changes
+
+**Dependency:** MG-1469. **Spec slug:** mg-3828-harmonize-key-change. **Scope:** The harmonize command on a song with a key change. **Acceptance:** AC-1: given a song whose key changes at bar N, midigenesis harmonize takes the chords from bar N on from the vocabulary of the new key; a song without a key change keeps its output. Test core.harmony.harmonize_key_change [fail: planted: the first key is used for the whole song].
+
+#### MG-3829 — AI texts say that VOICING changes the notes
+
+**Dependency:** MG-1518. **Spec slug:** mg-3829-voicing-prompt-texts. **Scope:** New versions of the prompt texts that still say VOICING changes nothing. **Acceptance:** AC-1: none of the texts the AI reads before it writes a plan, in their new version, says that VOICING changes nothing, and every registered older version keeps its hash. Test core.prompt_voicing_text [fail: planted: the old sentence is put back in the new version].
+
+#### MG-3830 — Drums that follow the parts in the tools and the window
+
+**Dependency:** MG-2073. **Spec slug:** mg-3830-drums-follow-parts-routes. **Scope:** The tool and window routes of generate --drums-follow-parts. **Acceptance:** AC-1: when a person asks for drums that follow the parts in a tool that makes a song or in the window, drumsFollowParts is set and the notes equal generate --drums-follow-parts for the same request; without it the output is unchanged. Test backlog.cap_0477c.drums_follow_parts_routes [fail: planted: the switch is ignored on one route].
