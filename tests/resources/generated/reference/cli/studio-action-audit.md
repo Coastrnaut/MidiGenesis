@@ -10,7 +10,7 @@ Coverage: `studio` (a studio command does it headless), `planned` (the feature t
 |---|---|---|
 | ia | 148 | none 102, studio 46 |
 | legacy | 124 | legacy 99, planned 5, studio 20 |
-| mcp | 101 | mcp 78, planned 3, studio 20 |
+| mcp | 102 | mcp 79, planned 3, studio 20 |
 | experiments | 18 | planned 1, studio 17 |
 
 Violations: 0. Unmapped: 0.
@@ -368,6 +368,7 @@ None.
 | melody.apply_motif | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | melody.constrained | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | melody.counterpoint | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
+| melody.harmonize | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | melody.motif | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | melody.phrase | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | melody.vary | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
