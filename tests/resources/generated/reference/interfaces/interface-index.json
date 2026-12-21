@@ -4814,6 +4814,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.critique.citations/1",
+      "owner": "MG-2705",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/2705-mg-2705-extends-mg-747-critique-check-studio-command-mcp-tool-and-co",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.critique.consistency/1",
       "owner": "MG-749",
       "owner_source": "source-header",
@@ -4841,11 +4850,29 @@
     },
     {
       "kind": "schema",
+      "name": "mg.critique.rates/1",
+      "owner": "MG-2705",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/2705-mg-2705-extends-mg-747-critique-check-studio-command-mcp-tool-and-co",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.critique.round/1",
       "owner": "MG-374",
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/374-mg-374-critique-revision-loop",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.critique.sources/1",
+      "owner": "MG-2705",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/2705-mg-2705-extends-mg-747-critique-check-studio-command-mcp-tool-and-co",
       "support": "supported"
     },
     {
@@ -5426,6 +5453,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.key_phrase/1",
+      "owner": "MG-2696",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/2696-mg-2696-extends-mg-736-single-key-estimate-module-with-shipped-and-n",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.keyring_ledger/1",
       "owner": "MG-871",
       "owner_source": "source-header",
@@ -5657,6 +5693,24 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/917-mg-917-studio-smf-dump-and-diff",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.mgl.counterexamples/1",
+      "owner": "MG-2708",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/2708-mg-2708-extends-mg-750-machine-applicable-fixes-for-the-most-frequen",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.mgl.fix_preview/1",
+      "owner": "MG-2708",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/2708-mg-2708-extends-mg-750-machine-applicable-fixes-for-the-most-frequen",
       "support": "supported"
     },
     {
@@ -7074,6 +7128,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.theory.voice_details/1",
+      "owner": "MG-2700",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/2700-mg-2700-extends-mg-742-located-voice-leading-checkers",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.theory.voice_report/1",
       "owner": "MG-742",
       "owner_source": "source-header",
@@ -7826,6 +7889,15 @@
       "owner_source": "spec",
       "registry": "parity-map",
       "spec_path": "specs/731-mg-731-critique-commands",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
+      "name": "critique rates",
+      "owner": "MG-747",
+      "owner_source": "source-header",
+      "registry": "parity-map",
+      "spec_path": "specs/747-mg-747-critique-check-studio-command-mcp-tool-and-comme",
       "support": "supported"
     },
     {

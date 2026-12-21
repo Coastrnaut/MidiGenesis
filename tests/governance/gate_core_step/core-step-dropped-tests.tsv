@@ -627,6 +627,7 @@ cli.mgl_examples_out	same test, same sources, runs in test-release	yes
 cli.mgl_examples_unwritable	same test, same sources, runs in test-release	yes
 cli.mgl_fill_dry_run	same test, same sources, runs in test-release	yes
 cli.mgl_fill_first_section	same test, same sources, runs in test-release	yes
+cli.mgl_fix_preview	same test, same sources, runs in test-release	yes
 cli.mgl_follow_chords_flag	same test, same sources, runs in test-release	yes
 cli.mgl_format_check_canonical	same test, same sources, runs in test-release	yes
 cli.mgl_format_check_loose	same test, same sources, runs in test-release	yes
@@ -1040,6 +1041,7 @@ mcp.chart_identity	same test, same sources, runs in test-release	yes
 mcp.chart_patch	same test, same sources, runs in test-release	yes
 mcp.chart_write	same test, same sources, runs in test-release	yes
 mcp.chord_snap_candidate_gate	same test, same sources, runs in test-release	yes
+mcp.critique_sources	same test, same sources, runs in test-release	yes
 mcp.end_to_end	same test, same sources, runs in test-release	yes
 mcp.export_musicxml_xsd	same test, same sources, runs in test-release	yes
 mcp.lane_id_fields	same test, same sources, runs in test-release	yes
@@ -1096,6 +1098,11 @@ mgl.compile.no_silent_recorded_only	same test, same sources, runs in test-releas
 mgl.compile.song_level_theme_stream	same test, same sources, runs in test-release	yes
 mgl.decompile.plan_level_roundtrip	same test, same sources, runs in test-release	yes
 mgl.decompile_two_chords	same test, same sources, runs in test-release	yes
+mgl.fix_corpus_unharmed	same test, same sources, runs in test-release	yes
+mgl.fix_formatter_shrink	same test, same sources, runs in test-release	yes
+mgl.fix_old_errors_unchanged	same test, same sources, runs in test-release	yes
+mgl.fix_preview	same test, same sources, runs in test-release	yes
+mgl.fix_safety	same test, same sources, runs in test-release	yes
 mgl.flagged_plan_is_stored	same test, same sources, runs in test-release	yes
 mgl.flagged_without_notes	same test, same sources, runs in test-release	yes
 mgl.genre.kept_and_checked	same test, same sources, runs in test-release	yes
@@ -1106,7 +1113,9 @@ mgl.motif.diatonic_transpose	same test, same sources, runs in test-release	yes
 mgl.motif.out_of_key_named	same test, same sources, runs in test-release	yes
 mgl.pitched_drum_bass_clash	same test, same sources, runs in test-release	yes
 mgl.r6_decompile_overlap_lossless	same test, same sources, runs in test-release	yes
+mgl.repair_counterexamples	same test, same sources, runs in test-release	yes
 mgl.section_overrides	same test, same sources, runs in test-release	yes
+mgl.served_guide_examples_lint_clean	same test, same sources, runs in test-release	yes
 mgl.theme.anacrusis_without_patch	same test, same sources, runs in test-release	yes
 mgl.theme.remeter_3_4	same test, same sources, runs in test-release	yes
 mgl.theme.upbeat_sections	same test, same sources, runs in test-release	yes

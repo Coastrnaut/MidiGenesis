@@ -1017,6 +1017,13 @@ if(TARGET midigenesis_ws)
                 -P "${PROJECT_SOURCE_DIR}/tests/r6/critique/check/r6_critique_check.cmake")
     set_tests_properties(cli.r6_critique_check PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_critique_check: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2705: the sources, citations and rates of the critique check through midigenesis_ws; the exit code is the result.
+    add_test(NAME cli.studio_critique_sources
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DREPO=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/critique_sources"
+                -P "${PROJECT_SOURCE_DIR}/tests/r6/critique/check/critique_sources.cmake")
+    set_tests_properties(cli.studio_critique_sources PROPERTIES TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-748: `studio critique counterfactual` (cmake -P, offline): scored and incomplete outcomes, frozen
     # mapping hash, byte-identical stdout, usage exits 2, changed mapping exit 5, missing mapping file exit 3.
     add_test(NAME cli.r6_critique_counterfactual
@@ -1081,6 +1088,14 @@ if(TARGET midigenesis_ws)
                     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_theory_${_mg757}"
                     -P "${PROJECT_SOURCE_DIR}/tests/r6/theory/cli/theory_${_mg757}_cli.cmake")
         set_tests_properties(${_mg757_name} PROPERTIES PASS_REGULAR_EXPRESSION "${_mg757_pass}" TIMEOUT 900
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-2700: the details view, and one good and one refused call per theory command. MG-2696: the key of bars and sections.
+    foreach(_mg2700 details commands key_phrase)
+        add_test(NAME cli.studio_theory_${_mg2700}
+            COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DSONG=${MG_FIXTURE_DIR}/r6/main/songs/main-01.mgl"
+                    -P "${PROJECT_SOURCE_DIR}/tests/r6/theory/cli/theory_${_mg2700}_cli.cmake")
+        set_tests_properties(cli.studio_theory_${_mg2700} PROPERTIES TIMEOUT 300
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
 endif()
@@ -1260,7 +1275,11 @@ if(TARGET midigenesis_ws AND TARGET midigenesis)
         COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}"
                 "-DFIXITS=${PROJECT_SOURCE_DIR}/tests/r6/mgl/fixits" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_mgl_repair_offline"
                 -P "${_mgl751}/mgl_repair.cmake")
+    add_test(NAME cli.studio_mgl_repair_counterexamples  # MG-2708
+        COMMAND ${CMAKE_COMMAND} "-DMG=$<TARGET_FILE:midigenesis_ws>" "-DPLAN=${MG_FIXTURE_DIR}/mgl/cli/fix_preview.mgl"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mgl_repair_counterexamples" -P "${PROJECT_SOURCE_DIR}/tests/mgl/repair_counterexamples_cli.cmake")
     set_tests_properties(cli.r6_mgl_grammar cli.r6_mgl_diagnostics_explain cli.r6_mgl_fuzz_modes cli.r6_mgl_repair_offline
+                         cli.studio_mgl_repair_counterexamples
         PROPERTIES TIMEOUT 600 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 if(TARGET midigenesis_mcp)
@@ -1587,6 +1606,14 @@ target_link_libraries(r6_critique_check_mcp_check PRIVATE mg_mcp)
 mg_apply_flags(r6_critique_check_mcp_check)
 add_test(NAME mcp.r6_critique_check COMMAND mg_core_tests r6_critique_check_mcp_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(mcp.r6_critique_check PROPERTIES PASS_REGULAR_EXPRESSION "r6_critique_check_mcp_check: OK" TIMEOUT 300)
+# MG-2705: what stands behind a critique check: source facts, cited results, error rates; the exit code is the result.
+mg_test_program(mg_core_tests critique_evidence_check r6/critique/check/critique_evidence_check.cpp)
+target_link_libraries(critique_evidence_check PRIVATE mg_mcp)
+mg_apply_flags(critique_evidence_check)
+add_test(NAME core.critique_evidence COMMAND mg_core_tests critique_evidence_check evidence "${PROJECT_SOURCE_DIR}")
+add_test(NAME core.critique_rates COMMAND mg_core_tests critique_evidence_check rates "${PROJECT_SOURCE_DIR}")
+add_test(NAME mcp.critique_sources COMMAND mg_core_tests critique_evidence_check mcp "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.critique_evidence core.critique_rates mcp.critique_sources PROPERTIES TIMEOUT 300)
 
 # MG-670 (R6-009) mcp.r6_plan_replay: Qt-free check (mg_mcp, mg_core) of the read-only MCP tool plan.replay against the
 # core replay for the plan item 004 songs, with compareTracks and buildMatch units; runs in every preset including core-only.

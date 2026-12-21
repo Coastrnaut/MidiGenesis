@@ -1030,7 +1030,7 @@ class api:
 
     @staticmethod
     def critique_check(client, *words, branch: str = None, critique: str = None, facts: str = None,
-                       facts_song: str = None, **host) -> Result:
+                       facts_song: str = None, sources: bool = None, tool_results: str = None, **host) -> Result:
         return client.call("critique check", *words, **given(locals()))
 
     @staticmethod
@@ -1049,6 +1049,10 @@ class api:
     @staticmethod
     def critique_list(client, *words, critic: str = None, **host) -> Result:
         return client.call("critique list", *words, **given(locals()))
+
+    @staticmethod
+    def critique_rates(client, *words, facts: str = None, labelled: str = None, **host) -> Result:
+        return client.call("critique rates", *words, **given(locals()))
 
     @staticmethod
     def critique_run(client, *words, branch: str = None, critic: str = None, endpoint: str = None, model: str = None,
@@ -1281,7 +1285,8 @@ class api:
         return client.call("mgl grammar", *words, **given(locals()))
 
     @staticmethod
-    def mgl_repair(client, *words, info: str = None, mgl: str = None, provider: str = None, **host) -> Result:
+    def mgl_repair(client, *words, counterexamples: bool = None, info: str = None, mgl: str = None,
+                   provider: str = None, **host) -> Result:
         return client.call("mgl repair", *words, **given(locals()))
 
     @staticmethod
@@ -1553,8 +1558,8 @@ class api:
         return client.call("stats validate", *words, **given(locals()))
 
     @staticmethod
-    def theory_check(client, *words, branch: str = None, humanize: str = None, notes: str = None, rules: str = None,
-                     **host) -> Result:
+    def theory_check(client, *words, branch: str = None, details: bool = None, humanize: str = None, notes: str = None,
+                     rules: str = None, style: str = None, **host) -> Result:
         return client.call("theory check", *words, **given(locals()))
 
     @staticmethod
@@ -1583,8 +1588,9 @@ class api:
         return client.call("theory fixtures write-manifest", *words, **given(locals()))
 
     @staticmethod
-    def theory_key(client, *words, bass_weight: str = None, batch: bool = None, branch: str = None,
-                   estimator: str = None, inputs: str = None, mode: str = None, profile: str = None, **host) -> Result:
+    def theory_key(client, *words, bars: str = None, bass_weight: str = None, batch: bool = None, branch: str = None,
+                   estimator: str = None, inputs: str = None, mode: str = None, profile: str = None,
+                   sections: bool = None, **host) -> Result:
         return client.call("theory key", *words, **given(locals()))
 
     @staticmethod

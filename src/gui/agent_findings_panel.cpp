@@ -114,7 +114,7 @@ void AgentFindingsPanel::showCaveats(int row) {
         caveats_->clear();
         return;
     }
-    QStringList lines;
+    QStringList lines{q(view_.findings[static_cast<std::size_t>(row)].sourceText())};  // MG-2705
     for (const auto& c : view_.findings[static_cast<std::size_t>(row)].caveats) lines << q(c);
     caveats_->setPlainText(lines.join("\n"));
 }

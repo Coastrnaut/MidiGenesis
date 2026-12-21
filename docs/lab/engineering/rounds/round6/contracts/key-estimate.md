@@ -65,6 +65,13 @@ checks (MG-753, E52) read `key`.
 3. The legacy fields keep today's argmax, which can differ from the D7 `key` on ties (augmented triad C, E, G# with
    `kk`: `key` C major, legacy Ab major), and C major, 0 for undefined input.
 
+## Keys of bars and sections (MG-2696)
+
+`analysis::keyOfBars` and `keyOfSections` (`include/midigenesis/analysis/key_phrase.h`; `studio theory key --bars A-B | --sections`) run this module, notes
+only, on the notes that start in the bars. They add the best five keys, the weights of both thirds, the state of the mode and a text; ties name every
+key. What may change an estimate, for every mode, profile and input, is checked by `core.key_invariance`; the values on planted songs by
+`core.key_all_modes`. The accuracy on real songs is not measured (E52, MG-809).
+
 ## Bit-exactness
 
 The legacy fields are bit-identical to the estimator before MG-736 on the Release builds with the project flags

@@ -859,6 +859,8 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             for (const char* k : {"critique", "facts"})  // MG-747: critique check
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("facts-song")) params["facts_song"] = p.get("facts-song");
+            if (p.has("tool-results")) params["tool_results"] = p.get("tool-results");  // MG-2705: critique check, critique rates
+            if (p.has("labelled")) params["labelled"] = p.get("labelled");
             if (row->name == "critique facts" || row->name == "critique s5a") {  // MG-1196: numbers parsed, else the string
                 for (const auto& [opt, key] : {std::pair<const char*, const char*>{"target-seconds", "target_seconds"}, {"timeout-s", "timeout_s"}})
                     if (p.has(opt)) {

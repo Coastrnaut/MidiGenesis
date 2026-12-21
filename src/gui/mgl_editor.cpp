@@ -19,12 +19,15 @@
 #include <algorithm>
 #include <climits>
 #include <sstream>
+#include <tuple>
 
 #include "midigenesis/export/fluidsynth.h"
 #include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/counterexamples.h"
 #include "midigenesis/mgl/fixits.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/transaction.h"
+#include "midigenesis/orchestration/fix_preview.h"
 #ifdef Q_OS_MACOS
 #include "mac_enter_activates.h"  // MAC-RUN-011
 #endif
@@ -152,6 +155,9 @@ MglEditorPanel::MglEditorPanel(StudioDocument* doc, QWidget* parent) : QWidget(p
     fixBtn_ = button(tr("Apply fix"), "mglApplyFix", tr("Apply fix"));  // MG-1397: the MG-750 fix of the selected problem
     fixBtn_->setAccessibleDescription(
         tr("Replaces only the marked text of the selected problem with its offered fix and checks the plan again; Undo restores the text"));
+    previewFixBtn_ = button(tr("Preview fix"), "mglPreviewFix", tr("Preview fix"));  // MG-2708
+    previewFixBtn_->setAccessibleDescription(
+        tr("Shows what the fix of the selected problem would change: the lines, the metre, locked music and the notes. Nothing is changed"));
     auto* seedLabel = new QLabel(tr("Seed"), this);
     bar->addWidget(seedLabel);
     seed_ = new QSpinBox(this);
@@ -233,8 +239,10 @@ MglEditorPanel::MglEditorPanel(StudioDocument* doc, QWidget* parent) : QWidget(p
     connect(list_, &QListWidget::currentRowChanged, this, [this](int) { refreshFixButton(); });  // MG-1397
     connect(text_, &QPlainTextEdit::textChanged, this, &MglEditorPanel::refreshFixButton);
     connect(fixBtn_, &QPushButton::clicked, this, [this] { applyFix(list_->currentRow()); });
+    connect(previewFixBtn_, &QPushButton::clicked, this, [this] { previewFix(list_->currentRow()); });
     applyBtn_->setEnabled(false);
     fixBtn_->setEnabled(false);
+    previewFixBtn_->setEnabled(false);
     refreshPlanState();
 }
 
@@ -329,6 +337,49 @@ void MglEditorPanel::refreshFixButton() {
     const mgl::Fix* f = textFixOf(list_->currentRow());
     fixBtn_->setEnabled(f && planText() == checkedText_);
     fixBtn_->setToolTip(f ? QString::fromStdString(f->rationale) : QString());
+    previewFixBtn_->setEnabled(fixBtn_->isEnabled());
+}
+
+std::pair<int, int> MglEditorPanel::barsAtCaret() const {
+    const std::string plan = planText().toStdString();
+    const auto loaded = mgl::loadPlanSource(plan);
+    if (!loaded.document) return {0, 0};
+    const int line = text_->textCursor().blockNumber() + 1;
+    for (const auto& statement : mgl::planStatements(plan)) {
+        if (line < statement.firstLine || line > statement.lastLine) continue;
+        int first = loaded.document->pickup ? 2 : 1;  // the pickup bar is bar 1
+        for (const auto& section : loaded.document->sections) {
+            if (section.loc.line == statement.firstLine) return {first, first + section.bars - 1};
+            first += section.bars;
+        }
+    }
+    return {0, 0};
+}
+
+bool MglEditorPanel::previewFix(int row) {
+    const mgl::Fix* f = textFixOf(row);
+    if (!f) {
+        setStatus(tr("No fix to preview: choose a problem that offers one."));
+        return false;
+    }
+    if (planText() != checkedText_) {
+        setStatus(tr("Refused: the plan changed since it was checked; check the plan again (mgl.editor.stale_fix)."));
+        return false;
+    }
+    orch::FixPreviewOptions options;
+    if (!doc_->comp().tracks.empty()) options.base = &doc_->comp();
+    options.seed = seed();
+    std::tie(options.firstBar, options.lastBar) = barsAtCaret();
+    auto made = orch::previewFixOf(planText().toStdString(), diags_[static_cast<std::size_t>(row)], *f, options);
+    if (!made.ok()) {
+        setStatus(tr("Refused: %1 (%2).").arg(QString::fromStdString(made.error().message), QString::fromStdString(made.error().code)));
+        return false;
+    }
+    made.value().number = static_cast<std::size_t>(row) + 1;
+    preview_->setPlainText(QString::fromStdString(orch::fixPreviewText(made.value())));
+    setStatus(made.value().safe() ? tr("Preview of the fix: safe to apply. Nothing was changed.")
+                                  : tr("Preview of the fix: not safe (%1). Nothing was changed.").arg(QString::fromStdString(made.value().reasons.front().code)));
+    return true;
 }
 
 bool MglEditorPanel::applyFix(int row) {

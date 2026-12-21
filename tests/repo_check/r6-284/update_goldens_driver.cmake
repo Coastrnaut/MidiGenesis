@@ -24,7 +24,7 @@ file(COPY "${SRC}/tests/cmake/mcp_stdio_test.cmake" DESTINATION "${repo}/tests/c
 set(interop "${repo}/tests/fixtures/mcp/interop")
 file(COPY "${SRC}/tests/r6/goldens/session.in.jsonl" DESTINATION "${interop}")
 file(WRITE "${repo}/include/midigenesis/mgl/examples.h"
-    "// planted\ninline constexpr const char* kModelReferenceSha256 = \"${MODEL_REF_A}\";\n")
+    "// planted\ninline constexpr const char* kModelReferenceLintCleanSha256 = \"${MODEL_REF_A}\";\n")
 file(WRITE "${repo}/include/midigenesis/mgl/schema.h"
     "// planted\ninline constexpr const char* kMglSchemaSha256 = \"${SCHEMA_A}\";\n")
 file(WRITE "${repo}/src/a.cpp" "int a() { return 1; }\n")

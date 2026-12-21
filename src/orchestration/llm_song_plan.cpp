@@ -5,12 +5,15 @@
 
 #include <algorithm>
 #include <cctype>
+#include <charconv>
 #include <chrono>
 #include <map>
 #include <set>
+#include <system_error>
 #include <utility>
 
 #include "midigenesis/core/project.h"
+#include "midigenesis/mgl/counterexamples.h"
 #include "midigenesis/mgl/diagnostic.h"
 #include "midigenesis/mgl/editor.h"
 #include "midigenesis/mgl/examples.h"
@@ -380,6 +383,33 @@ std::string rejectedPlanQuote(const std::string& text) {
 }
 }  // namespace
 
+namespace {
+// MG-2708: the planner's own reasons as counterexamples: refusal reasons are hard, advice is soft.
+std::vector<mgl::PlanCounterexample> planCounterexamplesOf(const PlanRepairPayload& repair) {
+    std::vector<mgl::PlanCounterexample> out;
+    for (const bool hard : {true, false}) {
+        for (const PlanReason& reason : hard ? repair.reasons : repair.advisories) {
+            mgl::PlanCounterexample c;
+            c.type = mgl::counterexampleType(reason.code);
+            c.hard = hard;
+            c.code = reason.code;
+            c.found = reason.message;
+            c.required = reason.hint;
+            // "line:column", or the name of a plan field
+            const char* const end = reason.where.data() + reason.where.size();
+            const auto line = std::from_chars(reason.where.data(), end, c.line);
+            const bool colon = line.ec == std::errc() && line.ptr != end && *line.ptr == ':';
+            if (!colon || std::from_chars(line.ptr + 1, end, c.column).ec != std::errc()) {
+                c.line = c.column = 0;
+                c.statement = reason.where;
+            }
+            out.push_back(std::move(c));
+        }
+    }
+    return out;
+}
+}  // namespace
+
 ai::StructuredRequest llmPlanRepairRequest(const PlanDraft& base, const std::string& model, int maxTokens, const PlanRepairPayload& repair,
                                      const PlanPromptOptions& options) {
     const std::vector<PlanReason>& repairReasons = repair.reasons;
@@ -414,6 +444,8 @@ ai::StructuredRequest llmPlanRepairRequest(const PlanDraft& base, const std::str
                                        {"CONFLICT_SET", planConflictSetText(repairReasons, repair.advisories)},
                                        {"REJECTED_PLAN", rejectedPlanQuote(repair.rejectedMgl)},
                                        {"LINT_REPORT", lint}});
+            if (options.counterexamples)
+                user += "\n\n" + mgl::counterexamplesText(mgl::counterexampleSet(repair.rejectedMgl, planCounterexamplesOf(repair)));
         }
     }
     r.turns.push_back(ai::ChatTurn{"user", std::move(user), {}, {}});

@@ -315,8 +315,17 @@ check a critique's statements against measured facts (--facts FILE or the song):
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `basis`, `counts`, `facts`, `facts_source`, `marked`, `matches`, `outcome`, `schema`, `statements`
+- Answer fields: `basis`, `citations`, `counts`, `facts`, `facts_source`, `marked`, `matches`, `outcome`, `schema`, `sources`, `statements`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation
+
+### studio critique rates
+
+how often the critique check is wrong on labelled statements (--labelled FILE, --facts FILE): false accept, false reject and abstain, each as count, total, rate and statement ids; offline
+
+- Side effect: read
+- Needs: base revision none
+- Answer fields: `abstain`, `basis`, `false_accept`, `false_reject`, `labels`, `schema`, `statements`
+- Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse
 
 ### studio critique counterfactual
 
@@ -864,7 +873,7 @@ theory checker reports for the song (--rules all|<id>,...; voice, metric, cadenc
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `families`, `family_outcomes`, `input`, `note_list_sha256`, `notes_sha256`, `outcome`, `realisation`, `rule_outcomes`, `rules`, `schema`
+- Answer fields: `details`, `families`, `family_outcomes`, `input`, `note_list_sha256`, `notes_sha256`, `outcome`, `realisation`, `rule_outcomes`, `rules`, `schema`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio theory key
@@ -873,7 +882,7 @@ key estimate with a chosen mode, profile and bass weight (MG-736 key module)
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `counts`, `estimator`, `key`, `options`, `outcome`, `rows`, `schema`
+- Answer fields: `counts`, `estimator`, `key`, `options`, `outcome`, `phrase`, `rows`, `schema`, `sections`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio theory export-notes
@@ -1188,7 +1197,7 @@ one offline repair turn on --mgl FILE at --info code|locator|hint|fix through th
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `cost_usd`, `errors_after`, `errors_before`, `info`, `outcome`, `provider_class`, `sent`
+- Answer fields: `changed_kept`, `cost_usd`, `counterexamples`, `errors_after`, `errors_before`, `info`, `outcome`, `provider_class`, `sent`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 7 refused
 
 ### studio album arc

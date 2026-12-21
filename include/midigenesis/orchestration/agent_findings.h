@@ -85,6 +85,7 @@ struct AgentFinding {
     NavigationTarget target;
     ws::UtcTime at;
     std::string where() const;  // "Bass, bars 6-6 (verse)"
+    std::string sourceText() const;  // MG-2705: "Source: METRIC measured V, typical T, bars A-B (SECTION)."
     std::string text() const;   // one readable line with severity word, role, where, explanation, source
 };
 

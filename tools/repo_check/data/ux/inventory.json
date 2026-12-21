@@ -1457,6 +1457,7 @@
         "control:dockMgl/mglComplete",
         "control:dockMgl/mglSaveDraft",
         "control:dockMgl/mglApplyFix",
+        "control:dockMgl/mglPreviewFix",
         "control:dockMgl/mglSeed",
         "control:dockMgl/mglPreview",
         "control:dockMgl/mglDiagnostics",
@@ -3885,6 +3886,21 @@
       "tool_tip": "",
       "accessible_name": "Apply fix",
       "spoken_name": "Apply fix",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": false,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:dockMgl/mglPreviewFix",
+      "owner": "dock:dockMgl",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Preview fix",
+      "tool_tip": "",
+      "accessible_name": "Preview fix",
+      "spoken_name": "Preview fix",
       "has_object_name": true,
       "has_accessible_name": true,
       "enabled": false,
@@ -7127,7 +7143,7 @@
     "menus": 10,
     "actions": 89,
     "docks": 16,
-    "controls": 255,
+    "controls": 256,
     "dialogs": 68
   }
 }
