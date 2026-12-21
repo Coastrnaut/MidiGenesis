@@ -14,11 +14,11 @@ add_test(NAME research.r6_e63 COMMAND mg_core_tests r6_e63 --mg-evidence "$<TARG
          --repo "${PROJECT_SOURCE_DIR}" --work "${CMAKE_CURRENT_BINARY_DIR}/r6_e63")
 set_tests_properties(research.r6_e63 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e63: OK" TIMEOUT 900
                      FAIL_REGULAR_EXPRESSION "FAIL [A-Za-z0-9_.-]+:")
-# The bounded dry run of the real E63 entry on a synthetic stand-in holdout (briefs brief-01 and brief-02) unsealed in
-# the MG-776 layout (two prompts per set, one seed, no E57 check) through the repository's runner with the slot binaries
-# (T4: run_experiment.py and freeze.py as subprocesses; git for the planted stand-in repository). It needs the studio CLI,
-# so the Qt-free core build, which has no midigenesis_ws, does not register it (the old test printed a skip line there).
-# Never the real holdout.
+# The refusal of the sealed entry E63 (MG-2084 amendment 001; research ruling, 2026-12-21): the repository's runner, on a
+# planted root with a synthetic stand-in holdout unsealed in the MG-776 layout, answers exit 7, evidence.refused.sealed, and
+# writes nothing (run_experiment.py and freeze.py as subprocesses; git for the planted stand-in repository). No test runs
+# E43 or E63 end to end; see the header of test_e63_dry_run.cpp for what must come back before any registered run. It needs
+# the studio CLI, so the Qt-free core build, which has no midigenesis_ws, does not register it. Never the real holdout.
 mg_r7_converted_test(
     NAME research.r6_e63_dry_run
     PROGRAM r6_e63_dry_run RUNNER mg_core_tests
