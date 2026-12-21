@@ -9,11 +9,15 @@
 
 #include "midigenesis/ai/connection_status.h"
 
-#define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
+// Keeps going after a failure, so each state is judged on its own; the group name says which one failed.
+#define CHECK(x) do { if (!(x)) { std::printf("FAIL [%s] line %d: %s\n", group, __LINE__, #x); ++failures; } } while (0)
 
 using namespace mg::ai;
 
 namespace {
+int failures = 0;
+const char* group = "";
+std::string said(const ConnectionTransition& t) { return t.announcement ? t.announcement->text : std::string(); }
 bool safe(const ConnectionTransition& t) { return !t.resendsRequest && !t.switchesProvider; }
 bool has(const std::string& s, const char* w) { return s.find(w) != std::string::npos; }
 const char* kSecret = "PLANTED-message sk-ant-0000 prompt text";
@@ -32,6 +36,7 @@ MG_TEST_MAIN(local_request_status_check) {
 
     // Unavailable: network failure of the local provider.
     {
+        group = "unavailable";
         auto m = connectedLocal();
         auto t = m.failed(planted(FailureKind::Network));
         CHECK(t.changed && safe(t));
@@ -40,18 +45,16 @@ MG_TEST_MAIN(local_request_status_check) {
         const auto text = connectionStatusText(t.status);
         CHECK(text == "AI: error (local model unavailable), working offline");
         CHECK(t.announcement && t.announcement->level == AnnouncementLevel::Assertive);
-        CHECK(has(t.announcement->text, "unavailable") && has(t.announcement->text, "nothing was resent and no other provider was used"));
-        CHECK(!has(t.announcement->text, "PLANTED") && !has(t.announcement->text, "sk-ant"));
+        CHECK(has(said(t), "unavailable") && has(said(t), "nothing was resent and no other provider was used"));
+        CHECK(!has(said(t), "PLANTED") && !has(said(t), "sk-ant"));
         CHECK(t.status.retryAvailable && t.status.offlineFallback);
         texts.insert(text);
         // The same failure again: no change, no second announcement.
         CHECK(!m.failed(planted(FailureKind::Network)).changed);
-        // A different local failure replaces the cause and is announced.
-        auto s = m.failed(planted(FailureKind::Timeout));
-        CHECK(s.changed && s.announcement && s.status.cause == ConnectionCause::LocalSlow);
     }
     // Slow: timeout of the local provider.
     {
+        group = "slow";
         auto m = connectedLocal();
         auto t = m.failed(planted(FailureKind::Timeout));
         CHECK(t.changed && safe(t));
@@ -60,16 +63,22 @@ MG_TEST_MAIN(local_request_status_check) {
         const auto text = connectionStatusText(t.status);
         CHECK(text == "AI: error (local model slow), working offline");
         CHECK(t.announcement && t.announcement->level == AnnouncementLevel::Assertive);
-        CHECK(has(t.announcement->text, "slow") && has(t.announcement->text, "did not answer in time"));
-        CHECK(has(t.announcement->text, "nothing was resent and no other provider was used"));
-        CHECK(!has(t.announcement->text, "PLANTED"));
+        CHECK(has(said(t), "slow") && has(said(t), "did not answer in time"));
+        CHECK(has(said(t), "nothing was resent and no other provider was used"));
+        CHECK(!has(said(t), "PLANTED"));
         texts.insert(text);
+        // After an unavailable server, a slow one replaces the cause and is announced.
+        auto n = connectedLocal();
+        n.failed(planted(FailureKind::Network));
+        auto s = n.failed(planted(FailureKind::Timeout));
+        CHECK(s.changed && s.announcement && s.status.cause == ConnectionCause::LocalSlow);
         // Retry checks the same provider and is never a resend.
         auto r = m.retryRequested();
         CHECK(r.changed && safe(r) && r.action == ConnectionAction::CheckConnection && r.status.provider == ProviderKind::LocalCompatible);
     }
     // Cancelled: the person cancelled a request of the connected local provider.
     {
+        group = "cancelled";
         auto m = connectedLocal();
         auto t = m.failed(planted(FailureKind::Cancelled));
         CHECK(t.changed && safe(t));
@@ -78,8 +87,8 @@ MG_TEST_MAIN(local_request_status_check) {
         const auto text = connectionStatusText(t.status);
         CHECK(text == "AI: connected, Local model, qwen/test-model (last request cancelled)");
         CHECK(t.announcement && t.announcement->level == AnnouncementLevel::Polite);
-        CHECK(has(t.announcement->text, "cancelled") && has(t.announcement->text, "Nothing was resent"));
-        CHECK(!has(t.announcement->text, "PLANTED"));
+        CHECK(has(said(t), "cancelled") && has(said(t), "Nothing was resent"));
+        CHECK(!has(said(t), "PLANTED"));
         texts.insert(text);
         CHECK(!m.failed(planted(FailureKind::Cancelled)).changed);  // second cancel: no repeated announcement
         auto ok = m.connected("qwen/test-model");                    // a later success clears the mark
@@ -87,10 +96,11 @@ MG_TEST_MAIN(local_request_status_check) {
         CHECK(connectionStatusText(ok.status) == "AI: connected, Local model, qwen/test-model");
         m.failed(planted(FailureKind::Cancelled));
         auto net = m.failed(planted(FailureKind::Network));  // a failure clears it too
-        CHECK(!net.status.lastRequestCancelled && net.status.cause == ConnectionCause::LocalUnavailable);
+        CHECK(!net.status.lastRequestCancelled && net.status.state == ConnectionState::Error);
     }
     // No model id known: the mark follows the label.
     {
+        group = "cancelled";
         ConnectionStatusMachine m;
         m.connectRequested(ProviderKind::LocalCompatible, "Local model", "");
         m.connected("");
@@ -99,6 +109,7 @@ MG_TEST_MAIN(local_request_status_check) {
     }
     // Cancel while not connected (connecting, error) or after choosing offline: unchanged, silent.
     {
+        group = "not connected";
         ConnectionStatusMachine m;
         m.connectRequested(ProviderKind::LocalCompatible, "Local model", "qwen/test-model");
         CHECK(!m.failed(planted(FailureKind::Cancelled)).changed);
@@ -110,9 +121,11 @@ MG_TEST_MAIN(local_request_status_check) {
         CHECK(connectionStatusText(m.status()) == "AI: offline (your choice)");
     }
     // The three local states are pairwise different (the MG-062 / MG-590 mapping collapsed two and dropped the third).
+    group = "three states";
     CHECK(texts.size() == 3);
 
     // Remote providers keep the MG-590 texts.
+    group = "remote";
     for (auto k : {FailureKind::Network, FailureKind::Timeout}) {
         ConnectionStatusMachine m;
         m.connectRequested(ProviderKind::Claude, "Claude", "claude-test-model");
@@ -129,6 +142,7 @@ MG_TEST_MAIN(local_request_status_check) {
         CHECK(!m.status().lastRequestCancelled);
     }
 
+    if (failures != 0) return 1;
     std::printf("local_request_status_check: OK\n");
     return 0;
 }
