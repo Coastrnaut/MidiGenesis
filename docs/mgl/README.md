@@ -290,6 +290,20 @@ tuning: each part gets its own channels, and before each note its channel is ben
 
 A plan without `TUNING` exports the same bytes as before.
 
+### Anchor notes (MG-3812)
+
+`IN CHORUS { ANCHOR G4 AT BAR 1 LENGTH 1/4; ANCHOR D5 AT BAR 3 BEAT 5/2 LENGTH 1/8 VELOCITY 110 }` in a track fixes notes of that
+section. A melody is made around them: every anchor keeps its time, length and pitch, and the other notes follow the key and the
+chords, stay in the range of the track (`REGISTER`, or that of its instrument) and take steps of at most 7 semitones, or `MAX_LEAP`.
+
+- Bar 1 is the first bar of the section. A block holds 1 to 64 anchors. The velocity is 96 unless it is written.
+- In that section the melody replaces the `ENGINE` or `THEME` of the track. `DENSITY`, `VARIATION`, `TENSION` and `CADENCE` do not
+  change it; `ENERGY`, `VELOCITY`, bar levels and `ENDING FADE` change only its loudness.
+- An anchor outside the section or the range is refused at its line (`mgl.sem.range`), as is one that overlaps another or shares its
+  block with `ENGINE`, `THEME`, `PARAM`, `DENSITY`, `VARIATION` or `MUTE` (`mgl.sem.contradiction`). Anchors too far apart for the
+  leap limit are refused when the plan is compiled (`mgl.compile.engine_failed`).
+- `ANCHOR` is not a reserved word. A plan without anchors keeps its notes.
+
 ### More than 15 melodic tracks (MG-3546)
 
 A MIDI file has 16 channels, and channel 10 is for drums. A plan with more than 15 melodic tracks is therefore refused
