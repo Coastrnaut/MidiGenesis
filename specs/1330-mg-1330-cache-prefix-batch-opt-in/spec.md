@@ -25,6 +25,18 @@ day. That review found that the spec left out what AC-1 asks for: nothing turned
 offered. This version was then written through the skills, one step at a time. The request mark (FR-002 to FR-004) and the
 batch decision (FR-007, FR-008) already existed in code at that point; the rest did not.
 
+## Clarifications
+
+### Session 2026-12-20
+
+Answered with documented defaults, without asking (autonomous run).
+
+- Q: Does the cost check of a batch count on the provider's batch discount? → A: No. It uses the full prices, so a wrong discount can never pass a limit (FR-007).
+- Q: What does a batch cost in the books when its submission has an unknown outcome? → A: The worst case of every request, because the provider may have accepted it (FR-015).
+- Q: When is an offer accepted? → A: Only by an explicit yes of the person to that offer. The opt-in setting alone never accepts one (FR-010).
+- Q: Does the uncached-equivalent allowance also stop normal requests? → A: No. Normal requests keep the cost limit as it is; the allowance binds the batch route, and the window shows the counter for both (FR-019).
+- Q: Can an accepted offer be used a second time? → A: No. One accepted offer gives at most one submission, also after a refusal by the provider; a new try needs a new offer (FR-012).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The person can turn prompt caching on (Priority: P1)
@@ -107,7 +119,8 @@ allowance.
 4. **Given** a session cost limit, **When** the window is read, **Then** it shows the counter and the allowance (the same
    limit) together.
 5. **Given** an allowance of which the counter has used so much that a batch no longer fits, **When** an offer is asked
-   for, **Then** it is refused `batch.over_uncached_allowance`, even when the discounted cost would fit.
+   for, **Then** it is refused `batch.over_uncached_allowance`, even when cache reads kept the cost
+   itself low enough to fit.
 6. **Given** an offer that fits, **When** it is made, **Then** it states the amount it adds to the counter.
 
 ---
@@ -150,24 +163,24 @@ the short and the long cache lifetime. A usage file where a request lost them is
   and MUST be unknown when the cache-write or cache-read price is missing.
 - **FR-006**: The batch opt-in MUST be a separate setting, off by default. Turning caching on never turns it on.
 - **FR-007**: A batch offer MUST be made only with opt-in, recorded consent and a passed check of every limit for all its
-  requests together; each missing condition refuses with its own code.
+  requests together, at full prices without a batch discount; each missing condition refuses with its own code.
 - **FR-008**: A cost limit that cannot be checked MUST refuse, never pass.
 - **FR-009**: An offer MUST state the number of requests, the worst-case cost, the uncached-equivalent amount it adds, the
   allowance left, and that results may take up to 24 hours.
-- **FR-010**: Only the accepted offer MUST be sendable, with exactly its requests; the conditions of FR-007 are checked
+- **FR-010**: Only an offer the person explicitly accepted MUST be sendable, with exactly its requests; the conditions of FR-007 are checked
   again immediately before the submission.
 - **FR-011**: The batch record MUST be saved before the submission; if saving fails nothing is sent.
-- **FR-012**: A batch MUST be submitted at most once. An unknown outcome is reported and never resent.
+- **FR-012**: An accepted offer MUST lead to at most one submission. An unknown outcome is reported and never resent.
 - **FR-013**: Every request of a batch MUST pass the same personal-data filter as a normal request before submission.
 - **FR-014**: Results MUST be matched by name; unknown or repeated names refuse the whole result set.
-- **FR-015**: Each request of a batch MUST be booked: reported usage as reported, no reported usage at the worst case.
+- **FR-015**: Each request of a batch MUST be booked: reported usage as reported, no reported usage, or an unknown submission outcome, at the worst case. A batch the provider refused is booked at 0.
 - **FR-016**: No refusal in this feature chooses another route or provider.
 - **FR-017**: The provider window MUST show the uncached-equivalent counter of the session and the number of requests it
   could not count.
 - **FR-018**: The uncached-equivalent cost of a request is all its input tokens (new, cache-write and cache-read) at the
   input price plus its output tokens at the output price.
 - **FR-019**: The session cost limit is also the uncached-equivalent allowance: the batch route MUST add each batch to the
-  counter and MUST refuse one that passes the allowance.
+  counter and MUST refuse one that passes the allowance. Normal requests add to the counter and are not refused by it.
 - **FR-020**: Study usage rows MUST carry the cache-write tokens of each request with reported usage, and a check MUST name
   every row or header without them.
 
