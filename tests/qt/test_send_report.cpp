@@ -65,6 +65,13 @@ ai::StructuredRequest request(const std::string& text, const std::string& model 
     return r;
 }
 
+std::string words(std::size_t length) {
+    std::string s;
+    while (s.size() < length) s += "la la ";
+    s.resize(length);
+    return s;
+}
+
 // A scripted answer inside the program: no network request is started.
 void answerInside(ProviderFactory& f) {
     f.setAdapterBuilder([](const AdapterSpec& spec) -> std::unique_ptr<ai::ModelProvider> {
@@ -91,7 +98,7 @@ class TestSendReport : public QObject {
 private slots:
     // US2 scenarios 1 and 2. One request is estimated at 432 input units and the stand-in reports 300 for each.
     void inputLimitHoldsBeforeEachRequest() {
-        const std::string text(800, 'x');
+        const std::string text = words(800);
         for (Kind kind : {Kind::Claude, Kind::Local}) {
             MockHttpServer server;
             server.body = kind == Kind::Claude ? kClaudeAnswer : kLocalAnswer;
@@ -134,7 +141,7 @@ private slots:
         o.privacy = policy;
         auto chain = f.build(std::move(o));
         QVERIFY(chain.ok());
-        const std::string longText(500, 'x');
+        const std::string longText = words(500);
         QVERIFY(chain.value()->send(request("short", "a")).ok);
         QVERIFY(chain.value()->send(request(longText, "a")).ok);
         QVERIFY(chain.value()->send(request("short", "a")).ok);

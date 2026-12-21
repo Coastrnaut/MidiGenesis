@@ -223,6 +223,14 @@ void ProviderStudio::build() {
     costForm->addRow(cost_);
     root->addWidget(costBox);
 
+    auto* sentBox = new QGroupBox(tr("Requests since the program started"), this);  // MG-3799
+    auto* sentForm = new QFormLayout(sentBox);
+    sendReport_ = named(new QLabel(sentBox), "studioSendReport", tr("What was replaced, cut and sent, for each route"));
+    sendReport_->setWordWrap(true);
+    sendReport_->setTextFormat(Qt::PlainText);
+    sentForm->addRow(sendReport_);
+    root->addWidget(sentBox);
+
     auto* batchBox = new QGroupBox(tr("Batch route"), this);  // MG-1330
     auto* batchForm = new QFormLayout(batchBox);
     batchOptIn_ = named(new QCheckBox(tr("Offer the batch route for Claude work with several independent requests"), batchBox), "studioBatchOptIn",
@@ -422,6 +430,11 @@ QString ProviderStudio::batchOfferText() const {
     return QString::fromStdString(sender.offer({item}).text()) + QLatin1Char(' ') + unavailable;
 }
 
+void ProviderStudio::showEvent(QShowEvent* e) {
+    sendReport_->setText(QString::fromStdString(factory_->sendReport().text()));
+    QWidget::showEvent(e);
+}
+
 void ProviderStudio::refresh() {
     const Mode m = mode();
     {
@@ -484,6 +497,7 @@ void ProviderStudio::refresh() {
         allowUnpriced_->setChecked(prefs_.allowUnpricedBillable);
     }
     cost_->setText(costText());
+    sendReport_->setText(QString::fromStdString(factory_->sendReport().text()));
     batchNote_->setText(tr("Batch sending is not available in this version yet; nothing is sent."));
     if (!transcriptError_.isEmpty()) transcriptNote_->setText(transcriptError_);
     else transcriptNote_->setText(prefs_.transcriptRetentionDays == 0

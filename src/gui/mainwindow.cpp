@@ -2557,6 +2557,10 @@ void MainWindow::newSongCommand() {
 }
 
 void MainWindow::closeEvent(QCloseEvent* e) {
+    // MG-3797: closing the studio while the guided tour is open counts as skipping it, so the next start does not repeat it.
+    const auto endOpenTour = [this] {
+        if (GuidedTourDialog* tour = shell_ ? shell_->guidedTour() : nullptr; tour && tour->isVisible()) tour->close();
+    };
     if (shell_) (void)shell_->saveViewSession();  // MG-404: the song's view, before the workspace closes
     if (doc_->attached()) {  // MG-345: stop dispatch, store edits, interrupt running tasks, record the close
         const auto stopDispatch = [this] {
@@ -2595,6 +2599,7 @@ void MainWindow::closeEvent(QCloseEvent* e) {
             }
             st = doc_->shutdown(stopDispatch, &summary);
         }
+        endOpenTour();
         saveLayout();
         e->accept();
         return;
@@ -2609,6 +2614,7 @@ void MainWindow::closeEvent(QCloseEvent* e) {
         }
     }
     doc_->clearJournal();  // clean shutdown; MG-345: only the journal this window wrote
+    endOpenTour();
     saveLayout();
     e->accept();
 }
