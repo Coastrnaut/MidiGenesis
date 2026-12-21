@@ -13,7 +13,7 @@ version. A test builds 260 planted synthetic pairs, screens them and compares th
 **Language**: C++20 in mg_core. **Dependencies**: none new.
 **Files**: `include/midigenesis/analysis/originality_error_rates.h`, `src/analysis/originality_error_rates.cpp` (counts and
 JSON), `src/analysis/originality_screen.cpp` (sources, block), `src/cli/studio/studio_screen.cpp` (list fields, output
-schema, text), `src/mcp/tools/inspection_tools.cpp` (optional fields).
+schema, text). The tool `score.screen` passes the new report on; its input is unchanged.
 **Tests**: `tests/core_standalone/originality_error_rates_check.cpp` (pairs and three cases).
 **Performance**: a screen gets no slower; the measurement test stays under two minutes.
 **Scale**: 260 pairs, three modes.

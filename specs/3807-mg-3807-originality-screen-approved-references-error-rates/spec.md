@@ -96,7 +96,7 @@ version ran and how often it erred when measured.
   so before anything is compared, name the reference and give no partial result.
 - **FR-002**: The report MUST give for every reference its name, its version, how it was approved and who approved it. A
   person who approved MUST be shown as "not named" when the list does not say.
-- **FR-003**: A reference list MUST be able to state the version and the approver of each reference; both are optional.
+- **FR-003**: The reference list of the command MUST be able to state the version and the approver of each reference; both are optional.
   Without a stated version the report MUST use one made from the notes of the reference, and say so.
 - **FR-004**: The report MUST give the false hits with the number of pairs without a copy, and the misses with the number
   of pairs with a copy, never as one sum.

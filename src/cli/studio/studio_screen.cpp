@@ -42,6 +42,7 @@ struct Loaded {
 };
 
 // One list of manifest entries {label, provenance, file} (sources, or the MG-1242 background), files relative to `base`.
+// MG-3807: a source may also state its version and who approved it.
 Result<std::vector<analysis::ScreenSource>> loadEntries(const Json& list, const std::filesystem::path& base, const std::string& kind) {
     namespace fs = std::filesystem;
     using R = Result<std::vector<analysis::ScreenSource>>;
@@ -49,9 +50,15 @@ Result<std::vector<analysis::ScreenSource>> loadEntries(const Json& list, const 
     for (const auto& e : list.asArray()) {
         if (!e.isObject() || !e["label"].isString() || !e["provenance"].isString() || !e["file"].isString())
             return R::fail("studio.parse.references", "every " + kind + " needs string fields label, provenance and file");
-        for (const auto& [k, v] : e.asObject())
-            if (k != "label" && k != "provenance" && k != "file") return R::fail("studio.parse.references", "unknown " + kind + " field '" + k + "'");
         analysis::ScreenSource s;
+        for (const auto& [k, v] : e.asObject()) {
+            if (k == "label" || k == "provenance" || k == "file") continue;
+            if (kind != "source" || (k != "version" && k != "approved_by"))
+                return R::fail("studio.parse.references", "unknown " + kind + " field '" + k + "'");
+            if (!v.isString() || v.asString().empty())
+                return R::fail("studio.parse.references", "the source field '" + k + "' must be a text that is not empty");
+            (k == "version" ? s.version : s.approvedBy) = v.asString();
+        }
         s.label = e["label"].asString();
         s.provenance = e["provenance"].asString();
         fs::path file = pathFromUtf8(e["file"].asString());
@@ -169,12 +176,13 @@ CatalogInfo screenCatalog() {
         "kind": {"type": "string", "enum": ["near_literal_screen"]},
         "statement": {"type": "string"},
         "disclaimer": {"type": "string"},
+        "error_rates": {"type": "object", "description": "how often this mode erred on planted synthetic pairs, not on real music: detector {name, version, outcome_rules}, mode, basis, threshold, threshold_matches, false_hits {count, of, meaning}, misses {count, of, meaning}, adjudication"},
         "detector": {"type": "object", "description": "name, version, n, unit, symbols, transposition, transposition_rule"},
         "threshold": {"type": "object", "description": "value, status (uncalibrated | caller_set), rule, note"},
         "outcome": {"type": "string", "enum": ["hit", "clear"]},
         "max_overlap": {"type": "number"},
         "song_lines": {"type": "array", "items": {"type": "object"}},
-        "sources": {"type": "array", "items": {"type": "object", "description": "label, provenance, file, sha256, lines"}},
+        "sources": {"type": "array", "items": {"type": "object", "description": "label, provenance, version, version_source (stated or content), approval (own_work or approved), approved_by, file, sha256, lines"}},
         "matches": {"type": "array", "items": {"type": "object", "description": "source, provenance, reference_track, track, overlap, hit, weighted_overlap (with a background)"}},
         "inputs": {"type": "object", "description": "references: {file, sha256}"}}})js");
     c.outcomes = {"hit", "clear"};

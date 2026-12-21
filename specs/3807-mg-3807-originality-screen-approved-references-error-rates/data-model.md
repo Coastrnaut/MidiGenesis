@@ -8,7 +8,7 @@
     `not needed: own work`
 - **Entry of a reference list**: optional `version` and `approved_by`, with the same limits.
 - **`error_rates`**:
-  - `detector` {`name`, `version`}, `mode`
+  - `detector` {`name`, `version`, `outcome_rules`: the versions of the rules that decide the outcome of the mode}, `mode`
   - `basis`: planted synthetic pairs; not rates for real music
   - `threshold`: the threshold of the measurement (0.35); `threshold_matches`: whether this run used it
   - `false_hits` {`count`, `of`}: pairs without a copy that were a hit

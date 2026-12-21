@@ -16,7 +16,7 @@
 
 - [ ] T003 [US1] Write case `provenance` in tests/core_standalone/originality_error_rates_check.cpp: an unapproved reference among approved ones is refused with its name in every mode; approved ones carry `version`, `version_source`, `approval` and `approved_by`; two texts of one name have different content versions
 - [ ] T004 [US1] Add `version` and `approvedBy` to `ScreenSource` in include/midigenesis/analysis/originality_screen.h and write the record in src/analysis/originality_screen.cpp ("1 to 128 characters, one line"; else `screen.reference_record`)
-- [ ] T005 [US1] Accept optional `version` and `approved_by` in the list of src/cli/studio/studio_screen.cpp and in the tool input of src/mcp/tools/inspection_tools.cpp
+- [ ] T005 [US1] Accept optional `version` and `approved_by` in the list of src/cli/studio/studio_screen.cpp; the input of the tool `score.screen` stays unchanged (contract)
 
 ## Phase 4: User Story 2 - false hits and misses apart (P1)
 
@@ -30,7 +30,7 @@
 **Independent test**: `backlog.r8_360.ac06_error_rates_with_detector_version`
 
 - [ ] T008 [US3] Write case `outputs`: the exported file (tests/core_standalone/originality_error_rates_check.cpp), and the command and the tool (tests/cli/studio/screen/r6_studio_screen.cmake, tests/core_standalone/r6_mcp_screen_check.cpp) carry the detector version and the rates; a caller's threshold gives `threshold_matches` false
-- [ ] T009 [US3] Add `error_rates` to every report in src/analysis/originality_screen.cpp and to the output schema and the text of src/cli/studio/studio_screen.cpp and src/mcp/tools/inspection_tools.cpp
+- [ ] T009 [US3] Add `error_rates` to every report in src/analysis/originality_screen.cpp and to the output schema of src/cli/studio/studio_screen.cpp
 
 ## Phase 6: Polish
 
