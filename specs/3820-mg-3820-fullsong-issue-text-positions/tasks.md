@@ -56,3 +56,7 @@ T005, T006 and T008 share one file, so nothing here runs in parallel.
 ## Implementation Strategy
 
 User Story 1 is the smallest useful step, but all three stories land together: text without its hash must not be sent.
+
+## Phase 7: Convergence
+
+- [ ] T013 Test that a run whose checkpoint names another issue text is refused with nothing written, in `textHash` of tests/qt/fs/fsd_same_call.cpp, per FR-008 (partial)
