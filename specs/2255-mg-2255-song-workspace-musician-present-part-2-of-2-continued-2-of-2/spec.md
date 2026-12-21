@@ -67,12 +67,12 @@ newest first, and restoring the oldest adds one new version while every earlier 
 
 - **FR-001**: The version list MUST list every version of the active branch, newest first, when no limit is asked for,
   however long the history.
-- **FR-002**: A caller that asks for N versions MUST get the newest N (N >= 1), as today.
+- **FR-002**: A caller that asks for N versions MUST get the newest N (1 <= N <= 1,000), as today.
 - **FR-003**: The list MUST be the same before and after closing and reopening the workspace.
 - **FR-004**: Restoring a listed version MUST append exactly one new version and leave every earlier version listed.
+- **FR-005**: Reading the history stays read only and goes through the one workspace service.
 - **FR-006**: The workspace service MUST offer a history read that starts at a given version of the branch, with the
   same 1..1000 limit, so the list can page without a single unbounded read.
-- **FR-005**: Reading the history stays read only and goes through the one workspace service.
 
 ### Key Entities
 
