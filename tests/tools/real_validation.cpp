@@ -162,6 +162,7 @@
 #include "midigenesis/mgl/examples.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/orchestration/coordinator.h"
+#include "midigenesis/orchestration/role_run_report.h"  // MG-2826
 #include "midigenesis/orchestration/revision_specialist.h"
 #include "midigenesis/orchestration/batch_campaign.h"
 #include "midigenesis/orchestration/pairwise_judge.h"
@@ -7636,6 +7637,8 @@ int cmdAiSong(const Args& a) {
     g["roles_offline_by_design"] = offlineByDesign;  // MG-3475
     g["model_written_rule"] = static_cast<std::int64_t>(mgrv::kModelWrittenRule);
     g["fallback_announced"] = rolesFallback > 0 && static_cast<std::int64_t>(warnings.size()) == rolesFallback;
+    g["role_summary"] = orch::roleRunSummary(coord.roleOutcomes(), allModel);  // MG-2826
+    g["work"] = orch::roleWorkRecord(cfg.roles, coord.roleOutcomes());       // MG-2826
     out["warnings"] = warnings;
     // 5. Approval of every staged proposal (the person's decision for this run), refreshed after each approval.
     std::int64_t staged = 0, approved = 0, refused = 0;
