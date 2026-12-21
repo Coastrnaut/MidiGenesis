@@ -4054,6 +4054,7 @@ struct FullsongRecorder {
         q.failureCode = ok ? std::string() : failure.code;
         q.success = ok;
         q.fromCheckpoint = fromCheckpoint;
+        q.usageReported = u.reported;  // MG-3313: unknown usage is written as not reported, never as 0
         q.inputTokens = u.inputTokens;
         q.outputTokens = u.outputTokens;
         q.wallMs = ms;
