@@ -20,6 +20,18 @@ Four parts named in the ledger record already exist as their own features and ar
 subset (MG-672), the counterfactual harness (MG-748), the consistency check (MG-749) and the labelled statement set
 (MG-701). The error rates here are measured on the MG-701 set.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Answered with documented defaults (all reversible lead decisions; no person was asked).
+
+- Q: Is the source view part of the default result? → A: No, it is asked for, so stored results and goldens stay as they are.
+- Q: How does a statement cite a tool result? → A: By the recorded id as a whole word, or as `[result:ID]`.
+- Q: What is a statement with one known and one unknown id? → A: It counts as cited, and the unknown id is also listed and counted as unknown.
+- Q: Which screen shows the fact? → A: The findings screen, in its existing details box; no new control.
+- Q: Which "no release" number is reported? → A: The abstain rate; the check releases nothing by itself, so it has no separate no-release state.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See the fact behind a label (Priority: P1)
@@ -101,7 +113,7 @@ A critique says "the reverb is 0.4". A MIDI score holds no reverb measurement.
   bar and one plain sentence; missing parts are left out, never guessed.
 - **FR-002**: On request with a list of recorded result ids the check MUST count cited, uncited and unknown statements and
   list each statement's cited and unknown ids. Ids match as whole words. An unknown id is one written as `[result:ID]`
-  that is not in the list.
+  that is not in the list. A statement with both kinds counts as cited and its unknown id is still counted.
 - **FR-003**: Without either request the result MUST stay byte-identical to MG-747.
 - **FR-004**: The command line and the tool interface MUST give the same source and citation content for the same input.
 - **FR-005**: The findings screen MUST show the source line of the selected finding before its caveats. A finding without
