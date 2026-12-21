@@ -9,6 +9,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "document.h"
@@ -72,6 +73,11 @@ public:
     // changed since the diagnostics were computed), or the core's fix.range / fix.overlap / fix.form.
     bool applyFix(int row);
     QPushButton* fixButton() const { return fixBtn_; }
+    // MG-2708: shows in the preview area what the row's fix would change (lines, metre, locked music, notes) over the open song,
+    // for the bars of the section whose lines hold the caret, else for the whole song. Changes neither the text nor the song.
+    // False when nothing could be shown; a fix that is not safe is shown and named in the status line.
+    bool previewFix(int row);
+    QPushButton* previewFixButton() const { return previewFixBtn_; }
     // MG-328: saves the editor text as the workspace draft "mgl.source" (never the accepted plan); refused without a
     // workspace. planStateText() describes the accepted/detached plan and whether the editor text is an uncompiled draft.
     bool saveDraft();
@@ -98,7 +104,7 @@ private:
     QPlainTextEdit* text_;
     QListWidget* list_;
     QPlainTextEdit* preview_;
-    QPushButton *checkBtn_, *formatBtn_, *previewBtn_, *applyBtn_, *completeBtn_, *saveDraftBtn_, *fixBtn_;
+    QPushButton *checkBtn_, *formatBtn_, *previewBtn_, *applyBtn_, *completeBtn_, *saveDraftBtn_, *fixBtn_, *previewFixBtn_;
     QLabel* planState_;           // MG-328
     QString previewToken_;        // MG-328: document revision token at the last preview
     QSpinBox* seed_;
@@ -123,6 +129,7 @@ private:
     void refreshPlanState();
     const mgl::Fix* textFixOf(int row) const;  // MG-1397: the row's fix when every edit is a text edit
     void refreshFixButton();
+    std::pair<int, int> barsAtCaret() const;  // MG-2708: first and last bar of the section at the caret, or 0 and 0
 };
 
 }  // namespace mg::gui

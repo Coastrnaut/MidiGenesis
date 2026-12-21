@@ -263,8 +263,7 @@ Result<FixPreview> previewFixOf(std::string_view plan, const mgl::Diagnostic& pr
 Result<FixPreview> previewFix(std::string_view plan, std::size_t number, const FixPreviewOptions& options) {
     using R = Result<FixPreview>;
     // Without the song, so that the numbers are those of `mgl validate`.
-    std::vector<mgl::Diagnostic> problems = mgl::checkPlan(plan).diagnostics;
-    mgl::attachFixes(problems, plan);
+    const std::vector<mgl::Diagnostic> problems = mgl::checkPlan(plan).diagnostics;
     if (number > problems.size() || (number == 0 && problems.empty()))
         return problems.empty() ? R::fail("mgl.fix.none", "the plan has no problem, so there is nothing to fix")
                                 : R::fail("mgl.fix.no_such_problem", "problem " + std::to_string(number) + " does not exist: the plan has problems 1 to " +

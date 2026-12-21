@@ -7,7 +7,6 @@
 
 #include "midigenesis/mgl/diagnostic_registry.h"
 #include "midigenesis/mgl/editor.h"
-#include "midigenesis/mgl/fixits.h"
 #include "midigenesis/mgl/lexer.h"
 #include "midigenesis/mgl/lint.h"
 
@@ -125,8 +124,7 @@ PlanCounterexamples counterexampleSet(std::string_view plan, const std::vector<P
 
 PlanCounterexamples planCounterexamples(std::string_view plan) {
     std::vector<PlanCounterexample> all;
-    PlanCheck checked = checkPlan(plan);
-    attachFixes(checked.diagnostics, plan);
+    const PlanCheck checked = checkPlan(plan);  // its problems carry their fixes
     for (const Diagnostic& d : checked.diagnostics)
         if (d.severity != Severity::Note) all.push_back(counterexampleOf(d));
     if (checked.document) {

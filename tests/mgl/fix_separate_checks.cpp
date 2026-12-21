@@ -17,7 +17,7 @@
 #include <vector>
 
 #include "../r6/mgl/fixits/fixit_seeds.h"
-#include "midigenesis/generators/compose.h"
+#include "midigenesis/export/package.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/editor.h"
 #include "midigenesis/mgl/fixits.h"
@@ -36,11 +36,9 @@ struct Offered {
 };
 std::vector<Offered> offeredFixes() {
     std::vector<Offered> out;
-    std::string last;
     for (const auto& seed : fixtest::seededPlans()) {
         if (std::any_of(out.begin(), out.end(), [&](const Offered& o) { return o.code == seed.code; })) continue;
         auto problems = mgl::checkPlan(seed.text).diagnostics;
-        mgl::attachFixes(problems, seed.text);
         for (const auto& d : problems)
             if (d.code == seed.code && !d.fixes.empty()) {
                 out.push_back({seed.code, seed.text, d});
@@ -93,7 +91,6 @@ Faults unchanged(const std::vector<Offered>& all, const std::function<void(std::
 
 Faults unharmed(const std::string& name, const std::string& plan) {
     auto checked = mgl::checkPlan(plan);
-    mgl::attachFixes(checked.diagnostics, plan);
     Faults faults;
     if (!checked.ok()) faults.push_back(name + ": has an error");
     for (const auto& d : checked.diagnostics)
@@ -171,7 +168,7 @@ MG_TEST_MAIN_ARGS(fix_separate_checks, int argc, char** argv) {
             const auto loaded = mgl::loadPlanSource(p.text);
             if (!loaded.document) continue;  // reported above
             add(json, unharmed(p.name, mgl::toJson(*loaded.document).dump(2)));
-            add(older, unharmed(p.name, gen::toJson(mgl::toComposeRequest(*loaded.document).request).dump(2)));
+            add(older, unharmed(p.name, exporter::requestToJson(mgl::toComposeRequest(*loaded.document).request).dump(2)));
         }
         none(text, "no corpus plan is offered a fix, as text (" + std::to_string(plans.size()) + " plans)");
         none(json, "no corpus plan is offered a fix, as JSON");

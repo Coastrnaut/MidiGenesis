@@ -856,6 +856,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `mglCheck` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 |  |
 | `mglComplete` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 |  |
 | `mglApplyFix` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 | MG-1397: applies the suggested fix of the selected problem as one undoable edit |
+| `mglPreviewFix` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 | MG-2708: shows what the suggested fix of the selected problem would change; changes nothing |
 | `mglPlanState` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 | MG-328: accepted, detached or draft plan state as text |
 | `mglSaveDraft` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 | MG-328: saves the editor text as a workspace draft, never the accepted plan |
 | `mglDiagnostics` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 |  |

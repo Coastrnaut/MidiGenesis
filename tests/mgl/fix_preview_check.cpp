@@ -25,7 +25,7 @@ void expect(bool ok, const std::string& what) {
     ++failures;
 }
 
-// Eight bars in two sections. The bass plays the theme HOOK, which is written out, so its notes are known.
+// Eight bars in two sections.
 const std::string kPlan =
     "MGL 1\n"
     "TEMPO 120\n"
@@ -72,7 +72,6 @@ void everyFixableCode() {
         if (seen.count(seed.code)) continue;
         const std::string plan = seed.text;
         auto problems = mgl::checkPlan(plan).diagnostics;
-        mgl::attachFixes(problems, plan);
         std::size_t number = 0;
         for (std::size_t i = 0; i < problems.size() && number == 0; ++i)
             if (problems[i].code == seed.code && !problems[i].fixes.empty()) number = i + 1;
@@ -145,7 +144,6 @@ void notesBeforeAndAfter() {
 void unsafeFixes() {
     const std::string broken = with(kPlan, "bass_octave", "bass_octav");
     auto problems = mgl::checkPlan(broken).diagnostics;
-    mgl::attachFixes(problems, broken);
     const auto bad = std::find_if(problems.begin(), problems.end(), [](const auto& d) { return !d.fixes.empty(); });
     if (bad == problems.end()) return expect(false, "the broken plan offers a fix");
 

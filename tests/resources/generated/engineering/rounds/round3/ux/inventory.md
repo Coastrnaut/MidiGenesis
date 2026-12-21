@@ -359,6 +359,7 @@ Menu mnemonics: File (Alt+F), Edit (Alt+E), Generate (Alt+G), Tools (Alt+T), Tra
 | `control:dockMgl/mglComplete` | QPushButton | Complete | Complete word | yes | no |
 | `control:dockMgl/mglSaveDraft` | QPushButton | Save draft | Save plan draft | yes | no |
 | `control:dockMgl/mglApplyFix` | QPushButton | Apply fix | Apply fix | yes | no |
+| `control:dockMgl/mglPreviewFix` | QPushButton | Preview fix | Preview fix | yes | no |
 | `control:dockMgl/mglSeed` | QSpinBox |  | Compile seed | yes | no |
 | `control:dockMgl/mglPreview` | QPlainTextEdit |  | MGL plan preview | yes | no |
 | `control:dockMgl/mglDiagnostics` | QListWidget |  | MGL diagnostics | yes | no |
