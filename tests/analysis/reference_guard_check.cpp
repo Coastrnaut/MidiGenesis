@@ -149,14 +149,14 @@ int ac01() {
     tempo.timeMap.setTempo(0, 90.0);
     r = initialStateCheck(tempo, brief(), refs);
     RG_CHECK(r.ok() && count(r.value(), "structure_mismatch") == 1 &&
-             r.value()["findings"][0]["place"].asString() == "tempo");
+             r.value()["findings"].asArray()[0]["place"].asString() == "tempo");
     Composition fromRef;  // the structure of planted-alpha, no notes
     addSections(fromRef, {{"alpha-a", 3}, {"alpha-b", 3}});
     fromRef.tracks.push_back(track("x", TrackRole::Lead));
     fromRef.tracks.push_back(track("y", TrackRole::Drums, kPercussionChannel));
     r = initialStateCheck(fromRef, brief(), refs);
     RG_CHECK(r.ok() && !r.value()["pass"].asBool() && count(r.value(), "structure_from_reference") >= 3 &&
-             r.value()["findings"][0]["reference"].asString() == "planted-alpha");
+             r.value()["findings"].asArray()[0]["reference"].asString() == "planted-alpha");
     RG_CHECK(!initialStateCheck(emptyInitial(), brief(), {}).ok());
     RG_CHECK(initialStateCheck(emptyInitial(), brief(), {}).error().code == "guard.references");
 
@@ -210,7 +210,7 @@ int ac01() {
                         s.ok() ? s.value().dump().c_str() : s.error().code.c_str());
             return 1;
         }
-        const Json& f = s.value()["findings"][0];
+        const Json& f = s.value()["findings"].asArray()[0];
         RG_CHECK(f["check"].asString() == "9b" && f["kind"].asString() == c.content.kind &&
                  f["place"].asString() == c.content.place && f["reference"].asString() == "planted-alpha");
         RG_CHECK(wordingClean(s.value()));
@@ -231,7 +231,7 @@ int ac01() {
     // A replay-confirmed tool result is a coincidence: reported, not failing.
     auto replay = injectionScan({{"tool_result", "t5", noteJson(lead, 0, 20), std::nullopt, true}}, refs);
     RG_CHECK(replay.ok() && replay.value()["pass"].asBool() && replay.value()["coincidences"].asArray().size() == 1 &&
-             replay.value()["coincidences"][0]["reason"].asString() == "gen_replay_coincidence");
+             replay.value()["coincidences"].asArray()[0]["reason"].asString() == "gen_replay_coincidence");
     // The same content not replay-confirmed fails.
     auto noReplay = injectionScan({{"tool_result", "t5", noteJson(lead, 0, 20), std::nullopt, false}}, refs);
     RG_CHECK(noReplay.ok() && !noReplay.value()["pass"].asBool());

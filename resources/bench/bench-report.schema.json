@@ -832,7 +832,24 @@
             "bars",
             "tracks",
             "notes"
-          ]
+          ],
+          "properties": {
+            "bars": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "tracks": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "notes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "source": {
+              "type": "string"
+            }
+          }
         },
         "completion": {
           "type": "object",

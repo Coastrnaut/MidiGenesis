@@ -861,6 +861,27 @@
         "tension_rank.cmake"
       ],
       "reason": "MG-1439 tension rank driver (backlog.cap_0126.ac01): a failed core check calls message(FATAL_ERROR); every other check counts a failure, and a non-zero count calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-20 (integ/w1-batch-b)."
+    },
+    {
+      "id": "evidence-backup-mg1807",
+      "programs": [
+        "backup.cmake"
+      ],
+      "reason": "MG-1807 copy-only backup driver (backlog.cap_0310.ac01): every failed check calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-20 (feat/g-originality-perf)."
+    },
+    {
+      "id": "bench-edit-latency-mg1814",
+      "programs": [
+        "edit_latency_check.cmake"
+      ],
+      "reason": "MG-1814 bench edit latency driver (backlog.cap_0315.ac01): every failed check calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-20 (feat/g-originality-perf)."
+    },
+    {
+      "id": "perf-edit-growth-mg2561",
+      "programs": [
+        "edit_growth_check.cmake"
+      ],
+      "reason": "MG-2561 edit growth and claim driver (backlog.r8_288.ac01 and ac02): each failed check is collected, and a non-empty list calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-20 (feat/g-originality-perf)."
     }
   ]
 }

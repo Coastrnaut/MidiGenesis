@@ -66,7 +66,8 @@ void checkGrowth(const Value& j, std::vector<std::string>& errs) {
 // MG-2561: the claim of a v2 report.
 void checkClaim(const Value& data, const Value& meta, bool baseline, std::vector<std::string>& errs) {
     const Value& c = get(data, "claim");
-    const Value& status = get(c, "status");
+    const Value none;
+    const Value& status = c.isObj() ? get(c, "status") : none;  // get() refuses a non-object
     if (!c.isObj() || !(py::eq(status, S("measured")) || py::eq(status, S("withheld"))) || !nonEmptyStr(get(c, "reason"))) {
         errs.push_back("claim missing or invalid (status measured or withheld, and a reason)");
         return;
