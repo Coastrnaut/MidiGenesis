@@ -19,9 +19,11 @@ confirmation." Owner decision 2026-12-12 ~13:03 EST (RP-743 A), started under ow
 Autonomous run (CLAUDE.md "work autonomously"): each answer is the recommended default, recorded as a reversible lead
 decision.
 
-- Q: Which part writes the confirmation record, the panel that asks or the route that sends? → A: The route that sends
-  writes it, in its own per-song record folder, immediately before the provider call; the panel only asks and puts the
-  answer on the request. The model-provider adapter (tests, local model) keeps no record folder: it checks the
+- Q: Which part writes the confirmation record, the panel that asks or the route that sends? → A: The transport that
+  sends writes it, in its route's per-song record folder, before it hands the request to the route (the Claude API
+  transport after the route's consent answer; the Claude Code transport before its send preview opens). The record is
+  the person's answer for that request, not a send: a call record exists only if the route then sends. The panel only
+  asks and puts the answer on the request. The model-provider adapter (tests, local model) keeps no record folder: it checks the
   confirmation and writes nothing.
 - Q: Is the person asked before or after the cloud consent question when both are needed? → A: Before: the panel asks
   the rights question when Send is pressed, before the route runs; the route then asks its own cloud consent question as
@@ -109,8 +111,10 @@ fail.
   `send.rights_record_failed` and nothing is sent.
 - The route is stopped or busy: the existing refusals come first; the rights question is not shown for a send that
   cannot happen.
-- The rights question is answered Yes but the route's cloud consent question is then declined: nothing is sent and no
-  confirmation record is written (the route writes it only immediately before the provider call).
+- The rights question is answered Yes but the route's cloud consent question is then declined, or the Claude Code
+  preview is closed: nothing is sent and no call record is opened; on the Claude API route no confirmation record is
+  written either (it is written after consent); on the Claude Code route the confirmation record stays, naming the
+  answer only.
 
 ## Requirements *(mandatory)*
 
@@ -125,8 +129,8 @@ fail.
   imported. Its default answer is No; closing it counts as No.
 - **FR-003**: The rights question MUST be separate from the cloud consent question: answering one never answers the
   other, and the consent record is unchanged by it.
-- **FR-004**: On Yes, the route that sends MUST write one confirmation record (schema `mg.send_rights/1`) immediately
-  before the provider call, in the same per-song folder as the route's call records, holding: the request text sha256, the song's score hash, the origin
+- **FR-004**: On Yes, the transport that sends MUST write one confirmation record (schema `mg.send_rights/1`) before it
+  hands the request to its route, in the same per-song folder as the route's call records, holding: the request text sha256, the song's score hash, the origin
   (`smf-import` or `song-text-import`), the statement version, the route label and the time. It holds no song notes, no
   request text and no key.
 - **FR-005**: On No, the send MUST be refused with `send.rights_declined`; no provider call and no call record happen.
@@ -154,7 +158,7 @@ fail.
 
 - **SC-001**: In the automated tests, 0 imported requests reach a mock provider without a matching confirmation, over
   every transport (3 of 3 refuse).
-- **SC-002**: 100% of Yes answers leave exactly one confirmation record written before the provider call; 100% of No
+- **SC-002**: 100% of Yes answers that reach a provider call leave exactly one confirmation record written before that call; 100% of No
   answers leave zero records and zero provider calls.
 - **SC-003**: Own-material requests: request text and call record bytes unchanged in the existing route tests (0 changed
   goldens).
