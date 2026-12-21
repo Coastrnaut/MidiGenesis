@@ -41,7 +41,7 @@ std::string modelReference();
 
 // MG-3792: the same reference (rules unchanged) with every example clean under the plan check and the lint. Plan prompt version 4
 // (MG-3793) embeds it.
-inline constexpr const char* kModelReferenceLintCleanSha256 = "@@PIN@@";
+inline constexpr const char* kModelReferenceLintCleanSha256 = "82248c03aac312f630594df9556119ec5d1de2f79db469cb803ec835c6b082ea";
 const std::vector<ModelExample>& modelExamplesLintClean();
 std::string modelReferenceLintClean();
 

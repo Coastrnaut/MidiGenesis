@@ -116,12 +116,6 @@ std::vector<fs::path> guideFiles(const fs::path& root) {
     return out;
 }
 
-bool harmonyRole(const std::string& role) {
-    for (const char* r : {"PAD", "STRINGS", "CHORDS", "PIANO", "GUITAR", "OTHER", "pad", "strings", "chords", "piano", "guitar", "other"})
-        if (role == r) return true;
-    return false;
-}
-
 }  // namespace
 
 MG_TEST_MAIN_ARGS(mgl_guide_examples_lint_check, int argc, char** argv) {
@@ -191,7 +185,7 @@ MG_TEST_MAIN_ARGS(mgl_guide_examples_lint_check, int argc, char** argv) {
     bool planted = false;
     for (const auto& ex : examples) {
         for (const auto& t : ex.doc.tracks) {
-            if (!t.engine || !t.role || !t.registerLow || !t.registerHigh || !harmonyRole(*t.role)) continue;
+            if (!t.engine || !t.registerLow || !t.registerHigh) continue;
             mgl::Document d = ex.doc;
             mgl::TrackStmt pad;
             pad.name = "PLANTED_PAD";

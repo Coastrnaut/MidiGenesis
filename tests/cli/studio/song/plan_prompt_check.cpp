@@ -21,6 +21,7 @@
 #include "midigenesis/mgl/examples.h"
 #include "midigenesis/orchestration/llm_song_plan.h"
 #include "midigenesis/orchestration/prompt_kit.h"
+#include "midigenesis/orchestration/song_layers.h"
 #include "midigenesis/workspace/ids.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
@@ -50,13 +51,6 @@ std::string writeFile(const std::string& name, const std::string& text) {
     std::ofstream out(p, std::ios::binary);
     out << text;
     return mg::pathToUtf8(p);
-}
-
-std::string slurp(const std::string& path) {
-    std::ifstream in(mg::pathFromUtf8(path), std::ios::binary);
-    std::ostringstream s;
-    s << in.rdbuf();
-    return s.str();
 }
 
 std::shared_ptr<MemoryWorkspaceStore> buildFresh() {
@@ -174,7 +168,9 @@ std::size_t songBranches(const std::string& name) {
 
 // The digest of the only plan request recorded in the song ("" when there is none or more than one).
 std::string sentDigest(const std::string& name) {
-    auto events = g_stores[name]->events(1000);
+    auto tx = g_stores[name]->read();
+    if (!tx.ok()) return {};
+    auto events = tx.value()->events(1000);
     std::string digest;
     int n = 0;
     if (events.ok())
