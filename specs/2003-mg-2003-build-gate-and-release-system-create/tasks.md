@@ -29,7 +29,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T006 Renew the pinned files of the working folder, run governance.hashed_files_lf (SC-001), governance.frozen_files and the other governance tests (the batch gate runs the product guards); record the results in quickstart.md (SC-004)
+- [X] T006 Renew the pinned files of the working folder, run governance.hashed_files_lf (SC-001), governance.frozen_files and the other governance tests (the batch gate runs the product guards); record the results in quickstart.md (SC-004)
 
 ## Dependencies
 

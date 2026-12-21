@@ -10,3 +10,4 @@ undoes it, and discards the preview with `edit.undo`. Contract: [contracts/rhyth
 - The test passes.
 - Fail check: with the fill starting one bar earlier (bars 3 to 4) the test fails at the first bar it reads, actual 3,
   expected 4. Restored, it passes.
+- After merging main 343fd9281c the MCP tests pass with it.
