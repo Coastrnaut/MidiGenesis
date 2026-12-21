@@ -284,7 +284,7 @@ int ac08() {
     };
     CHECK(mark(make(with, 3)) == "3");
     CHECK(mark(make(with, 2)) != "3");
-    CHECK(*make(without, 3).song.composition == *make(without, 2).song.composition);
+    CHECK(toJson(*make(without, 3).song.composition) == toJson(*make(without, 2).song.composition));
     // the default is still rules 2
     CHECK(CompileOptions{}.soundRules == 2);
     return 0;

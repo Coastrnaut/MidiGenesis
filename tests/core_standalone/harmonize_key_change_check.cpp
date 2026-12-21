@@ -150,7 +150,7 @@ MG_TEST_MAIN(harmonize_key_change_check) {
     const Composition before = bad;
     const auto refused = harmonizeSong(bad, 0);
     CHECK(!refused.ok() && refused.error().code == "harmonize.bad_key");
-    CHECK(bad == before);
+    CHECK(toJson(bad) == toJson(before));
     std::printf("harmonize_key_change_check: OK\n");
     return 0;
 }

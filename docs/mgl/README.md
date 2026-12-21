@@ -387,6 +387,11 @@ entry.
   no file, and compiling gives the same messages as before.
 - `--sound-rules 3` (for `mgl compile` and `mgl effects`; the default stays 2): in a section with an `ENERGY`, `TENSION` changes pitches
   and density but not loudness, so the two can be set apart. A song in which this changed a note has the mark `mgl.sound_rules` = `3`.
+- `midigenesis mgl spec SPEC.json [--plan PLAN]` (MG-3790) checks a song spec before a plan is written: a small JSON file with form,
+  harmony loops, parts, engines and registers ([contract](../../specs/3790-mg-3790-engine-register-plan-rules/contracts/song-spec.md)). Each
+  finding names the rule, the place, what was found and what is required, with the measured limits of the engines. With `--plan` the
+  plan is checked against the spec, one rule for each of the 7 plan rules. `--prompt spec --brief TEXT` and `--prompt plan` print the
+  texts that ask a model for a spec and for the plan of a checked spec; the command sends nothing itself.
 - Themes, phrases and PATCH notes are never changed by either. [grammar.md](grammar.md#section) and
   [grammar.md](grammar.md#harmony) give the exact rules.
 

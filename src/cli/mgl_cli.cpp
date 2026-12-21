@@ -29,6 +29,7 @@
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/contrast.h"
 #include "midigenesis/mgl/direction_effects.h"
+#include "midigenesis/orchestration/song_spec.h"
 #include "midigenesis/mgl/decompiler.h"
 #include "midigenesis/mgl/editor.h"
 #include "midigenesis/mgl/coverage.h"
@@ -93,6 +94,9 @@ int usage(const std::string& why = {}) {
                  "      lists, for each pair of neighbouring sections, what each track plays; a report, never a score\n"
                  "  midigenesis mgl effects PLAN [--seed N] [--sound-rules 1|2|3] [--json]\n"
                  "      compiles PLAN without each ENERGY, TENSION, VOICING, CADENCE, PARAM and so on, and says what it changes in the notes\n"
+                 "  midigenesis mgl spec SPEC.json [--plan PLAN] [--prompt plan] [--json]\n"
+                 "  midigenesis mgl spec --prompt spec --brief TEXT [--json]\n"
+                 "      checks a song spec (form, harmony, parts, engine limits) and a plan against it, or prints the prompt texts; sends nothing\n"
                  "  midigenesis mgl fill PLAN PROJECT.mgproj --track T --before SECTION --seed N [--bars 1..4] [--strategy S]\n"
                  "      (--dry-run | --out-plan FILE --out-project FILE.mgproj)\n"
                  "  midigenesis mgl scaffold --template ID [--key KEY] [--out FILE]\n";
@@ -720,6 +724,53 @@ int cmdEffects(const Args& a) {
     return 0;
 }
 
+// MG-3790: a song spec checked before the plan, the plan checked against it, and the two prompt texts. Nothing is sent.
+int cmdSpec(const Args& a) {
+    const auto show = [&](const orch::PromptTexts& p) {
+        if (a.has("json")) {
+            Json j = Json::object();
+            j["system"] = p.system;
+            j["user"] = p.user;
+            std::cout << j.dump(2) << "\n";
+        } else {
+            std::cout << "== system ==\n" << p.system << "\n== user ==\n" << p.user << "\n";
+        }
+        return 0;
+    };
+    const std::string prompt = a.get("prompt");
+    if (a.has("prompt") && prompt != "spec" && prompt != "plan") return usage("--prompt must be one of spec|plan");
+    if (prompt == "spec") {
+        if (!a.positional.empty() || a.get("brief").empty()) return usage("spec --prompt spec needs --brief TEXT and no SPEC");
+        return show(orch::songSpecPrompt(a.get("brief")));
+    }
+    if (a.positional.size() != 1 || a.has("brief")) return usage("spec takes exactly one SPEC; --brief goes with --prompt spec");
+    int ec = 0;
+    const auto text = readInput(a.positional[0], ec);
+    if (!text) return ec;
+    const orch::SongSpecReading read = orch::readSongSpec(*text);
+    std::vector<orch::SpecFinding> findings = read.spec ? orch::checkSongSpec(*read.spec) : read.findings;
+    if (prompt == "plan" && findings.empty()) return show(orch::planFromSpecPrompt(*read.spec));
+    if (a.has("plan") && read.spec) {
+        const auto plan = readInput(a.get("plan"), ec);
+        if (!plan) return ec;
+        const auto more = orch::checkPlanAgainstSpec(*read.spec, *plan);
+        findings.insert(findings.end(), more.begin(), more.end());
+    }
+    const std::string limits = read.spec ? orch::specEngineLimits(*read.spec) : "";
+    if (a.has("json")) {
+        Json j = Json::object();
+        j["ok"] = Json(findings.empty());
+        j["findings"] = orch::specFindingsJson(findings);
+        j["engine_limits"] = limits;
+        std::cout << j.dump(2) << "\n";
+    } else {
+        for (const auto& f : findings) std::cout << orch::formatSpecFinding(f) << "\n";
+        if (!limits.empty()) std::cout << "engine limits:\n" << limits << "\n";
+        std::cout << "spec findings=" << findings.size() << "\n";
+    }
+    return findings.empty() ? 0 : code(CliExit::Validation);
+}
+
 // MG-3758: a fill into the next section as one transaction (the patch command's rules: dry run or both outputs, locks refused).
 int cmdFill(const Args& a) {
     if (a.positional.size() != 2) return usage("fill takes PLAN and PROJECT");
@@ -985,6 +1036,11 @@ int runMglCommand(int argc, char** argv) {
         Args k = parseArgs(argc, argv, 3, {"seed"}, {"json"});
         if (!k.error.empty()) return usage(k.error);
         return cmdContrast(k);
+    }
+    if (sub == "spec") {  // MG-3790
+        Args s = parseArgs(argc, argv, 3, {"plan", "prompt", "brief"}, {"json"});
+        if (!s.error.empty()) return usage(s.error);
+        return cmdSpec(s);
     }
     if (sub == "effects") {  // MG-3833
         Args e = parseArgs(argc, argv, 3, {"seed", "sound-rules"}, {"json"});
