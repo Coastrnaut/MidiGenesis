@@ -119,6 +119,20 @@ Result<MotifShape> motifShape(const Motif& m) {
     return s;
 }
 
+std::vector<Note> motifNotes(const MotifShape& shape, int ppq) {
+    const auto toTick = [ppq](const Rational& whole) { return static_cast<Tick>(whole.num * 4 * ppq / whole.den); };
+    std::vector<Note> notes;
+    for (std::size_t i = 0; i < shape.pitches.size(); ++i) {
+        Note n;
+        n.start = toTick(shape.onsets[i]);
+        n.duration = i + 1 < shape.pitches.size() ? toTick(shape.onsets[i + 1]) - n.start : static_cast<Tick>(ppq);
+        if (n.duration <= 0) n.duration = 1;
+        n.pitch = shape.pitches[i];
+        notes.push_back(n);
+    }
+    return notes;
+}
+
 std::vector<SearchLine> searchLines(const Composition& score) {
     std::vector<SearchLine> out;
     for (const auto& t : score.tracks) {

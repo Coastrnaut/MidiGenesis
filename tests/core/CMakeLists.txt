@@ -121,6 +121,12 @@ target_link_libraries(album_stage_check PRIVATE mg_core)
 mg_apply_flags(album_stage_check)
 add_test(NAME album.stage_contract COMMAND mg_core_tests album_stage_check "${MG_FIXTURE_DIR}/album" "${MG_FIXTURE_DIR}/album_stage/lantern-hours.json")
 set_tests_properties(album.stage_contract PROPERTIES PASS_REGULAR_EXPRESSION "album_stage_check: OK")
+# MG-3824: 14 planted albums with known labels for the measures A1-A6 and H1, judged from the record alone.
+mg_test_program(mg_core_tests album_stage_cases_check core_standalone/album_stage_cases_check.cpp)
+target_link_libraries(album_stage_cases_check PRIVATE mg_core)
+mg_apply_flags(album_stage_cases_check)
+add_test(NAME backlog.mg_3824.ac01_album_stage_planted_cases COMMAND mg_core_tests album_stage_cases_check "${MG_FIXTURE_DIR}/album_stage/planted")
+set_tests_properties(backlog.mg_3824.ac01_album_stage_planted_cases PROPERTIES PASS_REGULAR_EXPRESSION "album_stage_cases_check: OK")
 # MG-623: Qt-free song-level metrics (known-answer fixtures for fit, contrast, hook, energy; registry kinds; every preset).
 mg_test_program(mg_core_tests song_metrics_check core_standalone/song_metrics_check.cpp)
 target_link_libraries(song_metrics_check PRIVATE mg_core)

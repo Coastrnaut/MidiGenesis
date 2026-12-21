@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 183
+Catalog version: mg.studio.catalog/1 minor 186
 
-Commands: 183. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 186. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -6718,6 +6718,78 @@ Output schema (`result`):
         "palette_programs",
         "tracks",
         "unused_parts"
+      ],
+      "type": "object"
+    },
+    "slot_fields": {
+      "description": "only when a track states brightness, metre, form_template, bars, motif or transform; a fail here makes the outcome fail",
+      "properties": {
+        "note": {
+          "type": "string"
+        },
+        "outcome": {
+          "enum": [
+            "pass",
+            "fail",
+            "not_measured"
+          ],
+          "type": "string"
+        },
+        "tracks": {
+          "items": {
+            "properties": {
+              "fields": {
+                "items": {
+                  "properties": {
+                    "field": {
+                      "type": "string"
+                    },
+                    "found": {
+                      "type": "string"
+                    },
+                    "outcome": {
+                      "enum": [
+                        "pass",
+                        "fail",
+                        "not_measured"
+                      ],
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "wanted": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "field",
+                    "outcome",
+                    "wanted",
+                    "found",
+                    "reason"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "fields"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "outcome",
+        "tracks",
+        "note"
       ],
       "type": "object"
     }
@@ -15041,6 +15113,323 @@ Output schema (`result`):
     "places",
     "problems",
     "note"
+  ],
+  "type": "object"
+}
+```
+
+## studio album stage
+
+the album-stage record: what the album declares beside what each song holds, per song and per join (--out FILE writes it)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio album stage --project {project} --json` -> exit 7: without an album there is no record to write
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "album": {
+      "description": "album revision token, default the head",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "out": {
+      "description": "write the record to this file (outside the project)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "description": "replace an existing file",
+      "type": "boolean"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "album": {
+      "type": "object"
+    },
+    "note": {
+      "type": "string"
+    },
+    "output": {
+      "description": "the written file: format, bytes, sha256, written (only with --out)",
+      "type": "object"
+    },
+    "record": {
+      "description": "mg.album.stage/2; every field, one per line\n  schema\n      name and version of this record format\n  album_revision\n      the album revision the record describes\n  binary_sha256\n      SHA-256 of the program that wrote the record\n  bible\n      what the whole album declares; the record holds it once\n  bible.motifs[].name\n      name of an album motif\n  bible.motifs[].mgl\n      the motif's notes and rhythm in MGL\n  bible.harmonic_signature\n      the chord sequence the album declares, as roman numerals; empty if none\n  bible.palette[].part\n      name of a part in the instrument palette\n  bible.palette[].program\n      General MIDI program of that part, 0 to 127\n  bible.tempo_band.min\n      slowest tempo the album allows, in beats per minute\n  bible.tempo_band.max\n      fastest tempo the album allows, in beats per minute\n  bible.keys[]\n      the keys the album allows\n  not_declared[]\n      the parts of the bible that are empty; they are never counted as kept\n  seam_tempo_rule\n      what the tempo at a join is compared with\n  songs[].id\n      id of the song in the album\n  songs[].position\n      place of the song in the album, from 1\n  songs[].bible_sha256\n      SHA-256 of the bible the song was made under\n  songs[].declared.title\n      title the album gives the song\n  songs[].declared.tempo\n      tempo the album plans for the song, in beats per minute\n  songs[].declared.key\n      key the album plans for the song\n  songs[].realised\n      what the stored song really holds, or the word missing when the song has no version yet\n  songs[].realised.title\n      title stored in the song\n  songs[].realised.tempo_start\n      tempo at the first note position, in beats per minute\n  songs[].realised.tempo_end\n      tempo at the end of the song, in beats per minute\n  songs[].realised.keys[]\n      key at the start of the song, then every later key change\n  songs[].realised.programs[]\n      General MIDI programs of the pitched parts, each once\n  songs[].realised.motifs[]\n      the album motifs found in the song\n  songs[].realised.hooks[]\n      fingerprints of the song's hooks: figures of six notes the song states at least twice and that are no album motif; the same in every key and tempo\n  seams[].from\n      id of the song before the join\n  seams[].to\n      id of the song after the join\n  seams[].tempo.end\n      tempo at the end of the song before the join; absent when a song is missing\n  seams[].tempo.start\n      tempo at the start of the song after the join; absent when a song is missing\n  seams[].tempo.outcome\n      within_band, outside_band, or missing when a song has no version yet\n  seams[].key\n      the key relation the album declares for this join, or undeclared\n  seams[].key_outcome\n      holds, violated, undeclared (nothing is demanded) or missing (a song has no version yet)\n  sha256\n      SHA-256 of the record without this field; it shows damage\n",
+      "type": "object"
+    }
+  },
+  "required": [
+    "album",
+    "record",
+    "note"
+  ],
+  "type": "object"
+}
+```
+
+## studio album bible
+
+ask a mock or a replay for the album's bible: without --approval it shows what it would send, with the shown code it makes one call
+
+- Side effect: provider
+- Needs: consent yes, budget yes, base revision optional, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused) 8 (consent_required) 9 (budget) 10 (provider_failure)
+- Outcomes (`result.outcome`): `announced`, `would_send`, `stored`, `unchanged`
+
+Examples:
+
+- `studio album bible --project {project} --prompt darker --provider local:qwen --json` -> exit 7: no real model can be chosen, and without an album there is nothing to ask about
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "approval": {
+      "description": "the code that the same command showed without it; approves exactly that text, receiver, limit and album",
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "max_tokens": {
+      "description": "limit of the reply, default 4096",
+      "maximum": 4096,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "model": {
+      "description": "model label of the request, default studio-cli",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "prompt": {
+      "description": "your own request, sent beside the album's title, concept and present bible",
+      "maxLength": 4000,
+      "minLength": 1,
+      "type": "string"
+    },
+    "provider": {
+      "description": "the receiver: mock:<mock script file> or replay:<session audit file>; no real model",
+      "maxLength": 4100,
+      "minLength": 1,
+      "type": "string"
+    },
+    "session": {
+      "description": "budget session label, default studio",
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "provider",
+    "prompt"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "album": {
+      "description": "the album revision after the command",
+      "type": "object"
+    },
+    "approval": {
+      "description": "announced: the code that approves exactly this call",
+      "type": "string"
+    },
+    "bible": {
+      "description": "album bible, stored: the new bible",
+      "type": "object"
+    },
+    "call": {
+      "description": "the run manifest of the one call (mg.studio.provider_run)",
+      "type": "object"
+    },
+    "max_tokens": {
+      "type": "integer"
+    },
+    "note": {
+      "type": "string"
+    },
+    "opinions": {
+      "description": "album opinion, listed: oldest first; current is false when the bible changed since",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "outcome": {
+      "type": "string"
+    },
+    "receiver": {
+      "description": "announced: class, name and file sha256 of the receiver",
+      "type": "object"
+    },
+    "stored_opinion": {
+      "description": "album opinion, stored: the opinion beside the album",
+      "type": "object"
+    },
+    "system": {
+      "description": "announced: the instructions that would be sent",
+      "type": "string"
+    },
+    "text": {
+      "description": "announced: the text that would be sent",
+      "type": "string"
+    }
+  },
+  "required": [
+    "outcome",
+    "album"
+  ],
+  "type": "object"
+}
+```
+
+## studio album opinion
+
+a second opinion on the album's bible, stored beside it and changing nothing; without --provider it lists the stored opinions
+
+- Side effect: provider
+- Needs: consent yes, budget yes, base revision optional, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused) 8 (consent_required) 9 (budget) 10 (provider_failure)
+- Outcomes (`result.outcome`): `announced`, `would_send`, `stored`, `listed`
+
+Examples:
+
+- `studio album opinion --project {project} --json` -> exit 7: without an album there is no opinion to list
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "approval": {
+      "description": "the code that the same command showed without it; approves exactly that text, receiver, limit and album",
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "max_tokens": {
+      "description": "limit of the reply, default 4096",
+      "maximum": 4096,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "model": {
+      "description": "model label of the request, default studio-cli",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "prompt": {
+      "description": "your own request, sent beside the album's title, concept and present bible",
+      "maxLength": 4000,
+      "minLength": 1,
+      "type": "string"
+    },
+    "provider": {
+      "description": "the receiver: mock:<mock script file> or replay:<session audit file>; no real model",
+      "maxLength": 4100,
+      "minLength": 1,
+      "type": "string"
+    },
+    "session": {
+      "description": "budget session label, default studio",
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "album": {
+      "description": "the album revision after the command",
+      "type": "object"
+    },
+    "approval": {
+      "description": "announced: the code that approves exactly this call",
+      "type": "string"
+    },
+    "bible": {
+      "description": "album bible, stored: the new bible",
+      "type": "object"
+    },
+    "call": {
+      "description": "the run manifest of the one call (mg.studio.provider_run)",
+      "type": "object"
+    },
+    "max_tokens": {
+      "type": "integer"
+    },
+    "note": {
+      "type": "string"
+    },
+    "opinions": {
+      "description": "album opinion, listed: oldest first; current is false when the bible changed since",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "outcome": {
+      "type": "string"
+    },
+    "receiver": {
+      "description": "announced: class, name and file sha256 of the receiver",
+      "type": "object"
+    },
+    "stored_opinion": {
+      "description": "album opinion, stored: the opinion beside the album",
+      "type": "object"
+    },
+    "system": {
+      "description": "announced: the instructions that would be sent",
+      "type": "string"
+    },
+    "text": {
+      "description": "announced: the text that would be sent",
+      "type": "string"
+    }
+  },
+  "required": [
+    "outcome",
+    "album"
   ],
   "type": "object"
 }

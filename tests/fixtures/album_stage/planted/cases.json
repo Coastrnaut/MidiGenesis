@@ -1,0 +1,34 @@
+{
+ "schema": "mg.album.stage_cases/1",
+ "version": 1,
+ "files": {
+  "album.json": "2e995717e565f1b1da4d5191eafee35d97dc24c3b3c75cbb78cac5530134a628",
+  "four.mgl": "a436a15a5ea53c5cdb5012b5e906f806bac434558ff2a55b904610a7977bb8fa",
+  "one.mgl": "783012cfa3ef0f23373bd0d8343156701678a1c3f606462d627ae0401914a888",
+  "three.mgl": "73b8789b0ec1b15686cda286a0148c30d8021a9677591898cc2f37a9047ab8ec",
+  "two-4-bpm-fast.mgl": "d90023dda4a3fc36e7ff4f77834f73cde6fce20132d1e457fb8348759bed7ca2",
+  "two-fast-last-bar.mgl": "cc64db06ae8bb0e77ad76223ded0d39f4da48e4b0fcf165bace310bcf57afce7",
+  "two-other-program.mgl": "fc24825f0f22be45824c369f7996305c31691a3104a301312eed34ae9f5647ce",
+  "two-whole-tone-up.mgl": "a7e625103131a6830b351f9d19add4cdf7ee550f7297bc31a5dde0a272895617",
+  "two-with-hook-of-one.mgl": "b8ba59b6796ed0046a677bfd6979ebd9d0e320d94194ceff33a5c47b4357f8f3",
+  "two-without-motif.mgl": "2c502f22f6cd3b9bde00958b13bee6d03754dc7e908f705d055af143c5dd99f7",
+  "two.mgl": "6879d8ee68dcf069b9234512fe71433fc4aab668db845acb72612cc959c00b70"
+ },
+ "cases": [
+  {"name": "FX-A1-P", "measure": "A1", "planted": "the songs are in the declared order", "album": "album.json", "songs": ["one.mgl", "two.mgl", "three.mgl", "four.mgl"], "label": "holds", "where": []},
+  {"name": "FX-A1-F", "measure": "A1", "planted": "songs two and three are swapped", "album": "album.json", "songs": ["one.mgl", "three.mgl", "two.mgl", "four.mgl"], "label": "violated", "where": ["two", "three"]},
+  {"name": "FX-A2-P", "measure": "A2", "planted": "every song starts at its declared tempo", "album": "album.json", "songs": ["one.mgl", "two.mgl", "three.mgl", "four.mgl"], "label": "holds", "where": []},
+  {"name": "FX-A2-F", "measure": "A2", "planted": "song two is 4 beats per minute too fast", "album": "album.json", "songs": ["one.mgl", "two-4-bpm-fast.mgl", "three.mgl", "four.mgl"], "label": "violated", "where": ["two"]},
+  {"name": "FX-A3-P", "measure": "A3", "planted": "every song is in its declared key", "album": "album.json", "songs": ["one.mgl", "two.mgl", "three.mgl", "four.mgl"], "label": "holds", "where": []},
+  {"name": "FX-A3-F", "measure": "A3", "planted": "song two is a whole tone higher", "album": "album.json", "songs": ["one.mgl", "two-whole-tone-up.mgl", "three.mgl", "four.mgl"], "label": "violated", "where": ["two"]},
+  {"name": "FX-A4-P", "measure": "A4", "planted": "every join keeps the tempo band and the declared key relation", "album": "album.json", "songs": ["one.mgl", "two.mgl", "three.mgl", "four.mgl"], "label": "holds", "where": []},
+  {"name": "FX-A4-F", "measure": "A4", "planted": "the last bar of song two is at 150, outside the band 90 to 120", "album": "album.json", "songs": ["one.mgl", "two-fast-last-bar.mgl", "three.mgl", "four.mgl"], "label": "violated", "where": ["two>three"]},
+  {"name": "FX-A5-P", "measure": "A5", "planted": "every song states the album motif", "album": "album.json", "songs": ["one.mgl", "two.mgl", "three.mgl", "four.mgl"], "label": "holds", "where": []},
+  {"name": "FX-A5-F", "measure": "A5", "planted": "song two does not state the album motif", "album": "album.json", "songs": ["one.mgl", "two-without-motif.mgl", "three.mgl", "four.mgl"], "label": "violated", "where": ["two"]},
+  {"name": "FX-A6-P", "measure": "A6", "planted": "every program is in the palette", "album": "album.json", "songs": ["one.mgl", "two.mgl", "three.mgl", "four.mgl"], "label": "holds", "where": []},
+  {"name": "FX-A6-F", "measure": "A6", "planted": "song two uses program 57, which is not in the palette", "album": "album.json", "songs": ["one.mgl", "two-other-program.mgl", "three.mgl", "four.mgl"], "label": "violated", "where": ["two"]},
+  {"name": "FX-H1-P", "measure": "H1", "planted": "every song has its own hook", "album": "album.json", "songs": ["one.mgl", "two.mgl", "three.mgl", "four.mgl"], "label": "holds", "where": []},
+  {"name": "FX-H1-F", "measure": "H1", "planted": "song two has the hook of song one", "album": "album.json", "songs": ["one.mgl", "two-with-hook-of-one.mgl", "three.mgl", "four.mgl"], "label": "violated", "where": ["one=two"]}
+ ],
+ "not_expressible": []
+}
