@@ -62,7 +62,7 @@ CatalogInfo stageCatalog() {
         "album": {"type": "object"}, "record": {"type": "object"},
         "output": {"type": "object", "description": "the written file: format, bytes, sha256, written (only with --out)"},
         "note": {"type": "string"}}})js");
-    c.output["properties"]["record"]["description"] = "mg.album.stage/2; every field:\n" + fieldLines();
+    c.output["properties"]["record"]["description"] = "mg.album.stage/2; every field, one per line\n" + fieldLines();
     c.sideEffect = "read";
     c.examples = {{{"studio", "album", "stage", "--project", "{project}", "--json"}, 7, "without an album there is no record to write"}};
     return c;
@@ -78,7 +78,7 @@ void addAlbumStageCommand(Registry& r) {
     row.refusesHoldout = true;
     row.details = "Options: --project DIR [--album TOKEN] [--out FILE [--overwrite]] [--json]\n"
                   "Paths inside the sealed holdout are refused. The command changes nothing in the project.\n\n"
-                  "Fields of the record (" + std::string(album::kAlbumStageSchema2) + "); a name with [] is a list:\n" + fieldLines();
+                  "Fields of the record (" + std::string(album::kAlbumStageSchema2) + "); a name with [] is a list\n" + fieldLines();
     r.add(std::move(row));
 }
 

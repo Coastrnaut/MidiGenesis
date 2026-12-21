@@ -94,7 +94,7 @@ void writeFile(const fs::path& p, const std::string& s) {
     o << s;
 }
 
-void recordAudit(const fs::path& file, const std::string& prompt, const std::string& reply) {
+void recordAudit(const fs::path& file, const ai::StructuredRequest& request, const std::string& reply) {
     ai::ProviderCapabilities caps;
     caps.kind = ai::ProviderKind::Mock;
     caps.systemPrompt = true;
@@ -112,7 +112,7 @@ void recordAudit(const fs::path& file, const std::string& prompt, const std::str
     audit.systemPrompt = true;
     audit.maxOutputTokens = 4096;
     ai::RecordingProvider rec(inner, audit, true, ai::PrivacyPolicy{});
-    (void)rec.send(mg::studio::providerRequest(prompt));
+    (void)rec.send(request);
     writeFile(file, ai::auditToJson(audit).dump());
 }
 
@@ -163,7 +163,7 @@ int modeCli(const std::string& ws, const fs::path& fx, const fs::path& work, con
     const std::string pj = project.generic_string();
     const std::string mockOk = "mock:" + (fx / "ok.mock.json").generic_string();
     const fs::path audit = work / "session.audit.json";
-    recordAudit(audit, "hello", "{\"answer\":\"recorded\"}");
+    recordAudit(audit, mg::studio::providerRequest("hello"), "{\"answer\":\"recorded\"}");
     std::ostringstream transcript;
     transcript << "# cli.r6_studio_provider transcript (MG-685): command -> exit, ok, error code / outcome, provider_class\n";
     auto step = [&](const std::string& label, std::vector<std::string> args, int want, const std::string& wantCode = {}) {
@@ -221,7 +221,8 @@ int modeCli(const std::string& ws, const fs::path& fx, const fs::path& work, con
 // ---------------- mode census ----------------
 // The reply that a command with an approval code accepts.
 std::string albumReply(const std::string& id) {
-    if (id == "album bible") return R"({"bible":{"motifs":[],"keys":["A minor"]}})";
+    if (id == "album bible")
+        return R"({"bible":{"motifs":[],"harmonic_signature":"i-VI","palette":[],"tempo_band":{"min":90,"max":130},"keys":["A minor"]}})";
     return R"({"opinion":"One key more would help."})";
 }
 
@@ -241,7 +242,7 @@ int modeCensus(const std::string& ws, const std::string& repoCheck, const fs::pa
     const Json cat = readCatalog(ws);
     EXPECT(cat.isObject(), "catalog readable");
     const fs::path audit = work / "session.audit.json";
-    recordAudit(audit, "hello", "{\"answer\":\"recorded\"}");
+    recordAudit(audit, mg::studio::providerRequest("hello"), "{\"answer\":\"recorded\"}");
     CaseResult total;
     int commands = 0, consentWithoutFlag = 0;
     for (const auto& e : cat["commands"].asArray()) {
@@ -271,7 +272,6 @@ int modeCensus(const std::string& ws, const std::string& repoCheck, const fs::pa
             if (required.isArray() && required.size() > 0) offlineExit = 2;  // no receiver named: refused, nothing is sent
             okMock = mockWithReply(work / (std::to_string(commands) + "-ok.mock.json"), albumReply(id));
             replayFile = work / (std::to_string(commands) + ".audit.json");
-            recordAudit(replayFile, "hello", albumReply(id));
         }
         // One watched process: exit code, connections; the manifest (when the command has --out) for labels and calls.
         auto watched = [&](const std::string& label, std::vector<std::string> args, int want, const char* cls) {
@@ -332,6 +332,16 @@ int modeCensus(const std::string& ws, const std::string& repoCheck, const fs::pa
         watched("budget missing", with(okMock), 9, "mock");
         watched("budget set", {"studio", "budget", "set", "--project", pj, "--session", "studio", "--max-requests", "6", "--json"}, 0, nullptr);
         watched("mock", with(okMock), 0, "mock");
+        if (announces) {
+            // A replay answers only the request it recorded: the one the command announces now.
+            std::vector<std::string> a = base;
+            a.insert(a.end(), {"--provider", okMock, "--prompt", "hello"});
+            const Json shown = runProc(ws, a).env["result"];
+            ai::StructuredRequest request = mg::studio::providerRequest(shown["text"].asString());
+            request.system = shown["system"].asString();
+            request.maxTokens = static_cast<int>(shown["max_tokens"].asInt());
+            recordAudit(replayFile, request, albumReply(id));
+        }
         watched("replay", with("replay:" + replayFile.generic_string()), 0, "replay");
         watched("mock timeout", with(mock("timeout")), 10, "mock");
         watched("mock refusal", with(mock("refusal")), 10, "mock");
