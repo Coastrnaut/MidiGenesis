@@ -46,3 +46,7 @@ T008 last. T003 and T005 share a file, so they run one after the other; T006 can
 ## Implementation strategy
 
 US1 alone is a usable step (it holds the product fix). US2 adds the per-action check.
+
+## Phase 6: Convergence
+
+- [ ] T009 Open a project file in a studio without an open song folder too, in tests/gui/test_declined_offer_reopen.cpp per FR-006 (partial)
