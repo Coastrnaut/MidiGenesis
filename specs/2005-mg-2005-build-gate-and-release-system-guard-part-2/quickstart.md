@@ -21,6 +21,7 @@ Expected: `governance.architecture`, `governance.architecture_negative` and `gov
   So the workspace command line reaches the provider headers through approved ones; no allow-list was changed.
 
 - Fail check (SC-002): with the walk, the conditional links and the aliases switched off,
-  `governance.architecture_indirect` fails: 8 of the 12 planted cases are not found (the other 4 are allowed cases).
+  `governance.architecture_indirect` fails: 8 of the 12 planted cases are not found (the others are three
+  allowed cases and the plain helper target, which the check already followed).
   Restored, it passes with `governance.architecture`, `governance.architecture_negative` and
   `docs.guide_developer_architecture` (SC-004).
