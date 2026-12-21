@@ -43,6 +43,8 @@
 #   8273739c0a97df662195fcadf5a36523a91964f2a8912cb4a4748d1b3857d23c
 # Re-pinned for batch E, feat/g-originality-2. Earlier value of resources/ux/ia-catalogue.json:
 #   d6a791a05157d918ee71471356900c360447ab63720e6d86631a8e8f6071e548
+# Re-pinned for MG-3815: Edit > Restore version has the key Ctrl+Alt+R. Earlier value of resources/ux/ia-catalogue.json:
+#   0978296bb374de5e1e95abcc03bec40962858f8e09434e3d223c80acae2f5631
 # Then the sources the product configure generated (GEN) must embed exactly the working-copy bytes of each file, with the icons in file-name
 # order. Reads files only.
 cmake_minimum_required(VERSION 3.25)
