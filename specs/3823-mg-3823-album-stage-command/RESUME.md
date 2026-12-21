@@ -1,1 +1,1 @@
-Next: /speckit-checklist MG-3823. Common rules: C:/GIT/MidiGenesis-tmp/group-brief-common.md, wave-1221g-brief.md.
+Implementation done, not built. Next: build mg_core_tests, run mg_3823|album.stage_contract, planted faults, regen_generated, suites.

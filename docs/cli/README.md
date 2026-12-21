@@ -80,6 +80,14 @@ is a warning: the merge stays possible.
 same id is in `studio branch list`, `studio revision show`, `studio auto album-status`, the studio's inspector and its album loop panel. It
 stays the same when the album is renamed or reordered. A song without an album shows none.
 
+## The album-stage record (MG-3823)
+
+`studio album stage --project DIR [--album TOKEN] [--out FILE]` writes one record of an album revision: what the album declares (bible,
+tempo, key and title per song, the key relation per join) beside what each stored song holds (tempo, keys, programs, album motifs found,
+fingerprints of its hooks). Per join it says whether the album's tempo band and the declared key relation hold. What the album does not
+declare is `undeclared`, a song without a version is `missing`; neither counts as kept. `studio album stage --help` explains every field.
+The command changes nothing, makes no quality claim and refuses paths inside the sealed holdout. The record is `mg.album.stage/2`.
+
 ## Write or revise MG Chart source
 
 To review an existing performance, extract the complete section first.
@@ -3175,6 +3183,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio album order` | propose the album order by its arc template; --apply stores it as a new album revision | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-order) |
 | `studio album check` | palette and order results of the album (outcome pass/fail; guards, not quality) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-check) |
 | `studio album record` | the album's one id, and whether every branch, version view and album run shows it (MG-3038) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-record) |
+| `studio album stage` | the album-stage record: what the album declares beside what each song holds (--out FILE writes it) (MG-3823) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-stage) |
 | `studio album export` | the album store's export bundle (one .mid and .mgl per track, manifest.json) plus an export manifest (--out DIR) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-export) |
 | `studio album lanes` | show the album's DAW lane layout, store one (--set industrial-26 or a layout file) or remove it (--clear) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-lanes) |
 | `studio album export-lanes` | one MIDI file per song on the lanes of the album's layout, every lane in every file, plus a manifest (--out DIR) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-export-lanes) |
