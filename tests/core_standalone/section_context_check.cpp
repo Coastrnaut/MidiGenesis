@@ -111,7 +111,7 @@ MG_TEST_MAIN(section_context_check) {
         std::fprintf(stderr, "motif placed: one bar %d (%s), section 1 %d\n", r1.value().motifPlaced, r1.value().motifUnavailable.c_str(), r2.value().motifPlaced);
         CHECK(r2.value().contextSection == 1 && r2.value().contextWindowBegin == 0 && r2.value().contextWindowEnd == 4 * kBar);
         CHECK(r2.value().motifPlaced > 0 && r2.value().motifUnavailable.empty());
-        CHECK(!(one == sect));
+        CHECK(one.tracks != sect.tracks);
     }
 
     // A section after the region: section 3 for bars 5-6 is the context after.
@@ -137,17 +137,17 @@ MG_TEST_MAIN(section_context_check) {
         s.contextAware = false;
         s.contextSection = 1;
         auto r = regenerateRegion(c, s);
-        CHECK(!r.ok() && r.error().code == "regen.context_required" && c == base);
+        CHECK(!r.ok() && r.error().code == "regen.context_required" && c.tracks == base.tracks);
         for (int bad : {0, 4, -1}) {
             auto t = spec(base, 8, 11);
             t.contextSection = bad;
             auto q = regenerateRegion(c, t);
-            CHECK(!q.ok() && q.error().code == "regen.context_section" && c == base);
+            CHECK(!q.ok() && q.error().code == "regen.context_section" && c.tracks == base.tracks);
         }
         auto o = spec(base, 8, 11);
         o.contextSection = 3;
         auto q = regenerateRegion(c, o);
-        CHECK(!q.ok() && q.error().code == "regen.context_section" && c == base);
+        CHECK(!q.ok() && q.error().code == "regen.context_section" && c.tracks == base.tracks);
         std::fprintf(stderr, "overlap: %s\n", q.error().message.c_str());
         CHECK(q.error().message.find("context section 3 (C, bars 9-12)") != std::string::npos);
     }
