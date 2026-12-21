@@ -170,7 +170,9 @@ MG_TEST_MAIN_ARGS(mcp_melody_harmonize_check, int argc, char** argv) {
         const std::string revision = open.revision;
         const std::size_t before = s->candidates.size();
         const auto r = call(stale ? "r1-" + std::string(64, '0') : revision, melody, more);
-        const bool good = r.isError && r.text.find(code) != std::string::npos && r.text.find('\n') == std::string::npos &&
+        // The text lists the errors on lines of their own; the message of each is one plain line.
+        const std::string message = r.structured["errors"].isArray() ? r.structured["errors"].asArray()[0]["message"].asString() : r.text;
+        const bool good = r.isError && message.find(code) != std::string::npos && message.find('\n') == std::string::npos &&
                           s->candidates.size() == before && untouched(open, revision);
         if (!good) std::fprintf(stderr, "expected %s: %s\n", code, r.text.c_str());
         open = clean;
