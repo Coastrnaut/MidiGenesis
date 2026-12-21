@@ -799,7 +799,9 @@ fs::path oracleStudio(const Args& a) {
     std::string text = readText(lib / "studio.py");
     const std::vector<std::pair<std::string, std::string>> edits = {
         {"sys.path.insert(0, str(Path(__file__).resolve().parent))", "sys.path.insert(0, " + pyRepr(ps(lib)) + ")"},
-        {"REPO = Path(__file__).resolve().parents[2]", "REPO = Path(" + pyRepr(ps(a.repo)) + ")"}};
+        {"REPO = Path(__file__).resolve().parents[2]", "REPO = Path(" + pyRepr(ps(a.repo)) + ")"},
+        // The old copy started its children below normal; beside normal-priority builds they starved (2026-12-20).
+        {"flags = subprocess.CREATE_NO_WINDOW | subprocess.BELOW_NORMAL_PRIORITY_CLASS", "flags = subprocess.CREATE_NO_WINDOW"}};
     for (const auto& [from, to] : edits) {
         std::size_t count = 0;
         for (std::size_t p = text.find(from); p != std::string::npos; p = text.find(from, p + from.size())) ++count;
