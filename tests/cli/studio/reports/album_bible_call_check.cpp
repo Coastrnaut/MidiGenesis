@@ -32,7 +32,7 @@ struct Bench {
 
     explicit Bench(const fs::path& where) : dir(where) {
         album::Album a;
-        a.title = "Night Shift";
+        a.title = "Bench Album";
         a.albumConcept = "One night in a harbour";
         a.bible.keys = {"C major"};
         a.bible.motifs = {{"SIGNAL", "MOTIF C4 E4 G4; RHYTHM 1/4 1/4 1/4"}};
@@ -108,7 +108,7 @@ void bible(const fs::path& dir) {
     const Answer shown = b.ask("bible", good, "darker, please");
     const std::string text = shown.result()["text"].asString(), code = shown.result()["approval"].asString();
     EXPECT(shown.code == 0 && shown.result()["outcome"].asString() == "announced" && code.size() == 64, "announced: " + shown.text());
-    for (const char* part : {"Night Shift", "One night in a harbour", "MOTIF C4 E4 G4", "darker, please"}) EXPECT(text.find(part) != std::string::npos, std::string("the text holds ") + part);
+    for (const char* part : {"Bench Album", "One night in a harbour", "MOTIF C4 E4 G4", "darker, please"}) EXPECT(text.find(part) != std::string::npos, std::string("the text holds ") + part);
     for (const char* part : {"Hidden Song Name", "secret-id", ".mock.json"}) EXPECT(text.find(part) == std::string::npos, std::string("the text does not hold ") + part);
     EXPECT(shown.result()["receiver"]["is_mock"].asBool() && shown.result()["receiver"]["name"].asString() == "good" && shown.result()["max_tokens"].asInt() == 4096, "receiver and limit");
     EXPECT(b.song.events() == events && b.calls() == 0, "nothing is sent or stored by the announcement");
