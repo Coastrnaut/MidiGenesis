@@ -104,6 +104,7 @@ Before a new default is chosen, the owner wants to know whether it could touch t
 
 ## Assumptions
 
-- "Before this change" is the state of `integ/w1-batch-h`; its hashes are kept in the test as literals.
+- "Before this change" is the state of `integ/w1-batch-h`; its hashes are kept in the test as literals. The MGL reference and the
+  rule list inside a request are living texts with their own hashes (MG-651); the literals are taken with these two replaced by their names.
 - The shared default can be set in a test only through a switch that is named for tests; no command, setting or tool sets it.
 - Offline: no provider, network or spending is involved.

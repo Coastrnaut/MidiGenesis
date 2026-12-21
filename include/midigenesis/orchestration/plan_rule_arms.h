@@ -21,6 +21,7 @@ inline constexpr const char* kRuleArmsMarker = "Rules for this plan (MG-1273 rul
 inline constexpr const char* kRuleArmNotMock = "orch.rule_arms.not_mock";
 
 std::string planRuleText();  // the marker line, then "- <rule>" per lint rule (catalogue order), then per kit rule
+// MG-3836: the arms name their prompt versions (first requests 1, repair turn 2) and never take the shared default.
 // The arm's first request: repair -> llmPlanRequest(base) unchanged; upfront -> the same with "\n\n" + planRuleText()
 // appended to the last user turn. An unknown arm name gives the repair request.
 ai::StructuredRequest ruleArmFirstRequest(const PlanDraft& base, const std::string& arm);
