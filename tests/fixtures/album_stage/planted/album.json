@@ -1,0 +1,25 @@
+{
+  "schema": "mg.album/1",
+  "title": "Planted Cases",
+  "concept": "Synthetic album for checking declared album constraints; no music of anyone else.",
+  "bible": {
+    "motifs": [{"name": "SIGNAL", "mgl": "MOTIF G4 C5 D5 B4 E5 C5; RHYTHM 1/2 1/4 1/4 1/2 1/4 1/4"}],
+    "harmonic_signature": "",
+    "palette": [{"part": "flute", "program": 73}, {"part": "clarinet", "program": 71}],
+    "tempo_band": {"min": 90, "max": 120},
+    "keys": ["C major", "G major", "E minor"]
+  },
+  "arc_template": "classic-v1",
+  "margin": 0.05,
+  "relations": {"schema": "mg.album.relations/1", "pairs": [
+    {"key": "dominant", "tempo": {"relation": "free"}, "seams": {}},
+    {"key": "relative", "tempo": {"relation": "free"}, "seams": {}},
+    {"key": "same", "tempo": {"relation": "free"}, "seams": {}}
+  ]},
+  "tracks": [
+    {"id": "one", "title": "Planted One", "key": "C major", "tempo": 100, "energy": 0.6, "slot": "unassigned"},
+    {"id": "two", "title": "Planted Two", "key": "G major", "tempo": 110, "energy": 0.6, "slot": "unassigned"},
+    {"id": "three", "title": "Planted Three", "key": "E minor", "tempo": 92, "energy": 0.6, "slot": "unassigned"},
+    {"id": "four", "title": "Planted Four", "key": "E minor", "tempo": 104, "energy": 0.6, "slot": "unassigned"}
+  ]
+}
