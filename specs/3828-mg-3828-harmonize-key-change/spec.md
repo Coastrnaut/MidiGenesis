@@ -54,6 +54,7 @@ chords. From the bar where the key changes, the chords belong to Eb major.
 - Several key changes in one melody: each takes effect at its bar.
 - Two changes at one bar: the one listed last holds.
 - A change of mode only (C major to C minor): the chords change to those of the minor key.
+- The song declares no first key but has a later key change: the existing note names the assumed first key, and the later key is used from its bar.
 - A new key whose scale is unknown: the call is refused with the existing code for an unknown key, and the song is not changed.
 - A melody note played slightly early for the bar of the change counts for that bar, as at every bar line.
 - Locked chords, sections and regions keep their chords, as before.
@@ -62,7 +63,7 @@ chords. From the bar where the key changes, the chords belong to Eb major.
 
 ### Functional Requirements
 
-- **FR-001**: Harmonizing MUST take the chords of each melody bar from the vocabulary of the key that holds in that bar.
+- **FR-001**: Harmonizing MUST take the chords of each melody bar from the vocabulary of the key that holds in that bar: the chords that the chosen grammar names, spelled in that key.
 - **FR-002**: No written chord MUST last across a bar where the key changes.
 - **FR-003**: A song in which one key holds in all of the melody's bars, and that key is the song's first key, MUST give the same chords, notes and summary as before.
 - **FR-004**: The command MUST name each key and the bar from which it was used when more than one key was used, or when the one used is not the song's first key.
