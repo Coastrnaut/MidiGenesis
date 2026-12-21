@@ -149,14 +149,14 @@ int run(const fs::path& repo, const fs::path& work) {
     fs::remove(labels, ec);
 
     Outputs outputs;
-    outputs["arm"] = lab({"lab", "arm", "--arm", "P-text", "--prompt", "A calm piano piece in D minor at 80 bpm", "--seed", "7"});
-    lab({"lab", "plant", "--song", song, "--transform", "transpose", "--level", "1", "--seed", "1", "--labels-out", labels,
+    outputs["arm"] = lab({"studio", "lab", "arm", "--arm", "P-text", "--prompt", "A calm piano piece in D minor at 80 bpm", "--seed", "7"});
+    lab({"studio", "lab", "plant", "--song", song, "--transform", "transpose", "--level", "1", "--seed", "1", "--labels-out", labels,
          "--out", planted});
     const auto labelDoc = Json::parse(readFile(labels));
     if (labelDoc.ok()) outputs["labels"] = labelDoc.value();
     else fail("FAIL lab plant: the label file is not JSON");
-    outputs["detect"] = lab({"lab", "detect", "--song", planted, "--detector", "motif", "--labels", labels});
-    outputs["rank"] = lab({"lab", "rank", "--plan", song, "--seeds", "1,2", "--ranker", "composite"});
+    outputs["detect"] = lab({"studio", "lab", "detect", "--song", planted, "--detector", "motif", "--labels", labels});
+    outputs["rank"] = lab({"studio", "lab", "rank", "--plan", song, "--seeds", "1,2", "--ranker", "composite"});
 
     std::map<std::string, std::string> readers;
     for (const auto& row : rows) {
