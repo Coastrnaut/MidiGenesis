@@ -340,7 +340,19 @@ StudioShell::StudioShell(MainWindow* window) : QObject(window), w_(window) {
         if (restored_) (void)restoreViewSession();  // later opens; the first one runs after restoreState()
     });
     connect(w_->document(), &StudioDocument::songLoaded, this, &StudioShell::showAllTracks);
-    if (roll_) connect(roll_, &LayeredRollWidget::viewportChanged, this, [this] { scheduleViewSave(); });
+    // MG-2211: a view counts for Alt+Left once the person has rested on it.
+    viewRest_ = new QTimer(this);
+    viewRest_->setSingleShot(true);
+    viewRest_->setInterval(600);
+    connect(viewRest_, &QTimer::timeout, this, [this] { viewHistory_.visit(shownPlace()); });
+    connect(w_->document(), &StudioDocument::projectOpened, this, &StudioShell::restartViewHistory);
+    connect(w_->document(), &StudioDocument::songLoaded, this, &StudioShell::restartViewHistory);
+    if (rollEditor_) connect(rollEditor_.get(), &LayeredRollEditor::activeTrackShown, this, &StudioShell::noteViewChange);
+    restartViewHistory();
+    if (roll_) connect(roll_, &LayeredRollWidget::viewportChanged, this, [this] {
+        scheduleViewSave();
+        if (!roll_->followScrolling()) noteViewChange();
+    });
     if (auto* insp = w_->findChild<QDockWidget*>(QStringLiteral("dockInspector")))
         connect(insp, &QDockWidget::visibilityChanged, this, [this] { scheduleViewSave(); });
 
@@ -1640,6 +1652,18 @@ void StudioShell::installMenus() {
     auto* reset = shellAction(view, "actionResetLayout", tr("R&eset layout"));
     reset->setStatusTip(tr("Forget the saved layout of this workspace and level and show the default panels"));
     connect(reset, &QAction::triggered, this, [this] { resetLayout(); });
+    // MG-2211: back and forward through the views of the piano roll (track, bars and zoom).
+    auto* go = new QMenu(tr("&Go"), view);
+    go->setObjectName(QStringLiteral("menuViewGo"));
+    view->addMenu(go);
+    QAction* earlier = shellAction(go, "actionViewBack", tr("&Previous view"));
+    earlier->setShortcut(QKeySequence(Qt::ALT | Qt::Key_Left));
+    earlier->setStatusTip(tr("Show the earlier view of the piano roll: the same track, bars and zoom; the song stays as it is"));
+    connect(earlier, &QAction::triggered, this, [this] { stepView(true); });
+    QAction* later = shellAction(go, "actionViewForward", tr("&Next view"));
+    later->setShortcut(QKeySequence(Qt::ALT | Qt::Key_Right));
+    later->setStatusTip(tr("Show the later view of the piano roll again; the song stays as it is"));
+    connect(later, &QAction::triggered, this, [this] { stepView(false); });
     // MG-405: detached editor and analysis windows (View > Undocked views).
     auto* undocked = new QMenu(tr("&Undocked views"), view);
     undocked->setObjectName(QStringLiteral("menuUndockedViews"));
@@ -2250,6 +2274,49 @@ void StudioShell::applyViewSession(shell::ViewSession v) {
         }
     }
     viewRestoring_ = false;
+}
+
+// ---- MG-2211 back and forward view history ----
+
+shell::ViewPlace StudioShell::shownPlace() const {
+    const shell::ViewSession v = captureViewSession();
+    return {v.activeTrack, v.zoomNum, v.zoomDen, v.rowHeight, v.scrollX, v.scrollY};
+}
+
+void StudioShell::noteViewChange() {
+    if (viewRest_ && !viewRestoring_) viewRest_->start();
+}
+
+void StudioShell::restartViewHistory() {
+    viewHistory_.clear();
+    if (viewRest_) viewRest_->start();  // the view the song opens with is the first place
+}
+
+void StudioShell::stepView(bool back) {
+    if (!roll_ || !rollEditor_ || !viewRest_) return;
+    if (viewRest_->isActive()) {  // no need to wait for the rest time
+        viewRest_->stop();
+        viewHistory_.visit(shownPlace());
+    }
+    const auto to = back ? viewHistory_.back(shownPlace()) : viewHistory_.forward();
+    if (!to) {
+        w_->statusBar()->showMessage(back ? tr("There is no earlier view.") : tr("There is no later view."));
+        return;
+    }
+    viewRestoring_ = true;
+    (void)rollEditor_->setActiveTrack(to->activeTrack);  // a deleted track is refused: the active one stays
+    roll::Viewport vp = roll_->unfoldedViewport();
+    vp.zoom = roll::Zoom{to->zoomNum, to->zoomDen};
+    vp.rowHeight = to->rowHeight;
+    vp.scrollX = to->scrollX;
+    vp.scrollY = to->scrollY;
+    vp.clampScroll();
+    roll_->manualHorizontalNavigation();  // while playing, the view stays where the person went
+    if (vp.validate().ok()) roll_->restoreUnfoldedViewport(vp);
+    viewRestoring_ = false;
+    viewHistory_.settle(shownPlace());
+    scheduleViewSave();
+    w_->statusBar()->showMessage(back ? tr("Previous view.") : tr("Next view."));
 }
 
 bool StudioShell::restoreViewSession() {

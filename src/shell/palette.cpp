@@ -164,6 +164,8 @@ const std::map<std::string, std::vector<std::string>, std::less<>>& paletteAlias
         {"actionThemeDark", {"night mode"}},
         {"actionTransportLoop", {"cycle", "repeat bars", "loop region"}},
         {"actionToggleLevel", {"professional mode", "simple mode", "advanced"}},
+        {"actionViewBack", {"go back", "earlier view", "view history"}},
+        {"actionViewForward", {"go forward", "later view"}},
         {"actionWorkspaceEdit", {"piano roll", "note editor"}},
         {"actionWorkspaceArrange", {"arrangement", "timeline", "sections"}},
         {"actionWorkspaceHistory", {"versions", "revisions"}},

@@ -15,6 +15,13 @@ mg_apply_flags(shell_switcher_check)
 add_test(NAME core.shell_switcher COMMAND mg_core_tests shell_switcher_check)
 set_tests_properties(core.shell_switcher PROPERTIES PASS_REGULAR_EXPRESSION "shell_switcher_check: OK" TIMEOUT 300)
 
+# MG-2211: back and forward view history (visited places, limit, drift, clear).
+mg_test_program(mg_core_tests view_history_check core_standalone/view_history_check.cpp)
+target_link_libraries(view_history_check PRIVATE mg_core)
+mg_apply_flags(view_history_check)
+add_test(NAME core.view_history COMMAND mg_core_tests view_history_check)
+set_tests_properties(core.view_history PROPERTIES PASS_REGULAR_EXPRESSION "view_history_check: OK" TIMEOUT 300)
+
 # MG-394: Simple mode brief compiler and first-song flow (refusals, overrides, offline compose, state table, journey).
 mg_test_program(mg_core_tests shell_simple_check core_standalone/shell_simple_check.cpp)
 target_link_libraries(shell_simple_check PRIVATE mg_core)

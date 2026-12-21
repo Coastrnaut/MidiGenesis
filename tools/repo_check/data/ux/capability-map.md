@@ -1136,6 +1136,8 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `simpleMoreOptions` | control | Studio 2.0 shell, Compose workspace (Simple mode) | Compose | AI-first | Compose tab > More options; also Ctrl+G | 1 | Opens Generate > Compose (model planning with consent) |
 | `actionToggleLevel` | action | View > Professional level (Studio 2.0 shell) | Global | Both | Header Professional button, Ctrl+Shift+L or View menu | 1 | MG-395; changes panels only, never the song |
 | `actionResetLayout` | action | View > Reset layout (Studio 2.0 shell) | Global | Both | View menu > Reset layout | 2 | Default panels for the current workspace and level |
+| `actionViewBack` | action | View > Go > Previous view (Studio 2.0 shell) | Edit | Both | Alt+Left or View menu > Go | 1 | MG-2211 earlier piano-roll view: same track, bars and zoom; never the song |
+| `actionViewForward` | action | View > Go > Next view (Studio 2.0 shell) | Edit | Both | Alt+Right or View menu > Go | 1 | MG-2211 later piano-roll view after going back |
 | `actionFoldLeft` | action | View > Panel areas > Fold left panels (Studio 2.0 shell) | Global | Both | Ctrl+F7 or View menu > Panel areas | 1 | MG-402; again brings back the same panels |
 | `actionFoldRight` | action | View > Panel areas > Fold right panels (Studio 2.0 shell) | Global | Both | Ctrl+F8 or View menu > Panel areas | 1 | MG-402 |
 | `actionFoldBottom` | action | View > Panel areas > Fold bottom panels (Studio 2.0 shell) | Global | Both | Ctrl+F9 or View menu > Panel areas | 1 | MG-402 |

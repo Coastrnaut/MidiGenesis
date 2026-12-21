@@ -295,6 +295,8 @@ and the header To start button.
 | `actionSwitchStudioPanels` | View > Studio or Panels tab | window | Ctrl+Tab | Ctrl+Tab |
 | `actionToggleLevel` | View > Professional level | window | Ctrl+Shift+L | Ctrl+Shift+L or Alt+V, A |
 | `actionResetLayout` | View > Reset layout | window | none | Alt+V, E |
+| `actionViewBack` | View > Go > Previous view | window | Alt+Left | Alt+Left or Alt+V, G, P |
+| `actionViewForward` | View > Go > Next view | window | Alt+Right | Alt+Right or Alt+V, G, N |
 | `actionOpenEditorWindow` | View > Undocked views > Editor window | window | none | Alt+V, U, E |
 | `actionOpenAnalysisWindow` | View > Undocked views > Analysis window | window | none | Alt+V, U, A |
 | `actionFoldLeft` | View > Panel areas > Fold left panels | window | Ctrl+F7 | Ctrl+F7 or Alt+V, N, L |

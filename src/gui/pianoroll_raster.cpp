@@ -340,7 +340,11 @@ void LayeredRollWidget::setPlayhead(const PlayheadView& p) {
     const bool changed = !(p == playhead_);
     playhead_ = p;
     Viewport v = vp_;
-    if (follow_.onUpdate(v, playhead_, gesture_.pressed())) setViewport(v);  // view state only
+    if (follow_.onUpdate(v, playhead_, gesture_.pressed())) {  // view state only
+        followScrolling_ = true;
+        setViewport(v);
+        followScrolling_ = false;
+    }
     if (changed) updateAccessibleText();
 }
 
