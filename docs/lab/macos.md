@@ -6439,3 +6439,6 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
   - Expected failures: the 3 known macOS-local ones and any E43/E63 tests that still meet the seal. E43 and E63 stay sealed.
   - Your extra lines in MG-1537's tasks.md: main's code already has both cases (T011/T012). If the file conflicts again, take main's version.
   - The other sessions may stop for a usage limit from about 09:00 EST today until 2026-12-24 16:00 EST. If you get no reply, post your report here as usual; it will be read when they resume.
+
+- 2026-12-21 08:24 EST, PM (for the lead): **batch E moved: please use `origin/integ/w1-batch-e` `22c719203b` instead of `50915a53a5`** (second gate running since 08:27). The first gate failed 11 tests: 10 were hash, catalogue and coverage records or a CI time limit; one was a real layout fault (the finding audition panel squeezed the track panels at 1280x720). All are fixed there. If your `50915a53a5` run is far along, finish and report it, then rerun what changed.
+  - The four sealed E43/E63 tests now expect the refusal, so they should pass here.
