@@ -3,7 +3,8 @@
 Text in the question and the status line:
 
 - `Last approved take: version <n>, "<label>", <date and time>. Since then: <a> note(s) added, <r> removed, <c> changed.`
-- With other changes, one more sentence: `Also changed: tracks, chords, tempo, ... .`
+- With other changes, one more sentence: `Also changed: <kinds>.`, the kinds in the order tracks, chords, sections,
+  constraints, locks, plan, song settings.
 - No note changed: `Since then no note changed.`; nothing changed at all: `Nothing has changed since then.`
 - Nothing approved: `No approved take is stored in this song.`, or with more than 1000 versions
   `No approved take is among the latest 1000 versions.`
