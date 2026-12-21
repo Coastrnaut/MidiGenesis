@@ -24,7 +24,7 @@ After the amounts of MG-1330: how long the provider keeps the batch, that this p
 | Control | Behaviour |
 |---|---|
 | `studioBatchOffer` | shows the offer for the connection check or the reason there is none; contacts nothing |
-| `studioBatchSend` | on only while an accepted-able offer is on screen; pressing it is the acceptance and sends once |
+| `studioBatchSend` | on only while an allowed offer is on screen; pressing it is the acceptance and sends once |
 | `studioBatchCollect` | on only while a batch is open; asks once for its results |
 | `studioBatchNote` | the offer, the state of the batch, the result or the reason |
 

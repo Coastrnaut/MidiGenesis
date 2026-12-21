@@ -139,6 +139,8 @@ In the provider window the person sees the offer, accepts it with a separate but
 - The provider's batch name is empty or has characters that do not belong in an address: treated as an unknown outcome.
 - The results address holds a user name part, so that it only looks like the same host: refused as another host.
 - The person withdraws consent after sending: collecting is refused until consent is given again; the worst case keeps counting.
+- The program closes while a batch is open: the batch goes on at the provider, and its record names it. Finding it again is
+  MG-3802.
 - A key switched after sending: the provider answers that it does not know the batch; the batch stays open.
 - Too many requests, bad requests and similar definite refusals are "refused"; server errors are "uncertain".
 
@@ -160,7 +162,8 @@ In the provider window the person sees the offer, accepts it with a separate but
 - **FR-007**: Results MUST be matched by request name. Order means nothing.
 - **FR-008**: Every offer MUST state how long the provider keeps batch data, the source and the check date. Without all three
   the offer MUST be refused. The Claude statement also says that this program does not delete the batch there.
-- **FR-009**: The provider window MUST send only an offer the person accepted there, and MUST NOT say that batch sending is
+- **FR-009**: The provider window MUST send only an offer the person accepted there with the send button, which names the
+  sending, and MUST NOT say that batch sending is
   unavailable.
 - **FR-010**: Payload approval, when switched on, MUST cover the exact bytes of the batch.
 - **FR-011**: The network MUST stay off by default; showing an offer MUST contact nothing.
@@ -202,3 +205,4 @@ In the provider window the person sees the offer, accepts it with a separate but
 - A real batch, and any statement that the route works with the real provider: that needs an approved paid run.
 - Finding a batch again after a restart (MG-3802).
 - Deleting a batch at the provider.
+- A stop button in the window. The route can ask the provider to stop; the window offers sending and collecting.
