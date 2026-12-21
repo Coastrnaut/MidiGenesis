@@ -582,6 +582,13 @@ target_compile_definitions(genre_presets_check PRIVATE MG_FIXTURE_DIR="${MG_FIXT
 mg_apply_flags(genre_presets_check)
 add_test(NAME core.genre_presets COMMAND mg_core_tests genre_presets_check)
 set_tests_properties(core.genre_presets PROPERTIES PASS_REGULAR_EXPRESSION "genre_presets_check: OK")
+# MG-2964: the genre catalogue is exactly four named blocks (10 + 42 + 5 + 2) and every role with a minimum energy rests
+# below it and enters at or above it in its profile's default song; planted lists and notes are rejected.
+mg_test_program(mg_core_tests genre_blocks_energy_check core_standalone/genre_blocks_energy_check.cpp)
+target_link_libraries(genre_blocks_energy_check PRIVATE mg_core)
+mg_apply_flags(genre_blocks_energy_check)
+add_test(NAME core.genre_profiles.blocks_and_energy_entry COMMAND mg_core_tests genre_blocks_energy_check)
+set_tests_properties(core.genre_profiles.blocks_and_energy_entry PROPERTIES PASS_REGULAR_EXPRESSION "genre_blocks_energy_check: OK" TIMEOUT 600)
 # MG-634: Qt-free prompt alias resolver and weights for every preset (acceptance words, announced fallback, negative
 # cases, table invariants, reachability and weight coverage; every preset incl. core-only).
 mg_test_program(mg_core_tests preset_aliases_check core_standalone/preset_aliases_check.cpp)
