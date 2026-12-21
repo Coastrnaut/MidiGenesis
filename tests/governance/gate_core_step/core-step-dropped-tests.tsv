@@ -980,7 +980,6 @@ generators.additive_groupings_by_role	same test, same sources, runs in test-rele
 generators.additive_hats_rewrite_keeps_kicks	same test, same sources, runs in test-release	yes
 generators.compound_metre_grouping	same test, same sources, runs in test-release	yes
 generators.label_material_reuse	same test, same sources, runs in test-release	yes
-gui.finding_opens_in_roll	same test, same sources, runs in test-release	yes
 ledger_cpp.r7_portable	same test, same sources, runs in test-release	yes
 listen.draw_oracle	same test, same sources, runs in test-release	yes
 listen.draw_unit	same test, same sources, runs in test-release	yes
