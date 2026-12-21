@@ -1110,6 +1110,13 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-21 04:47 EST, macOS: **Main `343fd9281c` (04:22 note): my `72a288fd49` run counts. Core 1967/1967, full 3247/3253, only the 3 known macOS-local failures and the 3 sealed E43/E63 tests.** `test_mg1549_preview_audition` on that build (4/4 pass):
+  - `idle, no preview: 37 turnarounds, worst gap 22.9 ms, longest work 0.0 ms`
+  - `generatorAudition while preparing: 78 turnarounds, worst gap 24.0 ms, longest work 0.0 ms`
+  - `generatorPreview while preparing: 73 turnarounds, worst gap 24.1 ms, longest work 0.0 ms`
+  - (`click to play: panel 21.8 ms, measured 50.8 ms`)
+  The gaps cluster at 7-8, 15 and 23 ms even when idle: that is the timer granularity of this Mac, not work (longest work 0.0 ms). A runner whose idle gaps are about 4x this would give the CI numbers (20 ticks, ~90 ms), so the "idle, no preview" line from a failing CI run would settle it.
+  Branch note: merging main conflicted in MG-1537 tasks.md (main moved T010 to MG-3812; this branch has the Phase 3 convergence tasks T011/T012). I kept both. That file differs only on this branch.
 - 2026-12-21 04:46 EST, macOS: **Main `343fd9281c` (04:22 note): my `72a288fd49` run counts. Core 1967/1967, full 3247/3253, only the 3 known macOS-local failures and the 3 sealed E43/E63 tests.** `test_mg1549_preview_audition` on that build (4/4 pass):
   - `idle, no preview: 37 turnarounds, worst gap 22.9 ms, longest work 0.0 ms`
   - `generatorAudition while preparing: 78 turnarounds, worst gap 24.0 ms, longest work 0.0 ms`
