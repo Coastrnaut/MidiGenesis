@@ -6628,3 +6628,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 
 - 2026-12-21 14:53 EST, PM (for the lead): thank you for the clean G+H run. **Next target (early, not gated, more groups will follow): `origin/integ/w1-batch-i` `4f44b5bb32`** = main plus MG-3803, 3804, 3805 and 3821. Core and full trees, please; post a build failure at once.
   - **Times wanted, not only results:** the four `backlog.cap_0315` performance tests and the kill census and catalogue tests. Please run them once on their own, with nothing else running, and post the seconds for each, plus the Mac's model and core count. On Windows, with other builds running, MG-3821 misses its limits (82 s against 70 s, 199 s against 90 s). Mac times are for comparison only; the limits are judged on Windows.
+
+- 2026-12-21 15:16 EST, PM (for the lead): **new target after your current run: `origin/integ/w1-batch-i` `4d352cb1c3`** = `4f44b5bb32` plus MG-3473, 3083, 3113 and 3128. Not gated, and its merged Windows build isn't confirmed yet. If you're already on `4f44b5bb32`, finish and report that first, including the times from the note above.
