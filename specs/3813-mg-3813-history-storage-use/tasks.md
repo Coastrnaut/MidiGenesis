@@ -15,14 +15,14 @@
 **Goal**: FR-001..FR-003, FR-006. **Independent test**: `backlog.cap_0614.ac02_show_storage_use_large_history`.
 
 - [ ] T003 [US1] Add `refreshBackups` (reads the backup folder only) to src/gui/document.h and src/gui/document.cpp
-- [ ] T004 [US1] Add the read-only list `storageUse` with the lines of contracts/storage-use.md to src/gui/storage_dialog.h and src/gui/storage_dialog.cpp; shares with one decimal; drop the "By kind" and "Latest version added" lines it replaces
+- [ ] T004 [US1] Add the read-only list `storageUse` with the lines of contracts/storage-use.md to src/gui/storage_dialog.h and src/gui/storage_dialog.cpp; shares with one decimal; in the tab order with an accessible name (FR-007); drop the "By kind" and "Latest version added" lines it replaces
 - [ ] T005 [P] [US1] Write tests/gui/test_storage_use.cpp: 1,005 edits, one backup; every kind listed largest first, bytes add up to the stored total, five versions named, file and backup sizes shown, stored content and versions unchanged, opened in under 5 s; ties, an unknown kind and a new song in a pure case; unreadable backup copies said
 
 ## Phase 4: User Story 2 - Know that removal is permanent (P1)
 
 **Goal**: FR-004, FR-005. **Independent test**: same test, second part.
 
-- [ ] T006 [US2] Add the statement `storagePermanent` above the candidates and the wording of the preview result, button and status per contracts/storage-use.md in src/gui/storage_dialog.cpp
+- [ ] T006 [US2] Add the statement `storagePermanent` above the candidates (in the tab order, accessible name, FR-007) and the wording of the preview result, button and status per contracts/storage-use.md in src/gui/storage_dialog.cpp
 - [ ] T007 [US2] Extend tests/gui/test_storage_use.cpp: statement visible before any choice, preview result says it cannot be undone, no control or text offers an undo, Undo after a removal does not bring the candidate back
 
 ## Phase 5: Polish
