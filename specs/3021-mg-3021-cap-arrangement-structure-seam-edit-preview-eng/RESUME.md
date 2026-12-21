@@ -1,2 +1,2 @@
 # RESUME MG-3021
-Done: specify. Next: clarify..converge.
+Done: specify, clarify, plan. Next: clarify..converge.
