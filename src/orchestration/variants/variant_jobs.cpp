@@ -424,13 +424,17 @@ VariantGenerator nativeVariantGenerator(const NativeVariantOptions& options) {
         spec.listen = options.listen;        // MG-3560
         spec.songMotif = options.songMotif;
         spec.steering = w.steering;  // MG-2582
+        spec.guardPadBass = options.guardPadBass;  // MG-1544
         auto rep = edit::regenerateRegion(copy, spec);
         if (!rep.ok()) return rep.error();
         const NotePatch patch = patchBetween(w.base.envelope.score, copy);
         VariantProduct p;
         for (StableId id : spec.tracks)
             if (const auto record = copy.metadata.find(engineRecordKey(id)); record != copy.metadata.end()) p.engineRecords.insert(*record);
-        const std::string arm = options.contextAware ? " (native selective regeneration, context arm)." : " (native selective regeneration).";
+        for (const char* key : {gen::kPadBassGuardMetadata, gen::kPadBassRiffMetadata})  // MG-1544: stored only when it was asked for
+            if (const auto set = copy.metadata.find(key); options.guardPadBass && set != copy.metadata.end()) p.engineRecords.insert(*set);
+        std::string arm = options.contextAware ? " (native selective regeneration, context arm)." : " (native selective regeneration).";
+        for (const auto& repair : rep.value().padBassRepairs) arm += " " + gen::padBassRepairText(repair) + ".";
         p.roleResult = roleResultDocument("Offline variant with seed " + std::to_string(w.seed) + arm, {}, patch);
         p.requests = 0;
         p.tokens = 0;

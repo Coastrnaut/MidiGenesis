@@ -2,9 +2,12 @@
 #include "midigenesis/generators/scoped_write.h"
 
 #include <algorithm>
+#include <set>
 
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/core/time.h"
+#include "midigenesis/generators/pipeline.h"
+#include "midigenesis/theory/low_tuning.h"
 
 namespace mg::edit {
 
@@ -83,7 +86,8 @@ Result<SelectionProposal> finish(const Composition& base, std::string baseToken,
 }  // namespace
 
 Result<SelectionProposal> proposeSelectionRegeneration(const Composition& base, std::string baseToken, StableId track,
-                                                       Tick selectionStart, Tick selectionEnd, std::uint64_t seed) {
+                                                       Tick selectionStart, Tick selectionEnd, std::uint64_t seed,
+                                                       const std::optional<bool>& guardPadBass) {
     const Tick a = selectionStart, b = selectionEnd;
     if (auto st = checkSelection(base, track, a, b); !st) return st.error();
     const auto& tm = base.timeMap;
@@ -93,6 +97,7 @@ Result<SelectionProposal> proposeSelectionRegeneration(const Composition& base, 
     const auto eb = tm.tickToBar(b);
     spec.endBar = eb.bar + (eb.tickInBar > 0 ? 1 : 0);
     spec.seed = seed;
+    spec.guardPadBass = guardPadBass;  // MG-1544
     Composition work = base;  // the engine reads and writes whole bars, on this copy only
     auto rep = regenerateRegion(work, spec);
     if (!rep) return rep.error();
@@ -109,13 +114,30 @@ Result<SelectionProposal> proposeSelectionRegeneration(const Composition& base, 
     sortByOnset(fresh);
     RegenReport counts;
     std::vector<Note> notes = retained;
-    for (const auto& n : resolveFreshNotes(retained, std::move(fresh), a, b, counts)) notes.push_back(n);
+    std::vector<Note> written = resolveFreshNotes(retained, std::move(fresh), a, b, counts);
+    std::vector<gen::PadBassRepair> repairs = rep.value().padBassRepairs;
+    const gen::PadBassGuard guard = gen::padBassGuardOf(work);
+    if (guard.covers(bt->role)) {  // MG-1544: once more beside the notes of the song that stay outside the selection
+        int low = 127, high = 0;
+        for (const auto& n : wt->notes) { low = std::min(low, n.pitch); high = std::max(high, n.pitch); }
+        const auto& inst = theory::roleRangeInSong(base, bt->role, bt->program);
+        written = gen::guardPadBassTrack(std::move(written), retained, gen::contextFromComposition(base, spec.startBar),
+                                         {bt->name, bt->role, std::min(low, inst.low), std::max(high, inst.high),
+                                          {{"selection", rep.value().strategies.front().second.id, spec.startBar, spec.endBar - spec.startBar}}},
+                                         gen::GeneratorRegistry::builtin(), repairs);
+        std::set<StableId> seen;  // a split note gets an id of its own
+        for (auto& n : written)
+            if (!seen.insert(n.id).second) n.id = work.allocateId();
+    }
+    notes.insert(notes.end(), written.begin(), written.end());
     Composition result = base;
+    if (guardPadBass) gen::storePadBassGuard(result, guard);
     Track* rt = findTrack(result, track);
     rt->notes = std::move(notes);
     rt->sortEvents();
     result.nextId = std::max(result.nextId, work.nextId);  // the new notes keep the ids the copy gave them
     auto sp = finish(base, std::move(baseToken), std::move(result), track, a, b, spec.startBar, spec.endBar, rep.value().leftOutProtected);
+    if (sp) sp.value().padBassRepairs = std::move(repairs);
     if (sp && sp.value().added == 0 && sp.value().removed == 0)
         return Result<SelectionProposal>::fail("regen.unchanged", "the engine wrote no new note inside the selection; nothing was proposed");
     return sp;

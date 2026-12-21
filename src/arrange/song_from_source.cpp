@@ -335,6 +335,7 @@ Result<Composition> songFromSource(const SongFromSourceRequest& req, SongFromSou
     const gen::Context ctx = gen::contextFromComposition(c);
     const auto& reg = gen::GeneratorRegistry::builtin();
     RandomStream root(req.seed);
+    const gen::PadBassGuard guard{req.guardPadBass, req.oneNoteRiff};  // MG-1544
     for (const auto& rs : preset.value().roles) {
         if (sourceRoles.count(rs.role)) continue;
         if (!reg.contains(rs.strategy)) return R::fail("song.unknown_strategy", "unknown strategy '" + rs.strategy + "'");
@@ -345,6 +346,7 @@ Result<Composition> songFromSource(const SongFromSourceRequest& req, SongFromSou
         t.name = rs.name.empty() ? roleName(rs.role) : rs.name;
         t.program = lane.program;
         t.engine = rs.strategy;
+        std::vector<gen::PadBassSpan> spans;  // MG-1544: the engine that wrote each section
         for (std::size_t si = 0; si < c.sections.size(); ++si) {
             const auto& s = c.sections[si];
             if (!lists(req.sections[si], rs.role)) continue;
@@ -363,6 +365,7 @@ Result<Composition> songFromSource(const SongFromSourceRequest& req, SongFromSou
             auto in = gen::roleSectionInput(rs, info, ctx, s, lane, {});
             auto run = gen::runWithFallback(reg, rs.strategy, in, root.substream(t.name + "#" + std::to_string(si)));
             if (run.fallback) rep.notes.push_back(gen::describeFallback(*run.fallback, t.name, s.label));
+            spans.push_back({s.label, run.fallback ? run.fallback->used : rs.strategy, s.startBar, s.bars});
             const Tick a = c.timeMap.barToTick(s.startBar), b = c.timeMap.barToTick(s.startBar + s.bars);
             for (auto n : gen::scaleSectionVelocity(run.notes, s.energy)) {
                 if (n.start < a || n.start >= b) continue;
@@ -370,6 +373,8 @@ Result<Composition> songFromSource(const SongFromSourceRequest& req, SongFromSou
                 t.notes.push_back(n);
             }
         }
+        if (guard.covers(rs.role))
+            t.notes = gen::guardPadBassTrack(std::move(t.notes), {}, ctx, {t.name, t.role, lane.low, lane.high, spans}, reg, rep.padBassRepairs);
         c.tracks.push_back(std::move(t));
     }
     // Transitions: a fill replaces the unlocked Drums notes of its window; a pickup goes to the Transitions track.
@@ -411,6 +416,7 @@ Result<Composition> songFromSource(const SongFromSourceRequest& req, SongFromSou
         return R::fail("song_from_source.too_large", "the song needs " + std::to_string(noteCount) + " notes, above the limit of " + std::to_string(req.maxNotes));
     c.metadata["arrangement"] = std::string("song_from_source");
     c.metadata["preset"] = req.preset;
+    if (guard.on) gen::storePadBassGuard(c, guard);
     if (auto e = finish(c, src, channels, req.repeatChannels)) return *e;
     const auto melodic = std::count_if(c.tracks.begin(), c.tracks.end(), [](const Track& t) { return t.channel != kPercussionChannel; });
     if (req.repeatChannels && melodic > 15)

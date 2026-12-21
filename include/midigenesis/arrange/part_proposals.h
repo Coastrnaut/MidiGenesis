@@ -3,6 +3,7 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -39,6 +40,7 @@ struct AlternativesRequest {
     std::string engine;            // empty: the engine the track was made with
     int count = 3;                 // 1 to kMostAlternatives
     std::uint64_t seed = 1;        // the first seed that is tried; the next ones follow
+    std::optional<bool> guardPadBass;  // MG-1544: edit::RegenSpec::guardPadBass (unset = the song's setting)
 };
 inline constexpr int kMostAlternatives = 5;
 

@@ -121,6 +121,7 @@ Result<Composition> makeVariation(const Composition& base, const Variation& v, s
     for (auto& n : t->notes) if (n.locked) fresh.push_back(n);
     RandomStream root(seed);
     int idx = 0;
+    std::vector<gen::PadBassSpan> spans;
     std::vector<Section> secs = c.sections;
     if (secs.empty()) secs.push_back({"all", "all", 0, std::max(1, c.totalBars()), 0.5, 0.5, false});
     for (const auto& s : secs) {
@@ -131,6 +132,18 @@ Result<Composition> makeVariation(const Composition& base, const Variation& v, s
         auto notes = gen::GeneratorRegistry::builtin().run(v.strategy, in, root.substream("var" + std::to_string(idx++)));
         if (!notes) return notes.error();
         for (auto n : notes.value()) { n.id = c.allocateId(); fresh.push_back(n); }
+        spans.push_back({s.label, v.strategy, s.startBar, s.bars});
+    }
+    if (const auto guard = gen::padBassGuardOf(c); guard.covers(t->role)) {  // MG-1544: the song's stored setting
+        std::vector<Note> locked, open;
+        for (const auto& n : fresh) (n.locked ? locked : open).push_back(n);
+        std::vector<gen::PadBassRepair> repairs;
+        open = gen::guardPadBassTrack(std::move(open), locked, ctx, {t->name, t->role, std::max(inst.low, lo - 3), std::min(inst.high, std::max(hi + 3, lo + 12)), spans},
+                                      gen::GeneratorRegistry::builtin(), repairs);
+        for (auto& n : open) n.id = c.allocateId();
+        fresh = std::move(locked);
+        fresh.insert(fresh.end(), open.begin(), open.end());
+        if (!repairs.empty()) c.metadata["pad_bass_repairs"] = gen::padBassRepairsJson(repairs).dump();
     }
     t->notes = std::move(fresh);
     t->engine = v.strategy;
