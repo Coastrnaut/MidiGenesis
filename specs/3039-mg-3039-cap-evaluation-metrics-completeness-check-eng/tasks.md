@@ -12,7 +12,7 @@
 
 ## Phase 2: Foundational
 
-- [ ] T002 Add include/midigenesis/analysis/plan_completeness.h and src/analysis/plan_completeness.cpp: planned places from the plan's timeline and arrangement, states `rendered`, `planned_rest`, `gap`, reasons in the fixed order section_missing, part_missing, part_muted, no_notes (FR-001..FR-004, FR-006, FR-007)
+- [ ] T002 Add include/midigenesis/analysis/plan_completeness.h and src/analysis/plan_completeness.cpp: planned places from the plan's timeline and arrangement, states `sounding`, `planned_rest`, `gap`, reasons in the fixed order section_missing, part_missing, part_muted, no_notes (FR-001..FR-004, FR-006, FR-007)
 
 ## Phase 3: User Story 1 - See what of the plan is missing
 

@@ -14,10 +14,10 @@
 
 Decided with documented defaults under the standing rule for autonomous work.
 
-- Q: Which rules decide "stale"? â†’ A: The ones that already decide whether a proposal may be accepted onto a newer song; the check runs them without storing anything (FR-003).
-- Q: Do stale parts block a merge? â†’ A: No. A merge that worked before still works; the parts are named so that the musician can look at them (FR-005).
-- Q: With which chords is a part compared when neither side changed its notes? â†’ A: With those of the song that is merged into, because that is what the musician heard it with; chords brought in by the draft therefore flag it (FR-004).
-- Q: Does a chord written another way but with the same notes count as a change? â†’ A: No. Chords are compared by the notes they contain, their bass and their place (FR-004).
+- Q: Which rules decide "stale"? → A: The ones that already decide whether a proposal may be accepted onto a newer song; the check runs them without storing anything (FR-003).
+- Q: Do stale parts block a merge? → A: No. A merge that worked before still works; the parts are named so that the musician can look at them (FR-005).
+- Q: With which chords is a part compared when neither side changed its notes? → A: With those of the song that is merged into, because that is what the musician heard it with; chords brought in by the draft therefore flag it (FR-004).
+- Q: Does a chord written another way but with the same notes count as a change? → A: No. Chords are compared by the notes they contain, their bass and their place (FR-004).
 
 ## User Scenarios & Testing *(mandatory)*
 

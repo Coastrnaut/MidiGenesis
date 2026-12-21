@@ -14,10 +14,10 @@
 
 Decided with documented defaults under the standing rule for autonomous work.
 
-- Q: Does a planned rest count as a gap? â†’ A: No. The plan promised silence there, so it is its own state and never lowers the outcome (FR-001).
-- Q: Which reason wins when several apply (a missing part in a missing section)? â†’ A: The first of: section missing, part missing, part muted, no notes (FR-003).
-- Q: How is a planned part found in the song? â†’ A: By the name the plan gives it, as every edit of a plan does; a renamed part is therefore reported as "part missing" and the renamed one as "not in the plan", and the report shows both (FR-004).
-- Q: Does a plan kept for reference make the check invalid? â†’ A: No, the check runs and says so (FR-007).
+- Q: Does a planned rest count as a gap? → A: No. The plan promised silence there, so it is its own state and never lowers the outcome (FR-001).
+- Q: Which reason wins when several apply (a missing part in a missing section)? → A: The first of: section missing, part missing, part muted, no notes (FR-003).
+- Q: How is a planned part found in the song? → A: By the name the plan gives it, as every edit of a plan does; a renamed part is therefore reported as "part missing" and the renamed one as "not in the plan", and the report shows both (FR-004).
+- Q: Does a plan kept for reference make the check invalid? → A: No, the check runs and says so (FR-007).
 
 ## User Scenarios & Testing *(mandatory)*
 

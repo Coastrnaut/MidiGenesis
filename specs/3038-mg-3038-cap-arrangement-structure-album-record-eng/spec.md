@@ -14,10 +14,10 @@
 
 Decided with documented defaults under the standing rule for autonomous work.
 
-- Q: What is the album id? â†’ A: The id of the workspace that holds the album, which every stored album revision already names; nothing new is stored (FR-001, FR-007).
-- Q: Which branch belongs to a track? â†’ A: The one the current album revision names for the track; earlier attempts do not count (FR-002).
-- Q: Where does the inspector show the album? â†’ A: As text rows in the studio's context inspector, for the branch that is open: album title and id, and the track's name and place (FR-003).
-- Q: Do commands without an album change? â†’ A: No; the fields are added only when the workspace has an album (FR-006).
+- Q: What is the album id? → A: The id of the workspace that holds the album, which every stored album revision already names; nothing new is stored (FR-001, FR-007).
+- Q: Which branch belongs to a track? → A: The one the current album revision names for the track; earlier attempts do not count (FR-002).
+- Q: Where does the inspector show the album? → A: As text rows in the studio's context inspector, for the branch that is open: album title and id, and the track's name and place (FR-003).
+- Q: Do commands without an album change? → A: No; the fields are added only when the workspace has an album (FR-006).
 
 ## User Scenarios & Testing *(mandatory)*
 

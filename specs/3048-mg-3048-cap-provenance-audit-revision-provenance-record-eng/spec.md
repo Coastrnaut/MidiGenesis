@@ -14,10 +14,10 @@
 
 Decided with documented defaults under the standing rule for autonomous work.
 
-- Q: What is a phrase that the musician can select? â†’ A: One track and a range of bars, given as `--track` and `--bars FROM-TO`, the way the merge command names them; no new object is stored (Assumptions).
-- Q: Against what are a merge version's note counts taken? â†’ A: Against its first parent, the branch it was merged into; it is a step only when the phrase differs from every parent (FR-001, FR-002).
-- Q: What happens to the export when the history is open or the record fails its own check? â†’ A: An open history is exported and says "open"; a record that fails its check is not written and the export is refused before any file is written (FR-006).
-- Q: Which formats take the option? â†’ A: MIDI, MusicXML and package. The project file and the archive are the musician's own working files; the production folder is meant for a DAW (FR-008).
+- Q: What is a phrase that the musician can select? → A: One track and a range of bars, given as `--track` and `--bars FROM-TO`, the way the merge command names them; no new object is stored (Assumptions).
+- Q: Against what are a merge version's note counts taken? → A: Against its first parent, the branch it was merged into; it is a step only when the phrase differs from every parent (FR-001, FR-002).
+- Q: What happens to the export when the history is open or the record fails its own check? → A: An open history is exported and says "open"; a record that fails its check is not written and the export is refused before any file is written (FR-006).
+- Q: Which formats take the option? → A: MIDI, MusicXML and package. The project file and the archive are the musician's own working files; the production folder is meant for a DAW (FR-008).
 
 ## User Scenarios & Testing *(mandatory)*
 

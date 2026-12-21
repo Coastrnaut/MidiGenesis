@@ -14,10 +14,10 @@
 
 Decided with documented defaults under the standing rule for autonomous work.
 
-- Q: What does a section show when the change in the notes is 2 or more bars away from its start? â†’ A: "unknown"; the change itself is listed among the changes that no section names (FR-004, FR-006).
-- Q: What is the boundary of the first section, before which there is nothing to compare? â†’ A: The first bar in which a note sounds, when it is at most 1 bar from the planned start; otherwise "unknown" (Edge Cases).
-- Q: Can a song without a stored plan be reported? â†’ A: Yes. The label is the name the song keeps for the section, and the report says whether the names came from a plan (Assumptions).
-- Q: Does a muted part count for the changes? â†’ A: No. Muted parts do not sound, so they are left out (FR-003).
+- Q: What does a section show when the change in the notes is 2 or more bars away from its start? → A: "unknown"; the change itself is listed among the changes that no section names (FR-004, FR-006).
+- Q: What is the boundary of the first section, before which there is nothing to compare? → A: The first bar in which a note sounds, when it is at most 1 bar from the planned start; otherwise "unknown" (Edge Cases).
+- Q: Can a song without a stored plan be reported? → A: Yes. The label is the name the song keeps for the section, and the report says whether the names came from a plan (Assumptions).
+- Q: Does a muted part count for the changes? → A: No. Muted parts do not sound, so they are left out (FR-003).
 
 ## User Scenarios & Testing *(mandatory)*
 

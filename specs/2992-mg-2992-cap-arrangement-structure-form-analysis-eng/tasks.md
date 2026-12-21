@@ -19,7 +19,7 @@
 **Goal**: label and boundary per section
 **Independent Test**: backlog.mg_2992.ac01_label_and_boundary
 
-- [ ] T003 [US1] Add `studio song sections` (schema `mg.studio.song_sections/1`) in src/cli/studio/studio_song_reports.cpp with its catalogue entry (FR-001, FR-002, FR-006)
+- [ ] T003 [US1] Add `studio song sections` (schema `mg.studio.song_sections/1`) in src/cli/studio/studio_song_reports.cpp with its catalogue entry (FR-001, FR-002, FR-006, FR-008, FR-009)
 - [ ] T004 [US1] Write the test in tests/cli/studio/reports/song_reports_check.cpp: found, found one bar beside, unknown, no notes, too short, a change without a section, no sections, nothing written
 
 ## Phase 4: User Story 2 - Trust the report
