@@ -105,19 +105,7 @@ ai::ConstraintSet constraintsFor(const Prompt& p) {
     return c;
 }
 
-Result<Composition> viaMgl(const ai::SongPlan& plan, std::uint64_t seed) {
-    using R = Result<Composition>;
-    auto mig = mgl::migrateJson(ai::planToJson(plan));
-    if (!mig.ok()) return R::fail("bench.generation_failed", "MGL migration of the plan failed" + (mig.diagnostics.empty() ? std::string() : ": " + mig.diagnostics.front().message));
-    auto doc = mgl::fromJson(*mig.json);
-    if (!doc.ok()) return R::fail("bench.generation_failed", "MGL load failed" + (doc.diagnostics.empty() ? std::string() : ": " + doc.diagnostics.front().message));
-    mgl::CompileOptions opt;
-    opt.seed = seed;
-    opt.engineFallback = false;  // MG-636: the benchmark measures raw plan validity, so an engine refusal still fails the cell
-    auto res = mgl::compile(*doc.document, opt);
-    if (!res.ok()) return R::fail("bench.generation_failed", "MGL compile failed" + (res.diagnostics.empty() ? std::string() : ": " + res.diagnostics.front().message));
-    return *res.composition;
-}
+Result<Composition> viaMgl(const ai::SongPlan& plan, std::uint64_t seed) { return realisePlanThroughMgl(plan, seed); }
 
 void refine(Composition& c, std::uint64_t seed, int budget, Cell* cell) {
     const evo::ScoreFn fit = [](const Composition& x) { return fitnessOf(x); };
@@ -237,6 +225,21 @@ Status validateConfig(const BenchConfig& c) {
     if (c.resamples < 1 || c.resamples > 1000000) return bad("resamples must be 1..1000000");
     if (!(c.alpha > 0 && c.alpha < 1)) return bad("alpha must be in (0, 1)");
     return okStatus();
+}
+
+// MG-2939: the A2 realisation, callable for a plan (moved unchanged from viaMgl).
+Result<Composition> realisePlanThroughMgl(const ai::SongPlan& plan, std::uint64_t seed) {
+    using R = Result<Composition>;
+    auto mig = mgl::migrateJson(ai::planToJson(plan));
+    if (!mig.ok()) return R::fail("bench.generation_failed", "MGL migration of the plan failed" + (mig.diagnostics.empty() ? std::string() : ": " + mig.diagnostics.front().message));
+    auto doc = mgl::fromJson(*mig.json);
+    if (!doc.ok()) return R::fail("bench.generation_failed", "MGL load failed" + (doc.diagnostics.empty() ? std::string() : ": " + doc.diagnostics.front().message));
+    mgl::CompileOptions opt;
+    opt.seed = seed;
+    opt.engineFallback = false;  // MG-636: the benchmark measures raw plan validity, so an engine refusal still fails the cell
+    auto res = mgl::compile(*doc.document, opt);
+    if (!res.ok()) return R::fail("bench.generation_failed", "MGL compile failed" + (res.diagnostics.empty() ? std::string() : ": " + res.diagnostics.front().message));
+    return *res.composition;
 }
 
 namespace {

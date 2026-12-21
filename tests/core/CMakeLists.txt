@@ -1433,6 +1433,13 @@ target_link_libraries(r6_mt_song_check PRIVATE mg_core)
 mg_apply_flags(r6_mt_song_check)
 add_test(NAME core.r6_mt_song COMMAND mg_core_tests r6_mt_song_check "${CMAKE_CURRENT_SOURCE_DIR}/r6/metamorphic/song/pairs.json" "${CMAKE_CURRENT_SOURCE_DIR}/r6/metamorphic/song/verdicts.json")
 set_tests_properties(core.r6_mt_song PROPERTIES PASS_REGULAR_EXPRESSION "r6_mt_song_check: OK" TIMEOUT 600)
+# MG-2939: minor mode on unseen minor plans through the A2 plan-to-MGL realisation (raised degrees only under the chords
+# that ask for them, drones may read tonic-only, a reproducible seed-ranked pool, planted runs rejected).
+mg_test_program(mg_core_tests r6_minor_mode_unseen_check r6/minor_mode/minor_mode_check.cpp)
+target_link_libraries(r6_minor_mode_unseen_check PRIVATE mg_core)
+mg_apply_flags(r6_minor_mode_unseen_check)
+add_test(NAME core.r6_minor_mode_unseen COMMAND mg_core_tests r6_minor_mode_unseen_check "${CMAKE_CURRENT_SOURCE_DIR}/r6/minor_mode/plans.json")
+set_tests_properties(core.r6_minor_mode_unseen PROPERTIES PASS_REGULAR_EXPRESSION "r6_minor_mode_unseen_check: OK" TIMEOUT 600)
 # MG-717: graded construct planting classes of the one planting library (level set reproducible, level 0
 # byte-identical, regenerated manifest equals tests/r6/metamorphic/levels/manifest.json; labels equal an independent
 # recount; MG-287 degradation is the pitch_order level-5 preset).
