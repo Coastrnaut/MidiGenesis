@@ -1,5 +1,5 @@
 // MG-2134: planted songs for Q1-Q8. Each case changes the good song in one way; its verdicts were worked out by hand
-// from frozen-rules.md, and both implementations must give them.
+// from frozen-rules.md and research's ruling on it (PROTOCOL.md), and both implementations must give them.
 #include <algorithm>
 #include <cstdio>
 #include <fstream>
@@ -79,7 +79,7 @@ struct Song {
 };
 
 const std::string kTable =
-    "bpm\t120\nconductor\t0\nexpected_meta\t3\n"
+    "bpm\t120\nconductor\t0\nexpected_meta\t33\n"
     "role\tlead\t1\t1\t60\t84\nrole\tbass\t2\t2\t36\t55\nrole\tchords\t3\t3\t48\t72\ndrums\tdrums\t4\t10\n"
     "drum_note\t36\ndrum_note\t38\nsection\tA\t1\t16\nsection\tB\t17\t32\n"
     "required\tA\tlead\nrequired\tB\tlead\nrequired\tA\tbass\nrequired\tB\tbass\nrequired\tB\tchords\nrequired\tA\tdrums\nrequired\tB\tdrums\n";
@@ -124,6 +124,9 @@ const std::vector<Case>& cases() {
         {"wrong_hash", 2, "10111111", [](Song& s) { s.receiptExport = std::string(64, '0'); }},
         {"second_export", 2, "10111111", [](Song& s) { s.secondExport = true; }},
         {"zero_bytes", 2, "10000000", [](Song& s) { s.emptyExport = true; }},
+        // An unreadable file: Q1 and Q2 are judged on their own
+        {"unreadable_and_halted", 1, "01000000", [](Song& s) { s.division = 0xE728; s.log = "1\tstart\n2\thalt\n3\tend\n"; }},
+        {"unreadable_and_wrong_hash", 2, "10000000", [](Song& s) { s.division = 0xE728; s.receiptExport = std::string(64, '0'); }},
         // Q3 parse
         {"format_0", 3, "11011111", [](Song& s) { s.format = 0; }},
         {"ppq_not_by_4", 3, "11111111", [](Song& s) { s.division = 97; for (auto& t : s.tracks) for (auto& e : t) e.tick = e.tick / 96 * 97; }},
@@ -141,7 +144,9 @@ const std::vector<Case>& cases() {
         {"start_then_end", 3, "11111111", [](Song& s) { s.drop(1, 96, 97); s.add(1, 96, on(1, 72)); s.add(1, 96, off(1, 72)); s.add(1, 192, off(1, 72)); }},
         {"sysex", 3, "11011111", [](Song& s) { s.add(1, 0, raw({0xF0, 2, 0x7D, 0xF7})); }},
         {"unexpected_meta", 3, "11011111", [](Song& s) { s.add(1, 0, meta(0x7F, "run me")); }},
-        {"expected_meta", 3, "11111111", [](Song& s) { s.add(1, 0, meta(0x03, "a name")); }},
+        {"unlisted_instrument_name", 3, "11011111", [](Song& s) { s.add(1, 0, meta(0x04, "Piano")); }},
+        {"meta_listed_in_table", 3, "11111111", [](Song& s) { s.add(1, 0, meta(0x21, raw({0}))); }},
+        {"text_copyright_name", 3, "11111111", [](Song& s) { for (const int type : {1, 2, 3}) s.add(1, 0, meta(type, "words")); }},
         {"controllers", 3, "11111111", [](Song& s) { s.add(1, 0, raw({0xB0, 7, 100})); s.add(1, 0, raw({0xC0, 5})); s.add(1, 0, raw({0xE0, 0, 64})); }},
         // Q4 tempo and meter: 60000000 / 120 = 500000
         {"tempo_plus_1", 4, "11111111", [](Song& s) { s.tracks[0][0].bytes = tempo(500001); }},
@@ -178,7 +183,14 @@ const std::vector<Case>& cases() {
         {"extra_track_with_notes", 6, "11111011", [](Song& s) { s.tracks.emplace_back(); s.note(5, 7, 74, bar(3), bar(3) + 96); }},
         {"extra_empty_track", 6, "11111111", [](Song& s) { s.tracks.emplace_back(); }},
         {"names_do_not_matter", 6, "11111111", [](Song& s) { s.add(1, 0, meta(0x03, "drums")); s.add(4, 0, meta(0x03, "lead")); }},
-        {"conductor_with_marker", 6, "11111011", [](Song& s) { s.add(0, 0, meta(0x06, "Verse")); }},
+        {"name_does_not_find_a_role", 6, "11111001", [](Song& s) { s.tracks[1].clear(); s.add(3, 0, meta(0x03, "lead")); }},
+        {"conductor_with_track_name", 6, "11111111", [](Song& s) { s.add(0, 0, meta(0x03, "Title")); }},
+        {"conductor_with_marker", 6, "11111111", [](Song& s) { s.add(0, bar(17), meta(0x06, "Verse")); }},
+        {"conductor_with_text_and_key", 6, "11111111", [](Song& s) { s.add(0, 0, meta(0x01, "D dorian")); s.add(0, 0, meta(0x02, "2026")); s.add(0, 0, meta(0x59, raw({0, 1}))); }},
+        {"conductor_with_listed_meta", 6, "11111111", [](Song& s) { s.add(0, 0, meta(0x21, raw({0}))); }},
+        {"conductor_with_unlisted_meta", 6, "11011011", [](Song& s) { s.add(0, 0, meta(0x04, "Piano")); }},
+        {"conductor_with_sysex", 6, "11011011", [](Song& s) { s.add(0, 0, raw({0xF0, 2, 0x7D, 0xF7})); }},
+        {"conductor_with_note", 6, "11111011", [](Song& s) { s.note(0, 7, 74, bar(3), bar(3) + 96); }},
         {"conductor_with_controller", 6, "11111011", [](Song& s) { s.add(0, 0, raw({0xB0, 7, 100})); }},
         {"required_role_empty", 6, "11111001", [](Song& s) { s.tracks[3].clear(); }},
         {"free_role_empty", 6, "11111111", [](Song& s) { s.changeTable("required\tB\tchords\n", ""); s.tracks[3].clear(); }},
@@ -195,6 +207,14 @@ const std::vector<Case>& cases() {
         {"same_onset", 8, "11111110", [](Song& s) { s.note(1, 1, 72, 0, 96); }},
         {"same_onset_drums", 8, "11111110", [](Song& s) { s.note(4, 10, 36, 0, 96); }},
         {"zero_length", 8, "11111110", [](Song& s) { s.note(1, 1, 74, bar(3), bar(3)); }},
+        {"zero_length_drums", 8, "11111110", [](Song& s) { s.note(4, 10, 38, bar(3), bar(3)); }},
+        {"zero_length_then_orphan", 8, "11111110", [](Song& s) { s.note(1, 1, 74, bar(3), bar(3)); s.add(1, bar(3) + 96, off(1, 74)); }},
+        // Drum notes from 0 and 48 are open when a third starts at 96: the end at 96 is the first one's, so none has length 0.
+        {"end_belongs_to_the_earliest", 8, "11111111", [](Song& s) {
+             s.drop(4, 96, 97);
+             for (const int tick : {48, 96}) s.add(4, tick, on(10, 36));
+             for (const int tick : {96, 144, 192}) s.add(4, tick, off(10, 36));
+         }},
         {"range_edges", 8, "11111111", [](Song& s) { s.note(1, 1, 60, bar(3), bar(3) + 96); s.note(1, 1, 84, bar(4), bar(4) + 96); }},
         {"below_range", 8, "11111110", [](Song& s) { s.note(1, 1, 59, bar(3), bar(3) + 96); }},
         {"above_range", 8, "11111110", [](Song& s) { s.note(1, 1, 85, bar(3), bar(3) + 96); }},
@@ -237,6 +257,12 @@ int plantedMode(const fs::path& work) {
                 for (const auto& row : a->faults)
                     for (const auto& why : row) std::printf("     %s\n", why.c_str());
         }
+        if (std::string(c.want).ends_with("000000") && song.withExport && song.withLog && song.withReceipt)
+            for (const Answer* a : {&s.first, &s.second})
+                if (std::none_of(a->reports.begin(), a->reports.end(), [](const std::string& r) { return r.find("unreadable") != std::string::npos; })) {
+                    ++failures;
+                    std::printf("FAIL %s: the report does not say unreadable\n", c.name);
+                }
         if (c.row > 0) verdicts[c.row].insert(c.want[c.row - 1] == '1');
         if (s.first.reports.empty() || s.first.reports.front().find("independence limited") == std::string::npos) {
             ++failures;

@@ -21,7 +21,7 @@ struct Section { std::string name; int firstBar = 1, lastBar = 1; };            
 struct Table {
     double bpm = 0;
     int conductor = -1;                                    // track index
-    std::set<int> expectedMeta;                            // meta types that Q3 accepts besides those that Q4 and Q3 name
+    std::set<int> expectedMeta;                            // meta types that Q3 accepts besides the eight of PROTOCOL.md
     std::vector<Role> roles;
     std::set<int> drumNotes;
     std::vector<Section> sections;

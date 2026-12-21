@@ -21,8 +21,23 @@ const Role* roleOfTrack(const Table& t, std::size_t track) {
     return nullptr;
 }
 
+// The meta events that Q3 expects, in research's reading of it (PROTOCOL.md): text, copyright, track name, marker, end of
+// track, tempo, time signature, key signature, and what the sealed table lists. Q6 allows only these on the conductor track.
+bool expectedMeta(const Table& t, int type) {
+    switch (type) {
+        case 0x01: case 0x02: case 0x03: case 0x06: case 0x2F: case 0x51: case 0x58: case 0x59: return true;
+        default: return t.expectedMeta.count(type) > 0;
+    }
+}
+
+void unreadable(Answer& out, const std::string& why) {
+    for (int row = 3; row <= 8; ++row) out.fail(row, "unreadable: " + why);
+    out.reports.push_back("Q3: unreadable: " + why);
+}
+
 // Q3 lifecycle and Q8 for one track, tick by tick. A note-off first ends a note that started at an earlier tick (abutting
-// notes, in either file order). With none, it ends a note that started just before it at the same tick: a zero-length note.
+// notes, in either file order), the earliest one when several are open. With none, it ends a note that
+// started just before it at the same tick: a zero-length note.
 void walkNotes(const std::vector<Event>& events, std::size_t track, const Role* role, const Table& table, Answer& out) {
     struct Key { std::deque<std::int64_t> earlier, now; bool started = false; };
     std::map<std::pair<int, int>, Key> keys;  // channel, pitch
@@ -71,11 +86,11 @@ void judgeFirst(const std::string& midi, const Table& table, Answer& out) {
     try {
         f = oracle::parseSmf(midi);
     } catch (const oracle::SmfError& e) {
-        for (int row = 3; row <= 8; ++row) out.fail(row, std::string("the file cannot be read: ") + e.what());
+        unreadable(out, e.what());
         return;
     }
     if (f.division <= 0) {
-        for (int row = 3; row <= 8; ++row) out.fail(row, "the file has no ticks per quarter");
+        unreadable(out, "no ticks per quarter");
         return;
     }
     const std::int64_t bar = 4 * static_cast<std::int64_t>(f.division), whole = kBars * bar;
@@ -107,12 +122,11 @@ void judgeFirst(const std::string& midi, const Table& table, Answer& out) {
                     if (e.tick > 0 || e.data[0] != 4 || e.data[1] != 2) out.fail(4, "time signature other than 4/4 at tick 0" + at(e.tick, t));
                     ++meters;
                 }
-                const bool named = e.type == 0x2F || e.type == 0x51 || e.type == 0x58 || e.type == 0x59 || e.type == 0x06;
-                if (!named && !table.expectedMeta.count(e.type)) out.fail(3, "unexpected meta event " + std::to_string(e.type) + at(e.tick, t));
+                if (!expectedMeta(table, e.type)) out.fail(3, "unexpected meta event " + std::to_string(e.type) + at(e.tick, t));
                 if (e.type == 0x06) out.reports.push_back("Q7: marker" + at(e.tick, t));
             }
-            if (static_cast<int>(t) == table.conductor && !(e.kind == EvKind::Meta && (e.type == 0x51 || e.type == 0x58 || e.type == 0x2F)))
-                out.fail(6, "the conductor track holds more than tempo and meter" + at(e.tick, t));
+            if (static_cast<int>(t) == table.conductor && !(e.kind == EvKind::Meta && expectedMeta(table, e.type)))
+                out.fail(6, "the conductor track holds more than the expected meta events" + at(e.tick, t));
             if (e.kind == EvKind::NoteOff && e.tick > whole) out.fail(5, "note-off after the end" + at(e.tick, t));
             if (e.kind != EvKind::NoteOn) continue;
             ++notes;

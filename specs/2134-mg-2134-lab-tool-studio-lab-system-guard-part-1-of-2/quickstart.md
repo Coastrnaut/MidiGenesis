@@ -1,12 +1,15 @@
 # Quickstart: The frozen checks Q1-Q8 score a planted song file
 
-Build target `mg_oracle_q1q8`, then run `ctest --preset agent-ninja-release -R "cap_0511\.ac01"`.
+Build targets `mg_oracle_q1q8` and `midigenesis_studio_core`, then run `ctest --preset agent-ninja-release -R "cap_0511\.ac01"`.
 
-Expected: `backlog.cap_0511.ac01_q1_q8_planted_songs` and `backlog.cap_0511.ac01_q1_q8_frozen_text` pass.
+Expected: `backlog.cap_0511.ac01_q1_q8_planted_songs`, `backlog.cap_0511.ac01_q1_q8_frozen_text` and
+`backlog.cap_0511.ac01_q1_q8_product_export` pass.
+
+One song folder: `mg_oracle_q1q8 score <song folder>`. tests/oracles/q1q8/PROTOCOL.md describes the folder and the exit codes.
 
 ## Fail-check
 
-Release build, 2026-12-21. One rule was taken out of each implementation and one word of the frozen text was changed. Both tests
+Release build, 2026-12-21, before research's ruling was applied (T015 repeats it for the changed rules). One rule was taken out of each implementation and one word of the frozen text was changed. Both tests
 failed; with the files restored both pass.
 
 | Change | Failure |

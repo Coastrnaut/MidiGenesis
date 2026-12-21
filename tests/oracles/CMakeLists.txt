@@ -37,6 +37,11 @@ mg_add_oracle_target(mg_oracle_q1q8 SOURCES "${MG_Q1Q8}/main.cpp" "${MG_Q1Q8}/pl
 add_test(NAME backlog.cap_0511.ac01_q1_q8_planted_songs COMMAND mg_oracle_q1q8 planted "${CMAKE_CURRENT_BINARY_DIR}/q1q8")
 add_test(NAME backlog.cap_0511.ac01_q1_q8_frozen_text COMMAND mg_oracle_q1q8 frozen "${MG_Q1Q8}")
 set_tests_properties(backlog.cap_0511.ac01_q1_q8_planted_songs backlog.cap_0511.ac01_q1_q8_frozen_text PROPERTIES TIMEOUT 300)
+# Judged by its exit code: the script stops with FATAL_ERROR on any failure.
+add_test(NAME backlog.cap_0511.ac01_q1_q8_product_export COMMAND ${CMAKE_COMMAND} "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+    "-DORACLE=$<TARGET_FILE:mg_oracle_q1q8>" "-DSONG=${MG_Q1Q8}/product/song.mgl" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/q1q8_product"
+    -P "${MG_Q1Q8}/product/ProductExport.cmake")
+set_tests_properties(backlog.cap_0511.ac01_q1_q8_product_export PROPERTIES TIMEOUT 400)
 
 mg_add_oracle_target(mg_oracle_planted_link LIST planted EXCLUDE_FROM_ALL SOURCES
     "${CMAKE_CURRENT_SOURCE_DIR}/oracles/planted/planted_oracle.cpp")

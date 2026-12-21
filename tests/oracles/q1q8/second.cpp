@@ -109,10 +109,15 @@ void judgeSecond(const std::string& midi, const Table& table, Answer& out) {
         s = readSong(midi);
     } catch (const Bad& b) {
         for (int row = 3; row <= 8; ++row) out.fail(row, "unreadable: " + b.why);
+        out.reports.push_back("Q3 unreadable: " + b.why);
         return;
     }
     const Num quarter = s.ppq, whole = 128 * quarter;
     if (s.format != 1) out.fail(3, "not format 1");
+
+    // Q3 and Q6: the accepted meta events are 1, 2, 3, 6, 2F, 51, 58 and 59 (PROTOCOL.md) and the types of the song table.
+    std::set<int> accepted = table.expectedMeta;
+    accepted.insert({0x01, 0x02, 0x03, 0x06, 0x2F, 0x51, 0x58, 0x59});
 
     // Everything the rows need, gathered once: notes per (track, channel, pitch) and the meta events.
     std::map<int, std::map<std::pair<int, int>, Line>> notes;  // track -> (channel 1-16, pitch)
@@ -123,7 +128,8 @@ void judgeSecond(const std::string& midi, const Table& table, Answer& out) {
         for (const Raw& e : s.tracks[static_cast<std::size_t>(t)]) {
             ++place;
             const bool tempo = e.status == 0xFF && e.a == 0x51, meter = e.status == 0xFF && e.a == 0x58;
-            if (t == table.conductor && !tempo && !meter && !(e.status == 0xFF && e.a == 0x2F)) out.fail(6, "conductor track with other events");
+            const bool foreign = e.status == 0xFF && accepted.count(e.a) == 0;
+            if (t == table.conductor && (e.status != 0xFF || foreign)) out.fail(6, "conductor track with other events");
             if (e.status == 0xF0 || e.status == 0xF7) out.fail(3, "SysEx");
             if (e.status == 0xFF) {
                 static const std::map<int, std::size_t> sizes{{0x51, 3}, {0x58, 4}, {0x59, 2}};
@@ -131,7 +137,7 @@ void judgeSecond(const std::string& midi, const Table& table, Answer& out) {
                 const bool wrong = size != sizes.end() && size->second != e.text.size();
                 if (wrong) out.fail(3, "meta event of a wrong length");
                 if (wrong && (tempo || meter)) out.fail(4, "unreadable tempo or meter");
-                if (size == sizes.end() && e.a != 0x2F && e.a != 0x06 && !table.expectedMeta.count(e.a)) out.fail(3, "meta event not expected");
+                if (foreign) out.fail(3, "meta event not expected");
                 if (tempo && !wrong) { Cursor c(e.text, 0, 3); tempos.push_back({e.tick, c.big(3)}); }
                 if (meter && !wrong) meters.push_back({e.tick, e.text.substr(0, 2)});
                 continue;

@@ -58,3 +58,14 @@ One program; the three stories ship together.
 ## Phase 6: Convergence
 
 - [ ] T011 Test that two differing answers give no score, in tests/oracles/q1q8/planted.cpp, per FR-005 (partial)
+
+## Phase 7: Research's ruling on Q3, Q6 and Q8
+
+- [X] T012 Apply the ruling in tests/oracles/q1q8/first.cpp and second.cpp, each in its own code: expected meta events, conductor
+  track, "unreadable"; cite it in PROTOCOL.md, with how to run the checker on a folder (FR-002, FR-004)
+- [X] T013 Plant the changed rules in tests/oracles/q1q8/planted.cpp: unlisted, listed and always expected meta types; name, text,
+  marker, note, controller, SysEx and unlisted meta on the conductor; unreadable file with a failing Q1 or Q2; zero-length drum
+  note; several open notes (FR-003)
+- [X] T014 Add `backlog.cap_0511.ac01_q1_q8_product_export` in tests/oracles/q1q8/product/ and register it (SC-005)
+- [ ] T015 Build and run the three tests; put the old reading of Q3 and of Q6 back, see the tests fail, restore, and record it in
+  quickstart.md (SC-001, SC-004, SC-005)
