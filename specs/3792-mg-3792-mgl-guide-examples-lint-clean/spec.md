@@ -100,9 +100,9 @@ findings, so copying it never starts a plan with a register, band or theme probl
 
 - **SC-001**: 100% of the complete guide examples (at least 10) lint with 0 findings and 0 skipped rules.
 - **SC-002**: The planted collision is reported (1 of 1).
-- **SC-004**: The whole check, all examples and the planted one, finishes within its 300-second test timeout.
 - **SC-003**: The composed planner prompt pins are unchanged; the model reference changes only if an example in it needed a
   fix, with its pin updated.
+- **SC-004**: The whole check, all examples and the planted one, finishes within its 300-second test timeout.
 
 ## Assumptions
 
