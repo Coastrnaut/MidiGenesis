@@ -3,13 +3,17 @@
 // (main 30478fb939, before any src/ edit) with `record`; `check` recomputes every registered metric on the same
 // fixtures and requires each recorded line to appear unchanged (raw, value, confidence and unknown flag printed with
 // %.17g, and the explanation); rows of ids that were not registered at the base are allowed (new ids only).
+// Off Windows the libm family (sin, log, exp) differs in the last bits, so the three numbers compare with a relative
+// tolerance of 1e-12; whole numbers, the unknown flag and the explanation stay exact.
 // Planted failure: `check` on an edited copy of one recorded line must fail (run inside `check`).
 // Fixtures: the five MGL genre plans (seed 1) and the six chart fixtures (MG-3716 gate-matching v1, repitch, add,
 // thin; funk-002; industrial-035), plus two inline songs (empty, drums only). Qt-free, offline.
 //   mg_core_tests metrics_identity_w1_check record|check <repo root> <expected file>
 #include "mg_test_main.h"
 
+#include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <fstream>
 #include <iterator>
 #include <map>
@@ -97,15 +101,68 @@ std::vector<std::string> rows(const std::vector<std::pair<std::string, Compositi
     return out;
 }
 
+std::vector<std::string> fields(const std::string& row) {
+    std::vector<std::string> out;
+    std::size_t at = 0;
+    for (;;) {
+        const std::size_t tab = row.find('\t', at);
+        out.push_back(row.substr(at, tab == std::string::npos ? std::string::npos : tab - at));
+        if (tab == std::string::npos) return out;
+        at = tab + 1;
+    }
+}
+
+bool isWhole(const std::string& s) {
+    if (s.empty()) return false;
+    for (std::size_t i = 0; i < s.size(); ++i)
+        if (!(s[i] >= '0' && s[i] <= '9') && !(i == 0 && s[i] == '-')) return false;
+    return true;
+}
+
+// Same printed number, or two non-whole numbers within a relative 1e-12.
+bool sameNumber(const std::string& a, const std::string& b) {
+    if (a == b) return true;
+    if (isWhole(a) || isWhole(b)) return false;
+    char* endA = nullptr;
+    char* endB = nullptr;
+    const double x = std::strtod(a.c_str(), &endA), y = std::strtod(b.c_str(), &endB);
+    if (*endA || *endB || !std::isfinite(x) || !std::isfinite(y)) return false;
+    return std::fabs(x - y) <= 1e-12 * std::fmax(std::fabs(x), std::fabs(y));
+}
+
+// Rows match when fixture, id, flag and explanation are equal and the three numbers are the same number.
+bool sameRow(const std::string& e, const std::string& a) {
+    if (e == a) return true;
+    const auto fe = fields(e), fa = fields(a);
+    if (fe.size() != 7 || fa.size() != 7) return false;
+    for (std::size_t i : {0u, 1u, 5u, 6u})
+        if (fe[i] != fa[i]) return false;
+    for (std::size_t i : {2u, 3u, 4u})
+        if (!sameNumber(fe[i], fa[i])) return false;
+    return true;
+}
+
+std::string rowKey(const std::string& row) {
+    const auto f = fields(row);
+    return f[0] + "\t" + (f.size() > 1 ? f[1] : std::string());
+}
+
 // Every expected row must appear in `actual`; returns the number of missing or changed rows.
 std::size_t missingRows(const std::vector<std::string>& expected, const std::vector<std::string>& actual) {
-    const std::set<std::string> have(actual.begin(), actual.end());
+    std::map<std::string, std::vector<std::string>> byKey;  // fixture + id -> rows
+    for (const auto& a : actual) byKey[rowKey(a)].push_back(a);
     std::size_t bad = 0;
-    for (const auto& e : expected)
-        if (!have.count(e)) {
+    for (const auto& e : expected) {
+        const auto it = byKey.find(rowKey(e));
+        bool found = false;
+        if (it != byKey.end())
+            for (const auto& a : it->second)
+                if (sameRow(e, a)) { found = true; break; }
+        if (!found) {
             if (bad < 10) std::printf("changed or missing: %s\n", e.c_str());
             ++bad;
         }
+    }
     return bad;
 }
 
@@ -138,6 +195,19 @@ MG_TEST_MAIN_ARGS(metrics_identity_w1_check, int argc, char** argv) {
     std::vector<std::string> planted = expected;
     planted.front() += "x";
     if (missingRows(planted, actual) == 0) { std::printf("planted edit not caught\n"); return 1; }
+    // Planted failure: a non-whole raw value moved by a relative 1e-9 (beyond the tolerance) must be caught.
+    for (const auto& e : expected) {
+        auto f = fields(e);
+        if (f.size() != 7 || isWhole(f[2])) continue;
+        char* end = nullptr;
+        const double raw = std::strtod(f[2].c_str(), &end);
+        if (*end || !std::isfinite(raw) || raw == 0) continue;
+        f[2] = g17(raw * (1 + 1e-9));
+        std::string moved = f[0];
+        for (std::size_t i = 1; i < f.size(); ++i) moved += "\t" + f[i];
+        if (missingRows({moved}, actual) == 0) { std::printf("planted numeric edit not caught\n"); return 1; }
+        break;
+    }
     if (bad) { std::printf("%zu recorded rows changed\n", bad); return 1; }
     std::printf("metrics_identity_w1_check: OK (%zu recorded rows unchanged, %zu rows now)\n", expected.size(), actual.size());
     return 0;
