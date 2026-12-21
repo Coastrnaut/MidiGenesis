@@ -758,7 +758,7 @@
     },
     "export": {
       "kind": "seam",
-      "seam": "exporter::exportBundle with the studio window's BundleOptions (originalityScreen, no reference sources; src/export/package.cpp)",
+      "seam": "exporter::exportBundle with the studio window's BundleOptions (originalityScreen, reference sources only when a person chose them on the page Originality; src/export/package.cpp)",
       "cli": [
         {
           "file": "src/cli/studio/studio_album_export.cpp",
