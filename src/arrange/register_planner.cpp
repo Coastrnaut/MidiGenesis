@@ -166,6 +166,75 @@ CollisionStats registerCollisions(const Composition& c) {
     return statsFor(notes, mk, std::vector<int>(ts.size(), 0), index);
 }
 
+SectionBreakdown registerCollisionsBySection(const Composition& c) {
+    std::vector<const Track*> ts;
+    for (const auto& t : c.tracks)
+        if (isPitchedTrack(t)) ts.push_back(&t);
+    const Masks mk = buildMasks(ts);
+    const int zero = slotOf(0);
+    SectionBreakdown out;
+    std::vector<std::pair<Tick, Tick>> spans;
+    for (const auto& s : c.sections) {
+        SectionCollisions sc;
+        sc.section = s.label;
+        out.sections.push_back(std::move(sc));
+        spans.emplace_back(c.timeMap.barToTick(s.startBar), c.timeMap.barToTick(s.startBar + s.bars));
+    }
+    std::vector<std::map<std::pair<std::size_t, std::size_t>, std::size_t>> pairs(spans.size());
+    for (std::size_t a = 0; a < ts.size(); ++a)
+        for (std::size_t i = 0; i < ts[a]->notes.size(); ++i) {
+            const Tick start = ts[a]->notes[i].start;
+            std::size_t k = spans.size();
+            for (std::size_t j = 0; j < spans.size(); ++j)
+                if (start >= spans[j].first && start < spans[j].second) { k = j; break; }
+            bool hit = false;
+            for (std::size_t b = 0; b < ts.size(); ++b) {
+                if (a == b || !(mk.m[a][i][b] & (1u << zero))) continue;
+                hit = true;
+                if (k < spans.size()) pairs[k][{std::min(a, b), std::max(a, b)}] += 1;
+            }
+            if (k < spans.size()) {
+                ++out.sections[k].pitchedNotes;
+                out.sections[k].collidingNotes += hit ? 1 : 0;
+            } else if (hit) {
+                ++out.outsideSections;
+            }
+        }
+    for (std::size_t k = 0; k < out.sections.size(); ++k) {
+        auto& sc = out.sections[k];
+        sc.rate = sc.pitchedNotes ? double(sc.collidingNotes) / double(sc.pitchedNotes) : 0.0;
+        for (const auto& [ab, n] : pairs[k]) sc.pairs.push_back({ts[ab.first]->name, ts[ab.second]->name, n});
+        std::stable_sort(sc.pairs.begin(), sc.pairs.end(), [](const SectionPairCollision& x, const SectionPairCollision& y) {
+            if (x.notes != y.notes) return x.notes > y.notes;
+            return std::tie(x.a, x.b) < std::tie(y.a, y.b);
+        });
+        if (sc.pairs.size() > kMaxSectionPairs) sc.pairs.resize(kMaxSectionPairs);
+    }
+    return out;
+}
+
+Json sectionBreakdownJson(const SectionBreakdown& b) {
+    JsonArray arr;
+    for (const auto& s : b.sections) {
+        Json e = Json::object();
+        e["section"] = Json(s.section);
+        e["pitchedNotes"] = Json(static_cast<std::int64_t>(s.pitchedNotes));
+        e["collidingNotes"] = Json(static_cast<std::int64_t>(s.collidingNotes));
+        e["rate"] = Json(s.rate);
+        JsonArray ps;
+        for (const auto& p : s.pairs) {
+            Json q = Json::object();
+            q["a"] = Json(p.a);
+            q["b"] = Json(p.b);
+            q["notes"] = Json(static_cast<std::int64_t>(p.notes));
+            ps.push_back(std::move(q));
+        }
+        e["pairs"] = Json(std::move(ps));
+        arr.push_back(std::move(e));
+    }
+    return Json(std::move(arr));
+}
+
 std::vector<OverlapFlag> scoreOverlaps(const Composition& c, const CollisionStats& stats) {
     std::vector<OverlapFlag> out;
     for (const auto& p : stats.pairs) {

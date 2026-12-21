@@ -261,6 +261,17 @@ Json registersOutputSchema() {
             "a":{"type":"string"},"b":{"type":"string"},"bandA":{"type":"string"},"bandB":{"type":"string"},
             "overlap":{"type":"integer","minimum":0},"sections":{"type":"array","maxItems":256,"items":{"type":"string"}},
             "collidingNotes":{"type":"integer","minimum":0},"hint":{"type":"string"}}}},
+        "sectionsBefore":{"type":"array","maxItems":256,"items":{"type":"object","additionalProperties":false,
+            "required":["section","pitchedNotes","collidingNotes","rate","pairs"],"properties":{
+            "section":{"type":"string"},"pitchedNotes":{"type":"integer","minimum":0},"collidingNotes":{"type":"integer","minimum":0},
+            "rate":{"type":"number"},"pairs":{"type":"array","maxItems":64,"items":{"type":"object","additionalProperties":false,
+                "required":["a","b","notes"],"properties":{"a":{"type":"string"},"b":{"type":"string"},"notes":{"type":"integer","minimum":1}}}}}}},
+        "sectionsAfter":{"type":"array","maxItems":256,"items":{"type":"object","additionalProperties":false,
+            "required":["section","pitchedNotes","collidingNotes","rate","pairs"],"properties":{
+            "section":{"type":"string"},"pitchedNotes":{"type":"integer","minimum":0},"collidingNotes":{"type":"integer","minimum":0},
+            "rate":{"type":"number"},"pairs":{"type":"array","maxItems":64,"items":{"type":"object","additionalProperties":false,
+                "required":["a","b","notes"],"properties":{"a":{"type":"string"},"b":{"type":"string"},"notes":{"type":"integer","minimum":1}}}}}}},
+        "outsideSectionsBefore":{"type":"integer","minimum":0},"outsideSectionsAfter":{"type":"integer","minimum":0},
         "proposedText":{"type":"string","description":"the plan with the proposed REGISTERs (the input's canonical text when unchanged)"},
         "diagnostics":{"type":"array","maxItems":101,"items":{"type":"object","additionalProperties":false,
             "required":["severity","code","message","path","line","column"],"properties":{

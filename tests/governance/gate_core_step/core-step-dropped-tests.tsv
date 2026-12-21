@@ -536,6 +536,7 @@ cli.mgl_patch_flow	same test, same sources, runs in test-release	yes
 cli.mgl_registers	same test, same sources, runs in test-release	yes
 cli.mgl_registers_same_path	same test, same sources, runs in test-release	yes
 cli.mgl_registers_same_path_message	same test, same sources, runs in test-release	yes
+cli.mgl_registers_sections	same test, same sources, runs in test-release	yes
 cli.mgl_revision_missing_project	same test, same sources, runs in test-release	yes
 cli.mgl_scaffold_stdout	same test, same sources, runs in test-release	yes
 cli.mgl_scaffold_unknown	same test, same sources, runs in test-release	yes

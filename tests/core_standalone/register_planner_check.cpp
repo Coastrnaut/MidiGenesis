@@ -7,6 +7,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <map>
 #include <optional>
 #include <sstream>
 #include <string>
@@ -108,6 +109,11 @@ const mgl::PlanTrackBand* trackNamed(const mgl::RegisterPlan& p, const std::stri
     for (const auto& t : p.tracks)
         if (t.name == name) return &t;
     return nullptr;
+}
+
+bool registerPlanJsonSame(const mgl::RegisterPlan& p) {
+    const Json j = mgl::registerPlanJson(p);
+    return j["sectionsAfter"].dump() == j["sectionsBefore"].dump() && j["outsideSectionsAfter"].dump() == j["outsideSectionsBefore"].dump();
 }
 
 }  // namespace
@@ -387,6 +393,105 @@ MG_TEST_MAIN_ARGS(register_planner_check, int argc, char** argv) {
         CHECK_MSG(pd.ok(), pd.errorCode);
         CHECK(!pd.changed && pd.chosen == "current" && pd.tracks.empty() && pd.beforeMean == 0.0);
         CHECK(std::any_of(pd.notes.begin(), pd.notes.end(), [](const std::string& n) { return n.find("no pitched parts") != std::string::npos; }));
+    }
+
+    // ---- MG-2591: realised collisions per section ----
+    {
+        auto sumOf = [](const arrange::SectionBreakdown& b) {
+            std::size_t n = b.outsideSections;
+            for (const auto& s : b.sections) n += s.collidingNotes;
+            return n;
+        };
+        auto pairSums = [](const arrange::SectionBreakdown& b) {
+            std::map<std::pair<std::string, std::string>, std::size_t> m;
+            for (const auto& s : b.sections)
+                for (const auto& q : s.pairs) m[{q.a, q.b}] += q.notes;
+            return m;
+        };
+        // Score level: a composition without sections puts every colliding note outside; with two sections the
+        // partition adds up, and the pair counts add up to the song's pair totals.
+        Composition score = crowdedScore();
+        const auto total = arrange::registerCollisions(score);
+        auto none = arrange::registerCollisionsBySection(score);
+        CHECK(none.sections.empty() && none.outsideSections == total.collidingNotes);
+        Section s1, s2;
+        s1.label = "A";
+        s1.startBar = 0;
+        s1.bars = 4;
+        s2.label = "B";
+        s2.startBar = 4;
+        s2.bars = 4;
+        score.sections = {s1, s2};
+        const auto two = arrange::registerCollisionsBySection(score);
+        CHECK(two.sections.size() == 2 && two.outsideSections == 0);
+        CHECK(sumOf(two) == total.collidingNotes && total.collidingNotes > 0);
+        CHECK(two.sections[0].collidingNotes > 0 && two.sections[1].collidingNotes > 0);
+        std::size_t pitched = 0;
+        for (const auto& s : two.sections) {
+            pitched += s.pitchedNotes;
+            CHECK(s.rate == (s.pitchedNotes ? double(s.collidingNotes) / double(s.pitchedNotes) : 0.0));
+            for (std::size_t i = 1; i < s.pairs.size(); ++i) CHECK(s.pairs[i - 1].notes >= s.pairs[i].notes);
+        }
+        CHECK(pitched == total.pitchedNotes);
+        std::map<std::pair<std::string, std::string>, std::size_t> songPairs;
+        for (const auto& q : total.pairs) songPairs[{score.tracks[q.a].name, score.tracks[q.b].name}] += q.total();
+        CHECK(pairSums(two) == songPairs);
+        CHECK(std::abs(metricValue(score) - total.rate) < 1e-12);  // the metric is unchanged by the breakdown
+
+        // Plan level: on every fixture that plans, the before/after breakdowns add up to the compiled songs' totals.
+        std::size_t planned = 0;
+        for (const char* name : {"crowded.mgl", "layered.mgl", "theme_only.mgl"}) {
+            auto doc = parseFile(dir / name);
+            CHECK_MSG(doc.has_value(), name);
+            mgl::RegisterPlanOptions o;
+            o.seeds = {1};
+            auto pl = mgl::planRegisters(*doc, o);
+            if (!pl.ok()) continue;
+            mgl::CompileOptions co;
+            co.seed = 1;
+            co.engineFallback = false;
+            auto before = mgl::compile(*doc, co);
+            CHECK_MSG(before.ok(), name);
+            CHECK_MSG(sumOf(pl.sectionsBefore) == arrange::registerCollisions(*before.composition).collidingNotes, name);
+            CHECK_MSG(pl.sectionsBefore.sections.size() == before.composition->sections.size(), name);
+            if (pl.changed) {
+                auto after = mgl::compile(*pl.proposed, co);
+                CHECK_MSG(after.ok(), name);
+                CHECK_MSG(sumOf(pl.sectionsAfter) == arrange::registerCollisions(*after.composition).collidingNotes, name);
+            } else {
+                CHECK_MSG(sumOf(pl.sectionsAfter) == sumOf(pl.sectionsBefore), name);
+                CHECK_MSG(registerPlanJsonSame(pl), name);
+            }
+            const Json j = mgl::registerPlanJson(pl);
+            CHECK_MSG(j["sectionsBefore"].isArray() && j["sectionsBefore"].size() == pl.sectionsBefore.sections.size(), name);
+            CHECK_MSG(j["sectionsAfter"].isArray() && j["outsideSectionsBefore"].isNumber(), name);
+            const std::string text = mgl::formatRegisterPlan(pl, "plan");
+            CHECK_MSG(text.find("plan: section " + pl.sectionsBefore.sections.front().section + " notes=") != std::string::npos, name);
+            CHECK_MSG((text.find("plan: section after ") != std::string::npos) == pl.changed, name);
+            ++planned;
+        }
+        CHECK(planned >= 2);
+
+        // Planted: the second section has a single pitched part, so it reports 0 while the crowded first reports some.
+        const char* kTwo =
+            "MGL 1\nCOMPOSITION \"Two sections\"\nKEY A_MINOR\nTEMPO 100\nMETER 4/4\n"
+            "SECTION FULL 4 BARS { TYPE VERSE; HARMONY loop }\nSECTION THIN 4 BARS { TYPE BRIDGE; HARMONY loop }\n"
+            "HARMONY loop { Am | F | C | G }\n"
+            "TRACK PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER C3..C5; SECTIONS FULL }\n"
+            "TRACK KEYS { ENGINE comp_broken; ROLE PIANO; REGISTER C3..C5; SECTIONS FULL }\n"
+            "TRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER E1..E2 }\n";
+        auto planted = mgl::parseAny(kTwo);
+        CHECK(planted.ok());
+        mgl::RegisterPlanOptions o1;
+        o1.seeds = {1};
+        auto pp = mgl::planRegisters(*planted.document, o1);
+        CHECK_MSG(pp.ok(), pp.errorCode);
+        CHECK(pp.sectionsBefore.sections.size() == 2);
+        CHECK(pp.sectionsBefore.sections[0].section == "FULL" && pp.sectionsBefore.sections[0].collidingNotes > 0);
+        CHECK(pp.sectionsBefore.sections[1].section == "THIN" && pp.sectionsBefore.sections[1].collidingNotes == 0);
+        CHECK(pp.sectionsBefore.sections[1].pitchedNotes > 0 && pp.sectionsBefore.sections[1].pairs.empty());
+        std::printf("register_planner_check: sections FULL colliding=%zu THIN colliding=%zu\n", pp.sectionsBefore.sections[0].collidingNotes,
+                    pp.sectionsBefore.sections[1].collidingNotes);
     }
 
     std::puts("register_planner_check: OK");

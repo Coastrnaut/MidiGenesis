@@ -255,6 +255,13 @@ set_tests_properties(core.r6_mgl_grammar_export PROPERTIES PASS_REGULAR_EXPRESSI
 set_tests_properties(core.r6_mgl_grammar_conformance PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_grammar_conformance: OK" TIMEOUT 300)
 set_tests_properties(governance.r6_mgl_grammar_fresh PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_grammar_fresh: OK" TIMEOUT 300)
 
+# MG-2591 AC-4: core.mgl_lint_purity. The plan lint is a pure function: canonical text unchanged, equal reports twice and in
+# forward and reverse call order, over every parsing lint and register-planner fixture. Qt-free (mg_core only).
+mg_test_program(mg_core_tests mgl_lint_purity_check "${CMAKE_CURRENT_SOURCE_DIR}/mgl/lint_purity_check.cpp")
+target_link_libraries(mgl_lint_purity_check PRIVATE mg_core)
+mg_apply_flags(mgl_lint_purity_check)
+add_test(NAME core.mgl_lint_purity COMMAND mg_core_tests mgl_lint_purity_check "${MG_FIXTURE_DIR}/mgl")
+set_tests_properties(core.mgl_lint_purity PROPERTIES PASS_REGULAR_EXPRESSION "mgl_lint_purity_check: OK" TIMEOUT 300)
 # MG-1258: core.mgl_validate_engine_preconditions. Validation and MCP mgl.lint run the strict compile's engine stage:
 # a bass register under an octave and a patch-overlap plan are refused with the compile's code; a widened register and
 # every guide example stay ok and compile strictly. Development plans only; Qt-free, offline, every preset.
