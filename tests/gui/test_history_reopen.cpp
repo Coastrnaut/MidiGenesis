@@ -125,7 +125,7 @@ void TestHistoryReopen::shortHistoryAndLimits() {
     QVERIFY(again.attachWorkspace(wsDir).ok());
     const auto h = again.historyEntries();
     QCOMPARE(h.size(), n);
-    QVERIFY(n >= 2 && n < 10);
+    QCOMPARE(n, 3);  // the empty start, the seed and one edit
     QVERIFY(contiguous(h));
     QCOMPARE(again.historyEntries(1).size(), 1);
     QVERIFY(again.shutdown().ok());
