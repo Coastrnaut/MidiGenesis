@@ -6,7 +6,8 @@
 //   2. a five-cell problem with several equal-cost lines, candidates ascending, descending and shuffled: the solver
 //      returns the brute-force lowest minimum-cost line every time, and the same line for two seeds.
 //   3. anchored melody, exact route (noise 0): two seeds give the same notes; the default equals an explicit 0.5.
-//   4. moving the middle anchor's pitch, then its time, changes at least one free note; every anchor is kept.
+//   4. moving the middle anchor's pitch (A4 up to D5, down to A3), then its time, changes at least one free note; every
+//      anchor is kept. Documented limit: A4 to F4 keeps the joining notes (the smoothest line is the same up to the anchor).
 // Usage: tie_break_route_check.
 #include "mg_test_main.h"
 
@@ -14,6 +15,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/core/random.h"
@@ -158,12 +160,16 @@ void stepAnchored() {
     auto half = search::anchoredMelody(in, anchors, 7, d2, 0.5);
     check(def.ok() && half.ok() && sameNotes(def.value(), half.value()), "default noise equals an explicit 0.5 (MG-1537 output unchanged)");
 
-    auto pitchMoved = anchors;
-    pitchMoved[1].pitch = 65;
-    RandomStream c(7);
-    auto m = search::anchoredMelody(in, pitchMoved, 7, c, 0.0);
-    check(m.ok() && keepsAnchors(m.value(), pitchMoved), "pitch move: every anchor kept");
-    check(m.ok() && freeNotesDiffer(m.value(), x.value(), pitchMoved), "pitch move: the joining phrase changes");
+    for (const auto& [pitch, changes] : {std::pair{74, true}, std::pair{57, true}, std::pair{65, false}}) {
+        auto pitchMoved = anchors;
+        pitchMoved[1].pitch = pitch;
+        RandomStream c(7);
+        auto m = search::anchoredMelody(in, pitchMoved, 7, c, 0.0);
+        const std::string tag = "pitch move to " + std::to_string(pitch);
+        check(m.ok() && keepsAnchors(m.value(), pitchMoved), tag + ": every anchor kept");
+        check(m.ok() && freeNotesDiffer(m.value(), x.value(), pitchMoved) == changes,
+              tag + (changes ? ": the joining phrase changes" : ": the joining notes stay (documented limit)"));
+    }
 
     auto timeMoved = anchors;
     timeMoved[1].start = t0 + 9 * beat;

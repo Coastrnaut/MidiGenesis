@@ -67,8 +67,8 @@ compare it with the line the rule names for the same grid, then move one anchor'
 
 1. **Given** anchors and the exact route, **When** the melody is built with two different seeds, **Then** both results
    are identical (no random draw settles a tie).
-2. **Given** the exact route, **When** an anchor moves to another pitch, **Then** at least one non-anchor note of the
-   phrase changes, and every anchor (old ones and the moved one) is present at its time and pitch.
+2. **Given** the exact route and anchors D4, A4, D4, **When** the middle anchor moves up to D5 or down to A3, **Then** at
+   least one non-anchor note of the phrase changes, and every anchor is present at its time and pitch.
 3. **Given** the exact route, **When** an anchor moves to another time, **Then** the phrase changes and every anchor is
    present at its time and pitch.
 4. **Given** no route choice (the default), **When** an anchored melody is built, **Then** the output equals the
@@ -76,6 +76,9 @@ compare it with the line the rule names for the same grid, then move one anchor'
 
 ### Edge Cases
 
+- A small pitch move may leave the joining notes as they were: the smoothest line to the old and to the new anchor can be
+  the same up to the anchor itself (measured on the planted case: A4 moved to any pitch from F4 to G#4). Only the anchor
+  note then changes. This is the exact route's correct answer, not a lost edit; the check pins the F4 case.
 - A position with a single allowed pitch (an anchor) has no tie to break.
 - Equal cost means exactly equal total motion; with seeded noise above 0 the noise decides, as documented.
 - Allowed pitches listed with duplicates or in descending order: the rule still compares pitch values.
@@ -94,8 +97,9 @@ compare it with the line the rule names for the same grid, then move one anchor'
 - **FR-004**: The anchored melody MUST accept an optional noise amount; the default (0.5) keeps today's output, and 0
   selects the exact route settled by the FR-001 rule; both passes (chord tones on strong beats, then the scale retry) use
   the same noise amount. Values are clamped as the solver already clamps them (0..4).
-- **FR-005**: With the exact route, moving an anchor's pitch or time MUST change the joining phrase in the planted
-  check, and every anchor MUST stay at its time and pitch.
+- **FR-005**: With the exact route, the planted pitch moves (up to D5, down to A3) and the planted time move MUST change
+  the joining phrase, and every anchor MUST stay at its time and pitch. No claim is made that every move changes it
+  (see Edge Cases).
 - **FR-006**: A Qt-free check registered as `backlog.cap_0504.ac01_documented_tie_break_route` MUST cover FR-001,
   FR-003 (default anchored output reproducible), FR-004 and FR-005; it MUST fail if the tie follows listing order or a
   random draw.
