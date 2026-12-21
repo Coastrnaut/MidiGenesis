@@ -93,7 +93,7 @@ int scan() {
 
 }  // namespace
 
-MG_TEST_MAIN(pad_bass_routes_check) {
+MG_TEST_MAIN_ARGS(pad_bass_routes_check, int argc, char** argv) {
     if (argc > 1 && !std::strcmp(argv[1], "scan")) return scan();
     const std::string source = plan(kStuckBass);
     const auto loaded = mgl::loadPlanSource(source);
@@ -203,7 +203,7 @@ MG_TEST_MAIN(pad_bass_routes_check) {
     // 6. Pipeline.
     {
         const std::string head = R"({"schema":"mg.pipeline","version":1,"seed":5,"startBar":0,"bars":16,)";
-        const std::string body = R"("stages":[{"id":"b","op":"generate","strategy":")" + kStuckBass + R"(","role":"Bass","low":28,"high":55}],"outputs":[{"layer":"b","track":"Bass","mode":"replace"}]})";
+        const std::string body = R"("stages":[{"id":"b","op":"generate","strategy":")" + kStuckBass + R"(","role":"Bass","low":28,"high":55}],"outputs":[{"layer":"b","role":"Bass"}]})";
         auto run = [&](const std::string& key, Composition& song) -> Result<gen::ApplyReport> {
             std::string text = head + key + body;
             const std::string schema = gen::kPipelineSchema;
@@ -226,7 +226,7 @@ MG_TEST_MAIN(pad_bass_routes_check) {
     // 7. Recipe. 9. The request made from a plan of a model.
     {
         gen::Recipe recipe;
-        for (const auto& r : gen::builtinRecipes())
+        for (const auto& r : gen::RecipeCatalog::builtin().recipes())
             if (std::any_of(r.roles.begin(), r.roles.end(), [](const gen::RecipeRole& x) { return x.role == TrackRole::Bass; })) { recipe = r; break; }
         for (auto& r : recipe.roles)
             if (r.role == TrackRole::Bass) { r.strategy = "bass_root_fifth"; r.params.clear(); }
