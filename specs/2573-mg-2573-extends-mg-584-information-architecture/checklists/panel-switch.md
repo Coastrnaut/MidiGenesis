@@ -8,23 +8,23 @@ Ownership: `[x]` means the reviewer judged the requirement-quality criterion met
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Are the kinds of switches listed completely, with exclusions? [Completeness, Spec §Clarifications, Assumptions]
-- [ ] CHK002 - Is each of the four kinds of state covered by a requirement? [Completeness, Spec §FR-001 to FR-004]
+- [x] CHK001 - Are the kinds of switches listed completely, with exclusions? [Completeness, Spec §Clarifications, Assumptions]
+- [x] CHK002 - Is each of the four kinds of state covered by a requirement? [Completeness, Spec §FR-001 to FR-004]
 
 ## Requirement Clarity
 
-- [ ] CHK003 - Is "playhead kept" defined while playing and while stopped? [Clarity, Spec §Clarifications, Edge Cases]
-- [ ] CHK004 - Is "unsaved value" defined? [Clarity, Spec §FR-004]
+- [x] CHK003 - Is "playhead kept" defined while playing and while stopped? [Clarity, Spec §Clarifications, Edge Cases]
+- [x] CHK004 - Is "unsaved value" defined? [Clarity, Spec §FR-004]
 
 ## Requirement Consistency
 
-- [ ] CHK005 - Do the requirements state that keeping a value does not apply it? [Consistency, Spec §FR-004, FR-005]
+- [x] CHK005 - Do the requirements state that keeping a value does not apply it? [Consistency, Spec §FR-004, FR-005]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK006 - Is the number and kind of switches in the criterion fixed? [Measurability, Spec §SC-001]
-- [ ] CHK007 - Is the criterion free of machine timing? [Measurability, Spec §SC-001, Clarifications]
+- [x] CHK006 - Is the number and kind of switches in the criterion fixed? [Measurability, Spec §SC-001]
+- [x] CHK007 - Is the criterion free of machine timing? [Measurability, Spec §SC-001, Clarifications]
 
 ## Edge Case Coverage
 
-- [ ] CHK008 - Is a value with keyboard focus addressed? [Coverage, Spec §Edge Cases]
+- [x] CHK008 - Is a value with keyboard focus addressed? [Coverage, Spec §Edge Cases]

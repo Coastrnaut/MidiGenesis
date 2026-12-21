@@ -41,7 +41,8 @@ track, first visible bar and zoom with each view.
 
 - One long scroll or a run of zoom steps is one view: a view counts once the person has rested on it for a short time,
   or when they go back.
-- Playback that scrolls the roll by itself adds no view.
+- Playback that scrolls the roll by itself adds no view. After such scrolling Alt+Left first returns to the view the
+  person chose last.
 - The song is replaced or another project is opened: the history starts empty.
 - A track of a remembered view was deleted: bars and zoom come back, and the active track stays as it is.
 - More than 50 views: the oldest is dropped.
