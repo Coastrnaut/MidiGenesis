@@ -3,6 +3,7 @@
 // and budget as the multi-agent arm. The multi-agent arm has one agent per role; the single-agent arm one agent that works the
 // same parts in the same order, each part with that role's in-app tool list, under the same five limits. Plan and check only:
 // no provider is taken, called or named (offline; a run needs owner approval and its own id). Qt-free.
+#include <cstdint>
 #include <string>
 #include <vector>
 

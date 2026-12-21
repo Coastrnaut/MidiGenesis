@@ -109,7 +109,8 @@ MG_TEST_MAIN(matched_budget_arms_check) {
     check(code(checkMatchedArms(called)) == "orch.arms.not_offline", "planted: a recorded call refused");
 
     // Bad input.
-    check(code(planMatchedArms({}, l).ok() ? okStatus() : Status::fail(planMatchedArms({}, l).error().code, "")) == "orch.arms.empty", "empty list");
+    const auto empty = planMatchedArms({}, l);
+    check(!empty.ok() && empty.error().code == "orch.arms.empty", "empty list");
     const auto unknown = planMatchedArms({"no_such_role"}, l);
     check(!unknown.ok() && unknown.error().code == "orch.arms.unknown_role", "unknown role");
     const auto twice = planMatchedArms({"reviewer", "reviewer"}, l);
