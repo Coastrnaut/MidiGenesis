@@ -7,5 +7,5 @@
 | FR-005 | T005 |
 | FR-007 | T006 |
 
-7 requirements, 7 tasks, 100% covered. The rest of the acceptance is covered elsewhere or is in the proposed split.
+7 requirements, 7 tasks, 100% covered. The rest of the acceptance is covered elsewhere or is in MG-3825 and MG-3826.
 No constitution conflict.

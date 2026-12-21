@@ -57,7 +57,7 @@ Autonomous run (lead brief for this batch): reversible defaults, not owner appro
 
 - Q: How much of this feature is built under MG-1161? → A: The record contract itself: the record, its reading and
   writing, its refusals, "one bible, per-song receipts" and the fixture round trip. The command, the 14 planted cases,
-  the hook fingerprints, the holdout path rule and the judged key relation are a proposed split (see Scope split),
+  the hook fingerprints, the holdout path rule and the judged key relation are MG-3823 and MG-3824 (see Scope split),
   because together they are over three hours of work. The parts below marked (split) are not claimed by MG-1161.
 - Q: What does "one bible, per-song receipts" mean in the record? → A: The record holds the album's bible once. Each
   song has a receipt: its declared values, its realised facts, and the sha256 of the bible it was made under.
@@ -209,11 +209,11 @@ with its output fields so research can cite it.
 - H1's hook comparison itself belongs to E32's guard; this record only carries the hook fingerprints it needs.
 - The record lives beside the album revision in the workspace and in the album export bundle.
 
-## Scope split (proposed to the lead; ids are allocated by the lead)
+## Scope split (ids allocated by the lead)
 
-1. "Album stage command": `studio album stage` writes one `mg.album.stage/1` record for a project and album revision.
+1. MG-3823 "Album stage command": `studio album stage` writes one `mg.album.stage/1` record for a project and album revision.
    Acceptance: help lists every field; a run on a fixture album round-trips; an input inside the sealed holdout folder
-   is refused (FR-007, FR-008, FR-010, US3). Test `backlog.mg_<id>.ac01_album_stage_command`.
-2. "Album stage planted cases": the 14 RP-220 cases as text fixtures with a versioned sha256 index, the hook
+   is refused (FR-007, FR-008, FR-010, US3). Test `backlog.mg_3823.ac01_album_stage_command`.
+2. MG-3824 "Album stage planted cases": the 14 RP-220 cases as text fixtures with a versioned sha256 index, the hook
    fingerprints and the judged key relation. Acceptance: each case exposes its expected fact; a changed fixture without a
-   new index version is refused (FR-005, FR-014, FR-016, US2). Test `backlog.mg_<id>.ac01_album_stage_planted_cases`.
+   new index version is refused (FR-005, FR-014, FR-016, US2). Test `backlog.mg_3824.ac01_album_stage_planted_cases`.

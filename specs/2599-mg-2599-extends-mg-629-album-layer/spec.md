@@ -19,7 +19,7 @@
 - Q: Does the rule change the arc result? → A: no. The arc and the motif rule are reported side by side.
 - Q: How many motifs must a bible hold? → A: 2 or 3, as in the production strategy. An album without any motif gets
   `not_applicable`.
-- Q: Is a model called for the album bible? → A: no. That part is a proposed split.
+- Q: Is a model called for the album bible? → A: no. That part is MG-3825.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -100,15 +100,15 @@ and checked by `backlog.mg_2599.ac05_energy_inputs`.
 | AC-3, AC-4 cross-track motifs, curves, metrics command | MG-630, `core.album_metrics` and the `album metrics` command in `workspace.album_cli` |
 | AC-3 export into a fresh folder | MG-629, `workspace.album_cli` (exact folder content; a folder inside the project is refused) |
 
-## Proposed split (ids are allocated by the lead)
+## Split (ids allocated by the lead)
 
-1. **Album bible call** (AC-1, second part). Acceptance: "One announced and approved call returns an album bible that
+1. **MG-3825 Album bible call** (AC-1, second part). Acceptance: "One announced and approved call returns an album bible that
    the album schema accepts; a second model's opinion is stored beside it and changes nothing; a refused, invalid or
    cancelled reply leaves the album unchanged; tests use a mock provider." Test `backlog.r8_326.ac02`. A real call
    needs the owner's approval.
-2. **Album slot fields** (AC-6; no existing test checks these fields). Acceptance: "Each album slot can state brightness, metre, form template, length, album
+2. **MG-3826 Album slot fields** (AC-6; no existing test checks these fields). Acceptance: "Each album slot can state brightness, metre, form template, length, album
    motif and transform; each stated field is checked on the song and reported as pass, fail or not measured; an album
-   without these fields is stored and read back byte for byte." Test `backlog.mg_<id>.ac01_album_slot_fields`.
+   without these fields is stored and read back byte for byte." Test `backlog.mg_3826.ac01_album_slot_fields`.
 
 ## Assumptions
 

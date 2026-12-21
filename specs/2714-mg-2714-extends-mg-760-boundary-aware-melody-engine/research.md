@@ -13,9 +13,9 @@
   seam report, cadence classifier, metric registry or key estimator in the engine sources and on the compile path, with
   one planted hit per pattern; `cli.r6_engine_mode_flag` covers the option.
 
-## Proposed split (parked)
+## Split: MG-3822 (parked)
 
-- Name: "Boundary-aware melody as the default engine mode". Scope: default mode of new compiles, under a recorded sound
+- MG-3822: "Boundary-aware melody as the default engine mode". Scope: default mode of new compiles, under a recorded sound
   rule so that stored songs replay unchanged. Acceptance: "Parked until new evidence supports it (E17 was null) or the
   owner decides: plain generate ends each section on a closing tone; a stored song without the mark replays
   byte-identically; changed goldens listed." Test: `backlog.r8_441.ac01`.

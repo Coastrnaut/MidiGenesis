@@ -24,4 +24,4 @@
 
 ## Dependencies
 
-T001 to T006 in order. User stories 2 and 3 belong to the proposed split and have no task here.
+T001 to T006 in order. User stories 2 and 3 belong to MG-3823 and MG-3824 and have no task here.
