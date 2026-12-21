@@ -1,6 +1,8 @@
 #include "storage_dialog.h"
 
 #include <QDialogButtonBox>
+#include <QDir>
+#include <QFileInfo>
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -12,6 +14,8 @@
 #include <QVBoxLayout>
 
 #include "document.h"
+#include "midigenesis/workspace/backup_schedule.h"
+#include "midigenesis/workspace_qt/project_lock.h"
 
 namespace mg::gui {
 
@@ -57,6 +61,13 @@ StorageDialog::StorageDialog(StudioDocument* doc, QWidget* parent) : QDialog(par
     report_->setWordWrap(true);
     report_->setFocusPolicy(Qt::TabFocus);
     lay->addWidget(report_);
+    use_ = new QListWidget(this);
+    use_->setObjectName("storageUse");
+    use_->setAccessibleName(tr("What uses the space, largest first"));
+    auto* useLabel = new QLabel(tr("What &uses the space, largest first:"), this);
+    useLabel->setBuddy(use_);
+    lay->addWidget(useLabel);
+    lay->addWidget(use_);
     level_ = new QLabel(this);
     level_->setObjectName("storageLevel");
     level_->setAccessibleName(tr("Storage budget level"));
@@ -79,6 +90,12 @@ StorageDialog::StorageDialog(StudioDocument* doc, QWidget* parent) : QDialog(par
     applyBudget_->setObjectName("storageApplyBudget");
     applyBudget_->setAccessibleName(tr("Apply the storage budget"));
     lay->addWidget(applyBudget_);
+    permanent_ = new QLabel(tr("Removing a candidate is permanent. Undo and Restore version cannot bring it back."), this);
+    permanent_->setObjectName("storagePermanent");
+    permanent_->setAccessibleName(permanent_->text());
+    permanent_->setWordWrap(true);
+    permanent_->setFocusPolicy(Qt::TabFocus);
+    lay->addWidget(permanent_);
     list_ = new QListWidget(this);
     list_->setObjectName("storageCandidates");
     list_->setAccessibleName(tr("Assistant candidates: check the ones to remove"));
@@ -87,9 +104,9 @@ StorageDialog::StorageDialog(StudioDocument* doc, QWidget* parent) : QDialog(par
     preview_ = new QPushButton(tr("&Preview removal"), this);
     preview_->setObjectName("storagePreview");
     preview_->setAccessibleName(tr("Preview what would be removed (nothing is removed)"));
-    remove_ = new QPushButton(tr("&Remove previewed"), this);
+    remove_ = new QPushButton(tr("&Remove previewed permanently"), this);
     remove_->setObjectName("storageRemove");
-    remove_->setAccessibleName(tr("Remove exactly the previewed candidates"));
+    remove_->setAccessibleName(tr("Remove exactly the previewed candidates permanently"));
     remove_->setEnabled(false);
     row->addWidget(preview_);
     row->addWidget(remove_);
@@ -110,7 +127,7 @@ StorageDialog::StorageDialog(StudioDocument* doc, QWidget* parent) : QDialog(par
         remove_->setEnabled(false);
     });
     (void)refresh();
-    resize(720, 640);
+    resize(720, 760);
 }
 
 bool StorageDialog::refresh() {
@@ -139,11 +156,8 @@ bool StorageDialog::refresh() {
                  .arg(byteText(r.totalBytes)).arg(r.totalBlobs).arg(r.versions).arg(r.candidates).arg(byteText(r.candidateOnlyBytes), byteText(r.draftBytes));
     lines << tr("Versions refer to %1 of music data; %2 is stored because identical content is kept once (%3 shared).")
                  .arg(byteText(r.referencedBytes), byteText(r.storedVersionBytes), byteText(r.sharedBytes));
-    QStringList kinds;
-    for (const auto& [k, t] : r.kinds) kinds << tr("%1 %2").arg(q(k), byteText(t.bytes));
-    lines << tr("By kind: %1.").arg(kinds.join(", "));
-    if (!r.growth.empty()) lines << tr("Latest version added %1.").arg(byteText(r.growth.back().addedBytes));
     report_->setText(lines.join("\n"));
+    showUse(r);
     level_->setText(levelText(ws::budgetLevel(r, budget.value()), r, budget.value()));
     {
         const QSignalBlocker block(budgetMiB_);
@@ -167,6 +181,30 @@ bool StorageDialog::refresh() {
     }
     status_->setText(tr("Rejected and other candidates are kept until you remove them here."));
     return true;
+}
+
+void StorageDialog::showUse(const ws::StorageReport& r) {
+    use_->clear();
+    const auto line = [this](const QString& text) { (new QListWidgetItem(text, use_))->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable); };
+    for (const auto& c : ws::storageConsumers(r)) {
+        const double share = r.totalBytes ? 100.0 * static_cast<double>(c.bytes) / static_cast<double>(r.totalBytes) : 0.0;
+        line(tr("%1: %2 (%3%), %4 items").arg(q(c.text), byteText(c.bytes)).arg(share, 0, 'f', 1).arg(c.count));
+    }
+    for (const auto& v : ws::largestVersions(r, 5)) line(tr("Version %1 added %2").arg(v.sequence).arg(byteText(v.addedBytes)));
+    const QString file = QDir(doc_->workspaceFolder()).filePath(QString::fromUtf8(ws::kDatabaseFileName));
+    std::uint64_t onDisk = 0;
+    for (const char* companion : {"", "-wal", "-shm"}) {
+        const QFileInfo info(file + QLatin1String(companion));
+        if (info.exists()) onDisk += static_cast<std::uint64_t>(info.size());
+    }
+    line(tr("Song file on disk: %1").arg(byteText(onDisk)));
+    const auto read = doc_->refreshBackups();
+    const auto b = doc_->backupStatus();
+    if (!read.ok()) line(tr("Backups: their folder cannot be read (%1)").arg(q(read.error().code)));
+    else if (!b || b->backups == 0) line(tr("Backups: none"));
+    else
+        line(tr("Backups on disk: %1 in %2 backup(s)").arg(byteText(b->bytesUsed)).arg(b->backups) +
+             (b->invalid ? tr("; %1 cannot be read").arg(b->invalid) : QString()));
 }
 
 bool StorageDialog::applyBudget() {
@@ -210,7 +248,7 @@ bool StorageDialog::preview() {
     }
     plan_ = std::move(p).take();
     remove_->setEnabled(!svc->readOnly());
-    status_->setText(tr("Would remove %1 candidate(s), their %2 branch(es) and %3 content item(s), freeing %4.")
+    status_->setText(tr("Would remove %1 candidate(s), their %2 branch(es) and %3 content item(s), freeing %4. Removal cannot be undone.")
                          .arg(plan_->revisions.size()).arg(plan_->branches.size()).arg(plan_->blobs.size()).arg(byteText(plan_->freedBytes)));
     return true;
 }
@@ -230,7 +268,7 @@ bool StorageDialog::removeNow(bool askConfirmation) {
     }
     const QString freed = byteText(done->freedBytes);
     (void)refresh();
-    status_->setText(tr("Removed; %1 freed. Every other version is unchanged.").arg(freed));
+    status_->setText(tr("Removed permanently; %1 freed. Every other version is unchanged.").arg(freed));
     return true;
 }
 

@@ -309,6 +309,8 @@ public:
     Result<ws::BackupInfo> backupNow(ws::BackupReason reason, const QString& label);
     std::optional<ws::BackupStatus> backupStatus() const;
     QString backupStatusText() const;  // plain sentence, no paths; empty in legacy mode
+    // MG-3813: re-reads the backup folder (number, size, unreadable copies) into backupStatus(); writes nothing.
+    Status refreshBackups();
     QString workspaceFolder() const;   // attached only
     // MG-353: stores pending edits, then writes one verified portable archive of the song to the new file `target`
     // (never over an existing file; transcripts excluded). Errors: doc.ws.no_workspace, ws.archive.*, ws.backup.*.

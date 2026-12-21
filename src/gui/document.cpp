@@ -1162,6 +1162,11 @@ std::optional<ws::BackupStatus> StudioDocument::backupStatus() const {
     return ws_->backups->status();
 }
 
+Status StudioDocument::refreshBackups() {
+    if (!ws_ || !ws_->backups) return Status::fail("doc.ws.no_workspace", "backups apply to a song workspace");
+    return ws_->backups->refresh(ws::utcNow());
+}
+
 QString StudioDocument::backupStatusText() const {
     if (!ws_ || !ws_->backups) return {};
     return qs(ws::describeBackupStatus(ws_->backups->status(), ws::utcNow()));
