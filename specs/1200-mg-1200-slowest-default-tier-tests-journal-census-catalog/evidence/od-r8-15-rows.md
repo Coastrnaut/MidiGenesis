@@ -15,3 +15,5 @@
 | cli.r6_studio_client_cli_parity | own TEMP/TMP/TMPDIR root (T027); x20 run 1 timed out at 900 s beside a -j 24 batch, so it stayed RUN_SERIAL here; MG-1204 then split it into 4 shards with their own work and temp roots | one of the big serial CLI tests (FR-019) | cli.studio_client_cli_parity.shard2..4 (MG-1204 map) |
 | cli.r6_operator_authored_replay | own TEMP/TMP/TMPDIR root (T027); x20 run 2 timed out at 900 s beside a gate, so it stayed RUN_SERIAL here; MG-1204 then split it into 4 shards | one of the big serial CLI tests (FR-019) | cli.operator_authored_replay.shard2..4 (MG-1204 map) |
 | test_review_hub | 37ce968cf cherry-picked, RESOURCE_LOCK qt-offscreen tried (T028); x20 run 1 failed (shellSectionSurvivesRestart), so it stayed RUN_SERIAL here; MG-1204's settle() fix moved it to the qt-offscreen lock (tests/studio_pages.cmake) | serial chain at the gate (FR-020) | none (same test) |
+
+The governance.r6_journal_* rows are history: cf1b87619f retired those tests (scope amendment 2026-12-21).

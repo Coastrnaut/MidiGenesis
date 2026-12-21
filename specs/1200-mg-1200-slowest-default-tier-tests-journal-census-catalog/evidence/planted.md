@@ -6,7 +6,7 @@
 
 Run 2026-12-11 ~18:20 EST on 13f3b8d40, Release, through the test token (gate at 7b4afbfc4 on the machine). Details in
 catalog-notes.md. Census planted runs: below. Journal family (KPT/JAT): no planted run is recorded;
-the family was retired by cf1b87619f before any was.
+the family was retired by cf1b87619f before any was, and it is out of scope since the amendment of 2026-12-21.
 
 ## Census part (T018)
 

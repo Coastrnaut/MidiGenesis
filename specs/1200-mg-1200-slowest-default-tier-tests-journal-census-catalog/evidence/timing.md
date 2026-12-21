@@ -1,4 +1,4 @@
-# MG-1200 timing, before and after (SC-001, SC-002; measured only, from gate test logs)
+# MG-1200 timing, before and after (SC-002; measured only, from gate test logs)
 
 Before: the gate figures recorded in spec.md and the first cost-data review (mg1200-slowest10.md): journal family
 longest test 345 s, kill census 241 s (one test), catalog sufficiency 204-282 s.
@@ -13,12 +13,12 @@ After: three gates of 2026-12-20 on main (test logs under `.autonomy/evidence/<i
 | cli.r6_studio_catalog_sufficiency | 204-282 s | 108.2 s | not in test-product | not in test-product |
 | core.platform_run_command_threads | new | 0.7 s | 0.8 s | 1.1 s |
 
-SC-002: the census's longest shard is 75-120 s at the gate (bound 70 s: missed by 5-50 s under gate load); the
-catalog check is 108 s (bound 90 s: missed by 18 s). Both are reported with the measured numbers as SC-002 allows; the
+SC-002 is missed on both counts. The census shards take 68-120 s; the longest shard of each gate takes 75-120 s against a
+bound of 70 s. The catalog check takes 108 s against 90 s. SC-002 allows a miss that is reported with its numbers. The
 wall-clock saving is still about 160 s for the census (4 parallel shards of ~75 s against one of 241 s) and about
 100-170 s for the catalog check.
 
-SC-001 / SC-008 (journal family): not measurable after the change. The journal kill-point family, its reference fixture
+Journal family (SC-001, SC-008): out of scope since the amendment of 2026-12-21, and not measurable. The journal kill-point family, its reference fixture
 and governance.r6_journal_atomic were retired from every test list by the owner-approved phase 2 slim-down
 (cf1b87619f, "Phase 2 D3: retire historical checks", 2026-12-15; its parent dd7b02569e keeps the registrations). Before
 that retirement the 8-shard layout ran at 180-185 s per new shard and 427 s for the serial `_3` on a loaded slot

@@ -1,5 +1,8 @@
 # Implementation Plan: MG-1200 slowest default-tier tests (journal family, kill census, catalog sufficiency)
 
+> Scope amendment 2026-12-21 (spec.md, lead decision): the journal family is out of scope, retired by cf1b87619f. Everything
+> here about governance.r6_journal_*, KPT-* and JAT-* is the record of the design built in 43c1f1a30f, not a requirement.
+
 **Branch**: `round8/gate-time-specs` (specs); implementation on a slot branch after MG-1197 lands | **Date**: 2026-12-10 |
 **Spec**: [spec.md](spec.md)
 

@@ -7,6 +7,9 @@ and the first post-step-1 gate's cost data still shows each row on the tail (re-
 dropped with a note in evidence/). Builds through the build token, tests through the test pool, `-j 8` below-normal,
 at most 4 helper processes per script; stop only processes you started (own recorded PIDs). EVD = specs/1200-mg-1200-slowest-default-tier-tests-journal-census-catalog/evidence.
 
+**Scope amendment 2026-12-21** (spec.md): the journal family is out of scope, retired by cf1b87619f. Its built tasks (T004 to
+T010, T012, T013) stay below as the record of 43c1f1a30f; T011 and T014 were never done and are under "Removed from scope".
+
 ## Phase 1: Setup
 
 - [X] T001 Merge the base (with MG-1197, and MG-1198 if it landed first; otherwise merge main again before the final
@@ -66,10 +69,6 @@ together equal the 60 points of T002; KPT/JAT ids unchanged.
   union = 60 points); record `_3`'s time; if over ~170 s split it into `_3` (3a/8) and `_9` (3b/8), both serial,
   each at most ~85 s, and regenerate the map
   Done: journal-family-run1.txt (10/10), test-name-map.md; _3 427 s on a loaded slot, not split (FR-006 kept _3 as the one serial shard).
-- [X] T011 [US1] Planted reference failure and, separately, a planted KPT-005 mismatch (mutations in
-  journal_reference.cpp): the fixture fails, dependents "Not Run", ctest non-zero; a planted HEAD change in one copy
-  fails that shard with KPT-000; revert; record in EVD/planted.md
-  Superseded, not done: no planted run of the reference, KPT-005 or a copied HEAD is recorded in the evidence or in 43c1f1a30f, and the family was retired by cf1b87619f, so none can be run on main.
 - [X] T012 [US1] `ctest -R "governance\.r6_journal_(reference|kill_points|atomic)" --repeat until-fail:20 -j 24` while
   a slot build runs; record in EVD/repeat-20.md; on any failure switch T009 to 4 shards (names and point lists as today,
   `_3` serial, no `_5`..`_8`), regenerate the map, repeat, and record the failed 8-shard run
@@ -80,12 +79,10 @@ together equal the 60 points of T002; KPT/JAT ids unchanged.
 
 ## Phase 4: User Story 4 - Proof for every changed test (P1)
 
-**Independent test**: EVD/planted.md lists a failing mutation run per assertion family and the restored green run.
+**Independent test**: EVD/planted.md lists a failing mutation run per census and catalog assertion family and the green run.
 
-- [X] T014 [US4] Planted mutations, one at a time, each reverted: KPT-002 (wrong pause label), KPT-003 (resume
-  failure), KPT-004 (content root changed), KPT-005 (second planting's root differs: the fixture fails), JAT-002..007 (one per id) in the journal
-  sources; record patch, failing output, green rerun in EVD/planted.md
-  Superseded: the journal family (KPT/JAT sources unregistered) was retired by cf1b87619f before these mutations were recorded; nothing on main runs them, so no mutation can be proven there (timing.md). The census and catalog mutations are in planted.md.
+The journal mutations are removed from scope (T014). The census mutations are T018, the catalog mutation is T023; both are
+recorded in EVD/planted.md.
 
 ## Phase 5: User Story 2 - Kill census in 4 song shards (P2)
 
@@ -158,11 +155,17 @@ together equal the 60 points of T002; KPT/JAT ids unchanged.
   tests/reliability and the r6 theory/mgl_parity checks) through the test pool; EVD/targeted-tests.txt
   Done: targeted-tests.txt (171 selected; the 3 failures of run 1 pass in run 2). The full governance/docs run is no longer an agent step (owner decision 96).
 - [X] T026 After two gates, copy the per-test times from the manifests into EVD/timing.md (SC-001, SC-002; measured only)
-  Done: timing.md from three 2026-12-20 gates (SC-002 bounds missed and reported with the numbers; SC-001 not measurable after the retirement).
+  Done: timing.md from three 2026-12-20 gates. SC-002 is missed: census shards 68-120 s against 70 s, catalog 108 s against 90 s. SC-001 is out of scope.
+
+## Removed from scope (lead decision 2026-12-21; not done)
+
+- T011 [US1] Planted reference failure, planted KPT-005 mismatch and planted HEAD change in one copy. Never run; cf1b87619f
+  retired the tests first.
+- T014 [US4] Planted mutations KPT-002 to KPT-005 and JAT-002 to JAT-007. Never run; cf1b87619f retired the tests first.
 
 ## Dependencies
 
-- T001-T003 → T004-T005 → US1 (T006-T013) → US4 journal part (T014). US2 (T015-T018) and US3 (T019-T023) depend only
+- T001-T003 → T004-T005 → US1 (T006-T013, out of scope since 2026-12-21). US2 (T015-T018) and US3 (T019-T023) depend only
   on Phase 1 and are independent of US1 and of each other.
 - Polish after all stories; T026 after two gates.
 
@@ -174,5 +177,4 @@ together equal the 60 points of T002; KPT/JAT ids unchanged.
 
 ## Implementation strategy
 
-MVP = US1 + its US4 proofs (the largest saving, the longest test). Then US2, then US3, each a separate commit with its
-map and audit rows.
+US2, then US3, each a separate commit with its map and audit rows. (US1 was the first step until the family was retired.)
