@@ -10,6 +10,16 @@
 
 **Ledger scope**: Rule-8 addition to the passed MG-767 (a change to a passed feature gets a new id). Source R8-447; source units: R-IDEA-7373:res2. Acceptance: AC-1 the revision loop has a product entry point, test `backlog.r8_447.ac01` (fails when MG-767 behaviour is reverted to its passed state); AC-2 no-promote test located, the entire command/exit matrix needs direct verification (`backlog.r8_447.ac02`). Predecessor: MG-767 (pass). Started under owner decision 323.
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: Why a new `auto revise` command instead of a located-constraint flag on `auto run`? → A: The research ask (R-IDEA-7373) is the MG-682 bounded revision itself (matched evaluation budget, span-hash leak refusal, brief re-check, per-round record); `auto run` drives the different MG-760 loop, and leaving it untouched keeps every existing `auto run` output byte-identical (reversible lead decision, autonomous run).
+- Q: Which exit code does a run get when the span cannot be regenerated or no round is accepted? → A: Exit 0; the verdict is in the result (`record.refused` = `not_located:<code>`, `improved` false), as `auto run` reports stop outcomes with exit 0 (FR-006).
+- Q: Do `auto status`, `log`, `curve` and `faults` read revise runs? → A: No; they stay song-run commands. The revise result is the record, and its sha256 in the committed version's reason ties it to the branch (FR-004).
+- Q: Which rounds default and limit? → A: Default 4, range 1..8 (the MG-682 `kMaxArmRounds`), else exit 2 `studio.usage.rounds` (FR-002).
+- Q: Does the matrix test count the Qt-free host refusal as a case of exit class 7? → A: Yes, plus one `ws`/`orch` refusal (stop then continue, `orch.auto.limit`); classes 8 and 10 are documented as never occurring and are asserted absent from the group's declared exits instead of run (FR-010).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Revise a song against one located constraint from the CLI (Priority: P1)
@@ -67,7 +77,7 @@ A reviewer needs proof that no `studio auto` command and no documented exit path
 - **FR-007**: No `studio auto` command or flag, `revise` included, MUST promote or write to main.
 - **FR-008**: The same inputs on a fresh copy MUST give a byte-identical result envelope.
 - **FR-009**: A test (`backlog.r8_447.ac01`) MUST run `revise` for both arms and fail when the command is absent (MG-767 behaviour reverted to its passed state).
-- **FR-010**: A test (`backlog.r8_447.ac02`) MUST run every command of the `studio auto` group on its success path and one case per documented exit class, assert the exit code and that main's head and history are unchanged after each, and fail when the group's registered command list holds a command the matrix does not run.
+- **FR-010**: A test (`backlog.r8_447.ac02`) MUST run every command of the `studio auto` group on its success path and one case per documented exit class (0, 2, 3, 4, 5, 7, 9; 8 and 10 never occur and MUST be absent from every command's declared exits), assert the exit code and that main's head and history are unchanged after each, and fail when the group's registered command list holds a command the matrix does not run.
 - **FR-011**: The handler MUST only parse, call the public mg_core revision API and serialise; mg_core gains no dependency on the CLI layer and stays Qt-free (governance.r6_auto_dependency_direction keeps passing).
 
 ### Key Entities
