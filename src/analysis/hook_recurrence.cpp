@@ -565,7 +565,7 @@ Status markHook(Composition& c, StableId track, int startBar, int endBar) {
         return Status::fail("hook.mark_notes", "'" + part->name + "' starts " + std::to_string(notes) + " notes in these bars; a hook needs at least " +
                                                    std::to_string(kHookMarkMinNotes));
     c.metadata[kHookMarkMetadata] = std::to_string(track) + ":" + std::to_string(startBar) + ":" + std::to_string(endBar);
-    return {};
+    return okStatus();
 }
 
 void clearHookMark(Composition& c) { c.metadata.erase(kHookMarkMetadata); }
