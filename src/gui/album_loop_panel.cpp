@@ -204,7 +204,7 @@ void AlbumLoopPanel::onDone(bool ok, int run, const QString& outcome, const QStr
     runButton_->setEnabled(true);
     outcome_ = outcome;
     if (ok)
-        status_->setText(tr("Album run %1 finished: %2. Main is unchanged; the tracks are on draft branches.").arg(run_).arg(outcome));
+        status_->setText(tr("Album run %1 finished: %2. Main is unchanged; the tracks are on draft branches.").arg(run_).arg(outcome) + albumIdText());
     else
         status_->setText(tr("The album run stopped: %1").arg(error));
     emit finished(ok);
