@@ -4,26 +4,26 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register `backlog.cap_0039.ac01_back_no_network_claim_egress_capture` and `backlog.cap_0039.ac02_rerun_provider_halt_same_cell` (cmake -P over mg_evidence, LABELS evidence, TIMEOUT 300, PASS_REGULAR_EXPRESSION) in tests/evidence/CMakeLists.txt
+- [x] T001 Register `backlog.cap_0039.ac01_back_no_network_claim_egress_capture` and `backlog.cap_0039.ac02_rerun_provider_halt_same_cell` (cmake -P over mg_evidence, LABELS evidence, TIMEOUT 300, PASS_REGULAR_EXPRESSION) in tests/evidence/CMakeLists.txt
 
 ## Phase 2: Foundational
 
-- [ ] T002 Add `network` and `captureSha256` to `ledger::Event` in tools/evidence/attempt_ledger.h; `line()` writes them after `utc` only when `network` is set (old lines byte-identical)
+- [x] T002 Add `network` and `captureSha256` to `ledger::Event` in tools/evidence/attempt_ledger.h; `line()` writes them after `utc` only when `network` is set (old lines byte-identical)
 
 ## Phase 3: User Story 1 - a no-network claim says how it is known (P1)
 
-- [ ] T003 [US1] In tools/evidence/attempt_ledger.cpp: `--network none` and `--egress-capture FILE` options; read the capture ("whole-number transport_attempts, network_objects, host_lookups", schema mg.evidence.egress_capture/1), refuse malformed (7 evidence.attempt_ledger.capture) or any counter > 0 (7 evidence.attempt_ledger.egress_observed); label observed_none + SHA-256 (64 lowercase hex) or declared_none; `--network` other than none is usage 2
-- [ ] T004 [US1] Reader: optional `network` must be observed_none (with a 64-hex capture_sha256) or declared_none, else damaged
-- [ ] T005 [US1] Write tests/evidence/g005/network_claim.cmake: the 5 scenarios of US1 on planted captures and a planted damaged line
+- [x] T003 [US1] In tools/evidence/attempt_ledger.cpp: `--network none` and `--egress-capture FILE` options; read the capture ("whole-number transport_attempts, network_objects, host_lookups", schema mg.evidence.egress_capture/1), refuse malformed (7 evidence.attempt_ledger.capture) or any counter > 0 (7 evidence.attempt_ledger.egress_observed); label observed_none + SHA-256 (64 lowercase hex) or declared_none; `--network` other than none is usage 2
+- [x] T004 [US1] Reader: optional `network` must be observed_none (with a 64-hex capture_sha256) or declared_none, else damaged
+- [x] T005 [US1] Write tests/evidence/g005/network_claim.cmake: the 5 scenarios of US1 on planted captures and a planted damaged line
 
 ## Phase 4: User Story 2 - a provider halt gets exactly one rerun (P1)
 
-- [ ] T006 [US2] In `checkAppend` refuse any attempt above the second halted one of a cell with spend_refusal at two different attempts (7 evidence.attempt_ledger.double_halt); `list` adds JSON `double_halts` and `double halt: <cell>` text lines
-- [ ] T007 [US2] Write tests/evidence/g005/double_halt.cmake: the 4 scenarios of US2
+- [x] T006 [US2] In `checkAppend` refuse any attempt above the second halted one of a cell with spend_refusal at two different attempts (7 evidence.attempt_ledger.double_halt); `list` adds JSON `double_halts` and `double halt: <cell>` text lines
+- [x] T007 [US2] Write tests/evidence/g005/double_halt.cmake: the 4 scenarios of US2
 
 ## Phase 5: Polish
 
-- [ ] T008 Regenerate the interface index (new schema literal and options) and check 0 defects; build `mg_evidence` and run the quickstart regex
+- [x] T008 Regenerate the interface index (new schema literal and options) and check 0 defects; build `mg_evidence` and run the quickstart regex
 
 ## Dependencies
 
