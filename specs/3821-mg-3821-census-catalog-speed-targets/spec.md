@@ -25,6 +25,17 @@ does (evidence/timing.md). Both tests spend their time starting short child prog
 
 ## Clarifications
 
+### Session 2026-12-21
+
+- Q: May the targets be met by adding more test names (more shards)? → A: No; the ledger names five tests, and a sixth would
+  only hide the time. Songs run side by side inside a shard instead (FR-003, FR-004).
+- Q: Do the shell examples of the catalog move to a direct start as well? → A: No; MG-1200 keeps them on the shell, and
+  they are 28 of about 770 child programs (FR-002).
+- Q: How is the skipped case proven, once or in every run? → A: Both: a temporary build with a case left out, recorded in the
+  evidence (SC-003), and a check of the tally rule in every run (FR-007).
+- Q: Does a slow run fail the test? → A: No; the time is printed as a reading. A timing verdict on a shared machine would
+  fail for reasons outside the test (FR-008).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The two slowest checks end within their targets (Priority: P1)
