@@ -8652,6 +8652,10 @@ Parameter schema:
 {
   "additionalProperties": false,
   "properties": {
+    "alerts": {
+      "description": "MG-3348: add alerts (mg.screen.alerts/1): one per hit, naming both passages, the feature, the reference set, the threshold and the stage",
+      "type": "boolean"
+    },
     "branch": {
       "description": "branch whose head is screened (--project)",
       "maxLength": 256,
@@ -8690,6 +8694,10 @@ Output schema (`result`):
 ```json
 {
   "properties": {
+    "alerts": {
+      "description": "with --alerts (MG-3348): schema mg.screen.alerts/1, stage, reference_set {count, sources [{label, provenance}]}, threshold {value, status}, statement, count, alerts [{source, song_passage, reference_passage, passage_reason, features, reference_set, threshold, stage, text}]",
+      "type": "object"
+    },
     "baseline": {
       "description": "combined: piano-roll similarity for comparison: name, version, rule, status, entries [{source, similarity, transposition, offset_beats}]; never changes the outcome",
       "type": "object"

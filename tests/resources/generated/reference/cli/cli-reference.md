@@ -585,7 +585,7 @@ near-literal originality screen against labelled reference sources (--references
 
 - Side effect: read
 - Needs: base revision optional
-- Answer fields: `baseline`, `detector`, `disclaimer`, `error_rates`, `inputs`, `kind`, `matches`, `max_overlap`, `mode`, `outcome`, `outcome_rule`, `representation_hits`, `representations`, `run_rule`, `schema`, `song_lines`, `sources`, `spans`, `statement`, `threshold`, `weighting`, `within_song_reuse`
+- Answer fields: `alerts`, `baseline`, `detector`, `disclaimer`, `error_rates`, `inputs`, `kind`, `matches`, `max_overlap`, `mode`, `outcome`, `outcome_rule`, `representation_hits`, `representations`, `run_rule`, `schema`, `song_lines`, `sources`, `spans`, `statement`, `threshold`, `weighting`, `within_song_reuse`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio branch list

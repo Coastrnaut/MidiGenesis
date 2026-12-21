@@ -1445,8 +1445,8 @@ class api:
         return client.call("run", *words, **given(locals()))
 
     @staticmethod
-    def screen(client, *words, branch: str = None, mode: str = None, references: str = None, threshold: str = None,
-               **host) -> Result:
+    def screen(client, *words, alerts: bool = None, branch: str = None, mode: str = None, references: str = None,
+               threshold: str = None, **host) -> Result:
         return client.call("screen", *words, **given(locals()))
 
     @staticmethod

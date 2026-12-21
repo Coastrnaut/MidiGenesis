@@ -188,6 +188,32 @@ static int run() {
     CHECK((f4.caveats == std::vector<std::string>{kStatedFindingCaveat}));
     CHECK((f4.target.sections == std::vector<std::string>{"chorus"}) && f4.target.fromTick == 13 * mgtest::kModeBar);
     for (const auto& f : v.findings) CHECK(honest(f.text()));
+    // MG-2243 AC-1: severity and support both shown, from the records only; a planted line without the support is caught.
+    {
+        auto bothShown = [](const AgentFinding& f, const std::string& line) {
+            const std::string sev = f.severity ? "severity (" : "severity not recorded";
+            return line.find(sev) != std::string::npos && line.find(", support: " + f.supportText()) != std::string::npos;
+        };
+        CHECK(f0.supportText() == "confidence 0.7; 1 of 2 cited notes present");
+        CHECK(f0.text().find("high severity (0.8), support: confidence 0.7; 1 of 2 cited notes present - ") != std::string::npos);
+        for (const auto& f : v.findings) CHECK(bothShown(f, f.text()));
+        for (const auto& f : v.findings) CHECK(v.text().find(f.text()) != std::string::npos);
+        std::string planted = f0.text();
+        planted.erase(planted.find(", support: "), std::string(", support: ").size() + f0.supportText().size());
+        CHECK(!bothShown(f0, planted));
+        AgentFinding a;
+        CHECK(a.supportText() == "support not recorded");
+        a.confidence = 0.6;
+        CHECK(a.supportText() == "confidence 0.6; no notes cited");
+        a.confidence.reset();
+        a.noteIds = {1, 2};
+        a.target.notes = {1, 2};
+        CHECK(a.supportText() == "confidence not recorded; 2 of 2 cited notes present");
+        a.target.notes.clear();
+        a.confidence = 0.123456;
+        CHECK(a.supportText() == "confidence 0.123; 0 of 2 cited notes present");
+        std::printf("agent_findings_check: support statements and the planted line without support checked\n");
+    }
     CHECK(honest(v.text()) && v.text().find("Leaves space before the chorus hook.") != std::string::npos);
 
     // Targets outside the song, caveats of an unregistered metric.
@@ -197,6 +223,18 @@ static int run() {
         auto c = resolveTarget(head, "", 0, 0, {});
         CHECK(c.fromBar == 1 && c.toBar == 1 && c.fromTick == 0);
         CHECK((metricCaveats("no.such.metric") == std::vector<std::string>{kUnregisteredMetricCaveat}));
+        // MG-2243 AC-5: whole song only for bars 1..last (or beyond) without cited notes, and only in a song with bars.
+        auto whole = resolveTarget(head, "Bass", 1, 20, {});
+        CHECK(whole.wholeSong && whole.text() == "Bass, whole song");
+        CHECK(resolveTarget(head, "", 1, 30, {}).wholeSong && resolveTarget(head, "", 1, 30, {}).text() == "all tracks, whole song");
+        CHECK(!resolveTarget(head, "Bass", 1, 19, {}).wholeSong);
+        CHECK(!resolveTarget(head, "Bass", 1, 20, {head.tracks[0].notes[0].id}).wholeSong);
+        CHECK(!resolveTarget(head, "Bass", 6, 1, {}).wholeSong);
+        CHECK(!resolveTarget(Composition{}, "", 1, 1, {}).wholeSong);
+        // planted: a target that claims whole song text without meeting the rule is told apart by the rule
+        auto planted = resolveTarget(head, "Bass", 6, 1, {});
+        planted.wholeSong = true;
+        CHECK(planted.text() == "Bass, whole song" && resolveTarget(head, "Bass", 6, 1, {}).text() != planted.text());
     }
 
     // Damaged record: reported as a note, the rest still listed (FR-008).
