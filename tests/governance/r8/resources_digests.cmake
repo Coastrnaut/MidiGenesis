@@ -37,6 +37,8 @@
 #   0e589ec054a3b9f5049e4ee445debb07255efe808bd5c5ff9b6497f61e9bdf5c
 # Re-pinned for batch E, MG-3794: the Finding audition dock. Earlier value of resources/ux/ia-catalogue.json:
 #   21d50573a286c9fff4d1b4d986c08d0f8804e1346a056e28c5e49e006982cffb
+# Re-pinned for Wave 1 batch E (import preview dialog in the information catalogue). Earlier value of resources/ux/ia-catalogue.json:
+#   e26623fd6d3019796ba298c23f2e56bb2378c9b86b56e67922db303933dd8dbf
 # Then the sources the product configure generated (GEN) must embed exactly the working-copy bytes of each file, with the icons in file-name
 # order. Reads files only.
 cmake_minimum_required(VERSION 3.25)
@@ -63,7 +65,7 @@ set(want
     "resources/design/icons/stop.svg=b301da4651f8b0ed0d089343e2fc74ef9ff9d5ee17d3ad9cbbce224a3598f0eb"
     "resources/design/icons/task.svg=13e81e20dc747eb31378a55d35ee3432b9fe4eb0f4ac5730293b2e7dcb9a8b53"
     "resources/design/icons/uncertain.svg=2a8415d7621f8716ef0437d65b7100acdc2987e43f3b2b6fe0a2ff0690b5a98e"
-    "resources/ux/ia-catalogue.json=e26623fd6d3019796ba298c23f2e56bb2378c9b86b56e67922db303933dd8dbf")
+    "resources/ux/ia-catalogue.json=8273739c0a97df662195fcadf5a36523a91964f2a8912cb4a4748d1b3857d23c")
 set(bad "")
 set(equal 0)
 foreach(pair IN LISTS want)

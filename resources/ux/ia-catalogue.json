@@ -5866,6 +5866,35 @@
    "reachable_today": true
   },
   {
+   "id": "dialog:ImportPreviewDialog",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Import preview",
+   "purpose": "See the role of each part and choose the lead before the import.",
+   "users": [
+    "composer",
+    "new_user"
+   ],
+   "frequency": "sometimes",
+   "task": "song",
+   "primary": false,
+   "current": "File > Import MIDI...",
+   "home": {
+    "type": "contextual",
+    "target": "start/open"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+F, P",
+   "help": "Check what each part is and choose the lead. Nothing changes until you accept.",
+   "moved_by": "MG-586",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
    "id": "dialog:QFileDialog:Import MIDI",
    "kind": "dialog",
    "shells": [
