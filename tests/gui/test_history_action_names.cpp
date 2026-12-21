@@ -56,6 +56,16 @@ MainWindow::Options opts(const QTemporaryDir& d) {
 QString hash(MainWindow& w) { return QString::fromStdString(w.document()->bridge()->head().token.contentHash); }
 QString plain(const QAction* a) { return a->text().remove(QLatin1Char('&')); }
 
+// Presses the keys of `a` in the window. A closed dialog leaves it inactive offscreen; a focused text field would keep
+// Ctrl+Z for its text.
+bool press(MainWindow& w, const QAction* a) {
+    w.activateWindow();
+    if (!QTest::qWaitForWindowActive(&w)) return false;
+    w.setFocus();
+    QTest::keySequence(&w, a->shortcut());
+    return true;
+}
+
 // Answers the version list with the entry `revision` and the question with `yes`; counts both.
 struct Answers {
     int lists = 0, questions = 0;
@@ -90,8 +100,6 @@ void TestHistoryActionNames::distinctNamesSameVersion() {
     QVERIFY(w.document()->attached());
     w.show();
     w.activateWindow();
-    QVERIFY(QTest::qWaitForWindowActive(&w));
-    w.setFocus();  // not a text field: there Ctrl+Z belongs to the text
 
     // US1: names, keys and descriptions.
     QSet<QString> names, keys, tips;
@@ -142,7 +150,7 @@ void TestHistoryActionNames::distinctNamesSameVersion() {
     QVERIFY(last != before);
     qsizetype count = doc->historyEntries().size();
 
-    QTest::keySequence(&w, undo->shortcut());
+    QVERIFY(press(w, undo));
     QCOMPARE(hash(w), before);
     QVERIFY(doc->canRedo());
     auto entries = doc->historyEntries();
@@ -154,14 +162,14 @@ void TestHistoryActionNames::distinctNamesSameVersion() {
 
     {  // No: nothing changes.
         Answers a(w, beforeId, false);
-        QTest::keySequence(&w, restore->shortcut());
+        QVERIFY(press(w, restore));
         QCOMPARE(a.lists, 1);
         QCOMPARE(a.questions, 1);
     }
     QCOMPARE(hash(w), last);
     QCOMPARE(doc->historyEntries().size(), count);
     Answers a(w, beforeId, true);
-    QTest::keySequence(&w, restore->shortcut());
+    QVERIFY(press(w, restore));
     a.timer.stop();
     QCOMPARE(a.lists, 1);
     QCOMPARE(hash(w), before);
