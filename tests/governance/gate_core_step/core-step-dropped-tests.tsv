@@ -310,7 +310,6 @@ backlog.cap_0543.ac04_report_cross_role_harmony_clashes	same test, same sources,
 backlog.cap_0593.ac01_infer_bass_role_from_register	same test, same sources, runs in test-release	yes
 backlog.mg_1604.release_velocity_is_named	same test, same sources, runs in test-release	yes
 backlog.mg_2599.ac05_energy_inputs	same test, same sources, runs in test-release	yes
-backlog.mg_3487.ac01_arpeggio_minor_third	same test, same sources, runs in test-release	yes
 backlog.mg_2992.ac01_false_report_refused	same test, same sources, runs in test-release	yes
 backlog.mg_2992.ac01_label_and_boundary	same test, same sources, runs in test-release	yes
 backlog.mg_3038.ac01_other_album_id_refused	same test, same sources, runs in test-release	yes
@@ -324,6 +323,7 @@ backlog.mg_3048.ac02_history_closed	same test, same sources, runs in test-releas
 backlog.mg_3050.ac01_proposal_states	same test, same sources, runs in test-release	yes
 backlog.mg_3050.ac02_conflicting_stale_refused	same test, same sources, runs in test-release	yes
 backlog.mg_3050.ac03_merge_flags_dependent_parts	same test, same sources, runs in test-release	yes
+backlog.mg_3487.ac01_arpeggio_minor_third	same test, same sources, runs in test-release	yes
 backlog.mg_3525.ac01_reader_refuses_each_limit	same test, same sources, runs in test-release	yes
 backlog.mg_3550.ac01_near_event_limit	same test, same sources, runs in test-release	yes
 backlog.mg_3550.ac02_same_as_one_by_one	same test, same sources, runs in test-release	yes
@@ -342,8 +342,6 @@ backlog.r8_347.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_347.ac03_every_output_carries_both	same test, same sources, runs in test-release	yes
 backlog.r8_347.ac04_two_models_per_draft_provenance	same test, same sources, runs in test-release	yes
 backlog.r8_360.ac01	same test, same sources, runs in test-release	yes
-backlog.r8_315.ac01	same test, same sources, runs in test-release	yes
-backlog.r8_315.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_441.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_441.ac03	same test, same sources, runs in test-release	yes
 backlog.r8_492.ac01	same test, same sources, runs in test-release	yes
