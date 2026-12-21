@@ -141,8 +141,9 @@ error such as `gen.bad_range`. `midigenesis catalog ID` prints both limits for o
 track in one section, MGL compile and `midigenesis generate` try the role's fallback engines and announce the switch
 (MGL warning `mgl.compile.engine_fallback`, a `fallback:` line from `generate`); if none succeeds the section stays
 silent, also announced. To keep the engine you chose, lengthen the section, widen the track's register, or choose
-another engine. The limits are measured in one context, so harmony-dependent engines can still fail above them. The
-full table is in [engine limits](../../tests/resources/generated/reference/catalog/engine-limits.md).
+another engine. Both limits are measured twice (MG-3789): `limits.catalogue` with the engine alone in D minor from bar 1, and
+`limits.song` in a section inside a C major song from bar 9; each line ends with the input it was measured on. Trust the larger
+one, and expect harmony-dependent engines to fail above both now and then. The full table is in [engine limits](../../tests/resources/generated/reference/catalog/engine-limits.md).
 
 ## Optional language models (off by default)
 

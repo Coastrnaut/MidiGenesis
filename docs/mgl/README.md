@@ -380,6 +380,18 @@ entry.
   dominant's root or fifth) and holds it to the chord's end, stepping in from the leading tone or scale degree 2 for
   AUTHENTIC and DECEPTIVE; the bass plays the chord roots; chord and pad parts put the target on top and the root at the
   bottom of the cadence chord's attack.
+- `midigenesis mgl effects PLAN [--seed N] [--json]` (MG-3833) shows what each direction of a plan changes in the notes. It compiles the
+  plan without that one direction and compares: how many notes change, and whether their starts, pitches, lengths, loudness or
+  controllers do. A direction that changes nothing is named with the warning `mgl.compile.no_effect`. The report also reads the energy
+  at both ends of an `ENERGY a TO b` from the loudness, and the chords of each `CADENCE` from the notes that sound there. It changes
+  no file, and compiling gives the same messages as before.
+- `--sound-rules 3` (for `mgl compile` and `mgl effects`; the default stays 2): in a section with an `ENERGY`, `TENSION` changes pitches
+  and density but not loudness, so the two can be set apart. A song in which this changed a note has the mark `mgl.sound_rules` = `3`.
+- `midigenesis mgl spec SPEC.json [--plan PLAN]` (MG-3790) checks a song spec before a plan is written: a small JSON file with form,
+  harmony loops, parts, engines and registers ([contract](../../specs/3790-mg-3790-engine-register-plan-rules/contracts/song-spec.md)). Each
+  finding names the rule, the place, what was found and what is required, with the measured limits of the engines. With `--plan` the
+  plan is checked against the spec, one rule for each of the 7 plan rules. `--prompt spec --brief TEXT` and `--prompt plan` print the
+  texts that ask a model for a spec and for the plan of a checked spec; the command sends nothing itself.
 - Themes, phrases and PATCH notes are never changed by either. [grammar.md](grammar.md#section) and
   [grammar.md](grammar.md#harmony) give the exact rules.
 

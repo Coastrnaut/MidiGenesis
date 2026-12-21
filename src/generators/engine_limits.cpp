@@ -6,6 +6,8 @@
 #include <algorithm>
 #include <map>
 
+#include "midigenesis/theory/theory.h"
+
 namespace mg::gen {
 
 namespace {
@@ -16,10 +18,53 @@ Result<std::vector<Note>> probe(const GeneratorRegistry& reg, const std::string&
 
 }  // namespace
 
+const char* limitSituationName(LimitSituation situation) { return situation == LimitSituation::Song ? "song" : "catalogue"; }
+
+StrategyInput limitProbeInput(const StrategyInfo& s, LimitSituation situation) {
+    StrategyInput in = catalogFixtureInput(s);
+    if (situation == LimitSituation::Catalogue) return in;
+    Context c;
+    c.timeMap.setTempo(0, 100);
+    c.key = {0, "major"};
+    const char* loop[] = {"I", "V", "vi", "IV"};
+    for (int b = 0; b < 2 * kLimitProbeMaxBars; ++b) {
+        const auto chord = theory::romanToChord(loop[b % 4], c.key).value();
+        ChordEvent e;
+        e.start = c.timeMap.barToTick(b);
+        e.duration = c.timeMap.ticksPerBar(b);
+        e.roman = loop[b % 4];
+        e.symbol = chord.symbol(true);
+        e.root = chord.root;
+        e.pitchClasses = chord.pitchClasses();
+        c.chords.push_back(e);
+    }
+    in.ctx = c;
+    in.startBar = kLimitProbeMaxBars;
+    return in;
+}
+
+std::string limitProvenance(const StrategyInfo& s, LimitSituation situation) {
+    static const char* const names[] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
+    const StrategyInput in = limitProbeInput(s, situation);
+    const Tick start = in.ctx.timeMap.barToTick(in.startBar);
+    const MeterChange meter = in.ctx.timeMap.meterAtBar(in.startBar);
+    std::string chords;
+    for (std::size_t i = 0; i < 4 && i < in.ctx.chords.size(); ++i) chords += " " + in.ctx.chords[i].roman;
+    return std::string(names[theory::pc(in.ctx.key.tonic)]) + " " + in.ctx.key.scale + ", " +
+           std::to_string(static_cast<int>(in.ctx.timeMap.bpmAt(start) + 0.5)) + " BPM, " + std::to_string(meter.numerator) + "/" +
+           std::to_string(meter.denominator) + ", chords" + chords + ", from bar " + std::to_string(in.startBar + 1) + ", role " + roleName(in.role) +
+           ", register " + std::to_string(in.low) + ".." + std::to_string(in.high) + ", seed " + std::to_string(kCatalogFixtureSeed) +
+           ", engine version " + std::to_string(s.version);
+}
+
 EngineLimits measureEngineLimits(const GeneratorRegistry& reg, const StrategyInfo& s) {
+    return measureEngineLimits(reg, s, LimitSituation::Catalogue);
+}
+
+EngineLimits measureEngineLimits(const GeneratorRegistry& reg, const StrategyInfo& s, LimitSituation situation) {
     EngineLimits l;
     l.id = s.id;
-    const StrategyInput base = catalogFixtureInput(s);
+    const StrategyInput base = limitProbeInput(s, situation);
     l.role = base.role;
     l.fixtureSpan = base.high - base.low;
 

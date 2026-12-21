@@ -903,6 +903,38 @@ with backoff: at most 2 retries, waiting the provider's `retry-after` when given
 reduced by up to 20 percent deterministic jitter. A policy that lists any other kind is refused before sending
 (`retry.invalid_policy`). Cancelling stops at once.
 
+**Two retry rules, and which one holds.** The older proposal (MG-177) repeated a failed call with growing waits. The later
+rule (MG-341, MG-372) replaced it: a request that may have been processed is never sent again by itself. What is left of
+the older proposal is the repeat of a rate-limited request inside one call. A stored request (a task of a session) follows
+the later rule only. A host name that could not be looked up is the one case in which a stored request is repeated at once
+(`retry_now`), because nothing was sent.
+
+<!-- retry-rules -->
+| Kind of failure | Inside one call | Stored request |
+|---|---|---|
+| `offline` | no | fail |
+| `policy_refused` | no | fail |
+| `consent_required` | no | fail |
+| `credential_missing` | no | fail |
+| `invalid_request` | no | fail |
+| `authentication` | no | fail |
+| `permission` | no | fail |
+| `not_found` | no | fail |
+| `rate_limited` | repeats | pause |
+| `spend_limit` | no | pause |
+| `overloaded` | no | pause |
+| `server_error` | no | ask_person |
+| `timeout` | no | ask_person |
+| `cancelled` | no | stop |
+| `network` | no | ask_person |
+| `malformed_response` | no | fail |
+| `refusal` | no | fail |
+| `unsupported` | no | fail |
+| `remote_fallback_refused` | no | fail |
+| `limit_exceeded` | no | fail |
+| `context_exhausted` | no | fail |
+<!-- /retry-rules -->
+
 **No silent remote fallback.** A fallback may only be the offline engine or a local provider. A remote
 provider is refused as a fallback before anything is sent; a cancelled request is never "rescued";
 when a fallback answers, the result carries a notice such as "openai-compatible@127.0.0.1:1234

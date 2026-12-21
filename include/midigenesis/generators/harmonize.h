@@ -45,6 +45,23 @@ std::pair<int, int> melodyBarRange(const std::vector<Note>& melody, const TimeMa
 Result<std::vector<ChordEvent>> harmonizeMelody(const std::vector<Note>& melody, const TimeMap& tm, const KeySignature& key, int startBar, int bars,
                                                 const HarmonizeOptions& options = {}, HarmonizeReport* report = nullptr);
 
+// MG-3828: a run of bars (0-based, inclusive) in which one key holds.
+struct KeyStretch {
+    int firstBar = 0, lastBar = -1;
+    KeySignature key;
+    bool operator==(const KeyStretch&) const = default;
+};
+// The keys that hold in bars [firstBar, lastBar], in bar order: the song's first key and its key changes (the change listed
+// last holds when two are at one bar). Neighbours have different keys. Empty when lastBar < firstBar.
+std::vector<KeyStretch> keyStretches(const Composition& song, int firstBar, int lastBar);
+// "C major from bar 1, Eb major from bar 5" (bars from 1).
+std::string keyStretchText(const std::vector<KeyStretch>& stretches);
+// harmonizeMelody per stretch, each in its own key and with the opening and closing chords of that key, joined: no chord
+// crosses a key change. One stretch gives exactly harmonizeMelody's result. The report sums the stretches; with more than
+// one, distinctChords counts chord symbols. Refusals: harmonizeMelody's.
+Result<std::vector<ChordEvent>> harmonizeStretches(const std::vector<Note>& melody, const TimeMap& tm, const std::vector<KeyStretch>& stretches,
+                                                   const HarmonizeOptions& options = {}, HarmonizeReport* report = nullptr);
+
 // Block chords for the chord events, close position inside [low, high] (one note per pitch class), velocity 72.
 std::vector<Note> chordTrackNotes(const std::vector<ChordEvent>& chords, int low, int high);
 
@@ -61,7 +78,7 @@ HarmonizeMerge mergeHarmonizedChords(const std::vector<ChordEvent>& existing, co
                                      std::vector<std::pair<Tick, Tick>> protectedSpans);
 
 // MG-3827: the whole step of `midigenesis harmonize`, shared by the command and by the tool melody.harmonize: checks the
-// melody (tracks[melody]), harmonizes its own bars in the song's starting key, keeps protected chords, and adds the chord
+// melody (tracks[melody]), harmonizes its own bars in the key that holds in each of them (MG-3828), keeps protected chords, and adds the chord
 // track (role Chords, program 0, first free channel that is not the drum channel, engine "harmonize"). The song is changed
 // only when the call succeeds. The caller checks locks before it stores the song. Refusals, in this order:
 // harmonize.drum_melody, harmonize.empty, harmonize.name_taken, harmonize.no_channel, then harmonizeMelody's.
@@ -76,6 +93,8 @@ struct HarmonizeSongReport {
     Tick strongTolerance = 0;           // a 32nd note
     bool keyAssumed = false;            // the song declares no key; set before the chords are chosen, also when that is refused
     int replaced = 0;                   // existing chords replaced
+    std::vector<KeyStretch> keys;       // the keys used, in bar order
+    bool keysDiffer = false;            // more than the song's first key was used, or another one: worth telling
     std::size_t protectedSpans = 0;
     std::vector<std::size_t> oldPlayers;  // tracks that still play the chords from before in these bars
 };

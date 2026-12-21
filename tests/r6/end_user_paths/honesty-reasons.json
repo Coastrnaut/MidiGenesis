@@ -957,6 +957,34 @@
         "capture_once.cmake"
       ],
       "reason": "MG-3800 capture checks (backlog.cap_0039.ac03 and ac04): each failed check is collected, and a non-empty list calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-21 (feat/g-privacy-2)."
+    },
+    {
+      "id": "whole-song-recheck-mg2188",
+      "programs": [
+        "whole_song_recheck.cmake"
+      ],
+      "reason": "MG-2188 whole-song re-check driver (backlog.cap_0550.ac01): every failed check and every accepted planted log is counted, and a count above zero calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-21 (feat/g-task-runs)."
+    },
+    {
+      "id": "compose-progress-mg3019",
+      "programs": [
+        "compose_progress.cmake"
+      ],
+      "reason": "MG-3019 compose progress driver (cli.compose_progress): every failed check is counted, and a count above zero calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-21 (feat/g-task-runs)."
+    },
+    {
+      "id": "interrupted-info-mg2538",
+      "programs": [
+        "interrupted_info.cmake"
+      ],
+      "reason": "MG-2538: info after a compose with a closed, an unclosed and a later session; every deviation is counted and ends the script with an error: every failed check is counted, and a count above zero calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-21 (feat/g-task-runs)."
+    },
+    {
+      "id": "cli-compose-unused-words-mg3110",
+      "programs": [
+        "compose_unused_words.cmake"
+      ],
+      "reason": "MG-3110 unused words of a brief (cli.compose_unused_words): the first wrong or missing note, count or exit code calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is the last statement, so the pattern adds nothing to the exit code. Reviewed 2026-12-21 (feat/g-task-runs)."
     }
   ]
 }
