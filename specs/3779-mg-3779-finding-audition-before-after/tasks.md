@@ -15,7 +15,7 @@
 
 ## Phase 3: Polish
 
-- [ ] T006 Check the dropped list, honesty and interface index governance checks. The panel is not yet docked in a studio window (the host supplies the song and findings, Clarifications), so the user guide is unchanged; docking it in the Review page's Compare tabs (the published song and its inspector findings, refreshed on each new revision) is a follow-up for the lead (analyze finding G1)
+- [X] T006 Check the dropped list, honesty and interface index governance checks. The panel is not yet docked in a studio window (the host supplies the song and findings, Clarifications), so the user guide is unchanged; docking it in the Review page's Compare tabs (the published song and its inspector findings, refreshed on each new revision) is a follow-up for the lead (analyze finding G1)
 - [X] T007 Build mg_core_tests and mg_studio_tests and run the quickstart.md tests
 
 ## Dependencies
