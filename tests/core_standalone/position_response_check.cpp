@@ -190,7 +190,7 @@ void response() {
 }
 }  // namespace
 
-MG_TEST_MAIN(position_response_check) {
+MG_TEST_MAIN_ARGS(position_response_check, int argc, char** argv) {
     const std::string mode = argc > 1 ? argv[1] : "";
     if (mode == "told") told();
     else if (mode == "response") response();
