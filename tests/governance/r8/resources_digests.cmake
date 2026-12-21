@@ -33,6 +33,8 @@
 # Re-pinned for MG-1573: the Transport > Count-in submenu (menu:Transport/Count-in). Earlier value, with the Album loop
 # tab:
 #   b09e102381441c20dd03e6608e2618b2842391035fbc0f432dccd71ae08f2f34
+# Re-pinned for MG-2211: View > Go > Previous view and Next view. Earlier value, with the Count-in submenu:
+#   0e589ec054a3b9f5049e4ee445debb07255efe808bd5c5ff9b6497f61e9bdf5c
 # Then the sources the product configure generated (GEN) must embed exactly the working-copy bytes of each file, with the icons in file-name
 # order. Reads files only.
 cmake_minimum_required(VERSION 3.25)
@@ -59,7 +61,7 @@ set(want
     "resources/design/icons/stop.svg=b301da4651f8b0ed0d089343e2fc74ef9ff9d5ee17d3ad9cbbce224a3598f0eb"
     "resources/design/icons/task.svg=13e81e20dc747eb31378a55d35ee3432b9fe4eb0f4ac5730293b2e7dcb9a8b53"
     "resources/design/icons/uncertain.svg=2a8415d7621f8716ef0437d65b7100acdc2987e43f3b2b6fe0a2ff0690b5a98e"
-    "resources/ux/ia-catalogue.json=0e589ec054a3b9f5049e4ee445debb07255efe808bd5c5ff9b6497f61e9bdf5c")
+    "resources/ux/ia-catalogue.json=2e3904eb442c570a5245fb62094c633de5299d2efc28f5e6b5a85834ba3886f8")
 set(bad "")
 set(equal 0)
 foreach(pair IN LISTS want)
