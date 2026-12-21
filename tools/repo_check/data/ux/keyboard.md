@@ -308,6 +308,7 @@ and the header To start button.
 | `actionShowEnergyCurve` | View > Panels > Energy curve | window | none | Alt+V, P, Y |
 | `actionShowAlbum` | View > Panels > Album | window | none | Alt+V, P, B |
 | `actionShowInspector` | View > Panels > Context inspector | window | none | Alt+V, P, X |
+| `actionShowFindingAudition` | View > Panels > Finding audition | window | Ctrl+Alt+F | Ctrl+Alt+F or Alt+V, P, A |
 | `actionShowNotifications` | View > Panels > Notifications | window | none | Alt+V, P, F |
 | `actionShowRoleCatalog` | View > Roles > Catalog | window | none | Alt+V, R, A |
 | `actionShowRoleTaskCards` | View > Roles > Task cards | window | none | Alt+V, R, D |
@@ -331,6 +332,9 @@ and the header To start button.
 | `compare.abPlay` | Compare dock A/B: Play or pause | panel:dockCompare | Ctrl+P | Ctrl+P |
 | `compare.abStop` | Compare dock A/B: Stop | panel:dockCompare | Ctrl+. | Ctrl+. |
 | `compare.abAccept` | Compare dock A/B: Accept the candidate | panel:dockCompare | Ctrl+Shift+A | Ctrl+Shift+A |
+| `findingAudition.abToggle` | Finding audition: Switch A/B | panel:dockFindingAudition | Ctrl+T | Ctrl+T |
+| `findingAudition.abPlay` | Finding audition: Play or pause | panel:dockFindingAudition | Ctrl+P | Ctrl+P |
+| `findingAudition.abStop` | Finding audition: Stop | panel:dockFindingAudition | Ctrl+. | Ctrl+. |
 | `compose.export` | Compose page: Export MIDI (MG-1074) | panel:composePage | Alt+X | Alt+X |
 
 The top-level tabs Studio | Panels (MG-597, owner decision 2026-12-02) sit left of the page tabs: Ctrl+Tab switches

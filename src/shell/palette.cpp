@@ -171,6 +171,7 @@ const std::map<std::string, std::vector<std::string>, std::less<>>& paletteAlias
         {"actionShowMotifLane", {"motif", "hook", "riff", "figure"}},
         {"actionShowHarmonyLane", {"chord lane", "changes", "progression"}},
         {"actionShowEnergyCurve", {"dynamics", "intensity", "build up"}},
+        {"actionShowFindingAudition", {"hanging note", "before and after", "hear a repair"}},  // MG-3794
         {"actionShowSectionEdit", {"verse", "chorus", "bridge", "form", "song structure"}},
         {"actionImportMidi", {"import midi", "load midi", "smf"}},
         {"actionSongTuning", {"temperament", "concert pitch", "a440"}},

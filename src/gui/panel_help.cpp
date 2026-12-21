@@ -219,6 +219,7 @@ const std::vector<EmptyRule>& emptyRules() {
         {"dock:dockMotifLane", K::NoNotes, nullptr},
         {"dock:dockAlbum", K::NoWorkspace, nullptr},  // MG-1414
         {"dock:dockInspector", K::NoNotes, nullptr},
+        {"dock:dockFindingAudition", K::NoNotes, nullptr},  // MG-3794
         {"dock:dockNotifications", K::Never, kStatus},
         {"dock:dockProviders", K::Never, kSetup},
         {"dock:dockRoles", K::NoWorkspace, nullptr},

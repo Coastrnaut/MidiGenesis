@@ -1152,6 +1152,38 @@
    "reachable_today": true
   },
   {
+   "id": "dock:dockFindingAudition",
+   "kind": "dock",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Finding audition",
+   "purpose": "The findings of the song shown now, each heard before and after its repair at its place.",
+   "users": [
+    "composer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "edit",
+   "primary": false,
+   "current": "Shown on the Edit page (professional level) (MG-3794)",
+   "home": {
+    "type": "contextual",
+    "target": "edit/right"
+   },
+   "panels_group": "edit",
+   "routes": [
+    "View > Panels > Finding audition"
+   ],
+   "keys": "Ctrl+Alt+F",
+   "help": "Choose a finding, such as a note that never ends, and hear its place before and after the repair. The song is not changed.",
+   "moved_by": "MG-596",
+   "covers": [
+    "action:actionShowFindingAudition"
+   ],
+   "reachable_today": true
+  },
+  {
    "id": "dock:dockNotifications",
    "kind": "dock",
    "shells": [
