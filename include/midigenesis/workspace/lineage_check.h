@@ -6,11 +6,14 @@
 // network, no file I/O; reads only.
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
 #include "midigenesis/core/json.h"
+#include "midigenesis/export/package.h"
 #include "midigenesis/workspace/history_manifest.h"
+#include "midigenesis/workspace/service.h"
 
 namespace mg::ws {
 
@@ -49,5 +52,16 @@ LineageReport checkLineage(const HistoryManifest& song, const std::string& revis
 Json lineageReportJson(const LineageReport& report);
 // One line for a person, for example "version 3: compiler differs from the archive".
 std::string lineageReason(const LineageReport& report);
+
+// MG-2635: the version that saved the plan of `at`: the earliest version of the unbroken first-parent run with the same
+// attached plan. complete is false when the run could not be followed to its start. Reads only; bounded.
+struct PlanSaver {
+    RevisionRecord version;
+    bool complete = true;
+};
+PlanSaver planSavedBy(WorkspaceService& service, const RevisionRecord& at);
+// The plan of a version and, apart from it, the model request that wrote it (from the version that saved the plan).
+// Absent when the version has no attached plan.
+std::optional<exporter::RecordedPlan> recordedPlanOf(WorkspaceService& service, const Snapshot& version);
 
 }  // namespace mg::ws

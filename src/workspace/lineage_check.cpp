@@ -5,6 +5,8 @@
 #include <map>
 #include <set>
 
+#include "midigenesis/core/project.h"
+#include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/revision_provenance.h"
 
 namespace mg::ws {
@@ -138,6 +140,39 @@ std::string lineageReason(const LineageReport& r) {
     }
     if (r.archive == ArchiveState::Verified) return "every archived version is in the song unchanged";
     return "the song's own chain of versions is whole; no archive was given";
+}
+
+PlanSaver planSavedBy(WorkspaceService& service, const RevisionRecord& at) {
+    PlanSaver saver{at, true};
+    for (int step = 0; !saver.version.parents.empty(); ++step) {
+        if (step >= 10000) {
+            saver.complete = false;
+            break;
+        }
+        auto parent = service.snapshotAt(saver.version.parents.front().str());
+        if (!parent.ok()) {
+            saver.complete = false;
+            break;
+        }
+        if (parent->revision.planState != PlanState::Attached || parent->revision.planHash != at.planHash) break;
+        saver.version = parent->revision;
+    }
+    return saver;
+}
+
+std::optional<exporter::RecordedPlan> recordedPlanOf(WorkspaceService& service, const Snapshot& version) {
+    const PlanView plan = planViewOf(version.envelope);
+    if (plan.state != PlanState::Attached || plan.planText.empty()) return std::nullopt;
+    exporter::RecordedPlan out;
+    out.planSha256 = sha256Hex(plan.planText);
+    auto meta = service.revisionMetadata(planSavedBy(service, version.revision).version.id.str());
+    if (meta.ok() && meta->planOrigin) {
+        out.model = meta->planOrigin->model;
+        out.auditId = meta->planOrigin->auditId;
+    } else if (meta.ok() && meta->provider) {
+        out.model = meta->provider->model;
+    }
+    return out;
 }
 
 Json lineageReportJson(const LineageReport& r) {

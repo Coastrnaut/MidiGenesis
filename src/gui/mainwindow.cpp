@@ -80,6 +80,8 @@
 #include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/qt/provider_profiles.h"
 #include "midigenesis/workspace/archive_import.h"
+#include "midigenesis/workspace/lineage_check.h"
+#include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/restore.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
@@ -1920,6 +1922,12 @@ Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name,
     opt.originalityScreen = true;  // MG-669: originality_screen.json (no reference picker yet: outcome not_screened)
     auto backend = instrumentPreview_->backend();  // MG-294: keeps the loaded library alive during the export
     if (!opt.audioBackend && instrumentPreview_->resolution().usingFluidSynth) opt.audioBackend = backend.get();
+    if (ws::WorkspaceService* svc = doc_->workspaceService()) {  // MG-3832: the plan and the request that wrote it, while the window still shows that plan
+        const auto& md = doc_->comp().metadata;
+        const auto shown = md.find(ws::kPlanMirrorKey);
+        if (auto head = svc->snapshot(doc_->activeBranch().toStdString()); head.ok() && shown != md.end() && ws::planViewOf(head->envelope).planText == shown->second)
+            opt.recordedPlan = ws::recordedPlanOf(*svc, head.value());
+    }
     auto r = exporter::exportBundle(doc_->comp(), req ? &*req : nullptr, parentDir.toStdString(), name.toStdString(), opt);
     if (!r) { showExportFailure(r.error(), parentDir, name, putBack); return r.error(); }
     statusBar()->setToolTip(QString());

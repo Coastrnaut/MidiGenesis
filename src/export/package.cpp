@@ -25,6 +25,7 @@
 #include "midigenesis/generators/catalog_metadata.h"
 #include "midigenesis/generators/edit.h"
 #include "midigenesis/generators/pipeline.h"
+#include "midigenesis/mgl/replay_report.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/midi/song_marks.h"
 #include "midigenesis/theory/low_tuning.h"
@@ -827,7 +828,50 @@ gen::ComposeRequest requestFromImpl(const Json& j) {
 Json requestToJson(const gen::ComposeRequest& r) { return requestJsonImpl(r); }
 gen::ComposeRequest requestFromJson(const Json& j) { return requestFromImpl(j); }
 
-Json reproducibilityManifest(const Composition& c, const gen::ComposeRequest* request, const std::map<std::string, std::string>& environment) {
+namespace {
+// MG-3832: the three entries of the manifest that say what can be brought back and what cannot.
+void addSeedAndPlanRecords(const Composition& c, const gen::ComposeRequest* request, const RecordedPlan* recorded, Json& manifest) {
+    const auto text = [&](const char* key) {
+        const auto it = c.metadata.find(key);
+        return it == c.metadata.end() ? std::string() : it->second;
+    };
+    const std::string plan = text("mgl.plan");
+    const std::string planHash = recorded && !recorded->planSha256.empty() ? recorded->planSha256 : plan.empty() ? std::string() : sha256Hex(plan);
+    const std::string planSeed = text("mgl.seed");
+    Json scope = Json::object();
+    if (request) scope["seed"] = Json(request->seed);
+    else scope["seed"] = planSeed.empty() ? Json() : Json(planSeed);
+    scope["governs"] = mgl::textList(mgl::seedGoverns());
+    scope["doesNotGovern"] = mgl::textList(mgl::seedDoesNotGovern());
+    manifest["seedScope"] = scope;
+
+    std::set<std::string> models;
+    Json model = Json::object();
+    if (recorded && !recorded->model.empty()) {
+        models.insert(recorded->model);
+        if (recorded->auditId) model["auditId"] = Json(*recorded->auditId);
+    } else {
+        for (const auto& t : c.tracks)
+            if (t.engine.rfind("llm:", 0) == 0) models.insert(t.engine.substr(4));
+        const std::string written = text("planProvenance");  // the compose window: who wrote the plan
+        if (written.rfind("llm:", 0) == 0) models.insert(written.substr(4));
+    }
+    model["state"] = models.empty() ? "not_recorded" : "recorded";
+    model["models"] = mgl::textList({models.begin(), models.end()});
+    manifest["modelRequest"] = model;
+
+    Json planRecord = Json::object();
+    planRecord["state"] = planHash.empty() ? "none" : "recorded";
+    if (!planHash.empty()) {
+        planRecord["sha256"] = planHash;
+        planRecord["seed"] = planSeed.empty() ? Json() : Json(planSeed);
+    }
+    manifest["plan"] = planRecord;
+}
+}  // namespace
+
+Json reproducibilityManifest(const Composition& c, const gen::ComposeRequest* request, const std::map<std::string, std::string>& environment,
+                             const RecordedPlan* recorded) {
     Json j = Json::object();
     j["schema"] = "midigenesis.reproducibility";
     j["engineVersion"] = std::string("midigenesis ") + MIDIGENESIS_VERSION;
@@ -857,6 +901,7 @@ Json reproducibilityManifest(const Composition& c, const gen::ComposeRequest* re
     j["midiExportVersion"] = midi::kSmfExportVersion;
     j["midiSha256"] = sha256Hex(midi::writeSmf(midi::compositionToSmf(c)));
     j["dependencies"] = "see docs/licenses/dependencies.json";
+    addSeedAndPlanRecords(c, request, recorded, j);  // MG-3832
     return j;
 }
 
@@ -1221,7 +1266,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     structure["bars"] = c.totalBars();
     structure["seconds"] = c.timeMap.tickToSeconds(c.endTick());
     MG_TRY(writeText("musical_structure.json", structure.dump(1) + "\n"));
-    MG_TRY(writeText("generation_settings.json", reproducibilityManifest(c, request).dump(1) + "\n"));
+    MG_TRY(writeText("generation_settings.json", reproducibilityManifest(c, request, {}, opt.recordedPlan ? &*opt.recordedPlan : nullptr).dump(1) + "\n"));
     auto metrics = analysis::computeMetrics(c);
     Json q = Json::object();
     Json ms = Json::array();
