@@ -11,6 +11,18 @@ stored beside it and changes nothing; a refused, invalid or cancelled reply leav
 
 An album bible is the part of an album that all its songs share: motifs, harmonic signature, sounds, tempo band and keys.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Documented defaults (autonomous run; each can be changed later).
+
+- Q: Where is the second opinion stored? → A: Beside the album in the same project, as its own record. It is never part of an album revision.
+- Q: What does the reply have to be? → A: One object with the single field `bible`, whose content is the bible as the album stores it. Any other field makes the reply invalid.
+- Q: What does an opinion have to be? → A: One object with the single field `opinion`, a text of 1 to 8000 characters. Any other field, a bible included, makes the reply invalid, and then nothing is stored.
+- Q: What does the text to be sent contain? → A: The album's title, concept and present bible and the person's own request. No notes, no file names and no song names.
+- Q: How often can one approval be used? → A: For one stored result. After a new bible is stored, the text to be sent differs and the code no longer fits. After a failed call the person may approve the same announcement again; the program never does it alone.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Ask a model for the album bible (Priority: P1)
@@ -61,7 +73,7 @@ The musician asks another model what it thinks of the bible. The opinion is stor
 
 1. **Given** an album with a bible, **When** an announced and approved opinion call returns, **Then** the opinion is stored with the
    receiver's name and the code of the bible it is about, and the album revisions are the same as before.
-2. **Given** an opinion that contains a complete other bible, **When** it is stored, **Then** the album's bible is unchanged.
+2. **Given** an opinion whose text contains a complete other bible, **When** it is stored, **Then** the album's bible is unchanged.
 3. **Given** a bible that changed after the opinion, **When** the opinions are listed, **Then** this one is marked as being about an
    earlier bible.
 
@@ -89,6 +101,7 @@ The musician asks another model what it thinks of the bible. The opinion is stor
   be shown.
 - **FR-007**: An opinion MUST be stored with the receiver, whether it is a stand-in, the bible it is about, and the time. It MUST NOT
   change the album.
+- **FR-010**: The text to be sent MUST hold only the album's title, concept and present bible and the person's request.
 - **FR-008**: Stored opinions MUST be readable later, oldest first, each marked as about the current or an earlier bible.
 - **FR-009**: Only stand-in and replay receivers MUST be possible. Their answers MUST be marked as not from a real model.
 
@@ -110,6 +123,5 @@ The musician asks another model what it thinks of the bible. The opinion is stor
 ## Assumptions
 
 - A call to a real model needs the owner's approval and is a later step; nothing here enables it.
-- The opinion is free text in a fixed small form, so that it cannot be taken for a bible.
 - The album exists already (`studio album create`); this feature does not create one.
 - Depends on MG-2599 and on the program's existing consent, budget, stand-in and replay parts.
