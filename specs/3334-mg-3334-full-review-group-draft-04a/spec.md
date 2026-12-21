@@ -19,6 +19,15 @@ report counts and describes them in ticks), but nothing lists them by bar and be
 lists what it did not take over, per part and bar (MG-1603, MG-2117: `midigenesis score-check --json` gives `not_read`
 with kind, part and bar), so that part of the ask is met and is proved here, not built again.
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: Which MIDI writer does the risk listing describe? → A: the current one (export version 3), the one every new export uses.
+- Q: Which overlaps are at risk? → A: only the writer's own rule: two notes of the same key on the same track; notes on different tracks are never rewritten and never listed.
+- Q: Where does `smf risks` read its song? → A: the project branch head (--project, --branch), as the theory commands do; it writes no file.
+- Q: Where is a tuning gap placed, which has no single tick? → A: bar 0 and beat 0 (no bar), with the track and the number of notes.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See each differing note by bar, beat and track (Priority: P1)
