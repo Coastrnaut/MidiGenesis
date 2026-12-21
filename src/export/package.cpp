@@ -1266,7 +1266,9 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     }
     // MG-669 (R6-008): opt-in near-literal screen report (the GUI export sets it).
     if (opt.originalityScreen) {
-        auto screen = analysis::originalityScreenJson(c, opt.screenSources);
+        analysis::ScreenOptions screenOptions;
+        screenOptions.baseline = true;  // MG-3806
+        auto screen = analysis::originalityScreenJson(c, opt.screenSources, analysis::kScreenDefaultThreshold, false, screenOptions);
         if (!screen) { cleanup(); return failed(screen.error()); }
         MG_TRY(writeText("originality_screen.json", screen.value().dump(1) + "\n"));
     }

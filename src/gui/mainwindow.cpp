@@ -15,6 +15,7 @@
 #include "settings_window.h"
 #include "command_palette.h"
 #include "register_planner_dialog.h"
+#include "originality_panel.h"
 #include "panel_help.h"
 #include "text_scale.h"
 #include "motion_prefs.h"
@@ -1868,7 +1869,8 @@ Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name,
             opt.replace = true;
         }
     }
-    opt.originalityScreen = true;  // MG-669: originality_screen.json (no reference picker yet: outcome not_screened)
+    opt.originalityScreen = true;  // MG-669: originality_screen.json
+    if (opt.screenSources.empty()) opt.screenSources = evaluation_->originality()->references();  // MG-3808: as chosen on the page
     auto backend = instrumentPreview_->backend();  // MG-294: keeps the loaded library alive during the export
     if (!opt.audioBackend && instrumentPreview_->resolution().usingFluidSynth) opt.audioBackend = backend.get();
     auto r = exporter::exportBundle(doc_->comp(), req ? &*req : nullptr, parentDir.toStdString(), name.toStdString(), opt);

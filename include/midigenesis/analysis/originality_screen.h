@@ -51,13 +51,19 @@ struct ScreenSource {
     // MG-1241: the whole reference song when it is known (the studio command keeps it); the all_voice mode screens
     // every voice of it. Without it the all_voice mode builds a song of one track per line above.
     std::optional<Composition> score;
+    // MG-3807: what the person states about the reference, each one line of at most 128 bytes. Without a version the
+    // report gives the sha256 of the screened notes; without an approver it says so.
+    std::string version = {};
+    std::string approvedBy = {};
 };
 
 // MG-1241: screen mode. top (default) = the MG-669 top-line screen unchanged; all_voice = also the MG-743 interval
 // and contour representations over every MG-687 voice line of candidate and reference, one entry per representation.
 // Contract: specs/1241-mg-1241-all-voice-rhythm-invariant-screen-mode/contracts/screen-all-voice.md.
-enum class ScreenMode { Top, AllVoice };
-const char* screenModeName(ScreenMode m);  // top | all_voice
+// MG-3806: combined = all tracks read together, a hit only when a passage reaches the stated minimum span
+// (originality_spans.h). Contract: specs/3806-mg-3806-originality-screen-all-voices-and-spans/contracts/combined-screen.md.
+enum class ScreenMode { Top, AllVoice, Combined };
+const char* screenModeName(ScreenMode m);  // top | all_voice | combined
 std::optional<ScreenMode> screenModeFromName(std::string_view name);
 
 struct ScreenOptions {
@@ -67,6 +73,9 @@ struct ScreenOptions {
     // weighting block says status absent. Contract:
     // specs/1242-mg-1242-commonness-weighted-overlap-in-the-screen-report/contracts/screen-weighting.md.
     std::vector<ScreenSource> background;
+    // MG-3806: add the piano-roll similarity `baseline` to the report (the bundle's originality_screen.json sets it; the
+    // combined mode always has it).
+    bool baseline = false;
 };
 
 // The lines the screen compares: the top line of every pitched track, in track order (tracks without notes skipped).
@@ -75,7 +84,9 @@ std::vector<ScreenLine> screenLinesOf(const Composition& c);
 // The report (schema kScreenSchema). `callerThreshold`: false = the default 0.35, status "uncalibrated"; true = a
 // value given by the caller, status "caller_set". Outcome "hit" (max overlap >= threshold), "clear", or "not_screened"
 // (no sources). Errors: screen.threshold (not in (0, 1]), screen.sources (more than 64), screen.label (empty, longer
-// than 128 bytes or duplicate), screen.provenance (not original/approved:..., from the engine corpus rule).
+// than 128 bytes or duplicate), screen.provenance (not original/approved:..., from the engine corpus rule),
+// screen.reference_record (MG-3807: a version or approver that is not one line of at most 128 bytes). Every report
+// names the measured error rates of its mode (originality_error_rates.h).
 Result<Json> originalityScreenJson(const Composition& candidate, const std::vector<ScreenSource>& sources,
                                    double threshold = kScreenDefaultThreshold, bool callerThreshold = false);
 // The same report with options (the overload above uses default options). Every report names its `mode`.

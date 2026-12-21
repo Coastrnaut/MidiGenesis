@@ -92,6 +92,14 @@ if(NOT "${_r}\n" STREQUAL _g)
     fail("result differs from the golden ${_golden} (actual: ${WORK}/actual_screen.json)")
 endif()
 
+# ---- MG-3807: the error rates of the detector stand beside the hits, with one denominator for each kind of error ----
+string(JSON _rates_version ERROR_VARIABLE _e GET "${ws1}" result error_rates detector version)
+string(JSON _no_copy_pairs ERROR_VARIABLE _e GET "${ws1}" result error_rates false_hits of)
+string(JSON _copy_pairs ERROR_VARIABLE _e GET "${ws1}" result error_rates misses of)
+if(NOT _rates_version STREQUAL "mg-085/1" OR NOT _no_copy_pairs EQUAL 100 OR NOT _copy_pairs EQUAL 160)
+    fail("error rates: version '${_rates_version}', pairs without a copy '${_no_copy_pairs}', with a copy '${_copy_pairs}'")
+endif()
+
 # ---- clear and caller threshold ----
 file(WRITE "${WORK}/unrelated_refs.json" "{\"schema\": \"midigenesis.screen_references/1\", \"sources\": [{\"label\": \"unrelated\", \"provenance\": \"original\", \"file\": \"${FIXTURES}/unrelated.mgl\"}]}")
 run_studio("${CORE}" o rc --references "${WORK}/unrelated_refs.json" --score "${_song}" ${_det})

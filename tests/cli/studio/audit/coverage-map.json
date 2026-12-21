@@ -123,6 +123,7 @@
     "dialog:QFileDialog:Choose a backup folder": "none:backup",
     "dialog:QFileDialog:Choose a portable archive": "none:backup",
     "dialog:QFileDialog:Export MIDI file": "studio:export",
+    "dialog:QFileDialog:Add reference file": "none:open",
     "dialog:QFileDialog:Export evaluation": "studio:analyze",
     "dialog:QFileDialog:Export into": "studio:export",
     "dialog:QFileDialog:Export portable archive": "none:backup",

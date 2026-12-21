@@ -16,6 +16,7 @@ struct DialogRoute {
 };
 const std::vector<DialogRoute>& dialogRoutes() {
     static const std::vector<DialogRoute> d = {
+        {"dialog:QFileDialog:Add reference file", "review.analysis.evaluation"},
         {"dialog:QFileDialog:Export evaluation", "review.analysis.evaluation"},
         {"dialog:HistorySearchDialog", "review.history.search"},
         {"dialog:MergeDialog", "review.history.merge"},
