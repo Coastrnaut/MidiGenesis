@@ -11,6 +11,19 @@ mode, build type and engine version per version. Missing: the source commit, the
 that replays the history and names the first difference, the settings a song was made with, and the build on audit and run
 records.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Answered with documented defaults (no blocking questions, project rule).
+
+- Q: Does the history command stop at the first difference? → A: No. It reports every version and names the first difference.
+- Q: Is a difference an error of the command? → A: No. It succeeds and the outcome says `differs`, as `studio reproduce` does.
+- Q: Which part of the history is walked? → A: The chosen branch (default main) through the first parent of each version, the
+  one it was saved on top of. Merged-in versions are on their own branch.
+- Q: Where is the build of an audit record shown? → A: In the workspace program's check of the audit records, by counts per
+  build and the count of records without one.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Find the first version that no longer replays (Priority: P1)
@@ -32,6 +45,7 @@ last, makes each planned version again from its kept inputs, and names the first
    the reason, and is not counted as reproduced.
 4. **Given** a song that was closed and opened again, **When** the command runs, **Then** each version shows its author,
    the model that wrote it (or that none is recorded) and the build that saved it.
+5. **Given** any result of the command, **When** it is read, **Then** it lists what the replay does not establish (FR-007).
 
 ---
 
@@ -49,6 +63,7 @@ last, makes each planned version again from its kept inputs, and names the first
    list of missing values; a tool the build does not use reads "not_used" and is not missing.
 3. **Given** a song saved by two builds, **When** the history command runs, **Then** both builds are listed separately
    with their complete values, the values that differ and the values that are missing.
+4. **Given** the values of a build, **When** they are searched, **Then** they hold no path, user name or credential (FR-012).
 
 ---
 
@@ -93,7 +108,7 @@ last, makes each planned version again from its kept inputs, and names the first
 
 - **FR-001**: Each new version MUST keep the source commit and the versions of Qt, Python, the build tool and the platform
   kit of the build that saved it, beside the four values of MG-645. Older versions MUST read "unknown".
-- **FR-002**: A read-only command MUST walk the versions of a branch from the first to its head (first parents), replay
+- **FR-002**: A read-only command MUST walk the versions of a branch from the first to its head (through first parents), replay
   each version that has an attached plan with the settings stored in it, and compare the music byte by byte.
 - **FR-003**: Each version MUST have one of the states `reproduced`, `differs`, `failed`, `not_replayable`; the last with a
   reason (`initial`, `edited`, `no_plan`), and the hash of its kept music.
@@ -104,19 +119,21 @@ last, makes each planned version again from its kept inputs, and names the first
   values that differ from the running build.
 - **FR-007**: The command's result MUST list what it does not establish: replay of songs outside this history, transfer to
   another machine, comparison of two songs, and the source of a "-dirty" commit.
-- **FR-008**: Export settings and experiment run records MUST hold the complete tool list of the running build, with
+- **FR-008**: Export settings and experiment run records MUST hold the toolchain of the running build, with
   missing values named. `--version --json` MUST stay unchanged.
 - **FR-009**: Export settings MUST hold how the song was made: seed, compile settings, plan hash and served model as
   recorded in the song, each null when not recorded.
 - **FR-010**: Replaying from an exported folder MUST first check the hashes of the files its list names, and MUST refuse a
   missing or changed file by name. A settings file without a list beside it works as before.
 - **FR-011**: Each new audit record MUST have the build that wrote it, stored in the same step; earlier records read
-  "unknown" and the audit chain MUST stay valid.
+  "unknown" and the audit chain MUST stay valid. The check of the audit
+  records MUST count the records per build and those without one.
 - **FR-012**: Nothing recorded may contain a path, user name or credential.
 
 ### Key Entities
 
-- **Toolchain**: compiler, floating-point mode, build type, engine version, source commit, Qt, Python, build tool, platform kit.
+- **Toolchain**: compiler, floating-point mode, build type, engine version, source commit, Qt, Python, build tool
+  (CMake), platform kit (the development kit of the operating system).
 - **Version build**: the toolchain stored with a version or an audit record.
 - **History replay**: the ordered states of the versions and the first difference.
 
