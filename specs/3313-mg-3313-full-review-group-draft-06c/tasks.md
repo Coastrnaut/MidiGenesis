@@ -8,16 +8,16 @@ None (existing writer, existing test program).
 
 ## Phase 2: Foundational
 
-- [ ] T001 Add `bool usageReported = false;` to `RequestRecord` with a comment that the counts are read only when it is true, in include/midigenesis/orchestration/fullsong_records.h (FR-001, FR-003)
+- [X] T001 Add `bool usageReported = false;` to `RequestRecord` with a comment that the counts are read only when it is true, in include/midigenesis/orchestration/fullsong_records.h (FR-001, FR-003)
 
 ## Phase 3: User Story 1 - unknown is not zero (P1)
 
 **Independent test**: `ctest -R "^core\.fullsong_records$"`.
 
-- [ ] T002 [US1] Write the `usage` object of each `wire.jsonl` row as `reported` true/false with "reported false ⇔ input_tokens null and output_tokens null" in src/orchestration/fullsong_records.cpp (FR-002)
-- [ ] T003 [US1] Set `usageReported = true` on the planted requests that carry counts, add a reported-zero request case and an unreported case, and check the three rows of the contract table in tests/core_standalone/fullsong_records_check.cpp (FR-005, SC-001)
-- [ ] T004 [US1] Add the oracle `usageRowsHonest(rows, unreportedIds)` and its planted refusal: a row set where an unreported request carries 0 must be refused, in tests/core_standalone/fullsong_records_check.cpp (FR-005, SC-002)
-- [ ] T005 [US1] Write the planted run with all usage reported and with none reported; compare every file except `wire.jsonl` and `manifest.json` byte for byte, in tests/core_standalone/fullsong_records_check.cpp (FR-004, SC-003)
+- [X] T002 [US1] Write the `usage` object of each `wire.jsonl` row as `reported` true/false with "reported false ⇔ input_tokens null and output_tokens null" in src/orchestration/fullsong_records.cpp (FR-002)
+- [X] T003 [US1] Set `usageReported = true` on the planted requests that carry counts, add a reported-zero request case and an unreported case, and check the three rows of the contract table in tests/core_standalone/fullsong_records_check.cpp (FR-005, SC-001)
+- [X] T004 [US1] Add the oracle `usageRowsHonest(rows, unreportedIds)` and its planted refusal: a row set where an unreported request carries 0 must be refused, in tests/core_standalone/fullsong_records_check.cpp (FR-005, SC-002)
+- [X] T005 [US1] Write the planted run with all usage reported and with none reported; compare every file except `wire.jsonl` and `manifest.json` byte for byte, in tests/core_standalone/fullsong_records_check.cpp (FR-004, SC-003)
 
 ## Phase 4: Polish
 
