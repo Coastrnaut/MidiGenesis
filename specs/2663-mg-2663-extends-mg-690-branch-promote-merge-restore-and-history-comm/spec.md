@@ -122,7 +122,7 @@ and reports every line identical.
   operation, parents, decision) for promote, merge and restore on that stock project.
 - **FR-005**: Merge, promote and restore with a stale base MUST be refused with exit 7 on the stock project, changing
   nothing.
-- **FR-006**: A named script of the verbs MUST run with a transcript and replay with every line identical.
+- **FR-006**: A named script of the verbs MUST run with a transcript and replay with every line identical, as the MG-697 replay reports it (outcome identical, identity rate 1).
 - **FR-007**: Existing report fields stay as they are; `text` is added only. Everything new stays in the Qt-free core.
 
 ### Key Entities
