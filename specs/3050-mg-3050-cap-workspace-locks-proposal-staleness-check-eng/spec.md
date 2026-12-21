@@ -8,6 +8,17 @@
 
 **Input**: Ledger MG-3050: "New capability workspace-locks: proposal-staleness-check. Dependent stale parts flagged and disjoint stale proposals admitted; planted run where it does not hold (test must reject)." The ledger states this sentence three times (AC-1, AC-2 and AC-3, source rows CX013-0343, R-IDEA-30411 and R-IDEA-30717); it is one capability here, and FR-001 to FR-004 cover all three.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Decided with documented defaults under the standing rule for autonomous work.
+
+- Q: Which rules decide "stale"? â†’ A: The ones that already decide whether a proposal may be accepted onto a newer song; the check runs them without storing anything (FR-003).
+- Q: Do stale parts block a merge? â†’ A: No. A merge that worked before still works; the parts are named so that the musician can look at them (FR-005).
+- Q: With which chords is a part compared when neither side changed its notes? â†’ A: With those of the song that is merged into, because that is what the musician heard it with; chords brought in by the draft therefore flag it (FR-004).
+- Q: Does a chord written another way but with the same notes count as a change? â†’ A: No. Chords are compared by the notes they contain, their bass and their place (FR-004).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Know which waiting proposals still fit (Priority: P1)
@@ -61,7 +72,7 @@ before applying: the bass is listed under stale parts with those bars, and a par
 - **FR-001** (AC-1, AC-2, AC-3): The check MUST give every waiting proposal exactly one state: current (made on the current version), fits (older, but nothing it was made around has changed), stale, conflict, locked or unknown.
 - **FR-002** (AC-1, AC-2, AC-3): A stale proposal MUST name what changed (chords, key, metre, form, own notes, or a clash it would now make) and the bars.
 - **FR-003** (AC-1, AC-2, AC-3): A proposal shown as "current" or "fits" MUST be accepted by `studio proposals accept --merge-stale` on the same song, and one shown as "stale", "conflict" or "locked" MUST be refused by it. The check and the acceptance use the same rules.
-- **FR-004** (AC-1, AC-2, AC-3): A merge report MUST list every part that would sound over chords, a key or a metre other than those it was next to in the version its notes come from, with the bars and what differs. When there is none, the report has no such list and is unchanged.
+- **FR-004** (AC-1, AC-2, AC-3): A merge report MUST list every part that would sound over chords, a key or a metre other than those it was next to in the version its notes come from, with the bars and what differs. Notes that neither side changed belong to the song merged into. Chords are compared by the notes they contain, their bass and their place, not by how they are spelled. When there is none, the report has no such list and is unchanged.
 - **FR-005**: No refusal may get weaker: an acceptance without the merge option on a moved song, a conflict, locked notes and a missing approval are refused exactly as before, with the same codes. The flag of FR-004 is a warning; it does not block a merge that worked before, and allows none that was refused.
 - **FR-006**: The check MUST be available as the studio command `studio proposals check` and the flags in the report of `studio branch merge` and of the merge tool for assistants, which share one report. The studio's merge window shows the same warning.
 - **FR-007**: The check MUST change nothing: no version, decision or refusal record.
