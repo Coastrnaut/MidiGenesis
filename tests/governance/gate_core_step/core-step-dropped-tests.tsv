@@ -186,6 +186,7 @@ backlog.cap_0180.mgl_anchor_notes_kept	same test, same sources, runs in test-rel
 backlog.cap_0181.ac01_engine_seed_sensitivity_reported	same test, same sources, runs in test-release	yes
 backlog.cap_0181.ac02_verse_theme_restated_and_refit	same test, same sources, runs in test-release	yes
 backlog.cap_0181.ac04_independent_bass_differs_in_pitch_only	same test, same sources, runs in test-release	yes
+backlog.cap_0182.ac02_new_songs_guarded	same test, same sources, runs in test-release	yes
 backlog.cap_0182.ac02_pad_bass_degeneracy_guard	same test, same sources, runs in test-release	yes
 backlog.cap_0182.ac02_pad_bass_guard_on_every_route	same test, same sources, runs in test-release	yes
 backlog.cap_0183.ac01_mark_coupling_setting_giving_identic	same test, same sources, runs in test-release	yes
@@ -672,6 +673,7 @@ cli.operator_authored_replay.shard2	same test, same sources, runs in test-releas
 cli.operator_authored_replay.shard3	same test, same sources, runs in test-release	yes
 cli.operator_authored_replay.shard4	same test, same sources, runs in test-release	yes
 cli.option_needs_value	same test, same sources, runs in test-release	yes
+cli.pad_bass_guard_new_songs	same test, same sources, runs in test-release	yes
 cli.pad_bass_guard_routes	same test, same sources, runs in test-release	yes
 cli.pipeline_project	same test, same sources, runs in test-release	yes
 cli.pipeline_project_setup	same test, same sources, runs in test-release	yes
