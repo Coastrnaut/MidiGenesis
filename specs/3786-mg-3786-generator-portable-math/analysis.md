@@ -27,3 +27,6 @@ FR-001 to FR-006 and SC-001 to SC-003 each have a task. No constitution conflict
 | US3 | a row removed from the table | `backlog.cap_0504.ac02_generator_output_identical_across_libm`: the row is named |
 
 Neither last-digit fault changed a note: notes are rounded, so the table alone does not catch them. The grids and the call check do.
+- T009: `portable_math_check.cpp` is already a pin file. The note table has no row in the pin manifest: the manifest check of the
+  whole repository already reports 118 unrelated problems on this branch, so a row could not be proven there. The table is guarded
+  by its own test and by its rule "never changed in place".
