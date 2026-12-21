@@ -68,7 +68,7 @@ holds notes of another engine of the same role, and one warning names the sectio
 - **FR-002**: Each measurement MUST state its provenance: situation, key, tempo, meter, harmony, first bar, role, register, seed and engine version.
 - **FR-003**: The answer for one engine and the published table MUST give the same values, and a check MUST fail when the table is out of date.
 - **FR-004**: The limits of the first situation, and every line that the answer for one engine has today, MUST stay as they are.
-- **FR-005**: When an engine cannot play a section, the compiled song MUST have notes of a replacement engine inside that section and exactly one warning for it that names section, track, requested engine and playing engine.
+- **FR-005**: When an engine cannot play a section and a replacement engine of the role can, the compiled song MUST have notes of the replacement engine inside that section and inside the track's register, and exactly one warning for it that names section, track, requested engine and playing engine.
 - **FR-006**: Songs, plan prompts and warnings that exist today MUST NOT change.
 
 ### Key Entities
