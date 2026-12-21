@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-21
 
-**Status**: Draft
+**Status**: Implemented; catalog snapshots and test runs wait for a build
 
 **Input**: ledger AC-1 of MG-1546 (source CAP-0184, R-IDEA-30123): "Brass, guitar and wind profiles each declare their own strategies rather than reusing the generic synth ones."
 

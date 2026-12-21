@@ -68,6 +68,7 @@
 #include "midigenesis/export/production_midi.h"
 #include "midigenesis/generators/catalog_metadata.h"
 #include "midigenesis/generators/harmonize.h"
+#include "midigenesis/generators/family_strategies.h"
 #include "midigenesis/generators/restyle.h"
 #include "midigenesis/generators/rhythm_guide.h"
 #include "midigenesis/generators/genre_profiles.h"
@@ -467,6 +468,11 @@ Result<gen::ComposeRequest> requestFrom(const Args& a, const cli::BriefOptions& 
             auto role = roleFromName(item.substr(0, eq));
             if (!role) return R::fail("cli.strategy", "unknown role '" + item.substr(0, eq) + "'");
             std::string id = item.substr(eq + 1);
+            if (id == "own") {  // MG-1546: the first strategy written for this instrument family
+                const auto* family = gen::fam::familyProfile(role.value());
+                if (!family) return R::fail("cli.strategy", "role '" + item.substr(0, eq) + "' has no strategies of its own family; 'own' works for brass, guitar and winds");
+                id = family->strategies.front();
+            }
             auto info = reg.info(id);
             if (!info) return R::fail("cli.strategy", "unknown strategy '" + id + "' (see: midigenesis catalog)");
             if (!reg.enabled(id)) return R::fail("cli.strategy", "strategy '" + id + "' is disabled");

@@ -618,7 +618,7 @@ add_test(NAME cli.r6_export_report COMMAND mg_core_tests r6_export_report_check
          $<TARGET_FILE:midigenesis> "${MG_FIXTURE_DIR}/r6_export/planted.mgproj" "${MG_FIXTURE_DIR}/r6_export/planted.export_report.json"
          "${CMAKE_CURRENT_BINARY_DIR}/r6_export_report")
 set_tests_properties(cli.r6_export_report PROPERTIES PASS_REGULAR_EXPRESSION "r6_export_report_check: OK items=[0-9]+")
-set_tests_properties(cli.catalog PROPERTIES PASS_REGULAR_EXPRESSION "293 strategies")
+set_tests_properties(cli.catalog PROPERTIES PASS_REGULAR_EXPRESSION "299 strategies")
 # MG-300: genre profiles accepted by `generate --preset` (count source for the documentation checker).
 add_test(NAME cli.presets COMMAND midigenesis presets)
 set_tests_properties(cli.presets PROPERTIES PASS_REGULAR_EXPRESSION "progressive_trance\t[a-z]+\t4/4\t.*historical.*\n[0-9]+ presets")
@@ -771,6 +771,10 @@ endforeach()
 add_test(NAME cli.generate_strategy_two COMMAND midigenesis generate --preset progressive_trance --form drop:4 --seed 7
     --strategy lead=contour_wave,bass=bass_octave --out "${MG_CLI_OUT}/strategy_two.mid")
 set_tests_properties(cli.generate_strategy_two PROPERTIES PASS_REGULAR_EXPRESSION "track bass strategy=bass_octave notes=[1-9].*track lead strategy=contour_wave notes=[1-9]")
+# MG-1546: --strategy ROLE=own picks the family's first strategy; other roles are refused; the default song is unchanged.
+add_test(NAME cli.generate_strategy_own COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
+    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/generate_strategy_own" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/generate_strategy_own.cmake")
+set_tests_properties(cli.generate_strategy_own PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "generate_strategy_own: OK")
 # cli.generate_strategy_unknown_id/_unknown_role/_malformed: exact exit codes, tests/r6/end_user_paths/end_user_paths.cmake (MG-835).
 # MG-129 campaign: clean -> interrupted after 2 of 4 jobs -> resume completes only the remaining 2
 add_test(NAME cli.campaign_clean COMMAND ${CMAKE_COMMAND} -E rm -rf "${MG_CLI_OUT}/campaign")

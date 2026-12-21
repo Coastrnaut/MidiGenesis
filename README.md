@@ -25,7 +25,7 @@ AI generation and choose an explicitly allowlisted HTTPS provider such as the Cl
 
 ## What it does
 
-- **Engines.** <!--count:strategies-->293 catalog strategies and <!--count:presets-->59 genre profiles
+- **Engines.** <!--count:strategies-->299 catalog strategies and <!--count:presets-->59 genre profiles
   ([engines guide](docs/guides/engines.md)).
 - **MGL.** A plan language with validator, formatter, compiler and decompiler ([MGL reference](docs/mgl/README.md));
   MGL 1 has <!--count:mgl-constructs-->154 constructs.

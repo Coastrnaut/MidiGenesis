@@ -6,7 +6,7 @@ written by these engines. Nothing on this page needs a network connection.
 
 ## Algorithmic strategies
 
-The catalog holds <!--count:strategies-->293 strategies; each is a distinct, versioned, parameterised generator with
+The catalog holds <!--count:strategies-->299 strategies; each is a distinct, versioned, parameterised generator with
 roles, parameter ranges, provenance and a fixture hash. `midigenesis catalog` lists them as `id`, `category`, version
 and name, `midigenesis catalog ID` describes one and runs it on the catalog fixture, and `midigenesis strategies`
 searches them by text, category, role and seed policy. The full table is in the
@@ -24,6 +24,11 @@ wrote lead.mid bars=8 ...
 ...
 track lead strategy=contour_wave notes=...
 ```
+
+Brass, guitar and winds each have three strategies written for the instrument: section hits, chorale and call and response;
+strummed, picked and voiced chords; thirds and sixths, runs and breathed phrases. `--strategy brass=own` (or `guitar=own`,
+`winds=own`) picks the first of them instead of the general chord or melody strategy that a genre names for the part.
+`midigenesis strategies --role brass` lists them.
 
 ## Genre presets and profiles
 
@@ -425,7 +430,7 @@ written by these engines. Nothing on this page needs a network connection.
 
 ### Algorithmic strategies
 
-The catalog holds <!--count:strategies-->293 strategies; each is a distinct, versioned, parameterised generator with
+The catalog holds <!--count:strategies-->299 strategies; each is a distinct, versioned, parameterised generator with
 roles, parameter ranges, provenance and a fixture hash. `midigenesis catalog` lists them as `id`, `category`, version
 and name, `midigenesis catalog ID` describes one and runs it on the catalog fixture, and `midigenesis strategies`
 searches them by text, category, role and seed policy. The full table is

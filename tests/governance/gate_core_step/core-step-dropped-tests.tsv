@@ -186,6 +186,7 @@ backlog.cap_0183.ac03_show_declared_effect_control	same test, same sources, runs
 backlog.cap_0183.ac04_show_hard_soft_rule_engine	same test, same sources, runs in test-release	yes
 backlog.cap_0183.ac05_show_lead_engine_chord_responsivenes	same test, same sources, runs in test-release	yes
 backlog.cap_0183.ac06_show_named_bars_changed_engine_param	same test, same sources, runs in test-release	yes
+backlog.cap_0184.ac01_family_specific_strategies	same test, same sources, runs in test-release	yes
 backlog.cap_0185.ac03_transition_window_setting_used	same test, same sources, runs in test-release	yes
 backlog.cap_0186.ac01_techno_hihat_no_collision	same test, same sources, runs in test-release	yes
 backlog.cap_0192.ac06_time_and_edit_locks	same test, same sources, runs in test-release	yes
@@ -469,6 +470,7 @@ cli.generate_strategy_drums_drums_four_on_floor	same test, same sources, runs in
 cli.generate_strategy_guitar_ii_guitar_voicing	same test, same sources, runs in test-release	yes
 cli.generate_strategy_lead_contour_arch	same test, same sources, runs in test-release	yes
 cli.generate_strategy_malformed	same test, same sources, runs in test-release	yes
+cli.generate_strategy_own	same test, same sources, runs in test-release	yes
 cli.generate_strategy_pad_pad_voice_led	same test, same sources, runs in test-release	yes
 cli.generate_strategy_piano_cpx_florid	same test, same sources, runs in test-release	yes
 cli.generate_strategy_piano_ii_piano_hands	same test, same sources, runs in test-release	yes
