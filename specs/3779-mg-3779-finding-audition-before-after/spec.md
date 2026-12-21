@@ -16,6 +16,12 @@
 - Q: Which bar is "the finding's last bar" when its tick span ends exactly on a bar line? → A: The bar holding the last tick inside the span (end tick minus one), so a span ending on a bar line does not add the next bar; a span with no ticks (song-wide) is refused before any loading.
 - Q: Which sides does the audition start on? → A: Side A ("before repair"), paused at the start bar, as the existing A/B load does.
 
+### Session 2026-12-21
+
+- Q: Where does a musician find the panel? → A: In the studio window's Roles dock (page Review > AI findings) as its own tab "Finding audition", and by the menu View > Roles > Finding audition. It is not placed inside the agent findings tab, because that tab exists only with an agent session on a song workspace, while the repairs that can be auditioned come from an imported MIDI file, which needs neither (FR-009).
+- Q: Which findings does the studio list for a song that was not imported in this session? → A: The located findings that need no import report. The report is kept only while the song is open, so a reopened project has no hanging-note finding and the list says so (Edge Cases).
+- Q: Can the pair be accepted from this panel? → A: No. The panel only plays; the repair itself is asked for where findings are repaired today (FR-007).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Hear a finding before and after its repair (Priority: P1)
@@ -38,11 +44,15 @@ labelled "before repair" and "after repair", a switch keeps the position, and th
 2. **Given** that audition, **When** the musician switches to B and back, **Then** the position stays at the finding's place and only the repaired notes differ between the sides.
 3. **Given** a finding whose repair is refused (no repair preview, a locked note, outside the finding's scope, no change), **When** the musician asks to audition it, **Then** the refusal is stated in words with its reason, nothing is loaded and the previous audition (if any) is kept.
 
+4. **Given** the studio window with an imported MIDI file that has a hanging note, **When** the musician opens View > Roles > Finding audition with the keyboard, chooses the finding and presses the audition button, **Then** the panel shows the current song's findings and the pair is loaded at the finding's bar, without any other step.
+5. **Given** the panel is open, **When** the song changes or another song is opened, **Then** the list shows the findings of the song that is now open.
+
 ### Edge Cases
 
 - A song-wide finding (no notes, no ticks): no repair, so the audition is refused with the repair's reason (repair.no_target or repair.unavailable).
 - A finding whose location starts in the last bar: the loop's lead-out is clipped to the song's end by the existing loop rule; the start bar is the finding's bar.
 - The song changes after the audition was loaded: the existing A/B rule marks the pair stale and refuses play until it is loaded again.
+- A project that was saved and opened again: its import report is gone, so its hanging notes are not listed; the other located findings are.
 - No findings: the list is empty and the audition button is disabled, with a sentence saying there is nothing to audition.
 
 ## Requirements *(mandatory)*
@@ -58,6 +68,9 @@ labelled "before repair" and "after repair", a switch keeps the position, and th
 - **FR-007**: Nothing is committed to the song and nothing is sent anywhere.
 - **FR-008**: Every control is a labelled button or list with a keyboard mnemonic; the sides are named in text, never by colour alone.
 
+- **FR-009**: The panel MUST be reachable in the studio window by menu and keyboard (View > Roles > Finding audition) and as a tab of the Roles dock, also without a song workspace and without an agent session. The studio gives it the open song and its findings, and renews them when the song changes.
+- **FR-010**: The panel's play, switch and stop keys MUST work only while the panel has the focus, so that they do not collide with those of the compare panel.
+
 ### Key Entities
 
 - **Located finding**: one finding with code, severity, track, position (bar.beat.tick), tick span, note ids and an optional repair preview.
@@ -67,6 +80,7 @@ labelled "before repair" and "after repair", a switch keeps the position, and th
 
 ### Measurable Outcomes
 
+- **SC-005**: In `gui.critique.finding_audition_in_the_studio` the panel is reached in the real studio window by its menu action, lists the finding of an imported file and loads the pair at its bar.
 - **SC-001**: In `gui.critique.finding_audition_before_after`, choosing a finding with a repair preview and auditioning it loads both sides and puts the play position at the finding's bar in 1 action.
 - **SC-002**: The two sides differ only in the notes the finding names (0 other differences).
 - **SC-003**: A refused repair loads nothing (the audition state is unchanged) in 100% of refusal cases tested.
@@ -75,5 +89,5 @@ labelled "before repair" and "after repair", a switch keeps the position, and th
 ## Assumptions
 
 - The findings with a repair preview today are MG-1055 hanging notes (note.hanging, set_end); other finding codes are listed but refused with repair.unavailable until they gain a repair.
-- The panel is a studio panel over the existing A/B audition controller and panel; it is not docked into the main window by this feature (as the A/B panel itself, MG-500); docking it is a later layout change.
+- The panel uses the existing A/B audition controller and panel. The compare panel of its own (MG-500) keeps its place; this panel has its own audition, so that auditioning a finding never replaces a comparison the musician has loaded.
 - No listening claim is made: the tests check positions, loaded material and switches, not sound quality.

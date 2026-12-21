@@ -15,9 +15,18 @@
 
 ## Phase 3: Polish
 
-- [X] T006 Check the dropped list, honesty and interface index governance checks. The panel is not yet docked in a studio window (the host supplies the song and findings, Clarifications), so the user guide is unchanged; docking it in the Review page's Compare tabs (the published song and its inspector findings, refreshed on each new revision) is a follow-up for the lead (analyze finding G1)
+- [X] T006 Check the dropped list, honesty and interface index governance checks. The place in the studio window is Phase 4
 - [X] T007 Build mg_core_tests and mg_studio_tests and run the quickstart.md tests
+
+## Phase 4: The place in the studio (FR-009, FR-010, 2026-12-21)
+
+- [ ] T008 [US1] Keep the import report with the song that is open (loadSong takes it; importReport()) in src/gui/document.h, src/gui/document.cpp and src/gui/mainwindow.cpp
+- [ ] T009 [US1] Give the panel a source, renewed when it is shown and when the song changes, turn off accept in its embedded A/B panel with the reason, and give its four keys their own action ids and the scope of the Roles dock in src/gui/finding_audition_panel.h, src/gui/finding_audition_panel.cpp and tools/repo_check/data/ux/keyboard.md
+- [ ] T010 [US1] Add the song-wide tab "Finding audition" to the Roles dock, also without a workspace, in src/gui/role_views_host.h and src/gui/role_views_host.cpp, and the action View > Roles > Finding audition in src/gui/studio_shell.cpp; level, help and catalogue rows in src/shell/levels.cpp, src/gui/panel_help.cpp and resources/ux/ia-catalogue.json
+- [ ] T011 [US1] Test openedFromTheStudioMenu in tests/gui/test_finding_audition.cpp through the real studio window; register gui.critique.finding_audition_in_the_studio in tests/qt/CMakeLists.txt
+- [ ] T012 Replace the four "Not yet placed" rows in tools/repo_check/data/ux/capability-map.md; regenerate the window inventory, the panel reference and the catalogue page; run mg_repo_check ux-capability (0 orphans, 0 defects)
+- [ ] T013 Show that the test fails when the studio gives the panel no source, restore the code and record it in quickstart.md
 
 ## Dependencies
 
-T001 -> T002; T001 -> T003 -> T004 -> T005 -> T006 -> T007. MVP: T001-T005.
+T008 -> T009 -> T010 -> T011 -> T012 -> T013 (after T007). T001 -> T002; T001 -> T003 -> T004 -> T005 -> T006 -> T007. MVP: T001-T005.
