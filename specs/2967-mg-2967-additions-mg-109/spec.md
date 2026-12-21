@@ -40,6 +40,8 @@ The capability map still says "not docked yet" for four of the five panels, alth
   shared range that the timeline shows; it selects no notes, moves no playhead and changes no song.
 - Q: What if the occurrence no longer exists because the song changed? → A: the lane is rebuilt after each change, so only
   current rows can be chosen; a range that cannot be made is ignored and the earlier selection stays.
+- Q: Does choosing an occurrence bring it into view when it lies outside the visible bars? → A: no; the view stays, and
+  Shift+F on the timeline fits the shared range (existing key).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -76,6 +78,7 @@ The musician reads the motif lane, chooses an occurrence and sees it on the time
 
 - A locked section, track or chord refuses the change with a reason and leaves the song as it was (existing panel tests).
 - The song changes while a preview is shown: the preview is dropped (existing panel tests).
+- The chosen occurrence lies outside the visible bars: the view does not jump; Shift+F on the timeline brings it into view.
 - A song without motifs: the lane says so and choosing its line selects nothing.
 
 ## Requirements *(mandatory)*
