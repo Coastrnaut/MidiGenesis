@@ -240,6 +240,8 @@ backlog.cap_0271.ac02_licence_register_primary_sources	same test, same sources, 
 backlog.cap_0272.ac02_job_limit_in_presets	same test, same sources, runs in test-release	yes
 backlog.cap_0272.ac03_run_from_freeze_record	same test, same sources, runs in test-release	yes
 backlog.cap_0290.ac01_apply_fresh_isolated_workspace_study	same test, same sources, runs in test-release	yes
+backlog.cap_0310.ac01_backup_copy_only_listed_exclusions	same test, same sources, runs in test-release	yes
+backlog.cap_0315.ac01_edit_latency_three_numbers	same test, same sources, runs in test-release	yes
 backlog.cap_0392.ac01_locality_count	same test, same sources, runs in test-release	yes
 backlog.cap_0452.ac01_show_declared_fallback_segmentation	same test, same sources, runs in test-release	yes
 backlog.cap_0452.ac02_show_excluded_section_tied_candidate	same test, same sources, runs in test-release	yes
@@ -275,6 +277,9 @@ backlog.cap_0510b.ac01_role_guarded_diverse_shortlist	same test, same sources, r
 backlog.cap_0511b.ac01_empty_song_start_state	same test, same sources, runs in test-release	yes
 backlog.cap_0511c.ac01_fuzz_plans_against_validator_locks	same test, same sources, runs in test-release	yes
 backlog.cap_0514.ac03_close_pairs_listed_for_review	same test, same sources, runs in test-release	yes
+backlog.cap_0521.ac01_q9_rule_initial_state_and_injection	same test, same sources, runs in test-release	yes
+backlog.cap_0521.ac02_run_guard_empty_state_no_reference	same test, same sources, runs in test-release	yes
+backlog.cap_0527.ac01_choose_analysis_profile_declared_sty	same test, same sources, runs in test-release	yes
 backlog.cap_0529.ac02_no_same_pitch_overlaps_from_engines	same test, same sources, runs in test-release	yes
 backlog.cap_0532.ac01_check_semantic_conflict_dependency	same test, same sources, runs in test-release	yes
 backlog.cap_0532.ac02_refuse_pitch_outside_instrument_rang	same test, same sources, runs in test-release	yes
@@ -302,6 +307,7 @@ backlog.r8_316.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_332.ac01_validation_and_compiler_codes_separate	same test, same sources, runs in test-release	yes
 backlog.r8_026.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_347.ac01	same test, same sources, runs in test-release	yes
+backlog.r8_360.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_492.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_493.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_493.ac02	same test, same sources, runs in test-release	yes

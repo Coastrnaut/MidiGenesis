@@ -504,7 +504,7 @@ headless benchmark of engines, MGL compile, analyze-all, critic, exports and the
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `bars`, `build`, `cells`, `comparable`, `engines`, `failed_stages`, `grid`, `host`, `invocation`, `invocations`, `iterations`, `load`, `outcome`, `output`, `peak_working_set_bytes`, `schema`, `seed`, `summary`, `tracks`, `warmup`, `warnings`
+- Answer fields: `bars`, `build`, `cells`, `comparable`, `edit_latency`, `engines`, `failed_stages`, `grid`, `host`, `invocation`, `invocations`, `iterations`, `large_only`, `load`, `outcome`, `output`, `peak_working_set_bytes`, `schema`, `seed`, `summary`, `tracks`, `warmup`, `warnings`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 5 validation, 7 refused
 
 ### studio metrics card

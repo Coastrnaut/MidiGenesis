@@ -1328,6 +1328,14 @@ if(TARGET midigenesis_ws)
     set_tests_properties(cli.r6_bench_smoke PROPERTIES PASS_REGULAR_EXPRESSION "r6_bench_smoke_check: OK" TIMEOUT 900 RUN_SERIAL TRUE
         LABELS "bench" ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-1814 AC-1: `studio bench run` with large_only reports completion, edit latency percentiles and time to first
+# playable output as three separate numbers, each against its stated budget (Qt-free host; fields only, no timing
+# asserted; RUN_SERIAL and label `bench` like cli.r6_bench_smoke).
+add_test(NAME backlog.cap_0315.ac01_edit_latency_three_numbers
+    COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_studio_core>"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/bench/edit_latency_check.cmake")
+set_tests_properties(backlog.cap_0315.ac01_edit_latency_three_numbers PROPERTIES
+    PASS_REGULAR_EXPRESSION "edit latency check: OK" TIMEOUT 120 RUN_SERIAL TRUE LABELS "bench")
 # MG-730: `studio metrics card` for every id of the committed registry export, --all, negative cases and the
 # evidence_status of `studio analyze seeds` rows (cmake -P through midigenesis_ws; offline).
 if(TARGET midigenesis_ws)

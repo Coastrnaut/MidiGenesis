@@ -3,6 +3,7 @@
 cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 file(REMOVE "${OUT}")
 execute_process(COMMAND "${EXE}" ${PROGRAM} baseline --out "${OUT}" --revision ctest-smoke --warmup 1 --reps 3
+                        --growth-edits 20 --growth-step 5
                 RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
 message("${out}${err}")
 if(NOT rc EQUAL 0)

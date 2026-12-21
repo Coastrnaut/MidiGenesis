@@ -12,10 +12,15 @@
 // PeakPagefileUsage (peak commit charge = peak private bytes) of the child (S750). Host load: GetSystemTimes over 1 s
 // before and after (S751); above 50% the report is labelled loaded_host. Every repetition must give the same output
 // hash. Numbers describe only the machine they were measured on.
+// MG-2561 (schema v2, specs/2561-mg-2561-extends-mg-542-performance-baseline/contracts/baseline-v2.md): a seventh journey
+// edit_growth applies N durable velocity edits in one session and samples the current resident and private bytes at 0,
+// S, 2S, ... N edits (growth totals and per-edit growth, no timing); the report's claim is "withheld" on a loaded host.
 // Usage:
 //   studio_baseline baseline --out FILE --revision TEXT [--warmup W --reps N] [--journeys a,b]
+//                            [--growth-edits N --growth-step S]   (defaults 120 and 20; S divides N)
 //       exit 0 ok, 1 a journey failed (report written), 2 usage, 3 --out exists (nothing written)
 //   studio_baseline run JOURNEY WARMUP|auto REPS|auto      child: prints one "RESULT {json}" line
+//   studio_baseline run edit_growth EDITS STEP             child (MG-2561)
 #include "mg_test_main.h"
 #include <QApplication>
 #include <QDateTime>
@@ -63,8 +68,9 @@ using Clock = std::chrono::steady_clock;
 
 namespace {
 
-constexpr const char* kSchema = "mg.studio.baseline.v1";
-const char* const kJourneys[] = {"paint", "edit", "save", "open", "generate", "playback"};
+constexpr const char* kSchema = "mg.studio.baseline.v2";  // MG-2561 (v1: MG-542)
+const char* const kJourneys[] = {"paint", "edit", "save", "open", "generate", "playback", "edit_growth"};
+constexpr int kGrowthEdits = 120, kGrowthStep = 20;  // MG-2561 defaults
 constexpr std::uint64_t kSeed = 542;
 constexpr std::size_t kNotes = 7000;
 constexpr int kBars = 160;
@@ -76,6 +82,9 @@ std::string describe(const std::string& j) {
     if (j == "save") return "durable workspace commit of one pending note edit (StudioDocument flush)";
     if (j == "open") return "attach an existing workspace (7,000-note song, a few versions) until its head song is loaded";
     if (j == "generate") return "native offline generation of a full song from the progressive_trance preset (preset form, seed 542)";
+    if (j == "edit_growth")
+        return "many durable note velocity edits in one studio session on the 7,000-note song, with the process memory sampled "
+               "every fixed number of edits (memory growth, not timed)";
     if (j == "playback") return "render one second (10 s to 11 s) of preview audio of the 7,000-note song with the built-in offline renderer";
     return {};
 }
@@ -117,6 +126,22 @@ QJsonObject metadata(const QString& revision, double loadBefore, double loadAfte
     m["load_after"] = after;
     m["loaded_host"] = before > 0.5 || after > 0.5;
     return m;
+}
+
+// MG-2561: the explicit claim; a loaded host withholds every performance or optimisation claim.
+QJsonObject claimOf(const QJsonObject& meta) {
+    QJsonObject c;
+    if (meta["loaded_host"].toBool()) {
+        c["status"] = "withheld";
+        c["reason"] = QStringLiteral("loaded host: load_before %1, load_after %2 (threshold 0.5); no performance or optimisation "
+                                     "claim may be drawn from this report")
+                          .arg(meta["load_before"].toDouble())
+                          .arg(meta["load_after"].toDouble());
+    } else {
+        c["status"] = "measured";
+        c["reason"] = QStringLiteral("host load at or below 0.5 before and after the run");
+    }
+    return c;
 }
 
 // ---- journeys (child) ------------------------------------------------------------------------------------------------
@@ -256,7 +281,66 @@ Journey makeJourney(const std::string& name, Fixture& fx) {
     return j;
 }
 
+// MG-2561: edit i (1-based) sets the velocity of note (i - 1) mod 64 of track index 2 (the third track) to 20 + (i mod 100),
+// applied and saved durably before the next; memory sampled at 0, step, ... edits. Output hash = the final song, checked
+// against the same edits applied to a copy of the session's starting song.
+int runGrowth(int edits, int step) {
+    QJsonObject out;
+    out["name"] = QStringLiteral("edit_growth");
+    out["description"] = QString::fromStdString(describe("edit_growth"));
+    auto fail = [&](const std::string& err) {
+        out["status"] = "failed";
+        out["error"] = QString::fromStdString(err);
+        std::printf("RESULT %s\n", QJsonDocument(out).toJson(QJsonDocument::Compact).constData());
+        return 1;
+    };
+    if (edits < 1 || step < 1 || edits % step != 0) return fail("baseline.usage: growth edits and step must be >= 1 and step must divide edits");
+    Fixture fx;
+    if (const std::string e = fx.openDoc(true); !e.empty()) return fail(e);
+    if (fx.doc->comp().tracks.size() < 3 || fx.doc->comp().tracks[2].notes.size() < 64) return fail("baseline.growth: the song has too few notes");
+    Composition expected = fx.doc->comp();
+    QJsonArray samples;
+    auto sample = [&](int n) {
+        const mg::platform::ProcessMemory pm = mg::platform::processMemory();
+        QJsonObject s;
+        s["edits"] = n;
+        s["working_set_bytes"] = qint64(pm.workingSet);
+        s["private_bytes"] = qint64(pm.privateBytes);
+        samples.append(s);
+    };
+    sample(0);
+    for (int i = 1; i <= edits; ++i) {
+        const int v = 20 + (i % 100);
+        const std::size_t idx = std::size_t((i - 1) % 64);
+        expected.tracks[2].notes[idx].velocity = v;
+        QString err;
+        if (!fx.doc->apply(QStringLiteral("velocity"), [v, idx](Composition& c) {
+                c.tracks[2].notes[idx].velocity = v;
+                return okStatus();
+            }, &err))
+            return fail("baseline.growth: edit " + std::to_string(i) + " failed: " + err.toStdString());
+        if (!fx.doc->flushAutosave(&err)) return fail("baseline.growth: save after edit " + std::to_string(i) + " failed: " + err.toStdString());
+        if (i % step == 0) sample(i);
+    }
+    const std::string got = hashSong(fx.doc->comp());
+    if (got != hashSong(expected)) return fail("baseline.growth: the final song differs from the expected edits");
+    const QJsonObject first = samples.first().toObject(), last = samples.last().toObject();
+    const qint64 growthWs = last["working_set_bytes"].toInteger() - first["working_set_bytes"].toInteger();
+    const qint64 growthPriv = last["private_bytes"].toInteger() - first["private_bytes"].toInteger();
+    out["status"] = "ok";
+    out["edits"] = edits;
+    out["step"] = step;
+    out["samples"] = samples;
+    out["growth_working_set_bytes"] = growthWs;
+    out["growth_private_bytes"] = growthPriv;
+    out["growth_private_bytes_per_edit"] = std::round(double(growthPriv) / edits * 100.0) / 100.0;
+    out["output_hash"] = QString::fromStdString(got);
+    std::printf("RESULT %s\n", QJsonDocument(out).toJson(QJsonDocument::Compact).constData());
+    return 0;
+}
+
 int runChild(const std::string& name, const std::string& warmArg, const std::string& repsArg) {
+    if (name == "edit_growth") return runGrowth(std::atoi(warmArg.c_str()), std::atoi(repsArg.c_str()));
     QJsonObject out;
     out["name"] = QString::fromStdString(name);
     out["description"] = QString::fromStdString(describe(name));
@@ -333,13 +417,15 @@ int runChild(const std::string& name, const std::string& warmArg, const std::str
 // ---- parent ----------------------------------------------------------------------------------------------------------
 
 int usage() {
-    std::fprintf(stderr, "usage: studio_baseline baseline --out FILE --revision TEXT [--warmup W --reps N] [--journeys a,b]\n"
+    std::fprintf(stderr, "usage: studio_baseline baseline --out FILE --revision TEXT [--warmup W --reps N] [--journeys a,b] "
+                         "[--growth-edits N --growth-step S]\n"
                          "       studio_baseline run JOURNEY WARMUP|auto REPS|auto\n");
     return 2;
 }
 
 int runParent(const QStringList& args) {
     QString outPath, revision, warm = QStringLiteral("auto"), reps = QStringLiteral("auto");
+    int growthEdits = kGrowthEdits, growthStep = kGrowthStep;
     QStringList journeys;
     for (const char* j : kJourneys) journeys << QString::fromLatin1(j);
     for (int i = 0; i + 1 < args.size(); i += 2) {
@@ -350,9 +436,12 @@ int runParent(const QStringList& args) {
         else if (k == "--warmup") warm = v;
         else if (k == "--reps") reps = v;
         else if (k == "--journeys") journeys = v.split(QLatin1Char(','), Qt::SkipEmptyParts);
+        else if (k == "--growth-edits") growthEdits = v.toInt();
+        else if (k == "--growth-step") growthStep = v.toInt();
         else return usage();
     }
     if (args.size() % 2 != 0 || outPath.isEmpty() || revision.isEmpty() || revision.contains(QLatin1Char(' '))) return usage();
+    if (growthEdits < 1 || growthStep < 1 || growthEdits % growthStep != 0) return usage();  // MG-2561
     if (QFile::exists(outPath)) {
         std::fprintf(stderr, "studio_baseline: %s exists; refusing to overwrite\n", qPrintable(outPath));
         return 3;
@@ -363,7 +452,10 @@ int runParent(const QStringList& args) {
     for (const QString& j : journeys) {
         QProcess child;
         child.setProcessChannelMode(QProcess::SeparateChannels);
-        child.start(QCoreApplication::applicationFilePath(), {QStringLiteral("studio_baseline"), QStringLiteral("run"), j, warm, reps});
+        const bool growth = j == QLatin1String("edit_growth");  // MG-2561: EDITS STEP instead of WARMUP REPS
+        child.start(QCoreApplication::applicationFilePath(),
+                    {QStringLiteral("studio_baseline"), QStringLiteral("run"), j, growth ? QString::number(growthEdits) : warm,
+                     growth ? QString::number(growthStep) : reps});
         QJsonObject result;
         const bool finished = child.waitForStarted(30000) && child.waitForFinished(600000);
         const QList<QByteArray> lines = child.readAllStandardOutput().split('\n');
@@ -385,6 +477,7 @@ int runParent(const QStringList& args) {
     QJsonObject report;
     report["schema"] = kSchema;
     report["metadata"] = metadata(revision, loadBefore, loadAfter);
+    report["claim"] = claimOf(report["metadata"].toObject());  // MG-2561
     report["journeys"] = results;
     QSaveFile f(outPath);
     if (!f.open(QIODevice::WriteOnly) || f.write(QJsonDocument(report).toJson(QJsonDocument::Indented)) < 0 || !f.commit()) {

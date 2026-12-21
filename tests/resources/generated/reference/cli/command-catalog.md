@@ -7095,6 +7095,10 @@ Parameter schema:
       "minimum": 2,
       "type": "integer"
     },
+    "large_only": {
+      "description": "MG-1814: skip the grid cells and engines; time only the large project's edit_latency block",
+      "type": "boolean"
+    },
     "merge": {
       "description": "report files of earlier invocations (same grid, counts and build) for invocation-level medians",
       "items": {
@@ -7152,6 +7156,10 @@ Output schema (`result`):
     "comparable": {
       "type": "boolean"
     },
+    "edit_latency": {
+      "description": "MG-1814: project (128 bars x 8 tracks), completion, edit (p50/p90/p95/p99, edits) and first_playable, each with what, statistic, budget_ms and within_budget; rule; budget_note",
+      "type": "object"
+    },
     "engines": {
       "items": {
         "description": "id plus a timing",
@@ -7186,6 +7194,9 @@ Output schema (`result`):
     },
     "iterations": {
       "type": "integer"
+    },
+    "large_only": {
+      "type": "boolean"
     },
     "load": {
       "type": "object"
