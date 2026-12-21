@@ -969,6 +969,14 @@ add_test(NAME backlog.cap_0511d.ac01_contract_test_refuses_renamed_field
          COMMAND mg_core_tests lab_output_contract_check "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/lab_output_contract")
 set_tests_properties(backlog.cap_0511d.ac01_contract_test_refuses_renamed_field PROPERTIES
     PASS_REGULAR_EXPRESSION "lab_output_contract_check: OK" TIMEOUT 300)
+# MG-2138 (CAP-0512 AC-1): each rank of a saved lab ranking resolves to one validated candidate; stale ranks are flagged.
+mg_test_program(mg_core_tests lab_rank_resolve_check ${PROJECT_SOURCE_DIR}/tests/cli/studio/lab/check/lab_rank_resolve_check.cpp)
+target_link_libraries(lab_rank_resolve_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(lab_rank_resolve_check)
+add_test(NAME backlog.cap_0512.ac01_resolve_ranked_item_unique_candidate
+         COMMAND mg_core_tests lab_rank_resolve_check "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/lab_rank_resolve")
+set_tests_properties(backlog.cap_0512.ac01_resolve_ranked_item_unique_candidate PROPERTIES
+    PASS_REGULAR_EXPRESSION "lab_rank_resolve_check: OK" TIMEOUT 300)
 # MG-691: `studio export` (byte identity with the studio export of a revision, export manifest) and `studio
 # album ...` (album store, palette and order results, album export) in process on an in-memory persistent host (Qt-free,
 # every preset; sources and README in tests/cli/studio/album_export).

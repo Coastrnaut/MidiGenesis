@@ -33,7 +33,7 @@ Answered with documented, reversible defaults (no owner question needed).
   get the same score against the band, for example all inside it. The band then has no influence on the order.
 - Q: How does the lab know the factor of a hypothesis, which is free text? → A: The brief may name it: `factor`, the name of
   one strategy parameter. A brief without it gives no such warning, because nothing was stated that could be checked.
-- Q: When is the factor unvaried? → A: When no strategy of the cycle was evaluated with two or more different values of it.
+- Q: When is the factor unvaried? → A: When no strategy of the cycle has valid candidates with two or more different values of it.
   Different values in different strategies do not count, because the strategy changed too.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -110,7 +110,7 @@ A lab cycle runs a strategy with four seeds and the notes are the same each time
 - **FR-006**: Ids of the remaining candidates MUST NOT change, and the id of a skipped one MUST lead to the listed one.
 - **FR-007**: A band that gives two or more valid candidates with known values all the same score MUST give a warning in the
   data report and in the readable report.
-- **FR-008**: A brief MAY name a `factor`. When no strategy was evaluated with two different values of it, both reports MUST
+- **FR-008**: A brief MAY name a `factor`. When no strategy has valid candidates with two different values of it, both reports MUST
   show a warning.
 - **FR-009**: No strategy, song output, preset or promotion changes. Only lab reports with skipped duplicates or a warning
   are recorded again. Everything stays offline.

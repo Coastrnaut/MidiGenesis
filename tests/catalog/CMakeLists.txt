@@ -119,6 +119,17 @@ set_tests_properties(catalog.lab_band_scope PROPERTIES TIMEOUT 900 PASS_REGULAR_
 add_test(NAME backlog.cap_0510b.ac01_role_guarded_diverse_shortlist COMMAND mg_core_tests lab_tool role-guard "${PROJECT_SOURCE_DIR}")
 set_tests_properties(backlog.cap_0510b.ac01_role_guarded_diverse_shortlist PROPERTIES TIMEOUT 900
     PASS_REGULAR_EXPRESSION "lab role-guard: [0-9]+ cycles checked, 3/3 planted reports refused, 0 problems")
+# MG-2138 (CAP-0512 AC-2 to AC-4): seed duplicates listed once; warnings for a band that does not separate the candidates
+# and for a factor of the hypothesis that was not varied.
+add_test(NAME backlog.cap_0512.ac02_skip_duplicate_fingerprint_lab_candi COMMAND mg_core_tests lab_tool seed-duplicates "${PROJECT_SOURCE_DIR}")
+set_tests_properties(backlog.cap_0512.ac02_skip_duplicate_fingerprint_lab_candi PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "lab seed-duplicates: [0-9]+ recorded cycles without a duplicate per seed, planted duplicate refused")
+add_test(NAME backlog.cap_0512.ac03_warn_when_band_do_not_separate_candi COMMAND mg_core_tests lab_tool band-warning)
+set_tests_properties(backlog.cap_0512.ac03_warn_when_band_do_not_separate_candi PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "lab band-warning: shown for the band that holds all")
+add_test(NAME backlog.cap_0512.ac04_warn_when_hypothesis_factor_not_vari COMMAND mg_core_tests lab_tool factor-warning)
+set_tests_properties(backlog.cap_0512.ac04_warn_when_hypothesis_factor_not_vari PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "lab factor-warning: shown for an unvaried and an unknown factor")
 # MG-3611 (F04 registration census), MG-3617 (F10 versioned capability metadata) and MG-3616 (F09 matrix): one native
 # metadata authority (src/generators/catalog_metadata.cpp) and its committed snapshot tests/catalog/metadata.json.
 mg_test_program(mg_core_tests catalog_metadata_tool tools/catalog_metadata_tool.cpp)
