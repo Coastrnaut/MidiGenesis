@@ -534,7 +534,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                             Json last;
                             std::optional<std::pair<std::size_t, DraftCheck>> rejected;  // MG-3818: the last readable rejected draft
                             WindowToolNotes toolNotes;  // MG-3819: over all attempts of the window
-                            int toolCallsRun = 0;
+                            int toolCallsMade = 0;  // run or replayed
                             // MG-1144 (FR-001, FR-002): exactly one validation call per received draft, the same in every arm;
                             // drafts and calls are counted together in this window's own record.
                             const auto checkDraft = [&options, &b, &w, &scope, &rejected, record](const std::string& draft) {
@@ -611,8 +611,8 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                                                                       : ai::runToolLoop(guarded, req, tools, options.toolLoop);
                                     toolCalls += lr.toolCallsExecuted;
                                     att.toolCalls = lr.toolCallsExecuted;
-                                    toolCallsRun += lr.toolCallsExecuted;
-                                    record->origins.allToolCallsSeen = toolNotes.calls() == toolCallsRun;
+                                    toolCallsMade += lr.toolCallsExecuted + lr.replayedToolResults;
+                                    record->origins.allToolCallsSeen = toolNotes.calls() == toolCallsMade;
                                     att.stoppedAtToolLimit = lr.limitReached || lr.failure.code == "cli.max_turns";  // MG-3518
                                     att.text = lr.text;
                                     if (!lr.ok) failed(lr.failure);
@@ -631,7 +631,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                                 if (check.accepted) {
                                     att.passed = true;
                                     record->patch = check.patch;
-                                    record->origins = toolNotes.originsOf(check.patch.add, toolNotes.calls() == toolCallsRun);
+                                    record->origins = toolNotes.originsOf(check.patch.add, toolNotes.calls() == toolCallsMade);
                                     return last;
                                 }
                                 issues = check.codes;  // validator order: the repair turn's text is unchanged
