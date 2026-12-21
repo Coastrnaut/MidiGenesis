@@ -7,3 +7,5 @@
 
 Restored: active track (when it still exists), horizontal zoom, row height, scroll position. Not touched: song,
 selection, playback, undo, workspace page, panels, track visibility. Emptied when a song is loaded or a project opened.
+
+The two commands belong to the Professional level, like Follow playhead and the panel commands of the View menu.

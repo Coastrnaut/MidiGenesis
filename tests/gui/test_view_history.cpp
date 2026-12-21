@@ -65,6 +65,7 @@ private slots:
         w.show();
         QVERIFY(QTest::qWaitForWindowActive(&w));
         StudioShell* s = w.studioShell();
+        QVERIFY(s->setLevel(shell::Level::Professional));
         QVERIFY(s->switchTo(shell::Workspace::Edit));
         w.document()->setComposition(song(), "seed");
         auto* roll = w.findChild<LayeredRollWidget*>();
@@ -155,6 +156,7 @@ private slots:
         w.show();
         QVERIFY(QTest::qWaitForWindowExposed(&w));
         StudioShell* s = w.studioShell();
+        QVERIFY(s->setLevel(shell::Level::Professional));
         QVERIFY(s->switchTo(shell::Workspace::Edit));
         w.document()->setComposition(song(), "seed");
         auto* roll = w.findChild<LayeredRollWidget*>();
