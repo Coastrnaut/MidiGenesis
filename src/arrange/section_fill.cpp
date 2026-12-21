@@ -98,7 +98,7 @@ Result<SectionFillPreview> previewSectionFill(const Composition& song, const Sec
     spec.startBar = sec.startBar - 1;
     spec.endBar = sec.startBar;
     spec.seed = request.seed;
-    spec.strategy = "tr_drum_fill";
+    spec.strategy = "pc_tom_fill";
     auto report = edit::regenerateRegion(p.result, spec);
     if (!report) return report.error();
     if (notesIn(*part, a, b) == notesIn(*trackOf(p.result, part->id), a, b))

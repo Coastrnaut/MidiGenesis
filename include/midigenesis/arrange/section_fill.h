@@ -2,7 +2,7 @@
 // MG-3834: a drum fill in the one bar before a section, previewed first. Qt-free, part of mg_core (module `arrange`).
 // Contract: specs/3834-mg-3834-insert-fill-in-the-window/contracts/section-fill.md.
 //
-// previewSectionFill regenerates that bar of one drum part with the engine tr_drum_fill on a copy of the song (the song
+// previewSectionFill regenerates that bar of one drum part with the engine pc_tom_fill on a copy of the song (the song
 // passed in never changes): only the part's unlocked notes that start in the bar are replaced, everything else and the
 // part's engine name stay. commitSectionFill installs exactly the previewed song, and only on the song it was made for.
 #include <cstddef>

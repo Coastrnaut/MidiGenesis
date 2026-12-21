@@ -263,13 +263,13 @@ RenderTheme makeRenderTheme(const TrackPalette& p, Theme t, const TrackLayerMode
         auto it = overrides.find(id);
         return trackStyle(pal, id, t, it == overrides.end() ? nullptr : &it->second);
     };
-    th.trackColor = [style](StableId id) { return style(id).color; };
     // MG-3081: notes come track by track, so the style of the track asked for last is kept (looking it up checks a custom
     // colour's contrast, which is far dearer than drawing the note).
     auto lastStyle = [style, last = std::optional<std::pair<StableId, TrackStyle>>{}](StableId id) mutable -> const TrackStyle& {
         if (!last || last->first != id) last.emplace(id, style(id));
         return last->second;
     };
+    th.trackColor = [lastStyle](StableId id) mutable { return lastStyle(id).color; };
     th.noteStyle = [lastStyle](const NoteItem& n, bool active, DrawStyle base) mutable {
         const TrackStyle& s = lastStyle(n.trackId);
         const NoteCues cues = cuesFor((active ? 0u : std::uint32_t(kContext)) | (n.locked ? std::uint32_t(kLocked) : 0u), s.label);

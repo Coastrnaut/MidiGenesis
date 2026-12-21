@@ -107,7 +107,7 @@ stored song before and after the preview; then keep, undo, preview again and dis
 - **FR-001**: The section inspector MUST offer a drum fill before its selected section: a choice of drum part, a
   variation number (1 to 9999, 1 at first), and the commands Preview fill, Keep fill and Discard fill.
 - **FR-002**: The fill MUST occupy exactly the one bar before the section, and MUST be written by the existing drum fill
-  engine (`tr_drum_fill`) with the variation number as its seed; the same song, section, part and number give the same
+  engine (`pc_tom_fill`) with the variation number as its seed; the same song, section, part and number give the same
   fill.
 - **FR-003**: Preview MUST NOT change the song, its undo history, its stored versions or its unsaved state.
 - **FR-004**: The preview MUST state the bar (counted from 1), the section, the drum part and the numbers of notes

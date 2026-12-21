@@ -5,7 +5,7 @@
 ## Summary
 
 A Qt-free core function works out the fill on a copy of the song with the existing scoped regeneration (one bar, one
-drum part, `tr_drum_fill`), and a commit function applies it only while the song is still the one previewed. The section
+drum part, `pc_tom_fill`), and a commit function applies it only while the song is still the one previewed. The section
 inspector gets a fill row (part, variation, Preview, Keep, Discard). The studio shell draws the previewed changes over
 the piano roll with the existing read-only proposal overlay and makes the timeline's activated section the inspector's.
 
