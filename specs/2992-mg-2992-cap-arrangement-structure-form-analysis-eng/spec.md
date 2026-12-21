@@ -47,7 +47,7 @@ as a change that no section names.
 - The song has no notes: every boundary is "unknown" (reason: no notes).
 - The first section: its boundary is the first bar in which a note sounds, when that is at most 1 bar from its planned start.
 - Two sections are near the same change: the nearer one takes it (the earlier one on a tie); the other is "unknown". A change is never used twice.
-- The song is too short to compare the bars before and after a place: "unknown", never a guess.
+- Fewer than 2 bars before or after a place: too little to compare, so "unknown", never a guess.
 
 ## Requirements *(mandatory)*
 
