@@ -47,7 +47,7 @@ written, and every clash comes with one plain sentence such as "Parallel fifths 
 
 **Why this priority**: The person must understand why the merge stopped before deciding to accept or rework it.
 
-**Independent Test**: `core.r6_studio_branch_stock` case `semantic`.
+**Independent Test**: `core.r6_studio_branch_stock_semantic`.
 
 **Acceptance Scenarios**:
 
@@ -63,7 +63,7 @@ written, and every clash comes with one plain sentence such as "Parallel fifths 
 
 Promote, merge and restore on a fixed project give exactly the expected versions, so any change to their result is seen.
 
-**Independent Test**: `core.r6_studio_branch_stock` case `hashes`.
+**Independent Test**: `core.r6_studio_branch_stock_hashes`.
 
 **Acceptance Scenarios**:
 
@@ -78,7 +78,7 @@ Promote, merge and restore on a fixed project give exactly the expected versions
 
 On the stock song, a verb given an out-of-date base revision is refused with exit 7 and changes nothing.
 
-**Independent Test**: `core.r6_studio_branch_stock` case `stale`.
+**Independent Test**: `core.r6_studio_branch_stock_stale`.
 
 **Acceptance Scenarios**:
 
@@ -92,7 +92,7 @@ On the stock song, a verb given an out-of-date base revision is refused with exi
 A named script of branch, revision and history lines runs with a transcript; replaying the transcript re-runs each line
 and reports every line identical.
 
-**Independent Test**: `core.r6_studio_branch_stock` case `replay`.
+**Independent Test**: `core.r6_studio_branch_stock_replay`.
 
 **Acceptance Scenarios**:
 
