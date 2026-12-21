@@ -10,8 +10,8 @@ when at least one is reported. Default options: unchanged behaviour, no compile.
 lint errors exist (unchanged rule).
 
 ## MCP `mgl.lint`
-Findings gain the rule's entries (track and section filled); MG-1258 engine-stage errors are kept except
-`mgl.compile.engine_failed` errors whose track and section a `lint.engine.precondition` finding covers. Schemas unchanged.
+Findings gain the rule's entries (track and section filled); MG-1258 engine-stage errors are kept unchanged. Schemas
+unchanged. CLI text: an `mgl.compile.engine_failed` line on the same track line as a rule finding is left to the lint line.
 
 ## Prompt
 `plan.ranges` v1 catalogue entry; `std::string orch::planRangesText()`; `PlanPromptOptions::ranges`.

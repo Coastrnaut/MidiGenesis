@@ -9,8 +9,8 @@ the compile limits (`previewCompile`), `lintPlan` compiles once (seed 1, engine 
 compile's `familyCounts.fallbacks` (track, section, requested engine, refusal code) plus the paired
 `mgl.compile.engine_fallback` diagnostic (refusal message; measured-limit hint from `gen::fallbackHint`) into an error
 `lint.engine.precondition`; cells whose track and engine already have `lint.register.engine_minimum` are skipped. The rule
-is appended to `rulesRun` only when it reports. CLI `mgl validate --lint` and MCP `mgl.lint` set the option; MCP drops an
-MG-1258 `mgl.compile.engine_failed` error whose track and section a new finding already covers.
+is appended to `rulesRun` only when it reports. CLI `mgl validate --lint` and MCP `mgl.lint` set the option; MCP keeps MG-1258's
+engine-stage errors unchanged; the CLI text pairs `mgl.compile.engine_failed` with the new rule (MG-1723 pattern).
 
 AC-2: a catalogue entry `plan.ranges` v1 (template with `{{ROLE_RANGES}}` and `{{ENGINE_MINIMUMS}}`), a function
 `orch::planRangesText()` rendering it from `theory::defaultInstrumentFor(role)` (the lint's and the hard gate's default

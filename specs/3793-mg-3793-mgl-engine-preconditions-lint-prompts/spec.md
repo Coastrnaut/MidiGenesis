@@ -41,8 +41,11 @@ Resolved autonomously (owner rule: routine reversible decisions use documented d
   reports a finding (like MG-1258's engine-stage errors, which are not lint rules), so the reports of every clean plan, and
   `lintRules()` which pinned experiment prompts quote, are byte-identical.
 - Q: How is duplication with `lint.register.engine_minimum` avoided? → A: A failing cell whose track and engine already
-  have a `lint.register.engine_minimum` finding is not reported again. In MCP `mgl.lint`, the MG-1258 engine-stage error for
-  a cell that the new rule reports is not repeated; other engine-stage errors (for example a patch overlap) stay.
+  have a `lint.register.engine_minimum` finding is not reported again. In MCP `mgl.lint`, the MG-1258 engine-stage errors stay
+  exactly as MG-1258 defines and tests them (the first refusing cell, `mgl.compile.engine_failed`); the new findings add every
+  refusing cell with its track, section and fix. (Implementation finding: dropping the covered engine_failed error broke
+  MG-1258's own acceptance, `core.mgl_validate_engine_preconditions`; that contract wins.) In the CLI text output the
+  validation line is left to the lint line on the same track line, as MG-1723 does for its paired codes.
 - Q: What does the prompt block contain and when is it sent? → A: A versioned catalogue entry `plan.ranges` v1 rendered
   with: each pitched role's gate range (lowest and highest note names and MIDI numbers, from the same source the hard gate
   and the lint use), and each engine whose measured minimum section length is above 1 bar or whose minimum register span is
@@ -120,8 +123,8 @@ before writing the plan.
 - **FR-004**: The CLI `midigenesis mgl validate --lint` (text and JSON) and MCP `mgl.lint` MUST ask for the rule; the core
   lint's default MUST NOT run it.
 - **FR-005**: The rule MUST be listed in `rulesRun` only when it reports a finding; `lintRules()` MUST stay unchanged.
-- **FR-006**: MCP `mgl.lint` MUST NOT repeat an MG-1258 engine-stage error for a cell the rule reported; other engine-stage
-  errors stay.
+- **FR-006**: MCP `mgl.lint` MUST keep MG-1258's engine-stage errors unchanged next to the rule's findings; the CLI text
+  output MUST leave an `mgl.compile.engine_failed` validation line on the same track line to the rule's line (MG-1723 pairing).
 - **FR-007**: A prompt catalogue entry `plan.ranges` v1 MUST render the gate range of every pitched role and the measured
   minimum section bars and register span of each engine whose minimum bars exceed 1 or minimum span exceeds 12 semitones.
 - **FR-008**: With the planner option `ranges` on, plan and repair requests of prompt versions 2 and 3 MUST end their system

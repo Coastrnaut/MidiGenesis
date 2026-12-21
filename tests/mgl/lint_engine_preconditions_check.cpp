@@ -1,8 +1,8 @@
 // MG-3793: core.mgl_lint_engine_preconditions. Asked for engine cells, the plan lint reports every engine cell (track x
 // section) whose engine refuses its input as an error lint.engine.precondition with the track, the section and the
 // engine's measured limits, before compile; the default lint is unchanged; a register refusal already reported as
-// lint.register.engine_minimum is not repeated; MCP mgl.lint carries the findings and drops the strict validation's
-// engine_failed error for a cell they cover. Planted development plans only; offline.
+// lint.register.engine_minimum is not repeated; MCP mgl.lint carries the findings next to MG-1258's
+// engine-stage error (the first refusing cell). Planted development plans only; offline.
 #include "mg_test_main.h"
 
 #include <chrono>
@@ -63,13 +63,6 @@ Json mcpLint(const std::string& text) {
     return out ? out->structured : Json();
 }
 
-std::string withBass(const std::string& plan, const std::string& reg) {
-    std::string s = plan;
-    const std::string from = "REGISTER D2..D3";
-    s.replace(s.find(from), from.size(), "REGISTER " + reg);
-    return s;
-}
-
 }  // namespace
 
 MG_TEST_MAIN_ARGS(mgl_lint_engine_preconditions_check, int argc, char** argv) {
@@ -113,13 +106,15 @@ MG_TEST_MAIN_ARGS(mgl_lint_engine_preconditions_check, int argc, char** argv) {
     std::printf("mgl_lint_engine_preconditions_check: cells reported=%zu strict=%zu lint seconds=%.2f\n", cells(rep).size(), strictFailed, secs);
     LE_CHECK(secs < 10.0);  // SC-005
 
-    // US1-3: a narrow bass register is lint.register.engine_minimum and is not repeated as an engine cell.
+    // US1-3: a register refusal already reported as lint.register.engine_minimum (the diagnostic census's plant) is not
+    // repeated as an engine cell.
     {
-        const auto narrow = mgl::lintPlan(load(withBass(planted, "C2..G2")), on);
+        std::string withKeys = planted + "TRACK KEYS { ENGINE gv_ghost_variation; ROLE PIANO; REGISTER F1..C3; PROGRAM 4 }\n";
+        const auto narrow = mgl::lintPlan(load(withKeys), on);
         bool minimum = false;
-        for (const auto& f : narrow.findings) minimum |= f.rule == "lint.register.engine_minimum" && f.track == "BASS";
+        for (const auto& f : narrow.findings) minimum |= f.rule == "lint.register.engine_minimum" && f.track == "KEYS";
         LE_CHECK(minimum);
-        for (const auto* f : cells(narrow)) LE_CHECK(f->track != "BASS");
+        for (const auto* f : cells(narrow)) LE_CHECK(f->track != "KEYS");
     }
 
     // US1-4: a plan without a refusing cell reports exactly what the default lint reports.
@@ -130,8 +125,8 @@ MG_TEST_MAIN_ARGS(mgl_lint_engine_preconditions_check, int argc, char** argv) {
         LE_CHECK(mgl::lintReportJson(mgl::lintPlan(d, on)).dump() == mgl::lintReportJson(mgl::lintPlan(d)).dump());
     }
 
-    // FR-006: MCP mgl.lint carries the cell findings (track and section filled) and drops the strict engine_failed error
-    // for a cell they cover.
+    // FR-006: MCP mgl.lint carries the cell findings (track and section filled) and keeps MG-1258's engine-stage error
+    // (the first refusing cell) unchanged.
     {
         const Json j = mcpLint(planted);
         LE_CHECK(!j["ok"].asBool(true));
@@ -143,7 +138,7 @@ MG_TEST_MAIN_ARGS(mgl_lint_engine_preconditions_check, int argc, char** argv) {
             }
             failed += f["rule"].asString() == "mgl.compile.engine_failed";
         }
-        LE_CHECK(found == cells(rep).size() && failed == 0);
+        LE_CHECK(found == cells(rep).size() && failed == 1);
         std::printf("mgl_lint_engine_preconditions_check: mcp findings=%zu engine_failed=%zu\n", found, failed);
     }
 

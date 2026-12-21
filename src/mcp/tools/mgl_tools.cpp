@@ -192,16 +192,8 @@ ToolOutcome runLint(const Json& args, ToolContext&) {
         engine = std::move(stage.errors);
         flags = std::move(stage.flags);
     }
-    // MG-3793: an engine_failed error for a cell a lint.engine.precondition finding already reports (same track line) is
-    // not repeated; other engine-stage errors (patch overlaps, for example) stay.
-    engine.erase(std::remove_if(engine.begin(), engine.end(),
-                                [&](const mgl::Diagnostic& d) {
-                                    return d.code == "mgl.compile.engine_failed" && d.location.known() &&
-                                           std::any_of(report.findings.begin(), report.findings.end(), [&](const mgl::LintFinding& f) {
-                                               return f.rule == "lint.engine.precondition" && f.location.line == d.location.line;
-                                           });
-                                }),
-                 engine.end());
+    // MG-3793: the engine-stage errors stay as MG-1258 defined them (the first refusing cell); the lint's
+    // lint.engine.precondition findings add every refusing cell with its track, section and the engine's limits.
     mgl::boundDiagnostics(engine, kMaxDiagnostics);
     Json findings = j["findings"];
     for (const auto& d : engine) {

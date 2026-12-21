@@ -35,3 +35,18 @@ T001 -> T002 -> T003 -> T004 -> T005 -> T006; T007 after T003; T008-T009 last.
 ## Implementation strategy
 
 MVP = US1. US2 is a small addition to the same check.
+
+## Status 2026-12-20 (slot 3): parked, needs a lead decision
+
+The check (T002, commit 76b36bb781, `tests/mgl/guide_examples_lint_check.cpp`) was built and run, then taken out of the
+build so the branch stays green. It found 15 of 21 complete examples not lint clean (32 warnings, 0 errors, 0 skipped):
+docs/mgl/grammar.md #1 #2 #4 #5 #7 #8 #9 #10, the model reference #1 #2 #4 #5 #7 #8, and examples/morning_canon.mgl
+(mostly `lint.register.missing`, plus `lint.theme.bar_sum`, `lint.theme.barline_crossing`, `lint.directive.no_effect` and
+`lint.theme.strong_beat_chord`). The planted collision part worked. Fixing them touches pinned records of passed features:
+- examples/morning_canon.mgl: `cli.mgl_lint_summary_mg1723*` expects exactly its 5 warnings (MG-1723), and DAW and MCP
+  parity tests and the MGL versions manifests read it.
+- The model reference (src/mgl/examples.cpp) is embedded in every v2/v3 planner prompt: a fix needs a new
+  `kModelReferenceSha256` pin and changes the bytes of every planner request (factory approvals bind exact bytes).
+Options for the lead: (a) fix grammar.md and the model reference with a pin note and leave morning_canon (a deliberate
+lint teaching example) out of scope; (b) make the check accept documented teaching findings per example; (c) re-scope.
+T002-T009 stay open.

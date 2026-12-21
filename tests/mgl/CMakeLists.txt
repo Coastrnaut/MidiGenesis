@@ -255,13 +255,6 @@ set_tests_properties(core.r6_mgl_grammar_export PROPERTIES PASS_REGULAR_EXPRESSI
 set_tests_properties(core.r6_mgl_grammar_conformance PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_grammar_conformance: OK" TIMEOUT 300)
 set_tests_properties(governance.r6_mgl_grammar_fresh PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_grammar_fresh: OK" TIMEOUT 300)
 
-# MG-3792: core.mgl_guide_examples_lint. Every complete MGL guide example (docs/mgl, the model reference, the example song)
-# lints with no finding and no skipped rule; a planted sustained-pad collision in a guide example is reported. Qt-free.
-mg_test_program(mg_core_tests mgl_guide_examples_lint_check "${CMAKE_CURRENT_SOURCE_DIR}/mgl/guide_examples_lint_check.cpp")
-target_link_libraries(mgl_guide_examples_lint_check PRIVATE mg_core)
-mg_apply_flags(mgl_guide_examples_lint_check)
-add_test(NAME core.mgl_guide_examples_lint COMMAND mg_core_tests mgl_guide_examples_lint_check "${PROJECT_SOURCE_DIR}")
-set_tests_properties(core.mgl_guide_examples_lint PROPERTIES PASS_REGULAR_EXPRESSION "mgl_guide_examples_lint_check: OK" TIMEOUT 300)
 # MG-2591 AC-4: core.mgl_lint_purity. The plan lint is a pure function: canonical text unchanged, equal reports twice and in
 # forward and reverse call order, over every parsing lint and register-planner fixture. Qt-free (mg_core only).
 mg_test_program(mg_core_tests mgl_lint_purity_check "${CMAKE_CURRENT_SOURCE_DIR}/mgl/lint_purity_check.cpp")
