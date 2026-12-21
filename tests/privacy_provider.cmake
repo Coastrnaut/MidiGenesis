@@ -41,3 +41,11 @@ set_tests_properties(core.uncached_equivalent PROPERTIES PASS_REGULAR_EXPRESSION
 mg_test_program(mg_core_tests study_cache_write_check core_standalone/study_cache_write_check.cpp)
 target_link_libraries(study_cache_write_check PRIVATE mg_core)
 mg_apply_flags(study_cache_write_check)
+
+# MG-3798 (R8-347): served and pinned model names in every call record and in the comparison of two drafts.
+mg_test_program(mg_core_tests model_names_check core_standalone/model_names_check.cpp)
+target_link_libraries(model_names_check PRIVATE mg_core)
+mg_apply_flags(model_names_check)
+add_test(NAME backlog.r8_347.ac03_every_output_carries_both COMMAND mg_core_tests model_names_check outputs)
+add_test(NAME backlog.r8_347.ac04_two_models_per_draft_provenance COMMAND mg_core_tests model_names_check drafts)
+set_tests_properties(backlog.r8_347.ac03_every_output_carries_both backlog.r8_347.ac04_two_models_per_draft_provenance PROPERTIES TIMEOUT 300)

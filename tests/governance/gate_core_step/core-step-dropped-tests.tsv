@@ -284,6 +284,8 @@ backlog.mg_3551.ac02_sent_requests_are_plain	same test, same sources, runs in te
 backlog.mg_3551.ac03_mcp_names_are_plain	same test, same sources, runs in test-release	yes
 backlog.r8_026.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_347.ac01	same test, same sources, runs in test-release	yes
+backlog.r8_347.ac03_every_output_carries_both	same test, same sources, runs in test-release	yes
+backlog.r8_347.ac04_two_models_per_draft_provenance	same test, same sources, runs in test-release	yes
 backlog.r8_492.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_493.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_493.ac02	same test, same sources, runs in test-release	yes
