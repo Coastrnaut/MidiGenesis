@@ -141,7 +141,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"generate", {{"preset", "prompt", "seed", "tempo", "key", "form", "bars", "meter", "strategy", "out", "project", "title", "one-note-riff", "drum-rules",
                        "bass-budget", "duration", "mood", "instruments", "constraints", "layers", "tuning", "lyrics", "beats",
                        "chords", "fit-parent", "dialect", "section", "lane", "fit-report"},
-                      {"strict", "reuse-theme", "independent-bass", "guard-pad-bass", "drums-follow-bass", "kick-bass", "boundary-melody"}}},
+                      {"strict", "reuse-theme", "independent-bass", "guard-pad-bass", "drums-follow-bass", "drums-follow-parts", "kick-bass", "boundary-melody"}}},
         {"beat-feel", {{"track", "delay-beats", "delay-ms", "swing", "regions", "out"}, {}}},
         {"bass-lag", {{"bass", "drums", "window"}, {}}},
         {"kick-lock", {{"bass", "drums", "window", "kick-pitches", "dialect", "out"}, {"json"}}},
@@ -224,7 +224,7 @@ const char* usageText() {
                  "usage:   (a song file may also be a MusicXML score: .musicxml or .xml)\n"
                  "exit codes: 0 ok, 2 bad argument (unknown option, value or name), 3 file not readable or writable, 4 input not understood, 5 refused by a rule, 6 export or write failed, 7 unknown (chart check)\n"
                  "  midigenesis --version [--json]   (--json: build provenance as one JSON object)\n"
-                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N | --duration SECONDS|M:SS] [--meter N/D] [--beats dotted] [--instruments A,B] [--mood TEXT] [--constraints A;B] [--layers N] [--tuning ID] [--lyrics TEXT] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--drums-follow-bass | --kick-bass [--bass-budget N]] [--drum-rules 1|2] [--guard-pad-bass [--one-note-riff ROLE[,ROLE]]] [--boundary-melody] --out FILE.mid [--project FILE.mgproj] [--chords PLAN | --fit-parent CHART --dialect D --section N|NAME|KIND[N]|KIND[last] [--lane CODE]] [--fit-report FILE.json]\n"
+                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N | --duration SECONDS|M:SS] [--meter N/D] [--beats dotted] [--instruments A,B] [--mood TEXT] [--constraints A;B] [--layers N] [--tuning ID] [--lyrics TEXT] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--drums-follow-bass | --drums-follow-parts | --kick-bass [--bass-budget N]] [--drum-rules 1|2] [--guard-pad-bass [--one-note-riff ROLE[,ROLE]]] [--boundary-melody] --out FILE.mid [--project FILE.mgproj] [--chords PLAN | --fit-parent CHART --dialect D --section N|NAME|KIND[N]|KIND[last] [--lane CODE]] [--fit-report FILE.json]\n"
                  "  midigenesis validate FILE.mid|FILE.musicxml [--lenient]   (does not list mistakes in the notation of a score; score-check does)\n"
                  "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--weight-details] [--all] [--brief BRIEF.json] [--melody-track NAME]   (--all: every catalogue metric, not only the 39 baseline ones; --brief: compare the genre the plan states with the brief; --melody-track: exact name of one pitched track)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
@@ -491,10 +491,13 @@ Result<gen::ComposeRequest> requestFrom(const Args& a, const cli::BriefOptions& 
     r.reuseTheme = a.has("reuse-theme");            // MG-1543 (off by default)
     r.independentBass = a.has("independent-bass");  // MG-1543 (off by default)
     r.drumsFollowBass = a.has("drums-follow-bass");  // MG-2073 (off by default)
+    r.drumsFollowParts = a.has("drums-follow-parts");
     // MG-3496 AC-2: --kick-bass guides each section's bass by its kick (MG-1063 route, off by default); --bass-budget N
     // caps the bass notes per section and names every dropped kick.
     r.coordinatedKickBass = a.has("kick-bass");
     // MG-3496 follow-up: the bass following the kick and the kick following the bass would chase each other.
+    if (r.coordinatedKickBass && r.drumsFollowParts)
+        return R::fail("cli.kick_bass_conflict", "--kick-bass (the bass follows the kick) and --drums-follow-parts (the kick follows the bass) cannot be combined");
     if (r.coordinatedKickBass && r.drumsFollowBass)
         return R::fail("cli.kick_bass_conflict", "--kick-bass (the bass follows the kick) and --drums-follow-bass (the kick follows the bass) cannot be combined");
     if (a.has("bass-budget")) {
@@ -672,10 +675,11 @@ int cmdGenerate(const Args& a) {
     if (!c) return fail(6, c.error().message);
     for (const auto& f : report.fallbacks) std::cout << "fallback: " << gen::describeFallback(f.detail, f.track, f.section) << "\n";  // MG-636
     // MG-1544: every section the pad and bass guard repaired, with its bars, the engine that played and the reasons.
-    // MG-2073: only with --drums-follow-bass, one line per section whose kicks moved (other notes stay unprinted).
-    if (req.value().drumsFollowBass)
+    // MG-2073: only with --drums-follow-bass or --drums-follow-parts, one line per section whose kicks moved and, with
+    // the latter, one per fill fitted to the parts (other notes stay unprinted).
+    if (req.value().drumsFollowBass || req.value().drumsFollowParts)
         for (const auto& n : report.notes)
-            if (n.find(" kicks follow the bass (") != std::string::npos) std::cout << "note: " << n << "\n";
+            if (n.find(" kicks follow the bass (") != std::string::npos || n.find(" fill fits the parts (") != std::string::npos) std::cout << "note: " << n << "\n";
     // MG-3496 AC-2: only with --bass-budget, one line per kick (and per section's in-between notes) the budget dropped.
     // MG-3496 follow-up: with --kick-bass, a section whose bass fell back to its ordinary engine is named too (the budget
     // does not apply there).

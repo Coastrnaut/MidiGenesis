@@ -7,10 +7,15 @@
 //        an onset or the downbeat; kick-bass alignment (groove.kick_bass_alignment's raw, tolerance 30 ticks) is at
 //        least 0.6 and higher than the same song without it; a note per changed section is reported;
 //     3. without the switch two requests give equal notes (the existing route is untouched).
+//     4. drumsFollowParts on a planted part: a bar in which the bass rests gets kicks on its chord changes, a bar without
+//        drums stays silent; the cross-track sync check (rhythm.cross_track_beat_sync) refuses the kicks written without
+//        reading the bass and passes after; a song passes it and is not below the song without the switch;
+//     5. the switch is stored only when on and comes back.
 //   fill (backlog.cap_0477c.ac02_drum_fill_at_section_edges, AC-6):
-//     4. in that song every tom (41, 43, 45, 47, 48, 50) lies in the last bar of a section, and every section that
-//        has drums and is followed by another section has toms in its last bar.
-// Written and compiled; run in the owner's final test run (2026-12-12 direction). Usage: drums_follow_bass_check [part].
+//     6. in that song every tom (41, 43, 45, 47, 48, 50) lies in the last bar of a section, and every section that
+//        has drums and is followed by another section has toms in its last bar; a fill moved into the section is refused;
+//     7. a planted fill is fitted to the part above it, hit by hit; the fills of a drumsFollowParts song meet the parts.
+// Usage: drums_follow_bass_check [part].
 #include "mg_test_main.h"
 
 #include <algorithm>
@@ -20,6 +25,8 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/analysis/metric_registry.h"
+#include "midigenesis/export/package.h"
 #include "midigenesis/generators/song.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
@@ -63,6 +70,77 @@ double alignment(const std::vector<Note>& drums, const std::vector<Note>& bass) 
     for (Tick t : k) hit += near(b, t) ? 1 : 0;
     for (Tick t : b) hit += near(k, t) ? 1 : 0;
     return static_cast<double>(hit) / static_cast<double>(k.size() + b.size());
+}
+
+ComposeRequest partsRequest() {
+    ComposeRequest r = request(false);
+    r.drumsFollowParts = true;
+    return r;
+}
+
+// The cross-track sync check on two parts, the kicks and the bass; -1 when the metric cannot tell.
+double beatSync(const TimeMap& tm, const std::vector<Note>& drums, const std::vector<Note>& bass) {
+    Composition c;
+    c.timeMap = tm;
+    Track kicks, low;
+    kicks.name = "Kicks";
+    kicks.role = TrackRole::Drums;
+    kicks.channel = 9;
+    for (const auto& n : drums)
+        if (isKick(n)) kicks.notes.push_back(n);
+    low.name = "Bass";
+    low.role = TrackRole::Bass;
+    low.notes = bass;
+    c.tracks = {kicks, low};
+    for (const auto& m : computeSymbolicMetrics(c))
+        if (m.id == "rhythm.cross_track_beat_sync" && !m.unknown) return m.raw;
+    return -1.0;
+}
+constexpr double kSyncLow = 0.3;  // the start of the metric's documented range
+
+int partParts() {
+    CHECK(findMetricSpec("rhythm.cross_track_beat_sync")->targetLow == kSyncLow);
+    const TimeMap tm(480);  // 4/4
+    const Tick beat = 480, bar = 1920;
+    // Bars 1 to 4: bass on beats 1 and 2, kicks written without reading it on beats 3 and 4. Bar 5: no bass, two chords.
+    // Bar 6: bass, but no drums.
+    std::vector<Note> bass, drums;
+    for (Tick b : {0, 1, 2, 3, 5})
+        for (Tick x : {0, 1}) bass.push_back({0, b * bar + x * beat, beat, 36, 90});
+    for (Tick b : {0, 1, 2, 3})
+        for (Tick x : {2, 3}) drums.push_back({0, b * bar + x * beat, 60, 36, 100});
+    drums.push_back({0, 4 * bar + 3 * beat, 60, 36, 90});
+    std::vector<ChordEvent> chords(2);
+    chords[0].start = 4 * bar;
+    chords[1].start = 4 * bar + 2 * beat;
+    chords[0].duration = chords[1].duration = 2 * beat;
+    const double before = beatSync(tm, drums, bass);
+    CHECK(before >= 0.0 && before < kSyncLow);  // planted failure: the drums do not read the bass
+    DrumFollowCounts done;
+    const auto out = drumsFollowParts(drums, bass, bass, chords, tm, 0, 6, false, &done);
+    CHECK(beatSync(tm, out, bass) >= kSyncLow);
+    std::set<Tick> kicks;
+    for (const auto& n : out) kicks.insert(n.start);
+    std::set<Tick> want;
+    for (Tick b : {0, 1, 2, 3})
+        for (Tick x : {0, 1}) want.insert(b * bar + x * beat);
+    want.insert({4 * bar, 4 * bar + 2 * beat, 4 * bar + 3 * beat});
+    CHECK(kicks == want);
+    CHECK(done.kicks == 18);  // four bars: two removed and two added each; two chord changes
+
+    const auto on = composeSong(partsRequest());
+    const auto off = composeSong(request(false));
+    CHECK(on.ok() && off.ok());
+    const Track *d = role(on.value(), TrackRole::Drums), *b = role(on.value(), TrackRole::Bass);
+    const Track *d0 = role(off.value(), TrackRole::Drums), *b0 = role(off.value(), TrackRole::Bass);
+    CHECK(d && b && d0 && b0);
+    const double with = beatSync(on.value().timeMap, d->notes, b->notes), without = beatSync(off.value().timeMap, d0->notes, b0->notes);
+    std::printf("kick-bass beat sync %.3f with drumsFollowParts, %.3f without\n", with, without);
+    CHECK(with >= kSyncLow && with >= without);
+
+    CHECK(!requestToJson(request(false)).contains("drumsFollowParts"));
+    CHECK(requestFromJson(requestToJson(partsRequest())).drumsFollowParts);
+    return 0;
 }
 
 int partBass() {
@@ -117,29 +195,92 @@ int partBass() {
     return 0;
 }
 
-int partFill() {
-    auto on = composeSong(request(true));
-    CHECK(on.ok());
-    const Composition& c = on.value();
+// The first fault of the fill places, empty when every fill is at a section edge and none is missing.
+std::string fillFault(const Composition& c) {
     const Track* d = role(c, TrackRole::Drums);
-    CHECK(d);
+    if (!d) return "no drums";
     std::set<int> lastBars;
     for (const auto& s : c.sections) lastBars.insert(s.startBar + s.bars - 1);
     for (const auto& n : d->notes) {
-        if (!isTom(n)) continue;
-        int barIx = 0;
-        while (c.timeMap.barToTick(barIx + 1) <= n.start) ++barIx;
-        if (!lastBars.count(barIx)) std::fprintf(stderr, "tom in bar %d, inside a section\n", barIx + 1);
-        CHECK(lastBars.count(barIx));
+        const int bar = c.timeMap.tickToBar(n.start).bar;
+        if (isTom(n) && !lastBars.count(bar)) return "a tom in bar " + std::to_string(bar + 1) + ", inside a section";
     }
     for (std::size_t i = 0; i + 1 < c.sections.size(); ++i) {
         const auto& s = c.sections[i];
-        const Tick a = c.timeMap.barToTick(s.startBar), z = c.timeMap.barToTick(s.startBar + s.bars);
+        const Tick a = c.timeMap.barToTick(s.startBar), last = c.timeMap.barToTick(s.startBar + s.bars - 1), z = c.timeMap.barToTick(s.startBar + s.bars);
         const bool drumsHere = std::any_of(d->notes.begin(), d->notes.end(), [&](const Note& n) { return n.start >= a && n.start < z; });
-        if (!drumsHere) continue;
-        const Tick la = c.timeMap.barToTick(s.startBar + s.bars - 1);
-        CHECK(std::any_of(d->notes.begin(), d->notes.end(), [&](const Note& n) { return isTom(n) && n.start >= la && n.start < z; }));
+        const bool fill = std::any_of(d->notes.begin(), d->notes.end(), [&](const Note& n) { return isTom(n) && n.start >= last && n.start < z; });
+        if (drumsHere && !fill) return "no fill at the end of section " + s.label;
     }
+    return "";
+}
+
+// Part onsets on the sixteenth-note grid under the closing fills, and how many of them have a fill hit within 30 ticks.
+struct FillFit {
+    int onsets = 0, met = 0;
+};
+FillFit fillFit(const Composition& c) {
+    FillFit out;
+    const Track* d = role(c, TrackRole::Drums);
+    for (std::size_t i = 0; d && i + 1 < c.sections.size(); ++i) {
+        const int bar = c.sections[i].startBar + c.sections[i].bars - 1;
+        const Tick a = c.timeMap.barToTick(bar), z = c.timeMap.barToTick(bar + 1), sixteenth = c.timeMap.ticksPerBeat(bar) / 4;
+        Tick from = z;
+        for (const auto& n : d->notes)
+            if (isTom(n) && n.start >= a && n.start < z) from = std::min(from, n.start);
+        std::set<Tick> onsets;
+        for (const auto& t : c.tracks)
+            if (t.role != TrackRole::Drums && t.role != TrackRole::Percussion)
+                for (const auto& n : t.notes)
+                    if (n.start >= from && n.start < z && (n.start - a) % sixteenth == 0) onsets.insert(n.start);
+        for (Tick t : onsets) {
+            ++out.onsets;
+            out.met += std::any_of(d->notes.begin(), d->notes.end(), [&](const Note& n) { return (isTom(n) || n.pitch == 38 || n.pitch == 40) && std::llabs(n.start - t) <= 30; }) ? 1 : 0;
+        }
+    }
+    return out;
+}
+
+int partFill() {
+    ComposeReport report;
+    const auto bassOnly = composeSong(request(true)), parts = composeSong(partsRequest(), &report);
+    CHECK(bassOnly.ok() && parts.ok());
+    for (const auto* c : {&bassOnly.value(), &parts.value()}) {
+        const auto fault = fillFault(*c);
+        if (!fault.empty()) std::fprintf(stderr, "%s\n", fault.c_str());
+        CHECK(fault.empty());
+    }
+    Composition moved = parts.value();  // planted failure: the first fill one bar early, in the middle of the section
+    const auto& first = moved.sections.front();
+    const Tick from = moved.timeMap.barToTick(first.startBar + first.bars - 1), bar = moved.timeMap.ticksPerBar(0);
+    for (auto& t : moved.tracks)
+        if (t.role == TrackRole::Drums)
+            for (auto& n : t.notes)
+                if (isTom(n) && n.start >= from && n.start < from + bar) n.start -= bar;
+    CHECK(!fillFault(moved).empty());
+
+    // A planted fill of sixteenths from beat 3 on, without its fourth hit. The part above plays with hits 1, 4 and 6.
+    const TimeMap tm(480);
+    const Tick x = 120, start = 960;
+    std::vector<Note> drums{{0, 0, 60, 36, 100}, {0, 480, 60, 38, 100}};
+    const int pitches[] = {50, 50, 47, 47, 45, 45, 38, 38};
+    for (int i = 0; i < 8; ++i)
+        if (i != 3) drums.push_back({0, start + i * x, 60, pitches[i], 80 + 4 * i});
+    const std::vector<Note> part{{0, start, x, 60, 90}, {0, start + 3 * x, x, 62, 90}, {0, start + 5 * x, x, 64, 90}};
+    DrumFollowCounts done;
+    const auto fitted = drumsFollowParts(drums, {}, part, {}, tm, 0, 1, true, &done);
+    std::vector<std::pair<Tick, int>> hits;  // (sixteenth of the fill, velocity)
+    for (const auto& n : fitted)
+        if (n.start >= start) hits.emplace_back((n.start - start) / x, n.velocity);
+    CHECK((hits == std::vector<std::pair<Tick, int>>{{0, 88}, {2, 88}, {3, 96}, {4, 96}, {5, 108}, {6, 104}}));
+    CHECK(done.fillOnsets == 3 && done.metBefore == 2 && done.fillHits == 3);
+    const auto open = drumsFollowParts(drums, {}, part, {}, tm, 0, 1, false);  // no section change: the fill stays
+    CHECK(open == drums);
+
+    const auto fit = fillFit(parts.value()), plain = fillFit(composeSong(request(false)).value());
+    std::printf("part onsets met by the fills: %d of %d with drumsFollowParts, %d of %d without\n", fit.met, fit.onsets, plain.met, plain.onsets);
+    CHECK(fit.onsets > 0 && fit.met == fit.onsets);
+    CHECK(std::any_of(report.notes.begin(), report.notes.end(), [](const std::string& s) { return s.find(" fill fits the parts (") != std::string::npos; }));
     return 0;
 }
 
@@ -147,7 +288,7 @@ int partFill() {
 
 MG_TEST_MAIN_ARGS(drums_follow_bass_check, int argc, char** argv) {
     const std::string which = argc > 1 ? argv[1] : "";
-    if ((which.empty() || which == "bass") && partBass() != 0) return 1;
+    if ((which.empty() || which == "bass") && (partBass() != 0 || partParts() != 0)) return 1;
     if ((which.empty() || which == "fill") && partFill() != 0) return 1;
     std::printf("drums_follow_bass_check: OK\n");
     return 0;
