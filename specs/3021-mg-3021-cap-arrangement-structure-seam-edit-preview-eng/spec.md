@@ -19,6 +19,22 @@ existing multitrack song, pick one seam between two sections, and hear the same 
 dimension at a time next to the untouched bar. This feature adds that preview: four takes of one seam, written so that
 they play over the same window with the same instruments and levels, and a report of exactly what each take changed.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run (group-agent rules): documented reversible defaults, no owner questions.
+
+- Q: Does this feature add a studio panel with audition buttons? → A: No; it adds the preview (Qt-free) and a command
+  that writes audition-ready files. A studio panel that plays the four takes through the A/B audition of MG-500 is a
+  proposed follow-up id (it needs IA catalogue entries and a keyboard route), listed in the report.
+- Q: What counts as a drum track? → A: A track whose role is Drums or Percussion, or whose channel is the GM drum
+  channel (10, index 9).
+- Q: How long is a bar, a beat and an eighth note at the seam? → A: From the song's time map at the window start (bar
+  length and beat length of the meter in force there); an eighth note is half a beat of a quarter-note meter and half
+  the beat unit otherwise.
+- Q: What is the command called? → A: `midigenesis seam-preview --seam N [--bars B] --out DIR FILE.mid|FILE.mgproj`.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Compare four takes of one seam (Priority: P1)
