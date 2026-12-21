@@ -352,6 +352,32 @@ std::optional<Fix> fixChannelConflict(const Diagnostic& d, std::string_view text
     return std::nullopt;
 }
 
+
+// MG-2243: more melodic tracks without CHANNEL than free MIDI channels. The hint asks for CHANNELS REPEAT above the
+// tracks (MG-3546); the fix writes that statement on its own line right before the first TRACK line. MGL text only (a
+// JSON pointer fix must name an existing member), and never when the plan already has a CHANNELS statement.
+std::optional<Fix> fixTooManyTracks(std::string_view text) {
+    if (isJsonText(text)) return std::nullopt;
+    auto firstWord = [&](std::size_t s) {
+        std::size_t i = s;
+        while (i < text.size() && (text[i] == ' ' || text[i] == '\t')) ++i;
+        std::size_t e = i;
+        while (e < text.size() && (std::isalnum(static_cast<unsigned char>(text[e])) || text[e] == '_')) ++e;
+        return std::string(text.substr(i, e - i));
+    };
+    std::optional<std::size_t> track;
+    for (std::size_t s = 0; s <= text.size();) {
+        const std::string w = firstWord(s);
+        if (w == "CHANNELS") return std::nullopt;
+        if (w == "TRACK" && !track) track = s;
+        const std::size_t nl = text.find('\n', s);
+        if (nl == std::string_view::npos) break;
+        s = nl + 1;
+    }
+    if (!track) return std::nullopt;
+    return textFix("write CHANNELS REPEAT above the tracks, so the later melodic tracks share channels (for a file that a DAW plays)",
+                   *track, *track, "CHANNELS REPEAT\n");
+}
 }  // namespace
 
 const std::vector<std::string>& fixedCodes() {
@@ -360,7 +386,8 @@ const std::vector<std::string>& fixedCodes() {
                                       "mgl.arr.unknown_instrument", "mgl.sem.unknown_reference", "mgl.parse.unclosed_block",
                                       "mgl.sem.param_range",      "mgl.sem.range",              "mgl.arr.channel_conflict",
                                       "mgl.sem.unknown_role",     "mgl.sem.unknown_scale",      "mgl.parse.missing_header",
-                                      "mgl.parse.duplicate_statement", "mgl.parse.bad_enum"};
+                                      "mgl.parse.duplicate_statement", "mgl.parse.bad_enum",
+                                      "mgl.arr.too_many_tracks"};
         std::sort(c.begin(), c.end());
         return c;
     }();
@@ -396,6 +423,7 @@ std::optional<Fix> computeFix(const Diagnostic& d, std::string_view text) {
     if (c == "mgl.sem.param_range") return fixParamRange(d, text);
     if (c == "mgl.sem.range") return fixRange(d, text);
     if (c == "mgl.arr.channel_conflict") return fixChannelConflict(d, text);
+    if (c == "mgl.arr.too_many_tracks") return fixTooManyTracks(text);
     return std::nullopt;
 }
 

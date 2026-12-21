@@ -183,6 +183,7 @@ Result<std::size_t> recordCriticFindings(ws::WorkspaceService& song, ws::IdGener
 }
 
 std::string NavigationTarget::text() const {
+    if (wholeSong) return (track.empty() ? std::string("all tracks") : track) + ", whole song";  // MG-2243
     std::string t = (track.empty() ? std::string("all tracks") : track) + ", bars " + std::to_string(fromBar) + "-" + std::to_string(toBar);
     if (!inSong) t += " (outside the song)";
     else if (!sections.empty()) {
@@ -225,6 +226,7 @@ NavigationTarget resolveTarget(const Composition& score, const std::string& trac
     t.inSong = t.fromBar <= length;
     if (!t.inSong) t.sections.clear();
     for (StableId n : notes) (present.count(n) ? t.notes : t.missingNotes).push_back(n);
+    t.wholeSong = length >= 1 && notes.empty() && t.fromBar == 1 && t.toBar >= length;  // MG-2243
     return t;
 }
 
@@ -245,8 +247,24 @@ std::vector<std::string> metricCaveats(std::string_view metric) {
 
 std::string AgentFinding::where() const { return target.text(); }
 
+std::string AgentFinding::supportText() const {
+    std::string conf;
+    if (confidence) {
+        char buf[32];
+        std::snprintf(buf, sizeof(buf), "%.3g", *confidence);
+        conf = std::string("confidence ") + buf;
+    }
+    std::string notes;
+    if (!noteIds.empty())
+        notes = std::to_string(target.notes.size()) + " of " + std::to_string(noteIds.size()) + " cited notes present";
+    if (conf.empty() && notes.empty()) return "support not recorded";
+    if (conf.empty()) return "confidence not recorded; " + notes;
+    return conf + "; " + (notes.empty() ? std::string("no notes cited") : notes);
+}
+
 std::string AgentFinding::text() const {
     std::string t = severity ? std::string(severityLevelName(level)) + " severity (" + num(*severity) + ")" : std::string("severity not recorded");
+    t += ", support: " + supportText();  // MG-2243
     t += " - " + role + " (" + std::string(findingSourceName(source)) + ", task " + taskKey + ") - " + where() + ": " + explanation;
     if (value && typical) {
         t += " [" + metric + " measured " + num(*value) + " against a typical " + num(*typical);

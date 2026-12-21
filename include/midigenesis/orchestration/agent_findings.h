@@ -57,7 +57,10 @@ struct NavigationTarget {
     std::vector<StableId> notes;        // cited notes present in the score
     std::vector<StableId> missingNotes; // cited notes no longer present
     bool inSong = true;                 // fromBar lies within the song
-    std::string text() const;           // e.g. "Bass, bars 6-6 (verse), notes 12"
+    // MG-2243: the song has at least one bar, no note is cited and the bars run from bar 1 to the song's last bar or
+    // beyond. Such a finding is about the whole song: it is shown as "whole song" and choosing it moves no view.
+    bool wholeSong = false;
+    std::string text() const;           // e.g. "Bass, bars 6-6 (verse), notes 12"; "Bass, whole song"
 };
 // Resolves bars (1-based first bar and count >= 1; smaller values are clamped to 1) and note ids against `score`.
 NavigationTarget resolveTarget(const Composition& score, const std::string& track, int bar, int bars, const std::vector<StableId>& notes);
@@ -85,7 +88,11 @@ struct AgentFinding {
     NavigationTarget target;
     ws::UtcTime at;
     std::string where() const;  // "Bass, bars 6-6 (verse)"
-    std::string text() const;   // one readable line with severity word, role, where, explanation, source
+    // MG-2243: what the finding rests on, as recorded and never recomputed: "confidence C; P of N cited notes present",
+    // "confidence C; no notes cited", "confidence not recorded; P of N cited notes present" or "support not recorded"
+    // (C with three significant digits, P = cited notes still in the song, N = cited notes).
+    std::string supportText() const;
+    std::string text() const;   // one readable line: severity, support, role, where, explanation, source
 };
 
 struct FindingsView {
