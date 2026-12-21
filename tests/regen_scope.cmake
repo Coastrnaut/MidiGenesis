@@ -77,3 +77,14 @@ add_test(NAME core.motif_import_oracle COMMAND ${CMAKE_COMMAND}
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/motif_import_oracle"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/core_standalone/motif_import/MotifImportOracle.cmake")
 set_tests_properties(core.motif_import_oracle PROPERTIES PASS_REGULAR_EXPRESSION "motif import oracle: OK" TIMEOUT 300)
+
+# MG-3473: locked notes (note, range, section and track locks) held over a 4/4 to 7/8 change stay unchanged when the bars on
+# both sides are edited; read back only by the independent reader, with a planted cut that must be found and named.
+mg_test_program(mg_core_tests lock_metre_core_check core_standalone/lock_metre_check.cpp)
+target_link_libraries(lock_metre_core_check PRIVATE mg_core)
+mg_apply_flags(lock_metre_core_check)
+add_test(NAME core.lock_metre_sustain COMMAND ${CMAKE_COMMAND}
+    "-DTOOL=$<TARGET_FILE:mg_core_tests>" "-DSMF=$<TARGET_FILE:mg_oracle_smf>"
+    "-DTABLE=${CMAKE_CURRENT_SOURCE_DIR}/core_standalone/lock_metre/protected.txt" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/lock_metre_oracle"
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/core_standalone/lock_metre/LockMetreOracle.cmake")
+set_tests_properties(core.lock_metre_sustain PROPERTIES TIMEOUT 300)

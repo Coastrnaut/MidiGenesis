@@ -1,0 +1,11 @@
+# MG-3473: hand-written protected notes of the fixture in lock_metre_check.cpp. Bars 1-4 are 4/4 (1920 ticks), bars 5-9 are
+# 7/8 (1680 ticks): the change is at 7680, bar 6 is 9360-11040, bar 7 ends at 12720.
+# note <track> <pitch> <start> <length> <velocity> <lock kind>; a line that appears twice stands for two equal notes.
+note Lead 64 3360 960 90 note
+note Lead 67 7200 960 90 note
+note Pad 60 6720 1920 70 range
+note Pad 64 7680 1680 71 range
+note Pad 55 9120 2640 72 range
+note Keys 72 7440 2160 80 section
+note Keys 72 7440 2160 80 section
+note Bass 36 6000 5280 100 track
