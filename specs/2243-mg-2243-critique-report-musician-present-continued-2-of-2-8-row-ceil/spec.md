@@ -21,7 +21,7 @@ Each ask is either built here or proved by a named test of a passed feature:
 |-----|----------------------------|-----------|
 | AC-1 severity and support | The role findings view (MG-472) shows severity only | Built: a support statement per finding |
 | AC-2 value against a soft reference | Met by MG-661: the genre review lists every human-referenced band of the song's style with the measured value against the band, the cited source and the label "soft reference, not quality" | Proved by named tests; no new output |
-| AC-3 duplicate names and channel overflow fixable | Duplicate names have a fix (MG-1185 fix list); channel overflow (`mgl.arr.too_many_tracks`) has none | Built: a fix for channel overflow |
+| AC-3 duplicate names and channel overflow fixable | Duplicate names have a fix (MG-750 fix list); channel overflow (`mgl.arr.too_many_tracks`) has none | Built: a fix for channel overflow |
 | AC-4 claim checked against the score | Met by MG-747: a false claim is marked `[contradicted: ...]`, an uncheckable remark is labelled `not_checkable` and is not marked | Proved by named tests; no new output |
 | AC-5 whole-song finding without a bar jump | Every finding jumps to its bars when chosen | Built: whole-song findings say so and keep the view |
 
@@ -88,7 +88,7 @@ AC-2 and AC-4 are met by passed features; this feature names their tests so the 
 **Acceptance Scenarios**:
 
 1. **Given** the genre review of a style with a human-referenced band, **When** it is built, **Then** each band target shows the value against the band, cites the source and carries "soft reference, not quality" (core.r6_style_bands, core.r6_genre_soft_ranges).
-2. **Given** a critique text with a false claim and an uncheckable remark, **When** it is checked against the song's facts, **Then** the false claim is marked contradicted and the remark is labelled not checkable and not marked (cli.r6_critique_check, core.r6_critique_matcher).
+2. **Given** a critique text with a false claim and an uncheckable remark, **When** it is checked against the song's facts, **Then** the false claim is marked contradicted and the remark is labelled not checkable and not marked (cli.r6_critique_check, core.r6_critique_match).
 
 ### Edge Cases
 
@@ -128,5 +128,5 @@ AC-2 and AC-4 are met by passed features; this feature names their tests so the 
 ## Assumptions
 
 - "Support" is the evidence the finding rests on as recorded (confidence and cited notes); it is not a quality reading and is never recomputed.
-- The existing fix list and the editor's Fix button (MG-1185, MG-1188) carry the new fix with no editor change.
+- The existing fix list and the editor's Fix button (MG-750 fixes, shown by the MGL editor) carry the new fix with no editor change.
 - "Channel overflow" is `mgl.arr.too_many_tracks`, the only diagnostic for running out of MIDI channels.
