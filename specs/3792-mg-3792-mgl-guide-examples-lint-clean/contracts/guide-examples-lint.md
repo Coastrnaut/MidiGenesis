@@ -2,9 +2,10 @@
 
 Command: `mg_core_tests mgl_guide_examples_lint_check <repo root>`
 
-- Reads `docs/mgl/README.md`, `docs/mgl/grammar.md`, `tests/resources/generated/reference/mgl/model-reference.md`,
-  `examples/morning_canon.mgl`; complete examples = fenced `mgl` blocks starting with `MGL 1` (and the example song).
-- For each example prints `<doc>#<n>: findings=0 skipped=0`; on a finding prints the formatted finding and fails.
-- Requires at least 10 examples.
-- Planted collision: prints `planted: lint.band.sustained_overlap <a>/<b>`.
-- Success line: `mgl_guide_examples_lint_check: OK examples=N`.
+- Reads `README.md`, `docs/**/*.md` without `docs/lab`, and `examples/morning_canon.mgl`; complete examples = fenced `mgl` or
+  `text` blocks starting with `MGL 1` (and the example song). Also examines the 8 examples of the lint-clean model reference.
+- For each example prints `<doc>#<n>: findings=0 skipped=0`; on a finding prints it and fails.
+- Requires at least 10 guide examples, at least 1 of them in docs/mgl/grammar.md.
+- Frozen reference: prints `frozen model reference: findings=10 known=10`; any difference from the list fails.
+- Planted collision: prints `planted: lint.band.sustained_overlap <track>/PLANTED_PAD in <doc>#<n>`.
+- Success line: `mgl_guide_examples_lint_check: OK guides=N reference=8`.

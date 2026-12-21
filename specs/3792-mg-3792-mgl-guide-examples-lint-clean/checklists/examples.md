@@ -20,7 +20,7 @@ Ownership: `[x]` means the reviewer judged the requirement-quality criterion sat
 
 ## Requirement Consistency
 
-- [x] CHK007 - Do FR-005 and SC-003 agree on how a model reference change is versioned and that composed prompt pins stay? [Consistency]
+- [x] CHK007 - Do FR-005 and SC-003 agree that the old reference and every prompt pin stay and that the corrected one is versioned? [Consistency]
 - [x] CHK008 - Is the definition of clean consistent with MG-619's rule list (no rule changed)? [Consistency, Spec §Assumptions]
 
 ## Acceptance Criteria Quality
@@ -40,6 +40,11 @@ Ownership: `[x]` means the reviewer judged the requirement-quality criterion sat
 - [x] CHK015 - Is a time bound for the whole check stated? [Non-Functional, Spec §SC-004]
 - [x] CHK016 - Is the relation to MG-1258's guide-example check (same extraction, different property) documented? [Dependency, Spec §Context]
 
+## Appended 2026-12-20 (lead decision on the examples)
+
+- [x] CHK017 - Is the frozen reference named with its exact warnings, and is a change in either direction a failure? [Completeness, Spec §FR-007]
+- [x] CHK018 - Is the MG-1723 expectation kept without editing that feature's spec? [Dependency, Spec §FR-008]
+
 ## Notes
 
-- Reviewed against spec.md and plan.md on 2026-12-20; every item met, no spec change needed.
+- Reviewed against spec.md and plan.md on 2026-12-20; every item met; reviewed again after the lead decision of the same day.

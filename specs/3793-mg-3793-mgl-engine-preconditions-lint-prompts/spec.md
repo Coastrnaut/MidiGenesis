@@ -49,9 +49,15 @@ Resolved autonomously (owner rule: routine reversible decisions use documented d
 - Q: What does the prompt block contain and when is it sent? → A: A versioned catalogue entry `plan.ranges` v1 rendered
   with: each pitched role's gate range (lowest and highest note names and MIDI numbers, from the same source the hard gate
   and the lint use), and each engine whose measured minimum section length is above 1 bar or whose minimum register span is
-  above 12 semitones, with those two numbers. It is appended to the system text of plan and repair requests of prompt
-  versions 2 and 3 only when the planner opts in (`ranges`), like the MG-1975 lessons block; version 1, the default
-  options and every pinned prompt hash are unchanged.
+  above 12 semitones, with those two numbers. It is part of plan prompt version 4 (next entry) and of no other version.
+- Q: How does a planner get the block, when existing prompt bytes must not change? → A (lead decision, 2026-12-20,
+  reversible): a new selectable plan prompt version. Version 4 is the kit prompt (version 2) with the lint-clean model
+  reference of MG-3792 and the `plan.ranges` v1 block. Versions 1, 2 and 3 stay byte-identical and version 2 stays the default.
+  Switching the default to version 4 is a later decision that needs a measurement of plan quality; this feature claims no
+  benefit.
+- Q: How is version 4 selected outside a test? → A: `midigenesis studio song create --plan-prompt N` (1 to 4) sets the prompt version of the
+  plan request to the provider. It is refused before anything is saved or sent when N is out of range, when no provider is
+  named (the offline planner reads no prompt) or when the flow already has a plan. The studio window keeps the default.
 - Q: How much time may the extra compile add? → A: One compile per lint (seed 1), the same work MG-1258's validation already
   does; a pilot-size plan (8 sections, 9 tracks) lints with the rule in under 10 seconds on the development machine, and the
   rule's tests stay within the 300-second test timeout.
@@ -84,22 +90,26 @@ register, or pick an engine that works there), so all of them are fixed in one r
 
 ### User Story 2 - Planners are told role ranges and engine minimums (Priority: P2)
 
-A planner opted into the ranges block receives, in its system text, the gate range of each role and the minimum section
-length and register span of engines that need more than one bar or more than an octave, so it can avoid those failures
-before writing the plan.
+A person who asks a model for a plan with prompt version 4 sends, in the system text, the gate range of each role and the
+minimum section length and register span of engines that need more than one bar or more than an octave, so the planner can
+avoid those failures before writing the plan.
 
-**Independent Test**: build plan and repair requests with and without the option; compare.
+**Independent Test**: run the song flow with a scripted provider and prompt version 4; compare the recorded request digest.
 
 **Acceptance Scenarios**:
 
-1. **Given** the option on and prompt version 2 or 3, **When** a plan request or a repair request is built, **Then** its
-   system text ends with the rendered `plan.ranges` v1 block, and the user turns are unchanged.
-2. **Given** the option off (the default) or prompt version 1, **When** requests are built, **Then** they are
-   byte-identical to before this feature.
+1. **Given** a brief and a provider, **When** `studio song create` runs with `--plan-prompt 4`, **Then** the request recorded
+   before the send is the version 4 request, whose system text holds the rendered `plan.ranges` v1 block with every pitched
+   role's range and every listed engine's minimums; a repair request of that flow keeps the same system text.
+2. **Given** no `--plan-prompt`, or prompt version 1, 2 or 3, **When** requests are built, **Then** they are byte-identical to
+   before this feature.
 3. **Given** the rendered block, **When** read, **Then** it lists every pitched role with its gate range and at least the
    engines named by the planted lint test with their minimums, each line matching the measured limits.
-4. **Given** the prompt catalogue, **When** its pins are checked, **Then** `plan.ranges` v1 is pinned and every other pin
-   is unchanged.
+4. **Given** the prompt catalogue and the composed prompts, **When** their pins are checked, **Then** `plan.ranges` v1 and
+   composed version 4 are pinned and every other pin is unchanged.
+5. **Given** a prompt version outside 1 to 4, no provider, or a flow that already has a plan, **When** `--plan-prompt` is given,
+   **Then** the command exits 2 (`studio.usage.plan_prompt`, or the parameter check for a value that is not a whole number)
+   and nothing is saved or sent.
 
 ### Edge Cases
 
@@ -127,13 +137,19 @@ before writing the plan.
   output MUST leave an `mgl.compile.engine_failed` validation line on the same track line to the rule's line (MG-1723 pairing).
 - **FR-007**: A prompt catalogue entry `plan.ranges` v1 MUST render the gate range of every pitched role and the measured
   minimum section bars and register span of each engine whose minimum bars exceed 1 or minimum span exceeds 12 semitones.
-- **FR-008**: With the planner option `ranges` on, plan and repair requests of prompt versions 2 and 3 MUST end their system
-  text with the rendered block; with it off (default) or for version 1 they MUST be byte-identical to before.
-- **FR-009**: The new catalogue entry MUST be pinned by hash; no other prompt pin changes.
+- **FR-008**: Plan and repair requests of plan prompt version 4 MUST carry in their system text the kit rules (version 2),
+  the lint-clean model reference (MG-3792) and the rendered block. Requests of versions 1, 2 and 3 and default requests MUST be
+  byte-identical to before.
+- **FR-009**: The new catalogue entry, the lint-clean reference and composed version 4 MUST be pinned by hash; no other prompt pin
+  changes. The composed pin masks the reference and the rendered block, as the pins of versions 1 to 3 mask the reference (MG-651):
+  the numbers of the block follow the engines and are checked against the measured limits instead (SC-004).
 - **FR-011**: The prompt block MUST carry only catalogue facts (role ranges, measured engine limits), no user data, and MUST
-  change no consent, budget, resend or provider rule: it only adds bytes to requests the planner was already going to send,
-  and only when the caller opted in. Requests built without the option (including every recorded or approved request, such
-  as factory plan approvals that bind exact bytes) are byte-identical, so no existing approval or pin is invalidated.
+  change no consent, budget, resend or provider rule: it only adds bytes to a request the planner was already going to send,
+  and only when the person chose version 4. Every recorded or approved request (such as factory plan approvals that bind exact
+  bytes) uses an earlier version and stays byte-identical, so no existing approval or pin is invalidated.
+- **FR-012**: `studio song create` MUST take `--plan-prompt N` with N from 1 to 4 and send the plan request of that version; it
+  MUST refuse, before saving or sending, a value outside that range, a run without a provider and a flow that already has a plan.
+  The result MUST name the version when the option was given; without the option the result and the request MUST stay unchanged.
 - **FR-010**: The lint rule and the block MUST be computed in the Qt-free core, deterministically, offline.
 
 ### Key Entities
@@ -150,7 +166,8 @@ before writing the plan.
   engine stage names 1.
 - **SC-002**: 0 changed bytes in the CLI `--lint --json` reports of the existing fix-it goldens and in the default lint
   reports of the MG-619 fixtures.
-- **SC-003**: 0 changed pinned prompt hashes other than the new `plan.ranges` v1 pin; default requests byte-identical.
+- **SC-003**: 0 changed pinned prompt hashes; 3 new pins (`plan.ranges` v1, the lint-clean reference, composed version 4); the
+  recorded digest of a default flow equals the version 2 request, and with `--plan-prompt 4` the version 4 request.
 - **SC-004**: Every engine line of the block equals the measured limits (100%).
 - **SC-005**: A pilot-size plan lints with the rule on in under 10 seconds.
 
@@ -158,6 +175,8 @@ before writing the plan.
 
 - The measured engine limits (MG-636) are the source of the minimums; harmony-dependent engines may still fail above them
   in other contexts, which is why the lint also compiles.
-- The prompt block is opt-in until a plan-quality A/B shows a benefit (as for the MG-628 v3 prompt and the MG-1975
-  lessons); switching the default is a later owner decision, not part of this feature.
+- Version 4 is opt-in until a plan-quality measurement shows a benefit (as for the MG-628 v3 prompt and the MG-1975
+  lessons); switching the default is a later decision, not part of this feature.
+- Version 4 is longer than version 2 (about 6,400 characters more), which a small local context may not hold; one more reason to
+  measure it before it becomes a default.
 - Non-goals: changing the compile, the fallback, the strict validation, any metric or the default prompt.

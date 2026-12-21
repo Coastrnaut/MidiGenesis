@@ -17,7 +17,7 @@
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/mgl/editor.h"
 #include "midigenesis/mgl/examples.h"
-#include "midigenesis/mgl/formatter.h"
+#include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/lint.h"
 #include "midigenesis/mgl/parser.h"
 
@@ -163,7 +163,7 @@ MG_TEST_MAIN_ARGS(mgl_guide_examples_lint_check, int argc, char** argv) {
     if (frozen.size() != clean.size()) ++failures;
     for (std::size_t i = 0; i < frozen.size() && i < clean.size(); ++i) {
         auto parsed = mgl::parseText(clean[i].text);
-        if (clean[i].id != frozen[i].id || clean[i].purpose != frozen[i].purpose || !parsed.document || mgl::formatText(*parsed.document) != clean[i].text ||
+        if (clean[i].id != frozen[i].id || clean[i].purpose != frozen[i].purpose || !parsed.document || mgl::formatText(*parsed.document).text != clean[i].text ||
             cleanReference.find(clean[i].text) == std::string::npos) {
             std::printf("lint-clean model reference#%s: id, purpose, canonical text or embedding differs\n", clean[i].id.c_str());
             ++failures;

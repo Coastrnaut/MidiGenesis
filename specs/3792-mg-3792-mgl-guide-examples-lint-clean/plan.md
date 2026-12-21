@@ -4,13 +4,13 @@
 
 ## Summary
 
-A new Qt-free check `core.mgl_guide_examples_lint` reads `docs/mgl/README.md`, `docs/mgl/grammar.md`, the generated model
-reference and `examples/morning_canon.mgl`, extracts every complete `mgl` block (starts with `MGL 1`, the same extraction as
-`core.mgl_validate_engine_preconditions`), and lints each with `mgl::lintPlan`: 0 findings and 0 skipped rules required,
-at least 10 examples. It also lints a planted copy of a clean example with an added overlapping sustained pad and expects
-`lint.band.sustained_overlap` naming both tracks. Examples that are not clean are corrected in their source; if a model
-reference example (`src/mgl/examples.cpp`) changes, `kModelReferenceSha256` is re-pinned with a note and the generated
-reference is regenerated (`midigenesis mgl examples --out`).
+A new Qt-free check `core.mgl_guide_examples_lint` reads README.md, every page under docs/ except docs/lab, and
+`examples/morning_canon.mgl`, extracts every complete plan block, and runs `mgl::checkPlan` and `mgl::lintPlan` with the options
+of `mgl validate --lint`: no error, no warning, no skipped rule, at least 10 examples. The same holds for the examples of the
+corrected model reference (`mgl::modelReferenceLintClean()`, pin `kModelReferenceLintCleanSha256`). The frozen reference
+(`mgl::modelReference()`) must have exactly the listed known warnings. A planted copy of a guide example with an added
+overlapping sustained pad must report `lint.band.sustained_overlap` naming both tracks. The guide examples and
+`examples/morning_canon.mgl` are corrected; the old song text moves to tests/fixtures/mgl/mg1723/ for the MG-1723 test.
 
 ## Technical Context
 
@@ -20,7 +20,7 @@ reference is regenerated (`midigenesis mgl examples --out`).
 
 **Storage**: none
 
-**Testing**: new `core.mgl_guide_examples_lint` (mg_core only, argument: repo root); regression: `core.mgl_validate_engine_preconditions`, `cli.mgl_examples_drift`, `core.mgl_standalone`, `core.songwriter_guide` when the reference changes
+**Testing**: new `core.mgl_guide_examples_lint` (mg_core only, argument: repo root); regression: `core.mgl_validate_engine_preconditions`, `cli.mgl_examples_drift`, `core.mgl_standalone`, `core.songwriter_guide`, `backlog.cap_0264.*` (MG-1723), `daw.smf_roundtrip_metrics_table`
 
 **Target Platform**: Windows x64
 
@@ -28,7 +28,7 @@ reference is regenerated (`midigenesis mgl examples --out`).
 
 **Performance Goals**: under 60 s for all examples (lint probes engines; the existing test timeout is 300 s)
 
-**Constraints**: Qt-free; no rule change; reference changes versioned; composed prompt pins unchanged
+**Constraints**: Qt-free; no rule change; the old reference and every prompt pin unchanged
 
 **Scale/Scope**: about 20 example plans
 
@@ -44,11 +44,12 @@ Post-design re-check: PASS.
 ## Project Structure
 
 ```text
-tests/mgl/guide_examples_lint_check.cpp   # new check
-tests/mgl/CMakeLists.txt                  # core.mgl_guide_examples_lint
-docs/mgl/README.md, docs/mgl/grammar.md   # corrected examples (only if not clean)
-src/mgl/examples.cpp, include/midigenesis/mgl/examples.h, tests/resources/generated/reference/mgl/model-reference.md
-                                          # only if a reference example is not clean (re-pin with note)
+tests/mgl/guide_examples_lint_check.cpp   # new check, with the frozen list
+tests/mgl/CMakeLists.txt                  # core.mgl_guide_examples_lint; MG-1723 tests read the fixture copy
+docs/mgl/grammar.md                       # 8 corrected examples
+examples/morning_canon.mgl                # corrected
+tests/fixtures/mgl/mg1723/morning_canon.mgl  # the old text
+src/mgl/examples.cpp, include/midigenesis/mgl/examples.h  # corrected reference with its own pin; old one unchanged
 ```
 
 ## Divergence notes

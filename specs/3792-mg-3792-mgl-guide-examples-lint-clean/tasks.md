@@ -8,7 +8,7 @@
 
 ## Phase 2: Foundational
 
-- [ ] T002 Write tests/mgl/guide_examples_lint_check.cpp: read the three documents and examples/morning_canon.mgl from the repo root argument, extract complete `mgl` blocks ("```mgl" fence, text starting with "MGL 1"), lint each with mgl::lintPlan, print `<doc>#<n>: findings=F skipped=S` and every formatted finding; an example that does not parse fails the check naming `<doc>#<n>`; require >= 10 examples
+- [ ] T002 Restore tests/mgl/guide_examples_lint_check.cpp (commit 76b36bb781): read README.md, docs/ without docs/lab and examples/morning_canon.mgl from the repo root argument, extract complete plan blocks, run the plan check and the lint on each, print `<doc>#<n>: findings=F skipped=S` and every finding; a parse failure fails the check; require >= 10 examples
 - [ ] T003 Register `core.mgl_guide_examples_lint` (mg_core only, argument PROJECT_SOURCE_DIR, TIMEOUT 300) in tests/mgl/CMakeLists.txt
 
 ## Phase 3: User Story 1 - Guide examples teach lint-clean plans (P1)
@@ -16,7 +16,7 @@
 **Independent test**: `core.mgl_guide_examples_lint` reports findings=0 skipped=0 for every example.
 
 - [ ] T004 [US1] Run the check, list every example with findings or skipped rules
-- [ ] T005 [US1] Correct each failing example in its source (docs/mgl/README.md, docs/mgl/grammar.md, or src/mgl/examples.cpp for the model reference) keeping its teaching point; if a reference example changed, re-pin kModelReferenceSha256 in include/midigenesis/mgl/examples.h with a pin-history note and regenerate tests/resources/generated/reference/mgl/model-reference.md with `midigenesis mgl examples --out`
+- [ ] T005 [US1] Correct each failing example in docs/mgl/grammar.md and examples/morning_canon.mgl keeping its teaching point; keep the old song text as tests/fixtures/mgl/mg1723/morning_canon.mgl and point the MG-1723 tests at it in tests/mgl/CMakeLists.txt (FR-004, FR-008)
 - [ ] T006 [US1] Assert in tests/mgl/guide_examples_lint_check.cpp that every example has 0 findings and 0 skipped rules (SC-001)
 
 ## Phase 4: User Story 2 - A planted collision is reported (P1)
@@ -25,8 +25,10 @@
 
 ## Phase 5: Polish
 
-- [ ] T008 If the reference changed, run `^(cli\.mgl_examples_drift|core\.mgl_standalone|core\.songwriter_guide|core\.mgl_validate_engine_preconditions|core\.mgl_parity.*)$`; always run `^core\.mgl_guide_examples_lint$`
-- [ ] T009 Record the example count, the corrected examples and whether the reference pin changed in the hand-back
+- [ ] T008 Run `^(cli\.mgl_examples_drift|core\.mgl_standalone|core\.songwriter_guide|core\.mgl_validate_engine_preconditions|core\.mgl_guide_examples_lint|backlog\.cap_0264.*|daw\.smf_roundtrip_metrics_table)$`
+- [ ] T009 Record the example count and the corrected examples in the hand-back
+- [ ] T010 [US1] Add the corrected model reference with its own pin in src/mgl/examples.cpp and include/midigenesis/mgl/examples.h, the old one byte-identical (FR-005)
+- [ ] T011 [US1] List the frozen reference's exact known warnings in tests/mgl/guide_examples_lint_check.cpp and compare both ways (FR-007)
 
 ## Dependencies
 

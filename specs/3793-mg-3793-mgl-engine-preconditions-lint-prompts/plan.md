@@ -14,8 +14,9 @@ engine-stage errors unchanged; the CLI text pairs `mgl.compile.engine_failed` wi
 
 AC-2: a catalogue entry `plan.ranges` v1 (template with `{{ROLE_RANGES}}` and `{{ENGINE_MINIMUMS}}`), a function
 `orch::planRangesText()` rendering it from `theory::defaultInstrumentFor(role)` (the lint's and the hard gate's default
-source) and `gen::measureCatalogLimits` (cached once per process), and `PlanPromptOptions::ranges` (default false) appending
-the block to plan and repair requests of versions 2 and 3, after the lessons block.
+source) and `gen::measureCatalogLimits` (cached once per process), and plan prompt version 4 (`kPlanPromptVersionRanges`):
+`composedPlanSystemPrompt(4)` = plan.system v2 + `mgl::modelReferenceLintClean()` (MG-3792) + the block. `studio song create
+--plan-prompt N` sets the planner's version. The earlier `PlanPromptOptions::ranges` switch, which only a test set, is gone.
 
 ## Technical Context
 
@@ -27,7 +28,7 @@ orchestration prompt kit and planner); mg_mcp; CLI
 **Storage**: none
 
 **Testing**: new `core.mgl_lint_engine_preconditions` (mg_mcp + mg_core: core option off/on, CLI-equivalent and MCP
-outputs), new `ai.prompt_kit_ranges` (mg_core), regression `core.prompt_kit` (pin row added), `core.mgl_lint`,
+outputs), new `ai.prompt_kit_ranges` (mg_core), new `core.studio_song_plan_prompt` (mg_studio_cli, scripted provider), regression `core.prompt_kit` (pin row added), `core.mgl_lint`,
 `core.mgl_validate_engine_preconditions`, `core.songwriter_guide`, `ai.prompt_kit_lessons`, fix-it goldens
 (`cli.r6_mgl_fixits*`), `unit.mcp_*` lint tests, cli/mcp suites touched
 
@@ -41,13 +42,13 @@ prompt block
 **Constraints**: Qt-free core; default lint unchanged (no compile); `lintRules()` unchanged; default prompts and every
 existing prompt pin unchanged
 
-**Scale/Scope**: one rule, one option, one prompt entry, one planner option, two tests
+**Scale/Scope**: one rule, one option, one prompt entry, one prompt version, one CLI option, three tests
 
 ## Constitution Check
 
 - I Native toolchain: PASS. II Local-first deterministic core: the compile is local and seeded; no provider: PASS.
 - III Engines unchanged; read through the registry: PASS. IV MIDI unchanged (the lint's compile result is discarded): PASS.
-- V Proportionate verification with planted plans: PASS. VI No quality claim; the prompt block is opt-in pending an A/B:
+- V Proportionate verification with planted plans: PASS. VI No quality claim; prompt version 4 is opt-in pending a measurement:
   PASS. VII Provenance: project data only: PASS. Studio 2.0: nothing applied or stored: PASS.
 
 Post-design re-check: PASS.
@@ -60,9 +61,12 @@ src/mgl/diagnostic_registry.cpp (+ census if required)     # register the new co
 src/cli/mgl_cli.cpp                                       # validate --lint sets engineCells
 src/mcp/tools/mgl_tools.cpp                               # mgl.lint sets engineCells, dedupes MG-1258 errors
 include/midigenesis/orchestration/prompt_kit.h, src/orchestration/prompt_kit.cpp   # plan.ranges v1, planRangesText()
-include/midigenesis/orchestration/llm_song_plan.h, src/orchestration/llm_song_plan.cpp  # PlanPromptOptions::ranges
+include/midigenesis/orchestration/llm_song_plan.h, src/orchestration/llm_song_plan.cpp  # version 4
+src/cli/studio/studio_song.cpp, docs/cli/README.md         # song create --plan-prompt N
 tests/mgl/lint_engine_preconditions_check.cpp, tests/mgl/prompt_kit_ranges_check.cpp, tests/mgl/CMakeLists.txt
 tests/core_standalone/prompt_kit_check.cpp                # pin row for plan.ranges v1
+tests/core_standalone/songwriter_guide_check.cpp          # composed version 4 pin
+tests/cli/studio/song/plan_prompt_check.cpp, tests/core/CMakeLists.txt  # core.studio_song_plan_prompt
 ```
 
 ## Divergence notes
