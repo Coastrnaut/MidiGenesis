@@ -665,6 +665,32 @@ void TestFsdSameCall::repairPreservesNotes() {
         for (const auto& hash : record.baseRevisions) QCOMPARE(QString::fromStdString(hash), QString::fromStdString(planHash));
     }
     QCOMPARE(checked, 1);
+
+    // an unreadable answer between two readable ones: the third answer is compared with the first (planted at the check)
+    int drafts = 0;
+    const std::string good = orch::roleResultDocument("planted", {}, orch::windowPatch(w_.reference, w_.withNotes)).dump();
+    o.maxRepairs = 2;
+    o.providerWindows = [this](const orch::StudyWindow& w) { return w.key == w_.withNotes.key; };
+    o.draftValidator = [&](const Composition& base, const orch::IngestScope& scope, const std::string&) {
+        orch::DraftCheck c = orch::checkWindowDraft(base, scope, ++drafts == 2 ? std::string("not JSON") : good);
+        if (drafts == 1) c.accepted = false;
+        return c;
+    };
+    ws::MemoryWorkspaceStore secondStore;
+    auto secondService = ws::WorkspaceService::create(secondStore, "study").take();
+    const auto second = orch::runFullSongWorkflow(secondService, o);
+    QVERIFY(second.ok());
+    QCOMPARE(drafts, 3);
+    for (const auto& record : second.value().windows) {
+        if (record.window.key != w_.withNotes.key) {
+            QVERIFY(record.repairs.empty());
+            continue;
+        }
+        QCOMPARE(record.repairs.size(), std::size_t(1));
+        QCOMPARE(record.repairs.front().fromCheck, std::size_t(0));
+        QCOMPARE(record.repairs.front().toCheck, std::size_t(2));
+        QCOMPARE(record.repairs.front().unchanged.size(), notes);
+    }
 }
 
 // MG-3819: the origin of each note of the accepted answer.
@@ -683,7 +709,11 @@ void TestFsdSameCall::recordToolSelections() {
     call(notes, "window_check_draft", R"({"draft":"{\"patch\":{\"add\":[{\"start\":3,\"duration\":10,\"pitch\":63,\"velocity\":90}]}}"})", "{}");
     call(notes, "score_notes", "{}", R"({"notes":[{"start":4,"duration":10,"pitch":64,"velocity":90}]})", false);
     call(notes, "score_notes", "{}", "not JSON");
-    QCOMPARE(notes.calls(), 6);
+    // ... but the notes the model gave to a failed call are its selection
+    call(notes, "melody_vary", R"({"notes":[{"start":5,"duration":10,"pitch":65,"velocity":90}]})", "failed", false);
+    QCOMPARE(notes.calls(), 7);
+    QVERIFY(notes.originsOf({note(5, 65)}, true).toolSelection == std::vector<std::size_t>{0});
+    QVERIFY(!notes.originsOf({}, false).allToolCallsSeen);
     const auto o = notes.originsOf({note(0, 60), note(1, 61), note(2, 62), note(3, 63), note(4, 64), note(1, 60)}, true);  // the last: a changed generator note
     QVERIFY(o.generator == (std::vector<std::size_t>{0, 1}));
     QVERIFY(o.toolSelection == (std::vector<std::size_t>{2}));
