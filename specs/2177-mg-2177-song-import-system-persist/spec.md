@@ -19,6 +19,21 @@ note-on without a note-off are reported by file track, but the inspector's `note
 problem to a song note by time across every part, and the person sees a song part with no link back to the file track that
 holds the fault. When two parts have a matching note the finding cannot place it at all.
 
+## Clarifications
+
+### Session 2026-12-20
+
+Autonomous run; each answer is a reversible lead default (CLAUDE.md, work autonomously).
+
+- Q: Does keeping the map need a new workspace database migration? → A: No. The source track is saved inside the song
+  document the workspace already stores; the workspace schema number is unchanged.
+- Q: When the song carries the map but no part of the warning's file track matches, does the finding fall back to the old
+  search across every part? → A: No. It names the source track and no part (FR-006); a fallback could name a wrong part.
+- Q: Does a changed source track count as a change between two versions of a song? → A: Yes, as part of the existing
+  "source" field difference (the version diff and chart refresh already compare a part's source route).
+- Q: For a song without the map (made or saved before the feature), how does `note.hanging` behave? → A: Exactly as
+  before (search across every part), plus the source track number from the warning when it has one.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A hanging-note finding names the file track it came from (Priority: P1)
@@ -85,7 +100,9 @@ song with no source tracks keeps its exact saved bytes.
   file track, and keep the existing `smf_track` field.
 - **FR-006**: When the restricted match finds no part or more than one, the finding MUST still name the source track and
   MUST NOT name a song part.
-- **FR-007**: Everything stays in the Qt-free core; existing `.mgproj` import and export keep working.
+- **FR-007**: A song without the map MUST be inspected as before (search across every part); a difference in a part's
+  source track MUST be reported as a "source" difference between two versions.
+- **FR-008**: Everything stays in the Qt-free core; existing `.mgproj` import and export keep working.
 
 ### Key Entities
 
