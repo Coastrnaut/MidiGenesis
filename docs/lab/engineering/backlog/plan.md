@@ -10607,3 +10607,11 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3791 — chord_snap and MCP compile_candidate/evaluate.gate (MG-2605 AC-6)
 
 **Dependency:** MG-2605. **Spec slug:** mg-3791-chord-snap-mcp-compile-candidate. **Scope:** chord_snap for motif/phrase engines; MCP compile_candidate with candidate-write grant and evaluate.gate. **Acceptance:** AC-1: chord_snap for motif/phrase engines (MG-621 scope); MCP compile_candidate with candidate-write grant and evaluate.gate; chord_snap parameter and MCP compile_candidate/evaluate.gate not covered by MG-636 [r8_covered R-IDEA-6293].
+
+#### MG-3792 — Every MGL guide example lints with 0 warnings (MG-2591 AC-1 part 2)
+
+**Dependency:** MG-2591. **Spec slug:** mg-3792-mgl-guide-examples-lint-clean. **Scope:** Every MGL example in the guides lints with 0 warnings under the plan lint. **Acceptance:** AC-1: Every guide example lints with 0 warnings (residual after MG-619); a planted example with a register collision is reported.
+
+#### MG-3793 — Engine compile preconditions in plan lint and planner prompts (MG-2591 AC-1 part 3, AC-3)
+
+**Dependency:** MG-2591. **Spec slug:** mg-3793-mgl-engine-preconditions-lint-prompts. **Scope:** Plan lint checks engine compile preconditions beyond register span; planner prompts state role ranges and engine minimums. **Acceptance:** AC-1: Engine compile preconditions beyond register span are linted before compile (residual after MG-619). | AC-2: Planners are told the role ranges and engine minimums in prompts; not specified or tested in MG-619 or MG-625. [r8_covered R-IDEA-44318].

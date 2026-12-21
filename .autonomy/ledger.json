@@ -154610,7 +154610,7 @@
       "slug": "mg-2591-extends-mg-619-mgl-plan-lint",
       "spec_path": "specs/2591-mg-2591-extends-mg-619-mgl-plan-lint",
       "scope": "Rule-8 addition to the passed MG-619 (a change to a passed feature gets a new id). Class rule-8. Source R8-318; source units: CX007-0129; P-E-0062; R-IDEA-7414:res1. Start: owner-start",
-      "acceptance": "AC-1: AC1 realised register collisions per section; AC2 every guide example lints with 0 warnings; AC3 engine compile preconditions beyond register span (residual after MG-619) | AC-2: new_r8_needed (uncovered part): feeding the lint report into the repair turn is a non-goal of MG-619 (spec.md:191); it is specified and tested in MG-625 (FR-005, tests/core_standalone/prompt_kit_plan_check.cpp:182-194), so a rebind to MG-625 may suffice. [r8_covered R-IDEA-43812] | AC-3: new_r8_needed (uncovered part): telling planners the role ranges and engine minimums (in prompts) is not specified or tested in MG-619 or MG-625. [r8_covered R-IDEA-44318] | AC-4: Lint purity check demonstrates function behavior; universal caller ordering is separate. [r8_covered NA-0058]",
+      "acceptance": "AC-1: Realised register collisions are reported per section (residual after MG-619). | AC-2: new_r8_needed (uncovered part): feeding the lint report into the repair turn is a non-goal of MG-619 (spec.md:191); it is specified and tested in MG-625 (FR-005, tests/core_standalone/prompt_kit_plan_check.cpp:182-194), so a rebind to MG-625 may suffice. [r8_covered R-IDEA-43812] | AC-4: Lint purity check demonstrates function behavior; universal caller ordering is separate. [r8_covered NA-0058] (guide-example lint moved to MG-3792; engine preconditions and AC-3 prompts to MG-3793: lead split 2026-12-20)",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -196536,9 +196536,65 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3792",
+      "name": "Every MGL guide example lints with 0 warnings (MG-2591 AC-1 part 2)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2591"
+      ],
+      "slug": "mg-3792-mgl-guide-examples-lint-clean",
+      "spec_path": "specs/3792-mg-3792-mgl-guide-examples-lint-clean",
+      "scope": "Every MGL example in the guides lints with 0 warnings under the plan lint",
+      "acceptance": "AC-1: Every guide example lints with 0 warnings (residual after MG-619); a planted example with a register collision is reported",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T00:19:05+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split under cycle-time rule 7 and owner decision 322 (2026-12-20): the slot agent estimated MG-2591 over 3 h. Moved from MG-2591 AC-1 (AC2 part)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3793",
+      "name": "Engine compile preconditions in plan lint and planner prompts (MG-2591 AC-1 part 3, AC-3)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2591"
+      ],
+      "slug": "mg-3793-mgl-engine-preconditions-lint-prompts",
+      "spec_path": "specs/3793-mg-3793-mgl-engine-preconditions-lint-prompts",
+      "scope": "Plan lint checks engine compile preconditions beyond register span; planner prompts state role ranges and engine minimums",
+      "acceptance": "AC-1: Engine compile preconditions beyond register span are linted before compile (residual after MG-619). | AC-2: Planners are told the role ranges and engine minimums in prompts; not specified or tested in MG-619 or MG-625. [r8_covered R-IDEA-44318]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T00:19:28+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead split under cycle-time rule 7 and owner decision 322 (2026-12-20): the slot agent estimated MG-2591 over 3 h. Moved from MG-2591 AC-1 (AC3 part) and AC-3."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-20T23:21:33+00:00",
+  "updated_utc": "2026-12-21T00:19:38+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -196766,7 +196822,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2505,
+    "count": 2507,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
