@@ -30,6 +30,7 @@ void expect(bool ok, const std::string& what) {
     ++failures;
 }
 
+constexpr Tick kTicksPerQuarter = 480;
 constexpr Tick kBar = 4 * kTicksPerQuarter;
 const std::string kEvery4 = "I | IV | V | I; CADENCE AUTHENTIC", kNone4 = "I | IV | V | I";
 const std::string kEvery8 = "I | IV | V | I | I | IV | V | I; CADENCE AUTHENTIC";
@@ -165,7 +166,7 @@ std::string respondsToPosition(const std::string& engine, std::uint64_t seed, co
 void response() {
     int moved = 0;
     for (std::uint64_t seed = 1; seed <= 5; ++seed)
-        for (const char* engine : {"phrase_sentence", "phrase_parallel_period"}) {
+        for (const char* engine : {"phrase_sentence", "phrase_contrasting_period"}) {
             const auto wrong = respondsToPosition(engine, seed);
             expect(wrong.empty(), std::string(engine) + " seed " + std::to_string(seed) + ": " + wrong);
             // Without the phrase end at bar 4 the closing note there is not forced any more.

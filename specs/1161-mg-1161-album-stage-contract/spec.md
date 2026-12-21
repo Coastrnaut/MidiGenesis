@@ -51,6 +51,24 @@ Autonomous run (lead brief): each answer is a documented reversible default; no 
   the key part is recorded as `undeclared`, neither a pass nor a violation. A planted key-relation fail case, to be
   added by RP-220's deviation note, is a pending task.
 
+### Session 2026-12-20
+
+Autonomous run (lead brief for this batch): reversible defaults, not owner approvals.
+
+- Q: How much of this feature is built under MG-1161? → A: The record contract itself: the record, its reading and
+  writing, its refusals, "one bible, per-song receipts" and the fixture round trip. The command, the 14 planted cases,
+  the hook fingerprints, the holdout path rule and the judged key relation are a proposed split (see Scope split),
+  because together they are over three hours of work. The parts below marked (split) are not claimed by MG-1161.
+- Q: What does "one bible, per-song receipts" mean in the record? → A: The record holds the album's bible once. Each
+  song has a receipt: its declared values, its realised facts, and the sha256 of the bible it was made under.
+- Q: Which bible errors are refused? → A: No bible: `album_stage.missing_bible`. Two bibles, written twice in the record
+  or a second one inside a receipt: `album_stage.duplicate_bible`. A receipt that names another bible:
+  `album_stage.other_bible`.
+- Q: What about a record with extra or reordered text? → A: Only the one canonical form is read; anything else is
+  refused with `album_stage.not_canonical`.
+- Q: How is a motif result recorded? → A: The names of the bible motifs found in the song by the existing album motif
+  search, in bible order.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are research (RP-220), who check each declared album constraint against what was realised, the OPP-26
@@ -59,7 +77,7 @@ realised tracks.
 
 ### User Story 1 - One compact record per album stage (Priority: P1)
 
-For an album revision, a command writes an album-stage record: the declared constraints from the album plan (track
+For an album revision, the product builds an album-stage record: the declared constraints from the album plan (track
 count and order, tempo per track, key per track, seam relations, shared motif assignments, instrument palette) and the
 realised facts from the tracks (track order, tempo, key signature, programs used, motif-finder result per assigned
 track), with a schema version.
@@ -70,15 +88,17 @@ track), with a schema version.
 
 **Acceptance Scenarios**:
 
-1. **Given** a fixture album revision, **When** the stage command runs, **Then** it writes a record with the schema
+1. **Given** a fixture album revision, **When** its record is built, **Then** it has the schema
    version, every declared constraint and every realised fact for every track.
 2. **Given** that record, **When** it is read and written again, **Then** the bytes are identical.
 3. **Given** a record with an unknown schema version, **When** it is read, **Then** it is refused naming the version.
 4. **Given** a planted truncated record (cut mid-way), **Then** it is refused as truncated and nothing is read from it.
+5. **Given** a record without a bible, with two bibles, or with a receipt that names another bible, **When** it is read,
+   **Then** each is refused with its own reason.
 
 ---
 
-### User Story 2 - RP-220's 14 planted cases as fixtures (Priority: P1)
+### User Story 2 (split) - RP-220's 14 planted cases as fixtures (Priority: P1)
 
 The 14 planted cases (a pass and a fail case for each of A1-A6 and H1) exist as versioned fixture albums with their
 expected labels, so each RP-220 measure can be checked before it is read on a real album.
@@ -102,7 +122,7 @@ expected label.
 
 ---
 
-### User Story 3 - Named released command for realised facts (Priority: P2)
+### User Story 3 (split) - Named released command for realised facts (Priority: P2)
 
 The handoff asks which released command shows the realised facts; the answer is the stage command itself, documented
 with its output fields so research can cite it.
@@ -124,28 +144,28 @@ with its output fields so research can cite it.
   already refused by `mg.album/1`.
 - Records of different binaries or schema versions: each record names the binary sha256 and schema version; they are
   never merged.
-- Holdout albums: the command refuses paths inside the sealed holdout folder.
+- Holdout albums (split): the command refuses paths inside the sealed holdout folder.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: A released command MUST write an album-stage record for an album revision with: schema version, binary
+- **FR-001**: The product MUST build an album-stage record for an album revision with: schema version, binary
   sha256, album revision id, declared constraints (track count and order, tempo per track, key per track, seam
   relations, shared motif assignments, palette) and realised facts per track (order, tempo, key signature, programs,
-  motif-finder result per assigned motif, hook fingerprints for H1).
+  the bible motifs found). Hook fingerprints for H1 are in the split.
 - **FR-002**: The record MUST have one canonical byte form; read-then-write MUST give identical bytes.
 - **FR-003**: Reading MUST refuse an unknown schema version and a truncated or malformed record, naming the reason.
 - **FR-004**: An undeclared constraint MUST be recorded as `not declared`.
-- **FR-005**: The 14 RP-220 planted cases MUST exist as versioned fixtures with expected labels and sha256 values; any
+- **FR-005** (split): The 14 RP-220 planted cases MUST exist as versioned fixtures with expected labels and sha256 values; any
   case that cannot be expressed MUST be listed with its reason.
-- **FR-006**: `album.stage_contract` MUST test: round trip on every fixture, unknown-version refusal, truncated-record
-  refusal and the expected fact for each planted case.
-- **FR-007**: The command's help MUST list every record field in plain words.
-- **FR-008**: The command MUST refuse inputs inside the sealed holdout folder.
-- **FR-009**: The record and help text MUST make no quality or listening claims.
+- **FR-006**: `album.stage_contract` MUST test: round trip on the fixture, unknown-version refusal, truncated-record
+  refusal and the bible refusals of FR-017. The expected fact for each planted case is in the split.
+- **FR-007** (split): The command's help MUST list every record field in plain words.
+- **FR-008** (split): The command MUST refuse inputs inside the sealed holdout folder.
+- **FR-009**: The record MUST make no quality or listening claims.
 
-- **FR-010**: The command MUST be a `stage` subcommand of the existing `studio album` command group, writing one
+- **FR-010** (split): The command MUST be a `stage` subcommand of the existing `studio album` command group, writing one
   `mg.album.stage/1` record for a given project and album revision.
 - **FR-011**: Reading MUST accept only `mg.album.stage/1` and refuse any other id with `album_stage.unknown_version`;
   a new layout MUST use a new id with a migration test.
@@ -154,11 +174,15 @@ with its output fields so research can cite it.
   partial content.
 - **FR-013**: A4 MUST judge each seam's tempo against the album tempo band (end tempo of one track, start tempo of the
   next) and the record MUST state that rule beside the A4 facts.
-- **FR-015**: A4's key part MUST be judged exactly against a key or key relation declared in `mg.album/1`; when none
-  is declared the key part MUST be recorded as `undeclared`, neither a pass nor a violation, and no claim is made.
-- **FR-016** (pending): a planted key-relation fail case (from RP-220's deviation note, not yet issued) MUST be added
+- **FR-015**: A4's key part MUST be recorded as `undeclared` when the album declares no key relation for the seam,
+  neither a pass nor a violation; a declared relation is recorded by its name. Judging it is in the split.
+- **FR-017**: The record MUST hold exactly one bible, and every song receipt MUST name that bible by its sha256; a
+  missing, doubled or other bible MUST be refused with `album_stage.missing_bible`, `album_stage.duplicate_bible` or
+  `album_stage.other_bible`.
+- **FR-018**: A record that is not in the canonical form MUST be refused with `album_stage.not_canonical`.
+- **FR-016** (split, pending): a planted key-relation fail case (from RP-220's deviation note, not yet issued) MUST be added
   to the fixtures and to `album.stage_contract` once the note names it; until then it is listed as a pending task.
-- **FR-014**: Fixtures MUST be text only (album file, one MGL file per track, `expected.json` per case) in one folder
+- **FR-014** (split): Fixtures MUST be text only (album file, one MGL file per track, `expected.json` per case) in one folder
   per case with a versioned sha256 index; a changed fixture MUST bump the index version.
 
 ### Key Entities
@@ -172,10 +196,11 @@ with its output fields so research can cite it.
 ### Measurable Outcomes
 
 - **SC-001**: 100% of fixture records round-trip byte for byte.
-- **SC-002**: 14 of 14 planted cases expressed (or each missing one listed with a reason) and each exposes the expected
+- **SC-002** (split): 14 of 14 planted cases expressed (or each missing one listed with a reason) and each exposes the expected
   fact.
-- **SC-003**: 100% of planted bad records (unknown version, truncated) are refused.
-- **SC-004**: Research can cite one released command for all realised facts (help lists 100% of fields).
+- **SC-003**: 100% of planted bad records (unknown version, truncated, changed, no bible, two bibles, other bible) are
+  refused.
+- **SC-004** (split): Research can cite one released command for all realised facts (help lists 100% of fields).
 
 ## Assumptions
 
@@ -183,3 +208,12 @@ with its output fields so research can cite it.
 - The motif finder is the released all-voices motif finder at its shipped threshold (RP-220 A5).
 - H1's hook comparison itself belongs to E32's guard; this record only carries the hook fingerprints it needs.
 - The record lives beside the album revision in the workspace and in the album export bundle.
+
+## Scope split (proposed to the lead; ids are allocated by the lead)
+
+1. "Album stage command": `studio album stage` writes one `mg.album.stage/1` record for a project and album revision.
+   Acceptance: help lists every field; a run on a fixture album round-trips; an input inside the sealed holdout folder
+   is refused (FR-007, FR-008, FR-010, US3). Test `backlog.mg_<id>.ac01_album_stage_command`.
+2. "Album stage planted cases": the 14 RP-220 cases as text fixtures with a versioned sha256 index, the hook
+   fingerprints and the judged key relation. Acceptance: each case exposes its expected fact; a changed fixture without a
+   new index version is refused (FR-005, FR-014, FR-016, US2). Test `backlog.mg_<id>.ac01_album_stage_planted_cases`.
