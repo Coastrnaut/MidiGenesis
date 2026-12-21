@@ -203704,9 +203704,37 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3838",
+      "name": "macOS durable flush: F_FULLFSYNC before fsync",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1282"
+      ],
+      "slug": "mg-3838-mg-macos-full-fsync",
+      "spec_path": "specs/3838-mg-3838-mg-macos-full-fsync",
+      "scope": "On macOS, flushFileDurably and flushNaming in src/platform/platform_posix.cpp ask the drive to empty its write cache with fcntl(F_FULLFSYNC) and fall back to fsync when that call is refused. Linux and Windows code paths and Windows outputs stay byte-identical. Only power loss is affected; crash and kill behaviour is unchanged",
+      "acceptance": "AC-1: on macOS a durable save calls fcntl(F_FULLFSYNC) on the file and on its folder, and falls back to fsync when F_FULLFSYNC fails; a planted build that calls only fsync is caught by the test. AC-2: Linux keeps fsync and Windows keeps its current flush, proven by the existing atomic-save fault tests passing unchanged on all three platforms. AC-3: the cut-off write test (write stopped by a file size limit) still leaves the original byte-identical and no partial file",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T20:52:29+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead decision under decision 322, 2026-12-21: finding from the Mac run of batch I (PM 15:52, macos.md c2e466c39f). Apple documents F_FULLFSYNC for flushing the drive cache; fsync alone does not. Mac-only change; needs a macOS build to prove AC-1."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-21T19:31:06+00:00",
+  "updated_utc": "2026-12-21T20:53:32+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -203934,7 +203962,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2551,
+    "count": 2552,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
