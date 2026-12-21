@@ -14,6 +14,18 @@ What existed before: one strategy per family (`ii_brass_call_response`, `ii_guit
 and no list that says which strategies belong to a family. A song or a lab brief that uses brass, guitar or winds
 therefore mostly borrows lead, chord and pad strategies such as `comp_block` and `contour_arch`.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run: each answer is a documented, reversible default of the feature agent, not an owner approval.
+
+- Q: Which "profile" is meant, a genre profile or a family's list? → A: The family's list. A genre keeps its engines; the family's own playing is asked for with `own`.
+- Q: What counts as a strategy of the family's own? → A: One that declares the family's role and no other role.
+- Q: How many strategies per family? → A: Three: the MG-247 one and two new ones of a clearly different kind (held or short, plucked or strummed, one player or two).
+- Q: What does a chord note outside the key do? → A: It is left out, as in MG-247; the parts take the chord's notes that are in the key.
+- Q: May the engine-family experiment option (`--engine-family contrast`) change? → A: Its first pick per role must not. Its second pick, used only when a track already names the MG-247 strategy, becomes the next own strategy instead of "no change"; this follows from that option's own rule.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Each family names its own strategies (Priority: P1)
