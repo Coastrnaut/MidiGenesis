@@ -384,6 +384,13 @@ if(MIDIGENESIS_BUILD_QT)
         mg_add_qtest(mg_studio_tests ${n} ${src})
         target_link_libraries(${n} PRIVATE mg_gui Qt6::Widgets Qt6::Network)
         target_compile_definitions(${n} PRIVATE MG_SAMPLE_EXTENSION="$<TARGET_FILE:sample_extension>")
+        if(n STREQUAL "test_glossary_tooltips")  # MG-1707: reads the user guide's Studio words section
+            target_compile_definitions(${n} PRIVATE MG_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
+        endif()
+        if(n STREQUAL "test_failure_class_card")  # MG-3780: the adherence card against the real adherence CLI
+            target_compile_definitions(${n} PRIVATE MG_CLI_EXE="$<TARGET_FILE:midigenesis>")
+            add_dependencies(${n} midigenesis)
+        endif()
         if(n STREQUAL "test_album_panel" AND TARGET midigenesis_ws)  # MG-1414: the panel export against the real CLI
             target_compile_definitions(${n} PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>" MG_ALBUM_SONGS="${MG_FIXTURE_DIR}/r6/main/songs")
             add_dependencies(${n} midigenesis_ws)
@@ -537,6 +544,29 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-1684 (CAP-0243 AC-2, AC-4 merged): the composer view's next action matches the song state at 1280x720, no clipping.
     add_test(NAME backlog.cap_0243.ac02_composer_next_action_matches_state COMMAND mg_studio_tests test_composer_next_action nextActionMatchesState)
     set_tests_properties(backlog.cap_0243.ac02_composer_next_action_matches_state PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1696 (CAP-0247 AC-1): a section written by a fallback engine is announced per section (asked for, played).
+    add_test(NAME backlog.cap_0247.ac01_fallback_engine_announced_per_section COMMAND mg_studio_tests test_fallback_announced announcedPerSection noFallbackNoLine)
+    set_tests_properties(backlog.cap_0247.ac01_fallback_engine_announced_per_section PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1707 (CAP-0253 AC-1): the guide lists the studio words with the glossary wording; main label tooltips begin with it.
+    add_test(NAME backlog.cap_0253.ac01_tooltips_match_glossary COMMAND mg_studio_tests test_glossary_tooltips tooltipsMatchGlossary)
+    set_tests_properties(backlog.cap_0253.ac01_tooltips_match_glossary PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3780 (CAP-0247 AC-2/AC-4): one closed-list failure class with advice per failed generation; the adherence card
+    # equals the adherence CLI's output for the same song (the real CLI, run on the saved song).
+    add_test(NAME backlog.cap_0247.ac02_failure_class_and_advice COMMAND mg_studio_tests test_failure_class_card failureClassAndAdvice)
+    set_tests_properties(backlog.cap_0247.ac02_failure_class_and_advice PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    add_test(NAME backlog.cap_0247.ac04_adherence_card_equals_cli COMMAND mg_studio_tests test_failure_class_card adherenceCardEqualsCli)
+    set_tests_properties(backlog.cap_0247.ac04_adherence_card_equals_cli PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3782 (CAP-0247 AC-6/AC-7): a chords-only song is not an empty song; the Inspector shows declared vs estimated key.
+    add_test(NAME backlog.cap_0247.ac06_chord_only_song_not_empty COMMAND mg_studio_tests test_song_content_key chordOnlySongNotEmpty)
+    set_tests_properties(backlog.cap_0247.ac06_chord_only_song_not_empty PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    add_test(NAME backlog.cap_0247.ac07_declared_vs_estimated_key COMMAND mg_studio_tests test_song_content_key declaredVsEstimatedKey)
+    set_tests_properties(backlog.cap_0247.ac07_declared_vs_estimated_key PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-3775 (MG-1412 AC-1/AC-4): a reopened song shows its approved plan with section states; the window's per-field plan
     # value choice equals the CLI's accept-plan-value rule (offscreen, scripted mock provider).

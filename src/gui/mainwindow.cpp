@@ -4,6 +4,8 @@
 #include <QDebug>
 #include <utility>
 
+#include "midigenesis/shell/fallback_notice.h"
+#include "midigenesis/shell/generation_failure.h"
 #include "midigenesis/shell/recovery.h"
 #include "recovery_prompt.h"
 #include "level_presenter.h"
@@ -20,6 +22,7 @@
 #include "shortcut_help.h"
 #include "context_ai_actions.h"
 #include "ai_activity_view.h"
+#include "notification_area.h"  // MG-1696
 
 #include "midigenesis/export/export_planned.h"
 #include "midigenesis/export/fluidsynth.h"
@@ -1443,30 +1446,54 @@ Status MainWindow::openProject(const QString& path) {
 
 QString MainWindow::statusText() const { return statusBar()->currentMessage(); }
 
-int MainWindow::startComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn) {
+int MainWindow::startComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn, FallbackLines fallbacks) {
     auto result = std::make_shared<Composition>();
-    int id = jobs_->start(name, [fn = std::move(fn), result](JobContext ctx) -> QString {
+    auto failCode = std::make_shared<std::string>();  // MG-3780: the failed job's stable code (written before the job ends)
+    int id = jobs_->start(name, [fn = std::move(fn), result, failCode](JobContext ctx) -> QString {
         ctx.progress->store(5);
         auto c = fn(ctx);
         if (ctx.cancel->load()) return "cancelled";
-        if (!c) return QString::fromStdString(c.error().message);
+        if (!c) {
+            *failCode = c.error().code;
+            return QString::fromStdString(c.error().message);
+        }
         *result = c.value();
         ctx.progress->store(100);
         return QString();
     });
-    connect(jobs_, &JobManager::jobFinished, this, [this, id, result](int jid, const QString& state) {
+    connect(jobs_, &JobManager::jobFinished, this, [this, id, result, failCode, fallbacks](int jid, const QString& state) {
         if (jid != id) return;
         if (state == "done") doc_->loadSong(*result, tr("Compose"));  // only a completed job touches the document
         QString msg = tr("Compose %1").arg(state);
+        // MG-3780 (MG-1696 AC-2): a failed generation shows one class from the closed list and its advice (never a resend).
+        lastGenerationFailure_.clear();
+        if (state != QLatin1String("done") && state != QLatin1String("cancelled")) {
+            const auto f = mg::shell::classifyGenerationFailure(*failCode);
+            lastGenerationFailure_ = QString::fromStdString(f.id);
+            const std::string text = mg::shell::generationFailureText(f);
+            msg = tr("Compose failed - %1").arg(QString::fromStdString(text));
+            if (auto* hub = findChild<NotificationHub*>()) hub->center().post(mg::shell::statusNotice(text));
+            statusBar()->showMessage(msg);
+            return;
+        }
         auto prov = result->metadata.find("planProvenance");
         if (state == "done" && prov != result->metadata.end()) msg += tr(" (plan: %1)").arg(QString::fromStdString(prov->second));
+        // MG-1696 AC-1: a section written by a fallback engine is announced per section, never played silently.
+        fallbackNotices_.clear();
+        if (state == "done" && fallbacks)
+            for (const auto& line : *fallbacks) fallbackNotices_ << QString::fromStdString(line);
+        if (!fallbackNotices_.isEmpty()) {
+            if (auto* hub = findChild<NotificationHub*>())
+                for (const QString& line : fallbackNotices_) hub->center().post(mg::shell::statusNotice(line.toStdString()));
+            msg += tr(" - %n section(s) fell back to another engine (see notices)", nullptr, static_cast<int>(fallbackNotices_.size()));
+        }
         statusBar()->showMessage(msg);
     });
     return id;
 }
 
-int MainWindow::startProviderComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn) {
-    const int id = startComposeJob(name, std::move(fn));
+int MainWindow::startProviderComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn, FallbackLines fallbacks) {
+    const int id = startComposeJob(name, std::move(fn), std::move(fallbacks));
     providerJobs_.insert(id);
     connect(jobs_, &JobManager::jobFinished, this, [this, id](int jid, const QString&) {
         if (jid != id) return;
@@ -1533,13 +1560,16 @@ int MainWindow::providerJobsActive() const {
 }
 
 int MainWindow::composeAsync(const gen::ComposeRequest& req) {
-    return startComposeJob(tr("Compose %1").arg(QString::fromStdString(req.preset)), [req](JobContext) -> Result<Composition> {
-        auto c = gen::composeSong(req);
+    auto lines = std::make_shared<std::vector<std::string>>();
+    return startComposeJob(tr("Compose %1").arg(QString::fromStdString(req.preset)), [req, lines](JobContext) -> Result<Composition> {
+        gen::ComposeReport report;
+        auto c = gen::composeSong(req, &report);
         if (!c) return c;
+        *lines = shell::fallbackNoticeLines(report);  // MG-1696
         Composition out = c.value();
         out.metadata["request"] = exporter::requestToJson(req).dump();  // like `midigenesis generate --project`
         return out;
-    });
+    }, lines);
 }
 
 void MainWindow::configureWizard(CompositionWizard& w) const {
@@ -1589,7 +1619,8 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
     };
     qt::ProviderChainOptions pricing;
     applyStudioPricing(pricing);
-    return startProviderComposeJob(tr("Plan with Claude and compose"), [c = *cfg, p, t, seed, pricing, pool = models_->accountPool(), sink,
+    auto lines = std::make_shared<std::vector<std::string>>();
+    return startProviderComposeJob(tr("Plan with Claude and compose"), [c = *cfg, p, t, seed, pricing, pool = models_->accountPool(), sink, lines,
                                                                  factory = providerFactory_](JobContext ctx) -> Result<Composition> {
         qt::ClaudeConfig jc = c;
         jc.cancelRequested = [flag = ctx.cancel] { return flag->load(); };  // MG-175: cancelling the job stops the request
@@ -1613,15 +1644,17 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
         auto req = ai::requestFromPlan(plan.value(), seed);
         if (!t.empty()) req.title = t;
         if (req.title.empty()) req.title = "Untitled";
-        auto comp = gen::composeSong(req);
+        gen::ComposeReport report;
+        auto comp = gen::composeSong(req, &report);
         if (!comp) return comp;
+        *lines = shell::fallbackNoticeLines(report);  // MG-1696
         Composition out = comp.value();
         out.metadata["request"] = exporter::requestToJson(req).dump();
         // Provider output is nondeterministic and labelled as such; a fallback is labelled algorithmic.
         out.metadata["planProvenance"] = rep.usedProvider ? plan.value().provenance : std::string("algorithmic");
         out.metadata["planNote"] = rep.note;
         return out;
-    });
+    }, lines);
 }
 
 bool MainWindow::ensureConsent(const qt::ConsentRequest& request) {
@@ -1662,7 +1695,8 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
     const std::string p = prompt.toStdString(), t = title.toStdString();
     qt::ProviderChainOptions pricing;
     applyStudioPricing(pricing);
-    return startProviderComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed, pricing, factory = providerFactory_](JobContext ctx) -> Result<Composition> {
+    auto lines = std::make_shared<std::vector<std::string>>();
+    return startProviderComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed, pricing, lines, factory = providerFactory_](JobContext ctx) -> Result<Composition> {
         qt::ProviderChainOptions o;  // MG-482: shared pipeline (MG-486: consent per the explicit loopback policy)
         o.entry = qt::ProviderEntryPoint::StudioComposeLocal;
         o.local = c;
@@ -1678,15 +1712,17 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
         auto req = ai::requestFromPlan(plan.value(), seed);
         if (!t.empty()) req.title = t;
         if (req.title.empty()) req.title = "Untitled";
-        auto comp = gen::composeSong(req);
+        gen::ComposeReport report;
+        auto comp = gen::composeSong(req, &report);
         if (!comp) return comp;
+        *lines = shell::fallbackNoticeLines(report);  // MG-1696
         Composition out = comp.value();
         out.metadata["request"] = exporter::requestToJson(req).dump();
         // Provenance label: an LLM plan is never presented as algorithmic output and vice versa.
         out.metadata["planProvenance"] = rep.usedProvider ? (plan.value().provenance.empty() ? "llm:" + provider.name() : plan.value().provenance) : std::string("algorithmic");
         out.metadata["planNote"] = rep.note;
         return out;
-    });
+    }, lines);
 }
 
 Status MainWindow::makeVariations(std::uint64_t seed) {

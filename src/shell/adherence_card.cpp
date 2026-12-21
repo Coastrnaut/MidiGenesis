@@ -1,0 +1,55 @@
+// MG-3780: adherence card from the CLI's adherence JSON (see the header).
+#include "midigenesis/shell/adherence_card.h"
+
+#include "midigenesis/analysis/brief_adherence.h"
+#include "midigenesis/core/json.h"
+
+namespace mg::shell {
+
+namespace {
+std::string text(const Json& v) {
+    if (v.isString()) return v.asString();
+    if (v.isNull()) return "none";
+    return v.dump();
+}
+}  // namespace
+
+AdherenceCard adherenceCard(const std::string& description, const Composition& song) {
+    AdherenceCard card;
+    Json j = Json::object();
+    j["prompt"] = Json(description);
+    auto brief = analysis::adherenceBriefFromJson(j);
+    if (!brief) {
+        card.note = "The description cannot be checked: " + brief.error().message + ".";
+        return card;
+    }
+    auto doc = analysis::briefAdherenceJson(brief.value(), song);  // the call `adherence --prompt` prints
+    if (!doc) {
+        card.note = "The description states nothing the check can measure.";
+        return card;
+    }
+    card.ok = true;
+    for (const char* section : {"prompt", "structure"}) {
+        if (!doc.value().contains(section)) continue;
+        for (const Json& it : doc.value()[section]["items"].asArray()) {
+            ++card.checked;
+            if (it["satisfied"].asBool()) continue;
+            card.unmet.push_back({section, it["constraint"].asString(), text(it["requested"]), text(it["actual"]), it["hard"].asBool()});
+        }
+    }
+    return card;
+}
+
+std::vector<std::string> adherenceCardLines(const AdherenceCard& card) {
+    if (!card.ok) return {card.note};
+    std::vector<std::string> out;
+    if (card.unmet.empty()) {
+        out.push_back("Every checked item is met (" + std::to_string(card.checked) + " items).");
+        return out;
+    }
+    out.push_back("Not met in this song (" + std::to_string(card.unmet.size()) + " of " + std::to_string(card.checked) + " checked items)");
+    for (const auto& u : card.unmet) out.push_back(u.constraint + ": asked " + u.requested + ", got " + u.actual + (u.hard ? " (hard)" : ""));
+    return out;
+}
+
+}  // namespace mg::shell

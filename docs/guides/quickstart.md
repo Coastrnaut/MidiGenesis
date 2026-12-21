@@ -266,6 +266,19 @@ Plans in MGL are covered in the [MGL reference](../mgl/README.md), with a short 
 - [Professional guide](professional.md): the piano roll in depth, arrangement, versions, alternatives and shortcuts.
 - [Privacy and security guide](privacy-security.md) and [troubleshooting](troubleshooting.md).
 
+## Studio words
+
+The words on the studio's main labels. Hover a label to see the same sentence.
+
+- **Create**: The page where you describe a song in your own words and make it, with or without AI.
+- **Edit**: The page where you change the notes and chords of the song.
+- **Arrange**: The page where you shape the song's sections and tracks.
+- **Review**: The page where you listen to the song, compare versions and check it before export.
+- **Studio**: The view that shows the Create, Edit, Arrange and Review pages of the open song.
+- **Panels**: The view that lists every panel of the studio by task, with what it is for.
+- **Simple**: The level that shows only the panels needed to make a song.
+- **Professional**: The level that also shows the detailed panels for editing, analysis and history.
+
 ## Reference: Quickstart: your first song with AI
 
 MG-604 (rewrites the MG-573 quickstart). This guide follows the AI-first path: the studio offers to compose with an AI
