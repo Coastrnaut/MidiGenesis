@@ -16,6 +16,20 @@ When a song written by an older MidiGenesis is opened, the program first keeps a
 only then upgrades the file (MG-352). Nothing in the program can use that copy: "Restore Backup as New Workspace" refuses
 its folder because it is not an ordinary backup, and nothing tells the musician that the copy exists.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run; reversible lead defaults.
+
+- Q: Does a restore replace the open song or make a new song folder? → A: A new folder, like every other restore; the open
+  song may hold later work.
+- Q: Is there a new menu action or window? → A: No. The existing restore action first lists the song's safety copies.
+- Q: Which copies are listed? → A: Those in the open song's own folder. A damaged one is listed as damaged and refused.
+- Q: How is "the same notes" checked? → A: The newest version's stored score bytes and every version id, compared by a
+  reader that does not use the restore code.
+- Q: What does "file version" mean to the musician? → A: The number of the song file format; shown as "file version 10".
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Get the song back as it was before the upgrade (Priority: P1)
@@ -60,7 +74,7 @@ restores it.
 - The copy is damaged (changed bytes, missing part, extra file): it is refused, nothing is created, the reason is said.
 - The copy was written by a file version newer than this program knows: refused with that reason.
 - The target folder exists, or lies inside the copy's own folder: refused; nothing is overwritten and the copy stays valid.
-- Several upgrades: every copy is listed, newest first.
+- Several upgrades: every copy is listed, newest first; a damaged one is marked as damaged.
 - The restore stops in the middle (disk full, failed check): no half-made song folder is left.
 - An ordinary backup is chosen: it is restored exactly as before.
 - The copies folder of the song cannot be read: the choice of a backup folder still works.
