@@ -968,7 +968,7 @@ int runMglCommand(int argc, char** argv) {
         return cmdScaffold(t);
     }
     const std::set<std::string> valued = {"out", "brief", "seed", "project", "base", "source-map", "out-plan", "out-project", "iterations", "seeds", "engine-mode", "drum-feel", "one-note-riff"};
-    const std::set<std::string> boolean = {"json", "check", "dry-run", "lint", "value-ranges", "follow-chords", "song-theme"};
+    const std::set<std::string> boolean = {"json", "check", "dry-run", "lint", "value-ranges", "follow-chords", "song-theme", "guard-pad-bass"};
     Args a = parseArgs(argc, argv, 3, valued, boolean);
     if (!a.error.empty()) return usage(a.error);
     if (sub == "validate") return cmdValidate(a);

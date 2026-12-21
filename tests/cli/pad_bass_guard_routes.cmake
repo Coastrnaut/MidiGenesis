@@ -46,7 +46,7 @@ endmacro()
 
 # 1. mgl compile, and a later compile over the project that stored the guard.
 set(_plan "${WORK}/stuck.mgl")
-file(WRITE "${_plan}" "MGL 1\nCOMPOSITION \"Guard\"\nTEMPO 120\nMETER 4/4\nKEY D minor\nSECTION A 8 BARS\nSECTION B 8 BARS\nHARMONY H [Dm]\nTRACK Bass { ENGINE ${ENGINE}; ROLE bass; FOLLOW HARMONY H }\n")
+file(WRITE "${_plan}" "MGL 1\nCOMPOSITION \"Guard\"\nTEMPO 120\nMETER 4/4\nKEY D_MINOR\nSECTION A 8 BARS\nSECTION B 8 BARS\nHARMONY { Dm }\nTRACK Bass { ENGINE ${ENGINE}; ROLE bass; FOLLOW HARMONY }\n")
 run(mgl_plain mgl compile "${_plan}" --seed 5 --out "${WORK}/mgl_plain.mid" --project "${WORK}/mgl_plain.mgproj")
 expect_plain("1 mgl compile")
 run(mgl_on mgl compile "${_plan}" --seed 5 --guard-pad-bass --out "${WORK}/mgl_on.mid" --project "${WORK}/mgl_on.mgproj")

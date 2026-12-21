@@ -43,7 +43,7 @@ gen::ComposeRequest request() {
     gen::ComposeRequest q;
     q.preset = "progressive_trance";
     q.sections = {{"verse", "verse", 8, 0.8}, {"chorus", "chorus", 8, 0.8}};
-    q.strategyOverride[TrackRole::Bass] = "STUCK";
+    q.strategyOverride[TrackRole::Bass] = "clave_son";
     q.seed = 3;
     return q;
 }

@@ -528,14 +528,14 @@ void TestMcpGenerators::applyCreatesCandidate() {
 // MG-1544 amendment 004: generator.apply with guard_pad_bass repairs the stuck line, names the repair and stores the
 // setting with the candidate; without it the candidate holds the line as the engine wrote it.
 void TestMcpGenerators::applyGuardsPadBass() {
-    static const char* kOneChord = "MGL 1\nTEMPO 120\nMETER 4/4\nKEY D minor\nSECTION A 8 BARS\nHARMONY H [Dm]\n"
-                                   "TRACK BASS { ENGINE bass_root_fifth; ROLE bass; FOLLOW HARMONY H }\n";
+    static const char* kOneChord = "MGL 1\nTEMPO 120\nMETER 4/4\nKEY D_MINOR\nSECTION A 8 BARS\nHARMONY { Dm }\n"
+                                   "TRACK BASS { ENGINE bass_root_fifth; ROLE bass; FOLLOW HARMONY }\n";
     mgtest::McpWorkspaceFixture f({{"a.mgl", kOneChord}});
     const auto o = f.open("a.mgl");
     auto* s = f.ws()->session(o.session);
     const auto apply = [&](const char* key, const Json& value) {
         Json a = args({{"session_id", Json(o.session)}, {"project_id", Json(o.project)}, {"base_revision", Json(o.revision)},
-                       {"track", Json("BASS")}, {"strategy", Json("STUCK")}, {"seed", Json(5)}, {"from_bar", Json(1)}, {"to_bar", Json(8)}});
+                       {"track", Json("BASS")}, {"strategy", Json("clave_son")}, {"seed", Json(5)}, {"from_bar", Json(1)}, {"to_bar", Json(8)}});
         if (key) a[key] = value;
         return f.call("generator.apply", a);
     };

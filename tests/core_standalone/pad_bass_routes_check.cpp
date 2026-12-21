@@ -41,12 +41,12 @@ using namespace mg;
 
 namespace {
 
-const std::string kStuckBass = "STUCK";
+const std::string kStuckBass = "clave_son";
 
 // Two sections of 8 bars over one chord. The bass engine is the stuck one.
 std::string plan(const std::string& engine, const std::string& extra = std::string()) {
-    return "MGL 1\nCOMPOSITION \"Guard\"\nTEMPO 120\nMETER 4/4\nKEY D minor\nSECTION A 8 BARS\nSECTION B 8 BARS\nHARMONY H [Dm]\n" + extra +
-           "TRACK Bass { ENGINE " + engine + "; ROLE bass; FOLLOW HARMONY H }\n";
+    return "MGL 1\nCOMPOSITION \"Guard\"\nTEMPO 120\nMETER 4/4\nKEY D_MINOR\nSECTION A 8 BARS\nSECTION B 8 BARS\nHARMONY { Dm }\n" + extra +
+           "TRACK Bass { ENGINE " + engine + "; ROLE bass; FOLLOW HARMONY }\n";
 }
 
 const Track* bassOf(const Composition& c) {
@@ -75,7 +75,7 @@ int scan() {
     if (!doc.document) return 1;
     for (TrackRole role : {TrackRole::Bass, TrackRole::Pad})
         for (const auto& info : reg.list()) {
-            if (info.sustained || std::find(info.roles.begin(), info.roles.end(), role) == info.roles.end()) continue;
+            if (info.sustained) continue;
             gen::StrategyInput in = gen::catalogFixtureInput(info);
             in.ctx.chords.resize(1);
             in.ctx.chords[0].duration = in.ctx.barTick(8);
@@ -91,7 +91,7 @@ int scan() {
         }
     // Bass engines that stay stuck in a whole composed song (for the window test).
     for (const auto& info : reg.list()) {
-        if (std::find(info.roles.begin(), info.roles.end(), TrackRole::Bass) == info.roles.end() || info.sustained) continue;
+        if (info.sustained) continue;
         gen::ComposeRequest q;
         q.preset = "progressive_trance";
         q.sections = {{"verse", "verse", 8, 0.8}, {"chorus", "chorus", 8, 0.8}};

@@ -388,7 +388,7 @@ int plantedBuild() {
 
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(reproduce_identities_check, int argc, char** argv) {
     const std::string name = argc > 1 ? argv[1] : "";
     int failed = 2;
     if (name == "ac02") failed = threeAnswers();

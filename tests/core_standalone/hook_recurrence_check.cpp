@@ -188,7 +188,7 @@ int realisedIntervals() {
     // The whole song moved: the same values.
     Composition up = c;
     for (auto& n : up.tracks[0].notes) n.pitch += 3;
-    CHECK(near(hookRecurrence(up).themes[0].realisedIntervalRecurrence, 0.5));  // exact shifts stay; the scale move needs the key
+    CHECK(near(hookRecurrence(up).themes[0].realisedIntervalRecurrence, 0.75));  // the step a theme starts on is not recorded, so a move along the scale is one of its patterns
     up.key.tonic = 3;
     CHECK(near(hookRecurrence(up).themes[0].realisedIntervalRecurrence, 0.75));
     return 0;

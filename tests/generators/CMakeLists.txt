@@ -327,7 +327,7 @@ target_link_libraries(pad_bass_routes_check PRIVATE mg_core)
 mg_apply_flags(pad_bass_routes_check)
 add_test(NAME backlog.cap_0182.ac02_pad_bass_guard_on_every_route COMMAND mg_core_tests pad_bass_routes_check)
 set_tests_properties(backlog.cap_0182.ac02_pad_bass_guard_on_every_route PROPERTIES PASS_REGULAR_EXPRESSION "pad_bass_routes_check: OK" TIMEOUT 300)
-add_test(NAME cli.pad_bass_guard_routes COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis> -DENGINE=STUCK
+add_test(NAME cli.pad_bass_guard_routes COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis> -DENGINE=clave_son
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/pad_bass_guard_routes" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/pad_bass_guard_routes.cmake")
 set_tests_properties(cli.pad_bass_guard_routes PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "pad_bass_guard_routes: OK")
 # MG-1550 / MG-1493: drum rules 2 (no closed hat under an open hat; thinner pattern at low energy), opt-in. Written, not run.
