@@ -5,6 +5,17 @@
 **Status**: Draft
 **Input**: MG-3817 (split from MG-1144 criterion 2; research ruling 2026-12-21: a setting that is off by default, the same for every arm of a run)
 
+## Clarifications
+
+### Session 2026-12-21 (documented defaults, no question to the owner)
+
+- Q: Is the 20-line cut of the shared issue text kept in the repair turn? → A: No. The acceptance says every issue; each issue the
+  check keeps gets a line. The check itself keeps a bounded number and says so when there were more.
+- Q: Which place does an issue get that has no entry, or whose entry has no valid start? → A: The window's place, in words that say
+  it is the window's: section, track, first bar with beat 1, last bar.
+- Q: Does the text get its own hash? → A: Yes, recorded beside the two existing ones, which do not change.
+- Q: Which draft do the lines describe when an attempt had several? → A: The attempt's last draft, the same one the codes come from.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The next attempt is told where the wrong notes are (Priority: P1)
@@ -93,7 +104,7 @@ repair text as before.
 ## Assumptions
 
 - "Every issue" is read literally, so the 20-line cut of the shared text does not apply to the repair turn. The number of lines is
-  bounded by the length of the answer itself.
+  bounded by the number of issues the check keeps.
 - The previous answer is not repeated in the repair turn. The acceptance asks for the place only; adding the answer would be a
   second change to the arms and needs its own ruling.
 - One run has one arm; "the same for every arm of a run" means that the same option value gives the same text whatever arm it is
