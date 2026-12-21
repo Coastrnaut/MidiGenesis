@@ -37,7 +37,7 @@ Independent test: two songs with notes at known times; check the notes in the fi
 ## Phase 6: Polish
 
 - [x] T014 Regenerate tests/resources/generated/reference/interfaces/interface-index.json and the studio parity/coverage maps (tests/cli/studio/parity/parity-map.json, tests/cli/studio/audit/coverage-map.json) and any generated CLI reference the checks require
-- [ ] T015 Build midigenesis_ws and mg_core_tests, run `^(core\.album_cues|backlog\.cap_0563\.|cli\.(r6_studio_album_arc|studio_album_links|r6_album_relations)|governance\.(interface_index|r6_test_honesty))$`, record the results in the spec folder
+- [X] T015 Build midigenesis_ws and mg_core_tests, run `^(core\.album_cues|backlog\.cap_0563\.|cli\.(r6_studio_album_arc|studio_album_links|r6_album_relations)|governance\.(interface_index|r6_test_honesty))$`, record the results in the spec folder
 
 ## Dependencies
 
@@ -53,5 +53,5 @@ MVP: US1 (the cue sheet). Then US2, then the end-to-end test and registries.
 
 ## Phase 7: Convergence
 
-- [ ] T016 Add a case to tests/cli/studio/album_cues/album_cues.cmake where --out names a folder inside the project and both commands refuse with studio.output.inside_project per FR-013 (partial)
-- [ ] T017 State in contracts/studio-album-cues.md and data-model.md that muted tracks are left out of the transition preview (the preview plays what the song plays) per FR-007 (unrequested)
+- [X] T016 Add a case to tests/cli/studio/album_cues/album_cues.cmake where --out names a folder inside the project and both commands refuse with studio.output.inside_project per FR-013 (partial)
+- [X] T017 State in contracts/studio-album-cues.md and data-model.md that muted tracks are left out of the transition preview (the preview plays what the song plays) per FR-007 (unrequested)
