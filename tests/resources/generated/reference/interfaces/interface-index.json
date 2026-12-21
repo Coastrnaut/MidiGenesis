@@ -2,7 +2,7 @@
   "counts": {
     "binding": 1,
     "cli": 124,
-    "ia": 153,
+    "ia": 154,
     "matcher": 3,
     "mcp": 108,
     "mcp-route": 3,
@@ -2345,6 +2345,15 @@
     {
       "kind": "ia",
       "name": "dialog:QInputDialog:Promote candidate",
+      "owner": "MG-584",
+      "owner_source": "registry",
+      "registry": "audit",
+      "spec_path": "specs/584-mg-584-information-architecture",
+      "support": "supported"
+    },
+    {
+      "kind": "ia",
+      "name": "dialog:QInputDialog:Restore backup",
       "owner": "MG-584",
       "owner_source": "registry",
       "registry": "audit",
