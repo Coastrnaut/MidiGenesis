@@ -25,3 +25,15 @@
 | SC-005 | T015 |
 
 12 requirements and 5 criteria, 15 tasks, all covered. No conflict with the constitution. No open question.
+
+## Fail checks (2026-12-21)
+
+Each change was made, built and tested with all 13 `backlog.cap_0044` tests, then undone. Nothing of this was committed.
+
+| Changed | Result |
+|---|---|
+| The window does not read the records of the song | `ac10` failed (and `ac11`) |
+| A resumed batch is submitted again | `ac10` failed |
+| A saved record is submitted at opening | `ac11` failed |
+
+A document opens one song only, so the test of US1 scenario 6 tells the provider window about the other song directly.
