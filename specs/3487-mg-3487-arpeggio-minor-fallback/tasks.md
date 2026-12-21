@@ -51,7 +51,7 @@ strategies are version 2 (MG-3487), unless the row says otherwise.
 | tests/unit/strategy_test_support.h | expected version 1 | expected version 2 for `arp_*` |
 | tests/fixtures/lab/cycles/c05_arpeggio_register/report.json, report.md; tests/fixtures/lab/promoted.json | `"version": 1`, `(v1)` | `"version": 2`, `(v2)`; every score, seed and fingerprint is the same |
 | resources/mgl/diagnostics.json | 260 codes, sha256 015aba69... | 261 codes, sha256 0176a47b... (new code `mgl.compile.sound_rules`); resources/MANIFEST.json holds the new hash |
-| tests/resources/generated/engineering/rounds/round6/mgl-diagnostic-quality.md | 260 codes | 261 codes |
+| tests/resources/generated/engineering/rounds/round6/mgl-diagnostic-quality.md | 3875 seed variants | 3900 seed variants (25 for the new code) |
 | tests/governance interface-index.json | 364 schemas | 365 schemas (`mg.album.stage/1`, MG-1161) |
 | strategies.md, tests/catalog/metadata.json: `ra_reversible_palindrome` | "into an exact retrograde" | "so the same bars return in reverse order" (text correction asked by the lead; no output change) |
 
