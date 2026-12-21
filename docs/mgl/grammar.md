@@ -36,9 +36,9 @@ statement = composition | ppq | pickup | tempo | key | scale | meter | section |
 ```
 
 The first statement must be the header `MGL 1` (`mgl.parse.missing_header`; other versions are
-`mgl.parse.unsupported_version` and are never migrated silently). `COMPOSITION`, `GENRE`, `STYLE`, `CHANNELS`, `ARRANGE`, `PPQ`, `PICKUP`, `KEY` and `SCALE` may
+`mgl.parse.unsupported_version` and are never migrated silently). `COMPOSITION`, `GENRE`, `STYLE`, `CHANNELS`, `ARRANGE`, `PPQ`, `PICKUP`, `KEY`, `SCALE` and `TUNING` may
 appear only once (`mgl.parse.duplicate_statement`). The canonical order written by `midigenesis mgl format` is
-COMPOSITION, GENRE, STYLE (a style word kept with the song; it changes no note), CHANNELS, ARRANGE, PPQ, PICKUP, KEY, SCALE, TEMPO, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH.
+COMPOSITION, GENRE, STYLE (a style word kept with the song; it changes no note), CHANNELS, ARRANGE, PPQ, PICKUP, KEY, SCALE, TUNING (cents of each scale degree; realised in the exported MIDI), TEMPO, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH.
 
 Shared operands:
 
@@ -63,6 +63,7 @@ pickup      = "PICKUP" duration ;                      (anacrusis before bar 1)
 tempo       = "TEMPO" number [ "BPM" ] [ "AT" position ] ;
 key         = "KEY" TONIC_MODE ;                       (D_MINOR, F#_DORIAN, Bb_MAJOR)
 scale       = "SCALE" word ;                           (the notes of the engines, such as BLUES)
+tuning      = "TUNING" word number { number } ;        (cents of each scale degree above the tonic, first 0)
 meter       = "METER" N/D [ "AT" "BAR" Integer ] ;
 ```
 
@@ -89,6 +90,7 @@ CHANNELS REPEAT
 PPQ 960
 PICKUP 1/8
 KEY F#_DORIAN
+TUNING JUST 0 203.91 315.641 498.045 701.955 905.865 1017.596
 TEMPO 96 BPM
 TEMPO 104 AT BAR 3 BEAT 3
 TEMPO 88.5 BPM AT BAR 5
