@@ -16,7 +16,7 @@ unchained (old route). The design copies the MG-1718 provider audit chain (inclu
 
 **Language/Version**: C++20 (MSVC primary; GCC/Clang dev builds)
 **Primary Dependencies**: mg_core workspace (`store.h` RevisionRecord, `service.cpp`, `store.cpp` MemoryWorkspaceStore,
-`content_hash.h` SHA-256 helper); mg_workspace_qt `sqlite_store.cpp` (column read/write, migration); `mg_ws_cli`
+`sha256Hex` in core/project.h); mg_workspace_qt `sqlite_store.cpp` (column read/write, migration); `mg_ws_cli`
 `ws_cli.cpp` validate
 **Storage**: new migration `NNNN_revision_record_chain.sql` (next free number at implement time; 0012 and 0013 are
 planned by MG-2529 and MG-2449): one nullable column `revisions.record_hash` with the 0011 CHECK (64 lowercase hex or

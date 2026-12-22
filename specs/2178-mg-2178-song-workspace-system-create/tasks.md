@@ -12,7 +12,7 @@
 
 - [ ] T002 Add migration src/workspace/schema/NNNN_revision_record_chain.sql (next free number at implement time; 0012/0013 are planned by MG-2529/MG-2449) with `ALTER TABLE revisions ADD COLUMN record_hash TEXT CHECK (record_hash IS NULL OR (length(record_hash) = 64 AND record_hash NOT GLOB '*[^0-9a-f]*'))`; pin its SHA-256 in src/workspace/schema.cpp; add the row to the migration table in docs/architecture/README.md (~line 783)
 - [ ] T003 Add `std::optional<std::string> recordHash` ("64 lowercase hex; nullopt = unchained") to RevisionRecord and `StoreReader::revisionsInSequence()` in include/midigenesis/workspace/store.h; keep both in MemoryWorkspaceStore (src/workspace/store.cpp) and read/write `record_hash` in src/workspace_qt/sqlite_store.cpp (NULL → nullopt)
-- [ ] T004 Create include/midigenesis/workspace/revision_chain.h and src/workspace/revision_chain.cpp: `revisionRecordHash(record, parentHashes)` per research R3 field order (length-prefixed, "-" for absent values and unchained parents) using content_hash.h's SHA-256, and `verifyRevisionChain(revisions)` returning RevisionChainReport (data-model.md)
+- [ ] T004 Create include/midigenesis/workspace/revision_chain.h and src/workspace/revision_chain.cpp: `revisionRecordHash(record, parentHashes)` per research R3 field order (length-prefixed, "-" for absent values and unchained parents) using `sha256Hex` (include/midigenesis/core/project.h), and `verifyRevisionChain(revisions)` returning RevisionChainReport (data-model.md)
 
 ## Phase 3: User Story 1 - validate finds a changed version record (P1)
 
@@ -32,7 +32,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T011 Register `backlog.cap_0542a.ac01_verify_revision_and_provenance_hashes` (mg_core_tests revision_chain_check, PASS_REGULAR_EXPRESSION "revision_chain_check: OK", TIMEOUT 300) in tests/workspace/CMakeLists.txt and `backlog.cap_0542a.ac01_validate_folder` (test_ws_cli_audit_chain revisionChainDetectsEdit) in tests/workspace_cli.cmake; add an honesty entry in tests/r6/end_user_paths/honesty-reasons.json and a row in tests/governance/gate_core_step/core-step-dropped-tests.tsv if the core filter drops it
+- [ ] T011 Register `backlog.cap_0542a.ac01_verify_revision_and_provenance_hashes` (`mg_test_program(mg_core_tests revision_chain_check core_standalone/revision_chain_check.cpp)` linked to mg_core, as tests/candidate_comparison.cmake does for ab_audition_check; PASS_REGULAR_EXPRESSION "revision_chain_check: OK", TIMEOUT 300) in tests/workspace/CMakeLists.txt and `backlog.cap_0542a.ac01_validate_folder` (test_ws_cli_audit_chain revisionChainDetectsEdit) in tests/workspace_cli.cmake; add an honesty entry in tests/r6/end_user_paths/honesty-reasons.json and a row in tests/governance/gate_core_step/core-step-dropped-tests.tsv if the core filter drops it
 - [ ] T012 Time validate on a planted 1,000-version folder before and after (SC-004, at most 2 s slower) and write the figures in plan.md Results
 - [ ] T013 Build the needed targets, run the test regex above, fill plan Results in specs/2178-mg-2178-song-workspace-system-create/plan.md, delete RESUME.md
 

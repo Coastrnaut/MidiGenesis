@@ -106,15 +106,16 @@ fingerprint with the same rule is not detected, because the check trusts the fil
   as problems (old route).
 - **FR-005**: Validate's report MUST add a version-chain section (status intact | broken | none, chained, unchained,
   broken-at, reason) beside the existing audit-chain section; existing report fields MUST keep their names and meaning.
-- **FR-006**: The user guide's validate section MUST state the trusting-reader limit.
+- **FR-006**: The user documentation for validate (the command reference) MUST state the trusting-reader limit.
 - **FR-007**: Validate MUST stay read-only and offline: it never repairs, rewrites or recomputes a stored fingerprint,
   and never contacts any provider.
+- **FR-008**: The existing blob-hash check (content references decode to their hash) MUST still run for every version;
+  the record chain is added to it, not a replacement.
 - **FR-009**: Restoring a portable archive as a new workspace MUST copy each version's stored fingerprint unchanged and
   MUST NOT compute fingerprints for versions that had none.
 - **FR-010**: Validate MUST list at most 20 broken versions in detail and count the rest; `fields_changed` names the
   altered version and `parent_link_changed` each later version whose parent fingerprint no longer matches.
-- **FR-008**: The existing blob-hash check (content references decode to their hash) MUST still run for every version;
-  the record chain is added to it, not a replacement.
+
 
 ### Key Entities
 
