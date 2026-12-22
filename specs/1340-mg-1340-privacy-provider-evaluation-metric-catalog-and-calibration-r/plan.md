@@ -56,7 +56,7 @@ specs/1340-mg-1340-privacy-provider-evaluation-metric-catalog-and-calibration-r/
 ### Source Code (repository root)
 
 ```text
-tools/evidence/arm_registration.cpp        # armRegistrationCommand(): parse, rules R1..R12, report
+tools/evidence/arm_registration.cpp        # armRegistrationCommand(): parse, rules R1..R13, report
 tools/evidence/commands.cpp                # all.push_back(armRegistrationCommand()) beside the MG-2092 rows
 tools/evidence/CMakeLists.txt              # add arm_registration.cpp to mg_evidence_lib
 tests/evidence/arm_registration/check.cmake             # backlog.cap_0054.ac01 (cmake_minimum_required first line)
