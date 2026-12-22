@@ -21,8 +21,9 @@ accessible name.
   0.80; a pair at or above the limit is too alike (the library's rule).
 - Q: What does the Candidate column show? → A: The task's plan key and the first 12 characters of the record hash; the
   row's accessible text has the whole hash, branch and version.
-- Q: What happens when the person has unsaved changes and opens a member? → A: The studio's existing branch switch asks
-  first; cancelling it leaves the studio where it was and the view says nothing was opened.
+- Q: What happens to the person's current work when a member is opened? → A: The studio's existing branch switch keeps
+  work prepared for other branches with them; a refused switch shows its code in the window's status line and the
+  studio stays where it was.
 - Q: Which keys are used? → A: "C&hoose unlike candidates" (Alt+H), "Similarit&y limit:" (Alt+Y, the spin box), "Open
   as dra&ft" (Alt+F); the table is reached with Tab after the spin box.
 
@@ -72,7 +73,7 @@ branch; the workspace's stored data is unchanged.
 1. **Given** a kept member, **When** the musician opens it, **Then** the view checks that the member's draft branch still
    holds the record's version and asks the studio to open that branch; the status names the branch and version.
 2. **Given** a member whose branch moved after the archive was chosen, **When** it is opened, **Then** it is refused with
-   the reason and nothing is opened.
+   the reason and the code `archive.moved`, and nothing is opened.
 3. **Given** a left-out row selected, **When** the musician tries to open it, **Then** the action is disabled and says why.
 4. **Given** any choice and opening, **Then** nothing is written to the workspace (the event count is unchanged).
 
@@ -110,8 +111,8 @@ branch; the workspace's stored data is unchanged.
   kept member's place and the similarity), `not_draft`, `content`.
 - **FR-004**: "Open as draft" MUST check that the member's draft branch still holds the record's version and content,
   then ask the studio to open that branch; otherwise refuse with the reason; it writes nothing.
-- **FR-005**: The studio MUST open the branch through its existing branch switch, which asks before leaving unsaved
-  changes; when the person cancels, nothing is opened and the view says so.
+- **FR-005**: The studio MUST open the branch through its existing branch switch, which keeps work prepared for other
+  branches with them; a refused switch shows its code and the studio stays on its branch.
 - **FR-006**: A not_draft fixture MUST exist for tests: a stored candidate record whose branch is the main branch.
 - **FR-007**: The new controls MUST have a keyboard route, accessible names and descriptions, and mnemonics or
   shortcuts that clash with none of the browser's.
