@@ -20,7 +20,8 @@ names in the `mgl.motif.too_deep` message. Codes, locations, limits and grammar 
   levels", hint "flatten the chain of phrase/theme references"; called from `phrase()` (:417, :443) and `theme()`.
   `path_` (pushed at :420) is the current resolution chain (used by `cycle()` :199-222 for `mgl.motif.cycle`).
 - src/theory/scales_chords.cpp:101-112: note names accept up to two accidentals, chord symbols (:201) only one.
-- tests/fixtures/mgl/lex/errors.json pins codes and positions only (case `non_ascii_name`), not hints.
+- tests/fixtures/mgl/lex/errors.json pins codes and positions only (case `non_ascii_name`), not hints; read by
+  tests/unit/test_mgl_lexer.cpp:143, CTest name `test_mgl_lexer` (tests/qt/CMakeLists.txt:17-20).
 - tests/r6/mgl/diagnostics/locator-baseline.json counts too_deep locators, not messages.
 - src/cli/mgl_cli.cpp:321 `cmdValidate` uses `mgl::checkPlan`, the one check shared with MCP `mgl.validate` (MG-831,
   `unit.r6_mcp_validate_matches_cli`, tests/mcp/CMakeLists.txt:164-175).
