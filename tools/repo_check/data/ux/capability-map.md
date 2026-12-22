@@ -919,6 +919,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `studioBatchOffer` | control | Provider studio dock: Show the batch offer | Global | Both | Header provider status > Provider studio | 3 | Shows the offer only; nothing is sent |
 | `studioBatchSend` | control | Provider studio dock: Accept and send this batch | Global | Both | Header provider status > Provider studio | 3 | MG-3801: sends the accepted batch once; off until the offer is shown and allowed |
 | `studioBatchCollect` | control | Provider studio dock: Get the batch results | Global | Both | Header provider status > Provider studio | 3 | MG-3801: asks once for the results of the open batch |
+| `studioBatchStop` | control | Provider studio dock: Stop the batch (Alt+W) | Global | Both | Header provider status > Provider studio | 3 | MG-3847: asks once to cancel the open batch; nothing is sent again; off without an open batch |
 | `studioBatchNote` | control | Provider studio dock: batch route note | Global | Both | Header provider status > Provider studio | 3 | Text only |
 | `providerCachePrompts` | control | Provider panel: prompt caching | Global | Both | View menu > Provider | 3 | MG-1330: the provider may reuse a repeated prompt start |
 | `studioClaudeKeys` | control | Provider studio dock: Claude keys... button | Global | Both | Header provider status > Provider studio > Claude keys... | 2 | Opens the Claude keys panel; sends nothing (MG-872) |

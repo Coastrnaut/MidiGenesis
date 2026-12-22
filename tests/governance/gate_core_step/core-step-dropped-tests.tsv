@@ -329,6 +329,7 @@ backlog.cap_0577.ac01_piano_roll_earcons	same test, same sources, runs in test-r
 backlog.cap_0573.ac01_library_facts_per_location	same test, same sources, runs in test-release	yes
 backlog.cap_0581.ac01	same test, same sources, runs in test-release	yes
 backlog.cap_0593.ac01_infer_bass_role_from_register	same test, same sources, runs in test-release	yes
+backlog.cap_0598.ac01_minimal_conflict_set	same test, same sources, runs in test-release	yes
 backlog.cx016_0216.ac01_stage_progress_and_time	same test, same sources, runs in test-release	yes
 backlog.mg_1604.release_velocity_is_named	same test, same sources, runs in test-release	yes
 backlog.mg_2599.ac05_energy_inputs	same test, same sources, runs in test-release	yes
@@ -1097,6 +1098,7 @@ mcp.chord_snap_candidate_gate	same test, same sources, runs in test-release	yes
 mcp.critique_sources	same test, same sources, runs in test-release	yes
 mcp.end_to_end	same test, same sources, runs in test-release	yes
 mcp.export_musicxml_xsd	same test, same sources, runs in test-release	yes
+mcp.gate_draft_branch	same test, same sources, runs in test-release	yes
 mcp.lane_id_fields	same test, same sources, runs in test-release	yes
 mcp.literature_metrics	same test, same sources, runs in test-release	yes
 mcp.melody_harmonize	same test, same sources, runs in test-release	yes
