@@ -211870,9 +211870,261 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3916",
+      "name": "MIDI export keeps the tuning gaps in its named drop list (key tuning)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2118"
+      ],
+      "slug": "mg-3916-mg2118a-tuning-gaps",
+      "spec_path": "specs/3916-mg-3916-mg2118a-tuning-gaps",
+      "scope": "Part a of MG-2118 (CAP-0501, plan specs/2118-mg-2118-exported-midi-or-package-system-persist-part-1-of-2): tuning gaps in the named MIDI export drop list are kept by key tuning (src/midi/tuning_table.cpp) and the drop report (src/export/package.cpp) stops listing them; default exports keep their bytes",
+      "acceptance": "AC-1: each drop in the named list of MIDI export drops is kept in the export; test backlog.cap_0501.ac01_fix_remaining_midi_export_drop",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T16:16:44+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "MG-2118 split by the lead (cycle-time rule 7), spec folder 2118 phase 3"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3917",
+      "name": "Score export writes hairpins, pedal marks and tempo words",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2118"
+      ],
+      "slug": "mg-3917-mg2118b-score-dynamics",
+      "spec_path": "specs/3917-mg-3917-mg2118b-score-dynamics",
+      "scope": "Part b of MG-2118: the MusicXML export (toMusicXml, src/export/package.cpp) writes dynamics, hairpins, pedal marks and expression or tempo text; MIDI bytes unchanged",
+      "acceptance": "AC-2: dynamics and expression text are present in the MusicXML export; test backlog.cap_0501.ac02_keep_dynamics_musicxml_export",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T16:16:44+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "MG-2118 split by the lead, spec folder 2118 phase 4"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3918",
+      "name": "Swell breakpoints, sustain, note order and imported CC curves survive an SMF round trip",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2118"
+      ],
+      "slug": "mg-3918-mg2118c-controller-round-trip",
+      "spec_path": "specs/3918-mg-3918-mg2118c-controller-round-trip",
+      "scope": "Part c of MG-2118: tests first; src/midi/smf.cpp changes only where a test finds a gap; untouched controller points kept",
+      "acceptance": "AC-3: editable swell breakpoints, sustain and note order survive an SMF round trip; test backlog.cap_0501.ac03_keep_editable_swell_breakpoint_throu | AC-4: an imported CC curve exports unchanged, and untouched points are kept; test backlog.cap_0501.ac04_keep_imported_cc_curve_export",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T16:16:44+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "MG-2118 split by the lead, spec folder 2118 phase 2"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3919",
+      "name": "Applying a template keeps a bridge's tempo change relative to its start (named test)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2118"
+      ],
+      "slug": "mg-3919-mg2118d-bridge-tempo",
+      "spec_path": "specs/3919-mg-3919-mg2118d-bridge-tempo",
+      "scope": "Part d of MG-2118: already met by MG-1585; adds the named test in tests/core_standalone/template_tempo_check.cpp",
+      "acceptance": "AC-5: applying a template keeps a bridge's tempo change relative to its start; test backlog.cap_0501.ac05_keep_relative_tempo_change_when_appl",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T16:16:44+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "MG-2118 split by the lead, spec folder 2118 phase 5"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3920",
+      "name": "Score export reports a key change it cannot write (second change in a bar, same signature)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2119"
+      ],
+      "slug": "mg-3920-mg2119a-score-key-report",
+      "spec_path": "specs/3920-mg-3920-mg2119a-score-key-report",
+      "scope": "Part a of MG-2119 (CAP-0502, plan specs/2119-mg-2119-exported-midi-or-package-system-persist-part-2-of-2): toMusicXml (src/export/package.cpp) adds key_change report items for a change replaced by a later one in the same bar (dropped) and a change with the same signature as the bar before (changed); score bytes unchanged",
+      "acceptance": "AC-1: the MusicXML export keeps every tempo change, key change, duplicate note and duration, or lists each one it drops in the export report; test backlog.cap_0502.ac01_musicxml_keeps_tempo_key_or_reports",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T16:16:44+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "MG-2119 split by the lead, spec folder 2119 phase 2"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3921",
+      "name": "MIDI export writes bank MSB, LSB, then program, and a round trip keeps order and role",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2119"
+      ],
+      "slug": "mg-3921-mg2119b-bank-order",
+      "spec_path": "specs/3921-mg-3921-mg2119b-bank-order",
+      "scope": "Part b of MG-2119: test first; src/midi/smf.cpp only on a gap",
+      "acceptance": "AC-3: the MIDI export writes bank select MSB, then LSB, then the program change, and a round trip keeps that order and the detected role; test backlog.cap_0502.ac03_bank_select_before_program",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T16:16:44+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "MG-2119 split by the lead, spec folder 2119 phase 4"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3922",
+      "name": "An interrupted export leaves the old file or the complete new one",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2119"
+      ],
+      "slug": "mg-3922-mg2119c-atomic-export",
+      "spec_path": "specs/3922-mg-3922-mg2119c-atomic-export",
+      "scope": "Part c of MG-2119: test only, through the studio fault switches; code only on a gap",
+      "acceptance": "AC-4: an interrupted export leaves either the old file or the complete new file, never a partial one; test backlog.cap_0502.ac04_atomic_export",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T16:16:44+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "MG-2119 split by the lead, spec folder 2119 phase 3"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3923",
+      "name": "Opt-in song marks store the plan fields in the MIDI file and import restores them",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2119"
+      ],
+      "slug": "mg-3923-mg2119d-plan-fields",
+      "spec_path": "specs/3923-mg-3923-mg2119d-plan-fields",
+      "scope": "Part d of MG-2119: src/midi/song_marks.cpp and include/midigenesis/midi/song_marks.h; opt-in --song-marks / song_marks; default exports keep their bytes",
+      "acceptance": "AC-5: the MIDI export stores the plan fields (chord map, energy curve, tension, motifs and roles), and re-importing the file restores all of them; test backlog.cap_0502.ac05_plan_fields_round_trip_midi",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T16:16:44+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "MG-2119 split by the lead, spec folder 2119 phase 5"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3924",
+      "name": "A replace fault leaves a similarly named folder untouched; colliding section folder names are refused or kept apart",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2119"
+      ],
+      "slug": "mg-3924-mg2119e-replace-neighbours",
+      "spec_path": "specs/3924-mg-3924-mg2119e-replace-neighbours",
+      "scope": "Part e of MG-2119: test first; src/export/bundle_recovery.cpp only on a gap",
+      "acceptance": "AC-6: a write fault during a replace, beside a folder with a similar name, leaves the bytes of that folder unchanged, and two section names that become the same safe folder name are refused or kept apart; provisional test backlog.cap_0502.ac06_replace_keeps_similar_folder (lead to confirm)",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T16:16:44+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "MG-2119 split by the lead, spec folder 2119 phase 6"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-22T15:46:28+00:00",
+  "updated_utc": "2026-12-22T16:17:02+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -212130,7 +212382,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2629,
+    "count": 2638,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
