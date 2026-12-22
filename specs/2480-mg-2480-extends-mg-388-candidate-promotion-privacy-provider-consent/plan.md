@@ -43,3 +43,5 @@ come from the payload) PASS; goldens unchanged PASS.
 ## Results
 
 (filled at implement)
+
+Targeted run 2026-12-22: backlog.r8_207.ac01, backlog.r8_207.ac02, core.privacy_summary, backlog.mg_3551.* passed. Planted hand-written field list refused. No golden changed. Open: rows not yet shown in the studio payload inspector; answered-conflict reasons not stored in the committed decision.
