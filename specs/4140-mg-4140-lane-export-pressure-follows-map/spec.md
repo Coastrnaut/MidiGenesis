@@ -14,7 +14,7 @@ approvals.
 
 - Q: Does the lane report gain a count of moved pressure events? → A: No; the report and its JSON stay as they are (the pressure simply follows its note), so the MCP output schema does not change.
 - Q: What happens to pressure when two keys of one part are mapped to one key? → A: Both keep their events, on the new key, in time order; none is dropped or merged.
-- Q: How is "the bytes are as today" shown without a map? → A: Three ways: the change acts only when the lane has a map; the existing lane export tests (which compare tracks and file contents) pass unchanged; and the export of a song with key pressure to a layout without a map is compared byte for byte with the same export made by the build before this change (its SHA-256 is recorded in the test).
+- Q: How is "the bytes are as today" shown without a map? → A: Three ways: the change acts only when the lane has a map; the existing lane export tests (which compare tracks and file contents) pass unchanged; and the export of a song with key pressure to a layout without a map is compared byte for byte with the same export made by the build of the base commit fb5dd0b012 (the batch P gate's binary, copied out of the gate folder before it is run); that SHA-256 is recorded in the command test.
 - Q: Does a drum lane split from one part change which pressure it carries? → A: No; only the key of each event changes under a map; which lanes receive a part's controls stays as today.
 - Q: Do key-switch notes get pressure? → A: No; key switches add notes only, as today.
 
@@ -78,7 +78,7 @@ A song exported to a layout without a note map gives the same bytes as today, al
 
 - **FR-001**: When a lane has a note map, the lane export MUST write each key-pressure event of a part on the key the map gives that part's notes of the same key (the same entry choice as for notes: an entry with a word of the part's name first, then a general one), with time and value unchanged.
 - **FR-002**: Key pressure on a key that has no map entry for that part MUST stay on its key.
-- **FR-003**: Without a note map, the exported tracks and file bytes MUST be the same as before this change.
+- **FR-003**: Without a note map, the exported tracks and file bytes MUST be the same as before this change; the command test compares the SHA-256 of such an export of a song with key pressure to the one recorded from the base build.
 - **FR-004**: The command `midigenesis lanes export` and the MCP tool `export.lanes` MUST both give the moved pressure, since they share the export.
 - **FR-005**: The feature's test MUST reject a planted wrong export in which the pressure of key 36 is left on 36 under the map 36=24.
 
