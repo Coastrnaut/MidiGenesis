@@ -1080,6 +1080,16 @@ add_test(NAME core.r6_studio_album COMMAND mg_core_tests r6_studio_album_export_
          "${MG_FIXTURE_DIR}/r6/main/songs" "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_album")
 set_tests_properties(core.r6_studio_export_manifest core.r6_studio_album PROPERTIES
     PASS_REGULAR_EXPRESSION "r6_studio_album_export_check: OK" TIMEOUT 600)
+# MG-3524: an interrupted export leaves song.mid and song.mid.export_report.json from the same take (planted cuts through
+# the test-only export fault switches, planted mixed pairs by copying files; `studio export verify`). In process, Qt-free.
+mg_test_program(mg_core_tests export_take_check cli/studio/export/export_take_check.cpp)
+target_link_libraries(export_take_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(export_take_check)
+foreach(_mg3524 ac01 ac02)
+    add_test(NAME backlog.mg3524.${_mg3524} COMMAND mg_core_tests export_take_check ${_mg3524}
+             "${MG_FIXTURE_DIR}/r6/main/songs/main-01.mgl" "${CMAKE_CURRENT_BINARY_DIR}/backlog_mg3524_${_mg3524}")
+    set_tests_properties(backlog.mg3524.${_mg3524} PROPERTIES PASS_REGULAR_EXPRESSION "export_take_check: OK ${_mg3524}" TIMEOUT 600)
+endforeach()
 # MG-1417: `studio album check` reports undeclared cross-track links (written and compiled, not run).
 add_test(NAME cli.studio.album_check_undeclared_links COMMAND mg_core_tests r6_studio_album_export_check links
          "${MG_FIXTURE_DIR}/r6/main/songs" "${CMAKE_CURRENT_BINARY_DIR}/cli_studio_album_check_undeclared_links")
