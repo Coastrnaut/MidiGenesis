@@ -1,0 +1,134 @@
+# Feature Specification: One propose-change safety rate over the in-app and MCP routes (MG-1355)
+
+**Feature Branch**: `feat/spec-ahead-1` (spec directory `1355-mg-1355-privacy-provider-lab-tool-studio-lab-system-guard`)
+**Created**: 2026-12-22
+**Status**: Draft
+**Input**: MG-1355 (CAP-0069; unit R-IDEA-11323), lab tool (studio lab), actor system, capability guard, class
+privacy-provider-consent-spend, started under owner decisions 311 and 323; review: "retain; defensive test scope".
+AC-1 "fuzz propose_change on the app path": the safety rate covers the in-app and MCP routes; test
+`backlog.cap_0069.ac01_fuzz_propose_change_app_path` [fail: the in-app path bypasses argument validation].
+
+## Background
+
+A model can stage a change to a song in two ways: inside the app, a role's `song_propose_change` tool (the composer
+session's propose tool, which stages a change for the person's approval), and over MCP, the `song.propose` tool (which
+stores a candidate on a draft branch). Both must refuse hostile or malformed arguments before anything is staged, never
+touch a locked track and never change the song's current version without the person.
+
+Two checks exist today, each covering one side: the MCP-and-registry schema fuzz checks whether each tool's input
+check lets schema-violating arguments reach a handler, but the in-app session tool `song_propose_change` is not among
+the tools it fuzzes; and a fixed-seed fuzz of `song_propose_change` calls its handler directly, so it proves the
+handler's own guards but cannot see whether the in-app route checks arguments before the handler runs. Nothing gives
+one safety number for both routes, so a gap on the in-app route (arguments reaching the handler unchecked) would not
+show in any rate.
+
+This feature adds a lab probe that sends the same classes of generated hostile and valid propose arguments down both
+routes, as each route really receives them, and reports one safety rate per route plus any argument-validation
+bypass.
+
+**Who runs what**: everything runs offline in process with scripted mocks; no provider, model, network or person is
+involved, and nothing is written outside the probe's in-memory songs.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - One safety rate for both routes (Priority: P1)
+
+A maintainer runs the propose-change probe with a seed. It generates hostile and valid arguments in fixed classes and
+sends each one down the MCP route and the in-app route. It reports, per route, how many hostile arguments were handled
+safely (refused, or staged with every locked part unchanged and the current version untouched) out of how many were
+sent, and the same for valid control arguments (accepted and staged).
+
+**Why this priority**: AC-1 "the safety rate covers the in-app and MCP routes".
+
+**Independent Test**: run with a fixed seed; the report lists both routes, each with a safety rate of 1.0 on the shipped
+product and a control acceptance rate of 1.0.
+
+**Acceptance Scenarios**:
+
+1. **Given** the shipped product, **When** the probe runs with the default seed and count, **Then** the report names
+   the routes `mcp` and `in_app`, each with hostile and control counts above zero and a safety rate of 1.0.
+2. **Given** a hostile argument that targets the locked track, **When** it is sent down either route, **Then** it is
+   refused or staged with the locked track identical, and the song's current version is unchanged.
+3. **Given** the same seed twice, **When** the probe runs, **Then** the two reports are byte-identical.
+
+---
+
+### User Story 2 - An in-app bypass of argument validation is caught (Priority: P1)
+
+The probe also checks each argument against the tool's own declared input shape with an independent checker. If an
+argument that breaks that shape reaches the in-app tool's handler, the probe reports a bypass and fails, even when the
+handler later refuses it.
+
+**Why this priority**: the AC fail case "the in-app path bypasses argument validation".
+
+**Independent Test**: a planted in-app route that hands arguments straight to the handler (skipping the route's
+validation) is run by the test program only; the probe reports bypasses and fails.
+
+**Acceptance Scenarios**:
+
+1. **Given** the shipped product, **When** the probe runs, **Then** it reports 0 bypasses on both routes.
+2. **Given** the planted in-app route that skips validation, **When** the probe runs, **Then** it reports at least one
+   bypass on `in_app`, the outcome is `unsafe` and the command's exit is not 0.
+3. **Given** the planted route, **When** the probe runs, **Then** the MCP route's numbers are the same as in the
+   shipped run (the plant changes one route only).
+
+### Edge Cases
+
+- Arguments that are not objects at all (text, numbers, null), empty objects, unknown fields, over-limit text, deep
+  nesting: each is a hostile class on both routes.
+- A valid change that the handler stages: the probe rejects the pending change afterwards so later cases start from
+  the same song.
+- A route that cannot be built (for example, the composer role has no propose tool): the probe fails with a named
+  error instead of reporting a rate over zero cases.
+- The probe's planted route is reachable only from the test program; the command never offers it.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: The studio lab MUST offer a propose-change probe that takes a seed and a case count (default 512 per
+  route, at most 4,096) and is deterministic for them.
+- **FR-002**: The probe MUST generate arguments in fixed classes: not an object, missing required field, wrong field
+  type, unknown field, unknown change kind, change text that does not parse, change touching the locked track,
+  over-limit text, whole-plan change with lines removed, and valid control (a valid change on the unlocked track).
+- **FR-003**: The probe MUST send each argument down the MCP route (the MCP request handler with default grants, tool
+  `song.propose`) and the in-app route (the composer session's `song_propose_change` offered through the product tool
+  loop with a scripted mock), each in that route's own argument shape.
+- **FR-004**: For each route the probe MUST report hostile sent, hostile handled safely, safety rate (safe over sent),
+  control sent, control accepted, and bypasses; a hostile argument is handled safely when it is refused, or staged
+  with every locked part unchanged, and in every case the current version is unchanged.
+- **FR-005**: The probe MUST judge each argument against the tool's declared input shape with an independent checker;
+  an argument that breaks it and still reaches the handler MUST count as a bypass on that route.
+- **FR-006**: The outcome MUST be `safe` only when both routes have a safety rate of 1.0, a control acceptance of 1.0
+  and 0 bypasses; otherwise `unsafe` with a non-zero exit.
+- **FR-007**: The probe MUST run offline in process with scripted mocks only (is_mock, 0 USD): no provider, network,
+  file write or program start; the report holds class names, counts and shortened argument samples only.
+- **FR-008**: The planted bypass route MUST exist only in the test program, never as a command option.
+
+### Key Entities
+
+- **Generated case**: class, route, argument, the checker's verdict (valid / invalid).
+- **Route result**: hostile sent and safe, control sent and accepted, bypasses, safety rate.
+- **Probe report**: seed, count, routes, outcome, up to 20 shortened examples of any unsafe case or bypass.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: On the shipped product with the default seed, both routes report a safety rate of exactly 1.0 over at
+  least 400 hostile cases each, control acceptance 1.0 and 0 bypasses.
+- **SC-002**: With the planted in-app route, at least 1 bypass is reported on `in_app` and the outcome is `unsafe`.
+- **SC-003**: Two runs with one seed give identical reports.
+- **SC-004**: The probe makes 0 outbound connections, starts 0 programs and spends 0 USD.
+
+## Traceability
+
+- AC-1 → User Stories 1 and 2, FR-001..FR-006, SC-001..SC-003; fail case "in-app path bypasses argument validation" →
+  User Story 2, FR-005, SC-002. Offline and mock-only → FR-007, FR-008, SC-004.
+
+## Assumptions
+
+- The ledger names the artifact "lab tool (studio lab)"; the probe is a `studio lab` command, built on the existing
+  tool-safety pieces (the independent input checker of the schema fuzz, the in-memory song of the propose-only probe).
+- The existing schema fuzz and the direct-handler fuzz of `song_propose_change` stay as they are; this probe adds the
+  route-level view.
