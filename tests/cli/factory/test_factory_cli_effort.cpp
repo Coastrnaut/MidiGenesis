@@ -152,7 +152,7 @@ MG_TEST_MAIN_ARGS(factory_cli_effort, int argc, char** argv) {
     check(none.args == expectedArgs(system, QString()), "no effort: the exact full argument list");
 
     QString highArgv, maxArgv;
-    for (const QString level : {QStringLiteral("high"), QStringLiteral("xhigh"), QStringLiteral("max")}) {
+    for (const QString& level : {QStringLiteral("high"), QStringLiteral("xhigh"), QStringLiteral("max")}) {
         const Cell c = oneCell(base, level, level, QString());
         const std::string L = level.toStdString();
         check(replied(c), L + ": the cell is sent");
