@@ -613,13 +613,16 @@ SmfFile compositionToSmf(const Composition& c, SmfExportVersion version, SmfExpo
         std::vector<ControlEvent> controls = t.controls;
         std::size_t programAfter = 0;  // number of leading controls written before the initial program
         if (v3) {
-            // V3 (F3-05): at tick 0 the bank select controls (CC0/CC32) come first, then the program, then the other
+            // V3 (F3-05): at tick 0 the bank select controls (CC0, then CC32) come first, then the program, then the other
             // controls (each group in score order). A tick-0 program change stored in the controls (projects imported
             // before this fix) is the track's program, so the track program is not written in front of it.
             auto zeroEnd = std::find_if(controls.begin(), controls.end(), [](const ControlEvent& ce) { return ce.tick != 0; });
             auto bankEnd = std::stable_partition(controls.begin(), zeroEnd, [](const ControlEvent& ce) {
                 return ce.type == ControlType::ControlChange && (ce.a == 0 || ce.a == 32);
             });
+            // MG-3921: inside the bank group the MSB (CC0) comes before the LSB (CC32), as General MIDI 2 asks; a stored
+            // LSB-first pair was written LSB first and some synthesizers then ignored the LSB.
+            std::stable_partition(controls.begin(), bankEnd, [](const ControlEvent& ce) { return ce.a == 0; });
             auto pcEnd = std::stable_partition(bankEnd, zeroEnd, [](const ControlEvent& ce) { return ce.type == ControlType::ProgramChange; });
             if (pcEnd != bankEnd) initialProgram = false;
             programAfter = static_cast<std::size_t>(bankEnd - controls.begin());
