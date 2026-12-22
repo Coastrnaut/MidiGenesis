@@ -23,10 +23,11 @@ approvals.
   or phrase slices, so there is no song-level kind to add.
 - Q: Should an unlocated round still be kept or rolled back as before? → A: Yes; the keep/rollback decision, its reason
   and every other record field are unchanged. Only the citation's place changes.
-- Q: What text does the agent finding show? → A: The existing explanation followed by " (not located in the song)";
-  the bar column of the workspace CLI prints "-".
-- Q: Does the MCP finding output change? → A: Only for unlocated rounds: `bar` and `bars` are omitted and
-  `located: false` is added, matching the stored record. Located output is byte-identical.
+- Q: What text does the agent finding show? → A: The existing explanation followed by " (not located in the song)",
+  and its place text (NavigationTarget text) reads "not located in the song".
+- Q: Which readers show a critique round's place? → A: Only the agent findings view (FindingsView text and the
+  studio panel built on it); the workspace CLI and MCP tools print the workflow's stop reason, not round citations, so
+  they need no change.
 - Q: Is AC-2 a task? → A: No build work: the ledger marks it covered; the spec records the unverifiable historical
   pre-run order as a limitation, and the analysis reports it.
 
@@ -35,7 +36,7 @@ approvals.
 MG-701 froze a statement set whose "wrong bar" class only works if a critique's place in the song is either real or
 absent. The durable critique loop records each round with a citation of the finding it targeted. When the targeted
 finding cannot be found in the measured critique (or names no bar), the citation keeps its default first bar 1 and bar
-count 1, so every reader (the agent findings list, the workspace CLI, the studio highlight) points at bar 1 as if the
+count 1, so every reader (the agent findings view and the studio highlight built on it) points at bar 1 as if the
 critique were located there. A statement checker scored against such records would then judge a "bar 1" claim that no
 measurement made.
 
@@ -68,8 +69,7 @@ target; a located round in the same loop keeps its bar and target.
 - A finding with a bar count below 1 or a first bar below 1 is treated as not located (it cannot be highlighted).
 - The citation check (`orch.critique.citation`) refuses to verify an unlocated citation against a slice: it reports
   "not located" instead of matching bar 1.
-- Workspace CLI listings print "-" in the bar column for such rounds; MCP finding output omits bar and bars and adds
-  `located: false` for them only.
+- The findings view text says "not located in the song" for such rounds.
 - The studio's highlight reads the agent finding's navigation target; with none, nothing is highlighted (GUI
   confirmation is a split for the studio window slot).
 - Records and replays of stored loops are unchanged; a resumed loop writes the same bytes as an uninterrupted one.
