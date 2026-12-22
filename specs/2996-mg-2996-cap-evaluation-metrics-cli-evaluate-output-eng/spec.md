@@ -38,8 +38,9 @@ passes of one written pattern are counted as marked repeats and raise no looping
 
 **Why this priority**: AC-1 and AC-2 (the same ask from two reviews).
 
-**Independent Test**: a chart song whose lead plays pattern A four times as written passes: with its trace, zero
-`melody.looping` findings and 12 marked bar copies; without the trace, the output is unchanged (one finding).
+**Independent Test**: a chart song whose lead plays a one-bar pattern A as 8 written passes: with its trace, zero
+`melody.looping` findings and 7 marked bar copies; without the trace, the output is unchanged (7 copies in a row, one
+finding). The same bar written out 8 times by hand gives one finding with or without its trace.
 
 **Acceptance Scenarios**:
 
@@ -71,7 +72,8 @@ transposed or varied by at least one note per bar is not flagged.
 - A lead with fewer than 16 sounding bars: never flagged.
 - Marked copies (with a trace) are not counted as loop filling.
 - A melody line taken from several tracks: assessed like a lead, as MG-1264 does.
-- A trace that does not match the song (a note of the song without a sidecar row, or a row naming no note): refused with `studio.usage.trace`, never guessed.
+- A trace that does not match the song (its `midi_sha256` differs from the input file, a note of the song has no sidecar row, or a row names no note): refused with `studio.usage.trace`, never guessed.
+- `--trace` without `--all`: refused with `studio.usage.trace`.
 - A song that is loop-filled only by marked repeats: not flagged (marked copies are not loop filling).
 
 ## Requirements *(mandatory)*
@@ -80,7 +82,7 @@ transposed or varied by at least one note per bar is not flagged.
 
 - **FR-001**: With a trace, bar copies whose notes are all later passes of the same written pattern MUST be reported as marked copies and MUST NOT count toward the `melody.looping` run.
 - **FR-002**: Without a trace the lead repetition output MUST be byte-identical to today.
-- **FR-003**: With a trace, each lead MUST carry a loop-filled flag with distinct bars and sounding bars when distinct bars < half of sounding bars and sounding bars >= 16, counting only unmarked copies; otherwise no flag. Exact bar copy is as MG-1264 defines it (onset in bar, duration, pitch; loudness ignored).
+- **FR-003**: With a trace, each lead MUST carry a loop-filled flag with distinct bars and sounding bars when sounding bars >= 16 and distinct bars * 2 < sounding bars, where distinct bars = sounding bars minus unmarked copies (bars exactly equal to an earlier bar of the lead and not marked); otherwise no flag. Exact bar copy is as MG-1264 defines it (onset in bar, duration, pitch; loudness ignored).
 - **FR-004**: The flag and marked counts are advisory descriptions, not metrics: no metric value, registry row, CHART input or score changes.
 - **FR-005**: Metric-level non-penalisation of marked repeats is out of scope pending a research or owner ruling (see Scope boundary).
 - **FR-006**: Read-only, offline, no provider.
@@ -94,10 +96,11 @@ transposed or varied by at least one note per bar is not flagged.
 
 ### Measurable Outcomes
 
-- **SC-001**: The written-repeat song gives 0 looping findings with its trace and 1 without (backlog.mg_2996.ac01_marked_repeat_not_penalised).
+- **SC-001**: The written-repeat song gives 0 looping findings and 7 marked copies with its trace and 1 finding without it; the written-out song gives 1 finding with its trace (backlog.mg_2996.ac01_marked_repeat_not_penalised).
 - **SC-002**: The loop-filled song is flagged and the developed variant is not (backlog.mg_2996.ac03_loop_filled_flagged).
 - **SC-003**: Planted outputs (marked copies counted; developed variant flagged; loop-filled song not flagged) are rejected (backlog.mg_2996.ac01_planted).
 - **SC-004**: The existing lead repetition tests stay green with unchanged outputs.
+- **SC-005**: `--trace` adds under 50 ms to `analyze --all` on a 200-bar song.
 
 ## Assumptions
 

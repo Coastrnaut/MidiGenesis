@@ -10,29 +10,29 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is the part that needs a research or owner ruling named, with the CHART-read metrics it concerns? [Completeness, Spec §Scope boundary, §FR-005]
-- [ ] CHK002 Is the rule for a marked copy defined, including derived notes and untraced notes? [Completeness, Spec §Clarifications, §FR-001]
-- [ ] CHK003 Are all trace refusals listed (wrong file, mismatched notes, missing --all)? [Completeness, Spec §Edge Cases]
-- [ ] CHK004 Is the loop-filled rule defined with its counts and thresholds? [Completeness, Spec §FR-003]
+- [x] CHK001 Is the part that needs a research or owner ruling named, with the CHART-read metrics it concerns? [Completeness, Spec §Scope boundary, §FR-005]
+- [x] CHK002 Is the rule for a marked copy defined, including derived notes and untraced notes? [Completeness, Spec §Clarifications, §FR-001]
+- [x] CHK003 Are all trace refusals listed (wrong file, mismatched notes, missing --all)? [Completeness, Spec §Edge Cases]
+- [x] CHK004 Is the loop-filled rule defined with its counts and thresholds? [Completeness, Spec §FR-003]
 
 ## Requirement Clarity and Consistency
 
-- [ ] CHK005 Is "distinct bars" defined so that marked copies are not loop filling? [Clarity, Spec §FR-003, §Edge Cases]
-- [ ] CHK006 Is the positive test song consistent with how a looping run is counted (bar against the bar before)? [Consistency, Spec §US1, §SC-001]
-- [ ] CHK007 Is the place of the new fields and finding in the output defined? [Clarity, Spec §Clarifications]
+- [x] CHK005 Is "distinct bars" defined so that marked copies are not loop filling? [Clarity, Spec §FR-003, §Edge Cases]
+- [x] CHK006 Is the positive test song consistent with how a looping run is counted (bar against the bar before)? [Consistency, Spec §US1, §SC-001]
+- [x] CHK007 Is the place of the new fields and finding in the output defined? [Clarity, Spec §Clarifications]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK008 Do the criteria give exact expected finding counts with and without the trace? [Measurability, Spec §SC-001]
-- [ ] CHK009 Are the three planted faults named? [Measurability, Spec §SC-003]
+- [x] CHK008 Do the criteria give exact expected finding counts with and without the trace? [Measurability, Spec §SC-001]
+- [x] CHK009 Are the three planted faults named? [Measurability, Spec §SC-003]
 
 ## Scope and Non-Functional
 
-- [ ] CHK010 Is byte identity without the trace stated and tied to existing tests? [Scope, Spec §FR-002, §SC-004]
-- [ ] CHK011 Is it stated that no metric value, registry row, composite or CHART input changes? [Scope, Spec §FR-004]
-- [ ] CHK012 Is a time bound stated? [Non-Functional, Gap]
-- [ ] CHK013 Are the thresholds labelled as uncalibrated conventions? [Assumption, Spec §Assumptions]
-- [ ] CHK014 Is the GUI part split out? [Scope, Spec §Notes]
+- [x] CHK010 Is byte identity without the trace stated and tied to existing tests? [Scope, Spec §FR-002, §SC-004]
+- [x] CHK011 Is it stated that no metric value, registry row, composite or CHART input changes? [Scope, Spec §FR-004]
+- [x] CHK012 Is a time bound stated? [Non-Functional, Gap]
+- [x] CHK013 Are the thresholds labelled as uncalibrated conventions? [Assumption, Spec §Assumptions]
+- [x] CHK014 Is the GUI part split out? [Scope, Spec §Notes]
 
 ## Notes
 
