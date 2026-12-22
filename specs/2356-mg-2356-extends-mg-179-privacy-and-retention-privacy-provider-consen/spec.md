@@ -94,7 +94,8 @@ is named in the composition line; a notice whose composition line leaves a sent 
 
 - **FR-001**: The system MUST compare a shown notice with the notice rebuilt from the current inputs and return the ids of
   every line whose text or sent flag differs, is missing or is extra, plus `retention_facts` when the retention facts,
-  source or date differ; an empty result means current.
+  source or date differ and `recipient_header` when the recipient or the leaves-this-computer flag differs; an empty result
+  means current.
 - **FR-002**: The notice MUST carry a `send_rights` line when, and only when, the material is imported and the provider sends;
   its text says imported material (from a MIDI file or song text) is sent only after the musician confirms they may send it,
   each time; it follows the `score_context` line and its sent flag is false.
@@ -132,6 +133,6 @@ is named in the composition line; a notice whose composition line leaves a sent 
 - "Imported material" is the MG-3449 definition (song metadata `source` = `smf-import` or `song-text-import`); the caller sets
   the flag from it, as the send-rights check does.
 - The training wording remains the provider's documented retention facts (MG-179); no new provider claim is added.
-- The notice screens in the studio window (src/gui) are owned by another slot; refreshing them with the staleness check is a
+- The notice screens in the studio window are owned by another slot; refreshing them with the staleness check is a
   proposed split. This id delivers the checks and the rights line.
 - Synthetic fixtures are not evidence of any real run.
