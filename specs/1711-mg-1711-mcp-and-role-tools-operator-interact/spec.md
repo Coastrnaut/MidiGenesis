@@ -12,6 +12,15 @@
 `song.propose` stores draft-branch candidates only with the person's `--grant-propose`). No open predecessor. The host's
 argument handling is shared with the studio CLI group (slot 3); the change there is one line.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (group agent rules): documented reversible defaults, not owner approvals.
+
+- Q: Should a hidden tool be removed from the host entirely, so calls get "unknown tool"? → A: No; it stays known and its call keeps the permission refusal (FR-003), so the person learns which grant is missing.
+- Q: Which listing does the test read? → A: The host's tools/list reply through the same server options the host builds from its launch grants (an in-process host with the song workspace tools registered).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An assistant only sees the tools it may use (Priority: P1)
