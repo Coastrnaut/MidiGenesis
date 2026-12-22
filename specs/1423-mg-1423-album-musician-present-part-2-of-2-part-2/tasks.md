@@ -15,7 +15,7 @@
 
 - [ ] T003 [US1] In src/cli/studio/studio_album_sequence.cpp accept `low-energy-v1` (description and unknown-profile message list it), score orders with breaks x kUserProfileWeight, set `sequence.profile`, add `low_energy` (only with at least two measured tracks); refuse with --profile-file as today; other profiles unchanged
 - [ ] T004 [US1] Mode `lowenergy` in tests/cli/studio/album_g147/album_g147_check.cpp: three songs whose planned ENERGY (0.2, 0.9, 0.5) puts the lowest first in album order; the proposal does not open with it, checked from the result's own energies; swapped energies (album with the order 0.9, 0.2, 0.5 rearranged) move the low set and the proposal; a planted result that opens with the low song is rejected by the same check; `album sequence` without a profile and with rise-v1 byte-identical with the stored album; album head unchanged
-- [ ] T005 [US1] Build mg_core_tests (and the generator programs) through the build token; run `cli.studio.album_low_energy_profile` and the album sequence tests
+- [ ] T005 [US1] Build mg_core_tests (and the generator programs) through the build token; run `cli.studio.album_low_energy_profile` and the existing album sequence tests (cli.r6_album_sequence, core.r6_album_sequence, core.r6_album_sequence_exact_null, cli.studio.album_sequence_user_profile), which pin the output without the profile
 
 ## Phase 4: Polish
 
