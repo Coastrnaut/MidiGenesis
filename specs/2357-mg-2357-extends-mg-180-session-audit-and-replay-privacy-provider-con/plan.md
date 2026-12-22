@@ -40,8 +40,8 @@ docs/architecture/interface-index.json    # regenerated
 ```
 
 **Structure Decision**: A host-declared `promptFormat` (name and version, like `LocalModelDeclaration`) is set on the
-audit before the first call; undeclared reads `unknown`, and a contract with an unknown prompt format is still comparable
-only if both sides are unknown AND all hashes match (research R2).
+audit before the first call; undeclared reads `unknown`; any unknown contract field on either side makes the pair not comparable
+(spec FR-004, research R2).
 
 ## Complexity Tracking
 

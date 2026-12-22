@@ -88,13 +88,13 @@ tool, gives "not comparable" naming that field; an audit with setup unknown give
 
 - **FR-001**: Each recorded run MUST store one run-setup record: prompt format and template version, system-prompt hash,
   brief hash, tool names and tool schema hash, output schema hash, budget caps (tokens, cost, time, calls), requested
-  model id, the model parameters sent (effort, temperature when set, maximum output tokens), provider class.
+  model id, the model parameters sent (effort, temperature when set, maximum output tokens), provider class. Undeclared host values (prompt format, budget caps) are recorded as unknown, and parameters the request does not carry are recorded as absent.
 - **FR-002**: The run-setup record MUST NOT contain prompt, brief or answer text, credentials or file paths; identity
   values pass the existing redaction rules.
 - **FR-003**: The task contract MUST be the subset {system-prompt hash, brief hash, prompt format and version, tool schema
   hash, output schema hash, budget caps}; its fingerprint MUST be a stable hash of those fields.
 - **FR-004**: A comparison of two audits MUST report comparable only when both contract fingerprints exist and are equal;
-  otherwise it MUST report not comparable and name each differing contract field (or "setup unknown").
+  otherwise it MUST report not comparable and name each differing contract field (or "setup unknown"). A contract field recorded as unknown on either side (undeclared prompt format or budget caps) MUST make the pair not comparable, naming that field.
 - **FR-005**: A comparable result MUST list, per run, provider, provider class, model served, model parameters, usage,
   latency, outcome and accepted score hash.
 - **FR-006**: Audits written before this feature MUST read unchanged, with setup unknown, and MUST NOT be rewritten.
