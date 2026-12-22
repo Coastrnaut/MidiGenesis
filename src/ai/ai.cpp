@@ -749,6 +749,99 @@ const std::vector<const char*>& moodWords() {
 }
 }  // namespace
 
+const std::vector<std::string>& noteValueWords() {
+    static const std::vector<std::string> words = {"note", "hat", "hihat", "hi-hat", "bass line", "bassline", "arp", "arpeggio", "roll", "triplet"};
+    return words;
+}
+const std::vector<std::string>& describingWords() {
+    static const std::vector<std::string> words = {"straight", "swung", "dotted", "closed", "open", "steady", "running", "fast", "soft", "synth", "bass"};
+    return words;
+}
+
+namespace {
+bool meterDigit(const std::string& s, std::size_t i) { return i < s.size() && s[i] >= '0' && s[i] <= '9'; }
+bool meterLetter(const std::string& s, std::size_t i) {
+    return i < s.size() && (std::isalnum(static_cast<unsigned char>(s[i])) || static_cast<unsigned char>(s[i]) >= 0x80);
+}
+// A word of `list` (with an optional plural "s") at i of the lower-cased text, ending a word; the index after it.
+std::optional<std::pair<std::string, std::size_t>> listWordAt(const std::string& s, std::size_t i, const std::vector<std::string>& list) {
+    for (const auto& w : list) {
+        if (s.compare(i, w.size(), w) != 0) continue;
+        std::size_t e = i + w.size();
+        if (e < s.size() && s[e] == 's' && !meterLetter(s, e + 1)) ++e;
+        if (!meterLetter(s, e)) return std::make_pair(w, e);
+    }
+    return std::nullopt;
+}
+std::size_t meterGap(const std::string& s, std::size_t i, bool hyphen) {
+    const std::size_t from = i;
+    while (i < s.size() && (s[i] == ' ' || s[i] == '\t')) ++i;
+    if (hyphen && i == from && i < s.size() && s[i] == '-') ++i;
+    return i;
+}
+// MG-3952 FR-001/FR-002: after a fraction ending at `end`, a note word follows (directly or after one describing word).
+std::optional<std::string> noteWordAfter(const std::string& s, std::size_t end) {
+    const std::size_t i = meterGap(s, end, true);
+    if (i == end) return std::nullopt;
+    if (auto n = listWordAt(s, i, noteValueWords())) return n->first;
+    if (auto d = listWordAt(s, i, describingWords())) {
+        const std::size_t j = meterGap(s, d->second, true);
+        if (j > d->second)
+            if (auto n = listWordAt(s, j, noteValueWords())) return n->first;
+    }
+    return std::nullopt;
+}
+}  // namespace
+
+StatedMeter statedMeterInPrompt(const std::string& prompt) {
+    const std::string s = lower(prompt);
+    StatedMeter out;
+    std::size_t i = 0;
+    while (i < s.size()) {
+        const std::size_t from = i;
+        if (!meterDigit(s, from) || (from > 0 && (meterLetter(s, from - 1) || s[from - 1] == '/' || s[from - 1] == '.' || s[from - 1] == ','))) {
+            ++i;
+            continue;
+        }
+        std::size_t numEnd = from;
+        while (meterDigit(s, numEnd)) ++numEnd;
+        std::size_t slash = numEnd;
+        while (slash < s.size() && s[slash] == ' ') ++slash;
+        std::size_t denFrom = slash + 1;
+        while (denFrom < s.size() && s[denFrom] == ' ') ++denFrom;
+        std::size_t end = denFrom;
+        while (meterDigit(s, end)) ++end;
+        if (numEnd - from > 2 || slash >= s.size() || s[slash] != '/' || end == denFrom) {
+            i = numEnd;
+            continue;
+        }
+        i = end;
+        const std::string den = s.substr(denFrom, end - denFrom);
+        // no part of a longer word, number, date or fraction ("1/16th", "12/25/2026", "1/2.5")
+        const bool joined = meterLetter(s, end) || (end < s.size() && s[end] == '/') || (end + 1 < s.size() && s[end] == '.' && meterDigit(s, end + 1));
+        if (joined || !(den == "2" || den == "4" || den == "8" || den == "16")) continue;
+        const int n = std::stoi(s.substr(from, numEnd - from));
+        const int d = std::stoi(den);
+        if (const auto word = noteWordAfter(s, end); word && (n == 1 || *word == "note")) continue;  // a note value
+        const std::string text = prompt.substr(from, end - from);
+        if (n < 1 || n > 32) {
+            out.conflicts.push_back("metre " + text + " in the text is not used: a metre has 1 to 32 beats");
+            continue;
+        }
+        if (!out.meter) {
+            out.meter = std::make_pair(n, d);
+            out.text = text;
+            out.source = "explicit";
+        }
+    }
+    if (!out.meter && s.find("waltz") != std::string::npos) {
+        out.meter = std::make_pair(3, 4);
+        out.text = "waltz";
+        out.source = "inherited";
+    }
+    return out;
+}
+
 const std::vector<std::pair<std::string, TrackRole>>& joinedInstrumentWords() {
     static const std::vector<std::pair<std::string, TrackRole>> words = {
         {"arpeggiated", TrackRole::Arpeggio}, {"arpeggiator", TrackRole::Arpeggio}, {"bassline", TrackRole::Bass}, {"subbass", TrackRole::Bass},
@@ -811,7 +904,14 @@ ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar,
     if (keys.size() > 1) c.conflicts.push_back("several keys requested; using the first (" + theory::spellPitchClass(keys[0].tonic, false) + " " + keys[0].scale + ")");
     if (std::regex_search(s, m, std::regex(R"((\d+(?:\.\d+)?)\s*(?:minutes|minute|mins|min)\b)"))) { c.durationSeconds = std::stod(m[1]) * 60.0; c.durationText = m[0]; }
     else if (std::regex_search(s, m, std::regex(R"((\d+)\s*(?:seconds|second|secs|sec)\b)"))) { c.durationSeconds = std::stod(m[1]); c.durationText = m[0]; }
-    if (std::regex_search(s, m, std::regex(R"(\b(\d{1,2})\s*/\s*(2|4|8|16)\b)"))) { c.meter = std::make_pair(std::stoi(m[1]), std::stoi(m[2])); c.meterText = m[0]; c.meterSource = "explicit"; }
+    if (reading >= RequestReading::NoteValues) {  // MG-3952: note values are no metre; an impossible metre is named
+        StatedMeter sm = statedMeterInPrompt(s);
+        c.meter = sm.meter;
+        c.meterText = sm.text;
+        c.meterSource = sm.source;
+        for (auto& x : sm.conflicts) c.conflicts.push_back(std::move(x));
+    }
+    else if (std::regex_search(s, m, std::regex(R"(\b(\d{1,2})\s*/\s*(2|4|8|16)\b)"))) { c.meter = std::make_pair(std::stoi(m[1]), std::stoi(m[2])); c.meterText = m[0]; c.meterSource = "explicit"; }
     else if (s.find("waltz") != std::string::npos) { c.meter = std::make_pair(3, 4); c.meterText = "waltz"; c.meterSource = "inherited"; }
     if (grammar == PromptKeyGrammar::Current) {  // MG-3385: a length in number words, kept apart (readAsNewBrief takes it)
         static const std::vector<std::pair<const char*, int>> numbers = {
@@ -964,6 +1064,19 @@ std::vector<std::string> statedInstrumentWords(const std::string& prompt, Reques
     std::vector<std::string> out;
     for (const auto& [kw, role] : instrumentWords())
         if (instrumentNamed(s, words, whole, kw, role)) out.push_back(kw);
+    return out;
+}
+
+std::vector<std::string> earlierReadingDifferences(const std::string& prompt) {
+    std::vector<std::string> out;
+    if (!requestReadingsDiffer(prompt, RequestReading::Earlier, kNewestRequestReading)) return out;
+    const auto compile = [&](RequestReading r) { return compilePrompt(prompt, PromptKeyGrammar::Current, PromptTempoGrammar::Current, r); };
+    const ConstraintSet earlier = compile(RequestReading::Earlier), newest = compile(kNewestRequestReading);
+    if (promptReading(compile(RequestReading::WholeWords)) != promptReading(earlier))
+        for (const auto& w : wordsReadInside(prompt)) out.push_back("\"" + w.word + "\" counts inside \"" + w.inside + "\"");
+    if (earlier.meter && earlier.meterSource == "explicit" && earlier.meterText != newest.meterText)
+        out.push_back("\"" + earlier.meterText + "\" is the metre");
+    if (out.empty()) out.push_back("its words are read the earlier way");  // never a difference without a note
     return out;
 }
 

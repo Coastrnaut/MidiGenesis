@@ -223,10 +223,26 @@ struct ConstraintSet {
 //   Earlier (1)    instrument, mood, creativity and complexity words also count inside other words ("arp" in "sharp").
 //                  The default: every stored request and brief is read this way, so it replays as it was made.
 //   WholeWords (2) those words count only as whole words (a letter, a digit or a byte above 0x7F belongs to a word),
-//                  an instrument word also with a plural "s", plus the joined forms of kJoinedInstrumentWords.
+//                  an instrument word also with a plural "s", plus the joined forms of joinedInstrumentWords().
+//   NoteValues (3) MG-3952: the metre of the text is statedMeterInPrompt (a note value such as "1/16 hats" is no metre;
+//                  a fraction outside 1 to 32 beats is named in a conflict).
 // New requests (typed text, the wizard, the simple window, the offline plan without a model) use kNewestRequestReading.
-enum class RequestReading { Earlier = 1, WholeWords = 2 };
-inline constexpr RequestReading kNewestRequestReading = RequestReading::WholeWords;
+enum class RequestReading { Earlier = 1, WholeWords = 2, NoteValues = 3 };
+inline constexpr RequestReading kNewestRequestReading = RequestReading::NoteValues;
+// MG-3952 (specs/3952-mg-3952-request-metre-against-note-values/contracts/metre.md): the metre stated in the text.
+// A candidate is N/D (spaces around the slash allowed, N one or two digits, D 2, 4, 8 or 16), no part of a longer number,
+// word, date or fraction. It is a note value when a note word follows (after spaces or a hyphen, or after one
+// describing word) and N is 1 or the note word is "note"/"notes". The first other candidate with N 1..32 is the metre
+// (source "explicit"); every other candidate outside 1..32 gives the conflict "metre 0/4 in the text is not used: a metre
+// has 1 to 32 beats". Without a metre, "waltz" gives 3/4 (source "inherited").
+struct StatedMeter {
+    std::optional<std::pair<int, int>> meter;
+    std::string text, source;
+    std::vector<std::string> conflicts;
+};
+StatedMeter statedMeterInPrompt(const std::string& prompt);
+const std::vector<std::string>& noteValueWords();   // note, hat, hihat, hi-hat, bass line, bassline, arp, arpeggio, roll, triplet
+const std::vector<std::string>& describingWords();  // straight, swung, dotted, closed, open, steady, running, fast, soft, synth, bass
 // MG-3948 FR-002: joined instrument words read by WholeWords (each also with a plural "s") and their parts.
 const std::vector<std::pair<std::string, TrackRole>>& joinedInstrumentWords();
 ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar = PromptKeyGrammar::Current,
@@ -243,6 +259,9 @@ struct WordInside { std::string word, inside; };
 // same matcher compilePrompt uses, so a read-back names exactly the parts the planner was given.
 std::vector<std::string> statedInstrumentWords(const std::string& prompt, RequestReading reading);
 std::vector<WordInside> wordsReadInside(const std::string& prompt);
+// MG-3948/MG-3952: what the earlier reading reads in this text that the newest does not, one phrase each, in the order
+// words, metre: "\"arp\" counts inside \"sharp\"", "\"1/16\" is the metre". Empty when both read it alike.
+std::vector<std::string> earlierReadingDifferences(const std::string& prompt);
 // MG-3321/MG-3385: marks c as a new brief (newBrief) and takes a length in words when no digit length was stated. Only
 // the entry points that read a new brief call it; a replayed stored brief is planned as before.
 void readAsNewBrief(ConstraintSet& c);

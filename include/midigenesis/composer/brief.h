@@ -134,7 +134,9 @@ struct TempoPhrase {
 // MG-886: the tempo-like phrases (same forms as tempoFromText) whose value is outside 20..300, in order, when the text
 // states no usable tempo; empty when tempoFromText finds one. Callers announce them instead of defaulting silently.
 std::vector<TempoPhrase> tempoPhrasesNotUsed(std::string_view text);
-std::optional<Meter> meterFromText(std::string_view text);
+// MG-3952: with the reading NoteValues (3) or later, the rule of ai::statedMeterInPrompt instead, the same rule the
+// prompt compiler uses ("1/16 hats" is no metre; "waltz" is 3/4 when no fraction states one).
+std::optional<Meter> meterFromText(std::string_view text, ai::RequestReading reading = ai::RequestReading::Earlier);
 // MG-466 follow-up: field-by-field pre-fill of the MG-452 plan brief - prompt, genre, mood, tempo (rounded to whole
 // BPM), metre, duration (rounded to whole seconds), instruments and constraints. Fields the brief leaves unset keep the
 // value of `base` (the brief has no key field). The brief itself stays the saved source; nothing is stored here and

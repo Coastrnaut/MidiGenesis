@@ -111,11 +111,13 @@ void markNewBrief(SongBrief& b) {
 }
 
 std::string readingNote(const SongBrief& b) {
-    if (b.reading || !ai::requestReadingsDiffer(b.prompt, ai::RequestReading::Earlier, ai::kNewestRequestReading)) return "";
-    std::string words;
-    for (const auto& w : ai::wordsReadInside(b.prompt)) words += (words.empty() ? "" : ", ") + ("\"" + w.word + "\" in \"" + w.inside + "\"");
-    return "note: this brief file has no \"reading\" field, so words inside other words count, as when it was stored: " + words +
-           "; add \"reading\": " + std::to_string(static_cast<int>(ai::kNewestRequestReading)) + " to read whole words";
+    if (b.reading) return "";
+    const auto differences = ai::earlierReadingDifferences(b.prompt);
+    if (differences.empty()) return "";
+    std::string what;
+    for (const auto& d : differences) what += (what.empty() ? "" : ", ") + d;
+    return "note: this brief file has no \"reading\" field, so it is read as when it was stored: " + what + "; add \"reading\": " +
+           std::to_string(static_cast<int>(ai::kNewestRequestReading)) + " to read it as a new request";
 }
 
 bool briefIsEmpty(const SongBrief& b) {
@@ -453,7 +455,12 @@ std::vector<TempoPhrase> tempoPhrasesNotUsed(std::string_view t) {
     return out;
 }
 
-std::optional<Meter> meterFromText(std::string_view t) {
+std::optional<Meter> meterFromText(std::string_view t, ai::RequestReading reading) {
+    if (reading >= ai::RequestReading::NoteValues) {  // MG-3952: one rule with the prompt compiler
+        const auto m = ai::statedMeterInPrompt(std::string(t)).meter;
+        if (!m) return std::nullopt;
+        return Meter{m->first, m->second};
+    }
     for (std::size_t i = 0; i < t.size(); ++i) {
         if (!isDigit(t[i]) || (i > 0 && (isAlnum(t[i - 1]) || t[i - 1] == '/' || t[i - 1] == '.'))) continue;
         std::size_t j = i;
@@ -653,7 +660,7 @@ orch::CompositionBrief toCompositionBrief(const SongBrief& b) {
     c.mood = b.mood;
     c.tempo = b.tempo ? b.tempo : tempoFromText(b.prompt);
     if (b.meter) c.meter = std::make_pair(b.meter->numerator, b.meter->denominator);
-    else if (auto m = meterFromText(b.prompt)) c.meter = std::make_pair(m->numerator, m->denominator);
+    else if (auto m = meterFromText(b.prompt, briefReading(b))) c.meter = std::make_pair(m->numerator, m->denominator);
     c.durationSeconds = b.durationSeconds;
     c.reading = static_cast<int>(briefReading(b));  // MG-3948
     return c;
@@ -665,7 +672,7 @@ orch::PlanBrief toPlanBrief(const SongBrief& b, orch::PlanBrief base) {
     if (b.mood) base.mood = *b.mood;
     const std::optional<double> tempo = b.tempo ? b.tempo : tempoFromText(b.prompt);  // EP-25: the prose when unset
     if (tempo && std::isfinite(*tempo)) base.tempoBpm = static_cast<int>(std::lround(*tempo));
-    if (const std::optional<Meter> meter = b.meter ? b.meter : meterFromText(b.prompt)) {
+    if (const std::optional<Meter> meter = b.meter ? b.meter : meterFromText(b.prompt, briefReading(b))) {
         base.meterNumerator = meter->numerator;
         base.meterDenominator = meter->denominator;
     }
@@ -680,7 +687,7 @@ orch::PlanBrief toPlanBrief(const SongBrief& b, orch::PlanBrief base) {
 orch::PlanDraft planDraftFromBrief(const SongBrief& b, orch::PlanDraft base) {
     const orch::PlanDraft usual = orch::defaultPlanDraft();
     base.defaults.tempo = !b.tempo && !tempoFromText(b.prompt) && base.brief.tempoBpm == usual.brief.tempoBpm;
-    base.defaults.metre = !b.meter && !meterFromText(b.prompt) && base.brief.meterNumerator == usual.brief.meterNumerator &&
+    base.defaults.metre = !b.meter && !meterFromText(b.prompt, briefReading(b)) && base.brief.meterNumerator == usual.brief.meterNumerator &&
                           base.brief.meterDenominator == usual.brief.meterDenominator;
     base.defaults.sections = base.sections == usual.sections;  // a brief has no field for sections
     base.defaults.reading = static_cast<int>(briefReading(b));  // MG-3948: the offline plan reads the text as the brief says
