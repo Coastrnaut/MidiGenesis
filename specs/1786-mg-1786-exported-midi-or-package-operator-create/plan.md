@@ -7,8 +7,8 @@
 Add one shared default for production options (`exporter::defaultProductionOptions(name, ppq)`), use it in the headless
 `studio export --format production` and (split b) in the studio window's `exportProductionMidiTo`. A CMake-driven test exports
 an older revision headlessly and through the shared entry point with the window's options, and compares the two `song/` trees by
-relative path and sha256, with a planted conductor-drop control. The parity map's stale reason is corrected (split a) and the
-entries become seams when the window calls the shared default (split b).
+relative path and sha256, with a planted conductor-drop control. The parity map's stale reason is corrected; the entries stay
+divergent (the `export` command's seam is the bundle export) and gain the shared call token in split b.
 
 ## Technical Context
 
@@ -31,7 +31,7 @@ entries become seams when the window calls the shared default (split b).
 | III | shared default in src/export; GUI only calls it (split b) | Pass |
 | IV | the comparison reads both written trees; the conductor check reads the song file back with `midi::readSmf` | Pass |
 | V | feature test plus parity checks and the touched cli/studio suite | Pass |
-| VI | parity map never claims a seam before both routes call one entry point | Pass |
+| VI | parity map keeps the production pair divergent and never counts it as parity | Pass |
 | VII | no third-party changes | Pass |
 
 Post-design: pass.
@@ -57,14 +57,14 @@ Post-design: pass.
    requires the comparison to fail naming `song.mid`. Registered as `backlog.cap_0299.ac02_cli_production_midi_equals_studio`
    (PASS_REGULAR_EXPRESSION `export_cli_production_revision: OK`) in tests/cli/CMakeLists.txt beside the MG-1517 test.
 6. Parity map (tests/cli/studio/parity/parity-map.json, entries `action:actionExportProductionMidi` and
-   `dialog:QFileDialog:Export production MIDI into`): split a rewrites `reason` to "the studio window builds its own production
-   options; the headless export starts from exporter::defaultProductionOptions (MG-1786b moves it to seam)". Split b sets
-   `kind` to `seam` with the shared call token `defaultProductionOptions(` in both files, adds the golden case to
-   `cli.r6_parity_golden` if the check requires one for a seam, and regenerates
+   `dialog:QFileDialog:Export production MIDI into`): split a rewrites `reason` to "production MIDI is a format-level pair:
+   the headless studio export and the window both reach exporter::exportProductionMidi, but the map's seam for `export` is
+   exporter::exportBundle, so this pair is listed as a known gap and never counted as parity (MG-1786)". Split b adds
+   `exporter::defaultProductionOptions(` to the entries' `gui[].calls` (src/gui/mainwindow.cpp); `kind` stays divergent because
+   parity_check.cpp:219 requires an IA seam to name a seam command. Both splits regenerate
    tests/resources/generated/reference/cli/parity-report.md with `r6_cli_parity_check map <root> --write`.
-7. AC-4 needs no product change: the report already lists divergent pairs under "Divergent pairs (known gaps ...; never counted
-   as parity)" (parity_check.cpp:274). The test `governance.r6_cli_parity` keeps passing; the planted test gains one case: a
-   divergent entry relabelled seam without a shared call token must fail (`governance.r6_cli_parity_planted`).
+7. AC-4 needs no product or check change: the report lists divergent pairs under "Divergent pairs (known gaps ...; never
+   counted as parity)" (parity_check.cpp:274). `governance.r6_cli_parity` and `governance.r6_cli_parity_planted` keep passing.
 
 ### Stored data and goldens
 No stored field changes; projects and songs replay unchanged. No MIDI golden changes (options identical). The generated parity

@@ -15,5 +15,6 @@
 - Rationale: the failure mode is a missing conductor track; a product switch is not needed to show the comparison catches it.
 
 ## R4 AC-4
-- Decision: no product change; add a planted map case to the existing planted test.
-- Rationale: parity_check.cpp:274 already reports divergent pairs as known gaps and the counts table keeps them apart.
+- Decision: no product or check change; the production entries stay divergent with a true reason.
+- Rationale: parity_check.cpp:274 reports divergent pairs as known gaps apart from the counts, and line 219 requires an IA seam
+  to name a seam command; `export`'s seam is the bundle export, so relabelling production MIDI as seam would be refused.

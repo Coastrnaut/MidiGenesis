@@ -10,6 +10,6 @@
 ## Parity entry (existing schema `mg.cli_parity.map/1`)
 | Field | Change |
 |---|---|
-| kind | divergent (split a), seam (split b) |
+| kind | stays divergent (both splits) |
 | reason | corrected in split a; required while divergent |
 | gui[].calls | gains `defaultProductionOptions(` in split b |

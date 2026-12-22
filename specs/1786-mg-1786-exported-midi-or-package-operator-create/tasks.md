@@ -9,8 +9,8 @@ the studio CLI suite (`^cli\.studio\.`), and `^governance\.(interface_index|r6_t
 **Planted faults**:
 - `production-drop-conductor` (inside the test only): a copy of the headless `song/` tree has track 1 removed from `song.mid`;
   the comparison must fail and name `song.mid`.
-- Parity map planted case (in `governance.r6_cli_parity_planted`): a divergent entry relabelled `seam` with no shared call token
-  must fail the map check.
+- The existing `governance.r6_cli_parity_planted` cases still fail as planted (no new case: the check already refuses an IA seam
+  that names a non-seam command, parity_check.cpp:219).
 
 ## Phase 1: Setup
 
@@ -32,10 +32,10 @@ the studio CLI suite (`^cli\.studio\.`), and `^governance\.(interface_index|r6_t
 
 ## Phase 4: User Story 2 - The parity map tells the truth (P2)
 
-- [ ] T008 [US2] In tests/cli/studio/parity/parity-map.json, entries `action:actionExportProductionMidi` and `dialog:QFileDialog:Export production MIDI into`: replace the reason "the CLI export has no production-MIDI format" with "the studio window builds its own production options; the headless export starts from exporter::defaultProductionOptions (MG-1786b moves it to seam)"
-- [ ] T009 [US2] Add the planted case "divergent relabelled seam without a shared call" to the `planted` mode of tests/cli/studio/parity/parity_check.cpp
+- [ ] T008 [US2] In tests/cli/studio/parity/parity-map.json, entries `action:actionExportProductionMidi` and `dialog:QFileDialog:Export production MIDI into`: replace the reason "the CLI export has no production-MIDI format" with the plan's reason (format-level pair; `export`'s seam is exporter::exportBundle; known gap, never counted as parity, MG-1786)
+- [ ] T009 [US2] Search tests/resources/generated/reference/cli/parity-report.md and tests/cli/studio/parity/parity-map.json for "no production-MIDI format" after T008 and require 0 hits (SC-003); record the count in the commit
 - [ ] T010 [US2] Regenerate tests/resources/generated/reference/cli/parity-report.md with `mg_core_tests r6_cli_parity_check map <root> --write`
-- [ ] T011 [US2] Split MG-1786b (studio window slot): set both entries to `kind: seam` with call token `defaultProductionOptions(` in src/gui/mainwindow.cpp and src/cli/studio/studio_album_export.cpp, add a `cli.r6_parity_golden` case if the check requires one for a seam, regenerate the report
+- [ ] T011 [US2] Split MG-1786b (studio window slot): add `exporter::defaultProductionOptions(` to the two entries' `gui[].calls` (file src/gui/mainwindow.cpp) in tests/cli/studio/parity/parity-map.json, keep `kind: divergent`, regenerate the report
 
 ## Phase 5: Polish
 
