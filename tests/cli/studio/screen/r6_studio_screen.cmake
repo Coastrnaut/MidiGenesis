@@ -6,6 +6,7 @@
 #  - negative cases: usage (2), I/O (3), parse (4), validation (5) with ok false and no report;
 #  - no directory in any output; the legacy `midigenesis` executable has no studio screen alias.
 # Inputs: -DWS= -DCORE= -DLEGACY= -DFIXTURES=<tests/fixtures/r6_screen> -DWORK=
+#  - MG-3348 --alerts: two alerts with both passages, feature, reference set, threshold and stage; the default has none.
 # Optional -DUPDATE=1 rewrites the golden (never used by the test). The golden holds "<sha256:NAME>" in place of the input
 # hashes (line endings of the checkout change them); the real hashes are checked separately.
 cmake_minimum_required(VERSION 3.25)
@@ -114,6 +115,33 @@ string(JSON _tv ERROR_VARIABLE _e GET "${o}" result threshold value)
 string(JSON _ts ERROR_VARIABLE _e GET "${o}" result threshold status)
 if(NOT rc EQUAL 0 OR NOT _oc STREQUAL "hit" OR NOT o MATCHES "\"value\": ?0[.]9[^0-9]" OR NOT _ts STREQUAL "caller_set")
     fail("threshold 0.9: exit ${rc} outcome ${_oc} value ${_tv} status ${_ts}")
+endif()
+
+# ---- MG-3348: --alerts adds one alert per hit with both passages, feature, reference set, threshold and stage ----
+run_studio("${WS}" o rc --references "${_refs}" --score "${_song}" --alerts ${_det})
+string(JSON _as ERROR_VARIABLE _e GET "${o}" result alerts schema)
+string(JSON _an ERROR_VARIABLE _e GET "${o}" result alerts count)
+string(JSON _ast ERROR_VARIABLE _e GET "${o}" result alerts stage)
+string(JSON _arc ERROR_VARIABLE _e GET "${o}" result alerts reference_set count)
+if(NOT rc EQUAL 0 OR NOT _as STREQUAL "mg.screen.alerts/1" OR NOT _an EQUAL 2 OR NOT _ast STREQUAL "studio screen" OR NOT _arc EQUAL 3)
+    fail("alerts: exit ${rc} schema '${_as}' count '${_an}' stage '${_ast}' reference set '${_arc}'")
+endif()
+foreach(_i 0 1)
+    string(JSON _src ERROR_VARIABLE _e GET "${o}" result alerts alerts ${_i} source)
+    string(JSON _sb ERROR_VARIABLE _e GET "${o}" result alerts alerts ${_i} song_passage bars 0)
+    string(JSON _rt ERROR_VARIABLE _e GET "${o}" result alerts alerts ${_i} reference_passage track)
+    string(JSON _rb ERROR_VARIABLE _e GET "${o}" result alerts alerts ${_i} reference_passage bars 1)
+    string(JSON _f0 ERROR_VARIABLE _e GET "${o}" result alerts alerts ${_i} features 0 name)
+    string(JSON _tst ERROR_VARIABLE _e GET "${o}" result alerts alerts ${_i} threshold status)
+    string(JSON _txt ERROR_VARIABLE _e GET "${o}" result alerts alerts ${_i} text)
+    if(NOT _sb EQUAL 1 OR _rt STREQUAL "" OR NOT _rb GREATER 0 OR NOT _f0 STREQUAL "top-line 6-note sequence overlap" OR NOT _tst STREQUAL "uncalibrated"
+       OR NOT _txt MATCHES "reference set: 3 source[(]s[)]" OR NOT _txt MATCHES "threshold 0[.]35 [(]uncalibrated[)]; stage studio screen$")
+        fail("alert ${_i} (${_src}): bars '${_sb}' reference '${_rt}' '${_rb}' feature '${_f0}' threshold '${_tst}' text '${_txt}'")
+    endif()
+endforeach()
+string(JSON _no_alerts ERROR_VARIABLE _e GET "${ws1}" result alerts)
+if(_e STREQUAL "NOTFOUND")
+    fail("the default output carries alerts")
 endif()
 
 # ---- negative cases ----

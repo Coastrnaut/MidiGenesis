@@ -90,6 +90,36 @@ MG_TEST_MAIN_ARGS(fixits_check, int argc, char** argv) {
             EXPECT(e.start == text.rfind("VERSE") && e.replacement == "VERSE_2", "US1-3: the later declaration becomes VERSE_2");
         }
     }
+    // MG-2243 AC-3: channel overflow has a repair path: CHANNELS REPEAT on its own line before the first TRACK, nothing else
+    // changed; no fix when the plan already says CHANNELS, or for MGL JSON.
+    {
+        std::string tracks;
+        for (int i = 0; i < 17; ++i) tracks += "TRACK M" + std::to_string(i) + " { ROLE lead }\n";
+        const std::string text = "MGL 1\nSECTION A 4 BARS\n" + tracks;
+        const auto c = mgl::checkPlan(text);
+        const auto* d = first(c, "mgl.arr.too_many_tracks");
+        EXPECT(d && d->fixes.size() == 1, "MG-2243: channel overflow has a fix");
+        if (d && d->fixes.size() == 1) {
+            const auto& e = d->fixes.front().edits.front();
+            EXPECT(d->fixes.front().edits.size() == 1 && e.start == text.find("TRACK M0") && e.end == e.start && e.replacement == "CHANNELS REPEAT\n",
+                   "MG-2243: one insertion right before the first TRACK line");
+            auto fixed = mgl::applyFix(text, d->fixes.front());
+            EXPECT(fixed.ok() && fixed.value() == "MGL 1\nSECTION A 4 BARS\nCHANNELS REPEAT\n" + tracks, "MG-2243: only the one line is added");
+            if (fixed.ok()) {
+                const auto after = mgl::checkPlan(fixed.value());
+                EXPECT(mgl::countCode(after.diagnostics, "mgl.arr.too_many_tracks") == 0, "MG-2243: the overflow is gone after the fix");
+                for (const auto& x : after.diagnostics) EXPECT(x.severity != mgl::Severity::Error, "MG-2243: no error after the fix: " + x.code);
+            }
+        }
+        // planted: a plan that already says CHANNELS gets no second statement
+        const auto again = mgl::checkPlan("MGL 1\nCHANNELS REPEAT\nSECTION A 4 BARS\n" + tracks);
+        const auto* d2 = first(again, "mgl.arr.too_many_tracks");
+        EXPECT(!d2 || d2->fixes.empty(), "MG-2243: no fix when CHANNELS is already written");
+        mgl::Diagnostic probe;
+        probe.code = "mgl.arr.too_many_tracks";
+        EXPECT(!mgl::computeFix(probe, R"({"mgl_version": 1, "tracks": []})"), "MG-2243: no fix for MGL JSON");
+        EXPECT(!mgl::computeFix(probe, "MGL 1\nSECTION A 4 BARS\n"), "MG-2243: no fix without a TRACK line");
+    }
     // US1-4
     {
         const auto c = mgl::checkPlan("MGL 1\nTRACK T { ENGINE no_such_engine_at_all }\n");

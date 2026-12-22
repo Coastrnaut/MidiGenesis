@@ -10823,3 +10823,35 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3845 — Theme fragment search needs a longer minimum fragment
 
 **Dependency:** MG-3046. **Spec slug:** mg-3845-theme-fragment-minimum-length. **Scope:** The two-note minimum for a theme fragment gives about 15 fragment hits in unrelated music (every distractor). Raise the minimum under a new report version so the MG-680 output stays readable for old reports. **Acceptance:** AC-1: the new report version finds no fragment hits in the six distractors and still finds the planted fragments; the old version's output is unchanged; the change is named in the report.
+
+#### MG-3846 — Stored song request keeps chord snap, section tension and end tempo
+
+**Dependency:** none. **Spec slug:** mg-3846-song-request-keeps-all-fields. **Scope:** The song request stored with a song drops chord_snap, the section tension and the end tempo, so a replay from the stored request differs from the original. Store them and read them back; old requests without them read as before. **Acceptance:** AC-1: a song made with chord snap, section tension and an end tempo replays byte-identically from its stored request; a request saved before this change replays as before; a planted drop of each field is caught.
+
+#### MG-3847 — Stop button for a provider batch in the provider window
+
+**Dependency:** none. **Spec slug:** mg-3847-provider-batch-stop-button. **Scope:** The provider window can start a batch but has no way to stop it. Add a Stop action with a keyboard route and an accessible name; it cancels the queued sends, never resends, and records what was sent and what was cancelled. **Acceptance:** AC-1: with a mock provider, Stop during a batch cancels the queued sends, nothing is resent, and the record lists sent and cancelled items; the action has a shortcut and an accessible name; a planted resend is caught.
+
+#### MG-3848 — Quality gate accepts a candidate that targets a draft branch
+
+**Dependency:** none. **Spec slug:** mg-3848-gate-accepts-draft-branch-candidate. **Scope:** evaluate.gate refuses a candidate whose target is a draft branch, so autonomous runs on draft branches cannot gate their own candidates. Accept draft targets, keep main-branch promotion explicit. **Acceptance:** AC-1: a candidate targeting a draft branch is gated like one on main; promotion to main still needs the person; a planted silent promotion is refused.
+
+#### MG-3849 — Accompaniment of a played part follows key changes
+
+**Dependency:** none. **Spec slug:** mg-3849-accompany-played-part-key-changes. **Scope:** accompanyPlayedPart uses one key for the whole part, so the accompaniment is wrong after a key change. Read the key per section or bar from the song's key map. **Acceptance:** AC-1: a played part over a song with a key change gets accompaniment in the right key on both sides of the change; a single-key song is byte-identical to before; a planted single-key reading is caught.
+
+#### MG-3850 — MG-1616 part 3: portable archives over 4 GiB
+
+**Dependency:** MG-1616. **Spec slug:** mg-3850-mg-1616-archives-over-4gib. **Scope:** Raise the portable archive export cap and the import limit above 4 GiB together, using the in-house ZIP64 of MG-1282 and MG-3814. This reverses slice-1 FR-005 by design. The large round-trip test needs about 13 GiB of free disk and skips with a stated reason when it is short. **Acceptance:** AC-1: an archive over 4 GiB exports and imports with identical version hashes; with too little disk the test skips and says why; a planted 32-bit size field is caught.
+
+#### MG-3851 — MG-1616 part 4: compact portable archive with in-house DEFLATE
+
+**Dependency:** MG-1616. **Spec slug:** mg-3851-mg-1616-compact-archive-deflate. **Scope:** A compact archive of a long history, smaller than the snapshot, using a DEFLATE writer and reader built in-house (owner decision 321: no new dependency). Encryption is not part of this id (owner question). **Acceptance:** AC-1: a compact archive of a long history is smaller than the snapshot and imports with identical version hashes; the in-house inflater reads standard DEFLATE test vectors; a planted corrupt stream is refused.
+
+#### MG-3852 — MG-2208 part 2: choose the context section from the studio, CLI and MCP
+
+**Dependency:** MG-2208. **Spec slug:** mg-3852-mg-2208-context-section-routes. **Scope:** Routes for RegenSpec::contextSection: a studio control, a CLI flag and an MCP argument, each refused the way the library refuses (regen.context_section, regen.context_required). **Acceptance:** AC-1: each route passes the chosen section and gets the library's result; each refusal is shown with its code; the studio control has a keyboard route and an accessible name.
+
+#### MG-3853 — MG-2012 part 2: studio view of the diverse candidate archive
+
+**Dependency:** MG-2012. **Spec slug:** mg-3853-mg-2012-candidate-archive-view. **Scope:** A studio view of orch::chooseDiverseArchive: the chosen members, their similarity, and opening each as its own draft; a fixture for the not_draft reason. **Acceptance:** AC-1: the view lists the members with their similarity and opens each as a draft; the not_draft reason has a fixture and is shown; keyboard route and accessible name.

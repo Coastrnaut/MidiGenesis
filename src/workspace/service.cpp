@@ -1201,8 +1201,13 @@ Result<RevisionMetadata> WorkspaceService::revisionMetadata(std::string_view rev
     if (p.contains("build")) {  // MG-2609
         auto build = recordedBuildFromJson(p["build"], r.id.str());
         if (!build) return mismatch("damaged build data");
-        if (build->compiler != m.build.compiler || build->fpMode != m.build.fpMode || build->buildType != m.build.buildType ||
-            build->engineVersion != m.build.engineVersion)
+        // A value the version record does not hold ("unknown": a song stored in a format from before the record kept it, and
+        // migrated) makes no claim; every value the record does hold must equal the commit record's copy.
+        const auto differs = [](const std::string& event, const std::string& record) {
+            return record != kUnknownProvenance && event != record;
+        };
+        if (differs(build->compiler, m.build.compiler) || differs(build->fpMode, m.build.fpMode) ||
+            differs(build->buildType, m.build.buildType) || differs(build->engineVersion, m.build.engineVersion))
             return mismatch("build differs");
         m.build = std::move(*build);
     }

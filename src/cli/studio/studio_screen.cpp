@@ -16,6 +16,7 @@
 #include "studio_core.h"
 
 #include "midigenesis/analysis/originality_screen.h"
+#include "midigenesis/analysis/screen_alerts.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/workspace/screen_reference.h"
@@ -142,6 +143,11 @@ Result<Json> cmdScreen(Invocation& inv) {
     Json inputs = Json::object();
     inputs["references"] = loaded->identity;
     j["inputs"] = std::move(inputs);
+    if (inv.params["alerts"].asBool()) {  // MG-3348: one alert per hit, opt-in so the default output is unchanged
+        auto alerts = analysis::screenAlertsJson(j, "studio screen");
+        if (!alerts.ok()) return Result<Json>::fail("studio.validation.source", "[" + alerts.error().code + "] " + alerts.error().message);
+        j["alerts"] = std::move(alerts).take();
+    }
     return j;
 }
 
@@ -158,10 +164,12 @@ CatalogInfo screenCatalog() {
                        "description": "references manifest (midigenesis.screen_references/1): sources [{label, provenance, file}], optional background [{label, provenance, file}]"},
         "threshold": {"type": "string", "minLength": 1, "maxLength": 16, "pattern": "^[0-9.]+$",
                       "description": "hit threshold in (0, 1]; default 0.35 (uncalibrated until E04)"},
+        "alerts": {"type": "boolean", "description": "MG-3348: add alerts (mg.screen.alerts/1): one per hit, naming both passages, the feature, the reference set, the threshold and the stage"},
         "mode": {"type": "string", "minLength": 1, "maxLength": 16,
                  "description": "top (default: the top-line screen), all_voice (also interval and contour over every voice line) or combined (all tracks read together; a hit needs a passage of the stated minimum span)"}}})js");
     c.output = schemaOf(R"js({"type": "object", "required": ["schema", "kind", "statement", "disclaimer", "detector", "threshold",
         "outcome", "max_overlap", "song_lines", "sources", "matches", "inputs", "mode", "weighting", "run_rule"], "properties": {
+        "alerts": {"type": "object", "description": "with --alerts (MG-3348): schema mg.screen.alerts/1, stage, reference_set {count, sources [{label, provenance}]}, threshold {value, status}, statement, count, alerts [{source, song_passage, reference_passage, passage_reason, features, reference_set, threshold, stage, text}]"},
         "run_rule": {"type": "object", "description": "absolute shared-run rule: min_notes, min_beats, exact, rule, version; every match carries shared_run {notes, beats} and run_hit, and passage {located, song and reference spans: track, start_tick, end_tick, bars [first, last]} or {located false, reason}"},
         "weighting": {"type": "object", "description": "status (weighted | absent), rule, pieces, background, or reason when absent"},
         "mode": {"type": "string", "enum": ["top", "all_voice", "combined"]},

@@ -255,12 +255,13 @@ Result<Json> cmdAlbumTransition(Invocation& inv) {
 
 constexpr const char* kResultSchema = R"js({"type": "object", "required": ["outcome", "album", "@KEY@", "files", "manifest", "engine_version", "written"], "properties": {
     "outcome": {"type": "string", "enum": ["exported"]}, "album": {"type": "object"}, "@KEY@": {"type": "object", "description": "@DESC@"},
-    "files": {"type": "array", "items": {"type": "object", "required": ["name", "bytes", "sha256"]}},
-    "manifest": {"type": "object", "required": ["name", "bytes", "sha256"]}, "engine_version": {"type": "string"}, "written": {"type": "boolean"}}})js";
+    "files": {"type": "array", "items": {"type": "object", "required": ["name", "bytes", "sha256"], "properties": @FILE@}},
+    "manifest": {"type": "object", "required": ["name", "bytes", "sha256"], "properties": @FILE@}, "engine_version": {"type": "string"}, "written": {"type": "boolean"}}})js";
 
 std::string resultSchema(const std::string& key, const std::string& desc) {
     std::string s = kResultSchema;
-    for (const auto& [from, to] : {std::pair<std::string, std::string>{"@KEY@", key}, {"@DESC@", desc}})
+    for (const auto& [from, to] : {std::pair<std::string, std::string>{"@KEY@", key}, {"@DESC@", desc},
+                                   {"@FILE@", R"js({"name": {"type": "string"}, "bytes": {"type": "integer"}, "sha256": {"type": "string"}})js"}})
         for (std::size_t p = s.find(from); p != std::string::npos; p = s.find(from, p + to.size())) s.replace(p, from.size(), to);
     return s;
 }

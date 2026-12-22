@@ -55,7 +55,7 @@ ReviewerDashboardPanel::ReviewerDashboardPanel(ws::WorkspaceService& song, orch:
     root->addWidget(coverage_, 1);
     findings_ = new QTreeWidget(this);
     findings_->setObjectName("reviewerDashboardFindings");
-    findings_->setAccessibleName(tr("Measured findings: unresolved, then no longer flagged"));
+    findings_->setAccessibleName(tr("Measured findings: unresolved, then no longer flagged, then not counted as resolved"));
     findings_->setHeaderLabels({tr("State"), tr("Metric"), tr("Where"), tr("Measured"), tr("Typical"), tr("Deviation"), tr("Section")});
     findings_->setRootIsDecorated(false);
     findings_->setAllColumnsShowFocus(true);
@@ -116,6 +116,11 @@ void ReviewerDashboardPanel::refresh() {
     }
     for (const auto& r : dashboard_.resolved) {
         auto* it = new QTreeWidgetItem(findings_, {tr("no longer flagged"), q(r.citation.metric), tr("bar %1").arg(r.citation.bar), QString(), QString(), QString(), QString()});
+        it->setData(0, Qt::AccessibleTextRole, q(r.text()));
+    }
+    for (const auto& r : dashboard_.notResolved) {  // MG-3333: no longer flagged, but the round did not change the bars as asked
+        auto* it = new QTreeWidgetItem(findings_, {tr("not counted as resolved"), q(r.citation.metric), tr("bar %1").arg(r.citation.bar), QString(), QString(), QString(),
+                                                   QString()});
         it->setData(0, Qt::AccessibleTextRole, q(r.text()));
     }
     for (const auto& n : dashboard_.notMeasured) notMeasured_->addItem(tr("%1: not measured - %2").arg(q(n.metric), q(n.reason)));

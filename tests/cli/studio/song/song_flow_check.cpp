@@ -29,6 +29,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/generators/song.h"
 #include "midigenesis/orchestration/llm_song_plan.h"
 #include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/workspace/document_bridge.h"
@@ -221,6 +222,9 @@ Parity libraryFlow(const std::string& projectName, const std::string& briefFile)
     req.source = gen.value();
     req.seed = 20261203;
     req.baseToken = bridge->token();
+    // MG-1544 amendment 005: the studio page compiles a plan into a song with no note as a new song, with the pad and bass
+    // guard on (StudioDocument::commitPlan, stepGuard), as `studio song create` does by default.
+    req.guardPadBass = mg::gen::newSongGuard(&bridge->score(), {});
     auto c = compilePlan(bridge.value(), req);
     if (!c.ok()) return p;
     auto head = svc->snapshot(draft);
