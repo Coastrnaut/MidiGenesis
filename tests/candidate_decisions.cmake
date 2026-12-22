@@ -71,3 +71,22 @@ set_tests_properties(backlog.mg_2882.ac01_refusals PROPERTIES TIMEOUT 300
 add_test(NAME backlog.mg_2882.ac01_planted COMMAND mg_core_tests propose_selection_check planted)
 set_tests_properties(backlog.mg_2882.ac01_planted PROPERTIES TIMEOUT 300
     PASS_REGULAR_EXPRESSION "propose_selection_check: OK planted \\(2/2 caught\\)")
+
+# MG-2448: whether a timed-out edit landed, and the one-candidate restore with its true Original
+# (specs/2448-mg-2448-extends-mg-339-durable-proposal-receipt); each _planted test runs the same oracle against the
+# MG-339 view (request state alone / latest head as Original) and passes only when it fails.
+mg_test_program(mg_core_tests receipt_landing_check core_standalone/receipt_landing_check.cpp)
+target_link_libraries(receipt_landing_check PRIVATE mg_core)
+mg_apply_flags(receipt_landing_check)
+add_test(NAME backlog.r8_175.ac01 COMMAND mg_core_tests receipt_landing_check landing)
+set_tests_properties(backlog.r8_175.ac01 PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "receipt_landing_check: OK landing \\(4 states, landed after undo, base mismatch refused\\)")
+add_test(NAME backlog.r8_175.ac01_planted COMMAND mg_core_tests receipt_landing_check landing-planted)
+set_tests_properties(backlog.r8_175.ac01_planted PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "receipt_landing_check: OK planted \\(landing-planted caught\\)")
+add_test(NAME backlog.r8_175.ac02 COMMAND mg_core_tests receipt_landing_check restore)
+set_tests_properties(backlog.r8_175.ac02 PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "receipt_landing_check: OK restore \\(0 after an interrupted write, 1 after reopen, Original is the base\\)")
+add_test(NAME backlog.r8_175.ac02_planted COMMAND mg_core_tests receipt_landing_check restore-planted)
+set_tests_properties(backlog.r8_175.ac02_planted PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "receipt_landing_check: OK planted \\(restore-planted caught\\)")
