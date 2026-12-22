@@ -161,17 +161,17 @@ int ac03() {
     const auto key = midi::openSong(defaultsKey(), "a.mid", on);
     const auto all = midi::openSong(defaultsAll(), "a.mid", on);
     CHECK(none.ok() && key.ok() && all.ok());
-    CHECK(defaultsNote(*none) ==
+    CHECK(defaultsNote(none.value()) ==
           "the file sets no tempo, time signature and key signature at tick 0; the import assumed 120 qpm, 4/4 and no key");
-    CHECK(defaultsNote(*key) == "the file sets no key signature at tick 0; the import assumed no key");
-    CHECK(defaultsNote(*all).empty());
+    CHECK(defaultsNote(key.value()) == "the file sets no key signature at tick 0; the import assumed no key");
+    CHECK(defaultsNote(all.value()).empty());
     CHECK(midi::isOpenNote(midi::kDefaultsAssumed));
     // A tempo first set later still counts as absent at tick 0.
     const auto late = midi::openSong(midi::writeSmf(song({tempo120(960), meter44(), keyC()})), "a.mid", on);
-    CHECK(late.ok() && defaultsNote(*late) == "the file sets no tempo at tick 0; the import assumed 120 qpm");
+    CHECK(late.ok() && defaultsNote(late.value()) == "the file sets no tempo at tick 0; the import assumed 120 qpm");
     // The song is the same with the option off, and off gives no note.
     const auto off = midi::openSong(defaultsNone(), "a.mid");
-    CHECK(off.ok() && defaultsNote(*off).empty());
+    CHECK(off.ok() && defaultsNote(off.value()).empty());
     CHECK(notes(off->song) == notes(none->song) && off->song.tracks.size() == none->song.tracks.size());
     CHECK(midi::writeSmf(midi::compositionToSmf(off->song)) == midi::writeSmf(midi::compositionToSmf(none->song)));
     return 0;
