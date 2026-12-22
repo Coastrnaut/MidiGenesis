@@ -97,6 +97,8 @@ count excludes it.
 - **SC-003**: Each check fails with its planted fault (ac01: the variant falls back to the event stream; ac02: the disabled strategy is run and enforced).
 - **SC-004**: `catalog.semantic_diversity` stays green with the committed report unchanged.
 
+- **SC-005**: The within-voice descriptor of a strategy output costs at most twice the MG-253 descriptor of the same notes.
+
 ## Assumptions
 
 - No strategy is disabled in the catalogue today ("none needed" in the committed report), so recording reasons changes no committed output.

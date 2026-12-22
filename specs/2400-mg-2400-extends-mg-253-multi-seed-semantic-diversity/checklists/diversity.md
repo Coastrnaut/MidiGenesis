@@ -10,29 +10,29 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is the voice assignment rule fully specified, including ties and the distance bound? [Completeness, Spec §Clarifications]
-- [ ] CHK002 Is the reference note of the within-voice interval defined for an onset with several notes? [Completeness, Spec §Clarifications]
-- [ ] CHK003 Are both disable routes and their reported reason texts defined? [Completeness, Spec §FR-004, §FR-005]
-- [ ] CHK004 Is the error for an empty reason named? [Completeness, Spec §Clarifications]
+- [x] CHK001 Is the voice assignment rule fully specified, including ties and the distance bound? [Completeness, Spec §Clarifications]
+- [x] CHK002 Is the reference note of the within-voice interval defined for an onset with several notes? [Completeness, Spec §Clarifications]
+- [x] CHK003 Are both disable routes and their reported reason texts defined? [Completeness, Spec §FR-004, §FR-005]
+- [x] CHK004 Is the error for an empty reason named? [Completeness, Spec §Clarifications]
 
 ## Requirement Clarity and Consistency
 
-- [ ] CHK005 Is it unambiguous that enforcement keeps the MG-253 descriptor? [Clarity, Spec §FR-001, §FR-003]
-- [ ] CHK006 Do FR-004, User Story 2 scenario 3 and the Clarifications agree on the existing switch? [Consistency]
-- [ ] CHK007 Is "within 2 semitones" consistent with the clamp and voice bound? [Consistency, Spec §SC-001]
+- [x] CHK005 Is it unambiguous that enforcement keeps the MG-253 descriptor? [Clarity, Spec §FR-001, §FR-003]
+- [x] CHK006 Do FR-004, User Story 2 scenario 3 and the Clarifications agree on the existing switch? [Consistency]
+- [x] CHK007 Is "within 2 semitones" consistent with the clamp and voice bound? [Consistency, Spec §SC-001]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK008 Does each success criterion name its test? [Measurability, Spec §SC-001, §SC-002]
-- [ ] CHK009 Is each planted fault concrete? [Measurability, Spec §SC-003]
-- [ ] CHK010 Is byte-identity of the committed report stated as measurable? [Measurability, Spec §SC-004, §FR-001]
+- [x] CHK008 Does each success criterion name its test? [Measurability, Spec §SC-001, §SC-002]
+- [x] CHK009 Is each planted fault concrete? [Measurability, Spec §SC-003]
+- [x] CHK010 Is byte-identity of the committed report stated as measurable? [Measurability, Spec §SC-004, §FR-001]
 
 ## Coverage and Boundaries
 
-- [ ] CHK011 Are re-enabling and census rows covered? [Edge Case, Spec §Edge Cases]
-- [ ] CHK012 Is the single-line case defined? [Edge Case, Spec §US1 scenario 3]
-- [ ] CHK013 Is the enforcement switch recorded as a follow-up needing a decision, and the CHART boundary stated? [Dependency, Spec §FR-003, §Notes]
-- [ ] CHK014 Is a cost bound stated for the variant? [Non-Functional, Gap]
+- [x] CHK011 Are re-enabling and census rows covered? [Edge Case, Spec §Edge Cases]
+- [x] CHK012 Is the single-line case defined? [Edge Case, Spec §US1 scenario 3]
+- [x] CHK013 Is the enforcement switch recorded as a follow-up needing a decision, and the CHART boundary stated? [Dependency, Spec §FR-003, §Notes]
+- [x] CHK014 Is a cost bound stated for the variant? [Non-Functional, Spec §SC-005]
 
 ## Notes
 
