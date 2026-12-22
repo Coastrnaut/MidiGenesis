@@ -11,3 +11,5 @@ Planted fault (the upbeat counted in the bars): before the fix the binary of thi
 `warning lint.theme.bar_sum: THEME M lasts 5/4 whole notes, which is not a whole number of 1-whole-note bars`; that is the
 finding `mgl.lint_pickup` refuses (its first two checks). After the fix: `lint p1.mgl errors=0 warnings=0 notes=0`.
 The test also pins the old message of a theme without upbeat and the new words for a short pickup theme.
+
+Converge (2026-12-22): converged; FR-001..FR-007 and SC-001..SC-004 met, 0 findings, tasks.md unchanged.
