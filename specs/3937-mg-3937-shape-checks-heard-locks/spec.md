@@ -73,6 +73,10 @@ is refused, and the message says what would change.
 - The locked region covers only another track: a pedal or expression on the shaped track is accepted; a tempo change is not, because
   every track is heard at that tempo.
 - The shaped track has an event exactly where the locked bars begin: that event decides, as in MG-3558.
+- The lock protects notes only, not controllers: a pedal or expression value is accepted, as in MG-3558. The tempo counts for every
+  kind of lock.
+- `--pedal` or `--expression` replaces a value that the track had: when the old value was heard in the locked bars and the new one
+  differs, the run is refused.
 - The stored region locks cannot be read: refused, as before.
 
 ## Requirements *(mandatory)*
