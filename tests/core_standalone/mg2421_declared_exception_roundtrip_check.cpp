@@ -16,6 +16,7 @@
 
 namespace {
 using namespace mg;
+using namespace mg::midi;
 
 int failures = 0;
 void check(bool ok, const std::string& what) {
@@ -28,6 +29,9 @@ void check(bool ok, const std::string& what) {
 constexpr double kTolerance = 1e-9;
 const char* kKeys[] = {"analysis.tensions", "analysis.swing", "analysis.style"};
 const std::string kDeclare = "mg:declare ";
+// The swing-aware rhythm metrics of the MG-288 swing exception (same list as tests/tools/regression_tool.cpp).
+const std::vector<std::string> kSwingAware = {"rhythm.onset_entropy", "rhythm.ioi_median", "rhythm.lhl_syncopation",
+                                              "rhythm.pattern_similarity", "rhythm.metric_accent_alignment"};
 
 RawEvent text(Tick tick, const std::string& s) {
     RawEvent e;
@@ -90,7 +94,7 @@ Verdicts verdicts(const std::map<std::string, Composition>& songs) {
     const auto* u = metric(m["ninths_undeclared"], "harmony.chord_tone_duration");
     v.ninths = d && u && !d->unknown && !u->unknown && std::fabs(d->value - 1.0) <= kTolerance && d->value - u->value >= 0.05;
     bool eq = true, differs = false;
-    for (const auto& id : regression::swingAwareIds()) {
+    for (const auto& id : kSwingAware) {
         const auto* s = metric(m["straight_eighths"], id);
         const auto* sd = metric(m["swung_declared"], id);
         const auto* su = metric(m["swung_undeclared"], id);
