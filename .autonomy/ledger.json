@@ -216289,9 +216289,237 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4014",
+      "name": "The session's output-token stop counts calls without reported usage at their limit",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1372"
+      ],
+      "slug": "mg-4014-usage-bound-output-stop",
+      "spec_path": "specs/4014-mg-4014-usage-bound-output-stop",
+      "scope": "Split from MG-1372 (record and show the bound). The composer session stops on output tokens from the reported sum only, so calls whose provider reported no usage count as 0 toward the stop. This id makes the stop (contextFor and account in the session) use MG-1372's output-token bound: reported tokens plus the output limit sent on each unreported call. Every mock session whose scripted provider reports no usage stops earlier, so the goldens that record a stop point are reviewed and changed openly (old and new stop side by side). Reservation before send, no resend and no silent switch are unchanged; tests make zero outbound connections and mocks never count as real models. Files: src/orchestration session accounting beside MG-1372's bound, its tests and goldens",
+      "acceptance": "AC-1: a session with an output cap of 1,000 and three calls, two reporting 300 each and one reporting nothing with a sent limit of 600, stops before a fourth call (bound 1,200 > 1,000) and records the bound as the reason. Test backlog.cap_0086.ac02_stop_on_output_bound [planted: the stop reads the reported sum (600) and lets the fourth call run] | AC-2: a session where every call reports usage stops exactly as before (same call count and record bytes). Same test [planted: the bound used even when every call reported, changing a fully reported session] | AC-3: every changed golden is listed with its old and new stop point in the spec; no other golden changes. Test backlog.cap_0086.ac03_bound_goldens_listed [planted: a golden rewritten without its listing]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T19:13:05+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "split of MG-1372, specs/1372-mg-1372-privacy-provider-song-workspace-system-measure (plan.md Splits)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4015",
+      "name": "The studio budget line names calls without reported usage and shows the bound",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1372"
+      ],
+      "slug": "mg-4015-usage-bound-studio-line",
+      "spec_path": "specs/4015-mg-4015-usage-bound-studio-line",
+      "scope": "Split from MG-1372 for the studio window slot. The studio budget line (src/gui/composer_session.cpp:1259-1268) says 'output tokens X/Y (not reported)' only when no call reported usage. With MG-1372's counts it says 'including N call(s) without reported usage' and shows the output-token bound beside the reported figure whenever N > 0; with N = 0 the line is unchanged. GUI only; offscreen tests; no provider contact",
+      "acceptance": "AC-1: a session with 2 reported calls and 1 unreported call shows the reported figure, 'including 1 call without reported usage' and the bound. Test backlog.cap_0086.ac04_studio_line_names_unreported [planted: the line keeps the old 'not reported' wording only when no call reported, so this session shows no note] | AC-2: a fully reported session shows the line byte for byte as before. Same test [planted: the note shown with N = 0]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T19:13:05+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "split of MG-1372, specs/1372-mg-1372-privacy-provider-song-workspace-system-measure (plan.md Splits)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4016",
+      "name": "The studio cost tab and activity panel show billed spend apart from booked reservations",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1314"
+      ],
+      "slug": "mg-4016-billed-booked-studio-panels",
+      "spec_path": "specs/4016-mg-4016-billed-booked-studio-panels",
+      "scope": "Split from MG-1314 for the studio window slot. MG-1314 adds the core split (chargeBasis, spendSplit) and the totals text 'billed X; booked worst case Y; total counted Z', which the cost panel already shows through the core text. This id shows billed and booked as separate labelled values in the cost tab (src/gui/cost_token_panel.cpp) and in the AI activity panel, beside the unchanged combined figure; billed is labelled 'from reported usage'. Read-only displays; reservation before send, no resend and no silent switch untouched; offscreen tests, no provider contact",
+      "acceptance": "AC-1: a session with one billed call (0.40 USD) and one open reservation (worst case 1.20 USD) shows billed 0.40, booked 1.20 and total 1.60 as separate values in the cost tab and the activity panel. Test backlog.cap_0028.ac02_studio_panels_billed_booked [planted: the panel shows only the combined total] | AC-2: a session with no open reservation shows booked 0.00 and the same combined figure as before. Same test [planted: a released reservation still counted as booked]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T19:13:05+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "split of MG-1314, specs/1314-mg-1314-privacy-provider-spend-ledger-musician-present (plan.md Splits)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4017",
+      "name": "The studio budget and role panels show estimate overruns and the input-growth multiple",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1375"
+      ],
+      "slug": "mg-4017-overrun-studio-panels",
+      "spec_path": "specs/4017-mg-4017-overrun-studio-panels",
+      "scope": "Split from MG-1375 for the studio window slot. MG-1375 adds the cumulative input-growth cap (maxLoopInputMultiple), the outside-material check and the estimate-overrun report (CLI budget overruns). This id shows the overrun report in the studio budget panel (src/gui/cost_token_panel.cpp) and lets the person see and set the per-role multiple in the role panel (src/gui/role_config_panel.cpp), with the same limits and messages as the CLI. Reading overruns of real paid sessions stays operator-run. Offscreen tests, no provider contact; consent, reservation before send, no resend and no silent switch unchanged",
+      "acceptance": "AC-1: a planted session with one call 30% over its preflight estimate shows that call, its estimate, its actual and the overrun in the budget panel, matching cli.cap_0089_budget_overruns. Test backlog.cap_0089.ac04_studio_overrun_view [planted: the panel reads the estimate as the actual and shows 0% overrun] | AC-2: setting the multiple to 3 in the role panel stores it for that role and a value outside the CLI's limits is refused with the CLI's message. Same test [planted: the panel stores an out-of-range multiple]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T19:13:05+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "split of MG-1375, specs/1375-mg-1375-privacy-provider-spend-ledger-system-guard (plan.md Splits)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4018",
+      "name": "Per-key spend reconciliation and one worst-case estimator for the key ring and the validation budget",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1337",
+        "MG-1377",
+        "MG-871"
+      ],
+      "slug": "mg-4018-multikey-one-estimator",
+      "spec_path": "specs/4018-mg-4018-multikey-one-estimator",
+      "scope": "Split from MG-1337 (part 2; AC-2 and AC-5 of MG-1337, its tasks T020-T025). Multi-key reported totals are reconciled with the call receipts, rollover and unresolved costs included, and the key ring and the validation budget use one shared worst-case estimator and one charge rule. Lead ruling 2026-12-22: when a cost is uncertain the worst case is booked; this makes bookings stricter in two places (a response.truncated failure is charged at worst case instead of held, which changes MG-871's cost table; BudgetedProvider books worst case for some HTTP>=400 failures it books as 0 today). The change is shown openly with old and new values side by side in the spec; records already written are not recalculated. Touches key_ring.cpp beside MG-1377 (sendCarryover) and follows it. Reservation before send, no resend and no silent key or provider switch hold; tests make zero outbound connections",
+      "acceptance": "AC-2: synthetic multi-key reported totals reconcile with the call receipts, rollover and unresolved costs included. Test backlog.cap_0051.ac02_multikey_totals_match_receipts [planted: an undercount on the second key] | AC-5: the key ring and the validation budget, given identical roles, limits, a truncated response and known and unknown usage, both agree with an independent formula and billing. Test backlog.cap_0051.ac05_ring_validation_one_estimator [planted: both callers sharing the same wrong estimator] | AC-6: the MG-871 cost table rows that change are listed old beside new, and a record written before the change reads back unchanged. Same test [planted: an old record recalculated on read]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T19:13:05+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "split of MG-1337, specs/1337-mg-1337-privacy-provider-spend-ledger-operator-persist (plan.md Splits; tasks T020-T025)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4019",
+      "name": "Cost per attempted and per accepted song with denominators and latency, local compute kept",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1338",
+        "MG-1376"
+      ],
+      "slug": "mg-4019-factory-song-cost",
+      "spec_path": "specs/4019-mg-4019-factory-song-cost",
+      "scope": "Split from MG-1338 (part 2; its AC-2, tasks T012-T015). A read-only command `factory song-cost --run DIR [--picks] [--json]` (schema mg.factory.song_cost/1, include/midigenesis/orchestration/factory_song_cost.h, src/orchestration/factory_song_cost.cpp, row `song-cost` in src/cli/factory_batch_cli.cpp kBatch) built on MG-1376's acceptedCosts(runDir, usePicks) and the attempt records' route_actual, started_at and ended_at (src/ai/factory/factory_run.cpp:710, 777-778): cost per attempted and per accepted song with their denominators, a latency distribution, and local-compute attempts (cli and mock routes) kept in every count with their cost and wall time. Starts after MG-1376 is on main. Read-only: the run folder is byte-identical afterwards; no provider contact; unknown costs are shown as unknown or at least, never as zero. No GUI part",
+      "acceptance": "AC-2: on a planted run of 4 cells (1 accepted after a retry, 1 discarded, 1 accepted on the cli route at 0 USD, 1 mock), the report shows cost per attempted song over 5 attempts and per accepted song over 2 accepted songs, with p50 and p90 latency, matching the answer key. Test backlog.cap_0052.ac02_show_cost_valid_output [planted: cost divided by attempts only, or local-compute attempts left out] | AC-2b: the run folder hashes are identical before and after, and an attempt with unknown cost is shown as at least its known part. Same test [planted: an unknown cost read as 0]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T19:13:05+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "split of MG-1338, specs/1338-mg-1338-privacy-provider-spend-ledger-operator-present (plan.md, tasks T012-T015)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4020",
+      "name": "The wizard and the AI window create new songs only through the shared new-song step",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2179"
+      ],
+      "slug": "mg-4020-new-song-routes-gui",
+      "spec_path": "specs/4020-mg-4020-new-song-routes-gui",
+      "scope": "Split from MG-2179 for the studio window slot (its tasks T005, T006, T007, T010, T012 and the alias registration in T013). MG-2179 adds the Qt-free shared step composer::createNewSong with the new-song mark (newSong.route in the workspace.created event), the initial-workspace summary and comparison, and moves midigenesis_ws create and studio song create --input onto it. This id adds StudioDocument::createNewSong (src/gui/document.cpp; as a backstop it refuses with doc.new_song.exists and creates nothing when the folder already holds a song), moves the new-song wizard (src/gui/quick_start_wizard.cpp:306) and the AI new-song window on Apply (src/gui/ai_new_song_window.cpp:115) onto it, and adds tests/gui/test_new_song_routes.cpp registered as backlog.cap_0542b.ac01_one_new_song_creation_path (ENVIRONMENT MG_WS=$<TARGET_FILE:midigenesis_ws>, as tests/composer.cmake:143). The AI chart stays the second version; existing messages and refusals unchanged; the AI window uses a fixture chart in tests and no provider is contacted. MG-2179's AC passes when both parts have landed",
+      "acceptance": "AC-1: with the title 'Night Drive', the wizard, the AI window and midigenesis_ws create give equal initial-workspace summaries (3 of 3), and an empty or blank title gives 'Untitled song' in all three. Test backlog.cap_0542b.ac01_one_new_song_creation_path [planted: the AI route adds a default track to its first version, and the comparison names it] | AC-2: each route's creation event carries newSong.route = wizard, ai_window or cli. Same test [planted: the wizard calls the low-level creation directly and has no mark] | AC-3: the AI song's chart is version 2 and version 1 is the shared empty start. Same test [planted: the chart imported into version 1]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T19:13:05+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "split of MG-2179, specs/2179-mg-2179-song-workspace-system-create-part-2 (plan.md Splits)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4021",
+      "name": "The studio holds the person's confirmation and drops it when the selection changes",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2182",
+        "MG-508"
+      ],
+      "slug": "mg-4021-partial-confirmation-gui",
+      "spec_path": "specs/4021-mg-4021-partial-confirmation-gui",
+      "scope": "Split from MG-2182 for the studio window slot. MG-2182 adds PartialConfirmation (preview hash plus selection key), confirmPreview and an acceptSelection overload that refuses cand.partial.selection_changed when the selection differs from the confirmed one. The candidate decisions panel (src/gui/candidate_decisions_panel.cpp:465) and the A/B compare dock (src/gui/compare_dock.cpp:396) still accept with the fresh preview's own hash. This id makes both hold a PartialConfirmation from the moment the person confirms, pass it to the new overload, and drop it (re-enabling Confirm, disabling Accept) when any selection widget changes (tracks, bars, chords, sections). Offscreen tests; no provider contact; refusals write nothing",
+      "acceptance": "AC-1: in the candidate decisions panel, confirm Lead bars 5-8, add Bass to the selection, press Accept: refused with the selection-changed message and the version count unchanged; confirm again and Accept: one version equal to the preview. Test backlog.cap_0544.ac05_studio_drops_confirmation_on_selection_change [planted: the panel passes the fresh preview's own hash, so the Bass notes are committed] | AC-2: the same in the A/B compare dock. Same test [planted: the dock keeps the confirmation across a bar-range change]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T19:13:05+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "split of MG-2182, specs/2182-mg-2182-song-workspace-system-guard-part-2-of-2 (plan.md Splits)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-22T19:00:51+00:00",
+  "updated_utc": "2026-12-22T19:13:35+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -216555,7 +216783,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2727,
+    "count": 2735,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
