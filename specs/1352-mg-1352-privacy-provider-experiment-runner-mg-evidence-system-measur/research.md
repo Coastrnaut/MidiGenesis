@@ -24,6 +24,9 @@
   stop reason `max_tokens` or `model_context_window_exceeded` (or `length`) on an answered request; a stop reason outside the known
   list (`end_turn`, `max_tokens`, `stop_sequence`, `tool_use`, `pause_turn`, `refusal`, `model_context_window_exceeded`,
   `stop`, `length`, `tool_calls`, `function_call`, `content_filter`).
+- An empty `stop_reason` is normal on a failed result and is not "unknown"; on an `ok` result it is `output_problem`
+  (note `empty_stop_reason`). The truncation code arrives with kind `limit_exceeded` (src/ai/provider/resilience.cpp:170),
+  so the code is checked before the kind.
 - `not_sent`: a `refused` line, or a result with `failed_before_sending` true.
 - `provider_failure`: every other failed result that was sent; the report counts each `failure_kind` inside it.
 - `answered`: `ok` true with a known non-refusal, non-limit stop reason.

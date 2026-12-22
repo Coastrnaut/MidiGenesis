@@ -100,6 +100,9 @@ also show that a refusal really stopped the song: a request sent after a content
   problem (the record is not consistent and the report notes it).
 - An unknown stop reason on an answered request is an output problem (the client also stops on it); the report lists
   the unknown value as a bounded code, never the answer text.
+- Every result line carries a stop reason field, empty when the provider gave none (normal on a failed request). An
+  empty value on a failed request is not "unknown"; an answered request with an empty stop reason is an output
+  problem (note `empty_stop_reason`). Only a missing field takes the old route.
 - A request with no result line (the run ended while it was in flight) is `uncertain`, its own class, never a refusal.
 - A record without stop reasons (older records) takes the old route: refused with a code that says what is missing.
 - A damaged line or a file without a final line break: refused. A wire log carries no song id, so each file named is
@@ -126,7 +129,7 @@ also show that a refusal really stopped the song: a request sent after a content
 - **FR-005**: The classification MUST fail (exit 5, `evidence.refusal.sent_after_refusal`) when a request was dispatched
   after a content refusal in the same song.
 - **FR-006**: The report MUST give counts per request class and per song outcome and the refusal rate; it MUST hold
-  codes, counts and positions only: no prompt, response text, request id, key label, account or absolute path.
+  codes, counts and positions only: no prompt, response text, failure message, request id, key label, account or absolute path.
 - **FR-007**: The command MUST read only the files named, write nothing but its report, start no program, read no
   credential or environment variable and open no connection.
 - **FR-008**: Records lacking stop reasons MUST take the old route (refused, naming the missing field); nothing is

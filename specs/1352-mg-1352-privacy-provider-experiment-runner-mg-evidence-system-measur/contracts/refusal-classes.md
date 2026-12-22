@@ -13,7 +13,7 @@ Text:
 
 ```text
 refusal-classes: songs=5 refused=1 rate=1/5 without_answer=0 mock=mock
-  classes content_refusal=1 output_problem=2 provider_failure=3 not_sent=1 uncertain=0 answered=9
+  classes content_refusal=1 output_problem=2 provider_failure=3 not_sent=1 uncertain=1 answered=9
   outcomes stopped_by_refusal=1 repair_route=1 provider_failure=1 uncertain=1 completed=1
 ```
 
