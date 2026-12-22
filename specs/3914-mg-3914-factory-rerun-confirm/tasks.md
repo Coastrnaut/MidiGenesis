@@ -1,19 +1,28 @@
 # Tasks: Factory page asks before rerunning an uncertain cell (MG-3914)
 
+Regenerated 2026-12-22 after the checklist review added US2 scenario 3 (the ask view song list).
+
 ## Phase 1: User Story 1 - ask before an uncertain rerun (P1)
 
-- [x] T001 [US1] `setRerunAsk` decider and the question of contracts/rerun-question.md in src/gui/factory_run_page.h and src/gui/factory_run_page.cpp; uncertain only; No returns false with code factory.rerun_cancelled
-- [x] T002 [US1] Uncertain-rerun steps appended to the `runPlanApproveStartRerun` slot in tests/gui/test_factory_panel.cpp: planted uncertain cell; No sends nothing and adds no attempt; Yes adds exactly one attempt; a held cell is rerun with no question
+Goal: an uncertain cell is rerun only after a yes. Independent test: a planted uncertain cell on the synchronous page.
+
+- [ ] T001 [US1] `setRerunAsk` decider and the question of contracts/rerun-question.md in src/gui/factory_run_page.h and src/gui/factory_run_page.cpp: uncertain cells only; No (the default) returns false with code factory.rerun_cancelled and sends nothing; Yes launches the cell once
+- [ ] T002 [US1] Uncertain-rerun steps in the `runPlanApproveStartRerun` slot of tests/gui/test_factory_panel.cpp: No sends nothing and adds no attempt; Yes adds exactly one attempt; the asked cell number is checked after the call; a held cell reruns with no question
 
 ## Phase 2: User Story 2 - live cells not shown uncertain (P2)
 
-- [x] T003 [P] [US2] Pass `runnerAlive(run, now).value_or(false)` to `cellStates` in src/gui/factory_run_page.cpp refresh and src/gui/factory_ask_view.cpp (both calls)
-- [x] T004 [US2] Live-cell steps appended to the same slot in tests/gui/test_factory_panel.cpp: runner lock taken by this process, cell in mid-send reads sending with Rerun off; lock released, it reads uncertain
+Goal: a live runner's in-flight cell reads sending on the page and in the ask view. Independent test: a runner lock taken by the test process over a planted sending attempt.
+
+- [ ] T003 [P] [US2] Pass `runnerAlive(run, now).value_or(false)` to `cellStates` in `FactoryRunPage::refresh` (src/gui/factory_run_page.cpp) and in `refreshSongs` and `openDelivered` (src/gui/factory_ask_view.cpp)
+- [ ] T004 [US2] Live-cell steps in the same slot of tests/gui/test_factory_panel.cpp: with the lock, state "sending", no "rerun --cell" advice, Rerun off and `rerunSelected` refused; after release, "uncertain"
+- [ ] T005 [US2] Public `refreshSongList()` on `FactoryAskView` (src/gui/factory_ask_view.h) that re-reads the song list, so a test (or the shell) can refresh it without a run step
+- [ ] T006 [US2] New slot `liveCellReadsSending` in tests/gui/test_factory_ask.cpp: plan 3 songs (nothing sent), plant cell 1 attempt 1 as sending, take the runner lock: the song line reads "sending"; release the lock: it reads "uncertain"
 
 ## Phase 3: Polish
 
-- [x] T005 Build mg_studio_tests and run quickstart.md's regex
+- [ ] T007 Build mg_studio_tests (-j 5, token) and run `^(test_factory_panel|test_factory_ask)$` plus the batch's targeted regex
 
 ## Dependencies
 
-T001 before T002; T003 before T004. US1 and US2 independent. MVP: US1.
+T001 before T002; T003 before T004; T005 before T006. US1 and US2 independent. MVP: US1.
+Parallel: T003 and T005 touch different files.
