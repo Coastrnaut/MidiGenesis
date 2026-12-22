@@ -19,11 +19,11 @@
 - [X] T006 [P] [US1] src/analysis/originality_screen.cpp: rows add sourceIndex and refLine after the old keys
 - [X] T007 [P] [US1] src/mgl/decompiler.cpp: sections by start bar, bars, type, energy, tension; chord pieces by start, duration, symbol, root, pitch classes, bass
 - [X] T008 [US1] tests/core_standalone/order_sites.tsv: replace the seven open-tie rows with closed rows (no MG-3466 open note, no "not allocated")
-- [ ] T009 [US1] tests/core_standalone/tie_order_check.cpp: modes motif, originality, suite, lab, semantic, sections, chords, each with 40 tied items and a written-out expectation (originality: 40 transposed lines of one source and track, so the overlap ties and the passage spans show the order); register backlog.mg3466.<mode> in tests/core/CMakeLists.txt
+- [x] T009 [US1] tests/core_standalone/tie_order_check.cpp: modes motif, originality, suite, lab, semantic, sections, chords, each with 40 tied items and a written-out expectation (originality: 40 transposed lines of one source and track, so the overlap ties and the passage spans show the order); register backlog.mg3466.<mode> in tests/core/CMakeLists.txt
 
 ## Phase 4: User Story 2 - changed outputs are named (P2)
 
-- [ ] T010 [US2] Build mg_core_tests; run `^backlog\.mg3466\.`, `^core\.unspecified_order` and the touched areas' tests; list any changed golden with old and new hash and reason in RESUME.md; plant a fault (one site back to `std::sort` by the old key) and see its mode fail
+- [x] T010 [US2] Build mg_core_tests; run `^backlog\.mg3466\.`, `^core\.unspecified_order` and the touched areas' tests; list any changed golden with old and new hash and reason in RESUME.md; plant a fault (one site back to `std::sort` by the old key) and see its mode fail
 
 ## Dependencies
 
