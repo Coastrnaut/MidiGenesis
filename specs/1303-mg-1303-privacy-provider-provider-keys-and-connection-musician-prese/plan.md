@@ -40,14 +40,14 @@
 `backlog.cap_0017.ac03_show_target_workspace_command_before` = Qt test `cli_setup_summary_check`
 (tests/qt/cli_setup_summary_check.cpp, fake Claude Code via tests/qt/claude_cli_test_util.h) in tests/qt/CMakeLists.txt.
 Regression and updated callers of `choose(true)`: tests/qt/test_claude_cli_studio_route.cpp,
-tests/qt/test_claude_cli_live_guard.cpp, tests/gui/test_cli_send_preview.cpp, tests/gui/test_proof_d_cases.cpp (each
+tests/qt/test_claude_cli_live_guard.cpp, tests/gui/test_cli_send_preview.cpp, tests/gui/test_proof_d_cases.cpp, tests/qt/test_claude_cli_usage_reader.cpp (each
 confirms the summary first); `backlog.cap_0014.*` and existing resilience/connection-status tests unchanged
 **Target Platform**: Windows x64 of record; Linux/macOS dev builds
 **Project Type**: desktop app with a Qt-free core, CLI and MCP
 **Performance Goals**: none
 **Constraints**: zero outbound connections and no program start in tests (planted results; the fake program is never
 started by the summary); no prompt, key or variable value in the summary or notices
-**Scale/Scope**: about 200 lines, two test programs, four test files updated for the new confirmation step
+**Scale/Scope**: about 200 lines, two test programs, five test files updated for the new confirmation step
 
 ## Constitution Check
 
@@ -79,7 +79,8 @@ include/midigenesis/qt/cli_studio_route.h, src/qt/cli_studio_route.cpp        # 
 tests/core_standalone/connect_presentation_check.cpp, tests/privacy_provider.cmake
 tests/qt/cli_setup_summary_check.cpp, tests/qt/CMakeLists.txt
 tests/qt/test_claude_cli_studio_route.cpp, tests/qt/test_claude_cli_live_guard.cpp,
-tests/gui/test_cli_send_preview.cpp, tests/gui/test_proof_d_cases.cpp          # confirm the summary before choose(true)
+tests/gui/test_cli_send_preview.cpp, tests/gui/test_proof_d_cases.cpp,
+tests/qt/test_claude_cli_usage_reader.cpp                                    # confirm the summary before choose(true)
 tests/governance/gate_core_step/core-step-dropped-tests.tsv
 ```
 

@@ -5,6 +5,8 @@
   key_custody | connection | cancelled.
 - `ConnectPresentation connectPresentation(const ConnectError&)`:
 
+Covers all 14 `ConnectErrorKind` values (include/midigenesis/ai/claude_connect.h:120).
+
 | ConnectErrorKind | problem | keepDialogOpen | statusFailure |
 |------------------|---------|----------------|---------------|
 | None | none | false | none |
@@ -16,9 +18,9 @@
 ## mg::ai (resilience.h)
 - `enum class RemedyKind { Billing, Overload, RateLimit, Key, Permission, Network, Timeout, Request, Other }`; `remedyKindName`.
 - `ProviderErrorNotice providerErrorNotice(const ProviderFailure&)`: SpendLimit → billing; Overloaded → overload;
-  RateLimited → rate_limit; Authentication, CredentialMissing → key; Permission → permission; Network, Offline,
-  PolicyRefused → network; Timeout → timeout; InvalidRequest, ContextExhausted, LimitExceeded, Unsupported → request;
-  others → other. Remedy text: billing and overload as in plan.md; others = `adviseFailure(f).remediation`.
+  RateLimited → rate_limit; Authentication, CredentialMissing → key; Permission → permission; Network, Offline → network; Timeout → timeout; InvalidRequest, ContextExhausted, LimitExceeded, Unsupported → request;
+  every other kind (None, PolicyRefused, ConsentRequired, NotFound, ServerError, Cancelled, MalformedResponse, Refusal,
+  RemoteFallbackRefused) → other. Remedy text: billing and overload as in plan.md; others = `adviseFailure(f).remediation`.
 
 ## mg::qt (cli_studio_route.h)
 - `struct CliSetupSummary { QString workFolder, program; std::string cliVersion; std::vector<std::string> args; bool programFound; std::string text, sha256; };`

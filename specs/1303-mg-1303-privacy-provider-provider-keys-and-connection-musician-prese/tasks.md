@@ -2,7 +2,7 @@
 
 **Input**: spec.md, plan.md, research.md, data-model.md, contracts/presentation-and-setup.md
 
-**Test regex (targeted run)**: `^(backlog\.cap_0017\.ac0[1-3]_.*|test_claude_cli_studio_route|test_claude_cli_live_guard|test_cli_send_preview|test_proof_d_cases|backlog\.cap_0014\..*|governance\.(interface_index|r6_test_honesty))$`
+**Test regex (targeted run)**: `^(backlog\.cap_0017\.ac0[1-3]_.*|test_claude_cli_studio_route|test_claude_cli_live_guard|test_cli_send_preview|test_proof_d_cases|test_claude_cli_usage_reader|backlog\.cap_0014\..*|governance\.(interface_index|r6_test_honesty))$`
 
 ## Phase 1: Setup
 
@@ -34,7 +34,7 @@
 - [ ] T008 [US3] Gate `CliStudioRoute::choose(true)` (src/qt/cli_studio_route.cpp:160) on a saved confirmation equal to the current summary (`cli.route.setup_not_shown`, state unchanged); save optional `setup_confirmed {sha256, at}` with the route settings ("written only when set"), log "<time> setup summary <sha256> confirmed by the person"; `choose(false)` and a stored `chosen: true` without the field stay as today
 - [ ] T009 [US3] Write tests/qt/cli_setup_summary_check.cpp with the fake program of tests/qt/claude_cli_test_util.h (never started): summary lists folder, program, version and args with both placeholders and no variable values; `choose(true)` refused before confirmation; `confirmSetup(sha)` then `choose(true)` succeeds and logs; changing the work root or model makes the old confirmation stale (refused); a planted settings file with `chosen: true` and no confirmation loads as on; program not found refuses; plant (choose without the summary step) makes the test fail
 - [ ] T010 [US3] Register `backlog.cap_0017.ac03_show_target_workspace_command_before` with `mg_add_backlog_qtest(... cli_setup_summary_check qt/cli_setup_summary_check.cpp)` and `target_link_libraries(cli_setup_summary_check PRIVATE mg_qtsupport)` in tests/qt/CMakeLists.txt
-- [ ] T011 [US3] Insert `route.confirmSetup(route.setupSummary().sha256)` before every `choose(true)` in tests/qt/test_claude_cli_studio_route.cpp (:67, :133, :139), tests/qt/test_claude_cli_live_guard.cpp (:94), tests/gui/test_cli_send_preview.cpp (:56, :116, :142) and tests/gui/test_proof_d_cases.cpp (:92, :233, :294); search src/ and tests/ for any other `choose(true)` caller first
+- [ ] T011 [US3] Insert `route.confirmSetup(route.setupSummary().sha256)` before every `choose(true)` in tests/qt/test_claude_cli_studio_route.cpp (:67, :133, :139), tests/qt/test_claude_cli_live_guard.cpp (:94), tests/gui/test_cli_send_preview.cpp (:56, :116, :142) and tests/gui/test_proof_d_cases.cpp (:92, :233, :294) and tests/qt/test_claude_cli_usage_reader.cpp (:44); search src/ and tests/ again for any other `choose(true)` caller first
 
 ## Phase 6: Polish
 
