@@ -3408,7 +3408,13 @@ midigenesis factory post REPLY.txt --dialect funk|industrial --song DIR [--numbe
     [--parent PARENT.mgchart --binding BINDING.json [--coverage RECEIPT.json]] [--pin NAME=FILE]...
     [--keymap KIT.json | --genre-keymap] [--require-sound] [--json]
 midigenesis factory state DIR [--json]
+midigenesis factory takes DIR [--json]
 ```
+
+- `takes` (MG-3031) lists every attempt folder in order with its take (`attempt-N/song.mid` and its sha256, equal to the
+  post record) or one no-output reason: `factory.take.not_posted`, `factory.take.not_built` (with the post reasons),
+  `factory.take.missing`, `factory.take.differs`, `factory.take.unreadable`. It reads the attempt folders only and writes
+  nothing; exit 0 clean, 5 when a take is missing, changed or unreadable.
 
 - DIR is a song record made first with `factory record init DIR --header FILE` (above); `post` refuses a folder without
   one (`factory.record_missing`), a record that does not check clean, or one with an open send.
