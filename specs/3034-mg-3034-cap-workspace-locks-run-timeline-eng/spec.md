@@ -29,7 +29,7 @@ error code.
 
 **Why this priority**: "rejected and stopped windows shown" of the acceptance sentence.
 
-**Independent Test**: A planted run of 12 parts where part 3 is rejected and parts 7 to 12 are stopped: the timeline lists
+**Independent Test**: A planted run of 12 parts in run order where part 3 is rejected (rejected answer), parts 1, 2 and 4 to 6 are accepted, and parts 7 to 12 are stopped (not sent, from a spend refusal): the timeline lists
 exactly parts 3 and 7 to 12 in run order with the right kinds. A planted timeline that leaves out part 3 or marks part 7 rejected
 is rejected by the oracle.
 
@@ -60,6 +60,7 @@ not, because part 4 was accepted. A planted timeline naming part 3, or part 8, i
 
 - Rejected and stopped parts mixed in one chain: the chain still starts at its first part, whatever its kind.
 - A run with all parts stopped from the first: the first part is the earliest cascading failure.
+- A run with no parts (an empty plan): the timeline is empty, there is no cascading failure and the output is unchanged.
 - Parts that ran at the same time (several workers): run order is the planned order (stage, then the even batch, then the odd batch, then plan order), not wall-clock time.
 - More than 200 timeline entries: all are kept in the data; the text line names only the counts and the cascading failure.
 - The timeline reads the run's own report only: it sends nothing and changes nothing.
