@@ -113,6 +113,8 @@ damaged.
 - Which refusal codes count as a cap: the budget refusals (`budget.*`), the key-ring limits (`keyring.*`), the per-song
   cap and the price limit refusal (`real.prompt_over_price_limit`) and the tools-study cap (`gen.cap_exceeded`). Any other
   stop (a provider error, a content refusal, a record write failure) is not a cap point.
+- A tool-loop run (its checkpoint holds `loop_dispatch` lines, one CLI or tool loop per unit) has no per-request digest
+  and is refused as `evidence.cap_prefix.unsupported`; a loop-level comparison would need a new id.
 - Older checkpoints without a settings line, or another command's checkpoint: refused with
   `evidence.cap_prefix.unsupported`; the check never declares or guesses an identity.
 
