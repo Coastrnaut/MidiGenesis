@@ -78,6 +78,8 @@ are byte-identical to the stored ones.
 - Several kinds changed at once: the reason names each, in a fixed order.
 - A later note change: refused as today (the reason says "notes").
 - A change that is undone again before Undo (the song is back at the candidate's result): Undo works.
+- Undo of a candidate that was never applied: refused with `candidate.stale` as today ("the song is not at this
+  candidate's result").
 - A change only to the song's id counter (no content change) is not a change (Clarifications).
 - Region locks (the song's stored lock list), track locks, note locks, section locks and chord locks all count as locks.
 
