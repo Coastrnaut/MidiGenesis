@@ -11,5 +11,6 @@
    - reason: `TRACK, bar B, beat N: MESSAGE`; without a known place only the message;
    - several: the first three, then `and N more`;
    - place: `The answer is kept: AI activity, Refused AI answers. Nothing was sent again.`
+     without readable notes: `The reason is kept: AI activity, Refused AI answers; no notes could be read. Nothing was sent again.`
 6. The AI activity view lists the newest 20 under "Refused AI answers (N)"; a row's children are the notes in words.
 7. No text of the model is in the record. A test puts a sentence in the answer's summary and searches the stored bytes.

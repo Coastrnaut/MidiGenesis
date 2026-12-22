@@ -69,7 +69,7 @@ src/orchestration/variants/variant_jobs.cpp                                  the
 src/orchestration/ai_activity.cpp (.h), src/gui/ai_activity_view.cpp         the list of refused answers
 src/gui/context_action_dialog.cpp, src/gui/variant_generation_panel.cpp      the words
 src/composer/album_bible_guard.cpp                                           the song's range
-tests/core_standalone/tuned_answer_check.cpp, refused_answer_check.cpp       rule and routes; record
+tests/core_standalone/tuned_answer_check.cpp, refused_answer_check.cpp (in tests/ai_actions.cmake)      rule and routes; record
 tests/gui/test_mg4131_tuned_answers.cpp                                      the person's way
 ```
 

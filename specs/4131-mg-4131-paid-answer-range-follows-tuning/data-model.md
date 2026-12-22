@@ -16,7 +16,7 @@ Subject: the task. Written once per refused answer, never changed.
 |---|---|
 | `schema` | `mg.answer.refused/1` |
 | `of` | id of the contextual action or of the revision request |
-| `title` | "Vary selection: Guitar, bars 5-6" or "Revision, bars 5-6" |
+| `title` | "Vary selection: Guitar, bars 5-6" or "Revision: Guitar, bars 5-6" |
 | `code` | the first `ingest.*` code |
 | `reasons` | 1 to 20 sentences of the program |
 | `more` | number of further reasons (0 when none) |
