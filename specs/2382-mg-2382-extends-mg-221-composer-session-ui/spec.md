@@ -24,8 +24,10 @@ accept/reject) over the MG-218 coordinator; MG-374/MG-375 per-role tools and the
 Autonomous run: documented reversible defaults under the owner's standing instruction, not owner approvals.
 
 - Q: How are tools switched off for the second arm? → A: Through the session's tool-use switch (the MG-1593 "tools off"
-  arm: no tool definitions, one turn per role); the first arm leaves it on (the default). Both arms run offline from the
-  same MGL plan.
+  arm: no tool definitions, one turn per role); the first arm leaves it on (the default). Both arms run the same MGL plan
+  through an in-process mock provider (a protocol test, never a real model, nothing sent over a network) that calls a
+  musical tool whenever tools are offered, so the arms differ in tool use and the check proves it (amended 2026-12-22 after
+  review: tools are installed only with a provider, so two offline runs were one run twice).
 - Q: Which change is "accepted" in each arm? → A: The first staged proposal in table order that changes notes (a staged
   change of another kind, such as a lock or a label, leaves no event to compare), approved through the panel; the
   compared result is the score after that one approval.
@@ -52,7 +54,8 @@ accepts the first staged change of each and reads one comparison: the bars the c
 removed in each run inside those bars, and whether the two accepted changes are identical. Identical events give the
 verdict that tool activity did not change the music there.
 
-**Independent Test**: The offline session from the MG-221 fixture plan, tools on and tools off, first staged change
+**Independent Test**: The session from the MG-221 fixture plan through the tool-calling mock, tools on and tools off (tool use
+differs: tools offered and a tool called only with tools on), first staged change
 accepted in each; the comparison report.
 
 **Acceptance Scenarios**:
@@ -93,8 +96,13 @@ listed as waiting, can still be approved or rejected, and no further role runs.
 ### Edge Cases
 
 - No staged change in one of the runs: the report says which run staged nothing; no verdict.
+- The report always names each arm's own changed bars beside the compared union range.
 - Accepted changes that touch different bar ranges: the union range is compared and both ranges are named.
-- Cancel while a run is in flight: covered by MG-832; here the session is idle when cancelled.
+- Cancel while roles are still to run: the provider request of the last provider role (the independent critic) is held
+  until Cancel is pressed; the roles after it never run, nothing is sent after the cancel, nothing is applied and the
+  status claims no staged changes. The coordinator stages role proposals only at its review step, so nothing is staged
+  yet at that point; staged changes staying pending and decidable is the idle cancel of US3 (the in-flight request
+  itself is MG-832's).
 
 ## Requirements *(mandatory)*
 
@@ -125,7 +133,8 @@ listed as waiting, can still be approved or rejected, and no further role runs.
 
 ## Assumptions
 
-- The offline coordinator is deterministic, so the two arms differ only in the tool setting.
+- The coordinator and the mock provider are deterministic, so the two arms differ only in the tool setting; the check
+  asserts that they differ in tool use before comparing their events.
 - "Experiment report" is the comparison text printed by the check and returned by the comparison; no new CLI command or
   file is added (a research lane may call the same function later). No stored format changes: stored projects and
   sessions replay unchanged.

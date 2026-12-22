@@ -107,7 +107,9 @@ first tab to the last; then approve a waiting item that the workspace refuses.
    **Then** every tab becomes current in order (the Approvals view lives in the Review hub in the studio2 shell, MG-600), and the current tab's rectangle lies inside the
    visible part of the bar each time.
 2. **Given** a waiting item whose decision the workspace refuses, **When** Approve is pressed, **Then** one assertive
-   announcement is posted with "Not approved", the reason and a next step, and focus stays in the inbox.
+   announcement is posted with "Not approved", the reason and a next step, and focus stays in the inbox. End to end in
+   the studio window (review 2026-12-22): the waiting plan is in the window's own song workspace, the inbox is 320 px
+   wide, the row is chosen with the arrow keys and Alt+A is pressed; the studio's own wiring posts the announcement.
 3. **Planted**: with the refusal kept in the status line only (MG-465's passed state), no announcement is posted.
 
 ### Edge Cases
@@ -133,7 +135,10 @@ first tab to the last; then approve a waiting item that the workspace refuses.
   or edit lock it stays editable.
 - **FR-003**: The names of notes without region locks MUST stay byte-identical to MG-465's.
 - **FR-004**: A refused roll edit MUST be announced (assertive) with the reason, the selected note's words and a next step
-  chosen from the refusal kind (track lock, note lock, out of scope or general).
+  chosen from the refusal kind: a locked track "Unlock the track in Track controls, or choose another track with
+  Alt+Down."; a locked note "Unlock it first, or choose another note with Ctrl+Right."; a region lock "Remove the region
+  lock in the Region locks panel, or choose a note outside it with Ctrl+Right."; out of scope "Choose an editable track
+  with Alt+Down."; otherwise the general step (review 2026-12-22: the lock wordings were not stated or checked).
 - **FR-005**: The announcement MUST NOT move keyboard focus, change the selection or move the note cursor.
 - **FR-006**: A refused approval decision MUST be announced (assertive) with "Not approved" or "Not rejected", the reason
   and a next step; focus stays where it was.

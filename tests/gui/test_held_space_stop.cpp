@@ -170,6 +170,18 @@ void TestHeldSpaceStop::heldSpaceStops() {
         QCOMPARE(aud->pitch(), 62);
         sendKey(kb, QEvent::KeyRelease, Qt::Key_Space);
         QVERIFY(!aud->active());
+        // a key strip destroyed while Space holds a key (SC-001): the audition stops at once, with its reason
+        auto* strip = new gui::KeyAuditionStrip(aud, kb->parentWidget());
+        strip->resize(44, 400);
+        strip->show();
+        QCoreApplication::processEvents();
+        strip->setFocusedPitch(64);
+        sendKey(strip, QEvent::KeyPress, Qt::Key_Space);
+        QVERIFY(aud->active());
+        QCOMPARE(aud->pitch(), 64);
+        delete strip;
+        QVERIFY2(!aud->active(), "the key strip was destroyed while Space held a key and the note kept sounding");
+        QCOMPARE(aud->lastStopReason(), QString("destroyed"));
     }
 }
 

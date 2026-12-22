@@ -19,7 +19,8 @@ struct PixelGrid {
 Rgba dominantColour(const PixelGrid& g, int inset = 0);
 
 // A drawn label: the face is the most frequent colour inside the inset, the text the colour with the highest contrast
-// against that face (glyph stems reach the full text colour). measured is false when the grid is under 2 * inset + 2
+// against that face (glyph stems reach the full text colour). Pass the pixels of the text's own area (for example a check
+// box's label rectangle, not its indicator): any darker mark in the grid is taken for the text. measured is false when the grid is under 2 * inset + 2
 // pixels in either direction.
 struct DrawnLabel {
     Rgba face{}, text{};

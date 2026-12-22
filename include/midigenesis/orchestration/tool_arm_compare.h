@@ -13,6 +13,7 @@ namespace mg::orch {
 struct ToolArmComparison {
     Tick begin = 0, end = 0;  // the union of both arms' changed ranges, [begin, end); 0, 0 when neither changed a note
     std::string barText;      // "bars 1-4" (1-based)
+    std::string onBarText, offBarText;  // each arm's own changed bars ("" when that arm changed no note)
     int addedOn = 0, removedOn = 0, addedOff = 0, removedOff = 0;  // notes inside the range against the base
     bool identical = false;   // both arms changed notes and their notes inside the range are equal
     std::vector<std::string> differences;  // up to 20 lines, then "and N more"
