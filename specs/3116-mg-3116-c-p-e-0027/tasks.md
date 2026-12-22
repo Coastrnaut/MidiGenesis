@@ -13,7 +13,8 @@ Planted: `planted-newest-everywhere` (in both slots).
 
 ## Phase 2: User Story 1 - Two copies of one song show their own counts (P1)
 
-- [ ] T002 [US1] Slot `editedOriginalShowsEachPlacesCounts`: song S under root A with 3 versions; `backup S --json`; `restore <backup> --into B/R --json`; assert `info --json` ids equal; `addVersion(S)`; `library rebuild --index F --root A --root B --json`; `library list --index F` (text) and `--json`; assert one entry for the id, state `ambiguous`, `otherPaths` exactly {S, R} (the backup under S/backups not a place), text contains `    copy: <S>  versions 4, branches 1` and `    copy: <R>  versions 3, branches 1`, and `placesFromJson` equals `ownCounts` for both folders
+- [ ] T002 [US1] Slot `editedOriginalShowsEachPlacesCounts`: song S under root A with 3 versions; `backup S --json`; `restore <backup> --into B/R --json`; assert `info --json` ids equal; first rebuild and list before any edit and expect both places at 3 versions (no-edit
+  edge case); `addVersion(S)`; `library rebuild --index F --root A --root B --json`; `library list --index F` (text) and `--json`; assert one entry for the id, state `ambiguous`, `otherPaths` exactly {S, R} (the backup under S/backups not a place), text contains `    copy: <S>  versions 4, branches 1` and `    copy: <R>  versions 3, branches 1`, and `placesFromJson` equals `ownCounts` for both folders
 - [ ] T003 [US1] Planted case inside the same slot: copy the list JSON, set every `locations[]` entry's versions/branches to the newest copy's (S's) numbers, run the same comparison and `QVERIFY(!equal)` (`planted-newest-everywhere`)
 - [ ] T004 [US1] Slot `editedRestoredShowsEachPlacesCounts`: the same journey with `addVersion(R)`; expect R 4 and S 3; same planted case
 - [ ] T005 [US1] Register in tests/workspace_cli.cmake: `add_test(NAME backlog.mg3116.ac01 COMMAND mg_qt_tests test_ws_cli_library editedOriginalShowsEachPlacesCounts)` and `backlog.mg3116.ac02 ... editedRestoredShowsEachPlacesCounts`, with the same properties as the neighbouring backlog.cap_0228.ac07 line (environment, TIMEOUT)
@@ -22,6 +23,9 @@ Planted: `planted-newest-everywhere` (in both slots).
 ## Phase 3: Polish
 
 - [ ] T007 Run the feature and regression regexes through the test pool (quickstart.md)
+
+Paths are compared after `QDir::cleanPath(QFileInfo(p).canonicalFilePath())` on both sides, since the library stores
+canonical folder text (scanRoot uses canonicalText for unreadable places and the sighting's own path otherwise).
 
 ## Dependencies
 
