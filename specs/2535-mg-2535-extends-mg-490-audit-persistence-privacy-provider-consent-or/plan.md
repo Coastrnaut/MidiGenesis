@@ -82,9 +82,7 @@ the CLI is the only caller in part 1.
 | AC-3 | backlog.r8_262.ac03 (new) | row's result hash, attempt and revision agree with the accepted revision; no planted text |
 | AC-4 | backlog.r8_262.ac01 (new) | the no-candidate-or-approval statement lists unlinked exchanges |
 | AC-5 | docs.audit_fields, docs.audit_fields_selftest | the privacy guide's recorded-field list equals the code's |
-| AC-6 | core.transcripts (MG-491), test_transcript_controls (MG-492) | encrypted transcripts and Tools > Transcripts controls |
-
-The AC-6 test names are confirmed at implement time from tests/ (task T009).
+| AC-6 | core.transcript_vault_standalone, test_transcript_dpapi (MG-491); test_transcript_controls (MG-492) | encrypted transcripts and Tools > Transcripts controls |
 
 ## Split (reported to the lead)
 

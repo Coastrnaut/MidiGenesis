@@ -108,8 +108,8 @@ Transcripts controls are covered (AC-6), by named existing tests listed in this 
 
 **Acceptance Scenarios**:
 
-1. **Given** the existing checks `docs.audit_fields`, `docs.audit_fields_selftest`, the MG-491 transcript checks and the
-   MG-492 transcript control tests, **When** they run, **Then** they pass and are named in the proof table.
+1. **Given** the existing checks `docs.audit_fields`, `docs.audit_fields_selftest`, `core.transcript_vault_standalone`,
+   `test_transcript_dpapi` (MG-491) and `test_transcript_controls` (MG-492), **When** they run, **Then** they pass and are named in the proof table.
 
 ### Edge Cases
 
@@ -139,7 +139,8 @@ Transcripts controls are covered (AC-6), by named existing tests listed in this 
 - **FR-005**: The `midigenesis_ws restore` command MUST print the two statements on separate lines and, with `--json`, as
   separate fields; existing output lines stay as they are, the new lines come after them, in the order music lost,
   transcripts unavailable, no candidate or approval followed (texts as in Clarifications). Part 1 adds no studio window
-  view.
+  view. If the report cannot be built after a successful restore, the command still succeeds and prints
+  `archive-open report: not available (<error code>)`; the exit code is unchanged.
 - **FR-006**: The report MUST NOT contain prompt or answer text, keys, credentials or absolute paths; only counts, reasons,
   sequence numbers and the archive's policy name.
 - **FR-007**: A named test MUST verify from the actually accepted version that an audit row's result hash, attempt and
