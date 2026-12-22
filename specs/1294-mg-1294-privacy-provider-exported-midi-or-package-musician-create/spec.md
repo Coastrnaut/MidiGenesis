@@ -128,6 +128,8 @@ server during the same operation.
 - **FR-007**: The realise command's output, schema and file bytes MUST stay unchanged (this feature adds a check, not a
   behaviour change); older workspaces and scores realise as before.
 - **FR-008**: The check MUST be registered as `backlog.cap_0008.ac01_realise_score_offline_without_provid`.
+- **FR-009**: The check MUST plant its key, consent and project only in its own work directory (an in-memory key ring
+  and a redirected consent store); it MUST NOT read or write the person's real key store or consent store.
 
 ### Key Entities
 
