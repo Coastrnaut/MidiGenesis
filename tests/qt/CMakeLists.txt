@@ -52,6 +52,10 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.r8_048.ac01 COMMAND mg_qt_tests test_mg2321_batch_take_origin)
     set_tests_properties(backlog.r8_048.ac01 PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2335 (R8-062, extends MG-139): the destination allowlist is judged at send time, in every tool round.
+    add_test(NAME backlog.r8_062.ac01 COMMAND mg_qt_tests test_mg2335_tool_time_allowlist)
+    set_tests_properties(backlog.r8_062.ac01 PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2623 (R8-350): the serialized next request on each route names no withheld track (real song tools, scripted model).
     add_test(NAME backlog.r8_350.ac01 COMMAND mg_qt_tests test_tool_result_alias_routes)
     set_tests_properties(backlog.r8_350.ac01 PROPERTIES TIMEOUT 300 ENVIRONMENT
