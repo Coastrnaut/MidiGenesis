@@ -543,6 +543,12 @@ target_link_libraries(role_tools_check PRIVATE mg_mcp)
 mg_apply_flags(role_tools_check)
 add_test(NAME core.role_tools COMMAND mg_core_tests role_tools_check)
 set_tests_properties(core.role_tools PROPERTIES PASS_REGULAR_EXPRESSION "role_tools_check: OK")
+# MG-1955: role tools bound to a draft read that draft on both routes and name the revision read (planted workspace).
+mg_test_program(mg_core_tests role_tools_draft_snapshot_check core_standalone/role_tools_draft_snapshot_check.cpp)
+target_link_libraries(role_tools_draft_snapshot_check PRIVATE mg_mcp)
+mg_apply_flags(role_tools_draft_snapshot_check)
+add_test(NAME mcp.role_tools_draft_snapshot COMMAND mg_core_tests role_tools_draft_snapshot_check)
+set_tests_properties(mcp.role_tools_draft_snapshot PROPERTIES PASS_REGULAR_EXPRESSION "role_tools_draft_snapshot_check: OK" TIMEOUT 120)
 # MG-611: role tool sets v2, song tools, tool-use prompts and the tool path of role tasks (mock providers only).
 mg_test_program(mg_core_tests role_tool_use_check core_standalone/role_tool_use_check.cpp)
 target_link_libraries(role_tool_use_check PRIVATE mg_mcp)

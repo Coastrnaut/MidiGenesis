@@ -1129,6 +1129,7 @@ mcp.r6_plan_replay	same test, same sources, runs in test-release	yes
 mcp.r6_promote_merge	same test, same sources, runs in test-release	yes
 mcp.r6_screen	same test, same sources, runs in test-release	yes
 mcp.recipe_tools	same test, same sources, runs in test-release	yes
+mcp.role_tools_draft_snapshot	same test, same sources, runs in test-release	yes
 mcp.score_motifs_shared	same test, same sources, runs in test-release	yes
 mcp.score_reader_draft	same test, same sources, runs in test-release	yes
 mcp.stdio_bad_grant	same test, same sources, runs in test-release	yes
