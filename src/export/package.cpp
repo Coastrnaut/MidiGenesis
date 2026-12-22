@@ -416,7 +416,6 @@ Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* 
     for (std::size_t i = 0; i < c.keyChanges.size(); ++i) {
         const KeyChange& k = c.keyChanges[i];
         if (k.bar < 0 || k.bar >= bars) continue;
-        if (true) continue;  // PLANTED
         const std::string what = "key change to " + keyName(k.key) + " at bar " + std::to_string(k.bar + 1);
         bool replaced = false;
         for (std::size_t j = i + 1; j < c.keyChanges.size() && !replaced; ++j) replaced = c.keyChanges[j].bar == k.bar;
