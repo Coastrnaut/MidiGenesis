@@ -146,15 +146,18 @@ complete second reply. It notes in a file when it starts the second reply.
    opened in the studio, **Then** it is refused with `factory.joined_unresolved`, `factory.joined_missing` or
    `factory.joined_mismatch`, and nothing is written.
 3. **Given** a cell without a join, **When** it is imported, **Then** the song folder is byte for byte as before.
-4. **Given** an error result that says that the output limit was exceeded, **When** it is recorded, **Then** the cell is held
-   as continued or cut off, its text and its number of replies are kept, and it is never replied.
+4. **Given** an error result that says that the output limit was exceeded, **When** it is recorded, **Then** the cell is failed
+   with `factory.reply_limit_reached`, the record names the number of replies, the output tokens and whether text came, the text
+   is kept and not built, and the next action names a lower effort and no rerun.
 5. **Given** a reply text that cannot be stored, **When** the cell is recorded, **Then** it is held with
    `factory.reply_unsaved`, never replied.
 
 ### Edge Cases
 
-- Claude Code writes the limit error as an assistant message under the model name `<synthetic>`: it is not a reply of the model
-  and not a model swap when every other message has the pinned model.
+- Claude Code writes an error of its own as an assistant message under the model name `<synthetic>`: it is no model and no reply. Any
+  other name that is not the pinned one is a model swap, also in a stream that has a `<synthetic>` message.
+- A usage limit that Claude Code reports under `<synthetic>` is now read as a usage limit and stops the run; before, it was taken for a
+  model swap.
 
 - Claude Code can have sent its second request in the moment before it is ended; ending it keeps the rest from being spent.
 - The process ends by itself in the same moment as the synthetic message is read: the stream is complete, and the facts in
@@ -221,8 +224,13 @@ complete second reply. It notes in a file when it starts the second reply.
   song record's header and result event MUST name this; those of other songs MUST NOT get new fields.
 - **FR-021**: A song whose record says that it was joined inside a line MUST be imported with a visible warning that names the
   line and says "not yet accepted by a person"; the song record MUST keep the warning.
-- **FR-019**: An error result whose text says that the output token maximum was exceeded MUST get class `continued` without the
-  setting when the answer was continued, else `truncated`. The text of the last reply MUST be kept.
+- **FR-019**: An error result whose text says that the output token maximum was exceeded MUST get class `limit_reached`, state `failed`
+  and code `factory.reply_limit_reached`. The record MUST name the number of replies, the output tokens when given and whether text
+  came. The text of the last reply that has text MUST be kept. The next action MUST name a lower effort and MUST NOT offer a rerun.
+- **FR-025**: The model name `<synthetic>` MUST NOT count for the check of the pinned model, nor as a served model. Every other name that
+  differs from the pinned model MUST give `cli.model_swap` as before.
+- **FR-026**: `factory post` MUST refuse the reply text of an attempt of class `limit_reached`, `truncated` or `continued` with
+  `factory.reply_incomplete`.
 - **FR-020**: When `reply.txt` or `joined.txt` cannot be written, the cell MUST be `held` with `factory.reply_unsaved` and
   MUST NOT count as finished. (MG-3930 adds the rest: the text in the record and the stop of the run.)
 
@@ -252,7 +260,9 @@ Lead decisions (reversible):
 - The planted limit error follows the public report. Eleven real streams of 2026-12-22 have the same wording; the planted stream
   with four replies has their shape and none of their text.
 - A cut-off reply without text changes from failed (`factory.empty_reply`) to held, because the reason is known.
-- Earlier runs are not re-read: a record written before this feature keeps its class, also when its reply was continued.
+- Earlier runs are not re-read: a record written before this feature keeps its class, also when its reply was continued or its limit
+  error was called a model swap. A corrected reason beside it would need every stream to be read, so no view shows one.
+- There is no limit on the number of continuations: Claude Code 2.1.355 stops by itself after the first reply and three more.
 - The mock route has no Claude Code stream. Its two-turn replies are joined as before (MG-3689), so that rule stays tested.
 - Studio sends and experiment lanes with Claude Code are not changed. They are not the factory and keep no song batch.
 - The output limit is part of the approved plan, so a higher limit is a new arm; the feature does not raise it by itself.

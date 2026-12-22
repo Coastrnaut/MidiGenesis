@@ -130,6 +130,27 @@ private slots:
         QVERIFY(m.response.failure.message.find("MALFORMED-LINE-TEXT") == std::string::npos);
         QVERIFY(streamRecordJson(m).dump().find("MALFORMED-LINE-TEXT") == std::string::npos);
         QCOMPARE(code(parseFixture("model_swap.jsonl")), QString("cli.model_swap"));
+        // MG-3912: Claude Code's own message is no model; every other name still counts, also beside it
+        const QByteArray limit = readAll(fixture("factory_limit_error_thinking.jsonl"));
+        const auto parse = [](const QByteArray& b, const CliExpectations& e) {
+            return parseCliStream(std::string_view(b.constData(), static_cast<std::size_t>(b.size())), e, true);
+        };
+        QCOMPARE(code(parse(limit, pinned())), QString("cli.error_result"));
+        QCOMPARE(parse(limit, pinned()).servedModels, std::vector<std::string>{"claude-opus-5-5"});
+        QByteArray other = limit;
+        const qsizetype at = other.lastIndexOf("\"model\":\"claude-opus-5-5\"");  // the last reply of the model
+        QVERIFY(at > 0);
+        other.replace(at, int(qstrlen("\"model\":\"claude-opus-5-5\"")), "\"model\":\"claude-sonnet-5\"");
+        QCOMPARE(code(parse(other, pinned())), QString("cli.model_swap"));
+        CliExpectations fable;
+        fable.model = "claude-fable-5-2";
+        QCOMPARE(code(parse(limit, fable)), QString("cli.model_swap"));
+        QByteArray served = limit;  // the session starts with the pinned model and is served by another one
+        served.replace(served.indexOf("\"model\":\"claude-opus-5-5\""), int(qstrlen("\"model\":\"claude-opus-5-5\"")), "\"model\":\"claude-fable-5-2\"");
+        QCOMPARE(code(parse(served, fable)), QString("cli.model_swap"));
+        QByteArray spent = readAll(fixture("usage_limit.jsonl"));  // a usage limit under that name is a usage limit
+        spent.insert(spent.indexOf('\n') + 1, "{\"type\":\"assistant\",\"message\":{\"id\":\"m\",\"model\":\"<synthetic>\",\"content\":[]}}\n");
+        QCOMPARE(code(parse(spent, pinned())), QString("cli.usage_limit"));
         QCOMPARE(code(parseFixture("api_key_source.jsonl")), QString("cli.api_key_source"));
         QCOMPARE(parseFixture("api_key_source.jsonl").response.failure.kind, FailureKind::PolicyRefused);
     }

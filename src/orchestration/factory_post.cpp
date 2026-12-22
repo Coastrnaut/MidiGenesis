@@ -686,8 +686,12 @@ Result<PostResult> postReply(const PostOptions& o) {
     const fs::path beside = pathFromUtf8(o.reply).parent_path();
     if (auto rec = readFile(pathToUtf8(beside / "record.json")); rec.ok()) {
         const auto j = Json::parse(rec.value());
-        if (j.ok() && j.value()["schema"].asString() == "mg.factory.attempt/1" && j.value()["joined"].isObject() &&
-            (pathFromUtf8(o.reply).filename() == "reply.txt" || sha256Hex(reply.value()) == j.value()["reply_sha256"].asString())) {
+        const bool ofAttempt = j.ok() && j.value()["schema"].asString() == "mg.factory.attempt/1" &&
+                               (pathFromUtf8(o.reply).filename() == "reply.txt" || sha256Hex(reply.value()) == j.value()["reply_sha256"].asString());
+        const std::string cls = ofAttempt ? j.value()["class"].asString() : std::string();
+        if (cls == "limit_reached" || cls == "truncated" || cls == "continued")
+            return Error{"factory.reply_incomplete", "the attempt's class is " + cls + ": its reply.txt is not a finished song; nothing was written"};
+        if (ofAttempt && j.value()["joined"].isObject()) {
             auto whole = ai::factory::songText(beside, j.value());
             if (!whole.ok()) return whole.error();
             reply = whole.value().text;

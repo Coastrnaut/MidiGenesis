@@ -225,7 +225,7 @@ StreamFacts streamFacts(std::string_view stream) {
         if (type == "assistant") {
             const Json& msg = ev["message"];
             const std::string servedBy = msg["model"].asString();
-            if (servedBy == "<synthetic>") continue;  // Claude Code's own error text, not a reply of the model
+            if (servedBy == kCliSyntheticModel) continue;  // Claude Code's own error text, not a reply of the model
             if (f.model.empty()) f.model = servedBy;
             if (!servedBy.empty() && servedBy != f.model) otherModel = true;
             const std::string id = msg["id"].asString();

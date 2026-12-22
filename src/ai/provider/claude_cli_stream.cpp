@@ -131,7 +131,8 @@ CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& e
         } else if (type == "assistant") {
             if (!rec.sawInit) assistantBeforeInit = true;
             const Json& msg = ev["message"];
-            const std::string m = msg["model"].asString();
+            std::string m = msg["model"].asString();
+            if (m == kCliSyntheticModel) m.clear();  // MG-3912: Claude Code's own message; no model served it
             if (!m.empty() && !contains(rec.servedModels, m)) rec.servedModels.push_back(m);
             if (!expect.model.empty() && !m.empty() && m != expect.model && modelSwapSeen.empty()) modelSwapSeen = m;
             std::string text;

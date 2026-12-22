@@ -757,18 +757,16 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             if (!out.rawStream.empty()) (void)saveText(dir / "stream.jsonl", out.rawStream);
             const StreamFacts facts = out.facts ? *out.facts : streamFacts(out.rawStream);  // MG-3912
             StructuredResponse& resp = out.response;
-            // FR-019: the answer ended with the limit error, so a reply was cut off; the call did not fail. The error text itself
-            // stands under the model name <synthetic>, which the stream reader takes for a model swap.
-            const bool falseSwap = resp.failure.code == "cli.model_swap" && resp.model == arm.model && facts.model == arm.model;
-            if (!resp.ok && facts.outputLimitError && (resp.failure.code == "cli.error_result" || falseSwap)) {
-                resp.ok = true;
-                resp.failure = ProviderFailure{};
+            // FR-019: Claude Code gave up at the output limit. The text that came is part of a song at most.
+            const bool limitReached = !resp.ok && facts.outputLimitError && resp.failure.code == "cli.error_result";
+            if (limitReached) {
                 resp.stopReason = StopReason::MaxTokens;
-                resp.toolCalls.clear();
                 resp.text.clear();
                 for (const auto& r : facts.replies)
                     if (!r.text.empty()) resp.text = r.text;
-                rec["output_limit_error"] = Json(true);
+                rec["limit_reached"] = Json(JsonObject{{"replies", Json(static_cast<std::int64_t>(facts.replies.size()))},
+                                                       {"output_tokens", facts.outputTokens ? Json(*facts.outputTokens) : Json()},
+                                                       {"text", Json(!resp.text.empty())}});
             }
             const std::vector<std::string> signs = continuationSigns(facts, resp, arm.maxTokens);
             if (!signs.empty()) {
@@ -777,7 +775,12 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     if (!facts.replies[i].text.empty())
                         (void)saveText(dir / ("reply-" + std::to_string(i + 1) + ".txt"), facts.replies[i].text);
             }
-            const Outcome oc = classify(resp, cell->number, !signs.empty() && !arm.allowContinuation);
+            const Outcome oc = limitReached
+                                   ? Outcome{"limit_reached", "failed", "",
+                                             std::string(resp.text.empty() ? "no text came" : "the text that came is in reply.txt; it is not a song") +
+                                                 "; the same settings may well end the same way, so choose a lower effort" +
+                                                 (arm.effort.empty() ? std::string() : " than " + arm.effort) + " in a new arm"}
+                                   : classify(resp, cell->number, !signs.empty() && !arm.allowContinuation);
             std::string state = oc.state, code;
             std::string text = resp.text;
             if (text.empty() && oc.cls == "continued")  // MG-3912: the process was ended before a result line
@@ -795,6 +798,14 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 code = "factory.reply_truncated";
                 rec["failure"] = Json(JsonObject{{"kind", Json(failureKindName(resp.failure.kind))}, {"code", Json(code)},
                                                  {"message", Json("the reply was cut off at the output limit; it is not a finished song")}});
+                if (!text.empty()) (void)keepReply();
+            } else if (limitReached) {
+                code = "factory.reply_limit_reached";
+                rec["failure"] = Json(JsonObject{{"kind", Json(failureKindName(resp.failure.kind))}, {"code", Json(code)},
+                                                 {"message", Json("the output limit was reached after " + std::to_string(facts.replies.size()) +
+                                                                  (facts.replies.size() == 1 ? " reply" : " replies") +
+                                                                  (facts.outputTokens ? " and " + std::to_string(*facts.outputTokens) + " output tokens" : std::string()) +
+                                                                  (text.empty() ? "; no text came" : "; only part of a text came"))}});
                 if (!text.empty()) (void)keepReply();
             } else if (oc.cls == "continued") {
                 code = "factory.cli_continued";
@@ -840,7 +851,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                                  {"message", Json("the reply came, but its text could not be stored in the run folder")}});
             }
             if (!signs.empty() && oc.cls != "ok")
-                rec["continuation"]["rule"] = Json(oc.cls == "continued" ? "not_allowed" : oc.cls == "truncated" ? "last_reply_cut_off" : "failed");
+                rec["continuation"]["rule"] = Json(oc.cls == "continued" ? "not_allowed" : oc.cls == "truncated" ? "last_reply_cut_off" : limitReached ? "limit_reached" : "failed");
             rec["class"] = Json(oc.cls);
             rec["next_action"] = Json(!textSaved ? "make room on the disk; look for the text in stream.jsonl, or factory rerun --cell " + std::to_string(cell->number)
                                       : state == "held" && oc.cls == "ok"

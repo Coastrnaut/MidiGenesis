@@ -30,7 +30,10 @@ Attempt record of a continued answer (every other record has no `continuation` f
 | `continuation.kept` | the number of the reply whose text is in `reply.txt`, 1 for the first; null without text |
 
 Record of a cell whose text could not be stored: `state` `held`, `code` `factory.reply_unsaved`, `bench.state` `stopped`.
-`output_limit_error`: true when the answer ended with the limit error; otherwise absent.
+
+Record of an answer that ended with the limit error: `class` `limit_reached`, `state` `failed`, `code`
+`factory.reply_limit_reached`, `bench.state` `stopped`, `continuation.rule` `limit_reached` when it was continued, and
+`limit_reached` with `replies`, `output_tokens` (null when not given) and `text` (did any text come). Other records have no such field.
 
 Song record of a joined or continued cell (other songs have none of these fields):
 

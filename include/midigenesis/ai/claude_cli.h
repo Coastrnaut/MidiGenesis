@@ -159,6 +159,8 @@ struct CliStreamRecord {
 
 // Parses one run's standard output (spec 1207). Never throws, reads nothing, prints nothing; malformed-line text,
 // thinking text and credentials never reach the result or the record.
+// The model name under which Claude Code writes its own messages, for example an error (MG-3912). It is no model.
+inline constexpr const char* kCliSyntheticModel = "<synthetic>";
 CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& expect, bool mock);
 // MG-3912: true for a user message that Claude Code wrote by itself (`"isSynthetic": true`), as it does when a reply
 // reached the output limit and it asks the model to go on.

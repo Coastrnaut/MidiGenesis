@@ -10,7 +10,6 @@
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
-#include <QFileInfo>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QProcess>
@@ -324,26 +323,29 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
           "allowed: a second reply that starts the song again is used alone and never added to the first");
     const QJsonObject again = oneSong("runMoreCutAgain", "factory_continued_cut_again.jsonl", more);
     check(again.value("state").toString() == "held" && again.value("code").toString() == "factory.reply_truncated", "allowed: a last reply that is cut off is held");
-    // the output limit error (public report anthropics/claude-code#69434): never replied, never a failed call
+    // the output limit error: failed with its own code, never replied, and no offer to send the same again
+    auto limitCell = [&](const QJsonObject& c, int replies, int tokens, bool text) {
+        const QJsonObject l = c.value("limit_reached").toObject();
+        const QString next = c.value("next_action").toString();
+        return c.value("state").toString() == "failed" && c.value("class").toString() == "limit_reached" &&
+               c.value("code").toString() == "factory.reply_limit_reached" && l.value("replies").toInt() == replies &&
+               l.value("output_tokens").toInt() == tokens && l.value("text").toBool() == text && next.contains("lower effort than high") &&
+               !next.contains("rerun") && !c.contains("joined") && c.value("bench").toObject().value("state").toString() == "stopped";
+    };
     const QJsonObject limitOne = oneSong("runLimitOne", "factory_limit_error.jsonl");
-    check(limitOne.value("state").toString() == "held" && limitOne.value("class").toString() == "truncated" &&
-              limitOne.value("code").toString() == "factory.reply_truncated" && limitOne.value("output_limit_error").toBool() &&
-              limitOne.value("bench").toObject().value("state").toString() == "stopped" && read(attempt("runLimitOne") + "/reply.txt") == "SONG \"Planted\"\n",
-          "one reply and the limit error: held as cut off, its text is kept");
+    check(limitCell(limitOne, 1, 8192, true) && read(attempt("runLimitOne") + "/reply.txt") == "SONG \"Planted\"\n",
+          "one reply and the limit error: failed with its own code, its text is kept");
+    const Out limitPost = run(ws, {"factory", "post", attempt("runLimitOne") + "/reply.txt", "--dialect", "funk", "--song", d + "/limitSong"});
+    check(limitPost.code != 0 && limitPost.err.contains("factory.reply_incomplete") && !QDir(d + "/limitSong").exists(), "its text is not built");
     const QJsonObject limitMore = oneSong("runLimitMore", "factory_limit_error_continued.jsonl", more);
     const QJsonObject limitFacts = limitMore.value("continuation").toObject();
-    check(limitMore.value("state").toString() == "held" && limitMore.value("class").toString() == "truncated" && limitFacts.value("num_turns").toInt() == 2 &&
-              limitFacts.value("replies").toArray().size() == 2 && limitFacts.value("rule").toString() == "last_reply_cut_off" &&
-              read(attempt("runLimitMore") + "/reply.txt") == "TEMPO 100\n",
-          "a continued answer and the limit error: held, two replies in the record, no model swap");
+    check(limitCell(limitMore, 2, 16384, true) && limitFacts.value("num_turns").toInt() == 2 && limitFacts.value("replies").toArray().size() == 2 &&
+              limitFacts.value("rule").toString() == "limit_reached" && read(attempt("runLimitMore") + "/reply.txt") == "TEMPO 100\n",
+          "a continued answer and the limit error: two replies in the record, no model swap");
     // the shape of the real streams of 2026-12-22: four replies, thinking only, then the error
     const QJsonObject limitThink = oneSong("runLimitThink", "factory_limit_error_thinking.jsonl", more);
-    const QJsonObject thinkFacts = limitThink.value("continuation").toObject();
-    check(limitThink.value("state").toString() == "held" && limitThink.value("code").toString() == "factory.reply_truncated" &&
-              limitThink.value("output_limit_error").toBool() && thinkFacts.value("num_turns").toInt() == 4 &&
-              thinkFacts.value("output_tokens").toInt() == 512000 && thinkFacts.value("replies").toArray().size() == 4 &&
-              !QFileInfo::exists(attempt("runLimitThink") + "/reply.txt"),
-          "four replies with thinking only and the limit error: held with their facts, no song and no model swap");
+    check(limitCell(limitThink, 4, 512000, false) && !QFile::exists(attempt("runLimitThink") + "/reply.txt"),
+          "four replies with thinking only and the limit error: their facts are named, no text and no model swap");
     check(heldContinued(oneSong("runLimitHeld", "factory_limit_error_continued.jsonl")), "the same without the setting: held as continued");
 
     // MG-3668: one run folder, three cells: a model refusal (held, run goes on), a malformed stream (failed, run goes on)

@@ -847,8 +847,12 @@ attempt's `reply.txt` and the studio. They refuse with `factory.joined_unresolve
 version imported from such a cell can hold only the last part: import them again into a new folder. A record that was joined
 inside a line gives a warning that names the line: nobody has accepted that seam yet.
 
-An answer that ends with Claude Code's output limit error is held as cut off (or as continued). A reply whose text cannot be
-stored is held with `factory.reply_unsaved`, never replied.
+An answer that ends with Claude Code's output limit error is `failed`, class `limit_reached`, code
+`factory.reply_limit_reached`. The record names the number of replies, the output tokens and whether text came
+(`limit_reached`). Text that came stays in `reply.txt`; `factory post` refuses it with `factory.reply_incomplete`, as it does for
+cut-off and continued replies. The same settings may well end the same way: choose a lower effort in a new arm. Records of an
+earlier version call this case `cli.model_swap`, because Claude Code writes its error under the model name `<synthetic>`.
+A reply whose text cannot be stored is held with `factory.reply_unsaved`, never replied.
 
 A send the runner is still making (MG-3772). While a live runner holds `runner.lock` (the rule above: on this host its
 process with the same start time and a fresh heartbeat; on another host a fresh heartbeat; an unreadable lock counts as

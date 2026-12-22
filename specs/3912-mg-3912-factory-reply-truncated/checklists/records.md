@@ -48,6 +48,9 @@
 - [x] CHK023 Is the unchanged case stated so that it can be compared? [Measurability, Spec §FR-018] — Story 5, scenario 3: byte for byte as before
 - [x] CHK024 Is the source of the limit error's wording named, and its limit? [Assumption, Spec §FR-019] — the first assumption names the public report and the real streams that have the same wording
 
+- [x] CHK025 Is the exception for Claude Code's own message bounded so that a real model swap is still found? [Safety, Spec §FR-025] — FR-025: exactly `<synthetic>`; every other name counts, also in the same stream (edge case)
+- [x] CHK026 Is it stated what the record of a limit error holds and what the person is told? [Completeness, Spec §FR-019] — FR-019 and the data model: replies, tokens, text; lower effort, no rerun offer
+
 ## Notes
 
 - `/speckit-implement` reads the marks and does not change them.

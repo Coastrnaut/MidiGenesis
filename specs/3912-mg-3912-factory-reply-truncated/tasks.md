@@ -42,7 +42,8 @@
 - [ ] T014 [US5] One reader of an attempt's text, `deliveredText`, in src/ai/factory/factory_cells.cpp: checks the sha256 and gives the three codes (FR-016, FR-017)
 - [ ] T015 [US5] Use it in src/orchestration/factory_from_cell.cpp, src/orchestration/factory_record.cpp (attempt import), src/orchestration/factory_post.cpp and src/gui/factory_ask_view.cpp; the first-pass mark and the warning follow the song (FR-016 to FR-018, FR-021)
 - [ ] T016 [US5] The limit error and the failed save in src/ai/factory/factory_join.cpp and factory_run.cpp (FR-019, FR-020)
-- [ ] T017 [US5] Tests: import and post of a planted two-part song, three refusals, unchanged plain import in tests/cli/factory_from_cell.cmake; limit error and failed save in tests/core_standalone/factory_run_check.cpp and tests/cli/factory/test_factory_cli_route.cpp; run them once against a planted build that reads reply.txt (SC-006)
+- [ ] T024 [US5] `<synthetic>` is no model in src/ai/provider/claude_cli_stream.cpp; the class `limit_reached`; `factory post` refuses unfinished texts; planted faults in tests/qt/test_claude_cli_stream.cpp (FR-019, FR-025, FR-026)
+- [ ] T017 [US5] Tests: import and post of a planted two-part song, three refusals, unchanged plain import in tests/cli/factory_from_cell.cmake; limit error with its own code and failed save in tests/core_standalone/factory_run_check.cpp and tests/cli/factory/test_factory_cli_route.cpp; run them once against a planted build that reads reply.txt (SC-006)
 - [ ] T018 [US5] docs/cli/README.md: what an import and a post read, and the new codes (FR-006)
 
 ## Dependencies
