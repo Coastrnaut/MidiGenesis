@@ -23,8 +23,13 @@ struct ModelSide {
     bool mock = false;    // a scripted mock
     bool operator==(const ModelSide&) const = default;
 };
-// "<profile> (<model>)", "<profile> (no model recorded)", "... , scripted mock)"; "offline" for an offline side.
+// "<profile> (<model>)", "<profile> (no model recorded)", "... , scripted mock)"; "offline" for an offline side; the
+// full-song placeholder pair profile "provider", model "provider" reads "a provider whose profile and model were not
+// recorded".
 std::string modelSideText(const ModelSide& s);
+// Equal sides: both offline and not a scripted mock (whatever model label each carries: the product records offline
+// proposals with model "native", an offline configuration with none), else exactly equal labels and mock flag.
+bool sameModelSide(const ModelSide& a, const ModelSide& b);
 
 struct RoleModelChange {
     std::string role;

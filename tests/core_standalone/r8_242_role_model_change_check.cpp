@@ -161,6 +161,28 @@ int ac02() {
         check(caught, "planted announcer without lines fails US2/AC1");
         if (caught) std::printf("planted fault (no announcement of the changed role model): caught\n");
     }
+    // Labels the product really records (review 2026-12-22): native corrections and revisions store offline proposals as
+    // profile "offline", model "native"; an offline role configuration has no model. Offline to offline is no change.
+    {
+        const std::vector<ProposalDetail> native = {proposal("bass", "offline", "native", false, 4, "n1")};
+        const std::vector<RoleConfiguration> offline = {defaultRoleConfiguration("bass")};
+        const auto none = announceRoleModelChanges({"bass"}, native, offline);
+        check(none.empty(), "offline (native) to offline: no line" + (none.empty() ? std::string() : " (" + none[0].text + ")"));
+        check(!roleModelChange("bass", {"offline", "native", false}, {"offline", "", false}), "preview: offline (native) to offline is no change");
+        // Planted fault: the comparison before the review (exact labels) reports the unchanged offline role as changed.
+        auto exactRule = [](const ProposalDetail& p, const RoleConfiguration& c) { return p.providerProfile == c.providerProfile && p.model == c.model; };
+        const bool caught = !exactRule(native[0], offline[0]);
+        check(caught, "planted exact-label comparison reports offline to offline as a change");
+        std::printf("planted fault (an offline role that stays offline announced as changed): %s\n", caught ? "caught" : "MISSED");
+        // A scripted mock is never equal to offline.
+        check(roleModelChange("bass", {"offline", "native", true}, {"offline", "", false}).has_value(), "scripted mock to offline is a change");
+        // The full-song placeholder labels ("provider"/"provider") read as not recorded, and the change is announced.
+        const auto placeholder = announceRoleModelChanges({"bass"}, {proposal("bass", "provider", "provider", false, 4, "p1")},
+                                                          {config("bass", kProfileB, "q1")});
+        check(placeholder.size() == 1 && has(placeholder[0].text, "a provider whose profile and model were not recorded"),
+              "placeholder labels read as not recorded" + (placeholder.empty() ? std::string() : " (" + placeholder[0].text + ")"));
+        check(placeholder.empty() || !has(placeholder[0].text, "provider (provider)"), "placeholder pair never shown as a real model");
+    }
     if (failures) return 1;
     std::printf("r8_242_role_model_change_check ac02: OK\n");
     return 0;
