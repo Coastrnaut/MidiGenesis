@@ -7,7 +7,8 @@ contracts/abc-clef-header-size.md, quickstart.md)
 
 ## Phase 1: Setup
 
-- [ ] T001 Goldens: list committed `.abc` inputs and ABC strings in tests/core_standalone/note_import_check.cpp and tests/cli/mgl_import.cmake (drop paths with "holdout"); expected: none has a `V:` word ending in `+8`/`-8`, none is above 1 MiB, none is refused by a header check today. Record the result in a tasks.md note (plan §Goldens)
+- [x] T001 Goldens: list committed `.abc` inputs and ABC strings in tests/core_standalone/note_import_check.cpp and tests/cli/mgl_import.cmake (drop paths with "holdout"); expected: none has a `V:` word ending in `+8`/`-8`, none is above 1 MiB, none is refused by a header check today. Record the result in a tasks.md note (plan §Goldens)
+  Note: Done 2026-12-22 (read only): no committed .abc file under tests/; no ABC string outside the new MG-4064 cases has a V: word ending in +8/-8 or a refused header value; every ABC string is far below 1 MiB.
 
 ## Phase 2: User Story 1 - An octave clef never shifts the song silently (P1)
 

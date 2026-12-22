@@ -7,7 +7,8 @@ contracts/import-journal.md, quickstart.md)
 
 ## Phase 1: Setup
 
-- [ ] T001 Read tests/workspace_qt/test_ws_cli.cpp importProjectAndJournal and src/cli_ws/ws_cli.cpp cmdImport (:1027-1040) and record in a tasks.md note: the journal is written with mg::RecoveryJournal, which code an unreadable journal gives (readFail in src/workspace/legacy_import.cpp), and which code a 0-byte journal gives (readText then RecoveryJournal::recoverLatest); if it is not `ws.import.journal`, T003 (c) expects the refusal and the spec edge case is corrected before T002
+- [x] T001 Read tests/workspace_qt/test_ws_cli.cpp importProjectAndJournal and src/cli_ws/ws_cli.cpp cmdImport (:1027-1040) and record in a tasks.md note: the journal is written with mg::RecoveryJournal, which code an unreadable journal gives (readFail in src/workspace/legacy_import.cpp), and which code a 0-byte journal gives (readText then RecoveryJournal::recoverLatest); if it is not `ws.import.journal`, T003 (c) expects the refusal and the spec edge case is corrected before T002
+  Note: Done 2026-12-22 (read): importProjectAndJournal writes the journal with mg::RecoveryJournal::append. A missing or unreadable journal fails through readFail as ws.import.read (src/workspace/legacy_import.cpp:73-75); a 0-byte journal reads as empty text and RecoveryJournal::recoverLatest fails journal.empty (src/core/project.cpp:316), which readLegacy reports as ws.import.journal, so case (c) expects the warning as planned.
 
 ## Phase 2: User Story 1 - The project is imported and the report names the empty journal (P1)
 

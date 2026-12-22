@@ -7,7 +7,8 @@ quickstart.md)
 
 ## Phase 1: Setup
 
-- [ ] T001 Re-check the goldens: read the ABC inputs of tests/core_standalone/note_import_check.cpp and tests/cli/mgl_import.cmake and any committed .abc fixture under tests/ (list names first, drop paths with "holdout"); expected: none has a non-empty, non-comment line after an empty line that follows `K:`. Record the result in tasks.md notes (plan §Goldens)
+- [x] T001 Re-check the goldens: read the ABC inputs of tests/core_standalone/note_import_check.cpp and tests/cli/mgl_import.cmake and any committed .abc fixture under tests/ (list names first, drop paths with "holdout"); expected: none has a non-empty, non-comment line after an empty line that follows `K:`. Record the result in tasks.md notes (plan §Goldens)
+  Note: Done 2026-12-22 (read only): no committed .abc file under tests/ (git ls-files); the ABC strings of note_import_check.cpp, tests/cli/mgl_import.cmake and mgl_decompile_overlap.cmake have no empty line after K:; the ABC writer (src/export/notation_text.cpp:220-243) writes none, so export_text_notation readback is unaffected.
 
 ## Phase 2: User Story 1 - Notes after a tune's end are never imported (P1)
 
