@@ -301,10 +301,60 @@ int checkRefusals() {
     }
     return 0;
 }
+// MG-4063: the first empty line after K: ends the tune (ABC 2.1 section 2.2). Text after it is left out and named, never
+// read as notes; a second X: is refused. kEnd is the tune of the spec's User Story 1 (five notes on line 6).
+const char* const kEnd = "X:1\nT:T\nM:4/4\nL:1/4\nK:C\nC D E F | G4 |]\n";
+
+std::size_t noteCount(const mgl::ImportResult& r) { return r.ok() && !r.song->tracks.empty() ? r.song->tracks[0].notes.size() : 0; }
+std::string planOf(const mgl::ImportResult& r) { return r.ok() ? mgl::formatText(*r.plan).text.value_or(std::string()) : std::string(); }
+// The verdict both the real result and the planted fault go through: five notes and the one named left-out note.
+bool endsTune(std::size_t notes, bool named) { return notes == 5 && named; }
+
+int checkTextAfterTune() {
+    const std::string named = "1 line(s) of text after the tune left out, first in line 8";
+    const auto plain = mgl::importSong(kEnd, ImportFormat::Abc);
+    CHECK(noteCount(plain) == 5);
+    // (a) the tune, an empty line, a line of text.
+    const auto text = mgl::importSong(std::string(kEnd) + "\nLearned at the old band\n", ImportFormat::Abc);
+    if (!text.ok()) print(text);
+    CHECK(endsTune(noteCount(text), reports(text, "mgl.import.left_out", named)));
+    CHECK(planOf(text) == planOf(plain));
+    // (b) the same with Windows line ends: the empty line holds a carriage return.
+    std::string crlf;
+    for (char c : std::string(kEnd) + "\nLearned at the old band\n") crlf += c == '\n' ? std::string("\r\n") : std::string(1, c);
+    const auto windows = mgl::importSong(crlf, ImportFormat::Abc);
+    if (!windows.ok()) print(windows);
+    CHECK(endsTune(noteCount(windows), reports(windows, "mgl.import.left_out", named)));
+    // (c) a comment line inside the tune is not empty and does not end it.
+    const auto remark = mgl::importSong("X:1\nT:T\nM:4/4\nL:1/4\nK:C\nC D E F |\n% a remark\nG4 |]\n", ImportFormat::Abc);
+    CHECK(noteCount(remark) == 5);
+    CHECK(!reports(remark, "mgl.import.left_out", "after the tune"));
+    // (d) several lines after the end: a field-like T: line counts as text, %% is a formatting line, the title stays.
+    const auto many = mgl::importSong(std::string(kEnd) + "\nsome text\n\nT:Another title\n%%MIDI program 1\nmore text\n\n", ImportFormat::Abc);
+    if (!many.ok()) print(many);
+    CHECK(noteCount(many) == 5);
+    CHECK(reports(many, "mgl.import.left_out", "3 line(s) of text after the tune left out, first in line 8"));
+    CHECK(many.song->title == "T");
+    // (d2) an empty line inside the header (before K:) is read as today.
+    const auto header = mgl::importSong("X:1\nT:T\n\nM:4/4\nL:1/4\nK:C\nC D E F | G4 |]\n", ImportFormat::Abc);
+    CHECK(noteCount(header) == 5);
+    // (e) an empty line straight after K: ends the tune before any music.
+    const auto early = mgl::importSong("X:1\nT:T\nM:4/4\nL:1/4\nK:C\n\nC D E F | G4 |]\n", ImportFormat::Abc);
+    CHECK(!early.ok() && reports(early, "mgl.import.abc", "the tune has no notes"));
+    // A second tune after the end is refused at its X: line, with or without text before it.
+    const auto second = mgl::importSong(std::string(kEnd) + "\nX:2\nK:C\nC4 |]\n", ImportFormat::Abc);
+    CHECK(!second.ok() && reports(second, "mgl.import.abc", "line 8") && reports(second, "mgl.import.abc", "a second tune starts here"));
+    const auto secondText = mgl::importSong(std::string(kEnd) + "\nsome text\nX:2\nK:C\nC4 |]\n", ImportFormat::Abc);
+    CHECK(!secondText.ok() && reports(secondText, "mgl.import.abc", "line 9"));
+    // (f) planted text-as-notes: the result the old rule gave for (a), the ten notes of the text read as music
+    // (e a e d a e d b a d) beside the tune's five and no note, is refused by the same verdict.
+    CHECK(!endsTune(15, false));
+    return 0;
+}
 }  // namespace
 
 MG_TEST_MAIN(note_import_check) {
-    if (checkSongs() || checkNotation() || checkPlanIsTheSong() || checkRefusals() || checkLimits()) return 1;
+    if (checkSongs() || checkNotation() || checkPlanIsTheSong() || checkRefusals() || checkLimits() || checkTextAfterTune()) return 1;
     std::printf("note_import_check: OK\n");
     return 0;
 }
