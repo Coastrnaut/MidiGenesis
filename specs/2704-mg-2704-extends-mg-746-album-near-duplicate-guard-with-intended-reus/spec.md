@@ -128,11 +128,12 @@ and the planted unrelated copy is flagged after masking.
   for the same revision.
 - **FR-002**: With `--controls` the command MUST add a `controls` object with schema `mg.album.duplicates.controls/1`
   holding the sections `palette`, `baseline`, `probes` and `mask`, plus a statement that the controls are advice and
-  change nothing.
+  change nothing. The command's `outcome` stays the MG-746 verdict; the controls never change it.
 - **FR-003**: `palette` MUST list, per album pair in album order, the GM programs of the pitched tracks of each song as
   `shared`, `only_a`, `only_b`, drum-kit presence per side, and `overlap` = shared / union (null when the union is empty).
 - **FR-004**: `baseline` MUST give per representation (interval, contour, onset) the count, median and maximum of the
-  whole-song resemblance over pairs whose MG-746 verdict is clear, and every flag of the MG-746 report MUST be listed
+  whole-song resemblance over pairs whose MG-746 verdict is clear (median of an even count: the mean of
+  the two middle values; values rounded to 6 places; unknown comparisons skipped), and every flag of the MG-746 report MUST be listed
   with its margin = value - that representation's baseline maximum (null when the baseline is empty).
 - **FR-005**: `probes` MUST hold, for every measured song with pitched notes and each kind `transpose` (+5 semitones on
   pitched tracks), `time_scale` (every onset and duration doubled in ticks, tempo and meter events unchanged, declared sections doubled in start bar and length) and
