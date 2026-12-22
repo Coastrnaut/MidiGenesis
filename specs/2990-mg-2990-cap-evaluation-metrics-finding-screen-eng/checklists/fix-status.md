@@ -10,29 +10,29 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all four fix status kinds and their conditions defined? [Completeness, Spec §FR-002, §US2]
-- [ ] CHK002 Is the recorded revision of a finding defined (where it comes from)? [Completeness, Spec §FR-001]
-- [ ] CHK003 Is the rule for the revision of removal defined, including a cap on the history walk? [Completeness, Spec §FR-003, §Clarifications]
-- [ ] CHK004 Are the reasons for "cannot tell" listed? [Completeness, Spec §Edge Cases]
+- [x] CHK001 Are all four fix status kinds and their conditions defined? [Completeness, Spec §FR-002, §US2]
+- [x] CHK002 Is the recorded revision of a finding defined (where it comes from)? [Completeness, Spec §FR-001]
+- [x] CHK003 Is the rule for the revision of removal defined, including a cap on the history walk? [Completeness, Spec §FR-003, §Clarifications]
+- [x] CHK004 Are the reasons for "cannot tell" listed? [Completeness, Spec §Edge Cases]
 
 ## Requirement Clarity and Consistency
 
-- [ ] CHK005 Is note presence defined (by id, and what a changed note counts as)? [Clarity, Spec §Clarifications]
-- [ ] CHK006 Is the anchor wording defined for single bars, bar ranges and whole-song findings? [Clarity, Spec §Clarifications]
-- [ ] CHK007 Is the restored-note case consistent with the removal rule? [Consistency, Spec §Edge Cases, §FR-003]
+- [x] CHK005 Is note presence defined (by id, and what a changed note counts as)? [Clarity, Spec §Clarifications]
+- [x] CHK006 Is the anchor wording defined for single bars, bar ranges and whole-song findings? [Clarity, Spec §Clarifications]
+- [x] CHK007 Is the restored-note case consistent with the removal rule? [Consistency, Spec §Edge Cases, §FR-003]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK008 Does the positive criterion give the exact before and after status text and the anchor? [Measurability, Spec §SC-001]
-- [ ] CHK009 Does the planted criterion name the fault (a status that ignores the head)? [Measurability, Spec §SC-002]
+- [x] CHK008 Does the positive criterion give the exact before and after status text and the anchor? [Measurability, Spec §SC-001]
+- [x] CHK009 Does the planted criterion name the fault (a status that ignores the head)? [Measurability, Spec §SC-002]
 
 ## Scope and Non-Functional
 
-- [ ] CHK010 Is it stated that nothing is recomputed, stored or sent to a provider? [Scope, Spec §FR-004]
-- [ ] CHK011 Is the default view stated to stay byte-identical, with the status opt-in? [Scope, Spec §FR-005, §Clarifications]
-- [ ] CHK012 Is it stated that no metric, registry row or CHART input changes? [Scope, Spec §FR-006]
-- [ ] CHK013 Is a time bound given with its size (findings and revisions)? [Non-Functional, Spec §SC-003]
-- [ ] CHK014 Is the GUI part split out for the studio window slot? [Scope, Spec §Notes]
+- [x] CHK010 Is it stated that nothing is recomputed, stored or sent to a provider? [Scope, Spec §FR-004]
+- [x] CHK011 Is the default view stated to stay byte-identical, with the status opt-in? [Scope, Spec §FR-005, §Clarifications]
+- [x] CHK012 Is it stated that no metric, registry row or CHART input changes? [Scope, Spec §FR-006]
+- [x] CHK013 Is a time bound given with its size (findings and revisions)? [Non-Functional, Spec §SC-003]
+- [x] CHK014 Is the GUI part split out for the studio window slot? [Scope, Spec §Notes]
 
 ## Notes
 

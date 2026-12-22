@@ -63,8 +63,8 @@ note 12 no longer present"; before the edit it shows "fact present".
 
 ### Edge Cases
 
-- A cited note deleted and later restored with the same id: status follows the head ("fact present").
-- The recorded revision no longer exists in storage: status "cannot tell: recorded revision not available".
+- A cited note deleted and later restored with the same id: status follows the head ("fact present"); the removal revision is reported only for notes missing at the head.
+- The recorded revision no longer exists in storage: status "cannot tell: recorded revision not available"; the recorded revision is not on the view's branch: "cannot tell: recorded revision not on this branch".
 - Metric findings are never re-measured; their status rests on cited notes only.
 - More than one branch: status is computed on the view's branch.
 
