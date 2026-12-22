@@ -40,7 +40,7 @@
 ## Phase 6: Polish
 
 - [X] T014 Register backlog.r8_284.ac01..ac05 and _planted in tests/qt/CMakeLists.txt (offscreen, RESOURCE_LOCK qt-offscreen, TIMEOUT 600) and the glob's test_drawn_contrast with TIMEOUT 600; add honesty or dropped-list rows if the governance checks ask for them
-- [ ] T015 Reconfigure, build mg_studio_tests through the token, run `^backlog\.r8_284\.`, test_drawn_contrast, test_contrast_audit, governance interface_index and r6_test_honesty; name any golden changed
+- [X] T015 Reconfigure, build mg_studio_tests through the token, run `^backlog\.r8_284\.`, test_drawn_contrast, test_contrast_audit, governance interface_index and r6_test_honesty; name any golden changed. Ran 43 tests (backlog.r8_284.*, backlog.r8_514.*, test_drawn_contrast, test_contrast_audit, test_dpi_scaling*, test_composer_*, test_focus_traversal, test_keyboard_action_map, accessibility gates, naming, governance interface_index, r6_test_honesty, qt_free_core): 43 of 43 pass; no golden changed
 
 ## Dependencies
 
