@@ -64,7 +64,8 @@ that the program had to be ended; the reply is saved in the song's provider fold
 
 ### Functional Requirements
 
-- **FR-001**: When the stream holds a complete, successful result and the program was ended by the idle or wall limit, the
+- **FR-001**: A reply is complete when its closing result line arrived and reports success (text from earlier lines alone
+  does not count). When the stream holds such a complete, successful result and the program was ended by the idle or wall limit, the
   reply MUST be returned as a success with its text, and the call record MUST name how the run ended (`run_end`) and say
   `reply_kept: complete_after_end`.
 - **FR-002**: When the person cancels after a complete, successful result, the send MUST report cancelled, and the reply
