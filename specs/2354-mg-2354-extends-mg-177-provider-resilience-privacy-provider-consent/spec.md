@@ -9,6 +9,27 @@ musical-outcome denominator (residual after MG-177). AC-2: MG-177 FR-006 still a
 5xx, timeout and network, contradicting the rate-limit-only rule; holding uncertain outcomes for the person's decision
 is not specified. Tests `backlog.r8_081.ac01` and `backlog.r8_081.ac02`.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: Is an overload (529) after sending held, given the durable policy pauses on it rather than asking? → A: Yes. A
+  pause also waits for the person, and the owner rule counts 529 as possibly processed; in the tally it is "uncertain
+  (held)".
+- Q: Is a server error that the provider marked "do not retry", or a 5xx other than 500/502/503, held? → A: Yes, held
+  in the in-memory pipeline (conservative: it was sent and may have been processed); the durable policy calls it
+  permanent, which also never resends it.
+- Q: How must the held rule agree with the durable policy? → A: Containment: every kind the durable policy asks the
+  person about (ambiguous) or pauses on after sending is held; nothing held is a kind the durable policy repeats
+  automatically (transient); refusals before sending are never held.
+- Q: How does the tally know which units were planned? → A: The caller passes the list of planned unit names; the
+  denominator is its length, and "not attempted" lists the names without an outcome.
+- Q: Which unit outcome counts when a unit had several attempts? → A: The last attempt; earlier attempts stay in the
+  audit and budget records only.
+
 ## Background
 
 MG-177 gave every provider problem a typed failure kind with a remediation hint, bounded backoff and a visible
@@ -86,7 +107,7 @@ with its unit name.
 theirs.
 
 **Independent Test**: the in-memory pipeline with a scripted server error returns a result marked held with the hold
-text; the durable policy for the same failure gives "ask the person"; both agree for every kind in the table.
+text; the durable policy for the same failure asks the person or pauses; the containment rule holds for every kind.
 
 **Acceptance Scenarios**:
 
@@ -94,7 +115,8 @@ text; the durable policy for the same failure gives "ask the person"; both agree
    marked held, its message says it may have been processed and is not repeated unless the person chooses to retry,
    and no further request is made.
 2. **Given** the same failure kinds, **When** they are classified by the in-memory rule and by the durable retry policy,
-   **Then** "held" matches "ask the person" for every kind in the table.
+   **Then** every kind the durable policy asks the person about or pauses on after sending is held, and no held kind is
+   one the durable policy repeats automatically.
 3. **Given** a refusal before sending (offline, policy, consent, credential, budget limit), **When** it is classified,
    **Then** it is not held: nothing was sent, nothing can have been charged.
 
@@ -119,7 +141,7 @@ text; the durable policy for the same failure gives "ask the person"; both agree
   answered without music, uncertain (held), refused before sending, cancelled, not attempted.
 - **FR-002**: "Music kept" MUST require a successful answer whose music was validated and stored; a successful answer
   alone is "answered without music".
-- **FR-003**: An outcome tally MUST take the number of planned units as its denominator, count every planned unit once,
+- **FR-003**: An outcome tally MUST take the list of planned unit names as its denominator, count every planned unit once,
   count units without an outcome as "not attempted", and refuse unknown or duplicate units and denominators outside
   1..10,000 with `outcome.tally_invalid`.
 - **FR-004**: Every rate or share reported from a tally MUST use the planned denominator; group counts and the
@@ -130,7 +152,8 @@ text; the durable policy for the same failure gives "ask the person"; both agree
 - **FR-006**: A possibly processed failure (overload, server error, timeout or network after sending, uncertain
   delivery, cancellation after sending) MUST be marked held in the in-memory pipeline's result, with a message that it
   may have been processed and is repeated only if the person chooses to retry.
-- **FR-007**: The held rule MUST agree with the durable retry policy's "ask the person" class for every failure kind.
+- **FR-007**: The held rule MUST contain the durable retry policy's "ask the person" class and its pauses after
+  sending, and MUST NOT hold any kind the durable policy repeats automatically.
 - **FR-008**: Refusals before sending MUST NOT be held and MUST NOT count as sent or charged.
 - **FR-009**: Tallies and held marks MUST contain only unit names, groups, failure kinds and codes; never prompts,
   answers, credentials or file paths.
@@ -154,8 +177,7 @@ text; the durable policy for the same failure gives "ask the person"; both agree
 - **SC-001**: For planted runs of 1, 12 and 10,000 units, group counts add up to the denominator in 100% of runs, with 0
   units missing or counted twice.
 - **SC-002**: For every possibly processed failure kind, exactly 1 request is made under all three policies tested.
-- **SC-003**: The held rule and the durable policy's "ask the person" agree on 100% of a table covering every failure
-  kind.
+- **SC-003**: On a table covering every failure kind, the containment rule of FR-007 holds in 100% of rows.
 - **SC-004**: All existing MG-177, MG-176 and MG-372 tests pass unchanged.
 - **SC-005**: With the MG-177 behaviour restored (a tally from successful answers only, no held mark), both
   `backlog.r8_081.ac01` and `backlog.r8_081.ac02` fail.
