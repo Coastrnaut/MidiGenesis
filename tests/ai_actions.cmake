@@ -62,3 +62,16 @@ foreach(_ta "ac01_every_route;tuned_answer_check;routes" "ac02_ranges_as_before;
     set_tests_properties(backlog.mg_4131.${_ta_name} PROPERTIES
         PASS_REGULAR_EXPRESSION "${_ta_program} ${_ta_mode}: OK" TIMEOUT 300)
 endforeach()
+
+# MG-4148: a steered Regenerate or Vary stays in the range of the instrument, and a preview in which nothing changes says why.
+mg_test_program(mg_core_tests steering_range_check core_standalone/steering_range_check.cpp)
+target_link_libraries(steering_range_check PRIVATE mg_core)
+mg_apply_flags(steering_range_check)
+foreach(_sr "ac01_playable_instruments;instruments" "ac01_playable_edges;edges" "ac02_refusal_in_words;words"
+            "ac03_lead_and_unsteered_as_before;pin" "ac04_tuned_guitar;tuned")
+    list(GET _sr 0 _sr_name)
+    list(GET _sr 1 _sr_mode)
+    add_test(NAME backlog.mg_4148.${_sr_name} COMMAND mg_core_tests steering_range_check ${_sr_mode})
+    set_tests_properties(backlog.mg_4148.${_sr_name} PROPERTIES
+        PASS_REGULAR_EXPRESSION "steering_range_check ${_sr_mode}: OK" TIMEOUT 300)
+endforeach()

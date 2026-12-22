@@ -1511,6 +1511,15 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.mg_4131.${_tu_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4148: "lower" on a violin gives notes a violin can play, and a refused preview says why in the status line
+    # (tests/gui/test_mg4148_steering_range.cpp, offscreen, offline engine only).
+    foreach(_sr "ac01_studio_violin_lower;violinLower" "ac02_studio_refused_says_why;refusedSaysWhy")
+        list(GET _sr 0 _sr_name)
+        list(GET _sr 1 _sr_slot)
+        add_test(NAME backlog.mg_4148.${_sr_name} COMMAND mg_studio_tests test_mg4148_steering_range ${_sr_slot})
+        set_tests_properties(backlog.mg_4148.${_sr_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-4051: a failed Compose plan on each route is announced (tests/gui/test_mg4051_compose_fallback_announced.cpp,
     # offscreen, MOCK adapter behind the real chain; no network).
     foreach(_fb "backlog.mg4051.ac01_claude_failure_announced;claudeFailureAnnounced"

@@ -481,6 +481,11 @@ backlog.mg_4131.ac05_reason_in_words	same test, same sources, runs in test-relea
 backlog.mg_4131.ac05_refused_kept	same test, same sources, runs in test-release	yes
 backlog.mg_4131.ac05_refused_revision	same test, same sources, runs in test-release	yes
 backlog.mg_4131.ac05_store_failure_stops	same test, same sources, runs in test-release	yes
+backlog.mg_4148.ac01_playable_edges	same test, same sources, runs in test-release	yes
+backlog.mg_4148.ac01_playable_instruments	same test, same sources, runs in test-release	yes
+backlog.mg_4148.ac02_refusal_in_words	same test, same sources, runs in test-release	yes
+backlog.mg_4148.ac03_lead_and_unsteered_as_before	same test, same sources, runs in test-release	yes
+backlog.mg_4148.ac04_tuned_guitar	same test, same sources, runs in test-release	yes
 backlog.r8_003.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_003.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_004.ac01	same test, same sources, runs in test-release	yes
