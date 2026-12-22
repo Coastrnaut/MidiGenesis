@@ -107,3 +107,11 @@ silence, the part as it sounds in the song for the section's length, then a chos
 
 - The default lead-in and tail of one second each are reversible defaults (lead decision).
 - A CLI or studio action is not part of this feature; it can come with the split.
+
+## Notes: proposed split (part 2 of 2, new ids for the lead to allocate)
+
+- **Clip record of origin** (ledger AC-3): the clip's record names the generator request that made the part and the
+  later edits, read from the workspace's part history; when the part changed too much to tell, it says "unclear".
+- **Time to first playable result** (ledger AC-4): measured in the studio while an edit is being saved, with a named
+  budget and a test that saves during the export.
+- **Surfaces**: a CLI flag and a studio action for this export, with the interface index regenerated.
