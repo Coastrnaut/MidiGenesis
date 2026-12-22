@@ -15,6 +15,14 @@
 
 "Key provenance" is read as the source of the key the scale guide uses at the left edge of the view: either **the song's key** or **the key change at bar N**. "Beside the note margin" is read as the top-left corner of the roll, directly to the right of the piano keyboard strip, so the text stays in view however far the roll is scrolled. "Key-fit details" names the place where the scale guide's fit is explained; the smallest reading is this pinned line plus the same words in the spoken guide text. No key estimation from the notes is added (the guides never estimate a key; that would be a new feature).
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Is the line its own setting, or shown whenever the scale guide is on? → A: Whenever the scale guide is on (one switch, K, as today); the chord guide alone does not show it. With the scale guide off the drawing stays exactly as today.
+- Q: Which point in time does the line describe? → A: The pinned line describes the view's left edge (it is a view heading). The spoken guide text keeps MG-425's point: the note cursor when there is one, else the left edge.
+- Q: What does the line say for an unknown scale name? → A: The guide's own label for that region followed by the source, e.g. "Key unknown scale "x", from the key change at bar 5".
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See which key the scale guide follows (Priority: P1)
@@ -44,7 +52,7 @@ A screen-reader user moves the note cursor; the spoken guide text includes the s
 
 ### Edge Cases
 
-- An unknown scale name: the line still names the source, with the key shown as the guide shows it (unknown scale).
+- An unknown scale name: the line still names the source, with the key shown as the guide shows it (Clarifications Q3).
 - A key change at bar 1: it is the key change at bar 1 (the stored change wins over the song's key, as in the guide).
 - A drum lane view (no pitch rows): no line, as no scale guide is drawn there.
 - Very narrow roll: the line is cut at the roll's edge; its full text stays in the spoken guide text and the tooltip.
@@ -54,7 +62,7 @@ A screen-reader user moves the note cursor; the spoken guide text includes the s
 
 ### Functional Requirements
 
-- **FR-001**: With the scale guide on, the roll MUST show one line in its top-left corner, beside the keyboard strip, naming the key in force at the view's left edge and its source: "the song's key" or "from the key change at bar N" (N 1-based).
+- **FR-001**: With the scale guide on, the roll MUST show one line in its top-left corner, beside the keyboard strip, naming the key in force at the view's left edge (Clarifications Q2) and its source: "the song's key" or "from the key change at bar N" (N 1-based).
 - **FR-002**: The key and source MUST follow the same rule as the scale guide (the latest change at or before the tick; a later change at the same bar wins).
 - **FR-003**: The line MUST be text with its own outline or backing so it is readable over the guides; it carries no meaning by colour.
 - **FR-004**: The roll's spoken guide text MUST add the same source after the key name when the scale guide is on; with guides off it is unchanged.
