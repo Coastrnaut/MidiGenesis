@@ -1,0 +1,78 @@
+# Feature Specification: MG-3041 Every metric shown for each role of a song
+
+**Feature Branch**: `feat/spec-ahead-5`
+
+**Created**: 2026-12-22
+
+**Status**: Draft
+
+**Input**: Ledger MG-3041 (capability evaluation-metrics, calibrated metric bands), AC-1: "each metric reported per role" (CX012-0007); a planted run where it does not hold must be rejected.
+
+## Background
+
+The full analysis lists every registered metric once, for the whole song. A reader who wants to know how the bass or the drums score on a metric cannot see that: everything is mixed into one number. The calibrated metric bands (style bands built from the project's synthetic reference pieces) are also song-wide.
+
+The ledger text is short. This spec takes its smallest testable reading: an opt-in per-role view in the analysis that, for each role present in the song, lists every registered metric computed on that role's parts alone (as if the song had only those parts, with the song's chords, sections, key and tempo), with each value or its unknown reason. Values only: per-role bands would need new reference statistics and a research ruling, and are not planned here. The song-wide metrics, the CHART, the ranges and every stored score stay exactly as they are.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - See each metric for each role (Priority: P1)
+
+A person runs the analysis with the per-role option and sees, for each role (for example bass, drums, lead), the full list of registered metrics with their values for that role's parts alone.
+
+**Why this priority**: it is the whole ask.
+
+**Independent Test**: a planted song with three roles (drums, bass, lead) whose parts differ clearly (the lead moves by step, the bass by leap, the drums are unpitched).
+
+**Acceptance Scenarios**:
+
+1. **Given** the planted song, **When** it is analysed with the per-role option, **Then** the output has exactly 3 roles, each listing every registered metric once, in registry order, with the same metric ids as the full listing.
+2. **Given** the same song, **When** the per-role value of a metric for the lead is compared with the full-listing value of a song made of the lead part alone, **Then** they are equal.
+3. **Given** a metric that needs pitched notes, **When** the drums role is read, **Then** it shows unknown with its reason, never 0.
+4. **Given** the same song without the option, **When** it is analysed (with or without the full listing), **Then** the output is byte-identical to today.
+
+---
+
+### Edge Cases
+
+- A role with several parts (two guitars): one entry for the role, computed on all its parts together; the entry names the parts.
+- A song with one role: one entry; its values equal the song-wide values except where a metric reads the song's chords or sections only (those are the same anyway).
+- Parts with no notes: left out of their role; a role whose parts all have no notes is listed with "no notes" and every metric unknown.
+- Muted parts: counted in their role as in the song-wide listing (the analysis reads them today).
+- A metric that compares parts with each other (arrangement metrics): on one role it reads only that role's parts; the value is shown as computed, with the scope named.
+- Songs of every kind the analysis reads (project, MGL or MIDI file) are covered; nothing is written back.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: The analysis MUST offer an opt-in per-role option; without it the output does not change in any byte.
+- **FR-002**: With the option, the output MUST list each role present in the song once, in a fixed order (the role order of the score model), with the names of its parts.
+- **FR-003**: For each role, every registered metric MUST be listed once, in registry order, with its value or "unknown" and its reason, computed on a song that keeps only that role's parts and every song-level element (chords, sections, key, tempo and metre).
+- **FR-004**: Each per-role value MUST equal the song-wide value of the same metric computed on that role-only song.
+- **FR-005**: Per-role values MUST NOT be fed to the CHART, a range profile, a stored score, a song's revisions or any gate; no metric, metric meaning or registry row changes.
+- **FR-006**: The feature's test MUST reject three planted wrong reports: a role missing a metric; a per-role value that differs from the role-only song's value; an unknown value shown as 0.
+
+### Key Entities
+
+- **Role entry**: role name, part names, note count, metric list (id, value or unknown, reason).
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: On the planted song, 3 of 3 roles each list the full registry, with the same count of metrics as the full listing.
+- **SC-002**: For every role and every metric of the planted song, the per-role value equals the role-only song's value exactly (or both are unknown with the same reason).
+- **SC-003**: Each planted wrong report of FR-006 is rejected: 3 of 3.
+- **SC-004**: Without the option, the analysis output of the existing analysis tests is byte-identical.
+
+## Assumptions
+
+- "Calibrated metric bands" per role (bands fitted per role from reference pieces) need new reference statistics; whether they are wanted, and from which pieces, is marked "needs research or owner ruling" and is not planned.
+- A metric read on one role's parts keeps its definition; the per-role view is a reading of the same metric on a smaller song, named as such, not a new metric.
+- The window part (a per-role column in the studio's metric view) is a later split for the studio window slot.
+
+## Notes
+
+- Size: about 2 hours. No split beyond the window part (MG-3041-gui).
+- Ruling needed: per-role calibrated bands (Assumptions).
