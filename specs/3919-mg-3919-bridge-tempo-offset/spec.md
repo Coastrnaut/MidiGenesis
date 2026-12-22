@@ -15,6 +15,19 @@ Context found in the code (2026-12-22): template adaptation already carries temp
 `backlog.cap_0211.ac02_template_keeps_tempo_ramp` covers an outro ritardando). No test names a bridge that moves to a different
 bar. This part adds that test; product code changes only if the test finds a gap.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented, reversible defaults (autonomous run, no owner question).
+
+- Q: Where does the bridge's tempo return to 100 BPM, inside the bridge or at the next section? → A: Inside the bridge, on beat 1 of its
+  last bar, so both changes belong to the bridge and travel with it; the section placed after it keeps its own tempo.
+- Q: How is the planted fault `absolute-tick` made? → A: The check takes a tempo map; the test passes a copy of the result's map with
+  the bridge's two changes moved back to their source ticks, and the check must refuse it. No product code is changed for the fault.
+- Q: Is the new case a new program or a case of the existing template tempo check? → A: A case of the existing program, selected by
+  the argument `bridge`; with no argument the program runs its MG-1585 checks unchanged (FR-004).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The bridge keeps its tempo change (Priority: P1)
@@ -31,10 +44,11 @@ and compares each tempo change's offset from its placed section's start with its
 **Acceptance Scenarios**:
 
 1. **Given** a song with intro (bars 1-4), verse (5-8) and bridge (9-12) at 100 BPM, with 84 BPM from beat 3 of bar 9 and 100 BPM
-   again at bar 13, **When** a template places intro, verse, chorus-like verse repeat and then the bridge at bars 13-16, **Then**
-   the result has 84 BPM from beat 3 of bar 13 and 100 BPM from bar 17, and 100 BPM everywhere before bar 13 beat 3.
-2. **Given** the same result, **When** it is compared with a tempo map that keeps the change at its source tick (bar 9 beat 3),
-   **Then** the comparison refuses that map (planted fault `absolute-tick`).
+   again from beat 1 of bar 12, **When** a template places intro, verse, a second verse, the bridge at bars 13-16 and a closing verse
+   at bars 17-20, **Then** the result has 84 BPM from beat 3 of bar 13 and 100 BPM again from bar 16, 100 BPM everywhere before bar
+   13 beat 3, and 100 BPM in the closing verse.
+2. **Given** the same result, **When** the check is given a copy of the result's tempo map in which the bridge's changes are moved
+   back to their source ticks (bar 9 beat 3 and bar 12), **Then** the check refuses that map (planted fault `absolute-tick`).
 3. **Given** a song with no tempo change, **When** the same template is applied, **Then** the result has one tempo point.
 
 ### Edge Cases
