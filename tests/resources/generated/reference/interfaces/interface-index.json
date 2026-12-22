@@ -6,7 +6,7 @@
     "matcher": 3,
     "mcp": 108,
     "mcp-route": 3,
-    "schema": 405,
+    "schema": 406,
     "sidecar": 1,
     "studio": 199,
     "trace": 2
@@ -5495,6 +5495,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/1233-mg-1233-groove-descriptors-with-a-shuffled-pairing-baseline",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.handoff.approval/1",
+      "owner": "MG-461",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/461-mg-461-provider-handoff-ui",
       "support": "supported"
     },
     {

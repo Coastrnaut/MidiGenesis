@@ -41,7 +41,7 @@
 ## Phase 6: Polish
 
 - [X] T014 Add rows for the new tests to tests/governance/gate_core_step/core-step-dropped-tests.tsv where the core filter drops them; honesty entry in tests/r6/end_user_paths/honesty-reasons.json if a new driver program is used
-- [ ] T015 Regenerate tests/resources/generated/reference/interfaces/interface-index.json for the `budget verify` row (MODE=write then MODE=check, "0 defects"); document the command in docs/cli/README.md
+- [X] T015 Regenerate tests/resources/generated/reference/interfaces/interface-index.json for the `budget verify` row (MODE=write then MODE=check, "0 defects"); document the command in docs/cli/README.md
 - [ ] T016 Build the needed targets, run the test regex above, fill plan Results in specs/2725-mg-2725-extends-mg-832-provider-cancel-and-timeouts-one-cancel-stops/plan.md, delete RESUME.md
 
 ## Dependencies

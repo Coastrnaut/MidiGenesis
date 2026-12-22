@@ -35,7 +35,7 @@
 ## Phase 5: Polish
 
 - [X] T013 Add rows for the new tests to tests/governance/gate_core_step/core-step-dropped-tests.tsv where the core filter drops them; honesty entry in tests/r6/end_user_paths/honesty-reasons.json if a new driver program is used
-- [ ] T014 Regenerate tests/resources/generated/reference/interfaces/interface-index.json for the `handoff show` row and the `mg.handoff.approval/1` schema literal (MODE=write then MODE=check, "0 defects"); document the command in docs/cli/README.md; update tests/cli/studio/parity/parity-map.json if the parity check lists the handoff dialog's read-out
+- [X] T014 Regenerate tests/resources/generated/reference/interfaces/interface-index.json for the `handoff show` row and the `mg.handoff.approval/1` schema literal (MODE=write then MODE=check, "0 defects"); document the command in docs/cli/README.md; update tests/cli/studio/parity/parity-map.json if the parity check lists the handoff dialog's read-out
 - [ ] T015 Build the needed targets, run the test regex above, fill plan Results in specs/2518-mg-2518-extends-mg-461-provider-handoff-ui/plan.md, delete RESUME.md
 
 ## Dependencies
