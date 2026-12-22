@@ -88,6 +88,8 @@ import, export, compare; then edit one span and compare the points outside it.
 
 - **FR-001**: Writing a song to MIDI (version V3) and reading it back MUST keep every controller event of each track: tick, type,
   number (controller, program or key), value and the order of events at one tick (the stored order: by kind, then as added).
+  Events the export adds from the track's own settings (its initial program, volume and pan at tick 0) are not song events: the
+  comparison leaves out only those, and names each one.
 - **FR-002**: Writing and reading back MUST keep the note order of each track (by start, then pitch) and each note's start,
   length, pitch and velocity.
 - **FR-003**: An imported controller curve exported without edits MUST be written back with every point unchanged, including two
