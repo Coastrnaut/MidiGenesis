@@ -240,6 +240,11 @@ void TestOfflineSwitchStopsSending::hostAndLanServerRemoved() {
     const int withBoth = s.conn->chainsBuilt();
     QVERIFY(s.conn->songConnection().provider);
     QCOMPARE(s.conn->chainsBuilt(), withBoth);  // kept while nothing changes
+    // FR-004: a reload that stores the same network settings drops nothing.
+    m->setNetworkMode(m->networkSettings().mode);
+    settle();
+    QVERIFY(s.conn->songConnection().provider);
+    QCOMPARE(s.conn->chainsBuilt(), withBoth);
     m->removeLocalProfile(0);
     settle();
     QVERIFY(s.conn->songConnection().provider);
