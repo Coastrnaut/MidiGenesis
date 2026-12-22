@@ -127,7 +127,7 @@ tick of the last such change and of the last note end; songs without such a chan
 - **SC-001**: For the planted marked package, 100% of its MIDI files are listed with a sha256 equal to the file's bytes.
 - **SC-002**: The planted lead-in file round-trips with its single tempo event at tick 960 in both routes.
 - **SC-003**: The planted late tempo change gives exactly 1 warning; the same song without it gives 0.
-- **SC-004**: Existing export goldens are unchanged (default output byte-identical).
+- **SC-004**: Existing export goldens are unchanged (default output byte-identical): the CLI export suite (cli.export, cli.r6_export_report with tests/fixtures/r6_export/planted.export_report.json) and the production MIDI tests pass unchanged.
 
 ## Assumptions
 
