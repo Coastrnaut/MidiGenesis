@@ -39,6 +39,26 @@ Each test must fail on a planted studio where that step is skipped.
 - AC-5: the start screen's "Compose with AI" description says the provider is contacted from this computer, and only
   after the musician connects.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Where do the mode change and settings reset messages appear? → A: As the studio's accessible alerts (the alert
+  center that already announces save, provider and approval events, kind "provider"): shown in the status line,
+  announced to screen readers and kept in the alert history; no modal dialog.
+- Q: Is a damaged provider profile list overwritten when the studio resets to offline only? → A: No. Reading never
+  writes; the stored text stays as it is until the musician connects again, when the normal save replaces it. The
+  alert says so ("kept until you connect again").
+- Q: Which requests does the "Data sent, by destination" list cover? → A: Every request this studio window hands to
+  a provider in this studio session (AI song flow, composer session roles, contextual actions), counted after the
+  privacy filter, at the moment it is handed to the provider; not CLI or MCP runs in other processes, not earlier
+  sessions.
+- Q: When is a role "ran offline" in the session headline? → A: When its last recorded outcome in the session is
+  offline (source "offline"), whether by choice or by fallback; mock outcomes count as AI roles marked mock, never
+  as offline and never as real models.
+- Q: Does the start screen wording change any behaviour? → A: No. Only the description text of the AI choice
+  changes; the press still only starts the connection offer (nothing is contacted until the musician accepts).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Network mode changes are announced (Priority: P1)
@@ -122,21 +142,24 @@ computer only".
 
 ### Functional Requirements
 
-- **FR-001** (AC-1): When the network mode changes, the studio MUST post one alert naming the mode before and after
+- **FR-001** (AC-1): When the network mode changes, the studio MUST post one provider alert (accessible alert center) naming the mode before and after
   (Offline, This computer only, Approved remote hosts) and, for approved remote hosts, the allowed hosts.
 - **FR-002** (AC-1): No alert when the mode is unchanged.
 - **FR-003** (AC-2): When the stored provider profile list exists but cannot be read, the studio MUST use the offline
   profile only (as today) and post one alert per session naming the reset of provider settings and the way to connect
-  again; a missing list is not a reset.
-- **FR-004** (AC-3): For every request handed to a provider in this studio session, the studio MUST record, per
+  again; a missing list is not a reset. Reading never rewrites the stored text: it is kept until the musician
+  connects again.
+- **FR-004** (AC-3): For every request this studio window hands to a provider in this studio session (AI song flow,
+  composer session roles, contextual actions; not other processes), the studio MUST record, per
   destination (provider label and host), what the request carried: notes (count), song details (field names), tool
   arguments (count) and free text; the AI activity view MUST list these per destination.
 - **FR-005** (AC-3): The record is made from what is actually sent (after privacy filtering), kept in memory for the
   session only, and never holds note values, text or tool argument values, only counts and field names.
 - **FR-006** (AC-4): The finished composer session headline MUST name how many distinct roles ended offline out of
-  how many ran.
+  how many ran; a role ended offline when its last recorded outcome is offline; mock outcomes are not offline.
 - **FR-007** (AC-5): The start screen's AI choice description MUST say the provider is contacted from this computer
-  and only after the musician connects, and keep that offline is always possible.
+  and only after the musician connects, and keep that offline is always possible. Only the text changes; the press
+  behaves as today.
 - **FR-008**: Each acceptance test MUST reject a planted studio that skips its step.
 - **FR-009**: Tests use mock providers and planted settings only; no network; mocks never count as real models.
 
