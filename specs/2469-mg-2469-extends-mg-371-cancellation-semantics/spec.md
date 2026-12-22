@@ -91,7 +91,8 @@ candidate stored before the cancel is not listed.
   changes and every note committed before the cancel is still present.
 - **FR-005**: The canceller lists the session's late candidates: candidates of the tasks the cancel record lists as
   cancelled whose stored time is at or after the cancel record time, in task order of the record and then store order,
-  each with task and candidate revision; empty when the session has no cancel record.
+  each with task, candidate revision, content hash and stored time only (no notes, prompts or transcript text); empty
+  when the session has no cancel record.
 - **FR-006**: After a cancel nothing is admitted or resent (MG-371 rule kept); reading the late list writes nothing.
 - **FR-007**: Planted faults: each of the three tests fails when its behaviour is reverted to the MG-371 state (palette
   check always allows; late result applied to the draft; late list empty).
