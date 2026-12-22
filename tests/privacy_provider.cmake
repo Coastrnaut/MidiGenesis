@@ -151,6 +151,16 @@ add_test(NAME backlog.r8_081.ac01 COMMAND mg_core_tests outcome_denominator_chec
 add_test(NAME backlog.r8_081.ac02 COMMAND mg_core_tests outcome_denominator_check resend)
 set_tests_properties(backlog.r8_081.ac01 backlog.r8_081.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "outcome_denominator_check: OK" TIMEOUT 300)
 
+# MG-2518 (R8-245, extends MG-461): handed-off work launches on its approved route (ac01) and its first result names the
+# approval (ac02). Memory store and scripted Mock providers only.
+mg_test_program(mg_core_tests handoff_launch_check core_standalone/handoff_launch_check.cpp)
+target_link_libraries(handoff_launch_check PRIVATE mg_core)
+mg_apply_flags(handoff_launch_check)
+foreach(_part ac01 ac02)
+    add_test(NAME backlog.r8_245.${_part} COMMAND mg_core_tests handoff_launch_check ${_part})
+    set_tests_properties(backlog.r8_245.${_part} PROPERTIES PASS_REGULAR_EXPRESSION "handoff_launch_check: OK" TIMEOUT 300)
+endforeach()
+
 # MG-2725 (R8-452, extends MG-832): critique rounds show what they changed (ac01), uncertain calls are checked against
 # stored proof (ac02), a mute during a blocked provider send commits at once (ac03).
 mg_test_program(mg_core_tests cancel_aftermath_check core_standalone/cancel_aftermath_check.cpp)
