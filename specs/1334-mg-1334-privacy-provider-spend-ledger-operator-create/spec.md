@@ -152,7 +152,8 @@ refused while B's lock is free; two lock names never coincide.
 - **FR-004**: The operator MUST be able to show every stream of a streams folder (lane, key label, cap, ledger file, lock
   name, lock free or busy, used and remaining spend read from a copy of the ledger) without changing anything.
 - **FR-005**: The operator MUST be able to run a lock check that reports, for the named streams, whether each run lock
-  is free, that the names differ, and that one lock admits only one holder; it starts no run and writes nothing.
+  is free, that the names differ, and that one lock admits only one holder; it starts no run and writes nothing. The
+  operator MUST also be able to run one command while holding a stream's lock (refused `stream_busy` when it is held).
 - **FR-006**: The registered-run preflight of a paid run whose profile names a stream MUST refuse before any step or
   spend when: the spend journal is not that stream's ledger or belongs to another lane (`stream_shared_ledger`), the
   profile's key label is not the stream's (`stream_key_mismatch`), the lane-to-key map gives one key to two lanes

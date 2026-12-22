@@ -45,24 +45,24 @@ profile naming `p1`'s ledger refused `stream_shared_ledger` before any step, not
 reports distinct names, exclusive and independent locks.
 
 - [ ] T014 [US3] Implement `stream lock-check --streams DIR [--lane L]... [--json]` in tools/evidence/spend_stream.cpp per research R5 (main thread holds A; second thread must fail on A and succeed on every other lane; release all before exit); report `{"locks","distinct_names","exclusive","independent"}`; exit 0 only when all three are true
-- [ ] T014b [US3] Implement `stream hold --streams DIR --lane L -- <command...>` in tools/evidence/spend_stream.cpp: take the lane's lock (`stream_busy` / `stream_lock_unavailable` as in T015), run the command as a child while holding it, release, return the child's exit code; it is the deterministic holder the tests use (no sleeps or races)
-- [ ] T015 [US3] Take the stream lock in tools/evidence/run.cpp right after argument parsing and before the output folder is created (before the `runSharedPreflight` call at ~line 464) when `--profile` names a `stream`: `NamedProcessLock(streamLockName(lane)).acquire(false)`; refuse `evidence.refused.stream_busy` (held) or `evidence.refused.stream_lock_unavailable` (`createFailed()`); hold it until the command returns; with `--stream-held yes` instead require the lock to be held by another process and refuse `evidence.refused.stream_lock_not_held` when it is free
-- [ ] T016 [US3] Take the stream lock in tools/evidence/runall.cpp before `sharedRunChecks` (~line 317) with the same refusals, hold it for the whole run-all, and add `--stream-held yes` to the entries' `bins` (~line 410) when the profile names a stream
-- [ ] T017 [US3] Add cases `lock_check` (two streams: distinct, exclusive, independent), `busy` (`mg_evidence stream hold --streams DIR --lane p1 -- mg_evidence run ...p1 profile...` with the stand-in: the inner run is refused `stream_busy` with nothing written, while `stream hold --lane o -- run ...o profile...` runs normally) and `not_held` (`run --stream-held yes` with A free refused `stream_lock_not_held`; the same under `stream hold --lane p1` passes the lock check) to tests/evidence/spend_stream/spend_stream.cmake
+- [ ] T015 [US3] Implement `stream hold --streams DIR --lane L -- <command...>` in tools/evidence/spend_stream.cpp: take the lane's lock (`stream_busy` / `stream_lock_unavailable` as in T016), run the command as a child while holding it, release, return the child's exit code; it is the deterministic holder the tests use (no sleeps or races)
+- [ ] T016 [US3] Take the stream lock in tools/evidence/run.cpp right after argument parsing and before the output folder is created (before the `runSharedPreflight` call at ~line 464) when `--profile` names a `stream`: `NamedProcessLock(streamLockName(lane)).acquire(false)`; refuse `evidence.refused.stream_busy` (held) or `evidence.refused.stream_lock_unavailable` (`createFailed()`); hold it until the command returns; with `--stream-held yes` instead require the lock to be held by another process and refuse `evidence.refused.stream_lock_not_held` when it is free
+- [ ] T017 [US3] Take the stream lock in tools/evidence/runall.cpp before `sharedRunChecks` (~line 317) with the same refusals, hold it for the whole run-all, and add `--stream-held yes` to the entries' `bins` (~line 410) when the profile names a stream
+- [ ] T018 [US3] Add cases `lock_check` (two streams: distinct, exclusive, independent), `busy` (`mg_evidence stream hold --streams DIR --lane p1 -- mg_evidence run ...p1 profile...` with the stand-in: the inner run is refused `stream_busy` with nothing written, while `stream hold --lane o -- run ...o profile...` runs normally) and `not_held` (`run --stream-held yes` with A free refused `stream_lock_not_held`; the same under `stream hold --lane p1` passes the lock check) to tests/evidence/spend_stream/spend_stream.cmake
 
 ## Phase 6: Polish
 
-- [ ] T018 Check `mg.evidence.spend_stream/1` and `mg.evidence.stream_cap/1` against tests/resources/generated/reference/interfaces/interface-index.json; add schema rows only if `governance.interface_index` requires them for mg_evidence schemas (mg_evidence commands are not listed there today)
-- [ ] T019 Run the targeted tests above and `ctest --preset agent-ninja-product`; record the logs in the feature report; never run a paid lane
+- [ ] T019 Check `mg.evidence.spend_stream/1` and `mg.evidence.stream_cap/1` against tests/resources/generated/reference/interfaces/interface-index.json; add schema rows only if `governance.interface_index` requires them for mg_evidence schemas (mg_evidence commands are not listed there today)
+- [ ] T020 Run the targeted tests above and `ctest --preset agent-ninja-product`; record the logs in the feature report; never run a paid lane
 
 ## Dependencies
 
-T001-T002 → T003-T004 → US1 (T005-T009) → US2 (T010-T013) and US3 (T014-T017) in either order → T018-T019.
+T001-T002 → T003-T004 → US1 (T005-T009) → US2 (T010-T013) and US3 (T014-T018) in either order → T019-T020.
 US2 and US3 both edit different files except tests/evidence/spend_stream/spend_stream.cmake (append separate cases).
 
 ## Parallel opportunities
 
-T010-T012 (run_preflight.cpp, run_preflight.cmake) can run beside T014-T016 (spend_stream.cpp lock-check, run.cpp,
+T010-T012 (run_preflight.cpp, run_preflight.cmake) can run beside T014-T017 (spend_stream.cpp lock-check, run.cpp,
 runall.cpp) once US1 is done.
 
 ## Implementation strategy

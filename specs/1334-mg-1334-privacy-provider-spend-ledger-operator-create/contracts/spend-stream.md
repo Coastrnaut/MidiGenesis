@@ -16,6 +16,11 @@ Exit codes follow mg_evidence: 0 pass, 2 usage, 3 unreadable input, 7 refused wi
 - Read-only; holds locks only while it runs. Report `{"locks": [{"lane","name","state"}], "distinct_names": bool,
   "exclusive": bool, "independent": bool}`; exit 0 when all three are true, 7 otherwise.
 
+## `mg_evidence stream hold --streams DIR --lane L -- <command...>`
+- Takes the lane's run lock (refusals `stream_busy`, `stream_lock_unavailable`), runs the command as a child while
+  holding it, releases it and returns the child's exit code. The operator's way to hold a stream across steps and the
+  tests' deterministic second holder; it sends nothing itself.
+
 ## Preflight (`mg_evidence run-preflight`, `run`, `run-all`) for a paid profile with `stream`
 - Step `stream` between the `spend` key checks and the journal replay; refusals listed in data-model.md; passing detail
   `stream <L> key <LABEL> cap <C> USD (own ledger, own lock)`.

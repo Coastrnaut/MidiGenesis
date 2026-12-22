@@ -8,7 +8,7 @@ The registered-run preflight (`checkProfile`, tools/evidence/run_preflight.cpp:2
 name its `lane`, its `key` and a `lane_keys` map (line 303) and replays the lane's spend journal from a copy
 (`readSpend`, line 215). It never checks that the journal belongs to that lane, that no other lane's profile names the
 same journal, that one key is not mapped to two lanes, or that only one run uses a lane at a time. This feature adds a
-`mg_evidence stream` command group (`create`, `show`, `lock-check`) in a new tools/evidence/spend_stream.{h,cpp}, a
+`mg_evidence stream` command group (`create`, `show`, `lock-check`, `hold`) in a new tools/evidence/spend_stream.{h,cpp}, a
 `stream` step in the preflight's paid branch, and a per-stream run lock (`mg::platform::NamedProcessLock`,
 include/midigenesis/core/platform.h:356) taken by `mg_evidence run` (tools/evidence/run.cpp) and `run-all`
 (tools/evidence/runall.cpp:304) before anything is written. A stream folder holds `stream.json`, `cap.json` and a fresh
@@ -30,7 +30,7 @@ spends.
 **Testing**: one cmake-script test `backlog.cap_0048.ac01_run_concurrent_spend_stream_own_ledg` (tests/evidence/
 spend_stream/spend_stream.cmake, registered in tests/evidence/CMakeLists.txt, LABELS evidence) on planted streams and
 planted profiles; new preflight cases appended to tests/evidence/run_preflight/run_preflight.cmake (stream_shared_ledger,
-stream_key_mismatch, key_fenced, over_stream_cap, stream_unregistered, stream_busy) so `evidence.run_preflight_selftest`
+stream_key_mismatch, key_fenced, over_stream_cap, stream_unregistered) so `evidence.run_preflight_selftest`
 keeps covering the preflight
 **Target Platform**: Windows x64 of record; Linux/macOS dev builds (NamedProcessLock has both seams)
 **Project Type**: desktop app with a Qt-free core and tools
@@ -39,7 +39,7 @@ keeps covering the preflight
 refused unread; mg_evidence and mg_core stay Qt-free; every new `cmake -P` script starts with
 `cmake_minimum_required(VERSION 3.25)`
 **Scale/Scope**: about 300 lines (spend_stream.cpp), 60 in run_preflight.cpp, 30 across run.cpp/runall.cpp, one test
-script and six preflight cases
+script and five preflight cases
 
 ## Constitution Check
 
@@ -75,7 +75,7 @@ tools/evidence/run_preflight.h, tools/evidence/run_preflight.cpp # "stream" step
 tools/evidence/run.cpp                                          # take the stream lock before the output folder; --stream-held
 tools/evidence/runall.cpp                                       # take the lock before the plan; pass --stream-held yes to entries
 tests/evidence/spend_stream/spend_stream.cmake                  # backlog.cap_0048.ac01_run_concurrent_spend_stream_own_ledg
-tests/evidence/run_preflight/run_preflight.cmake, kept-checks.tsv # six new preflight cases
+tests/evidence/run_preflight/run_preflight.cmake               # five new preflight cases (kept-checks.tsv unchanged: it maps kept governance checks, not cases)
 tests/evidence/CMakeLists.txt                                   # one add_test row
 ```
 
