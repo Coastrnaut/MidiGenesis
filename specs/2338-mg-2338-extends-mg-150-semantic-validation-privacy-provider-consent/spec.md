@@ -19,6 +19,19 @@ robustness). The threat register still lists three mitigations as planned:
 The privacy guide therefore calls T01 and T20 open. This feature proves each mitigation on every path where a model's MGL
 can reach the score, records the proof in the register, and closes both threats.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous spec-ahead run: documented reversible defaults under the owner's standing authorization (decisions 311 and 323), not owner approvals.
+
+- Q: If the audit finds a model path that skips semantic validation, does this feature add the guard? → A: Yes, when the
+  guard is one call to the existing MG-150 validation before staging; anything larger is split into its own id (Notes).
+- Q: Does a semantic warning (not an error) refuse a model change? → A: No; only error diagnostics refuse, as in MG-150;
+  warnings travel with the proposal.
+- Q: Which tests does the T20 entry cite? → A: The registered MG-159 transactional-patch tests and MG-166 robustness and
+  fuzz tests as they exist in the test lists; the plan names them after reading the CMake registrations.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - No model-authored change reaches my score without semantic validation (Priority: P1)
@@ -76,6 +89,7 @@ threat model lists T01 and T20 as mitigated; a planted register that cites an un
 
 - **FR-001**: Every path by which model-authored MGL can reach the score MUST run semantic validation (the MG-150 checks)
   before the change is staged or recorded as a candidate; the plan MUST list each path.
+- **FR-011**: Only error diagnostics refuse a model change; warnings travel with the proposal (as in MG-150).
 - **FR-002**: An invalid model-authored change MUST be refused with its diagnostics and MUST leave the score and branch
   heads unchanged.
 - **FR-003**: Valid model-authored changes MUST still become proposals only (no automatic apply).
