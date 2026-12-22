@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-22
 
-**Status**: Draft
+**Status**: Draft (specify step redone under the speckit-specify Skill call; the first draft was written before it)
 
 **Input**: Ledger MG-1290 (CAP-0004; actor musician; artifact consent store and dialog; nearest MG-486, MG-179, MG-576,
 MG-495, MG-1154). Acceptance: "Import third-party material; inspect send dialog and persisted grant. Plant a send-consent
