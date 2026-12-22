@@ -17,6 +17,16 @@ registry ids, not only their count; AC-3 audio is produced only by the offline s
 energy-order values of album check are asserted; AC-5 export leaves the workspace unchanged. This feature proves AC-2..5
 with one contract test over the real studio binary, changing no stored song, export or default.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Which songs and keys make the key-flow fixture album? → A: Frozen plan item 004 songs main-01 (C major), main-02 (D major) and main-05 (A minor, relative major C); the test reads each song's KEY line, maps it to the circle-of-fifths position of its relative major and expects key flow 4 for order t1, t2, t3 and 2 for t2, t1, t3.
+- Q: What counts as "energy order values" being asserted? → A: Each track row gives position 1..N in album order and an energy in 0..1, and a track keeps the same energy when the album is reordered (energy belongs to the song, position to the order).
+- Q: Which workspace state proves export is read-only? → A: The head revision and branch list (`midigenesis_ws log`/branch listing through the studio) and the album head token from `studio album check`; all equal before and after the eight export runs.
+- Q: How is the package's offline preview proved? → A: The package folder holds `preview.wav` and no SoundFont record file beside it, and the command uses no provider (the CLI never loads a SoundFont backend).
+- Q: Does this feature change product code? → A: No. It is a contract test over the existing commands; if a check fails, the fix becomes part of this feature only when it is the smallest change that meets MG-691's own contract, otherwise it is reported.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every metric by its exact name (Priority: P1)
@@ -66,8 +76,8 @@ total of the new order.
 
 **Why this priority**: the order advice is only trustworthy when its numbers are right, not just present.
 
-**Independent Test**: album of three fixture songs with stated keys; expected key flow computed in the test from the
-stated keys by the documented distance rule.
+**Independent Test**: album of main-01, main-02 and main-05 with stated keys; expected key flow (4, then 2 after
+reordering) computed in the test from the stated keys by the documented distance rule.
 
 **Acceptance Scenarios**:
 
@@ -113,8 +123,8 @@ compare.
 - **FR-004**: The wav export MUST report its `render` record (built-in instrument set) in result and manifest; the package
   preview audio MUST come from the built-in render with no SoundFont record when no SoundFont backend is chosen.
 - **FR-005**: The contract test MUST compute the expected key flow from the songs' stated keys with the documented
-  key-flow distance and compare it with `studio album check` for two orders; each track row MUST give position and
-  energy.
+  key-flow distance and compare it with `studio album check` for two orders; each track row MUST give position 1..N and
+  energy in 0..1, the same energy for the same track in both orders.
 - **FR-006**: After every `studio export` format and `studio album export`, the head revision, branch list and album
   head MUST be unchanged.
 - **FR-007**: Each comparison MUST reject its planted fault: an id dropped, key_flow off by one, a changed head token.
