@@ -21,6 +21,23 @@ is wrong but not the exact text at that position. An instrument whose catalogue 
 only a warning (`mgl.arr.instrument_role`), and no table says which instrument is forbidden for which role. Offered fixes
 are applied as byte-range edits (MG-750) and the studio editor applies them as one undo step.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Where does content recognition apply in this feature, given the studio import dialog is GUI code? → A: A Qt-free
+  classifier in the core plus the command-line readers that take any plan or song file (`midigenesis mgl validate`,
+  `mgl compile` already read MGL; the classifier is used by the song-text and metrics readers that today decide by
+  `.txt` only); wiring it into the studio import is a studio window split.
+- Q: What exactly is quoted? → A: The source token starting at the diagnostic's line and column (a word, number, string
+  literal or single symbol), at most 40 bytes, terminal-safe; nothing for diagnostics without a position or pointer.
+- Q: Does the quote change the existing message text or the JSON keys? → A: No: the message stays byte-equal; text output
+  inserts the quote after the position, JSON adds the optional `quote` key only.
+- Q: Is the role table empty in the shipped build, and how do stored projects behave? → A: Empty (no rows) until the
+  ruling in Notes; with no rows nothing new is refused, so stored projects replay unchanged.
+- Q: What part of AC-4 is in this feature? → A: The core range guarantee of applying a fix (all bytes outside the range
+  equal) over the fix corpus; the Ctrl+Z part is the studio window split.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A plan saved as text is recognised as a plan (Priority: P1)
