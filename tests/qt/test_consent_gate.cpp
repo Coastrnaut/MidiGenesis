@@ -249,6 +249,64 @@ private slots:
         QVERIFY(store.grantFor(other) == ConsentScope::Session);
     }
 
+    // MG-2530: a plain grant does not cover imported material (0 requests, consent.rights_required); a grant that records
+    // the person's rights confirmation (session or persistent) does; own material under a plain grant is unchanged.
+    void importedMaterialNeedsRightsConfirmedGrant() {
+        MockHttpServer srv;
+        srv.body = kClaudeOk;
+        QTemporaryDir d;
+        ConsentStore store(d.filePath("c.ini"));
+        ProviderFactory f;
+        auto chainFor = [&](const ConsentRequest& cr) {
+            ProviderChainOptions o;
+            o.entry = ProviderEntryPoint::ComposerSession;
+            o.claude = claudeFor(srv, [] { return true; });
+            o.consentStore = &store;
+            o.consentRequest = cr;
+            return f.build(std::move(o));
+        };
+        const auto own = requestFor(srv, "claude-test-model");
+        ConsentRequest imported = own;
+        imported.importedOrigin = "smf-import";
+        store.grant(own, ConsentScope::Persistent);  // a plain grant, given for the person's own songs
+        {
+            auto chain = chainFor(imported);
+            QVERIFY(chain);
+            auto r = chain.value()->send(req());
+            QVERIFY(!r.ok);
+            QVERIFY(r.failure.kind == FailureKind::ConsentRequired);
+            QCOMPARE(QString::fromStdString(r.failure.code), QString("consent.rights_required"));
+            QVERIFY(QString::fromStdString(r.failure.message).contains("nothing was sent"));
+            QCOMPARE(srv.connections, 0);
+        }
+        {
+            auto chain = chainFor(own);
+            QVERIFY(chain);
+            QVERIFY(chain.value()->send(req()).ok);  // own material: MG-486 unchanged
+            QCOMPARE(srv.connections, 1);
+        }
+        // The person confirms rights while granting: the persistent grant records the statement and covers the import.
+        ConsentRequest confirmed = imported;
+        confirmed.rightsConfirmed = true;
+        store.grant(confirmed, ConsentScope::Persistent);
+        QVERIFY(store.grantFor(imported) == ConsentScope::Persistent);
+        {
+            auto chain = chainFor(imported);
+            QVERIFY(chain);
+            QVERIFY(chain.value()->send(req()).ok);
+            QCOMPARE(srv.connections, 2);
+        }
+        // A plain re-grant replaces it whole; a session grant with the confirmation covers it in memory only.
+        store.grant(own, ConsentScope::Persistent);
+        QVERIFY(store.grantFor(imported) == ConsentScope::None);
+        store.revoke(own);
+        store.grant(confirmed, ConsentScope::Session);
+        QVERIFY(store.grantFor(imported) == ConsentScope::Session);
+        ConsentStore reopened(d.filePath("c.ini"));
+        QVERIFY(reopened.grantFor(imported) == ConsentScope::None);
+        QCOMPARE(srv.connections, 2);
+    }
+
     // US2: a restart (new store on the same settings) drops session grants; nothing is sent until the user grants again.
     void resumeNeverReauthorizes() {
         MockHttpServer srv;

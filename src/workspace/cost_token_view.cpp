@@ -241,4 +241,33 @@ Result<std::vector<BudgetPeriod>> budgetPeriods(WorkspaceStore& store, const std
     return out;
 }
 
+CostAttribution costAttribution(const CostTokenView& v) {
+    CostAttribution a;
+    for (const auto& r : v.attempts) {
+        switch (r.costSource) {
+            case CostSource::Estimate:
+                a.reportedMicros += r.charge.costMicros.value_or(0);
+                ++a.reportedAttempts;
+                break;
+            case CostSource::ReservedEstimate:
+                a.reservedMicros += r.charge.costMicros.value_or(0);
+                ++a.reservedAttempts;
+                break;
+            case CostSource::Unknown: ++a.unknownAttempts; break;
+            case CostSource::None: continue;  // released: in no bucket and not completed
+        }
+        if (r.record.state == AttemptState::Completed && r.record.failureCode.empty()) ++a.completed;
+    }
+    a.lowerBound = a.unknownAttempts > 0;
+    if (a.completed > 0) a.perCompletedMicros = (a.reportedMicros + a.reservedMicros) / a.completed;
+    a.line = "cost by source: " + formatCostMicros(a.reportedMicros, v.currency) + " from reported usage (" + std::to_string(a.reportedAttempts) +
+             " attempts), " + formatCostMicros(a.reservedMicros, v.currency) + " at the reservation (" + std::to_string(a.reservedAttempts) +
+             " attempts), " + std::to_string(a.unknownAttempts) + " with an unknown cost; ";
+    if (!a.perCompletedMicros) a.line += "none (0 completed)";
+    else
+        a.line += std::string(a.lowerBound ? "at least " : "") + formatCostMicros(a.perCompletedMicros, v.currency) +
+                  " per completed attempt over " + std::to_string(a.completed) + " completed";
+    return a;
+}
+
 }  // namespace mg::ws

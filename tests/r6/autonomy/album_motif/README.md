@@ -13,6 +13,10 @@ How to run it: build the Release preset and run `ctest --preset windows-msvc-rel
   rates; the frozen songs main-01..main-04 without the test motif stay within the chance band, the same songs with the
   motif planted twice each are above it (1,000 draws, seed 20261203); a song with no interval pool is not counted;
   4 songs x 2 motifs under 60 s.
+- `album_motif_exact_check.cpp` - CTest `core.album_motif_map_exact_sites` (MG-2674): a synthetic song with the test
+  motif at bars 2 (unchanged), 6 (+5) and 10 (-3) has exactly those whole uses, classified exact, transposed,
+  transposed; a one-note song has no occurrence and no chance rate; the expected count equals the sum of the per-song
+  chance rates and the band upper count their Poisson-binomial upper end; the map is byte-identical on repeat.
 - `album_motif_fixture.h` - the five-note test motif and the helpers that plant it on a new track.
 - `r6_album_motif_map.cmake` - CTest `cli.r6_album_motif_map`: `midigenesis_ws studio album motif-map` (mapped with
   coverage, band and verdict, occurrences with place, no_motifs, refusals, byte-identical rerun). Registered only when

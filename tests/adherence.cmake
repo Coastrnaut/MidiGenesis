@@ -67,3 +67,12 @@ else()
     add_test(NAME backlog.cap_0126.ac01_draw_target_tension_curve_bar COMMAND mg_core_tests tension_rank_check)
     set_tests_properties(backlog.cap_0126.ac01_draw_target_tension_curve_bar PROPERTIES PASS_REGULAR_EXPRESSION "tension_rank_check: OK" TIMEOUT 300)
 endif()
+
+# MG-2632 (extends MG-668, AC-2) backlog.r8_359.ac02: the omitted-target baseline through `studio adherence --baseline`
+# (mg_studio_cli, in process) and MCP evaluate.adherence `baseline: true`; without the flag the reports are unchanged.
+mg_test_program(mg_core_tests adherence_baseline_check core_standalone/adherence_baseline_check.cpp)
+target_link_libraries(adherence_baseline_check PRIVATE mg_studio_cli mg_mcp)
+mg_apply_flags(adherence_baseline_check)
+add_test(NAME backlog.r8_359.ac02 COMMAND mg_core_tests adherence_baseline_check "${PROJECT_SOURCE_DIR}"
+                                          "${CMAKE_CURRENT_BINARY_DIR}/adherence_baseline")
+set_tests_properties(backlog.r8_359.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "adherence_baseline_check: OK" TIMEOUT 300)

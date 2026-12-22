@@ -29,6 +29,11 @@ struct ConsentRequest {
     QString costNote;           // e.g. "Billed by the provider per token to your account; estimate unknown"
     QString localServerLogNote; // local server only: LM Studio may keep its own prompt log (not part of the consent key)
     int textVersion = mg::ws::kConsentTextVersion;  // MG-1196: a persistent grant given under an older text is asked for again
+    // MG-2530: "" = the person's own material; else the song's import source (smf-import, song-text-import). A grant
+    // covers imported material only when it records the person's rights confirmation (mg::ws::kConsentRightsStatement).
+    // Neither field is part of the consent key.
+    QString importedOrigin;
+    bool rightsConfirmed = false;  // the person confirmed they may send the imported material (recorded with the grant)
 };
 
 // The categories MidiGenesis sends to a model provider (never audio, files, keys or personal data).
@@ -65,6 +70,7 @@ private:
     std::unique_ptr<mg::ws::ConsentStoreFile> shared_;
     QString lastError_;
     std::map<QString, ConsentScope> session_;
+    std::map<QString, bool> sessionRights_;  // MG-2530: the session grant carries the rights confirmation
     std::map<int, std::function<void(const QString&)>> listeners_;
     int nextListener_ = 1;
     void notify(const QString& key);

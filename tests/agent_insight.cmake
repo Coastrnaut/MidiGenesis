@@ -38,6 +38,57 @@ mg_apply_flags(result_summaries_check)
 add_test(NAME core.result_summaries COMMAND mg_core_tests result_summaries_check)
 set_tests_properties(core.result_summaries PROPERTIES PASS_REGULAR_EXPRESSION "result_summaries_check: OK" TIMEOUT 300)
 
+# MG-2527: the result summary keeps the person's bar comment markers and the earlier decisions on a take
+# (specs/2527-mg-2527-extends-mg-475-agent-result-summaries); each _planted test runs the same assertions against the
+# MG-475 behaviour and passes only when they fail.
+mg_test_program(mg_core_tests result_summary_context_check core_standalone/result_summary_context_check.cpp)
+target_link_libraries(result_summary_context_check PRIVATE mg_core)
+mg_apply_flags(result_summary_context_check)
+add_test(NAME backlog.r8_254.ac01 COMMAND mg_core_tests result_summary_context_check bars)
+set_tests_properties(backlog.r8_254.ac01 PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "result_summary_context_check: OK bars \\(note verbatim, 6 bars listed, cleared and missing show nothing\\)")
+add_test(NAME backlog.r8_254.ac01_planted COMMAND mg_core_tests result_summary_context_check bars-planted)
+set_tests_properties(backlog.r8_254.ac01_planted PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "result_summary_context_check: OK planted \\(bars-planted caught\\)")
+add_test(NAME backlog.r8_254.ac02 COMMAND mg_core_tests result_summary_context_check decisions)
+set_tests_properties(backlog.r8_254.ac02 PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "result_summary_context_check: OK decisions \\(1 earlier decision, successor names its rejected original, outcomes unchanged\\)")
+add_test(NAME backlog.r8_254.ac02_planted COMMAND mg_core_tests result_summary_context_check decisions-planted)
+set_tests_properties(backlog.r8_254.ac02_planted PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "result_summary_context_check: OK planted \\(decisions-planted caught\\)")
+
+# MG-2372: deliberate bass rubs and syncopated kicks in the MG-208 bass specialist
+# (specs/2372-mg-2372-extends-mg-208-bass-specialist); each _planted test runs the same oracle against MG-208 behaviour
+# (the new options dropped) and passes only when it fails.
+mg_test_program(mg_core_tests bass_rub_syncopation_check core_standalone/bass_rub_syncopation_check.cpp)
+target_link_libraries(bass_rub_syncopation_check PRIVATE mg_core)
+mg_apply_flags(bass_rub_syncopation_check)
+add_test(NAME backlog.r8_099.ac01 COMMAND mg_core_tests bass_rub_syncopation_check rub)
+set_tests_properties(backlog.r8_099.ac01 PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "bass_rub_syncopation_check: OK rub \\(reported as deliberate, kept by every proposal and after approval, 3 refusals\\)")
+add_test(NAME backlog.r8_099.ac01_planted COMMAND mg_core_tests bass_rub_syncopation_check rub-planted)
+set_tests_properties(backlog.r8_099.ac01_planted PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "bass_rub_syncopation_check: OK planted \\(rub-planted caught\\)")
+add_test(NAME backlog.r8_099.ac02 COMMAND mg_core_tests bass_rub_syncopation_check syncopation)
+set_tests_properties(backlog.r8_099.ac02 PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "bass_rub_syncopation_check: OK syncopation \\(3 off-beat kicks, 1 met, every score recomputed\\)")
+add_test(NAME backlog.r8_099.ac02_planted COMMAND mg_core_tests bass_rub_syncopation_check syncopation-planted)
+set_tests_properties(backlog.r8_099.ac02_planted PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "bass_rub_syncopation_check: OK planted \\(syncopation-planted caught\\)")
+
+# MG-2377: the MG-215 genre (style) ranking follows an approved style change (test addition,
+# specs/2377-mg-2377-extends-mg-215-genre-specialist); the _planted test shows the pre-change ranking and passes only
+# when the oracle fails.
+mg_test_program(mg_core_tests genre_ranking_change_check core_standalone/genre_ranking_change_check.cpp)
+target_link_libraries(genre_ranking_change_check PRIVATE mg_core)
+mg_apply_flags(genre_ranking_change_check)
+add_test(NAME backlog.r8_104.ac01 COMMAND mg_core_tests genre_ranking_change_check ranking)
+set_tests_properties(backlog.r8_104.ac01 PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "genre_ranking_change_check: OK ranking \\(promised score met, order and top five hold, order changes explained, profile request leaves ranking\\)")
+add_test(NAME backlog.r8_104.ac01_planted COMMAND mg_core_tests genre_ranking_change_check ranking-planted)
+set_tests_properties(backlog.r8_104.ac01_planted PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "genre_ranking_change_check: OK planted \\(ranking-planted caught\\)")
+
 # MG-476: stage history - entries equal the stored session events and branch checkpoints in order, stage rows from
 # recorded stage changes only (completed, skipped, current, not reached), no completion from task states, malformed
 # records as notes, reopen byte-identical, read-only, 1000-entry timing smoke.
@@ -46,3 +97,14 @@ target_link_libraries(stage_history_check PRIVATE mg_core)
 mg_apply_flags(stage_history_check)
 add_test(NAME core.stage_history COMMAND mg_core_tests stage_history_check)
 set_tests_properties(core.stage_history PROPERTIES PASS_REGULAR_EXPRESSION "stage_history_check: OK" TIMEOUT 300)
+
+# MG-2526: findings navigation linked to an immutable revision (specs/2526-mg-2526-extends-mg-472-agent-findings-view).
+mg_test_program(mg_core_tests findings_revision_link_check core_standalone/findings_revision_link_check.cpp)
+target_link_libraries(findings_revision_link_check PRIVATE mg_core)
+mg_apply_flags(findings_revision_link_check)
+add_test(NAME backlog.mg_2526.ac01_revision_link COMMAND mg_core_tests findings_revision_link_check link)
+set_tests_properties(backlog.mg_2526.ac01_revision_link PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "findings_revision_link_check: OK link \\(2 findings re-resolved equal at the view revision, head shows the note missing, stale set then cleared\\)")
+add_test(NAME backlog.mg_2526.ac01_planted COMMAND mg_core_tests findings_revision_link_check planted)
+set_tests_properties(backlog.mg_2526.ac01_planted PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "findings_revision_link_check: OK planted \\(head resolver caught\\)")

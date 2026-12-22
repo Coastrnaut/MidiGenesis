@@ -83,6 +83,10 @@ PreflightEstimate preflightEstimate(const StructuredRequest& req, const PriceTab
 // never taken from an over-cap approver). An approved attempt is marked approvedUnpriced in the ledger and its cost
 // stays "unknown", never zero. Default: not billable (core callers opt in; the shared provider factory sets it).
 inline constexpr const char* kPriceMissingCode = "budget.price_missing";
+// MG-2353: under a cost, output-token or total-token cap the worst case includes the request's maximum output, so a
+// request without a positive max_tokens cannot be bounded and is refused before sending with this code (invalid
+// request; the over-cap approver is not asked and no cap hit is counted). Without those caps nothing changes.
+inline constexpr const char* kMaxTokensMissingCode = "budget.max_tokens_missing";
 struct UnpricedAdmission {
     bool billable = false;
     bool approvedByPerson = false;

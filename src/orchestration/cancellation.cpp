@@ -160,6 +160,22 @@ Result<std::optional<CancellationRecord>> SessionCanceller::record(const ws::Ses
     return out;
 }
 
+Result<std::vector<LateCandidate>> SessionCanceller::lateCandidates(const ws::SessionId& session) {
+    auto rec = record(session);
+    if (!rec.ok()) return rec.error();
+    std::vector<LateCandidate> out;
+    if (!rec.value()) return out;
+    const CancellationRecord& r = *rec.value();
+    for (const auto& task : r.cancelled) {
+        auto stored = listCandidates(*song_, task);
+        if (!stored.ok()) return stored.error();
+        for (const auto& c : stored.value())
+            if (c.record.createdAt >= r.at)
+                out.push_back(LateCandidate{c.record.task, c.record.candidateRevision, c.record.candidateHash, c.record.createdAt});
+    }
+    return out;
+}
+
 Status SessionCanceller::admit(const ws::SessionId& session) {
     auto existing = record(session);
     if (!existing.ok()) return existing.error();
