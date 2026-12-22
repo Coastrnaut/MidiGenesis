@@ -5,6 +5,18 @@
 search spec and feasible/infeasible oracle cover search subset; Markov training corpus, stochastic walks and expectation
 set are distinct." Test backlog.r8_110.ac01.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: answers are documented reversible defaults (recommended options), not owner approvals.
+
+- Q: Which exact parameters make up the bounded search space? → A: 1 to 3 cells; each cell's allowed pitches are one of six fixed sets ({60}, {63}, {60,62}, {61,65}, {60,64,66} and the empty set); leap limit 0, 1, 2 or 4; repeats allowed or not; no step flags. Size 2,064 problems (258 cell layouts x 4 leap limits x 2 repeat rules).
+- Q: How long is the copy window for walks? → A: W pitches (W-1 intervals), default 8, chosen by the caller; W below 2 is refused.
+- Q: Must walks also be kept apart from the expectation set? → A: Yes; a walk whose whole interval pattern equals an expectation sequence's is listed too.
+- Q: Which seed does each solver use on each problem? → A: A fresh random stream with seed 1 per solver and problem, so results do not depend on enumeration order.
+- Q: Is the report offered on the CLI or MCP? → A: No; it is a library function for tests and research tools only, with no new command, tool or schema.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every search answer is checked against an independent oracle over a stated space (Priority: P1)
@@ -61,8 +73,9 @@ as a copy of a corpus window is reported; three disjoint sets give a clean repor
 
 ### Functional Requirements
 
-- **FR-001**: The bounded space is defined by fixed, written parameters (cell counts, pitch sets, leap limits, the repeat
-  rule) and its size is stated; enumeration order is fixed.
+- **FR-001**: The bounded space is defined by fixed, written parameters (1-3 cells, six pitch sets, leap limits 0/1/2/4,
+  repeats on/off; 2,064 problems) and its size is stated; enumeration order is fixed. Each solver run uses a fresh
+  stream with seed 1.
 - **FR-002**: An independent oracle decides feasibility by trying every assignment, with no pruning shared with the
   MG-222 code, and checks a line against the MG-222 neighbour rules.
 - **FR-003**: Over the whole space the MG-222 exact feasibility check equals the oracle.
@@ -71,8 +84,10 @@ as a copy of a corpus window is reported; three disjoint sets give a clean repor
   failure with no line when infeasible.
 - **FR-005**: A distinctness report over (training corpus, walks, expectation set) lists every corpus/expectation pair
   with equal interval patterns, and every walk/corpus pair sharing a window of W pitches (W >= 2, default 8) with equal
-  intervals, with the window start in each; it is clean when both lists are empty.
-- **FR-006**: The report is a pure, deterministic function; sampling walks for it uses the existing Markov sampler.
+  intervals, with the window start in each, and every walk/expectation pair with equal whole interval patterns; it is
+  clean when all three lists are empty. W below 2 is refused with a typed error.
+- **FR-006**: The report is a pure, deterministic library function (no CLI command, MCP tool or schema); sampling walks
+  for it uses the existing Markov sampler.
 - **FR-007**: No existing function's output changes: with no call to the new functions, every seeded output is
   byte-identical. No metric registry row, no CHART metric, Qt-free, offline, 0 USD.
 
