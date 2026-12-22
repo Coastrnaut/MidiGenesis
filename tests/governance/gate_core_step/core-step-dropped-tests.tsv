@@ -126,6 +126,10 @@ backlog.cap_0039.ac04_capture_used_once	same test, same sources, runs in test-re
 backlog.cap_0044.ac01_cache_prompt_prefix_offer_batch_rout	same test, same sources, runs in test-release	yes
 backlog.cap_0044.ac04_study_logs_cache_write_tokens_per_re	same test, same sources, runs in test-release	yes
 backlog.cap_0044.ac08_batch_offer_states_retention	same test, same sources, runs in test-release	yes
+backlog.cap_0099.ac01_show_judge_order_disagreement_tie	same test, same sources, runs in test-release	yes
+backlog.cap_0099.ac01_show_judge_order_disagreement_tie_planted	same test, same sources, runs in test-release	yes
+backlog.cap_0099.ac02_show_raw_aligned_render_comparison	same test, same sources, runs in test-release	yes
+backlog.cap_0099.ac02_show_raw_aligned_render_comparison_planted	same test, same sources, runs in test-release	yes
 backlog.cap_0103.ac01_express_pressure_mpe_mgl	same test, same sources, runs in test-release	yes
 backlog.cap_0108.ac01_control_attribute_bar_level	same test, same sources, runs in test-release	yes
 backlog.cap_0108.ac02_declare_intended_range_drum_map_lock	same test, same sources, runs in test-release	yes
