@@ -32,3 +32,8 @@
 
 ## R6 W7-01 and W7-117
 - See the spec's scope finding: both need a product change or GL hardware; kept open, proposed as splits.
+
+## R-impl File names outside the tests/gui glob (implement)
+- Decision: the two test sources are named `window_user_flows_test.cpp` and `studio_missing_runtime_test.cpp`.
+- Rationale: tests/qt/CMakeLists.txt registers every `tests/gui/test_*.cpp` as its own CTest named after the file, which
+  would clash with the `gui.*` names the user-flows table uses and register the Windows-only test on every platform.
