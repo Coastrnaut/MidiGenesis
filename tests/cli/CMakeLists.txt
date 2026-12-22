@@ -2291,7 +2291,7 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli AND TARGE
     # flag and level (the fake's help reads as 2.1.355); planted help without either, empty or failing refuses before any
     # send; the exact full argument lists are printed. Synthetic only; never the real claude or the network.
     mg_test_program(mg_qt_tests factory_cli_effort cli/factory/test_factory_cli_effort.cpp)
-    target_link_libraries(factory_cli_effort PRIVATE Qt6::Core)
+    target_link_libraries(factory_cli_effort PRIVATE mg_qtsupport Qt6::Core)
     target_compile_definitions(factory_cli_effort PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>"
         MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
     mg_apply_flags(factory_cli_effort)
