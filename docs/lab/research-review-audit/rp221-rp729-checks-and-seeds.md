@@ -88,3 +88,86 @@ separate folders; a difference voids the result until it is explained. A plan th
 Tried on made-up plans only. The checks script ran on another tune (D minor) with the same kinds of planted fault, so I had seen how each command answers before the real
 fixtures ran; no command or mapping was changed after that. Two mistakes of mine were mended: the raw files had no track names, and one planted change was no change.
 "Pitches change" means that the list of pitches in playing order differs, also when a note is only added or left out.
+
+# Results (runs 2026-12-22, 17:09 to 17:30 EST)
+
+**Second run.** The checks gave the same rows. In parts A and B, 3 of 299 and 9 of 28 result files differed. The cause: warning texts are stored with the name of the run
+folder. With that name masked nothing differs; all notes and all metric values are the same (`scripts/why.py`). No plan was refused and no engine was without notes.
+
+## RP-221
+**10 of the 12 checks are valid** (S01 to S06, S09 to S12): each gives "pass" on its planted pass and "fail" on its planted fail. **S07 and S08 are not run: no command
+checks them.** The second run agrees. These are single planted files; they show that a check can see one clear fault, not how often it is wrong.
+
+| What gets through | Seen | Source (build a9fe87a1e0) | Open id |
+| --- | --- | --- | --- |
+| **S03b (find).** The same pitch overlaps on one channel, in two tracks. `midigenesis validate c1/S03b-F.mid`: exit 0, no line | twice | `src/core/validate.cpp:101`, the memory of sounding pitches is made anew for each track | none found |
+| **S05b (find).** A note rings past the declared end. `midigenesis adherence c1/S05b-F.mid --brief c1/S05b-F.brief.json --findings`: no `form.extra_bars` | twice | `src/analysis/findings.cpp:389`, only the start of a note counts | none found |
+| **S07.** The tempo changes in the middle of a bar. `midigenesis validate c1/S07-F.mid`: exit 0, no line. The metre is checked (S07b valid) | twice | `src/midi/smf.cpp:712-726` stores the tempo at any tick; `:757` is for the metre only | none found |
+| **S08.** One track uses two channels. `midigenesis validate c1/S08-F.mid`: exit 0, no line; the file is read as 2 tracks without a word | twice | `src/midi/smf.cpp:955`, one track per channel, no warning | MG-1606 (closest: split "or the loss flagged") |
+
+- S03b matters for playback: on one channel a synthesizer cannot tell which note an end belongs to. I did not play it.
+- S12: the commit is refused (exit 7, `ws.service.locked`, song unchanged) for a changed note, a changed program and a changed channel.
+- Read in the code only, not run: `gate.lock_violated` (`src/analysis/analysis.cpp:104-112`) compares only the notes of a locked track, not its program or channel.
+- "None found" means a word search in the open entries of main's ledger; the wording there may differ.
+
+## RP-729, part A: 299 engines, seeds 1 to 8
+
+| What the seed changes | Engines |
+| --- | --- |
+| The list of pitches | 226 (76%, 95% interval 70% to 80%) |
+| Only starts or lengths | 3 (comp_comping, gv_correlated_timing, rg_additive_grouping) |
+| Only loudness | 9 (among them comp_block, pad_voice_led, bass_walking, bass_pedal) |
+| Nothing | 61, exactly the 61 that the program calls "independent" |
+
+- Median note change per engine: 0 in 70 engines, under 0.1 in 7, 0.1 to 0.5 in 31, 0.5 to 0.9 in 80, 0.9 or more in 111. 199 engines give eight different versions.
+- By role, median of all engines of the role: lead 0.89 (n = 188), strings 0.86 (14), piano 0.47 (39), arpeggio 0.49 (14), bass 0.12 (14), drums 0.10 (14), pad 0.09 (6). Brass,
+  winds and guitar (3 each) 0.98, 0.97 and 0.82; percussion (1) 0.
+- The interval treats the engines as a sample; they are the whole list of this build, at one setting and one chord row.
+
+## RP-729, part B: 28 songs
+
+Share of notes changed, median over the songs (smallest to largest):
+
+| Form | Another ... | Whole song | Tracks with the tune | The rest |
+| --- | --- | --- | --- | --- |
+| Written hook | seed | 0.055 (0 to 0.495) | **0 in all 28** | 0.059 (0 to 0.522) |
+| Written hook | hook version | 0.045 (0.010 to 0.293) | 0.575 (0.103 to 0.778) | 0 |
+| Written hook | tune of another song | 0.084 (0.016 to 0.372) | 0.961 (0.152 to 1.000) | 0 |
+| Written hook | engine in one part | 0.290 (0.061 to 0.732) | 0 | 0.318 (0.067 to 0.877) |
+| No written hook | seed | 0.173 (0.088 to 0.513) | 0.494 (0.402 to 0.669) | 0.059 (0 to 0.522) |
+| No written hook | engine in the tune parts | 0.147 (0.056 to 0.419) | 0.874 (0.630 to 1.000) | 0 |
+
+- Written hook: the seed changes fewer notes than another hook in 15 of 28 songs (interval 34% to 72%: no clear order), fewer than another engine in 25 of 28 (72% to 98%).
+- No written hook: fewer than another engine in 12 of 28 (24% to 63%: no clear order).
+
+**Are seeds a useful choice by the rule?**
+
+| Form | 24 plans (18 needed) | Album plans (3 of 4 needed) | Answer |
+| --- | --- | --- | --- |
+| Written hook | 2 of 24 (1% to 27%) | 0 of 4 (0% to 60%) | **not useful** |
+| No written hook | 20 of 24 (63% to 95%) | 1 of 4 (1% to 81%) | **not met**: the plans pass, the album plans do not |
+
+- No song was "not estimable". Six to 12 of the 12 metrics moved in a song.
+- The rule compares metric values, not music. The hook and engine versions are my choice; other versions give other shares.
+- The songs without a hook are the same songs with the tune taken out by my rule. They are not songs somebody wrote that way.
+
+**Not planned, looked at after the results** (`scripts/look.py`): with a written hook, 7 of 28 songs have the same notes and the same 12 metrics at all four seeds (main-10, 11, 12, 14,
+22, 23, 24); in 5 of them the loudness is the same too, so the seed changes no note at all. In 8 of the other 21 only drum notes change. The 28 plans use 27 engines; of their 20 pitched
+engines 6 change pitches with the seed in the setting of part A. My note counts equal those of `studio smf diff --what notes` in 27 of 28 pairs. In main-13 I count 56 common notes and the program 55: a pad
+starts a pitch that still sounds, and the exported file cannot keep that (a known loss, X5 in the paper).
+
+## What this means for two older statements
+- "With hooks in the plan, seeds change only accompaniment" (`docs/lab/ep-pilot/REPORT.md:125-126`): **holds** for notes in 28 of 28 songs. "Measure the same at every seed" holds
+  for these 12 metrics in only 7 of 28.
+- "Most engines ignore the seed for pitch": **does not hold** for the engine list (226 of 299 change pitches). It holds for the pitched engines these 28 plans use (14 of 20 do not).
+
+## Papers: sentences to look at (not edited)
+No sentence is contradicted outright. Two could be made exact:
+1. `docs/lab/paper/technical-report.md:2781`. Old: "guard values identical across seeds 1-3 (seeds give no selection signal)". Proposed: "guard values identical across seeds 1-3 in these 4
+   plans (no selection signal from these guards). On a later build, 12 metrics were the same at four seeds in 7 of 28 plans with a written theme; the theme notes were the same in all 28."
+2. `docs/lab/paper/manuscript.md:2215` (CS-4). Old: "Candidate; a 0 USD option". Proposed: "Seed against engine and theme: exploratory answer for 28 plans on a later build
+   (`research-review-audit/rp221-rp729-checks-and-seeds.md`); the share that comes from the plan is open".
+
+## Not checked
+Other builds; more than 8 (part A) or 4 (part B) seeds; other engine settings, keys and metres in part A; false alarms and misses of the 12 checks on real songs; whether anybody hears
+a difference. RP-221 stays open for S07 and S08. RP-729 is answered for these songs and this rule.
