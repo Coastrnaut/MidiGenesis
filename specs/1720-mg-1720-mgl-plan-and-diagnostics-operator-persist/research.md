@@ -7,5 +7,7 @@
 
 ## R2 Planted root
 - Decision: README.md with `[a](moved.md)` and `[b](docs/guides/target.md#missing-heading)`, plus docs/guides/target.md
-  with a different heading. The check reports `broken link moved.md (no such file)` and `(no such anchor)`, as its
-  own self-test fixtures show (tools/repo_check/checks/docs_count.cpp:620-621).
+  with a different heading. docs-check reports `LINK README.md:2 missing link target: ...` and
+  `ANCHOR README.md:3 no heading for anchor: ...` (tools/repo_check/checks/docs_check.cpp checkLinks); the moved file is
+  planted as docs/guides/new-place.md with the README still linking docs/guides/old-place.md. (Implement-time
+  correction: the first draft quoted the wording of docs-count, a different check.)
