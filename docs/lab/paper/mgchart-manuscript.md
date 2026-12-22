@@ -404,6 +404,54 @@ record and a forward record (decision 228). Industrial O has not been checked th
 <!-- CT-A3 vs O-based rows; src: reframe §49 (Music N-1 note on chaining); research-r9-assessment.md addendum (industrial
 not checked); reframe §49 decisions 222-226 -->
 
+### 3.6 An exploratory comparison with today's factory (Factory-200)
+
+Factory-200 asks a descriptive question: do songs from today's factory resemble the historical 400? It is an
+exploratory development run, not a study of record, and it is not a test of whether the new factory reproduces the old
+one. That test is a separate, paired design, and Factory-200 is never pooled with it or cited as confirming it. The
+protocol was written before the first send.
+<!-- no §1.3 row; context, not a claim; src: factory200-protocol.md (purpose, (a), (c)) -->
+
+**Design.** The factory wrote 100 new funk and 100 new industrial charts through the CLI route, one headless call per
+song, with plugins off, model claude-opus-5-5 and max_tokens 128000. Briefs came from the factory's own brief generator
+with fresh seeds; none repeats a brief of the 400, and no title repeats a title of the 400. The comparison is therefore
+distributional, not paired. The originals are taken at their first published version. Both sets were scored by the same
+binary (lock r2) under the same rules, in report mode only: funk through the R&B CHART v2 profile, industrial through
+the metal profile. Nothing was targeted or shown to the factory. Every cell stays in the denominator. For each measure
+we report medians and Cliff's delta (above 0: the new songs are higher) with a 95% bootstrap interval (2,000
+resamples). A measure is "different" when the interval excludes 0, "similar" when it lies inside ±0.147, and
+"inconclusive" otherwise.
+<!-- src: factory200-protocol.md (a)-(c), rulings 1-2; f200-compare/REPORT.md "Inputs" (compare.py 4ade87ce,
+compare.json ecae344d) -->
+
+**Results.** For funk, the new songs score a little higher on CHART (median 0.898 against 0.868; delta +0.23 [0.11,
+0.36]) [after parity], and chart-text errors are as rare (2 of 100 against 4 of 200). Bars are inconclusive (+0.06);
+the new songs have more notes (+0.19 [0.05, 0.33]) and lanes (+0.34 [0.20, 0.47]) and fewer sections (-0.32 [-0.45,
+-0.20]). For industrial, CHART is inconclusive (0.804 against 0.787; +0.12 [-0.02, 0.25]), while CHART before gates is
+higher (+0.20 [0.07, 0.33]) [after parity]. The new industrial songs are longer and denser: bars +0.42 [0.29, 0.54],
+sections +0.35 [0.22, 0.47], notes +0.45 [0.33, 0.57]; lanes are similar. They are also less reliable. Chart-text
+errors rise from 12 of 200 to 21 of 100 (+15 points [7, 24]), range-gate failures from 4 of 200 to 9 of 95 built (+7.5
+points [2, 15]), and today's judge holds 16 of 100 (11 for unwritten silence, 5 not built), against 1 of 100 funk. The
+error counts of the originals agree with section 3.2: 4 + 12 = 16, the songs delivered with checker errors. All new
+charts were counted at their first reply, with one attempt each and no repair.
+<!-- src: REPORT.md results table and addendum; 16 = 400 minus P-384 (Table 1) -->
+
+**Limits.** These outweigh the results. (1) The originals are the published songs: any that failed or were repaired
+before publication are invisible, so the industrial error gap may partly reflect survivorship, and judge-400 was not
+run on the originals here. The originals were not compared byte for byte with their raw replies. (2) The original
+industrial briefs were hand-written and the new ones generated, so length and density may come from the brief rather
+than the factory. (3) The CLI version, plugin setting and dates differ from the original runs. (4) The protocol fixed a
+hashed, interleaved send order; only positions 1-9 followed it, and the rest ran per genre in cell-number order, so
+time and usage drift can line up with genre and, within a genre, with position in the brief pool. No cell was chosen,
+skipped or resent on its outcome. Each genre is compared with its own originals, which limits the effect here; on the
+55 industrial cells that overlap funk in time, every verdict holds except length in seconds, which becomes
+inconclusive. (5) Many measures were tested without multiplicity correction. (6) The funk CHART summary was seen before
+the analysis was run. (7) CHART on a MIDI file cannot see chart-text errors: funk 91 and 96 score 0.898 and 0.962 as
+MIDI and 0 as chart text. Leaving out the pilot changes no verdict; leaving out the held songs moves industrial
+energy_arc from inconclusive to similar. Nobody listened to these songs for research, and nothing here describes how
+they sound.
+<!-- CT-N; src: REPORT.md "Limits"; factory200-protocol.md DEVIATION 2026-12-20 ~21:00 EST -->
+
 ## 4. Metric audit
 
 The audit asks what CHART rewards and how its guards came to be. Its evidence is of three kinds, kept apart. First, a
