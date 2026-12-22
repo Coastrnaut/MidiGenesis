@@ -58,3 +58,10 @@ target_link_libraries(budget_verify_check PRIVATE mg_studio_cli mg_core)
 mg_apply_flags(budget_verify_check)
 add_test(NAME cli.r8_452_budget_verify COMMAND mg_core_tests budget_verify_check)
 set_tests_properties(cli.r8_452_budget_verify PROPERTIES PASS_REGULAR_EXPRESSION "budget_verify_check: OK" TIMEOUT 300)
+
+# MG-2518: handoff show lists a session's approved handoffs (reads only, sends nothing).
+mg_test_program(mg_core_tests handoff_show_check "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/handoff_show/handoff_show_check.cpp")
+target_link_libraries(handoff_show_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(handoff_show_check)
+add_test(NAME cli.r8_245_handoff_show COMMAND mg_core_tests handoff_show_check)
+set_tests_properties(cli.r8_245_handoff_show PROPERTIES PASS_REGULAR_EXPRESSION "handoff_show_check: OK" TIMEOUT 300)
