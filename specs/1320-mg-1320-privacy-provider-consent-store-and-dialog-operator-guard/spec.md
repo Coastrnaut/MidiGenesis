@@ -32,6 +32,27 @@ The independent human review of each entry point is work a person does: agents n
   and wording, all review states `pending`; the guard that checks the register and finds unregistered consent call
   sites; the planted preselected entry point; the read-out command. No provider is contacted by any part of it.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: How does the guard find consent call sites in the code? → A: By a fixed list of call markers (opening the network
+  consent dialog or the Connect Claude dialog, a grant on the window's consent store, recording a provider or song grant
+  in the shared consent store, writing a factory plan consent) searched in src/ only; tests and docs are not scanned.
+- Q: Where does the register live and who may edit it? → A: One versioned file in the repository's test resources
+  (schema `mg.consent.entry_points/1`); agents may add and correct entries but never set a review to `reviewed`.
+- Q: Is the read-out a product command? → A: No; it is a read-only listing mode of the guard program itself, so no
+  product command, MCP tool or interface-index row is added and no product build or runtime reads the register.
+- Q: How are order and prominence recorded so a guard can check them? → A: Keyboard order is the list of controls in
+  focus order (decline must come no later than allow); prominence is one of `primary`, `equal`, `secondary` per control,
+  and allow may never be more prominent than decline.
+- Q: How does the guard know which consent text version the code uses? → A: Each window entry names one of the
+  compiled consent text constants (`consent_text` or `local_consent_text`) and the guard compares the recorded version
+  with the compiled value; command-line entries record their explicit flag (`--i-agree`, `--plan-sha256`) instead.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One register lists every consent entry point with its flows (Priority: P1)
@@ -135,7 +156,7 @@ passes; the read-out lists the pending count.
 - **FR-007**: The review state MUST be `pending` or `reviewed`; a `reviewed` entry MUST carry a reviewer role, a date and
   an outcome (`accepted` or `changes_needed`) and a reviewer role different from the author role
   (`consent.entry.review`, `consent.entry.review_not_independent`). Agents MUST NOT set `reviewed`.
-- **FR-008**: A read-only command MUST print the register's entry points with their default action, order, review state
+- **FR-008**: A read-only listing mode of the guard MUST print the register's entry points with their default action, order, review state
   and the count still pending; it records, sends and changes nothing.
 - **FR-009**: A planted register with a preselected consent in exactly one entry point MUST make the guard fail naming
   that entry point and no other.
