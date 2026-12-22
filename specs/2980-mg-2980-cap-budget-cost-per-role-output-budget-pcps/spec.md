@@ -14,6 +14,24 @@ Terms used here:
 - **Granted allowance**: the output the plan gives the role; a request of that role may not ask for more.
 - **Rest**: the session output limit less the allowances already granted to earlier roles in plan order.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (owner's standing rule: routine reversible choices take the recommended default; recorded here).
+
+- Q: Does a reply that failed, was cancelled or used less than asked give its reservation back? → A: No: the reserved
+  allowance stays spent (the conservative rule), so the remaining grant never grows.
+- Q: What codes do refused sends carry? → A: `budget.role_output_over_grant` (asks more than the role's grant),
+  `budget.role_output_exhausted` (within the grant but over what remains), `budget.role_output_skipped`,
+  `budget.role_output_unknown_role` (unknown or empty label) and `budget.role_output_bad_request` (asks for 0 or less).
+- Q: What exactly does a card line say? → A: "<role>: planned <p>, granted <g> (<status>)" for a full grant and
+  "<role>: planned <p>, granted <g> (<status>: <reason>)" otherwise.
+- Q: May several role workers share one guard at once? → A: Yes: the guard is safe to share between threads; each
+  reservation is checked and recorded as one step.
+- Q: Is the plan recomputed when a role finishes early? → A: No: the plan is made once before any send; unused grant
+  is not moved to other roles in this feature.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Each role shows planned and granted allowance (Priority: P1)
@@ -32,8 +50,8 @@ values and a status.
    its planned allowance with status granted, and the rest is 100.
 2. **Given** a limit of 600 and roles planning 400 then 300 (minimum 150), **When** planned, **Then** the second role is
    granted 200 with status reduced and reason `reduced_to_rest`.
-3. **Given** each role's line on the card, **When** shown, **Then** it reads "<role>: planned <p>, granted <g>" plus the
-   status, and for a skipped role the reason.
+3. **Given** each role's line on the card, **When** shown, **Then** it reads "<role>: planned <p>, granted <g>
+   (<status>)", with ": <reason>" after the status for a reduced or skipped role.
 
 ---
 
@@ -68,7 +86,9 @@ or beyond the role's remaining grant is refused and nothing is sent.
 2. **Given** that role, **When** it then asks for 100, **Then** it is refused (`budget.role_output_exhausted`) and not
    sent.
 3. **Given** a request asking for more than the grant, from a skipped role, or with an unknown or empty role label,
-   **When** sent, **Then** it is refused with a named code and the provider is not called.
+   **When** sent, **Then** it is refused with a named code (`budget.role_output_over_grant`, `budget.role_output_skipped`,
+   `budget.role_output_unknown_role`) and the provider is not called.
+4. **Given** a request asking for 0 or less, **When** sent, **Then** it is refused (`budget.role_output_bad_request`).
 
 ---
 
@@ -86,8 +106,9 @@ a reduced role as granted its planned allowance, and a planted guard that passes
 - A stored role entry without a minimum takes the old route: the minimum equals the planned allowance (never reduced).
 - A minimum above the planned allowance is refused with a named error.
 - Two roles with the same name are refused (a request names its role by label).
-- The guard settles nothing above the reservation: a reserved allowance is spent whether or not the reply used it, so
-  the remaining grant never grows.
+- A reserved allowance stays spent whether the reply succeeded, failed, was cancelled or used less, so the remaining
+  grant never grows; unused grant is not moved to other roles.
+- Several role workers may share one guard at once; each reservation is one checked step.
 
 ## Requirements *(mandatory)*
 
