@@ -6,7 +6,7 @@
     "matcher": 3,
     "mcp": 108,
     "mcp-route": 3,
-    "schema": 401,
+    "schema": 402,
     "sidecar": 1,
     "studio": 195,
     "trace": 2
@@ -5225,6 +5225,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/3656-mg-3656-factory-batch",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.factory.join_acceptance/1",
+      "owner": "MG-3526",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3526-mg-3526-cell-charge-settings",
       "support": "supported"
     },
     {
