@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-22
 
-**Status**: Draft
+**Status**: Implemented on `feat/r7-g012-privacy`; corrected against the code of 2026-12-22 before it was built
 
 **Input**: User description: "MG-2528 Extends MG-484 Role routing (privacy, provider, consent or spend), rule-8 addition
 (R8-255; CX007-0204, P-E-0167, RR19-0013, R-B-0015). AC-1 show the fields and tools a remote job will send in the consent
@@ -24,11 +24,17 @@ refusal codes and records are unchanged.
 Autonomous spec-ahead run: documented reversible defaults under the owner's standing authorization (decisions 311 and 323), not owner approvals.
 
 - Q: Which request parts count as "fields" in the outbound summary? → A: The fixed list system, turns (count), tools
-  (names), tool results (count), output limit, reasoning, response format; any other part is listed by its name only.
+  (names), earlier tool calls (count), tool results (count), output limit, reasoning, response format, grammar.
+- Q: The studio's consent is given per destination and model and covers later jobs too, so which job does the dialog
+  describe? → A: Both. It always lists every part a request under this grant can hold and every tool a role can be
+  offered; when the job is known at that moment (planning a song with Claude) it first describes that job. A dialog that
+  described only the first job would be untrue for the next one.
+- Q: What is "local"? → A: A model server on this computer (a loopback address). An OpenAI-compatible server elsewhere is
+  remote: its jobs are summarised and its failure suggests nothing.
 - Q: Is the outbound summary shown again for every remote job of the same role? → A: Shown with every consent prompt; a
   standing grant still records the summary in the call log for each job, so the person can see it afterwards.
 - Q: What does "local failure" include for the remote suggestion? → A: Any failed local dispatch of the role: unavailable,
-  provider missing, provider failure or a refused output; not a cancelled one.
+  provider missing, provider failure or a refused output; not a cancelled one and not a consent the person declined.
 - Q: How is the kept prompt returned? → A: The dispatch result carries the unchanged request and its digest; the caller
   keeps it in its own draft. Nothing is written to the routing table.
 - Q: Which reason classes get which next-step hint? → A: "not running" -> start the local server; "not configured" ->
@@ -56,8 +62,10 @@ zero sends while consent is not given.
    outbound summary is built, **Then** it names those fields and the three tool names and no content.
 2. **Given** consent is declined, **When** the job would be dispatched, **Then** zero requests reach the mock and the call
    log records "declined before send".
-3. **Given** a local (loopback) or offline route, **When** the summary is built, **Then** it is marked local and the
-   remote-consent step is not asked again for offline.
+3. **Given** a route to this computer or offline, **When** the job is dispatched, **Then** its record has no outbound
+   summary, because nothing leaves the computer.
+4. **Given** the studio's consent dialog for the configured provider, **When** it opens, **Then** it lists the parts and
+   every tool name a request can hold.
 
 ---
 
@@ -135,15 +143,18 @@ failure code stays `routing.profile_unavailable`, and the hint text matches the 
 
 ### Functional Requirements
 
-- **FR-001**: Before the first remote send of a routed job, the system MUST produce an outbound summary listing the
+- **FR-001**: Before every remote send of a routed job, the system MUST produce an outbound summary listing the
   request field names present and the tool names offered, with counts, and no content.
-- **FR-002**: The consent prompt MUST show that summary; declining MUST result in zero sends and a "declined before send"
+- **FR-002**: The consent dialog MUST name the parts and the tools a request can hold, and the parts of the job at hand
+  when that job is known; declining MUST result in zero sends and a "declined before send"
   call-log entry: the `routing.profile_unavailable` record whose next step has the class `consent_declined`.
 - **FR-003**: The summary MUST contain no prompt text, response text, key, credential or file path.
-- **FR-004**: A remote-profile suggestion MUST appear in the provider call log only after a failed (not cancelled) local dispatch of
+- **FR-004**: A remote-profile suggestion MUST appear in the provider call log only after a failed (not cancelled, not refused by the person) local dispatch of
   the same role, at most once per role per session, and only when a remote profile is configured.
 - **FR-012**: For a standing grant, every remote job MUST still record its outbound summary in the call log.
 - **FR-005**: A suggestion MUST NOT switch the route, send anything or grant consent.
+- **FR-013**: The studio's own song plan on a model server on this computer MUST ask for reasoning "low" in the body it
+  sends (it sent no setting before); other uses of that server are unchanged.
 - **FR-006**: A plan request routed to a local profile with no reasoning setting MUST be sent with reasoning "low" and
   the local request body MUST carry the low reasoning-effort field; an explicit valid setting MUST be kept; the role
   dispatcher MUST NOT drop or overwrite it. What remote routes receive is unchanged by this feature.
@@ -158,7 +169,7 @@ failure code stays `routing.profile_unavailable`, and the hint text matches the 
 
 ### Key Entities
 
-- **Outbound summary**: profile id, local or remote, field names with counts, tool names, a fixed explanation.
+- **Outbound summary**: part names with counts and tool names. The record beside it names the profile and its server.
 - **Call-log entry**: role, task, kind (dispatched, failed, declined before send, remote suggested), profile id.
 - **Next-step hint**: reason class (not running, not configured, consent declined, other) and one fixed sentence.
 
@@ -174,12 +185,14 @@ failure code stays `routing.profile_unavailable`, and the hint text matches the 
 
 ## Assumptions
 
-- The consent dialog widget (src/gui) that renders the summary is a split for the studio window slot; this feature
-  covers the Qt-free summary, the qt consent request text, the call log and the dispatcher.
+- The consent dialog shows the consent request's own text, so no widget change and no studio-window split is needed.
+- The role dispatcher (`RoutedDispatcher`, MG-484) has no caller in the product today: only tests use it. The call-log
+  summary, the suggestion, the kept request and the next step therefore reach a person only when a product route adopts
+  the dispatcher. The dialog text (US1) and the low reasoning of the studio's local plan (FR-013) are in use now.
 - "Fields" means the request's parts (system text, turns, tools, output limits, reasoning), not MGL fields.
 - No metric registry row and no CHART change (decision 325).
 
 ## Notes
 
-- Proposed splits: MG-2528-gui (consent dialog shows the summary, studio window slot). The four asks fit in about 3 hours;
-  if implementation runs over, split US3 (low reasoning) into its own id since it is independent.
+- Proposed new id: a product route (the studio's role runs) uses the role dispatcher, so that its log, suggestion, kept
+  request and next step are shown to a person.

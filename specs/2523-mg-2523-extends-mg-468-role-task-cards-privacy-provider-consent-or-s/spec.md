@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-22
 
-**Status**: Draft
+**Status**: Implemented on `feat/r7-g012-privacy`; corrected against the code of 2026-12-22 before it was built
 
 **Input**: User description: "MG-2523 Extends MG-468 Role task cards (privacy, provider, consent or spend), rule-8 addition
 (R8-250, RR05-0045). AC-1: show the provider profile name on the task card (task-card screen). Test backlog.r8_250.ac01
@@ -23,7 +23,10 @@ Autonomous spec-ahead run: documented reversible defaults under the owner's stan
 - Q: Which profile does the card name: the task's assigned profile or the one recorded on the last result? → A: The
   assigned profile (the MG-468 card's provider field); the last result keeps its own MG-468 provenance text.
 - Q: Which labels count as secret-like? → A: Any label the existing secret-redaction rules would alter ("sk-",
-  "sk-ant-" prefixes, long unbroken runs); "pp_" ids are not secret. No second rule list is kept.
+  "sk-ant-" prefixes, e-mail addresses, paths, runs longer than 256 characters); "pp_" ids are not secret. No second rule
+  list is kept. A configured profile can not hold such a label at all (MG-483 refuses it), so this is a second guard.
+- Q: Are the profiles read once or each time? → A: At every refresh of the cards. A list read once would call a profile
+  "not configured" after the person has just set it up.
 - Q: What else on the card changes? → A: Only the provider line text and two new optional card fields (profile name,
   profile configured yes/no); every other field and line keeps its MG-468 value.
 
@@ -31,9 +34,9 @@ Autonomous spec-ahead run: documented reversible defaults under the owner's stan
 
 ### User Story 1 - The task card names the provider profile I chose (Priority: P1)
 
-The musician opens the role task cards of a session. The bass card shows "provider: Local Qwen (local, model
-qwen/qwen3.8-27b)" instead of only "provider profile pp_3f...". The opaque id is still shown, smaller, so support and logs
-can be matched.
+The musician opens the role task cards of a session. The bass card shows "Provider: Local Qwen
+(OpenAI-compatible server, model qwen/qwen3.8-27b), profile pp_3f..." instead of only "provider profile pp_3f...". The
+opaque id is still shown, so support and logs can be matched.
 
 **Why this priority**: The card is where the person checks which provider a role will use before spending anything.
 
@@ -85,7 +88,7 @@ card text.
   on this computer") and MUST NOT invent a name.
 - **FR-004**: Offline tasks MUST keep the MG-468 offline text.
 - **FR-005**: A label that the existing secret-redaction rules would alter (they cover the "sk-" and "sk-ant-" key
-  prefixes and long unbroken character runs) MUST NOT be shown; the FR-002 name is used instead.
+  prefixes, e-mail addresses, paths and runs longer than 256 characters) MUST NOT be shown; the FR-002 name is used instead.
 - **FR-006**: Labels longer than 60 characters MUST be cut to 60 with an ellipsis.
 - **FR-007**: Callers that do not supply configured profiles MUST get the MG-468 card text unchanged; nothing is written
   to the project by building cards.
@@ -93,6 +96,7 @@ card text.
   profiles supplied (planted reversion).
 - **FR-010**: The card MUST name the task's assigned profile; the last-result provenance keeps its MG-468 text. Two
   optional card fields are added (profile name, profile configured yes/no); existing fields keep their values.
+- **FR-011**: The task-card screen MUST show the named cards, from the profiles configured at the time it is refreshed.
 - **FR-009**: Tests MUST use planted profiles and mock exchanges only; no provider call.
 
 ### Key Entities
@@ -111,10 +115,10 @@ card text.
 ## Assumptions
 
 - The configured profiles are the ones the person set up in the Provider studio (labels are person-chosen text, not keys).
-- The task-card panel (src/gui) passing the configured profiles is a split for the studio window slot (MG-2523-gui); this
-  feature covers the Qt-free card model.
+- The task-card screen passes the configured profiles itself (the Roles dock gives it the live list); without that the
+  acceptance ("@ task-card-screen") would not be met.
 - No metric registry or CHART change.
 
 ## Notes
 
-- Size: about 1 hour. Proposed split: MG-2523-gui (task-card panel passes the configured profiles, studio window slot).
+- No split: the screen is part of this feature.

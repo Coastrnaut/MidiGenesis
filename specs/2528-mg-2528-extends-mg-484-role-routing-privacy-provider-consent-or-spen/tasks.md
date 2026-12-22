@@ -17,17 +17,17 @@ Tests are requested (FR-011).
 
 ## Phase 1: Setup
 
-- [ ] T001 Add `include/midigenesis/orchestration/outbound_summary.h`: `OutboundSummary { profileId, remote, fields [{name,count}], tools, explanation }`, `outboundSummary(const ai::StructuredRequest&, const ai::ProviderProfile&)`, `outboundSummaryToJson` (Qt-free)
+- [ ] T001 Add `include/midigenesis/ai/outbound_summary.h`: `OutboundSummary { fields [{name,count}], tools }`, `outboundSummary(const ai::StructuredRequest&)`, `outboundSummaryText`, `outboundSummaryToJson` (Qt-free)
 
 ## Phase 2: Foundational
 
-- [ ] T002 Extend `include/midigenesis/orchestration/routing.h`: `DispatchRecord` optional `outbound`, `nextStep {reasonClass, text}` ("not_running | not_configured | consent_declined | other"), `suggestion {remoteProfileId}`; `DispatchResult` optional `keptRequest`, `keptDigest` (64 lowercase hex); `dispatchRecordToJson` in `src/orchestration/routing.cpp` writes `outbound`, `next_step`, `suggestion` only when set (FR-009)
+- [ ] T002 Extend `include/midigenesis/orchestration/routing.h`: `DispatchRecord` optional `outbound`, `nextStep {reasonClass, text}` ("not_running | not_configured | consent_declined | other"), `suggestedProfile`; `DispatchResult` optional `keptRequest`, `keptDigest` (64 lowercase hex); `dispatchRecordToJson` in `src/orchestration/routing.cpp` writes `outbound`, `nextStep`, `suggestedProfile` only when set (FR-009)
 
 ## Phase 3: User Story 1 - Outbound summary before a remote job (P1)
 
-- [ ] T003 [US1] Implement `src/orchestration/outbound_summary.cpp`: fixed field list system, turns (count), tools (names), tool results (count), output limit, reasoning, response format; no content; "no tools" when empty
-- [ ] T004 [US1] In `RoutedDispatcher::dispatch` (`src/orchestration/routing.cpp`) set `rec.outbound` before `provider->send` for non-local kinds
-- [ ] T005 [US1] Add `QStringList outboundFields` to `ConsentRequest` in `include/midigenesis/qt/consent.h` (not part of `consentKey`) and list it in `describeConsentRequest` in `src/qt/consent.cpp`
+- [ ] T003 [US1] Implement `src/ai/consent/outbound_summary.cpp`: fixed field list system, turns, earlier tool calls, tool results, tools (names), output limit, reasoning, response format, grammar; no content; "no tools" when empty
+- [ ] T004 [US1] In `RoutedDispatcher::dispatch` (`src/orchestration/routing.cpp`) set `rec.outbound` before the availability check for every server that is not this computer
+- [ ] T005 [US1] Add `QStringList outboundFields` to `ConsentRequest` in `include/midigenesis/qt/consent.h` (not part of `consentKey`) list it in `describeConsentRequest` in `src/qt/consent.cpp`, fill it in `consentRequestFor` (every part, every role tool) and add the job at hand in `MainWindow::composeWithProvider` (`structuredPlanRequest`); assert it in `tests/gui/test_consent_dialog.cpp`
 - [ ] T006 [US1] Write case ac01 in `tests/core_standalone/routing_privacy_check.cpp` (mock providers; planted secret in system text must not appear; declined availability -> zero sends and one `routing.profile_unavailable` record with next step `consent_declined`; P1)
 
 ## Phase 4: User Story 2 - Remote suggested only after local failure (P1)
@@ -37,13 +37,13 @@ Tests are requested (FR-011).
 
 ## Phase 5: User Story 4 - Kept prompt and next step (P1)
 
-- [ ] T009 [US4] In `src/orchestration/routing.cpp` on `routing.profile_unavailable` fill `keptRequest`, `keptDigest` (`sha256Hex` of the request JSON) and `nextStep` from the reason (case-insensitive "not running", "not configured", "consent declined", else other); `routing.profile_missing` unchanged
+- [ ] T009 [US4] In `src/orchestration/routing.cpp` on `routing.profile_unavailable` fill `keptRequest`, `keptDigest` (`ai::requestHash`) and `nextStep` from the reason (case-insensitive "not running", "not configured", "consent declined", else other); `routing.profile_missing` unchanged
 - [ ] T010 [US4] Write case ac04 in `tests/core_standalone/routing_privacy_check.cpp` (digest equal; hint per class; missing profile has no hint; zero sends; P4, P5)
 
 ## Phase 6: User Story 3 - Low local reasoning (P2)
 
 - [ ] T011 [US3] Write case ac03 in `tests/core_standalone/routing_privacy_check.cpp`: a plan request from `llm_song_plan` with default options routed to a local mock arrives with reasoning "low"; "medium" kept; P3
-- [ ] T012 [US3] Add one routed local plan case to `tests/qt/test_sent_effort_adapters.cpp`: the local body has `reasoning_effort` "low" (mock transport, no network)
+- [ ] T012 [US3] Make the studio's local song plan ask for "low" (`src/qt/provider_factory.cpp`, entry `StudioComposeLocal` on loopback) and assert its body in `tests/qt/test_sent_effort_adapters.cpp` (loopback mock server; the connection check stays without the field)
 
 ## Phase 7: Polish
 
@@ -58,5 +58,5 @@ T005 and T012 touch other files and can run in parallel with the core tasks.
 
 ## Implementation Strategy
 
-MVP: US1 + US4 (privacy and kept prompt). Then US2, then US3. Split: MG-2528-gui (consent dialog renders the summary,
-studio window slot).
+MVP: US1 + US4 (privacy and kept prompt). Then US2, then US3. No product caller uses the dispatcher yet (spec, Assumptions;
+proposed as a new id).

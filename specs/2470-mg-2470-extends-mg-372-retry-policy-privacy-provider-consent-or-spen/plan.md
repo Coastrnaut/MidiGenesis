@@ -8,7 +8,7 @@
 
 Add a Qt-free, read-only take-history read model for one role task, built only from what MG-340/341/372 already store
 (attempt rows, journal entries with `retry_of`, `attempt.retry_decision` events, candidate and proposal rows), and a
-`ws take-history` read verb in the workspace command line. The read model also checks the residual MG-372 promise: at
+`midigenesis_ws take-history` read verb in the workspace command line. The read model also checks the residual MG-372 promise: at
 most one candidate per chain, attached to the succeeded take, with its proposal state, and no branch moved before
 acceptance (checked by the test, not by the reader). No schema migration, no write, no provider call.
 
@@ -72,13 +72,15 @@ src/workspace/take_history.cpp                 # new (globbed into mg_core by sr
 src/cli_ws/ws_cli.cpp                          # + "take-history" in the command table and cmdTakeHistory (cmdHistory pattern)
 tests/core_standalone/take_history_check.cpp   # new: memory-store check with planted faults
 tests/workspace/CMakeLists.txt                 # + take_history_core_check program and tests
-tests/cli/CMakeLists.txt + tests/cli/ws_take_history_test.cpp  # new CLI test over a SQLite project
+tests/core_standalone/take_history_scenario.h  # new: planted chains shared by both tests
+tests/cli/CMakeLists.txt + tests/cli/ws_take_history_check.cpp  # new CLI test over a SQLite project
 tests/resources/generated/reference/interfaces/interface-index.json  # regenerated (new verb, new schema literal)
 tests/governance/gate_core_step/core-step-dropped-tests.tsv           # row for the CLI test if the core filter drops it
 ```
 
-**Structure Decision**: the read model sits next to `retry_policy.cpp` in the workspace module and uses
-`RetryPolicy::chain`/`attemptNumber` for numbering, so numbering can never differ from MG-372. The CLI verb follows
+**Structure Decision**: the read model sits next to `retry_policy.cpp` in the workspace module and follows the
+journal's `retry_of` links itself in one read transaction (`RetryPolicy::chain` opens a transaction per attempt, which is
+too slow for 1000 takes and could see two states); the test compares its numbers with `RetryPolicy::attemptNumber`. The CLI verb follows
 `cmdHistory` (open read-only with `openReadOnly`, `WorkspaceService::open`, text or `--json`).
 
 ## Complexity Tracking

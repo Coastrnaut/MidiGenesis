@@ -2,7 +2,8 @@
 
 ## R1 Where do the takes come from?
 - Decision: `WorkspaceStore::task` -> `attemptsForSession(task.session)` filtered by `task`, then `journalEntry` for
-  `retryOf`, grouped into chains by following `retryOf`; numbering via `RetryPolicy::chain`/`attemptNumber`.
+  `retryOf`, grouped into chains by following `retryOf` inside the one read; the test checks the numbers against
+  `RetryPolicy::attemptNumber`.
 - Rationale: these are the MG-340/341/372 rows; no new storage. `attemptsForSession` is oldest first.
 - Alternatives: a new `attemptsForTask` store method (rejected: changes the storage port and both adapters for a read).
 
@@ -14,7 +15,8 @@
 
 ## R3 Counted cost
 - Decision: `countedMicros(AttemptRecord, optional<JournalEntry>)` from request_journal.h; for attempts linked to a
-  provider ledger attempt, the ledger row's charge as the journal's `budgetUsage` does, so the sum matches SC-002.
+  provider ledger attempt, the ledger row's charge as the journal's `budgetUsage` does, so the sum matches SC-002; a ledger row
+  without a price is shown as unknown.
 - Alternatives: own arithmetic (rejected: would drift from the accounting rule).
 
 ## R4 Candidate and proposal

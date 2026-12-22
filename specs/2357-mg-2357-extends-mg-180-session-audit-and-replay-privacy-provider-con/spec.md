@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-22
 
-**Status**: Draft
+**Status**: Implemented on `feat/r7-g012-privacy`; corrected against the code of 2026-12-22 before it was built
 
 **Input**: User description: "MG-2357 extends MG-180 session audit and replay (R8-084, R-IDEA-41649). AC-1: Compare providers
 under one task contract (same prompt, tools, budget) and record the full setup per run (prompt format, ...). Test
@@ -26,6 +26,15 @@ Autonomous spec-ahead run: documented reversible defaults under the owner's stan
   stamped by the recording wrapper from the first request of the run (hashes, tools, model parameters) plus the run's
   declared budget caps; a later request in the same run with a different system-prompt or tool-schema hash is recorded as
   a contract change in the setup (`contract_changed: true`), and such a run is never comparable.
+- Q: What of a follow-up request with another brief? → A: The brief is the first user message. A run that later starts
+  from another brief is not one task: `contract_changed` is set for that too. Follow-up turns after the same first
+  message are not a change.
+- Q: A request the recorder refuses itself (a wrong pinned model, an unsupported setting) was never sent; does it set the
+  setup? → A: No, only a request handed to the provider does.
+- Q: Temperature: no request carries one, but the local route sends one. → A: The route declares it and the setup records
+  it; "absent" would be untrue for a local run. No declaration is recorded as absent.
+- Q: Can someone edit the setup in the file? → A: The fingerprint is checked when the audit is read; a setup that does
+  not match it is refused as a damaged audit.
 - Q: Does a comparable result say which provider is better? → A: No; it lists recorded facts side by side and makes no
   quality judgement (metrics are guards, not quality).
 - Q: Can the comparison read audits with transcripts? → A: Yes, but it never prints transcript text; it reads only the
@@ -91,21 +100,27 @@ tool, gives "not comparable" naming that field; an audit with setup unknown give
   model id, the model parameters sent (effort, temperature when set, maximum output tokens), provider class. Undeclared host values (prompt format, budget caps) are recorded as unknown, and parameters the request does not carry are recorded as absent.
 - **FR-002**: The run-setup record MUST NOT contain prompt, brief or answer text, credentials or file paths; identity
   values pass the existing redaction rules.
-- **FR-003**: The task contract MUST be the subset {system-prompt hash, brief hash, prompt format and version, tool schema
+- **FR-003**: The task contract MUST be the subset {system-prompt hash, brief hash, prompt format and version, tool
   hash, output schema hash, budget caps}; its fingerprint MUST be a stable hash of those fields.
 - **FR-004**: A comparison of two audits MUST report comparable only when both contract fingerprints exist and are equal;
   otherwise it MUST report not comparable and name each differing contract field (or "setup unknown"). A contract field recorded as unknown on either side (undeclared prompt format or budget caps) MUST make the pair not comparable, naming that field.
-- **FR-005**: A comparable result MUST list, per run, provider, provider class, model served, model parameters, usage,
-  latency, outcome and accepted score hash.
+- **FR-005**: A comparable result MUST list, per run, provider, provider class, mock or not, model asked for, models
+  served, model parameters, calls and failures, usage with the number of calls that reported none, latency (unknown when
+  any call's is unknown), outcome and accepted score hash. A result that is not comparable MUST list no run facts, so it
+  can not be read as a comparison.
 - **FR-006**: Audits written before this feature MUST read unchanged, with setup unknown, and MUST NOT be rewritten.
 - **FR-007**: The comparison MUST be available from the studio CLI as a read-only command over two audit files, with JSON
   output; it sends nothing.
 - **FR-008**: The acceptance test `backlog.r8_084.ac01` MUST fail when the setup is not recorded or when two runs with
   different contracts are reported comparable.
 - **FR-009**: Tests MUST use mock and replay providers only; no provider call or spend; mocks MUST NOT count as real
-- **FR-010**: The run setup MUST be stamped from what was actually sent on the run's first request plus the declared budget caps; a later request with a different system-prompt or tool-schema hash MUST set `contract_changed`, and such a run MUST be reported not comparable.
-- **FR-011**: The comparison MUST NOT print transcript text or rank providers.
   models (a comparison of mock runs is labelled mock).
+- **FR-010**: The run setup MUST be stamped from what was actually sent on the run's first request plus the declared budget caps; a later request with a different system prompt, brief, tool set or output schema MUST set `contract_changed`, and such a run MUST be reported not comparable.
+- **FR-011**: The comparison MUST NOT print transcript text or rank providers.
+- **FR-012**: The caps recorded MUST be the ones the shared provider pipeline enforces for that run, declared by the
+  pipeline itself, not by the caller.
+- **FR-013**: The tool hash of the contract MUST cover each tool's name, description and input schema (the description is
+  part of what the model is told); it is separate from the output schema hash.
 
 ### Key Entities
 
@@ -125,6 +140,9 @@ tool, gives "not comparable" naming that field; an audit with setup unknown give
 ## Assumptions
 
 - The audit format version stays 2; the run setup is a new optional audit-level object.
+- What the product does today: the pipeline stamps the setup and the caps in every audit it records. No product route
+  declares a prompt format yet, so audits of studio runs compare as "not comparable: prompt_format" until one does. That
+  is the honest answer (the format is unknown), and it is proposed as a new id.
 - No metric registry or CHART change; the comparison shows recorded facts only, it does not score.
 
 ## Notes

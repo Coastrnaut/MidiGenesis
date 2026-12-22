@@ -27,15 +27,16 @@ Post-design: PASS.
 ## Project Structure
 
 ```text
-include/midigenesis/orchestration/role_task_cards.h   # TaskCard: optional profileName, profileConfigured; overloads with const ai::ProviderProfileRegistry*
+include/midigenesis/orchestration/role_task_cards.h   # TaskCard: optional profileName, profileConfigured; a last argument const ai::ProviderProfileRegistry* = nullptr
 src/orchestration/roles/role_task_cards.cpp           # provider line with name; unchanged path when registry is null
 tests/core_standalone/task_card_profile_name_check.cpp  # new: ac01 + planted reversion
 tests/agentviz.cmake                                  # register backlog.r8_250.ac01
-src/gui/role_task_cards_panel.cpp                     # SPLIT MG-2523-gui (studio window slot): pass the configured profiles
+src/gui/role_task_cards_panel.*, role_views_host.*, studio_shell.cpp  # a live source of the configured profiles
+tests/gui/test_role_task_cards_panel.cpp              # the screen names the provider
 ```
 
-**Structure Decision**: overloads keep every existing caller (GUI panel line 111, `ai_activity.cpp`, both standalone
-checks) on the MG-468 text until it opts in.
+**Structure Decision**: the defaulted argument keeps every other caller (`ai_activity.cpp`,
+`task_timeline_events.cpp`, both standalone checks) on the MG-468 text.
 
 ## Complexity Tracking
 

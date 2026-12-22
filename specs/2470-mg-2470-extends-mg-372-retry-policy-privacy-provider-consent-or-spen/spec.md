@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-22
 
-**Status**: Draft
+**Status**: Implemented on `feat/r7-g012-privacy`; corrected against the code of 2026-12-22 before it was built
 
 **Input**: User description: "MG-2470 Extends MG-372 Retry policy (privacy, provider, consent or spend). Rule-8 addition to the
 passed MG-372 (source R8-197; codex-wave-009:433, :435). Residual acceptance after MG-372: AC-1 take-history display; one
@@ -35,6 +35,13 @@ Autonomous spec-ahead run: documented reversible defaults under the owner's stan
 - Q: Who may read the take history? → A: Any actor that may open the project read-only; reading never needs consent
   because nothing is sent.
 
+- Q: How does a person learn the task id? → A: No command prints task ids today. The command without a task therefore
+  lists the tasks of the song that made requests, with their role and number of takes.
+- Q: The first request failed with a server error 503: automatic or by the person? → A: MG-372 classes a 503 as unknown
+  delivery and asks the person, so the person makes that retry; only failures proven unsent or a rate limit retry by
+  themselves. The history shows whichever was recorded.
+- Q: What is shown for the cost of a take on the provider ledger whose price is unknown? → A: "unknown", never zero.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See every take of a retried request (Priority: P1)
@@ -49,8 +56,8 @@ requests recorded.
 sees that promise kept.
 
 **Independent Test**: In a planted project with a mock provider that answers 503 then a valid result, run the task with
-the retry policy, then read the take history: two rows, numbered 1 and 2, row 2 names row 1 as its predecessor, the
-counted costs add up to the session's journal total for that task, and only row 2 is marked as the one with the
+the retry policy (the person retries the 503), then read the take history: two rows, numbered 1 and 2, row 2 names row 1
+as its predecessor, the counted costs add up to the session's journal total for that task, and only row 2 is marked as the one with the
 candidate.
 
 **Acceptance Scenarios**:
@@ -107,10 +114,10 @@ accepts it, the take history marks it "approved".
 - **FR-002**: The take numbers and predecessor links MUST be those of the MG-372 chain (from the journal's retry links);
   the take count MUST equal the number of recorded attempts for the task.
 - **FR-003**: The counted costs shown MUST be the journal's own counted amounts (the reported cost when known, otherwise
-  the reservation; zero only for attempts proven unsent), so their sum equals the task's share of the session total.
+  the reservation; zero only for attempts proven unsent; "unknown" when the provider ledger holds the take without a price), so their sum equals the task's share of the session total.
 - **FR-004**: The take history MUST show at most one candidate per chain, attached to the take that succeeded, with the
   proposal state (pending, approved, rejected, stale or superseded).
-- **FR-005**: When a chain has more than one candidate record, the take history MUST report the task as inconsistent with
+- **FR-005**: When a chain has more than one candidate record, or a candidate on a take that did not finish, the take history MUST report the task as inconsistent with
   the diagnostic code `ws.take_history.inconsistent` and MUST NOT present either candidate as the result.
 - **FR-006**: Reading the take history MUST NOT change the project: no row, event, branch head or file is written.
 - **FR-007**: A retried request MUST NOT apply anything to a branch before the person accepts its proposal; the feature's
@@ -118,8 +125,9 @@ accepts it, the take history marks it "approved".
 - **FR-008**: Projects written before this feature MUST read unchanged: a task with no retry links shows one take; a
   missing stored field (for example no retry decision event) shows "not recorded" rather than a guessed value.
 - **FR-009**: The take history MUST be available through the workspace command line as the read command
-  `ws take-history <project> --task <task-id> [--json]`, with a plain text and a JSON form; the JSON form MUST carry the
+  `midigenesis_ws take-history <project> [--task <task-id>] [--json]`, with a plain text and a JSON form; the JSON form MUST carry the
   schema name `mg.take_history/1`.
+- **FR-014**: Without a task the command MUST list the tasks that made at least one request (id, role, number of takes).
 - **FR-012**: A task with several independent requests MUST show one chain per request, oldest first, with take numbers
   restarting at 1 per chain, at most 100 chains, and a truncation mark with the count left out when there are more.
 - **FR-010**: The take history MUST never contain a prompt, a response, a key, a credential or a file path; only ids,

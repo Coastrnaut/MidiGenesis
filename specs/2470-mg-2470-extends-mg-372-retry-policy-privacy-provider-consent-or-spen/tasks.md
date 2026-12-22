@@ -19,7 +19,7 @@ Tests are requested by the spec (FR-007, FR-011, SC-001..005).
 
 ## Phase 2: Foundational
 
-- [ ] T002 Implement chain grouping in `src/workspace/take_history.cpp`: `store.task(task)` (missing -> `ws.take_history.not_found`), `attemptsForSession(task.session)` filtered by task, `journalEntry` per attempt, group by following `retryOf`, numbers from `RetryPolicy::chain`/`attemptNumber`; `ws.retry.chain` -> chain marked `ws.take_history.damaged_chain`; "at most 100 chains per task, oldest first", `truncated` = count left out
+- [ ] T002 Implement chain grouping in `src/workspace/take_history.cpp`: `store.task(task)` (missing -> `ws.take_history.not_found`), `attemptsForSession(task.session)` filtered by task, `journalEntry` per attempt, group by following `retryOf` in one read, numbers by position (equal to `RetryPolicy::attemptNumber`); a cyclic, broken or over-long chain is marked `ws.take_history.damaged_chain`; "at most 100 chains per task, oldest first", `truncated` = count left out
 
 ## Phase 3: User Story 1 - See every take (P1)
 
@@ -27,19 +27,19 @@ Tests are requested by the spec (FR-007, FR-011, SC-001..005).
 
 - [ ] T003 [US1] Fill each `TakeRow` in `src/workspace/take_history.cpp`: outcome via `classifyOutcome`, class/decision from the last `attempt.retry_decision` event (`eventsFor`), "not recorded" when missing, counted via `countedMicros` (ledger charge when `providerAttempt` is set), `retriedBy` = "automatic" when the predecessor's decision is `retry_now`, else `JournalEntry::resolvedBy`, else "not recorded"
 - [ ] T004 [US1] Write `tests/core_standalone/take_history_check.cpp` (memory store, `retry_scenario::ScriptedProvider` from `tests/core_standalone/retry_policy_scenario.h`): chains of 1, 2, 3 and 6 takes (SC-001), counted sums equal `budgetUsage` for the task (SC-002), acknowledged explicit retry names the person, an older project without retry links shows one take per task, a timing sub-case reading 100 chains of 10 takes under 1 s (FR-013), prints `take_history_check: OK`; F1, F3, F4 planted as sub-cases
-- [ ] T005 [US1] Register in `tests/workspace/CMakeLists.txt`: `mg_test_program(mg_core_tests take_history_core_check core_standalone/take_history_check.cpp)`, link mg_core, tests `core.take_history_standalone` and `backlog.r8_197.ac01` (arg `ac01`) with `PASS_REGULAR_EXPRESSION "take_history_check: OK"`
+- [ ] T005 [US1] Register in `tests/workspace/CMakeLists.txt`: `mg_test_program(mg_core_tests take_history_check core_standalone/take_history_check.cpp)`, link mg_core, tests `core.take_history_standalone` and `backlog.r8_197.ac01` (arg `ac01`) with `PASS_REGULAR_EXPRESSION "take_history_check: OK"`
 
 ## Phase 4: User Story 2 - One candidate, nothing applied before acceptance (P1)
 
 **Independent test**: after the retried run, one candidate and one pending proposal; branch heads unchanged until approval.
 
-- [ ] T006 [US2] In `src/workspace/take_history.cpp` attach `candidateForAttempt` per take and the proposal state from `proposals(std::nullopt, limit)` (`pending|approved|rejected|stale|superseded`); more than one candidate in a chain -> `inconsistent` with `ws.take_history.inconsistent` and no candidate presented
+- [ ] T006 [US2] In `src/workspace/take_history.cpp` attach `candidateForAttempt` per take and the proposal state from `proposals(std::nullopt, limit)` (`pending|approved|rejected|stale|superseded`); more than one candidate in a chain or one on an unfinished take -> `problem` = `ws.take_history.inconsistent` and no candidate presented
 - [ ] T007 [US2] Extend `tests/core_standalone/take_history_check.cpp`: branch heads before and after the retried run are equal; after the existing approve decision the history shows `approved`; F2 planted (two receipts) -> inconsistent
 
 ## Phase 5: Command line
 
-- [ ] T008 Add `{"take-history", {{"task"}, {"json"}}}` to the command table and `cmdTakeHistory` in `src/cli_ws/ws_cli.cpp` (pattern of `cmdHistory`: `openReadOnly`, text lines per contracts/take-history.md, `--json` with `"schema":"mg.take_history/1"`)
-- [ ] T009 Add `tests/cli/ws_take_history_test.cpp` and register `cli.ws_take_history` in `tests/cli/CMakeLists.txt` (SQLite project, mock provider, three-take chain; asserts JSON schema, take count, one pending candidate, no `kSecret`, no path)
+- [ ] T008 Add `{"take-history", {{"task"}, {"json"}}}` to the command table and `cmdTakeHistory` in `src/cli_ws/ws_cli.cpp` (pattern of `cmdHistory`: `openReadOnly`; without `--task` the tasks that made requests (FR-014); text lines per contracts/take-history.md, `--json` with `"schema":"mg.take_history/1"`)
+- [ ] T009 Add `tests/cli/ws_take_history_check.cpp` and register `cli.ws_take_history` in `tests/cli/CMakeLists.txt` (SQLite project, mock provider, three-take chain; asserts JSON schema, take count, one pending candidate, no `kSecret`, no path)
 
 ## Phase 6: Polish
 

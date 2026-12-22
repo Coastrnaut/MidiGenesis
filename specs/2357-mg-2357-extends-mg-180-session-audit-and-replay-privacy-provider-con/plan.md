@@ -29,12 +29,14 @@ Post-design: PASS.
 ## Project Structure
 
 ```text
-include/midigenesis/ai/audit.h            # RunSetup, TaskContract, SessionAudit::runSetup (optional), compareAudits
+include/midigenesis/ai/audit.h            # RunSetup, contractFingerprint, SessionAudit::runSetup (optional), compareAudits
 src/ai/consent/audit.cpp                  # stamp on first send; contract_changed on later differing hashes; JSON in/out
+src/qt/provider_factory.cpp               # the pipeline declares the caps it enforces and the local route's temperature
 src/cli/studio/studio_audit.cpp           # "audit compare" row + catalog
 tests/core_standalone/run_setup_compare_check.cpp   # new
 tests/workspace/CMakeLists.txt            # register backlog.r8_084.ac01
 tests/cli/CMakeLists.txt                  # backlog.r8_084.ac01_host (studio_core block)
+tests/qt/test_provider_factory.cpp        # the recorded caps are the enforced ones
 docs/guides/privacy-security.md           # "Recorded fields": run_setup fields (kRunSetupFields list, docs.audit_fields)
 tools/repo_check/checks/audit_fields.cpp  # register kRunSetupFields in the list table
 tests/resources/generated/reference/interfaces/interface-index.json    # regenerated

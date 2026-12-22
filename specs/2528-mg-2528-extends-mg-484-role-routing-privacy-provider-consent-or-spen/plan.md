@@ -13,6 +13,8 @@ Four residual asks on the MG-484 `RoutedDispatcher` (`src/orchestration/routing.
    dispatcher to a local mock keeps "low", and that the local adapter body (`src/qt/llm.cpp`, `reasoning_effort`) carries it.
 4. On `routing.profile_unavailable`, `DispatchResult` returns the unchanged request and its digest, and the record gets a
    next-step hint chosen from the availability reason; `routing.profile_missing` stays as it is.
+5. The studio's consent request lists every part and tool a request can hold, plus the song plan at hand; the studio's
+   local song plan asks for low reasoning (`ProviderChain::complete` for the entry `StudioComposeLocal` on loopback).
 
 ## Technical Context
 
@@ -34,9 +36,12 @@ Post-design: PASS.
 ## Project Structure
 
 ```text
-include/midigenesis/orchestration/outbound_summary.h   # new: OutboundSummary, outboundSummary(req, profile), toJson
-src/orchestration/outbound_summary.cpp                 # new (globbed into mg_core)
-include/midigenesis/orchestration/routing.h            # DispatchRecord: optional outbound, nextStep, suggestion; DispatchResult: keptRequest, keptDigest
+include/midigenesis/ai/outbound_summary.h              # new: OutboundSummary, outboundSummary(req), its sentence and JSON
+src/ai/consent/outbound_summary.cpp                    # new (globbed into mg_core)
+src/ai/provider/structured.cpp                         # structuredPlanRequest: the plan request as sent, for the dialog
+src/qt/providersettings.cpp, src/gui/mainwindow.cpp    # consentRequestFor fills the lines; the Claude plan adds its own
+src/qt/provider_factory.cpp                            # low reasoning of the studio's local plan
+include/midigenesis/orchestration/routing.h            # DispatchRecord: optional outbound, nextStep, suggestedProfile; DispatchResult: keptRequest, keptDigest
 src/orchestration/routing.cpp                          # dispatch(): summary on remote send, hint + kept request on unavailable, suggestion after local failure
 include/midigenesis/qt/consent.h, src/qt/consent.cpp   # ConsentRequest::outboundFields (not part of consentKey); describeConsentRequest lists them
 tests/core_standalone/routing_privacy_check.cpp        # new: ac01, ac02, ac03 (dispatcher half), ac04 + planted reversions
@@ -44,8 +49,8 @@ tests/core/CMakeLists.txt                              # register backlog.r8_255
 tests/qt/test_sent_effort_adapters.cpp                 # ac03 body half: one routed local plan case (mock transport)
 ```
 
-**Structure Decision**: keep everything on the MG-484 dispatcher; no new store. Consent dialog widget rendering
-(src/gui/consentdialog.*) is the split MG-2528-gui.
+**Structure Decision**: keep everything on the MG-484 dispatcher; no new store. The consent dialog
+renders `describeConsentRequest`, so it needs no change of its own.
 
 ## Complexity Tracking
 

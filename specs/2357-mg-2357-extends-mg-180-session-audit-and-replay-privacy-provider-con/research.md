@@ -1,11 +1,13 @@
 # Research: MG-2357
 
 ## R1 Fields available at send time (StructuredRequest, include/midigenesis/ai/provider.h:76)
-model, system, turns, tools, outputSchema, maxTokens, reasoning (effort), grammar. There is no temperature field today, so
-"temperature when set" is recorded as absent (null); no new provider parameter is added. Decision: system_hash =
+model, system, turns, tools, outputSchema, maxTokens, reasoning (effort), grammar. There is no temperature field in the
+request, but the local adapter sends one from its own configuration: the pipeline declares it on the audit
+(`declaredTemperature`); other routes send none and record null. Decision: system_hash =
 sha256(system); brief_hash = sha256 of the first user turn text (after the MG-179 redaction the wrapper already applies);
-tool_schema_hash = `requestSchemaHash` (already defined); output schema hash is inside that hash, recorded separately as
-sha256 of canonical outputSchema JSON or null.
+tool_schema_hash = sha256 over each tool's name, description and input schema (`requestSchemaHash` mixes the output schema
+in and leaves the descriptions out, so one changed field would be reported as two or as none); output schema hash =
+sha256 of the canonical outputSchema JSON, or null.
 
 ## R2 Prompt format
 Decision: host declaration `{name, version}` on SessionAudit (`PromptFormatDeclaration`), stamped into run_setup;
@@ -13,11 +15,11 @@ undeclared -> "unknown". Rationale: the prompt template is a host concept, not a
 
 ## R3 Budget caps
 Decision: copy `BudgetLimits` caps (maxRequests, maxInputTokens, maxOutputTokens, maxTotalTokens, maxCost, maxDurationMs)
-declared by the host on the audit; undeclared -> null (contract field "budget" unknown -> not comparable).
+declared by `ProviderFactory::build` on the audit (the limits its budget layer enforces); undeclared -> null (contract field "budget" unknown -> not comparable).
 
 ## R4 Contract change within a run
-Later sends whose system hash or tool schema hash differs from the first set `contract_changed = true`. Brief hash may
-change across turns (follow-up turns), so only the first user turn defines it.
+Later sends whose system, first user turn, tool or output schema hash differs from the first set
+`contract_changed = true`. Follow-up turns keep the first user turn, so they change nothing.
 
 ## R5 Compatibility
 `auditFromJson` reads `run_setup` when present; absent = setup unknown. Format version stays 2.
