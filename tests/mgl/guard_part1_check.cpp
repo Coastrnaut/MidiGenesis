@@ -265,10 +265,10 @@ void casePhraseEndReport() {
         const auto ends = mgl::phraseEnds(*doc, *song);
         check(ends.size() == 2, "two_phrases: two phrase ends, got " + std::to_string(ends.size()));
         if (ends.size() == 2) {
-            check(ends[0].phrase == "P" && ends[0].track == "LEAD", "first end is P on LEAD");
+            check(ends[0].phrase == "P1" && ends[1].phrase == "P2" && ends[0].track == "LEAD", "the ends of P1 and P2 on LEAD");
+            check(ends[0].bar == 3 && ends[0].beat == "1" && ends[1].bar == 5, "boundaries at bar 3 and at the song end");
             check(ends[0].longNote.value && ends[0].arrival.value, "first end: long note and arrival: " + ends[0].longNote.reason + " / " + ends[0].arrival.reason);
             check(!ends[1].longNote.value && !ends[1].arrival.value, "second end: neither: " + ends[1].longNote.reason + " / " + ends[1].arrival.reason);
-            check(ends[1].longNote.reason.find("no next note") == std::string::npos || ends[1].longNote.value == false, "song end has no next note");
         }
         const Json j = mgl::phraseEndsJson(ends);
         check(j["schema"].asString() == mgl::kPhraseEndsSchema && j["sources"].isArray() && j["sources"].asArray().size() >= 2, "json schema and sources");
@@ -278,10 +278,11 @@ void casePhraseEndReport() {
     auto hsong = compileFile("mg1966/half_notes.mgl");
     if (hdoc && hsong) {
         const auto ends = mgl::phraseEnds(*hdoc, *hsong);
-        bool equalNext = false;
-        for (const auto& e : ends)
-            if (!e.longNote.value && e.longNote.reason.find("not shorter") != std::string::npos) equalNext = true;
-        check(equalNext, "half_notes: an equal next note is no long note");
+        check(ends.size() == 2, "half_notes: two ends, got " + std::to_string(ends.size()));
+        if (ends.size() == 2) {
+            check(!ends[0].longNote.value && ends[0].longNote.reason.find("not shorter") != std::string::npos, "an equal next note is no long note: " + ends[0].longNote.reason);
+            check(ends[1].longNote.value && ends[1].longNote.reason.find("no next note") != std::string::npos, "the song end has no next note: " + ends[1].longNote.reason);
+        }
     }
     {  // A section end on a track silent at the boundary: "no note".
         Composition c;

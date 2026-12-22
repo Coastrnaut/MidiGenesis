@@ -106,7 +106,6 @@ std::vector<PhraseEnd> phraseEnds(const Document& doc, const Composition& song) 
         const Tick from = song.timeMap.barToTick(s.startBar);
         const Tick to = song.timeMap.barToTick(s.startBar + s.bars);
         bool anyPhrase = false;
-        std::vector<PhraseEnd> sectionEnds;
         for (const auto& name : names) {
             const TrackStmt* t = trackStmt(doc, name);
             if (!t) continue;
