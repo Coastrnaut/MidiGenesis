@@ -18,6 +18,22 @@ table (MG-384, MG-385), restore as a new version (MG-386), history search (MG-38
 the history storage budget with its cleanup preview (MG-389). This feature adds the missing proof that they keep working
 on the right branch across view switches and across sessions; no product behaviour changes.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: documented reversible defaults under the owner's standing instruction (decisions 311 and 323), not
+owner approvals.
+
+- Q: How does the test show that it would catch a switch that writes a version? → A: The same program runs a planted
+  "switch" that commits the target's head content as a new version on a separate copy of the workspace and requires
+  its record counter to report the changed version count; the real switch must report no change.
+- Q: Which versions may a cleanup preview be asked about? → A: Every version the history budget lists as a cleanup
+  candidate; the check requires that none of them is a branch head and that the preview writes nothing. If the list is
+  empty the preview is asked about the oldest non-head version instead, and the same holds.
+- Q: Does the feature need a studio window test as well? → A: No. The studio's switch calls the same product path
+  (MG-382); this feature proves the history side on files. A GUI test stays with MG-382's existing coverage.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Switching branches never creates a version, even across sessions (Priority: P1)
@@ -86,7 +102,7 @@ promote a candidate and preview a cleanup; check where each result lands and wha
 - **FR-005**: A restore MUST append exactly one version, with the restored content, to the active branch only.
 - **FR-006**: History search after reopening MUST find the restore version on its branch.
 - **FR-007**: Promotion as a named alternative MUST add only the name; a staged promotion MUST write nothing.
-- **FR-008**: A cleanup preview MUST write nothing and name no branch head.
+- **FR-008**: A cleanup preview MUST write nothing and name no branch head (asked about every listed cleanup candidate, or the oldest non-head version when none is listed).
 - **FR-009**: Product code, schema, goldens and existing workspaces MUST stay unchanged.
 
 ### Key Entities
