@@ -12,6 +12,20 @@ musician can tell a reproducible render from a fresh take. AC-3: a not_run leg r
 per-leg tolerance is defined in the protocol file or the record. AC-2 (running and recording the three-track audit
 itself) is out of scope here.
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: Does the `none` tolerance rule also apply to version-1 legs? → A: Yes; it depends only on the protocol file, and
+  version-1 records keep their fields (only a three-column protocol can trigger it, so every existing case is unchanged).
+- Q: What form may the regeneration seed take? → A: A JSON string or integer in the input; it is written as text.
+- Q: Must a leg that did not run still give the engine version, model version and seed? → A: Yes; they name the build
+  the leg was meant to reproduce, so a musician knows what a later fresh take would be compared with.
+- Q: Is the explanation also printed? → A: Yes; a version-2 record adds a second stdout line `reproduce label:
+  explanation: <sentence>`; the first line is unchanged.
+- Q: Which explanation wins when several causes apply (for example patched with a failed entry)? → A: The first in the
+  order of FR-003.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A plain explanation, versions and seed on every new leg record (Priority: P1)
@@ -77,6 +91,7 @@ against it; a version-2 leg against a two-column protocol file.
 - A protocol file with any other header is refused, as before.
 - A leg id missing from a three-column protocol file gets tolerance `not stated` and `label_conflict` `yes`.
 - `model_version` is `none` when no model was used (offline engines).
+- `regeneration_seed` may be a string or an integer in the input and is written as text.
 
 ## Requirements *(mandatory)*
 
@@ -90,7 +105,8 @@ against it; a version-2 leg against a two-column protocol file.
 - **FR-003**: `explanation` MUST be one plain sentence chosen by the first matching cause: not run, patched, inputs
   missing, no compared entry, tolerance not allowed, entries differ, within tolerance, exact.
 - **FR-004**: A version-2 input missing `engine_version`, `model_version` or `regeneration_seed`, or (when not run)
-  `not_run_reason`, MUST be refused with exit 7 and no record.
+  `not_run_reason`, MUST be refused with exit 7 and no record; the three are required whether or not the leg ran.
+- **FR-010**: A version-2 record MUST add a second stdout line `reproduce label: explanation: <sentence>`.
 - **FR-005**: The protocol file MUST accept the header `leg_id<TAB>allowed_origins<TAB>tolerance` as well as the
   two-column header; a version-2 leg read with the two-column header MUST be refused with exit 7.
 - **FR-006**: A leg whose protocol tolerance is `none` MUST get outcome `failed` when any entry is reproduced within
