@@ -173,7 +173,11 @@ QStringList tabFailures(QTabBar* bar, const QString& where, int* labels, bool ch
     bool haveUnselected = false;
     for (int i = 0; i < bar->count(); ++i) {
         const QRect r = bar->tabRect(i);
-        if (!bar->isTabVisible(i) || r.isEmpty() || !bar->rect().intersects(r)) continue;
+        if (!bar->isTabVisible(i) || r.isEmpty()) continue;
+        if (!bar->rect().intersects(r)) {  // scrolled out of its bar: counted as skipped with its name
+            qInfo().noquote() << QStringLiteral("%1 tab '%2' skipped: scrolled out of the bar").arg(where, bar->tabText(i));
+            continue;
+        }
         const roll::PixelGrid g = grabGrid(bar, r.intersected(bar->rect()));
         if (i != bar->currentIndex() && !haveUnselected) unselectedFace = roll::dominantColour(g, 3), haveUnselected = true;
         if (unselectedOnly && i == bar->currentIndex()) continue;
