@@ -11,3 +11,13 @@ T005/T008; FR-007 T008/T009; FR-008 none (constraint). SC-001..003 T008.
 
 Constitution: offline default kept (provider required, never called), mocks never real, consent untouched, no registry
 rows. Metrics: 8 FR, 3 SC, 9 tasks, 100% coverage of buildable requirements, 0 critical/high, 2 medium, 1 low; all addressed.
+
+## Second run, against main adb051a866 (2026-12-22, before the build)
+
+| ID | Category | Severity | Location(s) | Summary | Resolution |
+|----|----------|----------|-------------|---------|------------|
+| F1 | Inconsistency | HIGH | spec FR-002, plan step 3 | The planned admission function (CLI copy) ignores role budgets and unknown cost: a dry run could say would_admit where the real run refuses | `ProviderBudgetLedger::check`, shared with `reserve`; US1 scenario 4 added |
+| F2 | Inconsistency | MEDIUM | FR-003, T005 | Two texts for the estimate label | FR-003 names the existing preflight label |
+| F3 | Inconsistency | LOW | contract | Exit code 2 missing | Added |
+
+8 FR, 3 SC, 9 tasks, 0 critical, 0 unmapped tasks; all three findings addressed.

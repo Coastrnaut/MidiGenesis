@@ -89,8 +89,8 @@ has received 0 requests and the ledger has no new attempt.
   `admission` of `would_admit` or `would_refuse` (with the dimension and whether the session's or the role's budget
   refuses), using the same admission rule as the real run, role budgets and unknown cost included.
 - **FR-003**: `role run` MUST accept optional user prices (`--prices`, the same shape as `studio audit export`), used
-  identically by the dry run's price and by the real run's reservation and settled cost (labelled "estimate from user
-  prices"); without them the price is 0 USD as today, and no price makes a mock count as a real model.
+  identically by the dry run's price and by the real run's reservation and settled cost (labelled with the
+  existing preflight label, "cost from your prices"); without them the price is 0 USD as today, and no price makes a mock count as a real model.
 - **FR-004**: The dry run MUST dispatch 0 requests and reserve 0 attempts; this is observable as the mock's request count
   and the ledger's attempt count. The request count in the answer is counted at the provider, never a fixed 0.
 - **FR-005**: The real run's output MUST name its first reservation (tokens and cost) so the two can be compared.
