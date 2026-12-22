@@ -36,7 +36,7 @@ A musician runs the full-song compose. The plan step makes a valid song plan (th
 **Acceptance Scenarios**:
 
 1. **Given** salvage is turned on and the orchestration stage fails, **When** the run ends, **Then** the report says the run stopped at "orchestration" with the error code and names the kept plan draft (branch and version) and every stage draft completed before the failure.
-2. **Given** that kept plan draft, **When** it is exported, **Then** a standard MIDI file is produced with the plan's sections and chords.
+2. **Given** that kept plan draft, **When** it is exported, **Then** a standard MIDI file is produced that reads back with the same number of notes as the kept plan draft.
 3. **Given** salvage is not turned on (the default for stored runs and existing callers), **When** a later stage fails, **Then** the run ends with the same error as before this feature.
 4. **Given** the plan stage itself fails, **When** the run ends, **Then** the error is returned as before (there is nothing valid to keep).
 5. **Given** a planted fault that discards the plan on failure, **When** the test runs, **Then** it fails.
@@ -66,7 +66,7 @@ A musician runs the full-song compose. The plan step makes a valid song plan (th
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: In the planted-failure run, 100% of drafts completed before the failure are named and exist byte-identically.
-- **SC-002**: The kept plan exports to a standard MIDI file with the plan's section count.
+- **SC-002**: The kept plan exports to a standard MIDI file that reads back with the plan draft's note count.
 - **SC-003**: With salvage off, the planted-failure run returns the same error code as before (0 behaviour changes).
 
 ## Assumptions

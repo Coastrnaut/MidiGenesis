@@ -11,7 +11,7 @@ description: "Task list for MG-1457 Keep valid work when a later step fails (AC-
 **Planted faults** (inside the test driver only):
 - F0 (the real failure being survived): `MemoryWorkspaceStore::setReadOnly(true)` from `onStage` when the orchestration stage starts.
 - F1 (ledger fault, plan discarded): the driver checks the report's `kept` list against the branches it reads from `service.branches()`; on a copy of the report with the plan entry removed, the check must fail (proves the check is live).
-- F2: the same planted run with `salvageOnStageFailure = false` must return the error `ws.service.read_only` (old route); a run that returns a report here fails the test.
+- F2: the same planted run with `salvageOnStageFailure = false` must return that read-only error (old route); a run that returns a report here fails the test.
 
 ## Phase 1: Setup
 
@@ -29,7 +29,7 @@ description: "Task list for MG-1457 Keep valid work when a later step fails (AC-
 - [ ] T004 [US1] In src/orchestration/full_song_workflow.cpp route every stage-ending `return ....error();` in the stage loop after the plan stage (around `runParallelBatch` and the merged-draft `service.snapshot`) through one local helper: off → return the error unchanged; on → set `report.stageFailure` (stage name, code, message, kept = plan draft then each pushed `report.stages` entry with its `draftBranch` and revision) and leave the stage loop, skipping the review stage
 - [ ] T005 [US1] On a salvaged report set `finalBranch`/`finalRevision`/`finalHash` to the last kept draft; plan-stage errors stay errors in both modes
 - [ ] T006 [US1] `FullSongReport::toJson()` writes `stage_failure` only when set (bytes unchanged otherwise)
-- [ ] T007 [US1] Driver: offline variant, `MemoryWorkspaceStore`, F0 at orchestration start; assert report ok, `stageFailure.stage == "orchestration"`, `code == "ws.service.read_only"`, kept = plan, foundation, rhythm drafts in order and each branch's head revision equal to the named revision; after `setReadOnly(false)` export the kept plan with `writeSmf(compositionToSmf(...))` and check its section count; main head unchanged; F1, F2; a second run with F0 at rhythm start keeps plan and foundation only
+- [ ] T007 [US1] Driver: offline variant, `MemoryWorkspaceStore`, F0 at orchestration start; assert report ok, `stageFailure.stage == "orchestration"`, a read-only refusal code (`ws.service.read_only` or `ws.store.read_only`, whichever write the stage reaches first), kept = plan, foundation, rhythm drafts in order and each branch's head revision equal to the named revision; after `setReadOnly(false)` export the kept plan with `writeSmf(compositionToSmf(...))`, read it back with `readSmf` and compare the note count with the kept snapshot; main head unchanged; F1, F2; a second run with F0 at rhythm start keeps plan and foundation only
 
 ## Phase 4: Polish
 
