@@ -11,6 +11,16 @@ diagnostic code and the offending name separately from the case or run id, so th
 same code and name. Test core.diagnostic.stable_id_and_name [fail: The code is built from the case id, so the same
 fault gets different codes in different runs.]"
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each question was answered with the recommended option and recorded as a reversible lead decision.
+
+- Q: Does the report change its version id when the two fields are added? → A: No; `code` and `name` are added fields of the same report (`midigenesis.mgl.grammar_fuzz.v1`), and a report without findings is byte-identical to today's (its recorded report hashes stay valid).
+- Q: Which name does an exception, timeout, unbounded or round-trip finding give? → A: The derived construct (production) of the case it happened on; a whole-run harness exception names `harness`.
+- Q: Does the studio `mgl fuzz` summary list (`finding_list`) change too? → A: Not in this feature: it is another slot's file; it is reported as a follow-up (add `code` and `name` beside `index`). The library report is the failure report of record.
+
 ## Scope
 
 The failure report in scope is the MGL grammar fuzz report (`mgl fuzz`, the report of the MG-726 grammar fuzz
@@ -43,8 +53,9 @@ compare the code and name pairs of the findings.
 
 ### Edge Cases
 
-- A finding with no single offending item (a whole-run harness exception) names the stage (`harness`) rather than
-  leaving the name empty.
+- A finding with no single offending item (a whole-run harness exception) names `harness` rather than leaving the
+  name empty.
+- A run with no findings writes the same report bytes as before.
 - Several findings of the same fault in one run share one (code, name) pair; the case numbers tell them apart.
 - The free-text `detail` stays as it is, so existing readers keep working.
 
