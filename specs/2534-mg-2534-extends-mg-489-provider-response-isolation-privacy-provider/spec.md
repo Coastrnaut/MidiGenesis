@@ -171,7 +171,9 @@ answer ends after exactly 1 send.
 - A critique-only role that calls a read or analyze tool keeps working; only propose actions are refused.
 - A role profile found but with `proposesChanges` true behaves as before.
 - Mock answers are labelled mock in every record and never count as a real model's results.
-- A correction offer for a result that was later accepted or discarded is refused as stale; "ask again" after the head
+- A choice on an offer that was already decided (asked again, edited or discarded) is refused with
+  `orch.correction.decided`; an offer for a result that is not quarantined is refused with `orch.correction.accepted`;
+  "ask again" after the head
   moved is refused with `ws.service.stale`.
 - A redirect with no Location header still fails as `net.redirect` without naming a target.
 
@@ -235,7 +237,7 @@ answer ends after exactly 1 send.
 
 ## Assumptions
 
-- "Lock map" means the track, chord, section and note locks of the song as stored in the workspace.
+- "Lock map" means the track, chord, section, note and region locks of the song as stored in the workspace.
 - The CLI route and the MCP role tools have no HTTP redirect surface inside MidiGenesis; redirects inside the Claude Code
   CLI process are outside the product's transport and are recorded as such.
 - The studio window display of the correction offer is a GUI split for the studio window slot (proposed new id); this

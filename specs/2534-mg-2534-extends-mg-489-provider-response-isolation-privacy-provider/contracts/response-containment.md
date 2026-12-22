@@ -8,6 +8,8 @@ Qt-free, I/O-free functions in mg_core (names are the planned product surface; n
 | `ingest.role_action` | role result ingestion | a role whose built-in profile does not propose returned a non-empty note patch |
 | `orch.songtool.not_permitted` | `song.propose_change` tool | the calling role may not propose; nothing staged |
 | `orch.correction.not_permitted` | correction offer | "ask again" chosen by an agent or the system |
+| `orch.correction.decided` | correction offer | a choice on an offer already decided |
+| `orch.correction.accepted` | correction offer | the result is not quarantined; no offer |
 | `ws.service.stale` | correction offer | "ask again" after the head moved from the offer's base |
 | existing: `response.unexpected_tool`, `tool.unknown`, `ingest.tool_call`, `net.redirect`, `ingest.provider` | unchanged |
 

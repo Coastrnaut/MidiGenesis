@@ -23,4 +23,6 @@ Nothing new is stored. All entities are computed in memory.
 - `code` (first issue code), `lines[]` (<= 20 fixed lines), `actions` = [`ask_again`, `edit_by_hand`, `discard`],
   `base_token` (task base version), `result_hash` (hash of the issue lines).
 - Transitions: offered -> ask_again (person only, head == base_token) | edit_by_hand | discard; any later choice on a
-  decided offer is refused as stale.
+  decided offer is refused with `orch.correction.decided`.
+- "Decided" is read from the task's existing lifecycle records (a later role request of the same task, or the person's
+  discard of the result), not from a new stored field; the offer itself is never persisted.
