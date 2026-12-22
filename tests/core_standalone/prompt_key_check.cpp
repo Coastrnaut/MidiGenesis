@@ -253,7 +253,7 @@ bool isBareTonic(const char* id) {
 std::vector<std::uint8_t> songBytes(const ai::SongPlan& plan) {
     auto comp = gen::composeSong(ai::requestFromPlan(plan, 7));
     if (!comp.ok()) return {};
-    return writeSmf(compositionToSmf(comp.value()));
+    return midi::writeSmf(midi::compositionToSmf(comp.value()));
 }
 int modeSourceMode() {
     int bare = 0, stated = 0;
