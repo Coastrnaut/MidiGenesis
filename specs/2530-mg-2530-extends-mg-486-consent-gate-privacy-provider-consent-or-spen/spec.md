@@ -6,6 +6,16 @@
 **Input**: MG-2530 (R8-257), extends the passed MG-486 consent gate. Part 1: AC-1 ("Consent records that the person
 confirmed rights to send imported or third-party tracks").
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: documented reversible defaults under the owner's standing rule, not owner approvals.
+
+- Q: Does a grant with the rights statement also cover the person's own material? → A: Yes; it is a superset of a plain grant for the same destination, provider and model.
+- Q: When the person later grants the same destination without a rights confirmation, does the earlier statement survive? → A: No (fail closed): a new grant replaces the stored grant whole, so a plain grant drops the statement.
+- Q: How is a refused imported request reported? → A: As consent required (failure kind unchanged) with its own code `consent.rights_required` and a message saying the person has not confirmed they may send the imported material; nothing was sent.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A consent grant says the person confirmed rights for imported material (Priority: P1)
@@ -57,7 +67,7 @@ plain grant (1 request).
 ### Edge Cases
 
 - A grant carrying an unknown or older rights statement does not cover imported material (fail closed).
-- Revoking a grant removes the rights confirmation with it; a later grant without confirmation does not bring it back.
+- Revoking a grant removes the rights confirmation with it; a later grant without confirmation does not bring it back, and replaces a confirmed grant whole.
 - A damaged store is still no consent (MG-896 unchanged).
 - Mock and offline providers need no consent and are unchanged.
 
@@ -73,7 +83,7 @@ plain grant (1 request).
 - **FR-004**: Granting a request that carries imported material with the person's confirmation MUST record the
   statement with the grant (persistent: in the store; session: in memory).
 - **FR-005**: For a request carrying imported material, a grant without the current rights statement MUST count as no
-  consent: refused as consent required, 0 requests to the destination.
+  consent: refused as consent required with code `consent.rights_required`, 0 requests to the destination.
 - **FR-006**: A request carrying the person's own material MUST be covered by a plain grant as before.
 - **FR-007**: The record MUST hold no notes, no prompt text, no file paths and no credentials.
 - **FR-008**: Every test MUST use fake transports only: zero outbound connections, no provider call, no spend.
