@@ -53,5 +53,6 @@ tests/resources/generated/reference/interfaces/interface-index.json  # regenerat
 
 ## Complexity Tracking
 
-None. A large-input guard: when the two canonical texts have more than 20,000 lines each, the LCS table would be large;
-the command then falls back to a linear prefix/suffix trim before the LCS (still exact for the middle) — see research R2.
+None. Large inputs: the common prefix and suffix are always trimmed first; when the remaining middle would need more
+than 16,000,000 table cells, the middle is printed as all removed then all added (a correct but not minimal diff, with
+the counts to match). Typical plan edits never reach this bound.
