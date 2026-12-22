@@ -2448,6 +2448,14 @@ target_link_libraries(musicxml_keeps_or_reports_check PRIVATE mg_core)
 mg_apply_flags(musicxml_keeps_or_reports_check)
 add_test(NAME backlog.cap_0502.ac01_musicxml_keeps_tempo_key_or_reports COMMAND mg_core_tests musicxml_keeps_or_reports_check)
 set_tests_properties(backlog.cap_0502.ac01_musicxml_keeps_tempo_key_or_reports PROPERTIES PASS_REGULAR_EXPRESSION "musicxml_keeps_or_reports_check: OK" TIMEOUT 120)
+# MG-3924 (CAP-0502 AC-6): a failed or successful bundle replace leaves similar-named neighbour folders unchanged; colliding
+# section clip names get two folders, an explicit list with both is refused as duplicate name.
+mg_test_program(mg_core_tests bundle_neighbour_check core_standalone/bundle_neighbour_check.cpp)
+target_link_libraries(bundle_neighbour_check PRIVATE mg_core)
+mg_apply_flags(bundle_neighbour_check)
+add_test(NAME backlog.cap_0502.ac06_replace_keeps_similar_folder COMMAND mg_core_tests bundle_neighbour_check
+    "${CMAKE_CURRENT_BINARY_DIR}/bundle_neighbour_check")
+set_tests_properties(backlog.cap_0502.ac06_replace_keeps_similar_folder PROPERTIES PASS_REGULAR_EXPRESSION "bundle_neighbour_check: OK" TIMEOUT 600)
 # MG-3921 (CAP-0502 AC-3): bank select MSB, then LSB, then the program at tick 0; the round trip keeps bytes and roles.
 mg_test_program(mg_core_tests bank_order_roundtrip_check core_standalone/bank_order_roundtrip_check.cpp)
 target_link_libraries(bank_order_roundtrip_check PRIVATE mg_core)
