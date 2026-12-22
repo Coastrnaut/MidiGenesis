@@ -89,6 +89,8 @@ private slots:
     void proposalThroughState();
     void deterministicAndJson();
     void providerCommentary();
+    void staticHarmonyFinding();
+    void commentaryLengthLimit();
 };
 
 void TestOrchTheorist::everyFindingLinkedToBarAndChord() {
