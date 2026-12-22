@@ -5,6 +5,13 @@
 **Status**: Draft
 **Input**: Ledger MG-2239 (CAP-0598, actor musician, artifact MGL plan and diagnostics). Built here: AC-1 "When a constraint request cannot be met, the studio reports a minimal conflict set (found with QuickXplain): the smallest group of the musician's constraints that cannot hold together." Test `backlog.cap_0598.ac01_minimal_conflict_set` [fail: "The report lists every constraint, or says only infeasible."]. AC-3 and AC-4 are a proposed split (see Scope).
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: Which route reports the conflict set? → A: The MCP `melody.constrained` tool without anchors (the musician's constraint request). The anchored path and the catalogue strategy `beam_search_melody` keep their refusals unchanged.
+- Q: How is the set given in an MCP refusal, whose errors are text? → A: In the error text only: "search.infeasible: <existing message>; minimal conflict set: range, end_pitch_class" (names comma-separated, FR-001 order). No new error code or field.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Learn which constraints clash (Priority: P1)
@@ -36,7 +43,7 @@ A musician (directly or through an assistant over MCP) asks for a constrained me
 - **FR-001**: When a constrained-melody request is refused because no melody meets it, the refusal MUST name a minimal conflict set over the four musician constraints: `range`, `max_leap`, `end_pitch_class`, `chord_tones_on_strong_beats`.
 - **FR-002**: The conflict set MUST be found by QuickXplain with an exact feasibility check; a constraint is loosened by giving it its loosest form (range: the whole playable range 21..108; largest leap: 127; end pitch class: any; chord tones on strong beats: off).
 - **FR-003**: The set MUST be minimal: loosening any one member makes the request possible; and it MUST be a conflict: with all non-members loosened the request is still impossible.
-- **FR-004**: The refusal keeps its code `search.infeasible`, and its text adds "minimal conflict set: <names in the order above>"; the MCP refusal also carries the names as a list.
+- **FR-004**: The MCP `melody.constrained` refusal (no anchors) keeps its code `search.infeasible`, and its text adds "; minimal conflict set: <names, comma-separated, in the order above>". The anchored path, the catalogue strategy and the generator function keep their refusals.
 - **FR-005**: Requests that can be met, the generator's output and every other refusal MUST stay byte-identical.
 - **FR-006**: Edge cases above: beam-search-only failure names no set; an impossible-even-loosened request says so.
 
