@@ -20,6 +20,26 @@ reference changing with the discount. AC-7: with token usage held fixed and the 
 per-task metric changes with its denominator. AC-8: missing, endpoint-reported and locally estimated fields are
 replayed; only endpoint-reported values carry the reported label; planted failure: a local estimate labelled reported.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: Where are the records written, and what happens when no place is given? → A: The paid-run driver takes
+  `--spend-records FILE` (a file in the run's output folder, never in a repository); without it no record is written and
+  the run behaves as before.
+- Q: What exactly is "booked" in a record? → A: The amount the shared charge rule books for the attempt: the priced
+  reported usage when usage is reported and priced, else the reserved worst case; 0 for a request refused before sending.
+- Q: How are amounts rounded? → A: Each usage class is rounded up to the next micro-USD once (the MG-1153 and MG-1336
+  rule); sums are exact integer additions with overflow refused.
+- Q: How is a per-task figure written when the total does not divide evenly? → A: As the integer total, the denominator
+  (attempted tasks) and the quotient rounded half up; the denominator is always printed beside the figure.
+- Q: What are the key-ring "receipts" compared with? → A: The key-ring ledger's spent and reserved amounts per key and its
+  rollover records; spent must equal the sum of booked amounts of settled records on that key, reserved the sum of the
+  worst cases of its unresolved records, with no tolerance.
+
 ## Who does what
 
 - **Operator-run, never done by an agent**: paid runs on real keys; comparing the records with the provider's own usage
@@ -163,6 +183,9 @@ both bookings equal an independent formula; a planted shared wrong estimator is 
   e-mail or path.
 - **FR-012**: Reservation before send, no automatic resend and no silent provider or key switch stay unchanged; writing
   a record never sends, retries or switches anything.
+- **FR-014**: The driver MUST write records only when `--spend-records FILE` is given; per-task figures MUST be written
+  as total, denominator and quotient rounded half up; the per-key comparison MUST use the key-ring ledger's spent,
+  reserved and rollover records with no tolerance.
 - **FR-013**: Runs without a record sink configured MUST behave exactly as before (the old route); the key-ring ledger
   and the budget ledger formats are not changed.
 
