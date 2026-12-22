@@ -91,7 +91,9 @@ std::string resultIdOf(const Json& row) {
 
 // The request that brought an answer: the latest request of the window with the same text hash. A successful one is
 // preferred; an answer that was cut off counts as failed and keeps its request too.
-const RequestRecord* requestOf(const std::vector<RequestRecord>& requests, const std::string& window, const std::string& textSha) {
+// The request whose reply gave the attempt its answer (MG-1342: a checked draft came with the reply that asked for the check).
+const RequestRecord* requestOf(const std::vector<RequestRecord>& requests, const std::string& window, const WindowAttempt& attempt) {
+    const std::string textSha = sha256Hex(attempt.fromCheck > 0 ? attempt.checkedReply : attempt.text);
     const RequestRecord* failed = nullptr;
     for (auto it = requests.rbegin(); it != requests.rend(); ++it) {
         if (it->window != window || it->textSha256 != textSha) continue;
@@ -309,8 +311,7 @@ std::vector<LineageNote> buildLineage(const RecordsInput& in) {
         const int accepted = acceptedAttempt(w);
         std::string requestId;
         if (accepted >= 0) {
-            const std::string sha = sha256Hex(w.attempts[static_cast<std::size_t>(accepted)].text);
-            if (const auto* r = requestOf(in.requests, w.window.key, sha)) requestId = r->requestId;
+            if (const auto* r = requestOf(in.requests, w.window.key, w.attempts[static_cast<std::size_t>(accepted)])) requestId = r->requestId;
         }
         std::map<RecordNote, std::string> selected;  // the latest delivered result of this attempt wins
         for (const auto& row : in.toolRows) {
@@ -443,7 +444,7 @@ Result<RecordsResult> writeFullsongRecords(const fs::path& dir, const RecordsInp
             const WindowAttempt& a = w.attempts[i];
             if (a.text.empty()) continue;
             const std::string sha = sha256Hex(a.text);
-            const RequestRecord* r = requestOf(in.requests, w.window.key, sha);
+            const RequestRecord* r = requestOf(in.requests, w.window.key, a);
             const std::string name = "answers/" + std::to_string(index) + "-" + std::to_string(i + 1) + ".txt";
             files[name] = a.text;
             Json j = Json::object();
@@ -454,7 +455,8 @@ Result<RecordsResult> writeFullsongRecords(const fs::path& dir, const RecordsInp
             j["bytes_file"] = name;
             j["response_sha256"] = sha;
             j["accepted"] = static_cast<int>(i) == accepted;
-            j["answer_source"] = r && r->fromCheckpoint ? "checkpoint" : "provider";
+            j["answer_source"] = a.fromCheck > 0 ? "check" : r && r->fromCheckpoint ? "checkpoint" : "provider";
+            if (a.fromCheck > 0) j["from_check"] = a.fromCheck;  // MG-1342
             j["issues"] = stringList(a.issues);
             answers.push_back(j);
         }

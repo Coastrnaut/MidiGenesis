@@ -475,6 +475,7 @@ if(MIDIGENESIS_BUILD_QT)
     # key, no transport). One program, one ctest per slot.
     mg_test_program(mg_qt_tests fsd_same_call qt/fs/fsd_same_call.cpp)
     target_link_libraries(fsd_same_call PRIVATE mg_real_validation mg_core Qt6::Test Qt6::Core)
+    target_compile_definitions(fsd_same_call PRIVATE MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_FAKE_CLAUDE_PROGRAM="fake_claude_cli")
     set_target_properties(fsd_same_call PROPERTIES AUTOMOC ON)
     mg_apply_flags(fsd_same_call)
     foreach(_fsd IN ITEMS same_call_both_arms:sameCall record:record formatter:formatter plan_feedback:planFeedback strict_options:strictOptions
@@ -498,6 +499,10 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(fullsong.${_fsp_name} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-1342 (specs/1342-mg-1342-privacy-provider-provider-keys-and-connection-researcher-cre)
+    add_test(NAME backlog.cap_0056.ac02_accept_on_check_cli COMMAND mg_qt_tests fsd_same_call acceptOnCheck)
+    set_tests_properties(backlog.cap_0056.ac02_accept_on_check_cli PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1134 FS-C: fullsong records and resume (scripted mock adapters, planted stops in a child process). The local-model
     # slot is an operator step: it reports skipped (77) unless MG1134_LOCAL_QUALIFY=1 and a loopback server answers.
     mg_test_program(mg_qt_tests fsc_run_child tools/fsc_run_child.cpp)

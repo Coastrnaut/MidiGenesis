@@ -4725,13 +4725,15 @@ struct FullsongOptions {
     bool checkDraftMetric = true;  // MG-1144 FR-008: --check-draft-metric
     bool fsd = false;              // MG-1144 FR-010: study mode (plan_feedback or a new option given)
     std::optional<bool> repairTurnLocation;  // MG-3817: --repair-turn-location (not given = off and not recorded)
+    bool acceptOnCheck = false;    // MG-1342: --accept-on-check
 };
 const std::set<std::string>& fullsongMockScripts() {
     static const std::set<std::string> k = {"ok", "local_fail", "gen_f16", "gen_f16_fail_window", "window_ok", "window_repair", "window_tools", "window_loop",
                                             "window_uncertain", "comparison_planted",
                                             "fsd_invalid_then_valid", "fsd_25_issues", "fsd_all_invalid",  // MG-1144
                                             "fsd_check_tool",  // MG-3820
-                                            "fsd_repair_changes_note", "fsd_generator_and_tool"};  // MG-3818, MG-3819
+                                            "fsd_repair_changes_note", "fsd_generator_and_tool",  // MG-3818, MG-3819
+                                            "accept_on_check"};  // MG-1342
     return k;
 }
 std::optional<FullsongOptions> fullsongOptions(const Args& a, const std::string& provider) {
@@ -4787,7 +4789,7 @@ std::optional<FullsongOptions> fullsongOptions(const Args& a, const std::string&
         !range("max-tokens", local ? 8192 : 3000, 1, 128000, o.maxTokens) || !range("timeout", local ? 900 : 300, 1, 3600, o.timeout))
         return std::nullopt;
     for (auto [name, into] : {std::pair<const char*, bool*>{"check-draft", &o.checkDraft}, {"rich-tools", &o.richTools}, {"no-think", &o.noThink},
-                              {"mock", &o.mock}, {"dry-run", &o.dryRun}, {"comparison", &o.comparison}}) {
+                              {"mock", &o.mock}, {"dry-run", &o.dryRun}, {"comparison", &o.comparison}, {"accept-on-check", &o.acceptOnCheck}}) {
         const auto v = strictYesNo(a, name, false);
         if (!v) return std::nullopt;
         *into = *v;
@@ -4800,6 +4802,10 @@ std::optional<FullsongOptions> fullsongOptions(const Args& a, const std::string&
             if (a.v.count(gen))
                 return usage("--comparison yes cannot be used with the GEN route options (--tool-subset, --request-bytes, "
                              "--tool-result-bytes, --guard-families, --guard-families-sha256)");
+    // MG-1342: only where window_check_draft is offered and the run can stop between tool turns.
+    if (o.acceptOnCheck && (!o.richTools || o.comparison)) return usage("--accept-on-check yes needs --variant tool_use --rich-tools yes and no --comparison yes");
+    if (o.acceptOnCheck && a.v.count("tool-subset")) return usage("--accept-on-check yes cannot be used with --tool-subset");
+    if (o.acceptOnCheck && g_cli) return usage("--accept-on-check yes needs the API backend: the CLI backend runs the whole tool loop as one process");
     o.windows = a.get("windows", "all");
     if (o.windows.startsWith("keys:")) {  // known keys are checked once the song is known (fullsongCheckKeys)
         for (const auto& k : o.windows.mid(5).split(',', Qt::SkipEmptyParts)) o.keys.insert(k.toStdString());
@@ -5198,6 +5204,7 @@ std::vector<std::pair<std::string, Json>> fullsongSettings(const Args& a, const 
             {"system_suffix_sha256", Json(sha256Hex(fullsongSystemSuffix(fo)))}};
     // MG-3518: a comparison run adds its flag at the end (a run without it keeps the settings it had).
     if (fo.comparison) v.push_back({"comparison", Json("yes")});
+    if (fo.acceptOnCheck) v.push_back({"accept_on_check", Json("yes")});  // MG-1342: likewise
     if (fo.fsd) {  // MG-1144: a study-mode run adds its FS-D options at the end (a run without them keeps its settings)
         v.push_back({"issue_text_sha256", fo.issueTextPin.empty() ? Json() : Json(fo.issueTextPin)});
         v.push_back({"check_draft_metric", flag(fo.checkDraftMetric)});
@@ -5855,6 +5862,13 @@ int cmdFullSong(const Args& a) {
         o.toolLoop.maxIterations = fo.toolTurns;  // MG-1133 FR-005; MG-1144 FR-006: the same N per P+ attempt
     o.maxOutputTokens = cb.maxTokens;
     o.inputTokenEstimate = 4000;
+    if (fo.acceptOnCheck)
+        o.acceptedDraftOf = [](const ai::ToolCall& call, const ai::ToolOutcome& result) -> std::optional<std::string> {
+            if (call.name != "window_check_draft" || !result.ok) return std::nullopt;
+            const auto said = Json::parse(result.content);
+            if (!said.ok() || !said.value()["accepted"].asBool()) return std::nullopt;
+            return call.input["draft"].asString();
+        };
     if (selection == "first-window-per-track") o.providerWindows = [](const orch::StudyWindow& w) { return w.section == 0 && w.index == 0; };
     // windows=keys:<comma-separated window keys> (a matched subset: the same windows in both variants)
     if (selection.startsWith("keys:")) {
@@ -6153,6 +6167,7 @@ int cmdFullSong(const Args& a) {
     }
     out["form"] = formRecord(reference, windows.size());
     if (variant == orch::WorkflowVariant::ToolUse) out["tool_turns"] = fo.toolTurns;
+    if (fo.acceptOnCheck) out["accept_on_check"] = true;  // MG-1342
     if (fo.fsd) out["fsd"] = fsdRecord(fo, r.ok() ? &r.value() : nullptr);  // MG-1144 FR-010 (study mode only)
     else if (fo.richTools) out["issue_text"] = issueTextRecord();  // MG-3820: window_check_draft sends issue text too
     out["final_turn_without_tools"] = false;
@@ -6372,7 +6387,7 @@ private:
                         patch.add.front().pitch += patch.add.front().pitch < 127 ? 1 : -1;
                         patch.add.pop_back();
                     }
-                    if (s_->script.rfind("fsd_", 0) == 0 && (firstDraft || s_->script == "fsd_all_invalid")) {
+                    if ((s_->script.rfind("fsd_", 0) == 0 || s_->script == "accept_on_check") && (firstDraft || s_->script == "fsd_all_invalid")) {
                         const Tick at = s_->reference->timeMap.barToTick(w.fromBar - 1);
                         if (s_->script == "fsd_25_issues") {
                             for (int i = 0; i < 25; ++i) patch.add.push_back({w.track, 200, at + i, 60, 90});
@@ -6383,7 +6398,11 @@ private:
                     }
                     out.text = orch::roleResultDocument("scripted mock window", {}, patch).dump();
                     const bool checkOffered = std::any_of(r.tools.begin(), r.tools.end(), [](const auto& t) { return t.name == "window_check_draft"; });
-                    if (s_->script == "fsd_check_tool" && firstDraft && checkOffered) {
+                    // MG-1342: a rejected draft goes to the check, then an accepted one with unusual spacing, then another answer.
+                    const bool secondCheck = s_->script == "accept_on_check" && !task.contains("repair") && r.turns.size() == 3;
+                    if (secondCheck) out.text = "  " + out.text + " \n";
+                    else if (s_->script == "accept_on_check" && !firstDraft) out.text = orch::roleResultDocument("a later answer", {}, patch).dump();
+                    if (checkOffered && ((s_->script == "fsd_check_tool" && firstDraft) || (s_->script == "accept_on_check" && (firstDraft || secondCheck)))) {
                         Json input = Json::object();
                         input["draft"] = out.text;
                         out.text.clear();
@@ -9665,8 +9684,8 @@ const std::set<std::string>* commandRow(const std::string& cmd) {
         {"resume", {"db", "effort", "key-file", "kill-ms", "kill-send", "kill-tool", "max-iterations", "max-tokens", "target", "timeout"}},
         {"resolve", {"ack", "actor", "billable", "choice", "db"}},
         // MG-1127: no key-file on fullsong (FR-002); song-cap-usd (FR-004). MG-1215..1217: the CLI backend options. MG-3518: comparison.
-        // MG-1144: check-draft-metric, issue-text-sha256.
-        {"fullsong", {"attempt", "brief-file", "brief-id", "brief-sha256", "cell-time-cap", "check-draft", "check-draft-metric", "checkpoint", "comparison", "cli-bridge-args", "cli-bridge-program",
+        // MG-1144: check-draft-metric, issue-text-sha256. MG-1342: accept-on-check.
+        {"fullsong", {"accept-on-check", "attempt", "brief-file", "brief-id", "brief-sha256", "cell-time-cap", "check-draft", "check-draft-metric", "checkpoint", "comparison", "cli-bridge-args", "cli-bridge-program",
                       "cli-help", "cli-loop-program", "cli-loop-program-args", "cli-program", "cli-program-args", "cli-version", "critique", "effort",
                       "guard-families", "guard-families-sha256", "issue-text-sha256", "kill-ms", "kill-send", "loop-turn-budget", "max-tokens", "mock-fail-window", "mock-script", "no-think",
                       "pause-file", "repairs",

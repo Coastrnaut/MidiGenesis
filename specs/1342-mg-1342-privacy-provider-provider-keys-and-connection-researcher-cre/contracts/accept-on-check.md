@@ -1,6 +1,7 @@
 # Contract: accept on check (song experiment runner, tool arm)
 
-- Option `--accept-on-check yes|no`, default `no`. `yes` with an arm other than `tool_use` or with the CLI backend: usage
+- Option `--accept-on-check yes|no`, default `no`. `yes` without `--variant tool_use --rich-tools yes`, with
+  `--comparison yes` or `--tool-subset`, or with the CLI backend: usage
   error, nothing runs, nothing is sent.
 - An accepted check = a `window_check_draft` call whose result JSON has `"accepted": true`.
 - With `yes`: the attempt ends after the tool turn holding the first accepted check; no further request in that

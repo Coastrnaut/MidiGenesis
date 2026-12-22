@@ -273,6 +273,10 @@ target_link_libraries(full_song_core_check PRIVATE mg_core)
 mg_apply_flags(full_song_core_check)
 add_test(NAME core.full_song_standalone COMMAND mg_core_tests full_song_core_check)
 set_tests_properties(core.full_song_standalone PROPERTIES PASS_REGULAR_EXPRESSION "full_song_check: OK")
+# MG-1342 (specs/1342-mg-1342-privacy-provider-provider-keys-and-connection-researcher-cre): the draft a check accepted is the answer.
+add_test(NAME backlog.cap_0056.ac02_accept_on_check_harness_takes_the_ch COMMAND mg_core_tests full_song_core_check accept-on-check
+    "${CMAKE_CURRENT_BINARY_DIR}/cap_0056_ac02")
+set_tests_properties(backlog.cap_0056.ac02_accept_on_check_harness_takes_the_ch PROPERTIES PASS_REGULAR_EXPRESSION "full_song_check: OK accept-on-check")
 # MG-1134: the record builders of a fullsong run (tool-result log, lineage, records folder, usage row, summary), every preset.
 mg_test_program(mg_core_tests fullsong_records_check core_standalone/fullsong_records_check.cpp)
 target_link_libraries(fullsong_records_check PRIVATE mg_core)

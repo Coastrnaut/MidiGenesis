@@ -34,7 +34,8 @@ Autonomous spec-ahead run: documented reversible defaults under the owner's stan
 - Q: Which bytes are "the checked draft"? → A: The exact draft text the model passed to the accepted check call, with no
   trimming, re-encoding or re-formatting (FR-003).
 - Q: How does a researcher turn the setting on? → A: A run option of the song experiment runner, `--accept-on-check yes|no`,
-  default `no`; it applies to the tool arm only, and other arms refuse `yes` with a usage error rather than ignoring it.
+  default `no`; it applies to the tool arm only where the check tool is offered (`--rich-tools yes`), and every other
+  use of `yes` is refused with a usage error rather than ignored.
 - Q: How is the setting recorded without changing today's records? → A: The run record and each affected window record
   carry `accept_on_check: true` only when it is on; absent means off, so a run without it keeps its bytes (FR-007, SC-002).
 - Q: Does the arm D question block the AC-2 work? → A: No. AC-2 is planned and built on its own; AC-1 waits for the
@@ -109,7 +110,8 @@ ignores it is detected.
 - **FR-006**: With the setting on and no accepted check, the attempt MUST end as today; a rejected draft is never taken.
 - **FR-007**: The run record MUST carry `accept_on_check: true` when the setting is on (absent = off, so older and off
   records keep their bytes), so runs with and without it are never pooled unnoticed. The setting applies to the tool arm
-  only, and only where the run can stop between tool turns; asking for it on another arm, or with the backend that runs
+  only where the check tool is offered and the run can stop between tool turns; asking for it on another arm, without the
+  check tool, or with the backend that runs
   the whole tool loop as one Claude Code process, is refused with a usage error before anything is sent.
 - **FR-008**: No provider calls or spend in tests: scripted mocks only, and mocks never count as real models.
 - **FR-009** (held, AC-1): The arm D planner route is not built under this specification until a research or owner

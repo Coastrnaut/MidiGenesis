@@ -25,7 +25,8 @@ The song window tool arm runs `ai::runToolLoop` in `runFullSongWorkflow` (src/or
    order number) only for such attempts; the request id is that of the last request of the attempt (the turn whose tool
    call held the check). Every other record keeps its bytes.
 3. **Harness (tests/tools/real_validation.cpp, the song experiment runner)**: option `--accept-on-check yes|no` (default
-   no; parsed beside `--check-draft-metric`, line 4762). `yes` on an arm other than the tool arm (`tool_use`), or with the
+   no; parsed beside `--check-draft-metric`, line 4762). `yes` without the check tool (another arm than `tool_use`, no
+   `--rich-tools yes`, a `--comparison` or `--tool-subset` run), or with the
    CLI backend (its loop runs as one Claude Code process through `toolLoopRunner` and cannot stop between turns), is a
    usage error. With `yes`, `acceptedDraftOf` returns `call.input["draft"]` (the exact string) when the call is
    `window_check_draft` and its result JSON has `"accepted": true`. The run record (result.json) gets
@@ -62,7 +63,7 @@ src/orchestration/fullsong_records.cpp                    answer_source "check",
 tests/tools/real_validation.cpp                           --accept-on-check, acceptedDraftOf for window_check_draft
 tests/core_standalone/full_song_check.cpp                 core cases (scripted provider)
 tests/workspace/CMakeLists.txt                            backlog.cap_0056.ac02_accept_on_check_harness_takes_the_ch
-tests/qt/fs/fsa_route.cpp + tests/qt/CMakeLists.txt       harness case backlog.cap_0056.ac02_accept_on_check_cli
+tests/qt/fs/fsd_same_call.cpp + tests/qt/CMakeLists.txt   harness case backlog.cap_0056.ac02_accept_on_check_cli
 ```
 
 ## Splits
