@@ -58,13 +58,13 @@ struct Rig {
         if (!f.open(QIODevice::ReadOnly)) return {};
         return QString::fromUtf8(f.readAll()).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
     }
-    // The recorded argv after the fake's own name (the stand-in prefix).
+    // The recorded argv (the fake records the arguments after its own name, the stand-in prefix).
     QStringList recordedArgs() const {
         QFile rec(tmp.filePath("rec.json"));
         if (!rec.open(QIODevice::ReadOnly)) return {};
         const QJsonArray a = QJsonDocument::fromJson(rec.readAll()).object().value("args").toArray();
         QStringList out;
-        for (int i = 1; i < a.size(); ++i) out << a[i].toString();
+        for (const auto& v : a) out << v.toString();
         return out;
     }
     QStringList logLines() const {

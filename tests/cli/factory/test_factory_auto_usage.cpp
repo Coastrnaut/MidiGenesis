@@ -242,7 +242,7 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
         check(o.code == 4 && o.out.contains("factory.usage_unknown") && o.out.contains("may have been sent to the model as a prompt") &&
                   o.out.contains("not tried again") && !QDir(r + "/cells/001/attempt-1").exists(),
               "MG-3908: a model-like reply pauses with the plain note, nothing sent");
-        check(starts.size() == 1 && starts[0].endsWith(" -p /usage") && lines.size() == 1 &&
+        check(starts.size() == 1 && starts[0] == "-p /usage" && lines.size() == 1 &&
                   lines[0].value("code").toString() == "cli.usage.reader_model_reply_suspected" &&
                   lines[0].value("possible_send").toBool(false) && lines[0].value("auth_mode").toString() == "subscription" &&
                   !read(r + "/usage-log.jsonl").contains("I can help"),
@@ -255,7 +255,7 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
         Out og = run(ws, prepared(g, d + "/pool1.json"), {ok, "FAKE_CLAUDE_COUNT=" + gc});
         const QStringList gs = startLines(gc);
         int usageStarts = 0;
-        for (const QString& st : gs) usageStarts += st.endsWith(" -p /usage") ? 1 : 0;
+        for (const QString& st : gs) usageStarts += st == "-p /usage" ? 1 : 0;
         const auto gl = logLines(g);
         bool linesOk = gl.size() == 2;
         for (const auto& l : gl) linesOk = linesOk && l.value("ok").toBool(false) && l.value("exit_code").toInt(-1) == 0 &&
