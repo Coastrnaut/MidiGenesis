@@ -23,7 +23,7 @@ std::string canonicalMode(std::string m) {
     return m;
 }
 
-bool pitched(const Track& t) {
+bool pitched(const mg::Track& t) {
     return t.role != TrackRole::Drums && t.role != TrackRole::Percussion && t.channel != kPercussionChannel;
 }
 
