@@ -11,6 +11,14 @@ Source R8-422 (RR11-0036 "KEY D_NOSUCHMODE yields a message containing NOSUCHMOD
 offending text where census Q3 is 0 or low"; IDEA-3885 "mgl.compile.no_effect registered but never emitted"). Ledger
 acceptance AC-1..AC-3 are built here; AC-4..AC-6 are covered notes of the full review and need no new behaviour.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: May the MG-735 census seed table (values or expected offending text) be changed to reach Q3 1.000? → A: No (recommended): only messages change; the seeds stay as MG-735 left them, so the measurement is not bent to the result.
+- Q: For a JSON plan, what does "as written" mean for an unknown scale? → A: The JSON string value exactly as given (JSON has no lowercasing); for the text form, the source token before lowercasing.
+- Q: Is the duplicate `mgl.arr.too_many_tracks` diagnostic (validate and compile both report it) removed here? → A: No: the count of diagnostics stays unchanged (FR-003); only the message text changes, so every copy carries the new text.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An unknown key mode is named as written (Priority: P1)
