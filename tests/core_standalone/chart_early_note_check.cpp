@@ -147,7 +147,7 @@ void first() {
     for (const auto& p : early.value().doc.problems)
         if (p.code == "chart.note.early_start")
             check(p.message.find("\"Open\"") != std::string::npos && p.message.find("lane BASS") != std::string::npos &&
-                      p.message.find("late=-30") != std::string::npos && p.severity == Severity::Info,
+                      p.message.find("late=-30") != std::string::npos && p.severity == Severity::Note,
                   "first: the remark names section, lane and late: " + p.message);
     check(twin.value().song.table.size() == 1 && early.value().song.table.size() == 1 &&
               twin.value().song.table[0].events == early.value().song.table[0].events,
