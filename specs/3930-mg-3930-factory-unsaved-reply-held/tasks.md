@@ -57,3 +57,8 @@ T011 beside any other task. The rest shares two source files and goes in order.
 ## Implementation strategy
 
 Stories 1 and 2 first (no lost money), then the live file.
+
+## Phase 8: Convergence
+
+- [ ] T013 Stop with `factory.reply_unsaved` also when the cell met a model limit, so that no other arm of an interleave sends, in src/ai/factory/factory_run.cpp, with a test in tests/core_standalone/factory_interleave_check.cpp per FR-003 (contradicts)
+- [ ] T014 Say in contracts/unsaved-reply.md and docs/cli/README.md which limits keep their code and which a failed save replaces per FR-003 (partial)
