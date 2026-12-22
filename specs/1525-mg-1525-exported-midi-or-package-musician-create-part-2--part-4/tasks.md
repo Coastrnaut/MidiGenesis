@@ -36,3 +36,7 @@ One story, one test file; product code is touched only if T003-T005 find a mispl
   change was needed. The planted relabel is caught as `score-only kind under a MIDI file: full_composition.mid controllers`.
 - `^backlog\.cap_0173\.` 4/4, export.smf_contract, governance.gate_core_step_dropped_list and governance.r6_test_honesty
   pass (test honesty OK, 2510 tests); one core-step row added.
+
+## Phase 4: Convergence
+
+- [X] T008 Resolve the plan's honesty-reasons.json entry: `mg_repo_check test-honesty` reports OK for the new test without an entry (its driver is a mg_core_tests program, like the other backlog core tests), so no entry is added per plan: project structure (partial)
