@@ -81,8 +81,8 @@ scale degree 1, 3 or 5) from the candidate's pitches alone, and the stored parts
 ### Edge Cases
 
 - A candidate without pitches keeps score 0 and still carries the label.
-- In MGL JSON, `theme_transforms` without `theme` in the same override is refused with the existing override validation
-  code family `mgl.sem.override` ("transforms need a THEME"); MGL text cannot express it.
+- In MGL JSON, `theme_transforms` without `theme` in the same override is refused with `mgl.schema.type`
+  ("theme_transforms needs a theme"), as the other MGL JSON shape errors; MGL text cannot express it.
 - A transform that fails on the theme raises the same diagnostic code a failing phrase-item transform raises today,
   with the path `/tracks/<i>/overrides/<k>/theme_transforms/<j>`.
 - Override transforms on a phrase reference apply to the whole phrase, as a phrase item's transforms do.
