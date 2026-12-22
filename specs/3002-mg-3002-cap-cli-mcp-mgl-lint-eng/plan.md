@@ -33,6 +33,10 @@ checks planted plans and rejects two planted lines.
 - src/mgl/diagnostic.cpp:34-73 texts are sanitized to 1,024 bytes; the instrument list fits.
 - tests/unit/test_mgl_arrangement.cpp:325 compares `hint` exactly for cases with a `hint` field;
   tests/fixtures/mgl/arrangement/cases.json:2 expects `did you mean electric_bass?` (stays true).
+- resources/mgl/diagnostics.json holds one message template per code from the census seeds (src/mgl/diagnostic_census.cpp:79
+  seeds `VOICING WIDE`, so the bad_enum template is `unknown voicing 'wide'` today and becomes `'WIDE'`);
+  `governance.r6_mgl_diag_registry_fresh` compares it with the source and is regenerated with
+  `mg_core_tests r6_mgl_diag_registry_fresh ROOT --write`.
 - Pinned elsewhere: tests/r6/mgl/fixits/results.json and tests/r6/mgl/diagnostics/locator-baseline.json name the codes
   (rerun `core.r6_mgl_fixits*`, `core.r6_mgl_diag_locators`).
 
@@ -66,6 +70,7 @@ checks planted plans and rejects two planted lines.
 ```text
 src/mgl/parser.cpp                       # enumOf + development message quote the token text
 src/mgl/arrangement.cpp                  # instrument hint list
+resources/mgl/diagnostics.json           # regenerated (bad_enum template)
 tests/mgl/refused_word_values_check.cpp  # new
 tests/mgl/CMakeLists.txt                 # registration
 ```

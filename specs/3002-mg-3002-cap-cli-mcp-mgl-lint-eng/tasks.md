@@ -3,7 +3,7 @@
 **Input**: spec.md, plan.md, research.md, data-model.md, contracts/refused-word-lines.md, quickstart.md
 
 **Feature CTest regex**:
-`^(mgl\.refused_word_shows_values|test_mgl_arrangement|core\.r6_mgl_fixits(_no_new_errors)?|core\.r6_mgl_diag_(quality|locators)|unit\.r6_mcp_validate_matches_cli)$`
+`^(mgl\.refused_word_shows_values|test_mgl_arrangement|core\.r6_mgl_fixits(_no_new_errors)?|core\.r6_mgl_diag_(registry|quality|locators)|governance\.r6_mgl_diag_registry_fresh|unit\.r6_mcp_validate_matches_cli)$`
 
 **Touched areas (cycle-time rule 2b)**: `mgl\..*`, `core\.r6_mgl_.*`, `test_mgl_.*` (src/mgl changed), plus
 `ctest --preset agent-ninja-product` because tests/mgl/CMakeLists.txt changes.
@@ -53,19 +53,24 @@ and `attachFixes` offers the replacement.
 
 ## Phase 5: User Story 3 - Planted lines caught (P1)
 
-- [ ] T006 [US3] Confirm F1 and F2 are rejected by T002's checker on the unmodified tree, then apply F3, F4, F5 by hand,
+- [ ] T006 [US2] Regenerate resources/mgl/diagnostics.json: the `mgl.parse.bad_enum` template comes from the census
+  seed `VOICING WIDE` (src/mgl/diagnostic_census.cpp:79) and changes from `unknown voicing 'wide'` to
+  `unknown voicing 'WIDE'`. Run `mg_core_tests r6_mgl_diag_registry_fresh <root> --write` (the one regeneration command,
+  tests/r6/mgl/diagnostics/fresh_check.cpp), record the printed manifest digest where that check reads it, and commit
+  both with the parser change. The `mgl.arr.unknown_instrument` template (`unknown instrument '{x}'`) is unchanged.
+- [ ] T007 [US3] Confirm F1 and F2 are rejected by T002's checker on the unmodified tree, then apply F3, F4, F5 by hand,
   confirm each fails, revert.
 
 ## Phase 6: Polish
 
-- [ ] T007 Run the feature regex and touched areas through the test token; confirm `test_mgl_arrangement` still matches
+- [ ] T008 Run the feature regex and touched areas through the test token; confirm `test_mgl_arrangement` still matches
   `did you mean electric_bass?` (tests/fixtures/mgl/arrangement/cases.json:2) and the fixit tests are unchanged.
 
 ## Dependencies
 
-T001 → T002 → T003 → T004 → T005 → T006 → T007. T004 and T005 touch different files and could run in parallel after
+T001 → T002 → T003 → T004 → T005 → T006 → T007 → T008. T004 and T005 touch different files and could run in parallel after
 T003; kept in order for one build.
 
 ## Implementation strategy
 
-MVP is US1 + US3 (T001-T004, T006); US2 is a one-line change in the parser.
+MVP is US1 + US3 (T001-T004, T007); US2 is a one-line change in the parser.
