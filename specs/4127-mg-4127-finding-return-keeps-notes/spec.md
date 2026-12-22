@@ -18,7 +18,7 @@ still names notes that the roll shows as unselected.
 Autonomous spec-ahead run: documented reversible defaults under the owner's standing authorization (decisions 311 and 323), not owner approvals.
 
 - Q: Which views remember notes? → A: Only the view recorded when a finding is opened. Views recorded while resting keep no notes, so ordinary Alt+Left after scrolling never changes a selection. Other track switches in focus mode still drop notes as today (outside this fault; FR-004 makes the drop visible).
-- Q: How is "the person changed the selection" told apart? → A: When going back, the notes the roll holds are compared with what the opening left (the remembered notes the finding's track could still edit, usually none). Equal: the remembered notes come back. Different: the person chose something new; it stays.
+- Q: How is "the person changed the selection" told apart? → A: When going back, if every note the roll holds is among the remembered ones (in focus mode the opening usually leaves none), the remembered notes come back. If the roll holds any other note, the person chose something new, and it stays. Only deselecting some of the remembered notes is therefore undone by the return; that is accepted as the simple rule.
 - Q: Does the restored selection reach the shared selection? → A: Yes; it is announced like any selection the person makes, so the inspector names it too.
 
 ## User Scenarios & Testing *(mandatory)*
