@@ -1,0 +1,33 @@
+id	result	evidence	next_step	outcome
+RP-756/i31412	covered by an open MG id	ai-composer.md:467 still says undo is not covered and dates the page 2026-12-01; page last changed 2026-12-21 (575f99692c); behaviour at src/gui/document.h:279-281	engineering: MG-1869 AC-5 (pending); replace the whole sentence, the date is in no open id	open
+RP-756/i31438	covered by an open MG id	threat-register.json T01 and T20 say planned; MG-150, MG-159, MG-166 are pass	engineering: MG-2338 (pending); cite tests, then regenerate threat-model.md	open
+RP-756/i31461	needs an edit (engineering file)	troubleshooting.md:125-126 and 260-261; Python condition at tests/governance/CMakeLists.txt:8 covers part of governance.*, oracle.* is outside it	engineering: text 1 in the page; MG-3530 is pass, so a small docs fix	open
+RP-756/i31434	needs an edit (engineering file)	professional.md:598 is out of date since MG-1429 (pass), src/qt/fluidsynth_loader.cpp:369-420; 'CLI uses the oscillator' (:599) holds for midigenesis; midigenesis_ws studio listen packet can use FluidSynth (src/cli/studio/studio_core.h:96-104)	engineering: text 2 in the page	open
+RP-766/w27:3	met	round6/inventory.md:3-7 states pin f008bc68 and 'not a commitment'; paper-code-mismatches.md:3 repeats the pin; engineering/autocreator.md:24 cites it with its size but no pin	engineering (optional): add 'pinned f008bc68' at autocreator.md:24	done
+RP-766/w27:9	met	manuscript.md:956-960 and 1594-1595, technical-report.md:1442, 1977, 2787: '2 of 4 songs', exploratory, one session; the build features are pass, the runs MG-802, 803, 804 are pending; experiments-r6.md:872 omits 'exploratory' but is frozen	none	done
+RP-766/w27:14	met	round6/power-recheck.md:3-9 names the script, its seeds and 'proposes changes only'	none	done
+RP-766/w27:17|w27:18	met	ledger-proposal.json 'warning' says research proposal, not a ledger record; round6-plan.md says research proposal for the owner's decision; opportunities*.md use it only to find duplicates	none	done
+RP-774/i31444	met	professional.md:9-10	none	done
+RP-774/i31507	met	professional.md:192	none	done
+RP-774/i31528	met	README.md:48-49; docs/README.md:128-131; DAW table professional.md:247-254 (REAPER observed, Ableton pending); MG-135 blocked	none	done
+RP-774/i6209	met	privacy-security.md:25-26 and 248-249; tools/repo_check/checks/offline_probe.cpp:16	none	done
+RP-774/i6234	met	professional.md:9-10 and 768	none	done
+RP-774/i6243	met	privacy-security.md:202; still patterns: src/ai/consent/privacy.cpp:118 calls redactPatterns	none	done
+RP-774/R-IDEA-6213:copy2	met	tests/gui/test_transcript_controls.cpp:286 deletedTextIsInNoWorkspaceFile; MG-3533 is pass; test read, not run	none; the warning before a delete is MG-2537 (pending)	done
+RP-693/CX007-0004	met: implemented	core.r6_energy_response checks 0.1 against 0.4; cli.r6_param_integrity checks fractions; MG-653 pass; tests not run here	none	done
+RP-693/CX007-0005	met	README.md:28 gives 299 strategies and 59 profiles; tests/resources/generated/reference/catalog/strategies.md:647 gives 299	engineering: docs/README.md:78 still says 292	open
+RP-693/CX007-0006	met: implemented	MG-745 and MG-740 pass; core.r6_semantic_merge, core.r6_studio_locks	none	done
+RP-693/CX007-0037	needs an edit (engineering file)	autocreator.md:5 says active; 294 of 350 states differ from the ledger (293 are pass, 1 is blocked)	engineering: text 9 in the page; research index docs/lab/README.md corrected	open
+RP-693/CX007-0048	met: intent only	windows-ci.yml:7, 454, 510 build Debug on every push; the proposal page is not on main	none	done
+RP-693/CX011-0061	met: historical	page has a header dated 2026-12-07 and is not on main	none	done
+RP-693/CX011-0065	needs an edit (engineering file)	quality-gate.md:33, 36 say blocked; MG-104, 181, 295, 298, 375, 496 are pass; dropped controls: MG-2118 and MG-3916 pending	engineering: text 10 in the page, through its generator	open
+RP-693/CX011-0071	met: superseded	native-inference.md is not on main; its table labels the worker figure 'mock worker, IPC overhead only'	none	done
+RP-693/CX012-0099	met	o-order.txt is only an order file; paper/deviations.md item 48 calls the lane exploratory, not evidence and not pooled	none	done
+RP-658/i20306	covered by an open MG id	engines.md:1117 and preset_alias.cpp:180, 225 state scope and announce the fallback; no guide states twelve-tone scales	engineering: MG-1869 AC-3 (pending); change '12-tet and 52 western profiles' to twelve-tone keys, 59 profiles mostly Western, TUNING for export	open
+RP-658/i20307	met; the finding is out of date	MG-1424 pass; docs/mgl/README.md:294-309; mgl.tuning_table.realised is registered	paper lead: add to Table T2: | (manuscript limitation 9) tuning | No tuning table; only hand-drawn pitch bend left twelve-tone equal temperament | MG-1424: a plan may name a tuning (TUNING); the exported MIDI bends each note to it; score and engines keep the usual keys | None |	open
+RP-658/i20310	needs engineering	MG-2239 pass names the clashing limits in melody.constrained without anchors (melody_tools.cpp:290-302); not what to relax, not in other engines	engineering: extend to the anchored route and say which limit to loosen; no open id found	open
+RP-658/i20311	needs engineering	engine_rules.h (MG-2128 pass) has no caller in src/ outside its own file; show_rules only in the counterpoint tool	engineering: show the report in midigenesis catalog ID and in the MCP generator result; no open id found	open
+RP-658/paper	needs an edit (paper lead)	manuscript limitation 3 and technical-report.md:364 describe the pinned fallback without notice; Table T2 does not list the change	add to Table T2: | (manuscript limitation 3) unknown genre name | Fell back to the default preset without notice | MG-634 and MG-3743: the fallback is announced and a listed unmatched genre word is named | None: X2 and X8 describe the pinned parser |	open
+extra/README.md:45-46	needs an edit (engineering file)	ledger holds 3,922 records, backlog count 2,642; page says 3597 and 2317	engineering: text 5; register claims-docs readme-status as a test	open
+extra/docs/README.md	needs an edit (engineering file)	lines 78, 106-116, 126, 209-210, 229-230	engineering: texts 6, 7 and 8	open
+extra/CONTRIBUTING.md:8-9,30	needs an edit (engineering file)	CMakeLists.txt:18-39 and docs/guides/build.md:4-5 allow Linux and macOS for development	engineering: text 7	open
