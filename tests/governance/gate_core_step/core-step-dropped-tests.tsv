@@ -257,6 +257,14 @@ backlog.cap_0258.ac01_tool_error_message_once	same test, same sources, runs in t
 backlog.cap_0258.ac04_refusal_names_grant_propose	same test, same sources, runs in test-release	yes
 backlog.cap_0258.ac04_refusal_names_grant_propose_planted	same test, same sources, runs in test-release	yes
 backlog.cap_0259.ac03_offline_lane_song	same test, same sources, runs in test-release	yes
+backlog.cap_0260.ac01_refuse_mgl_format_overwriting_source	same test, same sources, runs in test-release	yes
+backlog.cap_0260.ac02_refuse_patch_beyond_last_section	same test, same sources, runs in test-release	yes
+backlog.cap_0260.ac03_refuse_patch_unknown_track_validate	same test, same sources, runs in test-release	yes
+backlog.cap_0261.ac01_lex_failure_exits_4	same test, same sources, runs in test-release	yes
+backlog.cap_0261.ac02_genre_used_or_named_fallback	same test, same sources, runs in test-release	yes
+backlog.cap_0261.ac03_section_parameter_local	same test, same sources, runs in test-release	yes
+backlog.cap_0262.ac02_mgl_usage_equals_readme	same test, same sources, runs in test-release	yes
+backlog.cap_0263.ac01_doc_links_exist	same test, same sources, runs in test-release	yes
 backlog.cap_0264.ac01_lint_summary_counts_match	same test, same sources, runs in test-release	yes
 backlog.cap_0264.ac02_decompile_whole_tempo	same test, same sources, runs in test-release	yes
 backlog.cap_0266.ac01_render_revision_audio_headless	same test, same sources, runs in test-release	yes
@@ -477,6 +485,8 @@ backlog.r8_047.ac04	same test, same sources, runs in test-release	yes
 backlog.r8_054.ac04_documented_exit_examples	same test, same sources, runs in test-release	yes
 backlog.r8_080.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_082.ac01	same test, same sources, runs in test-release	yes
+backlog.r8_090.ac01	same test, same sources, runs in test-release	yes
+backlog.r8_090.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_093.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_094.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_096.ac01	same test, same sources, runs in test-release	yes
@@ -493,6 +503,7 @@ backlog.r8_106.ac03	same test, same sources, runs in test-release	yes
 backlog.r8_106.ac05	same test, same sources, runs in test-release	yes
 backlog.r8_107.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_107.ac02	same test, same sources, runs in test-release	yes
+backlog.r8_110.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_121.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_148.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_157.wording	same test, same sources, runs in test-release	yes
@@ -563,6 +574,7 @@ backlog.r8_326.ac04	same test, same sources, runs in test-release	yes
 backlog.r8_332.ac01_validation_and_compiler_codes_separate	same test, same sources, runs in test-release	yes
 backlog.r8_332.ac04_register_refused_before_compile	same test, same sources, runs in test-release	yes
 backlog.r8_332.ac05	same test, same sources, runs in test-release	yes
+backlog.r8_335.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_341.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_341.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_341.ac03	same test, same sources, runs in test-release	yes
@@ -610,10 +622,14 @@ backlog.r8_378.ac05	same test, same sources, runs in test-release	yes
 backlog.r8_420.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_420.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_420.ac03	same test, same sources, runs in test-release	yes
+backlog.r8_422.ac01	same test, same sources, runs in test-release	yes
+backlog.r8_422.ac02	same test, same sources, runs in test-release	yes
+backlog.r8_422.ac03	same test, same sources, runs in test-release	yes
 backlog.r8_433.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_433.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_433.ac03	same test, same sources, runs in test-release	yes
 backlog.r8_433.ac04	same test, same sources, runs in test-release	yes
+backlog.r8_434.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_441.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_441.ac03	same test, same sources, runs in test-release	yes
 backlog.r8_446.ac01	same test, same sources, runs in test-release	yes
@@ -1128,6 +1144,7 @@ engines.drum_feel	same test, same sources, runs in test-release	yes
 evaluation.calibration_degenerate_bands	same test, same sources, runs in test-release	yes
 evaluation.chord_fit_span	same test, same sources, runs in test-release	yes
 evaluation.form_inference	same test, same sources, runs in test-release	yes
+evidence.brief_grammar	same test, same sources, runs in test-release	yes
 evidence.cli_backend_check	same test, same sources, runs in test-release	yes
 evidence.cli_backend_fields	same test, same sources, runs in test-release	yes
 evidence.composite_resists_hack	same test, same sources, runs in test-release	yes
@@ -1146,6 +1163,7 @@ evidence.groove_reference	same test, same sources, runs in test-release	yes
 evidence.harmonise_families	same test, same sources, runs in test-release	yes
 evidence.harmonise_one_family_refused	same test, same sources, runs in test-release	yes
 evidence.history_prov	same test, same sources, runs in test-release	yes
+evidence.kit_base_check	same test, same sources, runs in test-release	yes
 evidence.kit_records_bundle_parts	same test, same sources, runs in test-release	yes
 evidence.kit_records_sealed_names	same test, same sources, runs in test-release	yes
 evidence.kit_records_sha256sums	same test, same sources, runs in test-release	yes
@@ -1412,6 +1430,7 @@ mgl.genre.kept_and_checked	same test, same sources, runs in test-release	yes
 mgl.genre_style_field	same test, same sources, runs in test-release	yes
 mgl.identical_output_ranges	same test, same sources, runs in test-release	yes
 mgl.instrument_name_follows_program	same test, same sources, runs in test-release	yes
+mgl.load.version_migration	same test, same sources, runs in test-release	yes
 mgl.motif.diatonic_transpose	same test, same sources, runs in test-release	yes
 mgl.motif.out_of_key_named	same test, same sources, runs in test-release	yes
 mgl.pitched_drum_bass_clash	same test, same sources, runs in test-release	yes
