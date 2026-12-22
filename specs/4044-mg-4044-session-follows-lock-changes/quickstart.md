@@ -14,5 +14,7 @@ Planted faults, taken back afterwards:
    in the studio, `locksDuringTheRunReachTheNextRole` fail.
 2. Locks are taken over before a role but not before the review: `lockDuringTheWorkRefusesItsChange` fails for the last role.
 3. `withLocksOf` only adds locks: `takesOverLocks` and `lockSetDuringTheSession` fail.
+4. Another song does not end the following: `anotherSongIsNotFollowed` fails.
+5. Proposals from before a lock are not moved to the new version: `lockDuringTheWorkRefusesItsChange` fails, because the other change is lost.
 
 The results go to `evidence/results.md`.
