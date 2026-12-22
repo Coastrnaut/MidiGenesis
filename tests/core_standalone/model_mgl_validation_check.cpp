@@ -247,7 +247,7 @@ void autonomousLoop() {
         Json script = Json::parse(R"J({"schema":"mg.auto.mock_script/1","id":"threat","description":"one planned reply","seed":1,"max_iterations":1,
             "limits":{"requests":10,"seconds":3600,"cost_micros":0},"provider_repairs":false,"located":[],"recurrence_ceiling":null,
             "responses":[{"kind":"plan","mgl":""}],"expect":{"outcome":"satisfied","steps":["plan"]}})J").value();
-        script["responses"].asArray()[0]["mgl"] = Json(reply);
+        script["responses"].mutArray()[0]["mgl"] = Json(reply);
         auto parsed = orch::mockScriptFromJson(script);
         EXPECT(parsed.ok(), parsed.ok() ? std::string() : parsed.error().message);
         if (!parsed.ok()) return;

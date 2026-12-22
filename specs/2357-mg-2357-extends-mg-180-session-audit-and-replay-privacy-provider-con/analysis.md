@@ -11,3 +11,11 @@ T007/T011; FR-008 T009/T010; FR-009 T009; FR-010 T003/T006; FR-011 T006/T007. SC
 
 Constitution: no conflicts (hashes only, mocks only, old audits unchanged, interface index regenerated). Metrics: 11 FR,
 3 SC, 12 tasks, 100% coverage, 0 critical, 1 high, 1 medium, 1 low; all fixed.
+
+## Second run, before the build (2026-12-22)
+
+| ID | Category | Severity | Location(s) | Summary | Resolution |
+|----|----------|----------|-------------|---------|------------|
+| F1 | Inconsistency | LOW | tasks regex | FR-012's proof (`test_provider_factory`) was not in the regex | Added |
+
+13 FR, 3 SC, 13 tasks, 0 critical, 0 unmapped tasks.

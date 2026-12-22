@@ -2,7 +2,7 @@
 
 **Input**: spec.md, plan.md, research.md, data-model.md, contracts/audit-compare.md
 
-**Feature test regex**: `^(backlog\.r8_084\.ac01|backlog\.r8_084\.ac01_host|core\.provider_ops|docs\.audit_fields|cli\.r6_audit_export|governance\.interface_index)$`
+**Feature test regex**: `^(backlog\.r8_084\.ac01|backlog\.r8_084\.ac01_host|core\.provider_ops|docs\.audit_fields|cli\.r6_audit_export|test_provider_factory|governance\.interface_index)$`
 
 **Planted faults** (research.md R6), each a case inside the check program:
 - S1 the setup is not written (MG-180 reverted) -> ac01 fails "setup missing".
