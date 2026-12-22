@@ -890,16 +890,21 @@ MG_TEST_MAIN(factory_run_check) {
         Runner r;
         r.run = root / "unsaved-two";
         r.planted.gather = 2;
-        r.planted.answer = [](int) { return ok("SONG \"x\"\nEND OF SONG\n"); };
+        r.planted.answer = [&r](int n) {  // cell 2 answers only after cell 1 could not be stored
+            const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(60);
+            while (n == 2 && readFile(r.run / "events.log").find("factory.reply_unsaved") == std::string::npos && std::chrono::steady_clock::now() < until)
+                std::this_thread::sleep_for(std::chrono::milliseconds(5));
+            return ok("SONG \"x\"\nEND OF SONG\n");
+        };
         r.planted.onFolder = [](const fs::path& dir) {
             if (dir.parent_path().filename() == "001") fs::create_directories(dir / "reply.txt" / "in-the-way");
         };
         RunOptions two;
         two.jobs = 2;
         const auto res = r.go(mockArm(root), pool(4), two);
-        check(res.ok() && res.value().code == "factory.reply_unsaved" && r.planted.sends <= 3 &&
+        check(res.ok() && res.value().code == "factory.reply_unsaved" && r.planted.sends == 2 &&
                   readJson(r.run / "cells" / "002" / "attempt-1" / "record.json")["state"].asString() == "replied" &&
-                  !fs::exists(r.run / "cells" / "004"),
+                  !fs::exists(r.run / "cells" / "003" / "attempt-1"),
               "two jobs: the other send is stored and the run stops");
     }
     {  // a failed call keeps its own state and code, and the run stops all the same
@@ -1002,7 +1007,9 @@ MG_TEST_MAIN(factory_run_check) {
         check(bars.resolved && bars.joined && bars.barRule && bars.text == head + "BAR 3\nkick X...\nBAR 4\nkick X...\n" + end && bars.seams.size() == 1 && bars.seams[0].line == 8,
               "a clean split between bars is joined exactly, with the seam's line");
         check(joined(head, "snare X...\nBAR 3\nkick X...\nBAR 4\n" + end).resolved, "a split inside a bar, at a line end, is joined");
-        check(!joined(head, "BAR 2\nkick X...\nBAR 3\nBAR 4\n" + end).resolved, "a bar repeated at the seam is held");
+        check(!joined(head, "BAR 2\nsnare X...\nBAR 3\nBAR 4\n" + end).resolved, "a bar repeated at the seam with other lines is held");
+        const Join again2 = joined(head, "BAR 2\nkick X...\nBAR 3\nBAR 4\n" + end);
+        check(again2.resolved && again2.text == head + "BAR 3\nBAR 4\n" + end && again2.seams[0].kind == "repeat", "a bar repeated line for line is there once");
         check(!joined(head, "BAR 1\nkick X...\nBAR 3\nBAR 4\n" + end).resolved, "a bar that goes back is held");
         const Join lost = joined(head, "kick X...\nBAR 4\nkick X...\n" + end);
         check(!lost.resolved && lost.unresolvedNote.find("BAR 4 of PAT p") != std::string::npos, "a lost BAR line at the seam is held and named");
