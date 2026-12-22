@@ -344,6 +344,17 @@ int cmdValidate(const Args& a) {
                 check.diagnostics.push_back(std::move(d));
             }
         }
+        // MG-1978: and the plan's length with the brief's duration_seconds (a warning; the exit code is unchanged).
+        auto seconds = mg::cli::briefDurationSeconds(a.get("brief"));
+        if (!seconds) {
+            std::cerr << a.positional[0] << ": cannot read brief " << a.get("brief") << ": " << seconds.error().message << "\n";
+            return code(CliExit::Io);
+        }
+        if (check.document && check.preview)
+            for (auto& d : mgl::checkPlanDurationAgainstBrief(*check.document, seconds.value())) {
+                check.preview->diagnostics.push_back(d);
+                check.diagnostics.push_back(std::move(d));
+            }
     }
     // MG-1723: `--lint` in text mode prints each problem once and one summary line (printed below, after the lint ran).
     const bool lintText = a.has("lint") && !a.has("json") && check.document.has_value();

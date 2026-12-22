@@ -169,4 +169,17 @@ Result<mgl::BriefValues> briefValues(const std::string& path) {
     return out;
 }
 
+Result<std::optional<double>> briefDurationSeconds(const std::string& path) {
+    using R = Result<std::optional<double>>;
+    auto bytes = midi::readFileBytes(path);
+    if (!bytes) return bytes.error();
+    const std::string text(bytes.value().begin(), bytes.value().end());
+    auto json = Json::parse(text);
+    if (!json || !json.value().isObject()) return R::fail("cli.brief", "the brief file is not a JSON object");
+    if (json.value()["hints"].isObject()) return std::optional<double>{};
+    auto brief = composer::parseBrief(text);
+    if (!brief) return brief.error();
+    return brief.value().durationSeconds;
+}
+
 }  // namespace mg::cli

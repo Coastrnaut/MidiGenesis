@@ -709,6 +709,112 @@ std::optional<std::string> nearestName(std::string_view word, const std::vector<
     return best;
 }
 
+std::optional<double> planLengthSeconds(const Document& doc) {
+    if (doc.sections.empty()) return std::nullopt;
+    int totalBars = 0;
+    for (const auto& s : doc.sections) totalBars += std::max(0, s.bars);
+    const auto meterAt = [&](int bar) {
+        std::pair<int, int> m{4, 4};
+        for (const auto& x : doc.meters)
+            if (!x.bar || *x.bar <= bar) m = {x.numerator, x.denominator};
+        return m;
+    };
+    // Tempo events as (bar, offset in whole notes from the bar start, bpm), in written order.
+    struct Ev { int bar; double off; double bpm; };
+    std::vector<Ev> evs;
+    for (const auto& t : doc.tempos) {
+        if (!t.at) evs.push_back({0, 0.0, t.bpm});
+        else {
+            const auto m = meterAt(t.at->bar);
+            const double beat = double(t.at->beat.num) / double(t.at->beat.den);
+            evs.push_back({t.at->bar, (beat - 1.0) / m.second, t.bpm});
+        }
+    }
+    std::stable_sort(evs.begin(), evs.end(), [](const Ev& a, const Ev& b) { return a.bar != b.bar ? a.bar < b.bar : a.off < b.off; });
+    const auto bpmAt = [&](int bar, double off) {
+        double bpm = 120.0;
+        for (const auto& e : evs)
+            if (e.bar < bar || (e.bar == bar && e.off <= off)) bpm = e.bpm;
+        return bpm;
+    };
+    // Seconds of one bar of `whole` whole notes, split at the tempo changes written inside it.
+    const auto barSeconds = [&](int bar, double whole) {
+        std::vector<double> cuts{0.0};
+        for (const auto& e : evs)
+            if (e.bar == bar && e.off > 0.0 && e.off < whole) cuts.push_back(e.off);
+        cuts.push_back(whole);
+        double s = 0;
+        for (std::size_t i = 0; i + 1 < cuts.size(); ++i) {
+            const double bpm = bpmAt(bar, cuts[i]);
+            if (bpm > 0) s += (cuts[i + 1] - cuts[i]) * 4.0 * 60.0 / bpm;
+        }
+        return s;
+    };
+    double seconds = 0;
+    if (doc.pickup) {
+        const Rational v = doc.pickup->value();
+        seconds += barSeconds(0, double(v.num) / double(v.den));
+    }
+    for (int b = 1; b <= totalBars; ++b) {
+        const auto m = meterAt(b);
+        seconds += barSeconds(b, double(m.first) / double(m.second));
+    }
+    return seconds;
+}
+
+std::optional<PlanLengthFit> planLengthFit(const Document& doc, double briefSeconds) {
+    if (!(briefSeconds > 0)) return std::nullopt;
+    const auto plan = planLengthSeconds(doc);
+    if (!plan) return std::nullopt;
+    int totalBars = 0;
+    for (const auto& s : doc.sections) totalBars += std::max(0, s.bars);
+    // One bar of the plan's last bar: the length of the whole plan with that bar removed, subtracted.
+    Document shorter = doc;
+    double lastBar = 0;
+    if (totalBars > 0) {
+        for (auto it = shorter.sections.rbegin(); it != shorter.sections.rend(); ++it)
+            if (it->bars > 0) {
+                --it->bars;
+                break;
+            }
+        lastBar = *plan - planLengthSeconds(shorter).value_or(*plan);
+    }
+    PlanLengthFit f;
+    f.planSeconds = *plan;
+    f.briefSeconds = briefSeconds;
+    f.toleranceSeconds = std::max(0.1 * briefSeconds, lastBar);
+    f.fits = std::abs(f.planSeconds - f.briefSeconds) <= f.toleranceSeconds;
+    return f;
+}
+
+std::string formatMinSec(double seconds) {
+    const long long s = std::llround(std::max(0.0, seconds));
+    const long long r = s % 60;
+    return std::to_string(s / 60) + ":" + (r < 10 ? "0" : "") + std::to_string(r);
+}
+
+std::string lengthFitText(const PlanLengthFit& f) {
+    return "The plan lasts " + formatMinSec(f.planSeconds) + "; your brief asked for " + formatMinSec(f.briefSeconds) + " (allowed " +
+           formatMinSec(f.briefSeconds - f.toleranceSeconds) + " to " + formatMinSec(f.briefSeconds + f.toleranceSeconds) + ").";
+}
+
+std::vector<Diagnostic> checkPlanDurationAgainstBrief(const Document& doc, std::optional<double> briefSeconds) {
+    std::vector<Diagnostic> out;
+    if (!briefSeconds) return out;
+    const auto f = planLengthFit(doc, *briefSeconds);
+    if (!f || f->fits) return out;
+    Diagnostic d;
+    d.severity = Severity::Warning;
+    d.code = kBriefDurationMismatchCode;
+    d.message = "plan lasts " + formatMinSec(f->planSeconds) + "; the brief asks for " + formatMinSec(f->briefSeconds) + " (allowed " +
+                formatMinSec(f->briefSeconds - f->toleranceSeconds) + " to " + formatMinSec(f->briefSeconds + f->toleranceSeconds) + ")";
+    d.path = "/sections/0";
+    d.location = doc.sections.front().loc;
+    d.hint = "change the section lengths or the tempo, or the brief's length";
+    out.push_back(std::move(d));
+    return out;
+}
+
 SemanticResult validateSemantics(const Document& doc, const SemanticOptions& options) {
     const gen::GeneratorRegistry& reg = options.registry ? *options.registry : gen::GeneratorRegistry::builtin();
     return Validator(doc, reg).run();

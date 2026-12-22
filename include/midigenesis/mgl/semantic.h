@@ -71,6 +71,26 @@ bool sameKey(const KeySpec& a, const KeySpec& b);
 // "D minor", "F# dorian", "d_minor" -> {tonic, mode}; a bare tonic is major. nullopt when it is not a key.
 std::optional<KeySpec> keySpecFromText(std::string_view text);
 
+// MG-1978 (contract specs/1978-mg-1978-mgl-plan-and-diagnostics-system-persist/contracts/length-fit.md): the plan's
+// length against a brief's. Plan seconds: the pickup (when declared), then every bar of the sections in plan order,
+// each as its METER's quarters x 60 / the TEMPO in force (a TEMPO change inside a bar starts where it is written;
+// quarter-note BPM, 120 when the plan has no TEMPO). Tolerance: the larger of 10% of the brief's length and one bar of
+// the plan's last bar. nullopt when briefSeconds <= 0 or the plan has no sections.
+struct PlanLengthFit {
+    double planSeconds = 0, briefSeconds = 0, toleranceSeconds = 0;
+    bool fits = true;
+};
+std::optional<double> planLengthSeconds(const Document& doc);
+std::optional<PlanLengthFit> planLengthFit(const Document& doc, double briefSeconds);
+// m:ss, rounded to the nearest second ("1:00", "2:55", "0:07").
+std::string formatMinSec(double seconds);
+// "The plan lasts m:ss; your brief asked for m:ss (allowed m:ss to m:ss)."
+std::string lengthFitText(const PlanLengthFit& fit);
+// `mgl validate --brief`: the warning mgl.sem.brief_duration_mismatch at the first SECTION when the brief states a
+// length and the plan is outside the tolerance; nothing otherwise.
+inline constexpr const char* kBriefDurationMismatchCode = "mgl.sem.brief_duration_mismatch";
+std::vector<Diagnostic> checkPlanDurationAgainstBrief(const Document& doc, std::optional<double> briefSeconds);
+
 // Scientific pitch notation to MIDI number (C4 = 60); fails for invalid names or results outside 0..127.
 Result<int> pitchToMidi(std::string_view name);
 // Closest candidate by case-insensitive edit distance when within max(2, len/3); ties: lexicographically first.
