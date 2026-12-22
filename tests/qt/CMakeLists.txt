@@ -298,6 +298,12 @@ if(MIDIGENESIS_BUILD_QT)
     # their own temporary folders (QTemporaryDir), so they run beside other tests unless a comment names another reason.
     target_link_libraries(test_real_song_production PRIVATE mg_real_validation)
     set_tests_properties(test_real_song_production PROPERTIES TIMEOUT 300)
+    # MG-2519: a stopped production run finished offline only by --finish-offline yes, mock adapters only.
+    target_link_libraries(test_mg2519_finish_offline PRIVATE mg_real_validation)
+    set_tests_properties(test_mg2519_finish_offline PROPERTIES TIMEOUT 300)
+    add_test(NAME backlog.r8_246.ac02_run COMMAND mg_qt_tests test_mg2519_finish_offline)
+    set_tests_properties(backlog.r8_246.ac02_run PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1078: authorization record, dry runs and option refusal of the same tool, mocks and dry runs only.
     target_link_libraries(test_real_validation_authz PRIVATE mg_real_validation)
     set_tests_properties(test_real_validation_authz PROPERTIES TIMEOUT 300)

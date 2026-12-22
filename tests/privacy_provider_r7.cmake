@@ -108,3 +108,16 @@ add_test(NAME backlog.mg2983.ac01 COMMAND mg_core_tests mg2983_provider_run_reco
 set_tests_properties(backlog.mg2983.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2983_provider_run_record_check route: OK" TIMEOUT 300)
 add_test(NAME backlog.mg2983.ac02 COMMAND mg_core_tests mg2983_provider_run_record_check repair)
 set_tests_properties(backlog.mg2983.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "mg2983_provider_run_record_check repair: OK" TIMEOUT 300)
+
+# MG-2519 (R8-246, extends MG-462) backlog.r8_246.ac01..ac03: a budget stop finishes the song offline (announced); a stopped
+# run is offered an offline finish and only the explicit choice makes one; remote and offline songs are compared with no
+# equivalence claim. Synthetic inputs, no provider. The mock production run is backlog.r8_246.ac02_run (tests/qt).
+mg_test_program(mg_core_tests mg2519_stop_finish_check core_standalone/mg2519_stop_finish_check.cpp)
+target_link_libraries(mg2519_stop_finish_check PRIVATE mg_core)
+mg_apply_flags(mg2519_stop_finish_check)
+add_test(NAME backlog.r8_246.ac01 COMMAND mg_core_tests mg2519_stop_finish_check budget)
+set_tests_properties(backlog.r8_246.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2519_stop_finish_check budget: OK" TIMEOUT 300)
+add_test(NAME backlog.r8_246.ac02 COMMAND mg_core_tests mg2519_stop_finish_check stopped)
+set_tests_properties(backlog.r8_246.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "mg2519_stop_finish_check stopped: OK" TIMEOUT 300)
+add_test(NAME backlog.r8_246.ac03 COMMAND mg_core_tests mg2519_stop_finish_check compare)
+set_tests_properties(backlog.r8_246.ac03 PROPERTIES PASS_REGULAR_EXPRESSION "mg2519_stop_finish_check compare: OK" TIMEOUT 300)
