@@ -62,3 +62,7 @@ Stories 1 and 2 first (no lost money), then the live file.
 
 - [ ] T013 Stop with `factory.reply_unsaved` also when the cell met a model limit, so that no other arm of an interleave sends, in src/ai/factory/factory_run.cpp, with a test in tests/core_standalone/factory_interleave_check.cpp per FR-003 (contradicts)
 - [ ] T014 Say in contracts/unsaved-reply.md and docs/cli/README.md which limits keep their code and which a failed save replaces per FR-003 (partial)
+
+## Phase 9: Convergence
+
+- [ ] T015 Correct the edge case on `reply-1.txt` and `reply-2.txt` in spec.md and the two checklist notes that rest on older wording (CHK001, CHK006): a failed save of one of them holds the cell per FR-001 (contradicts)

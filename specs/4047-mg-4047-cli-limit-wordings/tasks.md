@@ -85,3 +85,7 @@ Story 1 alone already ends the damage. It goes into a drop first when time is sh
 
 - [ ] T024 Test first: an invented stream of the weekly-limit shape (text, continuation, rejected seven_day event, `<synthetic>` 429 message, error result) gives cli.weekly_limit with resets_at from the event, never cli.model_swap; a 429 without a rejected window and with the throttle words gives cli.rate_limited, in tests/qt/test_claude_cli_stream.cpp per FR-018
 - [ ] T025 Keep the text before a usage limit as reply-N.txt, name it incomplete in the record and the next step, and name the reset time from resets_at in the halt message, in src/ai/factory/factory_run.cpp, with a check in tests/core_standalone/factory_run_check.cpp per FR-018
+
+## Phase 12: Convergence
+
+- [ ] T026 Name the exception of MG-3911 in spec.md: a session limit does not hold a run that was approved again for another login per FR-007 (partial)
