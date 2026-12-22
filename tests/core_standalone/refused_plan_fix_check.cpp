@@ -147,6 +147,21 @@ MG_TEST_MAIN(refused_plan_fix_check) {
         store.setReadOnly(false);
         FX_CHECK(eventsOf(store, "").size() == mid && mid > before);
     }
+    // T011: a bare refused reply of exactly 64 KiB (padded with a comment) whose 1-byte engine fix would exceed it.
+    {
+        std::string big = misspelled;
+        const std::string pad = "// pad\n";
+        while (big.size() + pad.size() <= kMaxLlmPlanReplyBytes) big += pad;
+        big += std::string(kMaxLlmPlanReplyBytes - big.size() - 1, '/') + "\n";
+        FX_CHECK(big.size() == kMaxLlmPlanReplyBytes);
+        auto p3 = mock({reply(big), reply(big)});
+        auto large = planner.run(*p3, base, "brief-hash");
+        FX_CHECK(large.ok() && large.value().status == LlmPlanStatus::Refused && large.value().refusedMgl == big);
+        const std::size_t mid = eventsOf(store, "").size();
+        auto tooBig = planner.stageRefusedFix(large.value().attempt, base);
+        FX_CHECK(!tooBig.ok() && tooBig.error().code == "orch.llmplan.repair_text");
+        FX_CHECK(eventsOf(store, "").size() == mid);
+    }
 
     // ---- the person adopts the staged text (person-only repair) ----
     auto agent = planner.repairRefused(refused, s.text, base, TaskActor::systemActor());

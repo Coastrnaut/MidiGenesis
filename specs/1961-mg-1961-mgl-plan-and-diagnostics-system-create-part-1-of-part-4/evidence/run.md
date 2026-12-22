@@ -7,3 +7,4 @@
 - Refusals stored 0 events: unknown attempt, proposed attempt, no offered fix (orch.llmplan.no_fix), read-only workspace.
 - Governance: interface index 0 defects; test honesty OK (2517 tests).
 - No provider call (scripted mock), no spend, no golden change.
+- Convergence T011: the orch.llmplan.repair_text refusal is now tested (a bare 65536-byte refused reply; its 1-byte fix exceeds 64 KiB; 0 events stored). refused_plan_fix_check: OK.
