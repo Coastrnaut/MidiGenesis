@@ -1,0 +1,58 @@
+# Tasks: MG-4146 An AI edit applied in the studio is recorded as the model's work
+
+**Input**: spec.md, plan.md, data-model.md, contracts/authorship.md · **Tests**: requested (each AC on the person's way,
+with a planted fault). One test file: `tests/gui/test_mg4146_ai_authorship.cpp` (runner `mg_studio_tests`, offscreen,
+mock backends only). Run folder for planted-fault logs: `C:/GIT/MidiGenesis-tmp/slot-4/mg4146/`.
+
+## Phase 1: Setup
+
+- [ ] T001 Register the test in tests/qt/CMakeLists.txt: link `test_mg4146_ai_authorship` with `mg_mcp` and `mg_studio_cli`, timeout 300, and add the backlog names `backlog.mg_4146.ac01..ac05` (one per AC, slots named below) with the offscreen environment and RESOURCE_LOCK qt-offscreen
+
+## Phase 2: Foundational (workspace and orchestration seams)
+
+- [ ] T002 Add `kUnknownModel` ("unknown-model"), `modelLabel(raw)` ("printable ASCII without space, `@` or backslash (others become `-`), at most 128 bytes; a key-like or empty label becomes `unknown-model`"), `ApprovalAuthor` and `ApprovalAuthorLookup` to include/midigenesis/workspace/ai_provenance.h and src/workspace/ai_provenance.cpp; `aiProvenanceMark(service, snap, lookup = {})` counts a Model answer and lists `unknown-model` as "unknown model"
+- [ ] T003 Add `candidateModel(const FlowCandidate&)` and `approvalAuthorLookup(ws::WorkspaceService&)` to include/midigenesis/orchestration/candidate_flow.h and src/orchestration/candidates/candidate_flow.cpp (lazy, one flow per branch; reason parsed for `[candidate <id>]`; unreadable → Unknown)
+
+## Phase 3: User Story 1 - An applied AI edit says the model wrote it (P1)
+
+**Independent test**: slots `panelApplyNamesModel`, `listApplyNamesModel` (AC-1).
+
+- [ ] T004 [US1] Write slots `panelApplyNamesModel` (AI panel section edit with the scripted mock "Mock Claude Code" on an attached StudioDocument: approval by the person with provider `candidate.ai_verb` / `Mock-Claude-Code`; the roll view marks the added notes Model and keeps the others' author) and `listApplyNamesModel` (candidate list Apply of a kept ai_verb candidate naming a provider) in tests/gui/test_mg4146_ai_authorship.cpp
+- [ ] T005 [US1] Set `req.provider` for AI work in `CandidateFlow::apply`, src/orchestration/candidates/candidate_flow.cpp (profile `candidate.<source>`, model `candidateModel`)
+- [ ] T006 [US1] Pass `orch::approvalAuthorLookup` to the roll: `AuthorshipTracker::update(..., lookup)` in include/midigenesis/pianoroll/authorship.h, src/pianoroll/authorship.cpp, caller src/gui/pianoroll_edit.cpp
+
+## Phase 4: User Story 2 - Create, chart repair and chart patch (P1)
+
+**Independent test**: slots `createNamesModel`, `chartRepairAndMcpPatchNameUnknownModel` (AC-2).
+
+- [ ] T007 [US2] Write slot `createNamesModel` (AI panel Create with the mock: approval, provider `ai_verb.create` / `Mock-Claude-Code`, roll marks every note Model; song notes, sections and chart source as the import would give) in tests/gui/test_mg4146_ai_authorship.cpp
+- [ ] T008 [US2] Write slot `chartRepairAndMcpPatchNameUnknownModel` (MCP `chart.patch` through the MCP server and `studio chart repair` with captured replies, each applied in the candidate list; `studio revision show` prints provider model `unknown-model`) in tests/gui/test_mg4146_ai_authorship.cpp
+- [ ] T009 [US2] Add the optional provider to `importChart` (include/midigenesis/workspace/chart_project.h, src/workspace/chart_project.cpp: with one, kind approval with an approve decision) and pass `{"ai_verb.create", modelLabel(transport label)}` from src/gui/ai_verb_panel.cpp Create
+
+## Phase 5: User Story 3 - The export mark and offline work (P1)
+
+**Independent test**: slots `exportCarriesMark` (AC-3), `variantStaysUnmarked` (AC-4).
+
+- [ ] T010 [US3] Write slots `exportCarriesMark` (`studio export --format mid --ai-provenance` in process: marked true, models has `Mock-Claude-Code`) and `variantStaysUnmarked` (an applied variant candidate: no provider, no roll Model mark, export marked false, reason `no_model_written_version`) in tests/gui/test_mg4146_ai_authorship.cpp
+- [ ] T011 [US3] Pass `orch::approvalAuthorLookup(inv.service)` to `aiProvenanceMark` in src/cli/studio/studio_album_export.cpp
+
+## Phase 6: User Story 4 - Older versions are not shown as the person's (P2)
+
+**Independent test**: slot `oldApprovalsRead` (AC-5).
+
+- [ ] T012 [US4] Write slot `oldApprovalsRead` in tests/gui/test_mg4146_ai_authorship.cpp: three approvals stored the old way (no provider; reasons naming an AI candidate, a variant candidate, a missing candidate); roll marks Model, Person, Unknown; export with only the AI one marks, with only the missing one does not; the stored revision records (metadata JSON of `studio revision show` and the record bytes) identical before and after the readers ran
+
+## Phase 7: Polish
+
+- [ ] T013 Build `mg_studio_tests` and `midigenesis_studio_core` (and their libraries) only; run the new slots and the targeted areas (`test_ai_verbs_gui`, `test_candidate_flow_gui`, `pianoroll_authorship`, `chart_patch`, `studio_export_ai_provenance`, candidate and authorship tests)
+- [ ] T014 Planted faults, one build each set, logs in the run folder: (a) provider dropped in `CandidateFlow::apply` → ac01/ac02 (patch, repair) fail; (b) Create without provider, variants given a provider, the lookup reading AI work as the person's → ac02 (create), ac04, ac05 fail; restore, rebuild, all pass
+- [ ] T015 Record the FR/SC/AC table with file:line and test names in specs/4146-mg-4146-ai-edit-recorded-as-ai/tasks.md (converge)
+
+## Dependencies
+
+T001-T003 before every story; US1 (T004-T006) before US3 and US4 (they reuse its fixture); US2 independent of US1 after T003.
+Parallel: T004, T007, T008, T010, T012 are the same file (sequential); T002 and T003 touch different files ([P] possible).
+
+## Strategy
+
+MVP is US1 (apply names the model). Tests first, then code, one build, then the planted-fault builds.
