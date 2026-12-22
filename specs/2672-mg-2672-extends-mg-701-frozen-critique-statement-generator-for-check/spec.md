@@ -11,6 +11,25 @@ started under owner decisions 311 and 323 (scheduling group R7-G061, evaluation)
 without a bar highlight in the critique round record (test addition). AC-2: byte identity and manifest checks exist; the
 historical pre-run order is independently unverified (recorded as covered by eng-e1-remainder-receipts:184).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: What decides that a round is "not located": only a missing target finding, or also song-level findings? → A: A
+  missing target finding, or a finding whose first bar or bar count is below 1. MG-216 findings are always bar, track
+  or phrase slices, so there is no song-level kind to add.
+- Q: Should an unlocated round still be kept or rolled back as before? → A: Yes; the keep/rollback decision, its reason
+  and every other record field are unchanged. Only the citation's place changes.
+- Q: What text does the agent finding show? → A: The existing explanation followed by " (not located in the song)";
+  the bar column of the workspace CLI prints "-".
+- Q: Does the MCP finding output change? → A: Only for unlocated rounds: `bar` and `bars` are omitted and
+  `located: false` is added, matching the stored record. Located output is byte-identical.
+- Q: Is AC-2 a task? → A: No build work: the ledger marks it covered; the spec records the unverifiable historical
+  pre-run order as a limitation, and the analysis reports it.
+
 ## Background
 
 MG-701 froze a statement set whose "wrong bar" class only works if a critique's place in the song is either real or
@@ -38,7 +57,7 @@ target; a located round in the same loop keeps its bar and target.
 1. **Given** a round whose target finding is not in the measured critique, **When** the round is stored, **Then** its
    record has `located: false` and no `bar` or `bars`.
 2. **Given** that record, **When** agent findings are built, **Then** the critique-round finding has no bar and no
-   navigation target, and its text says "not located in the song".
+   navigation target, and its explanation ends with "(not located in the song)".
 3. **Given** a round whose target finding has a bar, **Then** the record and its finding are byte-identical to the
    behaviour before this feature.
 4. **Given** a stored round record written before this feature (no `located` field), **When** it is read, **Then** it is
@@ -49,7 +68,8 @@ target; a located round in the same loop keeps its bar and target.
 - A finding with a bar count below 1 or a first bar below 1 is treated as not located (it cannot be highlighted).
 - The citation check (`orch.critique.citation`) refuses to verify an unlocated citation against a slice: it reports
   "not located" instead of matching bar 1.
-- Workspace CLI listings print "not located" in the bar column for such rounds.
+- Workspace CLI listings print "-" in the bar column for such rounds; MCP finding output omits bar and bars and adds
+  `located: false` for them only.
 - The studio's highlight reads the agent finding's navigation target; with none, nothing is highlighted (GUI
   confirmation is a split for the studio window slot).
 - Records and replays of stored loops are unchanged; a resumed loop writes the same bytes as an uninterrupted one.
