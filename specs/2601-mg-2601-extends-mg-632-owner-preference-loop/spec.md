@@ -104,6 +104,8 @@ window is a separate split for the studio window slot.
 
 ### Edge Cases
 
+- A perfect fit (residual spread 0): the interval uses the mean MG-632 standard error of the compared takes as the
+  residual spread, so no interval has zero width.
 - One feature only: allowed; the model is a single weight.
 - A feature with zero spread across the takes: refused (`pref.taste.features`, naming it), since it cannot be learned.
 - A candidate equal to a rated take: it is predicted like any other candidate; its listening rank is not changed.
