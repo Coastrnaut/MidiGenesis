@@ -146,3 +146,12 @@ target_link_libraries(mg2353_max_tokens_cap_check PRIVATE mg_core)
 mg_apply_flags(mg2353_max_tokens_cap_check)
 add_test(NAME backlog.r8_080.ac01 COMMAND mg_core_tests mg2353_max_tokens_cap_check)
 set_tests_properties(backlog.r8_080.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2353_max_tokens_cap_check: OK" TIMEOUT 300)
+
+# MG-2380 (R8-107, extends MG-220): output headroom for the request preview; the context summary's schema and version.
+mg_test_program(mg_core_tests mg2380_output_headroom_check core_standalone/mg2380_output_headroom_check.cpp)
+target_link_libraries(mg2380_output_headroom_check PRIVATE mg_core)
+mg_apply_flags(mg2380_output_headroom_check)
+add_test(NAME backlog.r8_107.ac01 COMMAND mg_core_tests mg2380_output_headroom_check headroom)
+set_tests_properties(backlog.r8_107.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2380_output_headroom_check: OK \\(headroom" TIMEOUT 300)
+add_test(NAME backlog.r8_107.ac02 COMMAND mg_core_tests mg2380_output_headroom_check schema)
+set_tests_properties(backlog.r8_107.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "mg2380_output_headroom_check: OK \\(schema" TIMEOUT 300)
