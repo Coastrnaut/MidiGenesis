@@ -31,4 +31,4 @@
 
 ## Notes
 
-- Product-facing names (test names, keys such as Ctrl+Tab) are not implementation details.
+- Product-facing names (test names, keys such as the Right arrow) are not implementation details.

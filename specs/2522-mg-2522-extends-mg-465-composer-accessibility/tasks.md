@@ -24,7 +24,7 @@
 
 - [ ] T009 [US3] Add signal `refused(const QString&)` to src/gui/approval_inbox_panel.h; emit it in decide() on failure with "Not approved: <reason>. Choose Refresh to read the inbox again, then decide the items that still wait." ("Not rejected" for Reject)
 - [ ] T010 [US3] Connect it in src/gui/studio_shell.cpp's approvals host to the alert center (Approval, assertive)
-- [ ] T011 [US3] Slots approvalAndNarrowTabs and approvalAndNarrowTabsPlanted (composer pane 320 px; Ctrl+Tab over every tab, current tab visible; decided-elsewhere item approved again)
+- [ ] T011 [US3] Slots approvalAndNarrowTabs and approvalAndNarrowTabsPlanted (composer pane 320 px; the Right arrow on the focused tab bar over every tab, current tab visible; decided-elsewhere item approved again)
 
 ## Phase 5: Polish
 

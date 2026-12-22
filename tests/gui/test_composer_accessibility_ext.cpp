@@ -3,7 +3,7 @@
 //   fully locked note is read-only; note and track locks keep MG-465's wording.
 // - refusalAnnounced (AC-2): a refused roll edit is announced with the selected note and a next step, and keyboard
 //   focus, the selection and the note cursor stay as they were.
-// - approvalAndNarrowTabs (AC-3): every composer tab is reached with Ctrl+Tab on a 320 px pane and is in view when
+// - approvalAndNarrowTabs (AC-3): every composer tab is reached with the Right arrow on the focused tab bar of a 320 px pane and is in view when
 //   current; a refused approval decision is announced with a next step while focus stays in the inbox.
 // Each planted variant applies the same oracle to a reproduction of MG-465's passed behaviour. Real screen-reader output
 // is out of scope (MG-540 owner-pending). Offscreen only.
@@ -24,6 +24,7 @@
 #include "../core_standalone/session_mode_fixture.h"
 #include "accessible_alerts.h"
 #include "approval_inbox_panel.h"
+#include "composer_tabs.h"
 #include "document.h"
 #include "mainwindow.h"
 #include "midigenesis/core/region_locks.h"
@@ -32,6 +33,7 @@
 #include "pianoroll_accessible.h"
 #include "pianoroll_edit.h"
 #include "pianoroll_raster.h"
+#include "review_hub.h"
 #include "studio_shell.h"
 
 using namespace mg;
@@ -190,7 +192,7 @@ QStringList refusalFindings(const RefusalRun& r, int presses) {
     QStringList f;
     if (r.alerts.size() != presses) f << QStringLiteral("%1 announcement(s) for %2 refused edit(s)").arg(r.alerts.size()).arg(presses);
     for (const QString& a : r.alerts) {
-        if (!a.contains(QStringLiteral("Selected: G4 (67)"))) f << "selected note not named: " + a;
+        if (!a.contains(QStringLiteral("Selected: C4 (60)"))) f << "selected note not named: " + a;
         if (!a.contains(QStringLiteral("Unlock it first, or choose another note with Ctrl+Right.")))
             f << "no next step for code " + r.code + ": " + a;
     }
@@ -263,7 +265,7 @@ void TestComposerAccessibilityExt::lockStateNamesPlanted() {
 }
 
 namespace {
-// Selects the note-locked G4 on the studio's roll with focus on the roll, presses Up `presses` times.
+// Selects C4 under the full region lock "Chorus is final" on the studio's roll with focus on the roll, presses Up `presses` times.
 RefusalRun runRefusal(MainWindow& w, LayeredRollWidget* roll, StableId target, int presses) {
     RefusalRun out;
     roll->adoptSelection({target});
@@ -302,12 +304,12 @@ void TestComposerAccessibilityExt::refusalAnnounced() {
     settle();
     LayeredRollWidget* roll = w.studioShell()->layeredRoll();
     QVERIFY(roll && roll->isVisible() && w.alertCenter());
-    const RefusalRun run = runRefusal(w, roll, s.g4, 2);
+    const RefusalRun run = runRefusal(w, roll, s.c4, 2);
     const QStringList f = refusalFindings(run, 2);
     for (const auto& x : f) qWarning().noquote() << x;
     QVERIFY2(f.isEmpty(), qPrintable(f.join('\n')));
     bool kept = false;  // nothing changed
-    for (const auto& n : w.document()->comp().tracks[0].notes) kept = kept || (n.id == s.g4 && n.pitch == 67);
+    for (const auto& n : w.document()->comp().tracks[0].notes) kept = kept || (n.id == s.c4 && n.pitch == 60);
     QVERIFY(kept);
 }
 
@@ -325,7 +327,7 @@ void TestComposerAccessibilityExt::refusalAnnouncedPlanted() {
     host.resize(900, 500);
     host.show();
     QVERIFY(QTest::qWaitForWindowExposed(&host, 5000));
-    roll->adoptSelection({s.g4});
+    roll->adoptSelection({s.c4});
     roll->setFocus(Qt::ShortcutFocusReason);
     settle();
     QSignalSpy refused(roll, &LayeredRollWidget::editRefused);
@@ -368,7 +370,8 @@ bool refuseStaleApproval(ApprovalInboxPanel& panel, ApprovalInboxPanel& elsewher
 }  // namespace
 
 void TestComposerAccessibilityExt::approvalAndNarrowTabs() {
-    // Part 1: the composer tab strip on a 320 px pane, Ctrl+Tab over every tab.
+    // Part 1: the composer tab strip on a 320 px pane, Right arrow over every tab (Ctrl+Tab is the window's
+    // Studio | Panels switch, keyboard.md).
     {
         QTemporaryDir d;
         MainWindow w(opts(d, true));
@@ -399,17 +402,20 @@ void TestComposerAccessibilityExt::approvalAndNarrowTabs() {
         settle();
         QStringList reached{tabs->tabText(tabs->currentIndex()).remove('&')}, hidden;
         for (int step = 1; step < shown.size(); ++step) {
-            QTest::keyClick(QApplication::focusWidget(), Qt::Key_Tab, Qt::ControlModifier);
+            QTest::keyClick(QApplication::focusWidget(), Qt::Key_Right);
             settle();
             const int i = tabs->currentIndex();
             reached << tabs->tabText(i).remove('&');
             if (!visiblePart(bar).contains(bar->tabRect(i))) hidden << tabs->tabText(i).remove('&');
         }
-        qInfo().noquote() << "reached by Ctrl+Tab:" << reached.join(", ");
+        qInfo().noquote() << "reached by Right arrow:" << reached.join(", ");
         QCOMPARE(reached, shown);
-        QVERIFY(reached.contains(QStringLiteral("Approvals")));
         QVERIFY2(hidden.isEmpty(), qPrintable("current tab out of view: " + hidden.join(", ")));
         // The studio's inbox announces a refused decision (its host connects it to the alert center).
+        // In the studio2 shell the Approvals view lives in the Review hub (MG-600), created when first shown.
+        auto* hub = w.findChild<ReviewHub*>();
+        QVERIFY(hub && hub->view(QStringLiteral("approvals")));
+        if (auto* host = qobject_cast<WorkspacePanelHost*>(hub->view(QStringLiteral("approvals")))) (void)host->ensurePanel();
         auto* inbox = w.findChild<ApprovalInboxPanel*>();
         QVERIFY2(inbox, "the approval inbox was not created with a workspace open");
         const std::size_t from = w.alertCenter()->history().size();

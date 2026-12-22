@@ -27,5 +27,5 @@
   that still wait." ("Not rejected" for Reject.)
 
 ## R5 Narrow tab strip
-- Decision: the check resizes the composer dock to 320 px, focuses the tab bar and sends Ctrl+Tab; QTabWidget moves to
+- Decision: the check resizes the composer dock to 320 px, focuses the tab bar and sends the Right arrow (Ctrl+Tab is the window's Studio | Panels switch in keyboard.md); QTabBar moves to
   the next tab and QTabBar scrolls it into view. Visible part = the bar rectangle minus its scroll buttons.

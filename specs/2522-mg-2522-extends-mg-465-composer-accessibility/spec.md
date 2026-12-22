@@ -94,16 +94,16 @@ the focus widget, the roll's selection and its cursor note.
 
 ### User Story 3 - A refused approval is announced; a narrow tab strip is reachable by keyboard (Priority: P2)
 
-On a narrow composer pane the person reaches the Approvals tab by keyboard, selects a stale proposal and approves it. The
+On a narrow composer pane the person reaches every composer tab by keyboard, selects a stale proposal and approves it. The
 decision is refused; the refusal is announced with a next step, and focus stays on the inbox.
 
-**Independent Test**: Composer pane 320 px wide with a song workspace open; Ctrl+Tab through the composer tab bar from the
-first tab until Approvals is current; then approve a waiting item that the workspace refuses.
+**Independent Test**: Composer pane 320 px wide with a song workspace open; the Right arrow on the focused tab bar through the composer tab bar from the
+first tab to the last; then approve a waiting item that the workspace refuses.
 
 **Acceptance Scenarios**:
 
-1. **Given** the composer tab bar at 320 px with tabs scrolled out of view, **When** Ctrl+Tab is pressed repeatedly,
-   **Then** every tab becomes current in order, including Approvals, and the current tab's rectangle lies inside the
+1. **Given** the composer tab bar at 320 px with tabs scrolled out of view, **When** the Right arrow on the focused tab bar is pressed repeatedly,
+   **Then** every tab becomes current in order (the Approvals view lives in the Review hub in the studio2 shell, MG-600), and the current tab's rectangle lies inside the
    visible part of the bar each time.
 2. **Given** a waiting item whose decision the workspace refuses, **When** Approve is pressed, **Then** one assertive
    announcement is posted with "Not approved", the reason and a next step, and focus stays in the inbox.
@@ -136,7 +136,7 @@ first tab until Approvals is current; then approve a waiting item that the works
 - **FR-005**: The announcement MUST NOT move keyboard focus, change the selection or move the note cursor.
 - **FR-006**: A refused approval decision MUST be announced (assertive) with "Not approved" or "Not rejected", the reason
   and a next step; focus stays where it was.
-- **FR-007**: Every composer tab MUST be reachable with Ctrl+Tab on a 320 px composer pane, and the current tab MUST be in
+- **FR-007**: Every composer tab MUST be reachable with the Right arrow on the focused tab bar on a 320 px composer pane, and the current tab MUST be in
   the visible part of the tab bar.
 - **FR-008**: Each acceptance criterion MUST have a planted variant that MG-465's passed behaviour fails.
 - **FR-009**: No menu item, keyboard shortcut, stored song or project format changes; tests run offscreen with a timeout.
@@ -150,7 +150,7 @@ first tab until Approvals is current; then approve a waiting item that the works
 
 - **SC-001**: 4 of 4 lock cases read as specified (full region, time region, note/track unchanged, unlocked).
 - **SC-002**: 1 announcement per refused roll edit, with focus, selection and cursor unchanged in 100 % of the checks.
-- **SC-003**: Every composer tab (100 %) is reached by Ctrl+Tab at 320 px and is visible when current.
+- **SC-003**: Every composer tab (100 %) is reached by the Right arrow on the focused tab bar at 320 px and is visible when current.
 - **SC-004**: A refused approval produces exactly 1 assertive announcement containing a next step.
 - **SC-005**: 3 of 3 planted variants fail as expected.
 
