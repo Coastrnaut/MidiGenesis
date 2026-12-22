@@ -21,9 +21,8 @@ The fix works on one place, the incoming side, before any decision is made.
    (tracks and notes by number, chords by start tick, sections by start bar).
    - When the lock flag differs, it puts back the common version's flag.
    - A new item takes `false`.
-2. It names the item in `out.leftOut` as `lock:<kind>:<identity>`. The reason is `lock_not_merged`, or `both_changed`
-   when the current version also changed the same flag to another value. Nothing is named when the current version
-   already has the draft's flag.
+2. It names the item in `out.leftOut` as `lock:<kind>:<identity>`. The reason is `lock_not_merged`. Nothing is named when the
+   current version already has the draft's flag (a lock is yes/no, so there is no both-changed case).
 3. Every later decision then sees no lock difference, so:
    - the other changes of the item merge as before;
    - an answer that takes the incoming value (merge_conflicts.cpp resolution) takes it with the common lock flag;
