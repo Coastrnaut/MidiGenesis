@@ -38,7 +38,7 @@ A songwriter moves the chorus earlier, or duplicates it at the end, in the Secti
 2. **Given** a pickup into the section that followed the moved one, **Then** it stays in front of that section at its new position (the return point is kept).
 3. **Given** a locked track holding a pickup, **Then** the edit is refused as a locked change, exactly as other locked notes are.
 4. **Given** notes that stay in place, **Then** pickups stay in place too and nothing changes from today.
-5. **Given** a section edit stored in a project, journal or tool call before this feature (no pickup field), **When** it is replayed, **Then** the result is byte-identical to the result before this feature.
+5. **Given** a section edit from any caller that does not set the pickup choice (the shorten action, the command line, MCP tools, existing tests), **When** it runs, **Then** the result is byte-identical to the result before this feature. Section edits are not stored as requests; stored songs are untouched.
 
 ---
 
@@ -53,7 +53,7 @@ Before committing a structure edit, the person presses "Audition refrain" in the
 **Acceptance Scenarios**:
 
 1. **Given** a valid preview and a chorus in the result, **When** Audition refrain is pressed, **Then** the A/B audition is loaded with A = now and B = after the edit at the chorus, one bar of lead-in.
-2. **Given** the song changes after the preview, **Then** the preview and the loaded audition are marked out of date and Audition refrain is disabled until a new preview.
+2. **Given** the song changes after the preview, **Then** the preview is invalidated, the loaded audition is cancelled with the status "Audition out of date", and Audition refrain is disabled until a new preview.
 3. **Given** no section of type chorus (or labelled refrain), **Then** the button is disabled and its text and tooltip say "No refrain in this song".
 4. **Given** another A/B audition is loaded elsewhere, **Then** it is cancelled before this one loads (one pair on the transport).
 
@@ -77,8 +77,8 @@ Before committing a structure edit, the person presses "Audition refrain" in the
 - **FR-003**: The preview text MUST name each pickup handled and where it went, and the case where a pickup is dropped at bar 1.
 - **FR-004**: Locked tracks MUST refuse the edit when one of their pickups would move, with the existing locked-change message.
 - **FR-005**: A section edit request without the new pickup choice (stored before this feature, or sent by the command line or an MCP tool, which do not set it in this feature) MUST behave exactly as before; only the Section inspector sets the new choice, by default.
-- **FR-006**: The Section inspector MUST offer the button "Audition &refrain" (Alt+R in the panel, Tab reachable, spoken name "Audition refrain"; no menu item or global shortcut) that loads the A/B audition with A = the current song ("now") and B = the preview result ("after the edit") at the first chorus of the result, one bar of lead-in, looping the chorus bars.
-- **FR-007**: Auditioning MUST NOT change the song, its revision or the preview; a song change marks the loaded audition out of date.
+- **FR-006**: The Section inspector MUST offer the button "Audition &refrain" (Alt+R in the panel, Tab reachable, spoken name "Audition refrain"; no menu item or global shortcut) that loads the A/B audition with A = the current song ("now") and B = the preview result ("after the edit") at the first chorus of the result, one bar of lead-in, looping the lead-in bar and the chorus bars.
+- **FR-007**: Auditioning MUST NOT change the song, its revision or the preview; a song change cancels the loaded audition and says "Audition out of date".
 - **FR-008**: The button MUST be disabled with a stated reason when there is no valid preview or no refrain.
 - **FR-009**: Tests run offscreen with a fixture song and no audio device dependence beyond the existing transport stand-in; no provider calls.
 
