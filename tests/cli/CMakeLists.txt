@@ -313,6 +313,11 @@ add_test(NAME cli.exit_codes
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/exit_codes" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/exit_codes.cmake")
 set_tests_properties(cli.exit_codes PROPERTIES PASS_REGULAR_EXPRESSION "exit_codes: OK" TIMEOUT 300)
+# MG-2327 (AC-4): the troubleshooting table's exit 4 and exit 6 examples asserted as exit codes.
+add_test(NAME backlog.r8_054.ac04_documented_exit_examples
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DGUIDE=${PROJECT_SOURCE_DIR}/docs/guides/troubleshooting.md"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/documented_exit_examples" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/documented_exit_examples.cmake")
+set_tests_properties(backlog.r8_054.ac04_documented_exit_examples PROPERTIES PASS_REGULAR_EXPRESSION "documented_exit_examples: OK" TIMEOUT 300)
 # MG-3750: per-command --help, quiet stderr and stdout lines of at most 4096 bytes on the chart commands.
 add_test(NAME cli.help_output
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
@@ -1522,6 +1527,13 @@ if(TARGET midigenesis_ws)
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
 endif()
+# MG-3066 (additions to MG-722) backlog.mg3066.ac01_max_seconds_incomplete: `studio validity metamorphic --max-seconds`
+# skips pairs not started within the budget (reason time_budget, outcome incomplete). Qt-free, in process.
+mg_test_program(mg_core_tests validity_budget_check ${PROJECT_SOURCE_DIR}/tests/cli/studio/validity/validity_budget_check.cpp)
+target_link_libraries(validity_budget_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(validity_budget_check)
+add_test(NAME backlog.mg3066.ac01_max_seconds_incomplete COMMAND mg_core_tests validity_budget_check)
+set_tests_properties(backlog.mg3066.ac01_max_seconds_incomplete PROPERTIES PASS_REGULAR_EXPRESSION "validity_budget_check: OK" TIMEOUT 600)
 # MG-730 (R6-199) mcp.r6_metrics_catalog_validity: every metrics.catalog item carries the registry validity card
 # (Qt-free program over mg_mcp; runs in every preset).
 mg_test_program(mg_core_tests r6_metrics_catalog_validity_check ${PROJECT_SOURCE_DIR}/tests/r6/metric_cards/mcp_catalog_validity_check.cpp)
@@ -1753,6 +1765,18 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
     mg_apply_flags(mg2635_plan_saved_by)
     add_test(NAME backlog.r8_362.ac01 COMMAND mg_qt_tests mg2635_plan_saved_by)
     set_tests_properties(backlog.r8_362.ac01 PROPERTIES TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+# MG-2215 (RS-014 residual) backlog.cap_0574.ac01_bound_stdin_request_read: `command --request -` and `studio --request -`
+# stop at the 1 MiB request limit on a stalled standard input (in process through mg_ws_cli).
+if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
+    mg_test_program(mg_qt_tests mg2215_bound_stdin cli/studio/core/test_mg2215_bound_stdin.cpp)
+    target_link_libraries(mg2215_bound_stdin PRIVATE mg_core mg_ws_cli Qt6::Test Qt6::Core)
+    target_compile_definitions(mg2215_bound_stdin PRIVATE MG_R6_SONGS_DIR="${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs")
+    set_target_properties(mg2215_bound_stdin PROPERTIES AUTOMOC ON)
+    mg_apply_flags(mg2215_bound_stdin)
+    add_test(NAME backlog.cap_0574.ac01_bound_stdin_request_read COMMAND mg_qt_tests mg2215_bound_stdin)
+    set_tests_properties(backlog.cap_0574.ac01_bound_stdin_request_read PROPERTIES TIMEOUT 120
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 # MG-3832 (extends MG-670) backlog.r8_362.ac02 to ac08: the separate answers, the trace, the labels, the seed scope, the

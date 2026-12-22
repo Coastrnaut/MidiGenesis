@@ -1079,6 +1079,9 @@ add_test(NAME core.r6_studio_core_host COMMAND mg_core_tests r6_studio_core_chec
 add_test(NAME core.r6_exit_table_unified COMMAND mg_core_tests r6_studio_core_check exit_table "${PROJECT_SOURCE_DIR}/docs/cli/README.md")
 set_tests_properties(core.r6_studio_envelope core.r6_studio_exit_codes core.r6_studio_dry_run core.r6_studio_core_host
                      core.r6_exit_table_unified PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_core_check: OK")
+# MG-2215: the standard-input request read stops at 1 MiB + 1 byte and at the 30-second limit (one case waits 30 s).
+add_test(NAME core.r6_studio_request_read COMMAND mg_core_tests r6_studio_core_check request_read "${_mg_r6_song}" "${_mg_r6_work}/request_read")
+set_tests_properties(core.r6_studio_request_read PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_core_check: OK request_read" TIMEOUT 300)
 # MG-2137: a renamed field in a lab output fails the contract of the analysis that reads it (in process, Qt-free).
 mg_test_program(mg_core_tests lab_output_contract_check ${PROJECT_SOURCE_DIR}/tests/cli/studio/lab/check/lab_output_contract_check.cpp)
 target_link_libraries(lab_output_contract_check PRIVATE mg_studio_cli mg_core)
@@ -1274,6 +1277,10 @@ foreach(_mg_script_mode atomic refs)
              "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs/main-01.mgl" "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_script_${_mg_script_mode}")
     set_tests_properties(core.r6_studio_script_${_mg_script_mode} PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_script_check: OK" TIMEOUT 300)
 endforeach()
+# MG-2669 backlog.mg2669.ac01_pinned_build_replay: the AC-1 transaction rule and studio replay --require-build.
+add_test(NAME backlog.mg2669.ac01_pinned_build_replay COMMAND mg_core_tests r6_studio_script_check pinned
+         "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs/main-01.mgl" "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_script_pinned")
+set_tests_properties(backlog.mg2669.ac01_pinned_build_replay PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_script_check: OK" TIMEOUT 300)
 # MG-2663 core.r6_studio_branch_stock_<mode>: the MG-690 branch verbs on the stock song examples/morning_canon.mgl
 # (semantic sentences, pinned head hashes with studio-path parity, stale refusals, a named run replayed line by line).
 mg_test_program(mg_core_tests r6_studio_branch_stock_check cli/studio/branch/studio_branch_stock_check.cpp)

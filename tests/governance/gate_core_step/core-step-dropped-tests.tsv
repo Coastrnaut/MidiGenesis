@@ -367,6 +367,8 @@ backlog.mg3466.semantic	same test, same sources, runs in test-release	yes
 backlog.mg3466.suite	same test, same sources, runs in test-release	yes
 backlog.mg3524.ac01	same test, same sources, runs in test-release	yes
 backlog.mg3524.ac02	same test, same sources, runs in test-release	yes
+backlog.mg2669.ac01_pinned_build_replay	same test, same sources, runs in test-release	yes
+backlog.mg3066.ac01_max_seconds_incomplete	same test, same sources, runs in test-release	yes
 backlog.mg_1604.release_velocity_is_named	same test, same sources, runs in test-release	yes
 backlog.mg_2526.ac01_planted	same test, same sources, runs in test-release	yes
 backlog.mg_2526.ac01_revision_link	same test, same sources, runs in test-release	yes
@@ -471,6 +473,7 @@ backlog.r8_332.ac05	same test, same sources, runs in test-release	yes
 backlog.r8_347.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_347.ac03_every_output_carries_both	same test, same sources, runs in test-release	yes
 backlog.r8_347.ac04_two_models_per_draft_provenance	same test, same sources, runs in test-release	yes
+backlog.r8_359.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_360.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_360.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_360.ac03_approved_reference_provenance	same test, same sources, runs in test-release	yes

@@ -85,11 +85,11 @@
     {
       "kind": "cli",
       "name": "batch",
-      "owner": "MG-126",
+      "owner": "MG-2327",
       "owner_source": "spec",
       "program": "midigenesis",
       "registry": "audit",
-      "spec_path": "specs/126-mg-126-user-documentation",
+      "spec_path": "specs/2327-mg-2327-extends-mg-121-command-line",
       "support": "supported"
     },
     {
@@ -1095,11 +1095,11 @@
     {
       "kind": "cli",
       "name": "command",
-      "owner": "MG-255",
+      "owner": "MG-2215",
       "owner_source": "spec",
       "program": "midigenesis_ws",
       "registry": "audit",
-      "spec_path": "specs/255-mg-255-generator-discovery-lab",
+      "spec_path": "specs/2215-mg-2215-rs-014-residual-cmdcommand-src-cli-ws-ws-cli-cpp-1603-1605-r",
       "support": "supported"
     },
     {

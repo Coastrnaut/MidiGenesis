@@ -60,6 +60,7 @@
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "option_table.h"
 #include "studio_host.h"
+#include "studio_request_read.h"
 #include "factory_detach.h"
 #include "factory_host.h"
 
@@ -2243,7 +2244,13 @@ int cmdCommand(Ctx& c, const Args& a, std::istream& in) {
     std::string text;
     const std::string src = a.get("request");
     if (src == "-") {
-        text.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+        // MG-2215: bounded in size and time; no store is opened before the request is read and checked.
+        auto got = studio::readBoundedRequest(in, kMaxRequestBytes);
+        if (got.outcome == studio::RequestReadOutcome::timeout)
+            return refuse(c, {studio::kRequestTimeoutCode, studio::kRequestTimeoutMessage}, kExitParse);
+        if (got.outcome == studio::RequestReadOutcome::oversize)
+            return refuse(c, {"ws.command.size", "the request is larger than 1 MiB; nothing was executed"}, kExitParse);
+        text = std::move(got.text);
     } else {
         auto t = readText(src, kMaxRequestBytes + 1);
         if (!t.ok()) return refuse(c, {"ws.cli.io", "cannot read the request file: " + t.error().message}, kExitIo);

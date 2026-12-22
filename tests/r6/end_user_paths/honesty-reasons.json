@@ -273,6 +273,7 @@
         "desktop_walkthrough.cmake",
         "engine_family_cli.cmake",
         "exit_codes.cmake",
+        "documented_exit_examples.cmake",
         "form_score_cli.cmake",
         "experiment_freeze.cmake",
         "experiment_lint.cmake",
