@@ -215,6 +215,13 @@ mg_apply_flags(workspace_receipt_core_check)
 add_test(NAME core.workspace_receipt_standalone COMMAND mg_core_tests workspace_receipt_core_check)
 set_tests_properties(core.workspace_receipt_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_receipt_check: OK")
 
+# MG-2986: the provider alternate kept beside a native fallback as a second candidate and proposal of the same attempt.
+mg_test_program(mg_core_tests mg2986_provider_alternate core_standalone/mg2986_provider_alternate.cpp)
+target_link_libraries(mg2986_provider_alternate PRIVATE mg_core)
+mg_apply_flags(mg2986_provider_alternate)
+add_test(NAME backlog.mg2986.ac01_provider_alternate_kept COMMAND mg_core_tests mg2986_provider_alternate)
+set_tests_properties(backlog.mg2986.ac01_provider_alternate_kept PROPERTIES PASS_REGULAR_EXPRESSION "mg2986_provider_alternate ac01: OK")
+
 # MG-340: Qt-free request intent journal check (intent before send, permit-only sender, refusals, budget), every preset.
 mg_test_program(mg_core_tests workspace_intent_core_check core_standalone/workspace_intent_check.cpp)
 target_link_libraries(workspace_intent_core_check PRIVATE mg_core)

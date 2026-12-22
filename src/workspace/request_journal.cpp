@@ -69,7 +69,7 @@ Status noLinkKeys(const std::string& provenance, const char* what) {
 
 Result<std::string> withLinks(const std::string& provenance, std::initializer_list<std::pair<const char*, std::string>> keys, const char* what) {
     Json j = Json::parse(provenance).value();
-    for (const auto& [k, v] : keys) j[k] = Json(v);
+    for (const auto& [k, v] : keys) j[std::string(k)] = Json(v);
     std::string out = j.dump();
     if (out.size() > kMaxProvenanceBytes)
         return Result<std::string>::fail("ws.journal.invalid", std::string(what) + " exceeds " + std::to_string(kMaxProvenanceBytes) + " bytes with the journal's link keys");
@@ -238,9 +238,9 @@ Result<Receipt> RequestJournal::recordReceipt(const ReceiptInput& in) {
         auto baseEnv = loadVersion(*rd.value(), *base.value());
         if (!baseEnv.ok()) return baseEnv.error();
         // A role never locks or unlocks, and never changes locked material of its base (MG-3561: heard as before).
-        if (auto st = checkAgainstBase(*baseEnv, *base.value(), *enc, in.proposed, "proposed version"); !st.ok()) return st.error();
+        if (auto st = checkAgainstBase(baseEnv.value(), *base.value(), enc.value(), in.proposed, "proposed version"); !st.ok()) return st.error();
         if (altEnc)
-            if (auto st = checkAgainstBase(*baseEnv, *base.value(), **altEnc, in.alternate->proposed, "alternate version"); !st.ok()) return st.error();
+            if (auto st = checkAgainstBase(baseEnv.value(), *base.value(), altEnc->value(), in.alternate->proposed, "alternate version"); !st.ok()) return st.error();
     }
     auto candId = ids_->next<IdKind::Candidate>();
     auto propId = ids_->next<IdKind::Proposal>();
