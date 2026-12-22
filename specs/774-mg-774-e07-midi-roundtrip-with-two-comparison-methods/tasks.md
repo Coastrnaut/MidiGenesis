@@ -24,7 +24,7 @@
 - [X] T007 Add the E07 row to scripts/experiments/README.md
 - [X] T008 Test-count check `ctest -N -R "^(research\.r6_e07)$"` gives 1; full Release ctest after merging main (count check done: 1 test; full Release ctest 1561/1561 after merging main)
 - [X] T009 Evidence of the dev test run under .autonomy/evidence/MG-774/ (command, exit code, log sha256, revision; local only)
-- [ ] T010 RUN OF RECORD (open until MG-769): `python -I scripts/experiments/run_experiment.py E07 --bin-root <main>/out/r6-evidence/<commit>` from a clean tree; result.md, units.json, roundtrip-paths.json, deviations.md, manifest under docs/lab/engineering/rounds/round6/results/E-07/
+- [X] T010 RUN OF RECORD (open until MG-769): `python -I scripts/experiments/run_experiment.py E07 --bin-root <main>/out/r6-evidence/<commit>` from a clean tree; result.md, units.json, roundtrip-paths.json, deviations.md, manifest under docs/lab/engineering/rounds/round6/results/E-07/ (done: the registered run of record exists, recorded by 4a638e5a2a on 2026-12-12 after MG-769 passed: of_record true, mock false, mode registered, exit 0, driving commit 3b30d4a9b2 clean, evidence source 3190b5597e, fixture set e274c2e7; outcome support, estimate 1; the frozen `mg_evidence results write` stores result.md, result.json, manifest.json and deviations.md there, units and roundtrip paths inside result.json coverage/secondary; not rerun, no holdout or sealed input touched)
 
 ## Dependencies
 
