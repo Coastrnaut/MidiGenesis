@@ -362,6 +362,13 @@ Result<SessionAudit> auditFromJson(const Json& j) {
     return a;
 }
 
+std::string_view pinStatus(const AuditRecord& r) {
+    if (r.pinnedModel.empty()) return {};
+    if (!r.modelReported) return r.pinHeld ? "not proven" : "not reported";
+    if (!r.pinHeld) return "not held";
+    return r.failureCode.empty() ? "held" : "not reported";
+}
+
 // ---------------- recording ----------------
 RecordingProvider::RecordingProvider(ModelProvider& inner, SessionAudit& audit, bool recordTranscript, PrivacyPolicy policy)
     : inner_(inner), audit_(audit), transcript_(recordTranscript), policy_(std::move(policy)) {
@@ -450,7 +457,8 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
     rec.capabilityFingerprint = fingerprint;
     rec.previousCapabilityFingerprint = previousFingerprint;
     if (pinned) {
-        rec.pinHeld = req.model == sel.pinnedModel && rec.model == sel.pinnedModel;
+        // MG-1331: an answer that named no model proves nothing about the pin (`model` then holds the requested id).
+        rec.pinHeld = rec.modelReported && req.model == sel.pinnedModel && rec.model == sel.pinnedModel;
         if (!rec.pinHeld && rec.requestedModel.empty()) rec.requestedModel = sel.pinnedModel;
     }
     rec.schemaHash = requestSchemaHash(req);
@@ -736,6 +744,7 @@ AuditExport exportAudit(const SessionAudit& a, const PriceTable& prices) {
         c["app_version"] = Json(a.appVersion.empty() ? std::string(kTelemetryUnknown) : redactTelemetryValue(a.appVersion));
         c["selection"] = Json(redactTelemetryValue(r.selection));
         c["pin_held"] = Json(r.pinHeld);
+        if (const auto status = pinStatus(r); !status.empty()) c["pin_status"] = Json(std::string(status));  // MG-1331
         Json unavailable = Json::array();
         const auto unknown = [](const Json& v) { return v.isString() && v.asString() == kTelemetryUnknown; };
         if (!r.modelReported) unavailable.push(Json("model"));

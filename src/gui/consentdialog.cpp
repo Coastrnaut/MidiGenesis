@@ -2,7 +2,7 @@
 #include "consentdialog.h"
 
 #include "accessible_naming.h"
-#include "midigenesis/qt/netpolicy.h"
+#include "midigenesis/qt/llm.h"
 
 #include <QButtonGroup>
 #include <QHBoxLayout>

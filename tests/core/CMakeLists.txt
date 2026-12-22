@@ -327,6 +327,10 @@ target_link_libraries(r6_pin_model_check PRIVATE mg_core)
 mg_apply_flags(r6_pin_model_check)
 add_test(NAME core.r6_pin_model COMMAND mg_core_tests r6_pin_model_check "${CMAKE_CURRENT_SOURCE_DIR}/r6/pin_model")
 set_tests_properties(core.r6_pin_model PROPERTIES PASS_REGULAR_EXPRESSION "r6_pin_model_check: OK")
+# MG-1331 (CAP-0045 AC-1): a call record says "held" only when the answer named exactly the pinned model.
+add_test(NAME backlog.cap_0045.ac01_pin_certified_only_by_matching_reply
+         COMMAND mg_core_tests r6_pin_model_check "${CMAKE_CURRENT_SOURCE_DIR}/r6/pin_model" cap0045_ac01)
+set_tests_properties(backlog.cap_0045.ac01_pin_certified_only_by_matching_reply PROPERTIES PASS_REGULAR_EXPRESSION "r6_pin_model_check: OK cap0045_ac01")
 # MG-677 (R6-043): Qt-free check core.r6_audit_fields: local-model telemetry fields on every audit record written from
 # mock calls (provider_class, runtime, weight_format, quantisation beside the format 2 fields), redaction, older audits,
 # and the content-free, deterministic exportAudit (every preset incl. core-only; mock only, 0 USD).

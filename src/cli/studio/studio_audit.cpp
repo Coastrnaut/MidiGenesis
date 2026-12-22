@@ -185,6 +185,8 @@ CatalogInfo auditExportCatalog() {
             "properties": {"seq": {"type": "integer"}, "provider": {"type": "string"},
             "class": {"type": "string", "enum": ["mock", "replay", "local", "cloud", "offline"]}, "model": {"type": "string"},
             "pinned_model": {"type": "string"}, "model_reported": {"type": "boolean"},
+            "pin_status": {"type": "string", "enum": ["held", "not held", "not reported", "not proven"],
+                "description": "MG-1331: only for a pinned call. held: the answer named exactly the pinned model; not held: another model was asked for or answered; not reported: no answer named a model; not proven: an older record that claims held although its answer named no model"},
             "runtime": {"type": "string"}, "weight_format": {"type": "string"}, "quantisation": {"type": "string"},
             "stop_reason": {"type": "string"}, "stop_reason_raw": {"type": "string"}, "failure_code": {"type": "string"},
             "failure_kind": {"type": "string"}, "tokens": {"type": "object"},

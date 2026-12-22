@@ -124,7 +124,8 @@ struct AuditRecord {
     TokenUsage usage;
     // MG-657 (R6-044): the run's model selection on every record. selection: none | pinned | newest | best_available
     // (older audits read as none); pinnedModel: the pin, empty unless pinned; pinHeld: false only when a pin exists and
-    // the requested or served id differs from it; capabilityProbe: always not_probed (no probe request is ever sent).
+    // the requested or served id differs from it or the answer named no model (MG-1331: read it through pinStatus);
+    // capabilityProbe: always not_probed (no probe request is ever sent).
     std::string selection = "none";
     std::string pinnedModel;
     bool pinHeld = true;
@@ -168,6 +169,12 @@ struct RunSetup {
 };
 // SHA-256 over the canonical JSON of the six task-contract fields.
 std::string contractFingerprint(const RunSetup& s);
+
+// MG-1331: what one call shows about its pinned model, in plain words: "held" (the answer named exactly the pin), "not
+// held" (another model was asked for or answered), "not reported" (the answer named no model, or there was no answer) and
+// "not proven" (a record of an older build that says the pin was held although its answer named no model). "" without a pin.
+// A record from before MG-3798 can not say that the answer named no model; it reads as the older build wrote it.
+std::string_view pinStatus(const AuditRecord& r);
 
 struct SessionAudit {
     int version = kAuditFormatVersion;
@@ -230,6 +237,7 @@ void markAccepted(SessionAudit& a, const std::string& scoreHash);
 // unknown), app_version (the audit's build, or unknown), selection, pin_held and unavailable: the names of its exported
 // fields whose value is unknown, in the order model, millis, usd, tokens, stop_reason_raw, effort_sent, runtime,
 // weight_format, quantisation, capability_fingerprint, app_version.
+// MG-1331: a pinned call also has pin_status, the words of pinStatus.
 struct AuditExport {
     Json calls = Json::array();
     Json summary = Json::array();
