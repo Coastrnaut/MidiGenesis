@@ -4,19 +4,19 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Declare `ModelSide`, `RoleModelChange`, `roleModelChange`, `revisionSendPreviewText` and `announceRoleModelChanges` in include/midigenesis/orchestration/role_model_change.h per contracts/role-model-change.md
+- [X] T001 Declare `ModelSide`, `RoleModelChange`, `roleModelChange`, `revisionSendPreviewText` and `announceRoleModelChanges` in include/midigenesis/orchestration/role_model_change.h per contracts/role-model-change.md
 
 ## Phase 2: Foundational
 
-- [ ] T002 Implement `roleModelChange` (exact compare of profile, model and mock; side wording "<profile> (<model>)", "no model recorded" for an empty model, ", scripted mock" for mock) in src/orchestration/role_model_change.cpp
+- [X] T002 Implement `roleModelChange` (exact compare of profile, model and mock; side wording "<profile> (<model>)", "no model recorded" for an empty model, ", scripted mock" for mock) in src/orchestration/role_model_change.cpp
 
 ## Phase 3: User Story 1 - changed model in the send preview (P1)
 
-- [ ] T003 [US1] Implement `revisionSendPreviewText` (offline route: "Offline revision: nothing is sent."; provider route: change line first, then size, profile, model, role, hash and scope) in src/orchestration/role_model_change.cpp
+- [X] T003 [US1] Implement `revisionSendPreviewText` (offline route: "Offline revision: nothing is sent."; provider route: change line first, then size, profile, model, role, hash and scope) in src/orchestration/role_model_change.cpp
 
 ## Phase 4: User Story 2 - announcement before send (P2)
 
-- [ ] T004 [US2] Implement `announceRoleModelChanges` (caller's role order; latest proposal by createdAt then candidate hash; no proposal: no line; offline configuration: "nothing will be sent for it") in src/orchestration/role_model_change.cpp
+- [X] T004 [US2] Implement `announceRoleModelChanges` (caller's role order; latest proposal by createdAt then candidate hash; no proposal: no line; offline configuration: "nothing will be sent for it") in src/orchestration/role_model_change.cpp
 
 ## Phase 5: Tests and registration
 
