@@ -30,8 +30,9 @@ Each test must fail on a planted studio where that step is skipped.
   which mode it changed from and to, once per change.
 - AC-2: the stored list of provider profiles can be unreadable (damaged text or an unknown version); the studio then
   quietly uses the offline profile only. After this feature it says so in an alert that names the reset.
-- AC-3: nothing today lists what each destination received. The AI activity view (the studio's log of AI work and
-  sends) gains a section "Data sent, by destination": per destination (provider and host), how many requests carried
+- AC-3: nothing today lists what each destination received. The Provider studio's "What was sent" box (the send
+  log screen, which today shows per route what was replaced, cut and sent, MG-3799) gains a list "Data sent, by
+  destination": per destination (provider and host), how many requests carried
   notes, which song details (metadata such as tempo, key, title, sections, chords) and how many tool arguments, for
   the requests sent in this studio session.
 - AC-4: the composer session's finished headline ("Session completed (…): N change(s) await your approval.") gains how
@@ -97,7 +98,7 @@ computer only".
 
 **Acceptance Scenarios**:
 
-1. **Given** requests sent this session to two destinations, **When** the musician opens the AI activity view,
+1. **Given** requests sent this session to two destinations, **When** the musician opens the Provider studio,
    **Then** "Data sent, by destination" has one row per destination naming its provider and host, the number of
    requests, the number that carried notes and the note count, the song details sent (field names), and the number of
    tool arguments (tool-call inputs and tool results).
@@ -152,7 +153,7 @@ computer only".
 - **FR-004** (AC-3): For every request this studio window hands to a provider in this studio session (AI song flow,
   composer session roles, contextual actions; not other processes), the studio MUST record, per
   destination (provider label and host), what the request carried: notes (count), song details (field names), tool
-  arguments (count) and free text; the AI activity view MUST list these per destination.
+  arguments (count) and free text; the Provider studio's "What was sent" box MUST list these per destination.
 - **FR-005** (AC-3): The record is made from what is actually sent (after privacy filtering), kept in memory for the
   session only, and never holds note values, text or tool argument values, only counts and field names.
 - **FR-006** (AC-4): The finished composer session headline MUST name how many distinct roles ended offline out of
@@ -182,7 +183,9 @@ computer only".
 
 ## Assumptions
 
-- "Send log screen" is the AI activity view, the studio's view of recorded AI work; no new window is added.
+- "Send log screen" is the Provider studio's "What was sent" box (MG-3799), which already reports per route what was
+  sent this program run; no new window is added. (Corrected at plan from the AI activity view, which reads the song's
+  records, not this session's sends.)
 - The destination record covers this studio session (FR-005); song files keep their own provider records unchanged.
 - "Metadata" means the song details a request shares (tempo, metre, key, title, chords, sections, locks, constraints,
   song sections, track summaries), named as the consent preview names them (MG-2480); note events count as notes.
