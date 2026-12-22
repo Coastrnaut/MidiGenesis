@@ -29,3 +29,9 @@
 
 All carry one text; AC-1..AC-13 are met together by US1 (event list), US3 (dropped list, existing) and US2 (overlap
 listing). None needs a missing predecessor.
+
+## Event order
+
+- Decision: events are sorted by (tick, track name, pitch, id) with a stable sort.
+- Rationale: repeated runs give the same bytes, and a reader scans the song from start to end.
+- Alternatives considered: grouping by track first (harder to read against the music's timeline).

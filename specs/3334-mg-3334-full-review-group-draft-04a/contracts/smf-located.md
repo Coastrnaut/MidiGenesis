@@ -2,7 +2,8 @@
 
 ## studio smf diff --what notes --events
 
-Adds `events: [NoteEvent]` (data-model.md) to mg.smf.diff/1; every other key unchanged. Without --events no `events` key.
+Adds `events: [NoteEvent]` (data-model.md) to mg.smf.diff/1; every other key unchanged. Events are ordered by tick, then track name,
+pitch and id (FR-001). Without --events no `events` key.
 `--events` with --what events or maps: studio.usage.events (exit 2).
 
 ## studio smf risks [--project DIR] [--branch NAME] [--json]

@@ -20,6 +20,8 @@ the e07 Python oracle) is not touched.
 
 Qt-free core PASS; offline PASS; existing outputs and hashes unchanged (the new array only with --events; new command) PASS;
 Spec Kit folder PASS.
+Post-design re-check (2026-12-21 plan re-run): still PASS; the event order of the clarify re-run is the order the
+code already uses, so no code change.
 
 ## Project Structure
 
