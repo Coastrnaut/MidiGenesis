@@ -26,6 +26,7 @@
 #include "midigenesis/core/plan_size.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/package.h"
+#include "midigenesis/generators/math.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/contrast.h"
@@ -44,6 +45,7 @@
 #include "brief_options.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/lint.h"
+#include "midigenesis/mgl/transition_report.h"
 #include "midigenesis/mgl/value_ranges.h"
 #include "midigenesis/mgl/note_import.h"
 #include "midigenesis/mgl/parser.h"
@@ -103,6 +105,7 @@ int usage(const std::string& why = {}) {
                  "  midigenesis mgl spec --prompt spec --brief TEXT [--json]\n"
                  "      checks a song spec (form, harmony, parts, engine limits) and a plan against it, or prints the prompt texts; sends nothing\n"
                  "  midigenesis mgl phrase-ends PLAN [--json]\n"
+                 "  midigenesis mgl transitions PLAN|FOLDER... [--json] [--out FILE]\n"
                  "      says for each planned phrase end whether a long note and a harmonic arrival meet it; a report, never a score\n"
                  "  midigenesis mgl fill PLAN PROJECT.mgproj --track T --before SECTION --seed N [--bars 1..4] [--strategy S]\n"
                  "      (--dry-run | --out-plan FILE --out-project FILE.mgproj)\n"
@@ -859,6 +862,60 @@ int cmdPhraseEnds(const Args& a) {
     return 0;
 }
 
+// MG-1973: which section changes of a set of plans carry a transition (contract specs/1973-*/contracts/transitions-cli.md).
+// Information only: exit 0 whatever it finds; exit 2 for a usage error. Writes nothing except --out.
+int cmdTransitions(const Args& a) {
+    namespace fs = std::filesystem;
+    if (a.positional.empty()) return usage("transitions takes one or more PLAN files or folders");
+    std::vector<fs::path> files;
+    for (const auto& p : a.positional) {
+        const fs::path in = pathFromUtf8(p);
+        std::error_code ec;
+        if (fs::is_regular_file(in, ec)) {
+            files.push_back(in);
+        } else if (fs::is_directory(in, ec)) {
+            std::vector<fs::path> found;
+            for (fs::recursive_directory_iterator it(in, ec), end; !ec && it != end; it.increment(ec)) {
+                if (!it->is_regular_file(ec)) continue;
+                const auto ext = it->path().extension().generic_string();
+                if (ext == ".mgl" || ext == ".json") found.push_back(it->path());
+            }
+            if (ec) {
+                std::cerr << "error: cannot read folder '" << p << "': " << ec.message() << "\n";
+                return code(CliExit::Usage);
+            }
+            std::sort(found.begin(), found.end(), [](const fs::path& x, const fs::path& y) { return x.generic_string() < y.generic_string(); });
+            files.insert(files.end(), found.begin(), found.end());
+        } else {
+            std::cerr << "error: cannot read '" << p << "' (no such file or folder)\n";
+            return code(CliExit::Usage);
+        }
+    }
+    if (a.has("out")) {
+        const fs::path out = pathFromUtf8(a.get("out"));
+        for (const auto& f : files)
+            if (isSameFile(out, f)) {
+                std::cerr << "error: --out names the input file '" << pathToUtf8(f) << "'; transitions never writes over a plan it reads\n";
+                return code(CliExit::Usage);
+            }
+    }
+    std::vector<mgl::TransitionEntry> entries;
+    for (const auto& f : files) {
+        auto text = readText(pathToUtf8(f), kMaxInputBytes);
+        if (!text) {
+            std::cerr << "error: cannot read '" << pathToUtf8(f) << "': " << text.error().message << "\n";
+            return code(CliExit::Usage);
+        }
+        std::string name = pathToUtf8(f);
+        std::replace(name.begin(), name.end(), '\\', '/');  // the same names on every platform
+        entries.push_back(mgl::transitionEntry(name, *text, gen::GeneratorRegistry::builtin()));
+    }
+    const std::string report = a.has("json") ? mgl::transitionReportJson(entries).dump(2) + "\n" : mgl::transitionReportText(entries);
+    if (a.has("out")) return writeText(a.get("out"), report);
+    std::cout << report;
+    return 0;
+}
+
 // MG-3790: a song spec checked before the plan, the plan checked against it, and the two prompt texts. Nothing is sent.
 int cmdSpec(const Args& a) {
     const auto show = [&](const orch::PromptTexts& p) {
@@ -1234,6 +1291,11 @@ int runMglCommand(int argc, char** argv) {
         Args e = parseArgs(argc, argv, 3, {"seed", "sound-rules"}, {"json"});
         if (!e.error.empty()) return usage(e.error);
         return cmdEffects(e);
+    }
+    if (sub == "transitions") {  // MG-1973
+        Args p = parseArgs(argc, argv, 3, {"out"}, {"json"});
+        if (!p.error.empty()) return usage(p.error);
+        return cmdTransitions(p);
     }
     if (sub == "phrase-ends") {  // MG-1966
         Args p = parseArgs(argc, argv, 3, {}, {"json"});

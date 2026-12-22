@@ -1,0 +1,9 @@
+MGL 1
+KEY C_MAJOR
+TEMPO 100
+SECTION intro 4 BARS
+SECTION verse 4 BARS
+SECTION chorus 4 BARS
+HARMONY main { C | F | G | C }
+TRACK BASS { ENGINE bass_octave; ROLE BASS; FOLLOW HARMONY main; REGISTER C2..C3 }
+TRACK FX { ENGINE contour_arch; ROLE LEAD; REGISTER C5..C6; IN verse { ENGINE riser_build; MUTE } }

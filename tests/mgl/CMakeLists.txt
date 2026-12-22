@@ -840,3 +840,14 @@ target_link_libraries(register_warning_check PRIVATE mg_core)
 mg_apply_flags(register_warning_check)
 add_test(NAME mgl.register_warning COMMAND mg_core_tests register_warning_check "${MG_MGL_FX}/mg1972")
 set_tests_properties(mgl.register_warning PROPERTIES PASS_REGULAR_EXPRESSION "register_warning_check: OK" TIMEOUT 300)
+# MG-1973 (specs/1973-mg-1973-mgl-plan-and-diagnostics-system-interact): which section changes carry a transition;
+# information only, read-only (--out naming an input is refused before anything is written).
+mg_test_program(mg_core_tests transition_report_check "${CMAKE_CURRENT_LIST_DIR}/transition_report_check.cpp")
+target_link_libraries(transition_report_check PRIVATE mg_core)
+mg_apply_flags(transition_report_check)
+add_test(NAME mgl.transition_report COMMAND mg_core_tests transition_report_check "${MG_MGL_FX}/mg1973")
+set_tests_properties(mgl.transition_report PROPERTIES PASS_REGULAR_EXPRESSION "transition_report_check: OK" TIMEOUT 300)
+mg_mgl_cli(transitions_set 0 "mgl|transitions|${MG_MGL_FX}/mg1973/set"
+           "-DREGEX=none_a.mgl: no transition at any of its 2 section changes .information..*none_b.mgl: no transition.*songs 3, with a transition 1, without 2, not checked 0")
+mg_mgl_cli(transitions_json 0 "mgl|transitions|${MG_MGL_FX}/mg1973/set|--json" "-DREGEX=mg.transition_report/1")
+mg_mgl_cli(transitions_out_refused 2 "mgl|transitions|${MG_MGL_FX}/mg1973/none_b.mgl|--out|${MG_MGL_FX}/mg1973/none_b.mgl" "-DREGEX=never writes over a plan it reads")

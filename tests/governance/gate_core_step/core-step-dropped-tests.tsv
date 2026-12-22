@@ -840,6 +840,9 @@ cli.mgl_spec_ok	same test, same sources, runs in test-release	yes
 cli.mgl_spec_other_plan	same test, same sources, runs in test-release	yes
 cli.mgl_spec_prompt	same test, same sources, runs in test-release	yes
 cli.mgl_spec_usage	same test, same sources, runs in test-release	yes
+cli.mgl_transitions_json	same test, same sources, runs in test-release	yes
+cli.mgl_transitions_out_refused	same test, same sources, runs in test-release	yes
+cli.mgl_transitions_set	same test, same sources, runs in test-release	yes
 cli.mgl_usage_no_subcommand	same test, same sources, runs in test-release	yes
 cli.mgl_usage_unknown_option	same test, same sources, runs in test-release	yes
 cli.mgl_usage_unknown_subcommand	same test, same sources, runs in test-release	yes
@@ -1326,6 +1329,7 @@ mgl.theme.anacrusis_without_patch	same test, same sources, runs in test-release	
 mgl.theme.remeter_3_4	same test, same sources, runs in test-release	yes
 mgl.theme.upbeat_sections	same test, same sources, runs in test-release	yes
 mgl.theme.upbeat_without_room	same test, same sources, runs in test-release	yes
+mgl.transition_report	same test, same sources, runs in test-release	yes
 mgl.tuning_table.no_table_same_bytes	same test, same sources, runs in test-release	yes
 mgl.tuning_table.realised	same test, same sources, runs in test-release	yes
 mgl.tuning_table.refused	same test, same sources, runs in test-release	yes

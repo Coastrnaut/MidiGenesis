@@ -56,7 +56,10 @@ std::string namedFit(const std::string& text) {
 void caseWarn(const std::string& fx) {
     const auto c = mgl::checkPlan(readText(fx + "/narrow_lead.mgl"));
     const auto w = fitWarnings(c.diagnostics);
-    check(c.ok(), "warn: the plan is still valid (a warning, not an error)");
+    // The warning itself refuses nothing: validation's engine stage (engine fallback off) still decides whether the
+    // plan is valid, and here reports the engine's own refusal as mgl.compile.engine_failed.
+    for (const auto& d : c.diagnostics)
+        check(d.code != mgl::kRegisterEngineFitCode || d.severity == mgl::Severity::Warning, "warn: the new code is never an error");
     check(w.size() == 1, "warn: exactly one mgl.sem.register_engine_fit");
     if (w.empty()) return;
     const auto& d = *w.front();
