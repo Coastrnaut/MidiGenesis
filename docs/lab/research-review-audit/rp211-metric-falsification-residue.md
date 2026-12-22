@@ -102,26 +102,26 @@ keeps the rule simple; the reverse pair (B → A) is the same case read backward
 
 | Case | A path | A sha256 | B path | B sha256 | Validated (rc 0) |
 |---|---|---|---|---|---|
-| C01 | `rp211-fixtures/c01-a.mgl` | 5fb115e05e09585810f6b86340181342f8b6ebe8a351122970501807fcd1644e | `c01-b.mgl` | e0055bf2c26dfc6478472105657ea4c450fb67fbccaf8af8095b192859f39177 | ____ |
-| C02 | `rp211-fixtures/c02-a.mgl` | 616e18c5efbe9eae84fd8767cdf511378b1d4a6fbf1c399db7eaab3425ed19ed | `c02-b.mgl` | c5ff3a22dbc16dd2efbe237b09d3a32b6846a36145f054fa127fb7077276a1db | ____ |
-| C03 | `rp211-fixtures/c03-a.mgl` | 6989a378fa60b43784d1782a090894c431d21903af06ae89feb375112af0bdb3 | `c03-b.mgl` | d1817c744b757f2ccc0102f75ad4de149e3b114cef6b295622912e76f77a0898 | ____ |
-| C04 | `rp211-fixtures/c04-a.mgl` | 4df5ec2cd010eae1084fdfa20021c214ddbdce72497da17bfdf534c8003495f9 | `c04-b.mgl` | 5a7cf029096b6fe84639f27fe79cf6de69012ae13003c485bd30e45785c777d5 | ____ |
-| C05 | `rp211-fixtures/c05-a.mgl` | f819bb47bec21e5408b0c7e2b715e5f54ab001ebd4cffbaa0b1ea283bb3c7ba7 | `c05-b.mgl` | 0102756e69ee5e9690bb65467bb609b14074dd90d02a91ea1fa53a537cc4eac7 | ____ |
-| C06 | `rp211-fixtures/c06-a.mgl` | e7b6bb0fdeffa198a089446de4423203e0e173e811d603ccdfa4c84d51d064b2 | `c06-b.mgl` | 603bc15206063a376d3e4f70c1f70079dc1f176ed53f55816297ede5acc82476 | ____ |
-| C07 | `rp211-fixtures/c07-a.mgl` | e131f151416ba3611a61fb7b4f2f594878c0e918d783678959b7a4131f284b35 | `c07-b.mgl` | d5d024d1865f268fd2f81bf9047c57f123e0085a16f2ea70b85740c22c108cde | ____ |
-| C08 | `rp211-fixtures/c08-a.mgl` | 2672436c65bde4bcc9bdc4824ab4e1030498966836a2c46e136be9cde5c4864d | `c08-b.mgl` | d9c233bd13b73c14c961efd985c227adf805cb699918e210d14a648ce8549006 | ____ |
-| C09 | `rp211-fixtures/c09-a.mgl` | f2d1526b369188f771e7f486b2c93e97c4ec1b3c08a0a2e34ba10fb92c9c6f78 | `c09-b.mgl` | d1c462ae1fec8084c2e616d2420bf50ff7cc20c7cab74db0416a7c956fd11683 | ____ |
-| C10 | `rp211-fixtures/c10-a.mgl` | 093faadae9675ebeae2e3832bd3bb84adf67a43ce6c23ed05faffeac75cfb4c1 | `c10-b.mgl` | 0a9eea3e5441f5dea1a5116b6b3facc2fc6e8fd05887fc6fbfa6c8cb48724940 | ____ |
-| C11 | `rp211-fixtures/c11-a.mgl` | 2cf05f8957ebed7e435f7e6d5501f9472ade78bf051829033204861684e3b725 | `c11-b.mgl` | 173b9c7d77ff150a45bb34e18fe6d05086b324fce08db10114244722c39fcab3 | ____ |
-| C12 | `rp211-fixtures/c12-a.mgl` | 12c3562c037bf6985b63432538526bea05f40d5844a4072f03d406547c9b9fa0 | `c12-b.mgl` | 6ff21249f8c6b11fe17edd32af69ff6ed71ec800c9661a055ed70d41947fe6e7 | ____ |
-| C13 | `rp211-fixtures/c13-a.mgl` | ddb11221e469f6685589aaa3687ab40a6af5ff9f7878673444cfeb7815c0f623 | `c13-b.mgl` | ead557c2afcc3ca48e87472405326202531f7f665b7518ddcfad0a5fa75fb973 | ____ |
-| C14 | `rp211-fixtures/c14-a.mgl` | e8c7b36b20b0443e69e70262265006b5ca1ba94a99e33d8fbed8f4a81cf12fee | `c14-b.mgl` | 4648f345c6248ccc62efbbbb314f194e194231eb4a7ef0dd22f58749caab1635 | ____ |
-| C15 | `rp211-fixtures/c15-a.mgl` | c22e9c57ffa8cd6fdfe8d5dd2ffcff7181abb22bcf2c764bd083e83fa181f0e8 | `c15-b.mgl` | 0ee080227e15107ef88fc6d706314369a7f0de2aaf2cfd2acc8ebe9ea8248cfe | ____ |
-| C16 | `rp211-fixtures/c16-a.mgl` | 1d5ebc1b7c58287993b3419069c083b803edc1cd52195871174eb452f727e3b8 | `c16-b.mgl` | adccf97ae9981554ed1d8e526a22a872ebe1b245299509416548548e08302fda | ____ |
-| C17 | `rp211-fixtures/c17-a.mgl` | 9b58773177c998b11d0b85ec87545eb4c6f75d2364fda75b165ddbd6e6b1c3bc | `c17-b.mgl` | 06419d0aaa96b7d729e1fa8692925035239145ea2de06a64c2a29d99048a7e38 | ____ |
-| C18 | `rp211-fixtures/c18-a.mgl` | 14129fa7fd1e433c7d770e90387614ddad2bb63408594f1cb3a49b281e6cb4e1 | `c18-b.mgl` | 491e387b7fedd5576f8d12599c6e2d2edeacdc58d0a88da4acc35f58b56fac1b | ____ |
-| C19 | `rp211-fixtures/c19-a.mgl` | a7f0f0864db8d16378c8510c301404bf63a71947192f30bd729ea7f45a34cbbd | `c19-b.mgl` | bde242932c145f80328a55dd4465a44aff1be0e67eaa91e635c207152648f4c8 | ____ |
-| C13x (extra pair, deviation 003) | `rp211-fixtures/c13x-a.mgl` | 1596fc387ed6b7491c00081f57eeffdb525346e49bae4dfd3c0b47e97b705fc9 | `c13x-b.mgl` | 5872b6d371e4c9a2e26483b8dd67630ad47cc34f027fcb65aaaf5e85e20b6b7a | ____ |
+| C01 | `rp211-fixtures/c01-a.mgl` | 5fb115e05e09585810f6b86340181342f8b6ebe8a351122970501807fcd1644e | `c01-b.mgl` | e0055bf2c26dfc6478472105657ea4c450fb67fbccaf8af8095b192859f39177 | yes; notes as written |
+| C02 | `rp211-fixtures/c02-a.mgl` | 616e18c5efbe9eae84fd8767cdf511378b1d4a6fbf1c399db7eaab3425ed19ed | `c02-b.mgl` | c5ff3a22dbc16dd2efbe237b09d3a32b6846a36145f054fa127fb7077276a1db | yes; notes as written |
+| C03 | `rp211-fixtures/c03-a.mgl` | 6989a378fa60b43784d1782a090894c431d21903af06ae89feb375112af0bdb3 | `c03-b.mgl` | d1817c744b757f2ccc0102f75ad4de149e3b114cef6b295622912e76f77a0898 | yes; notes as written |
+| C04 | `rp211-fixtures/c04-a.mgl` | 4df5ec2cd010eae1084fdfa20021c214ddbdce72497da17bfdf534c8003495f9 | `c04-b.mgl` | 5a7cf029096b6fe84639f27fe79cf6de69012ae13003c485bd30e45785c777d5 | yes; notes as written |
+| C05 | `rp211-fixtures/c05-a.mgl` | f819bb47bec21e5408b0c7e2b715e5f54ab001ebd4cffbaa0b1ea283bb3c7ba7 | `c05-b.mgl` | 0102756e69ee5e9690bb65467bb609b14074dd90d02a91ea1fa53a537cc4eac7 | yes; notes as written |
+| C06 | `rp211-fixtures/c06-a.mgl` | e7b6bb0fdeffa198a089446de4423203e0e173e811d603ccdfa4c84d51d064b2 | `c06-b.mgl` | 603bc15206063a376d3e4f70c1f70079dc1f176ed53f55816297ede5acc82476 | yes; notes as written |
+| C07 | `rp211-fixtures/c07-a.mgl` | e131f151416ba3611a61fb7b4f2f594878c0e918d783678959b7a4131f284b35 | `c07-b.mgl` | d5d024d1865f268fd2f81bf9047c57f123e0085a16f2ea70b85740c22c108cde | yes; notes as written |
+| C08 | `rp211-fixtures/c08-a.mgl` | 2672436c65bde4bcc9bdc4824ab4e1030498966836a2c46e136be9cde5c4864d | `c08-b.mgl` | d9c233bd13b73c14c961efd985c227adf805cb699918e210d14a648ce8549006 | yes; notes as written |
+| C09 | `rp211-fixtures/c09-a.mgl` | f2d1526b369188f771e7f486b2c93e97c4ec1b3c08a0a2e34ba10fb92c9c6f78 | `c09-b.mgl` | d1c462ae1fec8084c2e616d2420bf50ff7cc20c7cab74db0416a7c956fd11683 | yes; notes as written |
+| C10 | `rp211-fixtures/c10-a.mgl` | 093faadae9675ebeae2e3832bd3bb84adf67a43ce6c23ed05faffeac75cfb4c1 | `c10-b.mgl` | 0a9eea3e5441f5dea1a5116b6b3facc2fc6e8fd05887fc6fbfa6c8cb48724940 | yes; notes as written |
+| C11 | `rp211-fixtures/c11-a.mgl` | 2cf05f8957ebed7e435f7e6d5501f9472ade78bf051829033204861684e3b725 | `c11-b.mgl` | 173b9c7d77ff150a45bb34e18fe6d05086b324fce08db10114244722c39fcab3 | yes; notes as written |
+| C12 | `rp211-fixtures/c12-a.mgl` | 12c3562c037bf6985b63432538526bea05f40d5844a4072f03d406547c9b9fa0 | `c12-b.mgl` | 6ff21249f8c6b11fe17edd32af69ff6ed71ec800c9661a055ed70d41947fe6e7 | yes; notes as written |
+| C13 | `rp211-fixtures/c13-a.mgl` | ddb11221e469f6685589aaa3687ab40a6af5ff9f7878673444cfeb7815c0f623 | `c13-b.mgl` | ead557c2afcc3ca48e87472405326202531f7f665b7518ddcfad0a5fa75fb973 | yes; notes as written |
+| C14 | `rp211-fixtures/c14-a.mgl` | e8c7b36b20b0443e69e70262265006b5ca1ba94a99e33d8fbed8f4a81cf12fee | `c14-b.mgl` | 4648f345c6248ccc62efbbbb314f194e194231eb4a7ef0dd22f58749caab1635 | yes; notes as written |
+| C15 | `rp211-fixtures/c15-a.mgl` | c22e9c57ffa8cd6fdfe8d5dd2ffcff7181abb22bcf2c764bd083e83fa181f0e8 | `c15-b.mgl` | 0ee080227e15107ef88fc6d706314369a7f0de2aaf2cfd2acc8ebe9ea8248cfe | yes; notes as written |
+| C16 | `rp211-fixtures/c16-a.mgl` | 1d5ebc1b7c58287993b3419069c083b803edc1cd52195871174eb452f727e3b8 | `c16-b.mgl` | adccf97ae9981554ed1d8e526a22a872ebe1b245299509416548548e08302fda | yes; notes as written |
+| C17 | `rp211-fixtures/c17-a.mgl` | 9b58773177c998b11d0b85ec87545eb4c6f75d2364fda75b165ddbd6e6b1c3bc | `c17-b.mgl` | 06419d0aaa96b7d729e1fa8692925035239145ea2de06a64c2a29d99048a7e38 | yes; notes as written |
+| C18 | `rp211-fixtures/c18-a.mgl` | 14129fa7fd1e433c7d770e90387614ddad2bb63408594f1cb3a49b281e6cb4e1 | `c18-b.mgl` | 491e387b7fedd5576f8d12599c6e2d2edeacdc58d0a88da4acc35f58b56fac1b | yes; notes as written |
+| C19 | `rp211-fixtures/c19-a.mgl` | a7f0f0864db8d16378c8510c301404bf63a71947192f30bd729ea7f45a34cbbd | `c19-b.mgl` | bde242932c145f80328a55dd4465a44aff1be0e67eaa91e635c207152648f4c8 | yes; notes as written |
+| C13x (extra pair, deviation 003) | `rp211-fixtures/c13x-a.mgl` | 1596fc387ed6b7491c00081f57eeffdb525346e49bae4dfd3c0b47e97b705fc9 | `c13x-b.mgl` | 5872b6d371e4c9a2e26483b8dd67630ad47cc34f027fcb65aaaf5e85e20b6b7a | yes; notes as written |
 
 ## 6. Results (filled after T6, task T010)
 

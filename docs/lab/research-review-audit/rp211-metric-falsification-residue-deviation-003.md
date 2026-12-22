@@ -66,3 +66,11 @@ never enters the counts of 19.
 A fixture that is refused, or whose compiled notes differ from this table, is fixed under deviation 001, 211-1 step 2, before any
 `studio analyze` call on it. The compiled MIDI file is read with a separate small reader: note count, onset, length, pitch and
 velocity of every written note. For C15 the motif tags are read from the compiled score.
+
+### Validation result (2026-12-22 EST, after fixture commit c984aef6bf, before any `studio analyze`)
+
+- `midigenesis.exe mgl validate` (same folder, sha256 0f8e3df438520f925c9fe6f2fc73085c753ea1778f3575a26f543f59935c8deb): 40 of 40 accepted, no warning. `mgl compile`: 40 of 40.
+- The compiled MIDI and project files hold exactly the written notes, chords and sections in all 40 files. No fixture was changed.
+- C01 has one pitched track, the melody (K-5). C15 has tagged notes in section 1 only (A) and in all four sections (B).
+- One side effect not listed in the record: in C15 the theme's notes have velocity 90 and the `PATCH` notes 80, so
+  `expression.velocity_range` can differ between C15 A and B.
