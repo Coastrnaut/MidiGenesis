@@ -252,6 +252,9 @@ public:
     QLabel* saveBadgeLabel() { return saveBadge_; }  // MG-342
     TextScaleController* textScale() const { return textScale_; }  // MG-535
     AlertCenter* alertCenter() const { return alerts_; }  // MG-537
+    // MG-2430: an AI role's applied or refused change is announced (on by default). Off restores the MG-308 passed
+    // wiring, where only the count of changes waiting is announced: test-only (planted variant of backlog.r8_157.ac01).
+    void setAiChangeAnnouncements(bool on) { aiChangeAnnouncements_ = on; }
     KeyboardReferenceDialog* keyboardReference() const { return keyRef_; }  // MG-538 (null until first opened)
 
     QLabel* branchBadgeLabel() { return branchBadge_; }  // MG-382
@@ -462,6 +465,7 @@ private:
     void applyFollowPlayhead(bool on);
     TextScaleController* textScale_ = nullptr;
     AlertCenter* alerts_ = nullptr;
+    bool aiChangeAnnouncements_ = true;  // MG-2430
     QPointer<QWidget> candidateDecisions_;  // MG-507: window holding the candidate decisions panel
     KeyboardReferenceDialog* keyRef_ = nullptr;  // MG-538  // MG-537: save, provider and approval alerts (status text + announcements)  // MG-535: View > Text size, per-user preference
     std::function<JournalOffer()> recoveryOffer_;  // MG-1632

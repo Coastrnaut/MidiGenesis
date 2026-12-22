@@ -6,7 +6,7 @@
     "matcher": 3,
     "mcp": 108,
     "mcp-route": 3,
-    "schema": 405,
+    "schema": 401,
     "sidecar": 1,
     "studio": 195,
     "trace": 2
@@ -3870,6 +3870,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.album.duplicates.controls/1",
+      "owner": "MG-2704",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/2704-mg-2704-extends-mg-746-album-near-duplicate-guard-with-intended-reus",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.album.duplicates/1",
       "owner": "MG-746",
       "owner_source": "source-header",
@@ -4905,6 +4914,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.critique.counterfactual_checks/1",
+      "owner": "MG-2706",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/2706-mg-2706-extends-mg-748-counterfactual-planted-fault-critique-harness",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.critique.match/1",
       "owner": "MG-741",
       "owner_source": "source-header",
@@ -4968,20 +4986,20 @@
     },
     {
       "kind": "schema",
+      "name": "mg.development.checks/1",
+      "owner": "MG-2651",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/2651-mg-2651-extends-mg-680-development-detector",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.edit.pair/1",
       "owner": "MG-3649",
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/3649-mg-3649-edit-trace",
-      "support": "supported"
-    },
-    {
-      "kind": "schema",
-      "name": "mg.edit.transaction_scope/1",
-      "owner": "MG-2471",
-      "owner_source": "source-header",
-      "registry": "source",
-      "spec_path": "specs/2471-mg-2471-extends-mg-373-parallel-role-execution",
       "support": "supported"
     },
     {
@@ -5661,15 +5679,6 @@
     },
     {
       "kind": "schema",
-      "name": "mg.listening.bound_rank/1",
-      "owner": "MG-2601",
-      "owner_source": "source-header",
-      "registry": "source",
-      "spec_path": "specs/2601-mg-2601-extends-mg-632-owner-preference-loop",
-      "support": "supported"
-    },
-    {
-      "kind": "schema",
       "name": "mg.listening.key/1",
       "owner": "MG-632",
       "owner_source": "source-header",
@@ -6238,15 +6247,6 @@
     },
     {
       "kind": "schema",
-      "name": "mg.register_blend_diagnosis/1",
-      "owner": "MG-2396",
-      "owner_source": "source-header",
-      "registry": "source",
-      "spec_path": "specs/2396-mg-2396-extends-mg-246-orchestration-textures",
-      "support": "supported"
-    },
-    {
-      "kind": "schema",
       "name": "mg.rejection/1",
       "owner": "MG-509",
       "owner_source": "source-header",
@@ -6414,33 +6414,6 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/361-mg-361-role-context",
-      "support": "supported"
-    },
-    {
-      "kind": "schema",
-      "name": "mg.role_change_report/1",
-      "owner": "MG-3018",
-      "owner_source": "source-header",
-      "registry": "source",
-      "spec_path": "specs/3018-mg-3018-cap-provenance-audit-role-change-report-eng",
-      "support": "supported"
-    },
-    {
-      "kind": "schema",
-      "name": "mg.role_commitments/1",
-      "owner": "MG-3055",
-      "owner_source": "source-header",
-      "registry": "source",
-      "spec_path": "specs/3055-mg-3055-cap-arrangement-structure-role-commitment-record-eng",
-      "support": "supported"
-    },
-    {
-      "kind": "schema",
-      "name": "mg.role_output_budget/1",
-      "owner": "MG-2980",
-      "owner_source": "source-header",
-      "registry": "source",
-      "spec_path": "specs/2980-mg-2980-cap-budget-cost-per-role-output-budget-pcps",
       "support": "supported"
     },
     {
@@ -7215,15 +7188,6 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/362-mg-362-structured-result-ingestion",
-      "support": "supported"
-    },
-    {
-      "kind": "schema",
-      "name": "mg.taste.predictions/1",
-      "owner": "MG-2601",
-      "owner_source": "source-header",
-      "registry": "source",
-      "spec_path": "specs/2601-mg-2601-extends-mg-632-owner-preference-loop",
       "support": "supported"
     },
     {

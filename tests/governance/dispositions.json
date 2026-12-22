@@ -4274,6 +4274,28 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
+      "test": "governance.r8_research_map_readers",
+      "invariant": "MG-1122 (R8F43, F43-D7): no engineering code reads a merged, moved or retired path of research's second map from the working tree; repointed readers read byte-unchanged tests/ copies; the protected set keeps its bytes",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_research_map_readers_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.r8_research_map_readers_selftest",
+      "invariant": "MG-1122 (R8F43, F43-D7): planted cases of research-map-readers (pins, cites and listed readers pass; an open read, a changed fixture, a stale reader row, a changed protected file and a protected map row fail)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "planted cases in tools/repo_check/checks/research_map_readers.cpp (self-test)",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
       "test": "governance.r8_resources_digests",
       "invariant": "MG-1018: the embedded product resources (design tokens, 16 icons, IA catalogue) keep their bytes after the move to resources/ (hand-entered digests; generated sources equal the file bytes)",
       "consumers": [

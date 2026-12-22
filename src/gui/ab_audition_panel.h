@@ -15,8 +15,10 @@
 #include <QString>
 #include <QWidget>
 #include <functional>
+#include <optional>
 
 #include "ab_audition_controller.h"
+#include "midigenesis/orchestration/pairwise_judge.h"
 
 class QComboBox;
 class QKeyEvent;
@@ -35,6 +37,11 @@ public:
     AbAuditionController* controller() const { return ab_; }
     QString stateText() const;
     QString alignedText() const;
+    // MG-1389: the two-order judge reading of the loaded pair, handed in by the host (recorded or mock; the panel never
+    // asks a judge). `pairId` is the loaded pair's id: a reading for another pair shows no verdict. Loading another pair
+    // clears it. judgeText() is the line in words; alignedText() starts with the raw/aligned render labels.
+    void setJudgeDecision(std::optional<orch::PairDecision> decision, const QString& pairId);
+    QString judgeText() const;
     void refresh();
     // MG-1382: the host decides whether side B can be accepted (`why` says what to do first when it can't) and does the
     // work; the handler returns the outcome sentence. A new accept state clears the last outcome.
@@ -59,6 +66,10 @@ private:
     QPushButton* hearB_ = nullptr;
     QPushButton* toggle_ = nullptr;
     QLabel* state_ = nullptr;
+    QLabel* judge_ = nullptr;  // MG-1389
+    std::optional<orch::PairDecision> judgeDecision_;
+    QString judgePair_;
+    QString judgeKey_;  // keyB of the pair the reading was given for
     QComboBox* alignment_ = nullptr;  // MG-1381
     // MG-501 loop region: bars, lead-in/out, apply and clear.
     QSpinBox* loopFrom_ = nullptr;
