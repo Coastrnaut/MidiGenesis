@@ -16,8 +16,13 @@
 
 **Language/Version**: C++20; mg_core (api_verb_route) stays Qt-free; Qt 6 Widgets for mg_gui
 **Testing**: core.api_verb_route (retireCase, scripted mock); tests/gui/test_running_work_follows_offline.cpp (real window, holding mock)
-**Constraints**: no local build now (processor full); compile checked by reading; built in a later batch
-**Scope**: 6 source files, 2 tests
+**Primary Dependencies**: Qt 6 (QObject signals for providerChanged); the existing MG-832 run cancellation
+**Storage**: none new (the network settings are read from the Models panel; nothing is stored by this id)
+**Target Platform**: Windows x64 (runs of record), Linux and macOS development builds
+**Project Type**: desktop application (studio) plus the Qt-free core library
+**Performance Goals**: the run ends within 10 seconds of the change (SC-001)
+**Constraints**: built in slot-2b (lead's go, 2026-12-22 ~17:15 EST), targets mg_core_tests and mg_studio_tests only
+**Scale/Scope**: 6 source files, 2 tests
 
 ## Constitution Check
 
@@ -25,7 +30,18 @@
 - Qt-free core: retire() uses std::mutex only. Pass.
 - Mocks never count as real models: both tests use scripted mocks labelled mock. Pass.
 
+Post-design re-check (after Phase 1): unchanged, all pass; no complexity to justify.
+
 ## Project Structure
+
+### Documentation (this feature)
+
+```text
+specs/4105-mg-4105-running-work-follows-offline/
+  spec.md, plan.md, research.md, data-model.md, quickstart.md, contracts/route-retired.md, tasks.md, checklists/
+```
+
+### Source Code
 
 ```text
 include/midigenesis/ai/api_verb_route.h, src/ai/api_verb_route.cpp    retire(), retired(), route.api.retired
@@ -36,9 +52,14 @@ tests/ai/budget/api_verb_route_check.cpp                                retireCa
 tests/gui/test_running_work_follows_offline.cpp                         3 cases
 ```
 
+## Complexity Tracking
+
+None.
+
 ## Deviation
 
 The code was written right after clarify, before this plan, to keep the read-only window productive; the plan describes that code.
+The plan, checklist and tasks were first written directly and then run again through the Skill tool (lead, 2026-12-22).
 
 ## Results
 
