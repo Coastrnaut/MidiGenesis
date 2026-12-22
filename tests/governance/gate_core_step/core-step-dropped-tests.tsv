@@ -462,6 +462,9 @@ backlog.r8_254.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_254.ac01_planted	same test, same sources, runs in test-release	yes
 backlog.r8_254.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_254.ac02_planted	same test, same sources, runs in test-release	yes
+backlog.r8_256.ac01	same test, same sources, runs in test-release	yes
+backlog.r8_256.ac02	same test, same sources, runs in test-release	yes
+backlog.r8_256.ac03	same test, same sources, runs in test-release	yes
 backlog.r8_257.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_262.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_262.ac03	same test, same sources, runs in test-release	yes
@@ -925,6 +928,7 @@ cli.r6_studio_critique	same test, same sources, runs in test-release	yes
 cli.r6_studio_export_originality	same test, same sources, runs in test-release	yes
 cli.r6_studio_repeat_identity	same test, same sources, runs in test-release	yes
 cli.r6_version_json	same test, same sources, runs in test-release	yes
+cli.r8_256_budget_uncertainty	same test, same sources, runs in test-release	yes
 cli.range	same test, same sources, runs in test-release	yes
 cli.recipes_compose_bad_tempo	same test, same sources, runs in test-release	yes
 cli.recipes_compose_file	same test, same sources, runs in test-release	yes

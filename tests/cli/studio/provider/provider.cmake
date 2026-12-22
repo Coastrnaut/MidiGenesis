@@ -44,3 +44,10 @@ mg_apply_flags(studio_budget_refused_proposals_check)
 add_test(NAME core.studio_budget_refused_proposals COMMAND mg_core_tests studio_budget_refused_proposals_check
          "${CMAKE_CURRENT_BINARY_DIR}/studio_budget_refused_proposals")
 set_tests_properties(core.studio_budget_refused_proposals PROPERTIES PASS_REGULAR_EXPRESSION "studio_budget_refused_proposals_check: OK" TIMEOUT 300)
+
+# MG-2529: budget set guards, budget check --calls (plan eligibility), budget uncertainty and budget breaker-reset.
+mg_test_program(mg_core_tests budget_uncertainty_check "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/budget_uncertainty/budget_uncertainty_check.cpp")
+target_link_libraries(budget_uncertainty_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(budget_uncertainty_check)
+add_test(NAME cli.r8_256_budget_uncertainty COMMAND mg_core_tests budget_uncertainty_check)
+set_tests_properties(cli.r8_256_budget_uncertainty PROPERTIES PASS_REGULAR_EXPRESSION "budget_uncertainty_check: OK" TIMEOUT 300)

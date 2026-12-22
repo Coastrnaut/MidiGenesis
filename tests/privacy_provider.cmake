@@ -132,6 +132,16 @@ mg_apply_flags(mg2530_consent_rights_check)
 add_test(NAME backlog.r8_257.ac01 COMMAND mg_core_tests mg2530_consent_rights_check "${CMAKE_CURRENT_BINARY_DIR}/mg2530_consent_rights_work")
 set_tests_properties(backlog.r8_257.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2530_consent_rights_check: OK" TIMEOUT 300)
 
+# MG-2529 (R8-256, extends MG-485): retained context, the per-call cost policy and the call breaker inside the one
+# reservation transaction (ac01), read-only plan eligibility and liveness (ac02), the uncertainty view (ac03).
+mg_test_program(mg_core_tests budget_guards_check core_standalone/budget_guards_check.cpp)
+target_link_libraries(budget_guards_check PRIVATE mg_core)
+mg_apply_flags(budget_guards_check)
+foreach(_part ac01 ac02 ac03)
+    add_test(NAME backlog.r8_256.${_part} COMMAND mg_core_tests budget_guards_check ${_part})
+    set_tests_properties(backlog.r8_256.${_part} PROPERTIES PASS_REGULAR_EXPRESSION "budget_guards_check: OK" TIMEOUT 300)
+endforeach()
+
 # MG-2570 (R8-297, extends MG-559): the plan request never resends a failed provider call (6 failure kinds, 1 call
 # each); the bounded repair of an invalid reply stays (planted pre-change loop refused).
 mg_test_program(mg_core_tests mg2570_no_resend_check core_standalone/mg2570_no_resend_check.cpp)
