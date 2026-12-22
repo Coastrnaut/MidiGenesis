@@ -592,6 +592,10 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.cap_0072.ac01_enforce_host_allowlist_redirect COMMAND mg_qt_tests test_redirect_allowlist)
     set_tests_properties(backlog.cap_0072.ac01_enforce_host_allowlist_redirect PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3303: the plain local GET, the POST and the streaming POST each refuse a redirect and a relay host (127.0.0.1 only).
+    add_test(NAME provider.redirect_relay_all_paths COMMAND mg_qt_tests test_transport_redirect_paths)
+    set_tests_properties(provider.redirect_relay_all_paths PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1356: the recorded provider latency leaves out the key lookup (fake server on 127.0.0.1, fake keys).
     add_test(NAME backlog.cap_0070.ac01_start_latency_timer_after_credential COMMAND mg_qt_tests test_provider_latency)
     set_tests_properties(backlog.cap_0070.ac01_start_latency_timer_after_credential PROPERTIES TIMEOUT 300 ENVIRONMENT

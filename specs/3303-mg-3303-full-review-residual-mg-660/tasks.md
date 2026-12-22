@@ -22,12 +22,12 @@
 
 **Independent test**: slot `redirectRefusedOnEveryPath` of mg_qt_tests test_transport_redirect_paths.
 
-- [ ] T005 [US2] Write tests/qt/test_transport_redirect_paths.cpp slot redirectRefusedOnEveryPath: for path in {get, post, stream} and status in {301, 302, 307, 308}, first server answers with Location to a second MockHttpServer; expect transportFailure code `net.redirect`, first server +1 request, second server 0 connections, onChunk never called (FR-004)
+- [X] T005 [US2] Write tests/qt/test_transport_redirect_paths.cpp slot redirectRefusedOnEveryPath: for path in {get, post, stream} and status in {301, 302, 307, 308}, first server answers with Location to a second MockHttpServer; expect transportFailure code `net.redirect`, first server +1 request, second server 0 connections, onChunk never called (FR-004)
 
 ## Phase 5: User Story 3 - A relay host is refused on every path (P2)
 
-- [ ] T006 [US3] Add slot relayRefusedOnEveryPath to tests/qt/test_transport_redirect_paths.cpp: https://team.ngrok.io and http://x.ngrok-free.app for each path, counting resolver; expect decision code `net.relay_endpoint`, 0 lookups, requestLeft false (FR-005, FR-006)
-- [ ] T007 [US2] Register provider.redirect_relay_all_paths in tests/qt/CMakeLists.txt beside backlog.cap_0072 (offscreen ENVIRONMENT, TIMEOUT 300)
+- [X] T006 [US3] Add slot relayRefusedOnEveryPath to tests/qt/test_transport_redirect_paths.cpp: https://team.ngrok.io and http://x.ngrok-free.app for each path, counting resolver; expect decision code `net.relay_endpoint`, 0 lookups, requestLeft false (FR-005, FR-006)
+- [X] T007 [US2] Register provider.redirect_relay_all_paths in tests/qt/CMakeLists.txt beside backlog.cap_0072 (offscreen ENVIRONMENT, TIMEOUT 300)
 
 ## Phase 6: Polish
 
