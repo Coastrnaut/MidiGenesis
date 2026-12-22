@@ -1299,6 +1299,7 @@ mgl.genre.kept_and_checked	same test, same sources, runs in test-release	yes
 mgl.genre_style_field	same test, same sources, runs in test-release	yes
 mgl.identical_output_ranges	same test, same sources, runs in test-release	yes
 mgl.instrument_name_follows_program	same test, same sources, runs in test-release	yes
+mgl.lint_pickup	same test, same sources, runs in test-release	yes
 mgl.motif.diatonic_transpose	same test, same sources, runs in test-release	yes
 mgl.motif.out_of_key_named	same test, same sources, runs in test-release	yes
 mgl.pitched_drum_bass_clash	same test, same sources, runs in test-release	yes
