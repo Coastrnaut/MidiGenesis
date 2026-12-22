@@ -54,3 +54,7 @@
 ## Dependencies
 
 T001 → T002 → T003 → T004 → T005 → T006 → T007 → T008 (shared files; no parallel work). MVP: Phase 2.
+
+## Phase 4: Convergence
+
+- [ ] T009 Add a same-key overlap case to tests/core_standalone/tuning_gap_kept_check.cpp: two overlapping notes of one key that need different tunings, with no free bend channel; expect exactly one `tuning_gap` / `dropped` item with count 1 per SC-002 (partial)
