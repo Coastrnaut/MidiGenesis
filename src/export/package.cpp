@@ -1,5 +1,6 @@
 // MG-097, MG-098, MG-100..MG-104, MG-106 rendering and production export.
 #include "midigenesis/export/package.h"
+#include "midigenesis/export/daw_warnings.h"
 #include "midigenesis/export/roundtrip_report.h"
 #include "midigenesis/export/soundfont_record.h"
 
@@ -1125,6 +1126,35 @@ Json lengthReport(const Composition& song, const midi::SmfFile& full) {
     return j;
 }
 
+Json disclosureSidecar(const AiProvenanceMark* mark, const std::string& licence,
+                       const std::vector<std::pair<std::string, std::vector<std::uint8_t>>>& midiFiles) {
+    Json j = Json::object();
+    j["schema"] = "midigenesis.ai_disclosure";
+    j["version"] = 1;
+    j["ai_involvement"] = mark ? "ai_assisted" : "none_recorded";
+    j["mark"] = mark ? Json(mark->text()) : Json();
+    Json models = Json::array(), roles = Json::array();
+    if (mark) {
+        for (const auto& m : mark->models) models.push(m);
+        for (const auto& r : mark->roles) roles.push(r);
+    }
+    j["models"] = models;
+    j["roles"] = roles;
+    j["app"] = mark ? Json(mark->appVersion) : Json();
+    j["revision"] = mark ? Json(mark->revisionToken) : Json();
+    j["licence"] = licence;
+    Json files = Json::array();
+    for (const auto& [name, bytes] : midiFiles) {
+        Json f = Json::object();
+        f["file"] = name;
+        f["sha256"] = sha256Hex(bytes);
+        f["carries_mark"] = mark != nullptr;
+        files.push(f);
+    }
+    j["files"] = files;
+    return j;
+}
+
 std::string lengthReportLine(const Json& l) {
     auto v = [&](const char* key) { return l[key].isNull() ? std::string("none") : std::to_string(l[key].asInt()); };
     const std::string sounded = l["soundedStartBar"].isNull() ? std::string("none") : v("soundedStartBar") + "-" + v("soundedEndBar");
@@ -1438,11 +1468,13 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     if (opt.songMarks) midi::addSongMarks(heard, full);
     const std::vector<std::uint8_t> fullBytes = marked(full);  // MG-2991: also read back for the round-trip report
     MG_TRY(writeBytes("full_composition.mid", fullBytes));
+    std::vector<std::pair<std::string, std::vector<std::uint8_t>>> midiWritten{{"full_composition.mid", fullBytes}};  // MG-2318
     std::vector<std::string> formatNotes;
     if (opt.format0Midi) {
         auto one = midi::joinTracks(full, c.timeMap);
         if (!one) { cleanup(); return failed(one.error()); }
-        MG_TRY(writeBytes("full_composition_format0.mid", marked(std::move(one.value()))));
+        midiWritten.emplace_back("full_composition_format0.mid", marked(std::move(one.value())));
+        MG_TRY(writeBytes("full_composition_format0.mid", midiWritten.back().second));
         if (std::string mixed = channelConflictText(heard); !mixed.empty()) formatNotes.push_back("full_composition_format0.mid: " + mixed);  // MG-3546 amendment 001
     }
     Json chords = Json::array();
@@ -1466,6 +1498,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
         tr.keyApprox.clear();
         trackReports.emplace_back(rel, std::move(tr));
         MG_TRY(writeBytes(rel, trackBytes.back().second));
+        midiWritten.emplace_back(rel, trackBytes.back().second);
     }
     std::vector<std::pair<std::string, midi::SmfExportReport>> midiReports{{"full_composition.mid", midiReport}};  // MG-648
     for (auto& tr : trackReports) midiReports.push_back(std::move(tr));  // MG-2614: complete drop report
@@ -1553,6 +1586,8 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
 
         MG_TRY(writeText("export_report.json", rj.dump(1) + "\n"));
     }
+    if (opt.disclosureSidecar)  // MG-2318 (opt-in): before manifest.json, so the manifest lists it
+        MG_TRY(writeText("ai_disclosure.json", disclosureSidecar(mark, opt.licence, midiWritten).dump(1) + "\n"));
     // MG-2991: opt-in round-trip report: the written score and full MIDI file read back and compared with the song.
     std::string roundTripSummary;
     if (opt.roundTripReport && musicXml) {
@@ -1659,6 +1694,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
                       musicXml ? scoreNotation(musicXml->xml) : std::vector<ScoreFinding>{}};
     done.textNotation = std::move(textNotation);
     done.roundTrip = std::move(roundTripSummary);  // MG-2991
+    for (const auto& w : dawExportWarnings(heard)) done.dawWarnings.push_back(w.text);  // MG-2318
     return done;
 }
 

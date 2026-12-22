@@ -2,6 +2,7 @@
 #include "midigenesis/export/production_midi.h"
 
 #include "midigenesis/export/ai_provenance.h"
+#include "midigenesis/export/daw_warnings.h"
 #include <algorithm>
 #include <cctype>
 #include <chrono>
@@ -1140,6 +1141,10 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
     res.songSha256 = sha256Hex(songBytes);
     res.midiReport = songFileReport(p, opt);
     res.bendsCentred = p.bendsCentred;  // MG-2112
+    {  // MG-2318: of the song as written (without muted tracks when they are left out)
+        auto written = opt.excludeMuted ? withoutMutedTracks(c) : Result<Composition>(c);
+        for (const auto& w : dawExportWarnings(written ? written.value() : c)) res.dawWarnings.push_back(w.text);
+    }
 
     Json meta = Json::object();
     meta["format"] = "mg.stems";

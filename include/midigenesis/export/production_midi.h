@@ -154,6 +154,7 @@ struct ProductionResult {
     midi::SmfExportReport midiReport;  // MG-830: export report of <name>.mid (files.front()), shown by the CLI
     std::vector<ClipRecord> clips;     // MG-1040
     std::vector<std::string> bendsCentred;  // MG-2112: ProductionSmf::bendsCentred, printed as midi_bend_centred: lines
+    std::vector<std::string> dawWarnings;   // MG-2318: dawExportWarnings of the written song, printed as daw_warning: lines
 };
 // MG-1040: the clip file of one exported track: the conductor reduced to the region (state at the start at local 0,
 // changes inside at local ticks), the track's in-region events at local ticks with tails cut at the clip end, pickups

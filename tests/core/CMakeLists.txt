@@ -2319,3 +2319,13 @@ target_link_libraries(mg2276_stream_diff_check PRIVATE mg_core)
 mg_apply_flags(mg2276_stream_diff_check)
 add_test(NAME backlog.r8_003.ac02 COMMAND mg_core_tests mg2276_stream_diff_check)
 set_tests_properties(backlog.r8_003.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "mg2276_stream_diff_check: OK" TIMEOUT 300)
+# MG-2318 (extends MG-101) backlog.r8_045.ac01..ac03: the opt-in AI disclosure sidecar of the export package, the lead-in
+# before the first tempo event kept in song.mid and full_composition.mid, and the DAW warning when the tempo map outlasts
+# the notes.
+mg_test_program(mg_core_tests mg2318_export_package_check core_standalone/mg2318_export_package_check.cpp)
+target_link_libraries(mg2318_export_package_check PRIVATE mg_core)
+mg_apply_flags(mg2318_export_package_check)
+foreach(_mg_case ac01 ac02 ac03)
+    add_test(NAME backlog.r8_045.${_mg_case} COMMAND mg_core_tests mg2318_export_package_check ${_mg_case})
+    set_tests_properties(backlog.r8_045.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2318_export_package_check ${_mg_case}: OK" TIMEOUT 300)
+endforeach()
