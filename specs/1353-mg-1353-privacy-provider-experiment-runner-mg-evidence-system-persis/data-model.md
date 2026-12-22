@@ -47,7 +47,7 @@ same key to another lane is refused.
 
 ## Resume entry (output only)
 
-`cell_id`, `action` (`run`|`rerun`|`double_halt`|`done`), `next_attempt`, `last_outcome`.
+`cell_id`, `action` (`run`|`rerun`|`retry_same_key`|`double_halt`|`done`), `next_attempt`, `last_outcome`.
 
 ## State transitions of one cell
 
