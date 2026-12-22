@@ -13,6 +13,16 @@ strategy has a flat response when none of its settings and none of a few seeds c
 preview only says, for a value the person typed, that it had no effect (MG-653); nobody can see that a whole strategy
 ignores its controls.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is a documented, reversible default chosen by the agent, not an owner approval.
+
+- Q: How does the person ask for a response report? → A: `midigenesis preview STRATEGY --response` for one strategy and `midigenesis preview --response-role ROLE` for every enabled strategy of a role; both print one JSON document (`mg.strategy_response/1`) and write no MIDI; `--response` cannot be combined with `--out` or `--manifest`.
+- Q: What about a strategy whose seed policy says the seed has no or limited effect by design? → A: The seed line records the policy; for an `independent` strategy the seed line is "by design" and is left out of the verdict, so such a strategy is flat only when its settings change nothing; `limited` and `open` seeds count as usual.
+- Q: Which values are "low" and "high" for a setting? → A: The declared minimum and maximum (whole numbers for whole-number settings); an opt-in setting is tried off (its default) and on at its maximum.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One strategy's response (Priority: P1)
@@ -64,7 +74,7 @@ line per strategy with its verdict and the settings that changed the notes.
 - **FR-001**: The preview MUST offer an opt-in response report for one strategy.
 - **FR-002**: The report MUST try each declared setting at its low, default and high value with the other settings at their defaults, and the default settings at a fixed set of 3 extra seeds, all on the same bars and context.
 - **FR-003**: "Changed" MUST mean the written notes differ from the default run's notes.
-- **FR-004**: The verdict MUST be `flat` when no line changed and none failed, `responsive` when at least one changed, and `unknown` otherwise.
+- **FR-004**: The verdict MUST be `flat` when no counted line changed and none failed, `responsive` when at least one changed, and `unknown` otherwise; a seed line marked "by design" is not counted.
 - **FR-005**: The preview MUST offer the same verdict for every enabled strategy of one role, one line each, in id order.
 - **FR-006**: Without the request, the preview output, its manifest and its MIDI file stay byte-identical; strategies, their outputs and stored songs are unchanged; offline; no provider.
 
