@@ -13,6 +13,18 @@ hint names the wider span but only says "or choose an engine that works in a nar
 A plain validation (`mgl validate`, the editor's plan check, the workspace commit preview) says nothing, so the person
 learns of the problem only at compile.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Why is the warning a warning in validation while the lint reports an error? → A: Validation must not refuse plans
+  that were valid (old files load unchanged); the lint is opt-in and keeps its error. Both name the same engine.
+- Q: How much may the warning slow validation? → A: The engine probe runs once per (engine, role, register) per
+  validation and is cached; a plan of 8 tracks validates at most 1 second slower on the record machine, measured in the
+  test on the planted plan.
+- Q: Does the workspace refuse to commit such a plan? → A: No; the warning shows in the commit preview and the commit goes
+  ahead, as with other warnings.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Warned at validation with the range and an engine that fits (Priority: P1)
@@ -74,6 +86,7 @@ range the engine needs and names a built-in engine of the same role that works i
 - **FR-005**: The lint rule `lint.register.engine_minimum` MUST keep its code and severity and use the same fitting-engine
   text.
 - **FR-006**: Compile of such a plan MUST announce any replacement or refuse; the test proves no unannounced squeezed output.
+- **FR-008**: The probe MUST be cached per (engine, role, register) within one validation, so the added time on an 8-track plan stays under 1 second.
 - **FR-007**: The new code MUST be registered in the diagnostic registry with its name and severity.
 
 ### Key Entities
