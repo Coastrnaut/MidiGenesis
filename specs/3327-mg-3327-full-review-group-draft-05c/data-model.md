@@ -4,7 +4,7 @@
 - **EngineRow**: track, declared, played (equal when no fallback happened; lists each section that fell back).
 - **Preview (report row)**: name, kind, label (`reference`, `identical`, `changed`, `silent`, `unavailable`), refusal {code,
   message} or null, notes (count), group (int, or null when silent or unavailable), metadata_differs (bool),
-  other_sounding_differs (list of `programs`, `controllers`, `tempo`, `metre`), engines.
+  other_sounding_differs (list of `programs`, `controllers`, `tempo`), engines.
 - **OutcomeReport**: schema `mg.preview.outcomes/1`, seed, resolution (the LCM), reference (name or null), previews,
   summary {reference, identical, changed, silent, unavailable, distinct_outputs, insufficient}.
 

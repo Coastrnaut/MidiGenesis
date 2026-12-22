@@ -47,8 +47,8 @@ and reads the compiler's `mgl.compile.engine_fallback` warnings to list the decl
    - `Result<OutcomeReport> labelPreviews(const std::vector<PreviewInput>&, std::uint64_t seed)`;
    - the note key is (track index, start x L / ppq, duration x L / ppq, pitch, velocity, channel), where L is the least common
      multiple of all available inputs' ppq. The keys are sorted;
-   - metadata: track names, title, text and markers, and the key signature. Other sounding layers: programs, controllers, the
-     tempo map and the metre;
+   - metadata: track names, title, text and markers, and the key signature. The time signature is metadata too (spec FR-003).
+     Other sounding layers: programs, controllers and the tempo map;
    - labels: `unavailable` when there is a refusal; `silent` when there are 0 notes; the reference is the first remaining
      preview; then `identical` or `changed` by key list equality. `group` numbers distinct key lists in input order;
    - summary: counts per label, distinct_outputs, and insufficient (fewer than 2 available previews).

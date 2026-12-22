@@ -10,27 +10,27 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Is exactly one label defined for every possible preview, with a stated order when several could apply? [Completeness, Spec §FR-002]
-- [ ] CHK002 - Are the exit codes specified for every outcome, including every usage refusal named in the contract? [Completeness, Spec §FR-005]
-- [ ] CHK003 - Is the per-track engine information (declared and played) specified for plan inputs? [Completeness, Spec §FR-004]
+- [x] CHK001 - Is exactly one label defined for every possible preview, with a stated order when several could apply? [Completeness, Spec §FR-002] -- Met after a fix: FR-002 now gives the order unavailable, silent, reference, identical, changed, so each preview gets exactly one label.
+- [x] CHK002 - Are the exit codes specified for every outcome, including every usage refusal named in the contract? [Completeness, Spec §FR-005] -- Met after a fix: FR-005 now names studio.usage.input and studio.usage.resolution with exit 2, matching contracts/preview-outcomes.md; exit 0 for any labels.
+- [x] CHK003 - Is the per-track engine information (declared and played) specified for plan inputs? [Completeness, Spec §FR-004] -- FR-004 and US1 scenario 6: per track declared and played engine; plan Design 2 reads them from the fallback warnings.
 
 ## Requirement Clarity
 
-- [ ] CHK004 - Is "same notes" defined by an exact list of note fields and a stated resolution rule? [Clarity, Spec §FR-003]
-- [ ] CHK005 - Is "available" defined once, and does it say whether a silent preview is available? [Clarity, Spec §FR-005]
-- [ ] CHK006 - Is the choice of reference preview defined when the first input is unavailable or silent? [Clarity, Spec §Edge Cases]
+- [x] CHK004 - Is "same notes" defined by an exact list of note fields and a stated resolution rule? [Clarity, Spec §FR-003] -- FR-003 lists track index, start, length, pitch, velocity and channel; the clarification fixes exact rescaling to the LCM.
+- [x] CHK005 - Is "available" defined once, and does it say whether a silent preview is available? [Clarity, Spec §FR-005] -- Met after a fix: FR-005 now defines available as not unavailable, with silent counting as available; data-model.md says the same.
+- [x] CHK006 - Is the choice of reference preview defined when the first input is unavailable or silent? [Clarity, Spec §Edge Cases] -- Met after a fix: the edge case now says the reference is the first preview that is neither unavailable nor silent.
 
 ## Requirement Consistency
 
-- [ ] CHK007 - Do the spec, plan and data model put each layer (key signature, time signature, programs, controllers, tempo) in the same group, metadata or other sounding? [Consistency]
-- [ ] CHK008 - Do the edge case on the reference and FR-002 use the same reference rule? [Consistency, Spec §FR-002]
+- [x] CHK007 - Do the spec, plan and data model put each layer (key signature, time signature, programs, controllers, tempo) in the same group, metadata or other sounding? [Consistency] -- Met after a fix: key and time signature are metadata in the spec, plan and data model; programs, controllers and tempo are other sounding layers.
+- [x] CHK008 - Do the edge case on the reference and FR-002 use the same reference rule? [Consistency, Spec §FR-002] -- Met after the CHK006 fix: Edge Cases and FR-002 now use the same reference rule.
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK009 - Is each of the four source asks traced to named scenarios? [Traceability, Spec §AC table]
-- [ ] CHK010 - Are the "equal scores, different events" and "soft notes, not silent" cases measurable as pass or fail? [Measurability, Spec §SC-002]
+- [x] CHK009 - Is each of the four source asks traced to named scenarios? [Traceability, Spec §AC table] -- The AC table maps CX007-0098, CX007-0144, CX015-0123 and CX016-0012 to named US1 and US2 scenarios.
+- [x] CHK010 - Are the "equal scores, different events" and "soft notes, not silent" cases measurable as pass or fail? [Measurability, Spec §SC-002] -- SC-002: the two fixtures have a fixed expected label (changed; not silent), so the result is pass or fail.
 
 ## Non-Functional and Rulings
 
-- [ ] CHK011 - Is it stated that no score, metric or registry row decides a label (decision 325), and that no file or project is written? [Assumption, Spec §FR-006]
-- [ ] CHK012 - Are the GUI split, the estimate and the shared helpers with MG-3335 and MG-3331 recorded? [Dependency, Spec §Assumptions]
+- [x] CHK011 - Is it stated that no score, metric or registry row decides a label (decision 325), and that no file or project is written? [Assumption, Spec §FR-006] -- FR-006: no score, metric or registry row; no writes. Plan Constitution Check repeats it.
+- [x] CHK012 - Are the GUI split, the estimate and the shared helpers with MG-3335 and MG-3331 recorded? [Dependency, Spec §Assumptions] -- Assumptions: MG-3327b GUI split, about 3 h, shared helpers with MG-3335 and MG-3331; research R4 names the owner rule.

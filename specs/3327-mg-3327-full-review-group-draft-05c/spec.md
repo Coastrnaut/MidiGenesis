@@ -95,7 +95,7 @@ misleads the person choosing.
 ### Edge Cases
 
 - The reference preview itself is `unavailable` or `silent`. The other previews are still labelled against each other's notes:
-  the reference becomes the first available preview, and the report says which one it is.
+  the reference becomes the first preview that is neither unavailable nor silent (FR-002), and the report says which one it is.
 - Previews of different lengths: compared by notes only, so a longer one with extra notes is `changed`.
 - Programs, controllers or the tempo map differ while the notes are the same. The label stays `identical`, and the report lists
   `other_sounding_differs` with the layers (programs, controllers, tempo). This keeps the four labels about notes, as the
@@ -115,6 +115,8 @@ misleads the person choosing.
   - `identical`: its notes equal the reference's notes;
   - `changed`: otherwise.
 
+  The rules apply in this order: unavailable, silent, reference, identical, changed.
+
   The reference is the first available, non-silent preview, and is labelled `reference`.
 - **FR-003**: Notes MUST be compared as a sorted list of (track index, start tick, length, pitch, velocity, channel), with the
   ticks rescaled exactly to the least common multiple of the inputs' resolutions. Track names, text, markers and key or time signature text are metadata, reported as
@@ -123,7 +125,9 @@ misleads the person choosing.
   fallback).
 - **FR-005**: The summary MUST give the count per label, the number of distinct outputs (distinct note lists among available,
   non-silent previews), and `insufficient` when fewer than two previews are available. The exit code is 0 for any labels, 2 for
-  a usage error (fewer than 2 or more than 32 inputs, an unknown file type), and never 5 for a label.
+  a usage error (fewer than 2 or more than 32 inputs, or an unknown file type: `studio.usage.input`; a common resolution too large
+  to compare exactly: `studio.usage.resolution`), and never 5 for a label. A preview is available when it is not `unavailable`;
+  a silent preview is available.
 - **FR-006**: No score, metric or registry row (decision 325) is used to label. No provider call, no network and no writes.
   Repeated runs are byte-identical. The core part stays Qt-free.
 
