@@ -141,12 +141,17 @@ public slots:
     // Provider settings changed (connect, local offer, AI settings page): drop the cached chain, reload the Models
     // panel and re-bind the consumers.
     void configurationChanged();
+    // MG-4071: the stored network settings may have changed (the Models panel's providerChanged). A kept provider built with
+    // other network settings has its running request cancelled (what arrived is kept; nothing is resent) and is dropped through
+    // configurationChanged(); when every kept provider matches the stored settings nothing happens.
+    void networkSettingsChanged();
 
 signals:
     void connectionChanged();
 
 private:
     std::shared_ptr<mg::ai::ClaudeModelsPort> modelsPort() const;
+    QString storedNetworkKey() const;  // MG-4071: networkSettingsKey() of the settings file
     Route build(const qt::ProviderSettings& ps, qt::ProviderEntryPoint entry);
     QPointer<MainWindow> window_;
     mg::ai::OnlineOfferPolicy* policy_;
@@ -160,11 +165,14 @@ private:
     std::shared_ptr<mg::ai::ModelProvider> chain_;  // cached per configuration (one budget ledger per session)
     QString chainKey_;
     Route chainRoute_;
+    QString chainNetKey_;  // MG-4071: the network settings the kept chain was built with
     // MG-3655: the verb chain (entry studio_verb_api) is cached apart from the compose chain.
     std::shared_ptr<mg::ai::ModelProvider> verbChain_;
     QString verbChainKey_;
     Route verbChainRoute_;
+    QString verbChainNetKey_;
     std::shared_ptr<mg::ai::apiroute::ApiVerbRoute> verbApiRoute_;
+    QString verbApiNetKey_;  // MG-4071: the network settings the API route session was built with
     QString verbApiProblem_;
     std::function<bool(const mg::ai::apiroute::Preview&, const QString&)> verbApiConsent_;
     int built_ = 0;
