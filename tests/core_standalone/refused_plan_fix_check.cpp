@@ -120,7 +120,7 @@ MG_TEST_MAIN(refused_plan_fix_check) {
     }
     // The song and the attempt are unchanged; nothing was sent.
     FX_CHECK(songUntouched(song, planner, refused, headBefore));
-    FX_CHECK(p1->calls() == calls);
+    FX_CHECK(static_cast<std::size_t>(p1->calls()) == calls);
     {
         auto h = planner.attempt(refused).take();
         FX_CHECK(h && h->refusedMgl == misspelled && h->repairs == 0 && !h->draft);
