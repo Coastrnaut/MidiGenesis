@@ -14,6 +14,7 @@ Without `--json` the studio prints the result JSON (studio_core.cpp:587-590); th
 without a separate renderer, and the test reads both forms.
 
 ## R4 Planted faults (modes of the check only)
-- W1 the worst case without `upper_bound` (the check removes the field from the answer before its assertions run the
-  "line present" rule) -> fails.
-- W2 calls = maxTurns (the check recomputes expectations with the wrong count and compares) -> mismatch -> fails.
+W1 and W2 are modes of the check (as MG-1319's U2): each corrupts the answer or the expectation and the check must then
+fail, proving the assertions would catch the fault.
+- W1 the check deletes `upper_bound` from the answer before asserting it is present -> must fail.
+- W2 the check expects calls = maxTurns (no final no-tool turn) -> mismatch with the answer -> must fail.

@@ -27,9 +27,9 @@ Offline, mock-only, no consent change, no registry rows, Qt-free core untouched:
 - `kRoleRunUpperBound` constant (studio_roles.cpp) holding the exact sentence of the spec's Clarifications.
 - `worst_case = {calls, input_tokens = calls x price.input_tokens, output_tokens = calls x req.maxTokens,
   cost_usd = estimateCost({input, output}, prices, model), upper_bound, covered, dimension}`.
-- `covered`: with a session, compare each limited dimension's remaining amount (limits - used, from MG-1319's block)
+- `covered`: with a session, compare each limited dimension (its `limits` entry set and above 0) by its remaining amount (limits - used, from MG-1319's block)
   with the worst case (requests: calls); false names the first uncovered dimension in the order requests, input,
-  output, cost; `null` without a session. Never changes `price.admission`.
+  output, cost, using the same names as MG-1319's `price.dimension`; `null` without a session. Never changes `price.admission`.
 - Row (line 379): add `worst_case` to the `price` output schema; regenerate
   tests/resources/generated/reference/interfaces/interface-index.json.
 
