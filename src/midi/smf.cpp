@@ -1,6 +1,7 @@
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/midi/tuning_table.h"
 #include "midigenesis/midi/song_marks.h"
+#include "midigenesis/midi/plan_marks.h"
 #include "midigenesis/core/call_guard.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
@@ -882,6 +883,7 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
                 else if (e.metaType == 0x21 && e.data.size() == 1) { if (port < 0) port = e.data[0]; }
                 else if (isKeyText(e)) continue;  // F3-03: key information (pass 1), not an unsupported meta event
                 else if (isSongMark(e)) continue;  // MG-1527, MG-1532: chords (readChordMarks) and roles (markedRole)
+                else if (isPlanMark(e)) continue;  // MG-2723: sections, motifs and motif notes (readPlanMarks)
                 else if (const auto mark = aiMarkText(e)) c.metadata["ai_provenance"] = *mark;
                 else if (e.metaType == 0x02 && !c.metadata.count("licence")) c.metadata["licence"] = std::string(e.data.begin(), e.data.end());  // MG-2120
                 else if (e.metaType != 0x51 && e.metaType != 0x58 && e.metaType != 0x59 && e.metaType != 0x2F && e.metaType != 0x06) {
@@ -998,6 +1000,7 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
         }
     }
     readChordMarks(smf, c, rep);
+    readPlanMarks(smf, c, rep);  // MG-2723
     c.metadata["source"] = "smf-import";
     // MG-879: bars from the start to the last event tick (a tick on a bar line ends the bar before it).
     if (fileEnd > 0) {

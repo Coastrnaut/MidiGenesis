@@ -2,6 +2,7 @@
 #include "midigenesis/export/production_midi.h"
 
 #include "midigenesis/export/ai_provenance.h"
+#include "midigenesis/midi/plan_marks.h"
 #include "midigenesis/export/daw_warnings.h"
 #include <algorithm>
 #include <cctype>
@@ -442,6 +443,7 @@ Result<ProductionSmf> buildProductionSmf(const Composition& src, const Productio
                 return e.kind() == 0xC0 || (e.kind() == 0xB0 && !e.data.empty() && (e.data[0] == 0 || e.data[0] == 32));
             });
     if (opt.songMarks) midi::addSongMarks(src, out.song);
+    if (opt.planMarks) midi::addPlanMarks(src, out.song);  // MG-2723: the song file only
     out.endTick = 0;
     for (const auto& e : out.song.tracks[0].events) out.endTick = std::max(out.endTick, e.tick);
     for (std::size_t ti = 0; ti < c.tracks.size(); ++ti) {

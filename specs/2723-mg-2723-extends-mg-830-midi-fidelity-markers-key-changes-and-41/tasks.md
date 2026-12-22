@@ -10,7 +10,7 @@
 ## Phase 2: Tests first
 
 - [ ] T002 [US1] Write cases ac01 (plan round trip with plan and song marks; without plan marks energy/tension 0.5) and ac05 (damaged marks give import.plan_mark_ignored; unmarked file imports as before) in tests/core_standalone/mg2723_plan_marks_check.cpp
-- [ ] T003 [US2] Write cases ac02 (MIDI and MusicXML read back to the six fields; unmarked reads nothing; licence alone gives marked false), ac03 (bundle and production MIDI carry the mark) and ac04 (text event 0x01 and copyright 0x02 at tick 0 of the first track) in tests/core_standalone/mg2723_plan_marks_check.cpp
+- [ ] T003 [US2] Write cases ac02 (MIDI and MusicXML read back to the six fields; unmarked reads nothing; licence alone gives marked false), ac03 (the bundle's full_composition.mid and every per-track file carry the mark; the production route takes no mark) and ac04 (text event 0x01 and copyright 0x02 at tick 0 of the first track) in tests/core_standalone/mg2723_plan_marks_check.cpp
 
 ## Phase 3: User Story 1 - plan marks (P1)
 

@@ -1,6 +1,7 @@
 // MG-097, MG-098, MG-100..MG-104, MG-106 rendering and production export.
 #include "midigenesis/export/package.h"
 #include "midigenesis/export/daw_warnings.h"
+#include "midigenesis/midi/plan_marks.h"
 #include "midigenesis/export/roundtrip_report.h"
 #include "midigenesis/export/soundfont_record.h"
 
@@ -1466,7 +1467,10 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     };
     midi::SmfFile full = midi::compositionToSmf(heard, midi::SmfExportVersion::V3, &midiReport);
     if (opt.songMarks) midi::addSongMarks(heard, full);
-    const std::vector<std::uint8_t> fullBytes = marked(full);  // MG-2991: also read back for the round-trip report
+    // MG-2723: the format 0 copy below is joined from `full`, so only full_composition.mid carries plan marks.
+    midi::SmfFile fullWithPlan = full;
+    if (opt.planMarks) midi::addPlanMarks(heard, fullWithPlan);
+    const std::vector<std::uint8_t> fullBytes = marked(fullWithPlan);  // MG-2991: also read back for the round-trip report
     MG_TRY(writeBytes("full_composition.mid", fullBytes));
     std::vector<std::pair<std::string, std::vector<std::uint8_t>>> midiWritten{{"full_composition.mid", fullBytes}};  // MG-2318
     std::vector<std::string> formatNotes;

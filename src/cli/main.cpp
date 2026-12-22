@@ -165,9 +165,9 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"chart", {{"identity", "anchors", "dialect"}, {"json"}}},
         {"chart-patch-profile", {{"dialect", "lane"}, {}}},
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
-        {"export", {{"dir", "name", "out", "ports", "routing"}, {"no-audio", "replace", "format-0", "chord-symbols", "exclude-muted", "song-marks", "no-source-routes", "text-notation", "roundtrip-report", "length-report", "ai-disclosure"}}},
+        {"export", {{"dir", "name", "out", "ports", "routing"}, {"no-audio", "replace", "format-0", "chord-symbols", "exclude-muted", "song-marks", "no-source-routes", "text-notation", "roundtrip-report", "length-report", "ai-disclosure", "plan-marks"}}},
         {"av", {{"dir", "name", "fps"}, {}}},
-        {"midi-export", {{"dir", "name", "articulations", "lanes", "clips", "dialect", "out", "credit", "occurrences", "lineage-sidecar", "lineage-trace"}, {"exclude-muted", "preview", "no-program-changes", "song-marks", "reader-check", "legacy-reader", "strict-warnings", "sound-programs"}}},
+        {"midi-export", {{"dir", "name", "articulations", "lanes", "clips", "dialect", "out", "credit", "occurrences", "lineage-sidecar", "lineage-trace"}, {"exclude-muted", "preview", "no-program-changes", "song-marks", "plan-marks", "reader-check", "legacy-reader", "strict-warnings", "sound-programs"}}},
         {"shape", {{"track", "strategy", "seed", "out"}, {"tempo-map", "pedal", "expression"}}},
         {"score-check", {{}, {"json"}}},
         {"song-from-source", {{"plan", "preset", "seed", "out", "one-note-riff"}, {"no-transitions", "guard-pad-bass", "no-guard-pad-bass"}}},
@@ -235,7 +235,7 @@ const char* usageText() {
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
                  "  midigenesis render A.mgproj --ab B.mgproj --out A.wav --out-b B.wav [--match-loudness]   (two versions to compare; matching turns the louder one down)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav --loop-bars A-B [--lead-in N] [--lead-out N] [--passes N] [--transpose N]   (a loop; the lead-in plays once, the file is not changed)\n"
-                 "  midigenesis export FILE.mgproj --dir DIR [--name NAME] [--no-audio] [--replace] [--format-0] [--chord-symbols] [--exclude-muted] [--song-marks] [--text-notation] [--roundtrip-report] [--length-report] [--ai-disclosure]\n"
+                 "  midigenesis export FILE.mgproj --dir DIR [--name NAME] [--no-audio] [--replace] [--format-0] [--chord-symbols] [--exclude-muted] [--song-marks] [--text-notation] [--roundtrip-report] [--length-report] [--ai-disclosure] [--plan-marks]\n"
                  "  midigenesis export FILE.mid|FILE.mgproj --out OUT.mid [--ports N] [--no-source-routes] [--routing R.json]   (MIDI only; lanes placed by the channel plan, OUT-portN.mid per port; R.json maps each role to an instrument, channel and program, written from the song when missing)\n"
                  "  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)\n"
                  "  midigenesis midi-export FILE.mgchart --dialect funk|industrial --out FILE.mid [--credit TEXT] [--legacy-reader] [--strict-warnings] [--sound-programs]   (stdout: midi-export: warnings=W unplayed_controls=U programs=N; --strict-warnings: any warning exits 5, nothing written, MG-3742; --sound-programs writes the SOUND programs, one per track, MG-3747)\n"
@@ -267,7 +267,7 @@ const char* usageText() {
                  "  midigenesis chart-extract OLD.mgchart --dialect funk|industrial --section N|NAME|KIND[N]|KIND[last] (--lane CODE|--track NAME) [--source-sha256 HASH] [--boundary-policy preserve] [--legacy-reader] [--out REQUEST.json]\n"
                  "  midigenesis chart-import FILE.mid --out SONG.mgchart [--dialect funk|industrial] [--report REPORT.json]   (MG-3714: whole MIDI song -> one CHART 3 chart; report mg.chart.import/1 on stdout; refusal exit 4, nothing written)\n"
                  "  midigenesis chart-patch-profile PROFILE.json --dialect funk|industrial --lane CODE   (checks a patch profile; prints its SHA-256)\n"
-                 "  midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted] [--no-program-changes] [--song-marks] [--clips all|NAME,NAME=FIRST-LAST,...]\n"
+                 "  midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted] [--no-program-changes] [--song-marks] [--plan-marks] [--clips all|NAME,NAME=FIRST-LAST,...]\n"
                  "  midigenesis midi-export FILE.mid|FILE.mgproj --preview [--articulations ...] [--lanes LANES.json] [--exclude-muted] [--no-program-changes] [--clips ...]   (lists what would be added; writes nothing)\n"
                  "  midigenesis score-check FILE.mid|FILE.mgproj|FILE.musicxml [--json]   (what the song's MusicXML score would not say, and mistakes in its notation; writes nothing)\n"
                  "  midigenesis lanes list|show|check|copy|set|remove|export ...   (one named track per lane of a DAW set; run: midigenesis lanes)\n"
@@ -1276,7 +1276,7 @@ int cmdScoreCheck(const Args& a) {
 // OUT-port<N>.mid when more than one is used. The report goes to stdout.
 int cmdExportPlanned(const Args& a) {
     if (a.has("dir") || a.has("name")) return fail(2, "--out writes MIDI files only; it goes without --dir and --name");
-    for (const char* k : {"no-audio", "replace", "format-0", "chord-symbols", "exclude-muted", "song-marks", "text-notation", "roundtrip-report", "length-report", "ai-disclosure"})
+    for (const char* k : {"no-audio", "replace", "format-0", "chord-symbols", "exclude-muted", "song-marks", "text-notation", "roundtrip-report", "length-report", "ai-disclosure", "plan-marks"})
         if (a.has(k)) return fail(2, std::string("--") + k + " belongs to the bundle export (--dir), not to --out");
     if (a.get("out").empty()) return usage();
     if (sameFile(a.get("out"), a.positional[0])) return fail(2, "--out names the input file: " + a.get("out"));
@@ -1361,6 +1361,7 @@ int cmdExport(const Args& a) {
     bo.chordSymbols = a.has("chord-symbols");  // MG-2246
     bo.excludeMuted = a.has("exclude-muted");  // MG-1529
     bo.songMarks = a.has("song-marks");        // MG-1532
+    bo.planMarks = a.has("plan-marks");        // MG-2723
     bo.textNotation = a.has("text-notation");  // MG-1524: score.abc and score.ly
     bo.roundTripReport = a.has("roundtrip-report");  // MG-2991: roundtrip_report.json
     bo.lengthReport = a.has("length-report");        // MG-2276: "length" in export_report.json
@@ -3094,6 +3095,7 @@ int cmdMidiExport(const Args& a) {
     o.excludeMuted = a.has("exclude-muted");
     o.programChanges = !a.has("no-program-changes");  // MG-2246
     o.songMarks = a.has("song-marks");                // MG-1527
+    o.planMarks = a.has("plan-marks");                // MG-2723
     o.createFolders = true;  // MG-1520: as `export` does
     o.name = a.get("name");
     if (a.has("clips")) {  // MG-3555

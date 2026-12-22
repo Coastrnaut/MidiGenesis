@@ -81,6 +81,7 @@ struct ProductionOptions {
     bool createFolders = false;  // MG-1520: make the missing folders of parentDir; they are removed again if the export fails
     bool programChanges = true;  // MG-2246: false leaves out program changes and bank selects (controllers 0 and 32)
     bool songMarks = false;  // MG-1527: midi::addSongMarks, also in each track's own file
+    bool planMarks = false;  // MG-2723: midi::addPlanMarks for the song file only; off keeps its bytes
     // MG-3540: set for a song whose tracks are the lanes of a DAW layout (export/lane_export.h). The files are then named
     // after their lanes, hold no tempo and no metre, tempo.mid carries both, and stems.json holds this report as lane_layout.
     Json laneReport;

@@ -2329,3 +2329,12 @@ foreach(_mg_case ac01 ac02 ac03)
     add_test(NAME backlog.r8_045.${_mg_case} COMMAND mg_core_tests mg2318_export_package_check ${_mg_case})
     set_tests_properties(backlog.r8_045.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2318_export_package_check ${_mg_case}: OK" TIMEOUT 300)
 endforeach()
+# MG-2723 (extends MG-830) backlog.r8_450.ac01..ac05: opt-in plan marks (sections, motifs, motif notes) come back on import
+# with the song marks' chords and roles, and the AI provenance mark and licence of exported MIDI and MusicXML read back.
+mg_test_program(mg_core_tests mg2723_plan_marks_check core_standalone/mg2723_plan_marks_check.cpp)
+target_link_libraries(mg2723_plan_marks_check PRIVATE mg_core)
+mg_apply_flags(mg2723_plan_marks_check)
+foreach(_mg_case ac01 ac02 ac03 ac04 ac05)
+    add_test(NAME backlog.r8_450.${_mg_case} COMMAND mg_core_tests mg2723_plan_marks_check ${_mg_case})
+    set_tests_properties(backlog.r8_450.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2723_plan_marks_check ${_mg_case}: OK" TIMEOUT 300)
+endforeach()

@@ -221,6 +221,7 @@ struct BundleOptions { bool renderAudio = true; bool includeVariations = true; b
                        // Code bundle.all_muted (nothing written) when no track with music would remain.
                        bool excludeMuted = false;
                        bool songMarks = false;  // MG-1532: midi::addSongMarks for the song file and its format 0 copy
+                       bool planMarks = false;  // MG-2723: midi::addPlanMarks for full_composition.mid only; off keeps its bytes
                        // MG-1524: also write score.abc and score.ly (toTextNotation of the song that is read as notes). Codes
                        // notation.empty and notation.meter (nothing written). Default off: bundles keep their bytes.
                        bool textNotation = false;
