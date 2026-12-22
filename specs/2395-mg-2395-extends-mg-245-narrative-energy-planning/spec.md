@@ -8,6 +8,18 @@
 
 **Input**: User description: "MG-2395: Extends passed MG-245 Narrative energy planning. AC-1 show the source (planned) energy change in the analyze output; AC-2 show the chorus texture register raise in the realised section texture; AC-3 keep chord-level mixed articulation in song.musicxml; AC-4 regenerate a section toward a new energy target, checked by song.energy_curve_fit. Tests backlog.r8_122.ac01..ac04 with planted faults reverting to MG-245 behaviour."
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is a documented, reversible default chosen by the agent, not an owner approval.
+
+- Q: Which measured energy does the energy-change view show per section? → A: The per-section energy that `song.energy_curve_fit` already describes, e = (d / max d + mean velocity / 127 + active tracks / tracks with notes) / 3, before its min-max normalisation, read through a new read-only helper; the metric itself, its value and its explanation stay unchanged.
+- Q: How does a person ask for the view? → A: A new `analyze --energy-changes` flag adds an `energy_changes` array (from, to, planned, measured or null, difference or null) to the JSON output; without the flag the output is byte-identical.
+- Q: Where is the section register shown? → A: In the section texture library as an opt-in register row set and text (the trace has no CLI surface today); the existing `sectionTexture` rows, text and JSON are unchanged.
+- Q: When does a chorus count as "raised"? → A: When its mean pitch is strictly above the previous section's mean pitch; the change is rounded to one decimal place in the text.
+- Q: Which articulation does each chord note get in the score? → A: Its own (staccato, accent, tenuto, strong-accent), written on that note; legato from slurs keeps its current handling; when all notes share one articulation the first note alone carries it as today.
+
 ## User Scenarios & Testing *(mandatory)*
 
 MG-245 plans energy per section and realises it in density, dynamics and register. A producer reading the analysis
@@ -29,8 +41,9 @@ shows a planned drop that was not measured.
 **Acceptance Scenarios**:
 
 1. **Given** the planted song, **When** analyze runs with the energy-change view, **Then** each boundary lists planned change, measured change and their difference, in section order.
-2. **Given** a song whose sections all carry the default target 0.5, **Then** every planned change is 0 and the view says the plan is flat.
-3. **Given** analyze without the view, **Then** its output is byte-identical to today's.
+2. **Given** a section with no notes, **Then** its measured value and difference are null (unknown), never 0.
+3. **Given** a song whose sections all carry the default target 0.5, **Then** every planned change is 0 and the view says the plan is flat.
+4. **Given** analyze without the view, **Then** its output is byte-identical to today's.
 
 ---
 
