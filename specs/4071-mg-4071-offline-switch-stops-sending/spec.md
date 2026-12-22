@@ -88,6 +88,8 @@ built each time; the removed LAN server is refused by the current settings. Noth
   route session built with other network settings is not handed out.
 - Choosing provider Offline, or revoking consent, already stops sending (route checks them); unchanged.
 - A cancelled request's recorded outcome stays unknown until it answers (MG-585): it is never resent.
+- A refusal after Offline is shown as a refusal: nothing switches to another provider, and the offline planner is not used
+  by itself (no silent fallback or switch).
 
 ## Requirements *(mandatory)*
 
@@ -107,8 +109,8 @@ built each time; the removed LAN server is refused by the current settings. Noth
 - **FR-006**: The places that keep a provider, or a copy of the network, consent or limit settings, MUST be listed with file
   and line and whether a change reaches them (section Inventory below); places with the same fault that this feature does not fix
   are named for registration.
-- **FR-007**: The checks MUST use only planted loopback servers, an in-memory key store holding no key, and no outbound
-  connection; the approved LAN server and host are never contacted.
+- **FR-007**: The checks MUST use only planted loopback servers, an in-memory key store holding no key (no key is read, copied or
+  logged), and no outbound connection; the approved LAN server and host are never contacted.
 
 ### Inventory of kept providers and settings copies (FR-006)
 
