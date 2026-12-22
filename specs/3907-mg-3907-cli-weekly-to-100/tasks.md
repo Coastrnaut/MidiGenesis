@@ -47,14 +47,14 @@ description: "Task list for MG-3907"
 
 **Independent test**: `factory.parallel_processes`.
 
-- [ ] T017 [US4] Write tests/cli/factory/test_factory_parallel_processes.cpp: per run k its own pool (cells `P<k>-1`, `P<k>-2`, distinct briefs), run folder and FAKE_CLAUDE_RECORD; plan and consent serially; start N `midigenesis_ws factory run --auto-usage --fake-claude` processes at once with a planted 99% weekly report and credential variables removed; assert exit 0 and `run done`, cells 001..002 replied once each, record title and request_sha256 match the run's own plan, route_actual `cli`, no foreign title in the folder, every JSON file parses, each fake record exists; N = 5, plus N = 20 when N = 5 takes under 15 s; print N and seconds
+- [X] T017 [US4] Write tests/cli/factory/test_factory_parallel_processes.cpp: per run k its own pool (cells `P<k>-1`, `P<k>-2`, distinct briefs), run folder and FAKE_CLAUDE_RECORD; plan and consent serially; start N `midigenesis_ws factory run --auto-usage --fake-claude` processes at once with a planted 99% weekly report and credential variables removed; assert exit 0 and `run done`, cells 001..002 replied once each, record title and request_sha256 match the run's own plan, route_actual `cli`, no foreign title in the folder, every JSON file parses, each fake record exists; N = 5, plus N = 20 when N = 5 takes under 15 s; print N and seconds
 - [X] T018 [US4] Register `factory.parallel_processes` (PASS_REGULAR_EXPRESSION "factory_parallel_processes: OK", TIMEOUT 600, offscreen env) in tests/cli/CMakeLists.txt; add rows to tests/r6/end_user_paths/honesty-reasons.json and tests/governance/gate_core_step/core-step-dropped-tests.tsv if the checks require them
-- [ ] T019 [US4] Fix under this id any shared-state defect the test finds and record it in this file
+- [X] T019 [US4] Fix under this id any shared-state defect the test finds and record it in this file
 
 ## Phase 7: Polish
 
-- [ ] T020 Build the needed targets through the token (mg_core_tests, mg_qt_tests, midigenesis, midigenesis_ws and the studio) and run the feature tests plus `^(cli\.|factory\.|ai\.cli|test_cli|backlog\.mg36|governance\.(interface_index|r6_test_honesty)|core\.gate_core_step_dropped_list|mcp\.tool_catalog_current)` and the touched gui/qt/core tests, offscreen
-- [ ] T021 Regenerate catalogues with cmake/regen_generated.cmake if any generated file changes; check the interface index (0 defects) and test honesty (OK)
+- [X] T020 Build the needed targets through the token (mg_core_tests, mg_qt_tests, midigenesis, midigenesis_ws and the studio) and run the feature tests plus `^(cli\.|factory\.|ai\.cli|test_cli|backlog\.mg36|governance\.(interface_index|r6_test_honesty)|core\.gate_core_step_dropped_list|mcp\.tool_catalog_current)` and the touched gui/qt/core tests, offscreen
+- [X] T021 Regenerate catalogues with cmake/regen_generated.cmake if any generated file changes; check the interface index (0 defects) and test honesty (OK)
 
 ## Dependencies
 
@@ -67,3 +67,18 @@ T005, T006, T011, T012-T015 touch disjoint files.
 ## Implementation strategy
 
 MVP: T002-T004 and T007-T010 (both guards at 100%). Then wording, then the parallel test.
+
+## Results (implement)
+
+- T017: factory.parallel_processes passes at N = 5 (9.6 s). N = 20 measured 78.5 s, over the ~60 s budget, and is split to a
+  follow-up (lead, 2026-12-22: "ship N=5 and split N=20 into a follow-up").
+- T019: no shared-state defect in the product was found; the first failures came from the test's own pool text (a `%3%2`
+  placeholder read as `%31`) and from the CLI route passing only an allow-list of variables to the program (the test now
+  gives each process its own home folder and checks it in the fake's record).
+- T020: on integ/music-drop-3907 (MG-3907 + MG-3908) 61 of 62 targeted tests pass; governance.r6_test_honesty fails only on
+  tests whose programs this targeted tree did not build (program ''), not on this feature.
+- T021: no generated file changed (governance.interface_index: 0 defects; no new schema, command or tool).
+
+## Phase 8: Convergence
+
+- [ ] T022 Record the measured N = 20 outcome in the spec clarification and FR-008 (N = 5 only; N = 20 measured 78.5 s, follow-up) per FR-008 (partial)
