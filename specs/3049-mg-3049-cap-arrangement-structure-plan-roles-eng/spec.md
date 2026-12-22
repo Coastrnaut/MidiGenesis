@@ -14,6 +14,23 @@ Terms used here:
 - **Choir chord role**: a plan track with the chords role whose instrument is choir, as a new brief "slow hymn with
   choir chords" plans it (MG-3321).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (owner's standing rule: routine reversible choices take the recommended default; recorded here).
+
+- Q: How is "the same chords in the same bars" compared? → A: As text, item by item: the n-th chord of the section's
+  plan harmony equals the single chord of the n-th bar of the migrated harmony; counts must match.
+- Q: How is "plays the choir program" judged? → A: The compiled chords track's program equals the program the
+  instrument table gives "choir" (the program MG-3321's direct path uses), read from the table, not hard-coded.
+- Q: Which track is "the chords track" when names change in migration? → A: The migrated track with role chords at the
+  same position in track order as the plan's chords track (migration names tracks by role).
+- Q: Does the instruments_applied flag of a new plan need to survive? → A: No: the MGL document always plays a track's
+  instrument, so the flag has no MGL equivalent; its existing "dropped field" note stays.
+- Q: Where does the planted harmonic map come from? → A: A fixed planted map using roman numerals with a secondary
+  dominant, a borrowed chord and a seventh, plus chord symbols, added to the planner's plan for the brief.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The harmonic map survives the migration (Priority: P1)
