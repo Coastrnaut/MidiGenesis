@@ -51,6 +51,7 @@ every note's sounding pitch and the report.
 
 - Two overlapping notes of the same key on one channel needing different tunings: key tuning cannot hold both, so the later note
   keeps today's route and is counted in a `tuning_gap` / `dropped` item (never silent).
+- On every channel of the part the bend changes during the note: the note keeps today's route and is counted as not kept.
 - A key-tuned note's key returns to its equal-tempered value after the note ends, so later notes of that key are not affected.
 - Drum parts are never tuned (unchanged).
 
@@ -59,10 +60,13 @@ every note's sounding pitch and the report.
 ### Functional Requirements
 
 - **FR-001**: Each note of a tuned song that finds no free channel for its bend MUST be kept by a key tuning message before the
-  note and a restoring message after it, on its part's channel.
+  note and a restoring message after it, on a channel of its part whose bend does not change during the note. The key tuning
+  MUST allow for that channel's bend at the note's start, so the note sounds at its tuned pitch (its key plus the tuning's shift
+  for that pitch class).
 - **FR-002**: The export report MUST list, per part, the key-tuned notes as `tuning_gap` / `changed` with "<n> notes tuned by key,
   not by bend".
-- **FR-003**: A note that still cannot be kept (a same-key overlap on one channel needing a second tuning) MUST be listed as
+- **FR-003**: A note that still cannot be kept (on every channel of its part, another note of the same key overlaps it or the
+  bend changes during it) MUST be listed as
   `tuning_gap` / `dropped`, with its count; an unreadable tuning record MUST give one `tuning_gap` / `dropped` item for the song.
 - **FR-004**: Songs without a tuning record MUST export byte-identically; stored projects replay unchanged; tuned songs whose notes
   all find a channel keep their bytes.
@@ -77,7 +81,7 @@ every note's sounding pitch and the report.
 
 ### Measurable Outcomes
 
-- **SC-001**: In the tuning fixture, 0 notes lose their tuning (each sounds within 1 cent) and 0 MIDI report items are `dropped`.
+- **SC-001**: In the tuning fixture, 0 notes lose their tuning (each sounds within 1 cent of its key plus the tuning's shift) and 0 MIDI report items are `dropped`.
 - **SC-002**: The same-key overlap case gives exactly one `dropped` item with count 1.
 - **SC-003**: A song without tuning exports byte-identically (hash recorded in the test).
 - **SC-004**: The planted report built as if no note were key-tuned shows `dropped` and is refused (planted fault `still-dropped`).
