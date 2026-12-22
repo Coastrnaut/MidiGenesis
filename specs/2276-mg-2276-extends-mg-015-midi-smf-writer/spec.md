@@ -8,6 +8,15 @@
 
 **Input**: User description: "MG-2276 (extends passed MG-015 MIDI SMF writer; rule-8 addition, source R8-003). AC-1 show arranged length and sounded span @ export_report.json (test backlog.r8_003.ac01). AC-2 check that a mutation leaves the other event streams unchanged @ revision-diff (test backlog.r8_003.ac02)."
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Which written MIDI file gives the end-of-track tick and the sounded span? → A: full_composition.mid, the bundle's whole-song file (the per-track files carry the same notes).
+- Q: Which export routes get the length report in this feature? → A: the export bundle and `midigenesis export --length-report` only; other routes keep their output and can opt in later under their own ids.
+- Q: Are streams compared by their bytes or by their events? → A: by their events (absolute tick, status, meta type and data, in file order); two streams with the same events are equal.
+- Q: How are bars counted in the length block? → A: 1-based, with the song's own meter map; the arranged end tick is the start tick of the bar after the last arranged bar.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See the arranged length beside what actually sounds (Priority: P1)
@@ -76,12 +85,12 @@ streams changed. A stream that changed although the edit did not touch it is rep
   of the bundle MUST keep its bytes (no "length" block, MIDI bytes unchanged).
 - **FR-002**: With it on, export_report.json MUST carry a "length" block after the existing blocks with: arranged
   bars, arranged end tick, the source of the arranged length ("sections" or "notes"), sounded start tick and 1-based
-  bar, sounded end tick and 1-based last bar, the end-of-track tick of the written full MIDI file, silent lead ticks,
+  bar, sounded end tick and 1-based last bar, the end-of-track tick of the written full MIDI file (full_composition.mid), silent lead ticks,
   silent tail ticks and overrun ticks. Values that do not exist (no notes) MUST be null.
 - **FR-003**: The command `midigenesis export` MUST take `--length-report`, which turns the option on and prints one
   line `export_length: arranged_bars=<n> sounded_bars=<a>-<b> silent_lead_ticks=<x> silent_tail_ticks=<y>
   end_of_track_tick=<t>` ("none" for missing values).
-- **FR-004**: A Qt-free comparison of two SMF files MUST list every event stream (track number, track name, "changed",
+- **FR-004**: A Qt-free comparison of two SMF files (by their events: absolute tick, status, meta type and data, in file order) MUST list every event stream (track number, track name, "changed",
   "added" or "removed") whose events differ; identical streams are not listed.
 - **FR-005**: A check MUST take the comparison and the set of touched track numbers and report every listed stream
   that is not touched; it passes only when that list is empty.
