@@ -7,5 +7,5 @@ struct ApplyAnswer { bool applicable = false; std::string code; std::string reas
 Result<ApplyAnswer> CandidateFlow::applyCheck(const std::string& id, const ws::Actor& actor);  // error only for store I/O
 }
 ```
-Codes: candidate.person_only, candidate.unknown, candidate.legacy, candidate.orphan, chart patch recheck codes,
-candidate.altered, candidate.applied, candidate.reserved, candidate.sibling_approved, candidate.stale.
+Codes: candidate.person_only, candidate.unknown, candidate.legacy, candidate.orphan, chart patch recheck codes (chart.patch.locked, chart.patch.stale_base,
+chart.patch.source_mismatch, chart.patch.block_changed, chart.patch.not_reproduced), candidate.altered, candidate.applied, candidate.reserved, candidate.sibling_approved, candidate.stale.

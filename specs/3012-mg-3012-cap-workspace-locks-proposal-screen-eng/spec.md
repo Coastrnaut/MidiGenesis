@@ -59,7 +59,7 @@ When the screen asks on behalf of an agent or the system, the answer is "cannot 
 - **FR-001**: The proposal screen MUST be able to ask whether a kept candidate can be applied by a given actor, without
   applying it.
 - **FR-002**: When it cannot be applied, the answer MUST carry the same code Apply would refuse with (`candidate.person_only`,
-  `candidate.unknown`, `candidate.legacy`, `candidate.orphan`, the chart patch recheck codes, `candidate.altered`,
+  `candidate.unknown`, `candidate.legacy`, `candidate.orphan`, the chart patch recheck codes `chart.patch.locked`, `chart.patch.stale_base`, `chart.patch.source_mismatch`, `chart.patch.block_changed`, `chart.patch.not_reproduced`, `candidate.altered`,
   `candidate.applied`, `candidate.reserved`, `candidate.sibling_approved`, `candidate.stale`) and a non-empty plain reason.
 - **FR-003**: Asking MUST change nothing: no new song version, no reservation, no approval, no stored event.
 - **FR-004**: Apply's refusals and their codes MUST be unchanged; Apply and the question MUST use one shared list of checks
