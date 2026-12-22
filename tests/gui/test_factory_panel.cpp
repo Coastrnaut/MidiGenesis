@@ -473,6 +473,57 @@ void TestFactoryPanel::runPlanApproveStartRerun() {
     QCOMPARE(after.value()[0].attempt, 1);
     QCOMPARE(after.value()[2].attempt, 1);
     QVERIFY(fs::exists(fac::attemptFolder(run, 2, 1) / "record.json"));  // the earlier attempt stays
+
+    // MG-3914: an uncertain cell (a send with no outcome, planted as cell 3 attempt 2) is rerun only after a yes.
+    auto plantSending = [&](int cell, int attempt) {
+        fs::create_directories(fac::attemptFolder(run, cell, attempt));
+        std::ofstream(fac::attemptFolder(run, cell, attempt) / "record.json") << R"({"state":"sending"})";
+    };
+    plantSending(3, 2);
+    page->refresh();
+    QCOMPARE(page->cells()->item(2, 3)->text(), QStringLiteral("uncertain"));
+    int asked = 0;
+    bool answer = false;
+    page->setRerunAsk([&](int cell) {
+        ++asked;
+        QCOMPARE(cell, 3);
+        return answer;
+    });
+    table->selectRow(2);
+    QVERIFY(child<QPushButton>(page, "factoryRerun")->isEnabled());
+    QVERIFY(!page->rerunSelected());  // cancelled: nothing sent, no attempt added
+    QCOMPARE(asked, 1);
+    QCOMPARE(page->lastCode(), QStringLiteral("factory.rerun_cancelled"));
+    QVERIFY(!fs::exists(fac::attemptFolder(run, 3, 3)));
+    answer = true;
+    table->selectRow(2);
+    QVERIFY2(page->rerunSelected(), qPrintable(page->runStateText()));  // confirmed: exactly one new attempt
+    QCOMPARE(asked, 2);
+    QVERIFY(fs::exists(fac::attemptFolder(run, 3, 3) / "record.json"));
+    QVERIFY(!fs::exists(fac::attemptFolder(run, 3, 4)));
+    QCOMPARE(fac::cellStates(run).value()[2].attempt, 3);
+    // A held cell is rerun with no question, as before.
+    if (fac::cellStates(run).value()[1].state == "held") {
+        table->selectRow(1);
+        QVERIFY2(page->rerunSelected(), qPrintable(page->runStateText()));
+        QCOMPARE(asked, 2);
+    }
+
+    // MG-3914 FR-005: while a live runner holds the lock, a cell in mid-send reads sending (class live) with Rerun off;
+    // once the runner is gone, the same cell reads uncertain.
+    const int next = fac::cellStates(run).value()[0].attempt + 1;
+    plantSending(1, next);
+    std::string owner;
+    QVERIFY(fac::takeRunnerLock(run, static_cast<std::int64_t>(std::time(nullptr)), {}, &owner).ok());
+    page->refresh();
+    QCOMPARE(page->cells()->item(0, 3)->text(), QStringLiteral("sending"));
+    QVERIFY(!page->cells()->item(0, 5)->text().contains(QStringLiteral("rerun --cell")));
+    table->selectRow(0);
+    QVERIFY(!child<QPushButton>(page, "factoryRerun")->isEnabled());
+    QVERIFY(!page->rerunSelected());
+    fac::releaseRunnerLock(run, owner);
+    page->refresh();
+    QCOMPARE(page->cells()->item(0, 3)->text(), QStringLiteral("uncertain"));
 }
 
 void TestFactoryPanel::runRouteUnavailableAndFlags() {

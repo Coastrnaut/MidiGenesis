@@ -99,6 +99,10 @@ public:
     static std::unique_ptr<MainWindow> launch(const Options& opt, bool smokeTest);
 
     StudioDocument* document() { return doc_; }
+    // MG-3913: one classic autosave step (the timer calls it): writes the recovery journal when the song is dirty; a
+    // failure shows one status message per failure streak and keeps autosaveStatusLabel at "Autosave failed" until the
+    // next good write. Returns the autosave's status (ok when nothing was due).
+    Status runAutosave();
     TimelineWidget* timeline() { return timeline_; }
     PianoRollWidget* pianoRoll() { return roll_; }
     ChordEditor* chordEditor() { return chords_; }
@@ -412,6 +416,8 @@ private:
     LibraryPanel* libraryPanel_ = nullptr;
     MglEditorPanel* mgl_ = nullptr;
     QTimer* autosave_;
+    QLabel* autosaveLabel_ = nullptr;  // MG-3913: "Autosave failed" during a failure streak, empty otherwise
+    bool autosaveFailing_ = false;     // MG-3913: inside a failure streak
     QLabel* saveBadge_ = nullptr;  // MG-342: save status (pending / saving / saved version N / failed)
     QLabel* branchBadge_ = nullptr;  // MG-382: active branch as text (attached workspaces only)
     QAction* retrySave_ = nullptr;      // MG-342: explicit retry after a storage failure

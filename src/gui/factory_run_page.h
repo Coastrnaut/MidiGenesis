@@ -44,6 +44,9 @@ public:
     void setSynchronous(bool on) { synchronous_ = on; }
     // Asked before the window closes during a run; true = stop the run and close. Default: a question box.
     void setCloseAsk(std::function<bool()> ask) { closeAsk_ = std::move(ask); }
+    // MG-3914: asked before an uncertain cell (a send with no outcome) is rerun; true = rerun it. Default: a question
+    // box saying the first try may already have used allowance, No the default. Held, failed and refused cells are not asked.
+    void setRerunAsk(std::function<bool(int cell)> ask) { rerunAsk_ = std::move(ask); }
     // Tests: the clock the runner and the readings use (seconds since the epoch).
     void setClock(std::function<std::int64_t()> clock) { clock_ = std::move(clock); }
 
@@ -95,6 +98,7 @@ private:
     FactoryPanel* panel_ = nullptr;
     bool synchronous_ = false;
     std::function<bool()> closeAsk_;
+    std::function<bool(int)> rerunAsk_;  // MG-3914
     std::function<std::int64_t()> clock_;
     QString lastCode_;
     QString planSha_;
