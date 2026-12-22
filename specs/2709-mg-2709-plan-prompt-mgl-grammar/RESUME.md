@@ -1,2 +1,2 @@
 # RESUME MG-2709
-Done: specify, clarify, plan.
+Done: specify, clarify, plan, checklist.
