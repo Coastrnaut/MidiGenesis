@@ -33,7 +33,7 @@ Post-design re-check: pass.
 ```text
 include/midigenesis/mgl/name_rules.h     # new: NameFinding, nameFindings(doc, parent), invisibleCodePoints(), reservedNames()
 src/mgl/name_rules.cpp                   # new (src/CMakeLists.txt globs src/mgl/*.cpp; re-run the configure preset)
-src/mgl/validate.cpp or the checkPlan home (src/mgl/preview.cpp, `mgl::checkPlan`)  # warnings joined to the plan check
+src/mgl/editor.cpp                       # mgl::checkPlan (include/midigenesis/mgl/editor.h): warnings joined to the plan check
 src/mgl/diagnostic_registry.cpp          # mgl.name.invisible_code_point, mgl.name.reserved
 src/mgl/fixits.cpp                       # delete-code-point fix for mgl.name.invisible_code_point (MG-750 text fix form)
 src/workspace/plan_bridge.cpp            # compilePlan: refuse ws.plan.name with the findings, before compiledEnvelope
