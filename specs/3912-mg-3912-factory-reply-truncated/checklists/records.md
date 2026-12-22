@@ -46,7 +46,7 @@
 - [x] CHK021 Does every way the joined text can be wrong have its own refusal? [Coverage, Spec §FR-017] — FR-017: unresolved, missing, wrong sha256
 - [x] CHK022 Is a silent use of the raw reply excluded? [Safety, Spec §FR-016] — FR-016 last sentence; SC-006 checks it
 - [x] CHK023 Is the unchanged case stated so that it can be compared? [Measurability, Spec §FR-018] — Story 5, scenario 3: byte for byte as before
-- [x] CHK024 Is the source of the limit error's wording named, and its limit? [Assumption, Spec §FR-019] — second extension names the report; first assumption says that no real stream was read
+- [x] CHK024 Is the source of the limit error's wording named, and its limit? [Assumption, Spec §FR-019] — the first assumption names the public report and the real streams that have the same wording
 
 ## Notes
 

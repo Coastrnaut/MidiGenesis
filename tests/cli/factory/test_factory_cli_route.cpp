@@ -10,6 +10,7 @@
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
+#include <QFileInfo>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QProcess>
@@ -335,6 +336,14 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
               limitFacts.value("replies").toArray().size() == 2 && limitFacts.value("rule").toString() == "last_reply_cut_off" &&
               read(attempt("runLimitMore") + "/reply.txt") == "TEMPO 100\n",
           "a continued answer and the limit error: held, two replies in the record, no model swap");
+    // the shape of the real streams of 2026-12-22: four replies, thinking only, then the error
+    const QJsonObject limitThink = oneSong("runLimitThink", "factory_limit_error_thinking.jsonl", more);
+    const QJsonObject thinkFacts = limitThink.value("continuation").toObject();
+    check(limitThink.value("state").toString() == "held" && limitThink.value("code").toString() == "factory.reply_truncated" &&
+              limitThink.value("output_limit_error").toBool() && thinkFacts.value("num_turns").toInt() == 4 &&
+              thinkFacts.value("output_tokens").toInt() == 512000 && thinkFacts.value("replies").toArray().size() == 4 &&
+              !QFileInfo::exists(attempt("runLimitThink") + "/reply.txt"),
+          "four replies with thinking only and the limit error: held with their facts, no song and no model swap");
     check(heldContinued(oneSong("runLimitHeld", "factory_limit_error_continued.jsonl")), "the same without the setting: held as continued");
 
     // MG-3668: one run folder, three cells: a model refusal (held, run goes on), a malformed stream (failed, run goes on)

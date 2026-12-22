@@ -249,7 +249,8 @@ complete second reply. It notes in a file when it starts the second reply.
 
 Lead decisions (reversible):
 
-- The planted limit error follows the public report; no real stream with it has been read yet.
+- The planted limit error follows the public report. Eleven real streams of 2026-12-22 have the same wording; the planted stream
+  with four replies has their shape and none of their text.
 - A cut-off reply without text changes from failed (`factory.empty_reply`) to held, because the reason is known.
 - Earlier runs are not re-read: a record written before this feature keeps its class, also when its reply was continued.
 - The mock route has no Claude Code stream. Its two-turn replies are joined as before (MG-3689), so that rule stays tested.

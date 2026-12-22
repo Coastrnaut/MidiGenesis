@@ -9,7 +9,8 @@ real prompt, reply, account or credential data. They are replayed byte for byte 
 (tests/tools/fake_claude_cli.cpp); every result made from them is a mock and never evidence.
 
 `factory_limit_error.jsonl`, `factory_limit_error_continued.jsonl` (MG-3912): an answer that ends with the output limit error,
-built from the public report anthropics/claude-code#69434, not from a real stream.
+built from the public report anthropics/claude-code#69434, not from a real stream. `factory_limit_error_thinking.jsonl` has the shape
+of eleven real streams (2026-12-22, Claude Code 2.1.355): four replies that hold thinking only, then the error. All its values are planted.
 `factory_two_turns.jsonl` (MG-3656): a reply in two assistant text turns, taken as continued by the factory (MG-3912).
 `factory_truncated.jsonl`, `factory_truncated_empty.jsonl` (MG-3912): a reply cut off at the output limit (stop reason
 `max_tokens`), with and without text. `factory_truncated_continued.jsonl`: cut off in the first turn, finished in the second.
