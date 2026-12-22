@@ -28,6 +28,18 @@ register, masking and kick diagnoses) is not part of AC-1 and is left out.
 - The transposition- and tempo-invariant fingerprint and its distance (MG-270 near-duplicates, beside the MG-085
   screen) exist in the core and are used for batch near-duplicate detection, not for seed or plan comparison.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is a documented, reversible default chosen by the agent, not an owner approval.
+
+- Q: How does a person ask for the comparison? → A: `studio analyze seeds --spec PLAN --n N --compare PLAN2[,PLAN3...]`, up to 7 other MGL plans; without `--compare` nothing changes. No new command and no MCP change (the command has no MCP tool today).
+- Q: Which melodic lines are fingerprinted? → A: The near-duplicate default: per pitched track the highest note per onset, units of 4 steps; drums are left out.
+- Q: Which songs form a between-plan pair? → A: Every song of one plan with every song of the other (all seed combinations), so 2 plans and 3 seeds give 9 pairs; a between-seed pair is two different seeds of the same plan.
+- Q: Does the report judge the result? → A: No. It gives numbers and one fixed sentence: it compares melodic material only and says nothing about quality or originality against other music.
+- Q: Are the single pair distances in the report? → A: Yes, every pair (plan, seed, plan, seed, distance or unknown), so each mean can be checked; to keep that list short, plans times seeds is at most 64 when comparing.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See whether plans or seeds make the songs differ (Priority: P1)
@@ -62,9 +74,9 @@ difference is positive; the counts of pairs are exact.
 ### Functional Requirements
 
 - **FR-001**: On request, the seed variation report MUST add a distance comparison over every plan named (the first plan and up to 7 others), each realised with the same seeds 1..N.
-- **FR-002**: The comparison MUST give a between-seed group per plan and pooled (pairs of songs of the same plan) and a between-plan group per pair of plans and pooled (one song of each plan), each with count of pairs, count of unknown pairs, mean, smallest and largest distance.
+- **FR-002**: The comparison MUST list every pair with its distance or unknown, and give a between-seed group per plan and pooled (pairs of songs of the same plan) and a between-plan group per pair of plans and pooled (one song of each plan), each with count of pairs, count of unknown pairs, mean, smallest and largest distance.
 - **FR-003**: The distance MUST be the transposition-tolerant melodic fingerprint distance already used for near-duplicates (1 minus the shared share of fingerprint units), between 0 (same material) and 1 (none shared); the report names it and its version.
-- **FR-004**: The comparison MUST report the difference between the pooled between-plan mean and the pooled between-seed mean, unknown when either is unknown.
+- **FR-004**: The comparison MUST report the difference between the pooled between-plan mean and the pooled between-seed mean, unknown when either is unknown, and a fixed sentence that it compares melodic material only and judges neither quality nor originality against other music.
 - **FR-005**: Without the request the report, its schema and its exit codes MUST be byte-identical to today's; the seed variance of the first plan is unchanged with the request.
 - **FR-006**: The comparison MUST be offline and deterministic, read only the plan files and write nothing; no provider is called.
 
@@ -85,7 +97,7 @@ difference is positive; the counts of pairs are exact.
 
 - The plan stands for the "preset" of the source unit; a person compares presets by naming their plans.
 - The fingerprint distance is not a registered metric and is not a CHART input; no metric meaning changes and no registry row is added.
-- The limit on songs in all is 200 (plans times seeds); larger runs are refused rather than slowed.
+- The limit on songs in all is 64 (plans times seeds) when comparing; larger runs are refused rather than slowed.
 - Stored projects and songs are not read or changed.
 
 ## Notes
