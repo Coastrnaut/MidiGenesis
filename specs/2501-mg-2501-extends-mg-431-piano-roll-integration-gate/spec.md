@@ -10,7 +10,7 @@
 ### Session 2026-12-22
 
 - Q: Which piano rolls announce? → A: Every layered roll with a roll editor: the studio window's roll and the extra roll window; the old single-track roll is out of scope.
-- Q: Which undo and redo are announced? → A: Those started from the roll (its keys or its menu); undo started elsewhere keeps today's behaviour.
+- Q: Which undo and redo are announced? → A: The passage and track undo started from the roll (Ctrl+Alt+Z); window-level undo and redo keep today's behaviour.
 - Q: What does a refusal announcement say? → A: The same refusal text the roll already shows in its status line.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -33,7 +33,7 @@ A screen-reader user edits notes in the layered piano roll with the keyboard (nu
 
 ### Edge Cases
 
-- An undo or redo from the roll: announced with the undo entry's words ("Undo: Move: ...").
+- A passage or track undo from the roll (Ctrl+Alt+Z): announced with its status text; a refusal (no active track) is announced too.
 - A gesture that changes nothing (zero-distance drag): no edit, no announcement.
 - An edit committed in a song workspace and in a classic .mgproj song: both announce; the announcement is not a lock and changes no song bytes.
 - Rapid key repeat: each committed step is announced; the screen reader may queue them.
@@ -42,10 +42,10 @@ A screen-reader user edits notes in the layered piano roll with the keyboard (nu
 
 ### Functional Requirements
 
-- **FR-001**: Every committed edit in a layered piano roll (the studio window's roll and the extra roll window; keyboard or pointer) MUST raise one polite announcement whose text is the edit's undo label, when an accessibility client is active.
-- **FR-002**: Every refused roll edit MUST raise one assertive announcement with the refusal text the roll shows in its status line.
+- **FR-001**: Every committed edit in a layered piano roll (the studio window's roll and the extra roll window; keyboard or pointer; note edits, expression edits such as velocity, and edits made while every track is briefly editable) MUST raise one polite announcement whose text is the edit's undo label, when an accessibility client is active.
+- **FR-002**: Every refused roll edit MUST raise one assertive announcement with the refusal text the roll shows in its status line, for every refusal source: a track or note lock, a changed scope, an unconfirmed multi-track scope, a changed active track, and editing not connected.
 - **FR-003**: Roll announcements MUST NOT be dropped as repeats, MUST NOT move focus, and MUST also appear as status text.
-- **FR-004**: Undo and redo started from the roll MUST be announced with the undo entry words.
+- **FR-004**: The passage and track undo started from the roll (Ctrl+Alt+Z) MUST be announced with the text it shows today (the result, or the reason nothing was undone). The roll has no redo of its own; window-level undo and redo keep today's behaviour.
 - **FR-005**: The announcement MUST NOT change the song, its revision or its undo history; both song kinds (song workspace and classic .mgproj) are covered.
 - **FR-006**: A planted build that does not announce (MG-431 behaviour as passed) MUST fail backlog.r8_228.ac01.
 - **FR-007**: No provider calls in tests.
