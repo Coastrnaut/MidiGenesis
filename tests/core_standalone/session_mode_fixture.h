@@ -82,8 +82,11 @@ inline ws::TaskId taskId(orch::SessionService& sessions, const ws::SessionId& si
 
 // A scripted result for task `key`: one added Bass note in the first bar of the task's region, against the head of
 // `branch`, stored as an MG-363 candidate (its own candidate draft branch; `branch` is not written).
-inline Result<orch::StoredCandidate> produceCandidate(ws::WorkspaceService& song, orch::SessionService& sessions, const ws::SessionId& sid,
-                                                      const std::string& key, const std::string& branch, int pitch = 43) {
+// MG-3013: provenanceRole overrides the role recorded in the candidate's provenance ("" plants a candidate whose role
+// was not recorded); nullptr keeps the task's role.
+inline Result<orch::StoredCandidate> produceCandidateAs(ws::WorkspaceService& song, orch::SessionService& sessions, const ws::SessionId& sid,
+                                                        const std::string& key, const std::string& branch, int pitch,
+                                                        const std::string* provenanceRole) {
     auto v = sessions.load(sid);
     if (!v.ok()) return v.error();
     const auto* t = v.value().task(key);
@@ -97,8 +100,13 @@ inline Result<orch::StoredCandidate> produceCandidate(ws::WorkspaceService& song
     auto r = orch::checkNotePatch(base.value().envelope.score, orch::IngestScope::bars(t->record.role, from, to, {"Bass"}), p);
     if (r.outcome != orch::IngestOutcome::Accepted) return Error{"test.ingest", key};
     return orch::storeIngestedCandidate(song, ws::processIdGenerator(), t->record.id,
-                                        orch::CandidateProvenance{t->record.role, "offline", "scripted-fixture", true}, base.value(), r,
-                                        ws::UtcTime{1700000000000});
+                                        orch::CandidateProvenance{provenanceRole ? *provenanceRole : t->record.role, "offline", "scripted-fixture", true},
+                                        base.value(), r, ws::UtcTime{1700000000000});
+}
+
+inline Result<orch::StoredCandidate> produceCandidate(ws::WorkspaceService& song, orch::SessionService& sessions, const ws::SessionId& sid,
+                                                      const std::string& key, const std::string& branch, int pitch = 43) {
+    return produceCandidateAs(song, sessions, sid, key, branch, pitch, nullptr);
 }
 
 }  // namespace mgtest
