@@ -13,8 +13,10 @@ reported; `LoopBudgetGuard::send` (role.cpp:56-92) already charges an unreported
 the loop (`outputTokens_ += r.maxTokens`) but does not expose a count. This feature adds, per role, the count of sent calls
 without reported usage and the sum of their sent output limits to `Provenance` (include/midigenesis/orchestration/role.h:74);
 the coordinator sums them into `SessionUsage` as an output-token bound; `Coordinator::toJson` (coordinator.cpp:1161-1175)
-writes the bound, the unreported count and a null observed total only when the count is above 0, so records of fully
-reported sessions stay byte-identical. A new small Qt-free unit `usage_measure` holds the comparison with an independent
+writes the bound, the unreported count and a null observed total only when the count is above 0, so records of offline
+sessions (no calls) and of sessions where every sent call reported usage stay byte-identical. Sessions with scripted
+mock providers that do not report usage gain the added keys (their usage is unknown, so that is the honest record);
+tests that read those records check field values, not whole dumps (research R7), and T002 re-checks this before coding. A new small Qt-free unit `usage_measure` holds the comparison with an independent
 figure (`compareUsage`) and the record check that catches a bound reported as actual (`usageMeasureProblems`). The
 session's own output-token stop (`contextFor`, coordinator.cpp:490, and `account`, coordinator.cpp:606) is unchanged
 (spec FR-008).

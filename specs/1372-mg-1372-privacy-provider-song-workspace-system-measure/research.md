@@ -41,6 +41,17 @@ Facts read from the worktree head (feat/spec-ahead-1, merged with origin/main 39
   fully reported sessions keep byte-identical records and no golden changes.
 - **Alternatives**: always writing the fields (rejected: changes every stored record and pinned outputs).
 
+## R7 - Who reads the records that change
+
+- Mock sessions gain the keys. Readers found at the worktree head: tests/cli/studio/roles/roles_check.cpp and
+  tests/cli/studio/provider/studio_provider_check.cpp read `provider_calls` by value; tests/tools/provider_smoke_lib.cpp
+  reads `tokens_reported`; src/gui/composer_session.cpp:1259-1268 reads the usage block; no test found compares a whole
+  session or provenance `usage` dump from a mock run (tests/core_standalone/fullsong_records_check.cpp:297-299 pins the
+  factory wire `usage`, a different record this id does not touch). Frozen evidence records under tests/evidence are
+  stored files and are not regenerated.
+- **Decision**: add the keys; T002 repeats the search before coding and stops the change if a pinned dump or hash of a
+  mock session record is found (then the keys move to a sibling object approved in a new id).
+
 ## R5 - Independent comparison
 
 - **Decision**: a pure function `compareUsage(UsageMeasure, IndependentUsage)`; verdicts `agrees` (reported <= figure <=
