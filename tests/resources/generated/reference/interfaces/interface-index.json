@@ -845,11 +845,11 @@
     {
       "kind": "cli",
       "name": "render",
-      "owner": "MG-161",
+      "owner": "MG-2742",
       "owner_source": "spec",
       "program": "midigenesis",
       "registry": "audit",
-      "spec_path": "specs/161-mg-161-mgl-cli",
+      "spec_path": "specs/2742-mg-2742-extends-mg-879-warnings-for-implausible-smf-values-on-import",
       "support": "supported"
     },
     {
