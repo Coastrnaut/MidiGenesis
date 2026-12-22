@@ -108,6 +108,7 @@ struct ExportDropReport {
     std::vector<std::string> musicxmlStructureIssues;
     InterchangeCheck interchange;  // MG-2319: written as "interchange" after "musicxmlStructure"
     Json fidelity;  // MG-2614: exportFidelity of the written files, as "fidelity" (null: not computed, not written)
+    Json length;    // MG-2276: lengthReport of the full MIDI file, as "length" (null: not asked for, not written)
     std::map<std::string, int> counts() const;
     Json toJson() const;
 };
@@ -122,6 +123,17 @@ struct LossSummary {
     std::string line() const;
 };
 LossSummary summarizeLosses(const ExportDropReport& report);
+
+// MG-2276 (extends MG-015): the arranged length of the song beside the span that sounds in a written SMF file `full`
+// (contract in specs/2276-.../contracts/length-report.md). Keys: arrangedBars, arrangedEndTick (start of the bar after
+// the last arranged bar), arrangedFrom ("sections" or "notes"), soundedStartTick, soundedStartBar, soundedEndTick,
+// soundedEndBar (bars 1-based, the end bar holds the last sounding tick), endOfTrackTick (latest end mark of the file's
+// tracks), silentLeadTicks, silentTailTicks, overrunTicks. The sounded values and the three silences are null when the
+// file has no note.
+Json lengthReport(const Composition& song, const midi::SmfFile& full);
+// "export_length: arranged_bars=<n> sounded_bars=<a>-<b> silent_lead_ticks=<x> silent_tail_ticks=<y> end_of_track_tick=<t>"
+// ("none" for null values), the line `midigenesis export --length-report` prints.
+std::string lengthReportLine(const Json& length);
 
 // ---------------- MG-1533 (CAP-0178) ----------------
 // AC-7: a chord's top note this many velocity steps above every other note of the chord is an accent (kind top_voice_accent
@@ -209,6 +221,9 @@ struct BundleOptions { bool renderAudio = true; bool includeVariations = true; b
                        // MG-2991: also write roundtrip_report.json (roundTripReport of the written score and full MIDI file).
                        // Needs the score (includeMusicXml). Default off: bundles keep their bytes.
                        bool roundTripReport = false;
+                       // MG-2276: also write "length" (lengthReport of full_composition.mid) to export_report.json. Default
+                       // off: bundles keep their bytes.
+                       bool lengthReport = false;
                        Json revision; };  // MG-1532: the version of the song, written as "revision" to export_report.json; null = not
 // musicXmlUnsupported: the MusicXML fidelity report (MusicXmlReport::unsupported) of score.musicxml, also written to
 // quality_report.json as musicxmlUnsupported; empty when no MusicXML was written. midiRewritten: SmfExportReport::describe()

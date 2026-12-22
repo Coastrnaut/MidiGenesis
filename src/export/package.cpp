@@ -1089,7 +1089,47 @@ Json ExportDropReport::toJson() const {
     j["musicxmlStructure"] = st;
     j["interchange"] = interchange.toJson();  // MG-2319
     if (!fidelity.isNull()) j["fidelity"] = fidelity;  // MG-2614
+    if (!length.isNull()) j["length"] = length;        // MG-2276 (opt-in)
     return j;
+}
+
+Json lengthReport(const Composition& song, const midi::SmfFile& full) {
+    Tick first = -1, last = -1, endMark = 0;
+    for (const auto& t : full.tracks)
+        for (const auto& e : t.events) {
+            if (e.isMeta() && e.metaType == 0x2F) endMark = std::max(endMark, e.tick);
+            if (e.isMeta() || e.isSysEx() || e.data.size() < 2) continue;
+            const bool on = e.kind() == 0x90 && e.data[1] > 0;
+            const bool off = e.kind() == 0x80 || (e.kind() == 0x90 && e.data[1] == 0);
+            if (on && (first < 0 || e.tick < first)) first = e.tick;
+            if (off) last = std::max(last, e.tick);
+        }
+    const int bars = song.totalBars();
+    const Tick arrangedEnd = song.timeMap.barToTick(bars);
+    bool fromSections = false;
+    for (const auto& s : song.sections) fromSections = fromSections || s.bars > 0;
+    Json j = Json::object();
+    j["arrangedBars"] = bars;
+    j["arrangedEndTick"] = static_cast<std::int64_t>(arrangedEnd);
+    j["arrangedFrom"] = fromSections ? "sections" : "notes";
+    j["endOfTrackTick"] = static_cast<std::int64_t>(endMark);
+    const bool sounds = first >= 0 && last >= first;
+    auto tickOrNull = [sounds](Tick v) { return sounds ? Json(static_cast<std::int64_t>(v)) : Json(); };
+    j["soundedStartTick"] = tickOrNull(first);
+    j["soundedEndTick"] = tickOrNull(last);
+    j["soundedStartBar"] = sounds ? Json(song.timeMap.tickToBar(first).bar + 1) : Json();
+    j["soundedEndBar"] = sounds ? Json(song.timeMap.tickToBar(std::max(first, last - 1)).bar + 1) : Json();
+    j["silentLeadTicks"] = tickOrNull(first);
+    j["silentTailTicks"] = tickOrNull(std::max<Tick>(0, arrangedEnd - last));
+    j["overrunTicks"] = tickOrNull(std::max<Tick>(0, last - arrangedEnd));
+    return j;
+}
+
+std::string lengthReportLine(const Json& l) {
+    auto v = [&](const char* key) { return l[key].isNull() ? std::string("none") : std::to_string(l[key].asInt()); };
+    const std::string sounded = l["soundedStartBar"].isNull() ? std::string("none") : v("soundedStartBar") + "-" + v("soundedEndBar");
+    return "export_length: arranged_bars=" + v("arrangedBars") + " sounded_bars=" + sounded + " silent_lead_ticks=" + v("silentLeadTicks") +
+           " silent_tail_ticks=" + v("silentTailTicks") + " end_of_track_tick=" + v("endOfTrackTick");
 }
 
 Json InterchangeCheck::toJson() const {
@@ -1502,6 +1542,10 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     if (opt.excludeMuted) reportMutedTracks(dropReport, c, "full_composition.mid");
     // MG-2614: every written format read back and counted (full MIDI file, per-track files, score).
     dropReport.fidelity = fidelityJson(exportFidelity(heard, fullBytes, trackBytes, musicXml ? &musicXml->xml : nullptr, dropReport, &c));
+    if (opt.lengthReport) {  // MG-2276: read back from the written file, so the report describes what was written
+        auto written = midi::readSmf(fullBytes);
+        dropReport.length = lengthReport(heard, written ? written.value() : full);
+    }
     {
         Json rj = dropReport.toJson();
         if (mark) rj["aiProvenance"] = mark->text();  // MG-1225: listed only when a mark was written
