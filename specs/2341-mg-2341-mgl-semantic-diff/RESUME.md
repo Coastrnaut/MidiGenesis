@@ -1,2 +1,2 @@
 # RESUME MG-2341
-Done: specify, clarify.
+Done: specify, clarify, plan.
