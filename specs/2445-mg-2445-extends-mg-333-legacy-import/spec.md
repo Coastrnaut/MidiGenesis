@@ -80,8 +80,8 @@ file limit; import it; check the code, sentence and that the target does not exi
 - **FR-004**: After a too-large refusal the target MUST NOT exist (or, if it existed and was empty, MUST be unchanged).
 - **FR-005**: Sources within both limits MUST import exactly as under MG-333 (same revision content and score hash).
 - **FR-006**: The test `backlog.r8_172.ac01` MUST fail when the MG-333 passed behaviour (the generic read error) is
-- **FR-007**: The too-large refusal MUST end `ws import` with the existing validation exit code (5).
   restored.
+- **FR-007**: The too-large refusal MUST end `ws import` with the existing validation exit code (5).
 
 ### Key Entities
 
