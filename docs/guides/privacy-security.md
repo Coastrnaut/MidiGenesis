@@ -427,6 +427,7 @@ Checked by `mg_repo_check guide-facts --guide privacy-security` (CTest `docs.gui
 | The factory builds one chain in a fixed layer order | `include/midigenesis/qt/provider_factory.h` | `validation -> audit` | `tests/qt/test_provider_factory.cpp::layerOrderClaudeFullChain` | - |
 | Offline mode refuses before any connection | `src/qt/llm.cpp` | `net.offline` | `tests/qt/test_netpolicy.cpp::offlineDefaultMakesZeroConnections` | `net.offline` |
 | Nothing is contacted before the AI offer is accepted (MG-585) | `src/ai/provider/online_offer.cpp` | `offer.not_accepted` | `tests/core_standalone/online_offer_check.cpp::defaults` | `offer.not_accepted` |
+| The whole offline journey works by keyboard, with spoken names and announcements in words (MG-2422) | `include/midigenesis/shell/offline_journey.h` | `checkJourney` | `backlog.r8_149.ac01` | `journey.no_keyboard_path`, `journey.unnamed`, `journey.silent`, `journey.key_clash`, `journey.too_long`, `journey.unknown_path` |
 | No automatic switch to another provider (MG-585) | `src/ai/provider/online_offer.cpp` | `offer.switch_refused` | `tests/core_standalone/online_offer_check.cpp::switches` | `offer.switch_refused` |
 | Hosts must be on the allowlist | `src/qt/netpolicy.cpp` | `net.not_allowlisted` | `tests/qt/test_netpolicy.cpp::endpointTable` | `net.not_allowlisted` |
 | Redaction wrapper before any adapter | `include/midigenesis/ai/privacy.h` | `class PrivacyFilteredProvider` | `tests/unit/test_privacy.cpp::filteredProviderSendsOnlyRedactedText` | - |

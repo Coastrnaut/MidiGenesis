@@ -32,7 +32,7 @@
 ## Phase 5: Polish
 
 - [X] T010 Register in tests/privacy_provider.cmake: `mg_test_program(mg_core_tests offline_journey_check core_standalone/offline_journey_check.cpp)`, `backlog.r8_149.ac01` (arg `journey`) and `backlog.r8_149.ac01_planted` (arg `planted` and the planted file path), PASS_REGULAR_EXPRESSION "offline_journey_check: OK", TIMEOUT 300; add rows to tests/governance/gate_core_step/core-step-dropped-tests.tsv if the core filter drops them; honesty entry in tests/r6/end_user_paths/honesty-reasons.json for the new driver program
-- [ ] T011 Document the journey table and its codes in docs/guides/privacy-security.md (offline section) or the accessibility guide under docs/guides if one names keyboard paths
+- [X] T011 Document the journey table and its codes in docs/guides/privacy-security.md (offline section) or the accessibility guide under docs/guides if one names keyboard paths
 - [ ] T012 Build the needed targets, run the test regex above, fill plan Results in specs/2422-mg-2422-extends-mg-292-provider-studio-ux/plan.md, delete RESUME.md
 
 ## Dependencies
