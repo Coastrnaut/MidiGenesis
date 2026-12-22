@@ -229,7 +229,9 @@ attempt is recorded ok; the attempt-1 record is unchanged at the end.
 - **FR-004**: Each recorded outcome MUST also be appended to the stage's existing append-only attempt ledger with the
   matching status.
 - **FR-005**: Resume MUST list cells not started (`run`), cells whose last attempt is a spend refusal (`rerun`, next
-  attempt), cells that halted twice (`double_halt`, never retried) and skip cells whose last attempt is `ok` or `failed`.
+  attempt), cells whose last attempt is a rate limit (`retry_same_key`, never a key switch), cells that halted twice
+  (`double_halt`, never retried) and skip cells whose last attempt is `ok`, `failed` or `uncertain` (an uncertain
+  request is never resent automatically).
 - **FR-006**: The rerun MUST keep row, brief, seed, settings and order of the cell unchanged, set the next attempt
   number, keep the earlier attempt's record and log, and name the lane's next approved key; it MUST refuse for a rate
   limit, for no next key, for a key fenced to another lane and while a zero-token streak stop holds.
