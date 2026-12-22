@@ -180,6 +180,20 @@ mg_apply_flags(mg2589_theme_recurrence_split_check)
 add_test(NAME backlog.r8_316.ac01 COMMAND mg_core_tests mg2589_theme_recurrence_split_check)
 set_tests_properties(backlog.r8_316.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2589_theme_recurrence_split_check: OK" TIMEOUT 300)
 
+# MG-2719 (backlog.r8_446.ac01 to ac03, extends MG-766): a regenerated span gets its place in the form and a span
+# ending on a named section boundary is shaped by the MG-766 step (Qt-free); the held-out guard covers the new step.
+mg_test_program(mg_core_tests mg2719_regen_form_check core_standalone/mg2719_regen_form_check.cpp)
+target_link_libraries(mg2719_regen_form_check PRIVATE mg_core)
+mg_apply_flags(mg2719_regen_form_check)
+foreach(_mg_case IN ITEMS ac01 ac02)
+    add_test(NAME backlog.r8_446.${_mg_case} COMMAND mg_core_tests mg2719_regen_form_check ${_mg_case})
+    set_tests_properties(backlog.r8_446.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2719_regen_form_check ${_mg_case}: OK" TIMEOUT 300)
+endforeach()
+add_test(NAME backlog.r8_446.ac03
+         COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r8_446_ac03"
+                 -P "${PROJECT_SOURCE_DIR}/tests/r6/boundary_transitions/mg2719_heldout_adjacent.cmake")
+set_tests_properties(backlog.r8_446.ac03 PROPERTIES PASS_REGULAR_EXPRESSION "mg2719_heldout_adjacent: OK" TIMEOUT 120)
+
 # MG-2469 (backlog.r8_196.ac01 to ac03, extends MG-371): a stale palette list is refused, a late result after a cancel
 # changes no branch head and keeps committed notes, and it is kept as a candidate and listed as late (Qt-free).
 mg_test_program(mg_core_tests mg2469_cancel_late_check core_standalone/mg2469_cancel_late_check.cpp)
