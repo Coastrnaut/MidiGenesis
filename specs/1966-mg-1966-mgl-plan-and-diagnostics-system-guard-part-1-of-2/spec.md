@@ -56,6 +56,17 @@ Autonomous defaults (reversible decisions under the owner's standing rule; nobod
   source register. The corpus source research names for the 1.25-beat threshold is cited in the contract; until research
   names one, the contract says the threshold is the ledger's stated value and claims no corpus fit.
 
+### Session 2026-12-22 (clarify)
+
+- Q: Where can an author read the phrase-end report? → A: In `midigenesis mgl phrase-ends PLAN [--json]` (a new
+  read-only CLI command; text lines and JSON schema `mg.phrase_ends/1`). It exits 0 whenever the plan compiles, whatever
+  the flags say; a plan that does not compile exits as `mgl compile` does. No MCP tool or studio view in this feature.
+- Q: Which plans make up the parity corpus? → A: The served guide examples, every `.mgl` under the MGL test fixtures, and
+  planted plans that hit each engine's published limits (short section, narrow register, odd metre) from the engine-limits
+  reference. The list is a fixed manifest in the test, so the result is reproducible.
+- Q: Does the brief pre-check send anything or store anything new? → A: No. It reads the stored brief and the stored plan,
+  sends nothing, and writes only the review result the flow already records (its diagnostics). No consent change.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A long silence is named (Priority: P1)
@@ -162,11 +173,13 @@ and read the report.
 - **FR-006**: The AI song flow MUST run the check at review, before generate; an error MUST keep the flow at review with
   no notes made and show the contradicting values. Nothing is sent again by itself.
 - **FR-007**: The phrase-end report MUST list, per planned phrase end, the section, bar and beat, the track, and the two
-  flags `long_note` and `arrival` with a short reason each.
+  flags `long_note` and `arrival` with a short reason each, through `midigenesis mgl phrase-ends PLAN [--json]`
+  (schema `mg.phrase_ends/1`), exiting 0 whenever the plan compiles.
 - **FR-008**: The phrase-end report MUST NOT be a pass rule, a score or a metric registry row, and MUST cite its sources
   in its contract.
 - **FR-009**: Every new diagnostic code MUST be registered in the diagnostic code registry with a stable code and name.
 - **FR-010**: Old `.mgl` files MUST load and compile byte-identically; no grammar change is made.
+- **FR-012**: The parity corpus MUST be a fixed manifest (guide examples, MGL fixtures, planted engine-limit plans).
 - **FR-011**: Tests MUST make no provider call and no spend; the planner reply is a planted mock.
 
 ### Key Entities
