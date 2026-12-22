@@ -8,6 +8,14 @@ to the offline planner when the model fails; the reason goes only into the song'
 word ("plan: algorithmic"), no failure, and nothing about whether the request was sent again. The project's rule is that
 the offline fallback is always announced.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: What does "nothing was sent again" mean on the local route, where a reply that is not a plan is retried with a repair
+  hint by design (MG-2570)? → A: Nothing was sent again after the failure that ended the plan; the notice also says how many
+  requests were sent for the plan, so a deliberate repair retry is visible and never hidden.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A failed Claude plan is announced (Priority: P1)
@@ -48,8 +56,8 @@ that fails; read the notices and the status bar; count the requests.
 ### Functional Requirements
 
 - **FR-001**: When a Compose plan request to Claude or to the local model fails and the song is made with the offline
-  planner, the studio MUST post one visible notice that names the failure, says the song was made offline and says that
-  nothing was sent again.
+  planner, the studio MUST post one visible notice that names the failure, says how many requests were sent for the plan,
+  says the song was made offline and says that nothing was sent again after the failure.
 - **FR-002**: The status bar after that Compose MUST say that the song was made offline because the AI plan failed (not only
   the word "algorithmic").
 - **FR-003**: The fallback reason for a failed Claude plan MUST name the failure code and kind and that the request was not
