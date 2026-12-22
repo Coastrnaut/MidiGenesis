@@ -1845,6 +1845,14 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
                 -P "${PROJECT_SOURCE_DIR}/tests/r6/album_arc/r6_studio_album_arc.cmake")
     set_tests_properties(cli.r6_studio_album_arc PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_album_arc: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2673: --suggest-order and a recorded execution with a separate clean rerun.
+    add_test(NAME cli.album_arc_recorded_rerun
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>"
+                "-DFIXTURES=${MG_FIXTURE_DIR}" "-DHERE=${PROJECT_SOURCE_DIR}/tests/r6/album_arc"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/album_arc_recorded_rerun"
+                -P "${PROJECT_SOURCE_DIR}/tests/r6/album_arc/album_arc_recorded_rerun.cmake")
+    set_tests_properties(cli.album_arc_recorded_rerun PROPERTIES PASS_REGULAR_EXPRESSION "album_arc_recorded_rerun: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 
 # MG-703: `studio album motif-map` (mapped with coverage, band and verdict; occurrences with place; no_motifs;

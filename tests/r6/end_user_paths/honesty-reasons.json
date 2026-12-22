@@ -337,6 +337,7 @@
         "r6_param_integrity.cmake",
         "r6_studio_adherence.cmake",
         "r6_studio_album_arc.cmake",
+        "album_arc_recorded_rerun.cmake",
         "r6_studio_analyze.cmake",
         "r6_studio_analyze_composite.cmake",
         "r6_studio_analyze_seeds.cmake",
