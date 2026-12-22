@@ -192,7 +192,10 @@ int run(const std::string& song, const fs::path& work) {
             const std::string where = f + " at " + stepName(step);
             EXPECT(r.code == 3 && errCode(r) == "studio.io.output", where + ": the export fails: " + r.out);
             EXPECT(readFile(d / file) == oldBytes, where + ": the old bytes are kept");
-            if (names(d) != before) ++leftovers, EXPECT(false, where + ": the folder holds " + joined(names(d)) + ", not " + joined(before));
+            if (names(d) != before) {
+                ++leftovers;
+                EXPECT(false, where + ": the folder holds " + joined(names(d)) + ", not " + joined(before));
+            }
         }
         // After the replace: the new file is in place.
         host.exportFaults = {};
@@ -202,7 +205,10 @@ int run(const std::string& song, const fs::path& work) {
         EXPECT(r.code == 0 && r.env["warnings"].size() == 1 && r.env["warnings"].asArray()[0].asString().rfind("studio.io.folder_flush: ", 0) == 0,
                f + " at folder flush: the export warns that the folder was not flushed: " + r.out);
         EXPECT(readFile(d / file) == newBytes, f + " at folder flush: the new file is complete");
-        if (names(d) != before) ++leftovers, EXPECT(false, f + " at folder flush: the folder holds " + joined(names(d)));
+        if (names(d) != before) {
+            ++leftovers;
+            EXPECT(false, f + " at folder flush: the folder holds " + joined(names(d)));
+        }
         // No fault: complete and equal to the reference.
         host.exportFaults = {};
         r = runStudio(exportCmd(proj, f, d, true), host);
