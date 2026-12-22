@@ -103,7 +103,7 @@ foresaw. The run does not mark one cell after the other as failed.
 - A rejected event with a type that cannot be read: the words decide; when they name none either, the run stops as for an unknown limit.
 - The reset time in the words has no time zone: it is kept as written and never turned into a clock time.
 - A session reset time that lies more than six hours after the attempt: it cannot be right and holds nothing.
-- "Context limit reached" and the output token maximum are limits of one request, not of the login.
+- "Context limit reached" and the output token maximum are limits of one request, not of the login, also when the reply holds a rejected event.
 - Several cells run at the same time: those already sent finish and are recorded; a stop outranks a pause.
 - The older wording "usage limit reached|<seconds>" keeps its code and its stop.
 
@@ -126,7 +126,7 @@ foresaw. The run does not mark one cell after the other as failed.
 - **FR-013**: The record MUST hold no reply text, no request text and no account data because of this feature: only the kind, the source, the known words, the model family, the reset time and the hash of FR-016.
 - **FR-014**: The command reference MUST describe the kinds, the codes, what the run does, and how a refused cell is sent again.
 - **FR-015**: An ended or refused login MUST stop the run, and overloaded servers MUST pause it, each with a code of its own; the cell is `refused` and stays open as in FR-009. The words are taken from the same page, each with a fixture.
-- **FR-016**: An error result that no rule knows MUST keep its code and state. When two cells in a row end with the same unknown error, the run MUST stop. Two errors are the same when their words are equal after every word that holds a digit is left out. The record keeps only a hash of these words.
+- **FR-016**: An error result that no rule knows MUST keep its code and state. When two cells in a row end with the same unknown error, the run MUST stop. Two errors are the same when their words, separated by blanks and compared without case, are equal after every word that holds a digit is left out. The record keeps only a hash of these words.
 
 ### Key Entities
 
