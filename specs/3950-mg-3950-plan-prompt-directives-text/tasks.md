@@ -27,7 +27,7 @@
 
 **Goal**: findings follow the version. **Independent test**: `core.prompt_kit_plan` and the song spec check.
 
-- [ ] T006 [US3] Extend tests/core_standalone/prompt_kit_plan_check.cpp: versions 2 to 7 give today's two finding texts, versions 8 to 10 none, FOLLOW TRACK is named by `lint.directive.no_effect`; planted: the finding left on
+- [ ] T006 [US3] Extend tests/core_standalone/prompt_kit_plan_check.cpp: versions 1 to 7 give today's two finding texts, versions 8 to 10 none, FOLLOW TRACK is named by `lint.directive.no_effect`; planted: the finding left on
 - [ ] T007 [US3] Give `PlanCheckOptions` the prompt version in include/midigenesis/orchestration/llm_song_plan.h and use it in src/orchestration/llm_song_plan.cpp and src/orchestration/long_plan.cpp
 - [ ] T008 [US3] Add text version 2 to `planFromSpecPrompt` and `checkPlanAgainstSpec` in include/midigenesis/orchestration/song_spec.h and src/orchestration/song_spec.cpp, and `--prompt-version 1|2` to src/cli/mgl_cli.cpp
 - [ ] T009 [US3] Extend tests/core_standalone/song_spec_check.cpp: the four directions are no finding with version 2 and findings with version 1; FOLLOW TRACK, FOLLOW on an engine track and an ENERGY that starts elsewhere are findings with both
