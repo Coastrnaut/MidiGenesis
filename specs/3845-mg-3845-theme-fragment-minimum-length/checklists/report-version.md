@@ -38,7 +38,7 @@
 
 ## Additional Coverage
 
-- [ ] CHK013 - Is it specified that the inverted search uses the same minimum as the direct search? [Consistency, Spec §Clarifications]
+- [x] CHK013 - Is it specified that the inverted search uses the same minimum as the direct search? [Consistency, Spec §Clarifications]
 
 ## Notes
 
