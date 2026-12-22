@@ -96,3 +96,20 @@ target_link_libraries(section_context_check PRIVATE mg_core)
 mg_apply_flags(section_context_check)
 add_test(NAME backlog.cap_0567.ac01_generate_with_chosen_section_context COMMAND mg_core_tests section_context_check)
 set_tests_properties(backlog.cap_0567.ac01_generate_with_chosen_section_context PROPERTIES PASS_REGULAR_EXPRESSION "section_context_check: OK" TIMEOUT 300)
+
+# MG-2206: the request after a one-bar edit carries only that bar (before and after) and its available neighbours plus
+# the base revision id; every field of the request a recording mock received is checked against per-bar markers, a
+# planted full-score leak is caught, and a stale base is refused at build and at send with no provider call.
+mg_test_program(mg_core_tests bar_diff_request_check core_standalone/bar_diff_request_check.cpp)
+target_link_libraries(bar_diff_request_check PRIVATE mg_core)
+mg_apply_flags(bar_diff_request_check)
+add_test(NAME core.bar_diff_request COMMAND mg_core_tests bar_diff_request_check)
+set_tests_properties(core.bar_diff_request PROPERTIES PASS_REGULAR_EXPRESSION "bar_diff_request_check: OK")
+
+# MG-2213: the locked sections, region locks and locked tracks a tempo, metre or key change reaches, for the studio's
+# warning before commit (hand-made songs and hand-written lines).
+mg_test_program(mg_core_tests tempo_key_lock_warning_check core_standalone/tempo_key_lock_warning_check.cpp)
+target_link_libraries(tempo_key_lock_warning_check PRIVATE mg_core)
+mg_apply_flags(tempo_key_lock_warning_check)
+add_test(NAME core.tempo_key_lock_warning COMMAND mg_core_tests tempo_key_lock_warning_check)
+set_tests_properties(core.tempo_key_lock_warning PROPERTIES PASS_REGULAR_EXPRESSION "tempo_key_lock_warning_check: OK")

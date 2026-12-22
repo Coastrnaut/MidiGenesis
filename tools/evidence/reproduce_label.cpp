@@ -13,6 +13,13 @@
 // (`git rev-parse <sha>^{tree}` in --root). label_conflict (FR-018) is yes when the origin is not allowed for the leg
 // id in the protocol file (patched and not_run always are) or the id is not there. Exit codes follow the MG-1023 table:
 // 0 written, 7 refused, 2 usage, 3 write error.
+//
+// MG-2940: a leg input mg.reproduce_leg_input/2 gives a record mg.reproduce_leg/2 with every v1 field plus the engine
+// and model versions, the regeneration seed, the leg's tolerance from the protocol file, a render kind and one plain
+// explanation sentence (and the reason of a leg that did not run). The protocol file may carry a third column
+// `tolerance` (`none` or a plain description); a leg whose tolerance is `none` with an entry reproduced only within
+// tolerance gets outcome failed. v1 inputs write v1 records unchanged. Contract:
+// specs/2940-mg-2940-additions-mg-1162-eng/contracts/reproduce-label-v2.md.
 #include "reproduce_label.h"
 
 #include "canonjson.h"
@@ -32,6 +39,8 @@ using mg::Json;
 
 constexpr const char* kSchema = "mg.reproduce_leg/1";
 constexpr const char* kInputSchema = "mg.reproduce_leg_input/1";
+constexpr const char* kSchemaV2 = "mg.reproduce_leg/2";
+constexpr const char* kInputSchemaV2 = "mg.reproduce_leg_input/2";
 // Both versions give the same entries and labels; v2 (MG-1115) only adds the commit of the rules.
 constexpr const char* kTrackSchemaV1 = "midigenesis.r7.reproduce_track.v1";
 constexpr const char* kTrackSchemaV2 = "midigenesis.r7.reproduce_track.v2";
@@ -69,11 +78,20 @@ std::string trimmed(std::string s) {
     return s;
 }
 
-// protocol.tsv: `leg_id<TAB>allowed_origins`, labels separated by `|`.
-std::map<std::string, std::vector<std::string>> readProtocol(const fs::path& p) {
+struct ProtocolRow {
+    std::vector<std::string> allowed;
+    std::string tolerance;  // empty in a two-column file
+};
+struct Protocol {
+    bool hasTolerance = false;
+    std::map<std::string, ProtocolRow> legs;
+};
+
+// protocol.tsv: `leg_id<TAB>allowed_origins[<TAB>tolerance]`, labels separated by `|` (the tolerance column: MG-2940).
+Protocol readProtocol(const fs::path& p) {
     const auto bytes = readBytes(p);
     if (!bytes) refuse("unreadable", "protocol file cannot be read: " + pathToUtf8(p));
-    std::map<std::string, std::vector<std::string>> legs;
+    Protocol proto;
     std::istringstream in(*bytes);
     std::string line;
     int n = 0;
@@ -81,23 +99,49 @@ std::map<std::string, std::vector<std::string>> readProtocol(const fs::path& p) 
         ++n;
         if (!line.empty() && line.back() == '\r') line.pop_back();
         if (n == 1) {
-            if (line != "leg_id\tallowed_origins") refuse("protocol", "protocol file line 1: bad header");
+            if (line == "leg_id\tallowed_origins\ttolerance") proto.hasTolerance = true;
+            else if (line != "leg_id\tallowed_origins") refuse("protocol", "protocol file line 1: bad header");
             continue;
         }
         if (line.empty()) continue;
         const auto tab = line.find('\t');
         if (tab == std::string::npos) refuse("protocol", "protocol file line " + std::to_string(n) + ": missing field");
-        std::vector<std::string> allowed;
+        ProtocolRow row;
         std::string rest = line.substr(tab + 1);
+        if (proto.hasTolerance) {
+            const auto tab2 = rest.find('\t');
+            if (tab2 == std::string::npos || tab2 + 1 >= rest.size())
+                refuse("protocol", "protocol file line " + std::to_string(n) + ": missing tolerance");
+            row.tolerance = rest.substr(tab2 + 1);
+            rest = rest.substr(0, tab2);
+        }
         for (std::size_t at = 0;;) {
             const auto bar = rest.find('|', at);
-            allowed.push_back(rest.substr(at, bar == std::string::npos ? std::string::npos : bar - at));
+            row.allowed.push_back(rest.substr(at, bar == std::string::npos ? std::string::npos : bar - at));
             if (bar == std::string::npos) break;
             at = bar + 1;
         }
-        legs[line.substr(0, tab)] = allowed;
+        proto.legs[line.substr(0, tab)] = row;
     }
-    return legs;
+    return proto;
+}
+
+// MG-2940 R3: one plain sentence, first matching cause, in the order of the outcome rule.
+std::string explain(const std::string& cause, const std::string& sha12, const std::string& detail, std::int64_t k,
+                    std::int64_t n, const std::string& tol, const std::string& made) {
+    if (cause == "not_run")
+        return "Not run: " + detail + ". There is no render to compare, so anything made now is a fresh take, not a reproduction.";
+    if (cause == "patched") return "Patched build (" + detail + "), so its render is not a reproduction of " + sha12 + ".";
+    if (cause == "inputs") return "The inputs of " + detail + " were missing, so no render or score was compared.";
+    if (cause == "empty") return "No entry was compared, so this leg shows no reproduced render or score.";
+    const std::string kn = std::to_string(k) + " of " + std::to_string(n);
+    if (cause == "differ") return kn + " entries differ, so this render is a fresh take, not a reproduction of " + sha12 + " (" + made + ").";
+    if (cause == "tolerance_none")
+        return kn + " entries matched only within tolerance and this leg allows none, so this render is a fresh take, not a reproduction of " + sha12 + ".";
+    if (cause == "tolerance")
+        return "All " + std::to_string(n) + " entries reproduced, " + std::to_string(k) + " within this leg's tolerance (" + tol +
+               "): a reproducible render of " + sha12 + " from " + made + ".";
+    return "All " + std::to_string(n) + " entries reproduced exactly: a reproducible render of " + sha12 + " from " + made + ".";
 }
 
 // FR-015: both files exist beside the leg input (or absolute), hash to the given values, and the build log names the
@@ -157,7 +201,10 @@ Command reproduceLabelCommand() {
         }
         const fs::path legPath = fs::absolute(pathFromUtf8(*a.value("leg"))).lexically_normal();
         const Json leg = readJson(legPath, "leg input");
-        if (str(leg, "schema") != kInputSchema) refuse("leg", "leg input schema is not " + std::string(kInputSchema));
+        const std::string inputSchema = str(leg, "schema");
+        const bool v2 = inputSchema == kInputSchemaV2;
+        if (inputSchema != kInputSchema && !v2)
+            refuse("leg", "leg input schema is not " + std::string(kInputSchema) + " or " + kInputSchemaV2);
         const auto protocol = readProtocol(fs::absolute(pathFromUtf8(*a.value("protocol"))));
 
         const std::string legId = str(leg, "leg_id");
@@ -167,6 +214,24 @@ Command reproduceLabelCommand() {
         const std::string os = str(host, "os"), sourceSha = str(build, "source_sha");
         if (legId.empty()) refuse("leg", "leg input has no leg_id");
         if (os != "windows" && os != "linux" && os != "macos") refuse("leg", legId + ": host.os must be windows, linux or macos");
+        // MG-2940 FR-004/FR-005: what a v2 leg must state
+        std::string engineVersion, modelVersion, seed, notRunReason;
+        if (v2) {
+            engineVersion = str(leg, "engine_version");
+            modelVersion = str(leg, "model_version");
+            if (engineVersion.empty()) refuse("leg", legId + ": a v2 leg input has no engine_version");
+            if (modelVersion.empty()) refuse("leg", legId + ": a v2 leg input has no model_version (use none when no model)");
+            if (leg.contains("regeneration_seed") && leg["regeneration_seed"].isString()) seed = leg["regeneration_seed"].asString();
+            else if (leg.contains("regeneration_seed") && leg["regeneration_seed"].isInt())
+                seed = std::to_string(leg["regeneration_seed"].asInt());
+            if (seed.empty()) refuse("leg", legId + ": a v2 leg input has no regeneration_seed");
+            notRunReason = str(leg, "not_run_reason");
+            if (!flag(leg, "ran") && notRunReason.empty()) refuse("leg", legId + ": a v2 leg that did not run has no not_run_reason");
+            if (!protocol.hasTolerance) refuse("protocol", legId + ": a v2 leg needs a protocol file with a tolerance column");
+        }
+        const auto protoRow = protocol.legs.find(legId);
+        const std::string tolerance =
+            protoRow != protocol.legs.end() && !protoRow->second.tolerance.empty() ? protoRow->second.tolerance : std::string("not stated");
 
         Derived d;
         // FR-009: patch detection; a build record without a source tree hash is refused
@@ -230,20 +295,29 @@ Command reproduceLabelCommand() {
 
         // outcome, first match wins (FR-016)
         const std::int64_t compared = static_cast<std::int64_t>(d.verdicts.asArray().size());
-        if (!ran || patched || !flag(leg, "inputs_present")) d.outcome = "unavailable";
-        else if (compared == 0) d.outcome = "unavailable";
-        else if (d.counts["failed"] > 0 || d.counts["not reproduced"] > 0) d.outcome = "failed";
-        else if (d.counts["reproduced within tolerance"] > 0) d.outcome = "tolerance";
-        else d.outcome = "exact";
+        const std::int64_t differ = d.counts["failed"] + d.counts["not reproduced"];
+        const std::int64_t within = d.counts["reproduced within tolerance"];
+        std::string cause;
+        if (!ran) cause = "not_run";
+        else if (patched) cause = "patched";
+        else if (!flag(leg, "inputs_present")) cause = "inputs";
+        else if (compared == 0) cause = "empty";
+        else if (differ > 0) cause = "differ";
+        else if (within > 0 && tolerance == "none") cause = "tolerance_none";  // MG-2940 FR-006
+        else if (within > 0) cause = "tolerance";
+        else cause = "exact";
+        if (cause == "not_run" || cause == "patched" || cause == "inputs" || cause == "empty") d.outcome = "unavailable";
+        else if (cause == "differ" || cause == "tolerance_none") d.outcome = "failed";
+        else d.outcome = cause;
 
         // label_conflict (FR-012, FR-018)
         bool allowed = d.origin == kPatched || d.origin == kNotRun;
-        if (auto it = protocol.find(legId); it != protocol.end())
-            for (const auto& o : it->second)
+        if (protoRow != protocol.legs.end())
+            for (const auto& o : protoRow->second.allowed)
                 if (o == d.origin) allowed = true;
 
         Json rec = Json::object();
-        rec["schema"] = Json(std::string(kSchema));
+        rec["schema"] = Json(std::string(v2 ? kSchemaV2 : kSchema));
         rec["leg_id"] = Json(legId);
         rec["origin_label"] = Json(d.origin);
         rec["outcome_label"] = Json(d.outcome);
@@ -266,6 +340,24 @@ Command reproduceLabelCommand() {
         if (leg.contains("macos_host_record") && leg["macos_host_record"].isObject() && !str(leg["macos_host_record"], "sha256").empty())
             rec["macos_host_record_sha256"] = Json(str(leg["macos_host_record"], "sha256"));
 
+        std::string explanation;
+        if (v2) {
+            rec["engine_version"] = Json(engineVersion);
+            rec["model_version"] = Json(modelVersion);
+            rec["regeneration_seed"] = Json(seed);
+            rec["tolerance"] = Json(tolerance);
+            if (!ran) rec["not_run_reason"] = Json(notRunReason);
+            const std::string renderKind = d.outcome == "exact" || d.outcome == "tolerance" ? "reproducible render"
+                                           : d.outcome == "failed"                         ? "fresh take"
+                                                                                           : "missing";
+            rec["render_kind"] = Json(renderKind);
+            const std::string made = "engine " + engineVersion + ", model " + modelVersion + ", seed " + seed;
+            const std::string detail = cause == "not_run" ? notRunReason : cause == "patched" ? d.patchReason : str(leg, "input_set");
+            const std::int64_t k = cause == "differ" ? differ : within;
+            explanation = explain(cause, sourceSha.substr(0, 12), detail, k, compared, tolerance, made);
+            rec["explanation"] = Json(explanation);
+        }
+
         std::error_code ec;
         if (!out.parent_path().empty()) fs::create_directories(out.parent_path(), ec);
         if (!atomicWrite(out, dumps(rec, Form::Pretty)))
@@ -273,6 +365,7 @@ Command reproduceLabelCommand() {
         Outcome o = Outcome::ok(rec);
         o.text = "reproduce label: " + legId + " origin=" + d.origin + " outcome=" + d.outcome +
                  " conflict=" + (allowed ? "no" : "yes") + "\n";
+        if (v2) *o.text += "reproduce label: explanation: " + explanation + "\n";
         return o;
     };
     return c;

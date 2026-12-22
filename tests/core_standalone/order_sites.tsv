@@ -13,7 +13,6 @@ src/analysis/album/album_hook_links.cpp	1	total	MG-1879: one candidate per finge
 src/analysis/album/album_links.cpp	1	values	whole numbers	std::sort(all.begin(), all.end());
 src/analysis/album/album_links.cpp	1	values	numbers; 0.0 and -0.0 count as one value	std::sort(rates.begin(), rates.end());
 src/analysis/album/album_links.cpp	1	values	whole numbers	std::sort(v.begin(), v.end());
-src/analysis/album/album_motif_map.cpp	1	open-tie	MG-3466: motif notes that end together start together when reversed; two of the same pitch may then swap	std::sort(out.begin(), out.end(), [](const Note& a, const Note& b) { return a.start < b.start; });
 src/analysis/album/album_sequence.cpp	1	values	compares both members, the violation count and the distance	std::sort(values.begin(), values.end());
 src/analysis/analysis.cpp	1	values	whole numbers	for (auto* t : ptracks) { if (t->notes.empty()) continue; std::vector<int> p; for (auto& n : t->notes) p.push_back(n.pitch); std::nth_element(p.begin(), p.begin() + static_cast<std::ptrdiff_t>(p.size() / 2), p.end()); med.push_back(p[p.size() / 2]); }
 src/analysis/analysis.cpp	1	values	whole numbers	std::sort(f.grams.begin(), f.grams.end());
@@ -78,7 +77,7 @@ src/analysis/metric_voice.cpp	1	values	whole numbers	std::sort(out.begin(), out.
 src/analysis/metric_voice.cpp	1	values	whole numbers	std::sort(p.begin(), p.end());
 src/analysis/metric_voice.cpp	1	values	whole numbers	std::sort(ps.begin(), ps.end());
 src/analysis/metric_voice_findings.cpp	1	values	whole numbers	std::sort(ps.begin(), ps.end());
-src/analysis/originality_screen.cpp	1	open-tie	MG-3466: two source tracks or song tracks of one name with the same overlap differ in run and passage	std::sort(rows.begin(), rows.end(), [](const Row& a, const Row& b) {
+src/analysis/originality_screen.cpp	1	total	MG-3466: overlap, source, reference track, song track, then source position and reference line; one row per source line and song track	std::sort(rows.begin(), rows.end(), [](const Row& a, const Row& b) {
 src/analysis/originality_screen.cpp	1	not-output	looked up by key only, never walked; each list is filled in index order	std::unordered_map<std::string, std::vector<std::size_t>> index;
 src/analysis/paraphrase_audit.cpp	1	values	names or ids (text)	std::sort(out.begin(), out.end());
 src/analysis/playing_report.cpp	1	values	numbers above 0	std::sort(gates.begin(), gates.end());
@@ -106,7 +105,7 @@ src/analysis/transform_suite.cpp	1	values	every field of the note: start, durati
 src/analysis/transform_suite.cpp	1	values	every field of the note: start, duration, pitch, velocity	std::sort(b.begin(), b.end());
 src/analysis/transform_suite.cpp	1	values	whole numbers	std::sort(eligible.begin(), eligible.end());
 src/analysis/transform_suite.cpp	2	values	whole numbers	std::sort(v.begin(), v.end());
-src/analysis/transform_suite.cpp	1	open-tie	MG-3466: two notes of one onset and pitch differ in duration and velocity, which the checks compare	std::sort(v.begin(), v.end(), [](const Rel& a, const Rel& b) { return std::tie(a.off, a.pitch) < std::tie(b.off, b.pitch); });
+src/analysis/transform_suite.cpp	1	values	MG-3466: every field of the note: onset, pitch, duration, velocity	std::sort(v.begin(), v.end(), [](const SuiteNote& a, const SuiteNote& b) { return std::tie(a.off, a.pitch, a.dur, a.vel) < std::tie(b.off, b.pitch, b.dur, b.vel); });
 src/analysis/transform_suite_constructs.cpp	1	values	whole numbers	std::sort(order.begin(), order.end());
 src/analysis/transform_suite_constructs.cpp	1	values	track, offset, duration, pitch and velocity, all compared	std::sort(out.begin(), out.end());
 src/analysis/transform_suite_constructs.cpp	2	values	whole numbers	std::sort(p.units.begin(), p.units.end());
@@ -117,7 +116,6 @@ src/composer/song_text_play.cpp	1	values	key, start, length and loudness; nothin
 src/core/region_locks.cpp	1	total	the number in the lock id is unique; a duplicate id is refused	std::sort(locks.begin(), locks.end(), [](const RegionLock& a, const RegionLock& b) {
 src/core/validate.cpp	1	values	whole numbers	std::sort(all.begin(), all.end());
 src/evolution/diversity_search.cpp	1	values	numbers; 0.0 and -0.0 count as one value	std::partial_sort(dist.begin(), dist.begin() + static_cast<std::ptrdiff_t>(k), dist.end());
-src/evolution/lab_commands.cpp	1	open-tie	MG-3466: of two notes with one onset and pitch the first is kept, and their durations may differ	std::sort(notes.begin(), notes.end(), [](const Note& a, const Note& b) { return a.start != b.start ? a.start < b.start : a.pitch > b.pitch; });
 src/evolution/melody_guards.cpp	1	values	whole numbers	std::sort(p.begin(), p.end());
 src/evolution/mutation_catalog.cpp	1	values	whole numbers	std::sort(rep.addedNotes.begin(), rep.addedNotes.end());
 src/evolution/mutation_catalog.cpp	1	values	whole numbers	std::sort(rep.changedNotes.begin(), rep.changedNotes.end());
@@ -171,7 +169,6 @@ src/generators/rhythm_arrangement.cpp	1	values	whole numbers	std::sort(v.begin()
 src/generators/rhythm_grammar.cpp	1	values	pairs compared by both members	std::sort(ps.begin(), ps.end());
 src/generators/semantic_diversity.cpp	1	values	whole numbers	std::nth_element(vels.begin(), vels.begin() + static_cast<std::ptrdiff_t>(vels.size() / 2), vels.end());
 src/generators/semantic_diversity.cpp	1	values	whole numbers	std::sort(d.shingles.begin(), d.shingles.end());
-src/generators/semantic_diversity.cpp	1	open-tie	MG-3466: of two notes with one onset and pitch the last gives velocity and duration	std::sort(notes.begin(), notes.end(), [](const Note& a, const Note& b) { return a.start != b.start ? a.start < b.start : a.pitch < b.pitch; });
 src/generators/song.cpp	1	values	whole numbers	std::sort(d.begin(), d.end());
 src/generators/song.cpp	1	values	whole numbers	std::sort(on.begin(), on.end());
 src/generators/song.cpp	1	values	whole numbers	std::sort(vel.begin(), vel.end());
@@ -206,8 +203,8 @@ src/mgl/compiler.cpp	1	values	whole numbers	std::sort(e.noteIds.begin(), e.noteI
 src/mgl/compiler.cpp	1	values	whole numbers	std::sort(ids.begin(), ids.end());
 src/mgl/decompiler.cpp	1	values	whole numbers	std::sort(a.begin(), a.end());
 src/mgl/decompiler.cpp	1	values	whole numbers	std::sort(b.begin(), b.end());
-src/mgl/decompiler.cpp	1	open-tie	MG-3466: overlapping chords split at a bar line share a start	std::sort(p.chords.begin(), p.chords.end(), [](const auto& a, const auto& b) { return a.start < b.start; });
-src/mgl/decompiler.cpp	1	open-tie	MG-3466: sections of a loaded project may share a start bar	std::sort(p.sections.begin(), p.sections.end(), [](const auto& a, const auto& b) { return a.startBar < b.startBar; });
+src/mgl/decompiler.cpp	1	values	MG-3466: every field of the chord piece: start, duration, symbol, root, pitch classes, bass	std::sort(p.chords.begin(), p.chords.end(), [](const auto& a, const auto& b) {
+src/mgl/decompiler.cpp	1	values	MG-3466: every field of the section: start bar, bars, type, energy, tension	std::sort(p.sections.begin(), p.sections.end(), [](const auto& a, const auto& b) {
 src/mgl/decompiler.cpp	1	values	whole numbers	std::sort(pcs.begin(), pcs.end());
 src/mgl/decompiler.cpp	1	not-output	two chords with one start make the function give up in either order	std::sort(ps.begin(), ps.end(), [](const Piece& x, const Piece& y) { return x.start < y.start; });
 src/mgl/decompiler.cpp	1	values	compares every member of the row	std::sort(row.notes.begin(), row.notes.end(), [](const auto& a, const auto& b) {

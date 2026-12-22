@@ -236,10 +236,12 @@ int checkHostile() {
         Raw dd{"assets/x", "data"};
         dd.flags = 0x0808;
         run("data descriptor", validWith({dd}), "ws.archive.method");
-        Raw deflate{"assets/x", std::string(100, 'z')};
-        deflate.method = 8;
-        deflate.declaredUncompressed = 300;
-        run("deflate", validWith({deflate}, false), "ws.archive.method");
+        // MG-3851: DEFLATE (method 8) is imported now (its streams are checked in core.archive_deflate_planted and
+        // test_workspace_archive_compact); every other method is still refused, for example bzip2 (method 12).
+        Raw bzip2{"assets/x", std::string(100, 'z')};
+        bzip2.method = 12;
+        bzip2.declaredUncompressed = 300;
+        run("bzip2", validWith({bzip2}, false), "ws.archive.method");
         Raw bomb{"assets/x", std::string(1024, 'z')};
         bomb.method = 8;
         bomb.declaredUncompressed = 1024ll * 1024 * 1024;

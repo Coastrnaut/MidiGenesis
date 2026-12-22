@@ -1110,6 +1110,22 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-22 02:50 EST, macOS: **Batch L `d19b3d7f37` full run: core 2228/2229, full 3648/3652. Besides the 3 known macOS-local failures, only the two dropped-list checks fail.**
+  - **`governance.gate_core_step_dropped_list` (full tree), macOS and Linux only:** `backlog.r_idea_23204.ac01 is not in this build's Release suite`. That test is registered only `if(WIN32 AND TARGET midigenesis_mcp)` (`tests/repo_check/batches/r6-282.cmake:34`), but it is not in `tests/windows_only.cmake`, so off Windows the registry does not mark it Windows-only. The patch below adds it there with its reason (Windows connection tables, as for `release.offline_pre_acceptance`). With it, `governance.gate_core_step_dropped_list` and `governance.r7_windows_only_labels` both pass here. On Windows the test is registered as before and only gains the `windows_only` registry row, like every other entry.
+  - **`core.gate_core_step_dropped_list` (core tree), every platform:** 30 new batch L tests missing from the list (`backlog.mg3329.*` 7, `backlog.mg3381.*` 2, `backlog.mg3524.ac01/02`, `backlog.mg3466.*` 7, `cli.mg3329.*` 5, `ai.mg2709_plan_grammar`, `backlog.r8_516.ac01_core`, `backlog.mg3356.*` 5), and `cli.mg2830_p001_fsharp_joined is listed but this core build does not drop it` (it needs `midigenesis_ws`, so the core build does not register it). `backlog.r_idea_23204.ac01` also showed up here as "listed but not dropped", and the patch clears that too. The sort-order finding from `0f71c8dff0` is gone.
+```diff
+diff --git a/tests/windows_only.cmake b/tests/windows_only.cmake
+--- a/tests/windows_only.cmake
++++ b/tests/windows_only.cmake
+@@ -21,6 +21,8 @@ mg_windows_only_tests(REASON "Windows loader path of the troubleshooting guide (
+     TESTS gui.studio_missing_runtime)
+ mg_windows_only_tests(REASON "Windows connection-table observer of the launched studio before AI acceptance (MG-585)"
+     TESTS release.offline_pre_acceptance)
++mg_windows_only_tests(REASON "Windows connection-table observer of the MCP listener check (MG-3079, R-IDEA-23204), registered only with WIN32 in tests/repo_check/batches/r6-282.cmake"
++    TESTS backlog.r_idea_23204.ac01)
+ mg_windows_only_tests(REASON "stress fixture tool built only on Windows (psapi process-memory reads of the notes1m fixture run)"
+     TESTS perf.stress_fixture_tool_list perf.stress_fixture_tool_write)
+ mg_windows_only_tests(REASON "Win32 private-desktop headless check of the Qt runners (user32 desktop and window enumeration)"```
 - 2026-12-22 02:20 EST, macOS: **Batch L re-gate `d19b3d7f37` (02:08 note): both trees build. The status-bar fit works with macOS metrics: `test_ai_activity_view` passes, and so do `test_ai_activity_reach`, `test_storage_status`, `core.workspace_storage_status`, `core.ai_activity`, `backlog.cap_0529.ac01_refusal_in_the_status_bar`, `test_role_views_dock` and both `menu_letters_free` entries (9/9).** Full run going.
   - **The lead's question (02:12), `test_menu_letters_free` / `gui.menu_letters_free`:** it **passes on macOS only because it is skipped.** `menusOpenOnEveryPageAndDock` and `laterTextsDocksAndDialogs` begin with `#ifdef Q_OS_MACOS QSKIP("macOS has no access letters")` (lines 102 and 178), so only `fieldsStayUsable` really runs. This is the same on `0f71c8dff0` (which contains `53ee9e09ea`) and on `d19b3d7f37`.
   - I removed the skip locally (never committed) and ran it with `QT_QPA_PLATFORM=offscreen` on `0f71c8dff0`. Both functions fail, but differently from Linux: "&File has no letter". Qt on macOS turns off menu mnemonics entirely (no Alt access letters, even offscreen), so Alt+F cannot open File here at all. **macOS can neither confirm nor rule out the Linux failure.** Linux is the only non-Windows platform where this test means anything. On Linux, "Alt+F did not open &File; also used by: (empty)" suggests the key reached no menu rather than a duplicate letter, which points more at focus or menu-bar timing under offscreen than at the batch K letter change. That is a guess; I can't test it here.

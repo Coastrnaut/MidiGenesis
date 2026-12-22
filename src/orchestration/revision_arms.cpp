@@ -153,6 +153,7 @@ Result<ArmRecord> runArm(RevisionArm arm, const std::string& caseId, const mgl::
         if (!r.ok) {
             rec.refused = "not_located:" + firstErrorCode(r.diagnostics);
             rec.unusedRounds = o.rounds;
+            rec.best = std::move(best);
             return rec;
         }
     }
@@ -219,7 +220,37 @@ Result<ArmRecord> runArm(RevisionArm arm, const std::string& caseId, const mgl::
     rec.unusedRounds = o.rounds - rec.roundsRun;
     rec.finalDistance = bestDistance;
     rec.satisfied = bestDistance == 0;
+    rec.best = std::move(best);
     return rec;
+}
+
+Result<LocatedConstraint> locatedConstraintFromJson(const Json& j) {
+    auto bad = [](const std::string& why) { return Result<LocatedConstraint>::fail("revision.constraint_json", why); };
+    if (!j.isObject()) return bad("the constraint must be a JSON object");
+    for (const auto& [k, v] : j.asObject()) {
+        (void)v;
+        if (k != "track" && k != "from_bar" && k != "to_bar" && k != "kind" && k != "bound" && k != "lo" && k != "hi")
+            return bad("unknown field '" + k + "'");
+    }
+    if (!j["track"].isString() || !j["kind"].isString()) return bad("track and kind must be strings");
+    for (const char* k : {"from_bar", "to_bar"})
+        if (!j[k].isInt()) return bad(std::string(k) + " must be a whole number");
+    for (const char* k : {"from_bar", "to_bar", "bound", "lo", "hi"})
+        if (j[k].isInt() && (j[k].asInt() < -1000000 || j[k].asInt() > 1000000)) return bad(std::string(k) + " is out of range");
+    LocatedConstraint c;
+    c.track = j["track"].asString();
+    c.kind = j["kind"].asString();
+    c.fromBar = static_cast<int>(j["from_bar"].asInt());
+    c.toBar = static_cast<int>(j["to_bar"].asInt());
+    if (c.kind == "note_count") {
+        if (!j["lo"].isInt() || !j["hi"].isInt() || j.contains("bound")) return bad("note_count takes whole numbers lo and hi and no bound");
+        c.lo = static_cast<int>(j["lo"].asInt());
+        c.hi = static_cast<int>(j["hi"].asInt());
+    } else {
+        if (!j["bound"].isInt() || j.contains("lo") || j.contains("hi")) return bad("a pitch kind takes a whole number bound and no lo or hi");
+        c.bound = static_cast<int>(j["bound"].asInt());
+    }
+    return c;
 }
 
 Result<Json> compareArms(const ArmRecord& a, const ArmRecord& b) {

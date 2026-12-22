@@ -1,0 +1,26 @@
+{
+  "build": {
+    "applied_patches": [],
+    "manifest_sha256": "planted-manifest",
+    "source_sha": "@SHA@",
+    "source_tree_hash": "@TREE@"
+  },
+  "engine_version": "midigenesis 0.9.3 (offline engines)",
+  "host": {
+    "os": "macos",
+    "record_host": false,
+    "toolchain": "AppleClang 17",
+    "wsl": false
+  },
+  "input_manifest_sha256": "planted-input-manifest",
+  "input_set": "tests/fixtures/r6/dev",
+  "inputs_present": true,
+  "leg_id": "M-L2",
+  "log_path": "logs/M-L2.log",
+  "log_sha256": "planted-log",
+  "model_version": "none",
+  "not_run_reason": "no macOS runner was free before the candidate froze",
+  "ran": false,
+  "regeneration_seed": 42,
+  "schema": "mg.reproduce_leg_input/2"
+}

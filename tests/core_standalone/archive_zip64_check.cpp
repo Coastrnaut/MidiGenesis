@@ -2,9 +2,12 @@
 // threshold is lowered so small entries take the ZIP64 form: they round-trip (sizes, positions, CRC-32, extracted
 // bytes), the ZIP64 records are present, an entry exactly at the threshold takes the large form, the default threshold
 // gives the same bytes as the plain writer with no ZIP64 record, and damaged ZIP64 records (locator pointer, end-record
-// signature, missing extra field, local/central size disagreement) are refused as ws.archive.format. Mode `large`: a real
-// archive over 4 GiB (two 2.1 GiB entries of one source file and a small one past 4 GiB) is written and read back, the CRC-32 of both entries
-// recomputed from the archive bytes; it prints "skipped" when under 8 GiB is free in the temporary folder.
+// signature, missing extra field, local/central size disagreement; MG-3850: a 32-bit size or position field given a real
+// value while the ZIP64 record still holds it) are refused as ws.archive.format. Mode `large`: a real archive over 4 GiB
+// (two 2.1 GiB entries of one source file and a small one past 4 GiB) is written with the default settings and read back
+// with the default limits (MG-3850: 64 GiB), the CRC-32 of both entries recomputed from the archive bytes; a cap of
+// 4 GiB - 1 still refuses it in the writer and the reader. It prints "skipped" when under 8 GiB is free in the temporary
+// folder.
 #include "mg_test_main.h"
 #include "mg_temp_dir.h"
 #include <cstdio>
@@ -133,6 +136,21 @@ int planted() {
         auto d = readContainerDirectory(u8(g_dir / "local_mismatch.zip"));
         CHECK(d.ok() && !d.value()[1].localMatchesCentral);
     }
+    // MG-3850: a 32-bit field given its real value while the ZIP64 record still holds it (the record is longer than the
+    // marked fields): the size of the last entry, then its position.
+    for (const std::size_t field : {std::size_t{24}, std::size_t{42}}) {
+        std::string b = zb;
+        const std::size_t name = b.rfind("assets/a.txt");
+        CHECK(name != std::string::npos && name > 46);
+        const std::size_t central = name - 46;
+        CHECK(b.compare(central, 4, sig(0x02014b50u)) == 0);
+        const std::uint64_t real = field == 24 ? 5 : dir.value()[2].localHeaderOffset;
+        for (int i = 0; i < 4; ++i) b[central + field + static_cast<std::size_t>(i)] = static_cast<char>((real >> (8 * i)) & 0xff);
+        const fs::path bad = g_dir / ("real_field_" + std::to_string(field) + ".zip");
+        writeAll(bad, b);
+        auto d = readContainerDirectory(u8(bad));
+        CHECK(!d.ok() && d.error().code == "ws.archive.format" && d.error().message.find("do not match its ZIP64 record") != std::string::npos);
+    }
     {
         // The classic end says "see the ZIP64 record" but there is none: cut the record and locator out.
         std::string b = zb.substr(0, rec) + zb.substr(loc + 20);
@@ -163,16 +181,16 @@ int large() {
         CHECK(static_cast<bool>(o));
     }
     const fs::path archive = g_dir / "large.zip";
-    CHECK(writeContainer(u8(archive), {{"manifest.json", "", "{}"}, {"a.bin", u8(source), ""}, {"b.bin", u8(source), ""}, {"tail.txt", "", "after 4 GiB"}},
-                         ContainerWriteOptions{8ull << 30}).ok());
-    // The product's writer still refuses it, before writing a byte (it could not be imported).
-    const auto capped = writeContainer(u8(g_dir / "capped.zip"), {{"a.bin", u8(source), ""}, {"b.bin", u8(source), ""}});
-    CHECK(!capped.ok() && capped.error().code == "ws.archive.too_large" && !fs::exists(g_dir / "capped.zip"));
+    // MG-3850: the default settings write it (the ZIP64 form past 4 GiB).
+    CHECK(writeContainer(u8(archive), {{"manifest.json", "", "{}"}, {"a.bin", u8(source), ""}, {"b.bin", u8(source), ""}, {"tail.txt", "", "after 4 GiB"}})
+              .ok());
+    // A cap of 4 GiB - 1 still refuses it, before writing a byte.
+    const auto capped = writeContainer(u8(g_dir / "capped.zip"), {{"a.bin", u8(source), ""}, {"b.bin", u8(source), ""}}, ContainerWriteOptions{0xFFFFFFFFull});
+    CHECK(!capped.ok() && capped.error().code == "ws.archive.too_large" && capped.error().message == "the archive would exceed 4 GiB" &&
+          !fs::exists(g_dir / "capped.zip"));
     fs::remove(source, ec);
     CHECK(fs::file_size(archive) > (4ull << 30));
-    ContainerLimits limits;
-    limits.maxArchiveBytes = 8ull << 30;
-    auto dir = readContainerDirectory(u8(archive), limits);
+    auto dir = readContainerDirectory(u8(archive));  // MG-3850: default limits
     if (!dir.ok()) std::fprintf(stderr, "%s: %s\n", dir.error().code.c_str(), dir.error().message.c_str());
     CHECK(dir.ok() && dir->size() == 4);
     // The small last entry starts past 4 GiB: its position needs the ZIP64 record and it reads back from there.
@@ -197,8 +215,10 @@ int large() {
         }
         CHECK(got == crc);
     }
-    // The default import limit still refuses it (FR-005).
-    auto refused = readContainerDirectory(u8(archive));
+    // A lowered limit (4 GiB - 1, the slice-1 default) still refuses it.
+    ContainerLimits limits;
+    limits.maxArchiveBytes = 0xFFFFFFFFull;
+    auto refused = readContainerDirectory(u8(archive), limits);
     CHECK(!refused.ok() && refused.error().code == "ws.archive.limit");
     return 0;
 }

@@ -1,0 +1,22 @@
+{
+  "build": {
+    "applied_patches": [],
+    "manifest_sha256": "planted-manifest",
+    "source_sha": "@SHA@",
+    "source_tree_hash": "@TREE@"
+  },
+  "host": {
+    "os": "linux",
+    "record_host": false,
+    "toolchain": "GCC 13.3",
+    "wsl": true
+  },
+  "input_manifest_sha256": "planted-input-manifest",
+  "input_set": "tests/fixtures/r6/dev",
+  "inputs_present": true,
+  "leg_id": "A-L1",
+  "log_path": "logs/A-L1.log",
+  "log_sha256": "planted-log",
+  "ran": true,
+  "schema": "mg.reproduce_leg_input/1"
+}

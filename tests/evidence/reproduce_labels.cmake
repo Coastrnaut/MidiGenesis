@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
 # MG-1162: `mg_evidence reproduce label` on the planted legs of tests/evidence/reproduce_labels/ (see its README table).
 #   cmake -DMG_EVIDENCE=<exe> -DCASES=<dir> -DREPO=<checkout> -DSCRATCH=<dir> [-DBLESS=ON] -P reproduce_labels.cmake
+# MG-2940: a case with protocols/<case>.tsv runs against that protocol file instead of protocol.tsv.
 # Reads only the planted files and `git rev-parse` in REPO; writes only under SCRATCH. BLESS=ON rewrites expected/.
 cmake_minimum_required(VERSION 3.25)
 foreach(v MG_EVIDENCE CASES REPO SCRATCH)
@@ -62,7 +63,9 @@ foreach(line IN LISTS lines)
     endforeach()
     file(WRITE "${dir}/leg.json" "${leg}")
     set(args reproduce label --leg "${dir}/leg.json" --out "${dir}/record.json" --root "${REPO}")
-    if(NOT case STREQUAL "usage-no-protocol")
+    if(EXISTS "${CASES}/protocols/${case}.tsv")
+      list(APPEND args --protocol "${CASES}/protocols/${case}.tsv")
+    elseif(NOT case STREQUAL "usage-no-protocol")
       list(APPEND args --protocol "${CASES}/protocol.tsv")
     endif()
     if(NOT track STREQUAL "-")
@@ -88,6 +91,8 @@ foreach(line IN LISTS lines)
         file(READ "${dir}/record.json" got)
         set(norm "${got}")
         string(REPLACE "${sha}" "@SHA@" norm "${norm}")
+        string(SUBSTRING "${sha}" 0 12 sha12)
+        string(REPLACE "${sha12}" "@SHA12@" norm "${norm}")  # MG-2940: the v2 explanation names the short sha
         string(REPLACE "${logsha}" "@LOGSHA@" norm "${norm}")
         string(REPLACE "${hostsha}" "@HOSTSHA@" norm "${norm}")
         if(BLESS AND run EQUAL 1)
@@ -120,7 +125,7 @@ foreach(line IN LISTS lines)
   endforeach()
 endforeach()
 
-if(count LESS 23)
+if(count LESS 40)
   message(FATAL_ERROR "reproduce_labels.cmake: only ${count} cases read from README.md")
 endif()
 if(failures GREATER 0)

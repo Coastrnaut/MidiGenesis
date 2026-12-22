@@ -8,6 +8,7 @@
 #include <cstdio>
 #include <optional>
 
+#include "midigenesis/analysis/analysis.h"
 #include "midigenesis/analysis/py_sum.h"
 #include "midigenesis/analysis/registry_report.h"
 #include "midigenesis/analysis/seam_metrics.h"
@@ -65,7 +66,73 @@ std::pair<double, double> density(const smfview::SmfView& v, long long boundaryT
     return {out[0], out[1]};
 }
 
-Json boundaryRows(const Json& seams, const std::string& smfBytes, std::vector<std::string>& problems) {
+// MG-3356: the track of a melody note (first melody track, score order, holding a note with that start and pitch).
+std::string melodyTrackOf(const Composition& c, const std::vector<std::string>& melodyTracks, const Note& n) {
+    for (const auto& t : c.tracks) {
+        if (std::find(melodyTracks.begin(), melodyTracks.end(), t.name) == melodyTracks.end()) continue;
+        for (const auto& m : t.notes)
+            if (m.start == n.start && m.pitch == n.pitch) return t.name.empty() ? roleName(t.role) : t.name;
+    }
+    return {};
+}
+
+// MG-3356: the pitch-jump attribution of the boundary at tick B, with the seam metric's own rule (frozen metric_seam.cpp:
+// the section before B is the latest one starting before B, the section after B the first declared one starting at B;
+// last melody onset in [before.start, B), first in [B, after.end)). Accepted only when it reproduces the reported jump.
+void pitchJumpAttribution(const Composition& c, Tick B, const Json& reported, Json& row) {
+    row["pitch_jump_from_track"] = Json();
+    row["pitch_jump_to_track"] = Json();
+    if (!isNumber(reported)) { row["pitch_jump_attribution"] = "no_jump"; return; }
+    Tick beforeStart = 0, afterEnd = B;
+    bool haveBefore = false, haveAfter = false;
+    for (const auto& s : c.sections) {
+        const Tick st = c.timeMap.barToTick(s.startBar);
+        if (st < B && (!haveBefore || st > beforeStart)) { beforeStart = st; haveBefore = true; }
+        if (st == B && !haveAfter) { afterEnd = c.timeMap.barToTick(s.startBar + s.bars); haveAfter = true; }
+    }
+    const auto melody = melodyNotes(c);
+    const Note* last = nullptr;
+    const Note* first = nullptr;
+    for (const auto& n : melody) {
+        if (n.start >= beforeStart && n.start < B && (!last || n.start >= last->start)) last = &n;
+        if (n.start >= B && n.start < afterEnd && (!first || n.start < first->start)) first = &n;
+    }
+    const auto names = melodySource(c).tracks;
+    const std::string from = last ? melodyTrackOf(c, names, *last) : std::string();
+    const std::string to = first ? melodyTrackOf(c, names, *first) : std::string();
+    if (!last || !first || from.empty() || to.empty() || std::fabs(std::abs(first->pitch - last->pitch) - num(reported)) > 1e-9) {
+        row["pitch_jump_attribution"] = "not_reproduced";
+        return;
+    }
+    row["pitch_jump_from_track"] = from;
+    row["pitch_jump_to_track"] = to;
+    row["pitch_jump_attribution"] = "reproduced";
+}
+
+// MG-3356: the track whose onsets per quarter changed most between the bar before B and the bar holding B (the bars of
+// density()); SMF track i + 1 is score track i (the conductor comes first). Ties go to the earlier track.
+void densityAttribution(const Composition& c, const smfview::SmfView& v, long long boundaryTick, Json& row) {
+    std::vector<double> step(c.tracks.size(), 0.0);
+    const long long ts[2] = {boundaryTick, boundaryTick - 1};
+    for (int k = 0; k < 2; ++k) {
+        const auto [start, length] = smfview::barOf(std::max(ts[k], 0LL), v.ppq, v.metres);
+        const double quarters = static_cast<double>(length) / static_cast<double>(v.ppq);
+        for (const auto& nt : v.notes) {
+            const int ti = nt.track - 1;
+            if (ti < 0 || ti >= static_cast<int>(step.size())) continue;
+            if (nt.duration > 0 && start <= nt.onset && nt.onset < start + length) step[ti] += (k == 0 ? 1.0 : -1.0) / quarters;
+        }
+    }
+    int best = -1;
+    for (std::size_t i = 0; i < step.size(); ++i)
+        if (std::fabs(step[i]) > 1e-12 && (best < 0 || std::fabs(step[i]) > std::fabs(step[best]) + 1e-12)) best = static_cast<int>(i);
+    if (best < 0) { row["density_step_track"] = Json(); row["density_step_track_signed"] = Json(0.0); return; }
+    const auto& t = c.tracks[best];
+    row["density_step_track"] = t.name.empty() ? roleName(t.role) : t.name;
+    row["density_step_track_signed"] = Json(step[best]);
+}
+
+Json boundaryRows(const Composition& score, const Json& seams, const std::string& smfBytes, std::vector<std::string>& problems) {
     std::optional<smfview::SmfView> view;
     if (!smfBytes.empty()) {
         auto r = smfview::readSmf(smfBytes);
@@ -106,6 +173,14 @@ Json boundaryRows(const Json& seams, const std::string& smfBytes, std::vector<st
                 row["density_step_abs"] = Json(std::fabs(a - bb));
             }
         }
+        // MG-3356 (DRAFT-01): attribution and audition bars; added fields only, the ones above are unchanged
+        if (b["tick"].isInt()) pitchJumpAttribution(score, b["tick"].asInt(), values["seam.pitch_jump"], row);
+        else { row["pitch_jump_from_track"] = Json(); row["pitch_jump_to_track"] = Json(); row["pitch_jump_attribution"] = "no_jump"; }
+        if (view && !row["density_step_signed"].isNull()) densityAttribution(score, *view, b["tick"].asInt(), row);
+        else { row["density_step_track"] = Json(); row["density_step_track_signed"] = Json(); }
+        const std::int64_t bar = b["bar"].isInt() ? b["bar"].asInt() : 1;
+        row["audition_from_bar"] = Json(std::max<std::int64_t>(1, bar - 1));
+        row["audition_to_bar"] = Json(bar);
         rows.push(std::move(row));
     }
     return rows;
@@ -194,7 +269,7 @@ Json seamTableRecord(const SeamTableRealisation& r) {
     if (seams["cadence_scope_flags"].isArray())
         for (const auto& f : seams["cadence_scope_flags"].asArray()) sep1 = sep1 || (f.isString() && f.asString() == "sep/1");
     rec["sep1"] = Json(sep1);
-    rec["boundaries"] = boundaryRows(seams, smfBytes, problems);
+    rec["boundaries"] = boundaryRows(score, seams, smfBytes, problems);
     Json metrics = Json::object();
     const Json report = registryReportToJson(registryReport(score));
     for (const auto& m : report["metrics"].asArray()) {

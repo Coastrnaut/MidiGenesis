@@ -1,0 +1,42 @@
+{
+  "engine_version": "midigenesis 0.9.3 (offline engines)",
+  "entry_counts": {
+    "failed": 0,
+    "not reproduced": 0,
+    "reproduced": 3,
+    "reproduced within tolerance": 0
+  },
+  "entry_verdicts": [
+    {
+      "entry": "E01",
+      "verdict": "reproduced"
+    },
+    {
+      "entry": "E02",
+      "verdict": "reproduced"
+    },
+    {
+      "entry": "E03",
+      "verdict": "reproduced"
+    }
+  ],
+  "explanation": "All 3 entries reproduced exactly: a reproducible render of @SHA12@ from engine midigenesis 0.9.3 (offline engines), model none, seed 42.",
+  "input_manifest_sha256": "planted-input-manifest",
+  "input_set": "tests/fixtures/r6/dev",
+  "label_conflict": "yes",
+  "leg_id": "W-extra",
+  "log_path": "logs/W-extra.log",
+  "log_sha256": "planted-log",
+  "manifest_sha256": "planted-manifest",
+  "model_version": "none",
+  "origin_label": "same-host",
+  "os": "windows",
+  "outcome_label": "exact",
+  "patch_status": "none",
+  "regeneration_seed": "42",
+  "render_kind": "reproducible render",
+  "schema": "mg.reproduce_leg/2",
+  "source_sha": "@SHA@",
+  "tolerance": "not stated",
+  "toolchain": "MSVC 19.44"
+}
