@@ -14,6 +14,19 @@ it was and a following create works (src/cli_ws/ws_cli.cpp:636-648 `openExisting
 tests/cli/ws_paths/compose_empty_folder.cmake). What is missing is the AC's own test name, so the acceptance can be
 recorded, and a check that names the AC's failure (no workspace database is left).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Does the AC get a new test or a second name on the existing one? → A: A second registration of the same MG-878
+  script under the AC's name, with its own work folder, so the two never share files
+- Q: Which other compose routes are in scope? → A: Only the song tool's compose on a folder; the studio window and the
+  studio commands never compose into an arbitrary folder (they work on an open song)
+- Q: What counts as "no files behind"? → A: The full folder listing, hidden files included, is the same before and
+  after, and the song database file name is absent
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Start over after a compose in the wrong folder (Priority: P1)
