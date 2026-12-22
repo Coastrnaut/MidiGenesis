@@ -28,7 +28,7 @@ changed.
 **Storage**: none; no persisted record changes (durable critique rounds `kCritiqueRoundSchema`, durable_critique.cpp:158, unchanged)
 **Testing**: new program `critic_schema_limit_check` (tests/core_standalone/), registered in tests/privacy_provider.cmake as
 `backlog.cap_0063.ac01_keep_critic_schema_within_provider_l` (exact ledger name), PASS_REGULAR_EXPRESSION
-"critic_schema_limit_check: OK"; regression: `core.prompt_kit`, `core.durable_critique_standalone`, `test_critic_guided`,
+"critic_schema_limit_check: OK"; regression: `core.prompt_kit`, `core.durable_critique_standalone`, the critic-guided unit test (tests/unit/test_critic_guided.cpp),
 `core.mgl_schema_provider` unchanged
 **Target Platform**: Windows x64 of record; Linux/macOS dev builds
 **Project Type**: desktop app with a Qt-free core, CLI and MCP
