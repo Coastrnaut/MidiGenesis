@@ -9,6 +9,17 @@ it still treats the song as attached to a plan that no longer describes its note
 version can be stored as attached to that plan. Editing the music in the studio already removes the text; these other ways do
 not.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: When an applied candidate leaves the notes exactly as they were, does the plan stay attached? → A: Yes, the same rule as
+  a studio edit: the same music keeps the plan attached with its text; only changed music detaches it.
+- Q: What does Undo of an apply bring back? → A: The whole version before the apply (its music, plan, attached state and plan
+  text), stored as a new version; Redo brings the detached version back.
+- Q: Which reason does the detached version record? → A: The reason each way gives today: "candidate <id> applied", the
+  re-import's reason, the command-line reason or "manual edit" when none is given.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - After a candidate is applied the workbench says the plan is detached (Priority: P1)
@@ -53,7 +64,7 @@ Approvals; the workbench's status and plan view are read; the newest version's p
 ### Edge Cases
 
 - A candidate that changes no notes (same music): the plan stays attached and its text stays, as for a studio edit of the
-  same music.
+  same music (today such an apply detaches the plan; this changes to the studio's rule).
 - A song without a plan: nothing changes; no plan text is added or removed.
 - A song whose plan is already detached: any plan text still in the music is removed at the next new version.
 - A plan carried in by imported material but never compiled in this workspace: handled as the studio edit already does
@@ -70,9 +81,11 @@ Approvals; the workbench's status and plan view are read; the newest version's p
   becomes detached with the reason; attached and the same music stays attached with its text; already detached loses any
   plan text left in the music; no plan stays as it was.
 - **FR-003**: After such an apply the workbench MUST say that the plan is detached with the reason and MUST NOT offer
-  proposals from the old plan.
+  proposals from the old plan. The reason is the one each way gives today ("candidate <id> applied", the re-import's reason,
+  the command-line reason, or "manual edit" when none is given).
 - **FR-004**: Only an explicit attach (loading the plan again) MUST make the song attached again.
-- **FR-005**: Undo of the apply MUST bring back the version before it, with its attached plan.
+- **FR-005**: Undo of the apply MUST bring back the whole version before it (music, plan, attached state and plan text) as a
+  new version; Redo MUST bring the detached version back.
 - **FR-006**: Stored versions of older songs MUST stay unchanged; replay and reproduce of them MUST give the same notes; the
   only difference (new versions no longer carry the plan text) MUST be named in this feature's notes.
 - **FR-007**: Locks and stale base versions MUST still be refused as today.
