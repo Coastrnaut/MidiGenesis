@@ -106,7 +106,7 @@ From [../research-review-audit/rev04-x8-disclosure.md](../research-review-audit/
 | D | Arithmetic on class C numbers | Yes |
 | G | From committed code or git history | Yes |
 | P | Parser-only proxy; needs only committed prompts and the pinned binary | Yes, if the pinned `midigenesis.exe` (d5590d71...f67b7) is kept; not re-run |
-| R | Read from the raw record only, written into prose | **No. Lost record.** |
+| R | Read from the raw record only, written into prose | **Claude counts: yes, from the committed copy (2026-12-22). Qwen counts: no, lost record.** |
 
 ### 3.2 X1-X7 (extension for this file; not a REV-04 class)
 
@@ -225,9 +225,9 @@ committed blob or a fresh checkout.
 | 183 accepted; 54 / 55 / 46 / 28 | C |
 | 46 failed (2 Claude, 44 Qwen); 37 without diagnostics, 9 with (4 syntax, 3 unknown names, 2 other) | C, D |
 | The 37 "on the output budget or the tool protocol" (reason words) | R, lost record |
-| 48 / 77 / 58 accepted after 0 / 1 / 2 repair turns; arm split 0/12/42, 14/41/0, 6/24/16, 28/0/0 | R, lost record |
-| Tool-call counts (all 28 Qwen-tools plans; 6 of 14 Claude-tools zero-repair plans) | R, lost record |
-| 125 of 183 accepted within one repair turn | R (derived from R), lost record |
+| 48 / 77 / 58 accepted after 0 / 1 / 2 repair turns; arm split 0/12/42, 14/41/0, 6/24/16, 28/0/0 | R; Claude part re-checked 2026-12-22 from the committed copy, Qwen part lost record |
+| Tool-call counts (all 28 Qwen-tools plans; 6 of 14 Claude-tools zero-repair plans) | R; Claude part re-checked 2026-12-22 from the committed copy, Qwen part lost record |
+| 125 of 183 accepted within one repair turn | R (derived from R); Claude part (67 of the 125) re-checked, Qwen part lost record |
 | Harness allowed two repair turns; product allows one | G (code); run-meta value R |
 | 183 of 183 plan files match their recorded hash | C |
 | 176 scored in measure 5 (seeds 2026 and 7); 7 seed-99 plans in measures 1-4 and 6 only | C, D |
@@ -260,7 +260,7 @@ From REV-04 section 3. The Claude part of the repair-turn split was re-checked f
 | of which without diagnostics | 37 | not split by arm in a committed file | C |
 | of which with diagnostics | 9 (4 syntax, 3 names, 2 other) | 2 Claude, 7 Qwen | C |
 | Accepted | 183 | 54 / 55 / 46 / 28 | C |
-| of which 0 / 1 / 2 repair turns | 48 / 77 / 58 | 0/12/42, 14/41/0, 6/24/16, 28/0/0 | R, lost record |
+| of which 0 / 1 / 2 repair turns | 48 / 77 / 58 | 0/12/42, 14/41/0, 6/24/16, 28/0/0 | R; Claude part re-checked 2026-12-22 from the committed copy, Qwen part lost record |
 | Replayed on the pinned build | 183 | 54 / 55 / 46 / 28 | C |
 | Scored in measure 5 (seeds 2026 and 7) | 176 | 54 / 55 / 42 / 25 | C |
 | Seed 99, measures 1-4 and 6 only | 7 | 0 / 0 / 4 / 3 | C |
