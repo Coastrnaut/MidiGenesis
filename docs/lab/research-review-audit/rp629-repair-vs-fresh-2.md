@@ -127,3 +127,63 @@ run here. Songs left:
 | main-13 | PAD (pad_evolving_sparse) | 1-8 | max_pitch 91 | 2 | 3/20 | `4d16813d717529df` |
 | main-15 | PAD (pad_evolving_sparse) | 1-8 | note_count 0..34 | 2 | 2/20 | `02f3f1b963cceb3b` |
 | main-20 | LEAD (contour_descending) | 21-28 | note_count 0..48 | 8 | 3/20 | `4d2d97d98cc90729` |
+
+Start distance: how far the first version is from the limit. The sha256 is cut to 16 characters; full values are in
+`real/limits.txt` (sha256 `064c41efec60f737122d8ece0719a19942f91d4b6b693d879ef0d80de15b3a95`).
+
+- **RP-629: not estimable.** 9 songs qualify, 15 were needed. The arms were not run on any real song. Even with these 9
+  songs, about 4.2 would be expected to differ, and the chance of the 6 that the test needs is 0.19.
+- **RP-357: not estimable.** Without arms there is no accepted repair to compare (0 songs, 7 needed).
+- **Second run:** all 504 compiles were repeated in another folder. All 504 songs and the limit list are the same.
+  1,008 program starts, no error.
+
+### Why so few songs qualify (not planned; read from the same 504 songs)
+
+The seed does not change much in these plans. The table counts the tracks that an engine plays, without drums.
+
+| What 21 seeds change | Tracks (of 55) | Engines |
+| --- | --- | --- |
+| Nothing | 28 | arp_up, arp_updown, bass_octave, bass_root_fifth, bass_syncopated, comp_alberti, comp_broken, comp_ostinato |
+| Loudness only | 16 | bass_pedal, bass_walking, comp_block, pad_voice_led |
+| Notes | 11, in 9 songs | comp_comping, contour_arch, contour_descending, contour_inverted_arch, contour_wave, pad_evolving_sparse |
+
+- In the 15 dropped songs every pitched part, written themes included, has the same starts, lengths and pitches at all 21
+  seeds. So no limit on pitch or number of notes could have worked there: this is a property of the songs, not of rule 5.
+- **5 of 24 songs (main-10, 12, 22, 23, 24) are the same note for note at all 21 seeds,** loudness included. The E09 record
+  has the same number: 5 of 24 briefs with a composite that the seed does not change (`rounds/round6/results/E-09/result.json:10`).
+- This is not a product fault. `midigenesis catalog ID` names the seed rule of all 18 engines (`independent`, `limited` or
+  `open`), and each one agrees with the table (MG-1262, MG-1543).
+
+### What this means for the question
+
+- **Another run of this kind would not answer it.** Offline, located repair at a seed writes the same bars as a fresh
+  start at that seed. This was read from the source, and seen in main-20 in the first run, in main-13 and main-15 by MG-682
+  (`docs/lab/eng-support/redteam-verification.md:464`), and in all 8 tries on the made-up plan here. It was not checked
+  on the 9 songs above, because the run stopped. Different seeds only add chance. More songs would measure that chance.
+- What located repair does give follows from the same source: the rest of the song stays as it is. On the made-up plan
+  repair changed 0 notes outside the 8 bars, and the two fresh starts changed 122 and 119 (as many lost as new). That is
+  one made-up plan, not a result.
+- The open question is about a repairer that reads the fault, such as a model. That is RP-511, which waits for the owner.
+- Proposal: close RP-629 for the offline engines as "not testable by construction", and leave MG-2652 AC-1 to a design
+  where the two strategies can draw different bars. The lead decides.
+
+## Papers
+
+No sentence in `manuscript.md` or `technical-report.md` is contradicted. Two could be clearer; both are optional.
+
+- `manuscript.md:1089` (E09). Old: "Plans are fixed text, so the seed changes only the generated parts". Proposed: "Plans
+  are fixed text, so the seed changes only the generated parts, and in 5 of the 24 songs it changes nothing".
+- `manuscript.md:344`. Old: "The engines are seeded C++ generators: 292 strategies and 52 genre profiles in the pinned
+  catalog." Proposed addition: "Some engines ignore the seed or use it only for loudness; a later build lists this per
+  engine." I did not check which engines did so in the pinned build.
+
+## Not checked
+
+- The arms, the brief check, the analysis step and the same-draw check on real songs. They ran on the made-up plan only.
+- Whether other plans qualify more often. These 24 were written by hand, with most tunes written out as themes.
+- Only 21 seeds were read. An engine that changes its notes very rarely would look fixed; the catalogue says these do not.
+- Timing smaller than a tick, and drum tracks, which rule 2 leaves out.
+
+Scripts written after step 1: `again.py` `11a34f59d3d877a1abc3ec6ff309a52d6a50da24606fa9cc03964d0b50f12261` (second run and
+table), `look.py` `02c6db53d688617f5f3643a82e195ea339e021c51f40a9c41528e4cd9ffb03e5` (whole songs). No rule or limit was
+changed after a result.
