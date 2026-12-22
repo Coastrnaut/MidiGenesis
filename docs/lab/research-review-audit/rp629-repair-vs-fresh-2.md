@@ -39,7 +39,8 @@ make the chances differ. The run can show whether this holds, and it measures wh
 3. Kinds, in this order: highest note at most B (`max_pitch`), lowest note at least B (`min_pitch`), at most N notes, at
    least N notes (both `note_count`). A note counts for the bar in which it starts.
 4. For each track, place and kind, look at every value of the limit that the first version breaks. Its *share* is how many
-   of the 20 test versions meet it. Take the value whose share is closest to 2 of 20 (tie: the looser limit).
+   of the 20 test versions meet it. Among the values with a share of 1 to 19, take the one whose share is closest to 2
+   of 20 (tie: the looser limit).
 5. The song gets the first track, place and kind (tracks outermost, kinds innermost) whose share is 1 to 6 of 20. If
    there is none, it gets the one with the lowest share from 7 to 19 (tie: the first).
 6. **A song is dropped** when every share is 0 or 20 (never or always met), or when its plan does not compile.
@@ -100,3 +101,9 @@ brief field that held before. Everything is run twice.
 2. The brief names one track per song. Rule 5 looks through several places in a fixed order, because some engines hardly
    use the seed. It reads test versions only.
 3. P1 used `max_pitch` = highest note minus 2 for all songs. Here kind and value come from rules 3 to 5.
+
+**Scripts,** tried on a made-up plan only, before the first real result (work folder): `common.py`
+`651aa29d0609c39c7babb20c13636e9fa94973b3f41854deaba3061dde046ec6`, `repair2.py`
+`63c511976f3e72233bfa3d92fbd328c9038fd01baf305a71d20433ad57438d26`, `plant.py`
+`c637b1cd80b71186a97e599f5806ecce455847a801aa8f949f1a77a397c8339d`. All planted cases came out as listed under "Checks and
+planted failures". The words "with a share of 1 to 19" in rule 4 were added with this commit; rule 6 already implied them.
