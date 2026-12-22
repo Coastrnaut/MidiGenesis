@@ -39,3 +39,12 @@
   or stop) and is rewritten as /3 at the next write; /1 stays ignored.
 - Rationale: no lane needs a fresh read only because of a schema step; the /2 file of this drop has no field that could
   end a run wrongly.
+
+## R6. The untrusted marker
+
+- Decision: the marker beside the shared file stays only for a lost write of a reading (a reply's, or a read's end):
+  while it exists the file's reading is set aside, its counters, start record and stop still count; it has no age
+  limit, and the next write that replaces the file (every read's start record) removes it. The file itself is never
+  removed on a failed write any more.
+- Rationale: removing the file would lose the failure count and the folder stop; a lane that cannot write its start
+  record starts nothing, so the marker can never let a read start without a record (it replaces MG-3929's 300 s rule).

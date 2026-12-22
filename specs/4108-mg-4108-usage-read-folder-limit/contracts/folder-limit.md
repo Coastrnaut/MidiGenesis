@@ -16,9 +16,10 @@ retried by the factory host's retry loop.
 
 `midigenesis_ws factory usage --clear-suspected [--fake-claude PATH]`: removes the folder stop of the login the runs
 use (its Claude Code settings folder, `CLAUDE_CONFIG_DIR`), under the shared file's write lock; prints
-`folder stop cleared (N failures in a row stay counted)` or `no folder stop was set`; writes one line to the share
-folder's start log (`mg.cli_usage_read_start/1` with `reason` "folder stop cleared by a person"); starts and sends
-nothing. `--run` is not needed for this form.
+`folder stop cleared: the failed-read count stays as it was, and the next run may start one usage read` or
+`no folder stop was set` (exit 0; an unknown option or an unwritable file: exit 2 with a JSON error); writes one line to
+the share folder's start log (`mg.cli_usage_read_start/1` with `reason` "folder stop cleared by a person (...)"); starts
+and sends nothing. `--run` is not needed for this form.
 
 ## Start log
 
