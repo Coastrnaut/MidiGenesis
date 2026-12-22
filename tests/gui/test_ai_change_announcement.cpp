@@ -313,28 +313,34 @@ void TestAiChangeAnnouncement::repeatedAnnouncements() {
     QWidgetList afterFirst;
     QStringList grownLater;
     int runs = 1, refused = 0;
+    auto settle = [&s] {  // the run's end reaches the window through queued signals: wait until it is idle
+        for (int i = 0; i < 600 && s.svc->isRunning(); ++i) {
+            s.svc->waitForRun();
+            QTest::qWait(50);
+        }
+        QTest::qWait(300);  // the watcher's finished signal (refresh, persist, status) is delivered through the event loop
+    };
     while (counts.size() <= 10) {
+        settle();
         int row = s.approvable();
         if (row < 0) {
-            if (runs >= 12 || !s.svc->startFromBrief(p)) break;
-            ++runs;
-            s.svc->waitForRun();
-            QApplication::processEvents();
+            p.seed = ++runs;  // a new seed per run, so the next change is not the one already applied
+            if (runs > 24 || !s.svc->startFromBrief(p)) break;
+            settle();
             row = s.approvable();
             if (row < 0) continue;
         }
         const QWidgetList before = QApplication::topLevelWidgets();
         if (!s.svc->approveRow(row)) {  // a refused approval (a stale row, for example) is no announcement of a change
             ++refused;
-            QApplication::processEvents();
+            QTest::qWait(100);
             const NewTopLevels r = newTopLevels(before);
             qInfo("approval refused (run %d, row %d): %s; new top levels: %s", runs, row, qPrintable(s.svc->statusText()),
                   r.lines.isEmpty() ? "none" : qPrintable(r.lines.join(QStringLiteral("; "))));
             if (refused > 20) break;
+            p.seed = ++runs;
             if (!s.svc->startFromBrief(p)) break;
-            ++runs;
-            s.svc->waitForRun();
-            QApplication::processEvents();
+            settle();
             continue;
         }
         QApplication::processEvents();
