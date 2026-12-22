@@ -64,7 +64,7 @@ song's tempo map, is within 1 ms of 42.5 s; without the cue statement the song i
 
 ### Edge Cases
 
-- A cue of zero, negative or above 3600 s: refused by validation (`mgl.value.range`).
+- A cue of zero, negative or above 3600 s: refused by validation (`mgl.sem.range`).
 - A plan whose last section already starts after the cue: `mgl.cue.unreachable`.
 - A plan with an explicit tempo change inside the last section: the fit tempo replaces the tempo from the last
   section's start until that change; refused with `mgl.cue.unreachable` when the later change makes the fit impossible.

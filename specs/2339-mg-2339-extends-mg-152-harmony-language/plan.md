@@ -33,7 +33,7 @@ include/midigenesis/mgl/ast.h            # Document: std::optional<double> cueSe
 src/mgl/lexer.cpp, src/mgl/parser.cpp    # CUE <number> SECONDS (once, before the first SECTION)
 src/mgl/ast_json.cpp                     # "cue_seconds" read/write (written only when set)
 src/mgl/format.cpp                       # line "CUE 42.5 SECONDS" after the tempo lines
-src/mgl/semantic.cpp                     # range 0 < cue <= 3600, <= 3 decimals -> mgl.value.range
+src/mgl/semantic.cpp                     # range 0 < cue <= 3600, <= 3 decimals -> mgl.sem.range
 src/mgl/timeline.cpp                     # fit tempo at the last section's first bar; mgl.cue.unreachable
 src/mgl/preview.cpp                      # inspect JSON: section seconds + cue object (cue plans only)
 src/mgl/direction_effects.cpp            # effect entry "/cue_seconds" like "/arrange"
