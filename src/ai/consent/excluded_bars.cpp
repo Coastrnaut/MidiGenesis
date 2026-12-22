@@ -61,7 +61,7 @@ Result<ExcludedBarListing> excludedBars(const Composition& c, const ContextScope
         ContextScope wide = scope;
         wide.maxNotes = 20000;
         auto full = buildScopedContext(c, wide, policy);
-        int sent = 0, total = 0, firstCut = -1, lastKept = 0;
+        int sent = 0, there = 0, firstCut = -1, lastKept = 0;
         std::map<std::string, std::vector<int>> keptBars, fullBars;
         const auto bars = [](const Json& context, std::map<std::string, std::vector<int>>& into) {
             for (const auto& t : context["tracks"].asArray()) {
@@ -78,7 +78,7 @@ Result<ExcludedBarListing> excludedBars(const Composition& c, const ContextScope
         if (full.ok()) {
             bars(full.value().context, fullBars);
             for (const auto& [ref, v] : fullBars) {
-                total += static_cast<int>(v.size());
+                there += static_cast<int>(v.size());
                 const std::size_t kept = keptBars.count(ref) ? keptBars.at(ref).size() : 0;
                 if (v.size() > kept && (firstCut < 0 || v[kept] < firstCut)) firstCut = v[kept];
             }
@@ -86,7 +86,7 @@ Result<ExcludedBarListing> excludedBars(const Composition& c, const ContextScope
         if (firstCut < 0) firstCut = lastKept;  // the limit is already the largest: the cut starts after the last kept note
         out.noteLimit = scope.maxNotes;
         out.notesSent = sent;
-        out.notesTotal = full.ok() && !full.value().truncated ? total : -1;
+        out.notesTotal = full.ok() && !full.value().truncated ? there : -1;
         out.rows.push_back({"note_limit", "", std::max(firstCut + 1, start + 1), std::max(end, firstCut + 1)});
     }
     out.text = excludedBarsText(out.rows, start + 1, end, out.noteLimit, out.notesSent, out.notesTotal);
