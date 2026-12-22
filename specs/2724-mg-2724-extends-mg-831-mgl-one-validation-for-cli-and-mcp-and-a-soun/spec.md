@@ -86,12 +86,15 @@ first note sounds before the downbeat.
 
 - **FR-001**: For a plan with PICKUP, the adherence report MUST carry a pickup part: requested length (fraction and
   ticks), realised pickup ticks of the compiled plan, the song's first note tick (or none), the song's first downbeat
-  tick, the margin (downbeat minus first note) and `sounds_before_downbeat`.
+  tick, the margin (downbeat minus first note) and `sounds_before_downbeat`, which is true only when a first note exists
+  and its tick is less than the downbeat tick.
 - **FR-002**: The pickup part MUST be left out for plans without PICKUP, and the report for those plans MUST be
   byte-identical to today's.
 - **FR-003**: The pickup part MUST NOT be counted in the report's failed list, its `plan_vs_brief` and `score_vs_plan`
   parts or the baseline attainment; those keep their meaning.
 - **FR-004**: The command line and the MCP tool MUST show the same pickup part (one report builder).
+- **FR-008**: The report keeps its schema name `midigenesis.adherence_instrument/1`; the pickup part is optional and
+  added after the existing parts.
 - **FR-005**: A test MUST assert the exact hint text of `mgl.sem.unknown_engine` in both its forms (near name, no near
   name), in the command line and MCP outputs.
 - **FR-006**: A test MUST assert that the hints of the header diagnostics (missing header, wrong version) name the header
@@ -115,7 +118,8 @@ first note sounds before the downbeat.
 
 - AC-4 ("hint containing statements start with MGL; oracle: none") is read as in Clarifications; the wider reading
   (every statement quoted in any hint is valid MGL) needs a research or owner ruling.
-- "played note" means the earliest note start of the song given to the report; "realised" means the plan compiled with
+- "played note" means the earliest note start over every track of the song given to the report, drum tracks included
+  (a drum pickup is a pickup); "realised" means the plan compiled with
   seed 1, as the instrument already does.
 
 ## Notes
