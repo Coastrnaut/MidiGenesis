@@ -1,14 +1,14 @@
 {
   "counts": {
     "binding": 1,
-    "cli": 125,
-    "ia": 153,
+    "cli": 126,
+    "ia": 155,
     "matcher": 3,
     "mcp": 108,
     "mcp-route": 3,
-    "schema": 392,
+    "schema": 395,
     "sidecar": 1,
-    "studio": 190,
+    "studio": 192,
     "trace": 2
   },
   "generated_by": "mg_repo_check interface-index --write (MG-3694); do not edit",
@@ -914,6 +914,16 @@
     },
     {
       "kind": "cli",
+      "name": "seam-preview",
+      "owner": "MG-3021",
+      "owner_source": "spec",
+      "program": "midigenesis",
+      "registry": "audit",
+      "spec_path": "specs/3021-mg-3021-cap-arrangement-structure-seam-edit-preview-eng",
+      "support": "supported"
+    },
+    {
+      "kind": "cli",
       "name": "shape",
       "owner": "MG-1536",
       "owner_source": "spec",
@@ -1796,6 +1806,15 @@
     },
     {
       "kind": "ia",
+      "name": "action:actionRollSoundCues",
+      "owner": "MG-584",
+      "owner_source": "registry",
+      "registry": "audit",
+      "spec_path": "specs/584-mg-584-information-architecture",
+      "support": "supported"
+    },
+    {
+      "kind": "ia",
       "name": "action:actionSave",
       "owner": "MG-584",
       "owner_source": "registry",
@@ -2355,6 +2374,15 @@
     {
       "kind": "ia",
       "name": "dialog:QInputDialog:Promote candidate",
+      "owner": "MG-584",
+      "owner_source": "registry",
+      "registry": "audit",
+      "spec_path": "specs/584-mg-584-information-architecture",
+      "support": "supported"
+    },
+    {
+      "kind": "ia",
+      "name": "dialog:QInputDialog:Restore backup",
       "owner": "MG-584",
       "owner_source": "registry",
       "registry": "audit",
@@ -6183,6 +6211,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.render_evidence/1",
+      "owner": "MG-2965",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/2965-mg-2965-additions-mg-098-eng",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.replay.entry/1",
       "owner": "MG-3631",
       "owner_source": "source-header",
@@ -6318,15 +6355,6 @@
     },
     {
       "kind": "schema",
-      "name": "mg.role.result/2",
-      "owner": "MG-362",
-      "owner_source": "source-header",
-      "registry": "source",
-      "spec_path": "specs/362-mg-362-structured-result-ingestion",
-      "support": "supported"
-    },
-    {
-      "kind": "schema",
       "name": "mg.role.tools/1",
       "owner": "MG-361",
       "owner_source": "source-header",
@@ -6426,6 +6454,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.send_rights/1",
+      "owner": "MG-3449",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3449-mg-3449-send-rights-prompt",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.session.closed/1",
       "owner": "MG-459",
       "owner_source": "source-header",
@@ -6494,6 +6531,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/917-mg-917-studio-smf-dump-and-diff",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.smf.risks/1",
+      "owner": "MG-3334",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3334-mg-3334-full-review-group-draft-04a",
       "support": "supported"
     },
     {
@@ -6710,6 +6756,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/691-mg-691-album-export-analyze-and-metrics-commands-on-wor",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.studio.harmony_notes/1",
+      "owner": "MG-3320",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3320-mg-3320-full-review-group-draft-03a",
       "support": "supported"
     },
     {
@@ -8694,6 +8749,15 @@
     },
     {
       "kind": "studio",
+      "name": "smf risks",
+      "owner": "MG-3334",
+      "owner_source": "source-header",
+      "registry": "parity-map",
+      "spec_path": "specs/3334-mg-3334-full-review-group-draft-04a",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
       "name": "smf write",
       "owner": "MG-917",
       "owner_source": "spec",
@@ -8915,6 +8979,15 @@
       "owner_source": "spec",
       "registry": "parity-map",
       "spec_path": "specs/926-mg-926-studio-theory-fixtures-check",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
+      "name": "theory harmony-notes",
+      "owner": "MG-3320",
+      "owner_source": "spec",
+      "registry": "parity-map",
+      "spec_path": "specs/3320-mg-3320-full-review-group-draft-03a",
       "support": "supported"
     },
     {

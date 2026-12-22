@@ -17,7 +17,7 @@
 
 ## Phase 3: Polish
 
-- [ ] T006 Configure; run `^backlog\.r8_493\.` and `^(governance|docs)\.` through the test token; confirm no change under `scripts/`, `specs/965-*`, `tests/governance/portability/` (FR-007, SC-003)
+- [X] T006 Configure; run `^backlog\.r8_493\.` and `^(governance|docs)\.` through the test token; confirm no change under `scripts/`, `specs/965-*`, `tests/governance/portability/` (FR-007, SC-003)
   (Note 2026-12-12: run deferred to the final test run)
 
 ## Dependencies

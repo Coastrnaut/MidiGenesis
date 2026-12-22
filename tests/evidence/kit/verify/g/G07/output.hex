@@ -31,15 +31,71 @@ bc 00 ff 2f 00                           # @7680 end of track
 78 80 4a 40                              # @3720 note off ch0 key 74
 9e 78 ff 2f 00                           # @7680 end of track
 # track 2
-4d 54 72 6b 00 00 00 37   # MTrk, 55 bytes
+4d 54 72 6b 00 00 01 23   # MTrk, 291 bytes
 00 ff 03 03 70 61 64                     # @0 meta 03 'pad'
 00 c1 30                                 # @0 program ch1 48
-9e 00 91 30 46                           # @3840 note on ch1 key 48 vel 70
-83 60 81 30 40                           # @4320 note off ch1 key 48
-83 60 91 34 46                           # @4800 note on ch1 key 52 vel 70
-83 60 81 34 40                           # @5280 note off ch1 key 52
-83 60 91 37 46                           # @5760 note on ch1 key 55 vel 70
-83 60 81 37 40                           # @6240 note off ch1 key 55
-83 60 91 3c 46                           # @6720 note on ch1 key 60 vel 70
-83 60 81 3c 40                           # @7200 note off ch1 key 60
-83 60 ff 2f 00                           # @7680 end of track
+00 91 30 46                              # @0 note on ch1 key 48 vel 70
+78 81 30 40                              # @120 note off ch1 key 48
+28 91 30 46                              # @160 note on ch1 key 48 vel 70
+78 81 30 40                              # @280 note off ch1 key 48
+28 91 30 46                              # @320 note on ch1 key 48 vel 70
+78 81 30 40                              # @440 note off ch1 key 48
+28 91 30 46                              # @480 note on ch1 key 48 vel 70
+78 81 30 40                              # @600 note off ch1 key 48
+28 91 30 46                              # @640 note on ch1 key 48 vel 70
+78 81 30 40                              # @760 note off ch1 key 48
+28 91 30 46                              # @800 note on ch1 key 48 vel 70
+78 81 30 40                              # @920 note off ch1 key 48
+28 91 30 46                              # @960 note on ch1 key 48 vel 70
+78 81 30 40                              # @1080 note off ch1 key 48
+28 91 30 46                              # @1120 note on ch1 key 48 vel 70
+78 81 30 40                              # @1240 note off ch1 key 48
+28 91 30 46                              # @1280 note on ch1 key 48 vel 70
+78 81 30 40                              # @1400 note off ch1 key 48
+28 91 30 46                              # @1440 note on ch1 key 48 vel 70
+78 81 30 40                              # @1560 note off ch1 key 48
+28 91 30 46                              # @1600 note on ch1 key 48 vel 70
+78 81 30 40                              # @1720 note off ch1 key 48
+28 91 30 46                              # @1760 note on ch1 key 48 vel 70
+78 81 30 40                              # @1880 note off ch1 key 48
+28 91 30 46                              # @1920 note on ch1 key 48 vel 70
+78 81 30 40                              # @2040 note off ch1 key 48
+28 91 30 46                              # @2080 note on ch1 key 48 vel 70
+78 81 30 40                              # @2200 note off ch1 key 48
+28 91 30 46                              # @2240 note on ch1 key 48 vel 70
+78 81 30 40                              # @2360 note off ch1 key 48
+28 91 30 46                              # @2400 note on ch1 key 48 vel 70
+78 81 30 40                              # @2520 note off ch1 key 48
+28 91 30 46                              # @2560 note on ch1 key 48 vel 70
+78 81 30 40                              # @2680 note off ch1 key 48
+28 91 30 46                              # @2720 note on ch1 key 48 vel 70
+78 81 30 40                              # @2840 note off ch1 key 48
+28 91 30 46                              # @2880 note on ch1 key 48 vel 70
+78 81 30 40                              # @3000 note off ch1 key 48
+28 91 30 46                              # @3040 note on ch1 key 48 vel 70
+78 81 30 40                              # @3160 note off ch1 key 48
+28 91 30 46                              # @3200 note on ch1 key 48 vel 70
+78 81 30 40                              # @3320 note off ch1 key 48
+28 91 30 46                              # @3360 note on ch1 key 48 vel 70
+78 81 30 40                              # @3480 note off ch1 key 48
+82 68 91 30 46                           # @3840 note on ch1 key 48 vel 70
+81 40 81 30 40                           # @4032 note off ch1 key 48
+81 40 91 34 46                           # @4224 note on ch1 key 52 vel 70
+81 40 81 34 40                           # @4416 note off ch1 key 52
+81 40 91 37 46                           # @4608 note on ch1 key 55 vel 70
+81 40 81 37 40                           # @4800 note off ch1 key 55
+81 40 91 3c 46                           # @4992 note on ch1 key 60 vel 70
+81 40 81 3c 40                           # @5184 note off ch1 key 60
+81 40 91 30 46                           # @5376 note on ch1 key 48 vel 70
+81 40 81 30 40                           # @5568 note off ch1 key 48
+81 40 91 34 46                           # @5760 note on ch1 key 52 vel 70
+81 40 81 34 40                           # @5952 note off ch1 key 52
+81 40 91 37 46                           # @6144 note on ch1 key 55 vel 70
+81 40 81 37 40                           # @6336 note off ch1 key 55
+81 40 91 3c 46                           # @6528 note on ch1 key 60 vel 70
+81 40 81 3c 40                           # @6720 note off ch1 key 60
+81 40 91 30 46                           # @6912 note on ch1 key 48 vel 70
+81 40 81 30 40                           # @7104 note off ch1 key 48
+81 40 91 34 46                           # @7296 note on ch1 key 52 vel 70
+81 40 81 34 40                           # @7488 note off ch1 key 52
+81 40 ff 2f 00                           # @7680 end of track

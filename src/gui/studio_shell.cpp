@@ -1694,7 +1694,7 @@ void StudioShell::installMenus() {
     connect(levelAction, &QAction::triggered, this, [this] {
         (void)w_->presentation()->dispatch(QStringLiteral("actionToggleLevel"), triggerSource());
     });
-    auto* reset = shellAction(view, "actionResetLayout", tr("R&eset layout"));
+    auto* reset = shellAction(view, "actionResetLayout", tr("Rese&t layout"));
     reset->setStatusTip(tr("Forget the saved layout of this workspace and level and show the default panels"));
     connect(reset, &QAction::triggered, this, [this] { resetLayout(); });
     // MG-2211: back and forward through the views of the piano roll (track, bars and zoom).

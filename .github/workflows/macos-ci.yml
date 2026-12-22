@@ -41,6 +41,11 @@ on:
       - '*.md'
       - '.autonomy/**'  # MAC-CI-012: ledger/record-only pushes, as windows-ci (owner 2026-12-07, build speed-up item 3)
   workflow_dispatch:
+    inputs:
+      retry_of:
+        description: 'Set by qt-retry only: the run whose qt job got no runner (a retried run never retries again)'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -48,9 +53,11 @@ permissions:
 
 # MG-1011: a push or pull-request run is superseded by a newer one on the same ref (one group per ref); a manual run
 # (workflow_dispatch, used for record and candidate commits) gets a group of its own and is never cancelled.
+# Main is never cancelled either (lead decision 2026-12-21, build engineer): a qt job that finally got a macOS runner
+# finishes, instead of being cut off by the next push (run 50880789044 attempt 2 was cancelled after 91 min).
 concurrency:
   group: macos-ci-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
-  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' && github.ref != 'refs/heads/main' }}
 
 env:
   HOMEBREW_NO_AUTO_UPDATE: '1'
@@ -528,3 +535,56 @@ jobs:
             ${{ runner.temp }}/package.log
             build/ci/Testing/Temporary/
           if-no-files-found: ignore
+
+  # Lead decision 2026-12-21 (build engineer): GitHub sometimes has no macOS arm64 runner free. The qt job then waits
+  # 15 min, is cancelled with no step run ("not acquired by Runner of type hosted"), and the run has no full-tree check
+  # (runs 50880789044 and 50920130467). This job starts one new run of the same commit for that case only.
+  # Never for a fork (other repository) or a pull request, never from a retried run (retry_of is set), at most one
+  # retry per commit, and not when a newer commit is on the branch. The new run is a workflow_dispatch run, so it has
+  # its own concurrency group and is never cancelled. Uses only this workflow's actions: write permission.
+  qt-retry:
+    name: retry when the full-tree job got no runner
+    needs: qt
+    if: ${{ always() && needs.qt.result == 'cancelled' && github.event_name == 'push' && github.repository == 'Coastrnaut/MidiGenesis' && !inputs.retry_of }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Start one new run if qt never got a runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.run_id }}
+          ATTEMPT: ${{ github.run_attempt }}
+          SHA: ${{ github.sha }}
+          REF: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          note() { echo "$1" | tee -a "$GITHUB_STEP_SUMMARY"; }
+          # The qt job of this attempt: never acquired means no runner name and no step.
+          job=$(gh api "repos/$REPO/actions/runs/$RUN/attempts/$ATTEMPT/jobs?per_page=100" \
+                --jq '[.jobs[] | select(.name | startswith("macOS arm64 full tree"))][0]')
+          id=$(jq -r '.id' <<<"$job")
+          if [ "$id" = "null" ]; then
+            note "qt-retry: no full-tree job found in this run; no retry"
+            exit 0
+          fi
+          if [ "$(jq -r '.runner_name // ""' <<<"$job")" != "" ] || [ "$(jq '.steps | length' <<<"$job")" != "0" ]; then
+            note "qt-retry: job $id had a runner, so it was cancelled for another reason; no retry"
+            exit 0
+          fi
+          # A newer commit on the branch gets its own run; retrying an old one would only use a scarce runner.
+          head=$(gh api "repos/$REPO/commits/$REF" --jq '.sha')
+          if [ "$head" != "$SHA" ]; then
+            note "qt-retry: job $id got no runner, but $REF has moved on to $head; no retry"
+            exit 0
+          fi
+          # At most one retry per commit, also when this run is re-run.
+          done_before=$(gh api "repos/$REPO/actions/workflows/macos-ci.yml/runs?event=workflow_dispatch&head_sha=$SHA&per_page=100" \
+                        --jq '.total_count')
+          if [ "$done_before" != "0" ]; then
+            note "qt-retry: job $id got no runner; a manual or retried run of $SHA already exists; no retry"
+            exit 0
+          fi
+          gh workflow run macos-ci.yml --repo "$REPO" --ref "$REF" -f retry_of="$RUN"
+          note "qt-retry: job $id got no macOS runner; started one new run of $SHA on $REF (retry_of=$RUN)"

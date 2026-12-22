@@ -2,11 +2,13 @@
 #include "ai_verb_panel.h"
 
 #include <QComboBox>
+#include <QDateTime>
 #include <QFormLayout>
 #include <QFutureWatcher>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
+#include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QSpinBox>
@@ -432,8 +434,35 @@ bool AiVerbPanel::answerQuestion(int choice) {
 bool AiVerbPanel::confirmSend() {
     if (!request_ || !transport_ || busy() || check_) return false;
     auto t = transport_;
+    v::VerbRequest req = *request_;
+    if (req.material.imported()) {
+        // MG-3449: imported or third-party material: the person confirms they may send it, for this request only, apart
+        // from the route's cloud consent. No is the default; nothing is sent on No and nothing is resent later.
+        const std::string song = song_ ? (song_->info().title.empty() ? song_->info().id.str() : song_->info().title) : std::string("song");
+        const QString question = q(ai::sendrights::questionText(req.material, transport_->label().toStdString(), song));
+        bool yes = false;
+        if (rightsRunner_) {
+            yes = rightsRunner_(question);
+        } else {
+            QMessageBox box(QMessageBox::Question, tr("Imported song"), question, QMessageBox::Yes | QMessageBox::No, this);
+            box.setAccessibleName(tr("Confirm you may send this imported song"));
+            box.setDefaultButton(QMessageBox::No);
+            box.setEscapeButton(QMessageBox::No);
+            yes = box.exec() == QMessageBox::Yes;
+        }
+        if (!yes) {
+            record("refused", ai::sendrights::kDeclinedCode);
+            request_.reset();
+            setStatus(tr("Nothing was sent: you did not confirm that you may send this imported song (%1).").arg(q(ai::sendrights::kDeclinedCode)));
+            updateHeader();
+            return false;
+        }
+        ai::sendrights::Confirmation c;
+        c.requestTextSha256 = req.textSha256;
+        c.at = QDateTime::currentSecsSinceEpoch();
+        req.rights = c;
+    }
     awaitingReply_ = true;
-    const v::VerbRequest req = *request_;
     if (song_) t->setProject(song_->info().id.str(), QString());  // MG-3588: consent and records are per project
     setStatus(tr("Sending once to %1...").arg(transport_->label()));
     watcher_->setFuture(QtConcurrent::run([t, req] { return t->send(req); }));
