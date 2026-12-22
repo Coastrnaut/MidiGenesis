@@ -146,3 +146,5 @@ Lead decisions (reversible):
   there do.
 - The studio's own Claude Code sends use the same environment list, so they follow the variable of the studio's process
   too. They do not record it; that is outside this feature.
+- A usage reading typed in with `factory usage` names no login; the person enters the figures of the login the run uses.
+  `--auto-usage` always reads the right one.
