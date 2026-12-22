@@ -21,7 +21,7 @@
 
 - [ ] T004 [US2] Implement src/analysis/album/album_motif_order_links.cpp: pairs and linked counts for the album order and the first of at most 1,000 seeded Fisher-Yates shuffles that differs (linked = both measured and a whole use, type not fragmented)
 - [ ] T005 [US2] Add `--order-links` to src/cli/studio/studio_album_motifs.cpp (catalog param and output description, flag registration); the map member stays byte-identical; seed from inv.seed, default 20261203
-- [ ] T006 [US2] Extend mode `motif`: album order 2 pairs 0 links; shuffled order differs, links recomputed from the per-song results; same seed twice byte-identical; without the option the output equals the pre-feature output (no order_links member, map unchanged)
+- [ ] T006 [US2] Extend mode `motif`: album order 2 pairs 0 links; shuffled order differs, links recomputed from the per-song results; same seed twice byte-identical; without the option the output equals the pre-feature output (no order_links member, map unchanged); a one-track album gives shuffled null with "no other order (one track)"
 - [ ] T007 [US2] Register `cli.studio.album_motif_transposed` (PASS "album_g146_check: OK motif") in tests/core/CMakeLists.txt
 
 ## Phase 5: Polish
