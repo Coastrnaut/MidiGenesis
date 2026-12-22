@@ -14,7 +14,7 @@ not planned (needs research ruling: `song.energy_curve_fit` is a CHART input).
 
 **Language/Version**: C++20 | **Primary Dependencies**: mg_core (`analysis`, `export`), CLI | **Storage**: N/A
 
-**Testing**: CTest; new check program `mg2395_energy_check` with cases ac01..ac03; existing section texture test, `core.musicxml_*`, `export.musicxml_xsd` and `cli.analyze*` must stay green
+**Testing**: CTest; new check program `mg2395_energy_check` with cases ac01..ac03; existing section texture tests (`backlog.cap_0144.*`, `backlog.cap_0166.*`), `core.musicxml_*`, `export.musicxml_xsd` and `cli.analyze*` must stay green
 
 **Target Platform**: Windows x64 of record; Linux and macOS | **Project Type**: Qt-free core library plus CLI
 
