@@ -17,6 +17,8 @@ next verb: the preview shows the old price, and a send may pass the old cap.
   prepares again; the new preview shows the new price and cap (FR-003).
 - Q: Does a change of song rebuild the session? → A: No; consent is per song inside one session, and the song is not one of
   the values the session is built from (Edge Cases).
+- Q: What happens to a send still running on the old session when the next click builds a new one? → A: The retire cancels it;
+  the request is held as uncertain and never resent (Edge Cases; this replaces "that send finishes on the old session").
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -48,8 +50,8 @@ is refused before anything is sent, naming the cap.
 ### Edge Cases
 
 - A change of song alone does not rebuild the session.
-- A change made while a send runs: that send finishes on the old session (it was approved with the old preview); the next click
-  builds a new one.
+- A change made while a send runs: the send goes on until the next click needs a session; that click builds a new one and the
+  retire cancels a send still running on the old one (held as uncertain, may be charged, never resent; MG-4105 FR-004).
 - Network changes keep MG-4071's and MG-4105's behaviour.
 
 ## Requirements *(mandatory)*
