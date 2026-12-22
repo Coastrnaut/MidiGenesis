@@ -38,3 +38,6 @@ section 4.4.5 (method 8). Both are already the basis of the container (APPNOTE);
   compact archive and each matches the manifest's SHA-256; the archive restores; `--compact` with `.mid` exits 2.
 - core.workspace_archive_import_standalone: its case for a refused compression method now uses bzip2 (method 12)
   because DEFLATE is imported (named change to an existing test).
+- Convergence note (T016): the writer emits one final fixed-Huffman block for the whole entry, not one block per
+  64 KiB as first planned. Fixed-Huffman blocks have no size limit in RFC 1951, the output is the same on every run,
+  and readers (the in-house inflater and CMake's) decode it; splitting would add code without a size gain.
