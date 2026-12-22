@@ -40,6 +40,8 @@ set(registered "")
 foreach(_line IN LISTS _found)
     string(REGEX REPLACE "^Test +#[0-9]+: " "" _name "${_line}")
     string(STRIP "${_name}" _name)
+    # Registered but switched off outside Windows (tests/windows_only.cmake): `ctest -N` adds " (Disabled)".
+    string(REGEX REPLACE " \\(Disabled\\)$" "" _name "${_name}")
     list(APPEND registered "${_name}")
 endforeach()
 list(LENGTH registered _count)
