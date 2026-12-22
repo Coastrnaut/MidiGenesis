@@ -147,11 +147,16 @@ still passes the hash check; the report contains no byte of any reply.
   (schema `mg.factory.endcheck/1`) with four checks: `options`, `attempts`, `model_pin` and `artifacts`, each pass or
   fail, with the failing cells and a reason code per cell.
 - **FR-002**: `options` MUST compare, for every attempt of every cell, the attempt record's request hash, arm label,
-  route and seed with the plan's row and arm; any difference fails that cell.
+  assigned route (and that the route actually used matched it) and seed with the plan's row and arm, and MUST require
+  one flag set (route identity) for every attempt of the block, equal to the block envelope's flags when the envelope
+  exists; any difference fails that cell.
 - **FR-003**: `attempts` MUST read the attempt folders on disk, count each planned cell exactly once by its last attempt
-  (replied, held, refused, failed, uncertain, not run), fail any cell left sending or uncertain or without an attempt
-  (except pilot cells not released), and fail when the runner's status counts differ from that tally.
-- **FR-004**: `model_pin` MUST compare each attempt's served model with its pinned model (the plan's arm model for
+  (replied, held, refused, failed, uncertain, not run, not run (pilot)), fail any cell left sending or uncertain or
+  without an attempt (except pilot cells not released), and compare that tally with the runner's own checkpoint summary:
+  its status table (state and attempt count per cell) and its event log (every send start has an end or a recovery line
+  for the same cell and attempt); any difference fails with "runner summary differs from the attempt folders".
+- **FR-004**: `model_pin` MUST compare the served model of each ended attempt that names one (an attempt still sending
+  or refused before any answer names none and is left to `attempts`) with its pinned model (the plan's arm model for
   records without a pin) and fail every difference; a mock attempt in a non-mock arm fails too.
 - **FR-005**: `artifacts` MUST re-hash every reply file (and joined file) of every ended attempt and compare it with the
   sha256 recorded in that attempt's record; a missing file, a missing recorded hash for a replied attempt or a different
@@ -165,8 +170,10 @@ still passes the hash check; the report contains no byte of any reply.
 - **FR-009**: Records written before a field existed MUST take the old route (for example no model pin: the arm model;
   no joined part: only the reply is hashed); a missing field never counts as a pass of a check that needs it when the
   record's own state requires it (a replied record without `reply_sha256` fails).
-- **FR-010**: The exit code MUST be 0 when every check passes, 5 when any check fails (report written first), and 2 for
-  a usage error or a folder that is not a factory run. All four checks always run; a failure in one never skips another.
+- **FR-010**: The exit code MUST be 0 when every check passes, 5 when any check fails (report written first), and 2 with
+  a code for a usage error (`cli.usage`), a folder that is not a factory run (`factory.run`), a live runner
+  (`factory.runner_busy`) or an `--out` file inside the block (`factory.endcheck_out`). All four checks always run; a
+  failure in one never skips another.
 - **FR-011**: The report MUST be printed on standard output and, with `--out FILE`, also written to FILE; a FILE inside
   the block folder MUST be refused with `factory.endcheck_out` before anything is written.
 - **FR-012**: The check covers one run folder per command; delivered song folders outside it are not read.
@@ -185,9 +192,9 @@ still passes the hash check; the report contains no byte of any reply.
 
 - **SC-001**: On a clean synthetic block, 4 of 4 checks pass and the block folder's file list and hashes are identical
   before and after the check.
-- **SC-002**: Each of the 5 planted faults (swapped replies with preserved count, request hash changed, served model
-  changed, cell left sending, status counts changed) is caught by its own check in 100% of runs, and no other check
-  fails because of it.
+- **SC-002**: Each of the 5 planted faults is caught by its own check in 100% of runs, and the other three checks still
+  pass: swapped replies with preserved count -> `artifacts`; request hash changed -> `options`; served model changed ->
+  `model_pin`; cell left sending -> `attempts`; status table changed -> `attempts`.
 - **SC-003**: A block of reply files with arbitrary bytes passes the hash check, and the report contains 0 bytes of any
   reply.
 - **SC-004**: An operator gets the whole end-of-block verdict from one command instead of the 15-item hand check list.
