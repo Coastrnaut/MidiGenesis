@@ -6,7 +6,7 @@
     "matcher": 3,
     "mcp": 108,
     "mcp-route": 3,
-    "schema": 400,
+    "schema": 401,
     "sidecar": 1,
     "studio": 195,
     "trace": 2
@@ -3866,6 +3866,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/2204-mg-2204-rs-001-residual-no-cue-sheet-or-transition-preview-in-src-gi",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.album.duplicates.controls/1",
+      "owner": "MG-2704",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/2704-mg-2704-extends-mg-746-album-near-duplicate-guard-with-intended-reus",
       "support": "supported"
     },
     {

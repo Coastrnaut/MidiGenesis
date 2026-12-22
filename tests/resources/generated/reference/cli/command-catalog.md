@@ -19688,6 +19688,10 @@ Parameter schema:
       "maxLength": 128,
       "minLength": 1,
       "type": "string"
+    },
+    "controls": {
+      "description": "add the guard controls: palettes, baseline, planted-copy probes, mask specificity (MG-2704)",
+      "type": "boolean"
     }
   },
   "type": "object"
@@ -19700,6 +19704,10 @@ Output schema (`result`):
 {
   "properties": {
     "album": {
+      "type": "object"
+    },
+    "controls": {
+      "description": "mg.album.duplicates.controls/1, only with --controls",
       "type": "object"
     },
     "note": {
