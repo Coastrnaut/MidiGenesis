@@ -14,6 +14,18 @@ Context found in the code (2026-12-22): `studio branch diff --from REF [--to REF
 prints only counts (notes added, removed, modified, moved) and a summary line. The labelled note list exists for candidates
 (MG-498) and for the window's diff panel, not for two revisions on the command line.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented, reversible defaults (autonomous spec-ahead run, no owner question).
+
+- Q: Does the compare read two stored revisions or two exported files? → A: Two stored revisions of the song (the score each
+  revision holds); exported files are already compared by `studio smf diff --what notes --events` (MG-3334) and are out of scope.
+- Q: What is the option called and on which command? → A: `--notes` on `studio branch diff`, the existing version compare.
+- Q: How is F1 printed? → A: Rounded to 6 decimals as the existing note F1 of `studio smf diff`; an unchanged bar is exactly 1.0
+  because its matched count equals both note counts.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See exactly which notes changed between two revisions (Priority: P1)
@@ -65,7 +77,7 @@ below 1.0.
 
 ### Functional Requirements
 
-- **FR-001**: The version compare MUST offer an option that adds the list of changed notes: one entry per added, removed or
+- **FR-001**: The version compare (`studio branch diff`) MUST offer an option (`--notes`) that adds the list of changed notes: one entry per added, removed or
   changed note, with note id, kind, track, bar, beat, the changed fields and the before and after values.
 - **FR-002**: The list MUST contain no entry for an unchanged note and exactly one entry per changed note.
 - **FR-003**: With the option, the output MUST also give one row per bar (bar number, notes in each revision, matched, F1),
