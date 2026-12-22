@@ -7,7 +7,7 @@
 Add a version 2 of the MG-1480 theme report. `searchTheme(song, theme, options, reportVersion)` with version 2 raises
 `DevelopmentOptions::minFragmentNotes` to `themeFragmentMinimumV2(themeNotes, options.minFragmentNotes)` =
 min(themeNotes - 1, max(3, ceil(3 * themeNotes / 4), caller minimum)) (never below the caller's minimum), runs the
-unchanged MG-680/687 search, and records `version` and `minFragmentNotes` on the report. `themeSearchReportJson` writes
+unchanged MG-680/687 search (direct and inverted, both with the larger minimum), and records `version` and `minFragmentNotes` on the report. `themeSearchReportJson` writes
 schema v2 and a `changes` entry only for version 2; the version 1 path and JSON are untouched. A new Qt-free check copies
 the MG-3046 song, plants two real fragments, and proves the acceptance.
 
