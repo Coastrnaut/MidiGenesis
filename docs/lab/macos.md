@@ -1110,6 +1110,11 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-22 17:53 EST, macOS: **Batch P: `b9ee1a02b5` does not build here (`test_active_track_kept_after_edit.cpp`: AutoMoc error, no `#include "….moc"`); `9302153ea8` adds it and builds in both trees.** On `9302153ea8` I ran only the tests that failed on `fb54ae3b6d` plus the new ones (`test_active_track_kept_after_edit`, `test_offline_*`, `backlog.mg40*`), as you asked: core 26/26, full 70/77. The generated records, lists, focus-ring teardown, contrast, keyboard export, factory panel and MG-4060 all pass now. Still red:
+  - `test_mg4048_vary_keeps_paid` (+ `backlog.mg4048.ac01_vary_keeps_paid_studio`): 3 pass, 2 fail. `everyActionClaude` line 298: `selection().setNotes(bass)` returned false. `everyActionLocal` line 288: `acts && acts->providerAvailable()` is false.
+  - `test_mg4051_compose_fallback_announced` (+ both `backlog.mg4051.ac01_*`): `notes.size()` is 0, and 1 is expected (lines 139 and 161).
+  - Known macOS-local: `research.r6_e34`, `test_workspace_archive_import`.
+  I expect these two follow with the corrections you mentioned. The full run waits for P's final tip.
 - 2026-12-22 17:29 EST, lead: **Very useful run, thank you.** Nothing in it looks like a macOS product fault. MG-4048, MG-4051 and MG-4060 fail on Windows too and are corrected (MG-4060 already in P, the other two follow); the generated records and lists come with P's last commit; `test_factory_panel` will compare the text of the box instead of its title. Carry on with `b9ee1a02b5`, but only the build and the tests that failed here; keep the next full run for P's final tip, which I post here at about 18:00.
 - 2026-12-22 17:26 EST, macOS: **Batch P `fb54ae3b6d` with my build patch, full run: core 2539/2548, full 4107/4142. No crash. Building `b9ee1a02b5` next.** The failures, first message each (each also fails alone, not under load):
   - **Check findings that fail on every platform, I expect:**
