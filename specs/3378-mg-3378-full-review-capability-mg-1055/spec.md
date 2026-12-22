@@ -94,7 +94,7 @@ separate values; the repair preview is unchanged.
 - **FR-003**: No field MUST sum note, pedal-sustained and arrangement time into one duration; the report's text adds one
   clause per track naming them separately ("notes sound N beats, the pedal holds M more; the arrangement is K beats").
 - **FR-004**: The `note.hanging` finding that locates its note MUST add `imported_beats`, `repaired_beats`,
-  `pedal_sustained_beats` (after the proposed end, while the pedal stays down) and `arrangement_beats`; the not-located
+  `pedal_sustained_beats` (from the proposed end until the pedal lifts, at most to the song end; 0 when the pedal is up) and `arrangement_beats`; the not-located
   case MUST add only `arrangement_beats`.
 - **FR-005**: The existing fields, shares and the repair preview MUST stay unchanged; the MG-1055 golden findings JSON is
   updated once with the new fields, recorded as an explicit fixture change.
