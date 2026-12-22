@@ -7,18 +7,22 @@
 #include <QtTest>
 
 #include <algorithm>
+#include <functional>
 #include <map>
+#include <mutex>
 #include <set>
 #include <string>
 #include <tuple>
 #include <vector>
 
+#include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/transaction.h"
 #include "midigenesis/orchestration/coordinator.h"
 #include "midigenesis/orchestration/role.h"
+#include "midigenesis/orchestration/session_locks.h"
 #include "midigenesis/orchestration/state.h"
 
 using namespace mg;
@@ -126,6 +130,31 @@ public:
         return r;
     }
 };
+// Keeps what each request says (MG-3947). Analysis roles may ask at the same time.
+class RecordingProvider : public CountingProvider {
+public:
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        std::lock_guard<std::mutex> guard(mutex_);
+        sent.push_back(req);
+        return CountingProvider::send(req);
+    }
+    std::vector<ai::StructuredRequest> sent;
+
+private:
+    std::mutex mutex_;
+};
+// A session over the fixture, after `change` to its score; returns the requests of its roles.
+std::vector<ai::StructuredRequest> requestsOver(const std::function<void(Composition&)>& change, bool withhold = false) {
+    mgl::Project p = projectFrom(kFixture);
+    change(p.score);
+    RecordingProvider provider;
+    ai::PrivacyFilteredProvider filtered(provider, {});
+    auto st = makeState(std::move(p));
+    orch::SessionConfig cfg;
+    cfg.provider = withhold ? static_cast<ai::ModelProvider*>(&filtered) : &provider;
+    orch::Coordinator(*st, cfg).run();
+    return provider.sent;
+}
 Json logWithout(const orch::RunLog& log, const std::string& event) {
     Json a = Json::array();
     for (const auto& e : log.entries()) {
@@ -161,7 +190,44 @@ private slots:
     void emptyScore();
     void pendingLimit();
     void cancelWhileAwaitingPlan();
+    void rolesAreToldWhatIsLocked();
+    void songWithoutLocksSendsTheSameBytes();
 };
+
+// MG-3947: every role that asks a model says what is locked; the privacy step withholds the track name in it too.
+void TestOrchCoordination::rolesAreToldWhatIsLocked() {
+    const auto lockLead = [](Composition& c) { c.tracks[0].locked = true; };
+    const auto open = requestsOver(lockLead);
+    QVERIFY(!open.empty());
+    for (const auto& r : open) QVERIFY2(r.system.find("Locked music") != std::string::npos && r.system.find("track 'LEAD'") != std::string::npos, r.system.c_str());
+    const auto withheld = requestsOver(lockLead, true);
+    QCOMPARE(withheld.size(), open.size());
+    for (const auto& r : withheld) QVERIFY2(r.system.find("Locked music") != std::string::npos && r.system.find("LEAD") == std::string::npos, r.system.c_str());
+}
+
+void TestOrchCoordination::songWithoutLocksSendsTheSameBytes() {
+    // One locked note changes no request but for the added text: without that text both runs say the same to the model.
+    std::string note;
+    auto texts = [](const std::vector<ai::StructuredRequest>& requests) {
+        std::vector<std::string> out;
+        for (const auto& r : requests) out.push_back(r.system);
+        std::sort(out.begin(), out.end());
+        return out;
+    };
+    const auto free = texts(requestsOver([](Composition&) {}));
+    auto locked = texts(requestsOver([&](Composition& c) {
+        c.tracks[0].notes[0].locked = true;
+        note = orch::lockNote(c);
+    }));
+    QVERIFY(!free.empty() && !note.empty());
+    for (auto& text : locked) {
+        const auto at = text.rfind(note);
+        QVERIFY(at != std::string::npos && at + note.size() == text.size());
+        text.resize(at);
+    }
+    std::sort(locked.begin(), locked.end());
+    QCOMPARE(free, locked);
+}
 
 void TestOrchCoordination::cancelWhileAwaitingPlan() {
     auto st = makeState();

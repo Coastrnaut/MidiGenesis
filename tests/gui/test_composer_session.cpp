@@ -14,11 +14,20 @@
 #include <QTableWidget>
 #include <QTemporaryDir>
 #include <QtTest>
+#include <algorithm>
 #include <atomic>
+#include <utility>
+#include <vector>
 
 #include "composer_session.h"
 #include "mainwindow.h"
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/core/region_locks.h"
+#include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/editor.h"
+#include "midigenesis/mgl/parser.h"
+#include "midigenesis/orchestration/lock_check.h"
+#include "midigenesis/orchestration/session_locks.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/session_record.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
@@ -43,6 +52,7 @@ const char* kPlan =
 class MockRemote : public ai::ModelProvider {
 public:
     std::shared_ptr<std::atomic<int>> requests = std::make_shared<std::atomic<int>>(0);
+    std::shared_ptr<std::atomic<int>> toldOfLocks = std::make_shared<std::atomic<int>>(0);  // requests that say what is locked
     std::string name() const override { return "mock-remote"; }
     bool isMock() const override { return true; }
     ai::ProviderCapabilities capabilities() const override {
@@ -52,8 +62,9 @@ public:
         c.requiresConsent = true;
         return c;
     }
-    ai::StructuredResponse send(const ai::StructuredRequest&) override {
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
         ++*requests;
+        if (req.system.find("Locked music") != std::string::npos) ++*toldOfLocks;
         ai::StructuredResponse r;
         r.ok = true;
         r.isMock = true;
@@ -86,16 +97,48 @@ std::vector<std::size_t> stagedRows(const ComposerSessionPanel& p) {
         if (ps[i].status == orch::ProposalStatus::Staged) rows.push_back(i);
     return rows;
 }
-Composition songWithLockedLead() {
-    Composition song;
-    Track lead;
-    lead.id = song.allocateId();
-    lead.name = "Lead";
-    lead.role = TrackRole::Lead;
-    lead.locked = true;
-    for (int bar = 0; bar < 4; ++bar) lead.notes.push_back({song.allocateId(), bar * 1920, 480, 72, 90});
-    song.tracks = {lead};
+// The song of kPlan, changed by hand in bar 1 of LEAD, so that the plan alone does not make it again.
+Composition planSong() {
+    Composition song = *mgl::compile(*mgl::parseText(kPlan).document).composition;
+    song.tracks[0].notes[0].velocity = 61;
     return song;
+}
+enum class Lock { Track, Section, Region };
+void setLock(Composition& song, Lock lock) {
+    if (lock == Lock::Track) song.tracks[0].locked = true;
+    if (lock == Lock::Section) song.sections[1].locked = true;
+    if (lock != Lock::Region) return;
+    RegionLock l;
+    l.id = "rl1";
+    l.start = song.timeMap.barToTick(4);
+    l.end = song.timeMap.barToTick(8);
+    l.tracks = {song.tracks[0].id};
+    l.kinds = kRegionNotes;
+    l.reason = "test";
+    QVERIFY(setRegionLocks(song, {l}).ok());
+}
+// What the lock protects is the same in both.
+bool sameLockedMusic(const Composition& a, const Composition& b, Lock lock) {
+    if (lock == Lock::Track) return a.tracks[0] == b.tracks[0];
+    return orch::checkLocksBeforeSaving(a, b).ok() && orch::checkLocksBeforeSaving(b, a).ok();
+}
+std::vector<std::size_t> waitingRows(const ComposerSessionPanel& p) {
+    std::vector<std::size_t> rows;
+    const auto& ps = p.coordinator()->proposals();
+    for (std::size_t i = 0; i < ps.size(); ++i)
+        if (ps[i].status == orch::ProposalStatus::Staged || ps[i].status == orch::ProposalStatus::Restaged) rows.push_back(i);
+    return rows;
+}
+// The waiting changes that the lock rule refuses or takes for `song`, as rows.
+std::pair<std::vector<int>, std::vector<int>> refusedAndTaken(const ComposerSessionPanel& p, const Composition& song) {
+    std::pair<std::vector<int>, std::vector<int>> out;
+    for (const std::size_t row : waitingRows(p)) {
+        const auto result = p.state()->pendingResult(p.coordinator()->proposals()[row].pendingId);
+        if (!result) continue;
+        const Composition score = orch::withLocksOf(song, result->project.score);
+        (orch::checkLocksBeforeSaving(song, score).ok() ? out.second : out.first).push_back(static_cast<int>(row));
+    }
+    return out;
 }
 }  // namespace
 
@@ -108,6 +151,9 @@ private slots:
     void refusedPlanStaysWaiting();
     void refusedChangeStaysWaiting();
     void failedSaveCanBeTriedAgain();
+    void sessionKeepsTheLocksOfTheSong();
+    void lockedSongRefusesTheStart();
+    void lockSetDuringTheSession();
     void rejectAndCancel();
     void mockRemoteConsentDenied();
     void mockRemoteConsentGranted();
@@ -230,19 +276,21 @@ void TestComposerSession::refusedPlanStaysWaiting() {
     QTemporaryDir dir;
     QVERIFY(folder.attachWorkspace(dir.path(), "Locks").ok());
     for (StudioDocument* doc : {&classic, &folder}) {
-        doc->loadSong(songWithLockedLead(), "load");
-        const std::string before = toJson(doc->comp()).dump();
+        doc->loadSong(planSong(), "load");
         ComposerSessionPanel p(doc);
         p.genreBox()->setCurrentIndex(p.genreBox()->findData(QString("synthwave")));
         p.durationBox()->setValue(30);
         QVERIFY(p.startFromBrief());
         WAIT_IDLE(p);
+        // MG-3947: over a song with a lock such a session does not start, so the lock is set while the plan waits.
+        QVERIFY(doc->apply("lock", [](Composition& c) { c.tracks[0].locked = true; return okStatus(); }));
+        const std::string before = toJson(doc->comp()).dump();
         for (int attempt = 0; attempt < 2; ++attempt) {
             QVERIFY(!p.approveRow(0));
             WAIT_IDLE(p);
             QCOMPARE(toJson(doc->comp()).dump(), before);
             QCOMPARE(doc->lastErrorCode(), QStringLiteral("ws.service.locked"));
-            QVERIFY2(p.statusText().contains("track:Lead"), qPrintable(p.statusText()));
+            QVERIFY2(p.statusText().contains("LEAD"), qPrintable(p.statusText()));
             QCOMPARE(p.coordinator()->status(), orch::SessionStatus::AwaitingApproval);
             QCOMPARE(p.coordinator()->proposals()[0].status, orch::ProposalStatus::Staged);
             QCOMPARE(p.state()->current()->sequence, std::uint64_t(1));
@@ -255,19 +303,21 @@ void TestComposerSession::refusedPlanStaysWaiting() {
     }
 }
 
-// MG-3932: the song refuses every change of a session that does not know its lock. All of them stay as they were.
+// MG-3932: the song refuses a change that a lock is in the way of. All changes of the session stay as they were.
 void TestComposerSession::refusedChangeStaysWaiting() {
     StudioDocument classic, folder;
     QTemporaryDir dir;
     QVERIFY(folder.attachWorkspace(dir.path(), "Locks").ok());
     for (StudioDocument* doc : {&classic, &folder}) {
-        doc->loadSong(songWithLockedLead(), "load");
         ComposerSessionPanel p(doc);
         p.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
+        doc->loadSong(planSong(), "load");
         QVERIFY(p.startFromPlan());
         WAIT_IDLE(p);
         const auto rows = stagedRows(p);
         QVERIFY2(rows.size() >= 2, "the session needs two waiting changes");
+        // MG-3947: the session starts from the plan, so its LEAD is not the one that the person changed and locks now.
+        QVERIFY(doc->apply("lock", [](Composition& c) { c.tracks[0].locked = true; return okStatus(); }));
         const std::string song = toJson(doc->comp()).dump();
         const QString token = doc->revisionToken();
         const bool undo = doc->canUndo(), dirty = doc->dirty();
@@ -277,7 +327,7 @@ void TestComposerSession::refusedChangeStaysWaiting() {
             QVERIFY(!p.approveRow(static_cast<int>(rows[0])));
             WAIT_IDLE(p);
             QCOMPARE(doc->lastErrorCode(), QStringLiteral("ws.service.locked"));
-            QVERIFY2(p.statusText().contains("track:Lead"), qPrintable(p.statusText()));
+            QVERIFY2(p.statusText().contains("LEAD"), qPrintable(p.statusText()));
             QCOMPARE(stagedRows(p), rows);
             QCOMPARE(p.state()->current()->sequence, std::uint64_t(1));
             // The other change is still the one that was prepared: nothing of the refused change was carried into it.
@@ -342,6 +392,163 @@ void TestComposerSession::failedSaveCanBeTriedAgain() {
         QCOMPARE(toJson(doc.comp()).dump(), toJson(wanted->project.score).dump());
         QCOMPARE(versions(), stored + 1);
         QCOMPARE(p.state()->current()->sequence, std::uint64_t(2));  // the refused attempt left no step in the session
+    }
+}
+
+// MG-3947: a session over a song with a lock starts with it, tells its roles, and yields a change that can be approved.
+void TestComposerSession::sessionKeepsTheLocksOfTheSong() {
+    for (const bool folder : {false, true})
+        for (const Lock lock : {Lock::Track, Lock::Section, Lock::Region}) {
+            StudioDocument doc;
+            QTemporaryDir dir;
+            if (folder) QVERIFY(doc.attachWorkspace(dir.path(), "Locks").ok());
+            doc.loadSong(planSong(), "load");
+            QVERIFY(doc.apply("lock", [&](Composition& c) { setLock(c, lock); return okStatus(); }));
+            const Composition song = doc.comp();
+
+            QTemporaryDir consent;
+            qt::ConsentStore store(consent.filePath("consent.ini"));
+            ComposerSessionPanel p(&doc);
+            auto mock = std::make_shared<MockRemote>();
+            const auto requests = mock->requests, told = mock->toldOfLocks;
+            p.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
+            p.setProviderSupplier([mock] { return ComposerSessionPanel::ProviderAccess{mock, consentRequest(), {}}; });
+            p.setConsent(&store, [](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+            p.providerCheck()->setChecked(true);
+            QVERIFY2(p.startFromPlan(), qPrintable(p.statusText()));
+            const Composition start = p.state()->current()->project.score;
+            QVERIFY(mgl::compositionHasLocks(start));
+            QVERIFY(sameLockedMusic(song, start, lock));
+            WAIT_IDLE(p);
+            QVERIFY(requests->load() > 0);
+            QCOMPARE(told->load(), requests->load());
+
+            const auto taken = refusedAndTaken(p, song).second;
+            QVERIFY2(!taken.empty(), "the session prepared no change that the song takes");
+            QVERIFY2(p.approveRow(taken.front()), qPrintable(p.statusText()));
+            WAIT_IDLE(p);
+            QVERIFY(toJson(doc.comp()).dump() != toJson(song).dump());
+            QVERIFY(sameLockedMusic(song, doc.comp(), lock));
+        }
+}
+
+// MG-3947: when the session cannot keep the lock it does not start: no request, no question, nothing replaced.
+void TestComposerSession::lockedSongRefusesTheStart() {
+    const QString otherPlan = QString::fromUtf8(kPlan).replace("bass_root_fifth", "bass_walking").replace("contour_arch", "contour_wave");
+    struct Case {
+        const char* what;
+        Lock lock;
+        bool brief;
+        const char* named;
+    };
+    const std::vector<Case> cases{{"brief over a locked track", Lock::Track, true, "LEAD"},
+                                  {"plan that changes a locked section", Lock::Section, false, "section 'B'"},
+                                  {"plan that changes a region", Lock::Region, false, "rl1"}};
+    for (const bool folder : {false, true})
+        for (const Case& c : cases) {
+            StudioDocument doc;
+            QTemporaryDir dir, consent;
+            if (folder) QVERIFY(doc.attachWorkspace(dir.path(), "Locks").ok());
+            doc.loadSong(planSong(), "load");
+            qt::ConsentStore store(consent.filePath("consent.ini"));
+            ComposerSessionPanel p(&doc);
+            // A session that is listed already stays.
+            p.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
+            QVERIFY(p.startFromPlan());
+            WAIT_IDLE(p);
+            const auto listed = stagedRows(p);
+            const QString run = p.service()->runId();
+            QVERIFY(doc.apply("lock", [&](Composition& s) { setLock(s, c.lock); return okStatus(); }));
+            const std::string song = toJson(doc.comp()).dump();
+            const auto record = doc.draft(QString::fromUtf8(ws::kSessionDraftKey));
+
+            auto mock = std::make_shared<MockRemote>();
+            const auto requests = mock->requests;
+            int asked = 0;
+            p.setProviderSupplier([mock] { return ComposerSessionPanel::ProviderAccess{mock, consentRequest(), {}}; });
+            p.setConsent(&store, [&](const qt::ConsentRequest&) {
+                ++asked;
+                return qt::ConsentScope::Session;
+            });
+            p.providerCheck()->setChecked(true);
+            p.durationBox()->setValue(30);
+            p.setPlanSupplier([&] { return otherPlan; });
+            QVERIFY2(!(c.brief ? p.startFromBrief() : p.startFromPlan()), c.what);
+            WAIT_IDLE(p);
+            const QString text = p.statusText();
+            QVERIFY2(text.startsWith("Not started:") && text.contains(c.named), qPrintable(text));
+            QVERIFY2(text.contains("Nothing was sent. Unlock it, or start from a plan of the open song."), qPrintable(text));
+            QCOMPARE(requests->load(), 0);
+            QCOMPARE(asked, 0);
+            QCOMPARE(toJson(doc.comp()).dump(), song);
+            QCOMPARE(stagedRows(p), listed);
+            QCOMPARE(p.service()->runId(), run);
+            QCOMPARE(doc.draft(QString::fromUtf8(ws::kSessionDraftKey)), record);
+        }
+}
+
+// MG-3947: a lock that the person sets while changes wait stops only the changes that it protects against.
+void TestComposerSession::lockSetDuringTheSession() {
+    for (const int run : {0, 1, 2, 3}) {
+        const bool folder = run % 2 == 1, clearLock = run >= 2;
+        StudioDocument doc;
+        QTemporaryDir dir;
+        if (folder) QVERIFY(doc.attachWorkspace(dir.path(), "Locks").ok());
+        QVERIFY(doc.setComposition(*mgl::compile(*mgl::parseText(kPlan).document).composition, "plan"));
+        ComposerSessionPanel p(&doc);
+        p.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
+        QVERIFY(p.startFromPlan());
+        WAIT_IDLE(p);
+        // Lock a track that one waiting change alters and another leaves alone.
+        std::string name;
+        for (const Track& t : doc.comp().tracks) {
+            Composition locked = doc.comp();
+            for (Track& other : locked.tracks) other.locked = other.id == t.id;
+            const auto [refused, taken] = refusedAndTaken(p, locked);
+            if (!refused.empty() && !taken.empty()) name = t.name;
+        }
+        QVERIFY2(!name.empty(), "no track that some of the waiting changes alter");
+        QVERIFY(doc.apply("lock", [&](Composition& c) {
+            for (Track& t : c.tracks) t.locked = t.name == name;
+            return okStatus();
+        }));
+        const Composition song = doc.comp();
+        auto lockedTrack = [&](const Composition& c) { return *std::find_if(c.tracks.begin(), c.tracks.end(), [&](const Track& t) { return t.name == name; }); };
+        const auto [refused, taken] = refusedAndTaken(p, song);
+        const auto rows = stagedRows(p);
+
+        QVERIFY(!p.approveRow(refused.front()));
+        WAIT_IDLE(p);
+        QCOMPARE(doc.lastErrorCode(), QStringLiteral("ws.service.locked"));
+        QVERIFY2(p.statusText().contains(QString::fromStdString(name)), qPrintable(p.statusText()));
+        QCOMPARE(stagedRows(p), rows);
+        QCOMPARE(toJson(doc.comp()).dump(), toJson(song).dump());
+
+        QVERIFY2(p.approveRow(taken.front()), qPrintable(p.statusText()));
+        WAIT_IDLE(p);
+        QVERIFY(toJson(doc.comp()).dump() != toJson(song).dump());
+        QVERIFY(lockedTrack(doc.comp()) == lockedTrack(song));
+        QVERIFY(lockedTrack(doc.comp()).locked);
+
+        const auto later = refusedAndTaken(p, doc.comp()).first;
+        if (!later.empty()) {
+            QVERIFY(!p.approveRow(later.front()));
+            WAIT_IDLE(p);
+            QCOMPARE(doc.lastErrorCode(), QStringLiteral("ws.service.locked"));
+        }
+        // Any other change of the song, a cleared lock too, leaves the session out of date.
+        const auto left = waitingRows(p);
+        QVERIFY2(!left.empty(), "no change left to refuse");
+        QVERIFY(doc.apply("another edit", [&](Composition& c) {
+            for (Track& t : c.tracks) {
+                if (clearLock) t.locked = false;
+                else if (!t.locked && !t.notes.empty()) t.notes[0].velocity = t.notes[0].velocity == 70 ? 71 : 70;
+            }
+            return okStatus();
+        }));
+        QVERIFY(!p.approveRow(static_cast<int>(left.front())));
+        WAIT_IDLE(p);
+        QVERIFY2(p.statusText().contains("ws.service.stale"), qPrintable(p.statusText()));
     }
 }
 

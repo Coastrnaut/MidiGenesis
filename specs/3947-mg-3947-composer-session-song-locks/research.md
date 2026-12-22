@@ -63,3 +63,5 @@ Read in the code of this branch on 2026-12-22.
   session then refuses. A check before the planning request belongs to that page.
 - After locking and unlocking, the song equals the version the session was prepared on, and the approval is still refused as
   out of date.
+- A waiting change that is stored in a song folder stays bound to the version it was prepared on, also after another change is
+  approved (behaviour of today). After reopening it is out of date.

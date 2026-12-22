@@ -16,6 +16,8 @@
 #include "composer_session.h"
 #include "document.h"
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/parser.h"
 #include "midigenesis/orchestration/specialist_stage.h"
 #include "midigenesis/orchestration/durable_role_loops.h"
 #include "midigenesis/workspace/durable_tool_loop.h"
@@ -180,10 +182,18 @@ void waitIdle(ComposerSessionService& svc) {
 class TestComposerResumeRun : public QObject {
     Q_OBJECT
 private slots:
+    void interruptedRunResumesAtTheNextTurn_data();
     void interruptedRunResumesAtTheNextTurn();
 };
 
+void TestComposerResumeRun::interruptedRunResumesAtTheNextTurn_data() {
+    QTest::addColumn<bool>("locked");  // MG-3947: a run over a song with a locked track is resumed over that lock too
+    QTest::newRow("empty song") << false;
+    QTest::newRow("locked track") << true;
+}
+
 void TestComposerResumeRun::interruptedRunResumesAtTheNextTurn() {
+    QFETCH(bool, locked);
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     DurableTask dt;
@@ -192,6 +202,12 @@ void TestComposerResumeRun::interruptedRunResumesAtTheNextTurn() {
     {
         StudioDocument doc;
         QVERIFY(doc.attachWorkspace(dir.path()).ok());
+        if (locked) {
+            Composition song = *mgl::compile(*mgl::parseText(kPlan).document).composition;
+            song.tracks[0].locked = true;
+            QVERIFY(doc.setComposition(song, "locked lead"));
+            QVERIFY(!doc.revisionToken().isEmpty());  // stored before the run is made
+        }
         auto made = makeDurableTask(*doc.workspaceService());
         QVERIFY(made.has_value());
         dt = *made;
@@ -249,6 +265,11 @@ void TestComposerResumeRun::interruptedRunResumesAtTheNextTurn() {
     QCOMPARE(svc2.runId(), run);
     QVERIFY(svc2.coordinator() && svc2.coordinator()->roleOrder().size() == orch::aiSongSessionRoles().size());  // MG-614: same roles
     waitIdle(svc2);
+    if (locked) {
+        const Composition& score = svc2.state()->current()->project.score;
+        QVERIFY(score.tracks[0].locked);
+        QVERIFY(score.tracks[0] == doc2.comp().tracks[0]);
+    }
     const auto loops = runLoops(*doc2.workspaceService(), dt.task, run);
     QVERIFY(!loops.empty());
     int recorded = 0;
