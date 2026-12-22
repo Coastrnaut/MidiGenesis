@@ -405,6 +405,7 @@ backlog.r8_493.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_523.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_526.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_526.ac02	same test, same sources, runs in test-release	yes
+backlog.r_idea_23204.ac01	same test, same sources, runs in test-release	yes
 benchmark.comparative_reduced	same test, same sources, runs in test-release	yes
 benchmark.comparative_report	same test, same sources, runs in test-release	yes
 benchmark.round1_baseline	same test, same sources, runs in test-release	yes
