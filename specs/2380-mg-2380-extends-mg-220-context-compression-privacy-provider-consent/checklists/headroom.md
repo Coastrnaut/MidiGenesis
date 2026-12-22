@@ -8,25 +8,25 @@ Ownership: `[x]` means the reviewer found the requirements-quality criterion met
 
 ## Requirement Clarity
 
-- [ ] CHK001 - Are the exact preview lines given for fit, shortfall, no output limit and unknown window? [Clarity, Spec §Clarifications, §US1]
-- [ ] CHK002 - Is "not stated" defined for the window (absent, zero, negative)? [Clarity, Spec §Edge Cases]
-- [ ] CHK003 - Is the clamp of "left" at 0 and the rounding rule stated? [Clarity, Spec §Clarifications, §US1 scenario 3]
+- [x] CHK001 - Are the exact preview lines given for fit, shortfall, no output limit and unknown window? [Clarity, Spec §Clarifications, §US1]
+- [x] CHK002 - Is "not stated" defined for the window (absent, zero, negative)? [Clarity, Spec §Edge Cases]
+- [x] CHK003 - Is the clamp of "left" at 0 and the rounding rule stated? [Clarity, Spec §Clarifications, §US1 scenario 3]
 
 ## Requirement Completeness
 
-- [ ] CHK004 - Is it required that an unknown window never shows a guessed number? [Completeness, Spec §FR-002]
-- [ ] CHK005 - Is the input labelled as an estimate in every line? [Completeness, Spec §FR-003]
-- [ ] CHK006 - Is it stated that nothing is dropped from the context to make room? [Completeness, Spec §FR-004]
+- [x] CHK004 - Is it required that an unknown window never shows a guessed number? [Completeness, Spec §FR-002]
+- [x] CHK005 - Is the input labelled as an estimate in every line? [Completeness, Spec §FR-003]
+- [x] CHK006 - Is it stated that nothing is dropped from the context to make room? [Completeness, Spec §FR-004]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK007 - Is the schema name and version assertion stated with exact values? [Measurability, Spec §FR-005, §SC-002]
-- [ ] CHK008 - Is the planted MG-220 behaviour described concretely enough to be refused by the same assertions? [Measurability, Spec §Clarifications, §SC-003]
+- [x] CHK007 - Is the schema name and version assertion stated with exact values? [Measurability, Spec §FR-005, §SC-002]
+- [x] CHK008 - Is the planted MG-220 behaviour described concretely enough to be refused by the same assertions? [Measurability, Spec §Clarifications, §SC-003]
 
 ## Scope
 
-- [ ] CHK009 - Is the preview-window wiring named as a split part with no GUI change here? [Scope, Spec §Assumptions]
-- [ ] CHK010 - Is zero network for the tests stated? [Privacy, Spec §FR-006]
+- [x] CHK009 - Is the preview-window wiring named as a split part with no GUI change here? [Scope, Spec §Assumptions]
+- [x] CHK010 - Is zero network for the tests stated? [Privacy, Spec §FR-006]
 
 ## Notes
 
