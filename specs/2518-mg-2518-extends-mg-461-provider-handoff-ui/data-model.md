@@ -42,6 +42,6 @@ Refusal codes: `orch.launch.done`, `orch.launch.in_progress`, `orch.launch.unres
 ## Task state moves (MG-357 lifecycle, system actor)
 
 ```text
-queued/ready --launch--> running --work ok, candidate stored--> waiting_approval
+queued --start (system)--> ready --launch--> running --work ok, candidate stored--> waiting_approval
 running --work failed--> failed  (no retry, no resend)
 ```
