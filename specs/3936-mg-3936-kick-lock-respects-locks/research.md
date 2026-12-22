@@ -18,7 +18,7 @@ locks. For outputs `.mid` and `.mgchart` the check comes before the conversion.
 
 - **Decision**: a part of `locks_before_saving_check` reads the `.cpp` files of `src/cli` (with `studio`), finds each function that calls
   `saveAny(`, `saveProject(` or `compositionToSmf(`, and compares them with `tests/cli/song_writers.tsv`. A function that is listed as
-  `checked` must call `refuseLocked(` or `refuseLockViolations(` before its first such call.
+  `checked` must call `refuseLocked(` before its first such call (MG-3937 gives shape, harmonize and restyle that same function).
 - **Rationale**: a new command is noticed without anybody remembering the list. Three names are enough today: every song that the
   command line writes passes one of them. The search is plain text: a function begins at a line that starts in the first column and
   has a bracket; its name is the word before the bracket.
