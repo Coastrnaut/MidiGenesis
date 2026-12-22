@@ -26,7 +26,7 @@ asserted" (test `backlog.r8_100.ac02`).
 
 Autonomous run: documented reversible defaults under the owner's standing instruction, not owner approvals.
 
-- Q: How is the command-line option proven, given the fill content needs hand-placed notes? → A: The exact fill intents and in-fill marks are proven on the core review with hand-placed notes; the command-line test runs `analyze --drums` on an MGL song with a generated drum track and checks that `drum_review` holds the marked review document of that song (same bytes as the core review of the same file), and that the output without `--drums` has no `drum_review` and is otherwise identical.
+- Q: How is the command-line option proven, given the fill content needs hand-placed notes? → A: The exact fill intents and in-fill marks are proven on the core review with hand-placed notes; the command-line test runs `analyze --drums` on an MGL song with a generated drum track and checks that `drumReview` holds the marked review document of that song (same bytes as the core review of the same file), and that the output without `--drums` has no `drumReview` and is otherwise identical.
 - Q: Is the genre weight asserted by a fixed claim that genre match beats everything else? → A: No. A genre match adds 0.4 and density fit plus fill can add up to 0.6, so no fixed dominance holds; the check asserts the exact score of every candidate against the oracle and the order, which covers the genre weight.
 - Q: With the mark off, are the in-fill marks present as false? → A: No. With the mark off the document has neither `fill_intents` nor `in_fill`; with the mark on every finding carries `in_fill` (true or false) and the document carries `fill_intents` (possibly empty).
 
@@ -102,7 +102,7 @@ recomputed from its own hits by an independent oracle.
   others are marked not in the fill.
 - **FR-005**: Without the mark, the review, its document and every role report that uses it MUST be byte-identical to
   MG-209.
-- **FR-006**: The command-line `analyze` command MUST accept `--drums`, which adds a `drum_review` object holding the marked
+- **FR-006**: The command-line `analyze` command MUST accept `--drums`, which adds a `drumReview` object holding the marked
   review document; without `--drums` the output is unchanged.
 - **FR-007**: A check MUST prove each candidate's score equals the oracle's score and the order is descending with ties
   in attempt order, and MUST refuse three planted rankings (reversed order, fill weight dropped, density fit ignored).

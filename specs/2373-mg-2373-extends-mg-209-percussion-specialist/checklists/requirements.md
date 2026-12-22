@@ -31,4 +31,4 @@
 
 ## Notes
 
-- Product-facing names (`--drums`, `drum_review`, `fill_intents`, `in_fill`, finding codes) are contract names.
+- Product-facing names (`--drums`, `drumReview`, `fill_intents`, `in_fill`, finding codes) are contract names.
