@@ -6,6 +6,15 @@ I built `mg_core_tests` with `src/generators/song.cpp` before the change and ran
 Both routes were identical for 59 of 59 default songs, so its hashes are the old ones. After the change, the earlier
 route (`themeBelowEntryEnergy = true`) still reproduces each of those 59 hashes.
 
+## New songs only (2026-12-21)
+
+The owner rule of MG-1544 holds: a request built in code (a new song) gets the new rule. A stored request records it as
+`themeEntryEnergy: true`. This covers the package manifest request, the song metadata `request` and campaign jobs. A
+stored request without that key was written before MG-3844, so it reads back with `themeBelowEntryEnergy = true` and
+replays the old notes. `reproduce` has no fallback. `core.mg3844_theme_entry_energy` proves it on progressive_trance:
+a request with the key removed regenerates the old hash, a new request regenerates the new hash, and a package
+manifest with the key removed reproduces as "identical canonical MIDI".
+
 ## Default songs changed (17 of 59)
 
 Each default song below is the canonical MIDI of `composeSong` for that genre profile's default request, as SHA-256.
