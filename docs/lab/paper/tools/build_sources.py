@@ -21,7 +21,7 @@ optional arXiv version checks against https://arxiv.org/pdf/<id>), so reruns are
 OPENALEX_KEY_FILE environment variable and sent only as an Authorization bearer header; it is never printed, logged or written.
 
 usage: python -I tools/build_sources.py [--offline] [--refresh] [--check-arxiv] [--pdf-dir DIR] [--cache-dir DIR]
-       python -I tools/build_sources.py --check-duplicates   (RP-276: one work under two keys, read-only, exit 1 on any)
+       python -I tools/build_sources.py --check-duplicates [--jsonl FILE]   (RP-276: one work under two keys, read-only, exit 1 on any)
 Cached copies are looked up in docs/lab/pdf first (a junction to the private MG-doc clone's flat pdf folder, see docs/lab/README.md;
 filled by tools/downloads.py; a missing folder stops the run), then in the
 research-paper worktree's out/paper-cache; cache_file is relative to cache_root.
@@ -346,6 +346,7 @@ def identities(key, doi="", arxiv="", title=""):
     k = (key or "").strip().lower()
     out = {("key", k)}
     doi = norm_doi(doi) or (norm_doi(k) if k.startswith("doi:") else "")
+    doi = "" if doi in ("none", "n/a", "-") else doi
     if doi:
         out.add(("doi", doi))
         if doi.startswith("10.48550/arxiv."):
@@ -368,11 +369,12 @@ def duplicate_groups(items):
     return {i: sorted(ls) for i, ls in sorted(seen.items()) if len(ls) > 1}
 
 
-def check_duplicates():
+def check_duplicates(jsonl=()):
     """RP-276: one work must have one key. Flags two records of sources.json, evidence-register.json works or
     bibliography.bib entries that share a key, DOI, arXiv id or normalised title. A merged record lists the keys it
     absorbed under 'aliases'; their identifiers count as the record's own, so an alias reused as a separate record is
-    flagged too. Read-only; exit 1 when any duplicate is found."""
+    flagged too. Each extra JSON-lines register (one object per line with id, doi, arxiv, title) is checked on its
+    own. Read-only; exit 1 when any duplicate is found."""
     found = 0
     src = json.load(open(os.path.join(PAPER, "sources.json"), encoding="utf-8"))
     reg = json.load(open(os.path.join(PAPER, "evidence-register.json"), encoding="utf-8"))
@@ -405,6 +407,13 @@ def check_duplicates():
     for (kind, val), keys in duplicate_groups(items).items():
         found += 1
         print(f"bibliography.bib: {kind} {val[:80]!r} held by {', '.join(keys)}")
+    for path in jsonl:
+        rows = [json.loads(line) for line in open(path, encoding="utf-8") if line.strip()]
+        items = [(str(r.get("id") or n), identities(str(r.get("id") or n), r.get("doi"), r.get("arxiv"), r.get("title"))
+                  - {("key", "")}) for n, r in enumerate(rows, 1)]
+        for (kind, val), keys in duplicate_groups(items).items():
+            found += 1
+            print(f"{os.path.basename(path)}: {kind} {val[:80]!r} held by {', '.join(keys)}")
     print(f"duplicate check: {found} duplicate identit{'y' if found == 1 else 'ies'} "
           f"({len(src['works'])} register works, {len(reg['works'])} evidence-register works, {len(bib)} bib entries)")
     return 1 if found else 0
@@ -444,9 +453,11 @@ def main():
                     help="fetch arXiv vN PDFs (>=3 s apart) to pin the version whose hash equals the cached file")
     ap.add_argument("--check-duplicates", action="store_true",
                     help="only check the register and bibliography for one work under two keys (RP-276); no build")
+    ap.add_argument("--jsonl", action="append", default=[],
+                    help="with --check-duplicates: also check this JSON-lines source register (repeatable)")
     a = ap.parse_args()
     if a.check_duplicates:
-        sys.exit(check_duplicates())
+        sys.exit(check_duplicates(a.jsonl))
     os.chdir(PAPER)
     net = Net(a.offline, a.openalex_key_file)
     cache_dir = os.path.abspath(a.cache_dir)
