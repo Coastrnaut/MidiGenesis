@@ -6,7 +6,7 @@
 
 ## Summary
 
-1. **Unreadable result row** (AC-1): in `roleTaskCardsFor` (`src/orchestration/roles/role_task_cards.cpp`), the per-task `listCandidates(service, t.record.id)` failure currently returns `cands.error()` for the whole set. Instead, build the card with an empty candidate list and set a new `TaskLastResult::unreadable` (reason code, record identity, text) on `lastResult` and one row in `results`. The session and attempt reads before it keep failing the whole load (FR-004). For a task with several candidates where only some fail to read, the existing `listCandidates` returns one error for the task; the plan therefore also reads candidates one by one through the candidate store (`include/midigenesis/orchestration/candidate_store.h`) when the list call fails, keeping readable ones and adding an unreadable row for each failed one.
+1. **Unreadable result row** (AC-1): in `roleTaskCardsFor` (`src/orchestration/roles/role_task_cards.cpp`), the per-task `listCandidates(service, t.record.id)` failure currently returns `cands.error()` for the whole set. Instead, build the card with an empty candidate list and set a new `TaskLastResult::unreadable` (reason code, record identity, text) on `lastResult` and one row in `results`. The session and attempt reads before it keep failing the whole load (FR-004). For a task with several candidates where only some fail to read, `listCandidates` (`src/orchestration/candidates/candidate_store.cpp:307`) returns one error from the internal `recordsOf`. The plan adds `listCandidatesEach(service, task)` to `include/midigenesis/orchestration/candidate_store.h`, returning one `Result<StoredCandidate>` per candidate record of the task (same order as `recordsOf`), so readable ones are kept and each failed one becomes an unreadable row. `listCandidates` itself is unchanged.
 2. **Grouped view** (AC-2): a new pure function `groupTaskCards(const TaskCardSet&, const std::vector<Section>& sections)` in `include/midigenesis/orchestration/role_task_cards.h` returning `TaskCardGroups`: "Whole song" (cards whose `regionScope.song`), then one group per song section by `startBar` (a card goes to the section containing `regionScope.fromBar`), then "Other regions". Heading text names the label and bar range `bars <start>-<start+bars-1>`. Done count = cards with `TaskState::Succeeded` (`include/midigenesis/orchestration/task_lifecycle.h`). Text output `TaskCardGroups::text()`; "No tasks in this session" when empty.
 3. **Split**: the studio drawing of group headings in `src/gui/role_task_cards_panel.cpp` is MG-2524 part 2 for the studio window slot.
 
@@ -58,6 +58,8 @@ specs/2524-mg-2524-extends-mg-468-role-task-cards/
 ```text
 include/midigenesis/orchestration/role_task_cards.h   # TaskLastResult::unreadable; TaskCardGroups; groupTaskCards()
 src/orchestration/roles/role_task_cards.cpp            # per-task degradation; grouping; text
+include/midigenesis/orchestration/candidate_store.h    # listCandidatesEach()
+src/orchestration/candidates/candidate_store.cpp       # listCandidatesEach() beside recordsOf
 tests/core_standalone/task_cards_ext_check.cpp         # new driver: modes ac01, ac02
 tests/core/CMakeLists.txt                              # backlog.r8_251.ac01, backlog.r8_251.ac02
 ```
