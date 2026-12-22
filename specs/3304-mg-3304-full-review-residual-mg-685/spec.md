@@ -82,10 +82,12 @@ planted undocumented code would be reported.
 
 ### Functional Requirements
 
-- **FR-001**: For every error code listed in the MG-685 command contract, the exit mapping MUST give the documented exit.
+- **FR-001**: For every error code listed in the MG-685 command contract (the workspace code `ws.service.exists`
+  included), the exit mapping MUST give the documented exit.
 - **FR-002**: The same oracle MUST report a planted mapping that moves one listed code to another exit.
 - **FR-003**: Each exit 0, 2, 3, 4, 7, 8, 9 and 10 MUST be reached by at least one in-process run of a provider,
-  consent or budget command, using only the in-process mock and replay providers.
+  consent or budget command, using only the in-process mock and replay providers; exit 9 is reached both with no
+  budget session and with an exhausted one.
 - **FR-004**: Every run's exit MUST equal the mapping of its reported error code (0 when no error) and be one of the
   exits that command declares; no run exits 5 or 6.
 - **FR-005**: Every consent, budget and provider code literal in the command source MUST be in the documented studio
@@ -108,5 +110,7 @@ planted undocumented code would be reported.
 
 - The contract is `specs/685-mg-685-provider-consent-and-budget-commands-offline-def/contracts/studio-provider.md`
   (gated; read only, never edited). Its codes are copied into the test as a fixed table with a source note.
+- The runs use the MG-685 fixtures in `tests/cli/studio/provider/fixtures` (ok, timeout and other mock scripts) and
+  files written under the test's scratch folder; nothing is downloaded.
 - The studio exit mapping and documented code list are the existing ones (MG-662); this feature changes no product
   code unless a run disagrees with the contract.
