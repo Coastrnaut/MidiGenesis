@@ -23,6 +23,15 @@ first place) or a **transformed recall** (it comes back changed), and for a tran
   shift in semitones or "moved in scale", but it does not say whether a place is exact and does not name a speed
   change. A transposed recall and an exact repeat therefore look alike apart from one number.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is a documented, reversible default chosen by the agent, not an owner approval.
+
+- Q: How does the person ask for the labels? → A: With the parameter `recall` set to true on `studio melody recurrence` (`--params {"recall": true}`); any other value type is refused as today's unknown or bad parameters are (`studio.usage.params`, exit 2).
+- Q: Which place is the reference each label is compared with? → A: The one the report already compares with: the recorded theme's own notes for a theme (so the theme's first played place is exact only when it plays them as recorded), the marked bars for a marked hook, and the first place for a figure.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See which returns are exact and which are changed (Priority: P1)
@@ -48,7 +57,7 @@ exact 2, transformed 2.
 
 ### Edge Cases
 
-- The first place of each theme, the hook or a figure is the reference: it is labelled exact, with "reference" noted.
+- For a figure and a marked hook, the reference place is labelled exact with "reference" noted; for a recorded theme every place, the first included, is compared with the recorded notes.
 - A theme that is not checkable has no places and no counts; its reason stays.
 - A hook in the "not declared" or "not played" state has no places to label; the counts are 0 and 0.
 - A place matched along the scale has no single semitone shift: "moved along the scale" is its change, without a number.
@@ -57,7 +66,7 @@ exact 2, transformed 2.
 
 ### Functional Requirements
 
-- **FR-001**: The recurrence report MUST offer an opt-in label request.
+- **FR-001**: The recurrence report MUST offer an opt-in label request (parameter `recall`).
 - **FR-002**: With it, every place MUST carry `exact` or `transformed`; exact means equal pitches, equal onset gaps and equal durations to the reference place at the same speed.
 - **FR-003**: A transformed place MUST list each change from: transposed (with semitones), moved along the scale, half speed, double speed, timing shifted.
 - **FR-004**: Each theme, the hook and each figure MUST carry the counts of exact and transformed places.
