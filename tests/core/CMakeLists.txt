@@ -2432,6 +2432,12 @@ target_link_libraries(musicxml_keeps_or_reports_check PRIVATE mg_core)
 mg_apply_flags(musicxml_keeps_or_reports_check)
 add_test(NAME backlog.cap_0502.ac01_musicxml_keeps_tempo_key_or_reports COMMAND mg_core_tests musicxml_keeps_or_reports_check)
 set_tests_properties(backlog.cap_0502.ac01_musicxml_keeps_tempo_key_or_reports PROPERTIES PASS_REGULAR_EXPRESSION "musicxml_keeps_or_reports_check: OK" TIMEOUT 120)
+# MG-3921 (CAP-0502 AC-3): bank select MSB, then LSB, then the program at tick 0; the round trip keeps bytes and roles.
+mg_test_program(mg_core_tests bank_order_roundtrip_check core_standalone/bank_order_roundtrip_check.cpp)
+target_link_libraries(bank_order_roundtrip_check PRIVATE mg_core)
+mg_apply_flags(bank_order_roundtrip_check)
+add_test(NAME backlog.cap_0502.ac03_bank_select_before_program COMMAND mg_core_tests bank_order_roundtrip_check)
+set_tests_properties(backlog.cap_0502.ac03_bank_select_before_program PROPERTIES PASS_REGULAR_EXPRESSION "bank_order_roundtrip_check: OK" TIMEOUT 120)
 # MG-3916 (part a of MG-2118): tuned notes without a free bend channel are tuned by key and reported.
 mg_test_program(mg_core_tests tuning_gap_kept_check core_standalone/tuning_gap_kept_check.cpp)
 target_link_libraries(tuning_gap_kept_check PRIVATE mg_core)
