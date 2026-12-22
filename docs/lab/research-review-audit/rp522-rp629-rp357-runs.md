@@ -98,4 +98,86 @@ That leaves 23 songs. The song in the imported workspace equals the compiled one
 
 ## Results
 
-Not run yet.
+2026-12-22, 13:50 to 13:57 EST. 1,205 program starts (trials not counted); 44 ended with an error, all of them the refusal described under B.
+
+### A. RP-522: the gap is confirmed, in a narrower form
+
+- **Planted plan (decides the pass rule).** 4 wrong values: the 1.25-quarter note is a plain quarter, two empty 7/8 bars
+  are half rests, and a rest of 2.75 quarters is a half rest. Seven kinds are lost without an item: part role, section
+  type, energy, tension, motif, chord and articulation. Both parts of the rule are met, so tasks 1 and 2 stand.
+- **Triplets.** They are written as 180, 120 and 180 ticks (dotted 16th, 16th, dotted 16th) with no
+  `<time-modification>`. Their values fit their durations, so this count does not catch them. The report lists the two
+  moved onsets as "microtiming".
+- **The 24 plans.** No note has a wrong value (0 of 23,430). 236 of 9,358 rests do: 2.5%, 95% interval 0.6% to 5.0% when
+  songs are resampled. All 236 are in 5 songs. They are rests of 5/8 quarter (180), 7/8 quarter (41) and 15/8 quarters
+  (15). A second count without the XML parser gives the same numbers.
+- **Unlisted loss.** In all 24 songs the MIDI file and the report say nothing about part roles, section types, section
+  energy, motifs and chords. Section names are kept as markers, and many of them hint at the type. No song uses tension
+  or articulations.
+- **Control.** With `--song-marks` the planted list loses only the part roles. The chords are written too, as
+  `mg:chord {...}`, but the script looked for the bare chord name and still counted them as missing. This fault does not
+  touch the counts above: plain exports hold only track names, section names and, in two songs, a key text.
+
+| Song | Notes (0 wrong) | Rests | Rests wrong | Roles lost | Types | Energy | Motifs | Chords |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| main-01 | 1158 | 387 | 0 | 4 | 6 | 3 | 2 | 40 |
+| main-02 | 966 | 582 | 0 | 5 | 6 | 3 | 2 | 40 |
+| main-03 | 1178 | 350 | 0 | 4 | 6 | 3 | 2 | 40 |
+| main-04 | 1748 | 628 | 0 | 5 | 7 | 5 | 1 | 52 |
+| main-05 | 1203 | 619 | 0 | 5 | 7 | 4 | 1 | 44 |
+| main-06 | 1280 | 620 | 0 | 5 | 7 | 5 | 1 | 52 |
+| main-07 | 1579 | 730 | 71 | 5 | 4 | 2 | 1 | 52 |
+| main-08 | 964 | 438 | 20 | 5 | 4 | 2 | 1 | 52 |
+| main-09 | 1405 | 626 | 71 | 5 | 4 | 2 | 1 | 52 |
+| main-10 | 468 | 6 | 0 | 3 | 6 | 3 | 2 | 36 |
+| main-11 | 1467 | 225 | 0 | 4 | 5 | 2 | 1 | 40 |
+| main-12 | 692 | 0 | 0 | 3 | 5 | 2 | 2 | 40 |
+| main-13 | 390 | 71 | 32 | 4 | 3 | 2 | 1 | 32 |
+| main-14 | 338 | 20 | 0 | 3 | 3 | 2 | 1 | 32 |
+| main-15 | 365 | 216 | 0 | 3 | 3 | 1 | 1 | 40 |
+| main-16 | 1980 | 1384 | 0 | 4 | 6 | 5 | 1 | 64 |
+| main-17 | 1111 | 651 | 0 | 4 | 4 | 4 | 1 | 48 |
+| main-18 | 1164 | 575 | 0 | 4 | 4 | 4 | 1 | 48 |
+| main-19 | 888 | 383 | 0 | 4 | 5 | 2 | 1 | 36 |
+| main-20 | 1383 | 530 | 0 | 4 | 5 | 3 | 1 | 52 |
+| main-21 | 601 | 277 | 42 | 4 | 5 | 2 | 1 | 36 |
+| main-22 | 500 | 12 | 0 | 4 | 4 | 1 | 2 | 28 |
+| main-23 | 294 | 0 | 0 | 3 | 4 | 1 | 1 | 28 |
+| main-24 | 308 | 28 | 0 | 4 | 4 | 1 | 2 | 28 |
+
+This shows what the score says, not how a notation program or a reader handles it. It covers build d68d11025a.
+
+### B. RP-629: not estimable
+
+- **Located repair was refused in 22 of 23 songs** (`mgl.tx.no_engine`): the chosen LEAD track plays a written THEME and
+  has no ENGINE. In the same 22 songs, 8 new seeds never changed the number of notes above the limit.
+- **Fixed after 8 tries: 0 of 23 in both arms** (exact 95% interval 0% to 14.8% each). No song differs between the arms;
+  McNemar p = 1. With fewer than 6 differing songs the answer is "not estimable".
+- **main-20, the only song where both arms ran.** Both went from 10 notes above the limit to 9, at the fifth try.
+  Located repair changed no note outside the 8 bars. Resample replaced 645 of the 1,327 notes outside them (590 drums, 55 lead).
+- **Stop rules (tries spent, all songs).** Located repair: 8 when fixed, 2 after two tries without gain, 8 always.
+  Resample: 184, 46 and 184. Nothing was fixed under any rule. In main-20 the two-try rule stops before the gain.
+- **Tries refused:** none by the brief check, and no brief field broke.
+- **Checks.** Held: same record on the second run (46 of 46), no broken brief field kept, no note moved outside by located
+  repair, never worse than the start, plan and brief ask for the same in 23 of 23. **Not held:** both arms spend 8 tries
+  (located repair did so in 1 song of 23). The cause is the refusal, which is documented behaviour and not a new defect.
+
+**Two faults in the protocol, found by running it.** (1) The limit falls on tracks that neither arm can change. (2) Both
+arms use the same seeds, and `regenerate_phrase` compiles the whole plan at that seed and keeps only the 8 bars. So both
+arms draw the same bars: in main-20 the 8 distances are equal and the kept 56 notes are identical. Only the brief check
+or a refusal can make the arms differ, so "fixed or not" cannot show an advantage of repair even with ENGINE tracks. Any new run
+should choose ENGINE tracks, give the arms different seeds, and count the notes changed outside the bars as an outcome.
+
+This does not show that located repair helps, or that it does not.
+
+### C. RP-357: not estimable
+
+- Only main-20 had an accepted repair, far below the 7 changed songs needed. `development.novelty_ratio` went from 0.708 to 0.700
+  and `arrangement.section_contrast` from 0.308 to 0.304. One song is no evidence either way.
+- Controls held: the 22 unrepaired songs gave equal results in both analyses, and one file analysed twice was equal.
+
+### Exclusions and changes after the start
+
+main-05 is the only exclusion, in B and C. Nothing was tuned after a result, and no script changed after the first
+commit. `check.py` (the second count, and the look into main-20) was written after the results. No change to a protocol
+beyond the three under B.
