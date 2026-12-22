@@ -10,6 +10,18 @@
 controllers and bends, and the reply check accepts such a reply, but the store of kept candidates compares notes only,
 calls it "unchanged" ("changes no note"), and the panel clears the paid reply.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: What does "the reply's text stays available" show when the store refuses to keep it? → A: the panel keeps the
+  preview of the checked reply (its changes per lane and its clauses) on screen with the line "Not kept (code): reason",
+  Apply off and Cancel on; the reply is never sent again and nothing is written (lead default, reversible).
+- Q: Which words name a controller-only change in the panel? → A: the kept line reads "Kept as candidate <id>
+  (changes: controllers)"; the list of kinds is the fixed list of MG-4132 FR-002, with bends counted as controllers.
+- Q: Which edits count as "nothing at all"? → A: a result equal to its base in everything except the song's id
+  counter (the same whole-song rule as MG-4132).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A controller-only AI edit is kept, applied and undone (Priority: P1)
@@ -55,7 +67,7 @@ panel still shows the reply with the reason, offers no Apply, and nothing is sen
 ### Edge Cases
 
 - A reply that changes notes and controllers: kept as today; the panel names both.
-- A reply whose only change is the song's id counter: nothing changed (refused as unchanged).
+- A reply whose only change is the song's id counter: nothing changed (refused as unchanged); Clarifications).
 - Records kept before this change keep their ids and hashes (no record from before can be controller-only, since the
   store refused those).
 
@@ -71,8 +83,8 @@ panel still shows the reply with the reason, offers no Apply, and nothing is sen
 - **FR-003**: A saved candidate of FR-001 MUST be read back from the project, checked, applied and undone like any other.
 - **FR-004**: The AI verb panel MUST name what a kept candidate changes (notes, controllers, and the other kinds of
   MG-4132 FR-002) when it says it was kept.
-- **FR-005**: When the store refuses a reply for any reason, the panel MUST keep the reply's text visible with the code
-  and reason, keep Apply off, and send nothing again by itself.
+- **FR-005**: When the store refuses a reply for any reason, the panel MUST keep the reply's preview visible with the
+  line "Not kept (code): reason", keep Apply off and Cancel on, and send nothing again by itself.
 
 ### Key Entities
 
