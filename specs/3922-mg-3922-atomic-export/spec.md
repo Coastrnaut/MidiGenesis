@@ -16,6 +16,19 @@ file beside the target, then a replace). The studio export has test-only fault s
 call had failed (MG-1282). The writer-level kill case is proven by `core.util_save_atomic_kill`. No test runs the studio's MIDI and
 score exports over an existing file at each save step.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented, reversible defaults (autonomous run, no owner question).
+
+- Q: How does the test tell the old file from the new one? → A: The old files come from the project's first version; a second version
+  (one note fewer) is committed before the failing exports, so old and new bytes differ.
+- Q: What counts as a temporary file left behind? → A: Any file in the export folder other than the export's own named outputs
+  (song.mid or song.musicxml and the export manifest) after the export returns.
+- Q: Is the backup step tested? → A: No: the export does not keep a backup, so the backup step is not on its path; the five points are
+  create, write, flush, replace and the folder flush.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An interrupted export never leaves half a file (Priority: P1)
@@ -53,7 +66,7 @@ save failing at each step, then once with no failure.
 ### Functional Requirements
 
 - **FR-001**: When a MIDI or score export fails at the create, write, flush or replace step, the target MUST keep its old bytes and
-  no temporary file MUST remain in the folder.
+  no file other than the export's own named outputs MUST remain in the folder.
 - **FR-002**: When the save fails after the replace, the target MUST be the complete new file.
 - **FR-003**: Without a failure, the exported file MUST equal the same version exported to an empty folder.
 - **FR-004**: A file cut short MUST fail the check (planted fault `partial-write`).
