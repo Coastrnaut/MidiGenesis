@@ -17,6 +17,16 @@
 - **Supported**: a finding is supported when at least one changed note sounds in its bar (on its track, when it names
   one), before or after the change.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: documented reversible defaults under the owner's standing instruction, not owner approvals.
+
+- Q: What exactly does the marked text look like? → A: Under an unsupported finding line, one line "  (not supported by the changed notes: <reason>)"; after the findings, one line "Summary check: N of M finding(s) not supported by the changed notes (this compares the summary with the notes, it does not judge the music)."; for a summary on a result with no changed notes, the line "(The summary is not supported by the changed notes: no note changed in this result.)" before the disclaimer.
+- Q: Which bars does a note "sound in"? → A: Every bar from the bar of its start to the bar of its last tick (start plus length minus one), using the song's own bar map of the version the note belongs to.
+- Q: Does a summary-only result (no findings) with changed notes get any mark? → A: No; it is supported as a whole and the text is unchanged.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See which parts of the summary the changes do not back (Priority: P1)
@@ -79,7 +89,7 @@ summary.
 - **FR-003**: An unsupported finding MUST carry a plain reason: "no note changed in bar N" or "no note changed on track T
   in bar N".
 - **FR-004**: A recorded summary on a result with no changed notes MUST be marked unsupported as a whole.
-- **FR-005**: The detail text MUST mark only unsupported items (a note after the finding line and one count line); with
+- **FR-005**: The detail text MUST mark only unsupported items (a note under the finding line, one count line, and the whole-summary line, worded as in Clarifications); with
   no unsupported item it MUST be byte-identical to MG-455.
 - **FR-006**: The check reads only; it never writes, calls a provider or adds a metric.
 - **FR-007**: The marks MUST say they compare the summary with the changed notes, not judge whether the music is good.
