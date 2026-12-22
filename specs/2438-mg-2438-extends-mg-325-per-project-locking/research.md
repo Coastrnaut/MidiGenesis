@@ -13,3 +13,6 @@
 
 ## R4 Test registration
 - Decision: QtTest functions run by name: `add_test(NAME backlog.r8_165.ac01_follower_sees_writer_versions COMMAND mg_qt_tests test_lock_follow followerSeesWriterVersions)`, same environment as `test_workspace_lock`.
+
+## R5 Diagnosis wording
+- Decision: no change expected: for HeldByOther, project_lock.cpp (~100, ~132) says "The workspace is open in another MidiGenesis session (process N, app version, started T)", built from the body's pid; it never reads the state into the message. The test asserts it.

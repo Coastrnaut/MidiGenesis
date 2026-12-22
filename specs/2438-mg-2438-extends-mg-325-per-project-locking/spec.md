@@ -103,5 +103,5 @@ writable succeeds. This is studio window work: proposed split **MG-2438-gui** (A
 
 ## Assumptions
 
-- MG-325's lock and its tests stay as they are; this feature adds tests and, only if a test finds the follower stuck on an old head, a product fix in the read path.
+- MG-325's lock and its tests stay as they are; this feature adds tests. A product fix is made only on a finding: in the workspace store's read path if the follower is stuck on an old head, or in the lock's diagnosis text (src/workspace_qt/project_lock.cpp) if it calls a live lock free or released. Today's in-use text ("The workspace is open in another MidiGenesis session (process N, ...)") already meets FR-004.
 - The holder process used by the MG-325 tests gains one test command (commit a version); the stale description is written by the test itself while the holder keeps the lock.
