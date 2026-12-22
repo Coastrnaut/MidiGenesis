@@ -11,6 +11,21 @@ and 323 (group R7-G062, evaluation). AC-1: vary a theme in one section without f
 backlog.r8_097.ac01). AC-2 (research_a R-IDEA-6584): the "model estimate, not listening" labelling of melody candidates
 is not asserted, and ranking is checked only as a non-increasing score, not by its expectancy and leap-recovery parts.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+Autonomous run: answers are documented reversible defaults chosen under the owner's standing instruction, not owner approvals.
+
+- Q: What is the written form of a varied override theme? → A: `IN <section> { THEME <name> <transform>... }`, the transform words and arguments a phrase item takes (`PHRASE A { MAIN TRANSPOSE 5 }`); in MGL JSON `overrides[k].theme_transforms`, the same objects as `phrases[*].items[*].transforms`.
+- Q: Does FOLLOW HARMONY (MG-620) apply to the varied material? → A: Yes, after the override transforms, as it applies to any theme cell today.
+- Q: What does the motif provenance of varied notes say? → A: The base theme's motif id, as for a transformed phrase item; the cell origin is `theme:<name>` with the transform list appended in written form (for example `theme:MAIN TRANSPOSE 5`), so readers can tell the varied cell.
+- Q: Where does the score basis label appear? → A: On every `MelodyCandidate` as a new field `score_basis` (constant text "model estimate, not listening"); it is not added to the proposal rationale, so stored and new proposal texts match today's.
+- Q: Where do the tests live? → A: AC-1 as a core test `backlog.r8_097.ac01` (compile in code, Qt-free); AC-2 as `backlog.r8_097.ac02`, a new slot `scoreBasisAndComponents` in tests/unit/test_orch_melody.cpp run through mg_qt_tests.
+
 ## Background
 
 A plan can play a different theme in one section (`IN CHORUS { THEME HOOK }`, MG-617), and a phrase item can carry
