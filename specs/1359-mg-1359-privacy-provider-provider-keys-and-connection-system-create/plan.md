@@ -24,6 +24,9 @@ connection end-to-end program, registered as `backlog.cap_0073.ac01_route_free_t
   failure or a stored Claude choice, and it is not registered under the backlog name.
 - Cancel restores the earlier state with nothing contacted: `gui.r6_connect_cancel_restores_offer`
   (tests/gui/r6_connect_flow.cpp, MG-828); the new slot does not repeat it.
+- Scenario 2 (the person picks Claude, then the brief goes to Claude) and scenario 3 (nothing sent before the key is
+  confirmed): `claudeJourney` and `nothingContactedBeforeAcceptance` in the same program (ctest `test_ai_connection_e2e`),
+  and `gui.r6_connect_local_not_ready_explained` for the not-ready path; the new slot does not repeat them.
 
 ## Technical Context
 
