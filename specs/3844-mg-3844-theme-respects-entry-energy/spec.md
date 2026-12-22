@@ -21,11 +21,16 @@ Autonomous run: each answer is the recommended, reversible default.
 - Q: What does the song report say? → A: The existing note "theme ... recurs in N sections" counts only the sections
   that keep their statement, and one note per dropped section names it ("theme not stated in <section>: energy below the
   <track> entry energy"). Report notes are not part of the MIDI.
-- Q: What name has the opt-in switch for the earlier route? → A: `themeBelowEntryEnergy` (request field, package key
-  written only when true), off by default. No CLI flag: it exists for reproduction and the proof, not for new songs.
-- Q: How are old packages reproduced? → A: A package request without the key is first rebuilt by the new route; when
-  that MIDI differs from the recorded hash it is rebuilt by the earlier route, and the result says "identical canonical
-  MIDI (theme route before MG-3844)" when that one matches.
+- Q: What name has the switch for the earlier route? → A: `themeBelowEntryEnergy` (request field), off for a request
+  built in code, so a new song gets the new rule. No CLI flag: it exists for reproduction and the proof.
+- Q: How does a request stored before MG-3844 replay? (owner rule "new songs only", set for the MG-1544 guard, relayed
+  by the lead on 2026-12-21) → A: By the earlier route, byte-identically. A stored request (package manifest request,
+  song metadata `request`, campaign job) records the new rule as the key `themeEntryEnergy: true`; a missing key means
+  the earlier route (`themeBelowEntryEnergy = true`). Only newly created requests get the new rule. The key
+  `themeBelowEntryEnergy` is not written, and reproduction has no fallback: the stored request alone decides the route.
+- Q: Are the theme sections chosen only among sections at or above the entry energy, so a song keeps 3 statements?
+  → A: Not in MG-3844: that re-chooses statements at or above the threshold (against FR-002 and FR-003) and goes to a
+  separate id.
 - Q: Which goldens are compared? → A: Every test of the areas that compose songs (CTest names containing generat, song,
   genre, preset, package, repro, golden, recipe, cli. or mgl) whose expected file or hash changes; each is listed with
   old and new value in `evidence.md` of this folder.
@@ -85,8 +90,9 @@ new MIDI hash); the evidence file lists the same plus each changed golden.
 
 1. **Given** the 59 profiles, **When** the check runs, **Then** it prints the changed profiles, and their count equals the
    count of profiles whose earlier-route song has at least one theme-track note in a section below the threshold.
-2. **Given** a song package written before this change (no theme route recorded), **When** it is reproduced, **Then**
-   the reproduction still reports identical canonical MIDI (it is rebuilt by the earlier route when the new one differs).
+2. **Given** a song package or stored request written before this change (no `themeEntryEnergy` key), **When** it is
+   reproduced or regenerated, **Then** it is rebuilt by the earlier route and the reproduction reports identical canonical
+   MIDI; a request made now is stored with `themeEntryEnergy: true` and replays by the new route.
 
 ---
 
@@ -121,9 +127,10 @@ sees the entry check reject it, naming the track and section.
   of random choices).
 - **FR-003**: Every other track, and every note of the theme track outside the sections below its threshold, MUST stay
   byte-identical.
-- **FR-004**: The earlier route MUST stay available as an opt-in request switch, recorded in a package only when on, so
-  that songs made by it can be rebuilt; reproduction of a package without the switch MUST fall back to the earlier
-  route when the new route's MIDI differs from the recorded hash, and say so.
+- **FR-004**: New songs only (owner rule of MG-1544): a request built in code MUST get the new rule; a stored request
+  MUST record it as `themeEntryEnergy: true`, and a stored request without that key (every request written before
+  MG-3844) MUST replay by the earlier route, byte-identically. The earlier route MUST stay available as the request
+  switch `themeBelowEntryEnergy`.
 - **FR-005**: The check MUST list every changed default song with its old and new hash, its theme track and the sections
   that changed; the evidence MUST list every changed golden file with old and new hash.
 - **FR-006**: The check MUST reject a planted theme-track note in a section below the threshold.
@@ -143,7 +150,8 @@ sees the entry check reject it, naming the track and section.
 - **SC-001**: 0 theme-track notes below the entry energy across all 59 default songs (was 19 sections in 17 profiles).
 - **SC-002**: 100% of changed default songs listed with old and new hash; 0 changes outside the theme track's sections
   below its threshold.
-- **SC-003**: 1 of 1 planted early theme rejected.
+- **SC-003**: 1 of 1 planted early theme rejected; 1 of 1 request stored without the key replays the old notes, and a
+  new request is stored with the key and replays the new notes.
 - **SC-004**: `core.mg3844_theme_entry_energy` and `core.genre_profiles.blocks_and_energy_entry` pass; every golden that
   changes is updated with its old and new hash named.
 
