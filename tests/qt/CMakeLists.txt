@@ -298,6 +298,16 @@ if(MIDIGENESIS_BUILD_QT)
     # their own temporary folders (QTemporaryDir), so they run beside other tests unless a comment names another reason.
     target_link_libraries(test_real_song_production PRIVATE mg_real_validation)
     set_tests_properties(test_real_song_production PROPERTIES TIMEOUT 300)
+    # MG-3474: one redaction result on the desktop transcript, the CLI transcript and the consent preview (fake values,
+    # no provider). It reads the surface sources and fingerprints the registered study templates.
+    target_compile_definitions(test_mg3474_redaction_parity PRIVATE MG_SOURCE_ROOT="${PROJECT_SOURCE_DIR}")
+    foreach(_mg3474 IN ITEMS "ac01|threeSurfacesOneResult" "ac02|longInputBound" "ac03|templatesAndHelpers")
+        string(REPLACE "|" ";" _mg3474 "${_mg3474}")
+        list(POP_FRONT _mg3474 _name)
+        add_test(NAME backlog.mg3474.${_name} COMMAND mg_qt_tests test_mg3474_redaction_parity ${_mg3474})
+        set_tests_properties(backlog.mg3474.${_name} PROPERTIES TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-2519: a stopped production run finished offline only by --finish-offline yes, mock adapters only.
     target_link_libraries(test_mg2519_finish_offline PRIVATE mg_real_validation)
     set_tests_properties(test_mg2519_finish_offline PROPERTIES TIMEOUT 300)
