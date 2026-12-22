@@ -18,20 +18,20 @@
 
 ## Phase 3: User Story 1 (P1)
 
-- [ ] T008 [US1] Add the SongDamage struct (problems, checkRan, shownRevision, damagedNewest, checkedOffWindowThread) and `const SongDamage& songDamage() const` to src/gui/document.h; member `damage_`
-- [ ] T009 [US1] Add private `SongDamage checkSongFile(const std::string& dbPath, const ws::OpenObserver& observer)` to src/gui/document.cpp: when the file exists, run a read-only `SqliteWorkspaceStore::open` plus `integrityProblems()` inside a std::async task; while not ready, call the observer with OpenPhase::Database (or `QCoreApplication::processEvents()` without one) every 20 ms; a failed open or report is one problem with its error text and `checkRan = false`
-- [ ] T010 [US1] Call it in `attachImpl` after the lock is taken and before the writable store opens: on any problem release the lock and continue as `forceReadOnly` (one call line and one branch)
-- [ ] T011 [US1] Add private `std::optional<Error> damageRefusal() const` and use it as the first line of `commitEdit`: code "ws.health.corrupt", message "Not stored: the song file is damaged (<first problem>). Nothing is stored into it."
-- [ ] T012 [US1] Add `MainWindow::announceSongDamage()` in src/gui/mainwindow.cpp/.h: status "Song workspace opened read-only: the song file is damaged (<first problem>)." and one notice with the data-model text; call it once after the open status line (mainwindow.cpp:199)
+- [X] T008 [US1] Add the SongDamage struct (problems, checkRan, shownRevision, damagedNewest, checkedOffWindowThread) and `const SongDamage& songDamage() const` to src/gui/document.h; member `damage_`
+- [X] T009 [US1] Add private `SongDamage checkSongFile(const std::string& dbPath, const ws::OpenObserver& observer)` to src/gui/document.cpp: when the file exists, run a read-only `SqliteWorkspaceStore::open` plus `integrityProblems()` inside a std::async task; while not ready, call the observer with OpenPhase::Database (or `QCoreApplication::processEvents()` without one) every 20 ms; a failed open or report is one problem with its error text and `checkRan = false`
+- [X] T010 [US1] Call it in `attachImpl` after the lock is taken and before the writable store opens: on any problem release the lock and continue as `forceReadOnly` (one call line and one branch)
+- [X] T011 [US1] Add private `std::optional<Error> damageRefusal() const` and use it as the first line of `commitEdit`: code "ws.health.corrupt", message "Not stored: the song file is damaged (<first problem>). Nothing is stored into it."
+- [X] T012 [US1] Add `MainWindow::announceSongDamage()` in src/gui/mainwindow.cpp/.h: status "Song workspace opened read-only: the song file is damaged (<first problem>)." and one notice with the data-model text; call it once after the open status line (mainwindow.cpp:199)
 
 ## Phase 4: User Story 2 (P2)
 
-- [ ] T013 [US2] Add `static Result<DocumentBridge> attachNewestIntact(WorkspaceService&, std::string branch, std::string* shownRevision)` to include/midigenesis/workspace/document_bridge.h and src/workspace/document_bridge.cpp: refuses a writable service ("ws.bridge.read_only_only"); tries the head; on ws.blob.* / ws.envelope.* errors walks `history(branch, 1000)` newest first and attaches the first `snapshotAt` that reads
-- [ ] T014 [US2] In attachImpl, only when `damage_` has problems, replace the bridge attach by `attachNewestIntact` (one line) and set `damagedNewest` / `shownRevision`
+- [X] T013 [US2] Add `static Result<DocumentBridge> attachNewestIntact(WorkspaceService&, std::string branch, std::string* shownRevision)` to include/midigenesis/workspace/document_bridge.h and src/workspace/document_bridge.cpp: refuses a writable service ("ws.bridge.read_only_only"); tries the head; on ws.blob.* / ws.envelope.* errors walks `history(branch, 1000)` newest first and attaches the first `snapshotAt` that reads
+- [X] T014 [US2] In attachImpl, only when `damage_` has problems, replace the bridge attach by `attachNewestIntact` (one line) and set `damagedNewest` / `shownRevision`
 
 ## Phase 5: User Story 3 (P1)
 
-- [ ] T015 [US3] Set `checkedOffWindowThread` from the worker (thread id differs from the window's); an intact song takes the unchanged writable path
+- [X] T015 [US3] Set `checkedOffWindowThread` from the worker (thread id differs from the window's); an intact song takes the unchanged writable path
 
 ## Phase 6: Polish
 

@@ -1,12 +1,16 @@
 #include "document.h"
 
+#include <QCoreApplication>
 #include <QDir>
 #include <QDateTime>
 #include <QFileInfo>
 #include <QLocale>
 #include <QTimer>
 #include <algorithm>
+#include <chrono>
+#include <future>
 #include <map>
+#include <thread>
 
 #include "midigenesis/export/package.h"
 #include "midigenesis/orchestration/lock_check.h"
@@ -161,6 +165,7 @@ void StudioDocument::ok() { lastErrorCode_.clear(); }
 // committed) and is reported; nothing is merged.
 // MG-342: the completed gesture goes through the autosave scheduler; with debounce 0 it is stored at once (MG-327).
 bool StudioDocument::commitEdit(const Composition& next, const QString& label, QString* error) {
+    if (auto refusal = damageRefusal()) return fail(qs(refusal->code), qs(refusal->message), error);  // MG-4049
     auto r = ws_->autosave->completed(next, label.toStdString(), clock_.elapsed());
     emit saveStateChanged();
     switch (r.outcome) {
@@ -1042,6 +1047,12 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
         link->lock->release();
         link->lock.reset();
     }
+    // MG-4049: the song file's integrity report, before anything is stored; damage opens the song read-only.
+    damage_ = checkSongFile((QDir(dir).absolutePath() + "/" + ws::kDatabaseFileName).toStdString(), observer);
+    if (!damage_.problems.isEmpty() && link->lock) {
+        link->lock->release();
+        link->lock.reset();
+    }
     if (!proceed(ws::OpenPhase::Database)) return cancelled;  // the link releases the lock
     ws::SqliteOptions opt;
     opt.readOnly = link->lock == nullptr;  // another instance holds the project: read-only second opener (MG-325)
@@ -1055,8 +1066,14 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
     if (!svc.ok()) return svc.error();
     link->service.emplace(std::move(svc).take());
     if (!proceed(ws::OpenPhase::Head)) return cancelled;
-    auto bridge = ws::DocumentBridge::attach(*link->service);
+    std::string shown;  // MG-4049: a damaged newest version is shown as the newest version that reads intact
+    auto bridge = damage_.problems.isEmpty() ? ws::DocumentBridge::attach(*link->service)
+                                             : ws::DocumentBridge::attachNewestIntact(*link->service, "main", &shown);
     if (!bridge.ok()) return bridge.error();
+    if (!shown.empty()) {
+        damage_.damagedNewest = true;
+        damage_.shownRevision = qs(shown);
+    }
     link->bridge.emplace(std::move(bridge).take());
     auto autosave = ws::EditAutosave::create(*link->bridge, link->tracker, ws::AutosaveOptions{0, 0});  // MG-342: at once
     if (!autosave.ok()) return autosave.error();
@@ -1160,6 +1177,59 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
     startSong();
     emit projectOpened();  // MG-404
     return okStatus();
+}
+
+// ---------------- MG-4049 damaged song ----------------
+
+// The whole-history integrity report (MG-4113 AC-2: checked on opening) on its own read-only connection, made, used and
+// closed on a worker thread; the window keeps processing events meanwhile. A new song folder has nothing to check.
+StudioDocument::SongDamage StudioDocument::checkSongFile(const std::string& dbPath, const ws::OpenObserver& observer) const {
+    SongDamage out;
+    if (!QFileInfo::exists(QString::fromStdString(dbPath))) {
+        out.checkRan = true;
+        return out;
+    }
+    struct Report {
+        std::vector<std::string> problems;
+        std::string error;
+        bool ran = false;
+        bool offThread = false;
+    };
+    const auto windowThread = std::this_thread::get_id();
+    auto task = std::async(std::launch::async, [dbPath, windowThread]() {
+        Report r;
+        r.offThread = std::this_thread::get_id() != windowThread;
+        ws::SqliteOptions ro;
+        ro.readOnly = true;
+        auto store = ws::SqliteWorkspaceStore::open(dbPath, ro);
+        if (!store.ok()) {
+            r.error = store.error().code + ": " + store.error().message;
+            return r;
+        }
+        auto found = store.value()->integrityProblems();
+        if (!found.ok()) {
+            r.error = found.error().code + ": " + found.error().message;
+            return r;
+        }
+        r.problems = std::move(found).take();
+        r.ran = true;
+        return r;
+    });
+    while (task.wait_for(std::chrono::milliseconds(20)) != std::future_status::ready) {
+        if (observer) (void)observer(ws::OpenPhase::Database);  // the open's progress dialog processes events
+        else QCoreApplication::processEvents();
+    }
+    Report r = task.get();
+    out.checkRan = r.ran;
+    out.checkedOffWindowThread = r.offThread;
+    if (!r.ran) out.problems << tr("the integrity check could not run (%1)").arg(qs(r.error));
+    for (const auto& p : r.problems) out.problems << qs(p);
+    return out;
+}
+
+std::optional<Error> StudioDocument::damageRefusal() const {
+    if (!ws_ || damage_.problems.isEmpty()) return std::nullopt;
+    return Error{"ws.health.corrupt", tr("Not stored: the song file is damaged (%1). Nothing is stored into it.").arg(damage_.problems.front()).toStdString()};
 }
 
 // ---------------- MG-348 backups ----------------

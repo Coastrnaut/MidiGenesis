@@ -120,6 +120,16 @@ public:
     Status attachWorkspace(const QString& dir, const QString& title = QStringLiteral("Untitled"), ws::OpenObserver observer = {});
     bool attached() const;
     bool workspaceReadOnly() const;
+    // MG-4049: the integrity report of the song file, taken at the open before anything is stored. With problems (or when
+    // the report could not run) the song is opened read-only and nothing is stored into it in this session.
+    struct SongDamage {
+        QStringList problems;               // the report's lines (or the error that stopped the report); empty when clean
+        bool checkRan = false;              // the report ran to its end
+        bool checkedOffWindowThread = false;  // it ran on a thread other than the window's
+        bool damagedNewest = false;         // the newest version did not read; `shownRevision` is shown instead
+        QString shownRevision;
+    };
+    const SongDamage& songDamage() const { return damage_; }
     // Exact revision token of what comp() shows: "w1-<sequence>-<hash>" attached, "legacy-<n>" otherwise.
     QString revisionToken() const;
     // Token of what comp() shows WITHOUT storing pending edits (MG-342 x MG-392): the committed token, plus
@@ -367,6 +377,8 @@ private:
     bool fail(const QString& code, const QString& message, QString* error);
     void ok();
     bool commitEdit(const Composition& next, const QString& label, QString* error);
+    SongDamage checkSongFile(const std::string& dbPath, const ws::OpenObserver& observer) const;  // MG-4049
+    std::optional<Error> damageRefusal() const;                                                   // MG-4049
     Status attachImpl(const QString& dir, const QString& title, bool forceReadOnly, const ws::OpenObserver& observer);  // MG-346, MG-550
     bool flushPending(QString* error);  // MG-342: stores pending edits before an action that needs the head
     void armSaveTimer();
@@ -395,6 +407,7 @@ private:
     int song_ = 0, songs_ = 0;  // the song shown; how many there were
     std::map<int, std::shared_ptr<const midi::ImportReport>> importReports_;  // MG-3794: by song number
     std::unique_ptr<WorkspaceLink> ws_;
+    SongDamage damage_;  // MG-4049: the integrity report of the attached song
     RecoveryDecider recoveryDecider_;                 // MG-346
     QString recoveryTake_, recoveryTakeNotes_;        // MG-3816
     std::shared_ptr<const ws::RecoveryScan> scan_;    // MG-346: the last startup scan
