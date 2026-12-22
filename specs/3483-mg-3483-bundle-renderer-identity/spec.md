@@ -112,7 +112,7 @@ produced before the change (existing golden and byte-identity tests unchanged an
 
 - **FR-001**: When the bundle's preview sound is made by a backend that plays a SoundFont, the manifest's preview entry
   (`audio`) MUST hold a `renderer` object with: `name` (the name recorded with the render, as in the MG-3522 record),
-  `version` (the renderer's version text, or `unknown`), and `soundfont` with `name` (file name only), `sha256`
+  `version` (the renderer's version text cut at 64 bytes without splitting a character, or `unknown`), and `soundfont` with `name` (file name only), `sha256`
   (lower-case hex) and `version` (the SoundFont file's format version "major.minor" with two-digit minor, or `unknown`).
 - **FR-002**: The SoundFont version MUST be read from the SoundFont file's header (its information list's version
   field) without loading the sound data and without any new dependency; any unreadable or missing field gives `unknown`.
