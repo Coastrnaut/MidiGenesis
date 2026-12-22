@@ -10,6 +10,8 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QLockFile>
+#include <QThread>
+#include <QElapsedTimer>
 #include <QProcess>
 #include <QSaveFile>
 #include <QStandardPaths>
@@ -626,14 +628,30 @@ bool writeShared(const QString& path, const std::string& text) {
 
 QString CliStudioRoute::usageShareFolder() const {
     if (!shareDir_.isEmpty()) return shareDir_;
-    const QString env = qEnvironmentVariable("MG_TEST_USAGE_SHARE_DIR");  // test seam for the planted stand-in
-    return env.isEmpty() ? QDir::tempPath() : env;
+    // Test seams for the planted stand-in only: MG_TEST_USAGE_SHARE_DIR (lock and shared reading) and
+    // MG_TEST_USAGE_LOCK_DIR (lock only, no sharing). The real program refuses to read while either is set.
+    if (!(program_ && program_->fake)) return QDir::tempPath();
+    const QString env = qEnvironmentVariable("MG_TEST_USAGE_SHARE_DIR");
+    if (!env.isEmpty()) return env;
+    const QString lockOnly = qEnvironmentVariable("MG_TEST_USAGE_LOCK_DIR");
+    return lockOnly.isEmpty() ? QDir::tempPath() : lockOnly;
 }
 
 // MG-3929: the real program always shares; a planted stand-in shares only when a test names the folder, so planted
 // runs never see each other's readings.
 bool CliStudioRoute::usageSharing() const {
     return !(program_ && program_->fake) || !shareDir_.isEmpty() || !qEnvironmentVariable("MG_TEST_USAGE_SHARE_DIR").isEmpty();
+}
+
+// MG-3929: the test folders never apply to the real program; it refuses to read (so a run sends nothing) while either
+// is set, so a test seam can never move the real program off the machine-wide lock.
+std::optional<Error> CliStudioRoute::testFolderRefusal() const {
+    if (!program_ || program_->fake) return std::nullopt;
+    for (const char* name : {"MG_TEST_USAGE_LOCK_DIR", "MG_TEST_USAGE_SHARE_DIR"})
+        if (!qEnvironmentVariable(name).isEmpty())
+            return Error{"cli.usage.test_folder_set", std::string(name) + " is set; it is for tests with the planted stand-in only, "
+                                                      "so the real Claude Code usage read was not started and nothing is sent"};
+    return std::nullopt;
 }
 
 std::string CliStudioRoute::usageLoginKeyNow() const {
@@ -650,14 +668,18 @@ std::optional<UsageReading> CliStudioRoute::shareReplyReading(const std::string&
     if (!got) return std::nullopt;  // no, a malformed or a window-less event changes nothing
     const std::int64_t at = now();
     const std::string key = usageLoginKeyNow();
-    QLockFile turn(QDir(usageShareFolder()).filePath(QStringLiteral("midigenesis-claude-usage.lock")));
-    turn.setStaleLockTime(0);
-    (void)turn.tryLock(static_cast<int>(ai::kUsageLockWaitSeconds) * 1000);
+    // Only the short write lock, never the readers' turn (a usage read can hold that for minutes).
     const QString path = QDir(usageShareFolder()).filePath(QString::fromLatin1(ai::kUsageSharedFileName));
-    std::optional<ai::SharedUsage> old;
-    if (auto t = readSmallFile(path)) old = ai::parseSharedUsage(*t, key, at);
-    const ai::SharedUsage merged = ai::mergeSharedReading(old, got->first, got->second);
-    (void)writeShared(path, ai::sharedUsageText(merged, key));
+    ai::SharedUsage merged;
+    {
+        QLockFile write(QDir(usageShareFolder()).filePath(QStringLiteral("midigenesis-claude-usage-shared.lock")));
+        write.setStaleLockTime(0);
+        (void)write.tryLock(10 * 1000);
+        std::optional<ai::SharedUsage> old;
+        if (auto t = readSmallFile(path)) old = ai::parseSharedUsage(*t, key, at, holdSeconds_);
+        merged = ai::mergeSharedReading(old, got->first, got->second);
+        (void)writeShared(path, ai::sharedUsageText(merged, key));
+    }
     if (!merged.reading) return std::nullopt;
     UsageReading r = *merged.reading;  // the newest by source time (this reply's, or a newer one another run wrote)
     r.shared = r.source != got->first.source || r.readAt != got->first.readAt || r.weeklyPercent != got->first.weeklyPercent;
@@ -684,29 +706,66 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
         names = apiKeyVariables(parent, program_->extraEnv);
         if (!names.empty()) {
             r = Error{"cli.usage.api_key_set", "an API-key variable is set, so Claude Code would not use the subscription; nothing was started"};
+        } else if (auto refused = testFolderRefusal()) {
+            r = *refused;
         } else {
             // MG-3773: reads on one machine take turns, so two runs asking at once do not clash; a holder that ended
-            // frees the lock (stale time 0: only a dead holder's lock is taken over). MG-3929: the wait is the read
-            // limit plus 30 s (kUsageLockWaitSeconds); past it the run goes on as below.
-            QLockFile turn(QDir(usageShareFolder()).filePath(QStringLiteral("midigenesis-claude-usage.lock")));
-            turn.setStaleLockTime(0);
-            (void)turn.tryLock(static_cast<int>(ai::kUsageLockWaitSeconds) * 1000);
-            at = now();  // the time after the turn
-            // MG-3929: a valid shared reading of this login (at most 300 s from its source time) is used as it is;
-            // a report without figures in the last 60 s holds every run of the login from reading again.
+            // frees the lock (stale time 0: only a dead holder's lock is taken over).
+            // MG-3929: while a run waits (at most the read limit plus the failure hold plus 30 s, kUsageLockWaitSeconds
+            // at the defaults) it looks at the login's
+            // shared file every 250 ms and takes a valid reading (at most 300 s from its source time) the moment another
+            // run writes it. A failure recorded by a read of this login holds every run from reading for the hold
+            // (60 s); each run returns one recorded failure once (one of its tries) and then waits for the hold to end.
+            // A run reads only while it holds the turn, and never after its wait ran out.
             const std::string key = usageLoginKeyNow();
             const QString sharePath = QDir(usageShareFolder()).filePath(QString::fromLatin1(ai::kUsageSharedFileName));
-            std::optional<ai::SharedUsage> shared;
             const bool sharing = usageSharing();
-            if (sharing)
-                if (auto t = readSmallFile(sharePath)) shared = ai::parseSharedUsage(*t, key, at);
-            if (shared && shared->reading) {
+            std::optional<ai::SharedUsage> shared;
+            enum class Next { Use, Failed, Read, Wait };
+            const auto look = [&]() {
+                shared.reset();
+                at = now();
+                if (sharing)
+                    if (auto t = readSmallFile(sharePath)) shared = ai::parseSharedUsage(*t, key, at, holdSeconds_);
+                if (shared && shared->reading) return Next::Use;
+                if (shared && shared->failedAt > 0) return shared->failedAt != chargedFailureAt_ ? Next::Failed : Next::Wait;
+                return Next::Read;
+            };
+            QLockFile turn(QDir(usageShareFolder()).filePath(QStringLiteral("midigenesis-claude-usage.lock")));
+            turn.setStaleLockTime(0);
+            const qint64 waitMs = static_cast<qint64>(usageTimeoutMs_) + (static_cast<qint64>(holdSeconds_) + 30) * 1000;
+            QElapsedTimer waited;
+            waited.start();
+            Next next = Next::Wait;
+            for (;;) {
+                next = look();
+                if (next == Next::Read) {
+                    if (turn.tryLock(250)) {
+                        next = look();  // the last holder may have written just before it let go
+                        if (next != Next::Wait) break;
+                        turn.unlock();
+                    }
+                } else if (next == Next::Wait) {
+                    QThread::msleep(250);
+                } else {
+                    break;
+                }
+                if (waited.elapsed() >= waitMs) {
+                    next = Next::Wait;
+                    break;
+                }
+            }
+            if (next == Next::Use) {
                 sharedUse = *shared->reading;
                 r = *sharedUse;
-            } else if (shared && shared->failedAt > 0) {
+            } else if (next == Next::Failed) {
+                chargedFailureAt_ = shared->failedAt;
                 r = Error{"cli.usage.reader_failed",
-                          "figures missing: a usage report of this login had no figures " + std::to_string(at - shared->failedAt) +
-                              " s ago, so no new read starts for " + std::to_string(ai::kUsageFailureHoldSeconds) + " s"};
+                          "a usage read of this login failed " + std::to_string(at - shared->failedAt) + " s ago (" +
+                              shared->failureReason + "), so no new read starts for " + std::to_string(holdSeconds_) + " s"};
+            } else if (next == Next::Wait) {
+                r = Error{"cli.usage.reader_failed", "waited " + std::to_string(waited.elapsed() / 1000) +
+                                                         " s for another usage read of this login; no read was started"};
             } else {
             // MG-3774 AC-3: the full argument list (prefix arguments included) holds -p once, followed by exactly
             // /usage; it is given to the program as a list (QProcess: no shell, no command string built here).
@@ -718,7 +777,6 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
             const std::optional<Error> live = badArg ? std::nullopt : cliLiveCallRefusal(program_->program);
             QProcess p;
             bool started = false;
-            bool reportRead = false;  // MG-3929: the program answered (exit 0) and its text was parsed
             if (!badArg && !live) {
                 QProcessEnvironment env;
                 for (const auto& [k, v] : buildCliEnvironment(parent, program_->extraEnv, 0))
@@ -748,7 +806,6 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
             } else {
                 const std::string report = p.readAllStandardOutput().toStdString();
                 r = parseUsageReport(report, at);  // the text itself is not kept, unless asked (MG-3773)
-                reportRead = true;
                 if (!r.ok() && keepRawUsage_) {
                     const std::string base = ai::usageRawFileName(at);
                     std::string name = base;
@@ -765,18 +822,24 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
             if (started && p.state() == QProcess::NotRunning && p.exitStatus() == QProcess::NormalExit) exitCode = p.exitCode();
             // MG-3929: only a real read writes the shared file: a reading (newest by source time wins), or a report
             // without figures (its time and reason, never a figure).
+            QLockFile write(QDir(usageShareFolder()).filePath(QStringLiteral("midigenesis-claude-usage-shared.lock")));
+            write.setStaleLockTime(0);
+            if (sharing) (void)write.tryLock(10 * 1000);
             if (!sharing) {
             } else if (r.ok()) {
                 std::optional<ai::SharedUsage> cur;
-                if (auto t = readSmallFile(sharePath)) cur = ai::parseSharedUsage(*t, key, at);
+                if (auto t = readSmallFile(sharePath)) cur = ai::parseSharedUsage(*t, key, at, holdSeconds_);
                 ai::SharedUsage m = ai::mergeSharedReading(cur, r.value(), std::string());
                 m.failedAt = 0;
                 m.failureReason.clear();
                 (void)writeShared(sharePath, ai::sharedUsageText(m, key));
-            } else if (reportRead && r.error().code == "cli.usage.reader_failed") {
+            } else if (started) {
+                // Every failed read that started (no answer in time, an exit code, no figures, a suspected model
+                // reply) holds the login; it is this run's own try, so it is not returned to this run a second time.
                 ai::SharedUsage m = shared.value_or(ai::SharedUsage{});
-                m.failedAt = at;
+                m.failedAt = now();
                 m.failureReason = r.error().message;
+                chargedFailureAt_ = m.failedAt;
                 (void)writeShared(sharePath, ai::sharedUsageText(m, key));
             }
             }
