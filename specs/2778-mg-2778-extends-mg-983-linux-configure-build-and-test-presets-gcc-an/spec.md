@@ -17,6 +17,14 @@ the minimum version of every binary is whatever SDK built it. The preset file al
 26.0; the `macos-base` description says so. Nothing checks it, so a later edit could drop or clear it unseen. The
 residual of this feature is that proof: two named checks that fail when the value is gone, cleared or misplaced.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: How does the check decide which presets are macOS presets, given that only `macos-base` carries the Darwin condition and its children inherit it? → A: A configure preset is a macOS preset when it has its own Darwin condition or its `inherits` chain reaches a preset that does (today `macos-base`, `macos-appleclang`, `macos-appleclang-core`); every other configure preset is Windows, Linux or gate.
+- Q: Where do the planted copies come from? → A: Each test writes them at run time into its own scratch folder under the build tree, by editing the parsed repository file with string(JSON) SET/REMOVE; no planted file is committed, so the planted copies follow the real file.
+- Q: Which preset must hold the value, a child or the base? → A: Only `macos-base`; a child that sets it (even to the same value) is refused, so there is one place to change it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The macOS base preset keeps a fixed minimum macOS version (Priority: P1)
@@ -67,6 +75,7 @@ configurations unchanged.
 - A Darwin preset that inherits through another macOS preset (a chain) counts as inheriting `macos-base`.
 - `inherits` given as a single string or as a list are both read.
 - A preset with no `condition` that inherits `macos-base` is treated as a macOS preset.
+- A planted copy that adds a new preset with its own Darwin condition but no `macos-base` in its chain is refused.
 - A planted copy that is not valid JSON is refused with a parse message, never passed.
 - The check never configures, builds or downloads anything; it only reads the file.
 
@@ -77,9 +86,9 @@ configurations unchanged.
 - **FR-001**: `backlog.r8_505.ac01` MUST pass only when the hidden configure preset `macos-base` sets
   `CMAKE_OSX_DEPLOYMENT_TARGET` to a dotted version `MAJOR.MINOR` (optional `.PATCH`) with MAJOR >= 26, and its
   description contains that same value.
-- **FR-002**: `backlog.r8_505.ac02` MUST pass only when every configure preset that is Darwin-only (condition on
-  `${hostSystemName}` equal to `Darwin`) or that inherits `macos-base` reaches `macos-base` through its `inherits` chain
-  and sets no `CMAKE_OSX_DEPLOYMENT_TARGET` of its own, and when no other configure preset (Windows, Linux, gate) sets
+- **FR-002**: `backlog.r8_505.ac02` MUST pass only when every macOS preset (its own condition on `${hostSystemName}`
+  equal to `Darwin`, or an `inherits` chain reaching such a preset) reaches `macos-base` through its `inherits` chain
+  and every macOS preset other than `macos-base` sets no `CMAKE_OSX_DEPLOYMENT_TARGET` of its own (not even the same value), and when no other configure preset (Windows, Linux, gate) sets
   `CMAKE_OSX_DEPLOYMENT_TARGET`.
 - **FR-003**: Each check MUST refuse every one of its planted copies, written to a scratch folder at test time from the
   repository file (no committed planted file), and MUST fail the test if any planted copy is accepted.
