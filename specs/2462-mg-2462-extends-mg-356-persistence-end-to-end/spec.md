@@ -108,7 +108,8 @@ song with the head id unchanged must be detected.
 ### Functional Requirements
 
 - **FR-001**: The idempotency key of a delivered result MUST be the first attempt of its retry chain, found by following
-  the retry links the request journal already stores; nothing new is stored.
+  the retry links the request journal already stores; nothing new is stored. The walk stops after 64 links; a longer or broken chain makes the
+  result its own key (never merged by guess).
 - **FR-002**: The candidate list (the request journal's list of results waiting for review) MUST show one entry per
   idempotency key (the first stored), and report how many later deliveries of the same key were folded into it.
 - **FR-003**: Folded deliveries MUST stay stored and loadable by record hash; nothing is deleted; the candidate list
@@ -117,7 +118,8 @@ song with the head id unchanged must be detected.
   one entry each, as before; stored records keep their exact bytes and hashes and no stored field is added.
 - **FR-005**: The end-to-end check MUST run every MG-356 stage in both endings (graceful close; process death followed by
   the person's Recover) and require equal head revision, note sequence and pending queues (pending proposals, pending
-  request decisions, queued tasks).
+  request decisions, queued tasks). Session status wording and stored events are not compared: a graceful close and a Recover may
+  record the session's end differently, and opening a store may append events (as MG-356 already excludes them).
 - **FR-006**: The end-to-end check MUST read the note sequence after reopen with a reader independent of the storing
   code and compare it note by note with the sequence the process acknowledged before it ended.
 - **FR-007**: Each check MUST include a planted case that it rejects (two-key fold missing; one ending only; a changed
