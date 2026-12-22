@@ -309,7 +309,10 @@ void TestComposerAccessibilityExt::refusalAnnounced() {
     settle();
     LayeredRollWidget* roll = w.studioShell()->layeredRoll();
     QVERIFY(roll && roll->isVisible() && w.alertCenter());
+    QVERIFY(w.studioShell()->rollEditor() && w.studioShell()->rollEditor()->setActiveTrack(s.strings).ok());
+    settle();
     const RefusalRun run = runRefusal(w, roll, s.e5, 2);
+    QVERIFY2(!run.code.isEmpty() && run.code != QStringLiteral("pianoroll.empty_selection"), qPrintable("no note was selected: " + run.code));
     const QStringList f = refusalFindings(run, 2);
     for (const auto& x : f) qWarning().noquote() << x;
     QVERIFY2(f.isEmpty(), qPrintable(f.join('\n')));
