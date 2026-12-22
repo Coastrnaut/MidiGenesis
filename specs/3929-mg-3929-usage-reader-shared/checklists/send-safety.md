@@ -8,24 +8,28 @@ Ownership: `[x]` means the reviewer judged the requirement text meets the criter
 
 ## Completeness
 
-- [ ] CHK001 - Are all four reasons to ignore a shared reading (age, future time, other login, damaged or invalid figures) stated? [Completeness, Spec §FR-002]
-- [ ] CHK002 - Is it stated who may write the shared reading, and that a shared use never rewrites it? [Completeness, Spec §FR-003]
-- [ ] CHK003 - Is the content of the shared reading listed, including what it must never hold? [Privacy, Spec §FR-003]
+- [x] CHK001 - Are all four reasons to ignore a shared reading (age, future time, other login, damaged or invalid figures) stated? [Completeness, Spec §FR-002] — met: FR-002 (300 s, 60 s ahead, same login, valid figures) and US2 AC2 (damaged)
+- [x] CHK002 - Is it stated who may write the shared reading, and that a shared use never rewrites it? [Completeness, Spec §FR-003] — met: FR-003 (only a real read or a finished reply writes); Clarifications (a shared use never rewrites)
+- [x] CHK003 - Is the content of the shared reading listed, including what it must never hold? [Privacy, Spec §FR-003] — met: FR-003 lists figures, source time and source, login fingerprint, last failure; never key, token, path or account name
 
 ## Clarity
 
-- [ ] CHK004 - Are the time limit, the lock wait and the share age given as numbers? [Clarity, Spec §FR-001]
-- [ ] CHK005 - Are Claude Code's heading lines named exactly, so the figures-missing rule cannot widen to any text? [Clarity, Spec §FR-005]
-- [ ] CHK006 - Is "the same login" defined? [Clarity, Spec §Assumptions]
+- [x] CHK004 - Are the time limit, the lock wait and the share age given as numbers? [Clarity, Spec §FR-001] — met: FR-001 (300 s, 330 s), FR-002 (300 s), FR-010 (60 s)
+- [x] CHK005 - Are Claude Code's heading lines named exactly, so the figures-missing rule cannot widen to any text? [Clarity, Spec §FR-005] — met: FR-005 quotes both heading lines exactly
+- [x] CHK006 - Is "the same login" defined? [Clarity, Spec §Assumptions] — met: Assumptions (the settings folder given to Claude Code, or the default one)
 
 ## Consistency
 
-- [ ] CHK007 - Is the read time used by the age rule for a shared reading stated, and consistent with FR-007? [Consistency, Spec §Edge Cases]
-- [ ] CHK008 - Do the retry rules agree between FR-005 and the Clarifications (which failures retry, with which waits)? [Consistency, Spec §Clarifications]
+- [x] CHK007 - Is the read time used by the age rule for a shared reading stated, and consistent with FR-007? [Consistency, Spec §Edge Cases] — met: Edge Cases (the 600 s rule uses the source time) and FR-007 unchanged
+- [x] CHK008 - Do the retry rules agree between FR-005 and the Clarifications (which failures retry, with which waits)? [Consistency, Spec §Clarifications] — met: FR-005 retries only figures-missing; Clarifications name the 3 s, 30 s, 60 s waits; FR-010 the 60 s hold
 
 ## Send safety
 
-- [ ] CHK009 - Is it stated that an unknown reading never counts as 0% and never lets a send start? [Coverage, Spec §FR-006]
-- [ ] CHK010 - Is it stated that the 100% weekly stop and the five-hour pause are unchanged? [Coverage, Spec §FR-007]
-- [ ] CHK011 - Is the case where the lock wait runs out specified? [Edge Case, Spec §Clarifications]
-- [ ] CHK012 - Is a half-written shared file covered? [Edge Case, Spec §Edge Cases]
+- [x] CHK009 - Is it stated that an unknown reading never counts as 0% and never lets a send start? [Coverage, Spec §FR-006] — met: FR-006 and US4
+- [x] CHK010 - Is it stated that the 100% weekly stop and the five-hour pause are unchanged? [Coverage, Spec §FR-007] — met: FR-007; FR-009 adds a status other than allowed as the stop
+- [x] CHK011 - Is the case where the lock wait runs out specified? [Edge Case, Spec §Clarifications] — met: Clarifications (the run checks the shared reading once more, then reads itself)
+- [x] CHK012 - Is a half-written shared file covered? [Edge Case, Spec §Edge Cases] — met: Edge Cases (never seen half-written) and FR-003 (replaced whole in one step)
+
+## Notes
+
+- Reviewed 2026-12-22 against the widened spec (MG-3929 row, AC-1..AC-7); every item met, no spec fix needed after the widening.
