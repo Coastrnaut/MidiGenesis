@@ -55,3 +55,7 @@
 ## Dependencies
 
 T001-T003 first; US1..US5 then in any order (US5 needs T002); T015 last.
+
+## Phase 9: Convergence
+
+- [ ] T021 Align the wording of FR-003 in spec.md (the shared file holds the last failed read that started, time and reason only) with FR-010 per FR-003 (partial)
