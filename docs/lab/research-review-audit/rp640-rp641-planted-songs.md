@@ -67,4 +67,40 @@ is entered. Both must be reported as NOT AS STATED. fail4 stays in the table as 
 unchanged. The songs' sha256 values stay, with fail5 ab83d0bfa00bc346 and fail6 bee173621bcea69e; a_songs.py is now
 a610e5814f1a3063 and a_run.py 0934c3a9cd17d18d. The whole part is run again, twice.
 
+### Results of part A (second run, 14:33, 22 songs, two equal passes)
+
+**The four cases behave as the ruling says (4 of 4), but the wording of cases 2, 3 and 4 is true only under conditions.**
+Both new planted failures were reported as not as stated, so the check counts.
+
+| Case | Smoothness | Usage | Device that changed | As stated |
+|---|---|---|---|---|
+| case1 | 0.916667, same | 0/2, 0/2 | none; all 153 metrics equal | yes |
+| case2 | 0.916667 to 0.583333 | 0/2, 0/2 | none | yes |
+| case3 | 0.916667, same | 0/2 to 1/2 | velocity ramp at bar 9 | yes |
+| case4 | 0.916667, same | 0/2, 0/2 | none (40 other metrics changed) | yes |
+| fail5, fail6 | 0.916667 to 0.914062 | 0/2 to 0/2 and 1/2 | fail6: thinning at bar 9 | no, as planned |
+| lim2s | 0.916667 to 0.583333 | 0/2 to 1/2 | sweep of 4 notes at bar 17 | limit confirmed |
+| lim2o | 0.916667 to 0.562500 | 0/2 to 1/2 | thinning at bar 17 | limit confirmed |
+| lim2m | 0.666667, same | 0/2, 0/2 | none | limit confirmed |
+| lim3a, lim3b | same | 0/2, 0/2 | none, although the velocities rise | limit confirmed |
+| lim3d | 0.921875, same | 1/2, 1/2 | ramp kind: density to velocity | limit confirmed |
+| lim4b | 0.916667, same | 0/2 to 1/2 | thinning at bar 9 | limit confirmed |
+
+Smoothness was measured by the program. The device columns come from the Python copy; the compiled detectors passed their own
+two test programs (exit 0, twice), but were never run on these songs.
+
+**Conditions to add to the ruling before engineering builds from it**
+
+1. *Case 2:* remove the same positions from every bar, so that no rising or falling line and no uneven bar is left. The
+   section must be the densest, or must not lie between its neighbours in density. A section that stays between them changes
+   nothing in smoothness, even when a quarter of its notes go (lim2m). fail4 showed the same with one deleted note.
+2. *Case 3:* the beat averages over **all** tracks must rise, over at least three beats with notes. One rising part under
+   an accented drum part gives no ramp. If a density ramp was there already, only the kind changes; compare the kind too.
+3. *Case 4:* the note must stay out of the last two bars before a boundary. In sections of 4 bars, bar 3 is one of them.
+4. *"Where a device could be evaluated" does almost nothing* (code reading only). `evaluated` is false only for thinning,
+   when the window starts at bar 1. Sweep and ramp always say evaluated, also in a silent bar, in a song with drums only,
+   and in a bar of two beats, where a ramp is impossible. So the divisor is always the number of boundaries, and the result is undefined only without
+   a boundary. If "could not happen" must differ from "did not happen", the detectors need that first.
+5. *Engineering must add a caller:* no command or MCP tool reports the devices today.
+
 Parts B (RP-640) and C (RP-641) get their protocol here before their own first run.
