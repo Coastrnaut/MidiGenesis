@@ -5,6 +5,16 @@
 **Status**: Draft
 **Input**: Ledger MG-2013 "candidate chooser, system: persist". AC-1: a candidate whose base changed by an unrelated edit on the same track is rebased and stays approvable (test `orchestration.candidate_rebase_unrelated`; fail: refused as stale). AC-2: a candidate decision made in the CLI shows as the same event in the GUI, and the CLI and the GUI accept the same selection granularity (whole candidate or a selection) for a commit (test `candidate.cli_gui_parity`; fail: the CLI commits the whole candidate while the GUI accepts a selection, so the same decision gives different songs).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is a reversible lead default, not an owner approval.
+
+- Q: Which CLI command gains the selection? → A: The workspace command line's candidate promotion (`promote`), with new `--tracks` and `--bars` options; given either, it uses the studio's part-acceptance step (preview, then apply with the reviewed token and the preview's content hash) instead of a whole-candidate merge. Without them it behaves as today.
+- Q: What does "the same event" compare? → A: The stored version's content hash and the decision row's kind and rationale; ids, times and the free-text label given by the caller are excluded. The CLI uses the studio panel's label "accept part of candidate" by default.
+- Q: Is the MCP song tool changed too? → A: No; MCP parity is a further split (MG-2013 part 3), so this feature changes only the workspace command line.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An unrelated edit does not strand a waiting candidate (Priority: P1)
