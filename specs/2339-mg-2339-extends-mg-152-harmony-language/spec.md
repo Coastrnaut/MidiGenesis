@@ -84,8 +84,8 @@ song's tempo map, is within 1 ms of 42.5 s; without the cue statement the song i
 - **FR-003**: When the fit tempo is outside 20..400 BPM or differs by more than 15% from the tempo in force at the last
   section's start, compilation MUST be refused with `mgl.cue.unreachable`, naming the needed tempo and the nearest
   last-section bar count that fits within 15%.
-- **FR-004**: `midigenesis mgl inspect` MUST show each section's start and end in seconds and, only for a plan with a
-  cue, a `cue` object with the cue, the achieved end, the fit tempo and its bar.
+- **FR-004**: For a plan with a cue only, `midigenesis mgl inspect` MUST show each section's start and end in seconds
+  and a `cue` object with the cue, the achieved end, the fit tempo and its bar.
 - **FR-005**: A plan without the cue MUST parse, format, serialise and compile byte-identically to before (old route).
 - **FR-006**: The new statement MUST appear in the MGL grammar and schema documents and the diagnostic registry.
 - **FR-007**: No metric value, stored score or registry row changes; nothing the CHART reads changes; offline and
