@@ -60,6 +60,8 @@ struct NavigationTarget {
     // MG-2243: the song has at least one bar, no note is cited and the bars run from bar 1 to the song's last bar or
     // beyond. Such a finding is about the whole song: it is shown as "whole song" and choosing it moves no view.
     bool wholeSong = false;
+    // MG-2526: the immutable revision the target was resolved on (text() does not show it).
+    std::string revision;
     std::string text() const;           // e.g. "Bass, bars 6-6 (verse), notes 12"; "Bass, whole song"
 };
 // Resolves bars (1-based first bar and count >= 1; smaller values are clamped to 1) and note ids against `score`.
@@ -99,11 +101,21 @@ struct AgentFinding {
 struct FindingsView {
     ws::SessionId session;
     std::string branch;
+    // MG-2526: the head revision id and token of `branch` the targets were resolved on (text() does not show them).
+    std::string revision, token;
     std::vector<AgentFinding> findings;  // recorded severity desc (not recorded last), bar, track, source, record order
     std::vector<std::string> notes;      // damaged records, with task and reason
     std::string text() const;
 };
 // Errors: orch.session.not_found, orch.session.corrupt, ws.*. Stores nothing.
 Result<FindingsView> buildFindingsView(ws::WorkspaceService& song, SessionService& sessions, const ws::SessionId& session);
+
+// MG-2526: resolves `finding` (its recorded track, bar, bars and cited notes) on the score of the saved revision
+// `revision`, never the branch head, so navigation reproduces what a view built on that revision showed. Errors: those
+// of WorkspaceService::snapshotAt. Stores nothing. Contract:
+// specs/2526-mg-2526-extends-mg-472-agent-findings-view/contracts/revision-link.md.
+Result<NavigationTarget> resolveFindingAt(ws::WorkspaceService& song, std::string_view revision, const AgentFinding& finding);
+// MG-2526: true when the head of view.branch is no longer the version the view was built on. Stores nothing.
+Result<bool> findingsViewStale(ws::WorkspaceService& song, const FindingsView& view);
 
 }  // namespace mg::orch

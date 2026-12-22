@@ -46,3 +46,14 @@ target_link_libraries(stage_history_check PRIVATE mg_core)
 mg_apply_flags(stage_history_check)
 add_test(NAME core.stage_history COMMAND mg_core_tests stage_history_check)
 set_tests_properties(core.stage_history PROPERTIES PASS_REGULAR_EXPRESSION "stage_history_check: OK" TIMEOUT 300)
+
+# MG-2526: findings navigation linked to an immutable revision (specs/2526-mg-2526-extends-mg-472-agent-findings-view).
+mg_test_program(mg_core_tests findings_revision_link_check core_standalone/findings_revision_link_check.cpp)
+target_link_libraries(findings_revision_link_check PRIVATE mg_core)
+mg_apply_flags(findings_revision_link_check)
+add_test(NAME backlog.mg_2526.ac01_revision_link COMMAND mg_core_tests findings_revision_link_check link)
+set_tests_properties(backlog.mg_2526.ac01_revision_link PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "findings_revision_link_check: OK link \\(2 findings re-resolved equal at the view revision, head shows the note missing, stale set then cleared\\)")
+add_test(NAME backlog.mg_2526.ac01_planted COMMAND mg_core_tests findings_revision_link_check planted)
+set_tests_properties(backlog.mg_2526.ac01_planted PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "findings_revision_link_check: OK planted \\(head resolver caught\\)")
