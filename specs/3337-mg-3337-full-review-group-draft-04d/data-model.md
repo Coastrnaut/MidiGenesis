@@ -18,4 +18,5 @@
   - counts: {kind: n};
   - items: ordered by bar, beat, part, voice, kind, pitch;
   - text: one line per item.
+- scoreVoices key: (track, start, pitch, length), with the voice from 1.
 - ScoreFinding.voice: an int, 0 when unknown. It is not written by toJson() or text().

@@ -5,7 +5,7 @@
 **Feature regex**: `^(backlog\.mg3337\.|cli\.studio_export_preview$)`.
 
 **Touched-area regexes** (cycle-time rule 2):
-- `^(cli\.score_check|cli\.r7_smf|cli\.studio_export|cli\.studio\.|test_smf_located|test_musicxml)`;
+- `^(cli\.score_check|cli\.r7_smf|cli\.studio_export|cli\.studio\.|test_smf_located|core\.musicxml_|export\.musicxml_xsd)`;
 - `ctest --preset agent-ninja-product`, because tests/ and CMake files change.
 
 **Planted faults** (each must make its check fail):
@@ -27,14 +27,15 @@
 ## Phase 2: Foundational
 
 - [ ] T002 Create include/midigenesis/export/score_voices.h and src/export/score_voices.cpp with
-  `std::map<std::tuple<int, Tick, int>, int> scoreVoices(const Composition&)`, keyed by (track, start, pitch), values from 1.
+  `std::map<std::tuple<int, Tick, int, Tick>, int> scoreVoices(const Composition&)`, keyed by (track, start, pitch, length),
+  values from 1. The length is part of the key, because the two notes of a unison pair share track, start and pitch.
   Apply the rule of package.cpp:486-488:
   - group onsets on the 1/32 grid (q = max(1, div/8));
   - order lengths longest first;
   - the n-th copy of a pitch within one length goes to layer n;
   - voice = layer + 1.
 
-  A repeated key keeps the voice of its first note.
+  Notes equal in all four keep the voice of the first of them (they are one sound to both targets).
 - [ ] T003 In tests/core_standalone/export_preview_check.cpp, add case `voices_match_writer`. For three fixtures (a unison pair
   with different lengths, a chord with mixed lengths, a single line), write the score with toMusicXml, collect each `<note>`'s
   `<voice>` by (part, start, pitch), and require scoreVoices to give the same numbers. The planted faults `voice-off-by-one`
@@ -53,14 +54,16 @@
 - [ ] T005 [US1] Implement `previewMidi(const Composition&)` in src/export/export_preview.cpp. Make one item per
   `midi::exportRisks` risk:
   - part is track+1;
-  - voice comes from scoreVoices at (track, tick, pitch), and is 0 when the pitch is -1;
+  - voice comes from scoreVoices at (track, tick, pitch, length), where the length before the writer is from - tick for
+    smf.overlap_shortened (smf_located.h:46) and the song note's own length for smf.overlap_moved; it is 0 when the pitch is -1;
   - scope is `track` for smf.tuning_gap and `note` otherwise.
 - [ ] T006 [US1] Implement `previewScore(const Composition&, const MusicXmlReport&)` in src/export/export_preview.cpp, using
   the drops, scoreNotation(report.xml) and musicXmlLosses(song, report.xml):
   - scope by the rule of plan Design 3;
   - bar and beat from song.timeMap.tickToBar when there is a tick, otherwise the finding's bar.
 - [ ] T007 [US1] In export_preview_check.cpp, add one case per source ask and draft row:
-  - `ac1_unison_midi` (CX014-0183): MIDI item at bar 3 with the shorter note's voice 2;
+  - `ac1_unison_midi` (CX014-0183): the MIDI item at bar 3 names the voice that scoreVoices gives the note the risk changes
+    (1 for the longer note, 2 for the shorter one), and the MusicXML preview names the same note with the same voice;
   - `ac2_tempo_after_end` (CX014-0216): tempo_change, scope score, voice 0;
   - `row_overrun_bar`: a planted score with voice 2 overfull in bar 12 gives overfull_bar, bar 12, voice 2;
   - `row_dangling_tie`: a planted score with an open tie at bar 20, voice 1 gives broken_tie, bar 20, voice 1.
@@ -73,8 +76,10 @@
   - `ac2_drums`: a drum track's items name their part and bar on both targets;
   - `row_clean`: the shipped clean fixture gives 0 items and outcome clean on both targets.
 
-  Add the planted faults `drop-skipped` and `spurious-clean`. Register one CTest test per case in tests/core/CMakeLists.txt as
-  `backlog.mg3337.<case>`, with PASS_REGULAR_EXPRESSION "export_preview_check: OK" and TIMEOUT 120.
+  Add the planted faults `drop-skipped` and `spurious-clean`. Register the program in tests/core/CMakeLists.txt as
+  core.musicxml_voices is registered (lines 564-568): `mg_test_program(mg_core_tests export_preview_check
+  core_standalone/export_preview_check.cpp)`, linking mg_core. Add one CTest test per case, `backlog.mg3337.<case>`, passing the
+  case name as an argument, with PASS_REGULAR_EXPRESSION "export_preview_check: OK" and TIMEOUT 120.
 
 ## Phase 5: User Story 3 - destination-specific, writes nothing (P2)
 

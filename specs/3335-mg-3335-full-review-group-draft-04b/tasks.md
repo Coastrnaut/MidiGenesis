@@ -61,7 +61,9 @@ AC-6 is checked in cli.r7_smf (T008), and the other nine ACs in `backlog.mg3335.
   - ac10_separate: notes, timing and programs counted separately.
 
   Add the four planted-fault modes. Print "smf_layers_check: OK".
-- [ ] T006 [US1] Register one CTest test per case in tests/core/CMakeLists.txt, named `backlog.mg3335.<case>`
+- [ ] T006 [US1] Register the program in tests/core/CMakeLists.txt as core.musicxml_voices is registered (`mg_test_program(mg_core_tests
+  smf_layers_check core_standalone/smf_layers_check.cpp)`, linking mg_core). Add one CTest test per case (the case name as an
+  argument), named `backlog.mg3335.<case>`
   (for example `backlog.mg3335.ac01_rename`), with PASS_REGULAR_EXPRESSION "smf_layers_check: OK" and TIMEOUT 120.
 
 ## Phase 4: User Stories 3 and 4 - the CLI surface (P2)

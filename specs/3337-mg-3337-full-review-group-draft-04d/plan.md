@@ -45,15 +45,15 @@ MG-3337b.
 ## Design
 
 1. **Voice of each note** (new, src/export/score_voices.cpp, declared in include/midigenesis/export/score_voices.h):
-   `std::map<std::tuple<int,Tick,int>, int> scoreVoices(const Composition&)`, keyed by (track, start tick, pitch), with values
-   from 1. It applies the same rule as package.cpp:486-488:
+   `std::map<std::tuple<int,Tick,int,Tick>, int> scoreVoices(const Composition&)`, keyed by (track, start tick, pitch, length),
+   with values from 1. The length is in the key, because a unison pair shares the other three. It applies the same rule as package.cpp:486-488:
    - group the onsets on the 1/32 grid;
    - inside a group, order by quantised length, longest first;
    - the n-th copy of a pitch within one length goes to layer n;
    - the voice is the layer plus 1.
 
    The score writer is not changed. T003 checks that the rule agrees with the writer on fixtures: every `<voice>` the writer
-   emits, read back, equals scoreVoices. A note that occurs twice with the same key gets the voice of the first.
+   emits, read back, equals scoreVoices. Notes equal in all four keys get the voice of the first.
 
 2. **Voice in findings**: ScoreFinding gains `int voice = 0` as its last member. The aggregate initialisers keep working,
    package.cpp:1339 included. readMusicXml sets it:
