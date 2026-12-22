@@ -1310,6 +1310,7 @@ mgl.instrument_name_follows_program	same test, same sources, runs in test-releas
 mgl.lint_pickup	same test, same sources, runs in test-release	yes
 mgl.motif.diatonic_transpose	same test, same sources, runs in test-release	yes
 mgl.motif.out_of_key_named	same test, same sources, runs in test-release	yes
+mgl.name_validation	same test, same sources, runs in test-release	yes
 mgl.phrase_end_report	same test, same sources, runs in test-release	yes
 mgl.pitched_drum_bass_clash	same test, same sources, runs in test-release	yes
 mgl.precondition_parity	same test, same sources, runs in test-release	yes

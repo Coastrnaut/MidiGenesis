@@ -817,3 +817,10 @@ foreach(_mg1966 IN ITEMS "mgl.silent_span|silent_span" "mgl.precondition_parity|
 endforeach()
 mg_mgl_cli(validate_brief_values 5 "mgl|validate|${MG_MGL_FX}/mg1966/c_major.mgl|--brief|${MG_MGL_FX}/mg1966/brief_d_minor.json" "-DREGEX=mgl.sem.brief_key_mismatch")
 mg_mgl_cli(phrase_ends 0 "mgl|phrase-ends|${MG_MGL_FX}/mg1966/two_phrases.mgl|--json" "-DREGEX=mg.phrase_ends/1")
+# MG-1970: mgl.name_validation (specs/1970-mg-1970-mgl-plan-and-diagnostics-system-guard-part-2-of--part-4): invisible title
+# code points and reserved entry names warn on read and are refused by the workspace plan commit (ws.plan.name).
+mg_test_program(mg_core_tests name_validation_check "${CMAKE_CURRENT_LIST_DIR}/name_validation_check.cpp")
+target_link_libraries(name_validation_check PRIVATE mg_core)
+mg_apply_flags(name_validation_check)
+add_test(NAME mgl.name_validation COMMAND mg_core_tests name_validation_check "${MG_MGL_FX}/mg1970")
+set_tests_properties(mgl.name_validation PROPERTIES PASS_REGULAR_EXPRESSION "name_validation_check: OK" TIMEOUT 300)
