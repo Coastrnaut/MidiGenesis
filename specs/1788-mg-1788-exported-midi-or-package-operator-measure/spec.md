@@ -22,6 +22,20 @@ Context found in the code (2026-12-22):
 | `studio album export-lanes --out DIR` | refused, `studio.io.output`, exit 3 | as studio export |
 | `midigenesis export`, `midi-export`, `export-planned` (older CLI) | mixed (some create, some refuse) | mixed exit codes (3 or 5); the older CLI's exit table has no 7 |
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented, reversible defaults (autonomous spec-ahead run, no owner question).
+
+- Q: Is folder creation the default or behind a flag? → A: The default for the five in-scope export commands, as the AC says
+  "every export command creates"; no flag is added.
+- Q: For commands whose `--out` is a container folder (the studio exports), what is "an existing destination"? → A: Any file or
+  folder the export would write inside `--out` (as `checkTargets` decides today); an existing but empty `--out` folder is not a
+  destination and is used as before.
+- Q: Which exit does a folder that cannot be created give? → A: Exit 3 with the command's existing `*.io` code (`ws.cli.io`,
+  `studio.io.output`); exit 7 is kept for existing destinations only.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A script exports into a new folder without a mkdir step (Priority: P1)
