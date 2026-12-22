@@ -5,27 +5,27 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Declare `Status CandidateStore::check(id, current, currentToken) const` in include/midigenesis/generators/candidate_record.h and `struct ApplyAnswer{applicable, code, reason}` plus `Result<ApplyAnswer> CandidateFlow::applyCheck(id, actor)` in include/midigenesis/orchestration/candidate_flow.h
+- [X] T001 Declare `Status CandidateStore::check(id, current, currentToken) const` in include/midigenesis/generators/candidate_record.h and `struct ApplyAnswer{applicable, code, reason}` plus `Result<ApplyAnswer> CandidateFlow::applyCheck(id, actor)` in include/midigenesis/orchestration/candidate_flow.h
 
 ## Phase 2: Foundational
 
-- [ ] T002 Move reserve's checks (unknown, altered, applied, reserved, sibling_approved, stale) into `CandidateStore::check`; `reserve` calls it first and then holds the candidate; codes and messages unchanged, in src/generators/candidate_record.cpp
+- [X] T002 Move reserve's checks (unknown, altered, applied, reserved, sibling_approved, stale) into `CandidateStore::check`; `reserve` calls it first and then holds the candidate; codes and messages unchanged, in src/generators/candidate_record.cpp
 
 ## Phase 3: User Story 1 - The reason before pressing Apply (P1)
 
 **Independent test**: each planted case answers its code and a non-empty reason; 0 versions, events, approvals or reservations added; Apply refuses with the same code.
 
-- [ ] T003 [US1] Implement `applyCheck`: reload, unknown, legacy, orphan, chart patch recheck, then `store_.check` against the branch head, in Apply's order; "code (string, empty when applicable)" and "reason (string, empty when applicable; non-empty plain words otherwise)"; writes nothing, in src/orchestration/candidates/candidate_flow.cpp
-- [ ] T004 [US1] Test stale, sibling_approved, applied, unknown (and asking twice) answers, nothing stored (head token, event count, candidate state), Apply refuses with the same code; an applicable candidate answers yes, stays open, then applies once, in tests/core_standalone/mg3012_apply_answer.cpp
+- [X] T003 [US1] Implement `applyCheck`: reload, unknown, legacy, orphan, chart patch recheck, then `store_.check` against the branch head, in Apply's order; "code (string, empty when applicable)" and "reason (string, empty when applicable; non-empty plain words otherwise)"; writes nothing, in src/orchestration/candidates/candidate_flow.cpp
+- [X] T004 [US1] Test stale, sibling_approved, applied, unknown (and asking twice) answers, nothing stored (head token, event count, candidate state), Apply refuses with the same code; an applicable candidate answers yes, stays open, then applies once, in tests/core_standalone/mg3012_apply_answer.cpp
 
 ## Phase 4: User Story 2 - Only the person applies (P2)
 
-- [ ] T005 [US2] `applyCheck` answers `candidate.person_only` for an agent or system actor before anything else, in src/orchestration/candidates/candidate_flow.cpp
-- [ ] T006 [US2] Test the agent answer and that nothing is stored, in tests/core_standalone/mg3012_apply_answer.cpp
+- [X] T005 [US2] `applyCheck` answers `candidate.person_only` for an agent or system actor before anything else, in src/orchestration/candidates/candidate_flow.cpp
+- [X] T006 [US2] Test the agent answer and that nothing is stored, in tests/core_standalone/mg3012_apply_answer.cpp
 
 ## Phase 5: Polish
 
-- [ ] T007 Register `backlog.mg3012.ac01_reason_shown_nothing_applied` in tests/core/CMakeLists.txt and add its row to tests/governance/gate_core_step/core-step-dropped-tests.tsv
+- [X] T007 Register `backlog.mg3012.ac01_reason_shown_nothing_applied` in tests/core/CMakeLists.txt and add its row to tests/governance/gate_core_step/core-step-dropped-tests.tsv
 - [ ] T008 Build, run `^backlog\.mg3012\.` and the existing candidate flow/store tests, plant the fault (applyCheck skips the song-changed check), record the split (studio proposal window, slot 8)
 
 ## Dependencies

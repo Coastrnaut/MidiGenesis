@@ -5,29 +5,29 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register program `mg3031_take_history` (mg_core_tests, tests/core_standalone/mg3031_take_history.cpp, link mg_core) and test `backlog.mg3031.ac01_attempt_take_links` (PASS_REGULAR_EXPRESSION "mg3031_take_history ac01: OK") in tests/core/CMakeLists.txt; add its sorted row to tests/governance/gate_core_step/core-step-dropped-tests.tsv
+- [X] T001 Register program `mg3031_take_history` (mg_core_tests, tests/core_standalone/mg3031_take_history.cpp, link mg_core) and test `backlog.mg3031.ac01_attempt_take_links` (PASS_REGULAR_EXPRESSION "mg3031_take_history ac01: OK") in tests/core/CMakeLists.txt; add its sorted row to tests/governance/gate_core_step/core-step-dropped-tests.tsv
 
 ## Phase 2: Foundational
 
-- [ ] T002 Create include/midigenesis/orchestration/factory_takes.h with `kTakesSchema` "mg.factory.takes/1", `TakeEntry` (attempt >= 1, kind, state, optional path/sha256, optional reason, details), `TakeHistory` (attempts, clean, toJson) and `takeHistory(songDir)` per contracts/factory-takes.md; invariant "exactly one of take / reason is set"
+- [X] T002 Create include/midigenesis/orchestration/factory_takes.h with `kTakesSchema` "mg.factory.takes/1", `TakeEntry` (attempt >= 1, kind, state, optional path/sha256, optional reason, details), `TakeHistory` (attempts, clean, toJson) and `takeHistory(songDir)` per contracts/factory-takes.md; invariant "exactly one of take / reason is set"
 
 ## Phase 3: User Story 1 - every attempt's take or reason (P1)
 
 **Goal**: FR-001..FR-005, FR-008. **Independent Test**: ac01 parts 1-3 (built, not built, not posted).
 
-- [ ] T003 [US1] Implement src/orchestration/factory_takes.cpp: list `attempt-<positive>` folders ascending (ignore others); no post.json -> `factory.take.not_posted`; unparseable post.json -> `factory.take.unreadable`; `built` false -> `factory.take.not_built` with the post `reasons` codes; built -> link `attempt-N/song.mid` with sha256 when it equals `outputs.midi`, plus held reason codes in details; path not a folder -> `factory.io`; read only
-- [ ] T004 [US1] Test parts 1-3 and the empty-folder and stray-folder cases in tests/core_standalone/mg3031_take_history.cpp over a planted folder in the scratch work dir; assert every entry has exactly one of link or reason and every file is byte-identical after reading
+- [X] T003 [US1] Implement src/orchestration/factory_takes.cpp: list `attempt-<positive>` folders ascending (ignore others); no post.json -> `factory.take.not_posted`; unparseable post.json -> `factory.take.unreadable`; `built` false -> `factory.take.not_built` with the post `reasons` codes; built -> link `attempt-N/song.mid` with sha256 when it equals `outputs.midi`, plus held reason codes in details; path not a folder -> `factory.io`; read only
+- [X] T004 [US1] Test parts 1-3 and the empty-folder and stray-folder cases in tests/core_standalone/mg3031_take_history.cpp over a planted folder in the scratch work dir; assert every entry has exactly one of link or reason and every file is byte-identical after reading
 
 ## Phase 4: User Story 2 - damaged takes reported (P2)
 
 **Goal**: FR-004, FR-006 clean flag. **Independent Test**: ac01 part 4.
 
-- [ ] T005 [US2] In src/orchestration/factory_takes.cpp: built with song.mid absent -> `factory.take.missing`; bytes hash differs from `outputs.midi` -> `factory.take.differs`; missing/differs/unreadable set clean = false
-- [ ] T006 [US2] Test part 4 in tests/core_standalone/mg3031_take_history.cpp: removed take and changed byte give the two codes, clean false
+- [X] T005 [US2] In src/orchestration/factory_takes.cpp: built with song.mid absent -> `factory.take.missing`; bytes hash differs from `outputs.midi` -> `factory.take.differs`; missing/differs/unreadable set clean = false
+- [X] T006 [US2] Test part 4 in tests/core_standalone/mg3031_take_history.cpp: removed take and changed byte give the two codes, clean false
 
 ## Phase 5: CLI and polish
 
-- [ ] T007 Add verb `takes` to src/cli/factory_post_cli.cpp: `factory takes SONG [--json]`, text lines per contract, exit 0 clean / 5 not clean (stderr first problem) / 2 usage / 3 I/O; update the factory usage text and docs/cli/README.md
+- [X] T007 Add verb `takes` to src/cli/factory_post_cli.cpp: `factory takes SONG [--json]`, text lines per contract, exit 0 clean / 5 not clean (stderr first problem) / 2 usage / 3 I/O; update the factory usage text and docs/cli/README.md
 - [ ] T008 Regenerate catalogues (cmake/regen_generated.cmake) and the interface index; check prints 0 defects
 - [ ] T009 Build mg_core_tests and midigenesis; run `^backlog\.mg3031\.`, `^cli\.factory_`
 - [ ] T010 Planted fault: an entry left with neither link nor reason (not-posted branch sets no reason); ac01 fails; record it here; record the runner-side split
