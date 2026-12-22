@@ -10,6 +10,7 @@ namespace mg::ai {
 
 namespace {
 constexpr const char* kFailed = "cli.usage.reader_failed";
+constexpr const char* kModelReplySuspected = "cli.usage.reader_model_reply_suspected";  // MG-3908
 
 std::string_view trimmed(std::string_view s) {
     while (!s.empty() && (s.front() == ' ' || s.front() == '\t')) s.remove_prefix(1);
@@ -39,11 +40,22 @@ Figure figureAfter(std::string_view line, std::string_view label) {
 }
 }  // namespace
 
-std::vector<std::string> usageReportArgs() {
-    return {"-p",       "/usage",           "--setting-sources",       "project,local", "--settings",
-            "{\"disableAllHooks\":true}",  "--tools",                 "",              "--strict-mcp-config",
-            "--no-session-persistence"};
+// MG-3908: exactly `-p /usage`. On Claude Code 2.1.353 the send path's isolation flags after `-p /usage` made Claude
+// Code send "/usage" to the model as a prompt; the plain form prints the local report, which is not a model send.
+std::vector<std::string> usageReportArgs() { return {"-p", "/usage"}; }
+
+namespace {
+// MG-3908: a usage label line: after leading spaces it starts with "Current session" or "Current week", or its first
+// word is "usage" (any case, then the end of the line, a space or ':'), as Claude Code's report heading and its
+// transient no-figure states are.
+bool usageLabelLine(std::string_view line) {
+    if (line.rfind("Current session", 0) == 0 || line.rfind("Current week", 0) == 0) return true;
+    if (line.size() < 5) return false;
+    for (std::size_t i = 0; i < 5; ++i)
+        if (std::tolower(static_cast<unsigned char>(line[i])) != "usage"[i]) return false;
+    return line.size() == 5 || line[5] == ' ' || line[5] == ':' || line[5] == '\t';
 }
+}  // namespace
 
 Result<UsageReading> parseUsageReport(std::string_view report, std::int64_t now) {
     std::optional<double> session, week;
@@ -67,6 +79,24 @@ Result<UsageReading> parseUsageReport(std::string_view report, std::int64_t now)
     // MG-3769 (owner decision 322): a report with a weekly figure and no session line at all is valid (plans without a
     // five-hour window); a session line that is present but unreadable, or a missing or unreadable weekly figure, fails.
     const bool sessionLine = sawSession;
+    if (!sawWeek) {
+        // MG-3908: no weekly line at all. Text with no usage label line looks like a model reply: the usage command may
+        // have been sent to the model as a prompt. Empty output stays a plain reader failure.
+        bool blank = true, labelled = false;
+        std::size_t p = 0;
+        while (p <= report.size()) {
+            const auto nl = report.find('\n', p);
+            const std::string_view line = trimmed(report.substr(p, nl == std::string_view::npos ? std::string_view::npos : nl - p));
+            blank = blank && line.find_first_not_of(" \t\r\f\v") == std::string_view::npos;
+            labelled = labelled || usageLabelLine(line);
+            if (nl == std::string_view::npos) break;
+            p = nl + 1;
+        }
+        if (!blank && !labelled)
+            return Error{kModelReplySuspected,
+                         "Claude Code answered the usage command with text that looks like a model reply, so the command may "
+                         "have been sent to the model as a prompt"};
+    }
     if (!week || badWeek || badSession) {
         return Error{kFailed, "the usage figures were not found in Claude Code's usage report"};
     }
@@ -93,6 +123,8 @@ bool runReadingDue(const std::optional<UsageReading>& last, std::int64_t now) {
 Json usageLogEntry(const Result<UsageReading>& r, std::int64_t at, std::optional<std::int64_t> delivered,
                    const std::vector<std::string>& apiKeyNames, const std::string& rawFile) {
     JsonObject o{{"schema", Json(std::string(kUsageLogSchema))}, {"at", Json(at)}, {"source", Json(std::string(kUsageReaderSource))}};
+    // MG-3908: every line names the auth mode of the read.
+    o["auth_mode"] = Json(std::string(apiKeyNames.empty() ? "subscription" : "api_key_set"));
     if (r) {
         o["ok"] = Json(true);
         o["five_hour_percent"] = r.value().fiveHourReported ? Json(r.value().fiveHourPercent) : Json();
@@ -102,6 +134,7 @@ Json usageLogEntry(const Result<UsageReading>& r, std::int64_t at, std::optional
         o["ok"] = Json(false);
         o["code"] = Json(r.error().code);
         o["reason"] = Json(r.error().message);
+        if (r.error().code == kModelReplySuspected) o["possible_send"] = Json(true);  // MG-3908: counted by the person
         if (!apiKeyNames.empty()) {
             JsonArray names;
             for (const auto& n : apiKeyNames) names.push_back(Json(n));

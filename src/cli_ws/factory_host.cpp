@@ -113,13 +113,14 @@ mg::cli::UsageReaderMaker factoryUsageReader() {
                 if (fake) {
                     // The fake prints a planted usage report (MG-3662 test seam); the real program never gets these.
                     r->route->setProgram(fakeProgram(*fake, std::string(),
-                                                     {"FAKE_CLAUDE_MODE", "FAKE_CLAUDE_USAGE_FIXTURE", "FAKE_CLAUDE_USAGE_EXIT", "FAKE_CLAUDE_USAGE_ONCE", "FAKE_CLAUDE_USAGE_BUSY"}));
+                                                     {"FAKE_CLAUDE_MODE", "FAKE_CLAUDE_USAGE_FIXTURE", "FAKE_CLAUDE_USAGE_EXIT", "FAKE_CLAUDE_USAGE_ONCE", "FAKE_CLAUDE_USAGE_BUSY",
+                                                      "FAKE_CLAUDE_COUNT"}));
                 } else {
                     // A missing program stays unset: readUsage then logs cli.usage.reader_failed and the run pauses.
                     r->route->setProgram(CliStudioRoute::findProgram(given ? QString::fromStdString(*given) : QString()));
                 }
             }
-            // FR-005/FR-006: only `-p /usage` with the isolation flags and the route's child environment; only its
+            // FR-005/FR-006 (MG-3908: exactly `-p /usage`, no other argument) with the route's child environment; only its
             // standard output is read. A failure (api key set, no answer, unparsable, log unwritable) gives no reading:
             // the runner pauses and sends nothing; nothing is estimated.
             auto reading = r->route->readUsage();
@@ -132,9 +133,16 @@ mg::cli::UsageReaderMaker factoryUsageReader() {
                 reading = r->route->readUsage();
                 if (!r->route->lastUsageRawFile().empty()) kept = r->route->lastUsageRawFile();
             }
+            // MG-3908: a suspected model reply (cli.usage.reader_model_reply_suspected) is never retried: the loop above
+            // retries only cli.usage.reader_failed, so it was started once; the run pauses and nothing else is sent.
             if (!reading.ok()) {
                 UsageReading failed;  // time 0: never a valid reading; the runner pauses with factory.usage_unknown
-                failed.failureNote = "the usage report could not be read (" + reading.error().code + ": " + reading.error().message + ")";
+                if (reading.error().code == "cli.usage.reader_model_reply_suspected")
+                    failed.failureNote = "Claude Code answered the usage command with text that looks like a model reply, so the command "
+                                         "may have been sent to the model as a prompt (counted as a possible send in usage-log.jsonl); "
+                                         "it was not tried again and nothing else was sent (" + reading.error().code + ")";
+                else
+                    failed.failureNote = "the usage report could not be read (" + reading.error().code + ": " + reading.error().message + ")";
                 if (!kept.empty()) failed.failureNote += "; its text is kept in " + kept;
                 return failed;
             }

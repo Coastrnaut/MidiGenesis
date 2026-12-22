@@ -21,12 +21,14 @@ inline constexpr const char* kUsageLogSchema = "mg.cli_usage_reading/1";
 inline constexpr std::int64_t kUsageReadTimeoutSeconds = 90;
 inline constexpr std::int64_t kUsageReadIntervalSeconds = 300;  // during a run (the runner, MG-3656)
 
-// `-p /usage` with the route's isolation flags (project and local setting sources, hooks disabled, no tools, strict MCP
-// configuration, no session persistence). Never --bare.
+// MG-3908: exactly `-p /usage` (Claude Code's local usage report, not a model send, so the send path's isolation flags
+// do not apply; with them Claude Code 2.1.353 sent "/usage" to the model as a prompt). Never --bare.
 std::vector<std::string> usageReportArgs();
 
 // Reads "Current session: N%" and "Current week (all models): N%" (N whole or decimal, 0..100; CRLF or LF; other lines
-// ignored). cli.usage.reader_failed when a line is missing or a figure is not a number or outside 0..100. The reading's
+// ignored). cli.usage.reader_failed when a line is missing or a figure is not a number or outside 0..100. MG-3908:
+// cli.usage.reader_model_reply_suspected when there is no "Current week (all models):" line, the text is not blank and no
+// line is a usage label ("Current session...", "Current week...", or a first word "usage"): a possible model send. The reading's
 // source is kUsageReaderSource and its time `now`.
 Result<UsageReading> parseUsageReport(std::string_view report, std::int64_t now);
 
@@ -39,6 +41,8 @@ bool runReadingDue(const std::optional<UsageReading>& last, std::int64_t now);
 
 // One usage-log line: {schema, at, ok, five_hour_percent, weekly_percent, source[, delivered]} for a reading, or
 // {schema, at, ok:false, code, reason, source[, api_key_variables][, delivered]} for a failure. Never the report text.
+// MG-3908: every line has auth_mode ("subscription", or "api_key_set" when apiKeyNames is not empty); a
+// cli.usage.reader_model_reply_suspected line has possible_send: true.
 // MG-3773: a failure whose report text was kept names the file (`raw_file`, the file name only).
 Json usageLogEntry(const Result<UsageReading>& r, std::int64_t at, std::optional<std::int64_t> delivered,
                    const std::vector<std::string>& apiKeyNames = {}, const std::string& rawFile = std::string());
