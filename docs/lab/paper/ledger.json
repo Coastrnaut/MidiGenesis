@@ -4152,8 +4152,8 @@
    "kind": "research",
    "priority": "P2",
    "acceptance": "Residue metric list committed (sha) before the run; each residual metric has a planted falsifying case and result; no quality claim",
-   "status": "pending","outcome":"needs-run: Nineteen metrics still have no recorded planted test; the cases are written down, but the fixtures and the run are missing.",
-   "evidence": ["docs/lab/research-review-audit/rp-loop-b.md"],
+   "status": "done","outcome":"needs-run: Nineteen metrics still have no recorded planted test; the cases are written down, but the fixtures and the run are missing. 2026-12-22: run on 2026-12-22 (RP-313) and repeated with identical values: 18 of 19 metrics moved as planned; arrangement.section_contrast compares section averages only. One case per metric, not validity.",
+   "evidence": ["docs/lab/research-review-audit/rp-loop-b.md", "docs/lab/research-review-audit/rp211-metric-falsification-residue.md"],
    "blockers": [
     "predecessors: T6"
    ],
