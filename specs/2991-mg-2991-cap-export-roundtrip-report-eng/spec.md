@@ -18,6 +18,16 @@ must be rejected (source ask CX011-0069, pending amend).
   back still means the same musically (the expressive intent).
 - The legato text that MG-2319 writes has no end mark, so a reader cannot tell where the legato stops.
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: Does a known loss (for example velocities written as eight levels) make intent fail? → A: No. Losses are listed in the diagnostics; intent fails only when one of the three checks fails on matched notes.
+- Q: Which onsets count for the MIDI file, given MIDI holds exact ticks? → A: The same check applies to both files; the MIDI file is expected to keep every onset exactly.
+- Q: Which articulations are compared? → A: staccato, accent, tenuto, marcato and legato; any other articulation value the song holds is compared too and reported by name.
+- Q: How does the test reject a planted broken score? → A: The core report also takes score text in place of the exporter's output (a test seam); the test removes the attack attributes or the dynamics marks from the written score and expects `onsets` or `loudness_order` to fail.
+- Q: Where does the CLI print the result? → A: One line "round-trip: score intent kept|not kept, midi intent kept|not kept" after the export lines; the report file holds the detail.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One report of what a round trip loses and keeps (Priority: P1)
