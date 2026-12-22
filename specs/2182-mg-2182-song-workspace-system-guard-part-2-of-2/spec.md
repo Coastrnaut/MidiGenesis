@@ -180,7 +180,8 @@ and says the screen is a guard, never a target.
   measures are not on it.
 - **FR-008**: Everything here MUST stay offline and contact no provider; refusals write nothing.
 - **FR-009**: Existing behaviour MUST be unchanged where these rules do not apply: an unchanged selection commits as
-  today, merges without new findings report as today, registered within-song measures stay accepted.
+  today, merges without new findings report as today, registered within-song measures stay accepted, and the existing
+  acceptance that checks only the previewed result stays available to callers that do not yet hold a confirmation.
 
 ### Key Entities
 
@@ -217,4 +218,5 @@ and says the screen is a guard, never a target.
   (the rule MG-2181 uses for parallel jobs) as a merge finding would refuse more merges and change MG-745's contract, so
   it is not done here (a possible new id).
 - The person-facing panels that show and hold a confirmation are in the studio window; their part (clearing a held
-  confirmation when the selection changes) is a split for the studio window slot.
+  confirmation when the selection changes) is a split for the studio window slot; until it lands the studio keeps
+  today's behaviour (it accepts with the fresh preview's own result check).
