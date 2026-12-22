@@ -102,8 +102,8 @@ for those tracks while the song says otherwise, and a test that compares the rep
   fail for it.
 - **FR-008**: Exported MIDI files, per-track files, `stems.json`, score and audio MUST keep their bytes; only `export_report.json`
   gains the new list.
-- **FR-009**: The test-only planted fault `export-readback-program-zero` MUST exist only in test builds' fault switch and never
-  change product output when unset.
+- **FR-009**: The test-only planted fault `export-readback-program-zero` MUST be a test-only export option that no command
+  line flag exposes, and product output MUST never change while it is unset.
 
 ### Key Entities
 

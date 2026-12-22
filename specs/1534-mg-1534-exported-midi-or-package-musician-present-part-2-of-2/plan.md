@@ -64,6 +64,11 @@ Post-design re-check: unchanged, pass.
    `export-readback-program-zero` rewrites program-change data to 0 in the bytes handed to the file writer and the read-back,
    simulating a writer bug. Only tests set it (the same pattern as `failAfterFile`); no CLI flag exposes it.
 
+Tests of split a (tests/export/export_owner.cmake, `mg_core_tests export_owner_check`):
+`backlog.cap_0179.ac03_report_reads_back_written_file` (mode `readback`) and `backlog.cap_0179.ac02_studio_rewrites_equal_cli.lines`
+(a CMake script that runs `midigenesis export-planned` and `midi-export` on the planted song and compares stderr with the mode
+`rewrites` output of the shared formatter).
+
 ### Split MG-1534b: studio window slot (src/gui)
 
 - `MainWindow::exportPlannedMidiTo` (src/gui/mainwindow.cpp:2251): append `plannedExportRewriteLines(planned.value())` to

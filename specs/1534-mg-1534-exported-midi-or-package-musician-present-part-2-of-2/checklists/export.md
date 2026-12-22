@@ -10,41 +10,41 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all studio export commands that must show rewrite lines named (planned MIDI file, production MIDI)? [Completeness, Spec §FR-001, §FR-002]
-- [ ] CHK002 Is every field of a written-track entry listed with its source in the file? [Completeness, Spec §FR-004, data-model.md]
-- [ ] CHK003 Are the written files that are read back enumerated (full file and every per-track file)? [Completeness, Spec §Clarifications]
-- [ ] CHK004 Is the behaviour for a file that cannot be read back specified? [Completeness, Spec §FR-007]
+- [x] CHK001 Are all studio export commands that must show rewrite lines named (planned MIDI file, production MIDI)? [Completeness, Spec §FR-001, §FR-002]
+- [x] CHK002 Is every field of a written-track entry listed with its source in the file? [Completeness, Spec §FR-004, data-model.md]
+- [x] CHK003 Are the written files that are read back enumerated (full file and every per-track file)? [Completeness, Spec §Clarifications]
+- [x] CHK004 Is the behaviour for a file that cannot be read back specified? [Completeness, Spec §FR-007]
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "the same rewrite lines" defined as same text, same count and same order? [Clarity, Spec §SC-001]
-- [ ] CHK006 Is "program" defined when a track has none or several program changes? [Clarity, Spec §Clarifications, Edge Cases]
-- [ ] CHK007 Is "tempo" defined (first tempo in BPM plus event count, null when absent)? [Clarity, Spec §FR-005]
-- [ ] CHK008 Is the report key's name and position in export_report.json fixed? [Clarity, contracts/written-tracks.md]
+- [x] CHK005 Is "the same rewrite lines" defined as same text, same count and same order? [Clarity, Spec §SC-001]
+- [x] CHK006 Is "program" defined when a track has none or several program changes? [Clarity, Spec §Clarifications, Edge Cases]
+- [x] CHK007 Is "tempo" defined (first tempo in BPM plus event count, null when absent)? [Clarity, Spec §FR-005]
+- [x] CHK008 Is the report key's name and position in export_report.json fixed? [Clarity, contracts/written-tracks.md]
 
 ## Requirement Consistency
 
-- [ ] CHK009 Do the spec, plan and contract use the same key name (`writtenTracks`)? [Consistency]
-- [ ] CHK010 Is FR-008 (only export_report.json changes) consistent with the clarification that the key is always written? [Consistency, Spec §FR-008]
+- [x] CHK009 Do the spec, plan and contract use the same key name (`writtenTracks`)? [Consistency]
+- [x] CHK010 Is FR-008 (only export_report.json changes) consistent with the clarification that the key is always written? [Consistency, Spec §FR-008]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK011 Can AC-3's fail mode ("copies from the song") be told apart from a pass by a planted fault? [Measurability, Spec §FR-009, §SC-002]
-- [ ] CHK012 Is SC-003 (no MIDI golden changes) objectively countable? [Measurability, Spec §SC-003]
+- [x] CHK011 Can AC-3's fail mode ("copies from the song") be told apart from a pass by a planted fault? [Measurability, Spec §FR-009, §SC-002]
+- [x] CHK012 Is SC-003 (no MIDI golden changes) objectively countable? [Measurability, Spec §SC-003]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK013 Is the no-rewrite case required to leave the studio messages unchanged? [Coverage, Spec §US1 scenario 3]
-- [ ] CHK014 Are tracks with no notes and files with no tempo addressed? [Edge Case, Spec §Edge Cases]
+- [x] CHK013 Is the no-rewrite case required to leave the studio messages unchanged? [Coverage, Spec §US1 scenario 3]
+- [x] CHK014 Are tracks with no notes and files with no tempo addressed? [Edge Case, Spec §Edge Cases]
 
 ## Non-Functional and Constraints
 
-- [ ] CHK015 Is the requirement that stored projects and songs replay unchanged stated? [Constraint, plan §Stored data]
-- [ ] CHK016 Is the test-only fault limited so product output never changes when unset? [Constraint, Spec §FR-009]
-- [ ] CHK017 Is the Qt-free placement of the formatter and read-back stated? [Constraint, plan §Constitution Check]
-- [ ] CHK018 Is it stated that no provider call or spend is involved? [Constraint, plan §Technical Context]
+- [x] CHK015 Is the requirement that stored projects and songs replay unchanged stated? [Constraint, plan §Stored data]
+- [x] CHK016 Is the test-only fault limited so product output never changes when unset? [Constraint, Spec §FR-009]
+- [x] CHK017 Is the Qt-free placement of the formatter and read-back stated? [Constraint, plan §Constitution Check]
+- [x] CHK018 Is it stated that no provider call or spend is involved? [Constraint, plan §Technical Context]
 
 ## Dependencies and Split Boundary
 
-- [ ] CHK019 Is the split between core/CLI and the studio window slot defined with the tests each owns? [Dependency, plan §Design, Spec §Notes]
-- [ ] CHK020 Is the relation to MG-1533 (AC-1 and AC-4 merged there) documented? [Dependency, Spec §Input]
+- [x] CHK019 Is the split between core/CLI and the studio window slot defined with the tests each owns? [Dependency, plan §Design, Spec §Notes]
+- [x] CHK020 Is the relation to MG-1533 (AC-1 and AC-4 merged there) documented? [Dependency, Spec §Input]
