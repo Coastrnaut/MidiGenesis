@@ -62,4 +62,4 @@ for MG-769.
 
 ## Phase 7: Convergence
 
-- [ ] T017 Register governance.r6_cleanroom_compare and governance.r6_cleanroom_planted_diff again in tests/r6/experiments.cmake (removed by Phase 2 D3, cf1b87619f; C++ programs tests/r6/pipeline/cleanroom/cleanroom_{compare,planted_diff}.cpp), list both in MG_GATE_RUN_CHECKS of tests/gate_scope.cmake, and run them through the test token per SC-004 (missing)
+- [X] T017 Register governance.r6_cleanroom_compare and governance.r6_cleanroom_planted_diff again in tests/r6/experiments.cmake (removed by Phase 2 D3, cf1b87619f; C++ programs tests/r6/pipeline/cleanroom/cleanroom_{compare,planted_diff}.cpp), list both in MG_GATE_RUN_CHECKS of tests/gate_scope.cmake, and run them through the test token per SC-004 (missing). 2026-12-22 slot 1: both pass (agent-ninja-release, 56 s planted_diff), with the three bundle tests.
