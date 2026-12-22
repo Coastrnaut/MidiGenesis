@@ -12,6 +12,18 @@ tenor or guitar voice; ABC 2.1 section 4.6 lets `clef=` be left out) imports eve
 `M:4/3` is refused without the line it stands on. `mgl import` reads a file of up to 16 MiB before it refuses one above
 the 1 MiB import limit.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Should an octave clef be refused or imported an octave lower (or higher) with a note? → A: Refused, for both
+  spellings, as the MG-1600 contract refuses octave and transpose settings and as `clef=treble-8` is refused today
+  (recommended: the conservative choice, no guessed pitch).
+- Q: Does letter case matter for the octave rule? → A: No; any word that ends in `+8` or `-8` is refused, whatever the
+  case of the clef name (recommended: the suffix alone changes the octave).
+- Q: Which code and message does the size refusal use? → A: The import's existing size refusal ("the input is <n> bytes;
+  limit is 1048576", code mgl.schema.too_large) and exit 4, only moved before the text is read (recommended: no new code).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An octave clef never shifts the song silently (Priority: P1)
@@ -71,8 +83,7 @@ before its text is read.
 
 ### Edge Cases
 
-- `treble-8` written in upper or mixed case (`Treble-8`): refused the same way (ABC clef names are matched as written
-  today; the rule follows the same matching and the test uses the lower-case spelling the standard gives).
+- `treble-8` written in upper or mixed case (`Treble-8`): refused the same way (the `+8`/`-8` ending decides).
 - An octave word in a `K:` field (`K:C treble-8`): refused as today.
 - `middle=` and other layout words of `V:` lines: imported as today.
 - A JSON note list above the limit: refused by size in the same way (the check comes before the format is read).
@@ -90,7 +101,8 @@ before its text is read.
 - **FR-003**: A refusal caused by an ABC header value (`M:`, `Q:`, `K:`, `L:`) MUST name the line of that field; a refusal
   caused by a note list's `meter` or `ppq` MUST name its JSON place.
 - **FR-004**: `mgl import` MUST refuse a file larger than the import limit (1 MiB, 1048576 bytes) from its size, before its
-  text is read, with the import's size message and the validation exit code (4); nothing is written.
+  text is read, with the import's size message ("the input is <n> bytes; limit is 1048576", mgl.schema.too_large) and the
+  validation exit code (4); nothing is written.
 - **FR-005**: Imports that are accepted today MUST give the same plan text after the change.
 - **FR-006**: The rules MUST be stated in the import's user reference (docs/mgl/README.md) and this feature's contract.
 - **FR-007**: The checks run offline with no provider call and no spend, and include one test through the real
