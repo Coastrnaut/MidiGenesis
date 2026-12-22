@@ -6,10 +6,13 @@
 // held (lead decision 2026-12-17, spec Clarifications). A turn with no text is not a seam and is left out.
 #include <algorithm>
 #include <cctype>
+#include <set>
+#include <sstream>
 #include <string_view>
 
 #include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/ai/factory.h"
+#include "midigenesis/mgl/chart.h"
 
 namespace mg::ai::factory {
 
@@ -146,6 +149,59 @@ bool startsSong(const std::string& text) {
         if (!blank(line) && line[0] != '#') return line.rfind("SONG ", 0) == 0;
     return false;
 }
+// Does the line begin like a line of a chart?
+bool startsChartLine(const std::string& text) {
+    if (startsStatement(text) || startsBars(text)) return true;
+    static const std::set<std::string> words{"BAR", "BARS", "CLEAR", "DROP", "BEND", "DIP", "SWELL", "CC", "PROGRAM", "PUMP",
+                                             "SEED", "SWING", "CHORDS"};
+    const std::string word = text.substr(0, text.find_first_of(" \t\r\n"));
+    return words.count(word) || chart::dialectInfo(chart::Dialect::Funk).drum(word) || chart::dialectInfo(chart::Dialect::Industrial).drum(word);
+}
+
+int lineAtEnd(const std::string& text) { return 1 + static_cast<int>(std::count(text.begin(), text.end(), '\n')); }
+
+// The line on which two texts meet, joined exactly, with the seam marked.
+std::string seamShown(const std::string& before, const std::string& after) {
+    const std::string left = splitLines(before).back(), right = splitLines(after).front();
+    return (left.size() > 200 ? left.substr(left.size() - 200) : left) + " <<SEAM>> " + right.substr(0, 200);
+}
+
+// What the BAR lines say against a join; "" when nothing does. A PAT copied from another one may leave bars out.
+std::string barProblem(const std::string& text, const std::set<int>& seamLines) {
+    std::string pattern;
+    bool copied = false, seam = false;
+    int last = 0, length = 0, n = 0;
+    const auto endLost = [&] { return !pattern.empty() && seam && !copied && last < length; };
+    for (const auto& line : splitLines(text)) {
+        ++n;
+        seam = seam || seamLines.count(n) > 0;
+        std::istringstream words(line);
+        std::string word, next;
+        words >> word;
+        if ((word == "PAT" || word == "SECTION" || word == "END") && endLost())
+            return "the last bar of PAT " + pattern + " may be missing at the seam before line " + std::to_string(n);
+        if (word == "PAT") {
+            words >> pattern;
+            copied = false;
+            while (words >> next) copied = copied || next == "=";
+            last = length = 0;
+            seam = false;
+        } else if (word == "SECTION" || word == "END") {
+            pattern.clear();
+        } else if (word == "BARS") {
+            words >> length;
+        } else if (word == "BAR" && !pattern.empty()) {
+            int bar = 0;
+            words >> bar;
+            const std::string where = "BAR " + std::to_string(bar) + " of PAT " + pattern + " (line " + std::to_string(n) + ")";
+            if (bar <= last) return where + " repeats a bar or goes back";
+            if (seam && !copied && bar > last + 1) return "a bar may be missing at the seam before " + where;
+            last = bar;
+            seam = false;
+        }
+    }
+    return {};
+}
 bool endsSong(const std::string& text) {
     const auto lines = splitLines(text);
     const auto last = std::find_if(lines.rbegin(), lines.rend(), [](const std::string& l) { return !blank(l); });
@@ -179,12 +235,18 @@ Join joinContinued(const std::vector<StreamReply>& replies) {
         if (blank(r.text)) continue;  // only thinking
         if (out.empty()) { out = r.text; continue; }
         const Join two = joinTurns({out, r.text});
-        const std::string next = trimStartNewlines(r.text);
         const bool repeat = two.resolved && two.seams.size() == 1 && two.seams[0].kind == "repeat";
-        const bool lineEnd = two.resolved && out.back() == '\n' && (startsStatement(next) || startsBars(next));
-        if (!repeat && !lineEnd) return hold("the replies meet inside a line or at a place that cannot be read");
-        out = two.text;
-        j.seams.push_back(two.seams[0]);
+        const int line = lineAtEnd(out);
+        if (repeat) {
+            out = two.text;
+            j.seams.push_back(two.seams[0]);
+        } else if (out.back() == '\n' && startsChartLine(trimStartNewlines(r.text))) {
+            out += r.text;  // exactly as they came
+            j.seams.push_back({"line_end", "joined at a line end"});
+        } else {
+            return hold("the replies meet inside line " + std::to_string(line) + ": " + seamShown(out, r.text));
+        }
+        j.seams.back().line = line;
         j.joined = true;
     }
     if (j.joined) {  // the song may not start again or go on after its end
@@ -196,9 +258,25 @@ Join joinContinued(const std::vector<StreamReply>& replies) {
             ended = ended || line.rfind("END OF SONG", 0) == 0;
         }
         if (songs > 1) return hold("a reply starts the song again");
+        std::set<int> seamLines;
+        for (const auto& s : j.seams) seamLines.insert(s.line);
+        if (const std::string problem = barProblem(out, seamLines); !problem.empty()) return hold(problem);
     }
     j.rule = j.joined ? "joined" : "one_text";
     j.text = out;
+    return j;
+}
+
+Join joinExactly(const std::vector<StreamReply>& replies) {
+    Join j;
+    for (const auto& r : replies) {
+        if (r.text.empty()) continue;
+        if (!j.text.empty()) {
+            j.joined = true;
+            j.seams.push_back({"accepted", seamShown(j.text, r.text), lineAtEnd(j.text)});
+        }
+        j.text += r.text;
+    }
     return j;
 }
 

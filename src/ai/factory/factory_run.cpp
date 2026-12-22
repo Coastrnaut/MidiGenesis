@@ -173,8 +173,10 @@ static Json continuationJson(const StreamFacts& f, const std::vector<std::string
     JsonArray why, replies;
     for (const auto& s : signs) why.push_back(Json(s));
     Json kept;
+    std::int64_t pieces = 0;
     for (std::size_t i = 0; i < f.replies.size(); ++i) {
         const StreamReply& x = f.replies[i];
+        pieces += !x.text.empty();
         if (!x.text.empty()) kept = Json(static_cast<std::int64_t>(i + 1));
         replies.push_back(Json(JsonObject{{"stop_reason", x.stopReason.empty() ? Json() : Json(x.stopReason)},
                                           {"output_tokens", x.outputTokens ? Json(*x.outputTokens) : Json()},
@@ -185,7 +187,7 @@ static Json continuationJson(const StreamFacts& f, const std::vector<std::string
                            {"ended_by_factory", Json(r.failure.code == "cli.continued")},
                            {"num_turns", f.numTurns ? Json(*f.numTurns) : Json()},
                            {"output_tokens", f.outputTokens ? Json(*f.outputTokens) : Json()},
-                           {"max_tokens", Json(arm.maxTokens)}, {"replies", Json(std::move(replies))}, {"kept", kept}});
+                           {"max_tokens", Json(arm.maxTokens)}, {"pieces", Json(pieces)}, {"replies", Json(std::move(replies))}, {"kept", kept}});
 }
 
 Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation) {
@@ -779,6 +781,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             }
             const std::vector<std::string> signs = continuationSigns(facts, resp, arm.maxTokens);
             if (!signs.empty()) {
+                rec["continued"] = Json(true);  // a plain mark for every report
                 rec["continuation"] = continuationJson(facts, signs, resp, arm);
                 for (std::size_t i = 0; i < facts.replies.size(); ++i)
                     if (!facts.replies[i].text.empty())
@@ -846,7 +849,11 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     } else {
                         textSaved = saveText(dir / "joined.txt", j.text).ok() && textSaved;
                         JsonArray seams;
-                        for (const auto& s : j.seams) seams.push_back(Json(JsonObject{{"kind", Json(s.kind)}, {"note", Json(s.note)}}));
+                        for (const auto& s : j.seams) {
+                            Json seam(JsonObject{{"kind", Json(s.kind)}, {"note", Json(s.note)}});
+                            if (s.line > 0) seam["line"] = Json(s.line);
+                            seams.push_back(std::move(seam));
+                        }
                         rec["joined"] = Json(JsonObject{{"resolved", Json(true)}, {"sha256", Json(sha256Hex(j.text))},
                                                         {"parent_sha256", Json(replySha)}, {"seams", Json(seams)},
                                                         {"actor", Json(actor)}});
@@ -864,7 +871,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             rec["class"] = Json(oc.cls);
             rec["next_action"] = Json(!textSaved ? "make room on the disk; look for the text in stream.jsonl, or factory rerun --cell " + std::to_string(cell->number)
                                       : state == "held" && oc.cls == "ok"
-                                          ? "read joined turns by hand or factory rerun --cell " + std::to_string(cell->number)
+                                          ? (signs.empty() ? "read joined turns by hand or factory rerun --cell " : "read the seam, then factory accept-join --cell " + std::to_string(cell->number) + " or factory rerun --cell ") + std::to_string(cell->number)
                                           : oc.nextAction);
             const std::int64_t ended = now();
             rec["state"] = Json(state);
@@ -905,6 +912,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             rec["bench"] = benchPart(arm, rt.name(), routeIdentity["cli_version"].asString(arm.cliVersion), opt.programSha256, textSaved ? state : "failed",
                                      oc.cls, out.identity,
                                      out.reachedModel.value_or(!resp.model.empty() || resp.usage.reported));  // MG-3526, MG-3719
+            if (!signs.empty()) rec["bench"]["continued"] = Json(true);  // MG-3912
             const Status saved = writeRecord(dir / "record.json", rec);  // before display (FR-005)
             std::lock_guard<std::mutex> lock(m);
             if (!saved.ok()) { halt = "stopped"; haltCode = saved.error().code; haltMessage = "the record could not be rewritten"; }
@@ -1018,10 +1026,12 @@ Status writeRunEnvelope(const Arm& arm, const RunOptions& opt, const Json& route
         cells.push_back(Json(JsonObject{{"cell", Json(std::to_string(row["number"].asInt()))}, {"title", row["title"]}, {"parent_sha256", Json("")}}));
     for (const auto& s : states.value()) {
         std::string state = "pending", code = s.code;
+        bool continued = false;  // MG-3912: the outcome's reason says so
         JsonArray out;
         if (s.state == "replied") {
             state = "delivered";
             if (auto r = loadJson(attemptDir(run, s.number, s.attempt) / "record.json")) {
+                continued = (*r)["continued"].asBool(false);
                 const std::string joined = (*r)["joined"]["sha256"].asString();
                 out.push_back(Json(joined.empty() ? (*r)["reply_sha256"].asString() : joined));
             }
@@ -1034,7 +1044,7 @@ Status writeRunEnvelope(const Arm& arm, const RunOptions& opt, const Json& route
         }
         if (state == "pending") code.clear();
         outcomes.push_back(Json(JsonObject{{"cell", Json(std::to_string(s.number))}, {"state", Json(state)}, {"code", Json(code)},
-                                           {"reason", Json(s.state == "held" || s.state == "uncertain" ? s.state : std::string())},
+                                           {"reason", Json(s.state == "held" || s.state == "uncertain" ? s.state : continued ? std::string("continued") : std::string())},
                                            {"attempt", Json(s.attempt)}, {"output_sha256", Json(out)}, {"alias_of", Json("")}}));
     }
     bool anyOpen = false;

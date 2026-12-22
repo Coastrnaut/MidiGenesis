@@ -396,7 +396,7 @@ int cmdRecord(const std::vector<std::string>& args) {
             if (!readSmall(o.values.at("attempt"), bytes, rc)) return rc;
             auto parsed = Json::parse(bytes);
             if (!parsed) return factoryFail(4, "cli.parse", o.values.at("attempt") + ": " + parsed.error().message);
-            attempt = parsed.value();
+            attempt = ai::factory::withAcceptedJoin(pathFromUtf8(o.values.at("attempt")).parent_path(), parsed.value());  // MG-3912
             std::vector<std::pair<std::string, std::string>> named;
             for (const auto& f : files) {
                 std::ifstream fin(std::filesystem::path(dir) / std::filesystem::path(f), std::ios::binary);

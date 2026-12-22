@@ -112,6 +112,16 @@ struct SongText {
     std::vector<std::string> warnings;  // one per seam inside a line or at a line end: its line in joined.txt; no person has accepted it yet
 };
 bool severalReplies(const Json& attemptRecord);
+// MG-3912: a person's acceptance of a join that the runner may not make by itself. `acceptance.json` beside the attempt names the
+// person and the sha256 of joined.txt; the attempt's record.json never changes. withAcceptedJoin gives the record as later steps
+// read it: `joined` resolved, with `accepted_by`. Errors of acceptJoin: factory.accept_join.
+struct JoinOffer {
+    std::string text, sha256;
+    std::vector<Seam> seams;  // each note shows its line with the seam marked
+};
+Result<JoinOffer> offerJoin(const std::filesystem::path& runDir, int cell);
+Status acceptJoin(const std::filesystem::path& runDir, int cell, const std::string& joinedSha256, const std::string& author, std::int64_t now);
+Json withAcceptedJoin(const std::filesystem::path& attemptDir, Json attemptRecord);
 Result<SongText> songText(const std::filesystem::path& attemptDir, const Json& attemptRecord);
 
 // The exact outbound user text of a cell (MG-3589 Create request for its brief: one user turn, no system prompt).
@@ -121,6 +131,7 @@ Result<std::string> cellRequestText(const Cell& c);
 struct Seam {
     std::string kind;  // repeat | line_end | cut_line
     std::string note;  // what happened, e.g. "3 repeated lines taken out"
+    int line = 0;      // joinContinued: the seam's line in the joined text, from 1
 };
 struct Join {
     bool resolved = true;     // false: a seam the rule cannot decide (the cell is held, factory.seam_unresolved)
@@ -159,8 +170,11 @@ StreamFacts streamFacts(std::string_view streamJson);
 std::vector<std::string> continuationSigns(const StreamFacts& f, const StructuredResponse& r, int maxTokens);
 // The song in the replies of a continued answer, without a guess: the one text there is; or the last text alone when it
 // starts the song again and is whole; or a join where the next text repeats the end of the one before, or the one before
-// ends with a line end and the next begins with a chart statement. Anything else is not resolved.
+// ends with a line end and the next begins with a chart line. After a join the BAR numbers of each PAT must go up, and no bar may
+// be missing at a seam (but a copied PAT may start later). Anything else is not resolved; the note shows the seam.
 Join joinContinued(const std::vector<StreamReply>& replies);
+// All texts put together exactly as they came, for a person to judge; each seam's note shows its line.
+Join joinExactly(const std::vector<StreamReply>& replies);
 
 // ---- routes -------------------------------------------------------------------------------------------------------
 struct SendOutcome {

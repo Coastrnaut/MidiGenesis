@@ -49,6 +49,7 @@ const char* kUsage =
     "            [--quiet-dir DIR (default MG_BUILD_TOKEN_DIR)] [--consent-max-age-hours 1..168 (default 24)] [--auto-usage]\n"
     "       factory rerun --arm ARM.json --pool POOL.json --run DIR --cell N [--claude PATH] [--quiet-dir DIR] [--auto-usage]\n"
     "       factory release --run DIR --author NAME\n"
+    "       factory accept-join --run DIR --cell N [--author NAME --joined-sha256 SHA]   (MG-3912: read the seams, then accept)\n"
     "       factory usage --run DIR --five-hour P --weekly P\n"
     "       factory consent --run DIR --plan-sha256 SHA\n"
     "       factory status --run DIR [--attention [--stall-minutes 1..240]] [--json]\n"
@@ -214,7 +215,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     }
     const std::string sub = args[0];
     static const std::set<std::string> valued = {"--arm", "--pool", "--run", "--jobs", "--cap-cells", "--cell", "--five-hour",
-                                                 "--weekly", "--plan-sha256", "--claude", "--cap-usd-eq", "--cell-worst-usd-eq", "--fake-claude", "--fake-wall-limit-ms", "--pilot", "--purpose", "--author",
+                                                 "--weekly", "--plan-sha256", "--joined-sha256", "--claude", "--cap-usd-eq", "--cell-worst-usd-eq", "--fake-claude", "--fake-wall-limit-ms", "--pilot", "--purpose", "--author",
                                                  "--stall-minutes", "--stall-seconds", "--sentence", "--seed", "--protocol-sha256", "--pin-lock-sha256", "--dialect",
                                                  "--plan", "--out", "--order", "--quiet-dir", "--consent-max-age-hours", "--quiet-poll-ms", "--check", "--gate-ref"};
     static const std::set<std::string> flags = {"--dry-run", "--json", "--detach", "--once", "--attention", "--unattended",
@@ -273,6 +274,23 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         auto s = fac::releaseRun(run, opt["--author"], now);
         if (!s.ok()) return refuse(err, s.error().code, s.error().message);
         out << "pilot released by " << opt["--author"] << "; the next run sends the rest\n";
+        return 0;
+    }
+    if (sub == "accept-join") {  // MG-3912: a join that the runner may not make by itself
+        auto cell = number(opt["--cell"]);
+        if (!cell || *cell < 1 || *cell > 9999) return refuse(err, "cli.usage", "accept-join needs --cell N");
+        if (has("--author") != has("--joined-sha256")) return refuse(err, "cli.usage", "--author NAME and --joined-sha256 SHA go together");
+        auto offer = fac::offerJoin(run, static_cast<int>(*cell));
+        if (!offer.ok()) return refuse(err, offer.error().code, offer.error().message);
+        if (!has("--author")) {
+            for (const auto& s : offer.value().seams) out << "seam in line " << s.line << ": " << s.note << "\n";
+            out << "Is each line right? Then accept the joined song: factory accept-join --run <this folder> --cell " << *cell
+                << " --author NAME --joined-sha256 " << offer.value().sha256 << "\n";
+            return 0;
+        }
+        auto s = fac::acceptJoin(run, static_cast<int>(*cell), opt["--joined-sha256"], opt["--author"], now);
+        if (!s.ok()) return refuse(err, s.error().code, s.error().message);
+        out << "the join of cell " << *cell << " is accepted by " << opt["--author"] << "; joined.txt holds the song\n";
         return 0;
     }
     if (sub == "pause" || sub == "resume" || sub == "stop") {
@@ -463,7 +481,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
 void setFactoryProgram(const fs::path& program) { factoryProgram() = program; }
 
 bool isFactoryBatchCommand(const std::string& sub) {
-    static const std::set<std::string> kBatch = {"ask", "plan",   "run",   "rerun", "usage", "consent", "release",
+    static const std::set<std::string> kBatch = {"ask", "plan",   "run",   "rerun", "usage", "consent", "release", "accept-join",
                                                  "status", "watch", "pause", "resume", "stop", "interleave", "cells"};
     return kBatch.count(sub) > 0;
 }

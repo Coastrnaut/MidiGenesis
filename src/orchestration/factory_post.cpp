@@ -1119,6 +1119,7 @@ Result<DeliverResult> deliverSong(const DeliverOptions& o) {
             for (const auto& e : recordEvents(o.songDir))
                 if (e["kind"].asString() == "override" && e["data"]["attempt"].asInt(-1) == attempt && e["data"]["rule"].asString().rfind("factory.likeness.", 0) == 0)
                     note += "; likeness exemption: " + e["reason"].asString();
+            if (rec["joined_reply"].asBool(false)) note += "; from several replies";  // MG-3912
             const Json& facts = rec["judge"]["facts"];
             std::map<std::string, std::string> cells = {
                 {"path", indexPath}, {"idea_in_words", (o.idea.empty() ? rec["dialect"].asString() : o.idea) + " - " + rec["title"].asString()},

@@ -101,11 +101,11 @@ Result<FromCellResult> recordFromCell(const FromCellInput& in) {
     if (!attBytes.ok()) return R(attBytes.error());
     auto attParsed = Json::parse(attBytes.value());
     if (!attParsed) return R::fail("cli.parse", pathToUtf8(attDir / "record.json") + ": " + attParsed.error().message);
-    const Json& a = attParsed.value();
+    const Json a = ai::factory::withAcceptedJoin(attDir, attParsed.value());  // MG-3912: a join that a person accepted
     const Json& sid = a["send_identity"]["cell"];
     const Json& stream = sid["stream"];
     if (a["joined"].isObject() && !a["joined"]["resolved"].asBool(false))  // MG-3912: with its own code, before the state rule
-        return R::fail("factory.joined_unresolved", "the replies of cell " + std::to_string(in.cell) + " could not be joined; nothing was written");
+        return R::fail("factory.joined_unresolved", "the replies of cell " + std::to_string(in.cell) + " could not be joined; read the seam with factory accept-join; nothing was written");
     std::vector<std::string> why;
     if (a["state"].asString() != "replied") why.push_back("state " + a["state"].asString());
     if (a["class"].asString() != "ok") why.push_back("class " + a["class"].asString());
@@ -290,6 +290,9 @@ Result<FromCellResult> recordFromCell(const FromCellInput& in) {
         t["sha256"] = chosen.sha256;
         t["last_reply_sha256"] = chosen.lastReplySha256;
         t["rule"] = chosen.rule.empty() ? Json() : Json(chosen.rule);
+        t["pieces"] = a["continuation"]["pieces"].isInt() ? a["continuation"]["pieces"] : a["turns"];
+        t["num_turns"] = a["continuation"]["num_turns"];
+        if (a["joined"]["accepted_by"].isString()) t["accepted_by"] = a["joined"]["accepted_by"];
         if (!chosen.warnings.empty()) {
             Json w = Json::array();
             for (const auto& x : chosen.warnings) w.push(x);

@@ -499,11 +499,20 @@ void TestFactoryPanel::runRouteUnavailableAndFlags() {
     QCOMPARE(page->lastCode(), QStringLiteral("factory.route_unavailable"));
     QVERIFY(!fs::exists(fac::attemptFolder(run, 1, 1)));
 
+    // MG-3912: the plan shows the warning of `factory plan` for effort max without allow_continuation, in the same words.
+    put(root / "max-arm.json", R"({"schema":"mg.factory.arm/1","route":"cli","model":"m","effort":"max","cli_version":"9.9.9"})");
+    child<QLineEdit>(page, "factoryArmFile")->setText(QString::fromStdString((root / "max-arm.json").string()));
+    panel.setRunDir(QString::fromStdString((root / "run-max").string()));
+    QVERIFY(page->plan());
+    const std::string words = fac::continuationWarning(fac::readArm(root / "max-arm.json").value());
+    QVERIFY(!words.empty() && child<QLabel>(page, "factoryPlanSha")->text().contains(QString::fromStdString(words)));
+
     // The flags are the CLI's files.
     child<QLineEdit>(page, "factoryArmFile")->setText(QString::fromStdString((root / "arm.json").string()));
     const fs::path run2 = root / "run2";
     panel.setRunDir(QString::fromStdString(run2.string()));
     QVERIFY(page->plan());
+    QVERIFY(!child<QLabel>(page, "factoryPlanSha")->text().contains(QStringLiteral("allow_continuation")));
     QVERIFY(page->pause());
     QVERIFY(fs::exists(run2 / "PAUSE"));
     QVERIFY(page->stop());

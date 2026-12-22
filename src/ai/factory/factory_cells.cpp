@@ -80,8 +80,80 @@ bool severalReplies(const Json& r) {
     return r["joined"].isObject() || r["continuation"].isObject() || r["turns"].asInt() > 1;
 }
 
-Result<SongText> songText(const fs::path& dir, const Json& r) {
+namespace {
+constexpr const char* kAcceptanceSchema = "mg.factory.join_acceptance/1";
+
+struct Offered {
+    fs::path dir;
+    JoinOffer offer;
+};
+Result<Offered> offered(const fs::path& run, int cell) {
+    using R = Result<Offered>;
+    const auto no = [&](const std::string& why) { return R::fail("factory.accept_join", "cell " + std::to_string(cell) + ": " + why); };
+    const int k = lastAttempt(run, cell);
+    if (k == 0) return no("it has no attempt");
+    Offered o;
+    o.dir = attemptDir(run, cell, k);
+    auto rec = loadJsonFile(o.dir / "record.json");
+    if (!rec.ok()) return R(rec.error());
+    const Json& r = rec.value();
+    bool inLine = false;  // an older record that the runner joined inside a line
+    for (const auto& s : r["joined"]["seams"].isArray() ? r["joined"]["seams"].asArray() : JsonArray{}) inLine = inLine || s["kind"].asString() == "cut_line";
+    if (r["class"].asString() != "ok" || !r["joined"].isObject() || (r["joined"]["resolved"].asBool(false) && !inLine))
+        return no("its last attempt has no join that waits for a person");
+    auto stream = platform::readLimited(o.dir / "stream.jsonl", std::size_t{64} << 20);
+    if (!stream.ok()) return no("stream.jsonl cannot be read: " + stream.error().message);
+    const StreamFacts facts = streamFacts(stream.value());
+    const Json& known = r["continuation"]["replies"];
+    if (known.isArray())  // the stream must still hold the replies that the record names
+        for (std::size_t i = 0; i < known.asArray().size(); ++i) {
+            const std::string want = known.asArray()[i]["text_sha256"].asString();
+            if (!want.empty() && (i >= facts.replies.size() || sha256Hex(facts.replies[i].text) != want))
+                return no("stream.jsonl does not hold reply " + std::to_string(i + 1) + " of the record");
+        }
+    const Join j = joinExactly(facts.replies);
+    if (!j.joined) return no("stream.jsonl holds fewer than two texts");
+    if (r["joined"]["resolved"].asBool(false) && sha256Hex(j.text) != r["joined"]["sha256"].asString())
+        return no("the replies put together exactly are not the text that the runner joined");
+    o.offer = JoinOffer{j.text, sha256Hex(j.text), j.seams};
+    return o;
+}
+}  // namespace
+
+Result<JoinOffer> offerJoin(const fs::path& run, int cell) {
+    auto o = offered(run, cell);
+    if (!o.ok()) return Result<JoinOffer>(o.error());
+    return o.value().offer;
+}
+
+Status acceptJoin(const fs::path& run, int cell, const std::string& joinedSha256, const std::string& author, std::int64_t now) {
+    if (author.empty() || author.size() > 120) return Status::fail("factory.accept_join", "--author NAME (1..120 characters) is required");
+    auto o = offered(run, cell);
+    if (!o.ok()) return Status(o.error());
+    const JoinOffer& offer = o.value().offer;
+    const fs::path& dir = o.value().dir;
+    if (offer.sha256 != joinedSha256) return Status::fail("factory.accept_join", "--joined-sha256 is not the sha256 of the text that was shown; nothing was written");
+    if (fs::exists(dir / "acceptance.json")) return Status::fail("factory.accept_join", "the join is already accepted");
+    if (auto s = platform::saveAtomic(dir / "joined.txt", offer.text); !s.ok()) return s;
+    JsonArray seams;
+    for (const auto& s : offer.seams) seams.push_back(Json(JsonObject{{"kind", Json(s.kind)}, {"note", Json(s.note)}, {"line", Json(s.line)}}));
+    return platform::saveAtomic(dir / "acceptance.json", Json(JsonObject{{"schema", Json(kAcceptanceSchema)}, {"cell", Json(cell)}, {"author", Json(author)},
+                                                                    {"accepted_at", Json(now)}, {"joined_sha256", Json(offer.sha256)},
+                                                                    {"seams", Json(seams)}}).dump() + "\n");
+}
+
+Json withAcceptedJoin(const fs::path& dir, Json r) {
+    auto a = loadJsonFile(dir / "acceptance.json");
+    if (!a.ok() || a.value()["schema"].asString() != kAcceptanceSchema || !r["joined"].isObject() || r["class"].asString() != "ok") return r;
+    r["joined"] = Json(JsonObject{{"resolved", Json(true)}, {"sha256", a.value()["joined_sha256"]}, {"parent_sha256", r["reply_sha256"]},
+                                  {"seams", a.value()["seams"]}, {"accepted_by", a.value()["author"]}});
+    if (r["state"].asString() == "held") r["state"] = Json("replied");
+    return r;
+}
+
+Result<SongText> songText(const fs::path& dir, const Json& record) {
     using R = Result<SongText>;
+    const Json r = withAcceptedJoin(dir, record);
     SongText s;
     s.lastReplySha256 = r["reply_sha256"].asString();
     s.rule = r["continuation"]["rule"].asString();

@@ -845,6 +845,24 @@ MG_TEST_MAIN(factory_run_check) {
               "a repeated end is joined once");
         check(!joined("SONG \"a\"\nG A1 B1 C", "#4 D2\nEND OF SONG").resolved, "a split inside a line is a guess");
         check(!joined("SONG \"a\"\nTEMPO 100\n", "Here is the rest of it.\nSECTION A").resolved, "words outside the chart are not joined");
+        // The BAR lines of a joined song (synthetic charts).
+        const std::string head = "SONG \"a\"\nPAT p KIT\nBARS 4\nBAR 1\nkick X...\nBAR 2\nkick X...\n";
+        const std::string end = "SECTION A\nEND OF SONG\n";
+        const Join bars = joined(head, "BAR 3\nkick X...\nBAR 4\nkick X...\n" + end);
+        check(bars.resolved && bars.joined && bars.text == head + "BAR 3\nkick X...\nBAR 4\nkick X...\n" + end && bars.seams.size() == 1 && bars.seams[0].line == 8,
+              "a clean split between bars is joined exactly, with the seam's line");
+        check(joined(head, "snare X...\nBAR 3\nkick X...\nBAR 4\n" + end).resolved, "a split inside a bar, at a line end, is joined");
+        check(!joined(head, "BAR 2\nkick X...\nBAR 3\nBAR 4\n" + end).resolved, "a bar repeated at the seam is held");
+        check(!joined(head, "BAR 1\nkick X...\nBAR 3\nBAR 4\n" + end).resolved, "a bar that goes back is held");
+        const Join lost = joined(head, "kick X...\nBAR 4\nkick X...\n" + end);
+        check(!lost.resolved && lost.unresolvedNote.find("BAR 4 of PAT p") != std::string::npos, "a lost BAR line at the seam is held and named");
+        check(!joined(head, end).resolved, "lost last bars at the seam are held");
+        const std::string full = head + "BAR 3\nBAR 4\n";
+        check(joined(full, "PAT q = p\nBAR 3\nkick X.X.\n" + end).resolved, "a copied pattern may start at bar 3");
+        check(joined(full + "PAT q = p\n", "BAR 3\nkick X.X.\n" + end).resolved, "also when the seam is before that bar");
+        check(joined(full, "PAT q KIT\nBAR 3\nkick X.X.\n" + end).resolved, "a new pattern after the seam need not start at bar 1");
+        const Join inLine = joined("SONG \"a\"\nG A1 B1 C", "#4 D2\nEND OF SONG");
+        check(inLine.unresolvedNote.find("line 2: G A1 B1 C <<SEAM>> #4 D2") != std::string::npos, "the hold message shows the line with its seam");
         const std::string again = "# notes\nSONG \"a\"\nTEMPO 90\nEND OF SONG\n";
         const Join alone = joined("SONG \"a\"\nTEMPO 100\n", again);
         check(alone.resolved && !alone.joined && alone.rule == "last_alone" && alone.text == again && alone.setAside == std::vector<int>{1},
