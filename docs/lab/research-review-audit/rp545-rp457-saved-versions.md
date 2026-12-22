@@ -101,3 +101,8 @@ through all scripts. The refusal of `backup` gives the hash of the object but no
 `summary.py` `e079b86e757e63baa2125aa67ccaa0d996fd4f474c98ba6a375cf248882adba4`
 
 A made-up difference between two runs (one score size changed by 1) was reported by `summary.py`.
+
+## Results
+
+**State on 2026-12-22, 14:50 EST.** Part A, first run: 25 song folders, 377 versions, 377 passed; all 25 planted faults refused by
+`backup`. The second run and part B are still to come.
