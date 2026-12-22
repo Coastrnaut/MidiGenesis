@@ -8,25 +8,25 @@ Ownership: `[x]` means the reviewer judged the requirement quality criterion met
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Is the compatibility rule for views saved before this feature stated (missing field, byte-identical empty selection)? [Completeness, Spec §FR-002]
-- [ ] CHK002 - Are the limits on the stored selection (count, bytes) and their errors stated? [Completeness, Spec §Clarifications]
-- [ ] CHK003 - Is the state that restoring must leave unchanged listed item by item? [Completeness, Spec §FR-004]
+- [x] CHK001 - Is the compatibility rule for views saved before this feature stated (missing field, byte-identical empty selection)? [Completeness, Spec §FR-002]
+- [x] CHK002 - Are the limits on the stored selection (count, bytes) and their errors stated? [Completeness, Spec §Clarifications]
+- [x] CHK003 - Is the state that restoring must leave unchanged listed item by item? [Completeness, Spec §FR-004]
 
 ## Requirement Clarity
 
-- [ ] CHK004 - Is "readable saved view" defined (which failures make it unreadable)? [Clarity, Spec §FR-003]
-- [ ] CHK005 - Are the clamp bounds given as formulas with their inputs? [Clarity, Spec §FR-005]
+- [x] CHK004 - Is "readable saved view" defined (which failures make it unreadable)? [Clarity, Spec §FR-003]
+- [x] CHK005 - Are the clamp bounds given as formulas with their inputs? [Clarity, Spec §FR-005]
 
 ## Requirement Consistency
 
-- [ ] CHK006 - Does AC-2's "while the loaded revision is unchanged" agree with the edge case that a changed version still uses the saved viewport? [Consistency, Spec §Edge Cases]
-- [ ] CHK007 - Are the SC test names one per AC and matching the ledger's backlog.r8_218 prefix? [Consistency, Spec §SC]
+- [x] CHK006 - Does AC-2's "while the loaded revision is unchanged" agree with the edge case that a changed version still uses the saved viewport? [Consistency, Spec §Edge Cases]
+- [x] CHK007 - Are the SC test names one per AC and matching the ledger's backlog.r8_218 prefix? [Consistency, Spec §SC]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK008 - Does each planted copy in FR-007 map to one SC and one oracle? [Measurability, Spec §FR-007]
+- [x] CHK008 - Does each planted copy in FR-007 map to one SC and one oracle? [Measurability, Spec §FR-007]
 
 ## Edge Cases & Dependencies
 
-- [ ] CHK009 - Is the songs-without-tracks case for the hide guard stated? [Edge Case, Spec §Edge Cases]
-- [ ] CHK010 - Is the split boundary (core versus studio window) and the owner-start label recorded? [Spec §FR-008, Assumption]
+- [x] CHK009 - Is the songs-without-tracks case for the hide guard stated? [Edge Case, Spec §Edge Cases]
+- [x] CHK010 - Is the split boundary (core versus studio window) and the owner-start label recorded? [Spec §FR-008, Assumption]

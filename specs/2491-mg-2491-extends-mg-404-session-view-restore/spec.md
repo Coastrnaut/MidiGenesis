@@ -89,11 +89,11 @@ hiding all 4 of 4 tracks restores with none hidden and reports 4 dropped referen
 
 - **FR-001** (AC-1): A view MUST be able to carry the selected notes; restoring it MUST select exactly the stored notes that still exist and report how many were dropped.
 - **FR-002** (AC-1): A view without a stored selection MUST restore exactly as MG-404 does, and a view with an empty selection MUST encode byte-identically to MG-404's encoding.
-- **FR-003** (AC-2): When a readable saved view exists for the branch, the opening viewport MUST be the saved one; the fit-song layout MUST be used only when no readable saved view exists.
+- **FR-003** (AC-2): When a readable saved view exists for the branch, the opening viewport MUST be the saved one; the fit-song layout MUST be used only when no readable saved view exists. Readable means the stored text decodes without error (not shell.view.malformed, shell.view.version, shell.view.out_of_range or shell.view.too_large). This covers AC-2's unchanged-revision case and, as a stricter rule, a changed revision too (Edge Cases).
 - **FR-004** (AC-3): Restoring a view (restored, missing or unreadable) MUST NOT change any version, the branch head, the selected version or the decisions; it reads only the view preference.
 - **FR-005** (AC-4): A restored scroll position outside the current content MUST be clamped into it without changing zoom or row height.
 - **FR-006** (AC-4): A restored view MUST never hide every track of a song that has tracks.
-- **FR-007**: Each AC has a planted copy the test rejects (selection ignored, fit-song over a saved view, a restore that writes a version, the guard removed).
+- **FR-007**: Each AC has a planted copy its test rejects: AC-1 a reconcile that ignores the stored selection (SC-001), AC-2 a decision that returns fit-song for a readable view (SC-002), AC-3 a restore that commits a version (SC-003, caught by the before/after head and count), AC-4 a reconcile without the hide guard (SC-004).
 - **FR-008**: Capturing the selection in the studio window and applying it on a switch is delivered by the split MG-2491-gui.
 
 ### Key Entities
@@ -114,3 +114,4 @@ hiding all 4 of 4 tracks restores with none hidden and reports 4 dropped referen
 
 - The selection is stored by note id; notes keep their ids across versions (MG-325 stable ids).
 - The core part is Qt-free; the studio window parts are the split MG-2491-gui.
+- The ledger marks MG-2491 "Start: owner-start": the spec is written ahead; implementation waits for the owner's start.
