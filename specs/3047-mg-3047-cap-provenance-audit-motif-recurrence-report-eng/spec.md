@@ -43,9 +43,10 @@ matching tolerance) or durations changed. Each theme, the hook and each figure a
 
 **Why this priority**: the whole of AC-1 (CX012-0079).
 
-**Independent Test**: a song whose theme is played as written in bar 1, again unchanged in bar 9, a fifth higher in bar
-17 and at half speed in bar 25 gives labels exact, exact, transformed (transposed +7), transformed (half speed) and counts
-exact 2, transformed 2.
+**Independent Test**: a song whose theme is played as written in bar 1, unchanged in bar 9, a fifth higher in bar 17,
+at half speed in bar 25, a fifth higher at double speed in bar 33, and as written with one onset 20 ticks late in bar 41
+gives labels exact (reference), exact, transformed (transposed +7), transformed (half speed), transformed (transposed +7,
+double speed), transformed (timing shifted), and counts exact 2, transformed 4.
 
 **Acceptance Scenarios**:
 
@@ -81,7 +82,7 @@ exact 2, transformed 2.
 
 ### Measurable Outcomes
 
-- **SC-001**: On the fixture the five places get exactly the labels and changes of User Story 1, and counts 2 and 2 (backlog.mg_3047.ac01_exact_and_transformed_apart).
+- **SC-001**: On the fixture the six places get exactly the labels and changes of User Story 1, and counts exact 2 and transformed 4 (backlog.mg_3047.ac01_exact_and_transformed_apart).
 - **SC-002**: Four planted faults are each rejected (backlog.mg_3047.ac01_planted).
 - **SC-003**: The report without the request is byte-identical to the branch-base report on the existing recurrence fixtures.
 
