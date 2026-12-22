@@ -20,3 +20,7 @@
 ## Dependencies
 
 MG-4105 (retire) first; T001-T003 done by reading only; T004 when builds are allowed; T005 last.
+
+## Phase 4: Convergence
+
+- [ ] T006 Record a wording note that FR-005's "no key" means no real key: the window test plants an invented key built at run time in a memory store (allowed by the brief) per FR-005 (partial)
