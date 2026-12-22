@@ -1543,8 +1543,8 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     // MG-2614: every written format read back and counted (full MIDI file, per-track files, score).
     dropReport.fidelity = fidelityJson(exportFidelity(heard, fullBytes, trackBytes, musicXml ? &musicXml->xml : nullptr, dropReport, &c));
     if (opt.lengthReport) {  // MG-2276: read back from the written file, so the report describes what was written
-        auto written = midi::readSmf(fullBytes);
-        dropReport.length = lengthReport(heard, written ? written.value() : full);
+        auto readBack = midi::readSmf(fullBytes);
+        dropReport.length = lengthReport(heard, readBack ? readBack.value() : full);
     }
     {
         Json rj = dropReport.toJson();
