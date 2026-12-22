@@ -44,12 +44,13 @@ Ownership: `[x]` means the reviewer judged the requirement-quality item met; it 
 
 ## Re-run 2026-12-21 (Skill): no-chord bars, refusal ids, determinism
 
-- [ ] CHK019 Does the spec state whether a bar with no heard chord lists non-chord tones, consistently in FR-003 and the edge cases? [Consistency, Spec §FR-003, §Edge Cases]
-- [ ] CHK020 Are both refusal ids for an over-long song (core and command) named in the spec, and do they match the contract? [Consistency, Spec §Edge Cases, contracts/harmony-notes.md]
-- [ ] CHK021 Is the bar limit (1024 bars) stated as one number in the spec and the contract? [Clarity, Spec §Edge Cases]
-- [ ] CHK022 Is "deterministic" made measurable (byte-identical output for the same song)? [Measurability, Spec §FR-005]
-- [ ] CHK023 Is independence from the declared chords stated for both heard chords and non-chord tones, with a measurable criterion? [Completeness, Spec §FR-004, §SC-002]
+- [x] CHK019 Does the spec state whether a bar with no heard chord lists non-chord tones, consistently in FR-003 and the edge cases? [Consistency, Spec §FR-003, §Edge Cases]
+- [x] CHK020 Are both refusal ids for an over-long song (core and command) named in the spec, and do they match the contract? [Consistency, Spec §Edge Cases, contracts/harmony-notes.md]
+- [x] CHK021 Is the bar limit (1024 bars) stated as one number in the spec and the contract? [Clarity, Spec §Edge Cases]
+- [x] CHK022 Is "deterministic" made measurable (byte-identical output for the same song)? [Measurability, Spec §FR-005]
+- [x] CHK023 Is independence from the declared chords stated for both heard chords and non-chord tones, with a measurable criterion? [Completeness, Spec §FR-004, §SC-002]
 
 ## Notes
 
 - Reviewed 2026-12-21 against spec.md, plan.md, research.md, data-model.md and contracts/: all items met after the clarify step.
+- Re-run review 2026-12-21: CHK019-023 met against the clarified spec and contract.
