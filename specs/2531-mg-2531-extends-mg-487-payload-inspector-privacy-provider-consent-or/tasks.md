@@ -27,7 +27,7 @@
 
 - [X] T008 Register `backlog.mg2531.ac01` (PASS_REGULAR_EXPRESSION `mg2531_excluded_bars_check: OK`, TIMEOUT 300) in tests/privacy_provider_r7.cmake
 - [X] T009 Add the sorted row for `backlog.mg2531.ac01` to tests/governance/gate_core_step/core-step-dropped-tests.tsv
-- [ ] T010 Configure, build mg_core_tests through the build token, run `^backlog\.mg2531\.ac01$` and the existing context-scope tests through the test token
+- [X] T010 Configure, build mg_core_tests through the build token, run `^backlog\.mg2531\.ac01$` and the existing context-scope tests through the test token
 
 ## Dependencies
 
