@@ -57,6 +57,58 @@ DiskFault classifyStoreFailure(const Error& e) {
 }
 
 namespace {
+bool isSpace(char ch) { return ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r'; }
+bool isLetter(char ch) { return (ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z'); }
+char lower(char ch) { return (ch >= 'A' && ch <= 'Z') ? static_cast<char>(ch - 'A' + 'a') : ch; }
+bool endsWithWord(std::string_view word, std::string_view suffix) {
+    if (word.size() <= suffix.size()) return false;
+    for (std::size_t i = 0; i < suffix.size(); ++i)
+        if (lower(word[word.size() - suffix.size() + i]) != suffix[i]) return false;
+    return true;
+}
+}  // namespace
+
+bool containsRawPath(std::string_view text) {
+    if (text.starts_with("~/")) return true;
+    for (std::size_t i = 0; i + 2 < text.size(); ++i)
+        if (isLetter(text[i]) && text[i + 1] == ':' && (text[i + 2] == '\\' || text[i + 2] == '/') &&
+            (i == 0 || !isLetter(text[i - 1])))
+            return true;  // a drive letter
+    // Word by word: a word with two or more separators ("/home/someone", "\\server\\share") or one separator with at
+    // least two characters on each side ("song/workspace") is a path; "I/O" is not. Words naming a storage or
+    // project file count too (trailing punctuation is ignored).
+    std::size_t start = 0;
+    while (start < text.size()) {
+        while (start < text.size() && isSpace(text[start])) ++start;
+        std::size_t end = start;
+        while (end < text.size() && !isSpace(text[end])) ++end;
+        std::string_view word = text.substr(start, end - start);
+        while (!word.empty() && (word.back() == '.' || word.back() == ',' || word.back() == ';' || word.back() == ':' ||
+                                 word.back() == ')' || word.back() == '"' || word.back() == '\''))
+            word.remove_suffix(1);
+        while (!word.empty() && (word.front() == '(' || word.front() == '"' || word.front() == '\''))
+            word.remove_prefix(1);
+        std::size_t separators = 0, first = 0;
+        for (std::size_t k = 0; k < word.size(); ++k)
+            if (word[k] == '/' || word[k] == '\\') {
+                if (separators++ == 0) first = k;
+            }
+        if (separators >= 2) return true;
+        if (separators == 1 && first >= 2 && word.size() - first - 1 >= 2) return true;
+        for (std::string_view suffix : {std::string_view(".sqlite"), std::string_view(".mgproj"), std::string_view(".db"),
+                                        std::string_view("-wal"), std::string_view("-shm")})
+            if (endsWithWord(word, suffix)) return true;
+        start = end;
+    }
+    return false;
+}
+
+std::string personFaultText(const Error& e) {
+    if (!e.message.empty() && !containsRawPath(e.message)) return e.message;
+    return classifyStoreFailure(e).message;
+}
+
+namespace {
 std::string safeTitle(const std::string& t) {
     std::string out;
     for (char ch : t) {

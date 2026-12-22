@@ -145,6 +145,83 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-338: atomic revision commit on files; the full statement fault matrix runs in governance.workspace_fault_oracle.
     mg_add_qtest(mg_qt_tests test_workspace_atomic workspace_qt/test_workspace_atomic.cpp)
     target_link_libraries(test_workspace_atomic PRIVATE mg_workspace_qt)
+    # MG-2447 (extends MG-338) backlog.r8_174.ac01..ac03: lost save acknowledgement resolved from the stored head;
+    # linked components on one head after a fault at every statement; component digests equal before or after.
+    mg_test_program(mg_qt_tests mg2447_atomic_components workspace_qt/mg2447_atomic_components.cpp)
+    target_link_libraries(mg2447_atomic_components PRIVATE mg_core mg_workspace_qt Qt6::Core)
+    mg_apply_flags(mg2447_atomic_components)
+    foreach(_mg_case IN ITEMS ac01 ac02 ac03)
+        add_test(NAME backlog.r8_174.${_mg_case} COMMAND mg_qt_tests mg2447_atomic_components ${_mg_case})
+        set_tests_properties(backlog.r8_174.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2447_atomic_components ${_mg_case}: OK"
+            TIMEOUT 300 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-2457 (extends MG-347): a restored backup is the same song (suggestion linkage, named snapshot, track digest),
+    # backups during an edit are refused or exact, damaged backups and existing targets are refused.
+    mg_test_program(mg_qt_tests mg2457_backup_restore workspace_qt/mg2457_backup_restore.cpp)
+    target_link_libraries(mg2457_backup_restore PRIVATE mg_core mg_workspace_qt Qt6::Core)
+    mg_apply_flags(mg2457_backup_restore)
+    foreach(_mg_case ac03 ac04 ac05)
+        add_test(NAME backlog.r8_184.${_mg_case} COMMAND mg_qt_tests mg2457_backup_restore ${_mg_case})
+        set_tests_properties(backlog.r8_184.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2457_backup_restore ${_mg_case}: OK"
+            TIMEOUT 300 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-2458 (extends MG-348): scheduled backups keep an unpromoted edit branch (rotation guard with a planted control),
+    # and restoring a snapshot keeps the live edit (restore as a new workspace, in-song restore, undo).
+    mg_test_program(mg_qt_tests mg2458_branch_backup workspace_qt/mg2458_branch_backup.cpp)
+    target_link_libraries(mg2458_branch_backup PRIVATE mg_core mg_workspace_qt Qt6::Core)
+    mg_apply_flags(mg2458_branch_backup)
+    foreach(_mg_case ac01 ac02)
+        add_test(NAME backlog.r8_185.${_mg_case} COMMAND mg_qt_tests mg2458_branch_backup ${_mg_case})
+        set_tests_properties(backlog.r8_185.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2458_branch_backup ${_mg_case}: OK"
+            TIMEOUT 300 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-2459 (extends MG-350): after a storage fault the safe version is named, saving resumes and export works, the
+    # project lock and writer queue hold; the recovery copy holds the unsaved notes and no fault text shows a path; a
+    # save cut off by process termination stays unresolved while the prior version is intact.
+    mg_test_program(mg_qt_tests mg2459_disk_failure workspace_qt/mg2459_disk_failure.cpp)
+    target_link_libraries(mg2459_disk_failure PRIVATE mg_core mg_workspace_qt Qt6::Core)
+    mg_apply_flags(mg2459_disk_failure)
+    foreach(_mg_case ac01 ac02 ac03)
+        add_test(NAME backlog.r8_186.${_mg_case} COMMAND mg_qt_tests mg2459_disk_failure ${_mg_case})
+        set_tests_properties(backlog.r8_186.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2459_disk_failure ${_mg_case}: OK"
+            TIMEOUT 300 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-2784 (extends MG-344): the explicit close compaction folds the journal and leaves write-ahead logging (deferred
+    # while another connection is open, no record changed); read-only opens work without the journal helper files.
+    mg_test_program(mg_qt_tests mg2784_close_compaction workspace_qt/mg2784_close_compaction.cpp)
+    target_link_libraries(mg2784_close_compaction PRIVATE mg_core mg_workspace_qt Qt6::Core)
+    mg_apply_flags(mg2784_close_compaction)
+    foreach(_mg_case ac01 ac02)
+        add_test(NAME backlog.r8_511.${_mg_case} COMMAND mg_qt_tests mg2784_close_compaction ${_mg_case})
+        set_tests_properties(backlog.r8_511.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2784_close_compaction ${_mg_case}: OK"
+            TIMEOUT 300 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-2482 (extends MG-391): a rejected alternate stays available through reopen, edits, export and import until a
+    # confirmed cleanup; the history shows the same after a refresh and a new change at once.
+    mg_test_program(mg_qt_tests mg2482_history_alternate workspace_qt/mg2482_history_alternate.cpp)
+    target_link_libraries(mg2482_history_alternate PRIVATE mg_core mg_workspace_qt Qt6::Core)
+    mg_apply_flags(mg2482_history_alternate)
+    foreach(_mg_case ac01 ac02)
+        add_test(NAME backlog.r8_209.${_mg_case} COMMAND mg_qt_tests mg2482_history_alternate ${_mg_case})
+        set_tests_properties(backlog.r8_209.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2482_history_alternate ${_mg_case}: OK"
+            TIMEOUT 300 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-2445 (extends MG-333): a very large project is refused cleanly by the import command (limit named, nothing
+    # created, no path); fitting and ordinary projects import unchanged.
+    mg_test_program(mg_qt_tests mg2445_large_import workspace_qt/mg2445_large_import.cpp)
+    target_link_libraries(mg2445_large_import PRIVATE mg_core mg_workspace_qt mg_ws_cli Qt6::Core)
+    mg_apply_flags(mg2445_large_import)
+    add_test(NAME backlog.r8_172.ac01 COMMAND mg_qt_tests mg2445_large_import ac01)
+    set_tests_properties(backlog.r8_172.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2445_large_import ac01: OK" RUN_SERIAL TRUE
+        TIMEOUT 600 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2968 (additions to MG-382): a view switch writes nothing across sessions; undo, merge staging, restore, history
+    # search, promotion and the cleanup preview land on the right branch around switches.
+    mg_test_program(mg_qt_tests mg2968_switch_journey workspace_qt/mg2968_switch_journey.cpp)
+    target_link_libraries(mg2968_switch_journey PRIVATE mg_core mg_workspace_qt Qt6::Core)
+    mg_apply_flags(mg2968_switch_journey)
+    add_test(NAME workspace.switch_journey COMMAND mg_qt_tests mg2968_switch_journey)
+    set_tests_properties(workspace.switch_journey PROPERTIES PASS_REGULAR_EXPRESSION "mg2968_switch_journey: OK" TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-339: crash tests - a child process is killed with TerminateProcess at exact points and the file is reopened.
     mg_test_program(mg_qt_tests workspace_crash_child tools/workspace_crash_child.cpp)
     target_link_libraries(workspace_crash_child PRIVATE mg_workspace_qt)
@@ -328,6 +405,10 @@ if(MIDIGENESIS_BUILD_QT)
     target_compile_definitions(test_real_validation_cli PRIVATE MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_FAKE_CLAUDE_PROGRAM="fake_claude_cli"
         MG_QT_TESTS_EXE="$<TARGET_FILE:mg_qt_tests>" MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
     set_tests_properties(test_real_validation_cli PROPERTIES TIMEOUT 900)
+    # MG-2775: the wire log names each request by its checkpoint key and attempt, equal across a resume (fakes only).
+    add_test(NAME backlog.r8_502.ac01 COMMAND mg_qt_tests test_real_validation_cli stableRequestIdsAcrossResume)
+    set_tests_properties(backlog.r8_502.ac01 PROPERTIES TIMEOUT 900 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # RP-173 integrity (MG-642 FR-015): resuming a real song production run commits the selected song exactly once.
     # Same tool code with mock adapters only, in its own temporary folder.
     mg_test_program(mg_qt_tests real_song_resume_commits_once integrity/real_song_resume_commits_once.cpp)
