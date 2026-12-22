@@ -3,12 +3,13 @@
 Command family `mg.studio.cli/1` (R6-061, docs/cli/studio-cli.md). Offline, writes nothing, 0 USD. Exit codes are the
 existing studio codes only (usage 2, I/O 3, parse 4, validation 5).
 
-## `studio analyze seeds --spec A --against B --n N [--json]`
-- Params schema (closed) gains `"against": {"type": "string", "minLength": 1, "maxLength": 4096, "description":
-  "second MGL plan to compare with --spec over the same seeds"}`; `required` stays `["n", "spec"]`.
-- Without `against`: exactly MG-667 (docs/lab/engineering/rounds/round6/contracts/analyze-seeds.md), bytes unchanged.
+## `studio analyze seeds-compare --spec A --against B --n N [--json]`
+- Its own command row (the MG-667 row `analyze seeds` and its schemas are not touched). Params schema (closed):
+  `branch`, `n` and `spec` exactly as `analyze seeds`, plus `"against": {"type": "string", "minLength": 1,
+  "maxLength": 4096, "description": "second MGL plan to compare with --spec over the same seeds"}`; `required`
+  `["against", "n", "spec"]`; a missing `against` is `studio.usage.params` (2).
 - `against` that is not MGL: `studio.usage.spec_format` (2); unreadable: 3; does not compile: 5. Nothing partial.
-- Result with `against`:
+- Result:
   `{schema: "mg.analyze_seeds.compare.v1", interpretation: "diagnostic, not quality", spec: {file, sha256},
   against: {file, sha256}, seeds: [1..N], realisations: {spec: [{seed, score_hash}], against: [{seed, score_hash}]},
   bootstrap: {seed, resamples, level, quantile, statistic: "mean; difference of means (against - spec), independent
@@ -20,7 +21,7 @@ existing studio codes only (usage 2, I/O 3, parse 4, validation 5).
 ## Sample statement (all listed comparison reports)
 `sample: {per_side: [int...], seed_spread: bool, interval: bool, note: string}`.
 - `evaluate.compare` (MCP): `per_side: [1, 1]`, `seed_spread: false`, `interval: false`, note "one sample per side: no
-  seed spread or interval; use studio analyze seeds --against for seed-aware comparison". Output schema gains `sample`
+  seed spread or interval; use studio analyze seeds-compare for seed-aware comparison". Output schema gains `sample`
   (object, required keys per_side, seed_spread, interval, note) but `required` of the result stays as it was.
 - durable-critique role tool `evaluate_compare`: the same object in its tool result.
 - MG-502: `orch::comparisonSample(const MetricComparison&)` returns `per_side` = 1 per column; not in `toJson()`, not in

@@ -31,4 +31,4 @@
 
 ## Notes
 
-- Command names (`studio analyze seeds --against`, `studio analyze leaps`), the MCP tool `evaluate.compare` and metric ids are product-facing names, not implementation details (CLAUDE.md Spec Kit note).
+- Command names (`studio analyze seeds-compare`, `studio analyze leaps`), the MCP tool `evaluate.compare` and metric ids are product-facing names, not implementation details (CLAUDE.md Spec Kit note).

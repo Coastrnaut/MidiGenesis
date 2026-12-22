@@ -8,9 +8,10 @@ MG-667's engine (include/midigenesis/analysis/registry_report.h, src/analysis/re
 MGL plan with seeds 1..N and summarises every registered metric (`summarizeSeedValues`: known/unknown, mean, sample SD,
 percentile bootstrap of the mean with `RandomStream(settings.seed)` and `stats::quantile7`). This feature adds a
 two-sided `seedComparison()` beside `seedVariance()` (same realisation callback per side, plus a bootstrap of the
-difference of means), exposes it as `studio analyze seeds --spec A --against B --n N` in
-src/cli/studio/studio_analyze_seeds.cpp (without `--against` the handler and output are unchanged), and gives the two
-single-sample comparison reports a sample statement: the MCP `evaluate.compare` result (src/mcp/tools/evaluation_tools.cpp
+difference of means), exposes it as a new row `studio analyze seeds-compare --spec A --against B --n N` in
+src/cli/studio/studio_analyze_seeds.cpp (the MG-667 row, its handler and schemas are untouched; the new row reuses its
+`seedCount` parsing), and gives the three single-sample comparison reports a sample statement: the durable-critique
+role tool `evaluate_compare` (src/orchestration/durable_critique.cpp:546) gets the same `sample` object, the MCP `evaluate.compare` result (src/mcp/tools/evaluation_tools.cpp
 `compare()`, line ~544, and its output schema at line ~854) gets a `sample` member, and the MG-502 comparison
 (include/midigenesis/orchestration/compare_metrics.h) gets a free function `comparisonSample(const MetricComparison&)`
 kept outside `toJson()` and the fingerprint, as MG-1385 did for section values.
@@ -32,14 +33,14 @@ CommandRow, CatalogInfo); MCP evaluation tools; orchestration compare_metrics (m
 **Storage**: none (read-only; nothing written)
 **Testing**: new programs `seed_comparison_check` (`backlog.r8_357.ac01`) and `leap_response_check`
 (`backlog.r8_357.ac02`) in tests/core_standalone/, registered in tests/registry_report.cmake; CLI tests
-`cli.r8_357_analyze_seeds_against` and `cli.r8_357_analyze_leaps` (cmake -P scripts under
+`cli.r8_357_analyze_seeds_compare` and `cli.r8_357_analyze_leaps` (cmake -P scripts under
 tests/cli/studio/analyze_seeds/ and tests/cli/studio/analyze_leaps/, registered in tests/cli/CMakeLists.txt next to
-`cli.r6_studio_analyze_seeds`); MCP sample statement asserted in `seed_comparison_check` through the evaluation tool
+`cli.r6_studio_analyze_seeds`); MCP, role-tool and MG-502 sample statements asserted in `seed_comparison_check` through the evaluation tool
 registry on a planted project; existing `core.r6_registry_report`, `core.r6_seed_variance`, `cli.r6_studio_analyze_seeds`
 unchanged and passing
 **Target Platform**: Windows x64 of record; Linux/macOS dev builds
 **Project Type**: desktop app with a Qt-free core, CLI and MCP
-**Performance Goals**: `--n 5 --against` finishes in about twice the time of `--n 5` (two realisation sets); the
+**Performance Goals**: `seeds-compare --n 5` finishes in about twice the time of `--n 5` (two realisation sets); the
 difference bootstrap adds 10,000 resamples per metric, the same order as MG-667
 **Constraints**: mg_core stays Qt-free and network-free; no provider; nothing written; no personal path in output (file
 name and sha256 only); unknown never 0; MG-667 goldens byte-identical
@@ -78,7 +79,8 @@ src/analysis/registry_report.cpp                 # seedComparison: two seedVaria
 include/midigenesis/analysis/leap_response.h     # LeapResponse, LeapRuleSummary, LeapReport, leapResponses(), leapReportToJson()
 src/analysis/leap_response.cpp                   # per-leap judgement under melody.leap_recovery and interval.gap_fill
 src/analysis/CMakeLists or the mg_core source list  # add leap_response.cpp
-src/cli/studio/studio_analyze_seeds.cpp          # optional --against param (closed schema gains it), compare branch
+src/cli/studio/studio_analyze_seeds.cpp          # new row analyze seeds-compare (own catalog); analyze seeds untouched
+src/orchestration/durable_critique.cpp           # evaluate_compare role tool: sample object
 src/cli/studio/studio_analyze_leaps.cpp          # new row "analyze leaps"; addAnalyzeLeapsCommand in studio_commands.cpp
 src/cli/studio/studio_core.h, studio_commands.cpp  # declaration and registration
 src/mcp/tools/evaluation_tools.cpp               # evaluate.compare: r["sample"] + output schema member
@@ -86,9 +88,9 @@ include/midigenesis/orchestration/compare_metrics.h, src/orchestration/compare_m
 tests/core_standalone/seed_comparison_check.cpp  # backlog.r8_357.ac01
 tests/core_standalone/leap_response_check.cpp    # backlog.r8_357.ac02
 tests/registry_report.cmake                      # registers both
-tests/cli/studio/analyze_seeds/r8_357_analyze_seeds_against.cmake, tests/cli/studio/analyze_leaps/r8_357_analyze_leaps.cmake
-tests/cli/CMakeLists.txt                         # cli.r8_357_analyze_seeds_against, cli.r8_357_analyze_leaps
-tests/fixtures/r6_registry_report/analyze_seeds_against_pop_n3.json, analyze_leaps_planted.json   # new goldens
+tests/cli/studio/analyze_seeds/r8_357_analyze_seeds_compare.cmake, tests/cli/studio/analyze_leaps/r8_357_analyze_leaps.cmake
+tests/cli/CMakeLists.txt                         # cli.r8_357_analyze_seeds_compare, cli.r8_357_analyze_leaps
+tests/fixtures/r6_registry_report/analyze_seeds_compare_pop_n3.json, analyze_leaps_planted.json   # new goldens
 tests/resources/generated/reference/interfaces/interface-index.json   # regenerated (new CLI row, new schema literals)
 tests/governance/gate_core_step/core-step-dropped-tests.tsv            # rows for the new cli.* tests if dropped
 docs/cli/studio-cli.md                           # document both commands

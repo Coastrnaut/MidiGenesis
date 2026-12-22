@@ -46,7 +46,7 @@
 
 ## R6 Interface and census effects
 - Decision: regenerate tests/resources/generated/reference/interfaces/interface-index.json (new CLI row
-  `analyze leaps`, the `--against` param, schema literals `mg.analyze_seeds.compare.v1`, `mg.leap_report.v1`); run
+  `analyze leaps` and `analyze seeds-compare`, schema literals `mg.analyze_seeds.compare.v1`, `mg.leap_report.v1`); run
   `governance.r6_role_subset_census` and `cli.r6_toolsafety_audit`; if the census golden
   (tests/cli/studio/toolsafety/census.golden.json, `schema_sha256` of `evaluate.compare`) hashes the output schema,
   regenerate it in the same commit and say so.

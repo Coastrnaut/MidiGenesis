@@ -2,7 +2,7 @@
 
 **Input**: spec.md, plan.md, research.md, data-model.md, contracts/seed-compare-and-leaps.md
 
-**Test regex (targeted run)**: `^(backlog\.r8_357\.ac0[12]|cli\.r8_357_analyze_(seeds_against|leaps)|core\.r6_registry_report|core\.r6_seed_variance|cli\.r6_studio_analyze_seeds|cli\.r6_toolsafety_audit|governance\.(interface_index|r6_test_honesty|r6_role_subset_census))$`
+**Test regex (targeted run)**: `^(backlog\.r8_357\.ac0[12]|cli\.r8_357_analyze_(seeds_compare|leaps)|core\.r6_registry_report|core\.r6_seed_variance|cli\.r6_studio_analyze_seeds|cli\.r6_toolsafety_audit|governance\.(interface_index|r6_test_honesty|r6_role_subset_census))$`
 
 ## Phase 1: Setup
 
@@ -15,19 +15,19 @@
 
 ## Phase 3: User Story 1 - seed-aware comparison of two specs (P1)
 
-**Independent test**: `backlog.r8_357.ac01` (core cases), `cli.r8_357_analyze_seeds_against`
+**Independent test**: `backlog.r8_357.ac01` (core cases), `cli.r8_357_analyze_seeds_compare`
 
 - [ ] T004 [US1] Implement `seedComparison` in src/analysis/registry_report.cpp: "n in 1..100 (`analysis.seeds.n`); a failing realisation on either side returns its error, no partial result"; per side reuse `summarizeSeedValues`; difference = b.mean - a.mean when both means exist; difference interval only when both sides have known >= 2: one `RandomStream(settings.seed)` per metric, each of `settings.resamples` resamples draws |A| from A then |B| from B, quantile7 at (1-level)/2 and 1-(1-level)/2; `seedVariance` and `summarizeSeedValues` unchanged
 - [ ] T005 [US1] `seedComparisonToJson` per contracts/seed-compare-and-leaps.md (absent numbers `null`, `unknown_any`, `sample` {per_side [N, N], seed_spread, interval, note}) in src/analysis/registry_report.cpp
-- [ ] T006 [US1] In src/cli/studio/studio_analyze_seeds.cpp add optional `against` to the closed params schema (`{"type": "string", "minLength": 1, "maxLength": 4096}`; `required` stays `["n", "spec"]`), a compare branch reading both plans with `ws::readLegacy` (same format and error checks as `--spec`, `studio.usage.spec_format` for a non-MGL `--against`), `spec`/`against` {file, sha256} only, an output schema `oneOf`-free description of the compare result, and one catalog example with `--against`; the path without `against` stays byte-identical
+- [ ] T006 [US1] In src/cli/studio/studio_analyze_seeds.cpp add the new row `analyze seeds-compare` (`addAnalyzeSeedsCompareCommand`, declared in src/cli/studio/studio_core.h and registered after `addAnalyzeSeedsCommand` in src/cli/studio/studio_commands.cpp) with its own closed params schema (`branch`, `n`, `spec` as `analyze seeds` plus `against` `{"type": "string", "minLength": 1, "maxLength": 4096}`; required `["against", "n", "spec"]`), its own output schema per the contract, side effect `read` and two examples (exit 0, and `--n 0` exit 2); both plans read with `ws::readLegacy` (same format and error checks as `--spec`, `studio.usage.spec_format` for a non-MGL `--against`), `spec`/`against` {file, sha256} only; the `analyze seeds` row, handler and catalog stay byte-identical
 - [ ] T007 [US1] Core cases in new tests/core_standalone/seed_comparison_check.cpp (`ac01`): hand-computed A = 1..5, B = 2..6 (means 3 and 4, difference 1, SD sqrt(2.5) each, identical intervals on two runs); all-unknown side → nulls, never 0; one-known side → mean only, no intervals; same realiser both sides → difference 0 with finite interval; failing realisation → error, no result; row count == `metricCount()`; byte-identical JSON on two runs; planted fault (difference computed as a - b) must fail
-- [ ] T008 [US1] CLI script tests/cli/studio/analyze_seeds/r8_357_analyze_seeds_against.cmake (`cmake_minimum_required(VERSION 3.25)` first line): two fixture plans, `--n 3 --clock --seed`, both hosts equal, two runs equal, golden tests/fixtures/r6_registry_report/analyze_seeds_against_pop_n3.json; `--against` missing file → 3, non-MGL → 2; the MG-667 golden analyze_seeds_pop_n5.json still matches without `--against`
+- [ ] T008 [US1] CLI script tests/cli/studio/analyze_seeds/r8_357_analyze_seeds_compare.cmake (`cmake_minimum_required(VERSION 3.25)` first line): two fixture plans, `--n 3 --clock --seed`, both hosts equal, two runs equal, golden tests/fixtures/r6_registry_report/analyze_seeds_compare_pop_n3.json; `--against` missing file → 3, non-MGL → 2; the MG-667 golden analyze_seeds_pop_n5.json still matches `analyze seeds`
 
 ## Phase 4: User Story 2 - single-sample reports say so (P1)
 
 **Independent test**: `backlog.r8_357.ac01` (sample cases)
 
-- [ ] T009 [US2] `singleSampleStatement(columns)` and `comparisonSampleToJson` in src/analysis/registry_report.cpp: "perSide all 1, both flags false, note \"one sample per side: no seed spread or interval; use studio analyze seeds --against for seed-aware comparison\""
+- [ ] T009 [US2] `singleSampleStatement(columns)` and `comparisonSampleToJson` in src/analysis/registry_report.cpp: "perSide all 1, both flags false, note \"one sample per side: no seed spread or interval; use studio analyze seeds-compare for seed-aware comparison\""
 - [ ] T010 [P] [US2] MCP `evaluate.compare` in src/mcp/tools/evaluation_tools.cpp `compare()`: `r["sample"] = comparisonSampleToJson(singleSampleStatement(2))`; output schema gains `"sample"` (object with required per_side, seed_spread, interval, note) in `properties` only, the result's `required` list unchanged
 - [ ] T011 [P] [US2] Role tool `evaluate_compare` in src/orchestration/durable_critique.cpp (line ~546): add the same `sample` object to its result JSON; nothing else changes
 - [ ] T012 [P] [US2] `orch::comparisonSample(const MetricComparison&)` (one per column) declared in include/midigenesis/orchestration/compare_metrics.h and defined in src/orchestration/compare_metrics.cpp; `MetricComparison::toJson()` and `fingerprint` untouched
@@ -46,8 +46,8 @@
 
 ## Phase 6: Polish
 
-- [ ] T020 Register `backlog.r8_357.ac01` (seed_comparison_check, PASS_REGULAR_EXPRESSION "seed_comparison_check: OK", TIMEOUT 300) and `backlog.r8_357.ac02` (leap_response_check, "leap_response_check: OK", TIMEOUT 300) in tests/registry_report.cmake; `cli.r8_357_analyze_seeds_against` and `cli.r8_357_analyze_leaps` next to `cli.r6_studio_analyze_seeds` in tests/cli/CMakeLists.txt; rows in tests/governance/gate_core_step/core-step-dropped-tests.tsv where the core filter drops them (kept sorted); entries in tests/r6/end_user_paths/honesty-reasons.json for the new driver programs
-- [ ] T021 Regenerate tests/resources/generated/reference/interfaces/interface-index.json (new row `analyze leaps`, the `against` param, schema literals `mg.analyze_seeds.compare.v1` and `mg.leap_report.v1`) and check with -DMODE=check ("0 defects"); document both commands in docs/cli/studio-cli.md
+- [ ] T020 Register `backlog.r8_357.ac01` (seed_comparison_check, PASS_REGULAR_EXPRESSION "seed_comparison_check: OK", TIMEOUT 300) and `backlog.r8_357.ac02` (leap_response_check, "leap_response_check: OK", TIMEOUT 300) in tests/registry_report.cmake; `cli.r8_357_analyze_seeds_compare` and `cli.r8_357_analyze_leaps` next to `cli.r6_studio_analyze_seeds` in tests/cli/CMakeLists.txt; rows in tests/governance/gate_core_step/core-step-dropped-tests.tsv where the core filter drops them (kept sorted); entries in tests/r6/end_user_paths/honesty-reasons.json for the new driver programs
+- [ ] T021 Regenerate tests/resources/generated/reference/interfaces/interface-index.json (new rows `analyze leaps` and `analyze seeds-compare`, schema literals `mg.analyze_seeds.compare.v1` and `mg.leap_report.v1`) and check with -DMODE=check ("0 defects"); document both commands in docs/cli/studio-cli.md
 - [ ] T022 Build the needed targets, run the test regex above, fill plan Results in specs/2630-mg-2630-extends-mg-667-registry-wide-metric-report-engine-and-seed-v/plan.md, delete RESUME.md
 
 ## Dependencies

@@ -15,7 +15,7 @@ All types are in mg_core (Qt-free), read-only, built in memory per call.
 ## ComparisonSample (registry_report.h)
 - `perSide` (vector of counts; one entry per column), `seedSpread` (bool), `interval` (bool), `note` (text).
 - Single-sample reports: perSide all 1, both flags false, note "one sample per side: no seed spread or interval; use
-  studio analyze seeds --against for seed-aware comparison".
+  studio analyze seeds-compare for seed-aware comparison".
 
 ## LeapReport (leap_response.h)
 - `reason` when there is no melody line at all (then the leap list is empty).

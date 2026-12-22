@@ -154,8 +154,9 @@ the share; the share equals the registered metric's value.
   Clarifications), from known values only.
 - **FR-002**: Absent statistics MUST be null and labelled unknown; an unknown value MUST never be shown or aggregated as 0.
 - **FR-003**: The comparison MUST be deterministic: the same inputs give the same numbers and the same bytes.
-- **FR-004**: The comparison MUST be reachable through the studio command family as `studio analyze seeds --spec A
-  --against B --n N`; without `--against` the command MUST behave exactly as in MG-667 (byte-identical output).
+- **FR-004**: The comparison MUST be reachable through the studio command family as its own row `studio analyze seeds-compare
+  --spec A --against B --n N`; the MG-667 row `studio analyze seeds` MUST stay exactly as it is (byte-identical output,
+  unchanged parameter and result schemas).
 - **FR-005**: Every listed comparison report (seed-aware comparison, MCP `evaluate.compare`, the durable-critique role tool
   `evaluate_compare`, the MG-502 candidate metric
   comparison) MUST carry a sample statement: samples per side, whether a seed spread and an interval are present, and a

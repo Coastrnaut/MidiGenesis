@@ -47,7 +47,7 @@
 
 - [x] CHK021 Are offline, nothing-written and 0 USD stated for every report? [Non-Functional, Spec §FR-011]
 - [x] CHK022 Is the content of outputs limited to file name and sha256 (no directory path)? [Privacy, Spec §FR-011]
-- [x] CHK023 Is the old route (no `--against`, MG-502 JSON and fingerprint, earlier evaluate.compare fields) explicitly preserved? [Old route, Spec §FR-004, FR-006]
+- [x] CHK023 Is the old route (the MG-667 `analyze seeds` row, MG-502 JSON and fingerprint, earlier evaluate.compare fields) explicitly preserved? [Old route, Spec §FR-004, FR-006]
 - [x] CHK024 Is the MG-667 single-engine rule kept by requirement? [Dependency, Spec §FR-012]
 
 ## Traceability
