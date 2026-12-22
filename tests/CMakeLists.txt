@@ -265,6 +265,9 @@ if(Python3_EXECUTABLE)
     set_tests_properties(governance.quality_gate_negative PROPERTIES PROCESSORS 4)
 endif()
 
+# MG-3840: window user flows (gui.window_user_flows, gui.studio_missing_runtime).
+include("${CMAKE_CURRENT_SOURCE_DIR}/gui/window_user_flows.cmake")
+
 # Link every mg_test_program into its runner (mg_core_tests, mg_qt_tests, mg_studio_tests).
 # MG-1035 (refactor group F25): native fixtures replacing recorded entry archives (pilot E07); declares a core-runner program, so
 # it sits before mg_finalize_test_runners().

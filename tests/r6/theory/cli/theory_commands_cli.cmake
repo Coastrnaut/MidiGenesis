@@ -20,6 +20,7 @@ endmacro()
 case("theory check" schema mg.studio.theory_check/1 studio.usage.rules --input "${SONG}" --rules vl.no_such_rule)
 case("theory key" schema mg.studio.theory_key/1 key.unknown_option --input "${SONG}" --mode no_such_mode)
 case("theory export-notes" "notes;schema" mg.theory.notes/1 studio.usage.song)
+case("theory harmony-notes" schema mg.studio.harmony_notes/1 studio.usage.song)  # MG-3320, merged in batch K
 
 # The program prints its command list, as "  NAME  - summary" lines, when it is started without a command.
 execute_process(COMMAND "${WS}" studio OUTPUT_VARIABLE _o ERROR_VARIABLE _e)

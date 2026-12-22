@@ -451,6 +451,11 @@ if(MIDIGENESIS_BUILD_QT)
             add_dependencies(${n} midigenesis_ws)
             set_tests_properties(${n} PROPERTIES TIMEOUT 600)
         endif()
+        if(n STREQUAL "test_restore_upgrade_copy")  # MG-1394: the command line restores the same copy
+            target_compile_definitions(${n} PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>")
+            add_dependencies(${n} midigenesis_ws)
+            set_tests_properties(${n} PROPERTIES TIMEOUT 300)
+        endif()
         if(n STREQUAL "test_region_lock_cli_golden")  # MG-2107: the panel against the studio CLI in process
             target_link_libraries(${n} PRIVATE mg_studio_cli)
             set_tests_properties(${n} PROPERTIES TIMEOUT 300)
@@ -530,6 +535,14 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.cap_0614.ac01_show_revision_across_reopen COMMAND mg_studio_tests test_history_reopen everyVersionAfterReopen)
     set_tests_properties(backlog.cap_0614.ac01_show_revision_across_reopen PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1394: the copy made before a file upgrade is restored from the File menu (offscreen, temporary folders).
+    add_test(NAME backlog.cap_0104.ac01_restore_pre_upgrade_migration_safety COMMAND mg_studio_tests test_restore_upgrade_copy)
+    set_tests_properties(backlog.cap_0104.ac01_restore_pre_upgrade_migration_safety PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1741: score edits go on while an extension's worker process is stopped; the command says why (offscreen).
+    add_test(NAME backlog.cap_0272.ac01_edit_without_worker COMMAND mg_studio_tests test_edit_without_worker)
+    set_tests_properties(backlog.cap_0272.ac01_edit_without_worker PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-3813: what uses the space of a 1,005-edit song, and that a removal is permanent (offscreen).
     set_tests_properties(test_storage_use PROPERTIES TIMEOUT 300)
     add_test(NAME backlog.cap_0614.ac02_show_storage_use_large_history COMMAND mg_studio_tests test_storage_use largeHistory)
@@ -557,6 +570,14 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-2708: the preview of a diagnostic's fix in the studio MGL editor (offscreen).
     add_test(NAME gui.mgl_fix_preview COMMAND mg_studio_tests test_mgl_editor previewFixChangesNothing)
     set_tests_properties(gui.mgl_fix_preview PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2791 (R8-518 AC-1): the wizard's Complexity and Creativity sliders change the song; 50/50 is byte-identical (offscreen).
+    add_test(NAME backlog.r8_518.ac01 COMMAND mg_studio_tests test_wizard_dials)
+    set_tests_properties(backlog.r8_518.ac01 PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1412 (CAP-0112 AC-2): completion offers the plan's bars, durations, roles and tracks; each one validates (offscreen).
+    add_test(NAME gui.mgl_editor.context_completion COMMAND mg_studio_tests test_mgl_editor contextCompletion)
+    set_tests_properties(gui.mgl_editor.context_completion PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2495: resize a note with clicks only, against a snapped drag (offscreen).
     # MG-1492: drum fill before a section, preview then undo (written, not run).

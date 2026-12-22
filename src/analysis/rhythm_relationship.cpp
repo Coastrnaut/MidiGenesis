@@ -6,16 +6,35 @@
 #include <iterator>
 #include <map>
 #include <set>
+#include <string>
+#include <vector>
 
 namespace mg::analysis {
 
-KickBassRelationship kickBassRelationship(const Composition& c, int kickTrack, int bassTrack, Tick spanStart, Tick spanEnd) {
+namespace {
+
+// The lower-case words (letters and digits) of a name.
+std::vector<std::string> words(const std::string& text) {
+    std::vector<std::string> out;
+    std::string w;
+    for (const char ch : text) {
+        const auto u = static_cast<unsigned char>(ch);
+        if ((u >= 'a' && u <= 'z') || (u >= '0' && u <= '9')) w += ch;
+        else if (u >= 'A' && u <= 'Z') w += static_cast<char>(u - 'A' + 'a');
+        else if (!w.empty()) { out.push_back(w); w.clear(); }
+    }
+    if (!w.empty()) out.push_back(w);
+    return out;
+}
+
+template <class IsKick>
+KickBassRelationship relationship(const Composition& c, int kickTrack, int bassTrack, Tick spanStart, Tick spanEnd, IsKick isKick) {
     KickBassRelationship r;
     const auto n = static_cast<int>(c.tracks.size());
     if (kickTrack < 0 || kickTrack >= n || bassTrack < 0 || bassTrack >= n) return r;
     std::map<Tick, int> kick;  // tick -> loudest velocity
     for (const auto& x : c.tracks[static_cast<std::size_t>(kickTrack)].notes)
-        if ((x.pitch == 35 || x.pitch == 36) && x.start >= spanStart && x.start < spanEnd) {
+        if (isKick(x) && x.start >= spanStart && x.start < spanEnd) {
             auto [it, fresh] = kick.emplace(x.start, x.velocity);
             if (!fresh) it->second = std::max(it->second, x.velocity);
         }
@@ -77,6 +96,72 @@ KickBassRelationship kickBassRelationship(const Composition& c, int kickTrack, i
         f.extra["onsets"] = Json(static_cast<std::int64_t>(bassSet.size()));
         r.findings.push_back(std::move(f));
     }
+    return r;
+}
+
+}  // namespace
+
+KickBassRelationship kickBassRelationship(const Composition& c, int kickTrack, int bassTrack, Tick spanStart, Tick spanEnd) {
+    return relationship(c, kickTrack, bassTrack, spanStart, spanEnd, [](const Note& x) { return x.pitch == 35 || x.pitch == 36; });
+}
+
+// MG-1687 kick rule.
+KickRule kickRuleOf(const Composition& c) {
+    KickRule r;
+    const auto it = c.metadata.find("analysis.kick_keys");
+    if (it == c.metadata.end()) return r;
+    std::vector<int> keys;
+    bool ok = true;
+    std::string item;
+    auto take = [&](std::string t) {
+        while (!t.empty() && t.front() == ' ') t.erase(t.begin());
+        while (!t.empty() && t.back() == ' ') t.pop_back();
+        if (t.empty() || t.size() > 3 || t.find_first_not_of("0123456789") != std::string::npos) { ok = false; return; }
+        const int k = std::stoi(t);
+        if (k > 127) { ok = false; return; }
+        if (std::find(keys.begin(), keys.end(), k) == keys.end()) keys.push_back(k);
+    };
+    for (const char ch : it->second) {
+        if (ch == ',') { take(item); item.clear(); }
+        else item += ch;
+    }
+    take(item);
+    if (!ok) { r.invalid = true; return r; }
+    std::stable_sort(keys.begin(), keys.end());  // the order is total either way (unspecified-order guard)
+    r.declared = true;
+    r.keys = std::move(keys);
+    return r;
+}
+
+bool isKickNamedTrack(const Track& t) {
+    for (const std::string* text : {&t.name, &t.group})
+        for (const auto& w : words(*text))
+            if (w == "kick" || w == "kicks") return true;
+    return false;
+}
+
+bool isKickNote(const Track& t, const Note& n, const KickRule& rule) {
+    if (isKickNamedTrack(t)) return true;
+    if (rule.declared) return std::find(rule.keys.begin(), rule.keys.end(), n.pitch) != rule.keys.end();
+    return n.pitch == 35 || n.pitch == 36;
+}
+
+std::string kickRuleText(const KickRule& rule) {
+    if (rule.declared) {
+        std::string k;
+        for (const int x : rule.keys) k += (k.empty() ? "" : ",") + std::to_string(x);
+        return "declared keys " + k;
+    }
+    return rule.invalid ? "GM 35/36; analysis.kick_keys ignored (not a list of keys 0..127)" : "GM 35/36";
+}
+
+KickBassRelationship kickBassRelationshipV2(const Composition& c, int kickTrack, int bassTrack, Tick spanStart, Tick spanEnd) {
+    const KickRule rule = kickRuleOf(c);
+    const auto n = static_cast<int>(c.tracks.size());
+    if (kickTrack < 0 || kickTrack >= n) return {};
+    const Track& kt = c.tracks[static_cast<std::size_t>(kickTrack)];
+    auto r = relationship(c, kickTrack, bassTrack, spanStart, spanEnd, [&](const Note& x) { return isKickNote(kt, x, rule); });
+    r.version = 2;
     return r;
 }
 

@@ -47,23 +47,44 @@ std::vector<ExtensionManifest> discoverExtensions(const QString& dir) {
 }
 
 Status ExtensionHost::enable(const ExtensionManifest& m) {
-    if (!m.valid) return Status::fail("extension.invalid", "extension refused: " + m.problem.toStdString());
-    if (!QFileInfo::exists(m.executable)) return Status::fail("extension.missing", "extension executable not found");
-    auto host = std::make_unique<WorkerHost>();
-    WorkerLimits limits;
-    limits.noNetwork = true;  // MG-2022
-    auto info = host->start(m.executable, {}, limits);
-    if (!info) return info.error();
-    if (!info.value().capabilities.contains("generator")) return Status::fail("extension.capability", "extension does not provide a generator");
-    isolated_[m.id] = info.value().networkIsolated;
-    hosts_[m.id] = std::move(host);
-    return okStatus();
+    auto st = [&]() -> Status {
+        if (!m.valid) return Status::fail("extension.invalid", "extension refused: " + m.problem.toStdString());
+        if (!QFileInfo::exists(m.executable)) return Status::fail("extension.missing", "extension executable not found");
+        auto host = std::make_unique<WorkerHost>();
+        WorkerLimits limits;
+        limits.noNetwork = true;  // MG-2022
+        auto info = host->start(m.executable, {}, limits);
+        if (!info) return info.error();
+        if (!info.value().capabilities.contains("generator")) return Status::fail("extension.capability", "extension does not provide a generator");
+        isolated_[m.id] = info.value().networkIsolated;
+        hosts_[m.id] = std::move(host);
+        return okStatus();
+    }();
+    if (st) startProblems_.erase(m.id);
+    else if (m.valid) startProblems_[m.id] = QString::fromStdString(st.error().message);  // MG-1741: kept for the window
+    return st;
+}
+
+bool ExtensionHost::workerStopped(const QString& id) const {
+    auto it = hosts_.find(id);
+    return it != hosts_.end() && !it->second->running();
+}
+
+QString ExtensionHost::startProblem(const QString& id) const {
+    auto it = startProblems_.find(id);
+    return it == startProblems_.end() ? QString() : it->second;
+}
+
+void ExtensionHost::endWorker(const QString& id) {
+    auto it = hosts_.find(id);
+    if (it != hosts_.end()) it->second->stop();
 }
 
 void ExtensionHost::disable(const QString& id) {
     auto it = hosts_.find(id);
     if (it != hosts_.end()) { it->second->stop(); hosts_.erase(it); }
     isolated_.erase(id);
+    startProblems_.erase(id);
 }
 
 bool ExtensionHost::networkIsolated(const QString& id) const {
@@ -76,6 +97,9 @@ bool ExtensionHost::enabled(const QString& id) const { auto it = hosts_.find(id)
 Result<std::vector<Note>> ExtensionHost::generate(const QString& id, Tick startTick, Tick endTick, int low, int high) {
     auto it = hosts_.find(id);
     if (it == hosts_.end()) return Result<std::vector<Note>>::fail("extension.not_enabled", "extension is not enabled");
+    if (!it->second->running())  // MG-1741: nothing is sent to a stopped worker and nothing restarts it
+        return Result<std::vector<Note>>::fail("extension.worker_unavailable", "extension '" + id.toStdString() +
+                                               "' is unavailable: its worker process stopped; enable it again in Tools > Extensions");
     auto r = it->second->request("generate", {{"start", static_cast<qint64>(startTick)}, {"end", static_cast<qint64>(endTick)}, {"low", low}, {"high", high}});
     if (!r) return r.error();
     std::vector<Note> out;

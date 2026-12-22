@@ -82,6 +82,9 @@ struct RequestRecord {
     std::string window;  // window key
     std::string requestId, textSha256, stopReason, failureCode;
     bool success = false, fromCheckpoint = false;
+    // MG-3313: whether the provider reported usage. The token counts are read only when it is true; a request whose
+    // usage is unknown is written as usage not reported with no counts (null), never as zero.
+    bool usageReported = false;
     std::int64_t inputTokens = 0, outputTokens = 0, wallMs = 0;
 };
 

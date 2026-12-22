@@ -12,7 +12,7 @@
    "statistic": "mean"
   },
   "interpretation": "diagnostic, not quality",
-  "metric_count": 152,
+  "metric_count": 153,
   "metrics": [
    {
     "ci_high": 1.0,
@@ -1989,6 +1989,19 @@
     "sd": 0.013991320376929791,
     "unknown": 0,
     "unknown_all": false
+   },
+   {
+    "ci_high": 0.8441064638783271,
+    "ci_low": 0.8441064638783271,
+    "evidence_status": "unchecked",
+    "family": "versioned",
+    "id": "groove.kick_bass_alignment_v2",
+    "kind": "descriptor",
+    "known": 5,
+    "mean": 0.8441064638783271,
+    "sd": 1.2412670766236366e-16,
+    "unknown": 0,
+    "unknown_all": false
    }
   ],
   "realisations": [
@@ -2013,7 +2026,7 @@
     "seed": 5
    }
   ],
-  "registry_size": 152,
+  "registry_size": 153,
   "schema": "mg.analyze_seeds.v1",
   "seeds": [
    1,
