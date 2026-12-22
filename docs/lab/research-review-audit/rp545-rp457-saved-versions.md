@@ -92,3 +92,12 @@ and the counts must be the same. A difference voids the result until it is expla
 
 **Seen before the run, on made-up input only:** a planted plan with 29 versions, a planted album and a song of 200 notes went
 through all scripts. The refusal of `backup` gives the hash of the object but not the version.
+
+**Scripts** (in `scripts/` of the work folder), tried on made-up input only. sha256:
+`build.py` `9e17464eaf6a6fb6a291048cdc2d6592d67dc5688c441c928ffd85cc3e53a08a`
+`check.py` `ddbf7ba72c83573c7cab5e741fef69812bc075d874c873646e1aca94abeaa35b`
+`common.py` `7172e49f527e5751924820b64011fc1081b8422368a4a7112112aee3b74cc734`
+`grow.py` `847f73246ae0c8a060b9640d768d3874f9639242fad69ddf9ba35fa03d19930c`
+`summary.py` `e079b86e757e63baa2125aa67ccaa0d996fd4f474c98ba6a375cf248882adba4`
+
+A made-up difference between two runs (one score size changed by 1) was reported by `summary.py`.
