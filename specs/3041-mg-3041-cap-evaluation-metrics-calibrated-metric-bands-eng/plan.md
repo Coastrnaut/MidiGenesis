@@ -46,7 +46,8 @@ specs/3041-mg-3041-cap-evaluation-metrics-calibrated-metric-bands-eng/
 ```text
 include/midigenesis/analysis/role_metrics.h   NEW  RoleSong{role, parts, notes, Composition song}; roleOnlySongs(c);
                                                     ListedMetric{id, value, unknown, confidence, explanation};
-                                                    listedMetricValues(c) (registry order, --all assembly)
+                                                    listedMetricValues(c) (registry order, --all assembly);
+                                                    roleMetricsJson(c) (the byRole array, --all entry shape)
 src/analysis/role_metrics.cpp                 NEW  (globbed by src/CMakeLists.txt:19-22; re-run cmake --preset)
 src/cli/main.cpp                              EDIT option table line 155: add "by-role" to analyze's flags;
                                                     usage line 234: name --by-role; cmdAnalyze lines ~1008-1012: the --all
