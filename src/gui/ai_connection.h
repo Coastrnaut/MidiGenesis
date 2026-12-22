@@ -40,6 +40,7 @@
 #include "midigenesis/qt/netpolicy.h"
 #include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/qt/providersettings.h"
+#include "midigenesis/qt/studioprefs.h"  // MG-4106
 
 class QLabel;
 class QPushButton;
@@ -172,7 +173,9 @@ private:
     Route verbChainRoute_;
     QString verbChainNetKey_;
     std::shared_ptr<mg::ai::apiroute::ApiVerbRoute> verbApiRoute_;
-    QString verbApiNetKey_;  // MG-4071: the network settings the API route session was built with
+    QString verbApiNetKey_;     // MG-4071: the network settings the API route session was built with
+    QString verbApiLimitsKey_;  // MG-4106: the cap, prices, output limit and model it was built with
+    QString storedVerbApiLimitsKey() const;
     QString verbApiProblem_;
     std::function<bool(const mg::ai::apiroute::Preview&, const QString&)> verbApiConsent_;
     int built_ = 0;
@@ -209,5 +212,10 @@ StudioAiConnection* findStudioAiConnection(QObject* window);
 // MG-4071: the stored network settings as part of the route key: the mode, every allowlist host and port and every approved
 // LAN server and port, so a kept provider is never reused after any of them changed.
 QString networkSettingsKey(const qt::NetworkSettings& n);
+// MG-4106: what a Claude API verb route session is built from: the cost cap, every price (model, input, output, cache write,
+// cache read, currency, unpriced approval), the output-token limit and the Claude model. Nothing else (not the song).
+QString verbApiLimitsKey(const qt::StudioProviderPrefs& p, const qt::ProviderSettings& ps);
+// MG-4071, MG-4106: a kept session is current only while both keys equal the stored ones.
+bool verbApiSessionCurrent(const QString& builtNet, const QString& builtLimits, const QString& nowNet, const QString& nowLimits);
 
 }  // namespace mg::gui
