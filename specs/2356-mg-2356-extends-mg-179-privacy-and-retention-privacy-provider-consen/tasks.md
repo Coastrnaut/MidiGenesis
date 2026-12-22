@@ -37,4 +37,4 @@ T001 -> T002..T004 (same file, sequential) -> T005 -> T006..T008. MVP: US1 (T001
 
 ## Phase 6: Convergence
 
-- [ ] T009 Name the `recipient_header` stale id (recipient or leaves-computer differs) in contracts/notice-checks.md and assert it for the remote and destination flips in tests/ai/privacy/mg2356_notice_check.cpp per Clarifications Q1 (unrequested)
+- [X] T009 Name the `recipient_header` stale id (recipient or leaves-computer differs) in contracts/notice-checks.md and assert it for the remote and destination flips in tests/ai/privacy/mg2356_notice_check.cpp per Clarifications Q1 (unrequested)
