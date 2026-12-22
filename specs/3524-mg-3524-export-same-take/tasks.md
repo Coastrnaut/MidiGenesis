@@ -34,7 +34,7 @@ Independent test: export check mode ac01 part 2.
 Goal: `studio export verify --file F` refuses a mixed pair.
 Independent test: export check mode ac02.
 
-- [ ] T008 [US3] Add the songless read-only command row `export verify` (exits 0,1,2,3,4,5; result fields pair, midi_take, report_take, midi_sha256, report_midi_sha256, report) with params and output schemas and two catalog examples in src/cli/studio/studio_album_export.cpp
+- [ ] T008 [US3] Add the songless read-only command row `export verify` (exits 0,1,2,3,4,5; result fields pair, reason, midi_take, report_take, report) with params and output schemas and two catalog examples in src/cli/studio/studio_album_export.cpp
 - [ ] T009 [US3] Write mode ac02 in tests/cli/studio/export/export_take_check.cpp: old report copied beside a new MIDI refused (reason take_differs), a MIDI with one byte of a note changed refused (take_differs), no report gives no_report, a report without take_sha256 gives unmarked_report, a report that is not JSON exit 4, a non-MIDI file exit 4, missing --file exit 2, missing file exit 3
 - [ ] T010 [US3] Register the program and the tests backlog.mg3524.ac01 and backlog.mg3524.ac02 in tests/core/CMakeLists.txt
 
