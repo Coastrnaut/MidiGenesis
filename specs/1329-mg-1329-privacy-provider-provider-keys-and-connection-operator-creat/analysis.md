@@ -8,3 +8,13 @@
 | C1 | LOW | pinned scripted mocks may return no model | kept: T005/T016 |
 
 Coverage 11/11 FR, 16 tasks, 0 critical, 0 constitution conflicts.
+
+## Second run, before the build (2026-12-22)
+
+| ID | Category | Severity | Location(s) | Summary | Resolution |
+|----|----------|----------|-------------|---------|------------|
+| F1 | Inconsistency | MEDIUM | plan Summary 1, FR-003 | The plan named one refusal code; the lead's ruling (MG-1331 part B) gives two | Plan names both |
+| U1 | Underspecification | MEDIUM | FR-003 "every studio chain" | The batch route and the Claude Code route also reach the model but are not chains | Assumptions name them as outside; reported as open |
+| F2 | Inconsistency | LOW | Assumptions, tasks T012 | The sweep was planned as split MG-1329a; it is built here | Split text corrected |
+
+11 FR, 6 SC, 16 tasks, 0 critical, 0 unmapped tasks.

@@ -103,7 +103,7 @@ private slots:
         b.ready();
         QVERIFY(b.studio->setBudget(3, 0, 1.0));
         qt::ConsentRequest elsewhere;
-        elsewhere.provider = "local";
+        elsewhere.providerName = "local";
         elsewhere.destination = "http://127.0.0.1:1";
         elsewhere.model = "other-model";
         b.window->consentStore().noteRecipient(elsewhere);

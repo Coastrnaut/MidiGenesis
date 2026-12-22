@@ -10,14 +10,14 @@
 
 - [x] CHK001 - Is the only permitted key source for a key-ring connect stated, including when a key file also exists? [Completeness, Spec §FR-001] (met: FR-001 and Story 1 scenario 2)
 - [x] CHK002 - Is the behaviour for a missing key under the chosen label specified, including the absence of every fallback? [Completeness, Spec §FR-002] (met: FR-002 and Story 1 scenario 5)
-- [x] CHK003 - Is the behaviour for a malformed or invalid stored label specified? [Gap] (met: FR-002 second sentence and Edge Cases, added at this review; contracts/key-ring-connect.md)
+- [x] CHK003 - Is the behaviour for a malformed or invalid stored label specified? [Gap] (met: FR-002 second sentence; contracts/key-ring-connect.md)
 - [x] CHK004 - Are the sweep's skip reasons enumerated, and is every skip required to be counted and named? [Completeness, Spec §FR-009] (met: FR-009 (size_limit, unreadable) and contracts/secret-sweep.md)
 
 ## Requirement Clarity
 
 - [x] CHK005 - Is "served model" defined, and is the comparison with the pin exact rather than by alias or prefix? [Clarity, Spec §Assumptions, §FR-003] (met: Assumptions (served model) and FR-003 exact match; Clarifications Q1)
 - [x] CHK006 - Is "holdout-safe" defined by a concrete rule (which paths are dropped, and when relative to opening files)? [Clarity, Spec §FR-008] (met: FR-008 (any path containing holdout, any case, before any file is opened))
-- [x] CHK007 - Are the sweep's results and their exit outcomes, including precedence when both apply, stated? [Clarity, Spec §FR-009] (met: FR-009 (clean 0, found, incomplete; found wins); research R6 exit codes)
+- [x] CHK007 - Are the sweep's results and their exit outcomes, including precedence when both apply, stated? [Clarity, Spec §FR-009] (met: FR-009 (clean 0, found 5, incomplete 3; found wins), the table every mg_evidence command uses)
 
 ## Requirement Consistency
 
@@ -31,7 +31,7 @@
 
 ## Scenario and Edge Case Coverage
 
-- [x] CHK012 - Are a reply with no served model and a pin not listed by the provider both covered? [Coverage, Spec §User Story 1, §Edge Cases] (met: Story 1 scenario 4 (no served model) and Edge Cases (pin not listed))
+- [x] CHK012 - Are a reply with no served model and a pin not listed by the provider both covered? [Coverage, Spec §User Story 1, §Edge Cases] (met: FR-003 (own refusal code for a reply without a model) and Edge Cases (pin not listed))
 - [x] CHK013 - Are links, file-name (not folder) holdout matches and binary-named files covered for the sweep? [Coverage, Spec §Edge Cases, §User Story 3] (met: Edge Cases (link, holdout in a file name) and Story 3 scenario 2 (binary-named))
 
 ## Non-Functional (privacy and data protection)

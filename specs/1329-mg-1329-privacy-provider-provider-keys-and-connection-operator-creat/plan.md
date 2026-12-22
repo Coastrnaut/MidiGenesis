@@ -10,7 +10,8 @@ Three parts, each on code that exists today:
    already refuses a *request* for another model under a pin (MG-657, `connect.pinned_unavailable`) and records
    `pin_held` false when the *served* model differs (audit.cpp:357-360), but it still returns that reply. It now turns a
    reply whose `StructuredResponse::model` (include/midigenesis/ai/provider.h:164) differs from the pin, or is empty, into
-   a refusal `connect.served_model_mismatch` (FailureKind::PolicyRefused, not retryable), clears the reply's text, tool
+   a refusal, `connect.served_model_mismatch` or, without a named model, `connect.served_model_not_reported`
+   (FailureKind::PolicyRefused, not retryable), clears the reply's text, tool
    calls and content blocks, keeps the served id in the record, and sets a session stop so every later send under that
    audit is refused before the provider sees it. Only a new connect (a new audit selection) or a pin change clears it.
 2. **Connect from the key ring without the key file (AC-1, first half)**. Today the studio loads the plain-text key file

@@ -195,5 +195,7 @@ would fail the sweep if read.
   folders are out of scope.
 - The size limit for a scanned file stays 8 MiB, as today; over it the file is a counted skip.
 - Mocks never count as real models; no test reaches Claude or LM Studio.
-- Proposed split (about 5-6 h total): MG-1329 keeps AC-1 and AC-2; MG-1329a takes the sweep (AC-3, AC-4); MG-1329-gui
+- The batch route (today one status check, no musical result) and the Claude Code route are not studio chains: they
+  record the served model but do not hold it to this pin. The report names them as open.
+- Built together: AC-1 to AC-4. Split: MG-1329-gui
   (studio-window split) wires the window's connect button to the key-ring path.
