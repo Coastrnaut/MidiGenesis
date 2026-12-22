@@ -461,7 +461,16 @@ void TestFactoryPanel::runPlanApproveStartRerun() {
     }
 
     // No automatic resend: a replied cell cannot be rerun; the held cell is rerun only when asked, as attempt 2 of that
-    // cell alone.
+    // cell alone. MG-3914 FR-004: a held cell reruns with no question (the counting decider is never called).
+    int asked = 0;
+    bool answer = false;
+    int askedCell = 0;
+    page->setRerunAsk([&](int cell) -> bool {
+        ++asked;
+        askedCell = cell;
+        return answer;
+    });
+    QCOMPARE(states.value()[1].state, std::string("held"));
     table->selectRow(0);
     QVERIFY(!child<QPushButton>(page, "factoryRerun")->isEnabled());
     QVERIFY(!page->rerunSelected());
@@ -473,6 +482,56 @@ void TestFactoryPanel::runPlanApproveStartRerun() {
     QCOMPARE(after.value()[0].attempt, 1);
     QCOMPARE(after.value()[2].attempt, 1);
     QVERIFY(fs::exists(fac::attemptFolder(run, 2, 1) / "record.json"));  // the earlier attempt stays
+    QCOMPARE(asked, 0);  // held: no question
+
+    // MG-3914: an uncertain cell (a send with no outcome, planted as cell 3 attempt 2) is rerun only after a yes.
+    auto plantSending = [&](int cell, int attempt) {
+        fs::create_directories(fac::attemptFolder(run, cell, attempt));
+        std::ofstream(fac::attemptFolder(run, cell, attempt) / "record.json") << R"({"state":"sending"})";
+    };
+    plantSending(3, 2);
+    page->refresh();
+    QCOMPARE(page->cells()->item(2, 3)->text(), QStringLiteral("uncertain"));
+    table->selectRow(2);
+    QVERIFY(child<QPushButton>(page, "factoryRerun")->isEnabled());
+    QVERIFY(!page->rerunSelected());  // cancelled: nothing sent, no attempt added
+    QCOMPARE(asked, 1);
+    QCOMPARE(askedCell, 3);
+    QCOMPARE(page->lastCode(), QStringLiteral("factory.rerun_cancelled"));
+    QVERIFY(!fs::exists(fac::attemptFolder(run, 3, 3)));
+    answer = true;
+    table->selectRow(2);
+    QVERIFY2(page->rerunSelected(), qPrintable(page->runStateText()));  // confirmed: exactly one new attempt
+    QCOMPARE(asked, 2);
+    QVERIFY(fs::exists(fac::attemptFolder(run, 3, 3) / "record.json"));
+    QVERIFY(!fs::exists(fac::attemptFolder(run, 3, 4)));
+    QCOMPARE(fac::cellStates(run).value()[2].attempt, 3);
+    // MG-3914 FR-002: the question's title, text and default answer (contracts/rerun-question.md).
+    {
+        auto box = FactoryRunPage::makeRerunQuestion(page, 3);
+        QCOMPARE(box->windowTitle(), QStringLiteral("Rerun an uncertain cell?"));
+        QVERIFY(box->text().contains(QStringLiteral("Cell 3 started a send and has no outcome")));
+        QVERIFY(box->text().contains(QStringLiteral("may already have been sent and used allowance")));
+        QVERIFY(box->text().contains(QStringLiteral("check the account before you rerun")));
+        QVERIFY(box->defaultButton() == box->button(QMessageBox::No));
+        QVERIFY(box->button(QMessageBox::Yes) && box->button(QMessageBox::No));
+    }
+
+    // MG-3914 FR-005: while a live runner holds the lock, a cell in mid-send reads sending (class live) with Rerun off;
+    // once the runner is gone, the same cell reads uncertain.
+    const int next = fac::cellStates(run).value()[0].attempt + 1;
+    plantSending(1, next);
+    std::string owner;
+    QVERIFY(fac::takeRunnerLock(run, static_cast<std::int64_t>(std::time(nullptr)), {}, &owner).ok());
+    page->refresh();
+    QCOMPARE(page->cells()->item(0, 3)->text(), QStringLiteral("sending"));
+    QVERIFY(!page->cells()->item(0, 5)->text().contains(QStringLiteral("rerun --cell")));
+    table->selectRow(0);
+    QVERIFY(!child<QPushButton>(page, "factoryRerun")->isEnabled());
+    QVERIFY(!page->rerunSelected());
+    fac::releaseRunnerLock(run, owner);
+    page->refresh();
+    QCOMPARE(page->cells()->item(0, 3)->text(), QStringLiteral("uncertain"));
 }
 
 void TestFactoryPanel::runRouteUnavailableAndFlags() {
