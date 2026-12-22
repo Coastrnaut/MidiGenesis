@@ -6,6 +6,14 @@
 **Input**: Found while specifying MG-4071 (inventory row "Claude Code route"); confirmed by the lead in the code: the studio's
 Claude Code route never reads the network mode, so choosing Offline does not stop it, not even after a restart.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Should a window that has never stored a network mode (the default reads as Offline) stop Claude Code? → A: No; only a stored Offline stops it, so existing Claude Code users keep the old route (binding rule: a missing stored field takes the old route); whether choosing Claude Code should store a mode is left to the owner (FR-006).
+- Q: Does Local only stop Claude Code? → A: Not in this feature; only Offline (the lead's scope). Named for the owner (Edge Cases).
+- Q: Where is the mode read, once at start or at every send? → A: At every send start (prepare, Send, the factory arm and resolvers), from the settings file, so a restart or another window is covered (FR-001..003, FR-007).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Offline stops Claude Code before anything is shown or started (Priority: P1)
