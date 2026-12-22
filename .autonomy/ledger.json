@@ -211035,17 +211035,18 @@
       "spec_path": "specs/3886-mg-3886-pool-diversity-reference-corpus",
       "scope": "Part c of the MG-2718 split: the candidate pool's diversity is compared with a reference corpus, with a stop or a penalty when the pool collapses. Needs an owner-approved reference corpus (no copied music; any corpus stays outside the repository)",
       "acceptance": "AC-1: with an owner-approved reference corpus, the pool's diversity is reported against it and a collapsing pool stops or is penalised; without the corpus the check reports it as unavailable and never passes silently",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-22T12:29:43+00:00",
+      "updated_utc": "2026-12-22T14:02:44+00:00",
       "checks": [],
       "evidence": [],
       "blocker": "Owner-parked: needs an owner-approved reference corpus (no copied music; kept outside the repository). Split from MG-2718 part c.",
       "divergence": null,
       "notes": [
-        "Split from MG-2718 under owner decision 322 (lead standing authority), 2026-12-22; owner-parked: needs an owner-approved reference corpus"
+        "Split from MG-2718 under owner decision 322 (lead standing authority), 2026-12-22; owner-parked: needs an owner-approved reference corpus",
+        "Research ruling (research-r/g019-rulings.md, relayed by the PM 2026-12-22): allowed as a one-sided collapse check only, from aggregate Lakh statistics (per-genre pairwise similarity, low tail) with attribution. It fires only when a pool is more alike than the low tail, never rewards typicality, never ranks by closeness, never feeds an optimised score, never edits songs, and reports missing statistics. No Lakh file, sequence, fingerprint or per-song value enters the product, repo or prompts. Research damage check before use (planted copy, transposition and near-edit pools fire; a varied pool does not). Unblocked for the synthetic-pool part only; wiring the real Lakh statistics waits for an owner yes."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -211608,7 +211609,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-22T12:32:16+00:00",
+  "updated_utc": "2026-12-22T14:03:38+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
