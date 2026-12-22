@@ -29,7 +29,7 @@ A musician zooms into bar 12, looks there, then zooms to bar 40. They press Prev
 
 **Acceptance Scenarios**:
 
-1. **Given** a song of at least 48 bars and a view at bar 12 (zoom A, row height A, vertical scroll A) that the person rested on, **When** they move to bar 40 (zoom B, row height B, vertical scroll B) and press Previous view, **Then** the roll shows bar 12 at zoom A, row height A and vertical scroll A, with bar 12 at the same horizontal position as before.
+1. **Given** a song of at least 48 bars and a view at bar 12 (zoom A, row height A, vertical scroll A; each different from bar 40's values) that the person rested on, **When** they move to bar 40 (zoom B, row height B, vertical scroll B) and press Previous view, **Then** the roll shows bar 12 at zoom A, row height A and vertical scroll A, with bar 12 at the same horizontal position as before.
 2. **Given** the same steps, **When** Previous view is pressed, **Then** the song bytes, the revision and the undo history are unchanged.
 3. **Given** a planted restore that keeps the current horizontal scroll (or zoom) instead of the stored one, **When** the test runs, **Then** it fails.
 4. **Given** the person did not rest at bar 40, **When** they press Previous view, **Then** bar 40 is still recorded first and the roll returns to bar 12 (the step itself records the view shown).
@@ -45,9 +45,9 @@ A musician zooms into bar 12, looks there, then zooms to bar 40. They press Prev
 ### Functional Requirements
 
 - **FR-001**: After the bar 12, bar 40, Previous view sequence, the roll MUST show bar 12 with the horizontal zoom, row height, horizontal scroll and vertical scroll it had there.
-- **FR-002**: Previous view MUST NOT change the song, its revision or its undo history.
+- **FR-002**: The active track stays the same in this sequence (the existing test covers a track change). Previous view MUST NOT change the song, its revision or its undo history.
 - **FR-003**: A planted restore that drops the stored horizontal scroll or zoom MUST fail the test.
-- **FR-004**: The sequence is checked by a new test, backlog.rr05_0014.ac01_view_back_bar12. The existing test backlog.cap_0570.ac01_back_forward_view_history MUST keep its name and behaviour.
+- **FR-004**: The sequence is checked by a new test, backlog.rr05_0014.ac01_view_back_bar12, a new case in the same test program. The existing test backlog.cap_0570.ac01_back_forward_view_history MUST keep its name and its own case unchanged; because it runs the whole program, it also runs the new case.
 - **FR-005**: No provider calls; the test runs offscreen.
 
 ## Success Criteria *(mandatory)*
