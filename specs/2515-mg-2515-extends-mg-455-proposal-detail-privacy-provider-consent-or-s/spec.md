@@ -12,6 +12,14 @@
 (revision request and its exact payload preview), MG-483 role configuration (the provider profile and model each role
 uses now).
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: What does "role order" mean for the announcement? → A: The order of the role list the caller passes (the studio's role list); roles not in the list are ignored.
+- Q: Does a model-label difference only in letter case count as a change? → A: Yes: labels are compared exactly as recorded, because a different label may be a different model.
+- Q: Is the announcement given for roles configured offline whose latest proposal was offline too? → A: No: same profile and model means no line.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See that a revision goes to a different model (Priority: P1)
@@ -69,7 +77,7 @@ with no proposal gives none; a planted reverted announcement (empty) is caught.
 - **FR-002**: The revision send preview MUST put the change line first, before the payload size and hash, and MUST show
   nothing extra when nothing changed or the route is offline.
 - **FR-003**: The system MUST produce one announcement line per role whose configured profile or model differs from that
-  role's latest proposal, in role order, and none for roles without proposals.
+  role's latest proposal, in the order of the caller's role list, and none for roles without proposals. Labels compare exactly (case included).
 - **FR-004**: Nothing is sent, switched or resent by these functions; they only describe.
 - **FR-005**: CTests `backlog.r8_242.ac01` (US1) and `backlog.r8_242.ac02` (US2) MUST prove the stories on synthetic
   records (no provider, no network) and catch a planted fault each (MG-455 behaviour reverted: no change line), printing
