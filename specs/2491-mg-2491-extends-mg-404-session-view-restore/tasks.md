@@ -18,7 +18,7 @@
 
 - [ ] T003 [US1] Add `selectedNotes` to `ViewSession` (sorted unique, "<= 256, ids non-zero"); encode key "selected" after "active" only when non-empty; decode it when present (missing = empty); more than 256 → shell.view.too_large, id 0 → shell.view.out_of_range, in src/shell/view_session.cpp
 - [ ] T004 [US1] Add the three-argument `reconcileViewSession(v, trackIds, noteIds)` (drops unknown notes, counts them, then the track reconcile and hide guard); keep the two-argument overload unchanged
-- [ ] T005 [US1] Case ac01: 5 stored notes restore; 2 deleted → 3 remain, 2 dropped; the MG-404 encoding of a view without selection is byte-identical to before (compare with a literal from the existing check) and decodes field-for-field equal; planted reconcile that ignores the selection must fail the assertions (SC-001)
+- [ ] T005 [US1] Case ac01: 5 stored notes restore; 2 deleted → 3 remain, 2 dropped; the MG-404 encoding of a view without selection is byte-identical to before (compare with a literal from the existing check) and decodes field-for-field equal; 257 selected notes → shell.view.too_large on encode and decode; planted reconcile that ignores the selection must fail the assertions (SC-001, Edge Cases)
 
 ## Phase 4: User Story 2 - Saved viewport wins (P1)
 
@@ -28,7 +28,7 @@
 ## Phase 5: User Story 3 - Restore never touches the music (P1)
 
 - [ ] T008 [US3] Add `RestoredView` and `readViewForBranch(service, branchId)` reading `viewPreference(viewScopeForBranch(branchId), kViewSessionKey)` only (codes "", "missing" or the decode error); if a layering check refuses the include, place it in src/workspace/view_session_read.cpp per plan
-- [ ] T009 [US3] Case ac03 on a MemoryWorkspaceStore workspace with 3 versions: restored, missing and malformed views each leave the head token, version count and decision count unchanged; planted restore that commits a version is caught (SC-003)
+- [ ] T009 [US3] Case ac03 on a MemoryWorkspaceStore workspace with 3 versions: restored, missing and malformed views each leave the head token, the active branch id, every branch head, the version count and the decision count unchanged (FR-004 "selected version"); planted restore that commits a version is caught (SC-003)
 
 ## Phase 6: User Story 4 - Resize and hide guard (P2)
 
