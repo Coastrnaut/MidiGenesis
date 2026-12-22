@@ -9,6 +9,18 @@
 **Input**: User description: "MG-2302 (extends the passed MG-071 MIDI-LLM adapter). AC-1: mark mock result not model validation @
 run-record [test-addition]. Test backlog.r8_029.ac01 [fails when MG-071 behaviour is reverted]."
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: documented reversible defaults (lead decision under owner decisions 311 and 323), no owner question.
+
+- Q: Is the mark also added to the phrase log the window shows? → A: no; the log lines stay byte-identical (FR-004) and the mark
+  lives in the record's own fields, so no existing log check or golden changes.
+- Q: When does a non-mock provider whose reply is unusable count? → A: it falls back; source `fallback`, not model validation.
+- Q: What is a "real model" here? → A: any provider that does not label itself mock; the record never inspects the model id, so a
+  scripted non-mock provider in the test stands for it (no network).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A phrase written by a mock is never taken for model evidence (Priority: P1)
