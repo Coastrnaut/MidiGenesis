@@ -164,8 +164,9 @@ started again.
 
 - **SC-001**: After the stop-and-resume of a 6-cell mock campaign, 6 of 6 cells have exactly one output and cell 1 has
   exactly one start.
-- **SC-002**: The mock calls of the whole resumed campaign equal those of the same campaign run without a stop plus the
-  calls of the interrupted attempt (no replay of finished cells).
+- **SC-002**: The mock calls recorded on the finish lines of the resumed campaign equal those of an uninterrupted run of
+  the same plan (6 cells, each cell's calls counted once; the killed attempt has no finish line and records none), so no
+  finished cell was replayed.
 - **SC-003**: The planted full restart and each planted broken cap are refused in 100% of runs, naming the cells.
 - **SC-004**: A resume without the rerun option gives the same journal outcome as before this feature; the existing kit
   resume tests pass unchanged.
