@@ -1213,7 +1213,7 @@ if(MIDIGENESIS_BUILD_QT)
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     # MG-2430: an AI change is announced on the accessibility tree (planted: the MG-308 count-only wiring is caught).
-    foreach(_ac "ac01;announced refusedAndManual" "ac01_planted;announcedPlanted")
+    foreach(_ac "ac01;announced refusedAndManual restoredApproval" "ac01_planted;announcedPlanted")
         list(GET _ac 0 _ac_name)
         list(GET _ac 1 _ac_slots)
         separate_arguments(_ac_slots)

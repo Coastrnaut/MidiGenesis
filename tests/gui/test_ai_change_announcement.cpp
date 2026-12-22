@@ -7,6 +7,8 @@
 #include "mg_test_main.h"
 #include <QAccessible>
 #include <QApplication>
+#include <QDir>
+#include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QtGui/private/qguiapplication_p.h>
 #include <QtTest>
@@ -145,6 +147,7 @@ private slots:
     void announced();
     void announcedPlanted();
     void refusedAndManual();
+    void restoredApproval();
 };
 
 void TestAiChangeAnnouncement::announced() {
@@ -210,6 +213,36 @@ void TestAiChangeAnnouncement::refusedAndManual() {
     QVERIFY2(refused.front().text.contains(QStringLiteral("ws.service.stale")), qPrintable(refused.front().text));
     QCOMPARE(aiEvents(ev, QStringLiteral("AI change applied")).size(), 0);
     qInfo("refused: %s", qPrintable(refused.front().text));
+}
+
+// A staged session saved in the song and reopened later: approving its change is announced the same way (all five
+// parts), from the session record (offline engines here).
+void TestAiChangeAnnouncement::restoredApproval() {
+    Studio s;  // owns the temporary folder, which outlives the first studio window
+    QVERIFY(s.open());
+    QVERIFY(s.approvable() >= 0);
+    s.svc = nullptr;
+    s.w.reset();  // the studio closes; the project lock is released
+    const QString songDir = s.dir.filePath("song");
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(songDir).ok());
+    ComposerSessionService svc(&doc);
+    QVERIFY(svc.restoreFromWorkspace());
+    const auto rows = svc.proposalRows();
+    int row = -1;
+    for (int i = 0; i < int(rows.size()); ++i)
+        if (rows[std::size_t(i)].approvable) { row = i; break; }
+    QVERIFY2(row >= 0, "the reopened session has no staged change");
+    const QString role = QString::fromStdString(svc.restoredRecord()->proposals[std::size_t(row)].role);
+    QSignalSpy spy(&svc, &ComposerSessionService::aiChangeDecided);
+    QVERIFY(svc.approveRow(row));
+    QCOMPARE(spy.count(), 1);
+    QVERIFY(spy.front().at(0).toBool());
+    const QString text = spy.front().at(1).toString();
+    const std::vector<Event> ev{{text, false}};
+    const QString finding = appliedFinding(ev, role);
+    QVERIFY2(finding.isEmpty(), qPrintable(finding));
+    qInfo("restored: %s", qPrintable(text));
 }
 
 MG_QTEST_MAIN(test_ai_change_announcement, TestAiChangeAnnouncement)

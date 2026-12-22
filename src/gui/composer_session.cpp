@@ -577,15 +577,26 @@ bool ComposerSessionService::approveRestored(int row) {
         emit updated();
         return false;
     }
+    // MG-2430: a saved session's proposals were made by its AI roles (offline engines or the recorded provider label).
+    const Composition songBefore = doc_->comp();
+    const std::string aiRole = p.role;
     QString why;
     if (!doc_->acceptStoredCandidate(QString::fromStdString(p.candidateRevision->str()), QString::fromStdString(p.candidateHash),
                                      QString::fromStdString(p.baseToken), tr("Composer session: approve %1 (%2)").arg(q(p.id), q(p.role)), &why,
                                      docBranch_)) {
         const bool stale = doc_->lastErrorCode() == QStringLiteral("ws.service.stale");
+        emit aiChangeDecided(false, q(shell::aiChangeRefusedText(aiRole, doc_->lastErrorCode().toStdString(), why.toStdString())));
         setStatus(tr("Not applied: %1 %2").arg(doc_->lastErrorCode(), why) +
                   (stale ? harmonyNoteRestored(*p.candidateRevision, p.baseToken) : QString()));
         emit updated();
         return false;
+    }
+    {
+        const bool offline = rec.providerMode.empty() || rec.providerMode == "offline";
+        const auto token = ws::RevisionToken::parse(doc_->revisionToken().toStdString());
+        emit aiChangeDecided(true, q(shell::aiChangeAppliedText(shell::aiChangeFacts(
+                                       songBefore, doc_->comp(), aiRole, shell::aiChangeAuthorLabel(offline, rec.providerMode, "", false),
+                                       token.ok() ? token.value().sequence : 0))));
     }
     p.status = "applied";
     for (auto& other : rec.proposals)  // the other staged proposals were prepared against the replaced version
