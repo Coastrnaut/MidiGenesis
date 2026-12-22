@@ -29,8 +29,8 @@ note that starts before the chorus and sounds through it is missed, so the perso
 **Why this priority**: the filter is how a person finds takes; a missed take looks lost.
 
 **Independent Test**: a planted history with one version per kind of change (tempo change in the chorus, key change at the chorus, a
-sustained note that starts before the chorus and sounds into it, a note that starts in the chorus, and a control version that changes only
-the intro) is filtered by the chorus; exactly the four chorus versions come back.
+sustained note that starts before the chorus and sounds into it, a note that starts in the chorus, a changed opening key, and a control
+version that changes only the intro) is filtered by the chorus; exactly the five chorus versions come back.
 
 **Acceptance Scenarios**:
 
@@ -73,8 +73,8 @@ the intro) is filtered by the chorus; exactly the four chorus versions come back
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: In the planted history, filtering by the chorus returns exactly the 4 chorus versions (tempo, key, sustained, note start)
-  and not the intro-only version; 0 misses, 0 extra.
+- **SC-001**: In the planted history, filtering by the chorus returns exactly the 5 chorus versions (tempo change, key change, opening key,
+  sustained note, note start) among the versions after the one that created the song, and not the intro-only version; 0 misses, 0 extra.
 - **SC-002**: Every query result of the existing history-search check is unchanged or gains only versions that sound in the section.
 - **SC-003**: Each planted fault (sustained rule removed, tempo rule removed, key rule removed) makes the test fail.
 
