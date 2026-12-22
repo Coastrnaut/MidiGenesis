@@ -18,6 +18,16 @@ Lead additions: old records are judged by their stream; text that came before th
 reply that ends in a safety stop is a safety stop, with and without allow_continuation; the studio offers no way to send the
 same request again unchanged; the words say what a person can do.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Should the factory end Claude Code at its retry message, or let it finish? → A: Let it finish; the retry message is not a continuation (FR-005), and the final result names the stop.
+- Q: Should the record keep Claude Code's explanation text of the stop as well as the category? → A: No; the category only (FR-004). The explanation stays in stream.jsonl in the run folder.
+- Q: How does `factory status` count a new safety-stopped cell? → A: As refused (like a cell the model declined), named "stopped by Claude's safety check" with the next step (FR-013).
+- Q: What decides an old record when its stream.jsonl is missing? → A: The record's code alone; without a stream nothing is called a safety stop (Edge Cases).
+- Q: Does a safety stop in one run of an interleave stop the other runs? → A: No; like any held cell it stops nothing, and every run goes on (FR-006).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A safety stop is named as one (Priority: P1)
@@ -157,6 +167,8 @@ same request again unchanged. Old records are not rewritten; `factory status` na
   nothing, send nothing again by itself and leave no control that sends the same request again unchanged.
 - **FR-012**: The message of `cli.safety_stop` MUST say: Claude's safety check stopped this request; it was not sent
   again; write the brief differently, or leave the song out.
+- **FR-013**: `factory status` MUST count a cell whose last attempt is a safety stop as refused and name it "stopped by
+  Claude's safety check" with its next step.
 
 ### Key Entities
 
@@ -183,9 +195,9 @@ same request again unchanged. Old records are not rewritten; `factory status` na
 - "A recorded brief edit" (ledger AC-3) is a new pool and plan in a new run folder: in one run folder the pool and the
   plan are pinned (and an approved plan refuses changed bytes), so a rerun there is always the same request (lead decision
   2026-12-22, approved by the lead).
-- The factory lets Claude Code finish after its retry message instead of ending the process there: Claude Code's retry
-  carries a changed instruction, it is no resend by MidiGenesis, and ending it would lose the result that names the stop
-  (reversible lead decision).
+- The factory lets Claude Code finish after its retry message (Clarifications): Claude Code's retry carries a changed
+  instruction, it is no resend by MidiGenesis, and ending it would lose the result that names the stop (reversible lead
+  decision).
 - A usage limit outranks a safety stop because it changes what the whole run does.
 - The studio's verb panel already drops the request after a failed send; this feature adds the words and a test, and
   changes the studio further only if a resend control is found.
