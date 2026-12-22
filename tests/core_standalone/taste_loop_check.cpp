@@ -32,20 +32,34 @@ double trueTaste(double f1, double f2) { return 0.9 * f1 - 0.7 * f2; }
 FeatureRow takeRow(int i) { return {"take" + std::to_string(i), {{"f1", (i % 4) * 1.0 + 0.3 * (i / 4)}, {"f2", ((i * 7) % 5) * 0.5}}}; }
 FeatureRow candRow(int j) { return {"cand" + std::to_string(j), {{"f1", 0.2 + 0.37 * j}, {"f2", ((j * 3) % 5) * 0.45}}}; }
 
+// Average ranks (ties share their mean rank), then Pearson on the ranks; NaN when either side has no spread.
 std::vector<double> ranks(const std::vector<double>& v) {
-    std::vector<std::size_t> idx(v.size());
-    for (std::size_t i = 0; i < idx.size(); ++i) idx[i] = i;
-    std::sort(idx.begin(), idx.end(), [&](std::size_t a, std::size_t b) { return v[a] < v[b]; });
     std::vector<double> r(v.size());
-    for (std::size_t i = 0; i < idx.size(); ++i) r[idx[i]] = static_cast<double>(i);
+    for (std::size_t i = 0; i < v.size(); ++i) {
+        double below = 0, same = 0;
+        for (double x : v) {
+            below += x < v[i];
+            same += x == v[i];
+        }
+        r[i] = below + (same - 1.0) / 2.0;
+    }
     return r;
 }
 double spearmanOf(const std::vector<double>& a, const std::vector<double>& b) {
     const auto ra = ranks(a), rb = ranks(b);
     const double n = static_cast<double>(a.size());
-    double d2 = 0.0;
-    for (std::size_t i = 0; i < a.size(); ++i) d2 += (ra[i] - rb[i]) * (ra[i] - rb[i]);
-    return 1.0 - 6.0 * d2 / (n * (n * n - 1.0));
+    double ma = 0, mb = 0;
+    for (std::size_t i = 0; i < ra.size(); ++i) {
+        ma += ra[i] / n;
+        mb += rb[i] / n;
+    }
+    double sab = 0, saa = 0, sbb = 0;
+    for (std::size_t i = 0; i < ra.size(); ++i) {
+        sab += (ra[i] - ma) * (rb[i] - mb);
+        saa += (ra[i] - ma) * (ra[i] - ma);
+        sbb += (rb[i] - mb) * (rb[i] - mb);
+    }
+    return saa > 0 && sbb > 0 ? sab / std::sqrt(saa * sbb) : std::nan("");
 }
 
 // Oracle: every take carries its declared position, run and cell, and the MG-632 values unchanged.

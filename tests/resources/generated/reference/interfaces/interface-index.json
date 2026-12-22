@@ -6,7 +6,7 @@
     "matcher": 3,
     "mcp": 108,
     "mcp-route": 3,
-    "schema": 402,
+    "schema": 404,
     "sidecar": 1,
     "studio": 195,
     "trace": 2
@@ -5652,6 +5652,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.listening.bound_rank/1",
+      "owner": "MG-2601",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/2601-mg-2601-extends-mg-632-owner-preference-loop",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.listening.key/1",
       "owner": "MG-632",
       "owner_source": "source-header",
@@ -7197,6 +7206,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/362-mg-362-structured-result-ingestion",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.taste.predictions/1",
+      "owner": "MG-2601",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/2601-mg-2601-extends-mg-632-owner-preference-loop",
       "support": "supported"
     },
     {
