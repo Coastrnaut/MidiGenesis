@@ -59,13 +59,14 @@ started): read the panel note and the preview text.
 - A stored mode other than Offline (Local only, Approved remote) keeps MG-4104's behaviour; the notes are not shown.
 - A damaged stored mode keeps today's rule (treated as Offline by the adapters) and counts as stored.
 - The other providers (Claude API, local models) already treat an unstored mode as Offline; their behaviour is unchanged.
+- Once stored, a mode is never removed by the studio; only deleting the settings file returns to the unchosen state.
 
 ## Requirements *(mandatory)*
 
 - **FR-001**: While no network mode is stored, the Models panel MUST show a note beside the mode list (which keeps its three
   entries) that none was chosen and that Claude Code still goes online until one is chosen.
 - **FR-002**: While no network mode is stored, the Claude Code send preview MUST say that no mode was chosen and that the send goes
-  online.
+  online. The exact wording of both notes is in [contracts/notes.md](contracts/notes.md).
 - **FR-003**: Picking any mode in the panel MUST store it, also when it is the mode already shown (MG-4104 FR-009); the notes
   then go away.
 - **FR-004**: Adding or removing an approved host or a LAN server MUST NOT store a mode while none is stored.
@@ -80,6 +81,11 @@ started): read the panel note and the preview text.
 - **SC-002**: After picking the shown Offline, 1 of 1 send is refused with 0 programs started, also after a restart.
 - **SC-003**: After adding and removing a host and a LAN server with nothing stored, 0 modes are stored.
 - **SC-004**: All 3 planted faults are caught.
+
+## Traceability
+
+AC-1 → US1, FR-001, SC-001; AC-2 → US2, FR-003, SC-002; AC-3 → US3.2, SC-003; AC-4 → US2.2, FR-005, SC-002;
+AC-5 → US3.1, FR-004, SC-003; AC-6 → US1.2, FR-002, SC-001. Planted faults → FR-006, SC-004.
 
 ## Assumptions
 
