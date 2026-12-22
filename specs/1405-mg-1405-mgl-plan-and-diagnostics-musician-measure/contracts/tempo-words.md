@@ -9,4 +9,6 @@
 
 Note line: `prompt tempo: <bpm> BPM (tempo word "<word>": the <lo>-<hi> BPM range, preset <id> <min>-<max> BPM)`;
 moderate words keep `the default of preset <id>, <min>-<max> BPM`. Later words are listed as before.
-Lab arm: missing selects this (as generate); `tempo_words: "earlier"` keeps MG-2603.
+Lab arm: `tempo_words: "ranges"` (stamped on every new request) selects this; a missing field keeps MG-2603 (stored
+and recorded requests); any other value is lab.usage.tempo_words. The P-text/P-hint manifest records `tempo_words`
+only when present. `generate --prompt --project` stores project metadata `tempoWords: "ranges"`.
