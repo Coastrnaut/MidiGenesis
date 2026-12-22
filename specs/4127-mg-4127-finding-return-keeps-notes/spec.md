@@ -78,8 +78,8 @@ are not still listed elsewhere as selected.
 
 - **FR-001**: Opening a finding MUST remember the notes selected at that moment with the view it records.
 - **FR-002**: Going back to that view MUST select the remembered notes that still exist and can be edited there.
-- **FR-003**: If the selection when going back differs from what the opening left, the person chose something new, and
-  going back MUST keep it instead.
+- **FR-003**: If the roll holds a note when going back that is not among the remembered ones, the person chose something
+  new, and going back MUST keep their selection instead.
 - **FR-007**: Only the view recorded when a finding is opened remembers notes; views recorded while resting remember none.
 - **FR-008**: A restored selection MUST be announced like one the person makes, so the shared selection and the inspector
   name it.
