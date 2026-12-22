@@ -28,8 +28,8 @@
 
 ## Phase 5: Polish
 
-- [ ] T008 Run quickstart steps 1 and 3 by hand (script mode, no build) and `mg_repo_check cmake-script-policy --root <slot>` -> OK
-- [ ] T009 Re-run `cmake --preset windows-msvc-ninja`, then through the test token `ctest --preset agent-ninja-release -R "^backlog\.r8_505\.ac0[12]$"` -> 2/2; confirm `git diff main -- CMakePresets.json src .github` is empty; delete RESUME.md
+- [X] T008 Run quickstart steps 1 and 3 by hand (script mode, no build) and `mg_repo_check cmake-script-policy --root <slot>` -> OK
+- [X] T009 Re-run `cmake --preset windows-msvc-ninja`, then through the test token `ctest --preset agent-ninja-release -R "^backlog\.r8_505\.ac0[12]$"` -> 2/2; confirm `git diff main -- CMakePresets.json src .github` is empty; delete RESUME.md
 
 ## Dependencies
 
