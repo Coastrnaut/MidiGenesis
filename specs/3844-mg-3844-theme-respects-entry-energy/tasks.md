@@ -39,3 +39,9 @@ T001 before T003. T002 before T003, T007. T004..T006, T008, T010 share one file 
 ## Implementation strategy
 
 MVP: T002, T003, T004, T005. Then listing, package fallback, goldens.
+
+## Phase 7: Convergence
+
+- [ ] T012 Run the check's new-songs-only block (request stored without `themeEntryEnergy` regenerates the old notes; a new request is stored with the key and regenerates the new notes; a package written before MG-3844 reproduces with no fallback) in tests/core_standalone/theme_entry_energy_check.cpp per FR-004, SC-003 (partial)
+- [ ] T013 Re-run the golden areas and re-record only what the stored-request change leaves changed (stored requests and manifests now carry `themeEntryEnergy: true`; songs replayed from stored requests go back to the old notes), each with old and new hash in evidence.md per FR-005, SC-004 (partial)
+- [ ] T014 Replace the reproduce-fallback wording in evidence.md with the new-songs-only design per FR-004 (contradicts)
