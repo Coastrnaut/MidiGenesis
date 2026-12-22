@@ -148,7 +148,8 @@ A person without locks notices nothing of this feature. Recorded sessions can st
   that can be resumed unchanged.
 - **FR-005**: Every request that a role of the session sends MUST say what is locked in the score the role works on: tracks,
   sections, regions with their bars, chords and single notes, and that locked music may not be changed. The text MUST NOT be
-  longer than 1500 characters, and MUST NOT give the reason that the person wrote for a region lock.
+  longer than 1500 characters, and MUST NOT give the reason that the person wrote for a region lock. When it does not all fit, tracks come first, then sections, regions, chords and
+  single notes, and the text ends with how many are left out.
 - **FR-006**: The text of FR-005 MUST pass the same privacy step as the rest of the request.
 - **FR-007**: A session over a song without locks MUST send the same request bytes as before.
 - **FR-008**: When the open song differs from the version the session was prepared on only by locks that were added, an approval
@@ -173,7 +174,8 @@ A person without locks notices nothing of this feature. Recorded sessions can st
   least one change of the session is approved, and the locked music is the same note for note.
 - **SC-002**: A session that does not start sends 0 requests, in each of the cases of story 2.
 - **SC-003**: For a song without locks 100% of the request bytes are as before.
-- **SC-004**: After a lock is set during a session, every waiting change that keeps it can be approved, and none that alters it.
+- **SC-004**: After a lock is set during a session, 0 of the waiting changes that alter it are taken, and a waiting change that
+  keeps it is taken.
 - **SC-005**: A planted session that starts without the locks of the song is caught by the tests.
 
 ## Assumptions
@@ -189,6 +191,7 @@ A person without locks notices nothing of this feature. Recorded sessions can st
 
 ## Out of Scope
 
-- The planning request of the AI song page, which comes before the session.
+- The planning request of the AI song page, which comes before the session. Over a song with locks it is still sent, and paid
+  for, before the session can refuse.
 - Sessions outside the studio, which have no open song.
 - Reopened sessions: their stored changes are bound to one version of the song, as today.
