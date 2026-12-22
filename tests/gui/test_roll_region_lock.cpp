@@ -7,8 +7,9 @@
 // reached the song shown, whether the refusal names the lock, and what is on disk afterwards (the .mgproj read back, or the
 // workspace head). Expected (MG-443, MG-1559): "all" refuses every edit; "time" refuses move, resize, delete and add and
 // allows pitch and velocity; "edit" refuses pitch, velocity, delete and add and allows move and resize.
-// Planted (AC-3): a test-only edit sink applies the edit as before MG-3928, on a copy without the stored region locks
-// that are then put back; the classic matrix must then report broken locks.
+// AC-3 works on the core function itself (independent of any later document-level check): the edits the roll submits are
+// replayed on roll::applyEdit, which must refuse each protected one with pianoroll.region_locked; planted, the same edit
+// applied with the check removed (the region-lock value taken out of the song, MG-3928 reverted) breaks the lock.
 #include "mg_test_main.h"
 #include <QComboBox>
 #include <QLineEdit>
@@ -65,26 +66,18 @@ struct Rig {
     gui::StudioDocument doc;
     gui::LayeredRollWidget view;
     std::unique_ptr<gui::LayeredRollEditor> editor;
-    // The edit applied without the region-lock check (MG-3928 reverted): the stored locks are taken out, the edit is
-    // applied, and the locks are put back, through the document's own commit.
-    struct UncheckedSink : roll::EditSink {
-        gui::StudioDocument* doc = nullptr;
+    // Records each edit the roll submits and passes it on to the studio's editor (AC-3 replays them on the core).
+    struct RecordingSink : roll::EditSink {
+        roll::EditSink* inner = nullptr;
+        std::vector<std::pair<roll::NoteEdit, roll::EditScope>> seen;
         Status submit(const roll::NoteEdit& edit, const roll::EditScope& scope) override {
-            QString err;
-            const bool ok = doc->apply(QStringLiteral("unchecked"), [&](Composition& c) {
-                const auto it = c.metadata.find(kRegionLocksKey);
-                const std::optional<std::string> locks = it == c.metadata.end() ? std::nullopt : std::optional<std::string>(it->second);
-                c.metadata.erase(kRegionLocksKey);
-                Status st = roll::applyEdit(c, edit, scope);
-                if (locks) c.metadata[kRegionLocksKey] = *locks;
-                return st;
-            }, &err);
-            return ok ? okStatus() : Status::fail("pianoroll.apply_failed", err.toStdString());
+            seen.emplace_back(edit, scope);
+            return inner->submit(edit, scope);
         }
-    } unchecked;
-    void plantUnchecked() {
-        unchecked.doc = &doc;
-        view.setEditSink(&unchecked);
+    } recorder;
+    void record() {
+        recorder.inner = editor.get();
+        view.setEditSink(&recorder);
     }
     explicit Rig(bool workspace) {
         Composition song;
@@ -175,10 +168,9 @@ struct Outcome {
     QString message, stored;
 };
 
-Outcome probe(bool workspace, const QString& aspect, Edit e, bool planted = false) {
+Outcome probe(bool workspace, const QString& aspect, Edit e) {
     Outcome o;
     Rig r(workspace);
-    if (planted) r.plantUnchecked();
     QString status;
     if (!r.lock(aspect, &status)) {
         o.message = "lock not added: " + status;
@@ -207,14 +199,14 @@ Outcome probe(bool workspace, const QString& aspect, Edit e, bool planted = fals
 }
 
 // The matrix of one storage mode; returns the cases that differ from MG-443 / MG-1559.
-QStringList matrix(bool workspace, bool planted) {
+QStringList matrix(bool workspace) {
     QStringList wrong;
     for (const QString aspect : {QStringLiteral("all"), QStringLiteral("time"), QStringLiteral("edit")})
         for (Edit e : kEdits) {
-            const Outcome o = probe(workspace, aspect, e, planted);
+            const Outcome o = probe(workspace, aspect, e);
             const bool refuse = expectRefused(aspect, e);
-            const QString line = QStringLiteral("%1%2 | %3 lock | %4 | shown %5 | stored %6 | lock named %7 | %8")
-                                     .arg(planted ? "planted | " : "", workspace ? "song folder" : "classic .mgproj", aspect, editName(e))
+            const QString line = QStringLiteral("%1 | %2 lock | %3 | shown %4 | stored %5 | lock named %6 | %7")
+                                     .arg(workspace ? "song folder" : "classic .mgproj", aspect, editName(e))
                                      .arg(o.shownChanged ? "changed" : "unchanged", o.storedChanged ? "changed" : "unchanged",
                                           o.lockNamed ? "yes" : "no", o.message.left(160));
             qInfo().noquote() << line;
@@ -230,18 +222,49 @@ class TestRollRegionLock : public QObject {
     Q_OBJECT
 private slots:
     void rollEditsHonourRegionLocksClassic() {  // AC-1
-        const QStringList wrong = matrix(false, false);
+        const QStringList wrong = matrix(false);
         QVERIFY2(wrong.isEmpty(), qPrintable(wrong.join('\n')));
     }
     void rollEditsHonourRegionLocksSongFolder() {  // AC-2
-        const QStringList wrong = matrix(true, false);
+        const QStringList wrong = matrix(true);
         QVERIFY2(wrong.isEmpty(), qPrintable(wrong.join('\n')));
     }
-    void rollEditsHonourRegionLocksPlanted() {  // AC-3: the edit step without the check
-        const QStringList wrong = matrix(false, true);
-        qInfo().noquote() << wrong.size() << "case(s) wrong with the check removed";
-        QVERIFY2(!wrong.isEmpty(), "the classic matrix passed with the region-lock check removed");
-        QVERIFY(wrong.join('\n').contains(QLatin1String("should be refused: planted | classic .mgproj | all lock")));
+    void rollEditsHonourRegionLocksPlanted() {  // AC-3: on the core function, then with its check removed
+        QStringList coreWrong, plantedWrong;
+        int replayed = 0;
+        for (const QString aspect : {QStringLiteral("all"), QStringLiteral("time"), QStringLiteral("edit")})
+            for (Edit e : kEdits) {
+                if (!expectRefused(aspect, e)) continue;
+                Rig r(false);
+                QString status;
+                QVERIFY2(r.lock(aspect, &status), qPrintable(status));
+                const Composition before = r.doc.comp();
+                r.record();
+                r.run(e);
+                const QString what = aspect + " lock | " + editName(e);
+                if (r.recorder.seen.empty()) {
+                    coreWrong << what + ": the roll submitted no edit";
+                    continue;
+                }
+                for (const auto& [edit, scope] : r.recorder.seen) {
+                    ++replayed;
+                    Composition checked = before;
+                    const Status st = roll::applyEdit(checked, edit, scope);
+                    if (st.ok() || st.error().code != "pianoroll.region_locked" ||
+                        st.error().message.find("region:rl1") == std::string::npos || mg::toJson(checked).dump() != mg::toJson(before).dump())
+                        coreWrong << what + ": core answered " + QString::fromStdString(st.ok() ? std::string("ok") : st.error().code);
+                    Composition unchecked = before;  // MG-3928 reverted: the edit applied as if no region lock were stored
+                    const std::string locks = unchecked.metadata[kRegionLocksKey];
+                    unchecked.metadata.erase(kRegionLocksKey);
+                    const Status pst = roll::applyEdit(unchecked, edit, scope);
+                    unchecked.metadata[kRegionLocksKey] = locks;
+                    if (pst.ok() && !regionLockViolations(before, unchecked).empty()) plantedWrong << what + ": went through, lock broken";
+                }
+            }
+        qInfo().noquote() << replayed << "edit(s) replayed on roll::applyEdit;" << plantedWrong.size() << "broke the lock with the check removed";
+        QVERIFY2(coreWrong.isEmpty(), qPrintable(coreWrong.join('\n')));
+        QVERIFY2(!plantedWrong.isEmpty(), "with the check removed no protected edit broke the lock (the plant proves nothing)");
+        QVERIFY2(plantedWrong.join('\n').contains("all lock | key delete (Delete)"), qPrintable(plantedWrong.join('\n')));
     }
 };
 

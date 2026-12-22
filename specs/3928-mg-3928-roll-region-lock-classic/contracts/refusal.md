@@ -19,4 +19,4 @@ Tests:
 |---|---|---|
 | backlog.mg_3928.ac01 | rollEditsHonourRegionLocksClassic | 24 classic cases as the table, saved .mgproj read back |
 | backlog.mg_3928.ac02 | rollEditsHonourRegionLocksSongFolder | 24 song-folder cases, head version |
-| backlog.mg_3928.ac03_planted | rollEditsHonourRegionLocksPlanted | planted sink: the classic matrix reports broken locks |
+| backlog.mg_3928.ac03_planted | rollEditsHonourRegionLocksPlanted | the roll's submitted edits replayed on roll::applyEdit: each protected one refused with pianoroll.region_locked naming rl1, song unchanged; with the check removed (locks taken out) they break the lock |

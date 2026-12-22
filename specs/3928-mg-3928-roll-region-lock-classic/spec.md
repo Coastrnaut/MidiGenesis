@@ -16,9 +16,11 @@ roll edit that would change material a region lock protects, name the lock, and 
   locked material: <locks>; nothing was changed", where <locks> is MG-443's lock description (for example "region:rl1
   (time lock; reason: groove approved)"). The studio shows it as the roll's refusal; the command line's studio edit maps it
   to its existing locked-material code ws.service.locked.
-- Q: How is the planted variant made without changing the product? → A: The test runs the same matrix against a copy of the
-  edit applied without the check (the roll's own result before the lock check, through a test-only path) and expects the
-  oracle to report at least one should-be-refused edit as stored; no product switch or environment variable is added.
+- Q: How is the planted variant made without changing the product? → A: On the roll's edit step itself, so that a later
+  document-level lock check cannot hide it (amended 2026-12-22 at the MG-3931 agent's request): the edits the roll submits
+  for the should-be-refused cases are replayed on the edit step, which must refuse each with pianoroll.region_locked naming
+  the lock and leave the song unchanged; planted, the same edits applied with the region locks taken out of the song (the
+  check removed) must break the lock for at least one edit. No product switch or environment variable is added.
 - Q: How are the checks registered? → A: backlog.mg_3928.ac01 (classic matrix), backlog.mg_3928.ac02 (song-folder matrix)
   and backlog.mg_3928.ac03_planted, plus the glob test test_roll_region_lock; offscreen, with a timeout.
 
@@ -67,16 +69,19 @@ stored.
 
 ### User Story 3 - The check is shown to matter (Priority: P2)
 
-A planted variant removes the region-lock check from the roll's edit step; the classic matrix then fails.
+The edits the roll submits are replayed on the roll's edit step itself, which refuses each protected one with the lock
+named; a planted variant without the region-lock check lets them break the lock.
 
 **Why this priority**: proves the test would catch the bug coming back.
 
-**Independent Test**: Run the matrix against an edit step without the check and expect the oracle to report broken locks.
+**Independent Test**: Replay the submitted edits on the edit step with and without the check; expect refusals with the lock
+named, and broken locks without the check.
 
 **Acceptance Scenarios**:
 
-1. **Given** the roll's edit step without the region-lock check, **When** the classic matrix runs, **Then** at least one
-   should-be-refused edit is reported as stored, and the planted check fails as expected.
+1. **Given** the edits the roll submitted for the should-be-refused classic cases, **When** each is replayed on the edit
+   step, **Then** it is refused with pianoroll.region_locked naming the lock and the song is unchanged; **When** it is
+   replayed without the region-lock check (planted), **Then** at least one breaks the lock.
 
 ### Edge Cases
 
@@ -99,7 +104,8 @@ A planted variant removes the region-lock check from the roll's edit step; the c
 - **FR-004**: Edits the locks allow, and edits outside every lock, MUST behave exactly as before.
 - **FR-005**: In song folders the outcome of every case MUST stay the same as before (refused there already); the command
   line's studio edit reports the refusal with its existing locked-material error code.
-- **FR-006**: A planted variant without the check MUST fail the classic matrix.
+- **FR-006**: The protected edits replayed on the edit step MUST be refused with the lock named; a planted variant without
+  the check MUST break the lock for at least one of them.
 - **FR-007**: No menu item, keyboard shortcut, file format or stored project changes; stored projects replay unchanged.
 
 ### Key Entities

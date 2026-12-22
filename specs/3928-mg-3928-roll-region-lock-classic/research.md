@@ -21,6 +21,8 @@
   `pianoroll.region_locked` to `ws.service.locked` like the other roll lock codes.
 
 ## R4 Planted variant
-- Decision: a test-only `roll::EditSink` that applies the edit to a copy of the song with the region-lock value taken out and
-  then put back (the behaviour before the fix), installed with `LayeredRollWidget::setEditSink`; the classic matrix must then
-  report broken locks. No product switch.
+- Decision: on the core function itself, so a later document-level check (MG-3931) cannot hide it: a test-only recording
+  `roll::EditSink` passes each edit the roll submits on to the studio's editor and keeps it; each protected edit is replayed
+  on `roll::applyEdit`, which must answer `pianoroll.region_locked` naming the lock with the song unchanged; planted, the
+  same edit applied with the region-lock value taken out of the song (the check removed) must break the lock. No product
+  switch.

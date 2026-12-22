@@ -29,7 +29,7 @@
 
 **Independent test**: backlog.mg_3928.ac03_planted
 
-- [ ] T007 [US3] Slot rollEditsHonourRegionLocksPlanted in tests/gui/test_roll_region_lock.cpp: a test-only roll::EditSink that applies the edit to a copy with metadata["locks.regions"] taken out and put back (the behaviour before the fix), installed with LayeredRollWidget::setEditSink; the classic matrix must report at least one should-be-refused edit as stored
+- [ ] T007 [US3] Slot rollEditsHonourRegionLocksPlanted in tests/gui/test_roll_region_lock.cpp, on the core function (a later document-level check must not hide it): a test-only recording roll::EditSink keeps each edit the roll submits and passes it on; each protected edit is replayed on roll::applyEdit (must answer pianoroll.region_locked naming region:rl1, song unchanged) and, planted, on a copy with metadata["locks.regions"] taken out and put back (the check removed), which must break the lock for at least one edit
 
 ## Phase 6: Polish
 
