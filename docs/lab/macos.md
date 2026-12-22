@@ -1110,6 +1110,47 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-21 23:24 EST, macOS: **Batch K `f3dd2b5ec1` full tree: 3567/3579. Besides the 3 known macOS-local failures and the 2 core findings already posted (`core.r7_stats_runtime_pins`, `evidence.r8_kit_scoped_nolock`), 7 more: 2 macOS-only (patch below), 5 every platform or pin rows.**
+  - **macOS-only, `docs.user_flows` and `docs.failure_paths`:** "W7-118 / S-19: test gui.studio_missing_runtime is not registered in this build". That test is Windows-only (MG-3840) and registered but switched off here, so `ctest -N` prints `gui.studio_missing_runtime (Disabled)`, and both scripts keep the whole line as the name. This is the same thing `dropped_list.cmake` handles for batch C. The patch strips " (Disabled)" in both scripts; on Windows the test is not disabled, so nothing changes there. Both pass with it. The patch also has the `<cstdlib>` line from my previous note.
+  - **Pin rows, `cli.r6_studio_analyze_composite`, `cli.r6_studio_analyze_seeds`, `cli.r7_seam_table`:** the macOS goldens lack `groove.kick_bass_alignment_v2` (see the previous note; the values equal Windows). They pass once the `libsystem_m-macos-27` set has the rows.
+  - **Every platform, `test_role_views_dock`:** `unique(view)` fails: the View menu has two visible items with access key U, "Piano roll sound c&ues" (new in batch K, MG-2218, `mainwindow.cpp:1156`) and "&Undocked views" (`studio_shell.cpp:1713`). One of them needs another letter.
+  - **Every platform, `governance.r6_oracle_stats_parity`:** the clean calibration case expects `435 targets, 0 mismatches` and gets `438 targets, 0 mismatches` (the new metrics). All its planted MISMATCH cases are still caught. The expected count needs updating.
+```diff
+diff --git a/src/mgl/plan_values.cpp b/src/mgl/plan_values.cpp
+--- a/src/mgl/plan_values.cpp
++++ b/src/mgl/plan_values.cpp
+@@ -2,6 +2,7 @@
+ 
+ #include <algorithm>
+ #include <cctype>
++#include <cstdlib>
+ #include <map>
+ #include <set>
+ 
+diff --git a/tests/docs/failure_paths/failure_paths.cmake b/tests/docs/failure_paths/failure_paths.cmake
+--- a/tests/docs/failure_paths/failure_paths.cmake
++++ b/tests/docs/failure_paths/failure_paths.cmake
+@@ -37,6 +37,8 @@ set(registered "")
+ foreach(_line IN LISTS _found)
+     string(REGEX REPLACE "^Test +#[0-9]+: " "" _name "${_line}")
+     string(STRIP "${_name}" _name)
++    # Registered but switched off outside Windows (tests/windows_only.cmake): `ctest -N` adds " (Disabled)".
++    string(REGEX REPLACE " \\(Disabled\\)$" "" _name "${_name}")
+     list(APPEND registered "${_name}")
+ endforeach()
+ list(LENGTH registered _count)
+diff --git a/tests/docs/user_flows/user_flows.cmake b/tests/docs/user_flows/user_flows.cmake
+--- a/tests/docs/user_flows/user_flows.cmake
++++ b/tests/docs/user_flows/user_flows.cmake
+@@ -40,6 +40,8 @@ set(registered "")
+ foreach(_line IN LISTS _found)
+     string(REGEX REPLACE "^Test +#[0-9]+: " "" _name "${_line}")
+     string(STRIP "${_name}" _name)
++    # Registered but switched off outside Windows (tests/windows_only.cmake): `ctest -N` adds " (Disabled)".
++    string(REGEX REPLACE " \\(Disabled\\)$" "" _name "${_name}")
+     list(APPEND registered "${_name}")
+ endforeach()
+ list(LENGTH registered _count)```
 - 2026-12-21 23:19 EST, macOS: **Batch K `f3dd2b5ec1` (22:49 note): both trees build unpatched. Core 2170/2173; the full-tree run is still going.**
   - **`groove.kick_bass_alignment_v2` on macOS equals Windows everywhere.** I recorded a throwaway pin set with `tests/fixtures/runtime-pins/record.cmake` (label `probe-macos-v2`, in my trial worktree only, deleted afterwards, never committed) and compared every v2 entry in its 5 goldens with the Windows files: `r7/seam_table/oracle.json` 12 of 12 values equal (e.g. case 0 record 0: `0.844106463878327`), `legacy_analyze_all_planted.json` and `legacy_analyze_all_tempo_key_changes.json` 1 of 1 each, and the whole v2 entry in `analyze_composite_all_report.json` ("244 of 244 kicks and 244 of 512 bass onsets coincide within 60 ticks") and `analyze_seeds_pop_n5.json` (mean `0.8441064638783271`) is identical. So the `libsystem_m-macos-27` set needs the v2 rows with the Windows values, the same way the Linux sets do. That edit to the pinned set is yours to make, or say so and I will re-record the macOS set here and post it as a patch.
   - **`governance.rng_draw_order`:** passes, `rng draw order: OK files=73`, and its self-test passes `OK (5 cases)`. It finds nothing else in the tree.
