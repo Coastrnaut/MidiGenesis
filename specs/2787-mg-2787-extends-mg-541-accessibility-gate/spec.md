@@ -16,6 +16,23 @@ planted variant: the MG-541 passed state must be caught.
 **Dependency**: extends the passed MG-541 gate (keyboard traps, Space, names, colour-only status, token contrast of
 standard widgets) and the MG-608 Round 4 rules it shares (reading order on dialogs only).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (group agent rules): documented reversible defaults, not owner approvals.
+
+- Q: Which prompt and refusal does AC-4 mean? → A: the Compose page's description field and its refusal line (empty
+  description, no song, unavailable AI backend). The refusal is shown on the page, not in a modal dialog; "independent
+  of the error-dialog text" means the recovery outcome must not depend on the refusal's wording.
+- Q: Where is a text's colour "under it" taken? → A: at the text box's anchor point plus one pixel inward (the first
+  painted pixel of the glyph box), from the last opaque or composited rectangle covering that point in paint order.
+- Q: Which panels does AC-2 cover? → A: every QDockWidget of the Studio 2.0 shell window, each raised in turn, after
+  each workspace page is shown; panels in a closed state are opened first.
+- Q: Are the Axe.Windows rule names reproduced? → A: the rules carry our own ids (uia.bounds_empty,
+  uia.bounds_outside_parent, uia.name_whitespace, uia.name_length, uia.help_equals_name), each noting the Axe.Windows
+  rule it mirrors; no tool output is claimed.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Text drawn on the piano roll canvas is readable in every theme (Priority: P1)
@@ -68,7 +85,7 @@ Axe.Windows. The studio window's accessibility tree is checked for each and ever
 
 ### User Story 4 - An invalid prompt never loses the text or the focus (Priority: P2)
 
-A person submits a prompt that is refused (empty or too long). After the refusal, the prompt field holds the same text,
+A person submits a description on the Compose page that is refused (for example empty, or no AI backend available). After the refusal, the prompt field holds the same text,
 has the keyboard focus, and Tab leaves it to the same next control as before, whatever the refusal message says.
 
 **Independent Test**: backlog.r8_514.ac04 and backlog.r8_514.ac04_planted.
