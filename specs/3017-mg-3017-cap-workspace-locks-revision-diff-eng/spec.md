@@ -8,6 +8,18 @@
 
 **Input**: Ledger MG-3017: "New capability workspace-locks: revision-diff. Requested events change; locked track events identical; planted run where it does not hold (test must reject)." The ledger states this sentence four times (AC-1 to AC-4, source rows CX015-0110, CX015-0397, CX015-0443 and CX016-0009); it is one capability here, and FR-001 to FR-006 cover all four.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Decided with documented defaults under the standing rule for autonomous work (no owner question).
+
+- Q: Does a changed locked item make the diff command fail? → A: No. The diff is a report: the item is shown "changed" and the exit code stays as today; refusing locked edits remains the commit path's job (FR-005).
+- Q: When is a moved note "inside" the request? → A: When its older or its newer version is inside, the same rule as the declared scope of MG-655 (FR-004).
+- Q: Which locks count? → A: Track locks, note locks, chord locks and section locks of the older version; a locked section protects every note sounding in its bars (the MG-655 grain). Region locks of the MGL constraints are out of scope (FR-001, FR-003).
+- Q: How are the request options written? → A: `--request-tracks` with track numbers or names (as the other studio commands) and `--request-bars FROM-TO`, 1-based inclusive (FR-005).
+- Q: Do controller events have identity? → A: No stable id; they are compared in order with all fields, and the count of differing events is the size of the multiset difference (FR-001, FR-002).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See that locked parts came through untouched (Priority: P1)
@@ -62,11 +74,11 @@ rejects it. A planted pair where a pad note in bar 3 also changed: outside 1, na
 
 ### Functional Requirements
 
-- **FR-001** (AC-1..AC-4): The comparison of two versions MUST list every track locked in the older version with "identical" or "changed"; identical means every note (all fields, by stable id) and every controller event (in order, all fields) are equal.
+- **FR-001** (AC-1..AC-4): The comparison of two versions MUST list every track locked in the older version with "identical" or "changed"; identical means every note (all fields, by stable id) and every controller event (all fields; counted as a multiset difference, as controller events carry no id) are equal.
 - **FR-002** (AC-1..AC-4): A changed locked track MUST give the number of differing notes and of differing controller events, and "removed" when the track is absent from the newer version.
-- **FR-003**: Locked notes on unlocked tracks, locked chords and locked sections of the older version MUST be reported identical or changed in the same way (notes by id, chords by start, sections by start bar).
-- **FR-004** (AC-1..AC-4): When the person names a request (tracks, a bar range or both), the comparison MUST report the number of changed events inside it, whether the request took effect (at least one), and the number of changed events outside it with up to 20 named by track and bar.
-- **FR-005**: The lock and request sections MUST be offered by `studio branch diff` (new options for the request) and keep every existing field of its report unchanged; without a request there is no request section.
+- **FR-003**: Locked notes on unlocked tracks, locked chords and locked sections of the older version MUST be reported identical or changed in the same way (notes by id, chords by start, sections by start bar; a locked section is changed when its own fields or any note sounding in its bars changed).
+- **FR-004** (AC-1..AC-4): When the person names a request (tracks, a bar range or both), the comparison MUST report the number of changed events inside it (a moved note is inside when either of its versions is), whether the request took effect (at least one), and the number of changed events outside it with up to 20 named by track and bar.
+- **FR-005**: The lock and request sections MUST be offered by `studio branch diff` (request options `--request-tracks` and `--request-bars FROM-TO`) and keep every existing field and exit code of its report unchanged; without a request there is no request section.
 - **FR-006**: The comparison MUST be read-only: no version, record or event is stored; old songs and their versions are read exactly as before.
 
 ### Key Entities
