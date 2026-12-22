@@ -142,7 +142,8 @@ estimates, and the metric values themselves equal the metric registry's values o
   with the final bar's chord replaced by the roman numeral `V` (both modes) and a half-cadence goal at that bar; other sections keep the original
   harmony.
 - **FR-007**: The open candidate MUST be confirmed only when its dry run compiles, the last chord of the target section
-  in the realised score is not rooted on the tonic, and every note outside the target section is unchanged.
+  in the realised score (the chord event that starts last inside the section) is not rooted on the tonic of the key in
+  force at the section's last bar (MG-152 modulations included), and every note outside the target section is unchanged.
 - **FR-008**: Locked sections or locked harmony bars at the target's end MUST refuse the open device with
   `orch.form.locked`; a section already ending away from the tonic, the last section, and a section without harmony
   MUST be refused with `orch.form.bad_request`.
@@ -164,8 +165,10 @@ estimates, and the metric values themselves equal the metric registry's values o
 
 - **SC-001**: On the planted cross-instrument fixture the theme-return item is met; with MG-214 behaviour restored
   (per-track comparison only) the test fails.
-- **SC-002**: On the prechorus fixture the open candidate is confirmed and the song.mid prechorus ends on the dominant;
-  with the device removed the test fails.
+- **SC-002**: On the prechorus fixture (with a bass track playing chord roots) the open candidate is confirmed; re-reading
+  the exported song.mid, the lowest note starting in the prechorus's last bar has the dominant's pitch class (the tonic's
+  before the revision); with the device removed the test fails.
+- **SC-005**: The theme-return item over a 200-bar, 16-track score completes in under 1 second on the machine of record.
 - **SC-003**: The form review label test fails when the label is removed and passes with unchanged metric values.
 - **SC-004**: All MG-214 form tests and the existing adherence goldens pass unchanged.
 
