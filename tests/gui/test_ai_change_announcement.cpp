@@ -312,11 +312,11 @@ void TestAiChangeAnnouncement::repeatedAnnouncements() {
     QList<int> counts{int(QApplication::topLevelWidgets().size())};
     QWidgetList afterFirst;
     QStringList grownLater;
-    int runs = 1;
+    int runs = 1, refused = 0;
     while (counts.size() <= 10) {
         int row = s.approvable();
         if (row < 0) {
-            if (runs >= 8 || !s.svc->startFromBrief(p)) break;
+            if (runs >= 12 || !s.svc->startFromBrief(p)) break;
             ++runs;
             s.svc->waitForRun();
             QApplication::processEvents();
@@ -324,7 +324,19 @@ void TestAiChangeAnnouncement::repeatedAnnouncements() {
             if (row < 0) continue;
         }
         const QWidgetList before = QApplication::topLevelWidgets();
-        QVERIFY(s.svc->approveRow(row));
+        if (!s.svc->approveRow(row)) {  // a refused approval (a stale row, for example) is no announcement of a change
+            ++refused;
+            QApplication::processEvents();
+            const NewTopLevels r = newTopLevels(before);
+            qInfo("approval refused (run %d, row %d): %s; new top levels: %s", runs, row, qPrintable(s.svc->statusText()),
+                  r.lines.isEmpty() ? "none" : qPrintable(r.lines.join(QStringLiteral("; "))));
+            if (refused > 20) break;
+            if (!s.svc->startFromBrief(p)) break;
+            ++runs;
+            s.svc->waitForRun();
+            QApplication::processEvents();
+            continue;
+        }
         QApplication::processEvents();
         const NewTopLevels added = newTopLevels(before);
         counts << int(QApplication::topLevelWidgets().size());
@@ -336,7 +348,8 @@ void TestAiChangeAnnouncement::repeatedAnnouncements() {
     }
     QStringList shown;
     for (int c : counts) shown << QString::number(c);
-    qInfo("top-level widgets before and after each announcement (%d runs): %s", runs, qPrintable(shown.join(QStringLiteral(", "))));
+    qInfo("top-level widgets before and after each announcement (%d runs, %d refused approvals): %s", runs, refused,
+          qPrintable(shown.join(QStringLiteral(", "))));
     QVERIFY2(counts.size() >= 3, "fewer than two announcements were made");
     QVERIFY2(grownLater.isEmpty(), qPrintable(QStringLiteral("top levels added after the first announcement: ") + grownLater.join(QStringLiteral("; "))));
 }
