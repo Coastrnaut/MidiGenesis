@@ -8,6 +8,16 @@
 
 **Input**: User description: "MG-2998: each metric shows its eligible count, missing count and failure condition (four identical asks CX015-0220, CX015-0392, CX016-0280, CX017-0021); planted runs must be rejected. Values, table and registry unchanged."
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is a documented, reversible default chosen by the agent, not an owner approval.
+
+- Q: How is the coverage report asked for? → A: An opt-in `--coverage FILE` on `studio metrics batch`; the report is a tab-separated file (schema line `# mg.metrics_batch.coverage/1`, then a header), and only then does the summary gain `coverage` (the written path) and `coverage_schema`.
+- Q: When is a song "not scored" for a metric? → A: When its row failed (unreadable, unparsable or a bad lead track), so every metric of that row counts it as not scored; missing counts only scored rows whose metric is unknown.
+- Q: How are drum-part window rows counted? → A: Each row of the table (a song or a window) counts once; the header names the unit (`songs` or `windows`).
+
 ## User Scenarios & Testing *(mandatory)*
 
 When many songs are scored at once, the table shows a value or a reason per song and metric, but nobody can see per metric
@@ -45,7 +55,7 @@ unknown) and the most frequent reason seen with its count.
 - **FR-001**: The batch scoring MUST accept an opt-in coverage report output.
 - **FR-002**: The report MUST hold one line per registered metric in registry order: metric id, eligible, missing, not scored, failure condition (verbatim) and most frequent unknown reason with its count (ties broken by the reason text).
 - **FR-003**: Counts MUST be derived from the same rows as the table, so they agree with the table's status columns.
-- **FR-004**: The report MUST carry the table's scorer digest and the songs' count, so it pairs with its table.
+- **FR-004**: The report MUST carry the table's scorer digest, the row count and the unit (songs or windows), so it pairs with its table.
 - **FR-005**: Without the request, every output stays byte-identical; no metric value, registry row, CHART input or stored song changes; offline.
 
 ### Key Entities
