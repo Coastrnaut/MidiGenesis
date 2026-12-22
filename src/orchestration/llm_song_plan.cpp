@@ -18,6 +18,7 @@
 #include "midigenesis/mgl/diagnostic.h"
 #include "midigenesis/mgl/editor.h"
 #include "midigenesis/mgl/examples.h"
+#include "midigenesis/mgl/fixits.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/grammar_export.h"
 #include "midigenesis/mgl/lint.h"
@@ -1069,6 +1070,62 @@ Result<LlmPlanOutcome> SongSessionPlanner::planOffline(const PlanDraft& base, st
     out.provenance.briefHash = clip(briefHash, 128);
     out.provenance.fallbackReason = clip(trimmed(announcement.reason), kMaxLlmPlanReasonBytes);
     return storeResult("", std::move(out));
+}
+
+Result<StagedPlanFix> SongSessionPlanner::stageRefusedFix(std::string_view attemptId, const PlanDraft& base) {
+    if (song_->readOnly()) return fail("ws.service.read_only", "the workspace is open read-only; nothing was stored");
+    auto found = attempt(attemptId);
+    if (!found.ok()) return found.error();
+    if (!found.value()) return fail("orch.llmplan.unknown", "no plan attempt '" + clip(attemptId, 64) + "' in this workspace");
+    const PlanAttemptView& view = *found.value();
+    if (view.status != LlmPlanStatus::Refused)
+        return fail("orch.llmplan.not_refused", "only a refused plan has a fix to stage (this one is " + std::string(llmPlanStatusName(view.status)) + ")");
+    if (view.refusedMgl.empty()) return fail("orch.llmplan.no_fix", "the refused plan's text is not kept in this workspace, so no fix is offered");
+
+    // The announced fix: the first error diagnostic, in the checker's order, that carries an offered fix (MG-750).
+    auto check = mgl::checkPlan(view.refusedMgl);
+    mgl::attachFixes(check.diagnostics, view.refusedMgl);
+    const mgl::Diagnostic* with = nullptr;
+    for (const auto& d : check.diagnostics)
+        if (d.severity == mgl::Severity::Error && !d.fixes.empty()) {
+            with = &d;
+            break;
+        }
+    if (!with) return fail("orch.llmplan.no_fix", "no fix is offered for the refused plan's errors");
+    auto fixed = mgl::applyFix(view.refusedMgl, with->fixes.front());
+    if (!fixed.ok()) return fail("orch.llmplan.no_fix", "the offered fix does not apply to the refused plan: " + fixed.error().code);
+    if (fixed.value().size() > kMaxLlmPlanReplyBytes)
+        return fail("orch.llmplan.repair_text", "the staged plan would be larger than 64 KiB");
+
+    StagedPlanFix out;
+    out.attempt = view.attempt;
+    out.code = with->code;
+    out.rationale = clip(with->fixes.front().rationale, kMaxLlmPlanReasonBytes);
+    out.text = std::move(fixed).take();
+    out.refusedHash = ws::contentHash(ws::BlobKind::Draft, view.refusedMgl);
+    out.stagedHash = ws::contentHash(ws::BlobKind::Draft, out.text);
+    PlanCheckOptions options;
+    options.artistDenyList = artistDenyList_;  // the same checks as the person's repair
+    out.passes = checkLlmPlanReply(out.text, base, options).ok;
+
+    auto eid = ids_->next<ws::IdKind::Event>();
+    if (!eid.ok()) return eid.error();
+    Json p = Json::object();
+    p["schema"] = Json(kLlmPlanEventSchema);
+    p["attempt"] = Json(out.attempt);
+    p["code"] = Json(out.code);
+    p["rationale"] = Json(out.rationale);
+    p["passes"] = Json(out.passes);
+    p["refused"] = Json(out.refusedHash);
+    p[kLocalOnlyDraftField] = Json(out.stagedHash);  // the staged text stays local, like the refused text (MG-624)
+    auto tx = song_->store().write();
+    if (!tx.ok()) return mapTxError(tx.error());
+    auto& w = *tx.value();
+    if (auto put = w.writeBlobs().put(ws::BlobKind::Draft, out.text); !put.ok()) return put.error();
+    if (auto s = w.appendEvent(ws::EventRecord{eid.value(), kLlmPlanFixStagedEvent, song_->info().id.str(), p.dump(), now()}); !s.ok())
+        return s.error();
+    if (auto s = w.commit(); !s.ok()) return mapTxError(s.error());
+    return out;
 }
 
 Result<LlmPlanOutcome> SongSessionPlanner::repairRefused(std::string_view attemptId, std::string_view text, const PlanDraft& base,
