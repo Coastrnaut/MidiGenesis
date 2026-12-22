@@ -62,7 +62,7 @@ style and metric; without the flag, the output is byte-identical to today's.
 ### User Story 2 - The screen names its reference set (Priority: P2)
 
 A person reading a screen report sees which reference set the threshold applied to: a `reference_set` block with the
-number of sources, each source's label and version (the stated version or the content sha256 the report already
+number of sources, each source's label, provenance and version (the stated version or the content sha256 the report already
 gives), and one digest over them, next to the threshold and its status.
 
 **Why this priority**: AC-2.
@@ -73,7 +73,8 @@ byte-identical.
 
 **Acceptance Scenarios**:
 
-1. **Given** the option, **Then** the report has `reference_set` {count, sources[{label, version}], digest, threshold,
+1. **Given** the option, **Then** the report has `reference_set` {count, sources[{label, provenance, version}] sorted by label, digest,
+   threshold,
    threshold_status} and the bundle's `originality_screen.json` carries it when its option is set.
 2. **Given** no sources (outcome not_screened), **Then** `reference_set` has count 0 and the digest of the empty set.
 3. **Given** no option, **Then** the report and the bundle file are unchanged.
