@@ -8,6 +8,19 @@
 
 **Input**: Ledger MG-3000 (capability evaluation-metrics, analysis screen), AC-1: "per-role accents, local key and metre map shown with coverage"; a planted run where that does not hold must be rejected (review ask CX012-0036).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: How many bars does the song have, for every coverage share? → A: From bar 1 to the bar that holds the end of the last note or the end of the last section, whichever is later (a note ending exactly on a bar line does not open the next bar). A song with neither has 0 bars and every share is 0.
+- Q: What is the median loudness of a track with an even number of notes? → A: The mean of the two middle values; a note is accented when its velocity is at least median + 10.
+- Q: Is the report also given to the AI tools (MCP `evaluate.metrics`, the song tool)? → A: No, not in this feature: only `midigenesis analyze` gets it. The AI tools and the Quality panel are follow-ups (see Notes), so no tool schema changes here.
+- Q: Does a role cover a bar when a note started earlier is still sounding in it? → A: No. A bar counts when the role starts at least one note in it; held notes are the playing report's business (MG-3056).
+- Q: What if the song has sections that leave gaps or overlap? → A: Key stretches follow the sections with at least one bar, in their stored order; bars in no section are listed as one unknown stretch each run, with the reason "no section", so the key coverage counts only bars in a known stretch and overlapping bars are counted once.
+
 ## Background
 
 The song analysis reports metric values, the melody source, the expression and the playing report, but three things a reader needs to judge a song are missing or hidden: which parts carry the accents, which key each part of the song is in (only one song key is shown), and where the metre changes. Each of these readings is also only partly backed by the notes: a part that plays in 4 of 32 bars, or a stretch whose key cannot be told, looks the same as a full reading. The ask is to show the three readings together with how much of the song each one covers.
@@ -75,12 +88,13 @@ The person sees each metre run of the song: its metre, its first bar and its num
 
 ### Functional Requirements
 
-- **FR-001**: For every role that has at least one note, the report MUST give the role's tracks, its note count, its accented-note count and share, and its coverage: the bars in which the role starts at least one note, as a count and as a share of the song's bars.
-- **FR-002**: A note MUST count as accented when its loudness (velocity) is at least 10 above the median loudness of its own track; a track whose notes all have the same loudness has no accented notes. The rule is stated in the report as a convention.
-- **FR-003**: The report MUST list the local key of each section, or of each 8-bar stretch from the first bar when the song has no sections (the last stretch may be shorter), read from the notes that start in that stretch only, with drums and percussion left out. A stretch whose key cannot be told MUST be listed as unknown with the reason "no notes" or "tied".
+- **FR-001**: For every role that has at least one note, the report MUST give the role's tracks, its note count, its accented-note count and share, and its coverage: the bars in which the role starts at least one note (a note held into a bar does not cover it), as a count and as a share of the song's bars.
+- **FR-002**: A note MUST count as accented when its loudness (velocity) is at least 10 above the median loudness of its own track (the mean of the two middle values for an even count); a track whose notes all have the same loudness has no accented notes. The rule is stated in the report as a convention.
+- **FR-003**: The report MUST list the local key of each section, or of each 8-bar stretch from the first bar when the song has no sections (the last stretch may be shorter), read from the notes that start in that stretch only, with drums and percussion left out. A stretch whose key cannot be told MUST be listed as unknown with the reason "no notes" or "tied"; bars in no section are listed as unknown with the reason "no section", and bars where sections overlap are counted once.
 - **FR-004**: The key coverage MUST be the share of the song's bars that lie in a stretch with a known key.
 - **FR-005**: The report MUST list each metre run (numerator, denominator, first bar, bar count) and the metre coverage: the share of the song's bars the runs cover.
 - **FR-006**: The report MUST appear in the song analysis (`midigenesis analyze`) as its own part, and MUST NOT appear in `analyze --all`.
+- **FR-010**: The song length for every coverage share MUST be counted from bar 1 to the bar holding the later of the last note end and the last section end; with neither, it is 0 bars and every share is 0.
 - **FR-007**: Existing metric values, the metric registry, stored scores and every existing part of the analysis output MUST stay as they are; stored songs and projects MUST load and replay unchanged.
 - **FR-008**: A planted report that claims full coverage for a role, key or metre reading that the notes do not support, or that counts an equal-loudness part as accented, MUST be rejected by the feature's test.
 - **FR-009**: The report MUST be computed offline from the song alone: no provider call, no network and no spend.
