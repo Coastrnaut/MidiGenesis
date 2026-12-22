@@ -123,6 +123,9 @@ first tab to the last; then approve a waiting item that the workspace refuses.
 - A stored region lock value that cannot be read: notes are not marked (the edit path fails closed separately).
 - A refusal without a known code: the next step is the general one (choose another note with Ctrl+Right or press Esc).
 - An announcement while no assistive technology is active: the status text is still shown; nothing else changes.
+- The Studio window's status bar shows the announcement text, so it now reads the roll's own words first (MG-2161 FR-008
+  still holds: they are kept unchanged at the start) and then the next step (review 2026-12-22, macOS batch P finding:
+  MG-2161's status bar test compared the whole text and now checks that it starts with the roll's words).
 
 ## Requirements *(mandatory)*
 
