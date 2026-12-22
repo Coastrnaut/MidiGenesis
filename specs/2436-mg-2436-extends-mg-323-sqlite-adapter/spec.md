@@ -51,7 +51,7 @@ its Latin-1 approximation, "Caf? ?? ?") is rejected by the same comparison.
 
 - **FR-001** (AC-1): A workspace title with accented letters, CJK characters, a combining mark and a 4-byte emoji MUST be byte-identical after create, close, downgrade to schema 4, upgrade on open, close and reopen.
 - **FR-002** (AC-1): After the upgrade the workspace MUST be at the current schema, keep its head and the content hash of every version, and pass the integrity check.
-- **FR-003**: The test MUST include a planted lossy copy that the comparison rejects.
+- **FR-003**: The test MUST include a planted lossy copy that the same comparison used for the real case (title bytes, head, version hashes) rejects, naming the title as different.
 - **FR-004**: The change is test-only; if the test finds a loss, the fix in the SQLite adapter is part of this feature and stored workspaces still open unchanged.
 
 ## Success Criteria *(mandatory)*
@@ -65,3 +65,4 @@ its Latin-1 approximation, "Caf? ?? ?") is rejected by the same comparison.
 
 - Schema 4 is the oldest schema the in-place upgrade supports, as in MG-323's upgrade test.
 - No migration step rewrites the title today; this feature proves it.
+- The ledger marks MG-2436 "Start: owner-start": the spec is written ahead; implementation waits for the owner's start.
