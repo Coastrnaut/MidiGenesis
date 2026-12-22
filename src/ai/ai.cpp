@@ -71,6 +71,11 @@ Json planToJson(const SongPlan& p) {
     j["title"] = p.title;
     j["genre"] = p.genre;
     j["tempo"] = p.tempo;
+    if (!p.sources.empty()) {  // MG-3385: a new brief's plan only
+        Json s = Json::object();
+        for (const auto& [control, source] : p.sources) s[control] = source;
+        j["sources"] = s;
+    }
     if (p.tempoEnd) j["tempo_end"] = *p.tempoEnd;  // MG-2550: only for an accelerando, so other plans are unchanged
     if (p.tempoBeat) {  // MG-3384: only for a tempo written with another note value
         Json b = Json::object();
@@ -120,6 +125,16 @@ Result<SongPlan> planFromJson(const Json& j) {
     if (j.contains("tempo_end")) {  // MG-2550
         if (!j["tempo_end"].isNumber() || j["tempo_end"].asDouble() < 40 || j["tempo_end"].asDouble() > 200) return R::fail("plan.tempo_end", "tempo_end must be 40..200");
         p.tempoEnd = j["tempo_end"].asDouble();
+    }
+    if (j.contains("sources")) {  // MG-3385: absent = no sources (every plan before MG-3385 and replayed briefs)
+        if (!j["sources"].isObject()) return R::fail("plan.sources", "sources must be an object");
+        for (const auto& [control, source] : j["sources"].asObject()) {
+            if (control != "meter" && control != "length") return R::fail("plan.sources", "unknown control '" + control + "' in sources");
+            const std::string v = source.asString();
+            if (!source.isString() || (v != "explicit" && v != "inherited" && v != "default"))
+                return R::fail("plan.sources", "source of " + control + " must be explicit, inherited or default");
+            p.sources[control] = v;
+        }
     }
     if (j.contains("tempo_beat")) {  // MG-3384: absent = no beat unit (every plan before MG-3384)
         const Json& b = j["tempo_beat"];
@@ -717,8 +732,24 @@ ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar,
     if (keys.size() > 1) c.conflicts.push_back("several keys requested; using the first (" + theory::spellPitchClass(keys[0].tonic, false) + " " + keys[0].scale + ")");
     if (std::regex_search(s, m, std::regex(R"((\d+(?:\.\d+)?)\s*(?:minutes|minute|mins|min)\b)"))) { c.durationSeconds = std::stod(m[1]) * 60.0; c.durationText = m[0]; }
     else if (std::regex_search(s, m, std::regex(R"((\d+)\s*(?:seconds|second|secs|sec)\b)"))) { c.durationSeconds = std::stod(m[1]); c.durationText = m[0]; }
-    if (std::regex_search(s, m, std::regex(R"(\b(\d{1,2})\s*/\s*(2|4|8|16)\b)"))) { c.meter = std::make_pair(std::stoi(m[1]), std::stoi(m[2])); c.meterText = m[0]; }
-    else if (s.find("waltz") != std::string::npos) { c.meter = std::make_pair(3, 4); c.meterText = "waltz"; }
+    if (std::regex_search(s, m, std::regex(R"(\b(\d{1,2})\s*/\s*(2|4|8|16)\b)"))) { c.meter = std::make_pair(std::stoi(m[1]), std::stoi(m[2])); c.meterText = m[0]; c.meterSource = "explicit"; }
+    else if (s.find("waltz") != std::string::npos) { c.meter = std::make_pair(3, 4); c.meterText = "waltz"; c.meterSource = "inherited"; }
+    if (grammar == PromptKeyGrammar::Current) {  // MG-3385: a length in number words, kept apart (readAsNewBrief takes it)
+        static const std::vector<std::pair<const char*, int>> numbers = {
+            {"one", 1}, {"two", 2}, {"three", 3}, {"four", 4}, {"five", 5}, {"six", 6}, {"seven", 7}, {"eight", 8}, {"nine", 9},
+            {"ten", 10}, {"eleven", 11}, {"twelve", 12}, {"thirteen", 13}, {"fourteen", 14}, {"fifteen", 15}, {"sixteen", 16},
+            {"seventeen", 17}, {"eighteen", 18}, {"nineteen", 19}, {"twenty", 20}, {"thirty", 30}, {"forty", 40}, {"fifty", 50},
+            {"sixty", 60}, {"ninety", 90}};
+        std::string alternatives;
+        for (const auto& n : numbers) alternatives += (alternatives.empty() ? "" : "|") + std::string(n.first);
+        if (std::regex_search(s, m, std::regex("\\b(" + alternatives + ")[ -](minutes|minute|seconds|second)\\b"))) {
+            int value = 0;
+            for (const auto& n : numbers)
+                if (m[1] == n.first) value = n.second;
+            c.proseDurationSeconds = value * (m[2].str().rfind("minute", 0) == 0 ? 60.0 : 1.0);
+            c.proseDurationText = prompt.substr(static_cast<std::size_t>(m.position(0)), static_cast<std::size_t>(m.length(0)));
+        }
+    }
     for (const auto& [kw, role] : instrumentWords())
         if (s.find(kw) != std::string::npos && std::find(c.instruments.begin(), c.instruments.end(), role) == c.instruments.end()) c.instruments.push_back(role);
     for (const char* mood : {"dark", "bright", "happy", "sad", "calm", "energetic", "melancholic", "uplifting", "tense", "dreamy", "nostalgic", "epic"})
@@ -792,6 +823,7 @@ std::string promptReading(const ConstraintSet& c) {
     o << ";m=" << (c.meter ? std::to_string(c.meter->first) + "/" + std::to_string(c.meter->second) : std::string("-"));
     o << ";i=";
     for (auto r : c.instruments) o << static_cast<int>(r) << ",";
+    o << ";pd=" << c.proseDurationText << ";ms=" << c.meterSource;  // MG-3385: a length in words is read
     o << ";ir=";  // MG-3321: an instrument name is read, so the MG-2207 notice does not list it
     for (const auto& r : c.instrumentRequests) o << r.instrument << "@" << static_cast<int>(r.role) << "/" << r.takenBy << ",";
     o << ";mood=" << c.mood.value_or("-") << ";cr=" << c.creativity << ";cx=" << c.complexity << ";c=";
@@ -873,6 +905,10 @@ Result<SongPlan> planFromConstraints(const ConstraintSet& c, std::uint64_t seed)
         p.tempoBeat = TempoBeat{c.tempoResolution.quartersPerBeat, *c.tempo / c.tempoResolution.quartersPerBeat, c.tempoResolution.matched};
     p.key = c.key.value_or(preset.defaultKey);
     if (c.meter) { p.meterNumerator = c.meter->first; p.meterDenominator = c.meter->second; }
+    if (c.newBrief) {  // MG-3385: where the metre and the length came from
+        p.sources["meter"] = !c.meter ? "default" : c.meterSource == "inherited" ? "inherited" : "explicit";
+        p.sources["length"] = c.durationSeconds ? "explicit" : c.genre ? "inherited" : "default";
+    }
     p.mood = c.mood.value_or("");
     auto form = gen::formTemplate(preset.form).value();
     int templateBars = 0;
@@ -903,6 +939,28 @@ Result<SongPlan> planFromConstraints(const ConstraintSet& c, std::uint64_t seed)
     if (c.creativity > 0.7) p.themes.push_back("adventurous variation: wider transformations");
     p.provenance = "algorithmic";
     return p;
+}
+
+void readAsNewBrief(ConstraintSet& c) {
+    c.newBrief = true;
+    if (!c.durationSeconds && c.proseDurationSeconds) {
+        c.durationSeconds = c.proseDurationSeconds;
+        c.durationText = c.proseDurationText;
+    }
+}
+
+std::string sourcesLine(const std::vector<SourceItem>& items) {
+    std::string out = "prompt sources:";
+    const std::pair<const char*, const char*> columns[] = {{"requested", "explicit"}, {"inherited", "inherited"}, {"defaulted", "default"}};
+    bool first = true;
+    for (const auto& [column, source] : columns) {
+        std::string listed;
+        for (const auto& it : items)
+            if (it.source == source) listed += (listed.empty() ? "" : ", ") + it.control + " " + it.value + (it.option.empty() ? "" : " (" + it.option + ")");
+        out += std::string(first ? " " : "; ") + column + " " + (listed.empty() ? "none" : listed);
+        first = false;
+    }
+    return out;
 }
 
 gen::ComposeRequest requestFromPlan(const SongPlan& p, std::uint64_t seed) {

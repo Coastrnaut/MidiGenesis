@@ -699,6 +699,19 @@ add_test(NAME cli.mg3321.instrument_fallback_line COMMAND midigenesis generate -
          --out "${MG_CLI_OUT}/mg3321_sitar.mid")
 set_tests_properties(cli.mg3321.instrument_fallback_line PROPERTIES TIMEOUT 300
                      PASS_REGULAR_EXPRESSION "prompt instrument: sitar for lead: fallback to program [0-9]+ [^:]+: no catalogued program for \"sitar\"")
+# MG-3385 (DRAFT-02e): a genre word's metre is inherited, a stated metre and length win over a hand-chosen preset, and
+# the last line gives the take comparison columns.
+add_test(NAME cli.mg3385.waltz_inherited_line COMMAND midigenesis generate --prompt "a gentle waltz" --seed 1
+         --out "${MG_CLI_OUT}/mg3385_waltz.mid")
+set_tests_properties(cli.mg3385.waltz_inherited_line PROPERTIES TIMEOUT 300
+                     PASS_REGULAR_EXPRESSION "prompt meter: 3/4 [(]inherited from the genre word \"waltz\"[)]")
+add_test(NAME cli.mg3385.explicit_metre_over_preset COMMAND midigenesis generate --prompt "a song in 4/4, two minutes long" --preset folk_waltz
+         --seed 1 --out "${MG_CLI_OUT}/mg3385_preset.mid")
+set_tests_properties(cli.mg3385.explicit_metre_over_preset PROPERTIES TIMEOUT 300
+                     PASS_REGULAR_EXPRESSION "prompt meter: 4/4 [(]stated \"4/4\"[)].*prompt length: 120 seconds [(]stated \"two minutes\"[)].*prompt sources: requested meter 4/4, length [0-9]+ bars; inherited none; defaulted none")
+add_test(NAME cli.mg3385.sources_line COMMAND midigenesis generate --prompt "waltz in 4/4" --seed 1 --out "${MG_CLI_OUT}/mg3385_sources.mid")
+set_tests_properties(cli.mg3385.sources_line PROPERTIES TIMEOUT 300
+                     PASS_REGULAR_EXPRESSION "prompt sources: requested meter 4/4; inherited length [0-9]+ bars; defaulted none")
 # MG-3329 (DRAFT-02a): generate --prompt --read-back shows the brief's fields with their sources and writes nothing.
 foreach(_case text json nofile needs_prompt edit)
     set(_name "cli.mg3329.read_back_${_case}")

@@ -758,6 +758,16 @@ add_test(NAME backlog.mg3321.ac01_requested_instrument_realised COMMAND mg_core_
 add_test(NAME backlog.mg3321.ac02_fallback_named COMMAND mg_core_tests instrument_request_check)
 set_tests_properties(backlog.mg3321.ac01_requested_instrument_realised backlog.mg3321.ac02_fallback_named PROPERTIES
                      PASS_REGULAR_EXPRESSION "instrument_request_check: OK" TIMEOUT 300)
+# MG-3385 (DRAFT-02e): a stated metre or length wins over the preset default; each control names its source (Qt-free).
+mg_test_program(mg_core_tests control_sources_check core_standalone/control_sources_check.cpp)
+target_link_libraries(control_sources_check PRIVATE mg_core)
+mg_apply_flags(control_sources_check)
+foreach(_mg_pair IN ITEMS "ac01;explicit_metre" "ac02;inherited_metre" "ac03;length_from_words")
+    list(GET _mg_pair 0 _mg_case)
+    list(GET _mg_pair 1 _mg_name)
+    add_test(NAME backlog.mg3385.${_mg_case}_${_mg_name} COMMAND mg_core_tests control_sources_check ${_mg_case})
+    set_tests_properties(backlog.mg3385.${_mg_case}_${_mg_name} PROPERTIES PASS_REGULAR_EXPRESSION "control_sources_check ${_mg_case}: OK" TIMEOUT 300)
+endforeach()
 # MG-3384 (DRAFT-02d): the plan keeps the beat unit; song, preview and SMF export/re-import keep the elapsed time.
 mg_test_program(mg_core_tests tempo_beat_elapsed_check core_standalone/tempo_beat_elapsed_check.cpp)
 target_link_libraries(tempo_beat_elapsed_check PRIVATE mg_core)

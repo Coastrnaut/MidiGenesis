@@ -34,6 +34,10 @@ struct SongPlan {
     // new brief (ConstraintSet::newBrief) whose first tempo has a non-quarter unit, steady tempo); on load it must agree with tempo: |clamp(per_minute x
     // quarters_per_beat, 40, 200) - tempo| <= 0.01, else plan.tempo_beat. A plan without it is read as before.
     std::optional<TempoBeat> tempoBeat;
+    // MG-3385: where the metre and the length came from, for a plan of a new brief: control ("meter", "length") -> source
+    // ("explicit" stated, "inherited" from the genre word or the preset, "default"). JSON "sources", written only when
+    // set; on load every key must be a control and every value a source, else plan.sources. Absent = as before.
+    std::map<std::string, std::string> sources;
     KeySignature key;
     int meterNumerator = 4, meterDenominator = 4;
     std::vector<PlanSection> sections;
@@ -182,6 +186,12 @@ struct ConstraintSet {
     std::optional<double> durationSeconds;
     std::optional<std::pair<int, int>> meter;
     std::string durationText, meterText;  // MG-2603: the prompt text that stated the length and the metre ("" when none)
+    // MG-3385: "explicit" when the metre was written as digits, "inherited" when a genre word gave it ("waltz"), else "".
+    std::string meterSource;
+    // MG-3385: the first length written in number words ("two-minute", "ninety seconds"; one..twenty, thirty, forty, fifty,
+    // sixty, ninety, then minute(s)/second(s), joined by a space or a hyphen). Taken only by readAsNewBrief.
+    std::optional<double> proseDurationSeconds;
+    std::string proseDurationText;
     std::vector<TrackRole> instruments;
     std::optional<std::string> mood;
     double creativity = 0.5;   // 0 conservative .. 1 adventurous
@@ -201,6 +211,13 @@ struct ConstraintSet {
 };
 ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar = PromptKeyGrammar::Current,
                             PromptTempoGrammar tempoGrammar = PromptTempoGrammar::Current);
+// MG-3321/MG-3385: marks c as a new brief (newBrief) and takes a length in words when no digit length was stated. Only
+// the entry points that read a new brief call it; a replayed stored brief is planned as before.
+void readAsNewBrief(ConstraintSet& c);
+// MG-3385: the take comparison columns, "prompt sources: requested meter 4/4; inherited length 32 bars; defaulted none".
+// Each item is a control, its value and an optional option suffix (" (--meter)").
+struct SourceItem { std::string control, value, source, option; };
+std::string sourcesLine(const std::vector<SourceItem>& items);
 // The announced key line for a plan made from c: "prompt key: E minor (stated "in E minor")", for a bare tonic (MG-3381)
 // "prompt key: E major (tonic stated "in E"; mode not stated, major by default)" or
 // "notice: key not stated; using D minor (default of preset progressive_trance)".
