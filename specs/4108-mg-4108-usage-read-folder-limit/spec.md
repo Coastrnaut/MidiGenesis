@@ -142,7 +142,8 @@ without an end, older than the read limit: the count goes up by one and the next
 - **FR-003**: Before each usage read the lane MUST write a start record (its number N and time T) into the shared file
   under the write lock; if the record cannot be written, the lane MUST start nothing and pause with
   `cli.usage.start_record_unwritable`.
-- **FR-004**: A start record without an end whose read limit (plus 30 s) has passed MUST count as one failure, once.
+- **FR-004**: A start record without an end whose read limit (the route's usage read limit, 300 s by default, plus
+  30 s) has passed MUST count as one failure, once.
 - **FR-005**: While a start record is open and its read limit has not passed, no other lane of the folder MUST start a
   read.
 - **FR-006**: A suspected model reply MUST stop every usage read of the folder at the first one, with no expiry, until
@@ -159,6 +160,11 @@ without an end, older than the read limit: the count goes up by one and the next
   start nothing, send nothing and leave the failure count unchanged.
 - **FR-013**: During the 30-minute wait or the folder stop a lane MUST still use a valid reading (shared, at most 300 s
   old and not older than an open or counted start record, or its own reply's); only starting a usage read is stopped.
+- **FR-014**: The start record and the start log MUST hold only numbers, times, a lane number and a process id: no
+  report text, key, token, path or account name.
+- **FR-015**: The feature MUST never send a prompt or resend a song, and MUST never start the usage command except
+  under these rules; the studio route and the factory MUST follow the same rules, as both read usage through the
+  same route.
 - **FR-010**: The real program is never run by the tests; all tests use the planted stand-in and a made-up clock.
 
 ### Key Entities
