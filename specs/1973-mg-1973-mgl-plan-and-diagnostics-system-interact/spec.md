@@ -13,6 +13,17 @@ The engine catalogue has a `transition` category (for example a riser into a bar
 transition specialist uses). A plan uses one by giving a track, or a track's section override, a transition engine. Nothing
 today tells a person or a study whether a set of plans uses any transition at section changes.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: What does the person give the check: files, folders or both? → A: Both; a folder is read for `*.mgl` and `*.json`
+  plan files, recursively, in sorted path order, so the report order is the same on every run.
+- Q: What counts as the order of section changes? → A: The sections in the order the plan writes them (a plan lists each
+  section once); a change is each pair of neighbouring sections.
+- Q: How large a set must the check handle? → A: At least 1,000 plans in one run, within 60 seconds on the record machine
+  (it only parses and validates; it does not compile).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See which songs have no transition at any section change (Priority: P1)
@@ -58,14 +69,14 @@ transition, and names each song with none. Every song with none is information, 
   track plays (not muted).
 - A transition engine in the first section counts for the first change; in the last section, for the last change.
 - Drum and percussion tracks count like any other track.
-- Repeated sections (a section played more than once) count each change in play order.
+- A folder input is read recursively for `*.mgl` and `*.json`; other files are ignored and not reported.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
 - **FR-001**: The system MUST offer a read-only check over one or more MGL plans that reports, for each song: its section
-  changes in play order and, for each change, whether a transition is present.
+  changes in written order and, for each change, whether a transition is present.
 - **FR-002**: A transition is present at the change from section A to section B when some track plays an engine of the
   catalogue's `transition` category in A or in B (the section override's engine if set and not muted, else the track's
   engine).
@@ -79,6 +90,7 @@ transition, and names each song with none. Every song with none is information, 
 - **FR-006**: The check MUST make no quality claim: the report text says nothing about whether a transition is better.
 - **FR-007**: The check MUST NOT write next to its inputs or change any file it reads; the frozen E17 record is neither
   changed nor read by the feature's tests.
+- **FR-009**: The check MUST accept files and folders (folders read recursively for `*.mgl` and `*.json`, sorted) and handle at least 1,000 plans within 60 seconds without compiling them.
 - **FR-008**: Placing transitions in new plans "where the brief allows" is not changed by this feature (see Notes).
 
 ### Key Entities
@@ -95,7 +107,7 @@ transition, and names each song with none. Every song with none is information, 
 
 ## Assumptions
 
-- "Section change" follows the plan's play order (the arrangement's section list), including repeats.
+- "Section change" is each pair of neighbouring sections in the order the plan writes them.
 - The engine category comes from the built-in catalogue; unknown engines count as not a transition.
 
 ## Notes
