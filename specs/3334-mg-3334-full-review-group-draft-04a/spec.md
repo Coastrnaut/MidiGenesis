@@ -81,6 +81,7 @@ A musician imports a MusicXML score and sees each thing that was not taken over,
 - Several equal notes: matched as multisets; only the surplus is reported.
 - A note in a track B does not have: reported as lost with A's track name.
 - A song without notes lists no risks.
+- `--events` with `--what events` or `--what maps` is refused with studio.usage.events (exit 2) and no result.
 
 ## Requirements *(mandatory)*
 
