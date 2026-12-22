@@ -190,9 +190,8 @@ QStringList refusalFindings(const RefusalRun& r, int presses) {
     QStringList f;
     if (r.alerts.size() != presses) f << QStringLiteral("%1 announcement(s) for %2 refused edit(s)").arg(r.alerts.size()).arg(presses);
     for (const QString& a : r.alerts) {
-        if (!a.contains(QStringLiteral("Selected: C3 (48)"))) f << "selected note not named: " + a;
-        if (!a.contains(QStringLiteral("Unlock the track in Track controls, or choose another track with Alt+Down.")) &&
-            !a.contains(QStringLiteral("Choose an editable track with Alt+Down.")))
+        if (!a.contains(QStringLiteral("Selected: G4 (67)"))) f << "selected note not named: " + a;
+        if (!a.contains(QStringLiteral("Unlock it first, or choose another note with Ctrl+Right.")))
             f << "no next step for code " + r.code + ": " + a;
     }
     if (!r.focusKept) f << "keyboard focus moved";
@@ -264,10 +263,10 @@ void TestComposerAccessibilityExt::lockStateNamesPlanted() {
 }
 
 namespace {
-// Selects the Bass note (locked track) on the studio's roll with focus on the roll, presses Up `presses` times.
-RefusalRun runRefusal(MainWindow& w, LayeredRollWidget* roll, StableId /*bass*/, StableId c3, int presses) {
+// Selects the note-locked G4 on the studio's roll with focus on the roll, presses Up `presses` times.
+RefusalRun runRefusal(MainWindow& w, LayeredRollWidget* roll, StableId target, int presses) {
     RefusalRun out;
-    roll->adoptSelection({c3});
+    roll->adoptSelection({target});
     roll->setFocus(Qt::ShortcutFocusReason);
     settle();
     const auto before = roll->gesture().selectedIds();
@@ -303,11 +302,13 @@ void TestComposerAccessibilityExt::refusalAnnounced() {
     settle();
     LayeredRollWidget* roll = w.studioShell()->layeredRoll();
     QVERIFY(roll && roll->isVisible() && w.alertCenter());
-    const RefusalRun run = runRefusal(w, roll, s.bass, s.c3, 2);
+    const RefusalRun run = runRefusal(w, roll, s.g4, 2);
     const QStringList f = refusalFindings(run, 2);
     for (const auto& x : f) qWarning().noquote() << x;
     QVERIFY2(f.isEmpty(), qPrintable(f.join('\n')));
-    QVERIFY(w.document()->comp().tracks[1].notes[0].pitch == 48);  // nothing changed
+    bool kept = false;  // nothing changed
+    for (const auto& n : w.document()->comp().tracks[0].notes) kept = kept || (n.id == s.g4 && n.pitch == 67);
+    QVERIFY(kept);
 }
 
 void TestComposerAccessibilityExt::refusalAnnouncedPlanted() {
@@ -324,7 +325,7 @@ void TestComposerAccessibilityExt::refusalAnnouncedPlanted() {
     host.resize(900, 500);
     host.show();
     QVERIFY(QTest::qWaitForWindowExposed(&host, 5000));
-    roll->adoptSelection({s.c3});
+    roll->adoptSelection({s.g4});
     roll->setFocus(Qt::ShortcutFocusReason);
     settle();
     QSignalSpy refused(roll, &LayeredRollWidget::editRefused);
