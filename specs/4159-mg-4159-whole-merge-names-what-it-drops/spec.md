@@ -13,6 +13,18 @@ studio's merge window has the same rule, src/gui/merge_dialog.cpp:92-104). So a 
 and a changed section energy, ends with success, and names nothing as taken or left out (28 of 28 songs). With bars the
 chord and the energy arrive, but a changed setting (for example the pad and bass guard) neither arrives nor is named.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Resolved with documented defaults (autonomous run; lead decisions, reversible):
+
+- Q: When main and the branch changed the same setting differently, is it a question for the person or a named left-out item? → A: A named left-out item (`both_changed`), and main's value stays, like tempo and key today (MG-3563). Chords and sections changed on both sides are conflicts the person answers (AC-3).
+- Q: Does the refusal for a merge that takes nothing apply to the preview as well as to the apply? → A: Yes on the command line: its preview applies to a copy, so both end with the refusal and the same report; a caller that only stages the merge (the window) sees "0 change(s) will be taken" with the left-out list.
+- Q: Does a merge that takes nothing but has conflicts get the nothing-taken refusal? → A: No; conflicts keep their own refusal (`ws.merge.conflicts`), because answering them may take something.
+- Q: Are intent constraints taken by a whole-song merge? → A: No change to that rule (MG-3564 keeps constraints out unless asked); a constraint the incoming branch changed is now named in left out with `outside_scope`.
+- Q: Does a promotion (draft promoted into its origin) also refuse when it takes nothing? → A: No; FR-006 is for merges only. A promotion keeps its own rules, but its whole-song merge now also takes chords, sections and settings (FR-001, FR-002).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A whole-song merge brings chords, sections and settings, or names them (Priority: P1)
@@ -119,7 +131,7 @@ taken and listing the left-out items; main is unchanged.
 - **FR-002**: A merge of the whole song MUST take a changed setting when only the incoming branch changed it and taking
   it keeps the target's locked music and how it sounds; otherwise the setting MUST be named in left out with the reason
   (`both_changed` or `locked`).
-- **FR-003**: A merge with a bar range or a track MUST name in left out, with the reason `outside_scope`, every chord,
+- **FR-003**: A merge with a bar range or a track (and any merge, for intent constraints it does not take) MUST name in left out, with the reason `outside_scope`, every chord,
   section, intent constraint and setting that the incoming branch changed and that the scope does not take.
 - **FR-004**: The preview and the apply MUST report the same taken and left-out items for the same merge.
 - **FR-005**: The studio's merge window MUST follow the same rules for the whole song, a bar range and a track, and list
@@ -157,9 +169,8 @@ taken and listing the left-out items; main is unchanged.
 
 - The reason names follow MG-3563's left-out list (`outside_scope`, `both_changed`, `locked`); a setting is named
   `setting:<name>`, a chord `chord:<start tick>`, a section `section:<start bar>`, a constraint `constraint:<id>`.
-- A changed setting on both sides is named in left out, as tempo and key are today (MG-3563), not asked as a conflict:
-  the target's value is the conservative choice and the person sees it named. This reading of AC-3 is named in
-  Clarifications.
+- A changed setting on both sides is named in left out, as tempo and key are today (MG-3563), not asked as a conflict
+  (Clarifications Q1).
 - The refused exit code for a merge that takes nothing is the one `ws.restore.nothing` uses (exit 7, refused, as merge conflicts are).
 - User's way: `midigenesis_ws studio branch merge` (preview with `--dry-run`, apply with `--base-revision`) and the
   studio's merge window offscreen.
