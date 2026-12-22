@@ -257,6 +257,7 @@ backlog.cap_0315.ac01_edit_latency_three_numbers	same test, same sources, runs i
 backlog.cap_0315.ac06_render_tail_and_preemption	same test, same sources, runs in test-release	yes
 backlog.cap_0315.ac07_edit_export_latency_per_fixture	same test, same sources, runs in test-release	yes
 backlog.cap_0392.ac01_locality_count	same test, same sources, runs in test-release	yes
+backlog.cap_0437.ac01_choose_diverse_candidate_archive	same test, same sources, runs in test-release	yes
 backlog.cap_0452.ac01_show_declared_fallback_segmentation	same test, same sources, runs in test-release	yes
 backlog.cap_0452.ac02_show_excluded_section_tied_candidate	same test, same sources, runs in test-release	yes
 backlog.cap_0452.ac03_show_repeatability_contract_artifact	same test, same sources, runs in test-release	yes
@@ -321,8 +322,10 @@ backlog.cap_0543.ac01_atomic_under_injected_post_apply_failure	same test, same s
 backlog.cap_0543.ac02_verify_checkpoint_origin	same test, same sources, runs in test-release	yes
 backlog.cap_0543.ac03_exact_restore_and_draft_isolation	same test, same sources, runs in test-release	yes
 backlog.cap_0543.ac04_report_cross_role_harmony_clashes	same test, same sources, runs in test-release	yes
-backlog.cap_0566.ac01_name_unsupported_prompt_words	same test, same sources, runs in test-release	yes
 backlog.cap_0564.ac01_role_to_instrument_routing_dictionary	same test, same sources, runs in test-release	yes
+backlog.cap_0566.ac01_name_unsupported_prompt_words	same test, same sources, runs in test-release	yes
+backlog.cap_0567.ac01_generate_with_chosen_section_context	same test, same sources, runs in test-release	yes
+backlog.cap_0577.ac01_piano_roll_earcons	same test, same sources, runs in test-release	yes
 backlog.cap_0593.ac01_infer_bass_role_from_register	same test, same sources, runs in test-release	yes
 backlog.cx016_0216.ac01_stage_progress_and_time	same test, same sources, runs in test-release	yes
 backlog.mg_1604.release_velocity_is_named	same test, same sources, runs in test-release	yes
@@ -1162,6 +1165,7 @@ mgl.theme.upbeat_without_room	same test, same sources, runs in test-release	yes
 mgl.tuning_table.no_table_same_bytes	same test, same sources, runs in test-release	yes
 mgl.tuning_table.realised	same test, same sources, runs in test-release	yes
 mgl.tuning_table.refused	same test, same sources, runs in test-release	yes
+mgl.validate.conflict_repair_validates	same test, same sources, runs in test-release	yes
 midi.import_preview_lead	same test, same sources, runs in test-release	yes
 midi.song_text	same test, same sources, runs in test-release	yes
 ne5.independent_multiset	same test, same sources, runs in test-release	yes
