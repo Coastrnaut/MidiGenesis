@@ -12,6 +12,28 @@ failures; test `backlog.cap_0065.ac01_decide_provider_outage_script` [fail: outa
 skipped]. The ledger notes "corrected AC text pending" from the review's split verdict; this spec uses the AC text as it
 stands and records that note.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: Which run records make up a lane's sequence? → A: The paid-run client's wire logs, named one per run in run order;
+  each result line gives the time, whether it was answered, the failure kind and whether it failed before sending, and
+  each dispatch line names the provider. The paid client stops a run at its first failure, so a streak of three spans
+  several runs.
+- Q: Which failures must a confirmed incident cover? → A: The latest provider-side failure of the sequence (the one
+  that prompted the question); an incident that covers only older failures is reported as a note, not an outage.
+- Q: What exit codes do the commands use? → A: The outage decision and the pacing decision exit 0 whatever they answer
+  (the answer is in the report); the pacing check exits 0 on pass or not recorded and 5 on a skipped wait; 7 refused, 3
+  unreadable, 2 usage.
+- Q: When is a snapshot "not enough" for the next request? → A: When remaining requests are 0, or remaining tokens are
+  below the next request's worst-case input estimate (the dispatch line's `input_upper_estimate`).
+- Q: What does the saved status feed look like? → A: A small JSON file of the evidence tool's own shape (schema
+  `mg.evidence.status_feed/1`): provider, the time it was saved, and incidents with id, confirmed (true or false), start
+  time and end time (or none while open). The operator fills it from the provider's status page.
+
 ## Background
 
 A paid lane runs cells one after another. When requests fail, the lane must tell two very different situations apart:
