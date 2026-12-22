@@ -1550,7 +1550,7 @@ hash column gives the first 16 digits.
 engine components fail transposition: `bi_contrary_to_lead`, `ii_guitar_voicing`, `ii_string_divisi`, `riser_build`,
 `sa_beat_accents`, `vl_register_aware` and `xenakis_sieve`; 547 component checks hold and 30 were not declared.
 
-*E64, metrics marked invalid until fixed (39).* `arrangement.polyphony`, `audio.crest_factor_db`, `audio.peak_dbfs`,
+*E64, metrics marked invalid until fixed (39).* All 206 moves behind these 39 came from the first export of a plan to MIDI, in 10 of the 24 songs; saving a MIDI file or a project again moved none. The marking stands as registered. `arrangement.polyphony`, `audio.crest_factor_db`, `audio.peak_dbfs`,
 `audio.rms_dbfs`, `audio.spectral_centroid_hz`, `development.motif_edit_distance`, `development.novelty_ratio`,
 `development.repetition_balance`, `development.thematic_return_timing`, `development.transformation_diversity`,
 `expression.articulation_variety`, `expressive.articulation_ratio`, `expressive.phrase_end_lengthening`,

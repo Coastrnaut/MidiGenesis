@@ -1086,7 +1086,7 @@ estimable, and E15, E26 and E44 were not run (Slot H). The three re-analysis ent
 | E48 | Product test | The claim checker caught 200 of 200 wrong or unsupported statements and flagged 0 of 200 supported ones; 200 of 200 uncheckable ones were marked so | met | Template statements only. On the rule-based critic's own sentences, expected to be supported, it called 377 of 709 contradicted; the cause is not known. The stored-critique part was not run (missing module) | cad3f5d3 |
 | E49 | Observed | 0 crashes and 0 timeouts in 40,010 cases (rule-of-three upper bound 0.000075), but **4 sentences the grammar allows were rejected by the parser** | **not met** | 40,010 cases counted, against 80,000 registered over four arms; the tool does not shrink failing inputs; some seeds were used in development (item 26) | 2c84a74a |
 | E60 | Product test | 40 of 40 stale but non-conflicting edits were refused, as designed; 40 of 40 control commits were accepted | none set | 120 cases in sequence in 8 workspaces | b06b736a |
-| E64 | Observed | **39 registry metrics moved under a control that should not move them**, on at least one of 24 songs (240 cells); 29 metrics, 3 of them among the 39, also changed through format loss | **not met** | Some moves are default values returned after re-import | 3d1f30a5 |
+| E64 | Observed | **39 registry metrics moved under a control that should not move them**, on at least one of 24 songs (240 cells); 29 metrics, 3 of them among the 39, also changed through format loss | **not met** | All 206 moves came from the first export of a plan to MIDI, in 10 of the 24 songs; saving a MIDI file or a project again moved nothing. In 9 of the 10 the imported file was scored on another melody track, because the file did not keep track roles (checked afterwards, `rp-loop-a.md`) | 3d1f30a5 |
 | E65 | Product test | 0 silent preset fallbacks in 1,344 cells (56 presets x 24 briefs) | met | As reported by the program itself; no unknown preset was tried. Adherence passed in only 87 of 1,368 cells, all in five of 57 presets. One seed per cell; the registration text says 23 presets | f189a448 |
 
 *Consequences fixed before the runs.* E41: the eight violating pairs are six metrics under velocity scaling
@@ -1779,7 +1779,7 @@ Beyond the threats above (full list of the earlier limitations in technical repo
    afterwards (owner, 2026-12-12), and one entry that was our own experiment, not literature, was moved to a separate list
    (2026-12-22), so the register now holds 533.
 16. **Metric validity** (REV-12 audit, `research-review-audit/rev12-metric-validity.md:437` at 3a90162ba: construct
-   sensitivity untested for about 116 of 124 metrics). Only 8 of the 124 metrics in the current registry (110 in the unpinned
+   sensitivity untested for about 116 of 124 metrics). Only 8 of the 124 metrics in the registry at that commit (153 on main at 39b9708ea, 2026-12-22; 110 in the unpinned
    inventory above) have any construct evidence (a known-groups or invariance check), from the earlier metric study
    and X6. Every metric check so far used
    the system's own outputs only, with no outside reference material. Our MIDI export does not write the chord
