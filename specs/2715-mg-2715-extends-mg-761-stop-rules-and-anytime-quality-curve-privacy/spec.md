@@ -102,12 +102,13 @@ anytime record and the run summary name the same rule and iteration; a planted m
 
 - **FR-001**: A new opt-in stop rule `fixed_point` (enabled by the run's stop rules, off by default) MUST fire when an iteration's repaired song has a revision already evaluated
   in the run; it is checked after `budget_evaluations` and before `patience`.
-- **FR-002**: An optional `revision_cap` (1..64; recommended 3) MUST stop the repair phase with rule `revision_cap`; when
+- **FR-002**: An optional `revision_cap` (1..64 and not above `max_iterations`, else refused as invalid options; recommended 3) MUST stop the repair phase with rule `revision_cap`; when
   unset the existing `max_iterations` default (8) holds unchanged.
 - **FR-003**: An optional fresh-samples phase (off by default; requires an evaluation budget) MUST, after the repair
   phase stops with `fixed_point`, `revision_cap` or `patience`, realise offline songs from deterministic new seeds (run seed + k for sample k) until
   the budget is spent or a song satisfies every hard constraint.
-- **FR-004**: The kept song MUST be the best by the MG-761 lexicographic objective over every evaluated song of the run
+- **FR-004**: (Within the repair phase the MG-758 greedy selection already keeps the best; the new part is the comparison
+  across the fresh phase.) The kept song MUST be the best by the MG-761 lexicographic objective over every evaluated song of the run
   (ties: earliest); when it is not the draft head at the end, it is staged once more as the final revision with a `select` step; main is never touched.
 - **FR-011**: Every evaluated song counts one evaluation against the budget: iteration 0, each repair round and each fresh
   sample, including a fresh sample whose revision was already evaluated.
