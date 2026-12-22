@@ -10,6 +10,14 @@
 
 **Ledger scope**: Predecessor MG-2769 (pending; its reviewed list of order sites, tests/core_standalone/order_sites.tsv, is on this branch and this feature only changes seven of its rows: divergence note). Started under owner decision 323.
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: Which sites keep the input order and which get a completed key? → A: A stable sort where the input order is the written order and is the right one (reversed motif, lab top voice, semantic descriptor: FR-001, FR-004, FR-005); a completed key where two lists are compared or the list is reported and the input order is an accident of how it was gathered (originality rows, suite notes, round-trip sections and chords: FR-002, FR-003, FR-006). Stable sorts keep today's bytes for every input the supported compilers already sort stably (short lists), so they move the fewest outputs (reversible lead decision, autonomous run).
+- Q: How is "the same result on Windows, Linux and macOS" shown? → A: One test asserts the stated order on a planted input with 40 tied items; the same test runs in the Windows, Linux and macOS CI jobs, so a pass on all three is the cross-platform proof (FR-008, SC-002).
+- Q: What counts as a changed output to report? → A: Any existing test golden or pinned hash that changes after the edit; the report names each with old and new hash and the tie. Experiment outputs and frozen records are never regenerated (FR-009).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The same input gives the same result on every platform (Priority: P1)
