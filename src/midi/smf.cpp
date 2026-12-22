@@ -902,7 +902,12 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
             tr.channel = ch;
             int kind = e.kind();
             if (kind == 0x90 && e.data[1] > 0) {
-                open[{ch, e.data[0]}].push_back({e.tick, e.data[1]});
+                auto& sounding = open[{ch, e.data[0]}];
+                if (!sounding.empty())  // MG-2722: struck again while it still sounds (or an identical second note)
+                    rep.warnings.push_back({"import.duplicate_note", "pitch " + std::to_string(e.data[0]) + " struck again on channel " +
+                                                                         std::to_string(ch + 1) + " while it still sounds",
+                                            static_cast<int>(ti), e.tick, std::to_string(e.data[0])});
+                sounding.push_back({e.tick, e.data[1]});
             } else if (kind == 0x80 || (kind == 0x90 && e.data[1] == 0)) {
                 auto& q = open[{ch, e.data[0]}];
                 if (q.empty()) {
@@ -1001,6 +1006,24 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
     }
     readChordMarks(smf, c, rep);
     readPlanMarks(smf, c, rep);  // MG-2723
+    // MG-2722: a C major signature at tick 0 that the notes do not bear out is often a DAW's default; say so, keep the key.
+    if (c.keyDeclared && c.key == KeySignature{} && keyTexts.empty()) {
+        long long onsets = 0, inScale = 0;
+        for (const auto& t : c.tracks) {
+            if (t.channel == 9) continue;  // drums have no key
+            for (const auto& n : t.notes) {
+                ++onsets;
+                const int pc = ((n.pitch % 12) + 12) % 12;
+                if (pc == 0 || pc == 2 || pc == 4 || pc == 5 || pc == 7 || pc == 9 || pc == 11) ++inScale;
+            }
+        }
+        if (onsets >= 16 && inScale * 10 < onsets * 7) {
+            const long long share = inScale * 100 / onsets;
+            rep.warnings.push_back({"import.key_untrusted", "the C major key signature at tick 0 fits only " + std::to_string(share) +
+                                                                "% of the note onsets; a DAW may have written it by default",
+                                    -1, 0, std::to_string(share)});
+        }
+    }
     c.metadata["source"] = "smf-import";
     // MG-879: bars from the start to the last event tick (a tick on a bar line ends the bar before it).
     if (fileEnd > 0) {

@@ -2347,3 +2347,12 @@ foreach(_mg_case ac01 ac02)
     add_test(NAME backlog.mg3485.${_mg_case} COMMAND mg_core_tests mg3485_three_list_check ${_mg_case})
     set_tests_properties(backlog.mg3485.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg3485_three_list_check ${_mg_case}: OK" TIMEOUT 300)
 endforeach()
+# MG-2722 backlog.r8_449.ac03..ac06 (extends MG-830): import.key_untrusted and import.duplicate_note on import, with proofs of
+# the key approximation report, the provenance mark and plan fields. ac01..ac02 are in the proposed split.
+mg_test_program(mg_core_tests mg2722_import_trust_check core_standalone/mg2722_import_trust_check.cpp)
+target_link_libraries(mg2722_import_trust_check PRIVATE mg_core)
+mg_apply_flags(mg2722_import_trust_check)
+foreach(_mg_case ac03 ac04 ac05 ac06)
+    add_test(NAME backlog.r8_449.${_mg_case} COMMAND mg_core_tests mg2722_import_trust_check ${_mg_case})
+    set_tests_properties(backlog.r8_449.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2722_import_trust_check ${_mg_case}: OK" TIMEOUT 300)
+endforeach()
