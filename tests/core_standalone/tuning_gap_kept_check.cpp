@@ -151,6 +151,23 @@ MG_TEST_MAIN(tuning_gap_kept_check) {
     CHECK(count(movingDrops, "dropped") == 1);
     CHECK(std::any_of(movingDrops.items.begin(), movingDrops.items.end(), [](const exporter::ExportDrop& d) { return d.detail.rfind("1 notes kept on the channel's bend", 0) == 0; }));
 
+    // Not kept, same key (SC-002): version 1 export keeps same-key overlaps (versions 2 and 3 cut them first, smf.cpp
+    // resolveSameKeyOverlaps). The 61 holds the only channel's bend; both 62s are gaps; the first is tuned by key and the
+    // second overlaps it on that key, so it keeps the channel's bend and is counted once as dropped.
+    const Composition sameKey = crowded({{0, 0, 480, 61, 90}, {0, 0, 480, 62, 90}, {0, 240, 480, 62, 90}});
+    midi::SmfExportReport sameKeyReport;
+    midi::compositionToSmf(sameKey, midi::SmfExportVersion::V1, &sameKeyReport);
+    if (sameKeyReport.tuningGaps.size() != 1)
+        std::fprintf(stderr, "same key: %zu gap rows\n", sameKeyReport.tuningGaps.size());
+    for (const auto& g : sameKeyReport.tuningGaps)
+        std::fprintf(stderr, "same key: notes %d, tuned by key %d, not kept %d\n", g.notes, g.keyTuned, g.notKept);
+    CHECK(sameKeyReport.tuningGaps.size() == 1 && sameKeyReport.tuningGaps[0].keyTuned == 1 && sameKeyReport.tuningGaps[0].notKept == 1);
+    const auto sameKeyDrops = exporter::makeExportDropReport(nullptr, {{"full_composition.mid", sameKeyReport}}, &sameKey);
+    CHECK(count(sameKeyDrops, "dropped") == 1);
+    CHECK(std::any_of(sameKeyDrops.items.begin(), sameKeyDrops.items.end(), [](const exporter::ExportDrop& d) {
+        return d.kind == "tuning_gap" && d.disposition == "dropped" && d.detail.rfind("1 notes kept on the channel's bend", 0) == 0;
+    }));
+
     // An unreadable record: one item for the song.
     Composition broken = kept;
     broken.metadata[midi::kTuningMetadata] = "planted 0 1 two";
