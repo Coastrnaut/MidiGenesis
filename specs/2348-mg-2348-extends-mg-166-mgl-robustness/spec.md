@@ -32,7 +32,8 @@ of a too-deep reference chain names the theme or phrase where the chain starts a
   current resolution chain (the first unresolved item), not the section.
 - Q: Which form does the hint take for a sign inside a pitch like `F♯4`? → A: A fixed text per sign, for the sharp:
   "write the sharp as '#', as in F#4"; flat: "write the flat as 'b', as in Bb3"; natural: "MGL has no natural sign;
-  write the plain letter, as in F4"; double sharp: "write '##', as in F##4"; double flat: "write 'bb', as in Bbb3".
+  write the plain letter, as in F4". Double sharp and double flat signs keep today's hint: chord symbols accept only one
+  accidental (src/theory/scales_chords.cpp), so a fixed `##` hint could point to a spelling that is refused.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -47,8 +48,7 @@ of a too-deep reference chain names the theme or phrase where the chain starts a
 2. **Given** a plan with `B♭3`, **Then** the hint says to write the flat as `b` (as in `Bb3`).
 3. **Given** a plan with the natural sign `♮`, **Then** the hint says the plan language has no natural sign and to write
    the plain letter.
-4. **Given** a plan with the double sharp `𝄪` or double flat `𝄫`, **Then** the hint says to write `##` or `bb`.
-5. **Given** a plan with any other non-ASCII character outside a string (for example `é`), **Then** the hint is the same
+4. **Given** a plan with any other non-ASCII character outside a string (for example `é`), **Then** the hint is the same
    as today.
 
 ### User Story 2 - Told which chain is too deep (Priority: P1)
@@ -75,9 +75,9 @@ of a too-deep reference chain names the theme or phrase where the chain starts a
 
 ### Functional Requirements
 
-- **FR-001**: For the characters U+266F, U+266D, U+266E, U+1D12A and U+1D12B outside strings and comments, the plan check
-  MUST keep the code `mgl.lex.non_ascii` and its location, and MUST give the hint naming the ASCII spelling (`#`, `b`,
-  plain letter, `##`, `bb`) with an example.
+- **FR-001**: For the characters U+266F (sharp), U+266D (flat) and U+266E (natural) outside strings and comments, the plan
+  check MUST keep the code `mgl.lex.non_ascii` and its location, and MUST give the hint naming the ASCII spelling (`#`,
+  `b`, plain letter) with an example.
 - **FR-002**: Every other non-ASCII character MUST keep today's hint.
 - **FR-003**: A refusal for a reference chain deeper than 64 levels MUST keep the code `mgl.motif.too_deep` and MUST name
   the theme or phrase the chain starts from and the one where the limit is passed.
@@ -94,14 +94,14 @@ of a too-deep reference chain names the theme or phrase where the chain starts a
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: For 5 planted plans (one per sign) the hint names the right ASCII spelling, and for `é` the hint is today's.
+- **SC-001**: For 3 planted plans (one per sign) the hint names the right ASCII spelling, and for `é` the hint is today's.
 - **SC-002**: For the 70-level chain the message contains both names; the 64-level chain is accepted.
 - **SC-003**: The existing lexer fixture (tests/fixtures/mgl/lex/errors.json) and the MG-166 fuzz and adversarial checks
   give the same codes and locations.
 
 ## Assumptions
 
-- "hint ascii sharp" covers the sharp and its relatives (flat, natural, double sharp, double flat).
+- "hint ascii sharp" covers the sharp, the flat and the natural sign.
 - "deeply nested input name" means naming the chain in the refusal (smallest testable reading, said in Context).
 
 ## Notes
