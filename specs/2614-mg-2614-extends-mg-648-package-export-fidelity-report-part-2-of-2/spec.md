@@ -94,6 +94,8 @@ them without running anything else.
   read-back file.
 - **FR-005**: `drop_items` counts the report items whose target is that format (`tracks/` targets for `tracks`).
 - **FR-006**: The MIDI bytes never change; the score changes only as MG-2319/MG-2991 require.
+- **FR-008**: The drop report is complete when every format whose read-back shows a note loss (note_missing, note_added,
+  note_start or note_length above 0) also has at least one drop item; the tests check this rule.
 - **FR-007**: Tests backlog.r8_341.ac01..ac05 prove AC-1..AC-5, each with a planted fault that must fail.
 
 ### Key Entities
