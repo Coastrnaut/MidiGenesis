@@ -8,6 +8,26 @@ calibration, class privacy-provider-consent-spend), started under owner decision
 registration: exactly k plans per brief and matching budget verified. Test
 `backlog.cap_0054.ac01_check_paid_arm_d_registration` [fail: k-1 plans for one brief accepted].
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: Where do k, the brief list and the budget come from: command-line options or a file? → A: One registration file
+  that the researcher writes and commits with the protocol (new record `mg.evidence.arm_registration/1`); the command
+  takes only the two file paths, so the values checked are the registered ones and cannot be retyped differently.
+- Q: How does the check answer? → A: A report on standard output (and to a file when one is named); exit 0 accepted,
+  7 refused, 3 unreadable or malformed input, 2 wrong usage. Nothing else is written.
+- Q: Does the order of briefs or cells in the dry run matter? → A: No; briefs are compared as sets and cells are counted
+  per brief. A brief listed twice in the registration is a malformed registration.
+- Q: Can one registration cover several arms (for example A and B together)? → A: No; a registration names one arm, and
+  any cell of another arm in the dry run refuses the check (arm D's dry run is its own bench line).
+- Q: Must the registered worst equal the dry run's total, or only be at least as large? → A: Equal within the rounding
+  allowance; the registration is written from the accepted dry run, so any later change (a new price, k or brief) needs
+  a new dry run and a new registration.
+
 ## Who runs what
 
 - **Researcher/operator only, never an agent**: writing the arm D registration, running the frozen tool's no-send dry
@@ -89,6 +109,7 @@ worst that differs, and a total above the cap.
   micro-dollar per cell (each cell is rounded up once); a larger gap is a mismatch.
 - Several reasons at once: all are listed, in a fixed order, and the result is refused.
 - The check never edits either file and writes only its own report when asked.
+- A brief listed twice in the registration, or a registration naming more than one arm: malformed (exit 3).
 
 ## Requirements *(mandatory)*
 
@@ -106,6 +127,9 @@ worst that differs, and a total above the cap.
   at most the registered cap.
 - **FR-005**: The check MUST refuse when the dry run's sent count is not 0, its verdict is not accepted, or its transport
   spy shows any send.
+- **FR-009**: The check MUST take exactly two inputs, the registration file and the dry-run file, and MUST exit 0 when
+  accepted, 7 when refused, 3 on an unreadable or malformed input and 2 on wrong usage; brief order and cell order MUST
+  not matter.
 - **FR-006**: A refusal MUST list every failed rule with its reason code and the brief or value it concerns; an
   acceptance MUST report the brief count, k, the total worst case and the cap.
 - **FR-007**: The check MUST be offline and read-only: it starts no program, makes no network connection, reads no
