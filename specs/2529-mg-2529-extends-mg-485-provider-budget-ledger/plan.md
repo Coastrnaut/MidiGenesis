@@ -84,3 +84,32 @@ uncertainty view is a GUI split (src/gui, studio window slot) and is not built h
 ## Complexity Tracking
 
 None.
+
+### Converge table (read 2026-12-22, slot 1)
+
+PB = src/workspace/provider_budget.cpp; BG = tests/core_standalone/budget_guards_check.cpp; CLI = src/cli/studio/studio_provider.cpp. "pending run" = the case was written after converge and has not been built yet.
+
+| Item | Met by | Verdict |
+|---|---|---|
+| FR-001 | PB:63, :191, :348 (retained context added inside the admission step); BG racedRetainedContext | met in the ledger. Usage gap: no product caller sets retainedContextTokens (only BG), so a real studio call is admitted without its retained context until callers pass it |
+| FR-002 | PB:89 ws.budget.cost_policy in the same step; BG costPolicy, racedCostPolicy (pending run) | met |
+| FR-003 | PB:169 breaker_open from stored rows; PB:497 resetBreaker with the event; BG breaker, racedBreaker (pending run) | met |
+| FR-004 | every check inside the MG-485 write transaction; BG plantedOutsideTransaction and planted breaker race (pending run) | met by reading |
+| FR-005 | PB:515 eligibility on a read transaction; BG ac02 and the byte-identical ledgerText check (pending run) | met |
+| FR-006 | eligibility stores nothing; BG eligible-then-refused race (pending run) | met |
+| FR-007 | memory store busy timeout 5000 ms (include/midigenesis/workspace/store.h:615); SQLite QSQLITE_BUSY_TIMEOUT (src/workspace_qt/sqlite_store.cpp:1921) gives ws.store.busy; BG liveness (64 racers < 5 s) | met on the memory store; the SQLite path is met by reading only |
+| FR-008 | PB:544 uncertaintyView (six groups, charge, mock label); BG ac03 | met |
+| FR-009 | migration 0012 nullable columns (src/workspace/schema/0012_provider_budget_guards.sql); sqlite_store.cpp:615 NULL reads 0; BG oldRoute; core.provider_budget_* pass | met |
+| FR-010 | new fields are numbers only; BG planted ledgers | met |
+| FR-011 | CLI:222-226 budget check --calls uses the ledger's eligibility; CLI:1127 budget uncertainty; cli.r8_256_budget_uncertainty | met |
+| FR-012 | PB:469 setGuards and PB:497 resetBreaker (person only); CLI:901-936 budget set guards; breaker-reset row | met |
+| SC-001 | BG 100 runs per rule (pending run) | met by reading, run pending |
+| SC-002 | BG ledgerText before and after 100 eligibility checks (pending run) | met by reading, run pending |
+| SC-003 | BG liveness | met |
+| SC-004 | BG ac03 every attempt in exactly one group | met |
+| SC-005 | core.provider_budget_standalone, _concurrency, _crash and test_provider_budget_sqlite (not yet run here) | pending run |
+| US1-US3 ACs | BG ac01, ac02, ac03; cli.r8_256_budget_uncertainty | met; the new cases are pending run |
+
+Prepared T017 (final run, after the next build): build mg_core_tests, then run
+`^(backlog\.r8_256\.ac0[1-3]|cli\.r8_256_budget_uncertainty|core\.provider_budget_(standalone|concurrency|crash)|test_provider_budget_sqlite|core\.workspace_schema_standalone|governance\.(interface_index|r6_test_honesty))$`,
+fill the counts here, tick T017-T020 against the run, then converge again.
