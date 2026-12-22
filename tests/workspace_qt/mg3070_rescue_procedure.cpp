@@ -16,6 +16,7 @@
 #include <QTemporaryDir>
 
 #include <cstdio>
+#include <filesystem>
 #include <map>
 #include <set>
 #include <sstream>
@@ -257,8 +258,14 @@ int run(const QString& tmp, const QString& guide, const std::string& plant) {
     const mg::Json rj = resolved.json();
     CHECK_MSG(rj.isObject(), resolved.all());
     const std::string restoredPath = u8(QDir::toNativeSeparators(QDir::cleanPath(restored)));
+    // Canonical paths on both sides: on macOS the temporary folder /var/... is reached through the /private/var link.
+    auto canon = [](const QString& q) {
+        std::error_code ec;
+        const std::filesystem::path c = std::filesystem::weakly_canonical(std::filesystem::path(QDir::cleanPath(q).toStdU16String()), ec);
+        return ec ? QDir::cleanPath(q) : QDir::cleanPath(QString::fromStdU16String(c.generic_u16string()));
+    };
     auto sameFolder = [&](const std::string& p) {
-        return QDir::cleanPath(QString::fromStdString(p)).compare(QDir::cleanPath(restored), Qt::CaseInsensitive) == 0;
+        return canon(QString::fromStdString(p)).compare(canon(restored), Qt::CaseInsensitive) == 0;
     };
     bool listed = sameFolder(rj["path"].asString());
     for (const auto& c : rj["candidates"].asArray()) listed = listed || sameFolder(c.asString());
