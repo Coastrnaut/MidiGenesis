@@ -788,8 +788,14 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             if (rt.usesSubscriptionGuard()) {  // MG-3675 FR-004: settle the budget receipt with an after-send reading
                 std::optional<UsageReading> after;
                 // MG-3929: the reply's own rate-limit event first (no usage read), else a reading as before.
-                if (opt.usageFromReply && !out.rawStream.empty()) {
-                    try { after = opt.usageFromReply(out.rawStream); } catch (...) { after.reset(); }
+                // The Claude Code route writes the stream itself (stream.jsonl in the attempt folder) and leaves rawStream empty.
+                if (opt.usageFromReply) {
+                    std::string stream = out.rawStream;
+                    if (stream.empty())
+                        if (auto t = platform::readLimited(dir / "stream.jsonl", std::size_t{64} << 20); t.ok()) stream = t.value();
+                    if (!stream.empty()) {
+                        try { after = opt.usageFromReply(stream); } catch (...) { after.reset(); }
+                    }
                 }
                 if (!after && opt.usage) {  // the typed-in reading never settles: it is not valid after a send
                     try { after = opt.usage(); } catch (...) { after.reset(); }
