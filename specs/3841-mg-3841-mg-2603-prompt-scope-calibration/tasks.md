@@ -38,7 +38,7 @@
 
 - [X] T014 Correct the out-of-date tempo-word sentence (tempo words are read by `generate --prompt` since MG-2603 part 1) in docs/guides/engines.md
 - [X] T015 Regenerate the interface index if the CLI interface list changes; add core-step dropped rows for new cli.* tests in tests/governance/gate_core_step/core-step-dropped-tests.tsv if the gate core filter drops them
-- [ ] T016 Build midigenesis and mg_core_tests; run `ctest -R "^(cli\.aliases|core\.profile_calibration_examples|governance\.(interface_index|r6_test_honesty))"`; record results in research.md
+- [X] T016 Build midigenesis and mg_core_tests; run `ctest -R "^(cli\.aliases|core\.profile_calibration_examples|governance\.(interface_index|r6_test_honesty))"`; record results in research.md
 
 ## Dependencies
 

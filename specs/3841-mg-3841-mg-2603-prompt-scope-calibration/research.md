@@ -26,5 +26,6 @@
 - Planted faults caught: a stale table row (aliases.page_stale, exit 6), a page without markers (aliases.page_markers),
   two options at once (usage, exit 2), a doubled cadence weight (the calibration example no longer matches).
 - Interface index: write then check, 977 rows, 0 defects, no change. Test honesty: OK (2313 tests, 82 reasons).
+- governance.interface_index, governance.r6_test_honesty, governance.gate_core_step_dropped_list, docs.jargon_check: pass.
 - docs/guides/engines.md: the hand table is now the generated block; its 148 alias rows are unchanged, the scope
   statement and the 59-row profile table are added (15 authored, 38 derived, 6 neutral).
