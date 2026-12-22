@@ -817,6 +817,17 @@ foreach(_mg2778_part IN ITEMS ac01 ac02)
         PASS_REGULAR_EXPRESSION "backlog\\.r8_505\\.${_mg2778_part}: OK \\(.*, 4 planted refused\\)"
         FAIL_REGULAR_EXPRESSION "(^|\n)FAIL ")
 endforeach()
+# MG-2780 (R8-507, extends MG-993): macOS CI is a workflow of its own. ac01 the macOS side (macos-ci.yml present, named
+# macos-ci, every cmake/ctest job on a macos- runner, no call into another workflow), ac03 the other side (no macOS runner
+# or preset in windows-ci or linux-ci, workflow names unique and equal to their file names). 4 and 3 planted trees.
+foreach(_mg2780_part IN ITEMS ac01 ac03)
+    add_test(NAME backlog.r8_507.${_mg2780_part} COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}"
+        "-DWORK=${CMAKE_BINARY_DIR}/governance/backlog.r8_507.${_mg2780_part}" "-DPART=${_mg2780_part}"
+        -P "${PROJECT_SOURCE_DIR}/tests/governance/portability/ci_workflow_separation_test.cmake")
+    set_tests_properties(backlog.r8_507.${_mg2780_part} PROPERTIES LABELS governance TIMEOUT 120
+        PASS_REGULAR_EXPRESSION "backlog\\.r8_507\\.${_mg2780_part}: OK \\(.*, [34] planted refused\\)"
+        FAIL_REGULAR_EXPRESSION "(^|\n)FAIL ")
+endforeach()
 # MG-1026 (F08-4): no product or tool build compiles an oracle source and no product or tool source includes an oracle
 # header, except the reasoned entries of oracle_contamination_allow.txt; both plantings must be reported on every run.
 add_test(NAME governance.r8_oracle_contamination COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}"
