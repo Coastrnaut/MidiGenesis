@@ -121,3 +121,12 @@ add_test(NAME backlog.r8_246.ac02 COMMAND mg_core_tests mg2519_stop_finish_check
 set_tests_properties(backlog.r8_246.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "mg2519_stop_finish_check stopped: OK" TIMEOUT 300)
 add_test(NAME backlog.r8_246.ac03 COMMAND mg_core_tests mg2519_stop_finish_check compare)
 set_tests_properties(backlog.r8_246.ac03 PROPERTIES PASS_REGULAR_EXPRESSION "mg2519_stop_finish_check compare: OK" TIMEOUT 300)
+
+# MG-2576 (extends MG-587): one-step Claude connect residual decisions (retired saved model on reopen; one connect flow).
+mg_test_program(mg_core_tests mg2576_connect_reopen_check core_standalone/mg2576_connect_reopen_check.cpp)
+target_link_libraries(mg2576_connect_reopen_check PRIVATE mg_core)
+mg_apply_flags(mg2576_connect_reopen_check)
+add_test(NAME backlog.r8_303.ac01 COMMAND mg_core_tests mg2576_connect_reopen_check reopen)
+set_tests_properties(backlog.r8_303.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2576_connect_reopen_check reopen: OK" TIMEOUT 300)
+add_test(NAME backlog.r8_303.ac02 COMMAND mg_core_tests mg2576_connect_reopen_check flow)
+set_tests_properties(backlog.r8_303.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "mg2576_connect_reopen_check flow: OK" TIMEOUT 300)
