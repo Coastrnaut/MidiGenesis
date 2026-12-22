@@ -38,7 +38,8 @@ Facts read from the worktree head (feat/spec-ahead-1, merged with origin/main 39
   when the session count is above 0. When absent, the reader takes the old route (all reported, or a record from before
   this feature).
 - **Rationale**: MG-832/MG-1141 use the same "only when set" rule so earlier records are unchanged (role.cpp:319-320);
-  fully reported sessions keep byte-identical records and no golden changes.
+  offline sessions and sessions where every sent call reported usage keep byte-identical records; mock sessions whose
+  scripted providers report no usage gain the keys, which is the honest record (R7).
 - **Alternatives**: always writing the fields (rejected: changes every stored record and pinned outputs).
 
 ## R7 - Who reads the records that change
@@ -63,7 +64,7 @@ Facts read from the worktree head (feat/spec-ahead-1, merged with origin/main 39
 ## R6 - The planted fault
 
 - **Decision**: `usageMeasureProblems(usageJson)` returns `bound_as_actual` when `unreported_calls > 0` and either
-  `output_tokens_observed` is a number or `output_tokens >= output_tokens_bound`; `bound_below_observed` when
+  `output_tokens_observed` is a number or `output_tokens >= output_tokens_bound`; `bound_below_reported` when
   `output_tokens_bound < output_tokens`. A record without the new keys returns no problem.
 - **Rationale**: with at least one unreported call of limit >= 1, a correct record always has `output_tokens <
   output_tokens_bound` and a null observed total, so either sign means the bound was written as usage.

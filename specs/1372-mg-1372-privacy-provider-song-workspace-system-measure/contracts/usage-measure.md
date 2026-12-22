@@ -29,7 +29,7 @@ std::vector<std::string> usageMeasureProblems(const Json& usage);
   `[A-Za-z0-9 ._-]`; `below_reported` when the figure < reported; `above_bound` when > bound; else `agrees`.
   Sends nothing, reads nothing.
 - `usageMeasureProblems`: `bound_as_actual` when `unreported_calls > 0` and (`output_tokens_observed` is a number or
-  `output_tokens >= output_tokens_bound`); `bound_below_observed` when `output_tokens_bound < output_tokens`; empty for
+  `output_tokens >= output_tokens_bound`); `bound_below_reported` when `output_tokens_bound < output_tokens`; empty for
   a record without the added keys (old route).
 
 ## Unchanged behaviour

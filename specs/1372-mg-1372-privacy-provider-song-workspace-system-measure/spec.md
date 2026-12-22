@@ -53,9 +53,9 @@ charges an attempt without usage at its reservation, so the session summary is t
 ### User Story 1 - Unreported calls give a conservative bound and an unknown observed count (Priority: P1)
 
 A session's roles call a provider that does not report usage. The session's usage summary keeps three separate
-figures: the observed output tokens (the sum of what the provider reported), a conservative output-token bound (observed
+figures: the reported output tokens (the sum of what the provider reported), a conservative output-token bound (reported
 plus, for every sent call without reported usage, that call's maximum output tokens), and the number of calls without
-reported usage. When at least one sent call did not report usage, the observed figure is shown as unknown, never as a
+reported usage. When at least one sent call did not report usage, the observed total is shown as unknown, never as a
 number, and the bound is shown as a bound, never as usage.
 
 **Why this priority**: the ledger acceptance; a 0 for an unknown amount reads as "nothing was used".
@@ -103,7 +103,7 @@ none gives agrees, agrees, agrees, above_bound and not_available; a figure of 20
 
 ### User Story 3 - A bound reported as actual usage is caught (Priority: P2)
 
-A stored session record whose usage block reports the bound as if it were actual usage (observed equals the bound and
+A stored session record whose usage block reports the bound as if it were actual usage (the reported output figure equals the bound and
 usage marked reported, although calls without reported usage exist) is refused by the record check with a named
 problem, so such a record never passes as measured usage.
 
@@ -114,10 +114,10 @@ no problem.
 
 **Acceptance Scenarios**:
 
-1. **Given** a usage block with 2 unreported calls, observed 2048 and reported true, **When** checked, **Then** the
+1. **Given** a usage block with 2 unreported calls, reported output 2048, bound 2048 and usage marked reported, **When** checked, **Then** the
    problem `bound_as_actual` is named.
-2. **Given** a usage block whose bound is below the observed figure, **When** checked, **Then** the problem
-   `bound_below_observed` is named.
+2. **Given** a usage block whose bound is below the reported output figure, **When** checked, **Then** the problem
+   `bound_below_reported` is named.
 3. **Given** a usage block written before this feature (no bound and no unreported count), **When** checked, **Then** no
    problem is named and it reads as before (old route: unknown bound, not a failure).
 
@@ -143,7 +143,7 @@ no problem.
 - **FR-001**: For every call sent to a provider whose response did not report usage, the session MUST add the output
   limit actually sent on that request to a conservative output-token bound and count the call as unreported; each role's
   record keeps its own count and bound (written only when the count is above 0) and the session sums them.
-- **FR-002**: The session's usage summary MUST keep observed output tokens (sum of reported values), the bound (observed
+- **FR-002**: The session's usage summary MUST keep reported output tokens (sum of reported values), the bound (reported
   plus the unreported calls' maximums) and the unreported call count as three separate figures.
 - **FR-003**: When the unreported count is above 0, the observed output tokens MUST be presented as unknown (the stored
   record's observed-total field is null) and the record MUST keep the unreported count even if other calls reported
@@ -157,7 +157,7 @@ no problem.
 - **FR-006**: A record check MUST name `bound_as_actual` when a usage block has unreported calls (count above 0) but
   presents a number as its observed total, or a reported output figure that reaches the bound (with at least one
   unreported call of limit 1 or more, a correct record's reported figure is always below its bound), and
-  `bound_below_observed` when the bound is lower than the reported output figure.
+  `bound_below_reported` when the bound is lower than the reported output figure.
 - **FR-007**: The existing session record fields (`tokens_reported`, `input_tokens`, `output_tokens`) MUST keep their
   meaning and values; the new fields are additions, and a record without them takes the old route (no bound known,
   treated as before).
@@ -170,7 +170,7 @@ no problem.
 
 ### Key Entities
 
-- **Session usage measure**: observed output tokens (reported sum), whether all sent calls reported, the output-token
+- **Session usage measure**: reported output tokens (reported sum), the observed total (unknown when any call is unreported), whether all sent calls reported, the output-token
   bound, the unreported call count.
 - **Independent usage figure**: one output-token value with a source label (for example "workspace provider ledger" or
   "provider usage page, entered").

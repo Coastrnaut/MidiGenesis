@@ -30,7 +30,7 @@ feature (old route). `tokens_reported`, `input_tokens`, `output_tokens` keep the
 | `IndependentUsage` | `std::optional<std::int64_t> outputTokens`, `std::string source` (1..64 bytes of `[A-Za-z0-9 ._-]`) |
 | `UsageComparison` | `verdict` (`agrees` \| `above_bound` \| `below_reported` \| `not_available`), the three figures, `source` |
 
-`usageMeasureProblems(const Json& usage) -> std::vector<std::string>`: `bound_as_actual`, `bound_below_observed`; empty
+`usageMeasureProblems(const Json& usage) -> std::vector<std::string>`: `bound_as_actual`, `bound_below_reported`; empty
 for a correct or older record.
 
 Worked example (acceptance): two unreported calls, limit 1024 each -> `unreported_calls` 2, `output_tokens` 0,

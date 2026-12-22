@@ -14,7 +14,7 @@ command, MCP tool or schema name, so the interface index is not regenerated.
 - P1 "bound reported as actual": a session `usage` object with `unreported_calls` 2, `output_tokens` 2048,
   `output_tokens_bound` 2048, `tokens_reported` true -> `bound_as_actual`.
 - P2 "observed shown as a number": the same block with `output_tokens_observed` 2048 -> `bound_as_actual`.
-- P3 "bound below observed": `unreported_calls` 1, `output_tokens` 500, `output_tokens_bound` 300 -> `bound_below_observed`.
+- P3 "bound below observed": `unreported_calls` 1, `output_tokens` 500, `output_tokens_bound` 300 -> `bound_below_reported`.
 - P4 "unreported counted as zero" (product fault the test must detect): if the session drops the unreported calls, the
   2 x 1024 session shows bound 0 or 0 unreported calls and the test fails on SC-001.
 - P5 "unsent call counted": a role refused before sending must leave the bound and count unchanged.
@@ -43,7 +43,7 @@ command, MCP tool or schema name, so the interface index is not regenerated.
 - [ ] T007 [US1] In src/orchestration/roles/role.cpp `provenanceToJson`: inside the `usage` object write `"unreported_calls"` and `"output_tokens_bound"` (= reported `output_tokens` + `unreportedOutputBound`) only when `p.unreportedCalls > 0`, so earlier records are unchanged (same rule as `late_ms`, `truncated_responses`)
 - [ ] T008 [US1] In src/orchestration/coordinator.cpp `Coordinator::account`: add `p.unreportedCalls` to `usage_.unreportedCalls`; keep `usage_.outputTokens` as the reported sum; set `usage_.outputTokensBound = usage_.outputTokens + sum of unreportedOutputBound`; do not change `contextFor` or the output-token stop (FR-008)
 - [ ] T009 [US1] In src/orchestration/coordinator.cpp `Coordinator::toJson` usage block: when `usage_.unreportedCalls > 0` add `"unreported_calls"`, `"output_tokens_bound"` and `"output_tokens_observed": null`; leave `tokens_reported`, `input_tokens`, `output_tokens` unchanged (FR-007)
-- [ ] T010 [US1] Write tests/core_standalone/unreported_usage_check.cpp part 1: a scripted mock provider (`isMock()` true, `usage.reported` false, records each `req.maxTokens`) in two roles with one call each at limit 1024 -> session JSON `unreported_calls` 2, `output_tokens_bound` 2048, `output_tokens_observed` null, `output_tokens` 0 (SC-001, P4); a mixed session (300 reported + one unreported at 1024) -> bound 1324, observed null, `output_tokens` 300; an all-reported session (300 + 200) -> none of the three added keys, `output_tokens` 500; a role refused before sending -> bound and count unchanged (P5); the session record still carries its mock label; expected numbers are literals in the test, not product calls
+- [ ] T010 [US1] Write tests/core_standalone/unreported_usage_check.cpp part 1: a scripted mock provider (`isMock()` true, `usage.reported` false, records each `req.maxTokens`) in two roles with one call each at limit 1024 -> session JSON `unreported_calls` 2, `output_tokens_bound` 2048, `output_tokens_observed` null, `output_tokens` 0 (SC-001, P4); a mixed session (300 reported + one unreported at 1024) -> bound 1324, observed null, `output_tokens` 300; an all-reported session (300 + 200) -> none of the three added keys, `output_tokens` 500; a role refused before sending -> bound and count unchanged (P5); the session record still carries its mock label; the all-reported session's `usage` object, minus the session's own counters, dumps byte-equal to a literal pre-feature dump (no added key, SC-004); the scripted provider is an in-process `ai::ModelProvider` with no socket, client or credential (FR-009); expected numbers are literals in the test, not product calls
 
 ## Phase 4: User Story 2 - compare with an independent figure (P1)
 
@@ -57,7 +57,7 @@ command, MCP tool or schema name, so the interface index is not regenerated.
 
 **Goal**: FR-006. **Independent test**: planted P1-P3 named, N1/N2 not flagged.
 
-- [ ] T014 [US3] In src/orchestration/usage_measure.cpp implement `usageMeasureProblems(const Json& usage)`: `bound_as_actual` when `unreported_calls > 0` and (`output_tokens_observed` is a number or `output_tokens >= output_tokens_bound`); `bound_below_observed` when `output_tokens_bound < output_tokens`; empty when the added keys are absent (old route)
+- [ ] T014 [US3] In src/orchestration/usage_measure.cpp implement `usageMeasureProblems(const Json& usage)`: `bound_as_actual` when `unreported_calls > 0` and (`output_tokens_observed` is a number or `output_tokens >= output_tokens_bound`); `bound_below_reported` when `output_tokens_bound < output_tokens`; empty when the added keys are absent (old route)
 - [ ] T015 [US3] Add part 3 to tests/core_standalone/unreported_usage_check.cpp: planted P1, P2, P3 give exactly their codes; N1 (the three session records produced in part 1) and N2 (a literal pre-feature usage block with only `tokens_reported`, `input_tokens`, `output_tokens`) give no problem (SC-003); print `unreported_usage_check: OK` only when every check passed
 
 ## Phase 6: Polish & Cross-Cutting

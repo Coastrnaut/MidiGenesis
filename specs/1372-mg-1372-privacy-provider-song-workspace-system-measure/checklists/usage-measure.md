@@ -14,7 +14,7 @@ comparison and the planted bound-as-actual record
 - [x] CHK001 - Is the bound rule stated with the exact limit that is added per unreported call? [Completeness, Spec §FR-001, Clarifications] — met: FR-001 and Clarification 1 (the limit actually sent after every clamp; role budget only for a 0 limit, Edge Cases)
 - [x] CHK002 - Are all three figures of the measure (observed, bound, unreported count) defined separately? [Completeness, Spec §FR-002] — met: FR-002 and Key Entities "Session usage measure"
 - [x] CHK003 - Are the comparison verdicts and their boundaries (inclusive or exclusive) defined? [Completeness, Spec §FR-005] — met: FR-005 `agrees` is reported <= figure <= bound (inclusive both ends); User Story 2 cases 300 and 1324 confirm the ends
-- [x] CHK004 - Are the record-check problem codes and the conditions for each defined? [Completeness, Spec §FR-006] — met after fix: FR-006 now states both conditions of `bound_as_actual` (a number as observed total, or reported figure reaching the bound) and of `bound_below_observed`
+- [x] CHK004 - Are the record-check problem codes and the conditions for each defined? [Completeness, Spec §FR-006] — met after fix: FR-006 now states both conditions of `bound_as_actual` (a number as observed total, or reported figure reaching the bound) and of `bound_below_reported`
 
 ## Requirement Clarity
 
@@ -43,7 +43,7 @@ comparison and the planted bound-as-actual record
 ## Edge Case Coverage
 
 - [x] CHK017 - Is a request sent with no limit (0) given a defined bound? [Edge Case, Spec §Edge Cases] — met: first Edge Case (the role's output-token budget) and Clarification 1
-- [x] CHK018 - Is a bound lower than the observed figure given a defined problem code? [Edge Case, Spec §FR-006] — met: FR-006 `bound_below_observed` and User Story 3 scenario 2
+- [x] CHK018 - Is a bound lower than the observed figure given a defined problem code? [Edge Case, Spec §FR-006] — met: FR-006 `bound_below_reported` and User Story 3 scenario 2
 
 ## Non-Functional Requirements
 
