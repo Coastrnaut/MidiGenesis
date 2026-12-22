@@ -876,7 +876,7 @@
      "title": "Hybrid LLM: Cost-Efficient and Quality-Aware Query Routing",
      "authors": "Dujian Ding; Ankur Mallick; Chi Wang; Robert Sim; Subhabrata Mukherjee; Victor Ruhle; Laks V. S. Lakshmanan; Ahmed Hassan Awadallah",
      "year": 2024,
-     "venue": "ICLR 2024 (per arXiv comment); arXiv v1 (22 Apr 2024) read",
+     "venue": "ICLR 2024 (per arXiv comment); arXiv v1 (22 Apr 2024) read; listed in the ICLR 2024 proceedings (proceedings.iclr.cc)",
      "doi": "",
      "arxiv": "2404.14618",
      "openalex": "",
@@ -1673,7 +1673,8 @@
   "2026-12-09 REV-17 source check (research-review-audit/rev17-remaining-checks.md; Angermeir et al. arXiv v3 HTML: the 18 complete artefacts are in Sec 3.1, the 85 and 69 counts in Sec 4, the deprecation count in Sec 4.2 text): reasons[id=C11-R2].contrary[work_key=arxiv:2510.25506].locator was: 'Abstract; Sec 4.1 RQ1 summary; Sec 4.2 reporting counts and Table 2; Sec 4.3 badges'; now: 'Abstract; Sec 3.1 (18 complete artefacts); Sec 4 (85 and 69); Sec 4.1 RQ1 summary; Sec 4.2 reporting counts and deprecation, Table 2; Sec 4.3 badges'",
   "2026-12-09 REV-17 source check (research-review-audit/rev17-remaining-checks.md; Angermeir et al. numbers checked against the arXiv v3 text, bibliography against Crossref 10.1145/3744916.3773207; all correct): reasons[id=C11-R2].contrary[work_key=arxiv:2510.25506].limitations was: 'No copy in the private archive (MG-doc), so the finding and locator are unchecked there.'; now: 'No copy in the private archive (MG-doc); finding and locator checked against the arXiv v3 text and Crossref (ICSE 2026, pp. 1147-1159) on 2026-12-09 (REV-17 remaining checks).'",
   "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): arxiv:2310.11324 version: was None; doi:10.1162/tacl_a_00681 title: was 'State of What Art? A Call for Multi-Prompt LLM Evaluation (Mizrahi et al., TACL 12:933-949, 2024)'; doi:10.52202/075280-1608 title: was 'Language Model Tokenizers Introduce Unfairness Between Languages (Petrov et al., NeurIPS 36, 2023)'; arxiv:2211.09110 source_url: was None; arxiv:2405.14782 source_url: was None; arxiv:2407.01502 source_url: was None; arxiv:2501.10868 source_url: was None; arxiv:2604.02460 source_url: was None; arxiv:2305.05176 source_url: was None; arxiv:2407.01502 source_url: was None; arxiv:2404.14618 source_url: was None; doi:10.18653/v1/2024.emnlp-industry.91 source_url: was None",
-  "2026-12-12 RP-384 metadata from records on disk: reasons[0].contrary[2] doi:10.1162/tacl_a_00681 version: was null; now 'read as arXiv 2401.00595v3' (locator field: arXiv v3 read); reasons[0].contrary[5] openalex:w7242029918 version: was null; now 'abstract only read; no edition opened' (access field abstract_only); reasons[2].contrary[2] doi:10.52202/075280-1608 version: was null; now 'read as arXiv 2305.15425' (cache file name)"
+  "2026-12-12 RP-384 metadata from records on disk: reasons[0].contrary[2] doi:10.1162/tacl_a_00681 version: was null; now 'read as arXiv 2401.00595v3' (locator field: arXiv v3 read); reasons[0].contrary[5] openalex:w7242029918 version: was null; now 'abstract only read; no edition opened' (access field abstract_only); reasons[2].contrary[2] doi:10.52202/075280-1608 version: was null; now 'read as arXiv 2305.15425' (cache file name)",
+  "2026-12-22 RP-285 citation health (research-review-audit/rp285-citation-health.tsv; metadata only, no new text read): reasons[2].links[2] arxiv:2404.14618 venue: was 'ICLR 2024 (per arXiv comment); arXiv v1 (22 Apr 2024) read'; now 'ICLR 2024 (per arXiv comment); arXiv v1 (22 Apr 2024) read; listed in the ICLR 2024 proceedings (proceedings.iclr.cc)'"
  ],
  "redteam_response": [
   {

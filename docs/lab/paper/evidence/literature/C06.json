@@ -880,7 +880,7 @@
      "title": "From One-Shot Generation to Incremental Music Composition: Adapting a General-Purpose Instruction LLM for Persistent Symbolic Editing",
      "authors": "Andre Ricardo Ducca Fernandes; Jean-Pierre Briot; Simone Diniz Junqueira Barbosa; Helio Lopes",
      "year": 2026,
-     "venue": "arXiv preprint",
+     "venue": "arXiv preprint; a later paper by the same authors with a changed title is on HAL (hal-05883447v1, 2026-11-26; not read)",
      "doi": "10.48550/arXiv.2609.34994",
      "arxiv": "2609.34994",
      "openalex": "W7214754139",
@@ -1484,7 +1484,8 @@
      "cache_file": "arxiv-2303.11366.pdf",
      "cache_sha256": "6059b6f89fea9959bd3dab553fbb97756a3dfb1b15e3cbab2fbf3ab6664333bd",
      "version": "read as arXiv 2303.11366v4",
-     "openalex": "W7133222210"
+     "openalex": "W7133222210",
+     "venue": "arXiv preprint; published version doi:10.52202/075280-0377 (Crossref; not read)"
     },
     {
      "work_key": "arxiv:2408.03314",
@@ -2603,7 +2604,8 @@
   "2026-12-09 lit sweep 2026-12 (research-review-audit/lit-sweep-integration.md): reasons[id=C06-R4].contrary added doi:10.1109/access.2026.3751322 (Auditable Constraint-First Reranking Converts Candidate Budget Into Targeted Text-to-MIDI Control; stance mixed, directness indirect; contrary entry, never counted)",
   "2026-12-09 R08 full reads 2026-12 (research-review-audit/r08-register-integration.md): reasons[id=C06-R2].contrary added doi:10.24963/ijcai.2023/640 (Evaluating Human-AI Interaction via Usability, User Experience and Acceptance Measures for MMM-C: A Creative AI System for Music Composition; stance mixed, directness indirect; contrary entry, never counted)",
   "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C06-R3].contrary[2] arxiv:2303.11366 authors: was '(missing)'; reasons[C06-R3].contrary[2] arxiv:2303.11366 year: was '(missing)'; reasons[C06-R3].contrary[2] arxiv:2303.11366 title: was 'Reflexion: Language Agents with Verbal Reinforcement Learning (Shinn et al., NeurIPS 2023)'; reasons[C06-R3].links[7] arxiv:2411.17501 venue: was 'arXiv preprint (cached v3 of 26 Mar 2026; DataCite 2024; no venue verified)'; reasons[C06-R4].contrary[4] arxiv:2411.17501 venue: was 'arXiv preprint (cached v3 of 26 Mar 2026; DataCite 2024; no venue verified)'; reasons[C06-R4].links[8] arxiv:2510.20270 venue: was \"arXiv preprint (cached v1: 'Preprint. Under review.'; DataCite 2025)\"; reasons[C06-R4].contrary[6] arxiv:2510.20270 venue: was \"arXiv preprint (cached v1: 'Preprint. Under review.'; DataCite 2025)\"; reasons[C06-R1].links[1] arxiv:2305.11738 venue: was 'ICLR 2024 (per arXiv comment)'; reasons[C06-R3].links[0] arxiv:2305.11738 venue: was 'ICLR 2024 (per arXiv comment)'; C06-R4 arxiv:2510.20270 version: was None; C06-R3 arxiv:2411.17501 version: was None; C06-R3 doi:10.1038/s41598-025-27846-5 version: was None",
-  "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): arxiv:2303.11366 version: was None; arxiv:2303.11366 openalex: was None; arxiv:2305.14325 version: was None; arxiv:2407.04549 version: was None; arxiv:2407.21787 version: was None; arxiv:2411.17501 version: was None; arxiv:2510.20270 version: was None; arxiv:2607.08981 version: was None; arxiv:2607.08981 version: was None; arxiv:2608.30694 version: was None; arxiv:2609.28150 version: was None; arxiv:2609.28150 version: was None; arxiv:2609.34313 version: was None; arxiv:2609.34994 version: was None; doi:10.52202/075280-0943 version: was None; arxiv:2303.17651 source_url: was None; arxiv:2310.01798 source_url: was None; doi:10.18653/v1/2024.findings-acl.826 source_url: was None; arxiv:2303.17651 source_url: was None; arxiv:2310.01798 source_url: was None; arxiv:2402.08115 source_url: was None"
+  "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): arxiv:2303.11366 version: was None; arxiv:2303.11366 openalex: was None; arxiv:2305.14325 version: was None; arxiv:2407.04549 version: was None; arxiv:2407.21787 version: was None; arxiv:2411.17501 version: was None; arxiv:2510.20270 version: was None; arxiv:2607.08981 version: was None; arxiv:2607.08981 version: was None; arxiv:2608.30694 version: was None; arxiv:2609.28150 version: was None; arxiv:2609.28150 version: was None; arxiv:2609.34313 version: was None; arxiv:2609.34994 version: was None; doi:10.52202/075280-0943 version: was None; arxiv:2303.17651 source_url: was None; arxiv:2310.01798 source_url: was None; doi:10.18653/v1/2024.findings-acl.826 source_url: was None; arxiv:2303.17651 source_url: was None; arxiv:2310.01798 source_url: was None; arxiv:2402.08115 source_url: was None",
+  "2026-12-22 RP-285 citation health (research-review-audit/rp285-citation-health.tsv; metadata only, no new text read): reasons[1].contrary[2] arxiv:2609.34994 venue: was 'arXiv preprint'; now 'arXiv preprint; a later paper by the same authors with a changed title is on HAL (hal-05883447v1, 2026-11-26; not read)'; reasons[2].contrary[2] arxiv:2303.11366 venue: was None; now 'arXiv preprint; published version doi:10.52202/075280-0377 (Crossref; not read)'"
  ],
  "aesthetic_clause_evidence": [
   {

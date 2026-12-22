@@ -1195,7 +1195,7 @@
      "title": "Defeating Prompt Injections by Design",
      "authors": "Edoardo Debenedetti; Ilia Shumailov; Tianqi Fan; Jamie Hayes; Nicholas Carlini; Daniel Fabian; Christoph Kern; Chongyang Shi; Andreas Terzis; Florian Tramer",
      "year": 2025,
-     "venue": "arXiv preprint (cs.CR), v2",
+     "venue": "arXiv preprint (cs.CR), v2; published version doi:10.1109/SaTML68715.2026.00040 (Crossref; not read)",
      "doi": "",
      "arxiv": "2503.18813",
      "openalex": "W6891874193",
@@ -2357,7 +2357,8 @@
   "2026-12-12 RP-764 link recheck (research-review-audit/counts-check.md; unit is parameters, 15,392 of 44,102, Sec 4.1, not GPTs): reasons[C10-R1].links[work_key=doi:10.56553/popets-2026-0015].entailment was: 'Shows that in the GPT ecosystem about 35% of GPTs declare Action parameters that enable sharing sensitive or identifying data with third-party operators; this supports only the clause that networked LLM apps route user data to operators, and no traffic is observed.'",
   "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): arxiv:2310.07298 openalex: was ''; arxiv:2503.18813 openalex: was None; arxiv:2503.18813 openalex: was ''; arxiv:2510.27275 openalex: was None; doi:10.1007/s00146-025-02601-6 openalex: was None; doi:10.1007/978-3-642-55415-5_38 source_url: was None; doi:10.1007/978-3-642-55415-5_38 source_url: was None; arxiv:2310.07298 source_url: was None; doi:10.1145/3613904.3642385 source_url: was None; doi:10.1145/3605764.3623985 source_url: was None; arxiv:2503.18813 source_url: was None; arxiv:2407.11438 source_url: was None; doi:10.1145/3613904.3642385 source_url: was None",
   "2026-12-12 C10-R4 contrary doi:10.33621/jdsr.v3i1.54 authors (page 1 of the read copy): was 'Paul Grassl'",
-  "2026-12-12 RP-384 metadata from records on disk: reasons[1].contrary[7] doi:10.1007/s00146-025-02601-6 version: was null; now 'abstract only read; no edition opened' (access field abstract_only); reasons[3].contrary[2] arxiv:2510.27275 venue: was \"arXiv preprint\"; now 'arXiv preprint; published version doi:10.1109/ACCESS.2026.3714993 (DOI from the arXiv record; not read)' (litlint-defects.tsv)"
+  "2026-12-12 RP-384 metadata from records on disk: reasons[1].contrary[7] doi:10.1007/s00146-025-02601-6 version: was null; now 'abstract only read; no edition opened' (access field abstract_only); reasons[3].contrary[2] arxiv:2510.27275 venue: was \"arXiv preprint\"; now 'arXiv preprint; published version doi:10.1109/ACCESS.2026.3714993 (DOI from the arXiv record; not read)' (litlint-defects.tsv)",
+  "2026-12-22 RP-285 citation health (research-review-audit/rp285-citation-health.tsv; metadata only, no new text read): reasons[2].links[2] arxiv:2503.18813 venue: was 'arXiv preprint (cs.CR), v2'; now 'arXiv preprint (cs.CR), v2; published version doi:10.1109/SaTML68715.2026.00040 (Crossref; not read)'"
  ],
  "redteam_response": {
   "source": "lit/redteam-C10.json (RP-147), claim level",

@@ -1769,7 +1769,7 @@
      "title": "Is Temperature the Creativity Parameter of Large Language Models?",
      "authors": "Max Peeperkorn; Tom Kouwenhoven; Dan Brown; Anna Jordanous",
      "year": 2024,
-     "venue": "arXiv preprint (conference version not verified)",
+     "venue": "arXiv preprint (conference version not verified); ICCC 2024 per the arXiv comment; a copy is in the Kent Academic Repository (kar.kent.ac.uk/105743); proceedings not checked",
      "doi": "",
      "arxiv": "2405.00492",
      "openalex": "W4396624257",
@@ -2293,7 +2293,8 @@
   "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C19-R2].links[3] arxiv:2107.09889 venue: was 'arXiv preprint (v2, 2023)'",
   "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): arxiv:2404.12590 openalex: was None; doi:10.1002/cpe.3035 source_url: was None; doi:10.1038/s42256-024-00878-8 source_url: was None; doi:10.1145/3458723 source_url: was None; arxiv:2405.00492 source_url: was None",
   "2026-12-12 C19-R3 contrary arxiv:2603.26983 authors (page 1 of the read copy): was 'Julius Schoening'",
-  "2026-12-12 RP-384 metadata from records on disk: reasons[0].contrary[5] arxiv:2604.24890 authors: was \"Enis Golaszewski; Neal Krawetz; Alan T. Sherman; Edward Zieglar; et al. (11 authors)\"; now 'Enis Golaszewski; Neal Krawetz; Alan T. Sherman; Edward Zieglar; Sai K. Matukumalli; Roberto Yus; Carson L. Kegley; Michael Barthel; William Bowman; Bharg Barot; Kaur Kullman' (litlint-defects.tsv)"
+  "2026-12-12 RP-384 metadata from records on disk: reasons[0].contrary[5] arxiv:2604.24890 authors: was \"Enis Golaszewski; Neal Krawetz; Alan T. Sherman; Edward Zieglar; et al. (11 authors)\"; now 'Enis Golaszewski; Neal Krawetz; Alan T. Sherman; Edward Zieglar; Sai K. Matukumalli; Roberto Yus; Carson L. Kegley; Michael Barthel; William Bowman; Bharg Barot; Kaur Kullman' (litlint-defects.tsv)",
+  "2026-12-22 RP-285 citation health (research-review-audit/rp285-citation-health.tsv; metadata only, no new text read): reasons[3].links[1] arxiv:2405.00492 venue: was 'arXiv preprint (conference version not verified)'; now 'arXiv preprint (conference version not verified); ICCC 2024 per the arXiv comment; a copy is in the Kent Academic Repository (kar.kent.ac.uk/105743); proceedings not checked'"
  ],
  "redteam_response": [
   {

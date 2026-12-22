@@ -165,7 +165,7 @@
      "title": "AI Song Contest: Human-AI Co-Creation in Songwriting",
      "authors": "Cheng-Zhi Anna Huang; Hendrik Vincent Koops; Ed Newton-Rex; Monica Dinculescu; Carrie J. Cai",
      "year": 2020,
-     "venue": "ISMIR 2020 (paper in ISMIR template, CC BY 4.0; arXiv version read; proceedings DOI not resolved here)",
+     "venue": "ISMIR 2020 (paper in ISMIR template, CC BY 4.0; arXiv version read; proceedings DOI not resolved here); Zenodo record doi:10.5281/zenodo.4245529 (DataCite)",
      "doi": "",
      "arxiv": "2010.05388",
      "openalex": "W4287643030",
@@ -3274,7 +3274,8 @@
   "2026-12-12 ruling 187 (RoCo qualifier; clause limited to the study that shows it, Stechly; no grade change): reasons[C04-R3] revised_text was: 'exposes errors the generator misses, the gain coming from the sound signal plus resampling rather than critique content (Stechly; Olausson, where stronger-model feedback was written from failing-test output), and critics'",
   "2026-12-12 ruling 187: reasons[C04-R3] argument_note was: 'EvalGen and RoCo are context and analogue only.'",
   "2026-12-12 ruling 192 item 2: C04-R3 doi:10.1109/icra57147.2024.10610855 verdict partial recorded (review-round18-lint.json); review_status was None",
-  "2026-12-12 RP-384 metadata from records on disk: reasons[2].contrary[2] doi:10.18653/v1/2024.acl-long.331 version: was null; now 'published (ACL Anthology)' (ACL Anthology DOI and cache file name); reasons[2].contrary[7] doi:10.18653/v1/2024.acl-long.826 version: was null; now 'published (ACL Anthology)' (ACL Anthology DOI and cache file name)"
+  "2026-12-12 RP-384 metadata from records on disk: reasons[2].contrary[2] doi:10.18653/v1/2024.acl-long.331 version: was null; now 'published (ACL Anthology)' (ACL Anthology DOI and cache file name); reasons[2].contrary[7] doi:10.18653/v1/2024.acl-long.826 version: was null; now 'published (ACL Anthology)' (ACL Anthology DOI and cache file name)",
+  "2026-12-22 RP-285 citation health (research-review-audit/rp285-citation-health.tsv; metadata only, no new text read): reasons[0].links[5] arxiv:2010.05388 venue: was 'ISMIR 2020 (paper in ISMIR template, CC BY 4.0; arXiv version read; proceedings DOI not resolved here)'; now 'ISMIR 2020 (paper in ISMIR template, CC BY 4.0; arXiv version read; proceedings DOI not resolved here); Zenodo record doi:10.5281/zenodo.4245529 (DataCite)'"
  ],
  "round5_review_response": [
   {
