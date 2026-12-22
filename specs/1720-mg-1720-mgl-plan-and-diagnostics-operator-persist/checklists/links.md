@@ -26,8 +26,8 @@ Ownership: `[x]` means the reviewer judged the requirement-quality item satisfie
 
 ## Acceptance and Dependencies (Skill run, appended)
 
-- [ ] CHK010 Does the acceptance fail condition (a link to a moved file left in place) map to a stated planted defect? [Traceability, Spec Input, §FR-002]
-- [ ] CHK011 Is the dependency on the existing links section (and its owner features) recorded? [Dependency, Spec §Scope, research.md R1]
+- [x] CHK010 Does the acceptance fail condition (a link to a moved file left in place) map to a stated planted defect? [Traceability, Spec Input, §FR-002]
+- [x] CHK011 Is the dependency on the existing links section (and its owner features) recorded? [Dependency, Spec §Scope, research.md R1]
 
 ## Notes
 
