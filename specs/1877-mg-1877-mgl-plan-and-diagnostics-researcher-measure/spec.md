@@ -32,7 +32,7 @@ after the full review:
 
 Autonomous run: each answer is the recommended option, recorded as a reversible lead decision.
 
-- Q: Where do the set sizes appear? → A: In the command's result document (the studio commands print JSON only), as `n_high` and `n_low` next to `estimate`, and the command's published output description lists both keys.
+- Q: Where do the set sizes appear? → A: In the command's result document (the studio commands print JSON only), as `n_high` and `n_low` next to `estimate`; the published catalog schema is left as it is (it lists a subset of keys, and `estimate` is outside it too), so the catalog, the interface index and the recorded help captures do not change.
 - Q: What does the test check to show that a result printed without n is caught? → A: It runs the real command, then applies the same check to a copy of the output with the two counts removed; that copy must fail.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -71,7 +71,7 @@ Cliff's delta. Without the size of each set the estimate cannot be judged: 0.8 f
 - **FR-002**: The counts MUST equal the values used after non-numeric entries are dropped.
 - **FR-003**: Every other method and the per-song form MUST print exactly what they print today.
 - **FR-004**: The stats parity oracle MUST produce the same keys, so the C++ and reference outputs still match.
-- **FR-006**: The command's published output description MUST list `n_high` and `n_low`.
+- **FR-006**: The command's catalog entry MUST stay byte-identical (no catalog or interface-index change).
 - **FR-005**: Test `cli.compare_states_n` MUST exist and pass, and MUST fail on a result printed without n (planted:
   output with the counts removed).
 
