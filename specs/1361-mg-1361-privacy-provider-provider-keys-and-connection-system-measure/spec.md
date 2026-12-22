@@ -1,0 +1,128 @@
+# Feature Specification: MG-1361 Catch brief connections, fit the timeout to the output limit, probe support after approval
+
+**Feature Branch**: `feat/spec-ahead-3` (spec directory `1361-mg-1361-privacy-provider-provider-keys-and-connection-system-measure`)
+
+**Created**: 2026-12-22
+
+**Status**: Draft
+
+**Input**: User description: "MG-1361 (CAP-0075, system: measure). AC-1 a 20 ms test connection is caught (fail: polling
+once per second). AC-2 long answers are not cut by a timeout after the charge (fail: a fixed 60 s timeout for every
+request). AC-3 structured-output and tool support is known before the first real request (fail: probe sent before
+approval)."
+
+**Context**: Three measurements the provider path relies on. (1) The offline check that proves a program opens no
+network connection samples the connection tables often, but has never been shown to catch a connection that lives only
+20 ms. (2) The local model's request timeout already grows with its output limit, but Claude's is a fixed 120 s, so a
+long paid answer can be cut off after it was charged. (3) Whether a provider accepts a response schema and tools is
+declared from a table or assumed, never checked; checking it means sending a request, which must only happen after the
+person approved contact.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - A brief connection is caught (Priority: P1)
+
+The offline check watches a program that opens one connection and closes it after 20 ms. The check reports it.
+
+**Why this priority**: An offline proof that misses short connections proves nothing.
+
+**Independent Test**: A helper program that opens one loopback connection, holds it 20 ms and closes it, watched by the
+offline check; a quiet helper as control.
+
+**Acceptance Scenarios**:
+
+1. **Given** the 20 ms helper, **When** it is watched, **Then** the check reports one violation naming its endpoint.
+2. **Given** the quiet helper, **When** it is watched, **Then** the check is clean.
+3. **Given** the observer could not sample at least every 10 ms during the run, **When** the run ends, **Then** the
+   report says the observation was too coarse and the run is not reported clean.
+
+---
+
+### User Story 2 - The timeout fits the output limit (Priority: P1)
+
+For every provider, the request timeout grows with the output limit, so a long answer has time to finish.
+
+**Why this priority**: A paid answer cut by the timeout is money spent for nothing.
+
+**Independent Test**: Derived parameters for Claude and local at small and large output limits; a scripted slow answer
+that takes longer than the old fixed timeout but finishes within the fitted one.
+
+**Acceptance Scenarios**:
+
+1. **Given** a Claude output limit of 32,000 tokens, **When** parameters are derived, **Then** the timeout is longer
+   than 120 s and states the rule it came from.
+2. **Given** a small output limit, **Then** the timeout is never below today's default.
+3. **Given** a person's own timeout, **Then** it is kept unchanged.
+4. **Given** a scripted answer slower than the old fixed timeout but inside the fitted one, **Then** it completes.
+
+---
+
+### User Story 3 - Support is known before the first real request, and only after approval (Priority: P2)
+
+After the person approves contact with a local model, the studio checks once whether that model accepts a response
+schema and tools, before the first real request, and records the result. Nothing is checked before approval. Claude is
+never sent a paid check; its support stays declared from the documented table.
+
+**Why this priority**: A first real request that fails on an unsupported schema wastes a turn; a check sent before
+approval breaks consent.
+
+**Independent Test**: A scripted local server that records requests and accepts or rejects schemas and tools.
+
+**Acceptance Scenarios**:
+
+1. **Given** approval, **When** the connection completes, **Then** one check request is recorded before the first real
+   request, and the result (supported, rejected or unknown) is shown and stored with the connection.
+2. **Given** no approval, **Then** the server records zero requests.
+3. **Given** a server that rejects schemas, **Then** the first real request is sent without a schema and the reason is
+   said; the check is never resent automatically.
+4. **Given** Claude, **Then** no check request is sent and the record says "declared", not "probed".
+
+### Edge Cases
+
+- A check request that times out: result unknown, said in words; the real request uses today's declared settings.
+- A run record written before this feature: its capability field reads back unchanged ("not probed").
+- A server that reports tool support in its model list: the list is used and no check request is sent for tools.
+- The observer cannot read the connection tables: unavailable, never clean (today's rule).
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: The offline check MUST catch a connection held 20 ms, shown by a planted 20 ms helper in its self-test.
+- **FR-002**: The offline check MUST report the largest gap between its samples, and MUST NOT report a run clean when that
+  gap exceeded 10 ms.
+- **FR-003**: Every provider's derived request timeout MUST grow with the output limit, never fall below today's
+  default for that provider and never exceed the settings maximum.
+- **FR-004**: A timeout the person set MUST be kept unchanged; stored settings replay unchanged.
+- **FR-005**: The capability check MUST be sent only after the person approved contact with that provider, at most once
+  per connection, and before the first real request.
+- **FR-006**: The capability check MUST record supported, rejected or unknown per capability, and the first real
+  request MUST follow it (no schema when schemas were rejected, no tools when tools were rejected), with the reason
+  said.
+- **FR-007**: No check request is ever sent to a paid provider; its support stays declared from the documented table.
+- **FR-008**: Records written before this feature MUST read back unchanged.
+- **FR-009**: Tests use scripted stand-ins and loopback helpers only: no real model, zero outbound connections, no spend.
+
+### Key Entities
+
+- **Sample gap**: the longest time between two connection-table samples in a watched run.
+- **Fitted timeout**: the request timeout derived from the output limit, with its rule.
+- **Capability result**: per capability (response schema, tools): supported | rejected | unknown | declared.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: The 20 ms helper is caught in 20 of 20 self-test runs on the record machine.
+- **SC-002**: For a 32,000-token Claude output limit the fitted timeout is above 120 s; for every output limit it is
+  between today's default and the settings maximum.
+- **SC-003**: A scripted answer slower than the old fixed timeout completes (0 cut answers).
+- **SC-004**: Before approval, 0 check requests; after approval, exactly 1 before the first real request.
+- **SC-005**: 0 check requests to a paid provider.
+
+## Assumptions
+
+- The three parts touch different areas (repo tooling, core parameters, the local provider path and its window) and
+  together exceed 3 h; a split is proposed in the plan.
+- Changing the run record's capability field from always "not probed" changes a contract of MG-657; old records keep their
+  value.
