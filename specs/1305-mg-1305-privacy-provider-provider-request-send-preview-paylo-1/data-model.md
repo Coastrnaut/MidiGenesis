@@ -5,7 +5,7 @@
 - `where`: sent | local.
 - `present`: true when this request carries a value (sent) or had one removed (local).
 - Rules: title and track_names are `sent` only when the policy shares them, else `local`; user_name and computer_name
-  are `local` (personal terms); paths, emails and keys are `local` (redacted); instructions and song_facts are `sent`.
+  are `local` (personal terms; `present` is `report.personal > 0` for both, since the report counts them together); paths, emails and keys are `local` (redacted); instructions and song_facts are `sent`.
 
 ## PayloadPreview (added)
 - `categories`: the list above, in the id order.
