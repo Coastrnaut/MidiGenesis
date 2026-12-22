@@ -92,7 +92,8 @@ configurations unchanged.
   `CMAKE_OSX_DEPLOYMENT_TARGET`.
 - **FR-003**: Each check MUST refuse every one of its planted copies, written to a scratch folder at test time from the
   repository file (no committed planted file), and MUST fail the test if any planted copy is accepted.
-- **FR-004**: Each check MUST print one line naming what it found on success and the preset and reason on refusal.
+- **FR-004**: Each check MUST print one line naming what it found on success and the preset and reason on refusal, in
+  the exact forms of contracts/deployment-target-check.md (`backlog.r8_505.acNN: OK (...)`, `FAIL acNN: <preset>: <reason>`).
 - **FR-005**: The change MUST NOT alter `CMakePresets.json`, product code, CI workflows or any Windows or Linux build
   output; it adds only the two tests and their registration.
 - **FR-006**: The tests MUST be build-independent (they read only the source tree) and MUST start with
@@ -109,9 +110,9 @@ configurations unchanged.
 ### Measurable Outcomes
 
 - **SC-001**: Both tests pass on the repository file at this feature's revision.
-- **SC-002**: 100% of planted copies are refused: at least 4 for AC-1 (key removed, non-version value, major below 26,
-  description without the value) and 3 for AC-2 (child override or clear, broken inheritance, Windows or Linux preset
-  setting it).
+- **SC-002**: 100% of planted copies are refused: 4 for AC-1 (key removed, non-version value, major below 26,
+  description without the value) and 4 for AC-2 (a child clears it, a child repeats the same value, a new Darwin preset
+  outside the `macos-base` chain, a Windows preset setting it), as listed in data-model.md.
 - **SC-003**: The diff of `CMakePresets.json` and of every file outside the new tests, their registration and this
   folder is empty.
 
