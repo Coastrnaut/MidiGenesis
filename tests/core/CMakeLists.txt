@@ -46,6 +46,12 @@ target_link_libraries(role_output_budget_check PRIVATE mg_core)
 mg_apply_flags(role_output_budget_check)
 add_test(NAME orchestration.role_output_budget COMMAND mg_core_tests role_output_budget_check)
 set_tests_properties(orchestration.role_output_budget PROPERTIES PASS_REGULAR_EXPRESSION "role_output_budget_check: OK" TIMEOUT 120)
+# MG-3018: each role lists changed bars, author and accept state (role change report; oracle plus three planted reports).
+mg_test_program(mg_core_tests role_change_report_check core_standalone/role_change_report_check.cpp)
+target_link_libraries(role_change_report_check PRIVATE mg_core)
+mg_apply_flags(role_change_report_check)
+add_test(NAME orchestration.role_change_report COMMAND mg_core_tests role_change_report_check)
+set_tests_properties(orchestration.role_change_report PROPERTIES PASS_REGULAR_EXPRESSION "role_change_report_check: OK" TIMEOUT 120)
 # MG-619: Qt-free MGL plan lint (rule fixtures, pilot P0/P1a classes, clean lab plans, corpus baseline; every preset).
 mg_test_program(mg_core_tests mgl_lint_check core_standalone/mgl_lint_check.cpp)
 target_link_libraries(mgl_lint_check PRIVATE mg_core)
