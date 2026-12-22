@@ -27,12 +27,14 @@ Autonomous run (owner's standing rule: routine reversible choices take the recom
   `read_from` with `branch` and `revision`; any other result is wrapped as an object with `read_from` and `result` (the
   original text).
 - Q: Do failed results and tools without song state get the read note? → A: No; only successful song-reading results.
-- Q: Does a propose tool under a draft binding get the note and the draft identity? → A: It declares "draft_branch" in its
-  identity (it is prepared against the bound head), and its result is unchanged (it reads nothing).
+- Q: Does a propose tool under a draft binding get the note and the draft identity? → A: Implementation finding (lead
+  correction during implement): the workspace propose tool always reads main's head and refuses any other token, so
+  under a draft binding it would base the candidate on main. It is therefore not offered under a draft binding, like the
+  other main-only tools; proposing from a draft is left to a later id.
 - Q: Is the revision id shown in statistics-only scope? → A: Yes; it is an opaque id, not the content-hash token that
   MG-1227 withholds, so the read note keeps it there too.
-- Q: Does a draft binding change which tools a role has beyond the main-only song-bound tools? → A: No; every other tool of
-  the role's set stays offered, with the same schema.
+- Q: Does a draft binding change which tools a role has beyond the main-only tools? → A: No; every other tool of the
+  role's set stays offered, with the same schema.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -102,8 +104,8 @@ read different versions in one run.
   as for main today; the workspace song tools stay and still read the bound branch.
 - Tools that are bound to the song but can only read main (the chart tools and the critique-support measure) are not
   offered under a draft binding, so no tool can read main by accident; the role's other tools stay.
-- A propose tool under a draft binding is prepared against the draft's revision token (from the draft's song read); the
-  candidate still goes to a new draft branch, and main is never changed.
+- The workspace propose tool reads main's head only, so it is not offered under a draft binding (no candidate can be
+  based on main by accident); main is never changed by any binding.
 - The statistics-only content scope (MG-1227) still applies under a draft binding.
 - The session binding of the composer (MG-611) already reads the session's own snapshot; it is not changed.
 
@@ -120,12 +122,13 @@ read different versions in one run.
 - **FR-004**: Under a draft binding (any branch but main), every successful song-reading result MUST name the branch and
   the revision id it read (a `read_from` member, or a wrapper object for a non-object result); failed results are
   unchanged; the run record MUST hold the bound branch and the revision read for every binding.
-- **FR-005**: Under a draft binding, the tool identity of every song-reading or propose tool MUST declare
-  "draft_branch"; tools without song state stay "stateless".
+- **FR-005**: Under a draft binding, the tool identity of every song-reading tool MUST declare "draft_branch"; tools
+  without song state stay "stateless".
 - **FR-006**: The guard MUST watch the bound branch's head: when it changes after bind time, the current call reports
   "bound branch changed" (`mcp.roletools.draft_changed`; `mcp.roletools.main_changed` stays the code for main) and every
   later call is refused without running.
-- **FR-007**: Under a draft binding, song-bound tools that cannot read a chosen branch MUST NOT be offered.
+- **FR-007**: Under a draft binding, tools that can read only main MUST NOT be offered: the song-bound tools (chart tools,
+  critique-support measure) and the workspace propose tool.
 - **FR-008**: A bound branch that does not exist MUST be refused (`mcp.roletools.branch`) before any tool is built.
 - **FR-009**: With no binding or the binding "main", the offered tools, schemas, results, identities and existing run
   record fields MUST be unchanged.

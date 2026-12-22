@@ -17,5 +17,5 @@ boundBranch (string), readRevision (string). Existing mainToken keeps the bound 
 non-object result becomes `{"read_from": {...}, "result": <text>}`.
 
 ## Identity
-snapshotRead = "draft_branch" for song-reading and propose tools under a draft binding; "base" (main) and "stateless"
+snapshotRead = "draft_branch" for song-reading tools (propose tools are not offered on a draft) under a draft binding; "base" (main) and "stateless"
 unchanged otherwise.

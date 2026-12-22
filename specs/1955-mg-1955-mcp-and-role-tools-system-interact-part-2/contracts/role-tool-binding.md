@@ -2,7 +2,7 @@
 
 `buildRoleClientTools(registry, role, song, run, scope, binding = {})`
 
-| Binding | Core song tools read | song.read / song.history read | Read note | Guard watches | Song-bound tools |
+| Binding | Core song tools read | song.read / song.history read | Read note | Guard watches | Main-only tools (song-bound, song.propose) |
 |---------|----------------------|-------------------------------|-----------|---------------|------------------|
 | none / "main" | main head | main (unchanged input) | none | main (`mcp.roletools.main_changed`) | offered |
 | draft "d" | head of d | branch d (set by the bridge) | `read_from` {branch d, revision} | d (`mcp.roletools.draft_changed`) | not offered |
