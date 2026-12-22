@@ -6,6 +6,18 @@
 (`backlog.cap_0327.ac02_show_missing_import_path_not_found`). Fail text for both: planted cli-ws-import-output, the step skipped.
 **Source**: ledger MG-1831. Related: MG-1829, MG-1830 and MG-1607 change the same import command; merge note, different lines.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Do studio commands that read a plan through the same reader also get the place form? → A: Yes; the plan reader is shared, so every
+  caller's `ws.import.plan` message gains line, column and hint; only codes and exit codes are pinned by existing tests, not the text
+- Q: How are several errors joined on stderr? → A: With "; " on one line, the first 5 errors, as today
+- Q: Is a missing source checked before `--format` and the other options? → A: After the usage checks of the options (seed, minimum free
+  space) and before the format is chosen, so a mistyped path never reads as a format problem
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A plan error says where it is (Priority: P1)
@@ -44,7 +56,7 @@ source format", and others get a general read failure. A missing file must be re
 
 ### Functional Requirements
 
-- **FR-001**: Every plan error shown by an import refusal MUST be written in the plan checker's form: `line:column: error code: message
+- **FR-001**: Every plan error (up to 5, joined with "; ") shown by a plan refusal from the shared plan reader MUST be written in the plan checker's form: `line:column: error code: message
   (hint: ...)`, the hint only when present.
 - **FR-002**: The refusal code (`ws.import.plan`) and exit code (5) MUST stay as today.
 - **FR-003**: An import whose source path or journal path does not exist or is not a file MUST be refused with `ws.cli.not_found`, exit 3,
