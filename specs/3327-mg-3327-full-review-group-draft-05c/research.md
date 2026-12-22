@@ -10,10 +10,11 @@
 - Rationale: LoadResult carries no ComposeReport, but the compiler always announces a fallback as this warning
   (src/mgl/compiler.cpp:754-757), naming the track and the section.
 - Fixture: `ra_reversible_palindrome` on a one-bar section refuses and falls back (fallback_stage_check.cpp:91). Plan A
-  declares the engine that the warning names as used. Plan B declares `ra_reversible_palindrome`. Both give the same notes
-  only when the seeds and streams match, so the test asserts: the label is `identical` exactly when the key lists are equal,
-  and the engines row always shows the fallback. A mismatch in notes (different cell streams) is a valid `changed` and is
-  recorded as such, never forced.
+  declares the engine that the warning names as used. Plan B declares `ra_reversible_palindrome`. The cell's random stream is keyed by
+  the cell, not by the engine (compiler.cpp:732-735), so both are expected to give the same notes and the label `identical`.
+  If the implementation finds the notes differ (for example, through engine-specific parameters), the case is not weakened.
+  The difference is reported to the lead as a finding, and the case asserts the exact label rule (identical exactly when the
+  key lists are equal) and the engines row.
 
 ## R3. Resolution
 - Decision: rescale to the LCM of all ppq values (int64). MIDI division is at most 32767, so the LCM of 32 values could
