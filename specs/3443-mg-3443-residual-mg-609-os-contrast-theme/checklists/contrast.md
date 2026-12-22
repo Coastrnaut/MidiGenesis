@@ -10,32 +10,32 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all parts of the observed contrast state listed with the values each may take? [Completeness, Spec §FR-001, §Key Entities]
-- [ ] CHK002 Is the exact content of the studio theme list fixed? [Completeness, Spec §FR-002]
-- [ ] CHK003 Is every refusal named with what makes it (mixed list, malformed state, one field without the other)? [Completeness, Spec §FR-002, §US1]
-- [ ] CHK004 Is the "not observed" case defined for every way it can arise (off Windows, failed query, dry run, older capture record)? [Completeness, Spec §Edge Cases, §Clarifications]
+- [x] CHK001 Are all parts of the observed contrast state listed with the values each may take? [Completeness, Spec §FR-001, §Key Entities] (met: FR-001 and Key Entities (values added at review): observed, on, scheme, source, reason with their values)
+- [x] CHK002 Is the exact content of the studio theme list fixed? [Completeness, Spec §FR-002] (met: FR-002: exactly light, dark, high-contrast)
+- [x] CHK003 Is every refusal named with what makes it (mixed list, malformed state, one field without the other)? [Completeness, Spec §FR-002, §US1] (met: FR-002 and US1 scenarios 2-4: mixed list, malformed state, one field alone)
+- [x] CHK004 Is the "not observed" case defined for every way it can arise (off Windows, failed query, dry run, older capture record)? [Completeness, Spec §Edge Cases, §Clarifications] (met: Edge Cases (off Windows, failed query, dry run) and Clarifications Q2 (older capture record))
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "malformed" defined by field and type, not left to judgement? [Clarity, Spec §US1 scenario 3]
-- [ ] CHK006 Is the reading source named so a reviewer knows where "on" came from? [Clarity, Spec §Clarifications]
-- [ ] CHK007 Is it clear that a shot's theme stays a studio theme only? [Clarity, Spec §US1]
+- [x] CHK005 Is "malformed" defined by field and type, not left to judgement? [Clarity, Spec §US1 scenario 3] (met: FR-002 (defined at review): malformed by field and type)
+- [x] CHK006 Is the reading source named so a reviewer knows where "on" came from? [Clarity, Spec §Clarifications] (met: Clarifications Q1: the system query the studio's System theme uses, named in the field)
+- [x] CHK007 Is it clear that a shot's theme stays a studio theme only? [Clarity, Spec §US1] (met: US1: a shot's theme is only ever a studio theme)
 
 ## Requirement Consistency
 
-- [ ] CHK008 Do the old-manifest rule (both fields absent is valid) and the builder rule (every new manifest has both) agree? [Consistency, Spec §FR-001, §FR-003]
-- [ ] CHK009 Do the spec, data model and contract give the same field names and messages? [Consistency, Gap]
+- [x] CHK008 Do the old-manifest rule (both fields absent is valid) and the builder rule (every new manifest has both) agree? [Consistency, Spec §FR-001, §FR-003] (met: FR-001 every new manifest has both; FR-003 both absent stays valid; no overlap)
+- [x] CHK009 Do the spec, data model and contract give the same field names and messages? [Consistency, Gap] (met: data-model.md and contracts/manifest-fields.md use the same names and messages as plan Design)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK010 Does each success criterion name its test and what makes it fail? [Measurability, Spec §SC-001..SC-003]
-- [ ] CHK011 Are the planted mix-ups named one by one? [Measurability, Spec §SC-001]
+- [x] CHK010 Does each success criterion name its test and what makes it fail? [Measurability, Spec §SC-001..SC-003] (met: SC-001 (test ac01, three mix-ups), SC-002 (rules removed fails), SC-003 (recorded manifests))
+- [x] CHK011 Are the planted mix-ups named one by one? [Measurability, Spec §SC-001] (met: SC-001: the three mix-ups of scenarios 2-4)
 
 ## Non-Functional and Dependencies
 
-- [ ] CHK012 Is it stated that the tool only reads the Windows setting and never changes it? [Coverage, Spec §FR-005]
-- [ ] CHK013 Is the run under a Windows contrast theme stated as an owner step outside this feature? [Dependency, Spec §Reading, §Assumptions]
-- [ ] CHK014 Is it stated that recorded manifests, PNGs and READMEs do not change? [Coverage, Spec §FR-003]
+- [x] CHK012 Is it stated that the tool only reads the Windows setting and never changes it? [Coverage, Spec §FR-005] (met: FR-005: reads only)
+- [x] CHK013 Is the run under a Windows contrast theme stated as an owner step outside this feature? [Dependency, Spec §Reading, §Assumptions] (met: Reading section and Assumptions: owner switches the theme on, lead runs with agreement)
+- [x] CHK014 Is it stated that recorded manifests, PNGs and READMEs do not change? [Coverage, Spec §FR-003] (met: FR-003 (README added at review): no recorded manifest, PNG or README changes)
 
 ## Notes
 

@@ -72,15 +72,15 @@ refused; with the new rules removed, the planted cases are missed and the test f
 ### Functional Requirements
 
 - **FR-001**: Every capture record and every manifest built from it (MG-302 and MG-609) MUST carry the studio theme list and, as a separate field, the observed Windows contrast state (observed yes/no, on yes/no, scheme name or none, reading source, reason when not observed).
-- **FR-002**: The manifest check MUST refuse a studio theme list other than exactly light, dark and high-contrast, a malformed observed state, or a manifest with only one of the two fields.
-- **FR-003**: A manifest without either field (recorded before this feature) MUST stay valid; no recorded manifest or PNG changes.
+- **FR-002**: The manifest check MUST refuse a studio theme list other than exactly light, dark and high-contrast, a malformed observed state, or a manifest with only one of the two fields. Malformed means: not an object; observed not yes/no; source not one of the two names; when observed, on not yes/no or scheme neither a name nor none; when not observed, on or scheme not empty or the reason missing.
+- **FR-003**: A manifest without either field (recorded before this feature) MUST stay valid; no recorded manifest, PNG or README changes.
 - **FR-004**: The self-test MUST plant each refusal of FR-002 and fail when any is missed.
 - **FR-005**: The capture tool MUST only read the Windows contrast state, never change it.
 
 ### Key Entities
 
 - **Studio theme list**: the three themes the run applies.
-- **Observed contrast state**: observed, on, scheme, source, reason.
+- **Observed contrast state**: observed (yes/no); on (yes/no when observed, empty otherwise); scheme (a name or none when observed, empty otherwise); source (the system query, or unavailable); reason (required when not observed).
 
 ## Success Criteria *(mandatory)*
 
