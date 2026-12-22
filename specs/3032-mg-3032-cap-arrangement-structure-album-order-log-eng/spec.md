@@ -21,7 +21,7 @@ by a hash; the **song ids** are the album's track ids.
 - Q: What is the naming check the planted logs must fail? → A: The test's own comparison: the budget record's `split[].track`, the `album_track` records' `track` and `branch`, and the stop record's `run`, `branch` and `track_branches` against run N and the album's track ids; it never reads the hashes.
 - Q: How is a planted log made? → A: From a copy of the records read back, changed in memory (stop `run` + 1; one track record's `track` set to another id; one record removed; two track records swapped); the stored log is never written.
 - Q: Does "every record checked" mean the whole session log or only this run? → A: The run's records as read for its log run number, in seq order; the chain check runs over those, which is the whole album session log for a run started in a fresh project.
-- Q: Is a second run in the same project part of this feature? → A: Yes, briefly: a second run on the same world names run 2 and branches `auto-album/run-2/...` only, and its log run differs from the first.
+- Q: Is a second run in the same project part of this feature? → A: Yes, briefly: a second run on the same world names run 2 and branches `auto-album/run-2/...` only, read from its own album session (each run opens its own session on its own branch).
 
 ## User Scenarios & Testing *(mandatory)*
 
