@@ -6,7 +6,7 @@
     "matcher": 3,
     "mcp": 108,
     "mcp-route": 3,
-    "schema": 391,
+    "schema": 392,
     "sidecar": 1,
     "studio": 190,
     "trace": 2
@@ -6310,6 +6310,15 @@
     {
       "kind": "schema",
       "name": "mg.role.result/1",
+      "owner": "MG-362",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/362-mg-362-structured-result-ingestion",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.role.result/2",
       "owner": "MG-362",
       "owner_source": "source-header",
       "registry": "source",
