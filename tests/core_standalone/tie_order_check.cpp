@@ -107,15 +107,17 @@ void modeOriginality() {
 void modeSuite() {
     Json a = Json::array(), b = Json::array();
     const auto order = shuffled(kTied);
+    const auto planted = [](int idx) {
+        Json n = Json::object();
+        n["start"] = static_cast<std::int64_t>(1000);
+        n["pitch"] = static_cast<std::int64_t>(64);
+        n["duration"] = static_cast<std::int64_t>(100 + (idx % 8) * 10);
+        n["velocity"] = static_cast<std::int64_t>(60 + idx);
+        return n;
+    };
     for (int k = 0; k < kTied; ++k) {
-        for (const int idx : {order[k], kTied - 1 - k}) {
-            Json n = Json::object();
-            n["start"] = static_cast<std::int64_t>(1000);
-            n["pitch"] = static_cast<std::int64_t>(64);
-            n["duration"] = static_cast<std::int64_t>(100 + (idx % 8) * 10);
-            n["velocity"] = static_cast<std::int64_t>(60 + idx);
-            (idx == order[k] ? a : b).push(std::move(n));
-        }
+        a.push(planted(order[k]));
+        b.push(planted(kTied - 1 - k));
     }
     const auto x = mg::analysis::suiteNotesInOrder(a, 1000), y = mg::analysis::suiteNotesInOrder(b, 1000);
     EXPECT(x.size() == static_cast<std::size_t>(kTied) && y.size() == x.size(), "40 notes each");
