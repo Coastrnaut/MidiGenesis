@@ -57,3 +57,7 @@ All runner tasks touch factory_run.cpp, so they run in order; T010, T011 and T01
 ## Implementation strategy
 
 MVP: phases 1 to 5 together (a wait without its safety rules is never delivered). Phase 6 makes it usable.
+
+## Phase 8: Convergence
+
+- [ ] T016 Name `factory.session_limit` as a code of a wait in spec.md, contracts/wait-for-reset.md and docs/cli/README.md per FR-003 (partial)
