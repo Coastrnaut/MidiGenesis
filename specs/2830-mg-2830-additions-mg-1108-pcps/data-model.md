@@ -12,5 +12,5 @@
 - Invariants: sum(tracks.ticks) == total_ticks; sum(pc_ticks[i]) == ticks per track; pc_histogram[i] == round6(sum_tracks pc_ticks[i] / total_ticks).
 
 Fixture `tests/fixtures/lab/mg2830-p001-key-report.json`:
-`{"schema": "mg.test.mg2830_p001/1", "prompt_id": "P001", "seed": 2026, "arms": {"A1": {"total_ticks": n, "tracks": [{"name", "role", "program", "ticks", "fsharp_ticks"}]}, "A2": {...}}}`
-(the schema literal is a test-fixture id, not a product interface).
+`{"prompt_id": "P001", "seed": 2026, "arms": {"A1": {"total_ticks": n, "tracks": [{"name", "role", "program", "ticks", "fsharp_ticks"}]}, "A2": {...}}}`
+(no schema literal, so no interface-index entry).
