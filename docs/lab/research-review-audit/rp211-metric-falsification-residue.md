@@ -125,33 +125,69 @@ keeps the rule simple; the reverse pair (B → A) is the same case read backward
 
 ## 6. Results (filled after T6, task T010)
 
-Binary sha256: ____. Command line: ____. Run date (EST): ____.
+Filled 2026-12-22 (EST) by RP-313. Fixture and hand-count commit: c984aef6bf. Validation commit: 24fd75dfed.
 
-| Case | Metric | A | B | B - A | Repeat identical | Verdict |
-|---|---|---|---|---|---|---|
-| C01 | harmony.chord_tone_ratio | ____ | ____ | ____ | ____ | ____ |
-| C02 | melody.leap_recovery | ____ | ____ | ____ | ____ | ____ |
-| C03 | interval.gap_fill | ____ | ____ | ____ | ____ | ____ |
-| C04 | rhythm.accent_alignment | ____ | ____ | ____ | ____ | ____ |
-| C05 | melody.stepwise_ratio | ____ | ____ | ____ | ____ | ____ |
-| C06 | melody.motif_recurrence | ____ | ____ | ____ | ____ | ____ |
-| C07 | melody.interval_entropy | ____ | ____ | ____ | ____ | ____ |
-| C08 | melody.phrase_development | ____ | ____ | ____ | ____ | ____ |
-| C09 | harmony.cadence_strength | ____ | ____ | ____ | ____ | ____ |
-| C10 | rhythm.groove_consistency | ____ | ____ | ____ | ____ | ____ |
-| C11 | arrangement.role_separation | ____ | ____ | ____ | ____ | ____ |
-| C12 | arrangement.register_collisions | ____ | ____ | ____ | ____ | ____ |
-| C13 | arrangement.section_contrast | ____ | ____ | ____ | ____ | ____ |
-| C14 | longform.energy_arc_fit | ____ | ____ | ____ | ____ | ____ |
-| C15 | longform.theme_recurrence | ____ | ____ | ____ | ____ | ____ |
-| C16 | longform.final_resolution | ____ | ____ | ____ | ____ | ____ |
-| C17 | expression.velocity_range | ____ | ____ | ____ | ____ | ____ |
-| C18 | seam.cadence_at_boundary | ____ | ____ | ____ | ____ | ____ |
-| C19 | song.melody_chord_tone_time | ____ | ____ | ____ | ____ | ____ |
+Binary: the research copy `C:/GIT/MidiGenesis-tmp/chart2/lock-r2/repin-d68d11025a/bin/midigenesis_ws.exe`, not the released
+bin-root (deviation 003, reading 2). Binary sha256: 33bab5a161840a323804ceea76719aad73cb709b2dfa1a226562e965a08c5327.
+Command line: `studio analyze --all --input <fixture> --json`. Run date (EST): 2026-12-22, 13:37 to 13:39. Each of the 40 files
+was run once; all returned 0. The repeat run of section 4 was not made, on the RP-313 brief's instruction, so "repeat
+identical" is open for every row. Log (time, file, fixture hash, output hash):
+`C:/GIT/MidiGenesis-tmp/research-r/rp313/analyze.log`, sha256 d76c0a705f1c1c9ac767a2766d20355ace1923c216897818cf20c0e16b2e71b7.
+Values are rounded to 6 places. "Agrees" is the column of deviation 001 (211-2): A and B both within 0.01 of the hand count of
+deviation 003.
 
-## 7. Verdict (filled after T6)
+| Case | Metric | A | B | B - A | Repeat identical | Verdict | Agrees with hand count |
+|---|---|---|---|---|---|---|---|
+| C01 | harmony.chord_tone_ratio | 0.5 | 1 | 0.5 | not checked | moved as stated: holds on this case | yes |
+| C02 | melody.leap_recovery | 0 | 1 | 1 | not checked | moved as stated: holds on this case | yes |
+| C03 | interval.gap_fill | 0 | 1 | 1 | not checked | moved as stated: holds on this case | yes |
+| C04 | rhythm.accent_alignment | 0.5 | 1 | 0.5 | not checked | moved as stated: holds on this case | yes |
+| C05 | melody.stepwise_ratio | 0.266667 | 0.8 | 0.533333 | not checked | moved as stated: holds on this case | yes |
+| C06 | melody.motif_recurrence | 0 | 0.615385 | 0.615385 | not checked | moved as stated: holds on this case | yes |
+| C07 | melody.interval_entropy | 0 | 0.991313 | 0.991313 | not checked | moved as stated: holds on this case | yes |
+| C08 | melody.phrase_development | 0 | 1 | 1 | not checked | moved as stated: holds on this case | yes |
+| C09 | harmony.cadence_strength | 0 | 1 | 1 | not checked | moved as stated: holds on this case | yes |
+| C10 | rhythm.groove_consistency | 0.088435 | 1 | 0.911565 | not checked | moved as stated: holds on this case | yes |
+| C11 | arrangement.role_separation | 0 | 0.5 | 0.5 | not checked | moved as stated: holds on this case | yes |
+| C12 | arrangement.register_collisions | 0 | 0.45 | 0.45 | not checked | moved as stated: holds on this case | yes |
+| C13 | arrangement.section_contrast | 0 | 0 | 0 | not checked | did not move: falsified on this case (see 6.1: the case, not the metric) | yes |
+| C14 | longform.energy_arc_fit | 0.001692 | 0.998308 | 0.996616 | not checked | moved as stated: holds on this case | yes |
+| C15 | longform.theme_recurrence | 0.25 | 1 | 0.75 | not checked | moved as stated: holds on this case | yes |
+| C16 | longform.final_resolution | 0 | 1 | 1 | not checked | moved as stated: holds on this case | yes |
+| C17 | expression.velocity_range | 0 | 0.566929 | 0.566929 | not checked | moved as stated: holds on this case | yes |
+| C18 | seam.cadence_at_boundary | 0 | 1 | 1 | not checked | moved as stated: holds on this case | yes |
+| C19 | song.melody_chord_tone_time | 0.5 | 1 | 0.5 | not checked | moved as stated: holds on this case | yes |
+| C13x (extra pair, not counted) | arrangement.section_contrast | 0 | 0.333333 | 0.333333 | not checked | moved as stated: holds on this case | yes |
 
-Counts: holds on this case ____ / falsified on this case ____ / undefined ____ (of 19). Each falsified metric is
+### 6.1 The one failure: C13
+
+`arrangement.section_contrast` did not move because the case was planned wrongly. The code (`src/analysis/analysis.cpp`,
+lines 489 to 499 at origin/main 4ed0625108) divides the notes that start in a section by its number of bars and takes the variation
+between sections. Alternating 4 and 12 notes per bar keeps the section at 8, so both versions give 0. This was written down in
+deviation 003, section 2, before the run. The first result stays and is counted. The extra pair C13x, committed before the run,
+moved as stated (0 to 0.333333, equal to its hand count). What the metric misses on C13 is real all the same: it does not see a
+change of density inside a section when the section's mean stays the same.
+
+### 6.2 Stability rows (deviation 001, 211-5; descriptive, no verdict)
+
+`rp211-fixtures/stability.csv` holds A, B and B - A of every other listed metric in every pair. The metrics declared unchanged did not
+move: C02 `melody.stepwise_ratio` 0.75 and 0.75, `melody.contour_variety` 0.25 and 0.25; C14 `arrangement.section_contrast`
+0.408248 and 0.408248. C03 has "none intended", but `melody.leap_recovery` went from 0 to 1, because the first step after each leap also
+changes direction. So C02 and C03 do not separate leap recovery from gap filling: in C02 gap filling also went from 0 to 1.
+
+### 6.3 Where the binary differs from the metric cards on this branch
+
+The binary returns "unknown" in three cases where the cards on this branch give a number: `melody.leap_recovery` with no leap
+(card 1.0), `rhythm.accent_alignment` with all notes on the beat (card 0.5) and `arrangement.role_separation` with one pitched track
+(card 1.0). The registry at origin/main states this change for all three (version 2, MG-3527). Three blind spots in rev12
+section 8.2 (a line with no leaps scores the maximum; a single track scores 1.0; all notes on the beat, as with eighths in 6/8,
+give 0.5) therefore describe the older build only. No verdict in section 6 depends on this.
+
+## 7. Verdict (filled 2026-12-22, RP-313)
+
+Counts: holds on this case 18 / falsified on this case 1 (C13) / undefined 0 (of 19). None moved the wrong way. Holds and agrees
+with the hand count: 18. The falsified row also agrees with its hand count (0 and 0). C13x is outside these counts. Repeat identity is
+open for all rows. Each falsified metric is
 handed to engineering with its case, values and fixture hashes (handoff). One planted case can falsify a metric on
 that case; it cannot show the metric valid, and no count here is a quality claim.
 
