@@ -6,7 +6,7 @@ mock backends only). Run folder for planted-fault logs: `C:/GIT/MidiGenesis-tmp/
 
 ## Phase 1: Setup
 
-- [ ] T001 Register the test in tests/qt/CMakeLists.txt: link `test_mg4146_ai_authorship` with `mg_mcp` and `mg_studio_cli`, timeout 300, and add the backlog names `backlog.mg_4146.ac01..ac05` (one per AC, slots named below) with the offscreen environment and RESOURCE_LOCK qt-offscreen
+- [ ] T001 Register the test in tests/qt/CMakeLists.txt: link `test_mg4146_ai_authorship` with `mg_mcp` and `mg_studio_cli`, timeout 300, and add the backlog names `backlog.mg_4146.ac01` (panelApplyNamesModel listApplyNamesModel), `.ac02` (createNamesModel chartRepairAndMcpPatchNameUnknownModel), `.ac03` (exportCarriesMark), `.ac04` (variantStaysUnmarked), `.ac05` (oldApprovalsRead) with the offscreen environment and RESOURCE_LOCK qt-offscreen
 
 ## Phase 2: Foundational (workspace and orchestration seams)
 
@@ -17,7 +17,7 @@ mock backends only). Run folder for planted-fault logs: `C:/GIT/MidiGenesis-tmp/
 
 **Independent test**: slots `panelApplyNamesModel`, `listApplyNamesModel` (AC-1).
 
-- [ ] T004 [US1] Write slots `panelApplyNamesModel` (AI panel section edit with the scripted mock "Mock Claude Code" on an attached StudioDocument: approval by the person with provider `candidate.ai_verb` / `Mock-Claude-Code`; the roll view marks the added notes Model and keeps the others' author) and `listApplyNamesModel` (candidate list Apply of a kept ai_verb candidate naming a provider) in tests/gui/test_mg4146_ai_authorship.cpp
+- [ ] T004 [US1] Write slots `panelApplyNamesModel` (AI panel section edit with the scripted mock "Mock Claude Code" on an attached StudioDocument: approval by the person with provider `candidate.ai_verb` / `Mock-Claude-Code`; the roll view marks the added notes Model and keeps the others' author) and `listApplyNamesModel` (candidate list Apply of a kept ai_verb candidate naming a provider; a second candidate whose provider label looks like a key stores `unknown-model`); fixture D: an attached StudioDocument in a temporary folder with the roll view in tests/gui/test_mg4146_ai_authorship.cpp
 - [ ] T005 [US1] Set `req.provider` for AI work in `CandidateFlow::apply`, src/orchestration/candidates/candidate_flow.cpp (profile `candidate.<source>`, model `candidateModel`)
 - [ ] T006 [US1] Pass `orch::approvalAuthorLookup` to the roll: `AuthorshipTracker::update(..., lookup)` in include/midigenesis/pianoroll/authorship.h, src/pianoroll/authorship.cpp, caller src/gui/pianoroll_edit.cpp
 
@@ -26,7 +26,7 @@ mock backends only). Run folder for planted-fault logs: `C:/GIT/MidiGenesis-tmp/
 **Independent test**: slots `createNamesModel`, `chartRepairAndMcpPatchNameUnknownModel` (AC-2).
 
 - [ ] T007 [US2] Write slot `createNamesModel` (AI panel Create with the mock: approval, provider `ai_verb.create` / `Mock-Claude-Code`, roll marks every note Model; song notes, sections and chart source as the import would give) in tests/gui/test_mg4146_ai_authorship.cpp
-- [ ] T008 [US2] Write slot `chartRepairAndMcpPatchNameUnknownModel` (MCP `chart.patch` through the MCP server and `studio chart repair` with captured replies, each applied in the candidate list; `studio revision show` prints provider model `unknown-model`) in tests/gui/test_mg4146_ai_authorship.cpp
+- [ ] T008 [US2] Write slot `chartRepairAndMcpPatchNameUnknownModel` (MCP `chart.patch` through the MCP server and `studio chart repair` with captured replies, each applied in the candidate list; `studio revision show` prints provider model `unknown-model`); fixture C: a memory store shared by the panels' service, the MCP server and the studio CLI in process in tests/gui/test_mg4146_ai_authorship.cpp
 - [ ] T009 [US2] Add the optional provider to `importChart` (include/midigenesis/workspace/chart_project.h, src/workspace/chart_project.cpp: with one, kind approval with an approve decision) and pass `{"ai_verb.create", modelLabel(transport label)}` from src/gui/ai_verb_panel.cpp Create
 
 ## Phase 5: User Story 3 - The export mark and offline work (P1)
@@ -45,7 +45,7 @@ mock backends only). Run folder for planted-fault logs: `C:/GIT/MidiGenesis-tmp/
 ## Phase 7: Polish
 
 - [ ] T013 Build `mg_studio_tests` and `midigenesis_studio_core` (and their libraries) only; run the new slots and the targeted areas (`test_ai_verbs_gui`, `test_candidate_flow_gui`, `pianoroll_authorship`, `chart_patch`, `studio_export_ai_provenance`, candidate and authorship tests)
-- [ ] T014 Planted faults, one build each set, logs in the run folder: (a) provider dropped in `CandidateFlow::apply` → ac01/ac02 (patch, repair) fail; (b) Create without provider, variants given a provider, the lookup reading AI work as the person's → ac02 (create), ac04, ac05 fail; restore, rebuild, all pass
+- [ ] T014 Planted faults, one build each set, logs in the run folder: (a) provider dropped in `CandidateFlow::apply` → ac01, ac02 (patch, repair) and ac03 fail; (b) Create without provider, variants given a provider, the lookup reading AI work as the person's → ac02 (create), ac04, ac05 fail; restore, rebuild, all pass
 - [ ] T015 Record the FR/SC/AC table with file:line and test names in specs/4146-mg-4146-ai-edit-recorded-as-ai/tasks.md (converge)
 
 ## Dependencies
