@@ -49,7 +49,7 @@ per rebuild, and the full-rebuild time for comparison.
 **Why this priority**: AC-1; the only acceptance item.
 
 **Independent Test**: on the `notes1m` stress case, 20 measured edits on the lead track each report 6 reused tracks;
-the active-track p95 is printed beside the full-rebuild p95 and is smaller than it.
+the active-track p95 is printed beside the full-rebuild p95 and, in optimised builds, is smaller than it.
 
 **Acceptance Scenarios**:
 

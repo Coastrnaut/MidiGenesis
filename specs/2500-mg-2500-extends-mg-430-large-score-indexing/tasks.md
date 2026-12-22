@@ -6,7 +6,8 @@
 **Planted faults** (each must turn ac01 red):
 - PF-1: the measurement calls `Scene::build` instead of `Scene::rebuild(edited, previous)` -> reuse 0, not 6.
 - PF-2: the edit touches a second track -> reuse 5, not 6.
-- PF-3: MG-430 behaviour reverted (no reuse of untouched tracks in rebuild) -> reuse 0 (ledger fail note).
+- PF-3: MG-430 behaviour reverted to its passed state (the per-track scene reuse that `Scene::rebuild` added on top of
+  the MG-430 index, MG-551 follow-up, removed) -> reuse 0 (the ledger's fail note).
 - PF-4: active p95 not below full p95 in an optimised build -> ordering assertion fails.
 
 ## Phase 1: Setup
