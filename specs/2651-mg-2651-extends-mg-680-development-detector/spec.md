@@ -6,6 +6,18 @@
 A checks report (`mg.development.checks/1`) around the MG-680 development detector. The detector, its eight types and its
 report are not changed; the checks only call it.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Which finding does the label check read when several overlap the labelled place? → A: The finding in the labelled
+  track whose start is nearest the labelled bar and beat (earliest on a tie); a finding counts at the place when its span
+  holds the labelled onset.
+- Q: Which motif notes are mirrored for the inversion? → A: Pitch p becomes 2*first - p, timing unchanged; notes outside
+  0..127 make the inversion search report `development.checks.inversion_range` and no hits.
+- Q: How are random chance patterns kept valid? → A: Pitches are clamped to 0..127 after each step; the same rhythm and
+  first pitch as the motif.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A planted change is read, not trusted (Priority: P1)
@@ -83,6 +95,7 @@ MG-680 on that song is unchanged and does not report it as a whole-motif hit.
 - A motif the detector refuses (fewer than 3 notes) gives the detector's error, unchanged.
 - The source passage itself is never a hit.
 - Songs with no pitched track count no hit and are listed with the detector's error.
+- An inversion that leaves 0..127 is refused (`development.checks.inversion_range`).
 
 ## Requirements *(mandatory)*
 
