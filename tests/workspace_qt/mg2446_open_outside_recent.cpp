@@ -18,6 +18,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/workspace/song_folder_check.h"
 #include "midigenesis/workspace_qt/project_lock.h"
@@ -84,7 +85,7 @@ int caseAc01(const QString& root) {
     // Alpha moves outside every recent location and is picked at its new place.
     const QString moved = root + "/new/alpha-moved.mgworkspace";
     std::error_code ec;
-    std::filesystem::rename(std::filesystem::u8path(u8(a)), std::filesystem::u8path(u8(moved)), ec);
+    std::filesystem::rename(mg::pathFromUtf8(u8(a)), mg::pathFromUtf8(u8(moved)), ec);
     CHECK(!ec);
     r = runCli({"library", "opened", u8(moved), "--index", u8(index), "--json"});
     CHECK_MSG(r.code == 0, r.all());
