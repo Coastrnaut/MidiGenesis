@@ -29,10 +29,11 @@ namespace mcp = mg::mcp;
 namespace {
 
 int failures = 0;
+bool expectingFailure = false;  // planted run: failures are counted, printed as "planted" (expected)
 void check(bool ok, const std::string& what) {
     if (ok) return;
     ++failures;
-    std::printf("resource_grant_check: FAIL %s\n", what.c_str());
+    std::printf("resource_grant_check: %s %s\n", expectingFailure ? "planted (expected)" : "FAIL", what.c_str());
 }
 
 Json request(const char* method, Json params, int id) {
@@ -134,9 +135,11 @@ MG_TEST_MAIN(resource_grant_check) {
         check(c.call("resources/templates/list")["result"]["resourceTemplates"].asArray().size() == 1, "catalog.read withdrawn: template still listed");
         // Planted fault: the MG-196 reply (the unfiltered list) fed to the same assertions must fail.
         const int before = failures;
+        expectingFailure = true;
         listAssertions("planted MG-196 list", mcp::resourceListJson(), false, c);
         const bool caught = failures > before;
         failures = before;
+        expectingFailure = false;
         check(caught, "the planted MG-196 (unfiltered) list is caught");
         std::printf("resource_grant_check: planted MG-196 list %s\n", caught ? "caught" : "NOT caught");
     }
