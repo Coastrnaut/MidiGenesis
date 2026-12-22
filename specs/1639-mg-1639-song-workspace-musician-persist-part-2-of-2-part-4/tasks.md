@@ -48,8 +48,10 @@ the no-path scan finds it.
   mg_workspace_qt)` block after `test_workspace_archive_import`: `mg_add_qtest(mg_qt_tests test_moved_archive_assets
   workspace_qt/test_moved_archive_assets.cpp)`, `target_link_libraries(test_moved_archive_assets PRIVATE
   mg_workspace_qt)`, `add_test(NAME backlog.cap_0229.ac04_moved_archive_opens_offline COMMAND mg_qt_tests
-  test_moved_archive_assets)`, `set_tests_properties(... RUN_SERIAL TRUE ENVIRONMENT QT_QPA_PLATFORM=offscreen TIMEOUT
-  300)`.
+  test_moved_archive_assets)`, `set_tests_properties(backlog.cap_0229.ac04_moved_archive_opens_offline PROPERTIES RUN_SERIAL TRUE TIMEOUT 300
+  ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")`
+  (the same environment `mg_add_qtest` gives its own test, `tests/qt/CMakeLists.txt:13-14`); also `RUN_SERIAL TRUE` on
+  `test_moved_archive_assets`, like its neighbour.
 
 ## Phase 5: Polish
 
