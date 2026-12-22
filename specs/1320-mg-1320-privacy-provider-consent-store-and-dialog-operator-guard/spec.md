@@ -133,6 +133,8 @@ passes; the read-out lists the pending count.
 - A damaged or unknown-schema register fails closed (`consent.entry.register`); the guard never guesses.
 - Mock and replay consent scopes of the CLI are listed like any other entry point.
 - Consent revocation controls are not entry points (they never grant); they are out of scope.
+- Grants that are not provider consent (for example the MCP embedding host's `project.mutate` permission) are not
+  consent call sites; the scan excludes them, and a register entry for them fails as stale.
 
 ## Requirements *(mandatory)*
 
