@@ -11,6 +11,16 @@
 equal its label, as for MG-717's graded levels. The test uses fixture levels. The source idea, a musician-facing
 per-section repetition control (exact, varied, new), is traced separately."
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is the recommended option, recorded as a reversible lead decision.
+
+- Q: Which copied notes count in N, the repeat's notes? → A: The copied notes of pitched tracks only; drum and percussion notes are copied unchanged and never varied or counted, because a pitch step on a drum changes the instrument, not the melody.
+- Q: How does the independent recount decide that a repeat note is varied? → A: It pairs each repeat note with the source note at the same offset within the section, on the same track, with the same length and velocity; a pair whose pitches differ is varied.
+- Q: What are the "fixture levels"? → A: The fixed fraction list 0, 0.25, 0.5 and 1 on one fixture song and seed, stated in the test.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A researcher plants a repeat with a known share of varied notes (Priority: P1)
@@ -51,7 +61,8 @@ the output equals the label each time.
 
 - **FR-001**: The planter MUST take the varied fraction (0 to 1) as a parameter, with a seed and a song id.
 - **FR-002**: It MUST first plant the section transplant at the same seed, then vary V = round(f x N) distinct notes of
-  the N copied notes, chosen by the seed.
+  the N copied notes of pitched tracks (drum and percussion notes are copied unchanged and not counted), chosen by the
+  seed.
 - **FR-003**: The label MUST record the requested fraction, N (`repeat_notes`), V (`varied_notes`), the achieved
   fraction V/N, and every varied note before and after, besides the transplant's own label content.
 - **FR-004**: The label MUST claim no band; the achieved fraction is exact from construction.
