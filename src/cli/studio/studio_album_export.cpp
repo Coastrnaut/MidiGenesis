@@ -1561,9 +1561,10 @@ void addAlbumExportCommands(Registry& r) {
                   "slot": {"type": "string", "enum": ["opener", "up", "down", "closer", "unassigned"]},
                   "album_base": {"type": "string", "minLength": 1, "maxLength": 128, "description": "album token the change is prepared against, default the head"},
                   "reason": {"type": "string", "minLength": 1, "maxLength": 2000}}})js",
-                           R"js({"type": "object", "required": ["outcome", "album", "branch", "branch_id", "song_revision"], "properties": {
+                           R"js({"type": "object", "required": ["outcome", "album", "branch", "branch_id", "song_revision", "plan"], "properties": {
                   "outcome": {"type": "string", "enum": ["added"]}, "album": @ALBUM@, "branch": {"type": "string"},
-                  "branch_id": {"type": "string"}, "song_revision": {"type": "string"}}})js",
+                  "branch_id": {"type": "string"}, "song_revision": {"type": "string"},
+                  "plan": {"type": "object", "description": "the track's planned key, tempo and energy (kept as planned), the song's own values, the song version they were read from and which of key and tempo differ"}}})js",
                            "write",
                            {{{"studio", "album", "add-track", "--project", "{project}", "--mgl", "{song}", "--id", "one", "--json"}, 7,
                              "without an album the track is refused with ws.album.none"},
