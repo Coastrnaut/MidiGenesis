@@ -14,7 +14,7 @@
 
 Decided with documented defaults under the standing rule for autonomous work (no owner question).
 
-- Q: What are the command names? → A: `mg_ledger reference add ID --kind K --title T --licence L --from F --on YYYY-MM-DD --by ACTOR --licence-source S`, `mg_ledger reference relabel ID --licence L --from ... --on ... --by ... --licence-source ...` and `mg_ledger reference list [--json]`. Refusals exit 2 with codes ledger.reference.origin_missing (naming the field), ledger.reference.duplicate, ledger.reference.unknown, ledger.reference.forbidden_path (FR-001..FR-003, FR-006, FR-007).
+- Q: What are the command names? → A: `mg_ledger reference add ID --kind K --title T --licence L --from F --on YYYY-MM-DD --by ACTOR --licence-source S`, `mg_ledger reference relabel ID --licence L --from ... --on ... --by ... --licence-source ...` and `mg_ledger reference list [--json]`. Refusals exit 2 with codes ledger.reference.origin_missing (naming the field), ledger.reference.duplicate, ledger.reference.unknown, ledger.reference.kind, ledger.reference.forbidden_path (FR-001..FR-003, FR-006, FR-007).
 - Q: How is "obtained on" checked? → A: A calendar date in the form YYYY-MM-DD that exists; anything else is refused as origin_missing for that field (FR-002).
 - Q: Which paths are forbidden in "obtained from" and "licence source"? → A: Any value containing "out/r6-holdout", "holdout-backup", "MidiGenesis-out" or "chart2/lock" (case-insensitive) is refused; nothing is opened (Edge Cases).
 
@@ -61,7 +61,7 @@ the reference.
 
 ### Key Entities
 
-- **Reference**: id, kind (dataset, paper, sound font, library, other), title, label history (each label with its origin).
+- **Reference**: id, kind (one of the ids dataset, paper, soundfont, library, other; any other kind is refused with ledger.reference.kind), title, label history (each label with its origin).
 - **Origin record**: obtained from, obtained on, recorded by, licence source.
 
 ## Success Criteria *(mandatory)*

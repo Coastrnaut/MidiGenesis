@@ -8,22 +8,22 @@ Ownership: `[x]` means the reviewer judged the requirement quality criterion met
 
 ## Completeness and Clarity
 
-- [ ] CHK001 - Are all origin fields named, each with its validity rule (non-empty, date form)? [Completeness, Spec §FR-002, §Clarifications]
-- [ ] CHK002 - Is "reference" given a defined set of kinds? [Clarity, Spec §Key Entities]
-- [ ] CHK003 - Are the refusal codes named for every refusal case? [Clarity, Spec §Clarifications]
+- [x] CHK001 - Are all origin fields named, each with its validity rule (non-empty, date form)? [Completeness, Spec §FR-002, §Clarifications]
+- [x] CHK002 - Is "reference" given a defined set of kinds? [Clarity, Spec §Key Entities]
+- [x] CHK003 - Are the refusal codes named for every refusal case? [Clarity, Spec §Clarifications]
 
 ## Consistency
 
-- [ ] CHK004 - Is "refused and nothing saved" stated as byte-identical ledger, consistently in FR and SC? [Consistency, Spec §FR-003, §SC-001]
-- [ ] CHK005 - Does the relabel rule (keep history) agree with the edge case on changing a label? [Consistency, Spec §FR-006, §Edge Cases]
+- [x] CHK004 - Is "refused and nothing saved" stated as byte-identical ledger, consistently in FR and SC? [Consistency, Spec §FR-003, §SC-001]
+- [x] CHK005 - Does the relabel rule (keep history) agree with the edge case on changing a label? [Consistency, Spec §FR-006, §Edge Cases]
 
 ## Coverage
 
-- [ ] CHK006 - Is a stored reference without origin (hand-edited ledger) covered by the check? [Coverage, Spec §FR-004]
-- [ ] CHK007 - Is the old route (no references block) required to give identical output? [Coverage, Spec §FR-005]
-- [ ] CHK008 - Are the forbidden path values listed concretely? [Security, Spec §Clarifications]
-- [ ] CHK009 - Is the "unknown" licence label case defined? [Edge Case, Spec §Edge Cases]
+- [x] CHK006 - Is a stored reference without origin (hand-edited ledger) covered by the check? [Coverage, Spec §FR-004]
+- [x] CHK007 - Is the old route (no references block) required to give identical output? [Coverage, Spec §FR-005]
+- [x] CHK008 - Are the forbidden path values listed concretely? [Security, Spec §Clarifications]
+- [x] CHK009 - Is the "unknown" licence label case defined? [Edge Case, Spec §Edge Cases]
 
 ## Assumptions
 
-- [ ] CHK010 - Is it stated that no existing references are migrated or filled in by this feature? [Assumption, Spec §Assumptions]
+- [x] CHK010 - Is it stated that no existing references are migrated or filled in by this feature? [Assumption, Spec §Assumptions]
