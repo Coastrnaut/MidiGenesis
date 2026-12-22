@@ -35,5 +35,5 @@ T001 → T002 → T003 → T004 → T005 → T006; T007 needs T004; T008 needs T
 
 ## Phase 6: Convergence
 
-- [ ] T011 Name the `audition_sha256` field that seam-preview.json writes per take in contracts/seam-preview.md per FR-010 (unrequested)
-- [ ] T012 Cover exit code 4 (a song file that cannot be read) in tests/cli/seam_preview.cmake per FR-010 (partial)
+- [X] T011 Name the `audition_sha256` field that seam-preview.json writes per take in contracts/seam-preview.md per FR-010 (unrequested)
+- [X] T012 Cover exit code 4 (a song file that cannot be read) in tests/cli/seam_preview.cmake per FR-010 (partial)

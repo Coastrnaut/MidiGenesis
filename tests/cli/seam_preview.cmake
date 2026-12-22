@@ -1,7 +1,8 @@
 cmake_minimum_required(VERSION 3.25)
 # MG-3021 core.seam_edit_preview (CLI form): runs the core check (which writes the planted song into WORK), then
 # `midigenesis seam-preview`: 8 MIDI files and seam-preview.json with four takes sharing one audition window; a bad seam
-# exits 2, a song with one section exits 2, a non-empty folder exits 3 and nothing is overwritten.
+# exits 2, a song with one section exits 2, a non-empty folder exits 3 and nothing is overwritten, an unreadable song
+# exits 4.
 # cmake -DCORE_TESTS=<mg_core_tests> -DCLI=<midigenesis> -DWORK=<dir> -P seam_preview.cmake
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
@@ -74,6 +75,12 @@ endforeach()
 execute_process(COMMAND "${CLI}" seam-preview --seam 1 --out "${WORK}/one" "${WORK}/one-section.mgproj" RESULT_VARIABLE rc ERROR_VARIABLE err OUTPUT_QUIET)
 if(NOT rc EQUAL 2 OR NOT err MATCHES "seam.no_seam")
     fail("one section: exit ${rc}: ${err}")
+endif()
+
+file(WRITE "${WORK}/broken.mid" "not a midi file")
+execute_process(COMMAND "${CLI}" seam-preview --seam 1 --out "${WORK}/broken" "${WORK}/broken.mid" RESULT_VARIABLE rc OUTPUT_QUIET ERROR_QUIET)
+if(NOT rc EQUAL 4 OR EXISTS "${WORK}/broken")
+    fail("unreadable song: exit ${rc}, want 4 and no folder")
 endif()
 
 if(_failures GREATER 0)

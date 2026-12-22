@@ -18,7 +18,7 @@ audition-tension.mid audition-texture.mid audition-combined.mid` (notes in the a
   "seam_tick": 7680, "window_start": 5760, "audition": {"start_tick": 3840, "end_tick": 9600},
   "arrival_root": 0,
   "takes": [
-    {"take": "untouched", "file": "untouched.mid", "audition_file": "audition-untouched.mid", "sha256": "…",
+    {"take": "untouched", "file": "untouched.mid", "audition_file": "audition-untouched.mid", "sha256": "…", "audition_sha256": "…",
      "totals": {"pitch": 0, "length": 0, "velocity": 0, "onset": 0, "added": 0, "removed": 0}, "change": "no change",
      "tracks": [{"track": "Lead", "pitch": 0, "length": 0, "velocity": 0, "onset": 0, "added": 0, "removed": 0,
                  "locked": false, "approach_pitch": null}]}
