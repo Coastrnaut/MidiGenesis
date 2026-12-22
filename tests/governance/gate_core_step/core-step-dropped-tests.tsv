@@ -508,6 +508,7 @@ backlog.r8_316.ac03	same test, same sources, runs in test-release	yes
 backlog.r8_316.ac04	same test, same sources, runs in test-release	yes
 backlog.r8_316.ac05	same test, same sources, runs in test-release	yes
 backlog.r8_316.ac06	same test, same sources, runs in test-release	yes
+backlog.r8_323.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_326.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_326.ac03	same test, same sources, runs in test-release	yes
 backlog.r8_326.ac04	same test, same sources, runs in test-release	yes

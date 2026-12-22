@@ -17,8 +17,8 @@
 
 ## Phase 3: Tests and registration
 
-- [ ] T006 Write tests/ai/audit/r8_323_reasoning_verdict_check.cpp: an in-memory local provider (capabilities kind LocalCompatible, sentEffort and usage planted per call) behind RecordingProvider; 6 verdict calls, no-setting, Claude-kind and mock calls without the field; JSON round trip; planted fault (verdict dropped from a record) caught
-- [ ] T007 Register `backlog.r8_323.ac01` in tests/privacy_provider_r7.cmake and add its sorted row to tests/governance/gate_core_step/core-step-dropped-tests.tsv
+- [X] T006 Write tests/ai/audit/r8_323_reasoning_verdict_check.cpp: an in-memory local provider (capabilities kind LocalCompatible, sentEffort and usage planted per call) behind RecordingProvider; 6 verdict calls, no-setting, Claude-kind and mock calls without the field; JSON round trip; planted fault (verdict dropped from a record) caught
+- [X] T007 Register `backlog.r8_323.ac01` in tests/privacy_provider_r7.cmake and add its sorted row to tests/governance/gate_core_step/core-step-dropped-tests.tsv
 - [ ] T008 Re-configure, build mg_core_tests and mg_repo_check through the token, run `^backlog\.r8_323\.ac01$`, `^core\.provider_ops$`, `^docs\.audit_fields` and the r6 audit-field check
 
 ## Dependencies

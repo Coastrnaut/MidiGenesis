@@ -163,3 +163,11 @@ add_test(NAME backlog.mg2356.ac02 COMMAND mg_core_tests mg2356_notice_check ac02
 set_tests_properties(backlog.mg2356.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "mg2356_notice_check ac02: OK" TIMEOUT 300)
 add_test(NAME backlog.mg2356.ac03 COMMAND mg_core_tests mg2356_notice_check ac03)
 set_tests_properties(backlog.mg2356.ac03 PROPERTIES PASS_REGULAR_EXPRESSION "mg2356_notice_check ac03: OK" TIMEOUT 300)
+
+# MG-2596 (extends MG-625) backlog.r8_323.ac01: the session audit record says whether the local runtime followed the
+# reasoning setting it was handed (effort_accepted), from the reply's own report; a planted reverted record is caught.
+mg_test_program(mg_core_tests r8_323_reasoning_verdict_check ai/audit/r8_323_reasoning_verdict_check.cpp)
+target_link_libraries(r8_323_reasoning_verdict_check PRIVATE mg_core)
+mg_apply_flags(r8_323_reasoning_verdict_check)
+add_test(NAME backlog.r8_323.ac01 COMMAND mg_core_tests r8_323_reasoning_verdict_check)
+set_tests_properties(backlog.r8_323.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "r8_323_reasoning_verdict_check: OK" TIMEOUT 300)
