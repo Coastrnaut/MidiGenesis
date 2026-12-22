@@ -742,11 +742,16 @@ nothing started) pauses the run with `factory.usage_unknown` and sends nothing; 
 "Current week (all models)" line and no usage label at all looks like a model reply, so the command may have been sent to
 the model as a prompt (MG-3908): it is `cli.usage.reader_model_reply_suspected`, its usage-log line carries
 `possible_send: true` so the person can count it, it is not tried again by that run, and the run pauses sending nothing
-else. Known limit, a reason not to use `--auto-usage` yet (it stays off until MG-4108 passes): the shared reading file
-records a suspected model reply like any other failed read, so once its 60 s hold ends another run of the same login
-starts the same `claude -p /usage` command again; with many runs that can happen about once a minute. Each failed read
-costs the other runs one try, so every run pauses after four failures, but nothing stops the whole login after the first
-suspected reply.
+else. MG-4108, the limit for all runs of one login (one shared reading file): the first suspected model reply stops every
+usage read of the login, with no expiry, until a person checks `usage-log.jsonl` for the possible send and runs
+`midigenesis_ws factory usage --clear-suspected` (with the runs' Claude Code settings; it removes only the stop, keeps
+the failure count, and starts and sends nothing). After 8 failed reads in a row no read starts for 30 minutes
+(`cli.usage.folder_limit`), then one single read; if it fails, the next 30 minutes begin at once. Only a successful usage
+read sets the count to zero; a reply's reading is used as before but does not. Before each read the run writes "read N
+started at T" into the shared file; if that cannot be written nothing is started (`cli.usage.start_record_unwritable`),
+and a read that never ended (its run died) counts as one failure once the read limit has passed. Every pause names its
+reason, the failures in a row, when the next read is due (or the clearing step) and what a person can do. Whether
+`--auto-usage` is turned on for real runs is research's call.
 Other unreadable reports (`cli.usage.reader_failed`) are tried again after 3, 30 and 60 seconds. Every usage-log line
 names its `auth_mode` (`subscription`, or `api_key_set`). Each record's
 `budget` shows `usage_source` `reader`, `usage_before`, `usage_after`, `settled` and `source_documented: false` (the
