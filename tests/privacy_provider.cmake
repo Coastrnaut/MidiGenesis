@@ -88,3 +88,14 @@ add_test(NAME backlog.r8_368.ac01 COMMAND mg_core_tests delivered_notes_recheck_
 set_tests_properties(backlog.r8_368.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "delivered_notes_recheck_check: OK" TIMEOUT 300)
 add_test(NAME backlog.r8_368.ac05 COMMAND mg_core_tests studio_song_accept_plan_value_check "${CMAKE_CURRENT_BINARY_DIR}/backlog_r8_368_ac05")
 set_tests_properties(backlog.r8_368.ac05 PROPERTIES PASS_REGULAR_EXPRESSION "studio_song_accept_plan_value_check: OK" TIMEOUT 600)
+# MG-2480 (extends MG-388, with MG-488 and MG-690): the consent preview's shared-field rows are read from the request
+# itself, summary-only and selected-bars, a private region stays out under a shared title, a planted hand-written list is
+# refused (ac01); a refused promotion keeps its conflict reasons beside source, base, target and candidate and writes
+# nothing, a committed one keeps its lineage after reopening (ac02)
+# (specs/2480-mg-2480-extends-mg-388-candidate-promotion-privacy-provider-consent).
+mg_test_program(mg_core_tests shared_fields_preview_check core_standalone/shared_fields_preview_check.cpp)
+target_link_libraries(shared_fields_preview_check PRIVATE mg_core)
+mg_apply_flags(shared_fields_preview_check)
+add_test(NAME backlog.r8_207.ac01 COMMAND mg_core_tests shared_fields_preview_check ac01)
+add_test(NAME backlog.r8_207.ac02 COMMAND mg_core_tests shared_fields_preview_check ac02)
+set_tests_properties(backlog.r8_207.ac01 backlog.r8_207.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "shared_fields_preview_check: OK" TIMEOUT 300)
