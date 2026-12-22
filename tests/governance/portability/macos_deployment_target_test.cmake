@@ -178,6 +178,11 @@ endfunction()
 file(READ "${ROOT}/CMakePresets.json" _json)
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
+string(JSON _pn ERROR_VARIABLE _perr LENGTH "${_json}" configurePresets)
+if(_perr)
+    message("FAIL ${PART}: CMakePresets.json: not valid JSON or no configurePresets (${_perr})")
+    message(FATAL_ERROR "backlog.r8_505.${PART}: CMakePresets.json is refused")
+endif()
 
 # Planted copies, built from the real file.
 set(_labels "")
