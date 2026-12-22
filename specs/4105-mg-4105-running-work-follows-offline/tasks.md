@@ -22,7 +22,7 @@
 
 - [X] T007 Build mg_core_tests and mg_studio_tests (re-configure for the new test file) and run the quickstart regex; with scratchpad planted-faults-4105.patch, MG_PLANT_4105_RUN_KEPT fails offlineEndsRun and MG_PLANT_4105_RETIRE_IGNORED fails core.api_verb_route
 - [X] T008 Fill plan Results in specs/4105-mg-4105-running-work-follows-offline/plan.md
-- [ ] T009 Run /speckit-converge and record its requirement-by-requirement table in specs/4105-mg-4105-running-work-follows-offline/tasks.md
+- [X] T009 Run /speckit-converge and record its requirement-by-requirement table in specs/4105-mg-4105-running-work-follows-offline/tasks.md
 
 ## Requirement map (second run through the Skill tool)
 
@@ -38,3 +38,15 @@
 
 T001-T006 done; T007 build and run in slot-2b (allowed 2026-12-22 ~17:15 EST); T008 and T009 after T007.
 T001 and T002 can run in parallel (different test programs).
+
+## Converge result (2026-12-22, second run through the Skill tool)
+
+| Requirement | Test | Result |
+|---|---|---|
+| FR-001, SC-001 | offlineEndsRun (ends, nothing resent, rows kept, Cancelled) | met |
+| FR-002, SC-002 | equalSettingsKeepRun | met |
+| FR-003, SC-003 | core.api_verb_route retireCase | met |
+| FR-004 | retireCase (retire during a send) | met |
+| FR-005, SC-004 | MG_PLANT_4105_RUN_KEPT, MG_PLANT_4105_RETIRE_IGNORED caught | met |
+
+Converged: 0 findings.

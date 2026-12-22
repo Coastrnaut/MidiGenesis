@@ -61,7 +61,7 @@ is refused before anything is sent, naming the cap.
 - **FR-002**: Otherwise the next click MUST build a new session from the stored values.
 - **FR-003**: The replaced session MUST be retired (MG-4105): every later send through it is refused, nothing sent.
 - **FR-004**: An unrelated change MUST NOT rebuild the session.
-- **FR-005**: Checks use scripted mocks only, no key, no network; a planted fault (today's early return) is caught.
+- **FR-005**: Checks use scripted mocks only, no real key (the window test plants an invented key built at run time in a memory store), no network; a planted fault (today's early return) is caught.
 
 ## Success Criteria *(mandatory)*
 
