@@ -938,6 +938,17 @@
         }
       ]
     },
+    "album findings": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_album_findings.cpp",
+          "calls": [
+            "album::albumFindings("
+          ]
+        }
+      ]
+    },
     "album sequence": {
       "kind": "cli_only",
       "cli": [

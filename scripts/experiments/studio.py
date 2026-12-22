@@ -773,7 +773,7 @@ class api:
         return client.call("album cue-sheet", *words, **given(locals()))
 
     @staticmethod
-    def album_duplicates(client, *words, album: str = None, **host) -> Result:
+    def album_duplicates(client, *words, album: str = None, controls: bool = None, **host) -> Result:
         return client.call("album duplicates", *words, **given(locals()))
 
     @staticmethod
@@ -785,6 +785,10 @@ class api:
     def album_export_lanes(client, *words, album_revision: str = None, assign: str = None, exclude_muted: bool = None,
                            keep_sounds: bool = None, out: str = None, **host) -> Result:
         return client.call("album export-lanes", *words, **given(locals()))
+
+    @staticmethod
+    def album_findings(client, *words, album: str = None, **host) -> Result:
+        return client.call("album findings", *words, **given(locals()))
 
     @staticmethod
     def album_lanes(client, *words, album_base: str = None, clear: bool = None, reason: str = None, set: str = None,

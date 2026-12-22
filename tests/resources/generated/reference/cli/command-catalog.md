@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 195
+Catalog version: mg.studio.catalog/1 minor 196
 
-Commands: 195. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 196. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -19270,6 +19270,11 @@ Output schema (`result`):
         "profile": {
           "type": "string"
         },
+        "rank": {
+          "description": "MG-1419: 1 + compared orders with a strictly lower score",
+          "minimum": 1,
+          "type": "integer"
+        },
         "rule": {
           "type": "string"
         },
@@ -19279,6 +19284,15 @@ Output schema (`result`):
         },
         "statement": {
           "type": "string"
+        },
+        "tie_statement": {
+          "description": "MG-1419: present when ties > 0",
+          "type": "string"
+        },
+        "ties": {
+          "description": "MG-1419: other compared orders with exactly the album order's score",
+          "minimum": 0,
+          "type": "integer"
         },
         "worst_score": {
           "minimum": 0,
@@ -19681,6 +19695,10 @@ Parameter schema:
       "maxLength": 128,
       "minLength": 1,
       "type": "string"
+    },
+    "controls": {
+      "description": "add the guard controls: palettes, baseline, planted-copy probes, mask specificity (MG-2704)",
+      "type": "boolean"
     }
   },
   "type": "object"
@@ -19693,6 +19711,10 @@ Output schema (`result`):
 {
   "properties": {
     "album": {
+      "type": "object"
+    },
+    "controls": {
+      "description": "mg.album.duplicates.controls/1, only with --controls",
       "type": "object"
     },
     "note": {
@@ -20174,6 +20196,138 @@ Output schema (`result`):
     "manifest",
     "engine_version",
     "written"
+  ],
+  "type": "object"
+}
+```
+
+## studio album findings
+
+located album findings (palette, reprise, near-duplicate), each naming its track and seam; advisory, changes nothing
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `listed`
+
+Examples:
+
+- `studio album findings --project {project} --json` -> exit 7: without an album there is nothing to list
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "album": {
+      "description": "album revision token, default the head",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "album": {
+      "type": "object"
+    },
+    "findings": {
+      "description": "mg.album.findings/1",
+      "properties": {
+        "counts": {
+          "type": "object"
+        },
+        "findings": {
+          "items": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "palette",
+                  "reprise",
+                  "near_duplicate"
+                ],
+                "type": "string"
+              },
+              "position": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "seam": {
+                "description": "{from, to, join} or null (seam_note)"
+              },
+              "statement": {
+                "type": "string"
+              },
+              "track": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "track",
+              "position",
+              "seam",
+              "statement"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "motifs": {
+          "type": "array"
+        },
+        "not_measured": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "enum": [
+            "mg.album.findings/1"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema",
+        "findings",
+        "counts",
+        "not_measured",
+        "motifs"
+      ],
+      "type": "object"
+    },
+    "note": {
+      "type": "string"
+    },
+    "order": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "outcome": {
+      "enum": [
+        "listed"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "outcome",
+    "album",
+    "order",
+    "findings",
+    "note"
   ],
   "type": "object"
 }
