@@ -135,3 +135,4 @@ approve again.
 - Telling the AI in the planning request what is locked.
 - Offering the plan of the open song after a refusal (MG-4045).
 - The AI verbs panel, the brief editor and the batch view.
+- The song command of the command line: it takes only stand-ins and recorded answers, so it never pays for a plan.

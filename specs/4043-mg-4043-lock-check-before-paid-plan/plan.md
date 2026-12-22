@@ -28,7 +28,7 @@ status line.
 
 **Constraints**: no Qt in mg_core; no contact with an AI in the check; same bytes without locks
 
-**Scale/Scope**: 3 source files with their headers, 2 test files
+**Scale/Scope**: 4 source files with their headers, 2 test files
 
 ## Constitution Check
 
