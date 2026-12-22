@@ -61,6 +61,16 @@ private slots:
         QCOMPARE(label->text(), QString("Autosave failed"));
         QVERIFY(w.statusBar()->currentMessage().contains("not saved in the recovery journal"));
         QVERIFY(!QApplication::activeModalWidget());  // no dialog
+        // FR-005: an autosave skipped because nothing changed (the song was saved with File > Save) neither starts nor
+        // ends the streak: the label stays and no new message comes.
+        {
+            const Status saved = w.document()->save(d.filePath("song.mgproj"));
+            QVERIFY2(saved.ok(), saved.ok() ? "" : saved.error().message.c_str());
+            QVERIFY(!w.document()->dirty());
+            QVERIFY(w.runAutosave().ok());  // skipped: nothing changed
+            QCOMPARE(failedMessages, 1);
+            QCOMPARE(label->text(), QString("Autosave failed"));
+        }
         // A good write ends the streak and clears the label.
         w.document()->setJournalPath(d.filePath("recovery.mgj"));
         w.document()->setComposition(song(70), "edit");
