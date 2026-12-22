@@ -8,6 +8,17 @@
 
 **Input**: User description: "MG-2997: metric details: list contributing tracks, roles and chord sources (CX012-0041); show repeated blocks per track and flag when the cap is reached (CX012-0207); show a signed value with the selected track and span (CX012-0203); report the coverage of sampled time for a statistic (CX012-0177); planted runs must be rejected."
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is a documented, reversible default chosen by the agent, not an owner approval.
+
+- Q: How is the details view asked for? → A: A new studio command `metrics details <metric-id> [--track NAME]` beside `metrics card`, reading the song like `analyze`; output schema `mg.metric.details/1`. `analyze` itself is unchanged.
+- Q: What is a track's role? → A: The role stored on the track in the song (lead, bass, chords, drums, other and so on); a track named in the song keeps its name, an unnamed one is "Track N".
+- Q: What is a repeated block, and when does a track sound in a statement? → A: A block is one maximal run the metric counts (first statement start bar, repeat start bar, length R, lag k); a track sounds in a statement when at least one of its notes starts in those bars.
+- Q: What is the span of an alignment pair? → A: Bars 1 to n, n = bars to the last note end, as the metric uses; per pair the value is the pair's excess, signed.
+
 ## User Scenarios & Testing *(mandatory)*
 
 A metric value today comes with one explanation line. A producer who wants to know what a value rests on (which parts,
@@ -40,7 +51,7 @@ details say "cap reached: only bars 1-256 were compared".
 
 **Why this priority**: AC-2.
 
-**Independent Test**: an AABA song lists one block (A at bars 1-8 and 9-16, and 25-32), with the tracks sounding in each; a 300-bar song reports cap reached.
+**Independent Test**: an AABA song with 8-bar sections lists the runs the metric counts (A at bars 1-8 against 9-16, 1-8 against 25-32, 9-16 against 25-32), with the tracks sounding in each statement, and covered bars / bars equal to the metric's raw value; a 300-bar song reports cap reached with bars 1-256 compared.
 
 **Acceptance Scenarios**:
 
