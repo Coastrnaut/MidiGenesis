@@ -70,7 +70,8 @@ each makes the test fail.
 ### Edge Cases
 
 - A note outside a locked section would move into it: refused, because the locked bars would sound otherwise.
-- The stored region locks cannot be read: refused when something would change, as by the other commands.
+- The stored region locks cannot be read: refused when something would change, as by the other commands. A run
+  that moves nothing succeeds.
 - The input is an MGChart, which has no locks: as before.
 - The output is a MIDI file or an MGChart, which keep no locks: the locks of the input are checked all the same.
 - `--json`: a refusal prints no JSON; the reason goes to the error output, as for the other refusals of this command.
