@@ -1,6 +1,6 @@
 # Contracts: MG-1953
 
-## plan.check (client tool of the plan loop, strict, read-only)
+## plan_check (client tool of the plan loop, strict, read-only)
 Input `{"source": string (1..262144)}`. Result text: first line `valid` or `invalid (<n> errors)`, then one line per
 diagnostic `line <n>: <rule>: <message>` (errors and warnings, validation order). is_error is false either way.
 

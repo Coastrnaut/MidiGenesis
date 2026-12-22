@@ -33,7 +33,7 @@
 
 **Independent test**: ai.plan_loop_stops_on_valid passes; _planted fails.
 
-- [ ] T011 [US3] Plan loop include/midigenesis/orchestration/plan_tool_loop.h and src/orchestration/plan_tool_loop.cpp: one strict client tool `plan.check` (input `{"source": string 1..262144}`), messages `line <n>: <rule>: <message>`, stop after the valid turn
+- [ ] T011 [US3] Plan loop include/midigenesis/orchestration/plan_tool_loop.h and src/orchestration/plan_tool_loop.cpp: one strict client tool `plan_check` (input `{"source": string 1..262144}`), messages `line <n>: <rule>: <message>`, stop after the valid turn
 - [ ] T012 [US3] Check program modes `plan-loop` / `plan-loop-planted` in tests/core_standalone/system_guard_check.cpp (invalid then valid with a third answer ready: 2 requests, ok, plan returned, every message has line and rule; never-valid script ends at the bound with ok false)
 
 ## Phase 6: Polish

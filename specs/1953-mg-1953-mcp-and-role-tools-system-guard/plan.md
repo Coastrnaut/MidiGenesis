@@ -10,7 +10,7 @@ provenance records `calls_per_turn` only when it is not 8, so default records st
 ignores SIGPIPE on POSIX (Windows already gets a write error) and a new process check closes the server's output pipe,
 sends a request with input kept open and requires exit 0 within 15 s; the MG-968 stand-in gets a planted mode that keeps
 running after its output is closed. (3) A Qt-free plan loop (`orch::runPlanToolLoop`) offers one strict client tool,
-`plan.check`, that runs `mgl::checkPlan` and words each diagnostic `line <n>: <rule>: <message>`; the MG-174 loop gets an
+`plan_check`, that runs `mgl::checkPlan` and words each diagnostic `line <n>: <rule>: <message>`; the MG-174 loop gets an
 optional stop hook so the loop ends after the turn in which a check reported valid, without another send.
 
 ## Technical Context
@@ -29,7 +29,7 @@ optional stop hook so the loop ends after the turn in which a check reported val
 
 - Qt-free core: pass (policy, loop and plan loop live in mg_core; the process check links only the harness).
 - Offline default / no spend: pass (ScriptedModelProvider only; the MCP check starts a local stdio program).
-- Typed MCP tools only, no shell/file/network tools: pass (no MCP tool added; `plan.check` is a client tool of the plan
+- Typed MCP tools only, no shell/file/network tools: pass (no MCP tool added; `plan_check` is a client tool of the plan
   loop, read-only).
 - Goldens and stored defaults: unchanged (calls_per_turn absent at the default).
 - Spec Kit workflow: this folder. Post-design re-check: pass.
