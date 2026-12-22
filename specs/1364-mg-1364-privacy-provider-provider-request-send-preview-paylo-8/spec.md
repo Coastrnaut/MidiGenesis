@@ -72,6 +72,7 @@ A brief such as "slow sad ballad for Maria at 70 bpm in Leeds" is redacted to re
 
 - A stored call record without a resend key (older records) cannot be resent by key. It keeps the old route, which is no automatic resend, and the person starts a new request instead.
 - A role with no declared payload uses the current default declaration, which is exactly what it sends today, so stored songs replay unchanged.
+- Two resends with the same key at once: the `resend` line is written durably before the send, under the route's single writer, so the second request sees it and is refused.
 - An empty tool result is sent as it is.
 - A side channel, meaning DNS lookups for a hostname that is not on the allowlist, is covered by the allowlist check before resolution (existing), and is not new here.
 
@@ -79,7 +80,7 @@ A brief such as "slow sad ballad for Maria at 70 bpm in Leeds" is redacted to re
 
 ### Functional Requirements
 
-- **FR-001**: A resend of an uncertain call MUST require the call's saved resend key and a check that its record is still uncertain; each key MUST allow at most one resend; anything else is refused before sending.
+- **FR-001**: A resend of an uncertain call MUST require the call's saved resend key and a check that its record is still uncertain; each key MUST allow at most one resend; anything else is refused before sending. A resend MUST pass the same consent, cap and budget reservation as a first send and is recorded as a new call.
 - **FR-002**: Each role MUST have a declared payload, the list of request fields it may send; every request MUST be audited against it before sending, and an extra field refuses the send and names that field.
 - **FR-003**: Tool results MUST be redacted and capped before they are sent (existing). No product code MAY listen on an address other than loopback.
 - **FR-004**: Brief redaction MUST keep tempo and mood words that are not listed personal terms, and MUST count each case where a listed personal term is also a musical word.
