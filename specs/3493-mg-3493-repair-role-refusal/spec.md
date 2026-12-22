@@ -85,7 +85,8 @@ or repair.locked / repair.outside_scope for the protected cases). Planted: a che
 
 ### Functional Requirements
 
-- **FR-001**: A repair request MUST name who asks: the person, or a role.
+- **FR-001**: A repair request MUST be able to name who asks: the person, or a role. A request that names no one is
+  the person's (FR-005).
 - **FR-002**: A role without permission to repair MUST be refused with the code `repair.not_permitted`, before any copy
   of the song is made and before the lock and scope checks; the song MUST be unchanged.
 - **FR-003**: A role has permission to repair exactly when it is a known role that proposes changes; the person always

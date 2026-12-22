@@ -29,6 +29,9 @@ Planted: `planted-open-check` (ac01), `planted-closed-check` (ac02).
 
 - [ ] T007 Run the feature and regression regexes through the test pool (quickstart.md); `core.findings_repair` must pass unchanged
 
+Note: the expected tables of T004/T005 are written out in the test on purpose (an oracle independent of the role
+contracts); a later change to a role's `proposesChanges` must update them in the same change.
+
 ## Dependencies
 
 T001 -> T002 -> T004 -> T005 -> T006 -> T007; T003 is a no-op check.
