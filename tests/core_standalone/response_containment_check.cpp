@@ -106,7 +106,7 @@ void addPlan(TaskGraph& g, const std::string& key, TaskKind kind, int from, int 
 bool setup(World& w) {
     auto created = ws::WorkspaceService::create(w.store, "containment");
     if (!created.ok()) return false;
-    w.svc.emplace(created.take());
+    w.svc.emplace(std::move(created).take());
     auto person = ws::DocumentBridge::attach(*w.svc);
     if (!person.ok()) return false;
     if (!person.value().edit(song(), "seed").ok()) return false;
