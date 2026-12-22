@@ -170,7 +170,8 @@ maximum wait.
   before each send, and the cell and spend caps count over the whole command, before and after a wait.
 - **FR-009**: A wait MUST end after a maximum time with `factory.reset_wait_expired` (paused, exit 4). The maximum is 168
   hours by default; `--reset-max-wait-hours` accepts 1 to 192. It counts per wait.
-- **FR-010**: STOP, PAUSE and a takeover by another runner MUST end a wait within 5 seconds with their existing codes.
+- **FR-010**: STOP, PAUSE and a takeover by another runner MUST end a wait within 5 seconds with their existing codes; set while a
+  usage report is being read, they end it when that read ends.
 - **FR-011**: The run folder's status MUST show a wait: state, code, message, and a `waiting` part with the start, the
   next poll, the latest end, the number of polls and the last figures. `factory status` prints these; `factory watch`
   goes on while the waiting runner lives and reports no stall. When the runner is gone the watch ends as paused.
