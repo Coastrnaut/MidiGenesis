@@ -180,6 +180,8 @@ OpResult replaceMotif(Project& p, const TxOp& op, const DryRun* dry) {
     it->from.reset();
     it->transforms.clear();
     it->motif = op.motif;
+    for (auto& m : it->motif)
+        if (m == "R") m = kRest;  // MG-4160: plan text writes a rest as R; both spellings are a rest, stored as r
     it->intervals = op.intervals;
     it->rhythm = op.rhythm;
     if (auto e = validatePlan(p.plan)) return e;
