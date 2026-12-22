@@ -5,6 +5,16 @@
 **Status**: Draft
 **Input**: Ledger MG-2010 "candidate chooser, system: create". AC-1: re-preview safe work after an equivalent head move; both paths trigger re-preview. Test `backlog.cap_0435.ac01_re_preview_safe_work_after_equivalen`; planted fault: an approvals inbox where the re-preview step is skipped.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is a reversible lead default, not an owner approval.
+
+- Q: What are "both paths"? → A: The two ways the head returns to the candidate's base content: an undo (or redo) and a restore of that version from history.
+- Q: Does building the inbox store anything? → A: No. Building the inbox stays a pure read; it only marks such candidates as "equivalent head". The re-preview is a separate system action that stores; the studio calls it after each inbox refresh (wiring in the studio window split).
+- Q: Which content must be identical? → A: The whole stored version content (score, plan or detached plan, constraints and locks), compared by its content hash.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An undo or restore back to the same song does not strand waiting candidates (Priority: P1)
@@ -36,7 +46,7 @@ A candidate waits in the approval inbox, prepared on version V of the song. The 
 
 - **FR-001**: A head is equivalent to a candidate's base when the full stored content of the two versions is identical.
 - **FR-002**: For every waiting, undecided, stale candidate whose base is equivalent to its branch head, the re-preview MUST re-check it on the head and store the result as a new candidate of the same task on the head; the original stays as history and is shown as replaced.
-- **FR-003**: Both head moves (undo or redo, and restore) MUST lead to the re-preview; the re-preview runs when the inbox is refreshed by the system and can also be asked for directly.
+- **FR-003**: Both head moves (undo or redo, and restore) MUST lead to the re-preview; building the inbox marks such candidates and stores nothing; the re-preview is a separate system action (see Clarifications).
 - **FR-004**: Heads that are not equivalent MUST be left as today (stale, refused on approval).
 - **FR-005**: The re-preview is a system action: it makes no decision, approves nothing, calls no provider and never resends a request; only the person approves.
 - **FR-006**: Running it twice for the same candidate and head MUST store nothing new.
