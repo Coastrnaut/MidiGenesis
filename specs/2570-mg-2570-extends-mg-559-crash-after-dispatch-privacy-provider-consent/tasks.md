@@ -4,11 +4,11 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Write RESUME.md in specs/2570-mg-2570-extends-mg-559-crash-after-dispatch-privacy-provider-consent/RESUME.md
+- [X] T001 Write RESUME.md in specs/2570-mg-2570-extends-mg-559-crash-after-dispatch-privacy-provider-consent/RESUME.md
 
 ## Phase 2: Foundational
 
-- [ ] T002 requestPlan stops at the first failed provider call: failure "provider error (not resent): <error>", result `plan.retries_exhausted` with message "provider call failed and was not resent: <failure>"; repair loop for invalid replies unchanged, in src/ai/ai.cpp; comments in include/midigenesis/ai/ai.h
+- [X] T002 requestPlan stops at the first failed provider call: failure "provider error (not resent): <error>", result `plan.retries_exhausted` with message "provider call failed and was not resent: <failure>"; repair loop for invalid replies unchanged, in src/ai/ai.cpp; comments in include/midigenesis/ai/ai.h
 
 ## Phase 3: User Story 1 - no resend (P1)
 
