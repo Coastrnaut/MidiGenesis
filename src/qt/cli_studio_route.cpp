@@ -837,6 +837,8 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
     lastUsageRawFile_.clear();
     Result<UsageReading> r = Error{"cli.usage.reader_failed", "Claude Code was not found"};
     std::optional<UsageReading> sharedUse;  // MG-3929
+    // MG-3908 FR-003: with no program a set API-key variable is still named, so the line says api_key_set, not subscription.
+    if (!program_) names = apiKeyVariables(processEnvironmentMap(), EnvMap{});
     if (program_) {
         const EnvMap parent = program_->environmentSource ? program_->environmentSource() : processEnvironmentMap();
         names = apiKeyVariables(parent, program_->extraEnv);
