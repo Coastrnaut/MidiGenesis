@@ -41,6 +41,7 @@ tools/repo_check/checks/interaction_latency.cpp # accepts v1, v2, v3; v3 rules (
 tests/fixtures/perf/interaction_latency_v3_*.json # valid + planted-invalid fixtures for the checker self-test
 tests/perf/interaction_latency_smoke.cmake     # smoke pass writes v3 and runs the checker
 tests/performance.cmake                        # backlog.r8_290.ac01 / ac02 registrations
+tests/repo_check/batches/r6-276.cmake          # perf.interaction_latency_checker selftest case count 18 -> 24
 ```
 
 **Structure Decision**: all changes in the evidence tool and its checker; product code unchanged (MG-545 FR-007 kept).
