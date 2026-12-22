@@ -268,6 +268,7 @@ backlog.cap_0310.ac01_backup_copy_only_listed_exclusions	same test, same sources
 backlog.cap_0315.ac01_edit_latency_three_numbers	same test, same sources, runs in test-release	yes
 backlog.cap_0315.ac06_render_tail_and_preemption	same test, same sources, runs in test-release	yes
 backlog.cap_0315.ac07_edit_export_latency_per_fixture	same test, same sources, runs in test-release	yes
+backlog.cap_0352.ac01_show_brief_adherence_constraint_load	same test, same sources, runs in test-release	yes
 backlog.cap_0392.ac01_locality_count	same test, same sources, runs in test-release	yes
 backlog.cap_0404.ac01_calls_per_turn_option	same test, same sources, runs in test-release	yes
 backlog.cap_0404.ac01_calls_per_turn_option_planted	same test, same sources, runs in test-release	yes
