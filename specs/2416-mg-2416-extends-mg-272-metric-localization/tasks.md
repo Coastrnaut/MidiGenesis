@@ -36,8 +36,8 @@ order; ac05 regions not merged; ac06 every finding marked "changed".
 
 **Independent test**: backlog.r8_143.ac04
 
-- [ ] T006 [US2] Per-bar before/after/change from `localizeMetric(..., {Bar})` on both versions, unknown bars listed with reason and never ranked, ranking by |change| desc then bar asc, in `src/analysis/change_localization.cpp`
-- [ ] T007 [US2] Case ac04: planted dissonant cluster in bar 5 ranks bar 5 first with all planted note ids
+- [ ] T006 [US2] Per-bar before/after/change from `localizeMetric(..., {Bar})` on both versions, unknown bars listed with reason and never ranked, ranking by |change| desc then bar asc, and the MG-272 error codes (`localization.unknown_metric`, `localization.unsupported_family`, `localization.bad_options` for threshold <= 0), in `src/analysis/change_localization.cpp`
+- [ ] T007 [US2] Case ac04: planted dissonant cluster in bar 5 ranks bar 5 first with all planted note ids; an unregistered id and threshold 0 are refused with their codes (FR-009)
 
 ## Phase 5: User Story 3 - curve difference regions (P2)
 
@@ -58,14 +58,14 @@ order; ac05 regions not merged; ac06 every finding marked "changed".
 **Independent tests**: backlog.r8_143.ac02, backlog.r8_143.ac03
 
 - [ ] T012 [P] [US5] Add `MotifSearchLimits` and the opt-in `includeLimits` overload of `motifSearchReportJson` in `include/midigenesis/analysis/motif_search.h`; compute skipped ranks per track and limit-reached in `src/analysis/motif_search.cpp`; default output byte-identical
-- [ ] T013 [US5] Case ac02: over-limit track -> limitReached true and skipped ranks > 0; limit block absent without the option
+- [ ] T013 [US5] Case ac02: over-limit track -> limitReached true and skipped ranks > 0; limit block absent without the option, and a stored MG-687 report JSON fixture re-read and re-emitted byte-identical (FR-007)
 - [ ] T014 [US5] Case ac03: hook figure restated in an inner voice in bars 3 and 9 -> two hits with bar ranges [3,4) and [9,10), voice label and tick ranges
 
 ## Phase 8: Polish
 
 - [ ] T015 [P] Add `localize-change <before> <after> <id>` to `tests/tools/metric_tool.cpp` printing the contract JSON (contracts/change-report.md); existing `localize` unchanged
 - [ ] T016 Build each planted fault and confirm the matching case fails; record in `specs/2416-mg-2416-extends-mg-272-metric-localization/evidence/results.md`
-- [ ] T017 Run the targeted tests: the feature regex, the existing MG-272 localization and MG-687 motif search tests, `^governance\.(interface_index|r6_test_honesty)$`; add rows to `tests/governance/gate_core_step/core-step-dropped-tests.tsv` if the core filter drops the new tests
+- [ ] T017 Time one change report on a 200-bar synthetic fixture inside case ac01 and fail above 1 s (SC-008); run the targeted tests: the feature regex, the existing MG-272 localization and MG-687 motif search tests, `^governance\.(interface_index|r6_test_honesty)$`; add rows to `tests/governance/gate_core_step/core-step-dropped-tests.tsv` if the core filter drops the new tests
 - [ ] T018 Studio display split: note the proposed split id for the studio window slot in the spec Notes once the lead allocates it
 
 ## Dependencies
