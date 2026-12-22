@@ -2225,3 +2225,13 @@ foreach(_mg2319_ac 1 2 3 4 5)
   set_tests_properties(backlog.r8_046.ac0${_mg2319_ac} PROPERTIES TIMEOUT 300
       PASS_REGULAR_EXPRESSION "mg2319_musicxml_part1_check ac${_mg2319_ac}: OK")
 endforeach()
+# MG-2320 (extends MG-102, backlog.r8_047.ac01..ac04): proof of the MusicXML export part 2: the AI provenance mark in the
+# identification block (score and package, read back), dynamics from velocities, stored chords as chord symbols (Qt-free).
+mg_test_program(mg_core_tests mg2320_musicxml_part2_check core_standalone/mg2320_musicxml_part2_check.cpp)
+target_link_libraries(mg2320_musicxml_part2_check PRIVATE mg_core)
+mg_apply_flags(mg2320_musicxml_part2_check)
+foreach(_mg2320_ac 1 2 3 4)
+  add_test(NAME backlog.r8_047.ac0${_mg2320_ac} COMMAND mg_core_tests mg2320_musicxml_part2_check ac${_mg2320_ac})
+  set_tests_properties(backlog.r8_047.ac0${_mg2320_ac} PROPERTIES TIMEOUT 300
+      PASS_REGULAR_EXPRESSION "mg2320_musicxml_part2_check ac${_mg2320_ac}: OK")
+endforeach()
