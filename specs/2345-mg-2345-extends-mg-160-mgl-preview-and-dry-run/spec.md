@@ -92,8 +92,9 @@ see, for the chorus and its lead track, the list "A; A invert(D5); rest 1/4; B" 
 
 - **SC-001**: For 5 planted plans (flat phrase, nested phrase, over-long phrase, phrase in two sections, no phrase) the
   listed items equal the expected lists exactly.
-- **SC-002**: For every plan of the MGL version corpus (tests/r6/mgl/versions) without phrase cells, the preview has no
-  phrase list and every other preview field equals the preview computed without this feature's list step.
+- **SC-002**: For every plan of the current MGL version corpus (tests/r6/mgl/versions-v3, the corpus
+  `core.r6_mgl_version_corpus` reads) without phrase cells, the preview has no phrase list and its JSON has no
+  `phrase_expansion` key; the list step only adds fields, so every other preview field is the existing code's output.
 - **SC-003**: `backlog.r8_072.ac02` passes on main and fails when the engine fix is removed from the offered fixes.
 
 ## Assumptions

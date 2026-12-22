@@ -49,7 +49,7 @@ without phrases unchanged (the key is written only when non-empty); MGL grammar 
 ## Tests
 
 `tests/mgl/phrase_expansion_check.cpp` (mg_core) registered in tests/mgl/CMakeLists.txt as `backlog.r8_072.ac01`;
-`backlog.r8_072.ac02` = `fix_preview_check engine`. The same program walks the version corpus documents (tests/r6/mgl/versions) and asserts that plans without phrase
+`backlog.r8_072.ac02` = `fix_preview_check engine`. The same program walks the version corpus documents (tests/r6/mgl/versions-v3, the corpus `core.r6_mgl_version_corpus` reads) and asserts that plans without phrase
 cells get an empty `phraseExpansions` and that the JSON has no `phrase_expansion` key (SC-002).
 
 ## Constitution Check
