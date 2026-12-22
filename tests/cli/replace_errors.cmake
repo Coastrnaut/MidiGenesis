@@ -102,10 +102,12 @@ refuse(l1 "  \"scopes\": [{\"lane\": \"BASS\", \"section\": 1, \"notes\": [{\"st
 refuse(m1 "  \"scopes\": [{\"lane\": \"BASS\", \"section\": 0, \"notes\": [${note}]}]" "\\[chart\\.replace\\.request\\] BASS: section out of range")
 refuse(m2 "  \"scopes\": [{\"lane\": \"BASS\", \"section\": 3, \"notes\": [${note}]}, {\"lane\": \"BASS\", \"section\": 3, \"notes\": [${note}]}]"
        "\\[chart\\.replace\\.request\\] BASS: section listed twice")
-refuse(m3 "  \"lanes\": [{\"lane\": \"BASS\", \"notes\": [${note}]}, {\"lane\": \"BASS\", \"notes\": [${note}]}]"
-       "\\[chart\\.replace\\.request\\] lanes\\[1\\]: Lane listed twice: BASS")
-refuse(m4 "  \"lanes\": [{\"lane\": \"BASS\", \"notes\": [${note}]}],\n  \"scopes\": [{\"lane\": \"BASS\", \"section\": 3, \"notes\": [${note}]}]"
-       "\\[chart\\.replace\\.request\\] Lane BASS is in both lanes and scopes")
+# (a lane without crossing notes, so the first entry passes and the second is the one refused)
+set(kick "{\"start\": 0, \"duration\": 30, \"pitch\": 36, \"velocity\": 90}")
+refuse(m3 "  \"lanes\": [{\"lane\": \"KICK\", \"notes\": [${kick}]}, {\"lane\": \"KICK\", \"notes\": [${kick}]}]"
+       "\\[chart\\.replace\\.request\\] lanes\\[1\\]: Lane listed twice: KICK")
+refuse(m4 "  \"lanes\": [{\"lane\": \"KICK\", \"notes\": [${kick}]}],\n  \"scopes\": [{\"lane\": \"KICK\", \"section\": 3, \"notes\": [${kick}]}]"
+       "\\[chart\\.replace\\.request\\] Lane KICK is in both lanes and scopes")
 
 # AC-2: the --help example, filled from chart-extract, runs.
 run(0 chart-replace --help)
