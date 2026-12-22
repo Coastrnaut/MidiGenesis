@@ -19453,6 +19453,17 @@ Output schema (`result`):
     },
     "files": {
       "items": {
+        "properties": {
+          "bytes": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          }
+        },
         "required": [
           "name",
           "bytes",
@@ -19463,6 +19474,17 @@ Output schema (`result`):
       "type": "array"
     },
     "manifest": {
+      "properties": {
+        "bytes": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        }
+      },
       "required": [
         "name",
         "bytes",
@@ -19578,6 +19600,17 @@ Output schema (`result`):
     },
     "files": {
       "items": {
+        "properties": {
+          "bytes": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          }
+        },
         "required": [
           "name",
           "bytes",
@@ -19588,6 +19621,17 @@ Output schema (`result`):
       "type": "array"
     },
     "manifest": {
+      "properties": {
+        "bytes": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        }
+      },
       "required": [
         "name",
         "bytes",
