@@ -8,6 +8,14 @@
 MG-276 is passed and its spec folder is not edited. This feature is the rule-8 addition. The ledger's only acceptance item is
 AC-1, tested by `backlog.r8_524.ac01`.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Which frame colour does the curve area use on a dark theme? → A: The theme's border colour (the palette's mid role); the light theme keeps today's grey frame.
+- Q: Are the dark-theme colours fixed or derived from the palette? → A: Fixed: light ink #96C8FF for similarity 1, tension #FF7878, energy #6EDC8C; each is checked against the base colour (3:1 or more).
+- Q: Does the heatmap colouring of the Self-similarity table change too? → A: No; only the Plot tab changes, the table cells keep today's colours (out of scope, recorded for a later id if wanted).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The plot matches a dark studio (Priority: P1)
@@ -56,7 +64,8 @@ pixel equals the image drawn with today's fixed colours.
   used, so only the background follows the palette.
 - The theme changes while the dock is open: the next paint uses the new palette (the plot reads the palette at paint time).
 - The off-screen render used by tests and export uses the plot's own palette, so an exported image matches the screen.
-- The table views (Self-similarity, Curves, Tracks, Differences) already follow the theme; they are not changed here.
+- The table views (Self-similarity, Curves, Tracks, Differences) are not changed here; the Self-similarity table keeps
+  today's cell colours.
 
 ## Requirements *(mandatory)*
 
@@ -65,10 +74,10 @@ pixel equals the image drawn with today's fixed colours.
 - **FR-001**: The plot MUST paint its background with the theme's base colour.
 - **FR-002**: A theme is dark when its base colour's lightness is below the midpoint (below 128 on a 0-255 scale); the
   studio's dark and high-contrast themes are dark, the light theme and the default palette are light.
-- **FR-003**: On a dark theme the heatmap shade MUST move from the base colour at similarity 0 to a fixed light ink at
-  similarity 1, with lightness rising with similarity.
-- **FR-004**: On a dark theme the tension and energy curves MUST use colours with a contrast ratio of at least 3:1 against
-  the base colour (WCAG 2 contrast for graphical objects), and the two colours MUST differ.
+- **FR-003**: On a dark theme the heatmap shade MUST move linearly from the base colour at similarity 0 to the fixed light
+  ink #96C8FF at similarity 1, with lightness rising with similarity, and the curve frame MUST use the theme's border colour.
+- **FR-004**: On a dark theme the tension curve MUST be #FF7878 and the energy curve #6EDC8C; each MUST have a contrast
+  ratio of at least 3:1 against the base colour (WCAG 2 contrast for graphical objects).
 - **FR-005**: On a light theme the plot MUST draw exactly today's colours (white base gives today's background; today's
   heatmap scale, frame and curve colours), so the rendered image is unchanged.
 - **FR-006**: No measurement, metric, model or table changes; only the plot's colours.
