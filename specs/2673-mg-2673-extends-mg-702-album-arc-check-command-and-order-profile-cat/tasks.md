@@ -7,7 +7,7 @@ Tests are requested by the spec (FR-008), so the story phases include them.
 
 ## Phase 1: Setup
 
-- [ ] T001 Write `RESUME.md` in the spec folder (done, next step, commands) and delete it in the last commit of MG-2673
+- [X] T001 Write `RESUME.md` in the spec folder (done, next step, commands) and delete it in the last commit of MG-2673
 
 ## Phase 2: Foundational
 
