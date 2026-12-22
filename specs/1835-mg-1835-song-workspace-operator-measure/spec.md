@@ -74,7 +74,9 @@ confirmed save (or none) and never a new one.
 1. **Given** a save that fails, **When** the status is read, **Then** the confirmed time is the previous one (or none)
    and the state is failed.
 2. **Given** a save handed to the writer thread and not yet answered, **When** read, **Then** no new confirmed time.
-3. **Given** a save confirmed through the lost-acknowledgement read-back, **When** read, **Then** the confirmed time is
+3. **Given** a save the workspace refuses (for example a locked track), **When** read, **Then** no new confirmed
+   time and the state returns to the stored head's status.
+4. **Given** a save confirmed through the lost-acknowledgement read-back, **When** read, **Then** the confirmed time is
    the read-back time and the status says it came from the read-back.
 
 ### Edge Cases
@@ -98,8 +100,8 @@ confirmed save (or none) and never a new one.
 - **FR-004**: A save confirmed by the lost-acknowledgement read-back MUST report the read-back time and mark its
   source.
 - **FR-005**: Without a clock the save status MUST behave exactly as before (no time fields).
-- **FR-007**: The confirmed time MUST stay until the next confirmed save, also while newer edits are pending.
 - **FR-006**: The report MUST be in memory only and MUST NOT change the stored song or the badge text.
+- **FR-007**: The confirmed time MUST stay until the next confirmed save, also while newer edits are pending.
 
 ### Key Entities
 
