@@ -29,3 +29,9 @@
 ## Dependencies
 
 T001 -> T002 -> T003 -> T004 -> T005 -> T006 -> T007 -> T008.
+
+## Phase 6: Convergence
+
+- [ ] T009 In tests/core_standalone/summary_support_check.cpp store a candidate that changes no note, record a summary with findings, and check through proposalDetail that the whole summary is marked and every finding is unsupported per US1/AC4, FR-004 (partial)
+- [ ] T010 In tests/core_standalone/summary_support_check.cpp check byte identity: the fully supported text equals the marked text with exactly its mark lines removed, and the no-summary text equals the same detail built without checks per SC-002, US2/AC1-2, FR-005 (partial)
+- [ ] T011 Add the spec's fixture to tests/core_standalone/summary_support_check.cpp: one Bass note added in bar 1, findings bar 1 (Bass), bar 1 (Drums) and bar 4; 1 of 3 supported, reasons "no note changed on track Drums in bar 1" and "no note changed in bar 4" per SC-001, T006 (partial)
