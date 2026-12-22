@@ -10,6 +10,21 @@
 so timing is kept, and choosing overdub or replace is one undo step." Test
 `backlog.cap_0229.ac01_overdub_latency_compensated`. Fail: overdub notes land late by the latency, or need several undos.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Decided with documented defaults under the standing rule for autonomous work (no owner question).
+
+- Q: Where does the replace span end: at the last recorded note or where recording stopped? → A: Where recording
+  stopped (the take's stop tick), so silence at the end of a take replaces too; it starts at the take's start tick.
+- Q: Is the offset applied before or after the count-in drop rule? → A: After. The drop rule still reads the raw arrival
+  time (MG-1573 unchanged); the offset is subtracted when the take is placed on the song, clamped at the take origin.
+- Q: Is the recording offset saved in the song or project? → A: No. It is a recording setting passed to placement;
+  the studio keeps it in its own settings (GUI split). Songs and projects gain no field.
+- Q: Does a replace remove notes of other tracks or locked regions outside the track? → A: No. Only unlocked notes of
+  the armed track whose start lies in the span; any locked note starting in the span refuses the whole keep.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Overdub notes land on the beat the musician played to (Priority: P1)
@@ -75,7 +90,7 @@ undo entry), and that undoing it restores the track byte for byte.
 
 - **FR-001**: Recording MUST accept a recording offset in whole milliseconds, 0..500, default 0.
 - **FR-002**: When a take is placed on the song, every note's start and end MUST be moved earlier by the offset, never
-  before the take origin, and the note's length MUST stay at least one tick.
+  before the take origin (the count-in drop rule still reads the raw arrival time), and the note's length MUST stay at least one tick.
 - **FR-003**: With offset 0 the placed notes MUST be identical to the notes recording placed before this feature.
 - **FR-004**: Keeping a take MUST take a mode: overdub (add) or replace (remove the unlocked notes of the armed track
   that start inside the take's span, then add the take). Overdub is the default.
@@ -91,7 +106,7 @@ undo entry), and that undoing it restores the track byte for byte.
 
 - **Recording offset**: a whole number of milliseconds (0..500) subtracted from every captured note before placement.
 - **Take mode**: overdub or replace.
-- **Take span**: from the take's start tick to the end of its last note.
+- **Take span**: from the take's start tick to the tick where recording stopped.
 
 ## Success Criteria *(mandatory)*
 
