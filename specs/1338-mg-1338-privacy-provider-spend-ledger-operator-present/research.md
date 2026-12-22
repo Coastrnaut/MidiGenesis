@@ -48,7 +48,7 @@
 - **Decision**: build on MG-1376's `acceptedCosts()`: attempted songs = accepted + discarded cells (MG-1376's
   `discards.cells`); per attempted = total / attempted, per accepted = MG-1376's `per_accepted_song`. Latency: per
   attempt `ended_at - started_at` seconds (attempt records), per accepted song the sum over its attempts; nearest-rank
-  p50 and p90. Route from `route_actual`; zero-USD routes (`cli`, `mock`) stay in every count.
+  p50 and p90. Route from `route_actual`; local-compute routes (`cli`, `mock`) stay in every count with their cost and wall time.
 - **Rationale**: no second pricing; the planted failures (attempts-only division, dropped local compute) are exactly
   what the denominators and route rows prevent.
 

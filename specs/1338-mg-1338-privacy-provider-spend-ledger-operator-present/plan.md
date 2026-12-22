@@ -28,7 +28,7 @@
 - **AC-2 (proposed split)**: a read-only `factory song-cost --run DIR [--picks] [--json]` (`mg.factory.song_cost/1`)
   built on MG-1376's `acceptedCosts(runDir, usePicks)` (include/midigenesis/orchestration/factory_accepted_cost.h, not yet
   on main) plus the attempt records' `route_actual`, `started_at` and `ended_at` (src/ai/factory/factory_run.cpp:710,
-  777-778): cost per attempted and per accepted song with denominators, latency distribution, zero-USD attempts kept.
+  777-778): cost per attempted and per accepted song with denominators, latency distribution, local-compute attempts (`cli`, `mock`) kept.
 
 ## Technical Context
 
@@ -107,8 +107,7 @@ format; the split's view sits beside MG-1376's report in orchestration.
 MG-1375 (adds the `budget overruns` row): this plan adds only the `diagnostics` key, after `refused_proposals_total`.
 tests/tools/real_validation.cpp with MG-1337 (`--spend-records`), MG-1374, MG-1375 and MG-1378 (`dryRequestBounds`,
 `dry-compare`): this plan touches only `cmdSpendTotal` and adds `heldShareReservations`. MG-1336 owns
-`journalRequestDetails` (read only here; this plan needs it on main first, or falls back to "journal_missing" for every
-held request until it lands). Split: src/cli/factory_batch_cli.cpp `kBatch` with MG-1376 (`accepted-cost`) and MG-1378
+`journalRequestDetails` (read only here; AC-4 is built after MG-1336 is on main, no stand-in). Split: src/cli/factory_batch_cli.cpp `kBatch` with MG-1376 (`accepted-cost`) and MG-1378
 (`song-usage`); MG-1376 owns `acceptedCosts` and `mg.factory.accepted_cost/1`, read unchanged. tests/privacy_provider.cmake
 is the append-only row file of the spend-ledger siblings. No function, command, schema or test name of a sibling is reused.
 

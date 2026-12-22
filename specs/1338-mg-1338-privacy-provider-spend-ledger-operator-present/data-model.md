@@ -23,7 +23,7 @@ JSON in `budget show`: each session gains `diagnostics: [{code: "studio.budget.d
 | `resolution` | `awaiting_result` \| `journal_settled` \| `journal_missing` | from the journal (research R3) |
 | `next_step` | string | the operator step for the resolution, no path |
 
-Share JSON gains `held: [HeldReservation]` and `unreadable_lines: int`. Text: one line per held reservation, after the
+Share JSON gains `held: [HeldReservation]` and `unreadable_lines: [int]` (1-based line numbers). Text: one line per held reservation, after the
 share line.
 
 ## RingHeld

@@ -119,21 +119,21 @@ request explains are shown as unattributed, not hidden.
 ### User Story 4 - Cost per attempted and per accepted song (Priority: P3, proposed split)
 
 After a song factory run the operator reads, per song and for the run: cost per attempted song and per accepted song,
-the latency distribution of attempts and songs, and local compute (attempts that cost no USD but used the machine) kept
-in every count.
+the latency distribution of attempts and songs, and local compute (attempts run as a process on this machine) kept in
+every count.
 
 **Why this priority**: AC-2; dividing by attempts only or dropping zero-USD attempts flatters the figure.
 
-**Independent Test**: a planted run folder with four attempts, two accepted songs and one attempt on a no-charge route.
+**Independent Test**: a planted run folder with four attempts, two accepted songs and one attempt on the local `cli` route.
 
 **Acceptance Scenarios**:
 
-1. **Given** four attempts over three songs, two songs accepted, one attempt on a no-charge route, **When** the view is
-   read, **Then** cost per attempted song is total over 3, cost per accepted song is total over 2, and the no-charge
-   attempt counts in both with 0 USD and its wall time.
+1. **Given** four attempts over three songs, two songs accepted, one attempt on the local `cli` route, **When** the view
+   is read, **Then** cost per attempted song is total over 3, cost per accepted song is total over 2, and the local
+   attempt counts in both with its cost and its wall time.
 2. **Given** attempts with known start and end times, **When** read, **Then** the latency distribution (minimum,
    median, 90th percentile, maximum, count) of attempts and of accepted songs matches the answer key.
-3. **Given** the planted view that divides by attempts only or drops the no-charge attempt, **When** compared, **Then**
+3. **Given** the planted view that divides by attempts only or drops the local attempt, **When** compared, **Then**
    the test fails.
 
 ### Edge Cases
@@ -162,8 +162,8 @@ in every count.
   spaces, naming the session and every role of the group.
 - **FR-003**: The diagnostic MUST NOT change, merge or remove any budget; the view stays read-only.
 - **FR-004**: The spend totals view MUST list, for each share, every held reservation (a dispatched request without a
-  result) with request id, dispatch date (UTC), held amount in micro-USD, role and provider label, and its resolution
-  state.
+  result) with request id, dispatch date (UTC; `missing` when the line has none), held amount in micro-USD, role
+  (empty when the line has none) and provider label, and its resolution state.
 - **FR-005**: The resolution state MUST be one of `awaiting_result` (no settle line in the share's journal),
   `journal_settled` (the journal has the result; the existing reconcile step books it) or `journal_missing` (the journal
   cannot be read); the view names the existing operator step for each and never resolves, resends or switches anything
@@ -174,16 +174,18 @@ in every count.
 - **FR-007**: A per-song cost view MUST give cost per attempted song (total over songs with at least one attempt) and
   per accepted song (total over accepted songs), each with its denominator, and the latency distribution (count,
   minimum, median, 90th percentile, maximum, in whole seconds) of attempts and of accepted songs.
-- **FR-008**: Attempts that cost no USD (no-charge routes, mock) MUST stay in every count, denominator and latency
-  figure, labelled by route.
+- **FR-008**: Attempts of every route (`api`, `cli`, `mock`), local compute included, MUST stay in every count,
+  denominator and latency figure, with a per-route row (attempts, cost, wall seconds).
 - **FR-009**: Held amounts in the spend totals view MUST be whole micro-USD (the driver's existing round-up of the
   dispatch line's worst case), formatted as USD in text; the per-song view MUST show MG-1376's own cost figures
   unchanged (no second pricing); unknown costs are marked "at least" or "upper bound", never shown as exact.
 - **FR-010**: The views MUST hold labels, ids, dates, counts and amounts only: no prompt, answer, key, credential,
   e-mail or path.
 - **FR-011**: The views MUST NOT contact any provider, reserve, send, resend or switch a provider or key; reservation
-  before send is untouched.
-- **FR-013**: The duplicate diagnostic MUST leave the exit status of the budget view unchanged; latency percentiles
+  before send is untouched; they MUST NOT write the song store, a spend file, a journal, the key-ring ledger or a run
+  folder.
+- **FR-013**: The duplicate diagnostic and the held lists MUST leave the exit statuses of the budget view and of the
+  spend totals view unchanged; latency percentiles
   MUST use the nearest-rank rule on whole seconds; a ring/share attribution difference below zero MUST be reported as
   `overattributed_micros`, never hidden.
 - **FR-012**: Outputs without the new data (older spend files without dates, run folders without end times) MUST be
@@ -216,8 +218,13 @@ in every count.
 - "Accepted output" in AC-1/AC-5 is MG-3080's approval (an accepted score in the audit); "show" is the audit export.
 - "Song" in AC-2 is a song factory cell; "accepted" follows MG-1376 (a delivered cell, or a picked one with picks);
   the costs come from MG-1376's accepted-cost report, so this feature adds no second pricing.
-- "Local compute" is the smallest testable reading: work on this machine that costs no USD (a no-charge route such as
-  the subscription CLI, or a mock), kept in every count with its wall time; there is no separate compute price.
+- "Local compute" is the smallest testable reading: attempts whose work runs as a process on this machine (factory
+  route `cli`, the headless CLI, and `mock`), as opposed to route `api`; they are kept in every count with their wall
+  time and with whatever cost MG-1376 gives them (a CLI attempt's USD-equivalent, a mock's 0); there is no separate
+  compute price.
 - "Share" and "ring" are the paid-run driver's spend shares and the MG-871 key ring; "snapshot" is the driver's spend
   totals view.
+- AC-4's resolution states read the share's journal through MG-1336's journal reader, so AC-4 is built after MG-1336 is
+  on main; AC-2 reads MG-1376's report, so the proposed AC-2 split is built after MG-1376 is on main. Neither view is
+  built with a stand-in.
 - The studio window has no part in this feature.

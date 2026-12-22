@@ -8,7 +8,7 @@ src/cli/studio/studio_provider.cpp:905). Text output: one line per diagnostic, "
 
 ## `real_validation spend-total [--key-ring-ledger FILE] [--out FILE]` (changed, additive)
 
-`mg.real.spend_total/1` keeps every existing field; adds `shares.<share>.held[]`, `shares.<share>.unreadable_lines`,
+`mg.real.spend_total/1` keeps every existing field; adds `shares.<share>.held[]`, `shares.<share>.unreadable_lines` (line numbers),
 `key_ring.reserved_by_key[]`, `key_ring.held_attributed_micros`, `key_ring.unattributed_micros`,
 `key_ring.overattributed_micros`, `key_ring.open_carryovers[]`. Exit codes unchanged (0, 2 usage, 3 error). Text lines
 added: `share <name> held: <id> <utc> <usd> <role> <resolution>` per held reservation, and `key ring held: attributed
