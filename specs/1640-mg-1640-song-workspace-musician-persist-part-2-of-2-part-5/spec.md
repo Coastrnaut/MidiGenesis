@@ -79,7 +79,10 @@ and writes nothing.
 
 - Reverting the first version (no parent): refused, there is nothing before it.
 - Reverting a version from another branch: refused; only versions on the current branch's line can be reverted.
-- Reverting a version that changed nothing in tracks (for example a lock change only): refused as nothing to revert.
+- Reverting a version whose song did not change (only its attached song-text plan changed): refused as nothing to
+  revert.
+- Reverting a lock change (track or note lock flags, region locks): refused as an unsupported part ("locks"); locks
+  are changed by the person with the lock commands, never by a revert.
 - Reverting a revert: allowed; it re-applies the original change when nothing overlaps.
 - Region locks: a revert that changes material inside a region lock is refused, as for every versioned change.
 - Classic songs (no workspace): unchanged; they keep MG-1576's track or passage undo.
@@ -97,8 +100,9 @@ and writes nothing.
 - **FR-004**: When a later version changed any note or setting the reverted version changed, or a restored note would
   overlap a later note of the same pitch on the same track, the revert MUST be refused (`ws.revert.conflict`) listing
   up to 20 overlaps, and nothing MUST be written.
-- **FR-005**: When the reverted version changed a song part other than track notes and track settings, the revert MUST
-  be refused (`ws.revert.unsupported_part`) naming the part.
+- **FR-005**: When the reverted version changed a song part other than track notes and track settings, or changed any
+  lock (track or note lock flags, region locks), the revert MUST be refused (`ws.revert.unsupported_part`) naming the
+  part.
 - **FR-006**: The revert MUST be refused when the version is the first one or is not on the branch's line
   or a merge version (`ws.revert.version`), when the caller is an agent (`ws.service.not_permitted`), when it changed nothing in tracks (`ws.revert.nothing`), when the read is stale
   (`ws.service.stale`), and when locks or region locks would change (`ws.service.locked`).

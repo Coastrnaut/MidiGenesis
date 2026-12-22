@@ -40,8 +40,8 @@ tempo change is half reverted; (d) the base-token check skipped and the head tok
 
 - [ ] T005 [US2] Extend the check part 2, each case asserting 0 versions added and unchanged hashes: v5 moves a note v4
   added → `ws.revert.conflict` with at least one listed item; v4 changes tempo → `ws.revert.unsupported_part` naming the
-  tempo; v4 adds a track → unsupported part; first version and an unknown id → `ws.revert.version`; a lock-only version →
-  `ws.revert.nothing`; old token after another edit → `ws.service.stale`; Bass locked after v6 → `ws.service.locked`;
+  tempo; v4 adds a track → unsupported part; first version and an unknown id → `ws.revert.version`; a version that only locked a track → `ws.revert.unsupported_part` naming locks; a version whose
+  score is unchanged (only its attached plan changed) → `ws.revert.nothing`; old token after another edit → `ws.service.stale`; Bass locked after v6 → `ws.service.locked`;
   a region lock over the bars v4 changed → `ws.service.locked`; `Actor::agent("arranger")` → `ws.service.not_permitted`;
   revert of the revert re-applies v4 when nothing overlaps. Print `version_revert_check: OK`.
 - [ ] T006 [US2] Register in `tests/workspace/CMakeLists.txt` beside `core.workspace_service_standalone`:

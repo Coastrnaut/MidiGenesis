@@ -8,7 +8,8 @@
   removed later is reported as a conflict.
 
 ## R2 Unsupported parts
-- Decision: compare parent and version on title, tempo/meter map, key and key changes, the declared flags, sections,
+- Decision: compare parent and version first on locks (track and note `locked` flags, the region-lock metadata key),
+  then on title, tempo/meter map, key and key changes, the declared flags, sections,
   chords, motifs, seed and metadata (which also holds region locks and song notes) and the set of track ids; any
   difference → `ws.revert.unsupported_part` naming the first part in that order.
 - Rationale: scopedUndo only handles track notes and settings; partial reverts of other parts would be silent loss.
