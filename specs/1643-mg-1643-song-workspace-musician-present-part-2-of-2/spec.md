@@ -24,6 +24,23 @@ Smallest testable readings: "beside its original" means a song folder next to th
 folder) holding the same song id; "the later work that is missing" means the versions of the original that the copy
 lacks; the "replaced region" is the MGL patch region replacement (retile, regenerate, adjust).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Decided with documented defaults under the standing rule for autonomous work (no owner question).
+
+- Q: Where is the last viewed branch recorded? → A: As a song-wide view preference (view state, beside the per-branch
+  view of MG-404), written when the person switches branches; it is never a version, head or checkpoint.
+- Q: How is a section move recognised in history? → A: When the order of section labels changed by exactly one section
+  leaving one place and entering another, with the same length and content, and every note shift of the version is
+  explained by that reorder; anything else is listed as today. The stored version and the two-version comparison
+  output are unchanged; only the history entry's wording groups the move.
+- Q: Does the dropped-note report change the patch result for existing callers? → A: No: it is an added list in the
+  patch receipt; the music, diagnostics and revision strings are identical.
+- Q: Does recovery look further than the original's parent folder for copies? → A: No; only the folders directly
+  beside the original, at most 200 entries checked (the recovery list limit).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Recovery shows what is safe and what is missing (Priority: P1)
