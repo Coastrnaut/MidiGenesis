@@ -134,7 +134,7 @@ A value the plan cannot hold, or a plan that does not compile, gives an explicit
   - `unchanged_at_seed`;
   - `added` or `removed` (the track exists at only one value).
 - **FR-003**: For each changed track and each bar, the reply MUST give notes added, notes removed, mean velocity at A and at B,
-  notes per beat at A and at B, and articulation changes. Each is a separate field. Byte or hash equality alone is never a
+  notes per beat at A and at B, articulation changes, and the notes at velocity 1 or 127 (`at_limit`). Each is a separate field. Byte or hash equality alone is never a
   status.
 - **FR-004**: With `--section`, each track's counts MUST be split into the bars inside the section and the bars outside it.
 - **FR-005**: A value outside the control's range MUST be refused before any compile. The reply names the requested value and
@@ -148,7 +148,7 @@ A value the plan cannot hold, or a plan that does not compile, gives an explicit
 - **Response report**: schema `mg.plan.response/1`, param, from, to, seed, section, the plan lines changed, arrangement_same,
   and tracks.
 - **Track response**: name, role, engine, status, override, requested, effective, step, and bars.
-- **Bar response**: bar, in_section, added, removed, velocity_a, velocity_b, density_a, density_b, articulation_changed and
+- **Bar response**: bar, in_section, added, removed, velocity_a, velocity_b, density_a, density_b, articulation_changed, at_limit and
   no_notes.
 
 ## Success Criteria *(mandatory)*
@@ -166,4 +166,5 @@ A value the plan cannot hold, or a plan that does not compile, gives an explicit
 - AC-11's own example is VARIATION. `studio plan set` does not edit VARIATION, so the override rule is tested with energy, and
   VARIATION is left for when plan set supports it. This is the smallest testable reading.
 - No metric registry row: notes per beat and mean velocity are counts shown in the report, not registered metrics.
-- Velocity values are those the compiled song holds, after any 1-127 limit. The limit is named as a step when it applies.
+- Velocity values are those the compiled song holds. Notes at velocity 1 or 127 are counted per bar (`at_limit`), because a
+  change there may have been cut off by the 1-127 range.
