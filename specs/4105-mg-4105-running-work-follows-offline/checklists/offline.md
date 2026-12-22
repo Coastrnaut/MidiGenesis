@@ -27,12 +27,12 @@ Ownership: `[x]` means the reviewer judged the requirement text meets the item; 
 
 ## Added by the second run (2026-12-22)
 
-- [ ] CHK011 Is the consent state after a cancelled run stated (kept as it was; the next run asks as today)? [Gap, Consent]
-- [ ] CHK012 Is the status the person reads after the cancel specified? [Clarity, Spec §US1]
-- [ ] CHK013 Is the AI song flow's own provider explicitly in or out of this id's scope? [Scope, Gap]
-- [ ] CHK014 Is the "uncertain, may be charged" wording for a request in flight stated? [Clarity, Spec §Clarifications]
-- [ ] CHK015 Is the retired refusal's message the same in the spec and the contract? [Consistency, Spec §FR-003, contracts/route-retired.md]
+- [x] CHK011 Is the consent state after a cancelled run stated (kept as it was; the next run asks as today)? [Gap, Consent] Note: Failed at first; Edge Cases now state the grant is kept and the next run asks as today.
+- [x] CHK012 Is the status the person reads after the cancel specified? [Clarity, Spec §US1] Note: US1: the status says the network settings changed (the code prefixes "The network settings changed while the run was going.").
+- [x] CHK013 Is the AI song flow's own provider explicitly in or out of this id's scope? [Scope, Gap] Note: Failed at first; Edge Cases now put the AI song flow's provider out of scope (MG-4071 handles it).
+- [x] CHK014 Is the "uncertain, may be charged" wording for a request in flight stated? [Clarity, Spec §Clarifications] Note: Clarification 3: cancelled, uncertain, may be charged.
+- [x] CHK015 Is the retired refusal's message the same in the spec and the contract? [Consistency, Spec §FR-003, contracts/route-retired.md] Note: Failed at first (FR-003 shortened the text); FR-003 now quotes the contract text exactly.
 
 ## Notes
 
-- Reviewed item by item before tasks: 10/10 met, no spec change needed.
+- First run: 10/10 met. Second run: 15/15 after two spec edges and one FR-003 wording fix.

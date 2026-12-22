@@ -58,6 +58,9 @@ prepare again; nothing is sent.
 - A running factory batch on Claude Code is not ended here (its routes are built per batch); new batches and sends are refused by
   MG-4104. Named for a later id.
 - Retiring is final for that route object; a new route is built on the next click (MG-4071).
+- Consent is unchanged by the cancel: a grant stays as it was and the next run asks exactly as today.
+- A run on the AI song flow's own provider is not judged here: MG-4071 already cancels and drops that kept chain on a network
+  change.
 
 ## Requirements *(mandatory)*
 
@@ -65,7 +68,8 @@ prepare again; nothing is sent.
   with other network settings; what arrived is kept, nothing is resent.
 - **FR-002**: Equal network settings MUST NOT end a run.
 - **FR-003**: A Claude API verb route session dropped because of a network change MUST refuse every later send with
-  `route.api.retired` (message: the AI settings changed after this route was made; nothing was sent; prepare again).
+  `route.api.retired` (message: "the AI settings changed after this Claude API route was made; nothing was sent; prepare the
+  change again").
 - **FR-004**: Retiring a route while it sends MUST cancel that send (no resend).
 - **FR-005**: Checks use scripted mocks only, no key and no network; a planted fault (the retire not
   honoured; the run not ended) is caught.
