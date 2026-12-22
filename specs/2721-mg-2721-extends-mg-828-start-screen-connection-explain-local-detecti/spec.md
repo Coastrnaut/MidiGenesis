@@ -17,6 +17,23 @@ MG-832 (one cancel stops one request), MG-833 (spend limits and the request jour
 edits; approval provenance). The full review marked R8-448 partial because no single check shows a person's path through
 all of them. This feature adds that path as one offline journey; it adds no new behaviour.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous spec-ahead run: documented reversible defaults under the owner's standing authorization (decisions 311 and 323), not owner approvals.
+
+- Q: How does the journey run the MCP and CLI validate parity step without Qt? → A: As MG-831's own check does: it takes
+  the `midigenesis_ws` and `midigenesis_ws_mcp` executables as arguments and runs both offline on the same plan; the test
+  is registered only where both targets exist, and the journey refuses to report OK when the step could not run (never a
+  silent skip).
+- Q: How are the planted reversions applied? → A: Through the check's `--plant <step>` self-test mode, which feeds that
+  step the pre-fix input or observed value recorded in the predecessor's own planted case; the normal run uses no plant,
+  and each plant must make the journey fail at that step (SC-002).
+- Q: Does each step re-implement its predecessor's test? → A: No; each step reuses the predecessor check's fixture and
+  public calls in one shared fresh workspace, so the steps see each other's state (the lock from step 3 must still hold
+  in step 7).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One person's session exercises every RP-178 fix in order (Priority: P1)
@@ -70,6 +87,8 @@ reverting any one predecessor's behaviour (planted) makes the journey fail at th
   results is planted wrong.
 - **FR-006**: Stored projects and fixtures used by the journey MUST NOT be modified (it works on fresh copies).
 - **FR-007**: No new product behaviour, metric or registry row is added.
+- **FR-008**: A step that cannot run (a missing executable) MUST make the journey fail, never pass by skipping.
+- **FR-009**: All steps MUST share one fresh workspace, so earlier steps' state (the lock) is checked by later steps.
 
 ### Key Entities
 
