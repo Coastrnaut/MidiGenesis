@@ -84,6 +84,12 @@ and the `revises` field; this feature adds different functions and fields and mu
 a retried request that fails again stays revisable under MG-1297's rule). MG-1298 shares the area name only (prompt
 history; no shared file). MG-1328 shares nothing with this feature.
 
+## Verification note
+
+FR-009 (each retry passes the same consent, budget and audit path) is carried by the host: the core returns the same
+`RevisionDispatch` shape as a first send and the check asserts the fields match; the GUI split's panel sends it through
+its existing `sender_` path, which the split's tests cover.
+
 ## Splits
 
 - GUI split (studio window slot, new id needed): the revision request panel (src/gui/revision_request_panel.cpp) shows
