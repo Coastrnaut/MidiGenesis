@@ -16,12 +16,13 @@
   {"name": "reasoning", "value": null, "basis": "unknown", "source": ""},
   {"name": "effort_levels", "value": null, "basis": "unknown", "source": ""},
   {"name": "served_model", "value": "<id>", "basis": "observed", "source": "recorded calls", "observed_calls": 2,
-   "expected": {"value": "<requested id>", "basis": "declared"}}]}
+   "expected": {"value": "<requested id>", "basis": "requested"}}]}
 ```
 
 - Facts always in this order, all nine present. `basis` ∈ declared | assumed | observed | conflict | unknown.
 - `observed` and `conflict` entries add `"expected": {"value": ..., "basis": "declared" | "assumed" | "unknown"}`
-  (the value before the observation; for served_model the requested id, declared by the request). `hints` is
+  (the value before the observation); for served_model `expected` is `{"value": <requested id>, "basis": "requested"}`
+  (`requested` appears only there). `hints` is
   "not recorded" in manifests (no model metadata is stored per call).
 - Offline provider: every fact `{"value": "none", "basis": "declared", "source": "offline provider"}`.
 - No other members; no prompt, answer, header, host, path, request id, credential or e-mail.

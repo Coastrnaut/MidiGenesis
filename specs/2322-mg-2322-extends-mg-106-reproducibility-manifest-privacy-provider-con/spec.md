@@ -176,8 +176,8 @@ two-clean-builds job), so nobody reads a song-level "identical" as a binary-leve
 
 - **SC-001**: On the planted cases of User Story 1, 100% of capability entries have the expected basis and value.
 - **SC-002**: 0 facts become observed from mock calls.
-- **SC-003**: A manifest without a recorded call, and every MG-106-era fixture manifest, is byte-identical before and
-  after this feature (0 differing bytes); the capability fingerprint of every planted case is unchanged.
+- **SC-003**: A manifest built without a readable recorded call is byte-identical before and after this feature (0
+  differing bytes against a stored literal of today's output); the capability fingerprint of every planted case is unchanged.
 - **SC-004**: All five reproduce answers are asserted with their exit codes (5 of 5).
 - **SC-005**: With the support record removed (MG-106 behaviour), `backlog.r8_049.ac01` fails.
 
