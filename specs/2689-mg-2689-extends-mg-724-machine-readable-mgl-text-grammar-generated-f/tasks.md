@@ -16,8 +16,8 @@ are the test's own built-in modes):
 - F3 `stale_entry`: `TEMPO` added to the grammar-page-only list → `FAIL stale TEMPO`.
 - F4 (manual, reverted): delete `TUNING` from `referenceGrammarPageOnly()` in src/mgl/examples.cpp → the main run fails
   with `FAIL missing TUNING`.
-- F5 (manual, reverted): make the rule-line matcher accept any occurrence of the keyword → F1-F3 still fail as planted,
-  but the order line would then count; the test's own case "the order line alone shows nothing" (T004) must fail.
+- F5 (manual, reverted): change `shownInReference` to accept the keyword anywhere on a line → the T004 case "a
+  reference holding only the order line shows no statement" must fail.
 
 ## Phase 1: Setup
 

@@ -13,7 +13,7 @@ What is already on main (named, not respecified):
 
 | AC-1 item | Covered by | Test(s) |
 |-----------|------------|---------|
-| grammar fuzz | MG-726 | `core.mgl_grammar_fuzz`, `core.mgl_grammar_fuzz_coverage`, `core.mgl_grammar_fuzz_planted`, `cli.r6_mgl_fuzz_modes` |
+| grammar fuzz | MG-726 | `core.r6_mgl_grammar_fuzz`, `core.r6_mgl_grammar_fuzz_coverage`, `core.r6_mgl_grammar_fuzz_planted`, `cli.r6_mgl_fuzz_modes` |
 | formatter idempotence | MG-734, MG-880 | `core.r6_mgl_roundtrip_*`, `core.r6_mgl_fmt_keyword_theme` |
 | registry with locators and fix hints | MG-735 | `core.r6_mgl_diag_registry`, `core.r6_mgl_diag_quality`, `core.r6_mgl_diag_locators`, `governance.r6_mgl_diag_registry_fresh` |
 | machine fixes | MG-750 | `core.r6_mgl_fixits`, `core.r6_mgl_fixits_no_new_errors`, `cli.r6_mgl_validate_fix_json` |
