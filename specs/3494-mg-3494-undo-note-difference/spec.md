@@ -73,6 +73,10 @@ separate comparison of the base and the proposal's result. Planted: a non-empty 
 - A note whose start or track changed counts as changed, not as removed plus added.
 - A note whose only change is its articulation or motif tag: not listed (see Clarifications).
 - Reject all: one list per proposal, in proposal order.
+- A version with no earlier version (the first version of a song): refused with a clear code; there is nothing to
+  compare.
+- Asking for the reject list of a proposal that is still pending, accepted or stale: refused with a clear code (the
+  list belongs to a reject).
 - Redo: the list is the reverse of the undo's (added and removed swapped, same changed ids).
 
 ## Requirements *(mandatory)*
@@ -87,7 +91,7 @@ separate comparison of the base and the proposal's result. Planted: a non-empty 
 - **FR-004**: A changed note is one whose id is on both sides with any of track, start, pitch, duration or velocity
   different.
 - **FR-005**: The acceptance tests MUST compare each list with a comparison of the same two versions made by separate
-  code, and include planted cases (a missing changed note; a non-empty list for an empty proposal) that they reject.
+  code (one that shares no difference code with the product's list: the existing whole-version comparison), and include planted cases (a missing changed note; a non-empty list for an empty proposal) that they reject.
 - **FR-007**: Nothing new is stored; the difference is computed from the two stored versions when asked.
 - **FR-006**: Reading the difference writes nothing and contacts no provider; it runs without the studio window.
 
