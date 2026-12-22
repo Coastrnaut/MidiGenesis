@@ -24,6 +24,8 @@ Answered with documented, reversible defaults (from the parent spec; autonomous 
   bend").
 - Q: Which list is "the named list" of MIDI export drops? → A: the tuning gaps; the other MIDI rewrites (same-pitch overlaps, key
   modes) are already kept or reported.
+- Q: Which tuning program do the key tuning messages change? → A: program 0, selected once on that channel at the start of the
+  part's track (tuning program select = 0), so a synth that honours the standard applies them.
 
 ## User Scenarios & Testing *(mandatory)*
 
