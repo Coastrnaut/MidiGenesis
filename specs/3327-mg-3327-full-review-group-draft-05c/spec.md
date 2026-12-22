@@ -130,7 +130,7 @@ misleads the person choosing.
 
 - Smallest testable reading of the four asks, which share one wording: a CLI labeller over a set of previews. The chooser in
   the studio window is a GUI split, MG-3327b (studio window slot).
-- The engine fallback in US1 scenario 6 comes from the compose report's fallback list. A planted fixture engine that always
+- The engine fallback in US1 scenario 6 comes from the generator's own record of which engine played each section. A planted fixture engine that always
   fails is needed for the test.
 - Estimate: about 3 h. Splits: MG-3327 (core labeller and CLI); MG-3327b (the studio preview chooser shows the labels, GUI).
 - Shared code with MG-3335 (the SMF note and metadata layers) and MG-3331 (plan compile at a seed). Whichever lands first
