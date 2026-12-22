@@ -21,8 +21,9 @@ approvals.
   proof stays for the person's retry or abandon decision.
 - Q: Do the new round fields change the round record's schema version? → A: No; they are optional additions to
   `mg.critique.round/1` (as MG-2301 added `exceptions`), written for new rounds and absent in older ones.
-- Q: How is a note's position in the diff given? → A: As the bar (1-based) and the offset in ticks from the start of
-  that bar, with the track name; pitch as a MIDI note number.
+- Q: How is a note's position in the diff given? → A: As the 1-based bar and beat of the note's onset with the track
+  name, exactly as the MG-498 before/after note diff labels it (so the round diff and the candidate diff never
+  disagree); pitch as a MIDI note number.
 - Q: What exactly proves "never sent"? → A: The journal attempt linked to the provider call is still at its intent with
   no dispatch permit issued (MG-339 dispatch); a ledger attempt with no journal link is never reconciled as not sent.
 - Q: How is the 100 ms mute bound measured? → A: On the person's thread with a steady clock, from the start of the mute
@@ -165,8 +166,8 @@ candidate and the main version keeps the mute.
   rounds of the loop up to and including this round.
 - **FR-002**: Every such round record MUST carry the note diff of the evaluated revision against the version it was
   evaluated on: per note the operation (added, removed, modified), track, bar, position, pitch and, for modified notes,
-  the before and after values of every changed attribute (position = bar and tick offset in that bar, pitch = MIDI
-  note number); at most 64 notes in song order, with a cut flag, and counts
+  the before and after values of every changed attribute (position = 1-based bar and beat as in the MG-498 note
+  diff, pitch = MIDI note number); at most 64 notes in song order, with a cut flag, and counts
   equal to the record's added/removed/modified counts.
 - **FR-003**: Every such round record MUST carry the rendered change: a fingerprint of the MIDI file rendered from the
   version before and from the evaluated revision, and "changed" or "unchanged"; a rendering failure is recorded as such.
