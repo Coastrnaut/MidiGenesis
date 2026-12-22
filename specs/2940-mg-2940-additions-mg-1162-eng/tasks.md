@@ -50,3 +50,7 @@ T001 → T002-T005 → US1 (T006-T009) → US2 (T010-T011) → US3 (T012-T013) �
 ## Implementation Strategy
 
 Foundational protocol work first, then the v2 record (US1) with its cases, then the not-run reason and the tolerance cases.
+
+## Phase 7: Convergence
+
+- [ ] T019 Add planted case v2-no-model (v2 leg without model_version, exit 7) in tests/evidence/reproduce_labels/ per FR-004 (partial)
