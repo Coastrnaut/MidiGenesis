@@ -62,6 +62,11 @@ Also: points spent on cut songs, and points of the whole songs a rule holds.
 
 | input | sha256 |
 |---|---|
-| taper.log (copy, 18:40 EST) | 58cce6d4b0d774ffd0851c5a9f6115d1f305283af713c8c2c720e57ab50fdb1e |
+| taper.log (copy, 18:35 EST) | 58cce6d4b0d774ffd0851c5a9f6115d1f305283af713c8c2c720e57ab50fdb1e |
 | readings-manual.tsv (copy) | 16b9a8bde2b7be29ff8b6968fe6a800ca26a3715a3930debd3fe51fcf19309e6 |
-| scripts | added before the run |
+| cells.py | 7c1b65259d6b7f4aca0676c22d1da89a83e9dbc5c0cd216aa461641f1f866145 |
+| readings.py | 7819be8987ac56f81dcd0e04647829f07b9e2231cf5b48d1716d27488760837d |
+| rules.py | 9e59c451ba8a503d650672874cc2781708a96bd4f40ac0ac4b645c0ece093ed8 |
+| tables.py | 57fd484538ad1987a60f25d9e6543295c2dee85a5600d7769cfc4818940b244b |
+| toytest.py | 336145d1bc16729e3bdca0e1b5e01ec5202543f18b027a964a9c2577bf9a03b2 |
+| toydata.py | 52409b3caef2eebd50f09bd3c69757db043dac5a3de58176bccc0a240f2c3ce5 |
