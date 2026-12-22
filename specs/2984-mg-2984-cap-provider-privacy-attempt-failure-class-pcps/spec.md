@@ -88,11 +88,11 @@ real model's answer.
 - **FR-002**: The record MUST name the served model as reported by the response (at most 128 bytes), `unreported` when the
   response reported none, and the requested model separately.
 - **FR-003**: The record MUST name the runtime: the provider kind (`claude`, `local-compatible`, `mock`, `offline`), the mock
-  flag, the provider name and the attempt time in milliseconds (-1 when unknown). A mock response MUST always read kind
+  flag, the provider name (at most 64 bytes) and the attempt time in milliseconds (-1 when unknown). A mock response MUST always read kind
   `mock` and mock true.
 - **FR-004**: The record MUST give the visible byte count (the UTF-8 byte size of the visible answer text) and the tool call
   count; hidden reasoning content is never read for it.
-- **FR-005**: A failed attempt MUST name the failure kind and code; other classes leave them empty.
+- **FR-005**: A failed attempt MUST name the failure kind and code (at most 64 bytes); other classes leave them empty.
 - **FR-006**: The record MUST include the raw stop reason as reported (at most 64 bytes).
 - **FR-007**: CTest `backlog.mg2984.ac01` MUST classify synthetic responses only (no provider call, no key) and MUST reject
   two planted records: one whose served model is replaced by the requested model, and one whose visible byte count counts
