@@ -5,14 +5,14 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Read the browser's existing archive slot and keys in tests/gui/test_candidate_browser_panel.cpp and src/gui/candidate_browser_panel.cpp (no change; the MG-1456 table stays as it is)
+- [X] T001 Read the browser's existing archive slot and keys in tests/gui/test_candidate_browser_panel.cpp and src/gui/candidate_browser_panel.cpp (no change; the MG-1456 table stays as it is)
 
 ## Phase 2: Foundational (library helpers and shared fixture)
 
-- [ ] T002 Add `ArchiveViewRow`, `describeDiverseArchive` and `openArchiveMember` to include/midigenesis/orchestration/candidate_archive.h (fields as data-model.md: place 1-based for members, 0 for left-out; reason "similar" | "not_draft" | "content"; errors `archive.member`, `archive.moved`)
-- [ ] T003 Implement them in src/orchestration/candidates/candidate_archive.cpp (rows in input order; highest similarity = largest of the member's row excluding itself, absent with one member; texts in words with three decimals; open re-reads the branch and compares the head revision and content hash)
-- [ ] T004 Create the shared fixture tests/core_standalone/candidate_archive_fixture.h: base song, `line(seed)`, `storeLine(...)`, and `storeNotDraftRecord(song, ids, fromRecord)` writing a copy of a record with candidateBranch "main" and a new task id (patch blob, record blob, candidate.stored event in one write transaction)
-- [ ] T005 Write tests/core_standalone/candidate_archive_view_check.cpp: 6 lines (A, A', B, B', C, D) plus the not_draft record: 4 kept, 2 similar naming places 1 and 2, 1 not_draft; texts name reasons and codes; highest similarity equals the matrix; single-member "none"; openArchiveMember for each member returns its branch and revision; moved branch refused `archive.moved`; a left-out record refused `archive.member`; event count unchanged; planted fault (a row list with a left-out shown as kept) detected; register `core.candidate_archive_view` in tests/core/CMakeLists.txt (PASS_REGULAR_EXPRESSION "candidate_archive_view_check: OK")
+- [X] T002 Add `ArchiveViewRow`, `describeDiverseArchive` and `openArchiveMember` to include/midigenesis/orchestration/candidate_archive.h (fields as data-model.md: place 1-based for members, 0 for left-out; reason "similar" | "not_draft" | "content"; errors `archive.member`, `archive.moved`)
+- [X] T003 Implement them in src/orchestration/candidates/candidate_archive.cpp (rows in input order; highest similarity = largest of the member's row excluding itself, absent with one member; texts in words with three decimals; open re-reads the branch and compares the head revision and content hash)
+- [X] T004 Create the shared fixture tests/core_standalone/candidate_archive_fixture.h: base song, `line(seed)`, `storeLine(...)`, and `storeNotDraftRecord(song, ids, fromRecord)` writing a copy of a record with candidateBranch "main" and a new task id (patch blob, record blob, candidate.stored event in one write transaction)
+- [X] T005 Write tests/core_standalone/candidate_archive_view_check.cpp: 6 lines (A, A', B, B', C, D) plus the not_draft record: 4 kept, 2 similar naming places 1 and 2, 1 not_draft; texts name reasons and codes; highest similarity equals the matrix; single-member "none"; openArchiveMember for each member returns its branch and revision; moved branch refused `archive.moved`; a left-out record refused `archive.member`; event count unchanged; planted fault (a row list with a left-out shown as kept) detected; register `core.candidate_archive_view` in tests/core/CMakeLists.txt (PASS_REGULAR_EXPRESSION "candidate_archive_view_check: OK")
 
 ## Phase 3: User Story 1 - See which candidates are really different (P1)
 
