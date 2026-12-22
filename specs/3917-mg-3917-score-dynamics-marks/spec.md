@@ -15,6 +15,20 @@ counts only the events not turned into marks. Songs without controllers or tempo
 `specs/2118-mg-2118-exported-midi-or-package-system-persist-part-1-of-2/`: User Story 2, FR-002, SC-002 and plan section "b. Score
 dynamics". The parts already written there are carried over here, and the parent folder is left unchanged.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented, reversible defaults (autonomous run, no owner question).
+
+- Q: What exactly is a tempo run of "two or more successive falling tempo points"? → A: two or more successive tempo changes, each
+  slower than the tempo before it; the word goes at the first of those changes. 120, 110, 100 gives "rit." at 110; 120 then 110
+  (one change) gives no word.
+- Q: Are hairpins written on the drum part too? → A: yes, hairpins go on every part, the drum part included; only pedal marks
+  are left off the drum part.
+- Q: Does a controller 7 run and a controller 11 run that overlap give one hairpin or two? → A: two, each run its own hairpin,
+  each with its own start and stop mark.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Swells, pedalling and tempo runs reach the score (Priority: P1)
@@ -32,14 +46,15 @@ events that were not written.
 
 1. **Given** a rising run of controller 11 values (from 40 to 100 over two beats), **When** the song is exported to MusicXML,
    **Then** a crescendo hairpin starts where the run starts and stops where it ends.
+   Hairpins are written on every part, the drum part included.
 2. **Given** a falling run of controller 7 values that changes by at least 16 over at least one beat, **When** exported, **Then** a
    diminuendo hairpin spans it.
 3. **Given** sustain (controller 64) pressed (value 64 or more) and released (below 64) on a melodic part, **When** exported,
    **Then** a pedal start mark is written at each press and a pedal stop mark at each release.
 4. **Given** the same sustain events on a drum part, **When** exported, **Then** no pedal mark is written and the events stay in the
    `controllers` item.
-5. **Given** three successive tempo points 120, 110 and 100, **When** exported, **Then** "rit." is written once, at the first of
-   them, in the first part only. Rising points give "accel." in the same way.
+5. **Given** tempo points 120 (the start), 110 and 100, **When** exported, **Then** "rit." is written once, at the change to 110,
+   in the first part only. Rising points give "accel." in the same way.
 6. **Given** a part whose controller events all became marks, **When** exported, **Then** it has no `controllers` drop item.
    **Given** a part where some did not (for example a pitch bend), **Then** its item reads "<n> of <m> controller events not
    written".
@@ -71,8 +86,8 @@ scores are byte-identical to their bytes before this change.
   a stop and then a start.
 - A press while the pedal is already down (two values of 64 or more in a row): no second start mark; the event still counts as
   written.
-- Exactly two tempo points that fall: "rit." is written (two or more points). A single tempo change is shown as a metronome mark
-  only, as today.
+- A single falling tempo change (120 then 110): metronome marks only, as today. Two successive falling changes (120, 110, 100):
+  "rit." at the first change (110).
 - Tempo points that fall and then rise: "rit." at the first falling point and "accel." at the first rising point.
 - Controllers 11 and 7 both swell in the same part: each run gives its own hairpin.
 
@@ -86,8 +101,9 @@ scores are byte-identical to their bytes before this change.
 - **FR-002**: The score export MUST write a pedal start mark at each sustain press (controller 64, value 64 or more, while the pedal
   is up) and a pedal stop mark at each release (value below 64, while the pedal is down) on every part except the drum part. A press
   left open at the end is closed at the end of the part's last note.
-- **FR-003**: The score export MUST write "rit." at the first of two or more successive tempo points that each fall, and "accel."
-  at the first of two or more that each rise, in the first part only, next to the metronome marks already written.
+- **FR-003**: The score export MUST write "rit." at the first of two or more successive tempo changes that are each slower than
+  the tempo before, and "accel." at the first of two or more that are each faster, in the first part only, next to the metronome
+  marks already written.
 - **FR-004**: A controller event counts as written when it belongs to a run that became a hairpin, or it is a sustain event on a
   melodic part. The part's `controllers` drop item MUST read "<n> of <m> controller events not written", where m is the part's
   controller events and n the ones not written. When n is 0 the item MUST be left out. When no event was written, the text stays
