@@ -5,6 +5,13 @@
 **Status**: Draft
 **Input**: Ledger MG-2608 (rule-8 addition to the passed MG-640; source R8-335, CX015-0316). AC-1: show the section failing a structural constraint in the adherence output. AC-2: research R-IDEA-6290 (the production strategy roles).
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: How are the bars of a region counted in the guide's explanation? → A: As the report gives them: counted from 0, the end bar not included; the test checks the first section starts at bar 0 (lead decision, reversible).
+- Q: How is the planted "MG-640 reverted" guide made? → A: The new text sits between two HTML comment markers in the guide; the planted copy drops everything between them, which leaves the passed MG-640 wording (lead decision, reversible).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Find the section that failed (Priority: P1)
@@ -43,11 +50,11 @@ A reader of the guide learns who does what in song production: models plan in MG
 
 ### Functional Requirements
 
-- **FR-001**: The MG-640 part of the guide MUST explain, at the measuring stage, how to read the structure part of the adherence report: the items, which ones failed, and each item's region with the section label, the section number and the first and end bars.
+- **FR-001**: The MG-640 part of the guide MUST explain, at the measuring stage, how to read the structure part of the adherence report: the items, which ones failed, and each item's region with the section label, the section number and the first and end bars (counted from 0, the end bar not included).
 - **FR-002**: The guide MUST say that section number -1 means the whole song, and that the asks list and the hard-violation count give the whole-song view.
 - **FR-003**: Every report field the guide names for this reading MUST exist in the real report of the current build.
 - **FR-004**: The test MUST find the failing section of its brief by following the guide's steps on the real report, and MUST find the whole-song item as section -1.
-- **FR-005**: The test MUST reject a planted guide that lacks the new reading steps.
+- **FR-005**: The test MUST reject a planted guide that lacks the new reading steps (the guide with the marked new text removed).
 - **FR-006**: The guide MUST keep the four production-strategy role statements in its MG-640 part, and the test MUST check each.
 - **FR-007**: The guide's existing check (`docs.song_album_guide_mg640`) MUST still pass.
 - **FR-008**: No product behaviour changes: no command, option or output change; offline; no provider.
