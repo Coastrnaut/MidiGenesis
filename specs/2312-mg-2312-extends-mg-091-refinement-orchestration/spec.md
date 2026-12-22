@@ -16,6 +16,16 @@ counterexamples)" (test `backlog.r8_039.ac02`).
 - **Rule contract**: a named rule with a plain statement, a check that lists counterexamples, and an optional repair.
 - **Counterexample**: one place where a song breaks a rule: bar, track, note id and what is wrong.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: documented reversible defaults under the owner's standing instruction, not owner approvals.
+
+- Q: How is a song that still breaks a rule "kept out of selection"? → A: It keeps its notes but gets the lowest possible score, so it is chosen as a parent only when there are fewer passing songs than selection places, and never as best while a passing song exists; its lineage ends with "rejected by rule <id>".
+- Q: Does the first batch count as a trace entry? → A: No. The trace starts after the first batch: an entry is written only when a later generation replaces the best.
+- Q: Which songs are verified? → A: Every song the run scores: each song of the first batch and each child, once, after crossover and mutation and before scoring.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See what each improvement actually changed (Priority: P1)
@@ -88,8 +98,8 @@ rejected songs and the logged counterexamples are compared with the rules applie
 - **FR-004**: A run MAY take rule contracts (id, statement, check, optional repair).
 - **FR-005**: With rules, every generated song MUST be checked; a failing song is repaired once (when a repair exists)
   and checked again.
-- **FR-006**: A song that still fails MUST be excluded from best and from selection while any passing song exists, and
-  its first counterexample MUST be logged in the run's lineage log.
+- **FR-006**: A song that still fails MUST get the lowest score (never best while a passing song exists; a parent only
+  when passing songs do not fill the selection), and its first counterexample MUST be logged in the run's lineage log.
 - **FR-007**: The report MUST count verified, repaired and rejected songs, and say whether the final best passes.
 - **FR-008**: Without rules, the run MUST be identical to MG-091.
 - **FR-009**: No provider call, metric or network; locked notes stay as MG-089 leaves them (repairs are the caller's
