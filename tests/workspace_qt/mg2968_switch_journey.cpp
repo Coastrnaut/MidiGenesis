@@ -155,7 +155,7 @@ bool sameRows(const std::vector<ConflictRow>& a, const std::vector<ConflictRow>&
 // Every version a branch contains (its head and all ancestors).
 std::set<std::string> contained(WorkspaceService& svc, const std::string& branch) {
     std::set<std::string> out;
-    auto h = svc.history(branch, 100000);
+    auto h = svc.history(branch, 1000);
     if (h.ok())
         for (const auto& s : h.value()) out.insert(s.record.id.str());
     return out;
@@ -239,7 +239,12 @@ int journey(const QString& root) {
         }
         // S4: the same note changed on both branches; the conflict table is stable across switches; staging writes nothing.
         {
+            {
+                auto alt = switchTo(svc, kAlt).take();  // the undo above took Darker back to the fork content
+                CHECK(alt.edit(nudged(alt.score(), 1, 2, 35), "alt edit of the bass note").ok());
+            }
             auto main = switchTo(svc, "main").take();
+            switches += 2;
             CHECK(main.edit(nudged(main.score(), 1, 2, 50), "main edit of the bass note").ok());
             const Counts pre = counts(o.value()).take();
             auto first = stageMerge(svc, "main", kAlt, MergeScope{});
