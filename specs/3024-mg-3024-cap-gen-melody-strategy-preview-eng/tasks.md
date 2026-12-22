@@ -26,11 +26,11 @@
 **Independent test**: `--response-role lead` lists one entry per enabled lead strategy in id order, each verdict equal to its `--response` verdict.
 
 - [ ] T007 [US2] In `src/cli/main.cpp` `cmdPreview`: `--response-role ROLE` with no positional: parse the role (unknown -> exit 5 naming the roles), `findStrategies` with that role and `includeDisabled = false`, one `strategyResponse` each, print `{schema, role, strategies[]}`; refuse a positional strategy with it (exit 2)
-- [ ] T008 [US2] Create `tests/cli/preview_response.cmake` and register `cli.preview_response` in `tests/cli/CMakeLists.txt` after `cli.preview_fit` (line 532) with PASS `cli.preview_response: OK`, TIMEOUT 600: `--response contour_arch` JSON fields; `--response-role lead` entries match their single reports; the refusals; `preview contour_arch --seed 1 --out a.mid` output and file bytes equal to a run of the build before the change recorded as expected text in the script (byte identity, FR-006); time the lead list and fail above 10 s (SC-003)
+- [ ] T008 [US2] Create `tests/cli/preview_response.cmake` and register `cli.preview_response` in `tests/cli/CMakeLists.txt` after `cli.preview_fit` (line 532) with PASS `cli.preview_response: OK`, TIMEOUT 600: `--response contour_arch` JSON fields; `--response-role lead` entries match their single reports; the refusals; `preview contour_arch --seed 1 --out a.mid` prints exactly its existing lines (the `preview ... sha256=` line, `wrote`, the `param` lines) and no response text, and its `sha256=` equals the one `core.strategy_browser` already pins for that strategy and seed (byte identity, FR-006); time the lead list and fail above 10 s (SC-003)
 
 ## Phase 5: Polish
 
-- [ ] T009 Update the CLI reference files that list `preview` options (`tests/resources/generated/reference/cli/cli-reference.md` and the parity map if `preview` is in it); run the feature and regression regexes
+- [ ] T009 Add `--response` and `--response-role ROLE` to the `midigenesis preview` usage line in `docs/cli/README.md` (line 2381) and to the CLI usage text in `src/cli/main.cpp`; run the feature and regression regexes
 
 ## Dependencies
 
