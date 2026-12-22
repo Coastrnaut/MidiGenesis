@@ -884,7 +884,7 @@ void registerEvaluationTools(ToolRegistry& r) {
     ain["properties"]["plan"] = stringSchema(1, analysis::kMaxBriefMglBytes,
                                              "MG-668: the song's MGL plan; adds `instrument`, the per-field report (plan vs brief, score vs plan, "
                                              "notes-only realised key, shipped estimate, chord fit per track)");
-    ain["properties"]["baseline"] = parse(R"({"type":"boolean","description":"MG-2632: with plan, add instrument.baseline, the omitted-target baseline (defaults 120 BPM, 4/4, C major counted apart)"})");
+    ain["properties"]["baseline"] = parse(R"js({"type":"boolean","description":"MG-2632: with plan, add instrument.baseline, the omitted-target baseline (defaults 120 BPM, 4/4, C major counted apart)"})js");
     addTool(r, "evaluate.adherence", "Check adherence to a brief",
             std::string("Compares an opened project or candidate with a brief, item by item: the MG-084 prompt items (tempo, key against "
                         "the key estimated from the notes with the declared key shown and not used, meter, duration, genre, instruments) and the MG-271 "
