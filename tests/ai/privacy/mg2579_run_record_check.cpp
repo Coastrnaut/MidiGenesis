@@ -85,7 +85,7 @@ int runInstance() {
     const auto rb = d.dispatch("bass_specialist", "verse.bass", request());
     check(ra.record.sent && rb.record.sent, "both sent to their scripted provider");
     check(ra.record.origin == "http://127.0.0.1:1234" && rb.record.origin == "http://127.0.0.1:1235", "record names the server");
-    const Json ja = dispatchRecordToJson(ra.record), jb = dispatchRecordToJson(rb.record);
+    const mg::Json ja = dispatchRecordToJson(ra.record), jb = dispatchRecordToJson(rb.record);
     check(namesInstance(ja, "http://127.0.0.1:1234"), "saved record names server 1234 and the instance");
     check(namesInstance(jb, "http://127.0.0.1:1235"), "saved record names server 1235 and the instance");
     check(ja["origin"].asString() != jb["origin"].asString(), "two servers with the same instance id are told apart");
@@ -106,7 +106,7 @@ int runInstance() {
           "missing profile names no server");
 
     // Planted fault: the MG-589 record form (no server named) must fail the oracle.
-    Json planted = ja;
+    mg::Json planted = ja;
     planted.mutObject().erase("origin");
     const bool caught = !namesInstance(planted, "http://127.0.0.1:1234");
     check(caught, "planted record without the server is caught");
