@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/ai/instrument_requests.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/generators/preset_alias.h"
 #include "midigenesis/generators/song.h"
@@ -19,6 +20,9 @@ namespace mg::ai {
 // mismatch item 14), carried to gen::FormSection::tension by requestFromPlan.
 struct PlanSection { std::string label; std::string type; int bars = 8; double energy = 0.5; std::string harmony; std::optional<double> tension{}; };
 struct TrackPlan { TrackRole role = TrackRole::Lead; std::string engine; std::string instrument; std::string notes; };
+// MG-3384: the beat unit of a tempo written with another note value ("dotted quarter = 72"): quarters per beat (not 1),
+// the number as written per minute (the midpoint for a range) and the written text. Provenance only: the song reads tempo.
+struct TempoBeat { double quartersPerBeat = 1; double perMinute = 0; std::string written; };
 struct SongPlan {
     std::string title;
     std::string genre;         // preset id
@@ -26,6 +30,17 @@ struct SongPlan {
     // MG-2550: end tempo of an accelerando (JSON "tempo_end", 40..200, written only when set); the song's tempo rises
     // linearly bar by bar from tempo at the first bar to tempoEnd at the last. Unset or equal to tempo = steady.
     std::optional<double> tempoEnd;
+    // MG-3384: JSON "tempo_beat" {"quarters_per_beat", "per_minute", "written"}, written only when set (offline plan from a
+    // new brief (ConstraintSet::newBrief) whose first tempo has a non-quarter unit, steady tempo); on load it must agree with tempo: |clamp(per_minute x
+    // quarters_per_beat, 40, 200) - tempo| <= 0.01, else plan.tempo_beat. A plan without it is read as before.
+    std::optional<TempoBeat> tempoBeat;
+    // MG-3385: where the metre and the length came from, for a plan of a new brief: control ("meter", "length") -> source
+    // ("explicit" stated, "inherited" from the genre word or the preset, "default"). JSON "sources", written only when
+    // set; on load every key must be a control and every value a source, else plan.sources. Absent = as before.
+    std::map<std::string, std::string> sources;
+    // MG-3321: the tracks' instrument names are played (a new brief's prompt named them). JSON "instruments_applied",
+    // written only when true; absent = as before (the instrument names of stored plans are not played).
+    bool instrumentsApplied = false;
     KeySignature key;
     int meterNumerator = 4, meterDenominator = 4;
     std::vector<PlanSection> sections;
@@ -178,6 +193,12 @@ struct ConstraintSet {
     std::optional<double> durationSeconds;
     std::optional<std::pair<int, int>> meter;
     std::string durationText, meterText;  // MG-2603: the prompt text that stated the length and the metre ("" when none)
+    // MG-3385: "explicit" when the metre was written as digits, "inherited" when a genre word gave it ("waltz"), else "".
+    std::string meterSource;
+    // MG-3385: the first length written in number words ("two-minute", "ninety seconds"; one..twenty, thirty, forty, fifty,
+    // sixty, ninety, then minute(s)/second(s), joined by a space or a hyphen). Taken only by readAsNewBrief.
+    std::optional<double> proseDurationSeconds;
+    std::string proseDurationText;
     std::vector<TrackRole> instruments;
     std::optional<std::string> mood;
     double creativity = 0.5;   // 0 conservative .. 1 adventurous
@@ -187,9 +208,23 @@ struct ConstraintSet {
     gen::PresetResolution presetResolution;  // MG-634: how the prompt's genre words resolved (genre unset on fallback)
     KeyResolution keyResolution;             // MG-064 fix: whether the prompt stated the key (never a silent default)
     TempoResolution tempoResolution;         // MG-064 tempo fix: whether the prompt stated the tempo (never silent)
+    // MG-3321: instrument names (instrument_requests.h), Current grammar only (Round1 reads none). The planner gives each
+    // untaken catalogued request's part that instrument; the report says whether the song plays it.
+    std::vector<InstrumentRequest> instrumentRequests;
+    // MG-3321/MG-3385: true only where a new brief is read (generate --prompt sets it after compilePrompt). A stored request
+    // or brief replayed leaves it false and is planned as before: the instrument names and the length in words are then
+    // reported but not applied.
+    bool newBrief = false;
 };
 ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar = PromptKeyGrammar::Current,
                             PromptTempoGrammar tempoGrammar = PromptTempoGrammar::Current);
+// MG-3321/MG-3385: marks c as a new brief (newBrief) and takes a length in words when no digit length was stated. Only
+// the entry points that read a new brief call it; a replayed stored brief is planned as before.
+void readAsNewBrief(ConstraintSet& c);
+// MG-3385: the take comparison columns, "prompt sources: requested meter 4/4; inherited length 32 bars; defaulted none".
+// Each item is a control, its value and an optional option suffix (" (--meter)").
+struct SourceItem { std::string control, value, source, option; };
+std::string sourcesLine(const std::vector<SourceItem>& items);
 // The announced key line for a plan made from c: "prompt key: E minor (stated "in E minor")", for a bare tonic (MG-3381)
 // "prompt key: E major (tonic stated "in E"; mode not stated, major by default)" or
 // "notice: key not stated; using D minor (default of preset progressive_trance)".

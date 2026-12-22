@@ -444,22 +444,30 @@ Result<gen::ComposeRequest> requestFrom(const Args& a, const cli::BriefOptions& 
         if (!v || *v < 0) return R::fail("cli.seed", "--seed needs a whole number >= 0");
         seed = static_cast<std::uint64_t>(std::floor(*v));
     }
+    std::optional<ai::ConstraintSet> brief3385;  // MG-3385: the prompt as read, so a hand-chosen preset keeps its stated values
+    int planBars = 0;
     if (a.has("prompt")) {
         // CLI never contacts a model: the algorithmic planner of planWithFallback(nullptr, ...), plus the MG-2603 tempo
         // words, read before the plan so a stated length is counted in bars at that tempo.
         auto pc = ai::compilePrompt(a.get("prompt"));
+        ai::readAsNewBrief(pc);  // MG-3321/MG-3385: a new brief (nothing stored is replayed here)
         ai::applyTempoWords(pc, a.get("prompt"));
         auto plan = ai::planFromConstraints(pc, seed);
         if (!plan) return plan.error();
+        brief3385 = pc;
+        planBars = plan.value().totalBars();
         r = ai::requestFromPlan(plan.value(), seed);
     }
     if (a.has("preset")) { if (!gen::findPreset(a.get("preset"))) return R::fail("cli.preset", "unknown preset '" + a.get("preset") + "'"); r.preset = a.get("preset"); r.sections.clear(); r.roles.clear(); r.strategyOverride.clear();
         // A genre profile carries its own metre (e.g. 3/4 waltz, 6/8 jig); historical presets stay 4/4.
-        if (auto gp = gen::findGenreProfile(r.preset)) {
+        // MG-3385: a metre written as digits in the prompt wins over the profile's.
+        const bool statedMeter = brief3385 && brief3385->meter && brief3385->meterSource == "explicit";
+        if (auto gp = gen::findGenreProfile(r.preset); gp && !statedMeter) {
             const auto pr = gen::profileRequest(gp.value(), seed);
             r.meterNumerator = pr.meterNumerator;
             r.meterDenominator = pr.meterDenominator;
         }
+        if (brief3385 && brief3385->durationSeconds && planBars > 0) r.totalBars = planBars;  // MG-3385: the stated length stays
     }
     if (a.has("tempo")) r.tempo = *cli::parseNumber(a.get("tempo"));
     if (a.has("key")) {
@@ -789,6 +797,7 @@ int cmdGenerate(const Args& a) {
     std::vector<std::string> conflictLines;  // MG-2969: the prompt's conflicts, one printed line each (never resolved silently)
     if (a.has("prompt")) {
         auto pc = ai::compilePrompt(a.get("prompt"));
+        ai::readAsNewBrief(pc);  // MG-3385: as requestFrom read it
         for (const auto& conflict : pc.conflicts) conflictLines.push_back("conflict: " + conflict);
         ai::applyTempoWords(pc, a.get("prompt"));  // MG-2603: as requestFrom read it
         // MG-064 tempo fix (research RP-164 X8): likewise the tempo is the stated one or an announced default.
@@ -840,7 +849,8 @@ int cmdGenerate(const Args& a) {
         }
     }
     if (a.has("prompt")) {  // MG-2603: every field is honoured or announced: the metre and the length too
-        const auto pc = ai::compilePrompt(a.get("prompt"));
+        auto pc = ai::compilePrompt(a.get("prompt"));
+        ai::readAsNewBrief(pc);  // MG-3385: a length in words counts, as requestFrom read it
         auto tw = pc;
         ai::applyTempoWords(tw, a.get("prompt"));
         if (!tw.tempoResolution.unusedWord.empty() && !a.has("tempo"))
@@ -850,6 +860,8 @@ int cmdGenerate(const Args& a) {
         const std::string made = std::to_string(meter.numerator) + "/" + std::to_string(meter.denominator);
         if (a.has("meter"))
             std::cout << "prompt meter: " << (pc.meter ? "\"" + pc.meterText + "\"" : std::string("not stated;")) << " overridden by --meter " << a.get("meter") << "\n";
+        else if (pc.meter && pc.meterSource == "inherited")  // MG-3385: a genre word is no stated metre
+            std::cout << "prompt meter: " << made << " (inherited from the genre word \"" << pc.meterText << "\")\n";
         else if (pc.meter)
             std::cout << "prompt meter: " << made << " (stated \"" << pc.meterText << "\")\n";
         else
@@ -875,6 +887,9 @@ int cmdGenerate(const Args& a) {
         else
             std::cout << "prompt preset: " << res.announcement << "\n";
         for (const auto& line : conflictLines) std::cout << line << "\n";  // MG-2969
+        // MG-3321: each instrument name of the prompt, realised or its fallback named (printed only, not saved).
+        for (const auto& entry : ai::instrumentReport(ai::compilePrompt(a.get("prompt")).instrumentRequests, c.value()))
+            std::cout << ai::instrumentEntryLine(entry) << "\n";
     }
     if (!brief.parts.empty()) std::cout << partsLine(req.value(), brief.parts) << "\n";  // MG-1645
     if (brief.brief.durationSeconds) {  // MG-1645: whole bars, so the length made stands beside the length asked for
@@ -896,6 +911,20 @@ int cmdGenerate(const Args& a) {
         const auto& f = fit.value();
         for (const auto& t : fitTracks) printFit(t, f, f.barPlan);
         if (int rc = writeFitReport(a, f, c.value().chords, c.value().timeMap, fitTracks, fitMoves)) return rc;
+    }
+    if (a.has("prompt")) {  // MG-3385: the take comparison columns, after every other line
+        auto pc = ai::compilePrompt(a.get("prompt"));
+        ai::readAsNewBrief(pc);
+        const auto meter = c.value().timeMap.meterAtBar(0);
+        ai::SourceItem m{"meter", std::to_string(meter.numerator) + "/" + std::to_string(meter.denominator), "default", ""};
+        if (a.has("meter")) { m.source = "explicit"; m.option = "--meter"; }
+        else if (pc.meter && pc.meterSource == "explicit") m.source = "explicit";
+        else if (pc.meter || (a.has("preset") && gen::findGenreProfile(a.get("preset")))) m.source = "inherited";
+        ai::SourceItem len{"length", std::to_string(c.value().totalBars()) + " bars", "default", ""};
+        if (a.has("bars") || a.has("duration")) { len.source = "explicit"; len.option = a.has("bars") ? "--bars" : "--duration"; }
+        else if (pc.durationSeconds) len.source = "explicit";
+        else if (pc.genre || a.has("preset")) len.source = "inherited";
+        std::cout << ai::sourcesLine({m, len}) << "\n";
     }
     return 0;
 }

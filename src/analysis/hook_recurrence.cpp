@@ -488,6 +488,73 @@ HookRecurrenceReport hookRecurrence(const Composition& c) {
     return report;
 }
 
+// ---------------- MG-3323 return entries ----------------
+namespace {
+std::string barRanges(const std::vector<int>& bars) {
+    std::string out;
+    for (std::size_t i = 0; i < bars.size();) {
+        std::size_t j = i;
+        while (j + 1 < bars.size() && bars[j + 1] == bars[j] + 1) ++j;
+        out += (out.empty() ? "" : ", ") + std::to_string(bars[i]) + (j > i ? "-" + std::to_string(bars[j]) : std::string());
+        i = j + 1;
+    }
+    return out;
+}
+
+ReturnEntry returnEntry(const Composition& c, const std::string& name, const std::string& kind, const std::vector<HookPlace>& places,
+                        const std::vector<std::string>& searched) {
+    ReturnEntry e;
+    e.name = name;
+    e.kind = kind;
+    e.searched = searched;
+    const HookPlace* first = nullptr;
+    for (const auto& p : places)
+        if (!first || p.start < first->start || (p.start == first->start && p.track < first->track)) first = &p;
+    if (first) {
+        const auto lastBarOf = [&](const HookPlace& p) { return c.timeMap.tickToBar(std::max<Tick>(p.start, p.end - 1)).bar; };
+        const int firstLast = lastBarOf(*first);
+        std::vector<int> bars;
+        for (const auto& p : places) {
+            const int from = c.timeMap.tickToBar(p.start).bar;
+            if (from <= firstLast) continue;
+            for (int b = from; b <= lastBarOf(p); ++b) bars.push_back(b + 1);
+        }
+        std::sort(bars.begin(), bars.end());
+        bars.erase(std::unique(bars.begin(), bars.end()), bars.end());
+        e.bars = bars;
+    }
+    e.found = !e.bars.empty();
+    if (e.found) e.summary = "found in bars " + barRanges(e.bars);
+    else if (searched.empty()) e.summary = "not found; searched the whole song";
+    else {
+        e.summary = "not found; searched ";
+        for (std::size_t i = 0; i < searched.size(); ++i) e.summary += (i ? ", " : "") + searched[i];
+    }
+    return e;
+}
+}  // namespace
+
+std::vector<ReturnEntry> planReturns(const Composition& c, const HookRecurrenceReport& report) {
+    std::vector<std::string> searched;
+    for (const auto& s : c.sections)
+        if (std::find(searched.begin(), searched.end(), s.type) == searched.end()) searched.push_back(s.type);
+    std::vector<ReturnEntry> out;
+    for (const auto& t : report.themes) {
+        if (!t.checkable) {
+            ReturnEntry e;
+            e.name = t.theme;
+            e.kind = "theme";
+            e.searched = searched;
+            e.summary = "not checked: " + t.reason;
+            out.push_back(e);
+            continue;
+        }
+        out.push_back(returnEntry(c, t.theme, "theme", t.places, searched));
+    }
+    if (report.hook.state == HookState::Measured) out.push_back(returnEntry(c, "hook", "hook", report.hook.places, searched));
+    return out;
+}
+
 Json hookRecurrenceJson(const Composition& c, const HookRecurrenceReport& report) {
     auto number = [](const std::optional<double>& v) { return v ? Json(*v) : Json(); };
     Json j = Json::object();
@@ -527,6 +594,22 @@ Json hookRecurrenceJson(const Composition& c, const HookRecurrenceReport& report
     hook["return_match"] = number(report.hook.returnMatch);
     hook["distinctiveness"] = number(report.hook.distinctiveness);
     j["declared_hook"] = hook;
+    Json returns = Json::array();  // MG-3323: added after declared_hook; every other field is unchanged
+    for (const auto& e : planReturns(c, report)) {
+        Json o = Json::object();
+        o["name"] = e.name;
+        o["kind"] = e.kind;
+        o["found"] = Json(e.found);
+        Json bars = Json::array();
+        for (int b : e.bars) bars.push(Json(b));
+        o["bars"] = bars;
+        Json searched = Json::array();
+        for (const auto& t : e.searched) searched.push(Json(t));
+        o["searched"] = searched;
+        o["summary"] = e.summary;
+        returns.push(o);
+    }
+    j["returns"] = returns;
     j["outcome"] = nameOf(report.outcome);
     if (!report.reason.empty()) j["reason"] = report.reason;
     Json figures = Json::array();
