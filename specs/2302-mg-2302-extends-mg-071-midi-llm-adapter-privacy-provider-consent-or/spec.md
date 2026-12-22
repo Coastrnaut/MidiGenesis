@@ -59,7 +59,8 @@ writes valid notes, and with a provider whose replies are unusable; the outcome 
 
 - **FR-001**: The phrase outcome record MUST state the source of the notes: one of `mock`, `model`, `fallback`.
 - **FR-002**: The record MUST state whether the result counts as model validation; it is true only for source `model`.
-- **FR-003**: A mock result MUST carry the plain mark "mock result: not model validation" in its record.
+- **FR-003**: A mock result MUST carry the plain mark "mock result: not model validation" in its record; a fallback result
+  carries "fallback: not model validation"; a model result carries no mark.
 - **FR-004**: Applied notes, the engine text and the existing log lines MUST stay unchanged (no change to stored songs or seeded
   output).
 - **FR-005**: CTest `backlog.r8_029.ac01` MUST check FR-001..FR-004 with scripted providers only (no network, no spend) and MUST
