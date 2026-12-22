@@ -15,6 +15,22 @@ Context found in the code: `midigenesis_ws export DIR --out FILE [--format mid|m
 `cmdExport`) guesses the format from the extension when `--format` is missing, and refuses an archive whose name does not end
 with `.mgarchive`. With `--format mid --out song.mgproj` it writes MIDI bytes into a file named `.mgproj` today.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented, reversible defaults (autonomous spec-ahead run, no owner question).
+
+- Q: Is a missing or unknown extension refused, or only another format's extension? → A: Refused: the rule is "the last
+  extension is one of the format's own", which is simpler to read and leaves no misleading names; a script that wants another
+  name renames the file afterwards.
+- Q: How many mismatched pairs does the test cover? → A: All 15: for each of the four formats, every accepted extension of the
+  other three (mid 3, mgproj 4, json 4, archive 4), plus the no-extension and `.txt` cases.
+- Q: What exactly is the planted fault `cli-ws-export-output`? → A: The test holds the acceptance verdict as a function of
+  (format, target, exit, target-after); it judges the real command, and a planted run of the same cases where the refuse step
+  is skipped (the bytes are written as the command did before this feature, by `--format` without the check, simulated in the
+  test). The verdict must pass on the first and fail on the second. No switch in the product.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A wrong extension is refused before anything is written (Priority: P1)
@@ -72,7 +88,8 @@ does not exist afterwards; matching pairs still write.
 
 ### Measurable Outcomes
 
-- **SC-001**: All 12 mismatched format/extension pairs of the four formats exit 2 with the target absent (12 of 12).
+- **SC-001**: All 15 mismatched format/extension pairs of the four formats, plus no extension and `.txt`, exit 2 with the target
+  absent (17 of 17).
 - **SC-002**: All 5 matching pairs (`.mid`, `.midi`, `.mgproj`, `.json`, `.mgarchive`) still write (5 of 5).
 - **SC-003**: With the planted fault, at least 1 mismatched pair writes a file, so the verdict fails (1 of 1 runs).
 - **SC-004**: 0 exported bytes change for matching pairs.
