@@ -140,7 +140,8 @@ that the step-skipped run would have let it through; the real run with the step 
   produced then, proving that its pass depends on the step.
 - **FR-007**: No schema, send path, persisted critique report or stored record changes; the existing local refusal
   before sending stays as it is.
-- **FR-008**: The test makes zero outbound connections and uses no model; it builds requests and tools only.
+- **FR-008**: The test makes zero outbound connections and uses no model; it builds requests and tools only and never
+  calls a tool. Its output carries schema names, paths and reasons only, never prompt text or song content.
 
 ### Key Entities
 
