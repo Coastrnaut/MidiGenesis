@@ -1,6 +1,6 @@
 # Implementation Plan: MG-1319 Dry-run price of a role call under the real limits
 
-**Branch**: `feat/spec-ahead-3` | **Date**: 2026-12-22 | **Spec**: [spec.md](spec.md)
+**Branch**: `feat/r7-g012-privacy` | **Date**: 2026-12-22 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
@@ -8,8 +8,9 @@
 Move the request build (lines 223-229) above that branch, add the tool definitions exactly as `runToolLoop` does
 (src/ai/provider/toolloop.cpp:40-51) through a new pure helper, and price that request with
 `ws::PersistentBudgetProvider::reservationFor` (provider_budget.cpp:488), the reservation rule the real run uses through
-the same binding and prices. The session verdict comes from the admission rule now private in
-src/cli/studio/studio_provider.cpp:218, exposed in studio_provider.h. Prices come from `readPrices`
+the same binding and prices. The verdict comes from the ledger's own admission rule (`admit` in
+provider_budget.cpp, used by `reserve`), offered without a write as `ProviderBudgetLedger::check`; the CLI's session-only
+copy (studio_provider.cpp:218) ignores role budgets and unknown cost and is not used. Prices come from `readPrices`
 (src/cli/studio/studio_audit.cpp:50), exposed in a header.
 
 ## Technical Context
@@ -34,8 +35,9 @@ Post-design: PASS.
 2. `cmdRoleRun`: build `req` before the dry-run branch; read `--prices` (default: the 0 USD mock price as today, line 243);
    construct the binding and a `PersistentBudgetProvider` over the resolved provider without sending; `price =
    reservationFor(toolLoopRequest(req, tools))`.
-3. With `--session`: `studio::admissionFor(ledger, reservation)` (moved from studio_provider.cpp:218 to a declared
-   function) gives would_admit | would_refuse (+ dimension) | no_session; limits and use from `sessionBudget` and `usage`.
+3. With `--session`: `ledger.check(reservation)` (read transaction; the function `reserve` also calls) gives would_admit |
+   would_refuse (+ dimension, + budget session|role); without a session `no_session`; limits and use from `sessionBudget`
+   and `usage`. A small counting provider wraps the resolved provider, so `provider_calls` of the dry run is a count.
 4. Real run: same prices passed to `PersistentBudgetProvider` (line 245); the answer adds `first_reservation` from the
    first attempt in the ledger (tokens and cost) so the test compares like with like.
 5. Command row (line 379): add `prices` param and `price`, `first_reservation` output properties; regenerate
@@ -46,7 +48,8 @@ Post-design: PASS.
 ```text
 include/midigenesis/ai/toolloop.h, src/ai/provider/toolloop.cpp      # toolLoopRequest helper
 src/mcp/studio/studio_roles.cpp                                      # price block, --prices, first_reservation
-src/cli/studio/studio_provider.h/.cpp                                # admissionFor exposed
+include/midigenesis/workspace/provider_budget.h, src/workspace/provider_budget.cpp  # ProviderBudgetLedger::check
+src/cli/studio/studio_core.cpp                                       # --prices JSON option of role run
 src/cli/studio/studio_audit_file.h, studio_audit.cpp                 # readPrices exposed
 tests/cli/studio/roles/roles_check.cpp, roles.cmake                  # case dry_run_price + registration
 tests/resources/generated/reference/interfaces/interface-index.json (regenerated)

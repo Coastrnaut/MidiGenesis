@@ -1,6 +1,6 @@
 # Feature Specification: MG-1319 Dry-run price of a role call under the real limits
 
-**Feature Branch**: `feat/spec-ahead-3` (spec directory `1319-mg-1319-privacy-provider-brief-adherence-report-operator-measure`)
+**Feature Branch**: `feat/r7-g012-privacy` (spec directory `1319-mg-1319-privacy-provider-brief-adherence-report-operator-measure`)
 
 **Created**: 2026-12-22
 
@@ -33,6 +33,15 @@ Autonomous spec-ahead run: documented reversible defaults under the owner's stan
 - Q: Does the dry run still need a resolvable mock or replay provider? → A: Yes; the provider is resolved and checked as
   today (offline default refused), but never called.
 
+- Q (checked against main before the build): Does the existing no-reserve check of `budget check` match the real refusal? → A:
+  No. It looks at the session's limits only, while a real reservation is also refused by the role's own budget and when
+  the cost cannot be known under a cost limit. The dry run therefore asks the budget ledger itself, by the rule its real
+  reservation uses, without writing.
+- Q: What if `--prices` names no price for the model the role run requests? → A: Refused as a usage error that names the
+  model (`studio.usage.prices`, exit 2), in the dry run and in the real run: a missing price is never shown as 0 USD.
+- Q: What do prices do in a real run without `--session`? → A: Nothing is reserved there, so they change nothing; the
+  answer carries a warning that says so.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Price a role call without sending it (Priority: P1)
@@ -56,9 +65,12 @@ has received 0 requests and the ledger has no new attempt.
    reports `would_refuse` with the dimension, the same verdict a real run gets before sending, and sends nothing.
 3. **Given** no session, **When** the dry run is made, **Then** the price block shows the per-call worst case with
    `limits: null` and admission `no_session`.
+4. **Given** a session with room left but a role budget for this role that is used up, **When** the dry run is made,
+   **Then** it reports `would_refuse` and names the role's budget, as the real run is refused.
 
 ### Edge Cases
 
+- `--prices` without the requested model's price: refused before anything is built or sent (exit 2).
 - No prices given: cost is 0 USD for mock and replay (as in a real run); a non-mock provider is not possible in `role run`.
 - Unknown session: refused as today (`studio.budget.no_session`, exit 9), nothing sent.
 - The dry run never writes the workspace, the ledger, a proposal or the consent store.
@@ -74,12 +86,13 @@ has received 0 requests and the ledger has no new attempt.
   task, offered tool definitions, model, maximum output) as the real run's first call, built by the same code path and
   then not sent.
 - **FR-002**: When `--session` names a session, the block MUST include the session's limits, its current use and an
-  `admission` of `would_admit` or `would_refuse` (with the dimension), using the same admission rule as the real run.
+  `admission` of `would_admit` or `would_refuse` (with the dimension and whether the session's or the role's budget
+  refuses), using the same admission rule as the real run, role budgets and unknown cost included.
 - **FR-003**: `role run` MUST accept optional user prices (`--prices`, the same shape as `studio audit export`), used
   identically by the dry run's price and by the real run's reservation and settled cost (labelled "estimate from user
   prices"); without them the price is 0 USD as today, and no price makes a mock count as a real model.
 - **FR-004**: The dry run MUST dispatch 0 requests and reserve 0 attempts; this is observable as the mock's request count
-  and the ledger's attempt count.
+  and the ledger's attempt count. The request count in the answer is counted at the provider, never a fixed 0.
 - **FR-005**: The real run's output MUST name its first reservation (tokens and cost) so the two can be compared.
 - **FR-006**: Mocks never count as real models (`is_mock: true`, `live: false` stay); no provider call or spend in
   tests; no consent change.

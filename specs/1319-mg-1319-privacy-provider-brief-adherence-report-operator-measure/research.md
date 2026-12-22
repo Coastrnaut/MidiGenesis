@@ -6,8 +6,11 @@ the request after `toolLoopRequest`. Alternative: `preflightEstimate` directly (
 and label rules, so the two could drift).
 
 ## R2 Admission
-The studio provider commands already have a no-reserve admission rule (studio_provider.cpp:218, used by `budget check`
-and `provider send --dry-run`). Decision: expose and reuse it, so dry-run and real refusals agree.
+The studio provider commands have a no-reserve admission rule (studio_provider.cpp:218, used by `budget check` and
+`provider send --dry-run`), but it checks the session's limits only. `ProviderBudgetLedger::reserve` also refuses on the
+role's budget and on an unknown cost under a cost limit. Decision: split the read-only part of `reserve` into
+`ProviderBudgetLedger::check` and use that, so dry-run and real refusals agree. Rejected: reusing the CLI copy (a used-up
+role budget would be shown as `would_admit`).
 
 ## R3 Observing zero dispatch
 The mock provider script counts its replies; the ledger lists attempts by session. Decision: the test asserts mock calls
