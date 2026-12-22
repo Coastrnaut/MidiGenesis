@@ -5,8 +5,8 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Declare `contextSongBars(const Composition&)` and `contextTrackRefs(const Composition&, const PrivacyPolicy&)` in include/midigenesis/ai/context_scope.h and define them in src/ai/consent/context_scope.cpp by calling the existing internal `songBars` and `trackRefs` (builder bytes unchanged)
-- [ ] T002 Declare `ExcludedBarRow` (reason "`outside_selection`, `private_track` or `private_region`", track "empty for `outside_selection`", firstBar "1-based, >= 1", lastBar "1-based, inclusive, >= firstBar, <= song bars"), `ExcludedBarListing`, `excludedBars()`, `checkExcludedBars()` and `excludedBarsText()` in include/midigenesis/ai/excluded_bars.h (Qt-free)
+- [X] T001 Declare `contextSongBars(const Composition&)` and `contextTrackRefs(const Composition&, const PrivacyPolicy&)` in include/midigenesis/ai/context_scope.h and define them in src/ai/consent/context_scope.cpp by calling the existing internal `songBars` and `trackRefs` (builder bytes unchanged)
+- [X] T002 Declare `ExcludedBarRow` (reason "`outside_selection`, `private_track` or `private_region`", track "empty for `outside_selection`", firstBar "1-based, >= 1", lastBar "1-based, inclusive, >= firstBar, <= song bars"), `ExcludedBarListing`, `excludedBars()`, `checkExcludedBars()` and `excludedBarsText()` in include/midigenesis/ai/excluded_bars.h (Qt-free)
 
 ## Phase 2: User Story 1 - the musician sees which bars are not sent (P1)
 
