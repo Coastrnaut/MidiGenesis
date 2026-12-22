@@ -18,6 +18,7 @@ midigenesis factory endcheck --run DIR [--out FILE]
 ```text
 inline constexpr const char* kEndCheckSchema = "mg.factory.endcheck/1";
 Result<Json> blockEndCheck(const std::filesystem::path& runDir, std::int64_t now = 0, const Liveness& live = {});
+bool endCheckPathAllowed(const std::filesystem::path& runDir, const std::filesystem::path& p);  // the guard before every hash
 ```
 
 - Errors: `factory.run`, `factory.runner_busy`. A failing check is not an error: it is a report with `pass` false.
