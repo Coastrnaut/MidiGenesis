@@ -8,6 +8,25 @@
 
 **Input**: User description: "MG-2430 Extends MG-308 Accessibility research. Rule-8 addition to the passed MG-308 (source R8-157; codex-wave-009:142-143). AC-1: announce an AI edit to the screen reader through the accessibility tree (test backlog.r8_157.ac01, plus a planted variant: MG-308's passed behaviour, where an applied AI change only updates the 'changes wait for your approval' count, must be caught)."
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered autonomously with the recommended reversible defaults (no owner approval implied).
+
+- Q: Where is the announcement raised? → A: through the existing alert centre of the studio window (MG-537), as a new
+  "AI change" alert kind on the status bar, polite level; the status bar shows the same text.
+- Q: Which approval routes count as an AI change? → A: approvals that record an AI author: composer session proposals
+  (authored by a provider model, or by the offline engines, which count as an AI role). Other apply routes that record
+  no AI author are out of scope and listed as an open point.
+- Q: Is the existing "N changes wait for your approval" announcement kept? → A: yes, unchanged; it follows the AI-change
+  announcement, so an approval may raise both. Counts in the success criteria are of "AI change" announcements only.
+- Q: How is "what it changed" worded? → A: the changed tracks by name (at most three, then "and N more") and the bar
+  range of the changed notes ("bars 5-8", bars counted from 1 by the song's meter); when no note changed, "song settings".
+- Q: Is a repeated identical message dropped, as other alerts are? → A: no message repeats in practice, because each
+  applied change names its new version; a "not applied" message with the same reason as the previous one is still
+  announced, because each refusal is a new decision.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A screen reader user hears that an AI change landed in the song (Priority: P1)
@@ -41,10 +60,10 @@ staged AI change, and record the announcements raised on the accessibility tree.
 
 ### Edge Cases
 
-- Several AI changes approved one after another: each is announced once, in order; an identical repeat of the same
-  text is still announced, because it is a new version.
-- An AI change with no notes changed (for example a tempo or section change): the message names what changed in
-  words instead of tracks and bars.
+- Several AI changes approved one after another: each is announced once, in order (each names its own version).
+- Two refusals with the same reason: each is announced.
+- An AI change with no notes changed (for example a tempo or section change): the message says "song settings"
+  instead of tracks and bars.
 - A change touching many tracks: at most three track names are listed, then "and N more".
 - No accessibility client active: the same text is still shown as status text; nothing else changes.
 - The announcement text never contains prompt text, provider responses, keys or file paths; only role, tracks, bars,
@@ -65,7 +84,10 @@ staged AI change, and record the announcements raised on the accessibility tree.
 - **FR-005**: Edits made by the person (not authored by an AI role) MUST NOT raise an AI-change announcement.
 - **FR-006**: The announcement text MUST be built by a Qt-free text rule so the wording is checked without the window,
   and MUST contain no prompt or response text, keys, tokens or paths.
-- **FR-007**: Track lists longer than three MUST be shortened to three names plus "and N more".
+- **FR-007**: Track lists longer than three MUST be shortened to three names plus "and N more"; the bar range is that
+  of the changed notes, counted from 1 by the song's meter ("bars 5-8", or "bar 5" for one bar), and a change with no
+  note changes reads "song settings".
+- **FR-010**: The existing "changes wait for your approval" announcement (MG-537) MUST stay unchanged.
 - **FR-008**: The check behind test backlog.r8_157.ac01 MUST have a planted variant that restores the MG-308 passed
   behaviour (count-only announcement) and MUST report it as a failure.
 - **FR-009**: No provider is called: the tests use the offline engines and fakes only.
