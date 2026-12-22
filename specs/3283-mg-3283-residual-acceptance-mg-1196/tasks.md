@@ -18,8 +18,8 @@
 
 ## Phase 4: Polish
 
-- [ ] T006 Reconfigure, build, run `^(test_s5a_findings|core\.studio_critique_s5a|core\.s5a_reference|cli\.studio_critique_s5a_loopback|cli\.studio_critique_facts|core\.studio_critique_facts|governance\.interface_index)$`
-- [ ] T007 Regenerate tests/resources/generated/reference/interfaces/interface-index.json if it changed (MODE=check 0 defects)
+- [X] T006 Reconfigure, build, run `^(test_s5a_findings|core\.studio_critique_s5a|core\.s5a_reference|cli\.studio_critique_s5a_loopback|cli\.studio_critique_facts|core\.studio_critique_facts|governance\.interface_index)$`
+- [X] T007 Regenerate tests/resources/generated/reference/interfaces/interface-index.json if it changed (MODE=check 0 defects)
 
 ## Dependencies
 
