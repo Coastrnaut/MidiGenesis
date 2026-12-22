@@ -17,15 +17,15 @@
 
 **Goal**: a planted reset is waited for and the unsent cells are sent once. **Independent test**: `core.factory_reset_wait` reset cases.
 
-- [ ] T003 [US1] In src/ai/factory/factory_run.cpp give the start gate the wait codes when the flag is set and run worker rounds in a loop: a reached limit (or a `cli.usage_limit` refusal confirmed by its after-send reading, with no unsettled send in the round) leads to the wait, a drop leads to the next round (FR-003, FR-007, FR-008)
+- [ ] T003 [US1] In src/ai/factory/factory_run.cpp give the start gate the wait codes when the flag is set and run worker rounds in a loop: a reached limit (or a `cli.usage_limit` refusal confirmed by its after-send reading, or a reading without figures) leads to the wait, a drop leads to the next round (FR-003, FR-007, FR-008)
 - [ ] T004 [US1] Tests in tests/core_standalone/factory_reset_wait_check.cpp: weekly 100% then low, five-hour at the limit then low, weekly-only reports, one limit reset while the other is reached, a cell refused at the limit is not sent again, two jobs, the limit reached again after a resume
 
 ## Phase 4: User Story 2 - waiting costs and risks nothing (P1)
 
 **Goal**: only seldom reads, all logged, ended by a bad answer. **Independent test**: poll counts and times against attempts and events.
 
-- [ ] T005 [US2] Polling in src/ai/factory/factory_run.cpp: interval from the wait's start and from the end of each poll, quiet window respected, `reset_poll` event per poll, any poll without a valid reading ends the run paused with `factory.usage_unknown` (FR-004, FR-005, FR-006)
-- [ ] T006 [US2] Tests in tests/core_standalone/factory_reset_wait_check.cpp: interval kept, no cell or attempt added, failed reading and suspected model reply give exactly one poll, uncertain and failed cells not sent again, quiet file postpones a poll, unsettled send prevents a wait
+- [ ] T005 [US2] Polling in src/ai/factory/factory_run.cpp: interval from the wait's start and from the end of each poll, quiet window respected, `reset_poll` event per poll, a refusal of the reader ends the run paused with `factory.usage_unknown`, any other poll without figures keeps it waiting (FR-004, FR-005, FR-006, FR-015); src/cli_ws/factory_host.cpp marks a refusal
+- [ ] T006 [US2] Tests in tests/core_standalone/factory_reset_wait_check.cpp: interval kept, no cell or attempt added, a suspected model reply gives exactly one poll, readings without figures keep the run waiting and it goes on afterwards, uncertain and failed cells not sent again, quiet file postpones a poll, a send without an after-send reading leads to the wait
 
 ## Phase 5: User Story 3 - consent and plan after the wait (P1)
 

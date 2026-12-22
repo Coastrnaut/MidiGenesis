@@ -9,7 +9,7 @@
 ## Requirement Completeness
 
 - [x] CHK001 Is the only allowed way to read usage while waiting named with its exact arguments? [Completeness, Spec §FR-004] — FR-004: exactly -p /usage through the MG-3908 reader
-- [x] CHK002 Are all conditions that begin a wait listed, including a send refused at the limit? [Completeness, Spec §FR-003, Edge Cases] — FR-003 (a reading at or above a limit); Edge Cases (cli.usage_limit only when confirmed)
+- [x] CHK002 Are all conditions that begin a wait listed, including a send refused at the limit? [Completeness, Spec §FR-003, Edge Cases] — FR-003 (a reading at or above a limit, or without figures); Edge Cases (cli.usage_limit confirmed or without figures)
 - [x] CHK003 Are all conditions that end a wait listed with one code and state each? [Completeness, Spec §FR-006, §FR-007, §FR-009, §FR-010] — FR-006, FR-007, FR-009, FR-010, with states in the contract's code table
 - [x] CHK004 Is it stated which checks are repeated before the first send after a wait? [Completeness, Spec §FR-007, §FR-008] — FR-007 plan and consent; FR-008 all per-send checks
 - [x] CHK005 Is it stated whether the cell and spend caps go on counting across a wait? [Gap, Spec §FR-008] — FR-008, last sentence
@@ -36,7 +36,7 @@
 
 - [x] CHK015 Are a crash during a wait and the start after it covered? [Coverage, Recovery, Edge Cases] — Edge Cases: the process or the computer stops during the wait
 - [x] CHK016 Is a quiet window during a wait covered? [Coverage, Edge Cases] — Edge Cases: the poll waits until the quiet file is gone
-- [x] CHK017 Is a send with an unsettled receipt at the limit covered? [Coverage, Edge Cases] — Edge Cases: factory.usage_unsettled, no wait begins
+- [x] CHK017 Is a send with an unsettled receipt at the limit covered? [Coverage, Edge Cases] — Edge Cases: the run waits; it ends with factory.usage_unsettled only after a refusal of the reader
 - [x] CHK018 Is an interleaved batch covered, including which folder controls the wait? [Coverage, Clarifications] — third clarification and the interleave edge case
 
 ## Privacy and Dependencies
@@ -45,8 +45,15 @@
 - [x] CHK020 Are the existing features the wait depends on named with their relevant rules? [Dependency, Spec §What already exists] — What already exists: MG-3656, 3669, 3675, 3769, 3907, 3908 with their rules
 - [x] CHK021 Is an API-key variable that is set during a wait covered? [Gap, Spec §FR-006] — FR-006 names the API-key variable
 
+## Missing figures
+
+- [x] CHK022 Is a refusal of the reader kept apart from a report without figures, with one result each? [Clarity, Spec §FR-006, §FR-015] — FR-006 names the two refusals; FR-015 covers every other case
+- [x] CHK023 Is it excluded that missing figures count as 0% or let a song be sent? [Safety, Spec §FR-015, §SC-005] — FR-015 last sentence; SC-005
+- [x] CHK024 Does waiting without figures have an end? [Coverage, Spec §FR-015, §FR-009] — FR-015: until the maximum wait of FR-009
+
 ## Notes
 
 - Reviewed item by item on 2026-12-22 against spec, plan and contract. Three gaps were found and fixed in spec.md before
   ticking: CHK005 (caps count over the whole command, FR-008), CHK010 (what "never stopped" covers, FR-003) and CHK021
   (API-key refusal named in FR-006).
+- CHK002, CHK003, CHK017 and CHK021 were judged again and CHK022 to CHK024 added after the change on the same day.

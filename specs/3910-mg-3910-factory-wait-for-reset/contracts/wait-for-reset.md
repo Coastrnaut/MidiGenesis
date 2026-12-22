@@ -18,7 +18,8 @@ factory interleave ... --auto-usage --wait-for-reset [the same two options]
 |------|-------|------|------|
 | `cli.usage.weekly_full` | paused, waiting | none while waiting | weekly usage at 100% |
 | `cli.usage.five_hour_pause` | paused, waiting | none while waiting | five-hour usage at the pause limit |
-| `factory.usage_unknown` | paused | 4 | a poll gave no reading; polling stopped |
+| `factory.usage_unknown` | paused, waiting | none while waiting | a reading gave no figures; asked again one interval later |
+| `factory.usage_unknown` | paused | 4 | the reader refused for good (suspected model reply, API key); polling stopped |
 | `consent.stale` | paused | 4 | usage dropped, consent no longer covers a send |
 | `factory.plan_changed` | paused | 4 | usage dropped, `run.json` changed, missing or unreadable |
 | `factory.reset_wait_expired` | paused | 4 | the maximum wait passed |

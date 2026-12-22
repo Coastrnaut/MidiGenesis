@@ -67,6 +67,8 @@ include/midigenesis/ai/factory.h        # RunOptions: the flag, interval, maximu
 src/ai/factory/factory_run.cpp          # the wait loop between worker rounds
 src/ai/factory/factory_watch.cpp        # a waiting live runner is not an ended run
 src/cli/factory_batch_cli.cpp           # options, refusals, help, status lines
+src/cli_ws/factory_host.cpp             # marks a refusal of the reader that is never asked again
+include/midigenesis/ai/cli_send_guard.h # that mark on a usage reading
 docs/cli/README.md
 tests/core_standalone/factory_reset_wait_check.cpp
 tests/cli/factory/test_factory_reset_wait.cpp

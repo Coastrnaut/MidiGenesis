@@ -12,6 +12,10 @@ Code ends today when the account's weekly usage is at 100% or the five-hour paus
 the reset and start the run again. With an opt-in flag the run stays paused, looks at the usage now and then, and goes on
 by itself with the songs it has not sent yet.
 
+**Change** (lead brief 2026-12-22): when the owner resets the limit by hand, the reset time in Claude Code's replies does not
+change, so only a working usage report can tell the run. Reports without figures are common. The run therefore stays paused
+while the figures are missing and asks again at the next interval, instead of ending.
+
 ## What already exists (MG-3656, MG-3669, MG-3675, MG-3769, MG-3907, MG-3908)
 
 - Before every Claude Code send the run checks, in order: the STOP and PAUSE files, the caps, the consent and a fresh
@@ -30,11 +34,16 @@ by itself with the songs it has not sent yet.
 
 Autonomous run: each answer is the recommended, conservative and reversible default (lead decision).
 
-- Q: Does a poll that fails use the reader's own retries (3, 30 and 60 seconds)? → A: Yes, they belong to one use of the reader and each is its own usage-log line; the wait adds no try of its own, and a suspected model reply or a set API key is never retried.
+- Q: Does a poll that fails use the reader's own retries (3, 30 and 60 seconds)? → A: Yes, they belong to one use of the reader and each is its own usage-log line; after them the wait asks again only one poll interval later. A suspected model reply or a set API key is never retried and ends the polling.
 - Q: How far must usage drop before the run goes on? → A: Below both limits (weekly under 100%, five-hour under the arm's pause limit or not reported); no extra margin, because the next send is checked with its own fresh reading.
 - Q: Which folder shows and controls the wait of an interleaved batch? → A: The run folder of the position that is due; its status shows the wait and its STOP and PAUSE files end it. The usage log stays in the interleave's output folder.
 - Q: Does a song that Claude Code refused at the limit get sent after the reset? → A: No. It keeps its refused attempt; a person sends it again with `factory rerun`.
 - Q: Which exit code does a run have that waited and then went on? → A: The one of its final state (0 done, 3 incomplete, 4 paused, 5 stopped); the wait itself has none.
+
+- Q: Does a run also wait when the figures are missing before any limit was seen? → A: Yes. A run that was refused at the limit
+  often gets no report right after it. Nothing is sent while the figures are missing, so waiting is as safe as ending.
+- Q: Does the wait use a reading that several runs share (MG-3929)? → A: Yes, once that feature exists. The wait asks the run's
+  one usage source, so nothing changes here.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -79,7 +88,11 @@ model-like answer during the wait.
 2. **Given** a waiting run, **When** a poll's answer looks like a model reply, **Then** the program was started once for
    that poll, no further poll is made, and the run ends paused with `factory.usage_unknown` and a message that names the
    reader's code and says the polling stopped.
-3. **Given** a run whose earlier cell is uncertain, refused, held or failed, **When** the run resumes after a wait,
+3. **Given** a waiting run, **When** a poll gives no figures for another reason, **Then** the run stays paused with
+   `factory.usage_unknown`, asks again one interval later, and goes on when the figures are back and under the limits.
+4. **Given** a run with the flag, **When** a reading before or after a send gives no figures, **Then** it waits in the same
+   way and sends nothing.
+5. **Given** a run whose earlier cell is uncertain, refused, held or failed, **When** the run resumes after a wait,
    **Then** that cell is not sent again.
 
 ---
@@ -124,10 +137,10 @@ maximum wait.
 
 - A send that was going when the limit was reached finishes and is recorded before the wait begins.
 - A send that Claude Code refuses because the usage limit was reached (`cli.usage_limit`): the cell stays refused and is
-  never sent again by the run. The wait begins only when the reading taken after that send confirms a reached limit;
-  otherwise the run stops with `factory.spend_refusal` as today. Every other spend, credit or login refusal stops the run.
-- A send whose budget receipt could not be settled (no reading after it) ends the run with `factory.usage_unsettled` as
-  today, also when a limit was reached at the same time: no wait begins on an unknown figure.
+  never sent again by the run. The wait begins when the reading taken after that send confirms a reached limit or gives no
+  figures; when it shows usage under both limits the run stops with `factory.spend_refusal` as today. Every other spend, credit or login refusal stops the run.
+- A send whose budget receipt could not be settled (no reading after it): the record says so as today and the run waits. When
+  the reader refused for good (a suspected model reply, an API key), it ends with `factory.usage_unsettled` as today.
 - A reading right after a resume shows the limit again: a new wait begins, with its own maximum.
 - Another runner takes the folder over: the waiting run ends with `factory.runner_superseded` and changes nothing.
 - The process or the computer stops during the wait: the folder reads paused with no live runner; the same command starts
@@ -150,17 +163,20 @@ maximum wait.
 - **FR-003**: With the flag, a reading at or above a limit MUST begin a wait after every send that is going has ended and
   been recorded. A reached limit MUST then show as `paused`, never as `stopped` (only STOP and a takeover stop a waiting
   run, FR-010), with code `cli.usage.weekly_full` when weekly
-  usage is at 100%, else `cli.usage.five_hour_pause`; the code follows the newest reading.
+  usage is at 100%, else `cli.usage.five_hour_pause`; the code follows the newest reading. A reading without figures MUST
+  begin or continue a wait with code `factory.usage_unknown`, unless FR-006 ends it.
 - **FR-004**: While waiting, the run MUST ask for usage only through the MG-3908 reader (exactly `-p /usage`), the first
   time one poll interval after the wait began and then at least one interval after the previous poll ended. The interval is
   10 minutes by default; `--reset-poll-minutes` accepts 5 to 120. A poll is one use of the reader, with that reader's own
   retries of a failed report (MG-3773).
 - **FR-005**: Every poll MUST be logged: the reader's usage-log line or lines, and one `reset_poll` event in the run's
   event log with the figures or the failure. A poll MUST NOT create or change a cell, an attempt or a send count.
-- **FR-006**: A poll without a valid reading (a failed or unreadable report, a suspected model reply, or an API-key
-  variable that refuses the read) MUST end the polling at once: the run ends `paused` (exit 4) with
-  `factory.usage_unknown` and a message holding the reader's own note and "the wait for the reset ended; no further
-  usage reading is made". The wait itself never tries again.
+- **FR-006**: A refusal of the reader (a suspected model reply, or an API-key variable that refuses the read) MUST end the
+  polling at once: the run ends `paused` (exit 4) with `factory.usage_unknown` and a message holding the reader's own note and
+  "the wait for the reset ended; no further usage reading is made".
+- **FR-015**: Any other poll without figures (a failed, late or unreadable report, or one without figures) MUST keep the run
+  paused and MUST be followed by the next poll one interval later, until the maximum wait. The status MUST show the reason, how
+  many polls in a row gave no figures, and no figures; unknown figures MUST never be shown or used as 0%.
 - **FR-007**: When a poll shows weekly usage under 100% and five-hour usage under the pause limit (or not reported), the
   run MUST check again that the recorded plan is the approved one and that the consent covers a send (plan, CLI version,
   age, program). A changed plan ends the run paused with `factory.plan_changed`, a stale consent with `consent.stale`;
@@ -196,8 +212,10 @@ maximum wait.
 - **SC-001**: In a planted reset, 100% of the unsent songs are sent exactly once with no action by a person.
 - **SC-002**: During a planted wait, 0 cells, attempts or sends are added, and 0 polls are closer together than the
   interval.
-- **SC-003**: In every planted fault (model-like answer, failed report, API key set, stale consent, changed plan, expired
+- **SC-003**: In every planted fault (model-like answer, API key set, stale consent, changed plan, expired
   wait, STOP, PAUSE), 0 songs are sent after the fault and the run names its reason.
+- **SC-005**: After any number of planted reports without figures, 0 songs are sent, and the run goes on by itself once a report
+  shows usage under the limits.
 - **SC-004**: A run without the flag passes every earlier factory test unchanged.
 
 ## Assumptions
@@ -207,7 +225,8 @@ Lead decisions under the owner's standing rule (reversible):
 - A resume that finds a stale consent ends the run paused rather than keeping the process alive; the person approves the
   plan again and starts the same command, or approves it again before the reset (FR-012).
 - `factory rerun` is one deliberate new attempt of one cell, so it does not wait.
-- Any reading failure ends the polling, not only a suspected model reply: after the reader's own retries the safest answer
-  to an unreadable report is a person.
+- Only a refusal of the reader ends the polling. A failed report is a local read without a model call, so asking again every 10
+  minutes costs nothing, while an ended run would miss a reset by hand. This replaces the first version, in which any failure
+  ended the polling.
 - The maximum wait is a little over one weekly window at most (192 hours), because a longer wait means something is wrong.
 - The studio's factory page does not offer the flag in this feature.
