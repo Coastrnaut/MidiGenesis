@@ -20,6 +20,25 @@ local model. A musician who wants Claude for the current sitting has no way to u
 safe middle choice is to hold the key in the studio's memory for this session only: never written to any file, gone
 when the studio quits, and announced as such.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: Does choosing "this session only" send the model list request again? → A: No. The failed connect already checked
+  the key and selected the model; the choice commits that same result with the memory-only holder, so no second
+  request is sent.
+- Q: Are the provider settings and the consent still saved for a session-only connection? → A: Yes, exactly as for a
+  stored key (they hold no key text); after a restart the studio finds the settings but no key and says that no Claude
+  key is stored, as today.
+- Q: Can key-ring keys (MG-871) be kept for the session only? → A: No; the session-only holder serves the one-key connect
+  only. Ring keys still need the secure store.
+- Q: How is the restart in the test made? → A: By destroying every studio object that could hold the key (the holder,
+  the commit port, the route) and creating new ones over the same settings folder; a second process is not needed
+  because the holder has no persistent part to find.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Use Claude for this session without a keyring (Priority: P1)
@@ -73,9 +92,11 @@ pick session-only; the route reads the key from memory; after the studio objects
   known after a restart.
 - **FR-005**: The status and the connect result MUST say that the key is kept for this session only; the choice is never
   silent and is never made without the musician choosing it.
-- **FR-006**: Nothing is sent while the choices are shown; choosing sends no request beyond the connect's own model list
-  check, which happens once with the musician's consent as in MG-587.
+- **FR-006**: Nothing is sent while the choices are shown, and choosing "this session only" sends no further request:
+  it commits the model list check already made by the failed connect (once, with the musician's consent, MG-587).
 - **FR-007**: A connect with a working keyring MUST behave exactly as before (old route).
+- **FR-008**: Provider settings and the connect consent MUST be saved for a session-only connection as for a stored key,
+  without key text; after a restart the studio reports that no Claude key is stored.
 
 ### Key Entities
 
@@ -92,7 +113,7 @@ pick session-only; the route reads the key from memory; after the studio objects
 
 ## Traceability
 
-- AC-1 → User Story 1, FR-001..FR-007, SC-001..SC-003. Failure plant: a connect screen that skips the session-only step
+- AC-1 → User Story 1, FR-001..FR-008, SC-001..SC-003. Failure plant: a connect screen that skips the session-only step
   (two choices only, or the key written to a file) must make the test fail.
 
 ## Assumptions
