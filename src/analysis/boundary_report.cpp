@@ -2,6 +2,7 @@
 #include "midigenesis/analysis/boundary_report.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdlib>
 #include <map>
 
@@ -10,6 +11,21 @@
 #include "midigenesis/analysis/seam_metrics.h"
 
 namespace mg::analysis {
+
+std::vector<int> noveltyPeakBars(const std::vector<std::pair<int, double>>& curve, double threshold) {
+    const auto equal = [](double a, double b) { return std::abs(a - b) <= kBoundaryPlateauTolerance; };
+    std::vector<int> out;
+    for (std::size_t k = 0; k < curve.size();) {
+        std::size_t end = k;  // the run of equal values k..end
+        while (end + 1 < curve.size() && equal(curve[end + 1].second, curve[k].second)) ++end;
+        const double n = curve[k].second;
+        const bool aboveBefore = k == 0 || n > curve[k - 1].second;
+        const bool aboveAfter = end + 1 == curve.size() || n > curve[end + 1].second;
+        if (aboveBefore && aboveAfter && n >= threshold) out.push_back(curve[k].first);
+        k = end + 1;
+    }
+    return out;
+}
 
 BoundaryReport boundaryReport(const Composition& song) {
     BoundaryReport r;
@@ -39,11 +55,8 @@ BoundaryReport boundaryReport(const Composition& song) {
     }
     r.declared = static_cast<int>(all.size());
 
-    for (std::size_t k = 0; k < r.curve.size(); ++k) {
-        const auto [bar, n] = r.curve[k];
-        if (n < kBoundaryProposalThreshold) continue;
-        if (k > 0 && !(n > r.curve[k - 1].second)) continue;
-        if (k + 1 < r.curve.size() && !(n > r.curve[k + 1].second)) continue;
+    for (const int bar : noveltyPeakBars(r.curve)) {
+        const double n = curve[bar];
         std::optional<int> nearest;
         for (int d : declaredBars) {
             const int dist = std::abs(bar - d);
