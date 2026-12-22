@@ -198,3 +198,17 @@ target_link_libraries(model_support_check PRIVATE mg_core)
 mg_apply_flags(model_support_check)
 add_test(NAME backlog.r8_049.ac01 COMMAND mg_core_tests model_support_check "${PROJECT_SOURCE_DIR}/src/ai/provider/model_support.cpp")
 set_tests_properties(backlog.r8_049.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "model_support_check: OK" TIMEOUT 300)
+
+# MG-2534 (extends MG-489) backlog.r8_261.ac01..ac06: a rejected model answer leaves the song untouched (route table and
+# two unoffered-tool layers, fingerprint after refusals, critique-only role policy, no partial apply, correction offer,
+# bounded repair with isolation). Scripted mocks and an in-memory workspace only.
+mg_test_program(mg_core_tests response_containment_check core_standalone/response_containment_check.cpp)
+target_link_libraries(response_containment_check PRIVATE mg_core)
+mg_apply_flags(response_containment_check)
+add_test(NAME backlog.r8_261.ac01 COMMAND mg_core_tests response_containment_check ac01 "${PROJECT_SOURCE_DIR}")
+foreach(_mg2534_case ac02 ac03 ac04 ac05 ac06)
+    add_test(NAME backlog.r8_261.${_mg2534_case} COMMAND mg_core_tests response_containment_check ${_mg2534_case})
+endforeach()
+foreach(_mg2534_case ac01 ac02 ac03 ac04 ac05 ac06)
+    set_tests_properties(backlog.r8_261.${_mg2534_case} PROPERTIES PASS_REGULAR_EXPRESSION "response_containment_check: OK" TIMEOUT 300)
+endforeach()
