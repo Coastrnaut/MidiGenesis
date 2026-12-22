@@ -901,17 +901,16 @@ std::vector<Diagnostic> directiveNoEffectDiagnostics(const Document& doc, const 
         for (std::size_t k = 0; k < t.overrides.size(); ++k) {
             const SectionOverride& o = t.overrides[k];
             if (!o.density) continue;
-            bool played = false, unmuted = false, engine = false;
+            bool unmuted = false, engine = false;  // an unplayed section is already mgl.arr.inactive_section
             for (const auto& c : a.cells) {
                 if (c.track != i || c.section >= a.sections.size() || a.sections[c.section].name != o.section) continue;
-                played = true;
                 if (c.muted) continue;
                 unmuted = true;
                 if (!c.engine.empty()) engine = true;
             }
             if (!engine)
                 warn(ds, "track " + t.name + " in " + o.section + ": DENSITY has no effect (the section " +
-                             (!played ? std::string("is not played by the track") : !unmuted ? std::string("is muted") : std::string("plays a theme, not an ENGINE")) + ")",
+                             (!unmuted ? std::string("is muted") : std::string("plays a theme, not an ENGINE")) + ")",
                      p + "/overrides/" + std::to_string(k) + "/density", t.loc, densityHint);
         }
     }
