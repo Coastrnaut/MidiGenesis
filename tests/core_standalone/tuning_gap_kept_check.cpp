@@ -36,7 +36,7 @@ Composition crowded(const std::vector<Note>& last) {
     c.timeMap.setTempo(0, 120);
     int channel = 0;
     for (int p = 0; p < 15; ++p, ++channel) {
-        if (channel == midi::kPercussionChannel) ++channel;
+        if (channel == kPercussionChannel) ++channel;
         Track t;
         t.id = c.allocateId();
         t.role = TrackRole::Pad;
@@ -114,10 +114,10 @@ int count(const exporter::ExportDropReport& r, const std::string& disposition) {
     return static_cast<int>(std::count_if(r.items.begin(), r.items.end(), [&](const exporter::ExportDrop& d) { return d.kind == "tuning_gap" && d.disposition == disposition; }));
 }
 
-std::uint64_t fnv1a(const Bytes& b) {
-    std::uint64_t h = 1469598103934665603ull;
-    for (const std::uint8_t x : b) { h ^= x; h *= 1099511628211ull; }
-    return h;
+// True when the file holds a MIDI Tuning Standard real-time single-note change (F0 7F 7F 08 02).
+bool hasKeyTuning(const Bytes& b) {
+    const Bytes mark{0xF0, 0x0B, 0x7F, 0x7F, 0x08, 0x02};  // status, length 11, then the message
+    return std::search(b.begin(), b.end(), mark.begin(), mark.end()) != b.end();
 }
 }  // namespace
 
@@ -161,12 +161,17 @@ MG_TEST_MAIN(tuning_gap_kept_check) {
         return d.kind == "tuning_gap" && d.disposition == "dropped" && d.track == -1 && d.detail == "the tuning record cannot be read";
     }));
 
-    // No tuning: the bytes recorded before this change.
+    // Songs without gaps take no key tuning: no tuning record, or a tuned song whose bends all find a channel. (Their bytes
+    // before this change are pinned by tuning_table_check's same_bytes corpus case.)
     Composition plain = kept;
     plain.metadata.erase(midi::kTuningMetadata);
-    const std::uint64_t h = fnv1a(midi::writeSmf(midi::compositionToSmf(plain)));
-    std::printf("plain fnv1a=%016llx\n", static_cast<unsigned long long>(h));
-    CHECK(h == 0x0ull);
+    midi::SmfExportReport plainReport;
+    CHECK(!hasKeyTuning(midi::writeSmf(midi::compositionToSmf(plain, midi::SmfExportVersion::V3, &plainReport))) && plainReport.tuningGaps.empty());
+    Composition roomy = kept;
+    roomy.tracks.resize(3);
+    midi::SmfExportReport roomyReport;
+    CHECK(!hasKeyTuning(midi::writeSmf(midi::compositionToSmf(roomy, midi::SmfExportVersion::V3, &roomyReport))) && roomyReport.tuningGaps.empty());
+    CHECK(hasKeyTuning(file));
     std::printf("tuning_gap_kept_check: OK\n");
     return 0;
 }
