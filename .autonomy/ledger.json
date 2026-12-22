@@ -212180,9 +212180,37 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3927",
+      "name": "The evidence bundle record schema's lineage_query shape names its real fields, so each record matches exactly one shape",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-910"
+      ],
+      "slug": "mg-3927-bundle-schema-lineage-query",
+      "spec_path": "specs/3927-mg-3927-bundle-schema-lineage-query",
+      "scope": "tools/evidence/record-schemas.json evidence-bundle.schema.json is a oneOf of six shapes; lineage_query is only {\"type\":\"object\"}, so it matches every object: real write, verify and lineage check records match two shapes and are refused, and {\"hello\":1} is accepted; lineage_query now requires id (string), complete (boolean), missing (string or null) and chain (array of objects) with no other properties, as tools/evidence/lineage.cpp lineageQuery writes them",
+      "acceptance": "AC-1: one real output each of bundle write, verify, compare and lineage write, query, check matches exactly one shape | AC-2: {\"hello\":1} matches none | AC-3: a bundle write record without content_root matches none",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T16:20:01+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research finding relayed by the lead 2026-12-22, confirmed by reading (lineage_query has no required field); no existing id (ledger searched for lineage query, record-schemas, evidence-bundle); allocated under decision 322"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-22T16:17:56+00:00",
+  "updated_utc": "2026-12-22T16:20:22+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -212440,7 +212468,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2640,
+    "count": 2641,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
