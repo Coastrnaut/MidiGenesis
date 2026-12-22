@@ -64,7 +64,7 @@ A call whose record has no usage data cannot be compared. It must be counted and
 - **FR-003** (AC-2): The summary MUST count the calls without usage data and list their ids in file order.
 - **FR-004**: Without the new options, the command's behaviour, exit codes and report MUST be byte-identical to MG-1153.
 - **FR-005**: The summary MUST be written whenever the per-row report is written (pass and fail), and carry the label "scale reference, not tuning" and the report's hash.
-- **FR-006**: The command MUST read only the given local files and send nothing.
+- **FR-006**: The command MUST read only the given local files and send nothing; the summary path MUST pass the same forbidden-path refusal as MG-1153's paths (holdout, bin-root, freeze, reserve-build), with nothing opened.
 
 ### Key Entities
 
