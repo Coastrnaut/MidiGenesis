@@ -7,6 +7,16 @@
 fix, the fix is applied as a staged proposal and kept for the person's review. Test ai.refused_plan_fix_staged [fail: The
 fix is applied silently to the song.]"
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is the recommended option, recorded as a reversible lead decision.
+
+- Q: Who may stage a fix? → A: Any actor (the system after a refusal, or the person), since staging changes no song; only the person adopts it (existing person-only repair).
+- Q: Which fix is announced when the first error has no fix but a later one does? → A: The first error diagnostic, in the checker's order, that carries an offered fix; its first fix.
+- Q: Is there a size limit on the staged text? → A: The same 64 KiB limit as a person's repair; a larger staged text is refused with `orch.llmplan.repair_text` and nothing is stored.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A refused plan's offered fix is staged for review, never applied to the song (Priority: P1)
@@ -43,7 +53,8 @@ revision, tracks and notes are unchanged and the attempt is still refused.
 
 ### Edge Cases
 
-- The fix is the first offered fix of the first error diagnostic in the order the checker reports them; one fix per call.
+- The fix is the first offered fix of the first error diagnostic, in the checker's order, that carries a fix; one fix per call.
+- A staged text over 64 KiB is refused (`orch.llmplan.repair_text`).
 - A staged text that still fails the checks is still kept for review; the staged-fix event records whether the staged
   text passes the checks (`passes`), so the person sees it before choosing.
 - Staging twice records two events; the last staged text is the one returned each time (same input gives same output).
@@ -53,7 +64,7 @@ revision, tracks and notes are unchanged and the attempt is still refused.
 ### Functional Requirements
 
 - **FR-001**: The planner MUST offer a call that stages the announced fix of a refused attempt: the first offered MGL fix
-  of the first error diagnostic of the kept refused plan text.
+  of the first error diagnostic (checker order) that carries one, over the kept refused plan text; any actor may stage.
 - **FR-002**: Staging MUST apply the fix to a copy of the text only, keep the staged text as a local draft and record one
   event `plan.llm.fix_staged` with attempt, code, rationale, `passes`, and the hashes of the refused and the staged text.
 - **FR-003**: Staging MUST NOT change the song (head revision, tracks, notes), MUST NOT change the attempt's status
