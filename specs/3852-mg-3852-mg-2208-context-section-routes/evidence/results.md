@@ -22,6 +22,9 @@ Slot 1, branch feat/g-splits-3, Release build (windows-msvc-ninja), offline; no 
   parity-report.md, interface-index.json, scripts/experiments/studio.py (api block): the two new flags of
   `part alternatives`; the IA row count 153 -> 154 and one playback row come from the slot 8 merge (actionRollSoundCues).
 - tests/r6/mgl/fixits/results.json: regenerated after the slot 8 merge (MG-1412 codes added).
+- tests/fixtures/mcp/interop/tools.catalog.txt (generator.apply line) and tests/resources/generated/mcp/tool-catalog.md
+  (generator.apply row): the two new arguments; written by cmake/goldens_update.cmake CLASS=mcp and
+  `midigenesis_mcp --print-catalog`. The mcp. suite (49 tests with the catalogue readers) passes.
 - No other golden changed; routes without the options are byte-identical.
 
 ## Notes

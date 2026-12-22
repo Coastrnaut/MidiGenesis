@@ -54,4 +54,4 @@ MVP is US1 (command line). US2 next, then the shared core check, then the studio
 
 ## Phase 8: Convergence
 
-- [ ] T015 Rebuild midigenesis_mcp, regenerate tests/fixtures/mcp/interop/tools.catalog.txt and tests/resources/generated/mcp/tool-catalog.md with their tools (generator.apply context, context_section) and rerun the mcp. suite per T012 / SC-003 (partial)
+- [X] T015 Rebuild midigenesis_mcp, regenerate tests/fixtures/mcp/interop/tools.catalog.txt and tests/resources/generated/mcp/tool-catalog.md with their tools (generator.apply context, context_section) and rerun the mcp. suite per T012 / SC-003 (partial)
