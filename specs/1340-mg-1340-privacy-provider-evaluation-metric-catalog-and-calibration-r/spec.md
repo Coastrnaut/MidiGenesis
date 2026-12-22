@@ -117,7 +117,8 @@ worst that differs, and a total above the cap.
 
 - **FR-001**: The check MUST read a registration record (arm, k, the registered brief list, repairs 0, model, effort,
   registered worst-case total and cap) and the paid tool's no-send dry-run record, and MUST refuse a malformed or
-  unreadable input.
+  unreadable input. Allowed values: k 1..100; 1..200 brief ids, each unique; repairs 0; model, effort and arm
+  non-empty; registered worst a finite number of at least 0; cap a finite number above 0.
 - **FR-002**: The check MUST accept only when every registered brief has exactly k cells, the k cells of a brief have k
   distinct seeds, every cell is of the registered arm, and no cell names an unregistered brief.
 - **FR-003**: The check MUST refuse when the dry run's repair count is not 0, its model or effort differs from the
