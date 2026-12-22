@@ -24,9 +24,9 @@ Independent test: test_render_evidence slots freshSynthIsReproducible, carriedOv
 
 ## Phase 5: Polish
 
-- [ ] T007 Re-run `cmake --preset windows-msvc-ninja` (new files), build test_render_evidence, test_fluidsynth_backend, test_fluidsynth_loader, mg_core_tests and mg_repo_check through the token, and run the quickstart regex
-- [ ] T008 Regenerate the interface index if mg.render_evidence/1 is indexed (MODE=write, then MODE=check prints "0 defects") and commit tests/resources/generated/reference/interfaces/interface-index.json
-- [ ] T009 Confirm no golden or default output changed (diff limited to the files of plan.md); delete RESUME.md
+- [X] T007 Re-run `cmake --preset windows-msvc-ninja` (new files), build test_render_evidence, test_fluidsynth_backend, test_fluidsynth_loader, mg_core_tests and mg_repo_check through the token, and run the quickstart regex
+- [X] T008 Regenerate the interface index if mg.render_evidence/1 is indexed (MODE=write, then MODE=check prints "0 defects") and commit tests/resources/generated/reference/interfaces/interface-index.json
+- [X] T009 Confirm no golden or default output changed (diff limited to the files of plan.md); delete RESUME.md
 
 ## Dependencies
 
