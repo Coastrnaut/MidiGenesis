@@ -38,6 +38,13 @@ Autonomous defaults (reversible decisions under the owner's standing rule; nobod
   newly marked parameter would start to fail. So a newly found parameter is marked rounded-down (warning only), never
   whole-number, unless the version corpus and every MGL fixture contain no fractional value for it.
 
+### Session 2026-12-22 (clarify)
+
+- Q: Is the audit a product command or a test? → A: A test only (part of `mgl.integer_param_fraction`); no new CLI or
+  MCP surface. Its allow-list is a reviewed text file beside the test (engine, parameter, reason), sorted.
+- Q: How long may the audit take? → A: At most 300 seconds on the record machine (the test timeout); six engine runs per
+  probed parameter on the fixture input.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every path refuses 2.7 for a whole-number parameter (Priority: P1)
@@ -96,6 +103,7 @@ A maintainer runs the catalogue audit. Every parameter whose engine ignores the 
 - **FR-004**: A parameter newly found by the audit MUST be marked rounded-down (warning) unless no corpus document or MGL
   fixture gives it a fractional value, in which case it may be marked whole-number.
 - **FR-005**: Every refusal and warning MUST name the parameter, the value and the nearest whole numbers inside the range.
+- **FR-007**: The audit MUST finish within the 300-second test timeout and read its allow-list from a reviewed, sorted text file beside the test.
 - **FR-006**: Old `.mgl` files and the version corpus MUST keep their outcomes and song hashes.
 
 ### Key Entities
