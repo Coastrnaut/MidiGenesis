@@ -16,7 +16,9 @@ Both with PASS_REGULAR_EXPRESSION "shared_fields_preview_check: OK", TIMEOUT 300
 - H1 the true withheld count with an invented chord list for the withheld bars (the ledger plant)
 - H2 the statement present but chord symbols left in the context for the withheld bars
 - H3 a numeral or progression ("I-V-vi-IV") written into the context for those bars
-- H4 chords withheld although a shared harmony track covers the bar (over-withholding)
+- H4 a chord lying only in shared-harmony bars withheld (over-withholding)
+- H6 a chord spanning a withheld and a shared bar kept (partial-span leak, analysis I1)
+- H7 one run "2-7" written over withheld bars 2-4 and 7 (statement claims shared bars 5-6, analysis A1)
 - H5 the harmony row count differs from the context's `withheld.harmony.chords`
 - M1 the marker copied into the request text (the ledger plant)
 - M2 the private track's name in the request (for example in `otherTracks` or `title`)
@@ -36,10 +38,10 @@ Both with PASS_REGULAR_EXPRESSION "shared_fields_preview_check: OK", TIMEOUT 300
 
 **Independent test**: `ctest -R "^backlog\.cap_0020\.ac01_"`
 
-- [ ] T004 [US1] In `buildScopedContext` (src/ai/consent/context_scope.cpp, chord loop at about lines 165-178) skip chord entries whose bars are all harmony-withheld; count them into `out.withheldChords`
-- [ ] T005 [US1] In the same function (about lines 250-253) add `withheld.harmony = {bars: "<a>-<b>", chords: N, statement: "Harmony of bars <a>-<b> is not shared: the harmony track is private. Do not assume chords for these bars."}` only when a harmony-withheld bar exists in the window; otherwise write nothing new (byte identity)
+- [ ] T004 [US1] In `buildScopedContext` (src/ai/consent/context_scope.cpp, chord loop at about lines 165-178) skip chord entries that overlap any harmony-withheld bar (withheld whole, analysis I1); count them into `out.withheldChords`
+- [ ] T005 [US1] In the same function (about lines 250-253) add `withheld.harmony = {bars: "<runs>" (contiguous 1-based runs joined by ", ", for example "2-4, 7"), chords: N, statement: "Harmony of bars <runs> is not shared: the harmony track is private. Do not assume chords for these bars."}` only when a harmony-withheld bar exists in the window; otherwise write nothing new (byte identity)
 - [ ] T006 [US1] In `scopedContextFields` (about line 354) add the `harmony` row after `withheld`: covers = the statement, count = `withheld.harmony.chords`
-- [ ] T007 [US1] Add mode `cap0020_ac01` to tests/core_standalone/shared_fields_preview_check.cpp: a song with a private pad track and a song chord list; assert no chord symbol, numeral or pitch class for those bars in `text`, the statement and count present, the row present; then a second song with a shared piano in bar 2 keeps bar 2's chords; run plants H1-H5 and B1
+- [ ] T007 [US1] Add mode `cap0020_ac01` to tests/core_standalone/shared_fields_preview_check.cpp: a song with a private pad track and a song chord list; assert no chord symbol, numeral or pitch class for those bars in `text`, the statement and count present, the row present; then a second song with a shared piano in bar 2 keeps bar 2's chords; run plants H1-H7 and B1; songs used for SC-003 have titles and other track names without the unique word (analysis I2)
 - [ ] T008 [US1] Add a check in the same mode that the file-local role list equals `isHarmonyRole` for all 13 `TrackRole` values (include include/midigenesis/orchestration/harmony_specialist.h in the test only)
 - [ ] T009 [US1] Register `backlog.cap_0020.ac01_private_harmony_said_unknown` in tests/privacy_provider.cmake
 
