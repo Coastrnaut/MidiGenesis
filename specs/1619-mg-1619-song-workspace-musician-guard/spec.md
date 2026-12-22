@@ -6,6 +6,18 @@ that start in the chorus. Test `backlog.cap_0225.ac01_take_filter_finds_sustaine
 the chorus].
 **Source**: ledger MG-1619 (CAP-0225). Related: MG-387 (history search and its section filter).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Does a note count for a section on both sides of an edit when it was moved? â†’ A: Yes: the older note's sounding span and the newer
+  note's sounding span both count (FR-001 "on either side")
+- Q: Do controller changes (sustain pedal, expression) count as sustained entrances? â†’ A: No: "sustained" means a note that sounds into the
+  section; controllers stay out of scope
+- Q: Does the studio or CLI change? â†’ A: No: they call the same section filter and get the wider result
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Find every take that changed the chorus (Priority: P1)
