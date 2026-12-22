@@ -60,3 +60,9 @@ T002, T003, T007 and T012 touch different test files and can be written together
 
 MVP is US1 plus US2 (named and never sent again); US3 to US5 follow in the same build. The MG-4047 correction on this
 branch has its own tasks in specs/4047-mg-4047-cli-limit-wordings/tasks.md, Phase 10 (FR-017).
+
+## Phase 7: Research's ruling and the real cases (lead 2026-12-22)
+
+- [ ] T019 [US6] Case fixtures and checks per FR-017: no continuation allowed held, allowed without text an answer with a mark, text before the stop held; safety_stopped count and bench mark, in tests/core_standalone/factory_run_check.cpp and tests/cli/factory/test_factory_cli_route.cpp
+- [ ] T020 [US6] A second try that reaches the output maximum is held with both reasons per FR-018, in src/ai/factory/factory_run.cpp, src/orchestration/factory_post.cpp, with an invented stream of the shape of w471 in tests/core_standalone/factory_run_check.cpp
+- [ ] T021 [US6] Invented streams of the shapes of w873 (continued, then the retry, then text) and w1565 (retry, then text) give the ruling's results with and without allow_continuation

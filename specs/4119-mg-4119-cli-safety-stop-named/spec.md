@@ -199,6 +199,14 @@ reads it and accepts it.
   `factory.accept_retry` and writes nothing. The attempt record never changes.
 - **FR-016**: Until it is accepted, `factory post` MUST refuse a `safety_retried` attempt with
   `factory.safety_retry_unaccepted`; after it, post, import and status treat it as replied, accepted by the person.
+- **FR-017**: Research's ruling of 2026-12-22 replaces FR-014's default: an ok answer after Claude Code's own retry is held
+  as `safety_retried` when the arm allows no continuation, or when model text (thinking is no text) came before the stop;
+  with `allow_continuation` and no text before the stop it is an answer marked by the `safety_stop` block (stops, retries,
+  category) under the usual join checks, accepted by no person. Every cell with such a block counts once in the status count
+  `safety_stopped` and carries `safety_stop: true` in its bench part, so comparisons of arms report it as its own group.
+- **FR-018**: A second try that ends at the output token maximum (Claude Code's limit error after a retry line) MUST be held,
+  class `safety_retry_limit_reached`, code `factory.safety_retry_limit_reached`, naming both reasons; the text that came is
+  kept as incomplete, `factory post` refuses it and the rerun refuses it as in FR-008 (lead 2026-12-22, real case w471).
 
 ### Key Entities
 

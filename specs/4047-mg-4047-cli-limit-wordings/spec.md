@@ -128,6 +128,14 @@ foresaw. The run does not mark one cell after the other as failed.
 - **FR-015**: An ended or refused login MUST stop the run, and overloaded servers MUST pause it, each with a code of its own; the cell is `refused` and stays open as in FR-009. The words are taken from the same page, each with a fixture.
 - **FR-016**: An error result that no rule knows MUST keep its code and state. When two cells in a row end with the same unknown error, the run MUST stop. Two errors are the same when their words, separated by blanks and compared without case, are equal after every word that holds a digit is left out. The record keeps only a hash of these words.
 - **FR-017**: Whether a refusal stops the run as a spend, credit, login or usage limit MUST be decided by its kind and code, never by searching the program's own messages. Rate limits and overloads MUST be decided before that rule and pause the run. A word search MUST be kept only for failures without a kind of their own meaning (an invalid request or a server error of another provider, whose text may name a credit balance or a spend limit), and it MUST NOT include the word "login". Found 2026-12-22 by the lead: the throttle message "the login's own limit was not reached" made a temporary server limit stop the run with factory.spend_refusal, exit 5, instead of pausing it with factory.rate_limited, exit 4.
+- **FR-018**: The real shape of a weekly limit (lead 2026-12-22, Music's login at 17:19): a first reply with text, an
+  ordinary continuation line, a rate_limit_event with status rejected and rateLimitType seven_day, a `<synthetic>` message
+  with error rate_limit and api_error_status 429, and an error result with the same words. It MUST be recorded as
+  `cli.weekly_limit` with the reset time from the event's resetsAt (never from the words), never as `cli.model_swap`; the
+  text that came before the limit MUST be kept as reply-N.txt and named incomplete in the record and its next step; the run
+  pauses until the reset (with its wait setting) or stops with the reset time named, and sends nothing again by itself. A
+  429 with a rejected window is that limit; a 429 without one, with the words of a temporary server limit, is
+  `cli.rate_limited` (FR-017).
 
 ### Key Entities
 
