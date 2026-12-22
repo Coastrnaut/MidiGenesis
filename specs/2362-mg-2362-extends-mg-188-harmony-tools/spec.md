@@ -51,8 +51,8 @@ unknown, with the reason when unknown), beside the cadence the planned chords sp
 
 **Why this priority**: AC-1. A plan can spell V-I while the parts, read together, end on something else.
 
-**Independent Test**: a planted project whose plan ends section A on V-I while its bass and pad hold the dominant into
-the last bar: `ensemble_cadence.before` is HC and `planned.before` is authentic, and `agrees` is false.
+**Independent Test**: a planted project whose chord track ends section A on V-I while its bass and pad play IV then V
+over the last two beats (a half cadence in the notes): `ensemble.before` is HC, `planned.before` is authentic, and `agrees.before` is false.
 
 **Acceptance Scenarios**:
 
