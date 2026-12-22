@@ -6,8 +6,8 @@
   rule. Result: a composition; or diagnostics and, when a lock is in the way, `lockReason` (one sentence that names the lock).
 - `lockedMusicText(song, maxChars)` (in `lock_check.h`): what is locked, as a list; empty without locks. It never gives the reason of a region lock.
 - `lockNote(song)` and `LockNotedProvider`: the lock text, and a step that adds it to the system text of each request; everything else passes through.
-- `withLocksOf(song, result)`: `result` with the locks of `song`; the same bytes when `song` has none.
-- `onlyLocksAdded(before, after)`: true when `after` is `before` with at least one more lock and no other difference.
+- `withLocksOf(song, result)`: `result` with exactly the locks of `song` (exact since MG-4044).
+- `onlyLocksDiffer(before, after)`: true when nothing but locks differs, or nothing at all (MG-4044; before it `onlyLocksAdded`).
 
 ## Lock text in a request
 

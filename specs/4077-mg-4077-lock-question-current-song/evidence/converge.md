@@ -4,8 +4,8 @@ Each row was judged by reading the code and the assertion. Whether the tests pas
 
 | Requirement | Code | Assertion read | Verdict |
 |---|---|---|---|
-| FR-001 | `src/gui/document.cpp:391` (const Composition askedAbout): the songs are compared by content after the answer | `tests/gui/test_tempo_key_lock_warning.cpp:135` (songChangesBehindTheQuestion) | met |
-| FR-002 | `src/gui/document.cpp:398` (doc.lock_warning.song_changed) | `songChangesBehindTheQuestion`: song, undo, unsaved mark and version of the newer song unchanged, both forms; in the window, with another program: `tests/gui/test_refused_edit_told.cpp:293` (anotherWriterBehindTheQuestion) | met |
+| FR-001 | `src/gui/document.cpp:392` (const Composition askedAbout): the songs are compared by content after the answer | `tests/gui/test_tempo_key_lock_warning.cpp:135` (songChangesBehindTheQuestion) | met |
+| FR-002 | `src/gui/document.cpp:399` (doc.lock_warning.song_changed) | `songChangesBehindTheQuestion`: song, undo, unsaved mark and version of the newer song unchanged, both forms; in the window, with another program: `tests/gui/test_refused_edit_told.cpp:293` (anotherWriterBehindTheQuestion) | met |
 | FR-003 | by content, not by version | `tests/gui/test_tempo_key_lock_warning.cpp:175` (sameSongBehindTheQuestion): a waiting edit is stored while the question is open, and the change is made | met |
 | FR-004 | the rule before the question (MG-3931), waiting edits (MG-3934) | `tests/gui/test_refused_edit_told.cpp:217` (changedKeyOverLocks): refused, cancelled and made; the folder is read again each time | met |
 | FR-005 | `src/orchestration/lock_check.cpp:588` (w.malformed = rangeTiming) | `tests/core_standalone/tempo_key_lock_warning_check.cpp:70` (int tempos): tempo, metre and a late key are named; a note and a title are not | met |

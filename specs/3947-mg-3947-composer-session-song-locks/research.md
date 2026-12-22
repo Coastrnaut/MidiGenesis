@@ -43,6 +43,7 @@ Read in the code of this branch on 2026-12-22.
   compares the locked music, so only a change that alters it is refused.
 - **When**: the version of the open song is the one the session was prepared on, or differs from it only by added locks
   (`onlyLocksAdded`). Everything else is out of date, as today. A cleared lock too: MG-3932 AC-3 asks for it.
+  Replaced by MG-4044: any difference in locks alone is accepted (`onlyLocksDiffer`).
 - **After an approval** the session's own score still lacks the added lock. The take-over is therefore done for every approval
   and for every stored candidate, not only for the first after the lock.
 - **Alternatives**: a lock update inside the session state. It would make all waiting changes stale and stage them again, it
@@ -62,6 +63,6 @@ Read in the code of this branch on 2026-12-22.
 - The AI song page sends its planning request before the session starts. Over a locked song that request is paid for and the
   session then refuses. A check before the planning request belongs to that page.
 - After locking and unlocking, the song equals the version the session was prepared on, and the approval is still refused as
-  out of date.
+  out of date. Built as MG-4044.
 - A waiting change that is stored in a song folder stays bound to the version it was prepared on, also after another change is
   approved (behaviour of today). After reopening it is out of date.

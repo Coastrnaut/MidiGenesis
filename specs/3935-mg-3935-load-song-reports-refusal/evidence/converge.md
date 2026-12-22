@@ -4,7 +4,7 @@ Each row was judged by reading the code and the assertion. Whether the tests pas
 
 | Requirement | Code | Assertion read | Verdict |
 |---|---|---|---|
-| FR-001 | `src/gui/document.cpp:454` (Status StudioDocument::storeSong) stores at once and answers | `tests/gui/test_song_not_replaced.cpp:202` (fiveCommandsWithoutLocks): the version is there when the command returns | met |
+| FR-001 | `src/gui/document.cpp:456` (Status StudioDocument::storeSong) stores at once and answers | `tests/gui/test_song_not_replaced.cpp:202` (fiveCommandsWithoutLocks): the version is there when the command returns | met |
 | FR-002 | `loadSong` returns before it starts the new song | `tests/gui/test_song_not_replaced.cpp:163` (fiveCommandsOnALockedSong): song, versions, undo, redo, file and import report as before, also 700 ms later; a failed store: `tests/gui/test_song_not_replaced.cpp:308` (failedStoreIsNotImported) | met |
 | FR-003 | the locks are named by `brokenLocks` in `storeSong` | `fiveCommandsOnALockedSong`: exact beginning and end of the text for each command; other reasons: `tests/gui/test_song_not_replaced.cpp:288` (readOnlyFolder), `tests/gui/test_song_not_replaced.cpp:248` (waitingEditsAndOtherWriters) | met |
 | FR-004 | same | `failedStoreIsNotImported`: the whole text is compared | met |

@@ -13,6 +13,6 @@ Nothing is stored in a new form.
 | Open song against that version | Result |
 | --- | --- |
 | same version | the change is put to the song |
-| only locks added | the change takes over the locks and is put to the song |
+| only locks differ | the change takes over the locks and is put to the song |
 | anything else | `ws.service.stale`, as today |
 | the song refuses | the change keeps waiting (MG-3932) |

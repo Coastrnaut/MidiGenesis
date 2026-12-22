@@ -29,7 +29,7 @@
 ## Requirement Consistency
 
 - [x] CHK008 Do the approval rules agree with MG-3932 on a change that is refused and on a song that was unlocked? [Consistency, Spec §FR-008, §FR-009]
-  - FR-008 keeps the change waiting; FR-009 treats a cleared lock as out of date, as MG-3932 AC-3.
+  - FR-008 keeps the change waiting; FR-009 leaves a session usable after an unlock (MG-4044), and amendment 003 of MG-3932 says the same.
 - [x] CHK009 Does the success criterion on added locks promise no more than FR-008? [Consistency, Spec §SC-004]
   - Promised that every change is taken; SC-004 now counts only those that alter the lock and one that does not.
 - [x] CHK010 Is the rule on a resumed run in agreement with the rule that a run is resumed only on its own version? [Consistency, Spec §Clarifications]

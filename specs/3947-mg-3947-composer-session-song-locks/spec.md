@@ -25,9 +25,9 @@ today, and MG-3931 brings the same rule to classic songs. Both must reach main i
 Answered with documented defaults in an autonomous run; each answer is reversible.
 
 - Q: Which locks does a session know, those at its start or also those set later? → A: Those at its start. A later lock counts
-  when a change is approved.
+  when a change is approved. MG-4044, in the same batch, lets the roles that still have to run know it too.
 - Q: What happens to a waiting change when a lock was added and also a note was changed? → A: It is out of date, as today. Only
-  a song that differs by added locks and nothing else is accepted.
+  a song that differs by its locks and nothing else is accepted (added locks here, cleared ones since MG-4044).
 - Q: What does the message say when the plan has an error that has nothing to do with a lock? → A: What it says today. The
   sentence on locks is only for a lock that is in the way.
 - Q: What happens when an interrupted run is resumed and the song has a lock that the plan cannot keep? → A: The run does not
@@ -101,8 +101,8 @@ and one that does not.
    in the song.
 3. **Given** scenario 2, **When** a further change that alters the locked track is approved, **Then** it is refused as in
    scenario 1.
-4. **Given** a waiting change, **When** the person changes a note or clears a lock instead, **Then** the change is refused as
-   out of date, as today.
+4. **Given** a waiting change, **When** the person changes a note instead, **Then** the change is refused as out of date, as
+   today. (A cleared lock did the same until MG-4044.)
 
 ---
 
@@ -155,8 +155,8 @@ A person without locks notices nothing of this feature. Recorded sessions can st
 - **FR-008**: When the open song differs from the version the session was prepared on only by locks that were added, an approval
   MUST be put to the song with those locks: a change that alters what they protect is refused with the lock named and keeps
   waiting; any other change is taken, and the added locks stay in the song.
-- **FR-009**: Any other difference between the open song and that version, including a cleared lock, MUST be refused as out of
-  date, as today.
+- **FR-009**: Any difference between the open song and that version in more than its locks MUST be refused as out of date, as
+  today. MG-4044 replaces the first wording, by which a cleared lock counted as such a difference.
 - **FR-010**: The rules MUST be the same in a classic song and in a song folder.
 
 ### Key Entities
@@ -185,9 +185,9 @@ A person without locks notices nothing of this feature. Recorded sessions can st
 - A session from a brief starts from a small plan of its own that has none of the person's tracks. Over a song with a locked
   track it therefore refuses. The lead accepted this on 2026-12-22. Offering the plan of the open song at that point is a
   possible follow-up and not part of this feature.
-- Locks that are set during a session are honoured at approval. The roles that still have to run are told the locks the
-  session started with.
-- When the person sets a lock and clears it again, the session is out of date as after any other change (MG-3932, AC-3).
+- Locks that are set during a session are honoured at approval. By this feature alone, the roles that still have to run are told
+  the locks the session started with, and a session is out of date after a lock was set and cleared again. MG-4044, in the same
+  batch, replaces both.
 
 ## Out of Scope
 

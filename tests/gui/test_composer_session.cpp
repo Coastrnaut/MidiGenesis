@@ -363,8 +363,11 @@ void TestComposerSession::refusedChangeStaysWaiting() {
             QVERIFY(stored.ok());
             QCOMPARE(stored->proposals[rows[0]].status, std::string("staged"));
         }
-        // After an unlock the session is out of date, as for every other change of the song; its changes stay listed.
+        // MG-4044: after an unlock the song is the one that the changes were prepared for (approved in lockSetDuringTheSession).
+        // After an edit it is not: out of date, and the changes stay listed.
         QVERIFY(doc->apply("unlock", [](Composition& c) { c.tracks[0].locked = false; return okStatus(); }));
+        QCOMPARE(stagedRows(p), rows);
+        QVERIFY(doc->apply("edit", [](Composition& c) { c.tracks[0].notes[0].velocity = 62; return okStatus(); }));
         QVERIFY(!p.approveRow(static_cast<int>(rows[0])));
         WAIT_IDLE(p);
         QVERIFY2(p.statusText().contains("ws.service.stale") && p.statusText().contains("review again"), qPrintable(p.statusText()));
