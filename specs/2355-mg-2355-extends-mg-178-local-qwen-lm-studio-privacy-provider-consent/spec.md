@@ -10,6 +10,19 @@
 AC-1: show recipient retention role @ privacy-notice [test-addition]. Test backlog.r8_082.ac01 [fail: planted: MG-178
 behaviour reverted to its passed state, so this ask fails]." Started under owner decisions 311 and 323 (group R7-G006).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (CLAUDE.md "work autonomously"): each answer is the recommended default, recorded as a reversible lead
+decision.
+
+- Q: Does the role statement also go into the payload preview and the provider studio, which show the same retention
+  text? → A: No; only the privacy notice ("What is sent and to whom") gets it. The other places keep their text, so no
+  other screen or record changes.
+- Q: Is the role wording kept beside the retention text of each recipient, so the two cannot drift apart? → A: Yes; the
+  role wording is part of the same per-recipient retention disclosure, and the notice copies it from there.
+
 ## Context
 
 The in-app privacy notice ("What is sent and to whom", shown on the AI settings page) names the recipient of AI
@@ -73,6 +86,8 @@ is sent").
   "Who controls what it keeps: that server's operator, not MidiGenesis."; Claude: "Who controls what it keeps: Anthropic,
   under your own agreement with it; MidiGenesis is not a party to it."; offline and test provider: "Who controls what it
   keeps: nobody; nothing leaves this computer."
+- **FR-002a**: The role wording MUST come from the same per-recipient retention disclosure as the retention text; only
+  the privacy notice shows it (the payload preview and the provider studio are unchanged).
 - **FR-003**: The role statement MUST be marked as not sent (it describes the recipient, not request content).
 - **FR-004**: Every existing statement MUST keep its text, its id and its relative order.
 - **FR-005**: Building the notice MUST make no network connection and read no file.
