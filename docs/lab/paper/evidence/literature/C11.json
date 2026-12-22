@@ -306,7 +306,8 @@
      "source_url": "https://www.researchsquare.com/article/rs-9776212/v1",
      "revision": 3,
      "merged_from": "redteam-RP-148",
-     "review_status": "awaiting-re-review",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round20-wrap: accurate yes; contrary entry, never counted)",
      "music_domain": false,
      "verified": {
       "identity": "OpenAlex W7162104115 (title, 1 author, 2026, Research Square; DOI 10.21203/rs.3.rs-9776212/v1)",
@@ -678,7 +679,8 @@
      "source_url": "https://www.researchsquare.com/article/rs-9776212/v1",
      "revision": 3,
      "merged_from": "redteam-RP-148",
-     "review_status": "awaiting-re-review",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round20-wrap: accurate yes; contrary entry, never counted)",
      "music_domain": false,
      "verified": {
       "identity": "OpenAlex W7162104115 (title, 1 author, 2026, Research Square; DOI 10.21203/rs.3.rs-9776212/v1)",
@@ -714,7 +716,8 @@
      "source_url": "https://arxiv.org/pdf/2603.01919",
      "revision": 3,
      "merged_from": "redteam-RP-148",
-     "review_status": "awaiting-re-review",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round20-wrap: accurate yes; contrary entry, never counted)",
      "music_domain": false,
      "verified": {
       "identity": "OpenAlex W7165658646 (title, 6 authors, 2026, ACM CCS; DOI 10.1145/3830454.3846660)",
@@ -1055,7 +1058,8 @@
      "source_url": "https://arxiv.org/pdf/2511.05502",
      "revision": 3,
      "merged_from": "redteam-RP-148",
-     "review_status": "awaiting-re-review",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round20-wrap: accurate yes; contrary entry, never counted)",
      "music_domain": false,
      "verified": {
       "identity": "OpenAlex W7105244203 (title, 8 authors, 2025, arXiv)",
@@ -1091,7 +1095,8 @@
      "source_url": "https://arxiv.org/pdf/2402.18158",
      "revision": 3,
      "merged_from": "redteam-RP-148",
-     "review_status": "awaiting-re-review",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round20-wrap: accurate yes; contrary entry, never counted)",
      "music_domain": false,
      "verified": {
       "identity": "OpenAlex W4392340571 (title, 9 authors, 2024, ICML)",
@@ -1372,7 +1377,8 @@
      "source_url": "https://www.researchsquare.com/article/rs-9776212/v1",
      "revision": 3,
      "merged_from": "redteam-RP-148",
-     "review_status": "awaiting-re-review",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round20-wrap: accurate yes; contrary entry, never counted)",
      "music_domain": false,
      "verified": {
       "identity": "OpenAlex W7162104115 (title, 1 author, 2026, Research Square; DOI 10.21203/rs.3.rs-9776212/v1)",
@@ -1408,7 +1414,8 @@
      "source_url": "https://aclanthology.org/2026.findings-emnlp.1963.pdf",
      "revision": 3,
      "merged_from": "redteam-RP-148",
-     "review_status": "awaiting-re-review",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round20-wrap: accurate yes; contrary entry, never counted)",
      "music_domain": false,
      "verified": {
       "identity": "OpenAlex W7162761146 (title, 5 authors, 2026, Findings of EMNLP; DOI 10.18653/2026.findings-emnlp.1963)",
@@ -1445,7 +1452,8 @@
      "source_url": "https://arxiv.org/pdf/2505.00212",
      "revision": 3,
      "merged_from": "redteam-RP-148",
-     "review_status": "awaiting-re-review",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round20-wrap: accurate yes; contrary entry, never counted)",
      "music_domain": false,
      "verified": {
       "identity": "DataCite 10.48550/arXiv.2505.00212 (title, 11 creators, 2025, version 3); OpenAlex W6948524426 by DOI lookup (11 authors, ICML + arXiv); PDF header names ICML 2025, PMLR 267",

@@ -2073,8 +2073,8 @@
      "access_note": "arXiv HTML full text (v1) read through a text extraction; no PDF downloaded or cached",
      "context": "Multi-track MIDI infilling of selected track-measures inside the REAPER DAW; T5-like encoder-decoder trained on public-domain and permissively licensed MIDI; Lakh folders used only for validation and test.",
      "music_domain": true,
-     "review_status": "unreviewed",
-     "review_note": "unreviewed (R08 full reads integration); not counted: no independent review and no cached PDF hash",
+     "review_status": "reviewed",
+     "review_note": "unreviewed (R08 full reads integration); not counted: no independent review and no cached PDF hash; now reviewed (review-round19-wrap; not counted, no archived copy)",
      "verified": {
       "identity": "DataCite 10.5281/zenodo.14877367 (ConferencePaper, Malandro, ISMIR 2024, issued 2024-11-10, cc-by-4.0, IsVersionOf 10.5281/zenodo.14877366) and Zenodo record 14877367 (ISMIR community, meeting ISMIR 2024, 000047.pdf 434,045 bytes); duplicate record 14877074 (226-byte file) noted, not used; arXiv/DataCite 10.48550/arxiv.2407.14700 (v1 2024-07-19, cc-by-4.0); OpenAlex W4406072155 (preprint)",
       "hash_match": false,
@@ -2114,8 +2114,8 @@
      "directness_note": "REV-02 rule: attribute adherence of a trained symbolic generator; no LLM, no compiler, no same-brief comparison.",
      "counterevidence": "Density control was mostly exact (Sec 7.3), so for some fields a learned realiser closes most of the gap.",
      "music_domain": true,
-     "review_status": "unreviewed",
-     "review_note": "unreviewed (R08 full reads integration); not counted: no independent review and no cached PDF hash",
+     "review_status": "reviewed",
+     "review_note": "unreviewed (R08 full reads integration); not counted: no independent review and no cached PDF hash; now reviewed (review-round19-wrap; not counted, no archived copy)",
      "verified": {
       "identity": "Crossref 10.1609/aaai.v39i2.32138 (title, seven authors as listed, Proceedings of the AAAI Conference on Artificial Intelligence 39(2):1474-1482, issued 2025-04-11); OpenAlex W4409346471; arXiv/DataCite 10.48550/arxiv.2501.17011 (v1 2025-01-28, v2 2025-02-04, same title and authors)",
       "hash_match": false,

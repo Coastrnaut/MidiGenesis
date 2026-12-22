@@ -658,8 +658,8 @@
      "directness": "indirect",
      "directness_note": "REV-02 rule: not symbolic or LLM-driven music.",
      "music_domain": false,
-     "review_status": "unreviewed",
-     "review_note": "unreviewed (R08 full reads integration; contrary entry, never counted); supplementary only (identity unverified, date caveat)",
+     "review_status": "reviewed",
+     "review_note": "unreviewed (R08 full reads integration; contrary entry, never counted); supplementary only (identity unverified, date caveat); now reviewed (review-round20-wrap: accurate yes; contrary entry, never counted)",
      "verified": {
       "identity": "arXiv API (2609.04217v1, published 2026-06-25, six authors as listed); DataCite 10.48550/arxiv.2609.04217 (cc-by-4.0; Submitted 2026-06-25, Updated 2026-09-07, Available 2026-09); OpenAlex W7211870663 (publication date 2026-06-25, created 2026-09-08); date-id mismatch not explained by any registry: UNVERIFIED",
       "hash_match": false,

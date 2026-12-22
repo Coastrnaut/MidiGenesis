@@ -468,8 +468,8 @@
      "directness_note": "REV-02 rule: not a test of fact-returning tools or explicit-rule validators on symbolic music; music notation is one domain among 52 with no separate tool result.",
      "music_domain": false,
      "stance": "mixed",
-     "review_status": "unreviewed",
-     "review_note": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
+     "review_status": "reviewed",
+     "review_note": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted); now reviewed (review-round20-wrap: accurate yes; contrary entry, never counted)",
      "also_bears_on": "C07-R4 (link, supports: unenforced model-written edits damage content they should leave unchanged); C05-R2 (write_file is whole-file overwrite; no bounded-edit arm)",
      "verified": {
       "identity": "arXiv API (2604.15597v1, 2026-04-17; Laban, Schnabel, Neville; no journal ref); OpenAlex W7154980156 (preprint, DOI 10.48550/arxiv.2604.15597)",
@@ -505,8 +505,8 @@
      "directness_note": "REV-02 rule: tests the reason's mechanism (models using returned tool facts) on LLM-driven music analysis.",
      "music_domain": true,
      "stance": "mixed",
-     "review_status": "unreviewed",
-     "review_note": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
+     "review_status": "reviewed",
+     "review_note": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted); now reviewed (review-round20-wrap: accurate yes; contrary entry, never counted)",
      "verified": {
       "identity": "arXiv API (2610.29060v1, 2026-10-21; 7 authors, first Rupali Rajesh; no comment or journal ref); OpenAlex W7223223879 (preprint)",
       "hash_match": false,
@@ -1414,8 +1414,8 @@
      "directness_note": "REV-02 rule: symbolic checks of LLM music edits, but used for offline scoring, not to reject proposals before commit; borderline, rated indirect.",
      "counterevidence": "Sec 4.3: a constraint test passed an edit a musician would reject (swing request answered with two notes).",
      "music_domain": true,
-     "review_status": "unreviewed",
-     "review_note": "unreviewed (R08 full reads integration); not counted: no independent review and no cached PDF hash",
+     "review_status": "reviewed",
+     "review_note": "unreviewed (R08 full reads integration); not counted: no independent review and no cached PDF hash; now reviewed (review-round19-wrap; not counted, no archived copy)",
      "verified": {
       "identity": "arXiv API and DataCite 10.48550/arxiv.2505.08203 (Li Zhang; v1 2025-05-13, v2 2026-05-05; cc-by-sa-4.0); no OpenAlex record found",
       "hash_match": false,

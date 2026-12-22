@@ -1506,7 +1506,8 @@
      "cache_sha256": "eeb48e70898cbbcc79849f476ff2ab7325bd194765f0f8a23b6fb61083d32e71",
      "revision": 3,
      "source": "review-round3-C14.json missed_contrary",
-     "review_status": "awaiting-re-review",
+     "review_status": "reviewed",
+     "review_note": "reviewed (review-round20-wrap: accurate yes; contrary entry, never counted)",
      "music_domain": false,
      "directness_music_rule": "indirect",
      "directness_music_rule_note": "round 4 (review-round4-C14.json): direct under the music rule only if music_domain and directness == \"direct\" under the C14 rule"
