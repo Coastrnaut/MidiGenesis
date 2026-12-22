@@ -24,7 +24,7 @@ Composition song(int base, const std::string& genre) {
     Track t;
     t.id = c.allocateId();
     t.name = "Lead";
-    t.role = TrackRole::Melody;
+    t.role = TrackRole::Lead;
     for (int q = 0; q < 8; ++q) t.notes.push_back({c.allocateId(), q * 480, 480, base + (q * 3 + base) % 7, 70 + q * 4});
     c.tracks = {t};
     if (!genre.empty()) c.metadata["mgl.genre"] = genre;
