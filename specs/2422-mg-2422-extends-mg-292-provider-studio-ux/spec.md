@@ -132,7 +132,9 @@ access key equal to Alt+F) are each rejected with the step and the reason.
 ### Measurable Outcomes
 
 - **SC-001**: All 8 journey steps have a keyboard path, a spoken name and an announcement (8/8).
-- **SC-002**: The journey takes at most 16 key actions and makes 0 network contacts and 0 consent prompts.
+- **SC-002**: The journey takes at most 16 key actions and makes 0 network contacts and 0 consent prompts. (Here the
+  table check shows that no step names an AI, provider or consent command; counting contacts and prompts in the live
+  window is the window walk of the GUI split, Assumptions.)
 - **SC-003**: Each of the 4 planted broken journeys fails with its own code and names its step (4/4).
 - **SC-004**: The check fails on the MG-292 passed-state catalogue (provider studio reachable by click only).
 
