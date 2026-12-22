@@ -20,8 +20,8 @@
 
 ## Phase 5: Tests and registration
 
-- [ ] T005 Write tests/core_standalone/r8_242_role_model_change_check.cpp with modes ac01 (US1 scenarios 1-5, planted reverted preview) and ac02 (US2 scenarios 1-3, offline edge, planted empty announcement); no request text in any line
-- [ ] T006 Register `backlog.r8_242.ac01` and `backlog.r8_242.ac02` in tests/privacy_provider_r7.cmake and add sorted rows to tests/governance/gate_core_step/core-step-dropped-tests.tsv
+- [X] T005 Write tests/core_standalone/r8_242_role_model_change_check.cpp with modes ac01 (US1 scenarios 1-5, planted reverted preview) and ac02 (US2 scenarios 1-3, offline edge, planted empty announcement); no request text in any line
+- [X] T006 Register `backlog.r8_242.ac01` and `backlog.r8_242.ac02` in tests/privacy_provider_r7.cmake and add sorted rows to tests/governance/gate_core_step/core-step-dropped-tests.tsv
 - [ ] T007 Re-configure, build mg_core_tests through the token and run `^backlog\.r8_242\.ac0[12]$`
 
 ## Dependencies

@@ -478,6 +478,8 @@ backlog.r8_208.ac01_planted	same test, same sources, runs in test-release	yes
 backlog.r8_208.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_208.ac02_planted	same test, same sources, runs in test-release	yes
 backlog.r8_238.ac01	same test, same sources, runs in test-release	yes
+backlog.r8_242.ac01	same test, same sources, runs in test-release	yes
+backlog.r8_242.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_246.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_246.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_246.ac03	same test, same sources, runs in test-release	yes

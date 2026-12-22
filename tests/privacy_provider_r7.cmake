@@ -180,3 +180,14 @@ target_link_libraries(r8_238_screening_explanation_check PRIVATE mg_core)
 mg_apply_flags(r8_238_screening_explanation_check)
 add_test(NAME backlog.r8_238.ac01 COMMAND mg_core_tests r8_238_screening_explanation_check)
 set_tests_properties(backlog.r8_238.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "r8_238_screening_explanation_check: OK" TIMEOUT 300)
+
+# MG-2515 (extends MG-455) backlog.r8_242.ac01/ac02: the revision send preview names a changed role model before
+# sending, and one announcement line is given per role whose configured model differs from its latest proposal; a
+# planted preview and a planted announcement without the change are caught.
+mg_test_program(mg_core_tests r8_242_role_model_change_check core_standalone/r8_242_role_model_change_check.cpp)
+target_link_libraries(r8_242_role_model_change_check PRIVATE mg_core)
+mg_apply_flags(r8_242_role_model_change_check)
+add_test(NAME backlog.r8_242.ac01 COMMAND mg_core_tests r8_242_role_model_change_check ac01)
+set_tests_properties(backlog.r8_242.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "r8_242_role_model_change_check ac01: OK" TIMEOUT 300)
+add_test(NAME backlog.r8_242.ac02 COMMAND mg_core_tests r8_242_role_model_change_check ac02)
+set_tests_properties(backlog.r8_242.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "r8_242_role_model_change_check ac02: OK" TIMEOUT 300)
