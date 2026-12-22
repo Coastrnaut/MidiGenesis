@@ -107,7 +107,8 @@ counts stay 0 and no server exists.
 - **FR-010**: An out-of-date mark MUST NOT block or start any action; it only describes the notice.
 - **FR-007**: The first time the notice becomes out of date (or the set of changed lines changes) the page MUST post one
   polite message to the alert center: "The privacy notice in AI settings is out of date; choose Refresh notice to read it
-  again."
+  again." After the notice is current again (by Refresh notice or a change back), the next out-of-date state is announced
+  again.
 - **FR-008**: The check and the refresh MUST make no outbound connection, start no model detection and no key test, and
   read no credential.
 - **FR-009**: The mark MUST be readable by assistive technology (named "Notice status") and the Refresh notice button
@@ -128,6 +129,7 @@ counts stay 0 and no server exists.
 - **SC-003**: 50 checks and 50 refreshes start 0 detections and 0 key tests; the test opens no server.
 - **SC-004**: The alert center gets exactly one message per new out-of-date state, not one per check.
 - **SC-005**: The existing AI settings page checks pass unchanged.
+- **SC-006**: One check takes under 10 ms on the planted page (the timed check never makes the page wait).
 
 ## Assumptions
 
