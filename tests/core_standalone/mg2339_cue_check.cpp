@@ -127,7 +127,11 @@ void ac01() {
         std::string msg;
         expect(!r.song && has(r.diagnostics, "mgl.cue.unreachable", &msg), "an unreachable cue is refused with mgl.cue.unreachable");
         std::printf("ac01 refusal: %s\n", msg.c_str());
-        expect(msg.find("BPM") != std::string::npos && msg.find("bars in 'chorus' would fit") != std::string::npos, "the refusal names the tempo and a bar count");
+        if (std::string(bad).rfind("CUE 60", 0) == 0)
+            expect(msg.find("the cue needs 53.333 BPM from bar 13") != std::string::npos && msg.find("18 bars in 'chorus' would fit") != std::string::npos,
+                   "the refusal names the tempo and a bar count");
+        else
+            expect(msg.find("comes before the last section 'chorus' starts (24.000 s)") != std::string::npos, "the refusal names the late start");
     }
 
     // a tempo change inside the last section: only the span before it is rescaled

@@ -61,6 +61,7 @@ arrange     = "ARRANGE" "ENERGY" ;                     (section ENERGY also shap
 ppq         = "PPQ" Integer ;                          (pulses per quarter note)
 pickup      = "PICKUP" duration ;                      (anacrusis before bar 1)
 tempo       = "TEMPO" number [ "BPM" ] [ "AT" position ] ;
+cue         = "CUE" number "SECONDS" ;                 (the song ends on this time; before the first SECTION)
 key         = "KEY" TONIC_MODE ;                       (D_MINOR, F#_DORIAN, Bb_MAJOR)
 scale       = "SCALE" word ;                           (the notes of the engines, such as BLUES)
 tuning      = "TUNING" word number { number } ;        (cents of each scale degree above the tonic, first 0)
@@ -70,6 +71,14 @@ meter       = "METER" N/D [ "AT" "BAR" Integer ] ;
 `TEMPO` without `AT` sets the starting tempo; `BPM` is an optional unit word. `METER` takes digits only
 (`6/8`, not `6/8.`). `SCALE` names the scale that the engines, `TRANSFORM DIATONIC` and `DEVELOPMENT` use, on the tonic of `KEY`
 (C without `KEY`). Roman numerals, `MODULATE` and the key of the song keep to `KEY`. Without `SCALE` the mode of `KEY` is the scale.
+
+`CUE n SECONDS` (MG-2339) states the length of a cue, for music that must end on a fixed time (a 30-second spot, a cue
+to picture): 0 < n <= 3600 with at most 3 decimals, at most once, before the first SECTION. The compile adds one tempo change at
+the first bar of the last section so that the last bar ends within 1 ms of the cue; bar counts, meters and every earlier tempo stay.
+With a TEMPO change inside the last section only the part before that change is rescaled. A cue that needs a tempo more than 15%
+away from the tempo there (or outside 20..400 BPM), or that comes before the last section starts, is refused with
+`mgl.cue.unreachable`, which names the tempo needed and a bar count of the last section that would fit. `midigenesis mgl inspect`
+then also lists each section's start and end in seconds and a `cue` object (`seconds`, `end_seconds`, `tempo_bpm`, `bar`).
 
 `ARRANGE ENERGY` (MG-3756) lets section `ENERGY` change the arrangement as well as the loudness. With it, each ENGINE cell of a
 section with ENERGY e: pad, strings, arpeggio, winds, brass and percussion tracks rest when e is below 0.4 (a track `PARAM
