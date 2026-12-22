@@ -197,6 +197,6 @@ Build 49b6103a98 (not gated); the code is the same on `origin/main` for both.
 | `regenerate_phrase` loses a note that a compile at the same seed plays: when a pitch starts again while it still sounds, the second note is dropped. The compile keeps it, and the MIDI export shortens the first note instead | `src/mgl/transaction.cpp`, `replaceRegion` (`clash`); engine `pad_evolving_sparse` | plan main-15, track PAD, bars 1-8, seed 9001: the repaired bars have 33 notes, the compiled ones 34 (missing: pitch 87 at tick 960). Both should be equal |
 | `studio auto revise` returns a song without the pad and bass guard, although the project it started from has it on | `src/orchestration/revision_arms.cpp:125` and `:182` compile with default options, which leave the guard off | import a plan (`pad_bass_guard` is "on"), run `auto revise`, export: the setting should still be "on" |
 
-**Placed by the lead, 2026-12-22 14:45 (not built yet):** dropped note MG-4039; pad and bass guard MG-4040; return match in scale
+**Placed by the lead, 2026-12-22 14:43 (not built yet):** dropped note MG-4039; pad and bass guard MG-4040; return match in scale
 steps MG-4041 (a second value, `return_match` stays as it is; research agrees); coverage description MG-4042; command for
 the transition devices (MG-3373b ruling) MG-4038. MG-2652 stays pending with the warning about offline engines.
