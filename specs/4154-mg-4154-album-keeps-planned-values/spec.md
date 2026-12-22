@@ -21,6 +21,24 @@ Acceptance (ledger):
 copies the song's key, tempo and energy over a planned slot that has no song yet; `cmdAlbumAddTrack`
 (src/cli/studio/studio_album_export.cpp:952-976) reads those from the song's KEY and first TEMPO line.
 
+## Clarifications
+
+### Session 2026-12-22 (autonomous, reversible defaults)
+
+- Q: Where are the song's values kept, and does an album stored before change its bytes? → A: In the album track as one
+  optional field "song" (key, tempo, energy), written only when known, the same way MG-3826 added its optional slot
+  fields under mg.album/1. An album without it keeps its canonical bytes and hash. This is album JSON, not MGL: no MGL
+  schema or grammar change.
+- Q: When is a key or tempo "named" as a difference? → A: Tempo: when the whole-number BPM differs at all (the planted
+  case is 4 BPM). Key: when the two keys are not the same album key (same tonic and mode, spelling ignored). Energy is
+  never named (it is an estimate).
+- Q: Which ids do the planted cases use when their songs are added? → A: The id is the song file's name before the first
+  "-" (two-4-bpm-fast.mgl is track two), so a case's songs land in their planned slots whatever their order; order is
+  MG-3824's measure A1, not this one. Only FX-A2-F (tempo of two) and FX-A3-F (key of two) name a difference.
+- Q: Where do plan, song version and song value appear together (AC-4)? → A: In a new "plan" list beside the record in
+  the output of `studio album stage` (JSON and text), one entry per track; the record mg.album.stage/2 itself is not
+  changed (MG-4117 owns record versions). The add-track result carries the same entry for the track it added.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See that a song missed its plan (Priority: P1)
@@ -86,16 +104,18 @@ the plan, stores 114 as the song's value, and the add-track result says: tempo 1
 ### Functional Requirements
 
 - **FR-001** (AC-1): Adding a song to a planned slot MUST keep the slot's planned key, tempo and energy and MUST store
-  the song's key, tempo and energy beside them.
+  the song's key, tempo and energy beside them, in the track's optional "song" field.
 - **FR-002** (AC-1): Adding a song to a new slot MUST store the song's values both as planned and as the song's.
 - **FR-003** (AC-1): The add-track result MUST name each of key and tempo where the song differs from the plan, with
-  both values; energy is shown, never named.
+  both values; tempo differs when the whole-number BPM differs, key when the two are not the same album key; energy is
+  shown, never named.
 - **FR-004** (AC-2): An album stored without song values MUST open with unchanged bytes and hash; for a track that has a
   song but no stored song values, the planned value MUST be shown as unknown and the stored values as the song's.
 - **FR-005** (AC-3): The help of `studio album stage` MUST say that a song's real key is its KEY line, not a key read
   from its notes.
-- **FR-006** (AC-4): `studio album stage` MUST show, per track, planned values, the song version and the song values
-  together; the stage record itself (mg.album.stage/2) is unchanged (MG-4117 owns record versions).
+- **FR-006** (AC-4): `studio album stage` MUST show, in a "plan" list beside the record, per track the planned values
+  (or unknown), the song version and the song values together; the stage record itself (mg.album.stage/2) is unchanged
+  (MG-4117 owns record versions).
 - **FR-007**: Each acceptance test MUST reject its planted fault (today's overwrite; the help without the sentence; the
   output without the song version).
 - **FR-008**: Tests run offline on synthetic fixtures; no provider is involved.
