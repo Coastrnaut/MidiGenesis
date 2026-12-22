@@ -18,6 +18,23 @@ records send consent (song scopes mock and replay; provider grants), and a provi
 said about their rights apart from what they allowed to be sent. This feature stores the rights answer, yes or no, as its
 own record and shows it next to the send scope, so neither can be read as the other.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous spec-ahead run: documented reversible defaults under the owner's standing authorization (decisions 311 and 323), not owner approvals.
+
+- Q: Does a stored rights answer change whether anything may be sent? → A: No. It is a record the musician can read
+  back. Sending still follows the existing rules: send consent (MG-486), the grant's rights statement for imported
+  material (MG-2530) and the per-send question (MG-3449). A stored "yes" never stands in for those, and a stored "no"
+  is shown but does not change them.
+- Q: Where does the import source come from? → A: From the song's metadata `source` (`smf-import` or
+  `song-text-import`, the same rule as MG-3449's material check). It is never taken from a command flag, so an own song
+  cannot be labelled as imported.
+- Q: Does an edit to the song make the answer stale? → A: No. The answer is about the imported material of this song
+  (project id, consent anchor and import source) and stays valid across edits. It is gone only when cleared, or for a
+  new project id.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Record a yes or no about the rights to imported material (Priority: P1)
@@ -78,6 +95,7 @@ asks but writes nothing fails.
 - A song re-imported under a new project id: no inherited answer (the record is bound to the song's project id and
   consent anchor, as song grants are).
 - A store file from an older build (no rights records) loads unchanged and reads "not answered" everywhere.
+- An edit to the song keeps its answer (the answer is about the imported material, not one revision).
 - Revoking all consent does not delete rights answers; rights answers are removed only by their own clear command.
 
 ## Requirements *(mandatory)*
@@ -86,8 +104,8 @@ asks but writes nothing fails.
 
 - **FR-001**: The per-user consent store MUST hold rights answers as a separate kind of record: song (project id and
   consent anchor), import source, answer (yes or no), statement version, actor, time. At most one per song and source.
-- **FR-002**: A rights answer MUST be recordable only for imported material (import source not empty); own material is
-  refused with nothing stored.
+- **FR-002**: A rights answer MUST be recordable only for imported material, the import source read from the song's
+  metadata `source` (never from a flag); own material is refused with nothing stored.
 - **FR-003**: Recording, replacing or clearing a rights answer MUST NOT create, change or remove any send consent (song
   scopes or provider grants), and recording or revoking send consent MUST NOT change a rights answer.
 - **FR-004**: The consent view (`studio consent show`) MUST list the rights answer for the song's import source as
