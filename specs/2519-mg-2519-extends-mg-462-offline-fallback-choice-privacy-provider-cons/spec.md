@@ -12,6 +12,20 @@ offline when the run is stopped, recorded at the summary's song source (test bac
 behaviour is reverted to its passed state. AC-3: a variation comparison between the remote and the offline result comes
 before any equivalence claim, with no-equivalence wording (CX014-0067)."
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is the recommended option, recorded as a reversible lead-agent default.
+
+- Q: When does a plan count as accepted? → A: As today: the plan stage (S1) is decided and its stored plan text is present.
+- Q: How does the person give the finish-offline choice, and what do other values do? → A: With the production option
+  `--finish-offline yes`; any other value is a usage error (exit 2) and nothing runs.
+- Q: Where is the variation comparison shown in this id? → A: As a Qt-free record only; a single production run never holds both
+  a remote and an offline song, so writing the comparison into a summary is a later id.
+- Q: What exactly does the stopped-run announcement say? → A: "The run was stopped and you chose to finish offline; the song was
+  finished offline from the accepted plan (S1, seed 1) without critique, revision or selection."
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A budget stop still leaves a song, finished offline and announced (Priority: P1)
