@@ -180,6 +180,48 @@ mg_apply_flags(mg2589_theme_recurrence_split_check)
 add_test(NAME backlog.r8_316.ac01 COMMAND mg_core_tests mg2589_theme_recurrence_split_check)
 set_tests_properties(backlog.r8_316.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2589_theme_recurrence_split_check: OK" TIMEOUT 300)
 
+# MG-2310 (backlog.r8_037.ac01, extends MG-086): lab rank with a genre weight profile warns for each candidate whose song
+# records another GENRE (summary lines only; ranking unchanged; synthetic songs; Qt-free).
+mg_test_program(mg_core_tests mg2310_rank_genre_check core_standalone/mg2310_rank_genre_check.cpp)
+target_link_libraries(mg2310_rank_genre_check PRIVATE mg_core)
+mg_apply_flags(mg2310_rank_genre_check)
+add_test(NAME backlog.r8_037.ac01 COMMAND mg_core_tests mg2310_rank_genre_check ac01)
+set_tests_properties(backlog.r8_037.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2310_rank_genre_check ac01: OK" TIMEOUT 300)
+
+# MG-2313 (backlog.r8_040.ac01, ac02, extends MG-092): the per-track render report names silent and clipped tracks, and a
+# labelled loudness-matched A/B lowers the louder render (synthetic fixtures, no listening claim; Qt-free).
+mg_test_program(mg_core_tests mg2313_audio_eval_check core_standalone/mg2313_audio_eval_check.cpp)
+target_link_libraries(mg2313_audio_eval_check PRIVATE mg_core)
+mg_apply_flags(mg2313_audio_eval_check)
+foreach(_mg_case IN ITEMS ac01 ac02)
+    add_test(NAME backlog.r8_040.${_mg_case} COMMAND mg_core_tests mg2313_audio_eval_check ${_mg_case})
+    set_tests_properties(backlog.r8_040.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2313_audio_eval_check ${_mg_case}: OK" TIMEOUT 300)
+endforeach()
+
+# MG-2719 (backlog.r8_446.ac01 to ac03, extends MG-766): a regenerated span gets its place in the form and a span
+# ending on a named section boundary is shaped by the MG-766 step (Qt-free); the held-out guard covers the new step.
+mg_test_program(mg_core_tests mg2719_regen_form_check core_standalone/mg2719_regen_form_check.cpp)
+target_link_libraries(mg2719_regen_form_check PRIVATE mg_core)
+mg_apply_flags(mg2719_regen_form_check)
+foreach(_mg_case IN ITEMS ac01 ac02)
+    add_test(NAME backlog.r8_446.${_mg_case} COMMAND mg_core_tests mg2719_regen_form_check ${_mg_case})
+    set_tests_properties(backlog.r8_446.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2719_regen_form_check ${_mg_case}: OK" TIMEOUT 300)
+endforeach()
+add_test(NAME backlog.r8_446.ac03
+         COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r8_446_ac03"
+                 -P "${PROJECT_SOURCE_DIR}/tests/r6/boundary_transitions/mg2719_heldout_adjacent.cmake")
+set_tests_properties(backlog.r8_446.ac03 PROPERTIES TIMEOUT 120)  # cmake -P: the exit code decides
+
+# MG-2469 (backlog.r8_196.ac01 to ac03, extends MG-371): a stale palette list is refused, a late result after a cancel
+# changes no branch head and keeps committed notes, and it is kept as a candidate and listed as late (Qt-free).
+mg_test_program(mg_core_tests mg2469_cancel_late_check core_standalone/mg2469_cancel_late_check.cpp)
+target_link_libraries(mg2469_cancel_late_check PRIVATE mg_core)
+mg_apply_flags(mg2469_cancel_late_check)
+foreach(_mg_case IN ITEMS ac01 ac02 ac03)
+    add_test(NAME backlog.r8_196.${_mg_case} COMMAND mg_core_tests mg2469_cancel_late_check ${_mg_case})
+    set_tests_properties(backlog.r8_196.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2469_cancel_late_check ${_mg_case}: OK" TIMEOUT 300)
+endforeach()
+
 # MG-3831 (backlog.r8_316.ac02 to ac06): theme and hook recurrence read from the notes, the hook marked by hand and the
 # outcome for an untagged import (Qt-free). One case per acceptance point.
 mg_test_program(mg_core_tests hook_recurrence_check core_standalone/hook_recurrence_check.cpp)

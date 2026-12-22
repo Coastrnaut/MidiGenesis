@@ -433,4 +433,13 @@ CataloguePalette buildCataloguePalette(const IaCatalogue& catalogue, std::string
     return out;
 }
 
+std::optional<PaletteRunRefusal> paletteRunCheck(std::string_view builtAt, std::string_view current) {
+    if (builtAt.empty() || builtAt == current) return std::nullopt;
+    PaletteRunRefusal r;
+    r.code = std::string(kPaletteStaleCode);
+    r.reason = "the song changed since this list was built (built at " + std::string(builtAt) + ", now " +
+               (current.empty() ? std::string("none") : std::string(current)) + "); the list was refreshed, choose again";
+    return r;
+}
+
 }  // namespace mg::shell
