@@ -77,3 +77,102 @@ unchanged" was answered for TENSION in the page above and is not repeated.
 `2bdab12e06bfaecbbf340b1e9752c7fcf09ca5ab5b006c3b1ebb460aa7a2c86e`, `read.py`
 `89408aaf2ef313afb761517b93ec136517caf564b1cc279fcd7eb9a7998022da`, `plant.py`
 `661d9f7e3366dd53c0133a5f54a286d88afd6e47464f9a22c105476efc3c08ca`.
+
+## Results
+Run 2026-12-22, 17:14 to @END@ EST. No plan was refused. @SECOND@ No rule was changed after a result.
+
+### 1. Every section and every file has exactly the bars asked for
+- **1,820 of 1,820 versions** (28 songs, 13 forms, 5 seeds): all sections start and end where asked, and every file ends on its last bar line. **Met.**
+  This holds for 1, 2, 3, 5, 7, 11, 13 and 17 bars, for mixed lengths, for the reversed order and for twice the sections, in 4/4, 3/4 and 6/8.
+- No bar without a new note, no note held over a section end. More bars give more engine-part notes at every step, song and seed.
+- At 1 bar, compile replaced an engine in 2 songs (album-2, album-4) and said so (`mgl.compile.engine_fallback`).
+- Limits on main-01: @LIMITS@
+
+### 2. Most settings still act in steps when combined. TENSION on mean pitch does not
+Songs in which every step is clear at every value of the other setting:
+
+| Pair | Setting and measure | Songs in steps | Verdict | Not clear |
+| --- | --- | --- | --- | --- |
+| DENSITY x TENSION | DENSITY, notes per bar | 28/28 [0.88, 1.00] | holds | - |
+| | TENSION, notes per bar | 20/28 [0.51, 0.87] | holds | 5 songs flat, 3 songs up |
+| | TENSION, mean velocity | 28/28 [0.88, 1.00] | holds | - |
+| | TENSION, mean pitch | 6/28 [0.08, 0.41] | **does not hold** | 57 of 112 rows have a step down |
+| DENSITY x REGISTER | DENSITY, notes per bar | 27/27 [0.87, 1.00] | holds | - |
+| | REGISTER, mean pitch | 25/27 [0.76, 0.99] | holds | main-13, main-14 flat |
+| ENERGY x TENSION | ENERGY, mean velocity | 28/28 [0.88, 1.00] | holds | - |
+| | TENSION, notes per bar | 23/28 [0.63, 0.94] | holds | the same 5 songs flat |
+| | TENSION, mean velocity | 28/28 [0.88, 1.00] | holds | - |
+| | TENSION, mean pitch | 10/28 [0.19, 0.56] | unclear | 56 of 112 rows have a step down |
+| ENERGY curve x length | curve, rise in a section | 28/28 [0.88, 1.00] | holds | - |
+| TENSION x REGISTER | TENSION, mean pitch (3 values only) | 19/27 [0.50, 0.86] | @TXR@ | 15 of 81 rows have a step down |
+| | REGISTER, mean pitch | 25/27 [0.76, 0.99] | holds | main-13, main-14 |
+| DENSITY x length | DENSITY, notes per bar | 28/28 [0.88, 1.00] | holds | - |
+
+main-15 has no REGISTER in an engine part, so REGISTER pairs have 27 songs. Median seed spread: 0 to 0.03 notes per bar, 0 to 0.10 semitones, 0.14 to
+0.21 in velocity, 0.32 in the rise of the curve.
+
+- **Mean pitch and TENSION.** It climbs up to about 0.7 and then often stops or falls: ENERGY as in the plan, whole plan, seed 1, the mean pitch falls at
+  the step to 0.9 in 14 of 28 songs and at the step to 1.0 in 15 (not planned). The other setting is not the cause: at ENERGY 0.2 to 1.0 the result is
+  the same in each song. From reading `src/generators/tension.cpp`, not tested: notes go up an octave only where the register has room, so the
+  supply runs out, while longer notes are still split in two.
+- **TENSION and the number of notes.** Flat from 0.5 up in main-03, main-11, main-16 and from 0.5 down in main-19, main-21. From reading: above 0.5 only notes
+  of half a beat or longer are split, below 0.5 only notes off the strong beats are removed.
+- **How the effects change size** (median over songs, effect at the last value of the other setting divided by the effect at its first): TENSION on
+  notes per bar is 3.9 times as large at DENSITY 0.9 as at 0.3 (1.0 against 3.6 notes per bar). DENSITY is 1.5 times as large at TENSION 0.9 as at
+  0.1. TENSION on velocity is 1.4 times as large at ENERGY 1.0 as at 0.2, ENERGY 1.2 times as large at TENSION 0.9 as at 0.1. The other pairs: 0.9
+  to 1.1.
+- **ENERGY and TENSION share the loudness.** On average ENERGY 0.5 with TENSION 0.9 (89.2) is louder than ENERGY 0.8 with TENSION 0.3 (86.5). The switch
+  `--sound-rules 3` separates the two; it was not run.
+- **The upper limit is reached.** At ENERGY 1.0 with TENSION 0.9 all 28 songs have engine notes at velocity 127, up to 46% of them. The mean still rises.
+- The rise of an ENERGY curve is the same at 3, 5, 8 and 13 bars (20.1, 19.9, 19.8, 19.8 for 0 TO 1).
+- No part fell silent in any grid, and DENSITY at 2 bars still acts in steps (3.3, 7.2, 10.9 notes per bar).
+
+Controls: with shuffled labels 0 songs were in steps in every line. The planted swap was found in all songs in steps, in every line.
+
+### 3. Equal notes are common for REGISTER, rare for the others, and only one command says so
+
+| Setting, one place | Steps | Songs with an equal pair | Equal pairs | Different results per song |
+| --- | --- | --- | --- | --- |
+| TENSION, ENERGY | 0.05 | 0/28 [0.00, 0.12] each | 0 of 560 each | 21 of 21 |
+| DENSITY | 0.05 | 6/28 [0.08, 0.41] | 6 of 560, all 0 = 0.05 | 20 or 21 of 21 |
+| TENSION | 0.01 | 4/28 [0.04, 0.33] | 4 of 280 | 10 or 11 of 11 |
+| ENERGY | 0.01 | 3/28 [0.02, 0.28] | 6 of 280 | 9 to 11 of 11 |
+| DENSITY | 0.01 | 6/28 [0.08, 0.41] | 18 of 280 | 8 to 11 of 11 |
+| REGISTER | 1 semitone | 20/27 [0.54, 0.89] | 133 of 324 | median 8 (2 to 13) of 13 |
+
+- Changed in the whole plan in steps of 0.1, TENSION, ENERGY and DENSITY never gave equal notes (0 of 280 pairs each).
+- `bass_pedal` (4 songs) has only 2 results over 13 REGISTER moves; up to 9 moves in a row give the same notes. In main-13 and main-14 a move by -7 semitones changes
+  nothing, and +5 and +12 give the same notes. A pedal has one pitch per octave, so this is natural, but it is not said.
+- **What the program says**, one equal pair per song and setting (39 pairs), read by eye:
+
+| | TENSION | ENERGY | DENSITY | REGISTER |
+| --- | --- | --- | --- | --- |
+| Pairs | 4 | 3 | 12 | 20 |
+| `mgl compile` or `mgl validate --lint` says it | 0 | 0 | 0 | 0 |
+| `mgl validate --value-ranges` names the pair | 3 | 0 | 12 | 0 |
+| `mgl effects` says it | 0 | 0 | 0 | 0 |
+
+- So a value can collapse onto another without a word from compile or plain validate. `--value-ranges` tries tenths and the plan's own value only, and it does not try
+  REGISTER at all (`src/mgl/value_ranges.cpp:55-79` lists what it tries). It then says "0 of N numbers have neighbours with the same notes", which a reader can take for "none".
+  `effects` answers another question: with or without the setting.
+- @ZERO@
+
+## For the engineering side (nothing was changed)
+1. **Manual gap.** `docs/mgl/grammar.md:147-156` (and `docs/mgl/README.md:389-393`) says that TENSION changes loudness and moves notes by one or two semitones. It also removes or splits notes and
+   moves notes by an octave (`src/generators/tension.cpp`, `applyTensionShape`). Seen in the runs: notes per bar changes in 28 of 28 songs. See with
+   `mgl compile main-01.mgl --seed 1` at TENSION 0.1 and 0.5.
+2. **`--value-ranges` leaves REGISTER out** without saying so. Command: `mgl validate PLAN --value-ranges` on main-13 with REGISTER `Eb2..Eb3`. Wish: try REGISTER moves, or say that it was not tried.
+3. TENSION above about 0.7 no longer raises the mean pitch in about half of the songs. This is a limit to write down, not clearly a fault.
+
+## Papers
+I searched `manuscript.md` and `technical-report.md` for these settings; I did not read them in full. No sentence is contradicted: the statements on TENSION, `density`
+and `energy` (`technical-report.md:380-387`, `924-956`, `2747`; `manuscript.md:322-325`, `683-693`) speak of the pinned build or of engine parameters. One optional addition, `technical-report.md:952`. Old: "The distinct
+levels are not stated to the plan author." Proposed: "The distinct levels are not stated to the plan author on the pinned build; a later build lists values with equal notes on request (`validate --value-ranges`), but
+not for REGISTER."
+
+## Not checked
+- **Pairs not tried, so unknown:** ENERGY x DENSITY, ENERGY x REGISTER, TENSION x length, REGISTER x length, the curve with any setting but length, everything with VARIATION, VOICING, CADENCE, VELOCITY, tempo,
+  metre or engine parameters, and all combinations of three.
+- Values between those listed, the width of a REGISTER, settings that differ between sections, `--sound-rules 1` and `3`, parts with a written theme, drums.
+- Whether anyone hears a step. The last request of RP-502, velocity as its own setting, was only read: MGL has `VELOCITY a TO b` for a section (`docs/mgl/grammar.md:133-137`).
+- Scripts written after the first results: `more.py`, `pitch.py`, `regrun.py`, `probe.py`, `part.py`, `part2.py` (they only read or show; `probe.py` runs the limits).
