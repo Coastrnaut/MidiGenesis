@@ -14,4 +14,4 @@ Slot 6, branch feat/r7-g047-mgl, Release (agent-ninja-release), 2026-12-22.
 
 Post-merge (main 981faa8ec3 merged): rebuilt mg_core_tests, midigenesis, midigenesis_mcp, mg_repo_check,
 midigenesis_ws, midigenesis_ws_mcp, midigenesis_studio_core and mg_qt_tests. interface index check: 991 rows, 0
-defects (no change); r6_mgl_diag_registry_fresh and r6_mgl_diag_quality fresh. Targeted rerun under way (693 tests).
+defects (no change); r6_mgl_diag_registry_fresh and r6_mgl_diag_quality fresh. Targeted rerun: 692 of 693 passed, 1 skipped (mcp.export_musicxml_xsd, no validator), 0 failed.
