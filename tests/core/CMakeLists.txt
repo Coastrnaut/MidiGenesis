@@ -2503,3 +2503,12 @@ target_link_libraries(edit_transaction_scope_check PRIVATE mg_core)
 mg_apply_flags(edit_transaction_scope_check)
 add_test(NAME backlog.r8_198.ac01 COMMAND mg_core_tests edit_transaction_scope_check)
 set_tests_properties(backlog.r8_198.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "edit_transaction_scope_check: OK" TIMEOUT 300)
+# MG-2373 (extends MG-209): backlog.r8_100.ac01 fill intents apart from playability findings; backlog.r8_100.ac02 the
+# candidate ranking against an independent oracle with planted rankings.
+mg_test_program(mg_core_tests perc_fill_ranking_check core_standalone/perc_fill_ranking_check.cpp)
+target_link_libraries(perc_fill_ranking_check PRIVATE mg_core)
+mg_apply_flags(perc_fill_ranking_check)
+add_test(NAME backlog.r8_100.ac01 COMMAND mg_core_tests perc_fill_ranking_check fills)
+set_tests_properties(backlog.r8_100.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "perc_fill_ranking_check: OK" TIMEOUT 300)
+add_test(NAME backlog.r8_100.ac02 COMMAND mg_core_tests perc_fill_ranking_check ranking)
+set_tests_properties(backlog.r8_100.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "perc_fill_ranking_check: OK" TIMEOUT 300)

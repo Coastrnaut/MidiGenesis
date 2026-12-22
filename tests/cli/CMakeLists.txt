@@ -2363,3 +2363,8 @@ if(TARGET midigenesis_studio_core)
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/part/context_section_cli.cmake")
     set_tests_properties(cli.studio_part_context_section PROPERTIES TIMEOUT 600)  # judged by its exit code (FATAL_ERROR on any failure)
 endif()
+# MG-2373 (extends MG-209, AC-1) backlog.r8_100.ac01_cli: analyze --drums adds drumReview; the plain output is unchanged.
+add_test(NAME backlog.r8_100.ac01_cli
+    COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis> -DWORK=${CMAKE_CURRENT_BINARY_DIR}/analyze_drums
+            -P "${PROJECT_SOURCE_DIR}/tests/cli/analyze_drums.cmake")
+set_tests_properties(backlog.r8_100.ac01_cli PROPERTIES PASS_REGULAR_EXPRESSION "analyze_drums: OK" TIMEOUT 300)

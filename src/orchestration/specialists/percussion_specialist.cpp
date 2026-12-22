@@ -125,6 +125,7 @@ bool isGmPercussionKey(int key) { return key >= 35 && key <= 81; }
 PercReview analysePercussion(const Snapshot& snapshot, const PercOptions& options, const RoleContext& ctx) {
     PercReview rv;
     rv.provenance.role = kPercussionSpecialistRole;
+    rv.fillIntentsMarked = options.markFillIntents;  // MG-2373: also on the no-drums refusal (empty fill_intents)
     const Composition& c = snapshot.project.score;
     std::vector<const Track*> drums;
     for (const auto& t : c.tracks)
@@ -163,7 +164,6 @@ PercReview analysePercussion(const Snapshot& snapshot, const PercOptions& option
     }
     rv.playable = rv.findings.empty();
     if (options.markFillIntents) {  // MG-2373: report the fills the MG-209 rule found, apart from the findings
-        rv.fillIntentsMarked = true;
         for (const Track* t : drums)
             for (const auto& b : rv.bars) {
                 if (b.track != t->name || !b.fill) continue;
