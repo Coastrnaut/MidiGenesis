@@ -26,8 +26,8 @@ open  --sendCarryover: identity ok, target active & covers worst, persisted-->  
 used (outcome "") --settle attempt 2-->  used (outcome charged | released | uncertain | spend_refused)
 ```
 
-No transition leaves `used`; no transition creates a second record for the same `request_sha256` while one exists with
-`from` equal to the refused key and the same identity (a credit refusal of attempt 2 itself creates none, FR-008).
+No transition leaves `used`; no transition creates a second record for a `request_sha256` that already has one, open or
+used (FR-008).
 
 ## KeyRingLedger (changed)
 

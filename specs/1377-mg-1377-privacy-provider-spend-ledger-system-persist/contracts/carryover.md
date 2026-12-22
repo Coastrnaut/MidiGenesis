@@ -11,8 +11,9 @@ After the one inner call of `send` fails with kind `spend_limit`:
 2. `creditExhausted(label, identity, worst, confirmedUnprocessed)` with `identity = requestHash(req)` and
    `confirmedUnprocessed = !resp.usage.reported && keyRingCostWithoutUsage(resp.failure) == KeyRingCost::Release`.
    In the same `mutateAndPersist` as the rollover record it appends one `open` carry-over when all hold:
-   `confirmedUnprocessed`, the decision is `Rollover` (a target key exists), and the request is not itself a carried-over
-   attempt (FR-008). A full list refuses with `keyring.carryover_full` (announced; the rollover still happens).
+   `confirmedUnprocessed`, the decision is `Rollover` (a target key exists), and no carry-over (open or used) with the
+   same `request_sha256` exists (FR-008). A full list refuses with `keyring.carryover_full` (announced; the rollover still
+   happens).
 3. The returned failure keeps its kind and code; its message gains: ` A second attempt of this request may be made once
    on key "<to>" as carry-over <id>.`
 4. Notices: one `carryover_open` notice (labels, id, released amount).

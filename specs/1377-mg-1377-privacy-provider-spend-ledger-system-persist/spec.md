@@ -167,14 +167,16 @@ second sequence where attempt 2 times out) and compares them with the saved ledg
   (`charged`, `released`, `uncertain` or `spend_refused`) and amount.
 - **FR-007**: A timeout or any other uncertain outcome, and a credit refusal that is not confirmed unprocessed, MUST NOT
   store a carry-over; the worst case stays reserved on the key as in MG-871.
-- **FR-008**: A credit refusal of a carried-over attempt MUST NOT store a further carry-over; the key is marked without
-  credit and the rollover or stop is announced as in MG-871.
+- **FR-008**: A request identity MUST have at most one carry-over ever: a credit refusal of a carried-over attempt, or
+  of a later ordinary send of the same request, MUST NOT store a further carry-over while any carry-over (open or used)
+  with that identity exists; the key is marked without credit and the rollover or stop is announced as in MG-871.
 - **FR-009**: Every amount MUST be a whole number of micro-USD; no floating-point value enters a carry-over or a key
   total.
 - **FR-010**: The carry-over field MUST be optional in `mg.keyring_ledger/1` and written only when a carry-over exists,
   so a ledger without carry-overs keeps its bytes and an older ledger loads and behaves as MG-871 (the old route).
-- **FR-011**: Storing and using a carry-over MUST be announced in the session notices (labels, codes and amounts only)
-  and recorded once in the journal sink; no key text, request text, answer text or credential is stored or shown.
+- **FR-011**: Storing and using a carry-over MUST be announced in the session notices (labels, codes and amounts only);
+  the rollover record handed to the journal sink stays as in MG-871 and the carry-over itself lives in the ledger; no
+  key text, request text, answer text or credential is stored or shown.
 - **FR-012**: The person-facing ring view MUST list each carry-over (from, to, state, amounts, time) so a refused cell's
   two attempts are visible together.
 - **FR-013**: Tests MUST use mock providers and planted keys only; zero outbound connections; a mock never counts as a
