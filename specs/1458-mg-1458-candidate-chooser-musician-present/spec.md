@@ -13,6 +13,16 @@ This feature delivers AC-1 in the core. The studio-window tests are proposed as 
 - **MG-1458 part C**: AC-3 `gui.approval_inbox.noop_reason`; it reuses the diagnostics list of MG-1455 (a no-op result is a quarantined or summarized result with its reason).
 - **MG-1458 part D**: AC-4 `gui.candidate.seed_scope_reproduces`; the core already makes a region regeneration repeatable by seed (variant i uses seed base + i); the split shows seed, track and bars and adds the reuse action.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is a reversible lead default, not an owner approval.
+
+- Q: What is "the variant fixture set"? → A: A new folder of 12 small planted songs with stored near-identical variant pairs (10 constrained: 4 lock, 3 range, 3 plan field; 2 unconstrained) plus 2 clearly different pairs, kept with this feature's test.
+- Q: What counts as "naming the planted constraint" when several are named? → A: The planted kind must be the first (strongest) one named; naming it second does not count.
+- Q: Where does the note appear? → A: In the variant job's report text and its JSON view, per pair, computed when the report is read.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Learn why the alternatives all sound the same (Priority: P1)
