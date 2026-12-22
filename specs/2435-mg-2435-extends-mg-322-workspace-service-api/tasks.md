@@ -28,12 +28,12 @@
 
 - [ ] T008 [US2] Mode `refusals`, stale: a token one revision behind gives exactly ws.service.stale on commit and on stage (FR-005)
 - [ ] T009 [US2] Mode `refusals`, locks: lock one note; commit, commitSequence (second request touches the lock; whole sequence refused) and restore to a revision where the locked note differs each give exactly ws.service.locked with head and graph record count unchanged; createBranch, createBranchFromVersion and checkpoint succeed (FR-006)
-- [ ] T010 [US2] Mode `refusals`, immutable: keep a snapshot, then commit through the cli, gui and mcp bindings of workspace/commands.h; the kept snapshot's score bytes, token and revision id are unchanged (FR-007)
+- [ ] T010 [US2] Mode `refusals`, immutable: keep a snapshot, then commit through the cli, gui and mcp bindings of workspace/commands.h; the kept snapshot's score bytes, token and revision id are unchanged (FR-007; the spec's "tool server" adapter is the mcp binding)
 
 ## Phase 5: User Story 3 - Dispatcher order (P2)
 
 - [ ] T011 [US3] Create tests/core_standalone/shell_refusal_order_check.cpp: for the 10 pairs of {unknown, disabled, no_song, read_only, stale} plus all five, from all five CommandSource values, the code is the earliest in that order and a handler counter stays 0; prints "shell_refusal_order_check: OK" (FR-008)
-- [ ] T012 [US3] Register core.shell_refusal_order as `backlog.r8_162.ac03_dispatcher_refusal_order` in tests/shell.cmake after core.shell_presentation (mg_test_program, mg_core only)
+- [ ] T012 [US3] In tests/shell.cmake after core.shell_presentation: `mg_test_program(mg_core_tests shell_refusal_order_check core_standalone/shell_refusal_order_check.cpp)`, link mg_core only, and add_test `backlog.r8_162.ac03_dispatcher_refusal_order` with PASS_REGULAR_EXPRESSION "shell_refusal_order_check: OK"
 
 ## Phase 6: Polish
 
