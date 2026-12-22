@@ -159,6 +159,8 @@ the rank limit is reported with the limit marked as reached.
 - **SC-006**: Each of the six checks fails when its planted fault (the MG-272 / MG-687 passed behaviour: no change report, no limit fields, no ranking, no regions, no stability status) is in place.
 - **SC-007**: Song-level registry values, MG-272 localization output and stored motif reports are byte-identical before and after this feature.
 
+- **SC-008**: A change report on a 200-bar synthetic fixture finishes in under 1 second on the Windows machine of record.
+
 ## Assumptions
 
 - Reuses MG-272 bar slices and MG-687 motif search; the change report is a new read-only analysis on top of them.

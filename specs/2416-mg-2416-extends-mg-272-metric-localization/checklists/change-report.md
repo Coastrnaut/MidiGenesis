@@ -10,44 +10,44 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are changed-note categories (added, removed, modified) and what counts as "modified" defined? [Completeness, Spec §Edge Cases, §FR-001]
-- [ ] CHK002 Is the per-bar change defined for bars where the metric is unknown in one version? [Completeness, Spec §US2]
-- [ ] CHK003 Are all four finding statuses defined with mutually exclusive rules? [Completeness, Spec §Clarifications]
-- [ ] CHK004 Are the motif limit fields (voice-rank limit, tolerance, limit-reached, skipped ranks) all named? [Completeness, Spec §FR-005]
-- [ ] CHK005 Are error codes listed for every invalid input? [Completeness, Spec §FR-009]
+- [x] CHK001 Are changed-note categories (added, removed, modified) and what counts as "modified" defined? [Completeness, Spec §Edge Cases, §FR-001]
+- [x] CHK002 Is the per-bar change defined for bars where the metric is unknown in one version? [Completeness, Spec §US2]
+- [x] CHK003 Are all four finding statuses defined with mutually exclusive rules? [Completeness, Spec §Clarifications]
+- [x] CHK004 Are the motif limit fields (voice-rank limit, tolerance, limit-reached, skipped ranks) all named? [Completeness, Spec §FR-005]
+- [x] CHK005 Are error codes listed for every invalid input? [Completeness, Spec §FR-009]
 
 ## Requirement Clarity
 
-- [ ] CHK006 Is the difference-region threshold given as a number with its scale? [Clarity, Spec §FR-003]
-- [ ] CHK007 Is the region boundary convention (half-open, bar order) stated? [Clarity, Spec §US3]
-- [ ] CHK008 Is "stable" defined with an explicit numeric tolerance? [Clarity, Spec §Clarifications]
-- [ ] CHK009 Is the tie order for ranked passages specified? [Clarity, Spec §Clarifications]
+- [x] CHK006 Is the difference-region threshold given as a number with its scale? [Clarity, Spec §FR-003]
+- [x] CHK007 Is the region boundary convention (half-open, bar order) stated? [Clarity, Spec §US3]
+- [x] CHK008 Is "stable" defined with an explicit numeric tolerance? [Clarity, Spec §Clarifications]
+- [x] CHK009 Is the tie order for ranked passages specified? [Clarity, Spec §Clarifications]
 
 ## Requirement Consistency
 
-- [ ] CHK010 Is the motif limit block consistently opt-in across FR-005, FR-007 and the Clarifications? [Consistency]
-- [ ] CHK011 Does FR-008 agree with the Clarifications on which route prints the reports (test tool, no public CLI)? [Consistency]
-- [ ] CHK012 Are the reused MG-272 error codes the same names as in MG-272? [Consistency, Spec §FR-009]
+- [x] CHK010 Is the motif limit block consistently opt-in across FR-005, FR-007 and the Clarifications? [Consistency]
+- [x] CHK011 Does FR-008 agree with the Clarifications on which route prints the reports (test tool, no public CLI)? [Consistency]
+- [x] CHK012 Are the reused MG-272 error codes the same names as in MG-272? [Consistency, Spec §FR-009]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK013 Does each success criterion name the test (backlog.r8_143.acNN) it is measured by? [Measurability, Spec §SC-001..SC-005]
-- [ ] CHK014 Is a planted fault defined for each of the six checks? [Measurability, Spec §SC-006, Plan §Planted faults]
-- [ ] CHK015 Is byte-identity of song-level values, MG-272 output and stored motif reports stated as measurable? [Measurability, Spec §SC-007]
+- [x] CHK013 Does each success criterion name the test (backlog.r8_143.acNN) it is measured by? [Measurability, Spec §SC-001..SC-005]
+- [x] CHK014 Is a planted fault defined for each of the six checks? [Measurability, Spec §SC-006, Plan §Planted faults]
+- [x] CHK015 Is byte-identity of song-level values, MG-272 output and stored motif reports stated as measurable? [Measurability, Spec §SC-007]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK016 Are differing track counts, differing lengths and differing meter maps covered? [Coverage, Spec §Edge Cases, §Clarifications]
-- [ ] CHK017 Is the empty-composition case defined? [Edge Case, Spec §Edge Cases]
-- [ ] CHK018 Is the identical-versions case defined for both changes and regions? [Edge Case, Spec §US1, §US3]
+- [x] CHK016 Are differing track counts, differing lengths and differing meter maps covered? [Coverage, Spec §Edge Cases, §Clarifications]
+- [x] CHK017 Is the empty-composition case defined? [Edge Case, Spec §Edge Cases]
+- [x] CHK018 Is the identical-versions case defined for both changes and regions? [Edge Case, Spec §US1, §US3]
 
 ## Non-Functional, Dependencies and Boundaries
 
-- [ ] CHK019 Are Qt-free, offline and no-provider-call constraints stated? [Non-Functional, Spec §Assumptions]
-- [ ] CHK020 Is it stated that no metric registry row is added and the CHART is not read or changed? [Dependency, Spec §FR-006, §Assumptions]
-- [ ] CHK021 Is replay of stored projects and reports with missing fields defined (old route)? [Coverage, Spec §FR-007]
-- [ ] CHK022 Is the studio display marked as a split with its target slot named? [Scope, Spec §Notes]
-- [ ] CHK023 Is a performance bound stated for the change report? [Non-Functional, Plan §Technical Context]
+- [x] CHK019 Are Qt-free, offline and no-provider-call constraints stated? [Non-Functional, Spec §Assumptions]
+- [x] CHK020 Is it stated that no metric registry row is added and the CHART is not read or changed? [Dependency, Spec §FR-006, §Assumptions]
+- [x] CHK021 Is replay of stored projects and reports with missing fields defined (old route)? [Coverage, Spec §FR-007]
+- [x] CHK022 Is the studio display marked as a split with its target slot named? [Scope, Spec §Notes]
+- [x] CHK023 Is a performance bound stated for the change report? [Non-Functional, Spec §SC-008]
 
 ## Notes
 
