@@ -143,9 +143,8 @@ A musician, or an agent, asks for the detailed metric view of a song. Every metr
   may read. Under the CHART rule, that is a new `@2` metric, and it **needs a research or owner ruling**. Until then the view shows
   the source and counts, and the value is unchanged.
 - Changing `max_overlap` from 0 to null without a reference changes the screen output and `originality_screen.json` in packages
-  made with `--originality-screen`. Outputs that change: tests/core_standalone/r6_screen_check.cpp (no-reference cases, if any
-  read the 0), tests/cli/studio/export/r6_studio_export_originality.cmake and tests/gui/test_originality_panel.cpp, if they read
-  the field. No MIDI bytes change. This is a reversible lead default, following MG-667's "unknown never zero".
+  made with `--originality-screen`. The screen's tests, the export originality test and the originality panel test may
+  read the field; the plan lists them. No MIDI bytes change. This is a reversible lead default, following MG-667's "unknown never zero".
 - Estimate: over 3 h. Proposed splits:
   - MG-3379 (detail view for the baseline and interval families, key evidence, defaulted inputs, screen overlap);
   - MG-3379b (eligible counts for the other families);
