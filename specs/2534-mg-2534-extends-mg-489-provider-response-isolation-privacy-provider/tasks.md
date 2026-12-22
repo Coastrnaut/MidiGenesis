@@ -50,12 +50,12 @@
 
 **Independent test**: `backlog.r8_261.ac06`
 
-- [ ] T017 [US5] Case `ac06`: through a factory-equivalent chain (`ValidatingProvider` behaviour via `isolateResponse` over the scripted mock, as tests/core_standalone/provider_routing_check.cpp does) call `requestPlanStructured` (src/ai/provider/structured.cpp) with maxAttempts 2: meaning failure then valid plan -> accepted after 2 sends; two failures -> typed failure after 2 sends; injection -> exactly 1 send and usage kept
+- [ ] T017 [US5] Case `ac06`: through a test-local wrapper provider that applies `isolateResponse` exactly as the factory's `ValidatingProvider` does (src/qt/provider_factory.cpp:21-35; the factory itself is Qt, so the Qt-free check mirrors it and `test_response_isolation_chain` stays the factory-level regression) over the scripted mock, call `requestPlanStructured` (src/ai/provider/structured.cpp) with maxAttempts 2: meaning failure then valid plan -> accepted after 2 sends; two failures -> typed failure after 2 sends; injection -> exactly 1 send and usage kept
 
 ## Phase 8: Polish
 
 - [ ] T018 Register `backlog.r8_261.ac01`..`backlog.r8_261.ac06` in tests/privacy_provider.cmake (`mg_test_program(mg_core_tests response_containment_check core_standalone/response_containment_check.cpp)`, PASS_REGULAR_EXPRESSION "response_containment_check: OK", TIMEOUT 300); add rows to tests/governance/gate_core_step/core-step-dropped-tests.tsv where the core filter drops them; add a honesty entry in tests/r6/end_user_paths/honesty-reasons.json for the new driver program
-- [ ] T019 Document the new codes in docs/guides/provider-operations.md (response isolation section)
+- [ ] T019 Document the new codes in docs/guides/privacy-security.md (response isolation section)
 - [ ] T020 Build the needed targets, run the test regex above, run `governance.interface_index` (no new CLI/MCP name expected), fill plan Results in specs/2534-mg-2534-extends-mg-489-provider-response-isolation-privacy-provider/plan.md, delete RESUME.md
 
 ## Dependencies
