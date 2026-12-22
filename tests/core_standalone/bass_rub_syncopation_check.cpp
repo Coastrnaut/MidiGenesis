@@ -200,6 +200,14 @@ int checkRub(const ReviewFn& rev, const ProposeFn& prop) {
         br.deliberateRubs = {bad};
         CHECK(prop(rs, br).error.code == "orch.bass.rub");
     }
+    // no kick to rub against: a song without drums refuses the rub
+    {
+        mgl::Project nk;
+        CHECK(projectFrom("MGL 1\nPPQ 96\nKEY G_MAJOR\nMETER 4/4\nSECTION A 2 BARS\nHARMONY { G | C }\nTRACK BASS { ROLE bass; REGISTER E1..G2 }\n", nk));
+        orch::BassOptions no;
+        no.deliberateRubs = {put(nk, "BASS", 10, 31, true)};
+        CHECK(rev(orch::buildSnapshot(nk, {}, 1, 0), no).error == "orch.bass.rub");
+    }
     return 0;
 }
 
@@ -227,6 +235,15 @@ int checkSyncopation(const ReviewFn& rev, const ProposeFn& prop) {
         if (f.code == "bass.syncopated_kick_missed") bars.insert(f.bar);
     CHECK((bars == std::set<int>{1, 3}));
     CHECK(orch::bassReviewToJson(r).dump().find("\"syncopated_met\":1") != std::string::npos);
+    // per-bar beat: in 6/8 the beat is an eighth (48 ticks), so a kick at 48 is on the beat and one at 72 is not
+    {
+        mgl::Project six;
+        CHECK(projectFrom("MGL 1\nPPQ 96\nKEY G_MAJOR\nMETER 6/8\nSECTION A 2 BARS\nHARMONY { G | C }\nTRACK BASS { ROLE bass; REGISTER E1..G2 }\nTRACK DRUMS { ROLE drums; CHANNEL 10 }\n", six));
+        for (Tick t : {Tick(0), Tick(48), Tick(72)}) put(six, "DRUMS", t, 36);
+        put(six, "BASS", 0, 31);
+        const auto r6 = rev(orch::buildSnapshot(six, {}, 1, 0), o);
+        CHECK(r6.error.empty() && r6.measures.syncopatedKicks == 1 && r6.measures.syncopatedMet == 0);
+    }
     // Proposals: the generated song plus one off-beat kick in section A.
     mgl::Project p;
     CHECK(projectFrom(kFixture, p));
