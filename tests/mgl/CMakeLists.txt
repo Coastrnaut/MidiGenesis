@@ -758,3 +758,11 @@ if(TARGET midigenesis AND TARGET midigenesis_mcp)
         set_tests_properties(backlog.cap_0260.${_mg1716} PROPERTIES PASS_REGULAR_EXPRESSION "backlog.cap_0260.${_mg1716_case}: OK" TIMEOUT 600)
     endforeach()
 endif()
+# MG-1720 (CAP-0263 AC-1): every relative link and anchor of the public documentation resolves (links section of
+# mg_repo_check docs-check on the tree), and a planted moved file and missing anchor are reported. Offline.
+if(TARGET mg_repo_check AND TARGET midigenesis)
+    add_test(NAME backlog.cap_0263.ac01_doc_links_exist
+             COMMAND ${CMAKE_COMMAND} "-DCHECK=$<TARGET_FILE:mg_repo_check>" "-DEXE=$<TARGET_FILE:midigenesis>" "-DROOT=${PROJECT_SOURCE_DIR}"
+                     "-DWORK=${MG_MGL_OUT}" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_doc_links_mg1720.cmake")
+    set_tests_properties(backlog.cap_0263.ac01_doc_links_exist PROPERTIES PASS_REGULAR_EXPRESSION "backlog.cap_0263.ac01: OK" TIMEOUT 300)
+endif()
