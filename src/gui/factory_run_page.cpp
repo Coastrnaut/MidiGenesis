@@ -389,7 +389,18 @@ bool FactoryRunPage::rerunSelected() {
     const QString st = cells_->item(r, 3)->text();
     if (st != QLatin1String("held") && st != QLatin1String("failed") && st != QLatin1String("refused") && st != QLatin1String("uncertain"))
         return refuse("factory.rerun", "only a held, failed, refused or uncertain cell is rerun");
-    return launch(cells_->item(r, 0)->text().toInt());
+    const int cell = cells_->item(r, 0)->text().toInt();
+    if (st == QLatin1String("uncertain")) {  // MG-3914: the first try may already have been sent; ask, nothing sent before
+        const bool yes = rerunAsk_ ? rerunAsk_(cell)
+                                   : QMessageBox::question(this, tr("Rerun an uncertain cell?"),
+                                                           tr("Cell %1 started a send and has no outcome. The first try may already "
+                                                              "have been sent and used allowance; check the account before you rerun. "
+                                                              "Rerun cell %1 now?")
+                                                               .arg(cell),
+                                                           QMessageBox::Yes | QMessageBox::No, QMessageBox::No) == QMessageBox::Yes;
+        if (!yes) return refuse("factory.rerun_cancelled", "the uncertain cell was not rerun; nothing was sent");
+    }
+    return launch(cell);
 }
 
 bool FactoryRunPage::launch(std::optional<int> rerunCell) {
@@ -502,7 +513,8 @@ void FactoryRunPage::refresh() {
         return;
     }
     const fs::path run = pathFromUtf8(panel_->runDir().toStdString());
-    auto states = fac::cellStates(run);
+    // MG-3914: the MG-3772 liveness rule: a cell a live runner is sending reads sending (class live), not uncertain.
+    auto states = fac::cellStates(run, fac::runnerAlive(run, now()).value_or(false));
     if (!states.ok()) {
         cells_->setRowCount(0);
         if (!running_ && planSha_.isEmpty()) state_->setText(tr("Not planned in this folder."));

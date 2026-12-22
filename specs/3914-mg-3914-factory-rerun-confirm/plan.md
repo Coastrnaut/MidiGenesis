@@ -23,4 +23,4 @@ synchronous page), offscreen. No new files in src/; no CLI, MCP or core change.
 
 - src/gui/factory_run_page.h / .cpp: decider, question, liveness in refresh.
 - src/gui/factory_ask_view.cpp: liveness in refreshSongs and openDelivered.
-- tests/gui/test_factory_panel.cpp: new slot `rerunUncertainAsksFirst` and `liveCellNotUncertain`.
+- tests/gui/test_factory_panel.cpp: steps appended to the runPlanApproveStartRerun slot (it holds the planted run).
