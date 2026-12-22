@@ -92,8 +92,8 @@ approval breaks consent.
 1. **Given** approval, **When** the connection completes, **Then** one check request is recorded before the first real
    request, and the result (supported, rejected or unknown) is shown and stored with the connection.
 2. **Given** no approval, **Then** the server records zero requests.
-3. **Given** a server that rejects schemas, **Then** the first real request is sent without a schema and the reason is
-   said; the check is never resent automatically.
+3. **Given** a server that rejects schemas, **Then** the stored schema support of that connection is turned off, a
+   request that needs a schema is refused before sending with its reason, and the check is never resent automatically.
 4. **Given** Claude, **Then** no check request is sent and the record says "declared", not "probed".
 
 ### Edge Cases

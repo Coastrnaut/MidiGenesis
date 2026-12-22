@@ -4,6 +4,7 @@
 - `offline-probe child brief MS`: helper; one loopback connection held MS ms; exit 0.
 - `offline-probe selftest`: adds the brief-20 case; prints `brief 20 ms caught` in its OK line.
 - `offline-probe selftest-brief N`: prints `offline_probe brief: K/N caught`; exit 0 only when K == N.
+- `offline-probe watch --sample-period-ms N` (test option, default 5; used only by the coarse-observer test).
 - Every report gains `max_gap_ms`; a clean run with `max_gap_ms > 10` is `observer_too_coarse`, exit 2.
 
 ## Derived parameters
