@@ -22,7 +22,9 @@ class QWidget;
 
 namespace mg::gui {
 
-enum class AlertKind { Save, Provider, Approval, Rendering };  // MG-549: Rendering = drawing fell back to software
+// MG-549: Rendering = drawing fell back to software. MG-2430: AiChange = an AI role's change was applied or refused
+// (each decision is announced, also with the same words as the previous one).
+enum class AlertKind { Save, Provider, Approval, Rendering, AiChange };
 enum class AlertLevel { Polite, Assertive };
 inline constexpr std::size_t kAlertHistory = 20;
 
@@ -54,7 +56,7 @@ private:
     QWidget* source_;
     std::function<void(const QString&)> show_;
     std::deque<Alert> history_;
-    QString last_[4];
+    QString last_[5];
     mg::ws::BadgeState lastBadge_ = mg::ws::BadgeState::Clean;
     int lastAwaiting_ = 0;
     QString lastNotice_, lastStatus_;

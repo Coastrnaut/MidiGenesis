@@ -128,6 +128,10 @@ backlog.cap_0039.ac04_capture_used_once	same test, same sources, runs in test-re
 backlog.cap_0044.ac01_cache_prompt_prefix_offer_batch_rout	same test, same sources, runs in test-release	yes
 backlog.cap_0044.ac04_study_logs_cache_write_tokens_per_re	same test, same sources, runs in test-release	yes
 backlog.cap_0044.ac08_batch_offer_states_retention	same test, same sources, runs in test-release	yes
+backlog.cap_0099.ac01_show_judge_order_disagreement_tie	same test, same sources, runs in test-release	yes
+backlog.cap_0099.ac01_show_judge_order_disagreement_tie_planted	same test, same sources, runs in test-release	yes
+backlog.cap_0099.ac02_show_raw_aligned_render_comparison	same test, same sources, runs in test-release	yes
+backlog.cap_0099.ac02_show_raw_aligned_render_comparison_planted	same test, same sources, runs in test-release	yes
 backlog.cap_0103.ac01_express_pressure_mpe_mgl	same test, same sources, runs in test-release	yes
 backlog.cap_0108.ac01_control_attribute_bar_level	same test, same sources, runs in test-release	yes
 backlog.cap_0108.ac02_declare_intended_range_drum_map_lock	same test, same sources, runs in test-release	yes
@@ -458,6 +462,8 @@ backlog.r8_107.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_107.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_121.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_148.ac01	same test, same sources, runs in test-release	yes
+backlog.r8_157.wording	same test, same sources, runs in test-release	yes
+backlog.r8_157.wording_planted	same test, same sources, runs in test-release	yes
 backlog.r8_170.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_175.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_175.ac01_planted	same test, same sources, runs in test-release	yes
@@ -477,6 +483,8 @@ backlog.r8_208.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_208.ac01_planted	same test, same sources, runs in test-release	yes
 backlog.r8_208.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_208.ac02_planted	same test, same sources, runs in test-release	yes
+backlog.r8_244.ac01	same test, same sources, runs in test-release	yes
+backlog.r8_244.ac01_planted	same test, same sources, runs in test-release	yes
 backlog.r8_247.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_247.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_254.ac01	same test, same sources, runs in test-release	yes
@@ -571,6 +579,9 @@ backlog.r8_505.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_505.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_507.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_507.ac03	same test, same sources, runs in test-release	yes
+backlog.r8_514.ac01	same test, same sources, runs in test-release	yes
+backlog.r8_514.ac01_planted	same test, same sources, runs in test-release	yes
+backlog.r8_514.rules	same test, same sources, runs in test-release	yes
 backlog.r8_516.ac01_core	same test, same sources, runs in test-release	yes
 backlog.r8_523.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_526.ac01	same test, same sources, runs in test-release	yes

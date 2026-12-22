@@ -697,6 +697,15 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.r8_276.ac01 COMMAND mg_qt_tests test_transport_release_tail tailCutAtPlayerPosition)
     set_tests_properties(backlog.r8_276.ac01 PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2390 (specs/2390-mg-2390-extends-mg-234-bass-interaction): no MG-234 bass-interaction property holds for every run
+    # of an accompaniment pattern, pad or arpeggio strategy, each exercised on the MG-234 inputs; planted: a vacuous property.
+    foreach(_r8_117 "ac01;crossFamilyIndependence" "ac01_planted;crossFamilyPlanted")
+        list(GET _r8_117 0 _r8_117_name)
+        list(GET _r8_117 1 _r8_117_slot)
+        add_test(NAME backlog.r8_117.${_r8_117_name} COMMAND mg_qt_tests test_bass_interaction ${_r8_117_slot})
+        set_tests_properties(backlog.r8_117.${_r8_117_name} PROPERTIES TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-2550: a deliberate accelerando range gives one rising tempo per bar; a steady range stays one midpoint tempo.
     add_test(NAME backlog.r8_277.ac01 COMMAND mg_qt_tests test_plan_accelerando accelerandoRisesPerBar)
     set_tests_properties(backlog.r8_277.ac01 PROPERTIES TIMEOUT 300 ENVIRONMENT
@@ -1042,6 +1051,7 @@ if(MIDIGENESIS_BUILD_QT)
         message(FATAL_ERROR "Qt6::GuiPrivate (private Qt GUI headers) is required by the accessibility tests")
     endif()
     target_link_libraries(test_accessible_alerts PRIVATE Qt6::GuiPrivate)
+    target_link_libraries(test_ai_change_announcement PRIVATE Qt6::GuiPrivate)  # MG-2430
     target_link_libraries(test_layered_roll_accessibility PRIVATE Qt6::GuiPrivate)
     # Studio-window tests run side by side (gate speed-up, 2026-12-20). MG-1197 had put them under one RESOURCE_LOCK,
     # qt-offscreen, so they ran one at a time: the offscreen platform is per process, but the programs shared one
@@ -1114,6 +1124,8 @@ if(MIDIGENESIS_BUILD_QT)
     set_tests_properties(test_accessibility_gate PROPERTIES TIMEOUT 600)
     # MG-608: the AI-first plan accessibility gate over every new or moved the AI-first plan surface (MOCK providers; offscreen).
     set_tests_properties(test_round4_accessibility_gate PROPERTIES TIMEOUT 600)
+    # MG-2787: scans every dock panel and the accessibility tree of every page in both levels.
+    set_tests_properties(test_accessibility_gate_ext PROPERTIES TIMEOUT 900)
     target_compile_definitions(test_accessibility_review PRIVATE MG_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
     # MG-568: drives the W7 keyboard-only journey in both shells and compares failures with the document's register.
     set_tests_properties(test_keyboard_journey PROPERTIES TIMEOUT 400)
@@ -1276,12 +1288,32 @@ if(MIDIGENESIS_BUILD_QT)
     if(TARGET test_cloud_regression)
         target_link_libraries(test_cloud_regression PRIVATE mg_mcp)
     endif()
-    # A/B player acceptance tests (MG-1381, MG-1382, MG-1384): one ctest per QTest slot of the same program.
-    foreach(_ab "alignment_mode_kept_on_return;alignmentModeKeptOnReturn" "keyboard_accept;keyboardAccept" "fair_pair;fairPairInPanel")
+    # A/B player acceptance tests (MG-1381, MG-1382, MG-1384, MG-1389): one ctest per QTest slot of the same program.
+    foreach(_ab "alignment_mode_kept_on_return;alignmentModeKeptOnReturn" "keyboard_accept;keyboardAccept" "fair_pair;fairPairInPanel"
+            "judge_and_render_labels;judgeAndRenderLabels")
         list(GET _ab 0 _ab_name)
         list(GET _ab 1 _ab_slot)
         add_test(NAME gui.ab_audition.${_ab_name} COMMAND mg_studio_tests test_ab_audition ${_ab_slot})
         set_tests_properties(gui.ab_audition.${_ab_name} PROPERTIES TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-2787 (R8-514): the MG-541 gate extended to panel reading order (ac02), the UI Automation bridge rules (ac03) and
+    # the refused-prompt recovery (ac04), each with a planted passed-state variant (ac01 is Qt-free, tests/accessibility_gate_ext.cmake).
+    foreach(_ax "ac02;panelReadingOrder" "ac02_planted;panelReadingOrderPlanted" "ac03;uiaBridgeRules" "ac03_planted;uiaBridgeRulesPlanted"
+            "ac04;promptRecovery" "ac04_planted;promptRecoveryPlanted")
+        list(GET _ax 0 _ax_name)
+        list(GET _ax 1 _ax_slot)
+        add_test(NAME backlog.r8_514.${_ax_name} COMMAND mg_studio_tests test_accessibility_gate_ext ${_ax_slot})
+        set_tests_properties(backlog.r8_514.${_ax_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-2430: an AI change is announced on the accessibility tree (planted: the MG-308 count-only wiring is caught).
+    foreach(_ac "ac01;announced refusedAndManual restoredApproval" "ac01_planted;announcedPlanted")
+        list(GET _ac 0 _ac_name)
+        list(GET _ac 1 _ac_slots)
+        separate_arguments(_ac_slots)
+        add_test(NAME backlog.r8_157.${_ac_name} COMMAND mg_studio_tests test_ai_change_announcement ${_ac_slots})
+        set_tests_properties(backlog.r8_157.${_ac_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     # MG-3779: a located finding auditioned before and after its repair at its location (one ctest for the acceptance slot).

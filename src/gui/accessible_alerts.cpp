@@ -19,6 +19,7 @@ AlertCenter::AlertCenter(QWidget* source, std::function<void(const QString&)> sh
 
 bool AlertCenter::post(AlertKind kind, AlertLevel level, const QString& text) {
     QString& last = last_[int(kind)];
+    if (kind == AlertKind::AiChange) last.clear();  // MG-2430: every decision is announced
     if (text.isEmpty() || text == last) return false;
     last = text;
     history_.push_back({kind, level, text, QDateTime::currentDateTime()});
