@@ -33,7 +33,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T014 Add a ws CLI test for `--compact` in the ws CLI test file and core-step rows if the gate core filter drops new tests (tests/governance/gate_core_step/core-step-dropped-tests.tsv)
+- [ ] T014 Add a ws CLI test for `--compact` in tests/workspace_qt/test_ws_cli.cpp and core-step rows if the gate core filter drops new tests (tests/governance/gate_core_step/core-step-dropped-tests.tsv)
 - [ ] T015 Build and run `ctest -R "^(core\.archive_|core\.workspace_archive|test_workspace_archive|test_ws_cli)"`; record sizes and results in research.md
 
 ## Dependencies
