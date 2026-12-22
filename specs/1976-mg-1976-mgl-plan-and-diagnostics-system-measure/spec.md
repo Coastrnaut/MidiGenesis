@@ -29,7 +29,7 @@ This feature closes both, without changing which plans are valid and without new
 - Q: Does the AI plan flow or the studio start using engine cells? → A: No. Only the surfaces that already ask for engine
   cells (CLI `--lint`, MCP `mgl.lint`) show the cause; the default lint and the AI flow are unchanged, so recorded runs
   replay the same.
-- Q: How much extra time may the cause check add? → A: At most one extra engine run per refusing cell, and the whole
+- Q: How much extra time may the cause check add? → A: At most two extra engine runs per refusing cell (one longer, one with the fixture chords) plus one cached length measurement per engine found too long for its section, and the whole
   lint with engine cells on the planted plans stays within 2 seconds of the same lint without the cause check.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -83,7 +83,7 @@ This feature closes both, without changing which plans are valid and without new
 - **FR-005**: Lint without engine cells MUST be unchanged; rule names, codes, severities and the set of plans with errors
   MUST be unchanged.
 - **FR-007**: The cause MUST appear in JSON as an optional key `cause` on `lint.engine.precondition` findings only; other keys and the default lint, AI flow and studio stay unchanged.
-- **FR-008**: The cause check MUST add at most one engine run per refusing cell.
+- **FR-008**: The cause check MUST add at most two engine runs per refusing cell, plus one cached length measurement per engine whose cause is section length.
 - **FR-006**: The test MUST plant one plan per cause and show each is flagged by the lint alone, before any compile the
   person starts.
 
@@ -100,7 +100,7 @@ This feature closes both, without changing which plans are valid and without new
 ## Assumptions
 
 - The measured minimum length in a song is the MG-3789 song-situation measurement.
-- The cause check reuses the engine run already made for the refusing cell plus at most one extra engine run.
+- The cause check reuses the cell's own engine input with at most two extra engine runs.
 
 ## Notes
 
