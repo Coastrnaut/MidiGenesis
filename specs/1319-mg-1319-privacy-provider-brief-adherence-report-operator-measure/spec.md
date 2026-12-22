@@ -62,7 +62,8 @@ has received 0 requests and the ledger has no new attempt.
 - No prices given: cost is 0 USD for mock and replay (as in a real run); a non-mock provider is not possible in `role run`.
 - Unknown session: refused as today (`studio.budget.no_session`, exit 9), nothing sent.
 - The dry run never writes the workspace, the ledger, a proposal or the consent store.
-- Stored projects and existing outputs without `--dry-run` are unchanged.
+- Stored projects replay unchanged; a run without `--dry-run` and without `--prices` gives the same answer as today
+  plus only the added `first_reservation` field when it is charged to a session.
 
 ## Requirements *(mandatory)*
 
