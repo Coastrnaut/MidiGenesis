@@ -3,7 +3,7 @@
  "date": "2026-12-22",
  "scope": "The 33 works named by the targeted title search in docs/lab/research-review-audit/rp-missed-works.md (C05 15, C06 10, C08 3, C18 5). Records are given for the ten that could change a reason; the sorting of all 33 is in docs/lab/research-review-audit/rp-missed-works-2.md",
  "method": "Abstracts were read from OpenAlex, Crossref or Zenodo. Open copies of the works that could change a reason were downloaded from the URL given; 'locator_checked' says how much was read. The findings are written by the same kind of model as the first screener. Not a human expert review. All entries are proposed and not counted: no claim file, source list or count was changed. PDFs are not in the repository; 'files' lists every file downloaded, including those used only for a spot check.",
- "links": [
+ "proposed_links": [
   {
    "reason": "C05-R4",
    "work_key": "doi:10.18653/2026.findings-emnlp.437",
