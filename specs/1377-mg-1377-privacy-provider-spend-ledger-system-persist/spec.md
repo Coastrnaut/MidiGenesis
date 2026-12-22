@@ -16,6 +16,26 @@ splits the sentence into three acceptance items (AC-1 the carried-over attempt, 
 spend ledger here is the key ring ledger of MG-871 (`mg.keyring_ledger/1`), which already records every key, its spend,
 its reservations and every announced rollover.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: How does the caller learn which carry-over to use for its second attempt? → A: The credit-refusal answer names the
+  new carry-over's id (in its failure detail, code `keyring.credit_exhausted_carryover`), and the ring view lists it;
+  the caller passes that id with the same request.
+- Q: Does the second attempt need a further approval beyond the announced rollover? → A: No; the announced
+  `credit_exhausted` rollover to a live key with a credential is the authorization (the owner's per-lane key rule
+  decides which keys are in the ring). The lane operator who does not want a rerun simply does not ask for it.
+- Q: Does an open carry-over expire? → A: No timer; it stays open until used, and it can never be used after the ring's
+  hard stop (every send is refused then) or once its target key is removed (refused `keyring.carryover_key`, kept open in
+  the record for the audit).
+- Q: Is the carry-over marked used when the second attempt's send then fails before reaching the provider? → A: Yes;
+  it is marked used before the call, so a second attempt is never made, and the settlement follows the MG-871 amendment
+  001 table (a send that never left releases its worst case on the target key).
+
 ## Background
 
 The key ring (MG-871) spends from up to five keys. When the active key meets a credit refusal, the ring marks that key
@@ -118,6 +138,8 @@ second sequence where attempt 2 times out) and compares them with the saved ledg
   requests with `keyring.ledger_unsaved` as in MG-871 amendment 001.
 - The ledger keeps at most 10 000 carry-over records (the same bound as rollover records); past it the oldest used
   records are not dropped: a new carry-over is refused with `keyring.carryover_full` and the refusal is announced.
+- An open carry-over has no timer: after the ring's hard stop or the removal of its target key it can no longer be used
+  (refused `keyring.carryover_key` or `keyring.hard_stop`), and it stays in the record as `open` for the audit.
 - A mock provider cannot spend; carry-overs on a mock ring are recorded the same way so offline tests exercise the path.
 
 ## Requirements *(mandatory)*
@@ -128,7 +150,8 @@ second sequence where attempt 2 times out) and compares them with the saved ledg
   `spend_limit`, an HTTP error status of 400 or above, and no reported usage (the MG-871 amendment 001 "release" case).
 - **FR-002**: The carry-over MUST be stored in the same ledger write as the announced `credit_exhausted` rollover, and
   MUST name the request identity, the refusing key, the target key (the rollover's new active key), the released worst
-  case, the time and its state (`open`).
+  case, the time and its state (`open`). The refusal answer returned to the caller MUST carry the carry-over's id
+  (failure code `keyring.credit_exhausted_carryover`, kind `spend_limit`).
 - **FR-003**: The request identity MUST be the existing audit request hash (SHA-256 over model, maximum tokens, schema
   hash, system text and turns), so a reworded or retuned request is a different request.
 - **FR-004**: A carried-over attempt MUST be an explicit call by the caller naming the carry-over; the ring never resends
