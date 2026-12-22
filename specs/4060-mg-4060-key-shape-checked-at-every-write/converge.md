@@ -14,7 +14,7 @@ tests/support/wrong_claude_keys.h. Runs and plants in plan.md Results.
 | FR-005 | claude_connect.cpp:139-148 one message per reason, no value | core :63, :72; qt :89, :177, :232; gui :129, :158, :169, :192, :217, :261; cli :96, :105 (`holdsPartOf`, 8 characters) | none |
 | FR-006 | credentials.cpp:54-60 `readClaudeKey`, :121, :125 `makeCredentialSource`; key_ring_vault.cpp:49 | qt `storedValueIsNeverSent` :197-260 (0 requests to the scripted server, plant counted at :251-258) | none |
 | FR-007 | panels.cpp:1115-1120 `storedKeyProblem`; ai_connection.cpp:278-282 "not a usable Claude key"; ai_account.cpp:27, 39 | gui `storedValueIsNamed` :225-265 | none |
-| FR-008 | claude_connect.cpp:97 host list with anthropic.com, claude.com, platform.claude.com | wrong_claude_keys.h:31-32; provider_key_guard_check.cpp:85-86; core :77 every validator gives cred.web_address | none |
+| FR-008 | claude_connect.cpp:97 host list with anthropic.com, claude.com, platform.claude.com | wrong_claude_keys.h:31-32; provider_key_guard_check.cpp:85-86; core :76 every validator gives cred.web_address | none |
 | FR-009 | credentials.cpp:24-28 the compatible-server token keeps `validateApiKey` | qt `tokensAndRollback` :261-282 | none |
 | FR-010 | claude_connect.cpp:139-142 cred.empty, too_short, too_long, bad_chars kept; :144, :146 the two new codes | core `shape()` limits 20 and 512 and the codes | none |
 | SC-001 | as FR-002/004 | qt :137-157, gui, cli: 0 writes, old key kept, for 16 values | none |
