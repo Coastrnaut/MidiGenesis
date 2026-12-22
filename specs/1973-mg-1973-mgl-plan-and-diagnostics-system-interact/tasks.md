@@ -9,12 +9,12 @@ MGL and CLI suites (src/mgl and src/cli change) and `ctest --preset agent-ninja-
 
 **Planted faults** (run once each, record the failing test in research.md, revert):
 - F1: muted overrides counted as playing → `mgl.transition_report` case muted fails.
-- F2: only the section before a change is looked at → case detect fails (the fixture's riser is in the later section).
+- F2: only the section before a change is looked at → case detect fails (the intro-to-verse change, whose riser is in the later section, is missed).
 - F3: the CLI returns exit 1 when any song has none → `cli.mgl_transitions_set` fails.
 
 ## Phase 1: Setup
 
-- [ ] T001 [P] Create fixtures in tests/fixtures/mgl/mg1973/: with_riser.mgl (intro, verse, chorus; a track plays `riser_build` only in a chorus override), none_a.mgl and none_b.mgl (three sections, no transition engine), one_section.mgl, muted_riser.mgl (riser override muted), invalid.mgl (unknown engine); and a set/ subfolder with copies of with_riser, none_a, none_b for the 3-plan case
+- [ ] T001 [P] Create fixtures in tests/fixtures/mgl/mg1973/: with_riser.mgl (intro, verse, chorus; a track plays `riser_build` only in a verse override, so both changes intro-verse and verse-chorus carry it (spec User Story 1 scenario 1)), none_a.mgl and none_b.mgl (three sections, no transition engine), one_section.mgl, muted_riser.mgl (riser override muted), invalid.mgl (unknown engine); and a set/ subfolder with copies of with_riser, none_a, none_b for the 3-plan case
 - [ ] T002 Re-run the configure preset after adding src/mgl/transition_report.cpp (the src/mgl glob picks it up)
 
 ## Phase 2: Foundational
@@ -28,7 +28,7 @@ MGL and CLI suites (src/mgl and src/cli change) and `ctest --preset agent-ninja-
 
 - [ ] T005 [US1] tests/mgl/transition_report_check.cpp cases detect, none, one_section, muted, invalid per spec User Story 1 and Edge Cases; register `mgl.transition_report` in tests/mgl/CMakeLists.txt (TIMEOUT 300) with its honesty entry in tests/r6/end_user_paths/honesty-reasons.json
 - [ ] T006 [US1] Add `cmdTransitions` to src/cli/mgl_cli.cpp and dispatch `if (sub == "transitions")` next to validate/format (~line 1220); inputs files and folders (recursive `*.mgl`, `*.json`, sorted generic path), text lines per contracts/transitions-cli.md ending "(information)" for songs with none, summary line, `--json`; exit 0 except usage errors (exit 2); update the mgl usage text and its golden if pinned
-- [ ] T007 [US1] CLI tests with the `mg_mgl_cli` helper in the file that defines `lint_json`: `transitions_set` (set/ folder: exit 0, names none_a and none_b, summary "songs 3, with a transition 1, without 2, not checked 0") and `transitions_json` (schema string present)
+- [ ] T007 [US1] CLI tests with the `mg_mgl_cli` helper in tests/mgl/CMakeLists.txt (where `lint_json` is defined; names become `cli.mgl_<name>`): `transitions_set` (set/ folder: exit 0, names none_a and none_b, summary "songs 3, with a transition 1, without 2, not checked 0") and `transitions_json` (schema string present)
 
 ## Phase 4: User Story 2 - Read-only, frozen record untouched (P1)
 
