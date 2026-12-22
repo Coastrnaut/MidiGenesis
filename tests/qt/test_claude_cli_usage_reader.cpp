@@ -212,6 +212,10 @@ private slots:
         r.route->setProgram(r.program("usage_ok.txt", "0", "usage_hang"));
         auto h = r.route->readUsage();
         QVERIFY(!h.ok() && QString::fromStdString(h.error().message).contains("no answer"));
+        {  // MG-3908 FR-009: a read stopped at its limit logs exit_code null (it did not end normally)
+            const QJsonObject line = QJsonDocument::fromJson(r.logLines().last().toUtf8()).object();
+            QVERIFY(line.contains("exit_code") && line.value("exit_code").isNull());
+        }
         // A failure leaves no reading: the guard refuses the send.
         r.route->setProgram(r.program("usage_ok.txt"));
         QCOMPARE(QString::fromStdString(r.route->check(r.prepare(), std::nullopt).code), QString("cli.usage.unknown"));
@@ -437,6 +441,20 @@ private slots:
             QCOMPARE(QString::fromStdString(l.got.error().code), QString("cli.usage.reader_failed"));
             QCOMPARE(l.tries, 4);
         }
+    }
+    // MG-3908 FR-003: with no program found and an API-key variable set, the line says api_key_set, not subscription.
+    void missingProgramWithKeyLogsApiKeySet() {
+        Rig r;
+        r.open("usage_ok.txt");
+        r.route->setProgram(std::nullopt);
+        qputenv("ANTHROPIC_API_KEY", "planted-not-a-key");
+        auto u = r.route->readUsage();
+        qunsetenv("ANTHROPIC_API_KEY");
+        QVERIFY(!u.ok());
+        const QJsonObject line = QJsonDocument::fromJson(r.logLines().last().toUtf8()).object();
+        QCOMPARE(line.value("auth_mode").toString(), QString("api_key_set"));
+        QVERIFY(!r.logLines().last().contains("planted-not-a-key"));
+        QCOMPARE(r.starts().size(), 0);
     }
     // The test folders never move the real program off the machine-wide lock: it refuses to read while one is set.
     void realRouteRefusesTestFolders() {

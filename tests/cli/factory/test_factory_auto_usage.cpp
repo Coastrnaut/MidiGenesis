@@ -436,6 +436,15 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
         check(o.code == 0 && readerBudget(record(d + "/ilA", 1, 1)) && readerBudget(record(d + "/ilB", 1, 1)) &&
                   logLines(d + "/ilOut").size() == 4,
               "interleave --auto-usage: both positions gated and settled; four log lines in --out");
+        // MG-3908 FR-009: the four usage reads take no place in the start order: order.json has one position per cell
+        // (two) and the two cell records carry two different order positions.
+        const QJsonObject orderDoc = QJsonDocument::fromJson(read(d + "/ilOut/order.json")).object();
+        const int pa = record(d + "/ilA", 1, 1).value("order").toObject().value("position").toInt(-1);
+        const int pb = record(d + "/ilB", 1, 1).value("order").toObject().value("position").toInt(-1);
+        check(orderDoc.value("positions").toArray().size() == 2 && pa >= 0 && pb >= 0 && pa != pb,
+              ("MG-3908: usage reads are not in the start order (positions " +
+               QString::number(orderDoc.value("positions").toArray().size()) + ", stamps " + QString::number(pa) + "/" +
+               QString::number(pb) + ")").toStdString());
     }
 
     // ---- MG-3929 AC-6/AC-7: a reply's rate-limit event settles the receipt and is the shared reading: no usage read
