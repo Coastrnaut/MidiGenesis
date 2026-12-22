@@ -145,6 +145,9 @@ struct ContextActionPreview {
     std::string digest;     // SHA-256(base revision + canonical request)
     std::string rangeText;  // MG-1584: contextRangeText of the target, shown as "Range: ..." under the first line
     int changing() const;   // alternatives with a change
+    // MG-4148: why an offline preview offers nothing to create ("Refused: REASON.", "No alternative changes the song; N of M
+    // were refused: REASON." or "Nothing would change; there is nothing to create."); "" when something changes or for a model.
+    std::string nothingText() const;
     std::string text() const;  // every line, no colour needed
 };
 

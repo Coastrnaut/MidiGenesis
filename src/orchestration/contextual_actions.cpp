@@ -390,6 +390,17 @@ int ContextActionPreview::changing() const {
     return static_cast<int>(std::count_if(alternatives.begin(), alternatives.end(), [](const ContextAlternative& a) { return a.outcome == "change"; }));
 }
 
+std::string ContextActionPreview::nothingText() const {
+    if (request.route != ContextRoute::Offline || changing() > 0) return "";
+    const auto isRefused = [](const ContextAlternative& a) { return a.outcome == "refused"; };
+    const auto first = std::find_if(alternatives.begin(), alternatives.end(), isRefused);
+    if (first == alternatives.end()) return "Nothing would change; there is nothing to create.";
+    const std::string why = (first->reason.empty() ? first->code : first->reason) + ".";
+    const auto refused = static_cast<std::size_t>(std::count_if(alternatives.begin(), alternatives.end(), isRefused));
+    if (refused == alternatives.size()) return "Refused: " + why;
+    return "No alternative changes the song; " + std::to_string(refused) + " of " + std::to_string(alternatives.size()) + " were refused: " + why;
+}
+
 ContextActionRequest contextActionRequest(const EditorContext& context, ContextActionKind action, ContextTargetKind target, std::uint64_t seed) {
     ContextActionRequest r;
     r.action = action;

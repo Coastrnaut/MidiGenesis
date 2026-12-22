@@ -204,9 +204,9 @@ bool ContextActionDialog::refreshPreview() {
     preview_ = std::move(p).take();
     target_->setText(QString::fromStdString(preview_->target.label));
     previewBox_->setPlainText(QString::fromStdString(preview_->text()));
-    const bool offlineNothing = preview_->request.route == ContextRoute::Offline && preview_->changing() == 0;
-    create_->setEnabled(!offlineNothing && !song_->readOnly());
-    status_->setText(offlineNothing ? tr("Nothing would change; there is nothing to create.")
+    const std::string nothing = preview_->nothingText();  // MG-4148: a refusal is named, never "nothing would change"
+    create_->setEnabled(nothing.empty() && !song_->readOnly());
+    status_->setText(!nothing.empty() ? QString::fromStdString(nothing)
                                     : song_->readOnly() ? tr("The project is open read-only; candidates cannot be stored.")
                                                         : tr("Preview ready. Create candidate stores it for your approval."));
     return true;
