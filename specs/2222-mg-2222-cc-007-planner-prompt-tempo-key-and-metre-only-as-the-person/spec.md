@@ -12,6 +12,18 @@ stated bit for tempo and metre; stated values are always sent unchanged and neve
 logic drops a stated tempo equal to the old default (120). This is a residual of MG-1288 (unstated tempo and metre are not sent),
 MG-1982 (values nobody chose) and MG-1280 (a plan's different tempo or metre is announced, never adopted silently).
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run: each answer is the recommended, reversible default.
+
+- Q: Do the stated marks go into the text sent to the planner? → A: No. They are a record value next to the request; the request
+  bytes of every prompt version stay unchanged (FR-006), so no prompt version is added.
+- Q: When is the key stated? → A: When the prose states a key under the current key grammar, or the draft carries a key (plan editor).
+- Q: Does a tempo word ("slow", "upbeat") count as a stated tempo for the planner? → A: No. Only a number (structured or "<n> BPM"
+  in the prose) is a stated tempo, as before; the word itself reaches the planner unchanged in the prose.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - What I stated reaches the planner exactly (Priority: P1)
@@ -67,6 +79,7 @@ The planner answers with a plan whose tempo or metre differs from what the music
 - A structured tempo and a different prose tempo: the structured field wins, as before; it is the one sent and marked stated.
 - The registered-run client (the plan does not decide unchosen values) keeps sending both lines, byte for byte as before.
 - A plan draft opened in the plan editor carries the values shown in the editor; they count as chosen, as before.
+- A tempo word only ("a slow ballad"): tempo is marked not stated and no Tempo line is sent; the word stays in the prose.
 - A fractional structured tempo is sent as the whole number the plan holds, as before (the plan stores whole BPM).
 
 ## Requirements *(mandatory)*
