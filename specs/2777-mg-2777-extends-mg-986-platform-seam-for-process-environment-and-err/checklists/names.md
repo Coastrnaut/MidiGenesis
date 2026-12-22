@@ -10,32 +10,32 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Does every AC (including the three repeats) name the file and the existing test that meets it? [Completeness, Spec §What is already on main]
-- [ ] CHK002 Is each of the six test names mapped to exactly one existing check? [Completeness, Spec §FR-001]
-- [ ] CHK003 Is the planted revert named for every AC pair, with the platform where it is observed? [Completeness, Spec §US1 scenarios 2-4]
+- [x] CHK001 Does every AC (including the three repeats) name the file and the existing test that meets it? [Completeness, Spec §What is already on main] (met: What is already on main: each AC pair with file, commit and test)
+- [x] CHK002 Is each of the six test names mapped to exactly one existing check? [Completeness, Spec §FR-001] (met: FR-001: ac01/02/04/05 seam check, ac03/06 quick-start check)
+- [x] CHK003 Is the planted revert named for every AC pair, with the platform where it is observed? [Completeness, Spec §US1 scenarios 2-4] (met: US1 scenarios 2-4: one revert per AC pair with its platform)
 
 ## Requirement Clarity
 
-- [ ] CHK004 Is it stated which platform proves each AC, and what the Windows run proves instead? [Clarity, Spec §Edge Cases, §FR-003]
-- [ ] CHK005 Is the ledger's "noFollowOpenText (or seam)" wording reconciled with where the fix lives? [Clarity, Spec §Edge Cases]
-- [ ] CHK006 Is "absolute POSIX path" defined (starts with exactly one '/', '//' and dotted parents refused)? [Clarity, Gap]
+- [x] CHK004 Is it stated which platform proves each AC, and what the Windows run proves instead? [Clarity, Spec §Edge Cases, §FR-003] (met: Edge Cases and FR-003: platform per AC; Windows checks its own bodies and refusal)
+- [x] CHK005 Is the ledger's "noFollowOpenText (or seam)" wording reconciled with where the fix lives? [Clarity, Spec §Edge Cases] (met: Edge Cases: the fix lives in the seam noFollowOpenText calls, which the ledger allows)
+- [x] CHK006 Is "absolute POSIX path" defined (starts with exactly one '/', '//' and dotted parents refused)? [Clarity, Gap] (met: What is already on main AC-3 (fixed at review): exactly one '/', dotted refused, '//' a share)
 
 ## Requirement Consistency
 
-- [ ] CHK007 Do the spec's "no behaviour change" and the plan's file list agree (only CMake test files change)? [Consistency, Spec §FR-002]
-- [ ] CHK008 Do the clarifications (whole checks, Windows rule unchanged) agree with US1 and the edge cases? [Consistency, Spec §Clarifications]
+- [x] CHK007 Do the spec's "no behaviour change" and the plan's file list agree (only CMake test files change)? [Consistency, Spec §FR-002] (met: FR-002 and plan Files: only tests/core/CMakeLists.txt and tests/composer.cmake)
+- [x] CHK008 Do the clarifications (whole checks, Windows rule unchanged) agree with US1 and the edge cases? [Consistency, Spec §Clarifications] (met: Clarifications match US1 (whole checks) and Edge Cases (Windows refusal))
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK009 Does each success criterion name the tests and platforms it is checked on? [Measurability, Spec §SC-001, §SC-002]
-- [ ] CHK010 Is it stated how planted reverts that cannot run on Windows are recorded? [Measurability, Gap]
+- [x] CHK009 Does each success criterion name the tests and platforms it is checked on? [Measurability, Spec §SC-001, §SC-002] (met: SC-001 three platforms; SC-002 platform per revert)
+- [x] CHK010 Is it stated how planted reverts that cannot run on Windows are recorded? [Measurability, Gap] (met: SC-002 (fixed at review): by hand on a scratch branch, results in the merge note)
 
 ## Non-Functional and Dependencies
 
-- [ ] CHK011 Is the parallel-run safety of running one check under several names addressed (fixed lock name and folder)? [Coverage, Gap]
-- [ ] CHK012 Is Windows byte identity stated? [Coverage, Spec §FR-002]
-- [ ] CHK013 Are CHART, metrics and stored songs stated as untouched? [Dependency, Spec §Assumptions]
-- [ ] CHK014 Is the out-of-scope host-config POSIX rule named so it is not assumed covered? [Coverage, Spec §Clarifications]
+- [x] CHK011 Is the parallel-run safety of running one check under several names addressed (fixed lock name and folder)? [Coverage, Gap] (met: FR-004 (added at review): copies never run at once; plan uses RESOURCE_LOCK)
+- [x] CHK012 Is Windows byte identity stated? [Coverage, Spec §FR-002] (met: FR-002: Windows outputs byte-identical)
+- [x] CHK013 Are CHART, metrics and stored songs stated as untouched? [Dependency, Spec §Assumptions] (met: Assumptions: no CHART input, metric or registry row; stored songs untouched)
+- [x] CHK014 Is the out-of-scope host-config POSIX rule named so it is not assumed covered? [Coverage, Spec §Clarifications] (met: Clarifications Q2: host-config rule out of scope)
 
 ## Notes
 

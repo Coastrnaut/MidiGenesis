@@ -22,7 +22,7 @@ on main; this feature adds no behaviour, only the ledger's six test names over t
   the empty name and `file:` names unchanged (commit 1e32b4ca6); Windows and Linux use the pass-through seam. Test:
   `core.r7_platform_seam` (the special-name loop, every platform) and `test_workspace_durability` memoryTargetRefused.
 - **AC-3 / AC-6, POSIX song location: met.** `src/composer/quickstart.cpp` lines 146-161 (`checkLocation`, MAC-RUN-013,
-  commit 12bd090b5) accept a parent that starts with exactly one `/` off Windows and join with `/`; Windows keeps its
+  commit 12bd090b5) accept a parent that starts with exactly one `/` off Windows and join with `/` (a parent with `.` or `..` parts is refused everywhere, and `//` stays a network share); Windows keeps its
   drive and share rules byte for byte. Test: `core.composer_quickstart`
   (`tests/core_standalone/composer_quickstart_check.cpp` lines 137-149).
 
@@ -69,6 +69,7 @@ reverted on the platform that has it, its test fails.
 - **FR-001**: The six ledger test names MUST exist and run the existing checks: `ac01`, `ac02`, `ac04`, `ac05` the platform seam check; `ac03`, `ac06` the quick-start check.
 - **FR-002**: No product behaviour, output or file changes; Windows outputs stay byte-identical.
 - **FR-003**: Each test MUST state in its registration comment which platform proves its AC.
+- **FR-004**: Tests that run the same check MUST NOT run at the same time as each other, because the check uses a fixed lock name and folder.
 
 ### Key Entities
 
@@ -79,7 +80,7 @@ reverted on the platform that has it, its test fails.
 ### Measurable Outcomes
 
 - **SC-001**: All six tests pass on main on Windows, and on Linux and macOS CI.
-- **SC-002**: Each planted revert of scenarios 2-4 makes its two tests fail on the platform named.
+- **SC-002**: Each planted revert of scenarios 2-4 makes its two tests fail on the platform named; the reverts are run once by hand on a scratch branch on that platform (never committed) and their results are named in the merge note.
 
 ## Assumptions
 
