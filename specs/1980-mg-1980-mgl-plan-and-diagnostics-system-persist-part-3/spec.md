@@ -14,6 +14,17 @@ diagnostic codes are kept only for the final answer: when the repair turn succee
 as a statement-by-statement change list; when the repair also fails, only the second rejected text and its reasons are
 kept. A person or a researcher looking back at an attempt cannot see what was rejected first and why.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Which text is "the rejected attempt text" of a repair turn? → A: The plan as the model wrote it, the same text the
+  repair request quotes back to the model; for the final refused turn, the text stored today is used unchanged.
+- Q: Which codes are recorded? → A: The codes of the refusal reasons (the checks that sent the reply back), in report
+  order; advisories that did not cause the refusal are not part of the list.
+- Q: Do the person's own local repairs of a refused plan count as repair turns? → A: No; they are already stored as their
+  own events (MG-624) and are unchanged.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A repaired attempt shows what was rejected first (Priority: P1)
@@ -64,7 +75,8 @@ kept. A person or a researcher looking back at an attempt cannot see what was re
 ### Functional Requirements
 
 - **FR-001**: Before a repair request is sent, the system MUST store, with the record of that request, the rejected turn's
-  number, its diagnostic codes in report order and its rejected plan text.
+  number, the codes of its refusal reasons in report order and its rejected plan text (as the
+  model wrote it, the text the repair request quotes back).
 - **FR-002**: The final refused turn MUST appear in the same rejected-turn list, built from today's stored refused text
   and reasons (no second copy).
 - **FR-003**: Reading an attempt MUST return every rejected turn in turn order, with codes, text (or "text not in this
