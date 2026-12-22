@@ -26,6 +26,7 @@
 - Rationale: FR-005; the key ring never switches on 429 already (MG-493), so no key-ring change.
 
 ## R5 Validation
-- Decision: `validateLimits` refuses `paceFromHeaders` together with `maxRateLimitRetries > 0`?  No: the clarification
-  says the retry count is ignored when header pacing is on, so validation stays as it is and `stricterLimits` takes
-  the OR of the two flags (on is stricter).
+- Decision: validation stays as it is (the clarification says the retry count is ignored while header pacing is on),
+  and `stricterLimits` takes the OR of the two flags (on is stricter).
+- Alternatives: refusing header pacing together with a retry count above 0: would break callers that set a count
+  for other failure kinds.

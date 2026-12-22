@@ -55,6 +55,8 @@ With header pacing on, a 429 means the pacing guess was wrong. The run stops at 
 - If the reset time is in the past, there is no wait.
 - If both the request and token limits apply, the longer wait wins, and the source names both.
 - A replayed call (journal) sends nothing and does not pace.
+- When the local requests-per-minute pace is also on, both waits are worked out and the longer one is used; the source names which (for example "local" or "requests").
+- Cancelling during a pace wait ends the call at once with the existing "cancelled; nothing was sent" result.
 - If the headers come from a compatible server (`x-ratelimit-*`, durations like "1s" or "6m0s"), they are read the same way. An unknown form is ignored and logged.
 
 ## Requirements *(mandatory)*
@@ -62,7 +64,7 @@ With header pacing on, a 429 means the pacing guess was wrong. The run stops at 
 ### Functional Requirements
 
 - **FR-001**: With header pacing on, each answer's rate-limit headers MUST update the remaining requests and tokens and their reset times.
-- **FR-002**: Before each send, the call MUST wait until the reset when the remaining requests are 0, or when the remaining tokens are below the call's worst-case reservation. The wait is the time left until that reset, never a fixed value.
+- **FR-002**: Before each send, the call MUST wait until the reset when the remaining requests are 0, or when the remaining tokens are below the call's worst-case reservation. The wait is the time left until that reset, never a fixed value. The worst case is the same upper bound the budget check already uses before a send: the estimated input tokens plus the requested output limit.
 - **FR-003**: Every pace wait MUST be logged on the attempt with its length and source (requests, tokens or both).
 - **FR-004**: A needed wait longer than the longest allowed retry wait (the existing limit, default 60 s), or than the run's remaining time, MUST end the call before the send with `budget.pace_header`.
 - **FR-005**: With header pacing on, a 429 MUST end the call after one send, with no resend and no key switch, whatever the rate-limit retry count says. The message states the provider's wait.

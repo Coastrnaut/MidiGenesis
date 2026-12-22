@@ -9,7 +9,7 @@ std::optional<RateLimitReading> parseRateLimitHeaders(const std::map<std::string
 ```
 
 Behaviour in `BudgetedProvider::sendOnce` when `limits_.paceFromHeaders`:
-1. Before each send: the wait is `max(requests wait, tokens wait)`, where the requests wait is the time to reset when
+1. Before each send: the wait is `max(local pace wait, requests wait, tokens wait)`, where the requests wait is the time to reset when
    requestsRemaining == 0 and the tokens wait is the time to reset when tokensRemaining < worst case; 0 otherwise.
 2. wait > `maxRetryWaitMs` or beyond `maxDurationMs` → `budget.pace_header`, not sent.
 3. Otherwise sleep on the `BudgetClock` (cancellable, `budget.cancelled`), then record `waitBeforeMs` and `paceSource`.
