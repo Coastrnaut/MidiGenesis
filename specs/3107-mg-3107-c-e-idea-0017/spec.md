@@ -5,6 +5,13 @@
 **Status**: Draft
 **Input**: Ledger MG-3107 (review c E-IDEA-0017): "A 3-track album yields two transition previews and a cue sheet whose start times equal the cumulative track lengths; planted run where it does not (test must reject)." Builds on MG-2204's album cue sheet and transition preview.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: How is each song's length measured independently of the cue sheet? → A: From the song's own notes: the latest note end converted to seconds through that song's own tempo changes, rounded to the millisecond (lead decision, reversible).
+- Q: Which written form of the cue sheet does the check read, and how are planted runs made? → A: The JSON cue sheet; the CSV must have the same number of rows. Planted runs are edited copies of the real written files in the temporary folder (lead decision, reversible).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Cue sheet start times add up (Priority: P1)
@@ -46,10 +53,10 @@ The musician previews both joins of the album: song 1 into song 2, and song 2 in
 
 - **FR-001**: The proof MUST build a three-song album and write its cue sheet with a gap of 0 seconds.
 - **FR-002**: Every song's length MUST be measured from that song alone (its latest note end through its own tempo), not read back from the cue sheet.
-- **FR-003**: The check MUST accept the cue sheet only when it has one row per song in album order and every start time equals the sum of the lengths of the songs before it, to the millisecond, and the total equals the sum of all lengths.
+- **FR-003**: The check reads the JSON cue sheet (the CSV MUST have the same number of song rows) and MUST accept the cue sheet only when it has one row per song in album order and every start time equals the sum of the lengths of the songs before it, to the millisecond, and the total equals the sum of all lengths.
 - **FR-004**: The proof MUST write the transition previews from positions 1 and 2, each with its offline audio render, into a temporary folder.
 - **FR-005**: The check MUST accept the previews only when exactly the two joins (1 to 2, 2 to 3) exist, each with its MIDI, audio and report files, the report naming its two songs and counting notes from both.
-- **FR-006**: The check MUST reject three planted runs: one start time shifted by one millisecond, two rows swapped, and one transition preview missing.
+- **FR-006**: The check MUST reject three planted runs, made as edited copies of the real written files: one start time shifted by one millisecond, two rows swapped, and one transition preview missing.
 - **FR-007**: The proof MUST change no product behaviour: no new command, option, output field or metric registry row, and the album MUST be unchanged.
 - **FR-008**: The proof MUST be offline and deterministic: no provider, no spend, no download, the same files on a second run.
 
