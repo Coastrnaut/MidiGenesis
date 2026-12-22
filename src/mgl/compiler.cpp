@@ -477,7 +477,7 @@ std::optional<Diagnostic> chordToneFitAlarm(const std::string& genre, double cho
         std::snprintf(h, sizeof h, "%.3f", b.high);
         Diagnostic d;
         d.severity = Severity::Note;
-        d.code = kChordToneFitCode;
+        d.code = "mgl.compile.chord_tone_fit";  // == kChordToneFitCode (the registry check reads the literal)
         d.path = "/genre";
         d.message = std::string("harmony.chord_tone_ratio ") + v + " is above the upper edge " + h + " of the GENRE " + genre +
                     " band (advisory only: the band is engine-calibrated, not a quality target)";
