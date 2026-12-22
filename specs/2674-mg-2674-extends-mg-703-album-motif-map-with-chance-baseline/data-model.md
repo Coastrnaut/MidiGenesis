@@ -8,4 +8,4 @@ Test-only; no new product data. Planted sites:
 | 6 | 65 69 67 72 70 | prime | +5 | transposed |
 | 10 | 57 61 59 64 62 | prime | -3 | transposed |
 
-No-op song: one track with a quarter-note C4 repeated for 12 bars (no interval other than 0).
+No-op song: one track with a single held C4 lasting 12 bars (one note, so no interval and no interval pool).

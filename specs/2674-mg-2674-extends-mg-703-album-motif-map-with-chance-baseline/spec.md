@@ -54,7 +54,7 @@ recurrence.
 
 ### User Story 2 - The no-op song (Priority: P1)
 
-A second synthetic song holds one pitch repeated (no melodic interval). It never states the motif: the map lists no
+A second synthetic song holds one held note (no melodic interval). It never states the motif: the map lists no
 occurrence for it, its chance rate is null (no interval pool) and it is not counted among the songs searched.
 
 **Why this priority**: AC-1's no-op recurrence.
