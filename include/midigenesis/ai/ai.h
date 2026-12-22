@@ -184,7 +184,8 @@ struct ConstraintSet {
 };
 ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar = PromptKeyGrammar::Current,
                             PromptTempoGrammar tempoGrammar = PromptTempoGrammar::Current);
-// The announced key line for a plan made from c: "prompt key: E major (stated "in E")" or
+// The announced key line for a plan made from c: "prompt key: E minor (stated "in E minor")", for a bare tonic (MG-3381)
+// "prompt key: E major (tonic stated "in E"; mode not stated, major by default)" or
 // "notice: key not stated; using D minor (default of preset progressive_trance)".
 std::string keyAnnouncement(const ConstraintSet& c, const KeySignature& used, const std::string& preset);
 // The announced tempo line: "prompt tempo: 92 BPM (stated "92 bpm")", "prompt tempo: 95 BPM (stated "90-100 bpm",
