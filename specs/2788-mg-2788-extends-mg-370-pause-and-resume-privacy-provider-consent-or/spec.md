@@ -10,6 +10,21 @@
 
 **Dependency**: MG-370 (pause and resume, passed), MG-459 (session controls), MG-340/MG-341 (request journal: intents, unknown outcomes, the person's decision), MG-494 (durable tool loop; its turns are not in scope).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Each answer is a reversible default resolved without input (autonomous agent rule); none is an owner approval.
+
+- Q: How does the check tell that nothing was sent on resume? → A: Three counts compared before and after resume: the calls of a
+  counting mock sender handed to the only send path (the journal's dispatch with its single-use permit), the number of recorded
+  requests of the session, and the number of dispatch marks; all three must be unchanged.
+- Q: Which store does the check use? → A: The in-memory store only; MG-370 already proved in-memory and SQLite behave alike, and
+  this id adds no store code.
+- Q: What is the planted re-send? → A: A faulty resume step, built only inside the test, that after the person's resume retries
+  the unresolved single request by itself and dispatches it through the counting sender; the same before/after comparison must
+  flag it, and the check prints `planted fault (resume re-sends the single request): caught`.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A paused song session resumes without sending its unfinished single request again (Priority: P1)
@@ -79,9 +94,10 @@ is unchanged.
   decision creates a new request.
 - **FR-004**: The rule MUST hold for both paths the person uses: the pause control directly and the session controls
   (pause, save and close, reopen, resume).
-- **FR-005**: CTest `backlog.r8_515.ac01` MUST prove FR-001..FR-004 on synthetic sessions with a mock sender only (no provider,
-  no key, no network) and MUST reject a planted fault in which resume re-sends the single request (the check reports the planted
-  fault as caught).
+- **FR-005**: CTest `backlog.r8_515.ac01` MUST prove FR-001..FR-004 on synthetic in-memory sessions with a counting mock
+  sender only (no provider, no key, no network), comparing sender calls, recorded requests and dispatch marks before and after
+  resume, and MUST reject a planted fault in which resume re-sends the single request (the check prints
+  `planted fault (resume re-sends the single request): caught`).
 - **FR-006**: Nothing existing changes: stored songs, MG-370 results and the MG-494 tool-loop rules stay as they are.
 
 ### Key Entities
