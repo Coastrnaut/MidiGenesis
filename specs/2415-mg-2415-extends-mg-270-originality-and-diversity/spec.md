@@ -45,7 +45,7 @@ batch minus reference.
 
 **Independent Test**: a batch of four songs where two are near copies, compared with four references that are all
 different, shows a batch duplicate rate of 0.25 against a reference duplicate rate of 0, and a lower batch mean
-nearest-neighbour distance than the reference one, with the differences negative.
+nearest-neighbour distance than the reference one: the duplicate-rate difference is +0.25 and the nearest-distance difference is negative.
 
 **Acceptance Scenarios**:
 
@@ -67,7 +67,7 @@ nearest-neighbour distance than the reference one, with the differences negative
 - **FR-001**: The report MUST give the reference set's duplicate rate (references in given order, the same threshold) and mean and minimum nearest-neighbour distance, computed by the MG-270 rules over the references alone.
 - **FR-002**: The report MUST give the mean pairwise distance inside the batch, inside the reference set, and between the two sets.
 - **FR-003**: The report MUST give the differences batch minus reference for the duplicate rate, the mean nearest-neighbour distance and the mean pairwise distance.
-- **FR-004**: Each figure MUST say whether it is known; an unknown figure is never shown as a number.
+- **FR-004**: Each figure MUST say whether it is known; an unknown figure is never shown as a number. Reference duplicate rate and nearest distances need at least two fingerprinted references; a mean pairwise distance needs at least one pair; the between-set mean needs at least one fingerprinted item on each side; a difference is known only when both sides are.
 - **FR-005**: All MG-270 values, the reference provenance rule and the disclaimer ("a similarity measurement, never a legal determination") are unchanged; offline, references passed in memory only.
 
 ### Key Entities
