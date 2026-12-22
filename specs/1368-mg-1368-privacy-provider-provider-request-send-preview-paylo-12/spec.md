@@ -59,7 +59,7 @@ For each call made with caching on, the audit record states the cache settings: 
 
 - **FR-001**: With caching on, a request whose builder declares its stable song-context turn MUST mark that turn's last block as a cache breakpoint, in addition to the system text and the last tool.
 - **FR-002**: No turn after the declared song-context turn may carry a marker.
-- **FR-003**: The tool loop MUST declare as the song-context turn the last turn it was given, before the conversation added anything.
+- **FR-003**: The tool loop MUST declare as the song-context turn the last turn it was given, before the conversation added anything, unless the caller already declared one (the caller's choice is kept).
 - **FR-004**: With caching on, each audit record MUST carry `cache` {prefix, kind, marked}. With caching off, the field is absent and the request bytes and hashes are unchanged.
 - **FR-005**: Stored audits, journals and request hashes of runs with caching off MUST be unchanged. The declared turn counts in the request hash only when caching is on.
 - **FR-006**: Tests use scripted providers and a loopback stand-in only, never a real provider, and spend 0 USD.
