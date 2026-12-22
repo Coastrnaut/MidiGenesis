@@ -3,7 +3,7 @@
 **Input**: specs/1789-mg-1789-exported-midi-or-package-operator-measure-part-2/ (plan.md, spec.md, research.md, data-model.md, contracts/branch-diff-notes.md)
 
 **Feature CTest regex**: `^backlog\.cap_0301\.ac02_revision_note_diff_exact$`; touched areas:
-`^core\.r6_studio_branch$|^governance\.r6_cli_parity(_planted)?$|^cli\.r6_parity_golden$|^core\.ws_version_diff|^cli\.studio_catalog`
+`^core\.r6_studio_branch$|^governance\.r6_cli_parity(_planted)?$|^cli\.r6_parity_golden$|^core\.workspace_version_diff_standalone$|^cli\.catalog`
 plus `ctest --preset agent-ninja-product` (tests/ and CMake files change).
 
 **Planted faults** (in the test only, fed to the verdict): `whole-bar-listing` (every note of the edited bar listed) and
