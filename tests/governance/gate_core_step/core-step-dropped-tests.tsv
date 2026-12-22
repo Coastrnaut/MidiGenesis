@@ -371,6 +371,7 @@ backlog.mg_3824.ac01_album_stage_planted_cases	same test, same sources, runs in 
 backlog.mg_3826.ac01_album_slot_fields	same test, same sources, runs in test-release	yes
 backlog.r8_026.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_080.ac01	same test, same sources, runs in test-release	yes
+backlog.r8_082.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_107.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_107.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_121.ac01	same test, same sources, runs in test-release	yes

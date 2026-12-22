@@ -1,5 +1,14 @@
-# R7-G006 (privacy and provider, local models) GUI tests. Included by tests/CMakeLists.txt, so CMAKE_CURRENT_SOURCE_DIR
-# is tests/.
+# R7-G006 (privacy and provider, local models). Included by tests/CMakeLists.txt, so CMAKE_CURRENT_SOURCE_DIR is tests/.
+# Qt-free checks link only mg_core and run in every preset; the Qt tests are inside the Qt guard below.
+
+# MG-2355 (extends MG-178) backlog.r8_082.ac01: the privacy notice states recipient, retention and who controls what the
+# recipient keeps (statement retention_control), for every recipient kind.
+mg_test_program(mg_core_tests mg2355_retention_role_check ai/privacy/mg2355_retention_role_check.cpp)
+target_link_libraries(mg2355_retention_role_check PRIVATE mg_core)
+mg_apply_flags(mg2355_retention_role_check)
+add_test(NAME backlog.r8_082.ac01 COMMAND mg_core_tests mg2355_retention_role_check)
+set_tests_properties(backlog.r8_082.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2355_retention_role_check: OK" TIMEOUT 300)
+
 # MG-2300 (extends MG-062) backlog.r8_027.ac01: the Play status names the sound source and the FluidSynth fallback cause.
 if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
     mg_test_program(mg_studio_tests mg2300_play_fallback_reason "${CMAKE_CURRENT_SOURCE_DIR}/gui/mg2300_play_fallback_reason_test.cpp")
