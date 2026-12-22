@@ -13,6 +13,19 @@ status on the main song. It does not prove two things a person relies on:
   rotation when only an old backup still holds it.
 - AC-2: restoring a snapshot never loses the edit the person made after it.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: What kind of branch is the unpromoted edit branch "idea"? → A: A draft branch the person creates from main and edits
+  directly. It is never promoted or merged.
+- Q: The scheduler rotates after each tick, so with keep count 2 the oldest backup would already be gone after the third
+  tick. How is scenario 3 set up? → A: The scheduler runs the three ticks with the default keep count (7), so all three
+  backups stay. The rotation plan for scenarios 3 and 4 is then made over those three published backups with keep count
+  2.
+- Q: Which tick times are used? → A: An interval of 1 hour, with ticks at t0, t0 + 1 h and t0 + 2 h. One extra tick at
+  t0 + 2 h + 1 min must not be due and must write no backup.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Scheduled backups keep an unpromoted edit branch (Priority: P1)
@@ -28,12 +41,12 @@ rotation would lose work without warning.
 
 **Acceptance Scenarios**:
 
-1. **Given** main with edits and an unpromoted edit branch "idea", **When** the scheduler runs three due ticks with keep
-   count 2 and an edit on "idea" before each tick, **Then** each scheduled backup lists the "idea" branch with the live
+1. **Given** main with edits and an unpromoted edit branch "idea", **When** the scheduler runs three due ticks one hour apart (default keep
+   count) with an edit on "idea" before each tick, **Then** each scheduled backup lists the "idea" branch with the live
    head of that moment and holds every version of the branch made so far.
 2. **Given** a restore of the newest scheduled backup as a new workspace, **When** it is opened, **Then** the "idea"
    branch exists with the same head version and content as the live branch.
-3. **Given** the rotation plan for the published scheduled backups, computed as if the first "idea" version were no
+3. **Given** the rotation plan with keep count 2 for the three published scheduled backups, computed as if the first "idea" version were no
    longer in the live song (only the oldest backup holds it), **When** the plan is made, **Then** that backup is not in
    the removal list and is counted as kept for a unique version.
 4. **Given** the same backups with that version still in the live song (the planted control), **When** the plan is made,
