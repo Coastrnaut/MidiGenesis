@@ -15,6 +15,19 @@ Context found in the code (2026-12-22): song generation humanizes every non-drum
 from the start of the song, so the arc's softest point falls on bars 1, 5, 9 and so on, whatever the sections are. A section
 that starts on bar 7 starts in the middle of an arc.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented, reversible defaults (autonomous spec-ahead run, no owner question).
+
+- Q: What does "the softest point falls on the first bar" mean when notes tie? → A: The lowest arc value of the section is in
+  its first bar and no note outside the first bar has a lower arc value; equal values later (rounding near the end of the arc)
+  are allowed.
+- Q: What is the command-line form? → A: `--velocity-arc section` on `midigenesis generate` (default `phrase`); any other value
+  is a usage error (exit 2).
+- Q: Does the option apply to drum tracks? → A: No; drums are not humanized today and stay unchanged.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Dynamics that breathe with the form (Priority: P1)
