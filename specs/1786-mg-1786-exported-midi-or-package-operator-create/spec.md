@@ -73,8 +73,9 @@ without a shared call fails the check.
 - **FR-002**: Both routes MUST build their export options from one shared default (name, "none" articulation map, every
   non-empty track, program changes on), so the defaults cannot drift.
 - **FR-003**: The song file MUST start with the tempo map track in both routes.
-- **FR-004**: The parity map MUST list the studio window's production MIDI export as a seam naming the shared entry point, and
-  the reason "the CLI export has no production-MIDI format" MUST be removed.
+- **FR-004**: The reason "the CLI export has no production-MIDI format" MUST be removed from the parity map (split a: corrected
+  divergent reason); once the window calls the shared default (split b), its production MIDI entries MUST be seams naming that
+  entry point.
 - **FR-005**: Pairs that still reach different entry points MUST stay divergent with a reason and MUST never count as parity in
   the report's counts.
 - **FR-006**: Existing production MIDI bytes MUST stay unchanged (the shared default equals today's options of both routes).
