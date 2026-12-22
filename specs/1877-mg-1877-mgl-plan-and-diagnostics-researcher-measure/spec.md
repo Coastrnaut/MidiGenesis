@@ -26,6 +26,15 @@ after the full review:
 - **Built: AC-4.** The product's set-versus-set comparison is `studio stats association` with method `auc` or `cliff`
   over two sets (`high`, `low`). Today it prints the estimate without the size of either set.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is the recommended option, recorded as a reversible lead decision.
+
+- Q: Where do the set sizes appear? → A: In the command's result document (the studio commands print JSON only), as `n_high` and `n_low` next to `estimate`, and the command's published output description lists both keys.
+- Q: What does the test check to show that a result printed without n is caught? → A: It runs the real command, then applies the same check to a copy of the output with the two counts removed; that copy must fail.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Each set's n beside a set-versus-set result (Priority: P1)
@@ -62,6 +71,7 @@ Cliff's delta. Without the size of each set the estimate cannot be judged: 0.8 f
 - **FR-002**: The counts MUST equal the values used after non-numeric entries are dropped.
 - **FR-003**: Every other method and the per-song form MUST print exactly what they print today.
 - **FR-004**: The stats parity oracle MUST produce the same keys, so the C++ and reference outputs still match.
+- **FR-006**: The command's published output description MUST list `n_high` and `n_low`.
 - **FR-005**: Test `cli.compare_states_n` MUST exist and pass, and MUST fail on a result printed without n (planted:
   output with the counts removed).
 
