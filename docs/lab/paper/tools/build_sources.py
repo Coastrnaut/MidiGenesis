@@ -34,7 +34,7 @@ import hashlib
 import io
 import json
 import os
-import re
+import string
 import sys
 import time
 import urllib.error
@@ -61,7 +61,132 @@ sys.path.insert(0, HERE)
 import integrate  # noqa: E402  (reuse load_reviews / countable / norm_key)
 import downloads  # noqa: E402  (pdf_root: the MG-doc cache folder check)
 
-ARXIV_RE = re.compile(r"^(?:arxiv-|ax-)?((?:\d{4}\.\d{4,5})|(?:[a-z\-]+_\d{7}))(v\d+)?\.pdf$", re.I)
+DOI_URLS = ("https://doi.org/", "http://doi.org/", "https://dx.doi.org/", "http://dx.doi.org/")
+ARXIV_PREFIXES = ("arxiv:", "https://arxiv.org/abs/", "http://arxiv.org/abs/", "https://arxiv.org/pdf/",
+                  "http://arxiv.org/pdf/")
+ACL_SITE = "https://aclanthology.org/"
+SMALL_LETTERS = set(string.ascii_lowercase)
+TITLE_CHARACTERS = SMALL_LETTERS | set(string.digits)
+ODD_LETTERS = str.maketrans({"\u0131": "i", "\u0130": "i", "\u017f": "s"})  # dotless i, dotted capital I, long s
+
+# words in a venue name that tell what kind of venue it is; venue_type() tries the lists in this order
+PREPRINT_WORDS = ("arxiv", "preprint", "engrxiv")
+PUBLISHED_WORDS = ("proc", "conference", "journal", "transactions", "findings", "iclr", "neurips", "icml", "ismir", "acl",
+                   "emnlp", "chi", "aaai")
+BOOK_WORDS = ("isbn", "press", "chapter", "lecture notes")
+CONFERENCE_WORDS = ("proc", "conference", "symposium", "workshop", "ismir", "iclr", "neurips", "icml", "acl", "emnlp",
+                    "naacl", "aaai", "osdi", "usenix", "sigmod", "vldb", "popl", "mm '", "acm mm", "icassp", "eccv",
+                    "recsys", "fat*", "facct", "aies", "uist", "cscw", "aimc", "nime")
+JOURNAL_WORDS = ("journal", "transactions", "letters", "magazine", "review", "quarterly", "frontiers", "plos", "nature",
+                 "science", "computing", "softwarex", "perception", "analysis", "bmj", "gigascience", "harvard data",
+                 "tacl", "tismir", "jair", "computer music", "music theory", "data science", "ieee access",
+                 "neural computing", "proceedings of the ieee")
+
+
+# ----------------------------------------------------------------------------------------------- reading plain text
+def without_prefix(text, prefixes):
+    """The text without the first of the prefixes it starts with; at most one prefix is removed."""
+    for prefix in prefixes:
+        if text.startswith(prefix):
+            return text[len(prefix):]
+    return text
+
+
+def contains_any(text, words):
+    """True when at least one of the words is somewhere in the text."""
+    return any(word in text for word in words)
+
+
+def is_word_character(character):
+    """True for a letter, digit or underscore; False for anything else and for no character at all."""
+    return character.isalnum() or character == "_"
+
+
+def places(text, part):
+    """Every position in the text where the part starts."""
+    return [i for i in range(len(text)) if text.startswith(part, i)]
+
+
+def words_after(text, mark):
+    """For each word (text between spaces) that contains the mark: what follows the mark, if anything does."""
+    rests = [word.partition(mark)[2] for word in text.split()]
+    return [rest for rest in rests if rest]
+
+
+def leading_digits(text):
+    """The digits the text starts with, or an empty text."""
+    count = 0
+    while count < len(text) and text[count].isdecimal():
+        count += 1
+    return text[:count]
+
+
+def leading_arxiv_id(text):
+    """The arXiv number the text starts with, such as 2401.01234 (4 digits, a dot, 4 or 5 digits), or an empty text."""
+    after_dot = leading_digits(text[5:10])
+    return text[:5] + after_dot if text[:4].isdecimal() and text[4:5] == "." and len(after_dot) >= 4 else ""
+
+
+def leading_version(text):
+    """The version the text starts with, such as v2, or an empty text."""
+    number = leading_digits(text[1:]) if text.startswith("v") else ""
+    return "v" + number if number else ""
+
+
+def split_version(text):
+    """2401.01234v2 -> ("2401.01234", "v2"); the version is empty when the text does not end in one."""
+    paper, v, number = text.rpartition("v")
+    return (paper, v + number) if v and number.isdecimal() else (text, "")
+
+
+def plain_lower(text):
+    """Lower case, with three rare forms of i and s read as i and s."""
+    return text.translate(ODD_LETTERS).lower()
+
+
+def version_number_after(text, names):
+    """The digits after the first place where one of the names is followed by v and digits, or an empty text."""
+    for i in range(len(text)):
+        for name in names:
+            version = leading_version(text[i + len(name):]) if text.startswith(name, i) else ""
+            if version:
+                return version[1:]
+    return ""
+
+
+def is_arxiv_file_name(name):
+    """True for names such as arxiv-2401.01234v2.pdf, ax-2401.01234.pdf or cs_0112017.pdf (an older arXiv id)."""
+    name = plain_lower(name).removesuffix("\n")
+    if not name.endswith(".pdf"):
+        return False
+    paper, _ = split_version(name[:-4])
+    number = without_prefix(paper, ("arxiv-", "ax-"))
+    if number and number == leading_arxiv_id(number):
+        return True
+    field, _, old_number = paper.partition("_")  # older ids: letters and hyphens, then 7 digits
+    return field != "" and set(field) <= SMALL_LETTERS | {"-"} and len(old_number) == 7 and old_number.isdecimal()
+
+
+def acl_paper(url):
+    """The paper id of an ACL Anthology page address (https://aclanthology.org/P19-1001/), or an empty text."""
+    if not url.startswith(ACL_SITE):
+        return ""
+    paper = url[len(ACL_SITE):]
+    if len(paper) > 1:
+        paper = paper.removesuffix("\n")  # one line break at the end is ignored
+    paper = paper.removesuffix("/")
+    return "" if "/" in paper else paper
+
+
+def version_in_header(header):
+    """The version number in a download header such as filename="2401.01234v2.pdf", or an empty text."""
+    for i in places(header, "filename="):
+        name = header[i + len("filename="):].removeprefix('"').split('"')[0]
+        for piece in reversed(name.split("v")[1:]):  # the last version in the name counts
+            number = leading_digits(piece)
+            if number and piece[len(number):].startswith(".pdf"):
+                return number
+    return ""
 
 
 # ----------------------------------------------------------------------------------------------- helpers
@@ -74,14 +199,14 @@ def sha256_file(path):
 
 
 def first_url(s):
-    m = re.search(r"https://\S+", s or "")
-    return m.group(0).rstrip(").,;") if m else ""
+    """The first https address in the text, without a closing bracket or punctuation mark, or an empty text."""
+    rests = words_after(s or "", "https://")
+    return ("https://" + rests[0]).rstrip(").,;") if rests else ""
 
 
 def norm_doi(d):
-    d = (d or "").strip().lower()
-    d = re.sub(r"^https?://(dx\.)?doi\.org/", "", d)
-    return d[4:] if d.startswith("doi:") else d
+    """A DOI in lower case, without its web address or "doi:" in front."""
+    return without_prefix((d or "").strip().lower(), DOI_URLS).removeprefix("doi:")
 
 
 def looks_pdf_url(u):
@@ -101,7 +226,7 @@ class Net:
     def key(self):
         if self._key is None:
             try:
-                self._key = re.sub(r"\s+", "", open(self.key_file, encoding="utf-8").read()) if self.key_file else ""
+                self._key = "".join(open(self.key_file, encoding="utf-8").read().split()) if self.key_file else ""
             except OSError:
                 self._key = ""
         return self._key
@@ -130,13 +255,91 @@ class Net:
 
 
 # ----------------------------------------------------------------------------------------------- inputs
+def rest_of_line_is_empty(text):
+    """True when only spaces stand before the next line break or the end of the text."""
+    spaces = text[:len(text) - len(text.lstrip())]
+    return spaces == text or "\n" in spaces
+
+
+def closes_field(text):
+    """True when the text after a closing bracket ends the field: at most one comma, then the end of the line."""
+    after = text.lstrip()
+    return rest_of_line_is_empty(text) or (after.startswith(",") and rest_of_line_is_empty(after[1:]))
+
+
+def last_word(text):
+    """The letters, digits and underscores at the end of the text."""
+    start = len(text)
+    while start > 0 and is_word_character(text[start - 1]):
+        start -= 1
+    return text[start:]
+
+
+def field_value_end(text):
+    """Where the value of a field ends: the first closing bracket on this line that closes the field, or -1."""
+    line = text.split("\n", 1)[0]
+    return next((i for i in places(line, "}") if closes_field(text[i + 1:])), -1)
+
+
+def bib_fields(body):
+    """The fields of one bibliography entry, written as name = {value}, with the names in lower case."""
+    fields, start = {}, 0
+    equals = body.find("=")
+    while equals != -1:
+        name = last_word(body[start:equals].rstrip())
+        after = body[equals + 1:].lstrip()
+        start = equals + 1
+        end = field_value_end(after[1:]) if name and after.startswith("{") else -1
+        if end != -1:
+            fields[name.lower()] = after[1:end + 1]
+            start = len(body) - len(after) + end + 2  # go on after the closing bracket
+        equals = body.find("=", start)
+    return fields
+
+
 def load_bib():
+    """The entries of bibliography.bib. An entry is @type{key, then its fields, then a closing bracket on a new line."""
     out = []
     text = open(os.path.join(PAPER, "bibliography.bib"), encoding="utf-8").read()
-    for m in re.finditer(r"@(\w+)\{([^,]+),(.*?)\n\}", text, re.S):
-        fields = dict((k.lower(), v) for k, v in re.findall(r"(\w+)\s*=\s*\{(.*?)\}\s*,?\s*$", m.group(3), re.M))
-        out.append({"type": m.group(1), "key": m.group(2).strip(), **fields})
+    at = text.find("@")
+    while at != -1:
+        kind, bracket, rest = text[at + 1:].partition("{")
+        key, comma, rest = rest.partition(",")
+        body, close, _ = rest.partition("\n}")
+        next_place = at + 1
+        if bracket and comma and close and key and kind and all(is_word_character(c) for c in kind):
+            out.append({"type": kind, "key": key.strip(), **bib_fields(body)})
+            next_place = at + len("@" + kind + "{" + key + "," + body + "\n}")
+        at = text.find("@", next_place)
     return out
+
+
+def without_added_notes(text):
+    """The text without its "(added ...)" notes and the spaces before them."""
+    kept, place = "", 0
+    while True:
+        start = text.find("(added", place)
+        end = text.find(")", start)
+        if start == -1 or end == -1:
+            return kept + text[place:]
+        kept, place = kept + text[place:start].rstrip(), end + 1
+
+
+def text_in_stars(text):
+    """The first text between two stars, such as a title in *italics*, or an empty text."""
+    start = text.find("*")
+    end = text.find("*", start + 2)  # at least one character between the stars
+    return text[start + 1:end] if start != -1 and end != -1 else ""
+
+
+def arxiv_ids(text):
+    """Each arXiv:<number> in the text as (number, version); the version is empty when none is given."""
+    pairs = []
+    for piece in text.split("arXiv:")[1:]:
+        number = leading_arxiv_id(piece)
+        if number:
+            pairs.append((number, leading_version(piece[len(number):])))
+    return pairs
 
 
 def load_compared():
@@ -151,12 +354,11 @@ def load_compared():
         if len(cells) < 4 or cells[0] in ("Item",):
             continue
         work = cells[1]
-        name = re.sub(r"\s*\(added.*?\)", "", cells[0]).strip()
-        arx = re.findall(r"arXiv:(\d{4}\.\d{4,5})(v\d+)?", work)
-        dois = [d.rstrip(".,;)") for d in re.findall(r"doi:(10\.\S+)", work)]
-        title = re.search(r"\*(.+?)\*", work)
+        name = without_added_notes(cells[0]).strip()
+        arx = arxiv_ids(work)
+        dois = [("10." + rest).rstrip(".,;)") for rest in words_after(work, "doi:10.")]
         rows.append({"system": name, "arxiv": [a for a, _ in arx], "arxiv_versions": {a: v for a, v in arx if v},
-                     "dois": [norm_doi(d) for d in dois], "title": title.group(1) if title else "",
+                     "dois": [norm_doi(d) for d in dois], "title": text_in_stars(work),
                      "authors": work.split(",")[0].strip(), "work": work})
     return rows
 
@@ -294,8 +496,8 @@ def arxiv_version_check(net, rc, aid, want_sha, want_size, hint):
         rec["tried"].append({"v": "latest", "error": type(e).__name__})
         av[aid] = rec
         return rec
-    m = re.search(r'filename="?[^"]*v(\d+)\.pdf', h.get("content-disposition", ""))
-    latest = int(m.group(1)) if m else None
+    version = version_in_header(h.get("content-disposition", ""))
+    latest = int(version) if version else None
     rec["latest_version"] = latest
     sizes = {}
     if latest:
@@ -331,14 +533,16 @@ def arxiv_version_check(net, rc, aid, want_sha, want_size, hint):
 
 # ----------------------------------------------------------------------------------------------- duplicate check
 def norm_arxiv(a):
-    a = (a or "").strip().lower()
-    a = re.sub(r"^(arxiv:|https?://arxiv\.org/(abs|pdf)/)", "", a)
-    return re.sub(r"v\d+$", "", a.replace(".pdf", ""))
+    """An arXiv id in lower case, without its web address, "arxiv:", ".pdf" or version."""
+    a = without_prefix((a or "").strip().lower(), ARXIV_PREFIXES).replace(".pdf", "")
+    line = a.removesuffix("\n")  # a version may stand before one last line break
+    return split_version(line)[0] + a[len(line):]
 
 
 def norm_title(t):
     """Lower case, letters and digits only, so 'Deep RL That Matters' and 'Deep RL that matters' are equal."""
-    return re.sub(r"[^a-z0-9]+", " ", (t or "").lower()).strip()
+    words = "".join(c if c in TITLE_CHARACTERS else " " for c in (t or "").lower())
+    return " ".join(words.split())
 
 
 def identities(key, doi="", arxiv="", title=""):
@@ -397,8 +601,10 @@ def check_duplicates(jsonl=()):
     items = []
     for b in bib:
         ids = identities("", b.get("doi"), b.get("eprint"), b.get("title")) - {("key", "")}
-        for u in re.findall(r"arxiv\.org/(?:abs|pdf)/(\d{4}\.\d{4,5})", b.get("url", "")):
-            ids.add(("arxiv", u))
+        for path in b.get("url", "").split("arxiv.org/")[1:]:
+            number = leading_arxiv_id(path[4:]) if path.startswith(("abs/", "pdf/")) else ""
+            if number:
+                ids.add(("arxiv", number))
         items.append((b["key"], ids))
     aliases = {a.strip() for b in bib for a in (b.get("ids") or "").split(",") if a.strip()}
     for a in sorted(aliases & set(count)):
@@ -420,19 +626,29 @@ def check_duplicates(jsonl=()):
 
 
 # ----------------------------------------------------------------------------------------------- main
+def names_a_book(venue):
+    """True when the venue has a book word, or "book" as a whole word (so not "notebook")."""
+    whole_word = any(not is_word_character(venue[max(i - 1, 0):i]) and not is_word_character(venue[i + 4:i + 5])
+                     for i in places(venue, "book"))
+    return whole_word or contains_any(venue, BOOK_WORDS)
+
+
+def names_a_conference(venue):
+    """True when the venue has a conference word, or a word that ends in "chi" (so not "machine")."""
+    ends_in_chi = any(not is_word_character(venue[i + 3:i + 4]) for i in places(venue, "chi"))
+    return ends_in_chi or contains_any(venue, CONFERENCE_WORDS)
+
+
 def venue_type(r):
+    """Preprint, book/chapter, conference, journal or other: the first kind whose words are in the venue name."""
     v = (r.get("venue") or "").lower()
-    if r.get("version") == "preprint" or re.search(r"arxiv|preprint|engrxiv", v) and not re.search(
-            r"proc|conference|journal|transactions|findings|iclr|neurips|icml|ismir|acl|emnlp|chi|aaai", v):
+    if r.get("version") == "preprint" or (contains_any(v, PREPRINT_WORDS) and not contains_any(v, PUBLISHED_WORDS)):
         return "preprint"
-    if re.search(r"\bbook\b|isbn|press|chapter|lecture notes", v) or r["work_key"].startswith("isbn:"):
+    if names_a_book(v) or r["work_key"].startswith("isbn:"):
         return "book/chapter"
-    if re.search(r"proc|conference|symposium|workshop|ismir|iclr|neurips|icml|acl|emnlp|naacl|chi\b|aaai|osdi|"
-                 r"usenix|sigmod|vldb|popl|mm '|acm mm|icassp|eccv|recsys|fat\*|facct|aies|uist|cscw|aimc|nime", v):
+    if names_a_conference(v):
         return "conference"
-    if re.search(r"journal|transactions|letters|magazine|review|quarterly|frontiers|plos|nature|science|"
-                 r"computing|softwarex|perception|analysis|bmj|gigascience|harvard data|tacl|tismir|jair|"
-                 r"computer music|music theory|data science|ieee access|neural computing|proceedings of the ieee", v):
+    if contains_any(v, JOURNAL_WORDS):
         return "journal"
     return "other"
 
@@ -611,11 +827,9 @@ def main():
         if not cache_file:
             names = []
             for cp in w["cache_paths"]:
-                mm = re.search(r"out/paper-cache/(\S+)", cp)
-                if mm:
-                    names.append(mm.group(1).lower())
+                names += [name.lower() for name in words_after(cp, "out/paper-cache/")[:1]]
             names += [n.lower() for n in MANUAL_CACHE_NAMES.get(k, [])]
-            names.append(re.sub(r"[^A-Za-z0-9._-]+", "_", k).strip("_").lower() + ".pdf")  # tools/downloads.py name
+            names.append(downloads.safe_name(k).strip("_").lower() + ".pdf")  # tools/downloads.py name
             if m.get("arxiv"):
                 aid = m["arxiv"].replace("/", "_").lower()
                 names += [f"arxiv-{aid}.pdf", f"{aid}.pdf"]
@@ -635,28 +849,28 @@ def main():
             f"https://arxiv.org/abs/{m['arxiv']}" if m.get("arxiv") else "")
         pdf_url, method, reason, arxiv_check = "", "none", "", None
         cf = os.path.basename(cache_file).lower()
-        is_arxiv_file = bool(m.get("arxiv") and ARXIV_RE.match(cf) and m["arxiv"].replace("/", "_").lower() in cf)
+        is_arxiv_file = bool(m.get("arxiv") and is_arxiv_file_name(cf) and m["arxiv"].replace("/", "_").lower() in cf)
         src_pdf = [u for u in w["source_urls"] if looks_pdf_url(u)]
-        acl = re.match(r"https://aclanthology\.org/([^/]+?)/?$", landing or "")
+        acl = acl_paper(landing or "")
         if src_pdf and cache_file and cf.endswith(".pdf"):
             pdf_url = src_pdf[0]
             method = "cache-match" if sha_match is True else "manual"
         elif cf.startswith("acl-") or (acl and not is_arxiv_file and cf.endswith(".pdf")):
             if acl:
-                pdf_url, method = f"https://aclanthology.org/{acl.group(1)}.pdf", "acl"
+                pdf_url, method = f"https://aclanthology.org/{acl}.pdf", "acl"
             else:
                 slug = cf[4:-4]
                 pdf_url, method = f"https://aclanthology.org/{slug}.pdf", "acl"
         elif is_arxiv_file or (m.get("arxiv") and not cache_file and not looks_pdf_url(landing)):
             aid = m["arxiv"]
             ver = None
-            mv = re.search(re.escape(aid) + r"(v\d+)", cf)
-            if mv:
-                ver = int(mv.group(1)[1:])
+            number = version_number_after(cf, [aid])
+            if number:
+                ver = int(number)
             for note in w["version_notes"]:
-                mv = re.search(r"(?:" + re.escape(aid) + r"|arxiv )v(\d+)", note, re.I)
-                if mv and not ver:
-                    ver = int(mv.group(1))
+                number = version_number_after(plain_lower(note), [plain_lower(aid), "arxiv "])
+                if number and not ver:
+                    ver = int(number)
             hint = ver
             if a.check_arxiv and cache_sha and is_arxiv_file:
                 arxiv_check = arxiv_version_check(net, rc, aid, cache_sha,
