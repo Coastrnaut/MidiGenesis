@@ -20,8 +20,9 @@ namespace mg::mgl {
 struct NoteChanges {
     std::size_t notes = 0;  // notes added, removed or changed, and controller events
     bool starts = false, pitches = false, lengths = false, loudness = false, controllers = false;
-    bool any() const { return starts || pitches || lengths || loudness || controllers; }
-    std::vector<std::string> names() const;  // "starts", "pitches", "lengths", "loudness", "controllers"
+    bool tempo = false;  // MG-2339: the tempo map differs (only a CUE changes it)
+    bool any() const { return starts || pitches || lengths || loudness || controllers || tempo; }
+    std::vector<std::string> names() const;  // "starts", "pitches", "lengths", "loudness", "controllers", "tempo"
 };
 NoteChanges compareNotes(const Composition& a, const Composition& b);
 
@@ -29,7 +30,7 @@ enum class EffectState { Acts, NoEffect, NotMeasured };
 struct DirectionEffect {
     std::string path;  // place in the plan, e.g. "/sections/0/tension"
     std::string kind;  // "energy", "energy_to", "tension", "velocity", "velocity_to", "level", "ending", "voicing", "cadence",
-                       // "development", "density", "variation", "param", "follow", "controller", "arrange_energy"
+                       // "development", "density", "variation", "param", "follow", "controller", "arrange_energy", "cue"
     std::string text;  // "section A: TENSION 0.9"
     EffectState state = EffectState::NoEffect;
     NoteChanges changes;

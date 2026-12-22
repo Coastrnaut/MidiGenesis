@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <numeric>
 #include <string>
 
@@ -280,6 +281,74 @@ TimelineResult TimelineBuilder::build(const Document& d) {
     std::sort(tempos.begin(), tempos.end());
     if (tempos.empty() || tempos.front().first != 0) tempos.insert(tempos.begin(), {0, TempoChange::microsFromBpm(kDefaultBpm)});
     for (const auto& [t, m] : tempos) tl.tempos_.push_back(TempoPoint{t, m});
+
+    // MG-2339: CUE n SECONDS. One tempo at the last section's first bar makes the plan end on the cue; only the span
+    // up to the first tempo change inside the last section is rescaled. Range errors are mgl.sem.range (semantic stage).
+    if (structural && d.cueSeconds && !d.sections.empty() && *d.cueSeconds > 0.0 && *d.cueSeconds <= 3600.0) {
+        const double cue = *d.cueSeconds;
+        int lastStart = 1;
+        for (std::size_t i = 0; i + 1 < d.sections.size(); ++i) lastStart += std::max(d.sections[i].bars, 0);
+        const SectionStmt& last = d.sections.back();
+        auto sR = tl.barStart(lastStart);
+        auto eR = tl.barStart(lastStart + std::max(last.bars, 0));
+        if (sR.ok() && eR.ok() && eR.value() > sR.value()) {
+            const Tick S = sR.value(), E = eR.value();
+            auto& tp = tl.tempos_;
+            const double ppqD = static_cast<double>(tl.ppq_);
+            auto secAt = [&](Tick t) {
+                double sec = 0;
+                for (std::size_t k = 0; k < tp.size() && tp[k].tick < t; ++k) {
+                    const Tick b = k + 1 < tp.size() ? std::min(tp[k + 1].tick, t) : t;
+                    sec += static_cast<double>(b - tp[k].tick) * tp[k].microsPerQuarter / (ppqD * 1e6);
+                }
+                return sec;
+            };
+            std::uint32_t micros0 = tp.front().microsPerQuarter;
+            Tick inner = E;
+            for (const auto& t : tp) {
+                if (t.tick <= S) micros0 = t.microsPerQuarter;
+                else if (t.tick < E) { inner = std::min(inner, t.tick); }
+            }
+            const double t0 = 60'000'000.0 / micros0;
+            const double sSec = secAt(S), rest = secAt(E) - secAt(inner), span = secAt(inner) - sSec;
+            const double target = cue - sSec - rest;
+            const double nominal = secAt(E) - sSec;
+            const int nearest = std::max(1, static_cast<int>(std::lround(last.bars * (cue - sSec) / nominal)));
+            auto num3 = [](double v) {
+                char b[32];
+                std::snprintf(b, sizeof b, "%.3f", v);
+                return std::string(b);
+            };
+            const std::string hint = "change the cue, the bar count of '" + last.name + "' or the tempo";
+            if (cue <= sSec + 1e-9) {
+                sink.error("mgl.cue.unreachable", "the cue at " + num3(cue) + " s comes before the last section '" + last.name + "' starts (" + num3(sSec) + " s)",
+                           "/cue_seconds", d.cueLoc, "shorten the earlier sections or move the cue");
+            } else if (!(target > 0.0)) {
+                sink.error("mgl.cue.unreachable", "the cue at " + num3(cue) + " s cannot be reached: the music after the tempo change at bar " +
+                           std::to_string(tl.tickToPosition(inner).ok() ? tl.tickToPosition(inner).value().bar : lastStart) + " alone ends at " +
+                           num3(sSec + rest) + " s; " + std::to_string(nearest) + " bars in '" + last.name + "' would fit",
+                           "/cue_seconds", d.cueLoc, hint);
+            } else {
+                const double t = t0 * span / target;
+                if (t < 20.0 || t > 400.0 || std::abs(t / t0 - 1.0) > 0.15 + 1e-12) {
+                    sink.error("mgl.cue.unreachable", "the cue needs " + num3(t) + " BPM from bar " + std::to_string(lastStart) + " (more than 15% from " + num3(t0) +
+                               " BPM); " + std::to_string(nearest) + " bars in '" + last.name + "' would fit",
+                               "/cue_seconds", d.cueLoc, hint);
+                } else {
+                    const std::uint32_t m = static_cast<std::uint32_t>(std::llround(60'000'000.0 / t));
+                    auto at = std::find_if(tp.begin(), tp.end(), [&](const TempoPoint& p) { return p.tick == S; });
+                    if (at != tp.end()) at->microsPerQuarter = m;
+                    else tp.insert(std::upper_bound(tp.begin(), tp.end(), S, [](Tick x, const TempoPoint& p) { return x < p.tick; }), TempoPoint{S, m});
+                    CueFit f;
+                    f.seconds = cue;
+                    f.endSeconds = secAt(E);
+                    f.tempoBpm = 60'000'000.0 / m;
+                    f.bar = lastStart;
+                    tl.cueFit_ = f;
+                }
+            }
+        }
+    }
 
     if (!structural) return finish(std::nullopt);
     return finish(std::move(tl));

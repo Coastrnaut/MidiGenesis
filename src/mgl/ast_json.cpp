@@ -389,7 +389,7 @@ public:
         Document d;
         const std::string root;
         object(j, root, "document",
-               {"arrange", "channels", "genre", "harmonies", "key", "meters", "mgl_version", "patches", "phrases", "pickup", "ppq", "scale", "sections", "style", "tempos", "themes", "title", "tracks", "tuning"},
+               {"arrange", "channels", "cue_seconds", "genre", "harmonies", "key", "meters", "mgl_version", "patches", "phrases", "pickup", "ppq", "scale", "sections", "style", "tempos", "themes", "title", "tracks", "tuning"},
                {"mgl_version"});
         if (auto t = string(j, "title", root)) {
             if (t->empty() || t->size() > kMaxTitleBytes) {
@@ -416,6 +416,7 @@ public:
         }
         d.repeatChannels = oneOf(j, "channels", root, {"repeat"}).has_value();  // MG-3546
         d.arrangeEnergy = oneOf(j, "arrange", root, {"energy"}).has_value();  // MG-3756
+        d.cueSeconds = number(j, "cue_seconds", root);  // MG-2339
         d.ppq = integer(j, "ppq", root);
         if (const Json* p = field(j, "pickup", root)) d.pickup = duration(*p, "/pickup");
         if (const Json* k = field(j, "key", root)) {
@@ -799,6 +800,7 @@ Json toJson(const Document& d) {
     if (d.style) o["style"] = Json(*d.style);  // MG-1959
     if (d.repeatChannels) o["channels"] = Json("repeat");
     if (d.arrangeEnergy) o["arrange"] = Json("energy");
+    if (d.cueSeconds) o["cue_seconds"] = Json(*d.cueSeconds);  // MG-2339
     if (d.ppq) o["ppq"] = Json(*d.ppq);
     if (d.pickup) o["pickup"] = Json(d.pickup->toString());
     if (d.key) {

@@ -52,6 +52,7 @@ public:
             if (t.at) s += " AT " + position(*t.at);
             line(s);
         }
+        if (d.cueSeconds) line("CUE " + number(*d.cueSeconds, "/cue_seconds") + " SECONDS");  // MG-2339
         for (std::size_t i = 0; i < d.meters.size(); ++i) {
             const MeterStmt& m = d.meters[i];
             std::string s = meterText(m.numerator, m.denominator, "/meters/" + std::to_string(i));

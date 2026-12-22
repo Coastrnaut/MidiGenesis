@@ -69,7 +69,7 @@ public:
             if (atEnd()) break;
             const Token& tok = cur();
             // MG-1396, MG-3546, MG-1404, MG-1424: these are not reserved words
-            const bool plainWord = tok.kind == TokenKind::Identifier && (tok.text == "GENRE" || tok.text == "STYLE" || tok.text == "CHANNELS" || tok.text == "SCALE" || tok.text == "ARRANGE" || tok.text == "TUNING");
+            const bool plainWord = tok.kind == TokenKind::Identifier && (tok.text == "GENRE" || tok.text == "STYLE" || tok.text == "CHANNELS" || tok.text == "SCALE" || tok.text == "ARRANGE" || tok.text == "TUNING" || tok.text == "CUE");
             if (plainWord || (tok.kind == TokenKind::Keyword && contains(kStatementKeywords, tok.text))) {
                 const int line = tok.loc.line;
                 if (!statement(doc)) syncStatement(line);
@@ -361,6 +361,20 @@ private:
                 doc.arrangeEnergy = true;
             }
             bump();
+            return true;
+        }
+        if (k == "CUE") {  // MG-2339: CUE n SECONDS, once, before the first SECTION; CUE is not a reserved word
+            const bool dup = duplicateStatement(kw);
+            if (!doc.sections.empty()) return expected("CUE before the first SECTION", "write CUE n SECONDS near the tempo lines, before the sections");
+            mark("/cue_seconds", cur().loc);
+            auto v = number("a cue length in seconds");
+            if (!v) return false;
+            if (!(isKind(TokenKind::Identifier) && cur().text == "SECONDS")) return expected("SECONDS", "write CUE 42.5 SECONDS");
+            bump();
+            if (!dup) {
+                doc.cueSeconds = *v;
+                doc.cueLoc = kw.loc;
+            }
             return true;
         }
         if (k == "PPQ") {

@@ -139,6 +139,12 @@ private:
     // ---------------- timing values (positions and exactness are MG-151) ----------------
     void timing() {
         if (d_.ppq && (*d_.ppq < 24 || *d_.ppq > 9600)) range("/ppq", d_.loc, "PPQ", std::to_string(*d_.ppq), "24..9600");
+        if (d_.cueSeconds) {  // MG-2339: 0 < cue <= 3600 s with at most 3 decimals
+            const double v = *d_.cueSeconds;
+            const bool thousandths = std::isfinite(v) && std::abs(v * 1000.0 - std::round(v * 1000.0)) < 1e-6;
+            if (!std::isfinite(v) || v <= 0.0 || v > 3600.0 || !thousandths)
+                range("/cue_seconds", d_.cueLoc, "cue", fmt(v) + " s", "0 < seconds <= 3600 with at most 3 decimals");
+        }
         std::map<std::tuple<int, std::int64_t, std::int64_t>, std::size_t> tempoAt;
         for (std::size_t i = 0; i < d_.tempos.size(); ++i) {
             const TempoStmt& t = d_.tempos[i];

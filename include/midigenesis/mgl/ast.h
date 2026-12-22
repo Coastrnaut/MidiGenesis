@@ -295,6 +295,8 @@ struct Document {
     std::optional<std::string> scale;  // MG-1404: the notes the engines use; chord numerals and key changes keep to the key
     std::optional<TuningStmt> tuning;  // MG-1424: only the exported MIDI follows it
     std::vector<TempoStmt> tempos;
+    std::optional<double> cueSeconds;  // MG-2339: CUE n SECONDS, 0 < n <= 3600, at most 3 decimals; the last section ends on it
+    SourceLocation cueLoc;             // text: the CUE statement (not serialized)
     std::vector<MeterStmt> meters;
     std::vector<SectionStmt> sections;
     std::vector<HarmonyStmt> harmonies;

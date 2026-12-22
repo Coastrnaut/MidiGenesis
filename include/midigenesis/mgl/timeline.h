@@ -32,6 +32,14 @@ struct TempoPoint {
     std::uint32_t microsPerQuarter = 500000;
 };
 
+// MG-2339: the tempo change that makes a plan with CUE end on its cue (computed, not stored in the plan).
+struct CueFit {
+    double seconds = 0;     // the cue
+    double endSeconds = 0;  // end of the last section with the fit tempo (within 1 ms of the cue)
+    double tempoBpm = 0;    // the added tempo, from its whole microseconds per quarter note
+    int bar = 1;            // MGL bar of the added tempo: the last section's first bar
+};
+
 class MusicalTimeline {
 public:
     int ppq() const { return ppq_; }
@@ -40,6 +48,7 @@ public:
     const std::vector<MeterSegment>& segments() const { return segments_; }
     const std::vector<TempoPoint>& tempos() const { return tempos_; }
     std::optional<int> endBar() const { return endBar_; }  // last bar of the plan (sum of section bars), if sections exist
+    const std::optional<CueFit>& cueFit() const { return cueFit_; }  // MG-2339: set only for a plan with CUE
 
     Result<Tick> barStart(int bar) const;
     Result<Tick> ticksPerBar(int bar) const;   // bar 0 (pickup): the pickup length
@@ -62,6 +71,7 @@ private:
     std::vector<MeterSegment> segments_;
     std::vector<TempoPoint> tempos_;
     std::optional<int> endBar_;
+    std::optional<CueFit> cueFit_;
     const MeterSegment& segmentFor(int bar) const;
 };
 
