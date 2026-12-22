@@ -64,6 +64,7 @@ This story is already on main (MG-2153). It is listed so the AC-2 test name has 
 - A streaming reply that ends with no text: the same rule, applied to the accumulated result.
 - Callers that already map empty replies (factory, contextual actions) now get the failure earlier. Their own codes stay for the cases they still detect, such as a reply with no role results.
 - Usage not reported: the failure says so (MG-1293 wording).
+- Features that use a cut-off reply on purpose keep their behaviour and codes: the plan continuation (MG-1128) still continues once from the cut-off text, and the long plan outline still reports its own truncation reason.
 
 ## Requirements *(mandatory)*
 
@@ -73,6 +74,7 @@ This story is already on main (MG-2153). It is listed so the AC-2 test name has 
 - **FR-002**: A success reply with stop max_tokens, non-blank text and no tool call MUST become a provider failure with code `response.truncated`. The partial text is kept apart from the answer.
 - **FR-003**: Both rules MUST apply in the one response normaliser that every provider path already calls. Replayed, recorded replies MUST NOT be normalised again.
 - **FR-004**: AC-2 MUST be covered by the existing reference guard. The ledger test name points at it.
+- **FR-006**: Features that continue or report a cut-off reply (MG-1128 plan continuation, the long plan outline) MUST keep their behaviour and stop codes, reading the kept cut-off text.
 - **FR-005**: Tests use scripted replies only, and they never count as real models.
 
 ### Key Entities
