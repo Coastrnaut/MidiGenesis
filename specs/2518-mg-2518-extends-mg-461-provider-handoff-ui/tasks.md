@@ -50,3 +50,7 @@ T010 share one file (sequential).
 MVP is US1 (AC-1). US2 adds AC-2. Split: the studio's session continuation calling `launchAssignedTask`, and the
 handoff dialog and candidate views showing the approval and handoff provenance (src/gui/provider_handoff_dialog.cpp,
 src/gui/composer_session.cpp), need a new id in the studio window slot.
+
+## Phase 6: Convergence
+
+- [ ] T016 In src/cli/studio/studio_provider.cpp `handoff show` add, for every moved task of each approval, `results`: its stored candidates (orch::listCandidates) as record hash plus the provenance block of candidateRecordToJson, read-only; extend tests/cli/studio/handoff_show/handoff_show_check.cpp with a stored stamped result whose handoff block equals the approval and whose provenance has no old profile, plus a planted result without the stamp that the check rejects; regenerate the catalog, CLI reference and interface index per FR-012 (partial)
