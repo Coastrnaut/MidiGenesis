@@ -21,7 +21,7 @@ So the work is AC-1 (a product change) and tests under the ledger's names that p
 ### Session 2026-12-22
 
 - Q: Should this id be split? → A: No; about 3 h as one group (AC-1 about 1.5 h, the three test additions about 1.5 h). If AC-1 grows past 2 h, the lead may split AC-2..AC-7 into their own id.
-- Q: From which object is the start-screen announcement raised? → A: From the start screen's announcement line (the visible text), so the screen reader reads it in the dialog where it appears; the main window's alert history also records it.
+- Q: From which object is the start-screen announcement raised? → A: From the start screen's announcement line (the visible text), so the screen reader reads it in the dialog where it appears; it is raised once (not also from the main window, which would repeat it).
 - Q: Do the AC-2 and AC-3 checks run on Windows? → A: Yes, on every platform: they pass on Windows through the toolkit's own behaviour and on macOS and Linux through the existing fixes; macos-ci and linux-ci provide those platforms' runs.
 
 ## User Scenarios & Testing *(mandatory)*
