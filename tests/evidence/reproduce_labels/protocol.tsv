@@ -1,8 +1,8 @@
-leg_id	allowed_origins
-W	same-host
-A-L1	WSL host and toolchain change
-A-L2	WSL host and toolchain change
-A-L3	WSL host and toolchain change
-M-L1	independent (verified)|same-team cross-platform (independence not verified)
-M-L2	independent (verified)|same-team cross-platform (independence not verified)
-M-L3	independent (verified)|same-team cross-platform (independence not verified)
+leg_id	allowed_origins	tolerance
+W	same-host	note onsets within 1 tick
+A-L1	WSL host and toolchain change	none
+A-L2	WSL host and toolchain change	none
+A-L3	WSL host and toolchain change	none
+M-L1	independent (verified)|same-team cross-platform (independence not verified)	none
+M-L2	independent (verified)|same-team cross-platform (independence not verified)	none
+M-L3	independent (verified)|same-team cross-platform (independence not verified)	none
