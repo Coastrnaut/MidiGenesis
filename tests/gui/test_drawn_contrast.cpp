@@ -10,6 +10,7 @@
 // palette audit of that window has no failing row. Design targets only; no conformance claim.
 #include "mg_test_main.h"
 #include <QAbstractButton>
+#include <QAccessible>
 #include <QAction>
 #include <QApplication>
 #include <QComboBox>
@@ -269,6 +270,7 @@ private slots:
     void paintedPagesPlanted();
     void focusSelectionReport();
     void focusSelectionPlanted();
+    void focusRingHiddenFromAccessibility();
     void tabBarLabels();
     void tabBarLabelsPlanted();
     void composerTabsApprovals();
@@ -276,6 +278,62 @@ private slots:
     void composerTabsBrief();
     void composerTabsFaintPlanted();
 };
+
+namespace {
+// Every accessible interface under `root` (depth-first, bounded) whose object is `target`, as "role name" lines.
+void accessibleFind(QAccessibleInterface* iface, QObject* target, int depth, QStringList* hits) {
+    if (!iface || depth > 40) return;
+    if (iface->object() == target) hits->append(QStringLiteral("role %1, name '%2'").arg(int(iface->role())).arg(iface->text(QAccessible::Name)));
+    for (int i = 0; i < iface->childCount(); ++i) accessibleFind(iface->child(i), target, depth + 1, hits);
+}
+}  // namespace
+
+// MG-2557 (review 2026-12-22): the keyboard focus ring is drawn over the focused control; it must not appear in the
+// accessibility tree as a nameless child of that control. Planted: a plain overlay child (the ring as it was) is found.
+void TestDrawnContrast::focusRingHiddenFromAccessibility() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    QVERIFY(showWindow(w));
+    auto* dock = new QDockWidget(QStringLiteral("Ring probe"), &w);
+    auto* body = new QWidget(dock);
+    auto* lay = new QVBoxLayout(body);
+    auto* away = new QPushButton(QStringLiteral("Start"), body);
+    auto* button = new QPushButton(QStringLiteral("Render"), body);
+    lay->addWidget(away);
+    lay->addWidget(button);
+    dock->setWidget(body);
+    w.addDockWidget(Qt::RightDockWidgetArea, dock);
+    dock->show();
+    settle();
+    away->setFocus(Qt::ShortcutFocusReason);
+    settle();
+    button->setFocus(Qt::ShortcutFocusReason);
+    settle();
+    QWidget* ring = nullptr;
+    for (QWidget* c : button->findChildren<QWidget*>(QStringLiteral("mgFocusRing"))) ring = c;
+    QVERIFY2(ring && ring->isVisible(), "the focus ring does not follow the keyboard focus");
+    QStringList hits;
+    accessibleFind(QAccessible::queryAccessibleInterface(dock), ring, 0, &hits);
+    QAccessibleInterface* b = QAccessible::queryAccessibleInterface(button);
+    QVERIFY(b);
+    qInfo().noquote() << "focused button: accessible children" << b->childCount() << "| ring in the tree:" << hits.join("; ");
+    QVERIFY2(hits.isEmpty(), qPrintable("the focus ring is in the accessibility tree: " + hits.join("; ")));
+    QCOMPARE(b->childCount(), 0);
+    // planted: the ring as a plain overlay widget, as before the fix
+    auto* overlay = new QWidget(button);
+    overlay->setObjectName(QStringLiteral("plantedRing"));
+    overlay->setAttribute(Qt::WA_TransparentForMouseEvents);
+    overlay->setGeometry(button->rect());
+    overlay->show();
+    settle();
+    QStringList planted;
+    accessibleFind(QAccessible::queryAccessibleInterface(dock), overlay, 0, &planted);
+    qInfo().noquote() << "planted overlay in the tree:" << planted.join("; ");
+    QVERIFY2(!planted.isEmpty() && b->childCount() == 1, "a plain overlay child was not found in the accessibility tree");
+    delete overlay;
+    w.removeDockWidget(dock);
+    delete dock;
+}
 
 // The Qt-free measure on synthetic grids.
 void TestDrawnContrast::measures() {

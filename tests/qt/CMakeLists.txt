@@ -1235,7 +1235,7 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-2557 (R8-284): contrast measured on what the studio draws (pages, focus and selection, tab bars, the AI composer
     # dock), each with a planted variant that MG-533's palette audit misses. The glob's plain registration runs every slot.
     set_tests_properties(test_drawn_contrast PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
-    foreach(_dc "ac01;paintedPages" "ac01_planted;paintedPagesPlanted" "ac02;focusSelectionReport" "ac02_planted;focusSelectionPlanted"
+    foreach(_dc "ac01;paintedPages" "ac01_planted;paintedPagesPlanted" "ac02;focusSelectionReport" "ac02_planted;focusSelectionPlanted" "ac02_ring;focusRingHiddenFromAccessibility"
             "ac03;tabBarLabels" "ac03_planted;tabBarLabelsPlanted" "ac04;composerTabsApprovals" "ac04_planted;composerTabsUnmarkedPlanted"
             "ac05;composerTabsBrief" "ac05_planted;composerTabsFaintPlanted")
         list(GET _dc 0 _dc_name)

@@ -24,6 +24,7 @@ Rules: ratios unrounded (`contrastRatio`); grids of different size give an Indic
 | backlog.r8_284.ac01_planted | paintedPagesPlanted | planted faint label caught; MG-533 audit passes |
 | backlog.r8_284.ac02 | focusSelectionReport | 0 indicator rows below 3:1; report file written |
 | backlog.r8_284.ac02_planted | focusSelectionPlanted | a cue-less control in a window without the ring caught; MG-533 audit passes; the same control in the studio is ringed |
+| backlog.r8_284.ac02_ring | focusRingHiddenFromAccessibility | the keyboard focus ring is not in the accessibility tree (focused button has 0 accessible children); planted: a plain overlay child is found (review 2026-12-22) |
 | backlog.r8_284.ac03 | tabBarLabels | 0 tab labels below 4.5, every tab bar, 3 themes, 2 schemes |
 | backlog.r8_284.ac03_planted | tabBarLabelsPlanted | planted faint tab bar caught; MG-533 audit passes |
 | backlog.r8_284.ac04 | composerTabsApprovals | labels >= 4.5, current tab marked: AI composer at Professional (Run controls current) and the Review hub's Approvals views |
@@ -36,4 +37,5 @@ Rules: ratios unrounded (`contrastRatio`); grids of different size give an Indic
 - `src/gui/marked_tabs.h/.cpp`: `MarkedTabWidget` / `MarkedTabBar` draw a 3 px line in the palette's highlight role at the
   current tab's page edge; used by the AI composer and AI providers docks.
 - `src/gui/focus_ring.h/.cpp`: `FocusRing::install(root)` draws a 2 px frame in the focused control's highlight role
-  while the window has seen keyboard navigation (`Qt::WA_KeyboardFocusChange`); installed by the main window.
+  while the window has seen keyboard navigation (`Qt::WA_KeyboardFocusChange`); installed by the main window. It is a
+  `QFocusFrame`, which Qt leaves out of every widget's accessible children (no nameless child in the accessibility tree).

@@ -23,7 +23,7 @@ bool ringable(QWidget* w) {
 }
 }  // namespace
 
-FocusRing::FocusRing(QWidget* target) : QWidget(target) {
+FocusRing::FocusRing(QWidget* target) : QFocusFrame(target) {
     setObjectName(QStringLiteral("mgFocusRing"));
     setAttribute(Qt::WA_TransparentForMouseEvents);
     setAttribute(Qt::WA_NoSystemBackground);
@@ -62,7 +62,7 @@ bool FocusRing::eventFilter(QObject* watched, QEvent* event) {
         setGeometry(target_->rect());
         raise();
     }
-    return QWidget::eventFilter(watched, event);
+    return QFocusFrame::eventFilter(watched, event);
 }
 
 void FocusRing::paintEvent(QPaintEvent*) {
