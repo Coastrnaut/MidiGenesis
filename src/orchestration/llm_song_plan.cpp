@@ -95,12 +95,22 @@ void putPlanReports(Json& p, const LlmPlanOutcome& out) {
     if (!out.flags.empty()) p["flags"] = mgl::songFlagsJson(out.flags);
     if (!out.translation.empty()) p["translation"] = planTranslationJson(out.translation);
     if (!out.repair.empty()) p["repair"] = planRepairJson(out.repair);
+    if (out.lengthFit) {  // MG-1978
+        Json f = Json::object();
+        f["plan_seconds"] = out.lengthFit->planSeconds;
+        f["brief_seconds"] = out.lengthFit->briefSeconds;
+        f["tolerance_seconds"] = out.lengthFit->toleranceSeconds;
+        p["length_fit"] = std::move(f);
+    }
 }
 
 void readPlanReports(const Json& p, PlanAttemptView& v) {
     v.flags = mgl::songFlagsFromJson(p["flags"]);
     v.translation = planTranslationFromJson(p["translation"]);
     v.repair = planRepairFromJson(p["repair"]);
+    v.lengthFit.reset();  // MG-1978: an absent key is no mismatch
+    if (const Json& f = p["length_fit"]; f.isObject() && f["plan_seconds"].isNumber() && f["brief_seconds"].isNumber())
+        v.lengthFit = mgl::PlanLengthFit{f["plan_seconds"].asDouble(), f["brief_seconds"].asDouble(), f["tolerance_seconds"].asDouble(), false};
 }
 
 PlanRepairReport repairReport(const std::vector<PlanReason>& failed, std::string_view before, std::string_view after) {
@@ -776,6 +786,16 @@ LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base, co
     d.brief.tempoBpm = wanted.brief.tempoBpm;
     d.brief.meterNumerator = wanted.brief.meterNumerator;
     d.brief.meterDenominator = wanted.brief.meterDenominator;
+    // MG-1978: the length the song will have (the tempo and metre the draft keeps) against a length the brief states.
+    if (base.brief.targetSeconds > 0) {
+        mgl::Document basis = doc;
+        if (basis.tempos.empty()) basis.tempos.insert(basis.tempos.begin(), mgl::TempoStmt{});
+        basis.tempos.front().bpm = d.brief.tempoBpm;
+        if (basis.meters.empty()) basis.meters.insert(basis.meters.begin(), mgl::MeterStmt{});
+        basis.meters.front().numerator = d.brief.meterNumerator;
+        basis.meters.front().denominator = d.brief.meterDenominator;
+        if (const auto fit = mgl::planLengthFit(basis, base.brief.targetSeconds); fit && !fit->fits) out.lengthFit = fit;
+    }
     out.translation = planTranslation(wanted, doc);  // MG-1982
     for (auto& row : out.translation)
         if (std::find(decidedByPlan.begin(), decidedByPlan.end(), row.part) != decidedByPlan.end()) {
@@ -944,6 +964,7 @@ Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredR
             out.draft = std::move(check.draft);
             out.mgl = std::move(check.mgl);
             out.divergences = std::move(check.divergences);
+            out.lengthFit = check.lengthFit;  // MG-1978
             out.flags = std::move(check.flags);  // MG-1982: accepted with its flags, no further request
             out.translation = std::move(check.translation);
             if (ask.repairTurns > 0) out.repair = repairReport(ask.rejectedReasons, ask.rejectedMgl, check.sentMgl);
@@ -1072,6 +1093,7 @@ Result<LlmPlanOutcome> SongSessionPlanner::planOffline(const PlanDraft& base, st
     out.draft = std::move(check.draft);
     out.mgl = std::move(check.mgl);
     out.divergences = std::move(check.divergences);  // the built-in planner follows the brief, so normally none
+    out.lengthFit = check.lengthFit;  // MG-1978
     out.flags = std::move(check.flags);  // MG-1982
     out.translation = std::move(check.translation);
     out.provenance.source = kPlanSourceOffline;
@@ -1168,6 +1190,7 @@ Result<LlmPlanOutcome> SongSessionPlanner::repairRefused(std::string_view attemp
         out.draft = std::move(check.draft);
         out.mgl = std::move(check.mgl);
         out.divergences = std::move(check.divergences);
+        out.lengthFit = check.lengthFit;  // MG-1978
         out.flags = std::move(check.flags);  // MG-1982
         out.translation = std::move(check.translation);
         out.repair = repairReport(view.reasons, view.refusedMgl, check.sentMgl);

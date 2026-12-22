@@ -39,6 +39,7 @@
 #include <vector>
 
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/mgl/semantic.h"
 #include "midigenesis/mgl/song_flags.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
@@ -256,6 +257,8 @@ struct LlmPlanCheck {
     std::size_t lintErrors = 0, lintWarnings = 0;
     std::vector<PlanReason> advisories;   // plan.kit.* and lint warnings, not refusal reasons unless enforced
     std::vector<PlanDivergence> divergences;  // item 11b: plan tempo / metre that differ from the brief (brief kept)
+    // MG-1978: set only when the brief states a length and the plan does not fit
+    std::optional<mgl::PlanLengthFit> lengthFit;
     // MG-1982: the plan is accepted, and the song it gives is flagged (no notes, silent section, ...); one row per brief part.
     std::vector<mgl::SongFlag> flags;
     std::vector<PlanPart> translation;
@@ -319,6 +322,8 @@ struct LlmPlanOutcome {
     std::string failureKind, failureCode;  // provider_failed
     std::string refusedMgl;  // MG-624, refused: the kept MGL text the reasons point into ("" when the reply had none)
     std::vector<PlanDivergence> divergences;  // item 11b, proposed: stored with the result before it is shown
+    // MG-1978: set only when the brief states a length and the plan does not fit
+    std::optional<mgl::PlanLengthFit> lengthFit;
     // MG-1982, plans only: stored with the result. A flagged plan stays proposed; mgl::countsApart tells whether it
     // counts with the successes.
     std::vector<mgl::SongFlag> flags;
@@ -360,6 +365,8 @@ struct PlanAttemptView {
     bool refusedMglMissing = false;  // recorded but not in this copy (e.g. a portable archive left it out)
     int repairs = 0;                 // person repairs stored for this attempt
     std::vector<PlanDivergence> divergences;  // item 11b: of the stored proposal
+    // MG-1978: set only when the brief states a length and the plan does not fit
+    std::optional<mgl::PlanLengthFit> lengthFit;
     std::vector<mgl::SongFlag> flags;      // MG-1982: of the stored proposal, like the two below
     std::vector<PlanPart> translation;
     PlanRepairReport repair;
