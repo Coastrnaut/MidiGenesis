@@ -1,0 +1,121 @@
+# Feature Specification: Adding a song to an album keeps the planned key, tempo and energy (MG-4154)
+
+**Feature Branch**: `fix/album-job-faults` (spec directory `4154-mg-4154-album-keeps-planned-values`)
+
+**Created**: 2026-12-22
+
+**Status**: Draft
+
+**Input**: MG-4154 (predecessor MG-3824; research RP-220, RP-543, RP-213). Ledger scope: "add-track overwrites the planned
+values with those of the song (album_store.cpp:190-192), so the album record cannot show that a song missed its plan:
+planned 110 BPM, arrived with 114, shown as declared 114. The test of MG-3824 never adds a song through the store."
+Acceptance (ledger):
+
+- AC-1: planned and real values are both stored and shown; the planted cases of research go through add-track and the
+  wrong tempo and the wrong key are named [planted: today's overwrite].
+- AC-2: albums stored before open as they are, and their planned value is called unknown where it was overwritten.
+- AC-3: the help of album stage says that the real key is the KEY line of the song, not a key read from its notes.
+- AC-4: near MG-4117: planned value, song version and real value appear together.
+
+**Fault re-read on fb5dd0b012 (batch P)**: still present. `AlbumService::addTrack` (src/workspace/album_store.cpp:186-192)
+copies the song's key, tempo and energy over a planned slot that has no song yet; `cmdAlbumAddTrack`
+(src/cli/studio/studio_album_export.cpp:952-976) reads those from the song's KEY and first TEMPO line.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - See that a song missed its plan (Priority: P1)
+
+A musician plans an album: track "two" in G major at 110 BPM. They add a song made at 114 BPM. The album keeps 110 as
+the plan, stores 114 as the song's value, and the add-track result says: tempo 114, planned 110.
+
+**Independent Test**: the planted album of tests/fixtures/album_stage/planted with each of its 14 cases added through
+`studio album add-track`.
+
+**Acceptance Scenarios**:
+
+1. **Given** the planted album and case FX-A2-F (song two 4 BPM too fast), **When** its songs are added through
+   add-track, **Then** the album keeps 110 as track two's planned tempo, stores 114 as its song tempo, and the add-track
+   result for two names the tempo (planned 110, song 114).
+2. **Given** case FX-A3-F (song two a whole tone higher), **Then** the key is named (planned G major, song A major).
+3. **Given** a pass case (FX-A1-P, FX-A2-P, ...), **Then** no difference is named for any song.
+4. **Given** a planted store that still overwrites the plan, **Then** the test's check finds no named difference in
+   FX-A2-F and rejects it.
+
+### User Story 2 - Albums stored before still open (Priority: P1)
+
+**Independent Test**: an album stored in today's form (a track with a song and no stored song values).
+
+**Acceptance Scenarios**:
+
+1. **Given** such an album, **When** it is read, **Then** it opens with the same bytes and the same hash.
+2. **Given** such a track, **When** its plan is shown, **Then** the planned value is "unknown" (the stored value may be
+   the song's, written over the plan before this change) and the stored values are shown as the song's.
+3. **Given** a planned track without a song yet, **Then** its planned values are shown as they are (nothing was
+   overwritten).
+
+### User Story 3 - The help says where the real key comes from (Priority: P2)
+
+**Acceptance Scenarios**:
+
+1. **Given** `studio album stage --help` (and its catalog entry), **Then** it says that a song's real key is the KEY
+   line of the song (its declared key), not a key read from its notes.
+2. **Given** a planted help text without that sentence, **Then** the test rejects it.
+
+### User Story 4 - Plan, song version and song value together (Priority: P2)
+
+**Acceptance Scenarios**:
+
+1. **Given** an album with songs, **When** the musician runs `studio album stage`, **Then** next to the record the
+   output has one plan line per track with the planned key, tempo and energy, the song version (revision) the values
+   were read from, and the song's key, tempo and energy, and names every key or tempo that differs.
+2. **Given** the add-track result, **Then** it also shows planned values, song values and the new song version together.
+3. **Given** a planted output with the song version left out, **Then** the test rejects it.
+
+### Edge Cases
+
+- A track that is new to the album (no planned slot before): its planned values are the song's (there was no plan);
+  the song values are stored too, so later views do not call the plan unknown.
+- Energy: the song's energy is an estimate from its plan (sections without ENERGY count 0.5); it is stored and shown
+  but never named as a difference.
+- Tempo: the song's tempo is its first TEMPO line; a later tempo change is not compared here (the stage record shows the
+  end tempo).
+- A track whose slot already holds a song is refused as today; nothing is stored.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001** (AC-1): Adding a song to a planned slot MUST keep the slot's planned key, tempo and energy and MUST store
+  the song's key, tempo and energy beside them.
+- **FR-002** (AC-1): Adding a song to a new slot MUST store the song's values both as planned and as the song's.
+- **FR-003** (AC-1): The add-track result MUST name each of key and tempo where the song differs from the plan, with
+  both values; energy is shown, never named.
+- **FR-004** (AC-2): An album stored without song values MUST open with unchanged bytes and hash; for a track that has a
+  song but no stored song values, the planned value MUST be shown as unknown and the stored values as the song's.
+- **FR-005** (AC-3): The help of `studio album stage` MUST say that a song's real key is its KEY line, not a key read
+  from its notes.
+- **FR-006** (AC-4): `studio album stage` MUST show, per track, planned values, the song version and the song values
+  together; the stage record itself (mg.album.stage/2) is unchanged (MG-4117 owns record versions).
+- **FR-007**: Each acceptance test MUST reject its planted fault (today's overwrite; the help without the sentence; the
+  output without the song version).
+- **FR-008**: Tests run offline on synthetic fixtures; no provider is involved.
+
+### Key Entities
+
+- **Planned values**: key, tempo, energy of a slot as the album plan says.
+- **Song values**: key (the song's KEY line), tempo (its first TEMPO line), energy (plan estimate) read when the song
+  was added; stored only from this change on.
+- **Plan line**: track id, planned values or "unknown", song version, song values, named differences.
+
+## Success Criteria *(mandatory)*
+
+- **SC-001**: In 14 of 14 planted cases the named differences equal the fixture's planted differences (FX-A2-F names
+  tempo of two, FX-A3-F names key of two, pass cases name none).
+- **SC-002**: An album stored before opens byte for byte; 100% of its tracks with songs show planned "unknown".
+- **SC-003**: The three planted faults are rejected (3 of 3).
+
+## Assumptions
+
+- "Shown" means the add-track result and the `studio album stage` output (JSON and text); no new command.
+- The song values are those add-track already reads today (KEY line, first TEMPO line, plan energy).
+- The stage record format is not changed here; MG-4117 adds versions and bibles to its receipts.
