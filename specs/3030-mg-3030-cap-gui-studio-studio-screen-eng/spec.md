@@ -87,6 +87,6 @@ A check over the studio sources fails when any panel description says "Not docke
 ## Assumptions
 
 - "Panel" means a studio widget class named *Panel (the classes the description notes name); views not named Panel are out of scope of the check.
-- Placement (Analyze beside the Harmony lane; Edit beside the Section inspector) follows where their data lives; a lead default, reversible.
+- Placement (Arrange beside the Harmony lane; Edit beside the Section inspector) follows where their data lives; a lead default, reversible.
 - No metric registry rows and nothing the CHART reads change.
 - Estimate about 3.5 h; proposed split: 3030a check and note clean-up (US2), 3030b dock the two panels (US1).
