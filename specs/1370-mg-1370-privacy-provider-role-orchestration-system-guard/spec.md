@@ -16,7 +16,7 @@ Most song paths already stop on a refusal without repair:
 - **Factory**: a refusal is held with "reword the brief". Test `core.factory_run`.
 - **Claude adapters**: both the plain and the streamed path turn a refusal into a failed reply (`claude.refusal`).
 
-**The gap is the JSON song-plan request (MG-061) used by the studio's "Plan with local LLM and compose" and by the provider-backed planner.** Its three adapters copy only "ok", the text and the error, so they drop the stop reason. The compatible server reports a refusal as an answered reply with stop reason `content_filter`, and the Claude command-line stream reports it as `refusal`. The plan request then sees text that is not a plan and sends a repair ("Your previous reply was rejected ... Reply with valid JSON only"). That is the planted fail mode, and it happens on main today.
+**The gap is the JSON song-plan request (MG-061) used by the studio's "Plan with local LLM and compose" and by the provider-backed planner.** Its three adapters copy only "ok", the text and the error, so they drop the stop reason. The compatible server reports a refusal as an answered reply with stop reason `content_filter`, and the Claude command-line stream reports it as `refusal`. The plan request then sees text that is not a plan and sends a repair ("Your previous reply was rejected ... Reply with valid JSON only"). That is the planted fail mode, and it happens on main today. Separately, the structured planner on the Claude studio route stops without repair, but its wrapper then quietly makes an offline plan after the refusal. FR-004 covers that.
 
 ## Clarifications
 
@@ -68,7 +68,7 @@ The paths listed under "What already exists" are guarded by name under this feat
 - **FR-001**: The JSON song-plan request MUST know when an answer ended with a refusal stop reason, through all three of its adapters (the plain provider adapter, the studio provider chain and the compatible adapter).
 - **FR-002**: On a refusal, the plan request MUST end after that call with `plan.refused`, with no repair turn and no further call, whatever attempt limit was given.
 - **FR-003**: The repair turn MUST still run for an answered reply that is not a valid plan and did not end with a refusal (existing behaviour, MG-061/2570).
-- **FR-004**: After a refusal, the studio MUST NOT make the song with the offline planner on its own. It reports that the model declined and suggests rewording the brief; the person may then choose offline generation themselves (no silent fallback). The planner returns `plan.refused` with that message and makes no offline plan. The planner's existing announced offline fallback for other provider failures is unchanged.
+- **FR-004**: After a refusal, the studio MUST NOT make the song with the offline planner on its own, on either planner route: the JSON plan request (local route) or the structured planner (Claude route, which today falls back offline after a refusal). It reports that the model declined and suggests rewording the brief; the person may then choose offline generation themselves (no silent fallback). The planner returns `plan.refused` with that message and makes no offline plan. The planner's existing announced offline fallback for other provider failures is unchanged.
 - **FR-005**: Stored songs, plans and reports replay unchanged; no stored field is added.
 - **FR-006**: Tests use scripted providers only, with no network and no spend.
 
