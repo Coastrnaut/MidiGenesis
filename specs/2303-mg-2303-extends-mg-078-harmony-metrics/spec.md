@@ -12,6 +12,26 @@ harmonic change at the actual bar @ harmonic-rhythm-metric. AC-2: separate melod
 chord-fit-details (test addition). AC-3: show observed chord transitions @ harmony-transition-report. AC-4: compare
 declared harmony with the exported accompaniment @ harmony-report.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: Which track roles form the melody and the voicing groups? → A: Melody = Lead. Voicing = Chords, Pad, Piano,
+  Strings, Guitar. Bass, Arpeggio, Winds, Brass and Other stay per-track only (they can be melodic or harmonic;
+  grouping them would guess).
+- Q: What is the product name of the report? → A: A new studio command `studio harmony --score FILE [--json]` (also
+  `--project DIR` and `--input FILE.mid`, as `studio adherence`), printing schema `midigenesis.harmony_report/1`.
+- Q: How are group shares weighted? → A: By each track's sounding time inside chord spans (the denominator of
+  chord_tone_time), so a group share equals the share of the group's notes taken together.
+- Q: Is the played chord also needed when no chord track exists? → A: Yes: played changes and transitions come from
+  notes only; the declared columns and agreement are null with "no declared chords".
+- Q: Does the AC-1 "metric" become a registry metric? → A: No. A registry metric (or changing
+  harmony.harmonic_rhythm_regularity) needs a research ruling; this feature reports played changes descriptively and
+  marks the metric part as needing that ruling.
+
 ## Background
 
 MG-078's harmony metrics read the declared chord track: `harmony.harmonic_rhythm_regularity` is computed from the
@@ -46,8 +66,8 @@ bars 2 and 3.
 
 ### User Story 2 - Melody fit apart from voicing fit (Priority: P1)
 
-The chord-fit details of `studio adherence` group the tracks into melody (lead and melody roles) and voicing (chords,
-pad, piano, strings, keys roles) and give each group's time-weighted chord-tone share; bass and other roles stay listed
+The chord-fit details of `studio adherence` group the tracks into melody (Lead role) and voicing (Chords, Pad, Piano,
+Strings, Guitar roles) and give each group's time-weighted chord-tone share; bass and other roles stay listed
 per track only.
 
 **Why this priority**: AC-2; a strong voicing fit can hide a weak melody fit in a mixed figure.
@@ -139,5 +159,5 @@ share of comparable bars that agree and the bars that disagree.
 ## Assumptions
 
 - The played chord is the MG-1472 overlay's one-triad-per-bar reading.
-- The report is a new studio command (product-facing name chosen in clarify).
+- The report is the new studio command `studio harmony` (schema `midigenesis.harmony_report/1`).
 - Size: about 3 h; split proposal: AC-2 alone (adherence groups, 1 h) and AC-1/3/4 (report, 2 h).
