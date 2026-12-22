@@ -113,3 +113,9 @@ record it or correct its note, so nobody runs it again (`rp-loop-v.md`).
 **From the P-768 run (96 songs, build d68d11025a):** `phrase_sentence` and `phrase_compound_period` reuse their motifs well with `unit_bars` 1 and 2. With 3 bars
 the recurrence is under 0.70 in 21 of 24 songs, with 4 bars in 2 of 24 (`rp582-rp768-rp539-runs.md`). Suggested: a minimum in the
 engine test for each size, or a note in the engine text that three-bar units repeat less. Not a fault by itself; nobody has listened.
+
+**From group w (documents):** commit cf1b87619f (2026-12-15) removed four document checks: the live document count, the MG-1185 wording check, the typed-pattern census
+and the moved-path check. That fits decision 97, which removes history checks, but it leaves the limit of 40 documents without a check: the group counted about 523
+on main. Please confirm it was meant, or put the count test back under MG-1126. Two small text fixes can go in now (W-05 in `docs/README.md:261`, W-09 in
+`fast-gate-plan.md:87`), one belongs to the Mac session (W-10), and seven belong with MG-1164, whose page list misses `scripts/experiments/README.md` and
+`fast-gate-plan.md` (`rp-loop-w-patches.tsv`). `studio_theory_fixtures.cpp:114-116` still opens three contract files under `docs/lab`, so those can't move yet.

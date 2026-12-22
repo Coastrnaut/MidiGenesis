@@ -189,8 +189,7 @@ Two working files will merge into this section later:
   owner's documentation-cut decisions and the history locator table (deleted path, last commit, where its content
   now lives).
 
-Both are still in use. Their merge waits until X06 ends and the owner has ruled on the packet. Until then, read them
-at those paths.
+X06 was signed on 2026-12-16 (owner decision 107). Both files stay until the documentation cut (step 3 above), which needs the owner's yes for each path. Until then, read them at those paths.
 
 ## Merged from docs/lab/paper/v2/README.md (RP-223 wave 2, 2026-12-10)
 
