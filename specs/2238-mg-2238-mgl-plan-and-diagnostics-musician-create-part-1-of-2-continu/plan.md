@@ -56,7 +56,8 @@ the workspace envelope); MCP `mgl.validate` and studio JSON unchanged; MGL gramm
    `mgl.arr.instrument_role_forbidden` ("instrument '<i>' is not allowed for the <role> role: <reason>") at the track's
    instrument location; arrangement.cpp calls it with the shipped table beside the existing warning (when a rule matches,
    the warning is not also emitted). Registry row `{"mgl.arr.instrument_role_forbidden", 'e', 's', "<template>", "needs a
-   role table row; the shipped table has none (MG-2238)"}`.
+   role table row; the shipped table has none (MG-2238)"}`; the committed registry export checked by
+   `governance.r6_mgl_diag_registry_fresh` (tests/core/CMakeLists.txt:1004) is regenerated in the same change.
 5. AC-4 core: a range-preservation case in a new test over every seed of tests/r6/mgl/fixits/fixit_seeds.h:
    prefix before the first edit and suffix after the last edit are byte-equal, and between edits too.
 
