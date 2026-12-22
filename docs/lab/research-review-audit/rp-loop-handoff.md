@@ -105,3 +105,11 @@ calls). The Qwen half stays lost."
 **From groups p, u and RP-313:** the Claude keys window still shows the past end date of 2026-12-12 and does not say that only the validation tool
 uses these keys (`src/gui/keys_panel.cpp:131-134`; `rp-loop-u.md` E1, lead read it: yes). `arrangement.section_contrast` compares section averages
 only, so its card should say "density between sections, not inside them" (`rp211-metric-falsification-residue.md`, case C13).
+
+**From group v (ledger, no code):** the registered results of E02, E04, E11, E14, E17, E41, E47 and E59 have been on main since 2026-12-12, but MG-783, 770,
+782, 777, 785, 798, 803 and 815 are still pending, and later ids such as MG-3411 say the run was not done. Compare each result with its acceptance, then
+record it or correct its note, so nobody runs it again (`rp-loop-v.md`).
+
+**From the P-768 run (96 songs, build d68d11025a):** `phrase_sentence` and `phrase_compound_period` reuse their motifs well with `unit_bars` 1 and 2. With 3 bars
+the recurrence is under 0.70 in 21 of 24 songs, with 4 bars in 2 of 24 (`rp582-rp768-rp539-runs.md`). Suggested: a minimum in the
+engine test for each size, or a note in the engine text that three-bar units repeat less. Not a fault by itself; nobody has listened.
