@@ -7,7 +7,7 @@
 **Planted faults** (local, uncommitted, reverted before any commit; each must make the test fail):
 - `planted-cli-ws-import-output` (ledger fail text): skip the sniff in `cmdImport`, so the score JSON is read as a plan -> the round-trip slot fails
   (`ws.import.plan`, no main version).
-- `planted-other-hash`: in the ScoreJson branch call `assignMissingTrackIds` after reassigning ids from zero -> the score-hash check fails.
+- `planted-other-hash`: in the ScoreJson branch clear `score.title` before `finish` -> the score-hash and byte-equality checks fail.
 - `planted-wrong-exit`: refuse `ws.import.score` without the exit mapping (default exit 3) -> the exit-2 check fails.
 - `planted-folder-left`: create the target before reading -> the "no folder" check fails.
 
@@ -26,7 +26,7 @@
 
 - [ ] T004 [US1] In src/workspace/legacy_import.cpp `readLegacy` add `case LegacyFormat::ScoreJson`: `readText(path, kMaxProjectFileBytes)`, `r.sourceSha256 = sha256Hex(text)`, parse, `compositionFromJson`; `r.sourceVersion = "schemaVersion " + N`; `return finish(std::move(r), score, path)` (title "score title, else the file name without extension")
 - [ ] T005 [US1] In src/cli_ws/ws_cli.cpp `cmdImport` after line 1005: when `!a.has("format")`, `*format == LegacyFormat::Mgl` and `isScoreJson(a.positional[0])`, set `format = LegacyFormat::ScoreJson`; add `score` to the `ws.import.format` message (line 1007) and to the import usage line
-- [ ] T006 [US1] Create tests/workspace_qt/test_ws_cli_score_json.cpp (Qt test, `runCli` as tests/workspace_qt/test_ws_cli.cpp:39) slot `exportedJsonImportsBack`: `create` a song, add notes with `command --request` (as test_ws_cli.cpp does), `export --format json --out a.json`, `import a.json --into B --json`: exit 0, `migration.from_format` == "score", `main.score_hash` equals the source version's score hash (read with `info --json`); `export B --format json --out b.json`: bytes of a.json == b.json; an MGL plan saved as `plan.json` still imports with `from_format` "mgl"
+- [ ] T006 [US1] Create tests/workspace_qt/test_ws_cli_score_json.cpp (Qt test, `runCli` as tests/workspace_qt/test_ws_cli.cpp:39) slot `exportedJsonImportsBack`: `create` a song, add notes with `command --request` (as test_ws_cli.cpp does), `export --format json --out a.json`, `import a.json --into B --json`: exit 0, `migration.from_format` == "score", `main.score_hash` equals the source version's score hash (read with `info --json`); `export B --format json --out b.json`: bytes of a.json == b.json; an MGL plan saved as `plan.json` still imports with `from_format` "mgl"; a copy of a.json named `a.txt` imported with `--format score` gives the same score hash (FR-002); a song with a locked track exported and imported keeps the lock (`info --json` shows it)
 - [ ] T007 [US1] Register in tests/workspace_cli.cmake: `mg_add_qtest(mg_qt_tests test_ws_cli_score_json workspace_qt/test_ws_cli_score_json.cpp)`, link `mg_ws_cli`, `add_test(NAME backlog.cap_0325.ac01_import_json_export_back_song COMMAND mg_qt_tests test_ws_cli_score_json exportedJsonImportsBack)` with TIMEOUT 300 and the offscreen ENVIRONMENT of lines 13-15
 
 ## Phase 4: User Story 2 - Hint (P1)
