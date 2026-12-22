@@ -1694,7 +1694,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
                       musicXml ? scoreNotation(musicXml->xml) : std::vector<ScoreFinding>{}};
     done.textNotation = std::move(textNotation);
     done.roundTrip = std::move(roundTripSummary);  // MG-2991
-    for (const auto& w : dawExportWarnings(heard)) done.dawWarnings.push_back(w.text);  // MG-2318
+    for (const auto& warning : dawExportWarnings(heard)) done.dawWarnings.push_back(warning.text);  // MG-2318
     return done;
 }
 
