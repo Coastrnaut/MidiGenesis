@@ -30,6 +30,16 @@ and shows windows on the owner's screen); this feature makes such a run recognis
   and `governance.screenshot_inventory_selftest`.
 - The studio reads the Windows contrast state for its "System" theme (`src/gui/mainwindow.cpp` lines 1360-1368).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is a documented, reversible default chosen by the agent, not an owner approval.
+
+- Q: Where does the observed state come from on Windows? → A: The same system query the studio's "System" theme uses: contrast on or off, and the scheme name Windows reports with it (none when it reports none); the reading source is named in the field.
+- Q: Which manifests get the two fields? → A: Every manifest the builder writes from a capture record, MG-302 and MG-609 alike; a capture record without the observed state (made before this feature) gives "not observed" with the reason "not recorded by this capture".
+- Q: Does the README the builder writes for MG-609 mention the new field? → A: Yes, one line: shot themes are the studio's own; the Windows contrast state of the run is recorded separately.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A reviewer tells studio themes from the Windows contrast theme (Priority: P1)
@@ -61,7 +71,7 @@ refused; with the new rules removed, the planted cases are missed and the test f
 
 ### Functional Requirements
 
-- **FR-001**: Every capture record and every manifest built from it MUST carry the studio theme list and, as a separate field, the observed Windows contrast state (observed yes/no, on yes/no, scheme name or none, reading source, reason when not observed).
+- **FR-001**: Every capture record and every manifest built from it (MG-302 and MG-609) MUST carry the studio theme list and, as a separate field, the observed Windows contrast state (observed yes/no, on yes/no, scheme name or none, reading source, reason when not observed).
 - **FR-002**: The manifest check MUST refuse a studio theme list other than exactly light, dark and high-contrast, a malformed observed state, or a manifest with only one of the two fields.
 - **FR-003**: A manifest without either field (recorded before this feature) MUST stay valid; no recorded manifest or PNG changes.
 - **FR-004**: The self-test MUST plant each refusal of FR-002 and fail when any is missed.
