@@ -1,0 +1,53 @@
+# Research: record leak scan (MG-1324)
+
+## R1. Definition of a key
+
+- Decision: reuse the secret-like rule of tools/evidence/secret.cpp (sk-ant-, sk- plus 20+, bearer plus token, AKIA plus
+  16, a 40+ mixed-case-and-digit run that is not a 40/64 lower-case hex digest), moved into `secretLikeText(text)`; the
+  option-name part (`--api-key VALUE`) has a text form: a JSON key or `name=`/`name:` whose name ends in key, token,
+  password or secret followed by a non-empty value.
+- Rationale: one definition for the argv guard and the scan (MG-737/MG-908 agreed rule); the hex exception keeps
+  hash-heavy records clean.
+- Alternatives: a new key list (would drift from the guard); entropy scoring (non-deterministic thresholds).
+
+## R2. Matching without std::regex on file text
+
+- Decision: hand-written scanners per kind over each line (as ne6_operator_scan.cpp does); secret.cpp's regexes keep
+  running on argv words (short) but the text path uses the same rules by character tests.
+- Rationale: platform.h `kRegexBoundsItsComplexity` is false on POSIX: libstdc++ regex recursion overflows on long
+  lines (~10,000 chars), and JSONL records hold long lines.
+- Alternatives: `runWithStack` around regex (works but slower and still bounded by line length).
+
+## R3. Request ids
+
+- Decision: `req_` or `msg_` followed by 16+ of [A-Za-z0-9]; any value (string or bare token) after a key
+  `request-id`, `x-request-id`, `request_id` (case-insensitive) as JSON key or header (`name:`).
+- Rationale: Anthropic response ids and request-id headers are the provider ids our records could carry (MG-833 request
+  journal stores none, but transcripts and logs may).
+- Alternatives: any `_`-prefixed id (too many false hits on cell ids).
+
+## R4. Absolute paths
+
+- Decision: `<letter>:\` or `<letter>:/` not preceded by a letter or digit (so `https://` and `E-12:` do not match),
+  `\\name\`, and `/home/`, `/Users/`, `/root/`, `/mnt/<letter>/`, `/<letter>/` followed by a path character, each not
+  preceded by a letter, digit, `.` or `:` (so URL paths like `https://x/home/a` do not match: preceded by a host part,
+  handled by skipping text inside `scheme://...` up to the next space or quote).
+- Rationale: covers Windows, MSYS and POSIX homes; relative run paths stay legal.
+
+## R5. Personal strings
+
+- Decision: account (`USERNAME`, else `USER`) and computer (`COMPUTERNAME`, else `HOSTNAME`) via `mg::platform::getEnv`,
+  overridable by `--account`/`--computer` for planted tests (an override replaces, never disables, the check); whole
+  word, case-insensitive, length >= 3; e-mail = `local@domain.tld` by character classes; personal list file lines.
+- Rationale: no other program or git config read (FR-008, clarification 5).
+
+## R6. Zip bundles and compressed files
+
+- Decision: a file starting with `PK\x03\x04` is opened with `zipRead`; `Unsupported` (compressed or zip64) is exit 7;
+  gzip (`\x1f\x8b`), 7z and other zip-like signatures with compression are exit 7.
+- Rationale: compressed bytes hide text; refusing is the only honest answer (clarification 2).
+
+## R7. Output
+
+- Decision: text lines sorted by file then line then kind; summary `record scan: <n> files, <h> hits`; JSON envelope
+  through cli.h with schema `mg.evidence.record_scan/1`.

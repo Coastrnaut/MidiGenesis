@@ -1,0 +1,93 @@
+# Implementation Plan: Leak scan of a run record before it leaves the private results repo (MG-1324)
+
+**Branch**: `feat/spec-ahead-1` (spec ahead; a build agent implements later) | **Date**: 2026-12-22 | **Spec**: [spec.md](spec.md)
+
+**Input**: Feature specification from `specs/1324-mg-1324-privacy-provider-experiment-runner-mg-evidence-operator-meas/spec.md`
+
+## Summary
+
+A new read-only command `mg_evidence record-scan <file-or-folder> [--personal FILE] [--account NAME] [--computer NAME]
+[--json]` walks every regular file under the record (every entry of a stored zip through `zipRead`, zipstore.h) and
+reports `<file>:<line>: <kind>` for four kinds: `key` (the text form of the secret-like rule of secret.cpp, factored into
+a shared `secretLikeText` so the argv guard and the scan cannot drift), `request_id`, `absolute_path` and `personal`.
+Matched text is never printed. Exit 0 only when every file was read and nothing was found; 5 on hits; 2 usage; 7 for a
+missing or unreadable input, an empty folder, a compressed archive or entry, or a `.git` folder (cli.h exit table).
+Plain character scanning, no `std::regex` on file text (platform.h `kRegexBoundsItsComplexity`: libstdc++ recursion on
+long lines), as ne6_operator_scan.cpp does. One cmake-script test on a planted folder registers the ledger test name.
+
+**Operator boundary**: running the scan on real MidiGenesis-out records and copying them out is operator work only; no
+agent task reads MidiGenesis-out.
+
+## Technical Context
+
+**Language/Version**: C++20 (mg_evidence, Qt-free, network-free)
+
+**Primary Dependencies**: tools/evidence `cli.h` (Command, Args, EvidenceError, exit constants), `secret.h/.cpp`
+(secret-like rule), `zipstore.h` (`zipRead`, stored archives only), `files.h`; `midigenesis/core/platform.h`
+(`getEnv` for USERNAME/USER and COMPUTERNAME/HOSTNAME); mg_core Json for `--json`
+
+**Storage**: none (read-only)
+
+**Testing**: `backlog.cap_0038.ac01_scan_record_before_leaving_private_r` (cmake -P script
+tests/evidence/record_scan/record_scan.cmake over `$<TARGET_FILE:mg_evidence>`, PASS_REGULAR_EXPRESSION
+"record scan: OK"); the existing argv-guard tests that exercise `secretLike` stay green after the refactor
+
+**Target Platform**: Windows x64 of record; Linux/macOS development
+
+**Project Type**: CLI tooling
+
+**Performance Goals**: 1,000 small files under 10 s (SC-005)
+
+**Constraints**: writes nothing, runs no program, opens no connection; never prints matched text; zero outbound
+connections in tests (planted files only, no provider, no mock needed)
+
+**Scale/Scope**: one new source file (~250 lines), a small secret.cpp refactor, one test script, CMake rows
+
+**Shared with**: sibling experiment-runner ids MG-1322/1323/1326/1341/1350/1351/1352 also add commands to
+tools/evidence/commands.cpp, sources to tools/evidence/CMakeLists.txt and tests to tests/evidence/CMakeLists.txt. This
+feature owns only the `record-scan` command, `tools/evidence/record_scan.cpp`, `secretLikeText` and the
+`tests/evidence/record_scan/` folder; append-only edits to the three shared lists.
+
+## Constitution Check
+
+- I Native toolchains: C++/CMake tool, no new language. PASS
+- II Local-first, offline: no network, no program start; mg_evidence links no Qt. PASS
+- III Safe optional integrations: no provider involved; nothing sent. PASS
+- V Proportionate verification: one planted-folder script, the planted fault named in AC-1 is a test case. PASS
+- VII Privacy: the report carries file, line and kind only; the personal list and environment names are never printed
+  or written. PASS
+
+Post-design re-check: PASS (no new dependency; the argv guard keeps its behaviour, proven by its existing tests).
+
+## Project Structure
+
+### Documentation (this feature)
+
+```text
+specs/1324-mg-1324-privacy-provider-experiment-runner-mg-evidence-operator-meas/
+├── spec.md  plan.md  research.md  data-model.md  quickstart.md  tasks.md
+├── contracts/record-scan.md
+└── checklists/requirements.md, checklists/leak-scan.md
+```
+
+### Source Code (repository root)
+
+```text
+tools/evidence/secret.h, secret.cpp        # secretLikeText(text) shared by secretLike(argv) and the scan
+tools/evidence/record_scan.cpp             # recordScanCommand(): walk, zip entries, four matchers, report
+tools/evidence/commands.cpp                # all.push_back(recordScanCommand()) (shared list, append only)
+tools/evidence/CMakeLists.txt              # record_scan.cpp (shared list, append only)
+tests/evidence/record_scan/record_scan.cmake   # planted folder, every case, planted fault
+tests/evidence/CMakeLists.txt              # backlog.cap_0038.ac01_scan_record_before_leaving_private_r
+docs/cli/README.md (mg_evidence section) or tools/evidence --help text   # command documented
+```
+
+**Structure Decision**: one new command in the existing tool; no library change outside tools/evidence.
+
+## Splits
+
+None (no GUI part; the operator's copy step stays manual).
+
+## Complexity Tracking
+
+None.
