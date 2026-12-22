@@ -1316,6 +1316,15 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.r8_157.${_ac_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-3928: roll edits refused inside a region lock in classic songs and song folders, lock named; planted.
+    set_tests_properties(test_roll_region_lock PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
+    foreach(_rl "ac01;rollEditsHonourRegionLocksClassic" "ac02;rollEditsHonourRegionLocksSongFolder" "ac03_planted;rollEditsHonourRegionLocksPlanted")
+        list(GET _rl 0 _rl_name)
+        list(GET _rl 1 _rl_slot)
+        add_test(NAME backlog.mg_3928.${_rl_name} COMMAND mg_studio_tests test_roll_region_lock ${_rl_slot})
+        set_tests_properties(backlog.mg_3928.${_rl_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-3779: a located finding auditioned before and after its repair at its location (one ctest for the acceptance slot).
     add_test(NAME gui.critique.finding_audition_before_after COMMAND mg_studio_tests test_finding_audition beforeAfterAtLocation)
     set_tests_properties(gui.critique.finding_audition_before_after PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT

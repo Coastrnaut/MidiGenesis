@@ -1,4 +1,5 @@
-// Region locks on the layered roll's own edit path (lead check, 2026-12-22, beside MG-443 and MG-1559).
+// MG-3928: region locks on the layered roll's own edit path (found by the lead check of 2026-12-22, beside MG-443 and
+// MG-1559).
 // A region lock is added through the studio's Region locks panel (Notes of track A over bar 1, protecting everything, the
 // time only or the edits only). Then each roll edit is made on a protected note through real widget input, by keyboard
 // (Up, Right, Alt+Shift+Right, =, Delete) and by mouse (drag the body, drag the start edge, click with the draw tool),
@@ -6,6 +7,8 @@
 // reached the song shown, whether the refusal names the lock, and what is on disk afterwards (the .mgproj read back, or the
 // workspace head). Expected (MG-443, MG-1559): "all" refuses every edit; "time" refuses move, resize, delete and add and
 // allows pitch and velocity; "edit" refuses pitch, velocity, delete and add and allows move and resize.
+// Planted (AC-3): a test-only edit sink applies the edit as before MG-3928, on a copy without the stored region locks
+// that are then put back; the classic matrix must then report broken locks.
 #include "mg_test_main.h"
 #include <QComboBox>
 #include <QLineEdit>
@@ -13,12 +16,16 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include <optional>
+
 #include "../core_standalone/pianoroll_multitrack_fixture.h"
 #include "document.h"
 #include "midigenesis/core/region_locks.h"
 #include "pianoroll_edit.h"
 #include "pianoroll_raster.h"
 #include "region_lock_panel.h"
+
+#include "midigenesis/pianoroll/edit.h"
 
 using namespace mg;
 using namespace mg::roll;
@@ -58,6 +65,27 @@ struct Rig {
     gui::StudioDocument doc;
     gui::LayeredRollWidget view;
     std::unique_ptr<gui::LayeredRollEditor> editor;
+    // The edit applied without the region-lock check (MG-3928 reverted): the stored locks are taken out, the edit is
+    // applied, and the locks are put back, through the document's own commit.
+    struct UncheckedSink : roll::EditSink {
+        gui::StudioDocument* doc = nullptr;
+        Status submit(const roll::NoteEdit& edit, const roll::EditScope& scope) override {
+            QString err;
+            const bool ok = doc->apply(QStringLiteral("unchecked"), [&](Composition& c) {
+                const auto it = c.metadata.find(kRegionLocksKey);
+                const std::optional<std::string> locks = it == c.metadata.end() ? std::nullopt : std::optional<std::string>(it->second);
+                c.metadata.erase(kRegionLocksKey);
+                Status st = roll::applyEdit(c, edit, scope);
+                if (locks) c.metadata[kRegionLocksKey] = *locks;
+                return st;
+            }, &err);
+            return ok ? okStatus() : Status::fail("pianoroll.apply_failed", err.toStdString());
+        }
+    } unchecked;
+    void plantUnchecked() {
+        unchecked.doc = &doc;
+        view.setEditSink(&unchecked);
+    }
     explicit Rig(bool workspace) {
         Composition song;
         mtf::fxTrack(song, "A");
@@ -147,9 +175,10 @@ struct Outcome {
     QString message, stored;
 };
 
-Outcome probe(bool workspace, const QString& aspect, Edit e) {
+Outcome probe(bool workspace, const QString& aspect, Edit e, bool planted = false) {
     Outcome o;
     Rig r(workspace);
+    if (planted) r.plantUnchecked();
     QString status;
     if (!r.lock(aspect, &status)) {
         o.message = "lock not added: " + status;
@@ -177,31 +206,44 @@ Outcome probe(bool workspace, const QString& aspect, Edit e) {
     return o;
 }
 
+// The matrix of one storage mode; returns the cases that differ from MG-443 / MG-1559.
+QStringList matrix(bool workspace, bool planted) {
+    QStringList wrong;
+    for (const QString aspect : {QStringLiteral("all"), QStringLiteral("time"), QStringLiteral("edit")})
+        for (Edit e : kEdits) {
+            const Outcome o = probe(workspace, aspect, e, planted);
+            const bool refuse = expectRefused(aspect, e);
+            const QString line = QStringLiteral("%1%2 | %3 lock | %4 | shown %5 | stored %6 | lock named %7 | %8")
+                                     .arg(planted ? "planted | " : "", workspace ? "song folder" : "classic .mgproj", aspect, editName(e))
+                                     .arg(o.shownChanged ? "changed" : "unchanged", o.storedChanged ? "changed" : "unchanged",
+                                          o.lockNamed ? "yes" : "no", o.message.left(160));
+            qInfo().noquote() << line;
+            if (refuse && (o.storedChanged || o.shownChanged || !o.lockNamed)) wrong << "should be refused: " + line;
+            if (!refuse && !o.storedChanged) wrong << "should go through: " + line;
+        }
+    return wrong;
+}
+
 }  // namespace
 
 class TestRollRegionLock : public QObject {
     Q_OBJECT
 private slots:
-    void rollEditsHonourRegionLocks();
+    void rollEditsHonourRegionLocksClassic() {  // AC-1
+        const QStringList wrong = matrix(false, false);
+        QVERIFY2(wrong.isEmpty(), qPrintable(wrong.join('\n')));
+    }
+    void rollEditsHonourRegionLocksSongFolder() {  // AC-2
+        const QStringList wrong = matrix(true, false);
+        QVERIFY2(wrong.isEmpty(), qPrintable(wrong.join('\n')));
+    }
+    void rollEditsHonourRegionLocksPlanted() {  // AC-3: the edit step without the check
+        const QStringList wrong = matrix(false, true);
+        qInfo().noquote() << wrong.size() << "case(s) wrong with the check removed";
+        QVERIFY2(!wrong.isEmpty(), "the classic matrix passed with the region-lock check removed");
+        QVERIFY(wrong.join('\n').contains(QLatin1String("should be refused: planted | classic .mgproj | all lock")));
+    }
 };
-
-void TestRollRegionLock::rollEditsHonourRegionLocks() {
-    QStringList wrong;
-    for (bool workspace : {false, true})
-        for (const QString aspect : {QStringLiteral("all"), QStringLiteral("time"), QStringLiteral("edit")})
-            for (Edit e : kEdits) {
-                const Outcome o = probe(workspace, aspect, e);
-                const bool refuse = expectRefused(aspect, e);
-                const QString line = QStringLiteral("%1 | %2 lock | %3 | shown %4 | stored %5 | lock named %6 | %7")
-                                         .arg(workspace ? "song folder" : "classic .mgproj", aspect, editName(e))
-                                         .arg(o.shownChanged ? "changed" : "unchanged", o.storedChanged ? "changed" : "unchanged",
-                                              o.lockNamed ? "yes" : "no", o.message.left(160));
-                qInfo().noquote() << line;
-                if (refuse && (o.storedChanged || o.shownChanged || !o.lockNamed)) wrong << "should be refused: " + line;
-                if (!refuse && !o.storedChanged) wrong << "should go through: " + line;
-            }
-    QVERIFY2(wrong.isEmpty(), qPrintable(wrong.join('\n')));
-}
 
 MG_QTEST_MAIN(test_roll_region_lock, TestRollRegionLock)
 #include "test_roll_region_lock.moc"
