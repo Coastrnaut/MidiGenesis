@@ -304,6 +304,18 @@ MG_TEST_MAIN(factory_interleave_check) {
         check(s1.ok() && s1.value().code == "factory.session_limit" && s1.value().exitCode == 4 && first == 1 && s2.ok() &&
                   s2.value().code == "factory.session_limit" && f.log.sends.size() == 1,
               "a session limit holds both runs until its reset");
+        f.log.sends.clear();
+        f.log.answer = [&](const std::string&) {
+            SendOutcome o;
+            o.response.failure = makeFailure(FailureKind::ServerError, "cli.error_result", "planted");
+            o.errorKey = "k";
+            return std::optional<SendOutcome>(o);
+        };
+        auto twice = f.go(23, "repeated-error");
+        check(twice.ok() && twice.value().code == "factory.repeated_error" && twice.value().exitCode == 5 && f.log.sends.size() == 2,
+              "the same unknown error in two positions in a row stops the interleave");
+        f.log.sends.assign(1, "");
+        f.log.answer = nullptr;
         auto s3 = f.go(22, "session-limit", false, std::nullopt, [](InterleaveOptions& o) { o.base.clock = [] { return std::int64_t{1800003600}; }; });
         check(s3.ok() && f.log.sends.size() == 6 && s3.value().state == "incomplete" && s3.value().exitCode == 3,
               "after the reset the other five go on; the refused cell stays open");

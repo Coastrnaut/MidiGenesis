@@ -208,6 +208,7 @@ Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation) {
     if (f.code == "cli.session_limit") return {"rate_limit", "refused", "pause", "wait until the session limit resets, " + again};
     if (f.code == "cli.model_limit")
         return {"spend", "refused", "stop", "wait until the limit of this model resets, " + again + "; runs of other models can go on"};
+    if (f.code == "cli.login") return {"spend", "refused", "stop", "log in to Claude Code again, " + again};
     if (spendLike(f)) return {"spend", "refused", "stop", "wait for the limit to reset or raise it, " + again};
     if (f.kind == FailureKind::RateLimited || f.kind == FailureKind::Overloaded) return {"rate_limit", "refused", "pause", "wait a while, " + again};
     if (f.kind == FailureKind::MalformedResponse) return {"malformed", "failed", "", rerun};
@@ -640,6 +641,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     std::mutex m;
     std::size_t next = 0;
     std::string halt, haltCode, haltMessage;
+    res.errorKey = opt.lastErrorKey;  // MG-4047
     std::optional<std::int64_t> lastSend = lastSendStart(run);
     const std::int64_t sendsBefore = startedSends(run);  // FR-010: the per-send sequence starts from the folder's attempts
     bool quietWaiting = false;
@@ -978,6 +980,12 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     haltMessage = at + "; the run stops" + stays + "; runs of other models can go on";
                     res.modelLimit = out.limit["model"].asString();
                     if (res.modelLimit.empty()) res.modelLimit = arm.model;
+                } else if (code == "cli.login") {
+                    halt = "stopped"; haltCode = "factory.login";
+                    haltMessage = at + "; the run stops; log in again" + stays;
+                } else if (code == "cli.overload") {
+                    halt = "paused"; haltCode = "factory.overload";
+                    haltMessage = at + "; the run pauses; run again later" + stays;
                 } else if (oc.runEffect == "pause") {
                     halt = "paused"; haltCode = "factory.rate_limited";
                     haltMessage = "cell " + std::to_string(cell->number) + " was rate limited; the run pauses (no switch)";
@@ -991,6 +999,14 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 haltMessage = "cell " + std::to_string(cell->number) + ": " + unsaved.front()["file"].asString() +
                               " could not be stored; its text is in the attempt's record.json; the run stops";
             }
+            // MG-4047: the same unknown error twice in a row is no accident of one cell; a new wording never fails a whole plan.
+            const std::string errorKey = code == "cli.error_result" ? out.errorKey : std::string();
+            if (!errorKey.empty() && errorKey == res.errorKey && halt.empty()) {
+                halt = "stopped"; haltCode = "factory.repeated_error";
+                haltMessage = "cell " + std::to_string(cell->number) + " ended with the same unknown error as the cell before it; the run stops; "
+                              "read stream.jsonl in the attempt folder, then rerun the failed cells";
+            }
+            res.errorKey = errorKey;
             if (!settled) {
                 appendEvent(run, now(), "unsettled", cell->number, attempt, "paused", "factory.usage_unsettled");
                 if (halt.empty()) {

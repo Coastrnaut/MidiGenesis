@@ -270,6 +270,7 @@ Result<InterleaveResult> runInterleave(const Interleave& plan, const RunLoader& 
     std::set<std::string> limitedModels;  // MG-4047: the model families whose own limit was reached
     int limitedPositions = 0;
     const std::int64_t startedAt = opt.base.clock ? opt.base.clock() : static_cast<std::int64_t>(std::time(nullptr));
+    std::string lastErrorKey;
     std::int64_t holdUntil = 0;  // the runs share one login: a session limit that one of them met holds all
     for (const auto& r : plan.runs) holdUntil = std::max(holdUntil, sessionLimitUntil(r.run, startedAt));
     for (const auto& p : order) {
@@ -298,6 +299,7 @@ Result<InterleaveResult> runInterleave(const Interleave& plan, const RunLoader& 
         ro.pilot = 0;
         ro.onlyCell = p.cell;
         ro.holdUntil = holdUntil;
+        ro.lastErrorKey = lastErrorKey;
         ro.interleave = pins[r];
         ro.poolSchema = runs[r].poolSchema;
         ro.dialect = runs[r].dialect;
@@ -311,6 +313,7 @@ Result<InterleaveResult> runInterleave(const Interleave& plan, const RunLoader& 
             return R::fail(one.error().code, "position " + std::to_string(p.position) + " (run " + plan.runs[r].name + ", cell " +
                                                  std::to_string(p.cell) + "): " + one.error().message);
         res.sends += one.value().sends;
+        lastErrorKey = one.value().errorKey;
         if (one.value().code == "factory.model_limit") {
             limitedModels.insert(one.value().modelLimit);
             continue;

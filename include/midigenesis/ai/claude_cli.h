@@ -156,6 +156,13 @@ struct CliLimit {
 CliLimit cliLimitFromText(std::string_view errorText, std::string_view pinnedModel);
 // True for a throttle of the server that is no usage limit ("not your usage limit", "Request rejected (429)").
 bool cliServerThrottle(std::string_view errorText);
+// True when the login has ended or is refused ("Not logged in", "Failed to authenticate", "Your account is on hold").
+bool cliLoginEnded(std::string_view errorText);
+// True when the servers have no room ("Repeated 529 Overloaded errors", "Opus is experiencing high load").
+bool cliOverloaded(std::string_view errorText);
+// The sha256 of an error's words with every word that holds a digit left out, so that the same error with another request
+// id or time has the same key. It tells whether two errors are the same; the words themselves are not kept.
+std::string cliErrorKey(std::string_view errorText);
 Json cliLimitJson(const CliLimit& limit);  // {kind, source, words, model, reset_text, resets_at (null when unknown)}
 
 struct CliStreamRecord {
@@ -172,6 +179,7 @@ struct CliStreamRecord {
     std::string voidRule;  // "" or tools | plugins | mcp_servers | hook_event | no_init
     bool mock = false;
     CliLimit limit;  // MG-4047: kind "" when no usage limit ended the reply
+    std::string errorKey;  // MG-4047: cliErrorKey of an error result that no rule knows (code cli.error_result); else ""
 };
 
 // Parses one run's standard output (spec 1207). Never throws, reads nothing, prints nothing; malformed-line text,

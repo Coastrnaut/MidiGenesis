@@ -121,7 +121,7 @@ private slots:
     // MG-4047: every wording of the error page, as Claude Code's own error result
     void limitWordings() {
         const QList<QByteArray> lines = readAll(fixture("limit_wordings.jsonl")).trimmed().split('\n');
-        QVERIFY(lines.size() >= 27);
+        QVERIFY(lines.size() >= 40);
         const auto stream = [](const std::string& model, const std::string& text, const char* servedBy, const std::string& result) {
             Json init(JsonObject{{"type", Json("system")}, {"subtype", Json("init")}, {"session_id", Json("s")}, {"model", Json(model)},
                                  {"tools", Json::array()}, {"mcp_servers", Json::array()}, {"plugins", Json::array()}, {"apiKeySource", Json("none")}});
@@ -144,10 +144,13 @@ private slots:
             e.model = pin;
             const CliStreamRecord r = parseCliStream(stream(pin, text, kCliSyntheticModel, text), e, true);
             QVERIFY2((!r.response.ok && !r.response.failure.retryable) || kind == "none", text.c_str());
-            if (kind == "none" || kind == "throttle") {
+            if (kind == "none" || kind == "throttle" || kind == "login" || kind == "overload") {
                 QVERIFY2(r.limit.kind.empty() && !streamRecordJson(r).contains("limit"), text.c_str());
-                QCOMPARE(code(r), QString(kind == "none" ? "cli.error_result" : "cli.rate_limited"));
-                if (kind == "throttle") QCOMPARE(r.response.failure.kind, FailureKind::RateLimited);
+                QVERIFY2(code(r) == QString(kind == "none" ? "cli.error_result" : kind == "throttle" ? "cli.rate_limited" : kind == "login" ? "cli.login" : "cli.overload"),
+                         text.c_str());
+                QVERIFY2(r.response.failure.kind == (kind == "none" ? FailureKind::ServerError : kind == "throttle" ? FailureKind::RateLimited
+                                                     : kind == "login" ? FailureKind::Authentication : FailureKind::Overloaded), text.c_str());
+                QCOMPARE(r.errorKey.empty(), kind != "none");  // only an error that no rule knows has a key
                 continue;
             }
             if (!oldRule(QString::fromStdString(text))) ++missedBefore;
@@ -171,6 +174,8 @@ private slots:
             QVERIFY2(answer.response.ok && answer.limit.kind.empty(), text.c_str());
         }
         QVERIFY2(missedBefore >= 15, qPrintable(QString::number(missedBefore)));
+        QCOMPARE(cliErrorKey("API Error: planted (request req_12ab)"), cliErrorKey("API Error: planted (request req_99zz)"));
+        QVERIFY(cliErrorKey("API Error: planted") != cliErrorKey("API Error: another"));
         // The older form with the reset time in seconds, and a name that the page does not list
         QCOMPARE(parseFixture("usage_limit.jsonl").limit.resetsAt, std::int64_t(1765500000));
         QCOMPARE(cliLimitFromText("You've hit your lunar limit", "claude-opus-5-5").kind, std::string("unknown"));

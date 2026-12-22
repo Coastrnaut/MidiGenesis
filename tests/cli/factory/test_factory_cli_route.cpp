@@ -184,6 +184,31 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
                       rec.value("limit").toObject().value("reset_text").toString() == l.resets && !QDir(runL + "/cells/002/attempt-1").exists(),
                   std::string(l.kind) + " limit: named, and cell 2 never starts: " + o.out.toStdString() + o.err.toStdString());
         }
+        for (const Limit& l : {Limit{"login_ended.jsonl", "login", "factory.login", 5, ""}, Limit{"overloaded.jsonl", "overload", "factory.overload", 4, ""}}) {
+            const QString runE = d + "/run-end-" + l.kind;
+            Out p = run(ws, {"factory", "plan", "--arm", d + "/arm.json", "--pool", d + "/pool.json", "--run", runE});
+            (void)run(ws, {"factory", "consent", "--run", runE, "--plan-sha256", planSha(p.out)});
+            (void)run(ws, {"factory", "usage", "--run", runE, "--five-hour", "10", "--weekly", "20"});
+            QStringList args = base;
+            args[args.indexOf(run1)] = runE;
+            args[args.indexOf("--jobs") + 1] = "1";
+            const Out o = run(ws, args, l.fixture);
+            check(o.code == l.exitCode && o.out.contains(l.code) && record(runE, 1, 1).value("state").toString() == "refused" &&
+                      !QDir(runE + "/cells/002/attempt-1").exists(),
+                  std::string(l.kind) + ": named, and cell 2 never starts: " + o.out.toStdString() + o.err.toStdString());
+        }
+        // An error that no rule knows: its key is in the send's facts, not its words.
+        const QString runU = d + "/run-error-unknown";
+        Out p = run(ws, {"factory", "plan", "--arm", d + "/arm.json", "--pool", d + "/pool.json", "--run", runU});
+        (void)run(ws, {"factory", "consent", "--run", runU, "--plan-sha256", planSha(p.out)});
+        (void)run(ws, {"factory", "usage", "--run", runU, "--five-hour", "10", "--weekly", "20"});
+        QStringList args = base;
+        args[args.indexOf(run1)] = runU;
+        args[args.indexOf("--jobs") + 1] = "1";
+        (void)run(ws, args, "error_unknown.jsonl");
+        const QJsonObject facts = record(runU, 1, 1).value("send_identity").toObject().value("cell").toObject().value("stream").toObject();
+        check(record(runU, 1, 1).value("state").toString() == "failed" && facts.value("error_key").toString().size() == 64,
+              "an unknown error keeps today's state and has a key");
     }
 
     write(d + "/pool1.json", R"({"schema":"mg.factory.cells/1","cells":[{"number":1,"title":"One","brief":"a short funk song","seed":1}]})");

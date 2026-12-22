@@ -5,6 +5,7 @@
 #include <cctype>
 
 #include "midigenesis/ai/claude_cli.h"
+#include "midigenesis/core/project.h"
 
 namespace mg::ai {
 
@@ -107,6 +108,35 @@ bool isHookEvent(const std::string& type, const std::string& subtype) {
 bool cliServerThrottle(std::string_view errorText) {
     const std::string t = lower(errorText);
     return has(t, "not your usage limit") || has(t, "request rejected (429)");
+}
+
+bool cliLoginEnded(std::string_view errorText) {
+    const std::string t = lower(errorText);
+    for (const char* w : {"not logged in", "please run /login", "failed to authenticate", "login expired", "login reached its time limit",
+                          "authentication required", "oauth token revoked", "account is on hold", "disabled claude subscription access"})
+        if (has(t, w)) return true;
+    return false;
+}
+
+bool cliOverloaded(std::string_view errorText) {
+    const std::string t = lower(errorText);
+    return has(t, "529 overloaded") || has(t, "experiencing high load");
+}
+
+std::string cliErrorKey(std::string_view errorText) {
+    std::string kept, word;
+    bool digit = false;
+    for (const char c : lower(errorText) + " ") {
+        if (c != ' ' && c != '\n' && c != '\r' && c != '\t') {
+            word += c;
+            digit = digit || (c >= '0' && c <= '9');
+            continue;
+        }
+        if (!word.empty() && !digit) kept += word + " ";
+        word.clear();
+        digit = false;
+    }
+    return sha256Hex(kept);
 }
 
 CliLimit cliLimitFromText(std::string_view errorText, std::string_view pinnedModel) {
@@ -354,6 +384,13 @@ CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& e
             resp.failure.retryable = false;  // nothing is sent again by itself
             return rec;
         }
+        if (cliLoginEnded(words)) return fail(FailureKind::Authentication, "cli.login", "the login of Claude Code has ended or is refused");
+        if (cliOverloaded(words)) {
+            fail(FailureKind::Overloaded, "cli.overload", "the servers have no room for this request now");
+            resp.failure.retryable = false;
+            return rec;
+        }
+        rec.errorKey = cliErrorKey(words);
         return fail(FailureKind::ServerError, "cli.error_result", "the CLI reported an error result");
     }
 
@@ -419,6 +456,7 @@ Json streamFactsJson(const CliStreamRecord& rec) {
 
 Json streamRecordJson(const CliStreamRecord& rec) {
     Json j = streamFactsJson(rec);
+    if (!rec.errorKey.empty()) j["error_key"] = Json(rec.errorKey);
     if (!rec.limit.kind.empty()) j["limit"] = cliLimitJson(rec.limit);  // MG-4047: only then, other records keep their bytes
     return j;
 }

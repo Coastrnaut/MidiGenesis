@@ -548,6 +548,44 @@ MG_TEST_MAIN(factory_run_check) {
         check(odd.go(arm, pool(2), o).ok() && sessionLimitUntil(odd.run, odd.clock) == 0, "a session limit never holds for days");
     }
 
+    // --- MG-4047: an ended login stops, an overload pauses; the same unknown error twice in a row stops, another one does not
+    {
+        RunOptions o;
+        o.jobs = 1;
+        struct Case {
+            const char* name;
+            FailureKind kind;
+            const char* code;
+            int exitCode;
+        };
+        for (const Case& c : {Case{"login", FailureKind::Authentication, "factory.login", 5}, Case{"overload", FailureKind::Overloaded, "factory.overload", 4}}) {
+            Runner r;
+            r.run = root / ("end-" + std::string(c.name));
+            r.planted.answer = [&](int n) { return n == 1 ? failed(c.kind, "cli." + std::string(c.name), "planted") : ok("x"); };
+            auto res = r.go(arm, pool(3), o);
+            const Json rec = readJson(r.run / "cells" / "001" / "attempt-1" / "record.json");
+            check(res.ok() && res.value().code == c.code && res.value().exitCode == c.exitCode && r.planted.sends == 1 && rec["state"].asString() == "refused" &&
+                      rec["next_action"].asString().find("factory rerun --cell 1") != std::string::npos,
+                  std::string(c.name) + ": the run ends at cell 1 and the cell stays open");
+        }
+        auto unknown = [](const std::string& key) {
+            SendOutcome x = failed(FailureKind::ServerError, "cli.error_result", "the CLI reported an error result");
+            x.errorKey = key;
+            return x;
+        };
+        Runner same;
+        same.run = root / "error-same";
+        same.planted.answer = [&](int n) { return n == 1 ? ok("x") : unknown("k"); };
+        auto stopped = same.go(arm, pool(6), o);
+        check(stopped.ok() && stopped.value().code == "factory.repeated_error" && stopped.value().exitCode == 5 && same.planted.sends == 3,
+              "the same unknown error twice in a row stops the run");
+        Runner mixed;
+        mixed.run = root / "error-mixed";
+        mixed.planted.answer = [&](int n) { return n == 1 || n == 3 ? unknown("k") : n == 4 ? unknown("other") : ok("x"); };
+        auto went = mixed.go(arm, pool(5), o);
+        check(went.ok() && went.value().state == "incomplete" && mixed.planted.sends == 5, "an unknown error that does not repeat keeps today's behaviour");
+    }
+
     // --- interrupted cell: uncertain, skipped; rerun is attempt 2 with the same request
     {
         Runner r;

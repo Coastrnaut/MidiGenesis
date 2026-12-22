@@ -189,6 +189,7 @@ struct SendOutcome {
     std::optional<StreamFacts> facts;  // MG-3912: set by the CLI route; unset: read from rawStream
     bool streamUnsaved = false;        // MG-3930: the route could not store its stream.jsonl
     Json limit;  // MG-4047: the usage limit that ended the send (cliLimitJson); null when none did
+    std::string errorKey;  // MG-4047: names an error that no rule knows (cliErrorKey); "" when the route gives none
 };
 class RouteSender {
 public:
@@ -256,6 +257,7 @@ struct RunOptions {
     // MG-4047: no send before this time (seconds since the epoch): an interleave passes on the session limit that another
     // of its runs met. 0: none; the run folder's own records are always read (sessionLimitUntil).
     std::int64_t holdUntil = 0;
+    std::string lastErrorKey;  // MG-4047: the unknown error of the cell before, passed on by an interleave (RunResult.errorKey)
     // MG-3690: the interleave pin of this run ({name, order_seed, order_sha256, positions [{cell, position}]}), pinned in
     // run.json so consent covers it; null for a plain run (a later plain run keeps a planned pin).
     Json interleave;
@@ -282,6 +284,7 @@ struct RunResult {
     std::string cell1System;  // MG-3719: plan / dry run: the first cell's system text ("" when it has none)
     std::string planSha256; // sha256 of run.json: what consent approves (owner decision 201)
     std::string modelLimit; // MG-4047: the model family whose limit stopped the run (code factory.model_limit)
+    std::string errorKey;   // MG-4047: the unknown error with which the last cell ended; "" when it ended otherwise
 };
 
 // Plans (when new) or checks the pin of a run folder. Errors: factory.mixed, study.unpinned (MG-3679), io.*.

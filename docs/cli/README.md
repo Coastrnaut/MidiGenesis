@@ -722,6 +722,10 @@ When Claude Code itself ends a reply with a usage limit, no further cell starts 
 | one model family, for example Opus | `cli.model_limit` | stops, exit 5; an interleave goes on with the arms of other models | `factory.model_limit` |
 | a limit with an unknown name | `cli.usage_limit` | stops, exit 5 | `factory.spend_refusal` |
 
+Two other endings also end the run: a login that has ended or is refused stops it (`cli.login`, `factory.login`, exit 5), and
+servers without room pause it (`cli.overload`, `factory.overload`, exit 4). An error that no rule knows fails its cell and
+the run goes on; when the next cell ends with the same unknown error, the run stops (`factory.repeated_error`, exit 5).
+
 Only Claude Code's own error result counts; the same words in a song or an ordinary answer do not. The refused cell stays
 open: a later `factory run` sends the cells that were not sent, and only `factory rerun --cell N` sends the refused one again.
 A run with such a cell ends as `incomplete` (exit 3), not as `done`. `reset_text` is the time as Claude Code wrote it; it names

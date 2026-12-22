@@ -25,3 +25,16 @@
 {"kind":"throttle","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"API Error: Server is temporarily limiting requests (not your usage limit)"}
 {"kind":"throttle","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"API Error: Request rejected (429) · this may be a temporary capacity issue. If it persists, check https://status.claude.com."}
 {"kind":"none","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"Context limit reached · /compact or /clear to continue"}
+{"kind":"login","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"Not logged in · Please run /login"}
+{"kind":"login","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"Authentication required · Sign in again to continue"}
+{"kind":"login","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"Login expired · Please run /login"}
+{"kind":"login","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"Failed to authenticate: OAuth session expired and could not be refreshed"}
+{"kind":"login","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"Failed to authenticate: this login reached its time limit"}
+{"kind":"login","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"Login reached its time limit · Please run /login"}
+{"kind":"login","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"Failed to authenticate: OAuth token revoked. Please log in again or contact your administrator."}
+{"kind":"login","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"Failed to authenticate. API Error: 401 OAuth access token has expired ..."}
+{"kind":"login","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"Your account is on hold and can't use Claude Code. View details or appeal: https://claude.ai/restricted"}
+{"kind":"login","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"Your organization has disabled Claude subscription access for Claude Code · Use an Anthropic API key instead, or ask your admin to enable access"}
+{"kind":"overload","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"API Error: Repeated 529 Overloaded errors. The API is at capacity — this is usually temporary. Try again in a moment. If it persists, check https://status.claude.com."}
+{"kind":"overload","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"Opus is experiencing high load"}
+{"kind":"overload","pinned":"claude-opus-5-5","model":"","reset_text":"","text":"Fable is experiencing high load"}
