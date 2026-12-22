@@ -568,7 +568,7 @@ std::string toMarkdown(const Value& rep) {
         "",
         "Recorded test run: " + s(tr["config"]) + ", " + s(tr["passed"]) + " of " + s(tr["total"]) + " passed, " +
             std::to_string(tr["failed"].size()) + " failed, " + std::to_string(tr["not_run"].size()) + " not run; base revision `" +
-            s(rep["base_revision"]) + "` plus the working tree it was recorded from.",
+            s(rep["base_revision"]) + "` plus the working tree it was recorded from. Runs recorded after that revision are not counted here.",
         "", "## Automatic criteria", "", "| Id | Criterion | Status | Detail | Problems |", "|---|---|---|---|---|"};
     for (const auto& c : rep["criteria"].items()) {
         std::vector<std::string> probs;

@@ -5,9 +5,9 @@ documentation lives and how to report a problem.
 
 ## Build and test
 
-MidiGenesis targets native Windows x64 only: MSVC, CMake presets and Qt 6 (`msvc20xx_64` kit). WSL, MinGW and
-32-bit kits are refused at configure. Prerequisites and build outputs are in the
-[build guide](docs/guides/build.md).
+MidiGenesis builds with CMake presets and Qt 6. Native Windows x64 with MSVC (`msvc20xx_64` kit) is the primary platform.
+Linux x64 (GCC or Clang) and macOS arm64 (AppleClang) are development platforms. MinGW and 32-bit kits are refused at
+configure. Prerequisites and build outputs are in the [build guide](docs/guides/build.md).
 
 ```powershell
 cmake --preset windows-msvc
@@ -27,7 +27,8 @@ or number.
 
 ## Rules a change must keep
 
-- Native Windows x64 only: MSVC, CMake and Qt 6.
+- Native Windows x64 (MSVC, CMake and Qt 6) is the primary platform. A change for Linux or macOS
+  leaves the Windows output byte-identical.
 - `mg_core` (core, MIDI, theory, generators, analysis, evolution, export) never links Qt or opens a network
   connection. See the [architecture overview](docs/architecture/README.md).
 - Offline by default: no outbound connection until the person enables and accepts a provider; no telemetry, no
