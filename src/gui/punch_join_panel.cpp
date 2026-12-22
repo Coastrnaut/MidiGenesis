@@ -38,7 +38,7 @@ void PunchJoinPanel::rebuild() {
     for (const auto& tr : doc_->comp().tracks)
         if (tr.id == track_) t = &tr;
     if (!t) {
-        text_->setPlainText(tr("No punch scope."));
+        text_->setPlainText(tr("Select a range on one track to see its joins."));  // MG-3030: the reason and the next step
         return;
     }
     text_->setPlainText(QString::fromStdString(analysis::punchJoinText(analysis::punchJoins(*t, begin_, end_))));
