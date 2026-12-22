@@ -10,7 +10,7 @@
 ## Phase 2: Foundational
 
 - [X] T002 Implement inflateBytes (stored, fixed, dynamic blocks; canonical Huffman by counts; refusals "reserved block type", "stored length check", "bad code lengths", "bad symbol", "distance too far back", "stream ends early", "more data than declared", "less data than declared" as ws.archive.deflate) in src/workspace/deflate.cpp
-- [X] T003 Implement deflateBytes (32 KiB window, 3-byte hash chains of at most 64 steps, matches 3-258, one final fixed-Huffman block for the whole entry (see research.md, convergence note), empty input as one empty fixed block) in src/workspace/deflate.cpp
+- [X] T003 Implement deflateBytes (32 KiB window, 3-byte hash chains of at most 64 steps, matches 3-258, fixed-Huffman blocks of at most 64 KiB input, empty input as one empty fixed block) in src/workspace/deflate.cpp
 
 ## Phase 3: User Story 2 - standard vectors (P1)
 
