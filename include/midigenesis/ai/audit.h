@@ -6,9 +6,11 @@
 // transcripts enabled it also keeps the MG-179-redacted request and response so a replay provider can feed the
 // recorded answers back, offline and in order, to the deterministic pipeline: the accepted score is reproduced
 // byte-for-byte. Network model output itself is nondeterministic; re-sending a request is not a replay.
+#include <atomic>
 #include <cstddef>
 #include <cstdint>
 #include <map>
+#include <memory>
 #include <optional>
 #include <string>
 #include <vector>
@@ -176,6 +178,12 @@ std::string contractFingerprint(const RunSetup& s);
 // A record from before MG-3798 can not say that the answer named no model; it reads as the older build wrote it.
 std::string_view pinStatus(const AuditRecord& r);
 
+// MG-1329/MG-1331: why a pinned run stopped. The value lasts until the person connects again or changes the pin.
+enum class PinStopReason { None, Mismatch, NotReported };
+using PinStop = std::atomic<PinStopReason>;
+inline constexpr const char* kPinMismatchCode = "connect.served_model_mismatch";        // the answer named another model
+inline constexpr const char* kPinNotReportedCode = "connect.served_model_not_reported";  // the answer named no model
+
 struct SessionAudit {
     int version = kAuditFormatVersion;
     std::string sessionId;
@@ -209,6 +217,9 @@ struct SessionAudit {
     CapabilityHints capabilityHints;
     std::map<std::string, std::string> capabilityBase;
     bool capabilityStopped = false;  // set by the first capability.changed refusal: every later send is refused too
+    // MG-1329: set by the first answer that did not name the pinned model; every later send with the same value is refused
+    // before the provider. Shared by the chains of one window (ProviderFactory::clearPinStops); empty: this audit's own.
+    std::shared_ptr<PinStop> pinStop;
 };
 
 Json auditToJson(const SessionAudit& a);

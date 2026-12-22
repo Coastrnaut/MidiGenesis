@@ -4,6 +4,7 @@
 // The Qt-free policy (mg::ai::KeyRingSession) reaches it through mg::ai::KeyVault. Tests pass an isolated prefix
 // ("MidiGenesis/test/<uuid>/ring/") and fake keys only.
 #include <QString>
+#include <functional>
 #include <memory>
 #include <optional>
 
@@ -34,6 +35,12 @@ private:
 
 // Credential source for the Claude adapter under a key ring: reads the session's active label on every send.
 CredentialSource makeKeyRingCredentialSource(std::shared_ptr<CredentialKeyVault> vault, std::shared_ptr<mg::ai::KeyRingSession> session);
+
+// MG-1329: the key of a connect. With a key-ring label in the settings the source reads that label from the vault on every
+// send and `oldRoute` (key file, Credential Manager) is never called; without one it is what `oldRoute` returns. Codes:
+// connect.ring_label_invalid and connect.ring_key_missing (mg::ai::connectKeyPlan), before any request.
+mg::Result<CredentialSource> connectCredentialSource(const QString& keyRingLabel, std::shared_ptr<CredentialKeyVault> vault,
+                                                     const std::function<CredentialSource()>& oldRoute);
 
 // <AppLocalData>/keyring-ledger.json: outside every workspace and portable archive.
 QString defaultKeyRingLedgerPath();

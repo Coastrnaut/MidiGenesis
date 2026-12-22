@@ -242,7 +242,10 @@ ConnectClaudeDialog* StudioAiConnection::createConnectDialog(QWidget* parent) {
     auto* d = new ConnectClaudeDialog(models, commit, parent);
     d->setAttribute(Qt::WA_DeleteOnClose);
     d->setParameterStore(std::make_shared<qt::ProviderParameterStore>(settingsFile_));
-    connect(d, &ConnectClaudeDialog::connected, this, [this] { configurationChanged(); });
+    connect(d, &ConnectClaudeDialog::connected, this, [this] {
+        if (window_) window_->providerFactory().clearPinStops();  // MG-1329: the person connected again
+        configurationChanged();
+    });
     return d;
 }
 

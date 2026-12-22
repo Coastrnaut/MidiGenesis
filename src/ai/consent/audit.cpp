@@ -370,6 +370,15 @@ std::string_view pinStatus(const AuditRecord& r) {
 }
 
 // ---------------- recording ----------------
+namespace {
+// MG-1329/MG-1331: not retryable, so nothing resends it and no other model or provider is tried.
+ProviderFailure pinFailure(PinStopReason why, std::string message) {
+    auto f = makeFailure(FailureKind::PolicyRefused, why == PinStopReason::Mismatch ? kPinMismatchCode : kPinNotReportedCode, std::move(message));
+    f.retryable = false;
+    return f;
+}
+}  // namespace
+
 RecordingProvider::RecordingProvider(ModelProvider& inner, SessionAudit& audit, bool recordTranscript, PrivacyPolicy policy)
     : inner_(inner), audit_(audit), transcript_(recordTranscript), policy_(std::move(policy)) {
     const auto caps = inner_.capabilities();
@@ -387,6 +396,7 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
     const auto& sel = audit_.modelSelection;
     const bool pinned = sel.selection == SelectionReason::Pinned && !sel.pinnedModel.empty();
     StructuredResponse r;
+    bool served = true;  // MG-1331: the answer named its model
     // MG-1155: the capability facts of this provider and model; an asked setting they mark unsupported or unknown is
     // refused here, before the provider sees the request (never dropped, never sent elsewhere). A run whose provider
     // and model facts change stops its sends with capability.changed; nothing is resent.
@@ -426,9 +436,31 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
         r.failure = makeFailure(FailureKind::PolicyRefused, "connect.pinned_unavailable",
                                 "this run is pinned to " + sel.pinnedModel + "; a request for another model was not sent");
         r.failure.retryable = false;
+    } else if (pinned && audit_.pinStop && audit_.pinStop->load() != PinStopReason::None) {
+        served = false;
+        r.model = req.model;
+        r.providerName = inner_.name();
+        r.isMock = inner_.isMock();
+        r.failure = pinFailure(audit_.pinStop->load(), "this run is pinned to " + sel.pinnedModel +
+                                                           " and an earlier answer did not name that model; nothing was sent. Connect "
+                                                           "again or change the pinned model to go on");
     } else {
         r = inner_.send(req);
         noteRunSetup(req, r);
+        served = !(r.ok && r.model.empty());
+        // MG-1329: only an answer that names exactly the pinned model is kept. Its tokens stay counted (it was billed).
+        if (pinned && r.ok && r.model != sel.pinnedModel) {
+            const auto why = served ? PinStopReason::Mismatch : PinStopReason::NotReported;
+            if (!audit_.pinStop) audit_.pinStop = std::make_shared<PinStop>(PinStopReason::None);
+            audit_.pinStop->store(why);
+            r.ok = false;
+            r.text.clear();
+            r.toolCalls.clear();
+            r.contentBlocks.clear();
+            r.failure = pinFailure(why, "this run is pinned to " + sel.pinnedModel + "; the answer " +
+                                            (served ? "came from " + boundedRedacted(r.model, kRecordIdBytes) : std::string("did not name its model")) +
+                                            " and was not kept. Nothing was sent again");
+        }
     }
     // MG-1356: the provider's time only; the adapter's key lookup (secure storage) is not provider latency.
     const auto latency = std::max<std::int64_t>(
@@ -448,7 +480,7 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
     rec.providerClass = providerClassFor(rec.providerKind, innerCaps.remote, rec.mock, rec.provider);
     stampTelemetry(rec, audit_.localModel);
     rec.model = r.model.empty() ? req.model : r.model;
-    rec.modelReported = !(r.ok && r.model.empty());  // MG-3798: the requested id above is not a served one
+    rec.modelReported = served;  // MG-3798: false when the requested id above is not a served one
     if (!r.model.empty() && !req.model.empty() && r.model != req.model) rec.requestedModel = req.model;  // served != requested
     rec.effortSent = boundedEffort(r.sentEffort);  // MG-2620: the effort this call carried, beside the served model
     rec.selection = selectionReasonName(sel.selection);

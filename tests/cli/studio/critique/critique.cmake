@@ -67,4 +67,10 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_qtsupport AND TARGET midigenesis_ws)
              "${CMAKE_CURRENT_BINARY_DIR}/studio_critique_local_qwen_ws")
     set_tests_properties(cli.studio_critique.local_qwen PROPERTIES PASS_REGULAR_EXPRESSION "studio_critique_local_ws_check: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1329 (CAP-0043 AC-2): the same check under its acceptance name: without recorded consent the command exits 8 and
+    # the stand-in sees no connection; with consent it sees one request.
+    add_test(NAME backlog.cap_0043.ac02_apply_real_provider_studio_cli COMMAND mg_qt_tests studio_critique_local_ws_check
+             "$<TARGET_FILE:midigenesis_ws>" "${CMAKE_CURRENT_BINARY_DIR}/cap_0043_ac02")
+    set_tests_properties(backlog.cap_0043.ac02_apply_real_provider_studio_cli PROPERTIES PASS_REGULAR_EXPRESSION "studio_critique_local_ws_check: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
