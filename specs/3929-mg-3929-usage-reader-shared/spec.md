@@ -70,7 +70,8 @@ from the recorded f200 streams (589 events), not from the reference; isUsingOver
 - Q: What do "allowed" and "allowed_warning" mean for a run? → A: Both send; the run goes by the percentage only (the
   owner's rule: run until 100%).
 - Q: What does "rejected" mean? → A: For the weekly window (the window's status, or the event's status with a
-  seven_day type): the weekly stop (cli.usage.weekly_stop). For the five-hour window (the event's rateLimitType
+  rateLimitType seven_day): the weekly stop (cli.usage.weekly_stop). seven_day_opus and seven_day_sonnet limit one
+  model family only: the reading goes by its percentage and MG-4047 stops that model's run from the refused reply. For the five-hour window (the event's rateLimitType
   "five_hour"): the five-hour pause until its reset (cli.usage.five_hour_pause), never the weekly stop. Rejected with
   no readable type: no reading from the event; a normal usage reading is taken before the next send.
 - Q: And an unknown or missing status? → A: The event gives no reading and is never shared; the shared reading is
@@ -81,6 +82,19 @@ from the recorded f200 streams (589 events), not from the reference; isUsingOver
 - Q: A utilization above 1? → A: It counts as 100% (the weekly stop). Negative or not finite: malformed, no reading.
 - Q: Does a shared file of the first schema still count? → A: No: the schema is mg.cli_usage_shared/2 and a /1 file is
   ignored (a fresh read follows), so a limit_reached written by the earlier drop never ends a run.
+
+### Session 2026-12-22 (lead: counted failures and safe shared writes)
+
+- Q: How many tries does a run spend on failures of other runs? → A: One for every failed read of the login since
+  the run's start (or its last reading, or the login's last good read), counted by a running number in the shared file
+  written under the lock. A run that did not look during a failure's hold is charged too; time does not decide it.
+  (Found by agent-guard: a lane that missed a whole-second hold kept a try and started a fifth read, diagB repeat 4.)
+- Q: What if the shared file cannot be replaced? → A: The write retries for at most 2 s under the same lock; readers
+  open the file only briefly and (on Windows) with delete sharing. When it still fails, the failure is logged, the
+  reading is not counted as shared, and the file is removed or marked untrusted (a marker honoured for 300 s, so a
+  marker left by a crash never blocks the login), so no lane uses the older reading it holds. No failed write was seen
+  in agent-guard's instrumented runs: this is a protection, not a named cause. The third start of
+  manyLanesOneHangThenAnswer (once, under load) is not reproduced: cause not proven.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -190,6 +204,11 @@ take a fresh reading the moment it is written.
   and never be cleared by a later percentage.
 - **FR-015**: A weekly utilization above 1 MUST count as 100%; a negative or non-finite one is malformed.
 - **FR-016**: The shared file schema MUST be mg.cli_usage_shared/2; a file of any other schema is ignored.
+- **FR-018**: A run MUST be charged one try for every failed read of its login since its start, its last reading or
+  the login's last good read, from the shared file's running number, whether or not it looked during the hold.
+- **FR-019**: A shared-file write that still fails after 2 s of retries MUST be logged (mg.cli_usage_share_write_failed/1),
+  MUST not make the reading shared, and MUST leave no lane using the older file content (removed, or marked untrusted
+  for at most 300 s).
 - **FR-017**: The studio route's send guard MUST refuse with the same codes (extra usage, weekly rejected, five-hour
   rejected) when its reading carries them.
 - **FR-010**: After a failed read that started (no answer within the limit, an exit code, no figures, a suspected
@@ -215,6 +234,9 @@ take a fresh reading the moment it is written.
   five-hour rejected pauses (cli.usage.five_hour_pause) and does not stop; isUsingOverage stops
   (cli.usage.extra_usage), also for a second lane through the shared file; utilization 1.02 stops; an unknown status
   sends nothing on its own figure and does not end the run; a /1 shared file is ignored.
+- **SC-008**: A lane that did not look during three failures' hold starts exactly one read (4 in all, never 5); while
+  another process holds the shared file open, a newer, higher reading never leaves another lane on the older figure;
+  a marker older than 300 s is ignored. The expected starts stay 4 and 2, with no rerun of the tests.
 
 ## Assumptions
 
