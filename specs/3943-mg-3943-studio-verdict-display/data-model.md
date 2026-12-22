@@ -16,4 +16,6 @@ Verdict line = "Reasoning setting: " + word + ". " + reasons, word = effortAccep
 | unknown | any | not reported | <Thinking was off / Reasoning was x>, and the local server did not report how many reasoning tokens it used. |
 | unknown | low/medium/high/other | N | Reasoning was <x> and the local server reported N reasoning tokens, which does not show whether the setting was followed. |
 
+| honoured or ignored | any | not reported | <Thinking was off / Reasoning was x>; the record does not say what the local server reported. |
+
 No call yet: "Reasoning setting: not audited. No call has been made from this window yet."

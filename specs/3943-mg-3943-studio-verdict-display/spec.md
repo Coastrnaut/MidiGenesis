@@ -87,6 +87,10 @@ shown verdict word equals the core verdict.
 - A call that failed before any reply has no breakdown: unknown when a setting was handed over, otherwise not audited.
 - A reasoning setting other than off, low, medium or high (a future value): shown as "Reasoning was <value>", verdict
   unknown, as the core decides.
+- A call refused before it reached the audit (for example consent not given) writes no record; the line stays as it was.
+- A record whose verdict is honoured or ignored but which carries no reasoning breakdown (for example one read back from a
+  saved file, where the breakdown flag is not kept): the reasons say "the record does not say what the local server
+  reported" instead of inventing a count.
 - The line names the setting and a token count only; it never shows reasoning text, prompt text or a key.
 
 ## Requirements *(mandatory)*
@@ -109,6 +113,9 @@ shown verdict word equals the core verdict.
 - **FR-007**: The line MUST show no reasoning text, prompt or answer text, key or credential; only the setting, the
   verdict word and a token count.
 - **FR-008**: Showing the line MUST make no request; it reads the record the call already wrote.
+- **FR-009**: When the record's verdict is honoured or ignored but the record carries no reasoning breakdown, the reasons
+  MUST read "<Thinking was off / Reasoning was x>; the record does not say what the local server reported." and the
+  verdict word stays the record's.
 
 ### Key Entities
 
