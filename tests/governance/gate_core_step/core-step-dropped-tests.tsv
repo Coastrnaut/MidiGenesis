@@ -1353,6 +1353,7 @@ oracle.validity_statistics	same test, same sources, runs in test-release	yes
 oracle.visual_feed_alignment	same test, same sources, runs in test-release	yes
 oracle.visual_fixture	same test, same sources, runs in test-release	yes
 orchestration.role_commitments	same test, same sources, runs in test-release	yes
+orchestration.role_output_budget	same test, same sources, runs in test-release	yes
 regress.credit_only	same test, same sources, runs in test-release	yes
 regress.join_first_pass	same test, same sources, runs in test-release	yes
 regress.labels	same test, same sources, runs in test-release	yes

@@ -40,6 +40,12 @@ target_link_libraries(role_commitments_check PRIVATE mg_core)
 mg_apply_flags(role_commitments_check)
 add_test(NAME orchestration.role_commitments COMMAND mg_core_tests role_commitments_check)
 set_tests_properties(orchestration.role_commitments PROPERTIES PASS_REGULAR_EXPRESSION "role_commitments_check: OK" TIMEOUT 120)
+# MG-2980: per-role output budget: planned and granted per role, skip reasons, no send above a grant (counting mock only).
+mg_test_program(mg_core_tests role_output_budget_check core_standalone/role_output_budget_check.cpp)
+target_link_libraries(role_output_budget_check PRIVATE mg_core)
+mg_apply_flags(role_output_budget_check)
+add_test(NAME orchestration.role_output_budget COMMAND mg_core_tests role_output_budget_check)
+set_tests_properties(orchestration.role_output_budget PROPERTIES PASS_REGULAR_EXPRESSION "role_output_budget_check: OK" TIMEOUT 120)
 # MG-619: Qt-free MGL plan lint (rule fixtures, pilot P0/P1a classes, clean lab plans, corpus baseline; every preset).
 mg_test_program(mg_core_tests mgl_lint_check core_standalone/mgl_lint_check.cpp)
 target_link_libraries(mgl_lint_check PRIVATE mg_core)
