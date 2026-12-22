@@ -11,6 +11,20 @@ retired saved model is announced on reopen, no request is sent, the offer update
 new model. AC-2: LM Studio loopback detection in this flow (MG-589), File > Connect AI, the settings AI section, and the
 consent statement before connecting (MG-585/592)."
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is the recommended option, recorded as a reversible lead-agent default.
+
+- Q: What exactly does the reopen announcement say? → A: "The saved Claude model <id> is retired. Nothing was sent. Use
+  <offered id> instead?" and, with no replacement, "The saved Claude model <id> is retired. Nothing was sent. Connect again to
+  choose a model."
+- Q: When the saved model was pinned, does accepting keep it pinned? → A: Yes: accepting pins the offered model, because the
+  person chose it; a model chosen by the newest-Opus default stays unpinned.
+- Q: Which hosts count as loopback for the local offer? → A: 127.0.0.1 (any 127.x.y.z), ::1 and localhost, compared without
+  case; anything else gets no offer.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A retired saved model is announced on reopen, nothing is sent (Priority: P1)
@@ -79,7 +93,8 @@ connect step; the LM Studio offer appears only when a loopback server was detect
   retired, and be held with reason `connect.saved_model_retired` while a retired model is kept.
 - **FR-004**: The connect flow MUST give the same ordered steps for the entries `file_connect_ai` and `settings_ai_section`:
   `consent_statement`, then `local_offer` (only when a loopback LM Studio was detected), then `connect`.
-- **FR-005**: The local offer MUST only appear for a detected server whose host is loopback (127.0.0.1, ::1 or localhost).
+- **FR-005**: The local offer MUST only appear for a detected server whose host is loopback (any 127.x.y.z, ::1 or localhost,
+  without case).
 - **FR-006**: CTest `backlog.r8_303.ac01` (FR-001..FR-003) and `backlog.r8_303.ac02` (FR-004, FR-005) MUST each reject a planted
   decision reverted to the passed MG-587 behaviour: the saved retired model used silently (no announcement, the next step runs
   on it) for ac01; the consent statement after the connect, or the local offer missing or shown for a remote host, for ac02.
