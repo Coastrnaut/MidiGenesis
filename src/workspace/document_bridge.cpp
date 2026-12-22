@@ -107,7 +107,8 @@ Result<CommitResult> DocumentBridge::finish(Result<CommitResult> r) {
 }
 
 Result<CommitResult> DocumentBridge::submit(RevisionEnvelope proposed, ChangeKind kind, std::string baseToken, std::string label,
-                                            const std::optional<ProviderRef>& provider, const TransactionHook& alsoInTransaction) {
+                                            const std::optional<ProviderRef>& provider, const TransactionHook& alsoInTransaction,
+                                            const std::optional<RevisionId>& draftSource) {
     ChangeRequest req;
     req.baseToken = std::move(baseToken);
     req.proposed = std::move(proposed);
@@ -115,6 +116,7 @@ Result<CommitResult> DocumentBridge::submit(RevisionEnvelope proposed, ChangeKin
     req.reason = std::move(label);
     req.provider = provider;
     req.alsoInTransaction = alsoInTransaction;  // MG-561 (empty unless the caller stores more with the version)
+    req.draftSource = draftSource;              // MG-4147: the draft an approval accepts
     return submitRequest(std::move(req));
 }
 
@@ -171,11 +173,11 @@ Result<CommitResult> DocumentBridge::approve(Composition proposed, std::string_v
 
 Result<CommitResult> DocumentBridge::commitEnvelope(RevisionEnvelope proposed, ChangeKind kind, std::string_view baseToken, std::string label,
                                                     const std::optional<BranchId>& origin, const std::optional<ProviderRef>& provider,
-                                                    const TransactionHook& alsoInTransaction) {
+                                                    const TransactionHook& alsoInTransaction, const std::optional<RevisionId>& draftSource) {
     if (auto g = requireOrigin(head_.branch, origin); !g.ok()) return refuse<CommitResult>(g.error());  // MG-382
     if (baseToken.empty() || !RevisionToken::parse(baseToken).ok())
         return refuse<CommitResult>(Error{"ws.bridge.token", "the change has no valid base revision token"});
-    return submit(std::move(proposed), kind, std::string(baseToken), std::move(label), provider, alsoInTransaction);
+    return submit(std::move(proposed), kind, std::string(baseToken), std::move(label), provider, alsoInTransaction, draftSource);
 }
 
 Result<CommitResult> DocumentBridge::commitCompiled(RevisionEnvelope proposed, std::string_view baseToken, std::string label,
@@ -239,6 +241,7 @@ Result<CommitResult> DocumentBridge::acceptPartial(RevisionEnvelope proposed, st
     req.reason = label;
     req.scope = bounded("partial " + candidate.str() + " " + selection, kMaxScopeBytes);
     req.provider = provider;
+    req.draftSource = candidate;  // MG-4147: the draft this part was taken from (MG-2887)
     req.decision = DecisionInput{DecisionKind::Approve, std::nullopt,
                                  bounded("partial candidate " + candidate.str() + " " + candidateHash + " (" + selection + "): " + label,
                                          kMaxReasonBytes)};
