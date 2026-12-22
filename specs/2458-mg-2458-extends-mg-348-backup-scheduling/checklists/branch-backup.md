@@ -1,46 +1,49 @@
-# Branch Backup and Restore-Keeps-Live-Edit Checklist: MG-2458
+# Branch Backup Requirements Quality Checklist: MG-2458
 
-**Purpose**: Requirements-quality review of scheduled backups holding an unpromoted branch, the rotation guard, and both restore paths
+**Purpose**: Unit tests for the requirements of branch backup, rotation guard, restore and the planted fault
 **Created**: 2026-12-22
 **Feature**: [spec.md](../spec.md)
 
-`[x]` means the reviewer judged the requirement-quality item satisfied, not that code is complete.
+**Note**: `[x]` means the reviewer judged the requirements-quality item met; it does not mean the code is done.
 
 ## Requirement Completeness
 
-- [x] CHK001 Is "every version on it" defined so the set of an unpromoted branch's versions is unambiguous at each tick? [Completeness, Spec §FR-001]
-- [x] CHK002 Are both restore paths (as a new workspace and inside the live song) covered by separate requirements? [Completeness, Spec §FR-004, §FR-005]
-- [x] CHK003 Is the not-due tick's expected outcome (no backup written) stated? [Completeness, Spec §Edge Cases, Clarifications]
+- [ ] CHK001 - Are the branches a scheduled backup must hold stated for every branch kind, not only the edit branch? [Completeness, Spec §FR-001]
+- [ ] CHK002 - Is "every version on it" defined, including versions shared with main from before the branch was made? [Completeness, Spec §Key Entities]
+- [ ] CHK003 - Are the restore outcomes for the edit branch (head version and content) both stated? [Completeness, Spec §FR-002]
+- [ ] CHK004 - Is the rotation outcome stated for both the guarded case and the control case? [Completeness, Spec §FR-003]
+- [ ] CHK005 - Are the live-song outcomes of a restore as a new workspace stated (main head, other edits)? [Completeness, Spec §FR-004]
+- [ ] CHK006 - Is the effect of an in-song restore on other branches' heads stated? [Completeness, Spec §US2 scenario 2]
 
 ## Requirement Clarity
 
-- [x] CHK004 Is "only holder of a version" defined in terms of the live song and the backups that stay? [Clarity, Spec §FR-003, §Assumptions]
-- [x] CHK005 Are the tick times and the interval stated as exact values? [Clarity, Clarifications]
-- [x] CHK006 Is "the snapshot's content" defined by a comparable identity (content hash), not by appearance? [Clarity, Spec §FR-005, Plan §Design]
+- [ ] CHK007 - Is "unpromoted edit branch" defined by its kind and by how it is created? [Clarity, Spec §Clarifications]
+- [ ] CHK008 - Are tick times, the interval and the keep counts given as numbers? [Clarity, Spec §Clarifications]
+- [ ] CHK009 - Is "only the oldest backup holds it" defined in a way a test can set up without discarding branches? [Clarity, Spec §Assumptions]
+- [ ] CHK010 - Is "same content" defined through a measurable identity? [Clarity, Spec §Key Entities]
 
 ## Requirement Consistency
 
-- [x] CHK007 Do the keep counts in the spec scenarios, clarifications, plan and research agree (default during ticks, 2 for the plan)? [Consistency, Spec §US1, Research R2]
-- [x] CHK008 Does the guarded rotation input agree across spec assumptions, plan and research R1 (left out of live and newer listings)? [Consistency]
-- [x] CHK009 Do the contract's pass lines and test names match the spec's Independent Test names? [Consistency, Contract]
+- [ ] CHK011 - Do the keep counts in US1 scenarios 1 and 3 agree with the clarifications (7 during ticks, 2 for the plan)? [Consistency]
+- [ ] CHK012 - Do FR-005 and SC-003 agree on exactly one new version and one undo? [Consistency, Spec §FR-005, §SC-003]
 
 ## Acceptance Criteria Quality
 
-- [x] CHK010 Are SC-001..SC-003 counted outcomes (3 of 3, 1 of 1, 0 changes, 1 version) that can be checked objectively? [Measurability, Spec §SC]
-- [x] CHK011 Does each acceptance criterion have a planted fault it must catch? [Acceptance Criteria, Contract]
+- [ ] CHK013 - Are SC-001..SC-004 stated as counts that can be checked objectively? [Measurability, Spec §SC]
+- [ ] CHK014 - Is each acceptance test name tied to its acceptance criterion? [Traceability, Spec §US1, §US2]
 
-## Scenario and Edge Coverage
+## Scenario and Edge Case Coverage
 
-- [x] CHK012 Is the "other branches' heads unchanged" requirement stated for the in-song restore? [Coverage, Spec §US2/AC2]
-- [x] CHK013 Is the undo after an in-song restore specified as one step with a named expected content? [Coverage, Spec §US2/AC3]
-- [x] CHK014 Are out-of-scope items (power loss, discarding branches) named? [Coverage, Spec §Edge Cases, §Assumptions]
+- [ ] CHK015 - Is a tick that is not due covered, with its expected outcome? [Edge Case, Spec §Edge Cases]
+- [ ] CHK016 - Is the planted fault of the ledger ("MG-348 behaviour reverted") required to make each test fail? [Coverage, Spec §FR-007]
+- [ ] CHK017 - Are out-of-scope failures (power loss) named? [Coverage, Spec §Edge Cases]
 
-## Non-Functional, Dependencies and No-Write Rules
+## Non-Functional, Dependencies and Assumptions
 
-- [x] CHK015 Is it stated that no product code, schema, golden or existing workspace changes, and how a found gap is handled? [Non-Functional, Spec §FR-006, Plan §Summary]
-- [x] CHK016 Is it stated that the checks write only under a temporary folder and use no provider? [No-write, Contract, Spec §Assumptions]
-- [x] CHK017 Are the reused passed features (MG-347, MG-348, MG-349, MG-386, MG-379) named as dependencies? [Dependency, Plan §Summary, Research]
+- [ ] CHK018 - Are offline and no-provider constraints stated? [Non-Functional, Spec §Assumptions]
+- [ ] CHK019 - Is byte-identity of goldens, fixtures and schema required? [Non-Functional, Spec §FR-006, §SC-004]
+- [ ] CHK020 - Is the predecessor (MG-348, pass) named? [Dependency, Spec §Assumptions]
 
 ## Notes
 
-- `/speckit-implement` reads checklist state but does not change markers.
+- `/speckit-implement` reads this checklist's state but does not change its markers.
