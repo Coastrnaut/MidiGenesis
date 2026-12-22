@@ -26,6 +26,8 @@
 #include <cstdio>
 #include <string>
 
+#include "midigenesis/ai/cli_usage_reader.h"
+
 namespace {
 int failures = 0;
 void check(bool ok, const std::string& what) {
@@ -519,6 +521,28 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
                   QFile::exists(x + "/cells/001/attempt-1/record.json") && !QFile::exists(x + "/cells/002/attempt-1/record.json"),
               "MG-3929 FR-014: extra usage stops the run before its next send");
         if (o9.code != 5) std::printf("FR-014 run: code %d\n%s\n%s\n", o9.code, o9.out.toUtf8().constData(), o9.err.toUtf8().constData());
+
+        // MG-4108 FR-012: `factory usage --clear-suspected` removes only the folder stop (the count stays), starts and
+        // sends nothing, and says so when no stop was set.
+        const QString share10 = d + "/share10";
+        QDir().mkpath(share10);
+        mg::ai::SharedUsage stop;
+        stop.failedReads = 3;
+        stop.modelReplyStop = mg::ai::SharedUsage::Stop{1'800'000'000, 7};
+        write(share10 + "/" + mg::ai::kUsageSharedFileName,
+              QByteArray::fromStdString(mg::ai::sharedUsageText(stop, mg::ai::usageLoginKey(std::string()))));
+        const QString starts10 = d + "/starts10.txt";
+        Out c1 = run(ws, {"factory", "usage", "--clear-suspected", "--fake-claude", fake},
+                     {"MG_TEST_USAGE_SHARE_DIR=" + share10, "FAKE_CLAUDE_COUNT=" + starts10});
+        Out c2 = run(ws, {"factory", "usage", "--clear-suspected", "--fake-claude", fake},
+                     {"MG_TEST_USAGE_SHARE_DIR=" + share10, "FAKE_CLAUDE_COUNT=" + starts10});
+        const auto after = mg::ai::parseSharedUsage(read(share10 + "/" + mg::ai::kUsageSharedFileName).toStdString(),
+                                                    mg::ai::usageLoginKey(std::string()), 1'800'000'000, 60);
+        check(c1.code == 0 && c1.out.contains("folder stop cleared") && c2.code == 0 && c2.out.contains("no folder stop was set") &&
+                  after && !after->modelReplyStop && after->failedReads == 3 && !QFile::exists(starts10),
+              "MG-4108 FR-012: the clearing command removes only the folder stop and starts nothing");
+        Out c3 = run(ws, {"factory", "usage", "--clear-suspected", "--bogus"}, {"MG_TEST_USAGE_SHARE_DIR=" + share10});
+        check(c3.code == 2 && c3.err.contains("cli.usage"), "MG-4108: the clearing command refuses an unknown option");
     }
 
     // ---- AC-5: the credentials canaries ----
