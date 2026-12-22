@@ -16,12 +16,12 @@ Import MIDI: the song was not replaced: the song folder is open for reading only
 Import MIDI: the new song was not stored: <reason>. The song is as it was.
 ```
 
-Compose adds: `The composed song is kept until you compose again or close the studio: unlock, then choose "Use the composed song".`
-In the classic window it says instead: `Unlock it and compose again.`
+Compose adds: `The composed song is kept until you compose again or close the studio; "Use the composed song" puts it in place.`
+In the classic window it says instead: `Then compose again.`
 
 ## Returned to the caller
 
-`importMidiFile`, `importSongText`, `openLibraryEntry`, `useComposedSong`: the `Status` of `loadSong`. `useComposedSong` without a
+`importMidiFile`, `importSongText`, `openLibraryEntry`, `newSongCommand`, `useComposedSong`: the `Status` of `loadSong`. `useComposedSong` without a
 kept song: `compose.none_kept`.
 
 ## Notice (`shell::composedSongKeptNotice`)

@@ -807,7 +807,7 @@ void MainWindow::buildMenus() {
         return a;
     };
     auto* file = menuBar()->addMenu(tr("&File"));
-    act(file, tr("&New"), "actionNew", QKeySequence::New, [this] { newSongCommand(); });
+    act(file, tr("&New"), "actionNew", QKeySequence::New, [this] { (void)newSongCommand(); });
     act(file, tr("&Open..."), "actionOpen", QKeySequence::Open, [this] {
         QString p = QFileDialog::getOpenFileName(this, tr("Open project"), QString(), tr("MidiGenesis projects and song texts (*.mgproj *.txt)"));
         if (songtext::isSongTextPath(p.toStdString())) (void)importSongText(p);  // MG-3545
@@ -1537,44 +1537,99 @@ int MainWindow::startComposeJob(const QString& name, std::function<Result<Compos
         ctx.progress->store(100);
         return QString();
     });
-    connect(jobs_, &JobManager::jobFinished, this, [this, id, result, failCode, fallbacks, repairs](int jid, const QString& state) {
+    connect(jobs_, &JobManager::jobFinished, this, [this, id, name, result, failCode, fallbacks, repairs](int jid, const QString& state) {
         if (jid != id) return;
-        if (state == "done") doc_->loadSong(*result, tr("Compose"));  // only a completed job touches the document
-        QString msg = tr("Compose %1").arg(state);
-        // MG-3780 (MG-1696 AC-2): a failed generation shows one class from the closed list and its advice (never a resend).
         lastGenerationFailure_.clear();
-        if (state != QLatin1String("done") && state != QLatin1String("cancelled")) {
-            const auto f = mg::shell::classifyGenerationFailure(*failCode);
-            lastGenerationFailure_ = QString::fromStdString(f.id);
-            const std::string text = mg::shell::generationFailureText(f);
-            msg = tr("Compose failed - %1").arg(QString::fromStdString(text));
-            if (auto* hub = findChild<NotificationHub*>()) hub->center().post(mg::shell::statusNotice(text));
-            statusBar()->showMessage(msg);
+        fallbackNotices_.clear();
+        padBassRepairs_.clear();
+        if (state == QLatin1String("done")) {  // only a completed job touches the document
+            ComposedSong made{id, name, *result, {}, {}};
+            if (fallbacks)
+                for (const auto& line : *fallbacks) made.fallbacks << QString::fromStdString(line);
+            if (repairs)
+                for (const auto& r : *repairs) made.repairs << QString::fromStdString(gen::padBassRepairText(r));
+            (void)placeComposedSong(std::move(made));
             return;
         }
-        auto prov = result->metadata.find("planProvenance");
-        if (state == "done" && prov != result->metadata.end()) msg += tr(" (plan: %1)").arg(QString::fromStdString(prov->second));
-        // MG-1696 AC-1: a section written by a fallback engine is announced per section, never played silently.
-        fallbackNotices_.clear();
-        if (state == "done" && fallbacks)
-            for (const auto& line : *fallbacks) fallbackNotices_ << QString::fromStdString(line);
-        if (!fallbackNotices_.isEmpty()) {
-            if (auto* hub = findChild<NotificationHub*>())
-                for (const QString& line : fallbackNotices_) hub->center().post(mg::shell::statusNotice(line.toStdString()));
-            msg += tr(" - %n section(s) fell back to another engine (see notices)", nullptr, static_cast<int>(fallbackNotices_.size()));
+        if (state == QLatin1String("cancelled")) {
+            statusBar()->showMessage(tr("Compose %1").arg(state));
+            return;
         }
-        // MG-1544: each repair of the pad and bass guard is a notice of its own.
-        padBassRepairs_.clear();
-        if (state == "done" && repairs)
-            for (const auto& r : *repairs) padBassRepairs_ << QString::fromStdString(gen::padBassRepairText(r));
-        if (!padBassRepairs_.isEmpty()) {
-            if (auto* hub = findChild<NotificationHub*>())
-                for (const QString& line : padBassRepairs_) hub->center().post(mg::shell::statusNotice(line.toStdString()));
-            msg += tr(" - %n pad or bass repair(s) by the guard (see notices)", nullptr, static_cast<int>(padBassRepairs_.size()));
-        }
-        statusBar()->showMessage(msg);
+        // MG-3780 (MG-1696 AC-2): a failed generation shows one class from the closed list and its advice (never a resend).
+        const auto f = mg::shell::classifyGenerationFailure(*failCode);
+        lastGenerationFailure_ = QString::fromStdString(f.id);
+        const std::string text = mg::shell::generationFailureText(f);
+        if (auto* hub = findChild<NotificationHub*>()) hub->center().post(mg::shell::statusNotice(text));
+        statusBar()->showMessage(tr("Compose failed - %1").arg(QString::fromStdString(text)));
     });
     return id;
+}
+
+// MG-3935. The kept song goes through here again, so it is told in the same words as a song that was accepted at once.
+Status MainWindow::placeComposedSong(ComposedSong made) {
+    auto* hub = findChild<NotificationHub*>();  // not in the classic window, which has no button for the kept song either
+    if (const Status st = replaceSong(made.song, tr("Compose")); !st.ok()) {
+        keptReason_ = notReplacedText(st.error());
+        if (!hub) {
+            statusBar()->showMessage(tr("Compose: %1 Then compose again.").arg(keptReason_));
+            return st;
+        }
+        statusBar()->showMessage(tr("Compose: %1 The composed song is kept until you compose again or close the studio; "
+                                    "\"Use the composed song\" puts it in place.").arg(keptReason_));
+        if (keptSong_ && keptSong_->job != made.job) (void)hub->center().resolve("job:" + std::to_string(keptSong_->job));
+        hub->center().replace(mg::shell::composedSongKeptNotice(made.job, made.name.toStdString(), keptReason_.toStdString()));
+        keptSong_ = std::move(made);
+        emit keptSongChanged();
+        return st;
+    }
+    if (keptSong_) {
+        if (hub) (void)hub->center().resolve("job:" + std::to_string(keptSong_->job));
+        keptSong_.reset();
+        keptReason_.clear();
+        emit keptSongChanged();
+    }
+    QString msg = tr("Compose %1").arg(QStringLiteral("done"));
+    auto prov = made.song.metadata.find("planProvenance");
+    if (prov != made.song.metadata.end()) msg += tr(" (plan: %1)").arg(QString::fromStdString(prov->second));
+    // MG-1696 AC-1: a section written by a fallback engine is announced per section, never played silently.
+    fallbackNotices_ = made.fallbacks;
+    if (!fallbackNotices_.isEmpty()) {
+        if (hub)
+            for (const QString& line : fallbackNotices_) hub->center().post(mg::shell::statusNotice(line.toStdString()));
+        msg += tr(" - %n section(s) fell back to another engine (see notices)", nullptr, static_cast<int>(fallbackNotices_.size()));
+    }
+    // MG-1544: each repair of the pad and bass guard is a notice of its own.
+    padBassRepairs_ = made.repairs;
+    if (!padBassRepairs_.isEmpty()) {
+        if (hub)
+            for (const QString& line : padBassRepairs_) hub->center().post(mg::shell::statusNotice(line.toStdString()));
+        msg += tr(" - %n pad or bass repair(s) by the guard (see notices)", nullptr, static_cast<int>(padBassRepairs_.size()));
+    }
+    statusBar()->showMessage(msg);
+    return okStatus();
+}
+
+Status MainWindow::useComposedSong() {
+    if (!keptSong_) return Status::fail("compose.none_kept", "no composed song is kept");
+    return placeComposedSong(*keptSong_);
+}
+
+QString MainWindow::notReplacedText(const Error& why) {
+    const QString reason = QString::fromStdString(ws::refusalReason(why));
+    if (why.code == "ws.service.locked" || why.code == "ws.service.lock_change_content")
+        return tr("the song was not replaced: %1. The song is as it was. Unlock it, or start a new song folder.").arg(reason);
+    if (why.code == "ws.service.stale") return tr("the song was not replaced: %1. Please try again.").arg(reason);
+    if (ws::isRefusal(why)) return tr("the song was not replaced: %1.").arg(reason);
+    return tr("the new song was not stored: %1. The song is as it was.").arg(reason);
+}
+
+Status MainWindow::replaceSong(const Composition& song, const QString& command, std::shared_ptr<const midi::ImportReport> report) {
+    const Status st = doc_->loadSong(song, command, std::move(report));
+    if (!st.ok()) {
+        statusBar()->setToolTip(QString());
+        statusBar()->showMessage(tr("%1: %2").arg(command, notReplacedText(st.error())));
+    }
+    return st;
 }
 
 int MainWindow::startProviderComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn, FallbackLines fallbacks, PadBassRepairs repairs) {
@@ -2087,7 +2142,7 @@ Status MainWindow::importSongText(const QString& path) {
     int notes = 0, leftOut = 0;
     for (const auto& t : text.song.tracks) notes += static_cast<int>(t.notes.size());
     for (const auto& n : text.notes) leftOut += n.leftOut ? 1 : 0;
-    doc_->loadSong(text.song, tr("Open song text"));
+    if (const Status st = replaceSong(text.song, tr("Open song text")); !st.ok()) return st;
     doc_->detachPath();  // Save asks for a place: the project file that was open belongs to another song
     const auto remarks = static_cast<int>(text.notes.size()) - leftOut;
     statusBar()->showMessage(tr("Opened %1: %2 tracks, %3 notes, %4 remarks, %5 lines not read completely.")
@@ -2227,7 +2282,8 @@ Status MainWindow::importMidiFile(const QString& path, midi::OpenOptions options
     const int tracks = static_cast<int>(song.tracks.size());
     QStringList remarks;  // MG-3549, MG-3552
     for (const std::string& remark : theory::completeOpenedSong(song, report.tracksWithoutProgram)) remarks += QString::fromStdString(remark);
-    doc_->loadSong(song, tr("Import MIDI"), std::make_shared<const midi::ImportReport>(report));  // MG-3794: for its findings
+    if (const Status st = replaceSong(song, tr("Import MIDI"), std::make_shared<const midi::ImportReport>(report)); !st.ok())  // MG-3794
+        return st;
     doc_->detachPath();  // as for a song text
     QString message = tr("Imported %1: %2 tracks, %3 notes, %4 import warnings.").arg(name).arg(tracks).arg(notes).arg(report.warnings.size());
     for (const auto& w : report.warnings)  // MG-2234, MG-1602
@@ -2298,7 +2354,7 @@ Status MainWindow::openLibraryEntry(const QString& path) {
             auto c = compositionFromJson(j.value());
             if (!c) st = c.error();
             else {
-                doc_->loadSong(c.value(), tr("Open from library"));
+                if (const Status loaded = replaceSong(c.value(), tr("Open from library")); !loaded.ok()) return loaded;
                 doc_->detachPath();  // bundle material: Save asks for a project location
             }
         }
@@ -2774,7 +2830,7 @@ bool MainWindow::saveRecoveryCopyInteractive(QString* writtenOut) {
 
 // RP-178 F7-03: File > New. Unattached: a new empty song (Undo brings the old one back). In a song workspace the
 // person is asked first: emptying would record an empty song as a new version of the active branch.
-void MainWindow::newSongCommand() {
+Status MainWindow::newSongCommand() {
     if (doc_->attached()) {
         QMessageBox box(QMessageBox::Question, tr("New song"),
                         tr("This song is kept in its song workspace. Starting over here would record an empty song as a new "
@@ -2797,22 +2853,23 @@ void MainWindow::newSongCommand() {
         box.exec();
         if (newSong && box.clickedButton() == newSong) {
             wizard->trigger();
-            return;
+            return okStatus();
         }
         if (box.clickedButton() != empty) {
             statusBar()->showMessage(tr("Nothing changed: the song is as it was."));
-            return;
+            return Status::fail("new.cancelled", "the song was not emptied");
         }
     }
     if (!doc_->attached() && doc_->dirty()) {  // MG-1672: never replace unsaved changes without an answer
         const int answer = newSongDecider_ ? newSongDecider_() : 2;
         if ((answer == 0 && !saveCommand()) || (answer != 0 && answer != 1)) {
             statusBar()->showMessage(tr("Nothing changed: the song is as it was."));
-            return;
+            return Status::fail("new.cancelled", "the song was not emptied");
         }
     }
-    doc_->loadSong(Composition{}, tr("New"));
+    if (const Status st = replaceSong(Composition{}, tr("New")); !st.ok()) return st;
     doc_->detachPath();
+    return okStatus();
 }
 
 void MainWindow::closeEvent(QCloseEvent* e) {

@@ -427,14 +427,45 @@ void StudioDocument::loadForComparisonWithoutLockCheck(const Composition& c, Com
     if (!ws_) takeClassic(c, QStringLiteral("compare"));
 }
 
-void StudioDocument::loadSong(const Composition& c, const QString& label, std::shared_ptr<const midi::ImportReport> report) {
-    const std::uint64_t before = versionKey(comp());
-    if (ws_) commitEdit(c, label, nullptr);
-    else takeClassic(c, label);  // another song: the locks of the one it replaces do not hold for it
-    if (versionKey(comp()) == before && versionKey(c) != before) return;  // refused: the song shown is still the same one
+Status StudioDocument::loadSong(const Composition& c, const QString& label, std::shared_ptr<const midi::ImportReport> report) {
+    if (ws_) {
+        if (auto st = storeSong(c, label); !st.ok()) return st;
+    } else {
+        takeClassic(c, label);  // another song: the locks of the one it replaces do not hold for it
+    }
     startSong();
     if (report) importReports_[song_] = std::move(report);
     emit songLoaded();
+    return okStatus();
+}
+
+// Stored now, not after the delay: the caller tells the person what happened, so it has to know. The new song never waits
+// as an edit does; when it cannot be stored, the song shown is still the one that is safe.
+Status StudioDocument::storeSong(const Composition& c, const QString& label) {
+    QString why;
+    if (!flushPending(&why)) return Status::fail(lastErrorCode_.toStdString(), why.toStdString());
+    auto r = ws_->bridge->edit(c, label.toStdString());
+    if (r.ok() || r.error().code == "ws.bridge.noop") {  // noop: the song shown is the same already
+        emit saveStateChanged();
+        ok();
+        if (r.ok()) emit changed();
+        return okStatus();
+    }
+    Error e = r.error();
+    if (e.code == "ws.service.stale") {
+        ws_->bridge->refresh();
+        tellChanged();
+    } else if (e.code == "ws.service.locked" || e.code == "ws.service.lock_change_content") {
+        // The folder speaks of a change of locks here, because the new song has none. The person needs to know which.
+        constexpr std::size_t kMostNamed = 5;
+        const auto locks = orch::brokenLocks(comp(), c);
+        std::string text;
+        for (std::size_t i = 0; i < std::min(locks.size(), kMostNamed); ++i) text += (i ? "; " : "") + locks[i];
+        if (locks.size() > kMostNamed) text += "; and " + std::to_string(locks.size() - kMostNamed) + " more";
+        if (!text.empty()) e.message = text;
+    }
+    fail(qs(e.code), qs(e.message), nullptr);
+    return e;
 }
 
 std::shared_ptr<const midi::ImportReport> StudioDocument::importReport() const {
@@ -607,7 +638,7 @@ bool StudioDocument::hasRecovery() const { return !ws_ && !journalPath_.isEmpty(
 Status StudioDocument::recover() {
     auto c = RecoveryJournal(journalPath_.toStdString()).recoverLatest();
     if (!c) return c.error();
-    loadSong(c.value(), "recovered from journal");
+    if (auto st = loadSong(c.value(), "recovered from journal"); !st.ok()) return st;
     journalWritten_ = true;  // MG-345: the recovered journal is now this window's
     return okStatus();
 }

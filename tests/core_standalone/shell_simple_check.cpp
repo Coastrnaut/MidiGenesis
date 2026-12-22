@@ -122,7 +122,7 @@ int flowTable() {
     g.finished(3, "cancelled");
     CHECK(g.state() == FlowState::Cancelled && g.next().id == "retry");
     // every state: one next action with a label, no invented progress
-    const FlowState all[] = {FlowState::Empty, FlowState::Ready, FlowState::Creating, FlowState::Created, FlowState::Listened, FlowState::Failed, FlowState::Cancelled};
+    const FlowState all[] = {FlowState::Empty, FlowState::Ready, FlowState::Creating, FlowState::Created, FlowState::Listened, FlowState::Failed, FlowState::Cancelled, FlowState::Kept};
     for (auto s : all) CHECK(!flowStateId(s).empty());
     for (FirstSongFlow* x : {&f, &g}) {
         CHECK(!x->next().label.empty());
@@ -134,6 +134,39 @@ int flowTable() {
     CHECK(noInventedProgress(h.statusText()));
     (void)h.start(1);
     CHECK(noInventedProgress(h.statusText()));
+    return 0;
+}
+
+// MG-3935: a composed song that was not put in place.
+int keptSong() {
+    FirstSongFlow f;
+    f.setBrief(true, false);
+    f.kept(1, "not from here");  // nothing was started
+    CHECK(f.state() == FlowState::Ready);
+    CHECK(f.start(1).ok());
+    f.finished(1, "done");
+    f.kept(2, "another job");
+    CHECK(f.state() == FlowState::Created);
+    f.kept(1, "track 'Bass' is locked.");
+    CHECK(f.state() == FlowState::Kept && flowStateId(f.state()) == "kept");
+    CHECK(f.next().id == "use" && f.next().primary && f.next().label == "Use the composed song" && f.next().altId == "retry");
+    CHECK(f.statusText().find("track 'Bass' is locked.") != std::string::npos);
+    CHECK(f.statusText().find("created") == std::string::npos && noInventedProgress(f.statusText()));
+    CHECK(!f.exportAvailable());
+    f.listened();
+    f.songEmptied();
+    f.setBrief(false, false);  // the song is still there
+    CHECK(f.state() == FlowState::Kept);
+    f.kept(7, "another reason");  // a later song, or the same one refused again
+    CHECK(f.state() == FlowState::Kept && f.jobId() == 7 && f.statusText().find("another reason") != std::string::npos);
+    f.keptUsed();
+    CHECK(f.state() == FlowState::Created && f.exportAvailable());
+    f.keptUsed();
+    CHECK(f.state() == FlowState::Created);
+    // composing again from Kept
+    f.setBrief(true, false);
+    f.kept(7, "x");
+    CHECK(f.state() == FlowState::Kept && f.start(8).ok() && f.state() == FlowState::Creating);
     return 0;
 }
 
@@ -314,7 +347,7 @@ int failureClassesAndCard() {
 
 MG_TEST_MAIN(shell_simple_check) {
     if (brief()) return 1;
-    if (flowTable()) return 1;
+    if (flowTable() || keptSong()) return 1;
     if (journey()) return 1;
     if (exportStep()) return 1;
     if (emptied()) return 1;

@@ -89,7 +89,9 @@ public:
     void loadForComparisonWithoutLockCheck(const Composition& c, CompareLoadKey key);
     // MG-1562: the same, and the song is another one. MG-3794: `report` = the details of its MIDI import, kept with the
     // song for this session (undo back to the song finds them again); they are not saved with the project.
-    void loadSong(const Composition& c, const QString& label, std::shared_ptr<const midi::ImportReport> report = {});
+    // MG-3935 (contract: specs/3935-mg-3935-load-song-reports-refusal/contracts/song-not-replaced.md): a song folder answers
+    // before the song changes. Not ok = the song shown, its version and its import report are the ones from before.
+    Status loadSong(const Composition& c, const QString& label, std::shared_ptr<const midi::ImportReport> report = {});
     std::shared_ptr<const midi::ImportReport> importReport() const;  // of the song shown now; null when it has none
     bool canUndo() const;
     bool canRedo() const;
@@ -392,6 +394,7 @@ private:
     Status attachImpl(const QString& dir, const QString& title, bool forceReadOnly, const ws::OpenObserver& observer);  // MG-346, MG-550
     bool flushPending(QString* error);  // MG-342: stores pending edits before an action that needs the head
     void tellTakenBack(const ws::FlushResult& refused);  // MG-3934
+    Status storeSong(const Composition& c, const QString& label);  // MG-3935: loadSong in a song folder
     void stepHistory(bool redo);                         // undo or redo in a song folder
     void armSaveTimer();
     void onSaveTimer();
