@@ -79,8 +79,7 @@ bars 9-12" and clear with the scope "bass" or "bars 1-8".
 A check reads every public surface that reports reference overlap (the studio command's catalog entry and report, the
 assistant tool's description and report, the bundle's file, and the studio page's text) and requires that each one
 names the detector, states that it is a near-literal screen against the given references only and not a judgement of
-overlap risk or merit, and uses none of a list of words that claim more (for example "plagiarism-free", "safe",
-"legal", "cleared", "guaranteed original").
+overlap risk or merit, and uses none of the fixed list of words that claim more (FR-003).
 
 **Why this priority**: AC-3.
 
@@ -118,12 +117,12 @@ about 0.048 to 0.162.
 
 ### Functional Requirements
 
-- **FR-001**: An opt-in detector comparison MUST report, per subsystem, detector, version, score, its own verdict (match, no match, unknown) and a conflict flag with the subsystems on each side.
-- **FR-002**: An opt-in scope (tracks, bar range) MUST limit the screened notes and be named in the report; invalid scopes are refused.
-- **FR-003**: A check MUST read every public surface that reports reference overlap for the detector name, the statement and the absence of listed claiming words.
+- **FR-001**: An opt-in detector comparison MUST report, per subsystem, detector, version, score, its own verdict (match, no match, unknown, not applicable) and a conflict flag with the subsystems on each side. A pair is a conflict when at least one subsystem says match and at least one says no match; unknown and not applicable take neither side.
+- **FR-002**: An opt-in scope (tracks by name, bar range 1-based and inclusive) MUST limit the screened notes and be named in the report; a note is inside the bar range when its onset lies in it. Refusals, each screening nothing: malformed bar text or a first bar after the last (usage error), a track name not in the song or bars outside the song (validation error naming the scope).
+- **FR-003**: A check MUST read every public surface that reports reference overlap for the detector name, the statement and the absence of the claiming words. The fixed list: plagiarism-free, plagiarism free, safe to release, legally, cleared, guaranteed original, copyright-free, no infringement.
 - **FR-004**: The ledger test name `backlog.r8_361.ac04` MUST run the existing commonness-weighting check; no screen behaviour changes for AC-4.
 - **FR-005**: An opt-in uncertainty request MUST add a 95% Wilson interval to every published error rate.
-- **FR-006**: Without the new requests every report and bundle is byte-identical; the screen's detection, threshold and outcome rules and the published counts are unchanged; offline; no provider.
+- **FR-006**: Without the new requests the CLI report, the MCP report and the bundle are byte-identical; the screen's detection, threshold and outcome rules and the published counts are unchanged; offline; no provider.
 
 ### Key Entities
 
@@ -141,6 +140,7 @@ about 0.048 to 0.162.
 - **SC-003**: The surface check passes on main and fails on each of three planted surfaces (backlog.r8_361.ac03_surface_terminology).
 - **SC-004**: The existing weighting check passes under `backlog.r8_361.ac04`.
 - **SC-005**: The combined mode's false-hit interval is 0.048..0.162 to 1e-3 and every interval matches the rule to 1e-9 (backlog.r8_361.ac05_error_uncertainty).
+- **SC-006**: Six planted faults (a dropped conflict flag, an unknown counted as no match, a hit outside the scope reported, a surface without the statement, a surface with a claiming word, an interval with its low end above the rate) are each rejected (backlog.r8_361.ac01_planted).
 
 ## Assumptions
 
