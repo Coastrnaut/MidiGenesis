@@ -26,3 +26,8 @@ Goal: a live runner's in-flight cell reads sending on the page and in the ask vi
 
 T001 before T002; T003 before T004; T005 before T006. US1 and US2 independent. MVP: US1.
 Parallel: T003 and T005 touch different files.
+
+## Phase 4: Convergence
+
+- [ ] T008 Build the rerun question in one function (title, text and No as the default button) in src/gui/factory_run_page.h and src/gui/factory_run_page.cpp, and check its title, text and default in tests/gui/test_factory_panel.cpp per FR-002 (partial)
+- [ ] T009 Count questions during the first held rerun in tests/gui/test_factory_panel.cpp (expect 0) and drop the conditional held step per FR-004 (partial)
