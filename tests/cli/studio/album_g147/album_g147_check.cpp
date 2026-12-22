@@ -15,6 +15,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <functional>
 #include <map>
 #include <memory>
 #include <numeric>
@@ -712,6 +713,40 @@ int modeBibleGuard(const fs::path& work) {
         al::BibleCandidate other = clean;
         other.album.tracks[0].key = "C minor";
         EXPECT(checksOf(al::checkBible(other)).rfind("key:one:C minor;", 0) == 0, "a different mode is still a finding: " + checksOf(al::checkBible(other)));
+    }
+
+    // 10. A repair is checked against the original bible and must keep the tracks (review fix).
+    {
+        const auto once = [&](std::function<void(al::BibleCandidate&)> change) {
+            return al::BibleRepair([change](const al::BibleCandidate& c, const std::vector<al::BibleFinding>&) -> std::optional<al::BibleCandidate> {
+                al::BibleCandidate x = c;
+                change(x);
+                return x;
+            });
+        };
+        // Widening the bible to admit the wrong key: failed.
+        auto widen = al::guardBible(wrongKey, once([](al::BibleCandidate& x) { x.album.bible.keys.push_back("D major"); }));
+        EXPECT(widen.outcome == "failed_after_repair" && checksOf(widen.findings).find("key:one:D major") != std::string::npos &&
+                   checksOf(widen.findings).find("repair::bible") != std::string::npos,
+               "a repair that widens the bible fails: " + checksOf(widen.findings));
+        // Dropping the defective track: failed.
+        auto drop = al::guardBible(wrongKey, once([](al::BibleCandidate& x) {
+            x.album.tracks.erase(x.album.tracks.begin());
+            x.songs.erase(x.songs.begin());
+        }));
+        EXPECT(drop.outcome == "failed_after_repair" && checksOf(drop.findings).find("repair::tracks") != std::string::npos,
+               "a repair that drops a track fails: " + checksOf(drop.findings));
+        // Dropping the song with the register defect: failed.
+        auto noSongRepair = al::guardBible(low, once([](al::BibleCandidate& x) { x.songs[0] = std::nullopt; }));
+        EXPECT(noSongRepair.outcome == "failed_after_repair" && checksOf(noSongRepair.findings).find("repair:one:song") != std::string::npos,
+               "a repair that drops a song fails: " + checksOf(noSongRepair.findings));
+        // Planted: the earlier recheck against the repair's own bible passes the widened candidate.
+        al::BibleCandidate widened = wrongKey;
+        widened.album.bible.keys.push_back("D major");
+        widened.songs[0] = std::nullopt;  // the song key would still differ
+        EXPECT(al::checkBible(widened).empty(), "planted: checked against its own bible, the widened candidate passes");
+        // A real repair still passes (case 2 again).
+        EXPECT(al::guardBible(wrongKey, fixKey).outcome == "repaired", "an honest repair still passes");
     }
 
     // Ordering: findings of several tracks come in album order, then check.
