@@ -2,7 +2,7 @@
 
 **Input**: spec.md, plan.md, research.md, data-model.md, contracts/transport-timing.md
 
-**Test regex (targeted run)**: `^(backlog\.cap_0071\.ac01_record_time_first_byte_separately|backlog\.cap_0070\.ac01_start_latency_timer_after_credential|core\.provider_ops|docs\.audit_fields(_selftest)?|docs\.guide_audit_facts.*|test_llm.*|test_claude.*|test_provider_factory|governance\.(interface_index|r6_test_honesty))$`
+**Test regex (targeted run)**: `^(backlog\.cap_0071\.ac01_record_time_first_byte_separately|backlog\.cap_0070\.ac01_start_latency_timer_after_credential|core\.provider_ops|docs\.audit_fields(_selftest)?|docs\.guide_audit_facts.*|test_provider_transport_timing|test_provider_latency|test_claude_batch_route|governance\.(interface_index|r6_test_honesty))$`
 
 **Shared with**: MG-1356 (same files; its `credentialReadMs` and test unchanged), MG-1327 (same ledger area, no common file).
 
@@ -31,7 +31,7 @@
 
 **Independent test**: cases `refusedHasNone`, `mockHasNone`, `olderAuditRoundTrip`, `timeoutBeforeFirstByte`
 
-- [ ] T011 [US2] In tests/qt/test_provider_transport_timing.cpp: `refusedHasNone` (no consent, refused before the transport → neither field); `mockHasNone` (mock provider → neither field); `olderAuditRoundTrip` (tests/fixtures/r6/e13/mock-session-audit.json read and written again → identical bytes); `timeoutBeforeFirstByte` (`silent` mock server with a short timeout → connect_ms present, first_byte_ms absent)
+- [ ] T011 [US2] In tests/qt/test_provider_transport_timing.cpp: `refusedHasNone` (no consent, and a policy refusal of https://203.0.113.1, both refused before any connection → neither field); `mockHasNone` (mock provider → neither field); `olderAuditRoundTrip` (tests/fixtures/r6/e13/mock-session-audit.json read and written again → identical bytes); `timeoutBeforeFirstByte` (`silent` mock server with a short timeout → connect_ms present, first_byte_ms absent); `hashesUnchanged` (the same planted call with and without the two fields stripped gives equal `request_hash`, `response_hash` and `schema_hash`, FR-009)
 
 ## Phase 5: Polish & Cross-Cutting
 

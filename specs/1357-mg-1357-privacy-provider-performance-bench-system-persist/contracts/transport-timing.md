@@ -16,7 +16,8 @@ or the reproducibility manifest.
 ## CTest
 `backlog.cap_0071.ac01_record_time_first_byte_separately` = `mg_qt_tests test_provider_transport_timing`. Cases:
 `slowFirstByteClaude`, `slowFirstByteCompatible`, `slowStreamClaude`, `refusedHasNone`, `mockHasNone`,
-`olderAuditRoundTrip`, `timeoutBeforeFirstByte`, `plantTotalOnlyFails`.
+`olderAuditRoundTrip`, `timeoutBeforeFirstByte`, `hashesUnchanged`, `plantTotalOnlyFails`.
+The file is also picked up by the tests/qt glob as CTest `test_provider_transport_timing` (same as MG-1356's file).
 
 No CLI command, MCP tool, schema literal or studio action is added (the audit format string is unchanged), so the
 interface index is not regenerated.
