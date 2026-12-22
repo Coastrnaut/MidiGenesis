@@ -106,7 +106,7 @@ in the notification area; the song is editable; a song at a local path shows no 
 
 ## Assumptions
 
-- The quick start's folder list (src of MG-341/MG-346 work) is the agreed list; this feature moves it into one shared
-  rule and does not extend it.
+- The new-song quick start's current list of 7 folder names is the agreed list; this feature moves it into one shared
+  rule and neither adds nor removes a name.
 - Mac and Linux paths with these folder names (for example `~/Dropbox`) count the same way; the check is text only.
 - No metric registry rows. No provider calls. The studio warning is a GUI split (MG-1309b).
