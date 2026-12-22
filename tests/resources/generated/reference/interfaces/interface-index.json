@@ -1,12 +1,12 @@
 {
   "counts": {
     "binding": 1,
-    "cli": 126,
+    "cli": 127,
     "ia": 155,
     "matcher": 3,
     "mcp": 108,
     "mcp-route": 3,
-    "schema": 401,
+    "schema": 402,
     "sidecar": 1,
     "studio": 195,
     "trace": 2
@@ -390,6 +390,16 @@
       "program": "midigenesis",
       "registry": "audit",
       "spec_path": "specs/3657-mg-3657-factory-post",
+      "support": "supported"
+    },
+    {
+      "kind": "cli",
+      "name": "factory takes",
+      "owner": "MG-3031",
+      "owner_source": "spec",
+      "program": "midigenesis",
+      "registry": "audit",
+      "spec_path": "specs/3031-mg-3031-cap-provenance-audit-take-history-eng",
       "support": "supported"
     },
     {
@@ -5387,6 +5397,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/3659-mg-3659-factory-record",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.factory.takes/1",
+      "owner": "MG-3031",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3031-mg-3031-cap-provenance-audit-take-history-eng",
       "support": "supported"
     },
     {
