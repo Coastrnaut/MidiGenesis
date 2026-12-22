@@ -14,6 +14,17 @@ The library (MG-334) then finds one identity at two places and lists it as "in s
 place's own facts. This feature proves that whole journey end to end, through the commands the musician uses, and that
 the list shows the right count beside each place, not the newest copy's count twice.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: How is the one-copy edit made in the test? → A: through the workspace service, one commit on main (as the
+  backup test's song maker does); backup, restore, rebuild and list go through `midigenesis_ws`.
+- Q: Which copy is edited? → A: the original in AC-1; a second run edits the restored copy (edge case), so the counts
+  are shown to follow the folder.
+- Q: What does the planted case change? → A: it rewrites each place's facts in the JSON list to the newest copy's
+  counts, the MG-2214 planted fault; the test's comparison with each folder's own counts must fail it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Two copies of one song show their own counts (Priority: P1)
@@ -50,8 +61,9 @@ lists the library.
   MUST list the song once, as in several places, naming both folders.
 - **FR-002**: Each place MUST show its own version and branch counts, in the text list and in the JSON list.
 - **FR-003**: Each place's counts MUST equal the counts that folder reports on its own.
-- **FR-004**: The journey MUST use only the musician's commands (`backup`, `restore`, an edit that commits a version,
-  `library rebuild`, `library list`), offline, with no provider call and on temporary folders.
+- **FR-004**: The journey MUST use the musician's commands `backup`, `restore`, `library rebuild` and `library list`,
+  with the one edit made as one commit on main through the workspace service, offline, with no provider call, on
+  temporary folders.
 - **FR-005**: The test MUST include a planted case (newest copy's counts at every place) and fail it.
 - **FR-006**: Nothing stored changes: library files, backups and song folders made before this feature read as before.
 
@@ -69,8 +81,7 @@ lists the library.
 
 - A restore keeps the song identity (MG-349 copies the workspace record; restore.h); this is what makes the two folders
   one song with two places.
-- The edit is any command that commits one version on main (the studio's own command line; the test may make the edit
-  through the workspace service as the existing backup test does).
+- The edit is one commit on main through the workspace service (Clarifications).
 - If the journey shows a product defect (for example the list printing the newest copy's count), the fix is part of
   this feature and stays inside the library list's printing; no stored format changes.
 - No metric rows; no GUI change (the studio library view is a split for the studio window slot if wanted).
