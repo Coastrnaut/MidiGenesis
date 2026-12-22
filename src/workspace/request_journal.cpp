@@ -698,7 +698,20 @@ Result<ResolveResult> RequestJournal::resolve(const AttemptId& attempt, Resoluti
     auto c = classify(w, *a.value());
     if (!c.ok()) return c.error();
     if (!c->entry) return R::fail("ws.journal.not_found", "attempt " + attempt.str() + " has no recorded intent");
-    if (c->entry->resolution) return R::fail("ws.journal.state", "attempt " + attempt.str() + " was already resolved");
+    if (c->entry->resolution) {
+        // MG-2451: a request already retried names its retry, so one decision never makes two new requests.
+        std::string child;
+        if (*c->entry->resolution == Resolution::Retry) {
+            auto all = w.attempts(std::nullopt, 100000);
+            if (all.ok())
+                for (const auto& other : all.value()) {
+                    auto je = w.journalEntry(other.id);
+                    if (je.ok() && je.value() && je.value()->retryOf && *je.value()->retryOf == attempt) child = other.id.str();
+                }
+        }
+        return R::fail("ws.journal.state", "attempt " + attempt.str() + " was already resolved" +
+                                               (child.empty() ? std::string() : "; a retry already exists: " + child));
+    }
     const auto offered = choicesFor(c->outcome);
     if (offered.empty())
         return R::fail("ws.journal.state", "attempt " + attempt.str() + " is " + std::string(outcomeName(c->outcome)) + "; nothing to decide");
