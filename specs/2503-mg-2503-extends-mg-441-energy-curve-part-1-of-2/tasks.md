@@ -42,3 +42,10 @@ T001 -> T002 -> (T003, T005, T007, T009) -> tests -> T010 -> T011. Stories are i
 ## Implementation Strategy
 
 MVP: US1 (boundaries and contradictions); then shapes, arrivals and the proxy note in the same file.
+
+## Analyze (2026-12-22, redone in full)
+
+Read spec, plan, tasks, contract and the code (src/arrange/energy_transitions.cpp) and check
+(tests/core_standalone/mg2503_energy_transitions_check.cpp). One gap found and fixed: FR-004 and US3 scenario 2 name the
+arrival note's bar, but `text()` printed only outcome, pitch and chord. The arrival line now reads
+"`<label>` arrives on `<outcome>` (bar `<n>`, pitch `<p>` over `<chord>`)" (contract updated) and ac06 checks it.

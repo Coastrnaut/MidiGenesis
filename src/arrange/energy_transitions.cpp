@@ -96,7 +96,7 @@ std::string EnergyTransitionReport::text() const {
     }
     for (const auto& a : arrivals) {
         t += a.label + " arrives on " + a.outcome;
-        if (a.pitch) t += " (pitch " + std::to_string(*a.pitch) + (a.chord.empty() ? std::string() : " over " + a.chord) + ")";
+        if (a.pitch) t += " (bar " + std::to_string(a.bar + 1) + ", pitch " + std::to_string(*a.pitch) + (a.chord.empty() ? std::string() : " over " + a.chord) + ")";
         t += "\n";
     }
     return t;
