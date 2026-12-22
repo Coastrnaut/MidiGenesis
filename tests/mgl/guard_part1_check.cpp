@@ -131,8 +131,7 @@ void parityOne(const std::string& name, const std::string& text, bool limit) {
     lo.engineCells = true;
     const auto lint = mgl::lintPlan(*check1.document, lo);
     if (limit) {
-        const bool refused = !check1.ok() || lintHasError(lint, "lint.engine.precondition") || lintHasError(lint, "lint.register.engine_minimum");
-        check(refused && (lintHasError(lint, "lint.engine.precondition") || lintHasError(lint, "lint.register.engine_minimum")),
+        check(lintHasError(lint, "lint.engine.precondition") || lintHasError(lint, "lint.register.engine_minimum"),
               "limit plan refused before compile: " + name);
         return;
     }

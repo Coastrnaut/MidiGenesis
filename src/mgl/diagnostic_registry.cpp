@@ -36,6 +36,7 @@ constexpr const char* kFill = "raised by the fill-into-the-next-section call (MG
 constexpr const char* kTuning = "mgl.tuning_table.refused covers it (MG-1424); the recorded quality census keeps its sample";
 constexpr const char* kBrief = "raised by the brief comparison (MG-1959, `mgl validate --brief`), not by plan input alone; mgl.genre_style_field covers it";
 constexpr const char* kBriefValues = "raised by the brief value comparison (MG-1966, `mgl validate --brief`), not by plan input alone; ai.plan_brief_precheck covers it";
+constexpr const char* kNames = "the census plans have no invisible title character and no reserved entry name (MG-1970); mgl.name_validation covers it";
 constexpr const char* kEngineCells = "raised only when the lint is asked for engine cells (MG-3793: `mgl validate --lint`, MCP `mgl.lint`); the census lints with the default options; mgl_lint_engine_preconditions_check covers it";
 constexpr const char* kScaffold = "raised by the template skeleton call (MG-3761, `mgl scaffold`), not by plan input; mgl_arrange_group_check covers it";
 
@@ -198,6 +199,8 @@ const Row kRows[] = {
     {"mgl.motif.too_deep", 'e', 'a', "", ""},
     {"mgl.motif.too_long", 'e', 's', "the plan's themes and phrases resolve to more than {n} items in total", kLimit},
     {"mgl.motif.upbeat", 'e', 'a', "", ""},
+    {"mgl.name.invisible_code_point", 'w', 'a', "title has {x} {x} at column {x}", kNames},
+    {"mgl.name.reserved", 'w', 'a', "{x} name {x} is a reserved MGL word", kNames},
     {"mgl.parse.bad_beat", 'e', 'a', "", ""},
     {"mgl.parse.bad_chord", 'e', 'a', "", ""},
     {"mgl.parse.bad_duration", 'e', 'a', "", ""},

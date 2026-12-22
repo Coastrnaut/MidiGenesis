@@ -304,6 +304,36 @@ std::optional<Fix> fixUnclosed(const Diagnostic& d, std::string_view text) {
     return std::nullopt;
 }
 
+// MG-1970: "title has U+200B ZERO WIDTH SPACE at column 6": deletes every copy of that code point on the title's line.
+std::optional<Fix> fixInvisibleTitle(const Diagnostic& d, std::string_view text) {
+    if (isJsonText(text) || d.location.line <= 0) return std::nullopt;
+    const auto u = d.message.find("U+");
+    if (u == std::string::npos) return std::nullopt;
+    const auto sp = d.message.find(' ', u);
+    char32_t c = 0;
+    try {
+        c = static_cast<char32_t>(std::stoul(d.message.substr(u + 2, sp - u - 2), nullptr, 16));
+    } catch (...) {
+        return std::nullopt;
+    }
+    std::string bytes;  // UTF-8 of c
+    if (c < 0x80) bytes += static_cast<char>(c);
+    else if (c < 0x800) bytes += {static_cast<char>(0xC0 | (c >> 6)), static_cast<char>(0x80 | (c & 0x3F))};
+    else if (c < 0x10000) bytes += {static_cast<char>(0xE0 | (c >> 12)), static_cast<char>(0x80 | ((c >> 6) & 0x3F)), static_cast<char>(0x80 | (c & 0x3F))};
+    else bytes += {static_cast<char>(0xF0 | (c >> 18)), static_cast<char>(0x80 | ((c >> 12) & 0x3F)), static_cast<char>(0x80 | ((c >> 6) & 0x3F)), static_cast<char>(0x80 | (c & 0x3F))};
+    const std::size_t from = lineStart(text, d.location.line), to = lineEnd(text, from);
+    Fix f;
+    f.rationale = "delete the invisible " + d.message.substr(u, sp - u) + " from the title";
+    for (std::size_t at = text.find(bytes, from); at != std::string_view::npos && at < to; at = text.find(bytes, at + bytes.size())) {
+        FixEdit e;
+        e.start = at;
+        e.end = at + bytes.size();
+        f.edits.push_back(std::move(e));
+    }
+    if (f.edits.empty()) return std::nullopt;
+    return f;
+}
+
 std::optional<Fix> fixMissingHeader(std::string_view text) {
     if (isJsonText(text)) return std::nullopt;
     const std::size_t at = text.rfind("\xEF\xBB\xBF", 0) == 0 ? 3 : 0;
@@ -586,6 +616,7 @@ std::optional<Fix> computeFix(const Diagnostic& d, std::string_view text) {
     if (c == "mgl.harm.duplicate_modulation") return fixDuplicateModulation(d, text);
     if (c == "mgl.parse.unclosed_block") return fixUnclosed(d, text);
     if (c == "mgl.parse.missing_header") return fixMissingHeader(text);
+    if (c == "mgl.name.invisible_code_point") return fixInvisibleTitle(d, text);  // MG-1970
     if (c == "mgl.parse.duplicate_statement") return fixDuplicateStatement(d, text);
     if (c == "mgl.sem.param_range") return fixParamRange(d, text);
     if (c == "mgl.sem.range") return fixRange(d, text);
