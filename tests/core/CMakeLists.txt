@@ -2343,6 +2343,15 @@ add_test(NAME backlog.cap_0014.ac02_wrong_value_zero_calls COMMAND mg_core_tests
 set_tests_properties(backlog.cap_0014.ac02_wrong_value_zero_calls PROPERTIES PASS_REGULAR_EXPRESSION "provider_key_guard_check: OK" TIMEOUT 300)
 add_test(NAME backlog.cap_0014.ac03_statuses_apart COMMAND mg_core_tests provider_key_guard_check ac03)
 set_tests_properties(backlog.cap_0014.ac03_statuses_apart PROPERTIES PASS_REGULAR_EXPRESSION "provider_key_guard_check: OK" TIMEOUT 300)
+# MG-4060: one shape check of a Claude key in the core, the key ring and the key file; no write to a credential store
+# around the common step (reads the sources of the studio and the commands only).
+mg_test_program(mg_core_tests claude_key_shape_check core_standalone/claude_key_shape_check.cpp)
+target_link_libraries(claude_key_shape_check PRIVATE mg_core)
+mg_apply_flags(claude_key_shape_check)
+add_test(NAME backlog.mg_4060.us1_one_shape_check COMMAND mg_core_tests claude_key_shape_check shape)
+add_test(NAME backlog.mg_4060.us1_no_write_around COMMAND mg_core_tests claude_key_shape_check sources "${PROJECT_SOURCE_DIR}/src")
+set_tests_properties(backlog.mg_4060.us1_one_shape_check backlog.mg_4060.us1_no_write_around PROPERTIES
+    PASS_REGULAR_EXPRESSION "claude_key_shape_check: OK" TIMEOUT 300)
 # MG-1101: one final request without tools at the tool-loop limit (option off by default), scripted mocks only (Qt-free).
 mg_test_program(mg_core_tests final_turn_check core_standalone/final_turn_check.cpp)
 target_link_libraries(final_turn_check PRIVATE mg_core)

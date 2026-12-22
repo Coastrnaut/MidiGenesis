@@ -28,6 +28,13 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 
+# MG-4060: `studio keys add` and `import` refuse what is not a Claude key (host double, vault in memory).
+mg_test_program(mg_core_tests key_shape_commands_check "${_mg872_dir}/key_shape_commands_check.cpp")
+target_link_libraries(key_shape_commands_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(key_shape_commands_check)
+add_test(NAME backlog.mg_4060.us1_key_commands COMMAND mg_core_tests key_shape_commands_check "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_keys/shape")
+set_tests_properties(backlog.mg_4060.us1_key_commands PROPERTIES PASS_REGULAR_EXPRESSION "key_shape_commands_check: OK" TIMEOUT 300)
+
 # The keys panel (offscreen; fake in-memory vault and clipboard; scratch ledger).
 if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
     mg_test_program(mg_studio_tests test_r6_keys_panel "${_mg872_dir}/test_keys_panel.cpp")

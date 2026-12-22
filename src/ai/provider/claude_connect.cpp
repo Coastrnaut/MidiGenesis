@@ -94,7 +94,7 @@ KeyShapeIssue keyShapeIssue(std::string_view key) {
     if (k.empty()) return KeyShapeIssue::Empty;
     // A web address first: a console URL is refused as an address whatever its length.
     if (k.find("://") != std::string_view::npos) return KeyShapeIssue::Url;
-    for (std::string_view host : {"www.", "console.anthropic.com", "api.anthropic.com", "claude.ai"})
+    for (std::string_view host : {"www.", "anthropic.com", "console.anthropic.com", "api.anthropic.com", "claude.com", "platform.claude.com", "claude.ai"})
         if (startsWithNoCase(k, host)) return KeyShapeIssue::Url;
     for (std::string_view prefix : {"sk-proj-", "sk-svcacct-", "sk-or-", "AIza", "gsk_", "xai-", "hf_", "pplx-"})
         if (k.substr(0, prefix.size()) == prefix) return KeyShapeIssue::WrongProvider;
@@ -130,6 +130,22 @@ Result<std::string> validateKeyShape(std::string_view key) {
         case KeyShapeIssue::Url: return fail("This is a web address, not a key. Nothing was sent. Open the page, copy the API key itself and paste it here.");
     }
     return fail("This does not look like a Claude API key.");
+}
+
+Result<std::string> validateClaudeKey(std::string_view key) {
+    using R = Result<std::string>;
+    switch (keyShapeIssue(key)) {
+        case KeyShapeIssue::None: return std::string(trim(key));
+        case KeyShapeIssue::Empty: return R::fail("cred.empty", "the API key is empty");
+        case KeyShapeIssue::TooShort: return R::fail("cred.too_short", "the API key is too short to be valid");
+        case KeyShapeIssue::TooLong: return R::fail("cred.too_long", "the API key is too long to be valid");
+        case KeyShapeIssue::BadCharacters: return R::fail("cred.bad_chars", "the API key contains spaces or characters that are not allowed");
+        case KeyShapeIssue::WrongProvider:
+            return R::fail("cred.wrong_provider", "this looks like a key for another AI provider, not a Claude API key; copy a key from the Claude Console");
+        case KeyShapeIssue::Url:
+            return R::fail("cred.web_address", "this is a web address, not a key; open the page, copy the API key itself and paste it here");
+    }
+    return R::fail("cred.bad_chars", "this does not look like a Claude API key");
 }
 
 std::string recoveryOfferName(RecoveryOffer o) {

@@ -11679,3 +11679,7 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-4059 — An audit row keeps a model id that contains an at sign
 
 **Dependency:** MG-490. **Spec slug:** mg-4059-audit-model-id-at-sign. **Scope:** Latent until MG-3994 writes audit rows. **Acceptance:** AC-1: a row with a model id containing '@' is stored and read back; text that looks like an e-mail address is still redacted [planted: the row is lost].
+
+#### MG-4060 — Another provider's key can never replace a stored Claude key
+
+**Dependency:** MG-1300. **Spec slug:** mg-4060-key-shape-checked-at-every-write. **Scope:** AiAccountService::replaceKey (src/qt/ai_account.cpp:34), ModelManager::saveApiKey (src/gui/panels.cpp:1113) and the key ring (src/qt/key_ring_vault.cpp:18) check only length and characters, so a key of another provider overwrites a working one and is sent to Anthropic with the next request. **Acceptance:** AC-1: for each of the 14 wrong values of MG-1300 AC-2 every route that stores a Claude key stores nothing, keeps the old key and names the reason without showing the value [planted: the length check alone] | AC-2: a stored value of the wrong shape is never put into a request; the person is told to replace it | AC-3: a right key works as before on every route; synthetic keys only, nothing is logged.
