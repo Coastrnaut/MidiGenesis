@@ -434,4 +434,9 @@ void registerSongMergeTools(ToolRegistry& r) {
             out, {"project.mutate"}, SideEffect::ProjectMutation, promoteTool);
 }
 
+std::set<std::string, std::less<>> songHostUnlistedTools(bool proposeGranted) {
+    if (proposeGranted) return {};
+    return {"song.compose_draft", "song.propose"};
+}
+
 }  // namespace mg::mcp

@@ -27,9 +27,15 @@
 // specs/654-mg-654-cli-and-mcp-promote-and-merge/contracts/mcp-promote-merge.md.
 #include "midigenesis/mcp/tool_registry.h"
 
+#include <set>
+#include <string>
+
 namespace mg::mcp {
 
 void registerSongWorkspaceTools(ToolRegistry& r);
 void registerSongMergeTools(ToolRegistry& r);  // MG-654: only under the person's --grant-merge
+// MG-1711: the song tools a host leaves out of tools/list. Without the propose grant these are the tools that need
+// candidate.write (song.compose_draft, song.propose); they stay registered so a call keeps its permission refusal.
+std::set<std::string, std::less<>> songHostUnlistedTools(bool proposeGranted);
 
 }  // namespace mg::mcp

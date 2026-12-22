@@ -178,7 +178,14 @@ Json McpServer::dispatch(const Message& m, const std::string& revision, bool mod
             error = err(code::InvalidParams, "Invalid params: unknown cursor");
             return Json();
         }
-        result["tools"] = registry_.toolList();
+        Json tools = registry_.toolList();
+        if (!options_.unlistedTools.empty()) {  // MG-1711: hidden from the listing, still callable
+            JsonArray kept;
+            for (const auto& t : tools.asArray())
+                if (!options_.unlistedTools.count(t["name"].asString())) kept.push_back(t);
+            tools = Json(std::move(kept));
+        }
+        result["tools"] = std::move(tools);
     } else if (m.method == "tools/call") {
         result = toolsCall(m.params, error);
         if (error) return Json();

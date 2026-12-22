@@ -192,6 +192,7 @@ int main(int argc, char** cargv) {
         options.songMergeTarget = mergeTarget;
     }
     options.songWorkspace = &service.value();
+    options.unlistedTools = mcp::songHostUnlistedTools(propose);  // MG-1711
 
     mcp::ToolRegistry registry = mcp::builtinRegistry();
     mcp::registerSongWorkspaceTools(registry);

@@ -1,2 +1,2 @@
 # RESUME MG-1711
-Done: specify, clarify, plan, checklist, tasks. Next: clarify..converge.
+Done: specify..analyze, implement T001-T006 (not built). Next: build, T007, converge.

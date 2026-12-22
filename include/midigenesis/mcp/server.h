@@ -8,6 +8,7 @@
 #include <cstddef>
 #include <functional>
 #include <optional>
+#include <set>
 #include <string>
 #include <string_view>
 
@@ -44,6 +45,9 @@ struct ServerOptions {
     // they use (null = std::chrono::steady_clock::now; tests inject a controllable clock).
     QuotaPolicy quotas;
     std::function<std::chrono::steady_clock::time_point()> clock;
+    // MG-1711: tool names left out of tools/list; calls to them are still dispatched, so an ungranted call keeps its
+    // permission refusal. Default empty (every registered tool is listed).
+    std::set<std::string, std::less<>> unlistedTools;
 };
 
 class McpServer {

@@ -307,3 +307,15 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws_mcp AND TARGET mg_workspace_qt
     set_tests_properties(backlog.cap_0255.ac03_grant_refuses_missing_or_pathlike_branch PROPERTIES TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+
+# MG-1711 (specs/1711-mg-1711-mcp-and-role-tools-operator-interact): the song workspace host leaves song.propose and
+# song.compose_draft out of tools/list without the propose grant (still refused when called); planted: rule skipped.
+mg_test_program(mg_core_tests ws_host_listing_check core_standalone/ws_host_listing_check.cpp)
+target_link_libraries(ws_host_listing_check PRIVATE mg_mcp)
+mg_apply_flags(ws_host_listing_check)
+add_test(NAME backlog.cap_0256.ac01_hide_propose_tool_without_grant COMMAND mg_core_tests ws_host_listing_check hide)
+set_tests_properties(backlog.cap_0256.ac01_hide_propose_tool_without_grant PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "ws_host_listing_check: OK hide \\(propose tools unlisted without the grant, listed with it\\)")
+add_test(NAME backlog.cap_0256.ac01_hide_propose_tool_without_grant_planted COMMAND mg_core_tests ws_host_listing_check hide-planted)
+set_tests_properties(backlog.cap_0256.ac01_hide_propose_tool_without_grant_planted PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "ws_host_listing_check: OK planted \\(hide-planted caught: song.propose listed without the propose grant\\)")
