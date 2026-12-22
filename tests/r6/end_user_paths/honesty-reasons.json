@@ -3,6 +3,13 @@
   "note": "MG-835 (R6-259, RP-178 L7-04). CTest ignores the exit code of a test with PASS_REGULAR_EXPRESSION. Each such test of the configured suite is covered by exactly one entry here (by test-name pattern, tried first, or by program key: the script after -P for cmake, the first non-option argument for python, otherwise the executable). A new pass-pattern test of a new program needs a reviewed entry; an entry that covers no test is removed. Checked by governance.r6_test_honesty.",
   "reasons": [
     {
+      "id": "analyze-drums-mg2373",
+      "programs": [
+        "analyze_drums.cmake"
+      ],
+      "reason": "MG-2373 analyze --drums through midigenesis. A failed generate or analyze, a changed plain key, a missing drumReview, fill_intents or in_fill is collected and ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only when nothing failed, so the pattern adds nothing to the exit code."
+    },
+    {
       "id": "ws-export-compact-mg3851",
       "programs": [
         "ws_export_compact.cmake"

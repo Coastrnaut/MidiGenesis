@@ -20,3 +20,9 @@
 - Decision: the check recomputes each candidate's score from `genreMatch`, its own `hits` (mean per bar over the section
   bars) and `fill`, with the target from the request (or the current part), and checks descending order with ties in
   attempt order (the candidate id carries the attempt index). Planted rankings: reversed, fill weight 0, density fit 1.
+
+## Line references (T001)
+- src/orchestration/specialists/percussion_specialist.cpp: `sectionFill` (the fill rule, toms first, then kFillFactor
+  over the other bars' mean); `proposeGrooves` score `round4(0.4 genre + 0.3 fit + 0.3 fill)` and the `stable_sort` by
+  score descending after ids `perc-<attempt>-...` are assigned in attempt order; target from the request range or the
+  current part's mean (`currentMean`).
