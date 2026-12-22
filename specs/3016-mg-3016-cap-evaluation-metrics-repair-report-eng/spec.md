@@ -50,7 +50,7 @@ A person reading an album run's result sees for each repair the fault it targete
 - A rejected repair (`not_better`, `held_broken`): the after score is the candidate's, and the album keeps the before score; the entry says "kept: before" so the reader knows which score the album continues with. An accepted one says "kept: after".
 - A repair whose song loop realised nothing (`not_better` with no candidate): no after score, reason as today.
 - A stored album run result written before this feature (decision log records and earlier results): read as before; the new fields are absent and readers treat absent as "not recorded".
-- The decision log records (`album_repair` steps) keep their content exactly as today, so record chains and their hashes do not change.
+- The decision log records (`album_repair` and `album_stop` steps) keep their content exactly as today, so record chains and their hashes do not change; `auto log --album-run N` therefore shows the records as before, and the new fields appear in the album run result only.
 
 ## Requirements *(mandatory)*
 
@@ -73,7 +73,7 @@ A person reading an album run's result sees for each repair the fault it targete
 
 ### Measurable Outcomes
 
-- **SC-001**: In the planted albums of the scenarios, every entry's `score_before.satisfied` and `score_after.satisfied` equal `satisfied_before` and `satisfied_after` of the matching decision log `album_repair` step; `score_before.faults` equals the fault count of the latest album check record before that pass; for the accepted entry `score_after.faults` equals the fault count of the album check record written after it; every difference equals after minus before.
+- **SC-001**: In the planted albums of the scenarios, every entry's `score_before.satisfied` (and, for entries with a candidate, `score_after.satisfied`) equal `satisfied_before` and `satisfied_after` of the matching decision log `album_repair` step; `score_before.faults` equals the fault count of the latest album check record before that pass; for the accepted entry `score_after.faults` equals the fault count of the album check record written after it; every difference equals after minus before.
 - **SC-002**: Each planted wrong result of FR-006 is rejected: 3 of 3.
 - **SC-003**: The existing album loop and locality tests pass without changes to their expectations, and the record steps of a rerun stay byte-identical.
 
