@@ -381,7 +381,7 @@ int ac03() {
     // Reading changed nothing.
     auto after = l.attempts("song");
     CHECK(after.ok() && after->size() == before->size());
-    for (std::size_t i = 0; i < after->size(); ++i) CHECK((*after)[i].state == (*before)[i].state);
+    for (std::size_t i = 0; i < after->size(); ++i) CHECK(after.value()[i].state == before.value()[i].state);
     CHECK(l.uncertaintyView("nosuch").error().code == "ws.budget.no_session");
     return 0;
 }

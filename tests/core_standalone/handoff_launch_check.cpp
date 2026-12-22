@@ -99,7 +99,7 @@ struct World {
     }
     // The role work: one send to the given provider (if any), then a scripted bass note in the task's bars.
     LaunchWork work(const std::string& key) {
-        return [this, key](const Snapshot& base, ai::ModelProvider* provider) -> Result<IngestResult> {
+        return [this, key](const ws::Snapshot& base, ai::ModelProvider* provider) -> Result<IngestResult> {
             if (provider) {
                 ai::StructuredRequest req;
                 req.turns = {{"user", "bass"}};
@@ -125,7 +125,7 @@ std::string routeVerdict(int sendsA, int sendsB) {
 }
 
 // AC-2: the first result after the handoff names the approved scope and the new route only.
-std::string stampVerdict(const CandidateRecord& rec, const HandoffApproval& a, const std::string& oldProfile) {
+std::string stampVerdict(const orch::CandidateRecord& rec, const HandoffApproval& a, const std::string& oldProfile) {
     if (!rec.provenance.handoff) return "the result carries no handoff stamp";
     const auto* m = a.find(rec.task);
     if (!m) return "the approval does not list the task";
@@ -303,7 +303,7 @@ std::string ac02() {
         HL_CHECK(b.error.empty() && b.handoff(kB).ok());
         int calls = 0;
         auto refused = launchAssignedTask(*b.song, *b.sessions, LaunchRequest{b.sid, "bass@s01", std::nullopt, true}, b.resolver(),
-                                          [&](const Snapshot&, ai::ModelProvider*) -> Result<IngestResult> {
+                                          [&](const ws::Snapshot&, ai::ModelProvider*) -> Result<IngestResult> {
                                               ++calls;
                                               return Error{"ws.budget.exhausted", "the session budget is spent"};
                                           },
@@ -316,10 +316,10 @@ std::string ac02() {
 
     // Planted: a result without the stamp, or on the old route, fails the provenance check.
     {
-        CandidateRecord planted = r2->stored.record;
+        orch::CandidateRecord planted = r2->stored.record;
         planted.provenance.handoff.reset();
         HL_CHECK(!stampVerdict(planted, a2, kA.profile).empty());
-        CandidateRecord oldRoute = r2->stored.record;
+        orch::CandidateRecord oldRoute = r2->stored.record;
         oldRoute.provenance.providerProfile = kA.profile;
         HL_CHECK(!stampVerdict(oldRoute, a2, kA.profile).empty());
     }
