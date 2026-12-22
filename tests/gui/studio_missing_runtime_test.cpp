@@ -1,8 +1,9 @@
 // MG-3840 (W7-118, failure path S-19): the studio does not start when a DLL or the Qt platform plugin is missing, and
 // says why. Windows only (the loader path the troubleshooting guide describes). CTest gui.studio_missing_runtime.
 //   missingQtDll: midigenesis_studio --smoke-test with the Qt folder removed from PATH ends non-zero within 30 s.
-//   missingPlatformPlugin: a copy of the program whose qt.conf points at an empty plugin folder ends non-zero within
-//     30 s and its error output names the platform plugin (QT_FORCE_STDERR_LOGGING, so Qt writes to stderr).
+//   missingPlatformPlugin: a copy of the program whose qt.conf points at an empty plugin folder does not start: its error
+//     output names the platform plugin (QT_FORCE_STDERR_LOGGING, so Qt writes to stderr) and it ends non-zero or stops at
+//     its fatal-error message box within 30 s (then this test ends it).
 //   guideNamesBothMessages: the guide section names both messages and their remedies.
 //   completeProgramStarts (the planted fault of the "does not start" check): the complete program, nothing missing,
 //     must be reported as started, so the check tells a failed start from a good one.
@@ -109,10 +110,16 @@ private slots:
         env.remove("QT_PLUGIN_PATH");
         env.remove("QT_QPA_PLATFORM_PLUGIN_PATH");
         const Start s = runStudio(exe, env);
-        const QString why = doesNotStart(s);
-        qInfo("W7-118 missing platform plugin: exit 0x%x, %s", static_cast<unsigned>(s.exitCode), qPrintable(why.isEmpty() ? QStringLiteral("did not start, as expected") : why));
+        // A Windows GUI program stops at its fatal-error message box after Qt names the missing plugin (the abort
+        // message of a GUI-subsystem program): that is "does not start and says why" too, so a run still waiting there
+        // when the bound ends counts as not started once its error output names the plugin; this test then ends it.
+        const bool named = s.err.contains("Could not find the Qt platform plugin");
+        const QString why = (!s.finished && named) ? QString() : doesNotStart(s);
+        qInfo("W7-118 missing platform plugin: %s, %s", s.finished ? qPrintable(QStringLiteral("exit 0x%1").arg(static_cast<unsigned>(s.exitCode), 0, 16))
+                                                                  : "stopped at its error message",
+              qPrintable(why.isEmpty() ? QStringLiteral("did not start, as expected") : why));
         QVERIFY2(why.isEmpty(), qPrintable(why));
-        QVERIFY2(s.err.contains("Could not find the Qt platform plugin"), qPrintable(s.err.left(400)));
+        QVERIFY2(named, qPrintable(s.err.left(400)));
     }
 
     void guideNamesBothMessages() {

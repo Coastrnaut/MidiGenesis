@@ -205,7 +205,7 @@ set(cases
     "#Locks\t@@#No such heading\t@@not found in"
     "docs/guides/build.md#@@docs/guides/no-such-guide.md#@@does not exist"
     "mcp.stdio_legacy,mcp.stdio_modern\t@@mcp.stdio_legacy,mcp.stdio_modern @@malformed row"
-    "no automated test: it is part of the owner clean-machine check@@@@gives no reason"
+    "gui.studio_missing_runtime\tdocs/guides/troubleshooting.md#Studio does not start: missing DLLs or platform plugin\tcovered\t@@-\tdocs/guides/troubleshooting.md#Studio does not start: missing DLLs or platform plugin\topen\t@@gives no reason"
     "\tgui.r6_connect_cancel_restores_offer\t@@\t-\t@@names no test")
 set(rejected 0)
 foreach(case IN LISTS cases)

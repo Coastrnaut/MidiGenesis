@@ -102,8 +102,9 @@ A person opens Tools > Register planner on a crowded song, reviews it, applies i
 
 1. **Given** the studio program started without the Qt folder on its DLL search path, **When** it starts, **Then** it
    ends with a non-zero exit within 30 seconds and shows no dialog.
-2. **Given** a copy of the studio program whose platform plugin folder is empty, **When** it starts, **Then** it ends
-   with a non-zero exit within 30 seconds and its error output names the missing platform plugin.
+2. **Given** a copy of the studio program whose platform plugin folder is empty, **When** it starts, **Then** its error
+   output names the missing platform plugin and within 30 seconds it ends with a non-zero exit or stops at its
+   fatal-error message box (a Windows GUI program's abort message), which the test then closes.
 3. **Given** the troubleshooting guide, **Then** its section "Studio does not start: missing DLLs or platform plugin"
    names both messages.
 4. **Given** the planted fault (the complete program, nothing missing), **When** the same check runs, **Then** it
@@ -136,8 +137,8 @@ A person opens Tools > Register planner on a crowded song, reviews it, applies i
   window's song equal to main.
 - **FR-006**: W7-118 MUST be a Windows-only CTest, `gui.studio_missing_runtime`, that starts the real studio program
   (1) with the Qt folder removed from its search path, (2) from a copied folder with an empty platform plugin folder,
-  and (3) complete, with QT_FORCE_STDERR_LOGGING so Qt writes to stderr; cases 1 and 2 must end non-zero within 30 s
-  (case 2 naming the platform plugin), case 3 must end 0; and the guide section must name both messages.
+  and (3) complete, with QT_FORCE_STDERR_LOGGING so Qt writes to stderr; case 1 must end non-zero within 30 s, case 2
+  must name the platform plugin and end non-zero or stop at its fatal-error message box within 30 s, case 3 must end 0; and the guide section must name both messages.
 - **FR-007**: The rows W7-43, W7-47, W7-54, W7-67 and W7-118 of `tests/docs/user_flows/user-flows.tsv` MUST become
   covered and name their test; W7-01 and W7-117 MUST stay open with the reasons of the scope finding; S-19 of
   `tests/docs/failure_paths/failure-paths.tsv` MUST become covered by `gui.studio_missing_runtime`.

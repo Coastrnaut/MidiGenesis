@@ -37,3 +37,9 @@
 - Decision: the two test sources are named `window_user_flows_test.cpp` and `studio_missing_runtime_test.cpp`.
 - Rationale: tests/qt/CMakeLists.txt registers every `tests/gui/test_*.cpp` as its own CTest named after the file, which
   would clash with the `gui.*` names the user-flows table uses and register the Windows-only test on every platform.
+
+## R-impl2 The plugin case stops at a message box (implement, measured 2026-12-21)
+- Finding: the copy with an empty plugin folder printed `Could not find the Qt platform plugin "offscreen"` and then
+  waited (killed at 30 s, exit 0xf291) even with the runner's error mode, because a GUI-subsystem program's abort shows
+  a message box. The flow check accepts "named the plugin, then ended non-zero or stopped at its error box"; the
+  missing-DLL case still must end on its own (0xc0000135 measured).
