@@ -44,3 +44,7 @@ tests/cli/studio/provider/provider.cmake           # registrations (beside MG-12
 ## Complexity Tracking
 
 None.
+
+## Results (2026-12-22, slot-2, Release Ninja build)
+
+- core.studio_provider_exit_table_contract (27 rows; planted studio.consent.required 8 -> 7 caught), _runs (exits reached {0,2,3,4,7,8,9,10}, each equal to exitCodeFor and declared by its command), _census: pass; core.r6_studio_provider* pass. No product change: every run agreed with the contract. Goldens unchanged.

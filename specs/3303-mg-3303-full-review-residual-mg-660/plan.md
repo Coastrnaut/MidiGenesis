@@ -49,3 +49,7 @@ tests/qt/CMakeLists.txt                                 # registration provider.
 ## Complexity Tracking
 
 None.
+
+## Results (2026-12-22, slot-2, Release Ninja build)
+
+- governance.network_census (2237 files, 11 hits; managers 1, manual policy 1), governance.network_census_plant_file and _plant_policy (planted caught), provider.redirect_relay_all_paths and test_transport_redirect_paths (Get/Post/Stream x 301/302/307/308 refused with net.redirect, target never connected; ngrok relay hosts refused with net.relay_endpoint and 0 lookups): pass. The three census tests are listed as gate product guards in tests/gate_scope.cmake and have an honesty reason. No dropped-list rows needed (Qt and governance tests are not in the core inventory). Goldens unchanged.

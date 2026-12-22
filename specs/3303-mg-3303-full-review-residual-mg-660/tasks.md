@@ -31,8 +31,8 @@
 
 ## Phase 6: Polish
 
-- [ ] T008 Add core-step dropped-list rows if the new tests are absent from the core build (tests/governance/gate_core_step/core-step-dropped-tests.tsv, sorted); reconfigure, build mg_qt_tests through the token and run `^(governance\.network_census.*|provider\.redirect_relay_all_paths|backlog\.cap_0072\..*|governance\.(interface_index|r6_test_honesty))$`
-- [ ] T009 Write Results in plan.md (counts, test outcomes, planted faults caught, goldens unchanged)
+- [x] T008 Add core-step dropped-list rows if the new tests are absent from the core build (tests/governance/gate_core_step/core-step-dropped-tests.tsv, sorted); reconfigure, build mg_qt_tests through the token and run `^(governance\.network_census.*|provider\.redirect_relay_all_paths|backlog\.cap_0072\..*|governance\.(interface_index|r6_test_honesty))$`
+- [x] T009 Write Results in plan.md (counts, test outcomes, planted faults caught, goldens unchanged)
 
 ## Dependencies
 

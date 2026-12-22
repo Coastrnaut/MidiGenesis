@@ -25,7 +25,7 @@
 ## Phase 6: Polish
 
 - [X] T006 Register core.studio_provider_exit_table_contract, _runs and _census in tests/cli/studio/provider/provider.cmake (mg_test_program into mg_core_tests, links mg_studio_cli mg_core, PASS_REGULAR_EXPRESSION, TIMEOUT 300) and add sorted dropped-list rows only if the core step drops them (tests/governance/gate_core_step/core-step-dropped-tests.tsv)
-- [ ] T007 Reconfigure, build mg_core_tests through the token, run `^core\.studio_provider_exit_table_(contract|runs|census)$` plus `^core\.r6_studio_` and record Results in plan.md
+- [x] T007 Reconfigure, build mg_core_tests through the token, run `^core\.studio_provider_exit_table_(contract|runs|census)$` plus `^core\.r6_studio_` and record Results in plan.md
 
 ## Dependencies
 

@@ -45,3 +45,7 @@ tests/core/CMakeLists.txt                                   # registration of pa
 ## Complexity Tracking
 
 None.
+
+## Results (2026-12-22, slot-2, Release Ninja build)
+
+- core.provider_reference_import_matrix: 21 of 21 cells as research R2 (no reader disagreed; no product change). core.provider_reference_import_resolve: 0 substitutions; planted kind-match resolver caught. core.provider_reference_archive_roundtrip: the provider choice is byte-identical after export and import as a new workspace and resolves composer.provider.missing on an empty registry; no key-like text in the archive. Goldens unchanged.

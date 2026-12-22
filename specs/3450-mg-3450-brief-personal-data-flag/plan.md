@@ -87,3 +87,7 @@ Proof E (`sendOnce`), so both the brief and the write send are covered.
 ## Complexity Tracking
 
 None.
+
+## Results (2026-12-22, slot-2, Release Ninja build)
+
+- core.brief_personal, test_brief_personal_gui, test_proof_e_gui, core.proof_e_flow: pass. Planted faults caught: nocheck (send without the review check), noscan (prepare without the scan). Goldens unchanged. governance.interface_index and r6_test_honesty pass.

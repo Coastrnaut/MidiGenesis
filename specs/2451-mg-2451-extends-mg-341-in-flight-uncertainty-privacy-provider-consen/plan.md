@@ -55,3 +55,7 @@ tests/governance/gate_core_step/core-step-dropped-tests.tsv  # rows when the cor
 ## Complexity Tracking
 
 None.
+
+## Results (2026-12-22, slot-2, Release Ninja build)
+
+- backlog.r8_178.ac01, ac02_never_sent, ac02_unknown, ac02_incomplete, ac03, core.workspace_inflight_standalone, core.connection_status: pass (0 sends after every reopen). Planted faults caught: a recovery that resends (zero-send oracle), a note without its count (ac03). Goldens unchanged; connectionStatusText with 0 uncertain requests is byte-identical to the old text.
