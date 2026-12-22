@@ -18,7 +18,7 @@ AC-6: plan schema and meaning checks with limited repair (MG-173) tested togethe
 Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
 approvals.
 
-- Q: Which built-in roles count as critique-only? → A: Every built-in MG-218 profile whose `proposesChanges` is false
+- Q: Which built-in roles count as critique-only? → A: Every built-in MG-218 profile that its contract marks as not proposing changes
   (analysts, the independent critic, the reviewer, the coordinator); planning and generation roles keep proposing.
 - Q: What does "ask again" create, given that a quarantined result has no stored candidate? → A: A new role request on
   the same task and base version with the fixed issue lines appended; it goes through the ordinary consent, budget and
@@ -170,7 +170,7 @@ answer ends after exactly 1 send.
 - A denial whose usage was reported still counts toward the budget (MG-489 behaviour, unchanged).
 - A quarantined result never creates a candidate draft branch; the comparison includes the branch list.
 - A critique-only role that calls a read or analyze tool keeps working; only propose actions are refused.
-- A role profile found but with `proposesChanges` true behaves as before.
+- A built-in role whose profile proposes changes behaves as before.
 - Mock answers are labelled mock in every record and never count as a real model's results.
 - A choice on an offer that was already decided (asked again, edited or discarded) is refused with
   `orch.correction.decided`; an offer for a result that is not quarantined is refused with `orch.correction.accepted`;
