@@ -222,3 +222,13 @@ add_test(NAME backlog.r8_149.ac01 COMMAND mg_core_tests offline_journey_check jo
 add_test(NAME backlog.r8_149.ac01_planted COMMAND mg_core_tests offline_journey_check planted
          "${PROJECT_SOURCE_DIR}/tests/resources/offline_journey/mg292-catalogue-entry.json")
 set_tests_properties(backlog.r8_149.ac01 backlog.r8_149.ac01_planted PROPERTIES PASS_REGULAR_EXPRESSION "offline_journey_check: OK" TIMEOUT 300)
+
+# MG-2648 (extends MG-678) backlog.r8_375.ac01..ac04: step allowance and wait bound in the plan precheck, late cancels,
+# the section-order finding, the scope statements and stop counts per call class. Mock provider, fake clock, 0 USD.
+mg_test_program(mg_core_tests budget_form_ext_check ai/budget/budget_form_ext_check.cpp)
+target_link_libraries(budget_form_ext_check PRIVATE mg_core)
+mg_apply_flags(budget_form_ext_check)
+foreach(_mg2648_case ac01 ac02 ac03 ac04)
+    add_test(NAME backlog.r8_375.${_mg2648_case} COMMAND mg_core_tests budget_form_ext_check ${_mg2648_case})
+    set_tests_properties(backlog.r8_375.${_mg2648_case} PROPERTIES PASS_REGULAR_EXPRESSION "budget_form_ext_check: OK" TIMEOUT 300)
+endforeach()

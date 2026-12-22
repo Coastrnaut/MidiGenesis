@@ -19,32 +19,32 @@
 
 - [X] T004 [US1] In src/ai/keys/budget.cpp: the bounds overload of `precheckPlanBudget` (MG-678 six-argument version forwards empty bounds, result and `toJson()` unchanged); step line `withRetries` = calls x (1 + maxRateLimitRetries), `over` = calls > allowance; wait line `paceWaitMs` = (calls - 1) x ceil(60000 / requestsPerMinute) (0 when pace off or calls <= 1), `retryWaitWorstMs` = calls x maxRateLimitRetries x maxRetryWaitMs, `over` = paceWaitMs > boundMs, `mayExceed` = paceWaitMs + retryWaitWorstMs > boundMs; `admitted()`, `message()`, `failedChecks()` and `planPrecheckGate` (code = first failing in order share, steps, wait; message names all); `toJson()` writes `steps`, `wait`, `late_cancelled` only when bounds are given
 - [X] T005 [US1] In src/ai/keys/budget.cpp `recordResult` (:476): `a.lateCancel = a.sent && !r.ok && r.failure.kind == FailureKind::Cancelled`; `BudgetLedger::record` (:180) counts `lateCancelledAttempts`; charges unchanged; `BudgetedProvider::precheckPlan(plan, roles, bounds)` passes its limits, totals, prices and model
-- [ ] T006 [US1] Cases `ac01` in tests/ai/budget/budget_form_ext_check.cpp (scripted mock provider and fake clock from tests/ai/budget/budget_mock.h): steps alone over, wait alone over (rpm 6, bound 30000, 5 calls -> 40000), all three over, all within, invalid bounds, `may_exceed` without refusal, a late cancel counted and charged, a pre-send cancel not counted, empty bounds equal to MG-678 `toJson()`; mock call count 0
+- [X] T006 [US1] Cases `ac01` in tests/ai/budget/budget_form_ext_check.cpp (scripted mock provider and fake clock from tests/ai/budget/budget_mock.h): steps alone over, wait alone over (rpm 6, bound 30000, 5 calls -> 40000), all three over, all within, invalid bounds, `may_exceed` without refusal, a late cancel counted and charged, a pre-send cancel not counted, empty bounds equal to MG-678 `toJson()`; mock call count 0
 
 ## Phase 4: User Story 2 - section order (P1)
 
 **Independent test**: `backlog.r8_375.ac02`
 
 - [X] T007 [US2] In src/analysis/adherence/adherence_instrument.cpp `checkRequestedForm` (:596): build `sectionOrder` from `scoreVsTargets` `sections.detail[i].label_match` for positions present on both sides (shorter list); `not_stated` when every brief label is empty or the brief has no sections; `missing` with comma-joined requested and delivered labels and the 1-based first difference; `missing` makes status `incomplete`; `not_checked` leaves it `not_stated`; `fields` keeps three entries
-- [ ] T008 [US2] Cases `ac02` in tests/ai/budget/budget_form_ext_check.cpp: verse-chorus-verse-chorus brief against the swapped song (incomplete, only order flagged, first difference 1), case and space variants (delivered), unlabelled brief (not_stated), shorter delivered song with matching prefix (order delivered, sections missing)
+- [X] T008 [US2] Cases `ac02` in tests/ai/budget/budget_form_ext_check.cpp: verse-chorus-verse-chorus brief against the swapped song (incomplete, only order flagged, first difference 1), case and space variants (delivered), unlabelled brief (not_stated), shorter delivered song with matching prefix (order delivered, sections missing)
 
 ## Phase 5: User Story 3 - scope statement (P2)
 
 **Independent test**: `backlog.r8_375.ac03`
 
 - [X] T009 [US3] `RequestedForm::toJson()` in src/analysis/adherence/adherence_instrument.cpp adds `section_order` and `scope` {"checks": ["sections", "section_order", "length", "tempo"], "not_established": ["human_referenced_soft_bands", "genre_soft_ranges", "musical_quality"]}; `BudgetLedger::countersJson()` in src/ai/keys/budget.cpp carries `scope` {"counts": "events", "not_established": ["musical_quality"]}; `capHitsJson()` unchanged
-- [ ] T010 [US3] Cases `ac03` in tests/ai/budget/budget_form_ext_check.cpp: complete, incomplete and not_checked results and the counters JSON each carry the exact scope arrays; `capHitsJson()` of an empty ledger is still `{}`
+- [X] T010 [US3] Cases `ac03` in tests/ai/budget/budget_form_ext_check.cpp: complete, incomplete and not_checked results and the counters JSON each carry the exact scope arrays; `capHitsJson()` of an empty ledger is still `{}`
 
 ## Phase 6: User Story 4 - truncation counts per call class (P2)
 
 **Independent test**: `backlog.r8_375.ac04`
 
 - [X] T011 [US4] In src/ai/keys/budget.cpp: `recordStop(callClass, stopReason)` from `recordResult` for sent attempts only (call class = `req.role` or `unlabelled`): `sent`++, `MaxTokens` -> `maxTokens`++, `None` -> `stopUnknown`++; `countersJson()` `stops` with sorted keys
-- [ ] T012 [US4] Cases `ac04` in tests/ai/budget/budget_form_ext_check.cpp: 10 `critic` replies with 3 max-token stops (3 of 10), a refused-before-send attempt (counted nowhere), no stop reason (stop_unknown), a cap hit that is also truncated (both counters), unlabelled class
+- [X] T012 [US4] Cases `ac04` in tests/ai/budget/budget_form_ext_check.cpp: 10 `critic` replies with 3 max-token stops (3 of 10), a refused-before-send attempt (counted nowhere), no stop reason (stop_unknown), a cap hit that is also truncated (both counters), unlabelled class
 
 ## Phase 7: Polish
 
-- [ ] T013 Register `budget_form_ext_check` in tests/privacy_provider.cmake (`mg_test_program(mg_core_tests budget_form_ext_check ai/budget/budget_form_ext_check.cpp)`, link mg_core, `mg_apply_flags`) and `backlog.r8_375.ac01..ac04` (`mg_core_tests budget_form_ext_check acNN`, PASS_REGULAR_EXPRESSION "budget_form_ext_check: OK", TIMEOUT 300); a reviewed honesty entry (id, programs `budget_form_ext_check`, reason) in tests/r6/end_user_paths/honesty-reasons.json, checked with `mg_repo_check test-honesty`; rows in tests/governance/gate_core_step/core-step-dropped-tests.tsv only if the core filter drops them
+- [X] T013 Register `budget_form_ext_check` in tests/privacy_provider.cmake (`mg_test_program(mg_core_tests budget_form_ext_check ai/budget/budget_form_ext_check.cpp)`, link mg_core, `mg_apply_flags`) and `backlog.r8_375.ac01..ac04` (`mg_core_tests budget_form_ext_check acNN`, PASS_REGULAR_EXPRESSION "budget_form_ext_check: OK", TIMEOUT 300); a reviewed honesty entry (id, programs `budget_form_ext_check`, reason) in tests/r6/end_user_paths/honesty-reasons.json, checked with `mg_repo_check test-honesty`; rows in tests/governance/gate_core_step/core-step-dropped-tests.tsv only if the core filter drops them
 - [ ] T014 Build `mg_core_tests`, run the test regex above, fill plan Results in specs/2648-mg-2648-extends-mg-678-requested-form-completion-check-cap-hit-count/plan.md, delete RESUME.md
 
 ## Dependencies
