@@ -17,6 +17,19 @@ person is its author and only the candidate version, one parent back, still name
 cannot see from that step that the notes it brought in were written by a model. Accepting part of a candidate (MG-508)
 already keeps the credit; the whole-candidate promotion does not.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Is the credit stored on the promoted version or worked out from its candidate parent when read? → A: stored on
+  the promoted version (the same label the candidate version holds), so history, search and lineage all see it without
+  walking parents; reversible lead default.
+- Q: Where does the test's candidate come from? → A: an assistant's candidate version saved with a provider label on
+  its own branch, as the MG-363 role and MG-505 revision paths save their results; no provider is called (the label is
+  given by the test).
+- Q: What exactly is the planted case? → A: the promotion done the passed way, with no label passed to the promoted
+  version; the test's check that the promoted version names the model must fail on it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A promoted candidate still says which model wrote it (Priority: P1)
@@ -70,6 +83,5 @@ already keeps the credit; the whole-candidate promotion does not.
 ## Assumptions
 
 - "Model credit" is the MG-378 provider label; "revision lineage" is the version history read by MG-3048.
-- The credit is recorded on the promoted version (not only derived from its parent), so every reader of version
-  records sees it; this is a reversible lead default (alternative: derive it in the lineage reader only).
+- The credit is recorded on the promoted version (Clarifications).
 - No metric rows; no GUI part (the studio's history view shows the label it is given).
