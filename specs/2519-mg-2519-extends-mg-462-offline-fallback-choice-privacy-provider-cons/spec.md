@@ -110,7 +110,9 @@ claim.
   `none`), the reason (`budget`, `run_stopped`, `brief_held`, `brief_failed`, `brief_abandoned`, `interrupted`, `persistence`,
   or empty), the announcement text and whether the finish-offline offer applies.
 - **FR-002**: A budget stop with an accepted plan MUST finish offline (source `offline_finish`, reason `budget`) with the
-  existing announcement wording.
+  existing announcement wording, unchanged: "The campaign stopped because the next Claude request would pass the stop line
+  (80% of the run allowance); the song was finished offline from the accepted plan (S1, seed 1) without critique, revision or
+  selection." A held, failed or abandoned brief keeps its existing wording with "the brief is <state> (see held)".
 - **FR-003**: An interrupted run with an accepted plan MUST offer to finish offline; only the person's explicit choice MUST make
   it `offline_finish` with reason `run_stopped` and an announcement naming the choice. With the choice, the run MUST stop before
   any request is sent (zero sends, nothing resent).
