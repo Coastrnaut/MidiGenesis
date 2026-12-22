@@ -865,6 +865,7 @@ environment variable `CLAUDE_CONFIG_DIR`. Set it to the second login's folder (a
 - A run whose folder is not the approved one (set against not set counts too) is refused with
   `factory.config_dir_changed`, exit 2, before any program starts. Set the variable back, or approve the plan again for this
   login. When the approval changes during a run, the run pauses with the same code (exit 4).
+- A session limit that one login met does not hold a run that you approved again for the other login.
 - A relative path is refused with `factory.config_dir_invalid`. Paths are compared as text; upper and lower case count.
 - An API-key variable still refuses the run. Without `CLAUDE_CONFIG_DIR` nothing changes.
 

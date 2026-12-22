@@ -170,11 +170,13 @@ private slots:
         };
         qunsetenv("CLAUDE_CONFIG_DIR");
         r.open("usage_ok.txt");
+        r.route->setUsageShareFolder(r.tmp.path());
         QVERIFY(r.route->readUsage(1).ok());
         QVERIFY(received("CLAUDE_CONFIG_DIR").isUndefined());
         qputenv("CLAUDE_CONFIG_DIR", folder.toUtf8());
         qputenv("CLAUDE_CODE_PLANTED", "1");
         QVERIFY(r.route->readUsage(1).ok());
+        QCOMPARE(r.starts().size(), 2);  // the shared reading of the first login does not serve the second one (MG-3929)
         QCOMPARE(received("CLAUDE_CONFIG_DIR").toString(), folder);
         QVERIFY(received("CLAUDE_CODE_PLANTED").isUndefined());
         QVERIFY(!QFileInfo::exists(folder));  // never created

@@ -369,6 +369,7 @@ struct Outcome {
 Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation = false);
 // MG-4047: the reset time of a session limit that an attempt of this run met, while it is still ahead of `now`; else 0.
 // Only a time that Claude Code gave in seconds counts, and only within kSessionLimitMaxSeconds of the attempt's end.
+// An attempt on another login than this process's (MG-3911) does not count.
 inline constexpr std::int64_t kSessionLimitMaxSeconds = 6 * 3600;  // a session window is five hours long
 std::int64_t sessionLimitUntil(const std::filesystem::path& runDir, std::int64_t now);
 

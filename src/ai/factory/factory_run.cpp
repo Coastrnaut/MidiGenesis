@@ -241,11 +241,13 @@ std::int64_t sessionLimitUntil(const fs::path& run, std::int64_t now) {
     std::int64_t until = 0;
     auto pin = loadJson(run / "run.json");
     if (!pin) return 0;
+    const auto login = cliConfigDir();
     for (const auto& row : (*pin)["cells"].asArray()) {
         const int n = static_cast<int>(row["number"].asInt());
         for (int k = lastAttempt(run, n); k > 0; --k) {
             auto rec = loadJson(attemptDir(run, n, k) / "record.json");
             if (!rec || (*rec)["limit"]["kind"].asString() != "session") continue;
+            if ((*rec)["route_assigned"].asString() == "cli" && login.ok() && !configDirDiffers(*rec, login.value()).empty()) continue;  // MG-3911: another login's limit
             const std::int64_t resets = (*rec)["limit"]["resets_at"].asInt(0);
             if (resets > now && resets <= (*rec)["ended_at"].asInt(0) + kSessionLimitMaxSeconds) until = std::max(until, resets);
         }

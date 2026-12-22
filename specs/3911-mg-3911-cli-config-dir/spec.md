@@ -96,6 +96,7 @@ The person approves a run on one login. Later the same run is started from a ter
 - The value differs only in upper and lower case: treated as another folder (refused; approve again).
 - The value names the default folder that Claude Code uses without the variable: still set against unset, so refused.
 - The folder does not exist: not checked; Claude Code itself says so.
+- One login met its session limit and the plan is approved again for the other one: that login's cells go on; the refused cell still needs a rerun.
 - The consent is replaced during a run by one for another folder: the next send is refused and the run pauses.
 - `--detach`: the folder is checked before the background runner starts.
 - An interleaved batch: every run folder is checked before the first send.
@@ -107,6 +108,7 @@ The person approves a run on one login. Later the same run is started from a ter
 
 - **FR-001**: Claude Code MUST receive `CLAUDE_CONFIG_DIR` with the value of the product's own environment for sends and
   for usage reads alike. An empty value MUST NOT be passed. Every other variable that was dropped MUST still be dropped.
+  A usage reading that runs share (MG-3929) MUST NOT serve a run on another folder.
 - **FR-002**: `factory consent` for a Claude Code arm MUST record the folder's path in `consent.json` when the variable is
   set, and print it. Every attempt record of the run MUST name the same path.
 - **FR-003**: A run or rerun whose folder differs from its consent, set against not set included, MUST be refused with
@@ -114,6 +116,7 @@ The person approves a run on one login. Later the same run is started from a ter
   name both sides and say how to approve again. The same check MUST be made before a background runner starts, for every run
   of an interleave before its first send, before each send, and after a wait for a usage reset (MG-3910); in a running
   batch a difference pauses the run with the same code.
+- **FR-010**: A session limit that an attempt on one folder met (MG-4047) MUST NOT hold a run that was approved again for another folder.
 - **FR-004**: A relative path MUST be refused at consent and at run with `factory.config_dir_invalid` (exit 2).
 - **FR-005**: The product MUST NOT open, list, copy, create or log anything inside the folder, and MUST NOT check that it
   exists. Only its path is kept.

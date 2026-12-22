@@ -48,6 +48,7 @@ struct Rig {
     std::atomic<std::int64_t> clock{1800000000};
     int sends = 0, resolved = 0;
     std::function<void()> afterSend;
+    std::function<SendOutcome()> answer;  // unset: a short song
     std::string planSha;
 
     explicit Rig(const fs::path& folder, int songs = 1) : run(folder) {
@@ -80,6 +81,7 @@ public:
             SendOutcome send(const StructuredRequest&, const fs::path&) override {
                 ++r.sends;
                 if (r.afterSend) r.afterSend();
+                if (r.answer) return r.answer();
                 SendOutcome o;
                 o.response.ok = true;
                 o.response.text = "x";
@@ -161,6 +163,30 @@ MG_TEST_MAIN(factory_config_dir_check) {
             check(res.ok() && res.value().state == "done" && r.sends == 1 && r.record(1)["claude_config_dir"].asString() == c.now,
                   std::string(c.name) + ": a new consent goes on with the new folder");
         }
+    }
+    {  // a session limit of one login (MG-4047) does not hold the other one
+        setDir(a);
+        Rig r(root / "limit", 2);
+        check(r.approve().ok(), "consent");
+        r.answer = [] {
+            CliLimit limit;
+            limit.kind = "session";
+            limit.source = "event";
+            limit.resetsAt = 1800003600;
+            SendOutcome o;
+            o.response.failure = makeFailure(FailureKind::SpendLimit, "cli.session_limit", "planted");
+            o.limit = cliLimitJson(limit);
+            return o;
+        };
+        (void)r.go();
+        r.answer = nullptr;
+        auto same = r.go();
+        check(same.ok() && same.value().code == "factory.session_limit" && r.sends == 1, "the same login waits for its reset");
+        setDir(b);
+        check(r.approve().ok(), "consent for the other login");
+        auto other = r.go();
+        check(other.ok() && r.sends == 2 && r.record(2)["claude_config_dir"].asString() == b && r.record(2)["state"].asString() == "replied",
+              "the other login goes on with the cell that was never sent");
     }
     {  // the comparison: text only
         const Json consent(JsonObject{{"claude_config_dir", Json(a)}});

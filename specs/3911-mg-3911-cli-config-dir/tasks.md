@@ -28,6 +28,9 @@
 - [ ] T006 [US2] src/ai/factory/factory_interleave.cpp: check every run before the first send; src/cli/factory_batch_cli.cpp: print the folder at consent and check before `--detach` (FR-002, FR-003)
 - [ ] T007 [US2] Tests in tests/core_standalone/factory_config_dir_check.cpp (rules, start, gate, wait, interleave) and tests/cli/factory/test_factory_config_dir.cpp (the real commands, new consent, detach, API key with the folder set)
 
+- [ ] T011 [US2] src/ai/factory/factory_run.cpp: the hold of a session limit counts only attempts on the folder that the run uses now; test in tests/core_standalone/factory_config_dir_check.cpp (FR-010)
+- [ ] T012 [US1] Test in tests/qt/test_claude_cli_usage_reader.cpp: a shared usage reading of one folder starts a new read for the other (FR-001)
+
 ## Phase 5: User Story 3 - the contents stay private (P1)
 
 **Goal**: nothing in the folder is touched. **Independent test**: a planted credentials file.
@@ -46,7 +49,7 @@
 
 ## Dependencies
 
-T001, T002 → T005 → T006 → T007 → T008 → T009; T003 → T004; T010 any time.
+T001, T002 → T005 → T006 → T007 → T008 → T009; T003 → T004 → T012; T005 → T011; T010 any time.
 
 ## Implementation strategy
 

@@ -69,7 +69,7 @@ src/cli/factory_batch_cli.cpp            # consent output, check before --detach
 docs/cli/README.md
 tests/core_standalone/factory_config_dir_check.cpp
 tests/cli/factory/test_factory_config_dir.cpp
-tests/qt/test_claude_cli_flags.cpp, tests/qt/test_claude_cli_usage_reader.cpp
+tests/qt/test_claude_cli_usage_reader.cpp
 tests/core/CMakeLists.txt, tests/cli/CMakeLists.txt
 ```
 
