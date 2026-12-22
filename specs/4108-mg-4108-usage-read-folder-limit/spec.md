@@ -170,6 +170,13 @@ without an end, older than the read limit: the count goes up by one and the next
   same route.
 - **FR-016**: The /3 shared file MUST have a file name of its own, and the program MUST never read or write the /2
   drop's file (`midigenesis-claude-usage-shared.json`), so an older program can never erase the folder stop or the count.
+- **FR-017** (research check of 9cf024f13f): The end of a usage read MUST read the shared file at the time the read
+  ended, never at the time it began, so a note another lane wrote during a long read (extra usage, a rejection) is kept,
+  and the lane MUST then go by what the file says (a newer or rejecting reading, extra usage), not by its own figure.
+- **FR-018** (research check of 9cf024f13f): A time in the shared file more than 60 s ahead of the reader's clock MUST
+  NOT drop a note that stops sends or reads (extra usage, a rejecting reading, a failure, a start record, a due time):
+  it counts from the reader's clock; only an allowed reading dated ahead is dropped. Such a file MUST be written back
+  once with the shortened times, so a due time far ahead runs out 30 minutes later instead of moving with every look.
 - **FR-010**: The real program is never run by the tests; all tests use the planted stand-in and a made-up clock.
 
 ### Key Entities
@@ -191,6 +198,9 @@ without an end, older than the read limit: the count goes up by one and the next
 - **SC-004**: One suspected model reply with 60 lanes gives exactly 1 start, also 24 hours later; after the clearing
   command one read may start.
 - **SC-005**: A lane that dies in a read counts as exactly one failure once the read limit has passed.
+- **SC-007**: A read that takes 66 s, with another lane writing extra usage or a five-hour rejection 63 s in: that lane
+  and every later lane refuse the send, and no later lane starts a read. A due time ten days ahead runs out 30 minutes
+  after the first look.
 - **SC-006**: Every pause line names its code, the failures in a row, the due time or the clearing step, and an action.
 
 ## Assumptions

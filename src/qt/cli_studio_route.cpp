@@ -1100,7 +1100,9 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                 if (const std::string e = writeShared(sharePath, ai::sharedUsageText(m, key), true); !e.empty()) logShareWriteFailure(e, at);
                 // A newer reading written by another lane during this read (a rejection, say) and extra usage recorded
                 // meanwhile bind this lane too: it sends only on what the file now says.
-                if (m.reading && m.reading->readAt > r.value().readAt) {
+                const bool ownRejected = r.value().weeklyRejected || r.value().fiveHourRejected;
+                if (m.reading && (m.reading->readAt > r.value().readAt ||
+                                  (!ownRejected && (m.reading->weeklyRejected || m.reading->fiveHourRejected)))) {
                     UsageReading newer = *m.reading;
                     newer.shared = true;
                     r = newer;

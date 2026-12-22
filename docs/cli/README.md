@@ -755,7 +755,9 @@ reason, the failures in a row, when the next read is due (or the clearing step) 
 `midigenesis-claude-usage-shared-v3.json` (schema `mg.cli_usage_shared/3`); a build before MG-4108 uses
 `midigenesis-claude-usage-shared.json` (/2), which this build never reads or writes, so an older build can never erase the
 stop or the count. Lanes of an older and a newer build do not see each other's counts, so do not run both builds on one
-login at the same time.
+login at the same time. A read's end looks at the shared file as it is then, so extra usage or a rejection another
+run wrote during a long read stops this run too; a time in the file more than 60 s ahead of the clock never drops a
+note that stops (it counts from now and is written back once), only an allowed reading dated ahead is dropped.
 Other unreadable reports (`cli.usage.reader_failed`) are tried again after 3, 30 and 60 seconds. Every usage-log line
 names its `auth_mode` (`subscription`, or `api_key_set`). Each record's
 `budget` shows `usage_source` `reader`, `usage_before`, `usage_after`, `settled` and `source_documented: false` (the

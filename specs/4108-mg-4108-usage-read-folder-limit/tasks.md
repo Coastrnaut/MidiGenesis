@@ -65,6 +65,12 @@
 
 - T005 (core check) beside T006 (route); T016 (README) beside any story.
 
+## Phase 7: Research check of 9cf024f13f (lead, 2026-12-22)
+
+- [X] T020 Read the shared file at now() at a read's end and go by a newer or rejecting reading and extra usage written meanwhile (FR-017) in src/qt/cli_studio_route.cpp
+- [X] T021 Keep stop notes dated more than 60 s ahead from the reader's clock, drop only an allowed reading there, and write such a file back once (FR-018) in src/ai/cli_usage_reader.cpp, include/midigenesis/ai/cli_usage_reader.h and src/qt/cli_studio_route.cpp
+- [X] T022 Tests extraUsageDuringALongReadStopsEveryLane, fiveHourRejectionDuringALongReadStopsEveryLane, futureStopNotesAreKept, farDueTimeRunsOut in tests/qt/test_claude_cli_usage_reader.cpp and the parse cases in tests/ai/cli_usage_reader_check.cpp; plants caught (SC-007)
+
 ## Implementation strategy
 
 MVP is US1 (the 30-minute limit, the reason `--auto-usage` stays off); US2 and US3 follow in the same branch and one build.
