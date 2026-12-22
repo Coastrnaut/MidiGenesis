@@ -226,6 +226,20 @@ foreach(_mg2651_ac ac01 ac02 ac03 ac04 ac05)
     set_tests_properties(backlog.r8_378.${_mg2651_ac} PROPERTIES PASS_REGULAR_EXPRESSION "mg2651_development_checks_check ${_mg2651_ac}: OK" TIMEOUT 600)
 endforeach()
 
+# MG-2413 (backlog.r8_140.ac01..ac03, extends MG-267): development views (seed sensitivity of takes, melodic and rhythmic
+# novelty apart, refine shuffle check); each _planted test runs the ask's oracle on the MG-267 state and passes only when
+# the oracle rejects it. Qt-free.
+mg_test_program(mg_core_tests mg2413_development_views_check core_standalone/mg2413_development_views_check.cpp)
+target_link_libraries(mg2413_development_views_check PRIVATE mg_core)
+mg_apply_flags(mg2413_development_views_check)
+foreach(_mg2413_ac ac01 ac02 ac03)
+    add_test(NAME backlog.r8_140.${_mg2413_ac} COMMAND mg_core_tests mg2413_development_views_check ${_mg2413_ac})
+    set_tests_properties(backlog.r8_140.${_mg2413_ac} PROPERTIES PASS_REGULAR_EXPRESSION "mg2413_development_views_check ${_mg2413_ac}: OK" TIMEOUT 300)
+    add_test(NAME backlog.r8_140.${_mg2413_ac}_planted COMMAND mg_core_tests mg2413_development_views_check ${_mg2413_ac}-planted)
+    set_tests_properties(backlog.r8_140.${_mg2413_ac}_planted PROPERTIES
+        PASS_REGULAR_EXPRESSION "mg2413_development_views_check ${_mg2413_ac}-planted: OK \\(reverted MG-267 state caught\\)" TIMEOUT 300)
+endforeach()
+
 # MG-2472 (backlog.r8_199.ac01/ac02/ac07/ac10/ac11, extends MG-374): read-only critique loop review (missing context,
 # superseded constraints, rejected history and reopen, kept/unheard statuses, false edits on intentional chromatic notes).
 mg_test_program(mg_core_tests mg2472_critique_review_check core_standalone/mg2472_critique_review_check.cpp)
