@@ -38,3 +38,7 @@ T001 -> T002 -> T003, T006 -> T004 -> T005 -> T007, T008 -> T009 -> T010. T007 a
 ## Implementation Strategy
 
 MVP = core report with proposals and play range (T002-T004, T006, T007); then the CLI and catalogues.
+
+## Phase 7: Convergence
+
+- [ ] T011 Rebuild after the album boundaries output-schema fix, regenerate the catalogues, and pass core.r6_studio_catalog_schema and governance.interface_index per T010 (partial)
