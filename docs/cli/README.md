@@ -3383,6 +3383,12 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio stats multiverse` | specification curve and SVG of a frozen primary from its raw table, equal to stats.py (read only) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-stats-multiverse) |
 | `studio stats validate` | validates every stats method id against its reference file with the C++ functions; writes validated_methods.json only with --out | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-stats-validate) |
 
+**Time budget of the census (MG-3066).** `studio validity metamorphic --max-seconds N` (N from 0 to 86400) checks the
+elapsed time before each metric and relation pair. A pair not started within N seconds is not run: it is listed in
+`result.skipped` with reason `time_budget`, `result.time_budget` gives `max_seconds`, `stopped` and `pairs_not_run`, and
+the outcome is `incomplete` (a violation found earlier still gives `violations`). A started pair always finishes.
+Without the option the output is unchanged and byte-reproducible.
+
 ## Song factory post-step (`factory post|state|deliver|binding-check`, MG-3657)
 
 One model reply becomes a numbered attempt folder of a song folder. The post-step makes no model call, opens no network

@@ -407,6 +407,10 @@ Executed executeRequest(const Registry& registry, ws::WorkspaceService& service,
 // number) and right before the atomic commit ("commit", 0). Pass an empty function to remove.
 void setScriptProbeForTest(std::function<void(std::string_view point, int line)> probe);
 
+// MG-3066 test only (backlog.mg3066.ac01_max_seconds_incomplete): replaces the elapsed seconds that `studio validity
+// metamorphic --max-seconds` compares with its budget before each pair. Pass an empty function to remove.
+void setValidityElapsedForTest(std::function<double()> elapsedSeconds);
+
 // Runs `studio <command words> [options]` (args[0] must be "studio"). One envelope on `out` with --json; diagnostics
 // on `err`; `in` is read only by `--request -`. Returns the exit code.
 int run(const std::vector<std::string>& args, const Host& host, std::ostream& out, std::ostream& err, std::istream& in,
