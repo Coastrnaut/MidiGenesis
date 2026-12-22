@@ -111,8 +111,8 @@ A made-up difference between two runs (one score size changed by 1) was reported
 - **Versions.** 377 of 377 versions in 25 song folders passed every check (12 songs with 29, 12 with 2, the album with 5).
   25 of them are the empty first version. The 377 versions hold 281 different scores. Going back to an older version
   stores no new score.
-- **Exact 95% interval for the share that fails:** 0% to 0.97%, if versions were independent. They are not, because they come from
-  25 songs; per song it is 0 of 25, 0% to 13.7%. This describes our fixtures, not songs in use.
+- **Exact 95% interval for the share that fails:** 0% to 0.97% over versions; 0% to 13.7% over the 25 songs, the fairer figure
+  because versions of one song are related. This describes our fixtures, not songs in use.
 - **Edits behind them:** 72 transpositions, 36 new parts, 36 velocity edits, 72 tempo changes and 72 restores, on two
   branches. The scores are 325 to 170,279 bytes long.
 - **Lists.** `history` over all branches named exactly the stored versions in 25 of 25 folders. The restored song had the
@@ -122,8 +122,8 @@ A made-up difference between two runs (one score size changed by 1) was reported
   gave the hash of the damaged object. `restore` refused the damaged backup in 25 of 25, saying only that the copy does not
   match its recorded hash. No refused command left a backup, song or export behind. Our own hash saw the change in 25 of 25.
 
-**What a person gets to see.** The message holds a 64-character hash. It does not say which version, branch or date is damaged.
-The rule counts the hash as a name, so this is a pass, but it is little help for choosing a version that is still good.
+**What a person gets to see** is a 64-character hash, not which version, branch or date is damaged. By our rule that is a name,
+so this is a pass, but it is little help for choosing a version that is still good.
 
 ### B. RP-457
 
@@ -139,9 +139,8 @@ database file. The folder adds a lock file of 203 bytes and, after some reads, t
 | 50,000 notes | 1,829,295 | 2,269,184 | 4,100,096 | 20,615,168 | 92,160,000 | 183,955,456 | 367,431,680 | 1,834,987 | 1.00 |
 
 - An empty song folder starts at about 0.45 MB. A small song pays up to 11% on top for page rounding and the version's own record.
-- **The 12 songs with a history** (part A; 27 added versions each): 15,625 to 51,579 bytes per added version, median 39,064.
-  That is 0.85 to 1.07 copies of the song's middle-sized score. It can be below 1 because 6 of the 27 are restores,
-  which store no new score.
+- **The 12 songs with a history** (part A, 27 added versions each): 15,625 to 51,579 bytes per added version, median 39,064, or 0.85
+  to 1.07 copies of the middle-sized score. It can be below 1 because 6 of the 27 are restores, which store no new score.
 - **Per note:** the stored score takes 34 to 37 bytes per note in the made-up songs and 38 to 50 in the 24 plans (median 40).
 
 **Time in seconds, median of 5, first run / second run.** The whole machine was at 98 to 100% processor load in
@@ -159,18 +158,16 @@ database file. The folder adds a lock file of 203 bytes and, after some reads, t
 | 50,000 notes | 50 | 0.36 / 0.67 | 0.55 / 0.82 | 0.66 / 0.90 | 3.38 / 2.44 |
 | 50,000 notes | 200 | 0.27 / 0.12 | 0.68 / 0.50 | 0.82 / 0.62 | 8.15 / 4.95 |
 
-- Opening a song and reading its newest version hardly depends on the number of versions here; the differences are as large as
-  those of the program start alone.
-- `health` reads and hashes every stored object, so its time grows with the whole history.
+Opening a song and reading its newest version hardly depends on the number of versions; the differences are as large as those of
+the program start alone. `health` hashes every stored object, so its time grows with the whole history.
 
 **Not planned: saving gets slower as the history grows.** Median time of the first 20 and the last 20 of 199 one-note edits,
 first run / second run: 1,000 notes 0.26 to 0.47 s / 0.32 to 0.75 s; 10,000 notes 0.88 to 1.63 / 1.0 to 2.2; 50,000 notes 2.3 to
 9.6 / 2.5 to 7.3. The likely cause, from reading the code: before each write the command line runs the full integrity check
 over all stored objects (`src/cli_ws/studio_host.cpp:172`, `src/cli_ws/ws_cli.cpp:893`, `src/workspace_qt/sqlite_store.cpp:2146`).
 
-**Not planned: compression.** With zlib level 6, each score alone, the stored scores of the 12 songs would shrink to 20% of
-their size (10,319,633 to 2,090,604 bytes); one score of 1,000 notes to 24%, one of 10,000 to 22%. This is
-an estimate for MG-2185 AC-2, made outside the product.
+**Not planned: compression.** With zlib level 6, each score alone, the scores of the 12 songs would shrink to 20% of their size
+(10,319,633 to 2,090,604 bytes). This is an estimate for MG-2185 AC-2, made outside the product.
 
 ## Found on the way: a new part for a song with a plan cannot be accepted
 
@@ -201,7 +198,6 @@ By word search (backup, stored version, full copy, storage, integrity, SQLite, E
 - Whether the studio window also runs the full check before each save, and how long it takes to open a song.
 - Version 1 of each folder is empty. It counts in part A, so 352 of the 377 versions hold music.
 
-**Script change after the start.** At 15:03 EST one line of `grow.py` was corrected: a counter kept the value of the song before it, which
-could have ended the largest song too early. It had not done so. New sha256
-`f0ccf8398d0243c50ebdd09df0cf4df26499d2ba459745675e40907757bf093b`. No rule changed. The compression estimate is
+**Script change after the start.** At 15:03 EST a counter in `grow.py` was corrected; it could have ended the largest song too early
+but had not. New sha256 `f0ccf8398d0243c50ebdd09df0cf4df26499d2ba459745675e40907757bf093b`. No rule changed. Compression estimate:
 `extra_zlib.py`, sha256 `0510f733097044caf473060d256e3cb1a4c3f4dbfe23504340825eafd745e8b2`.
