@@ -137,7 +137,7 @@ be opened by its id, it is in the branch history and the revision graph verifies
 
 - **Intervening version**: sequence, revision id, change kind, author label, scope label.
 - **Intervening change**: the list of intervening versions and a `truncated` flag.
-- **Reapply outcome**: the stored version (when clean), the items taken from the person's change, or the clashes.
+- **Reapply outcome**: the stored version (when clean), the items taken from the person's change, or the clashes; a preview gives the same outcome without storing.
 
 ## Success Criteria *(mandatory)*
 
