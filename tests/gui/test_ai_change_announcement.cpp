@@ -7,6 +7,7 @@
 #include "mg_test_main.h"
 #include <QAccessible>
 #include <QApplication>
+#include <QDialog>
 #include <QDir>
 #include <QSignalSpy>
 #include <QTemporaryDir>
@@ -46,6 +47,24 @@ public:
     Recording(const Recording&) = delete;
     Recording& operator=(const Recording&) = delete;
 };
+// The top-level widgets that appeared since `before`, one line each (class, object name, visible), and how many of them
+// are visible windows or dialogs. Hidden top levels (menus and popups made on first use, for example) are listed but
+// are not a new window the person sees.
+struct NewTopLevels {
+    QStringList lines;
+    int visibleWindows = 0;
+};
+NewTopLevels newTopLevels(const QWidgetList& before) {
+    NewTopLevels n;
+    for (QWidget* w : QApplication::topLevelWidgets()) {
+        if (before.contains(w)) continue;
+        const bool visible = w->isVisible();
+        n.lines << QStringLiteral("%1 '%2' %3").arg(QString::fromLatin1(w->metaObject()->className()), w->objectName(),
+                                                   visible ? QStringLiteral("visible") : QStringLiteral("hidden"));
+        if (visible && (w->isWindow() || qobject_cast<QDialog*>(w))) ++n.visibleWindows;
+    }
+    return n;
+}
 bool activateAccessibility() {
     QPlatformIntegration* integration = QGuiApplicationPrivate::platformIntegration();
     QPlatformAccessibility* platform = integration ? integration->accessibility() : nullptr;
@@ -157,7 +176,7 @@ void TestAiChangeAnnouncement::announced() {
     QVERIFY2(row >= 0, "the offline session staged no change");
     const QString role = s.roleOf(row);
     QWidget* focusBefore = QApplication::focusWidget();
-    const int windowsBefore = int(QApplication::topLevelWidgets().size());
+    const QWidgetList windowsBefore = QApplication::topLevelWidgets();
     std::vector<Event> ev;
     Recording rec(ev);
     QVERIFY(s.svc->approveRow(row));
@@ -168,7 +187,20 @@ void TestAiChangeAnnouncement::announced() {
     qInfo("announced: %s", qPrintable(aiEvents(ev, QStringLiteral("AI change applied")).front().text));
     QCOMPARE(QApplication::focusWidget(), focusBefore);
     QCOMPARE(QApplication::activeModalWidget(), nullptr);
-    QCOMPARE(int(QApplication::topLevelWidgets().size()), windowsBefore);
+    // No new visible window or dialog; every new top level is named, so a hidden one shows what appeared.
+    const NewTopLevels added = newTopLevels(windowsBefore);
+    if (!added.lines.isEmpty()) qInfo("new top-level widgets after the approval: %s", qPrintable(added.lines.join(QStringLiteral("; "))));
+    QVERIFY2(added.visibleWindows == 0, qPrintable(added.lines.join(QStringLiteral("; "))));
+    {  // planted: a visible dialog opened now is caught by the same check
+        QDialog planted;
+        planted.setObjectName(QStringLiteral("planted_dialog"));
+        planted.show();
+        QApplication::processEvents();
+        const NewTopLevels caught = newTopLevels(windowsBefore);
+        QVERIFY2(caught.visibleWindows == 1 && caught.lines.join(QString()).contains(QStringLiteral("planted_dialog")),
+                 qPrintable(caught.lines.join(QStringLiteral("; "))));
+        planted.close();
+    }
     // The alert also shows as status text and stays in the alert history (MG-537), as an AI change alert.
     const auto& h = s.w->alertCenter()->history();
     QVERIFY(std::any_of(h.begin(), h.end(), [](const Alert& a) { return a.kind == AlertKind::AiChange; }));
