@@ -1231,6 +1231,18 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.r8_157.${_ac_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-2557 (R8-284): contrast measured on what the studio draws (pages, focus and selection, tab bars, the AI composer
+    # dock), each with a planted variant that MG-533's palette audit misses. The glob's plain registration runs every slot.
+    set_tests_properties(test_drawn_contrast PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
+    foreach(_dc "ac01;paintedPages" "ac01_planted;paintedPagesPlanted" "ac02;focusSelectionReport" "ac02_planted;focusSelectionPlanted"
+            "ac03;tabBarLabels" "ac03_planted;tabBarLabelsPlanted" "ac04;composerTabsApprovals" "ac04_planted;composerTabsUnmarkedPlanted"
+            "ac05;composerTabsBrief" "ac05_planted;composerTabsFaintPlanted")
+        list(GET _dc 0 _dc_name)
+        list(GET _dc 1 _dc_slot)
+        add_test(NAME backlog.r8_284.${_dc_name} COMMAND mg_studio_tests test_drawn_contrast ${_dc_slot})
+        set_tests_properties(backlog.r8_284.${_dc_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-3779: a located finding auditioned before and after its repair at its location (one ctest for the acceptance slot).
     add_test(NAME gui.critique.finding_audition_before_after COMMAND mg_studio_tests test_finding_audition beforeAfterAtLocation)
     set_tests_properties(gui.critique.finding_audition_before_after PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT

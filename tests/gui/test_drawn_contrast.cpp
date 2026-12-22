@@ -1,0 +1,586 @@
+// MG-2557 (specs/2557-mg-2557-extends-mg-533-contrast-validation): contrast measured on what the studio draws, beyond
+// MG-533's palette audit. Studio 2.0 window on the offscreen platform (nothing shown on screen, nothing contacted).
+// - paintedPages (AC-1): every workspace page in three themes; every shown, enabled text widget measured as drawn, 4.5:1.
+// - focusSelectionReport (AC-2): focus indicators (push button, line edit, list, tab bar) and list selection measured
+//   between two renders, 3:1, written to contrast-capture-report.txt in the temporary folder and printed.
+// - tabBarLabels (AC-3): every shown tab bar, three themes, both simulated system schemes, labels 4.5:1.
+// - composerTabsApprovals / composerTabsBrief (AC-4, AC-5): the AI composer dock's tab bar with the Approvals or the
+//   Brief tab current: labels legible, the current tab marked (3:1 face or a 60 % row line).
+// Each planted variant builds a fault of its kind in the same window: the new check reports it while MG-533's passed
+// palette audit of that window has no failing row. Design targets only; no conformance claim.
+#include "mg_test_main.h"
+#include <QAbstractButton>
+#include <QAction>
+#include <QApplication>
+#include <QComboBox>
+#include <QDockWidget>
+#include <QFile>
+#include <QGroupBox>
+#include <QLabel>
+#include <QLineEdit>
+#include <QListWidget>
+#include <QPushButton>
+#include <QStyleFactory>
+#include <QStyleHints>
+#include <QTabBar>
+#include <QTabWidget>
+#include <QTemporaryDir>
+#include <QTextStream>
+#include <QVBoxLayout>
+#include <QtTest>
+
+#include "mainwindow.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/pianoroll/drawn_contrast.h"
+#include "midigenesis/pianoroll/palette.h"
+#include "midigenesis/shell/presentation.h"
+#include "studio_shell.h"
+#include "theme_palette.h"
+
+using namespace mg;
+using namespace mg::gui;
+
+namespace {
+const QStringList kThemes = {"light", "dark", "high-contrast"};
+
+MainWindow::Options opts(QTemporaryDir& d) {
+    MainWindow::Options o;
+    o.settingsFile = d.filePath("settings.ini");
+    o.journalPath = d.filePath("recovery.mgj");
+    o.libraryPath = d.filePath("library.sqlite");
+    o.extensionDir = d.filePath("extensions");
+    o.autosaveMs = 0;
+    o.audioDevice = false;
+    o.shell = QStringLiteral("studio2");
+    return o;
+}
+void settle() {
+    for (int i = 0; i < 5; ++i) QCoreApplication::processEvents();
+}
+Composition song() {
+    Composition c;
+    c.title = "Contrast";
+    c.tracks.resize(2);
+    for (int t = 0; t < 2; ++t) {
+        c.tracks[t].name = "Track " + std::to_string(t + 1);
+        Note note;
+        note.start = 480 * t;
+        note.duration = 480;
+        note.pitch = 60 + t * 4;
+        c.tracks[t].notes.push_back(note);
+    }
+    return c;
+}
+bool showWindow(MainWindow& w) {
+    w.resize(1400, 900);
+    w.show();
+    w.activateWindow();
+    const bool shown = QTest::qWaitForWindowExposed(&w, 5000);
+    (void)QTest::qWaitForWindowActive(&w, 5000);
+    w.document()->setComposition(song(), QStringLiteral("Contrast song"));
+    settle();
+    return shown;
+}
+
+roll::PixelGrid grid(const QImage& src) {
+    const QImage img = src.convertToFormat(QImage::Format_RGB32);
+    roll::PixelGrid g;
+    g.width = img.width();
+    g.height = img.height();
+    g.px.reserve(std::size_t(g.width) * std::size_t(g.height));
+    for (int y = 0; y < g.height; ++y)
+        for (int x = 0; x < g.width; ++x) {
+            const QRgb c = img.pixel(x, y);
+            g.px.push_back({std::uint8_t(qRed(c)), std::uint8_t(qGreen(c)), std::uint8_t(qBlue(c)), 255});
+        }
+    return g;
+}
+// Device-independent grab: rendered at scale 1 so a pixel row is a logical row.
+roll::PixelGrid grabGrid(QWidget* w, const QRect& r = QRect()) {
+    QImage img = w->grab(r.isNull() ? w->rect() : r).toImage();
+    if (img.devicePixelRatio() != 1.0) img = img.scaled(img.size() / img.devicePixelRatio(), Qt::IgnoreAspectRatio, Qt::FastTransformation);
+    return grid(img);
+}
+QString hex(roll::Rgba c) { return QString::fromStdString(roll::toHex(c)); }
+
+// MG-533's passed check: the palette audit of the window for the theme (every row passes).
+bool mg533Passes(QWidget& w, const QString& theme) {
+    for (const auto& r : contrastAudit(w.palette(), theme))
+        if (!r.pass) return false;
+    return true;
+}
+
+QString name(QWidget* w) {
+    QStringList parts;
+    for (QWidget* p = w; p && !p->isWindow(); p = p->parentWidget())
+        if (!p->objectName().isEmpty()) {
+            parts.prepend(p->objectName());
+            if (parts.size() == 3) break;
+        }
+    return parts.isEmpty() ? QString::fromLatin1(w->metaObject()->className()) : parts.join('/');
+}
+// The text a widget draws itself (empty: no glyphs of its own, skipped).
+QString ownText(QWidget* w) {
+    if (auto* l = qobject_cast<QLabel*>(w)) return l->pixmap().isNull() ? l->text() : QString();
+    if (auto* b = qobject_cast<QAbstractButton*>(w)) return b->text();
+    if (auto* e = qobject_cast<QLineEdit*>(w)) return e->text().isEmpty() ? e->placeholderText() : e->text();
+    if (auto* c = qobject_cast<QComboBox*>(w)) return c->isEditable() ? QString() : c->currentText();
+    if (auto* g = qobject_cast<QGroupBox*>(w)) return g->title();
+    return {};
+}
+struct PageCounts {
+    int measured = 0, exempt = 0, small = 0;
+};
+// AC-1 oracle over the shown text widgets under `root`. Returns the rows below 4.5:1.
+QStringList paintedFailures(QWidget* root, const QString& where, PageCounts* counts) {
+    QStringList out;
+    for (QWidget* c : root->findChildren<QWidget*>()) {
+        if (!c->isVisible() || c->visibleRegion().isEmpty()) continue;
+        const QString text = ownText(c).trimmed();
+        if (text.isEmpty()) continue;
+        if (!c->isEnabled()) {
+            ++counts->exempt;  // MG-533 exception: disabled text
+            continue;
+        }
+        if (c->width() < 10 || c->height() < 10) {
+            ++counts->small;
+            continue;
+        }
+        const roll::DrawnLabel m = roll::drawnLabelContrast(grabGrid(c), 3);
+        if (!m.measured) {
+            ++counts->small;
+            continue;
+        }
+        ++counts->measured;
+        if (!(m.ratio >= 4.5))
+            out << QStringLiteral("%1 %2 '%3': %4:1 (text %5 on %6)").arg(where, name(c), text.left(40)).arg(m.ratio, 0, 'f', 2).arg(hex(m.text), hex(m.face));
+    }
+    return out;
+}
+
+// AC-3/4/5 oracle on one tab bar. currentMarked: the current tab carries a mark (null to skip).
+QStringList tabFailures(QTabBar* bar, const QString& where, int* labels, bool checkMark, bool unselectedOnly = false) {
+    QStringList out;
+    if (!bar || bar->count() == 0) return out;
+    roll::Rgba unselectedFace{};
+    bool haveUnselected = false;
+    for (int i = 0; i < bar->count(); ++i) {
+        const QRect r = bar->tabRect(i);
+        if (!bar->isTabVisible(i) || r.isEmpty() || !bar->rect().intersects(r)) continue;
+        const roll::PixelGrid g = grabGrid(bar, r.intersected(bar->rect()));
+        if (i != bar->currentIndex() && !haveUnselected) unselectedFace = roll::dominantColour(g, 3), haveUnselected = true;
+        if (unselectedOnly && i == bar->currentIndex()) continue;
+        if (!bar->isTabEnabled(i)) continue;
+        const roll::DrawnLabel m = roll::drawnLabelContrast(g, 3);
+        if (!m.measured) continue;
+        ++*labels;
+        if (!(m.ratio >= 4.5))
+            out << QStringLiteral("%1 tab '%2'%3: %4:1 (text %5 on %6)").arg(where, bar->tabText(i), i == bar->currentIndex() ? " (current)" : "")
+                       .arg(m.ratio, 0, 'f', 2).arg(hex(m.text), hex(m.face));
+    }
+    if (checkMark && haveUnselected && bar->currentIndex() >= 0) {
+        const QRect r = bar->tabRect(bar->currentIndex()).intersected(bar->rect());
+        const roll::TabMarkMeasure mk = roll::currentTabMark(grabGrid(bar, r), unselectedFace);
+        if (!mk.marked)
+            out << QStringLiteral("%1 current tab '%2' not marked: face %3:1, best row %4 %").arg(where, bar->tabText(bar->currentIndex()))
+                       .arg(mk.faceRatio, 0, 'f', 2).arg(int(mk.rowCoverage * 100));
+    }
+    return out;
+}
+
+// Simulated Windows colour scheme, as in MG-533's rendered-controls test.
+void simulateSystemScheme(bool dark) {
+    QGuiApplication::styleHints()->setColorScheme(dark ? Qt::ColorScheme::Dark : Qt::ColorScheme::Light);
+    MainWindow::setSystemThemeProbe([dark] { return std::make_pair(dark, false); });
+}
+void restoreSystemScheme() {
+    QGuiApplication::styleHints()->setColorScheme(Qt::ColorScheme::Unknown);
+    MainWindow::setSystemThemeProbe({});
+}
+void useWindows11IfPresent() {
+    if (QStyleFactory::keys().contains(QStringLiteral("windows11"), Qt::CaseInsensitive))
+        if (QStyle* s = QStyleFactory::create(QStringLiteral("windows11"))) QApplication::setStyle(s);
+}
+
+QTabWidget* composerTabs(MainWindow& w) {
+    w.showPanel(QStringLiteral("dockComposer"));
+    settle();
+    return w.findChild<QTabWidget*>(QStringLiteral("composerTabs"));
+}
+int tabIndex(QTabWidget* t, const QString& label) {
+    for (int i = 0; i < t->count(); ++i)
+        if (t->tabText(i).remove('&') == label) return i;
+    return -1;
+}
+
+// AC-2 oracle: one state change of `c`, rendered before and after.
+struct Indicator {
+    QString row;
+    bool pass = false;
+};
+Indicator focusIndicator(QWidget* c, QWidget* away, const QString& theme, const QString& label, const QRect& region = QRect()) {
+    away->setFocus(Qt::TabFocusReason);
+    settle();
+    const roll::PixelGrid before = grabGrid(c, region);
+    c->setFocus(Qt::TabFocusReason);
+    settle();
+    const roll::PixelGrid after = grabGrid(c, region);
+    const roll::IndicatorMeasure m = roll::indicatorContrast(before, after);
+    Indicator out;
+    out.pass = m.pass && c->hasFocus();
+    out.row = QStringLiteral("%1\t%2\tfocus\t%3\t3.0\t%4 of %5 changed pixels at target\t%6")
+                  .arg(theme, label).arg(m.medianRatio, 0, 'f', 2).arg(m.atTarget).arg(m.changed).arg(out.pass ? "pass" : "FAIL");
+    return out;
+}
+}  // namespace
+
+class TestDrawnContrast : public QObject {
+    Q_OBJECT
+private slots:
+    void measures();
+    void paintedPages();
+    void paintedPagesPlanted();
+    void focusSelectionReport();
+    void focusSelectionPlanted();
+    void tabBarLabels();
+    void tabBarLabelsPlanted();
+    void composerTabsApprovals();
+    void composerTabsUnmarkedPlanted();
+    void composerTabsBrief();
+    void composerTabsFaintPlanted();
+};
+
+// The Qt-free measure on synthetic grids.
+void TestDrawnContrast::measures() {
+    auto solid = [](int w, int h, roll::Rgba c) {
+        roll::PixelGrid g;
+        g.width = w;
+        g.height = h;
+        g.px.assign(std::size_t(w) * std::size_t(h), c);
+        return g;
+    };
+    const roll::Rgba white{255, 255, 255, 255}, black{0, 0, 0, 255}, grey{200, 200, 200, 255};
+    roll::PixelGrid label = solid(20, 12, white);
+    for (int x = 5; x < 12; ++x) label.px[std::size_t(6 * 20 + x)] = black;
+    roll::DrawnLabel l = roll::drawnLabelContrast(label, 3);
+    QVERIFY(l.measured);
+    QCOMPARE(l.face, white);
+    QCOMPARE(l.text, black);
+    QVERIFY(l.ratio > 20.9);
+    QVERIFY(!roll::drawnLabelContrast(solid(7, 20, white), 3).measured);
+    roll::PixelGrid faint = solid(20, 12, white);
+    for (int x = 5; x < 12; ++x) faint.px[std::size_t(6 * 20 + x)] = grey;
+    QVERIFY(roll::drawnLabelContrast(faint, 3).ratio < 4.5);
+
+    roll::PixelGrid before = solid(30, 10, white), after = before;
+    for (int x = 0; x < 30; ++x) after.px[std::size_t(9 * 30 + x)] = black;  // a bottom line: 30 >= min(30, 10)
+    QVERIFY(roll::indicatorContrast(before, after).pass);
+    roll::PixelGrid weak = before;
+    for (int x = 0; x < 30; ++x) weak.px[std::size_t(9 * 30 + x)] = grey;
+    QVERIFY(!roll::indicatorContrast(before, weak).pass);
+    roll::PixelGrid dot = before;
+    dot.px[0] = black;
+    QVERIFY(!roll::indicatorContrast(before, dot).pass);  // one pixel is no indicator
+    QVERIFY(!roll::indicatorContrast(before, solid(31, 10, white)).pass);
+
+    roll::PixelGrid tab = solid(40, 20, white);
+    QVERIFY(!roll::currentTabMark(tab, white).marked);
+    for (int x = 0; x < 30; ++x) tab.px[std::size_t(19 * 40 + x)] = black;  // 75 % underline
+    QVERIFY(roll::currentTabMark(tab, white).marked);
+    QVERIFY(roll::currentTabMark(solid(40, 20, black), white).marked);  // distinct face
+}
+
+void TestDrawnContrast::paintedPages() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    QVERIFY2(showWindow(w), "studio window not shown within 5 s");
+    StudioShell* s = w.studioShell();
+    QVERIFY(s);
+    QStringList failures;
+    PageCounts total;
+    for (const QString& theme : kThemes) {
+        w.applyTheme(theme);
+        settle();
+        for (auto ws : shell::kWorkspaces) {
+            (void)s->switchTo(ws, shell::CommandSource::Script);
+            settle();
+            PageCounts c;
+            const QString where = QStringLiteral("%1 page %2").arg(theme).arg(int(ws));
+            for (const QString& f : paintedFailures(&w, where, &c))
+                if (!failures.contains(f)) failures << f;
+            qInfo().noquote() << QStringLiteral("%1: %2 text widgets measured, %3 disabled (exempt), %4 too small").arg(where).arg(c.measured).arg(c.exempt).arg(c.small);
+            QVERIFY2(c.measured > 0, qPrintable(where + ": no text measured"));
+            total.measured += c.measured;
+            total.exempt += c.exempt;
+        }
+    }
+    for (const QString& f : failures) qWarning().noquote() << "below 4.5:1:" << f;
+    qInfo("painted pages: %d text widgets measured over 3 themes, %d below 4.5:1", total.measured, int(failures.size()));
+    QVERIFY2(failures.isEmpty(), qPrintable(failures.join('\n')));
+}
+
+void TestDrawnContrast::paintedPagesPlanted() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    QVERIFY(showWindow(w));
+    StudioShell* s = w.studioShell();
+    w.applyTheme(QStringLiteral("light"));
+    (void)s->switchTo(shell::Workspace::Compose, shell::CommandSource::Script);
+    settle();
+    QWidget* page = s->page(shell::Workspace::Compose);
+    QVERIFY(page);
+    auto* faint = new QLabel(QStringLiteral("Planted faint label"), page);
+    faint->setObjectName(QStringLiteral("plantedFaintLabel"));
+    QPalette p = faint->palette();
+    p.setColor(QPalette::WindowText, QColor(205, 205, 205));
+    faint->setPalette(p);
+    faint->setAutoFillBackground(true);
+    faint->resize(faint->sizeHint() + QSize(8, 8));
+    faint->move(4, 4);
+    faint->show();
+    faint->raise();
+    settle();
+    PageCounts c;
+    const QStringList found = paintedFailures(page, QStringLiteral("light planted"), &c);
+    bool caught = false;
+    for (const QString& f : found) caught = caught || f.contains(QStringLiteral("plantedFaintLabel"));
+    QVERIFY2(caught, qPrintable(QStringLiteral("planted faint label not reported; rows: ") + found.join("; ")));
+    QVERIFY2(mg533Passes(w, QStringLiteral("light")), "MG-533's palette audit failed on the planted window");
+    qInfo("planted faint label caught; MG-533's palette audit passes the same window");
+}
+
+void TestDrawnContrast::focusSelectionReport() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    QVERIFY(showWindow(w));
+    QStringList rows, failures;
+    for (const QString& theme : kThemes) {
+        w.applyTheme(theme);
+        auto* dock = new QDockWidget(QStringLiteral("Contrast probe"), &w);
+        auto* body = new QWidget(dock);
+        auto* lay = new QVBoxLayout(body);
+        auto* away = new QPushButton(QStringLiteral("Start"), body);
+        auto* button = new QPushButton(QStringLiteral("Render"), body);
+        auto* edit = new QLineEdit(QStringLiteral("Title"), body);
+        auto* list = new QListWidget(body);
+        list->addItems({QStringLiteral("Verse"), QStringLiteral("Chorus"), QStringLiteral("Bridge")});
+        list->setFixedHeight(90);
+        auto* tabs = new QTabBar(body);
+        tabs->addTab(QStringLiteral("Brief"));
+        tabs->addTab(QStringLiteral("Plan"));
+        for (QWidget* c : std::initializer_list<QWidget*>{away, button, edit, list, tabs}) lay->addWidget(c);
+        dock->setWidget(body);
+        w.addDockWidget(Qt::RightDockWidgetArea, dock);
+        dock->show();
+        dock->raise();
+        settle();
+        for (const auto& [c, label] : std::initializer_list<std::pair<QWidget*, QString>>{
+                 {button, QStringLiteral("push button")}, {edit, QStringLiteral("line edit")}, {list, QStringLiteral("list")}, {tabs, QStringLiteral("tab bar")}}) {
+            const Indicator ind = focusIndicator(c, away, theme, label);
+            rows << ind.row;
+            if (!ind.pass) failures << ind.row;
+        }
+        // Selection: the first row unselected, then selected (the list keeps the focus in both renders).
+        list->setFocus(Qt::TabFocusReason);
+        list->clearSelection();
+        list->setCurrentRow(-1);
+        settle();
+        const QRect r = list->visualItemRect(list->item(0)).translated(list->viewport()->pos());
+        const roll::PixelGrid before = grabGrid(list, r);
+        list->setCurrentRow(0);
+        settle();
+        const roll::PixelGrid after = grabGrid(list, r);
+        const roll::IndicatorMeasure m = roll::indicatorContrast(before, after);
+        const QString row = QStringLiteral("%1\tlist row\tselection\t%2\t3.0\t%3 of %4 changed pixels at target\t%5")
+                                .arg(theme).arg(m.medianRatio, 0, 'f', 2).arg(m.atTarget).arg(m.changed).arg(m.pass ? "pass" : "FAIL");
+        rows << row;
+        if (!m.pass) failures << row;
+        w.removeDockWidget(dock);
+        delete dock;
+        settle();
+    }
+    QFile report(d.filePath(QStringLiteral("contrast-capture-report.txt")));
+    QVERIFY(report.open(QIODevice::WriteOnly | QIODevice::Text));
+    QTextStream out(&report);
+    out << "# MG-2557 capture report: focus and selection indicators as drawn (design target 3:1; no conformance claim)\n";
+    out << "theme\tcontrol\tstate\tmedian ratio\ttarget\tpixels\tresult\n";
+    for (const QString& r : rows) out << r << '\n';
+    out << QStringLiteral("total %1 rows, %2 below target\n").arg(rows.size()).arg(failures.size());
+    out.flush();
+    report.close();
+    QVERIFY(QFile::exists(report.fileName()));
+    QFile back(report.fileName());
+    QVERIFY(back.open(QIODevice::ReadOnly | QIODevice::Text));
+    qInfo().noquote() << QString::fromUtf8(back.readAll());
+    QCOMPARE(rows.size(), 15);
+    QVERIFY2(failures.isEmpty(), qPrintable(failures.join('\n')));
+}
+
+void TestDrawnContrast::focusSelectionPlanted() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    QVERIFY(showWindow(w));
+    w.applyTheme(QStringLiteral("light"));
+    auto* dock = new QDockWidget(QStringLiteral("Planted probe"), &w);
+    auto* body = new QWidget(dock);
+    auto* lay = new QVBoxLayout(body);
+    auto* away = new QPushButton(QStringLiteral("Start"), body);
+    auto* silent = new QLabel(QStringLiteral("Takes focus, shows nothing"), body);  // focusable, draws no indicator
+    silent->setFocusPolicy(Qt::StrongFocus);
+    silent->setMinimumSize(160, 30);
+    lay->addWidget(away);
+    lay->addWidget(silent);
+    dock->setWidget(body);
+    w.addDockWidget(Qt::RightDockWidgetArea, dock);
+    dock->show();
+    dock->raise();
+    settle();
+    const Indicator ind = focusIndicator(silent, away, QStringLiteral("light"), QStringLiteral("planted label"));
+    qInfo().noquote() << ind.row;
+    QVERIFY2(silent->hasFocus(), "the planted control did not take the focus");
+    QVERIFY2(!ind.pass, "a focus change that draws nothing was not reported");
+    QVERIFY2(mg533Passes(w, QStringLiteral("light")), "MG-533's palette audit failed on the planted window");
+}
+
+void TestDrawnContrast::tabBarLabels() {
+    useWindows11IfPresent();
+    qInfo().noquote() << "style" << QApplication::style()->name();
+    QStringList failures;
+    int labels = 0, bars = 0;
+    for (const bool dark : {true, false}) {
+        simulateSystemScheme(dark);
+        QTemporaryDir d;
+        MainWindow w(opts(d));
+        QVERIFY(showWindow(w));
+        (void)composerTabs(w);
+        for (const QString& theme : kThemes) {
+            w.applyTheme(theme);
+            settle();
+            for (QTabBar* bar : w.findChildren<QTabBar*>()) {
+                if (!bar->isVisible() || bar->visibleRegion().isEmpty() || bar->inherits("QMainWindowTabBar")) continue;
+                ++bars;
+                const QString where = QStringLiteral("system %1, theme %2, %3").arg(dark ? "dark" : "light", theme, name(bar));
+                for (const QString& f : tabFailures(bar, where, &labels, false))
+                    if (!failures.contains(f)) failures << f;
+            }
+        }
+    }
+    restoreSystemScheme();
+    for (const QString& f : failures) qWarning().noquote() << "below 4.5:1:" << f;
+    qInfo("tab bars: %d bar renders, %d labels measured, %d below 4.5:1", bars, labels, int(failures.size()));
+    QVERIFY(bars > 0 && labels > 0);
+    QVERIFY2(failures.isEmpty(), qPrintable(failures.join('\n')));
+}
+
+void TestDrawnContrast::tabBarLabelsPlanted() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    QVERIFY(showWindow(w));
+    w.applyTheme(QStringLiteral("light"));
+    QTabWidget* tabs = composerTabs(w);
+    QVERIFY(tabs);
+    QTabBar* bar = tabs->tabBar();
+    for (int i = 0; i < bar->count(); ++i) bar->setTabTextColor(i, QColor(205, 205, 205));  // planted: faint labels
+    settle();
+    int labels = 0;
+    const QStringList f = tabFailures(bar, QStringLiteral("planted"), &labels, false);
+    qInfo().noquote() << f.join('\n');
+    QVERIFY2(!f.isEmpty(), "planted faint tab labels not reported");
+    QVERIFY2(mg533Passes(w, QStringLiteral("light")), "MG-533's palette audit failed on the planted window");
+}
+
+namespace {
+QStringList composerCase(const QString& current, bool unselectedOnly, int* labels) {
+    QStringList failures;
+    useWindows11IfPresent();
+    for (const bool dark : {true, false}) {
+        simulateSystemScheme(dark);
+        QTemporaryDir d;
+        MainWindow w(opts(d));
+        if (!showWindow(w)) {
+            failures << "studio window not shown";
+            break;
+        }
+        QTabWidget* tabs = composerTabs(w);
+        if (!tabs || !tabs->isVisible()) {
+            failures << "AI composer dock not shown";
+            break;
+        }
+        const int i = tabIndex(tabs, current);
+        if (i < 0) {
+            failures << "no " + current + " tab";
+            break;
+        }
+        tabs->setCurrentIndex(i);
+        for (const QString& theme : kThemes) {
+            w.applyTheme(theme);
+            settle();
+            const QString where = QStringLiteral("system %1, theme %2, AI composer (%3 current)").arg(dark ? "dark" : "light", theme, current);
+            failures << tabFailures(tabs->tabBar(), where, labels, true, unselectedOnly);
+        }
+    }
+    restoreSystemScheme();
+    return failures;
+}
+}  // namespace
+
+void TestDrawnContrast::composerTabsApprovals() {
+    int labels = 0;
+    const QStringList f = composerCase(QStringLiteral("Approvals"), false, &labels);
+    for (const QString& x : f) qWarning().noquote() << x;
+    qInfo("AI composer, Approvals current: %d labels measured, %d findings", labels, int(f.size()));
+    QVERIFY(labels > 0);
+    QVERIFY2(f.isEmpty(), qPrintable(f.join('\n')));
+}
+
+void TestDrawnContrast::composerTabsBrief() {
+    int labels = 0;
+    const QStringList f = composerCase(QStringLiteral("Brief"), true, &labels);
+    for (const QString& x : f) qWarning().noquote() << x;
+    qInfo("AI composer, Brief current: %d unselected labels measured, %d findings", labels, int(f.size()));
+    QVERIFY(labels > 0);
+    QVERIFY2(f.isEmpty(), qPrintable(f.join('\n')));
+}
+
+void TestDrawnContrast::composerTabsUnmarkedPlanted() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    QVERIFY(showWindow(w));
+    w.applyTheme(QStringLiteral("light"));
+    QTabWidget* tabs = composerTabs(w);
+    QVERIFY(tabs);
+    tabs->setCurrentIndex(qMax(0, tabIndex(tabs, QStringLiteral("Approvals"))));
+    // Planted: every tab, the current one included, drawn the same (the "none selected" capture).
+    tabs->tabBar()->setStyleSheet(QStringLiteral("QTabBar::tab { background: #ffffff; color: #000000; border: none; padding: 4px 10px; }"
+                                                 "QTabBar::tab:selected { background: #ffffff; color: #000000; border: none; }"));
+    settle();
+    int labels = 0;
+    const QStringList f = tabFailures(tabs->tabBar(), QStringLiteral("planted"), &labels, true);
+    qInfo().noquote() << f.join('\n');
+    bool unmarked = false;
+    for (const QString& x : f) unmarked = unmarked || x.contains(QStringLiteral("not marked"));
+    QVERIFY2(unmarked, "a current tab drawn like the others was not reported");
+    QVERIFY2(mg533Passes(w, QStringLiteral("light")), "MG-533's palette audit failed on the planted window");
+}
+
+void TestDrawnContrast::composerTabsFaintPlanted() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    QVERIFY(showWindow(w));
+    w.applyTheme(QStringLiteral("dark"));
+    QTabWidget* tabs = composerTabs(w);
+    QVERIFY(tabs);
+    const int brief = qMax(0, tabIndex(tabs, QStringLiteral("Brief")));
+    tabs->setCurrentIndex(brief);
+    for (int i = 0; i < tabs->count(); ++i)
+        if (i != brief) tabs->tabBar()->setTabTextColor(i, QColor(90, 90, 90));  // planted: faint unselected tabs on dark
+    settle();
+    int labels = 0;
+    const QStringList f = tabFailures(tabs->tabBar(), QStringLiteral("planted"), &labels, false, true);
+    qInfo().noquote() << f.join('\n');
+    QVERIFY2(!f.isEmpty(), "faint unselected tabs not reported");
+    QVERIFY2(mg533Passes(w, QStringLiteral("dark")), "MG-533's palette audit failed on the planted window");
+}
+
+MG_QTEST_MAIN(test_drawn_contrast, TestDrawnContrast)
+#include "test_drawn_contrast.moc"
