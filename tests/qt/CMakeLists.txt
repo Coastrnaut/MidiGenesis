@@ -151,6 +151,14 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.r8_174.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2447_atomic_components ${_mg_case}: OK"
             TIMEOUT 300 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-2968 (additions to MG-382): a view switch writes nothing across sessions; undo, merge staging, restore, history
+    # search, promotion and the cleanup preview land on the right branch around switches.
+    mg_test_program(mg_qt_tests mg2968_switch_journey workspace_qt/mg2968_switch_journey.cpp)
+    target_link_libraries(mg2968_switch_journey PRIVATE mg_core mg_workspace_qt Qt6::Core)
+    mg_apply_flags(mg2968_switch_journey)
+    add_test(NAME workspace.switch_journey COMMAND mg_qt_tests mg2968_switch_journey)
+    set_tests_properties(workspace.switch_journey PROPERTIES PASS_REGULAR_EXPRESSION "mg2968_switch_journey: OK" TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-339: crash tests - a child process is killed with TerminateProcess at exact points and the file is reopened.
     mg_test_program(mg_qt_tests workspace_crash_child tools/workspace_crash_child.cpp)
     target_link_libraries(workspace_crash_child PRIVATE mg_workspace_qt)

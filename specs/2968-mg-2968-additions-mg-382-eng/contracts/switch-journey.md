@@ -14,4 +14,4 @@ otherwise `CHECK failed: ...` on the error stream and exit 1 before that line.
 | S6 | FR-006 | after reopening, history search (decision restore, branch = alternative) returns the restore version |
 | S7 | FR-007 | promoteCandidate adds one branch with head = candidate and one decision; other heads unchanged; stagePromotion writes nothing |
 | S8 | FR-008 | previewCleanup of the eligible candidates writes nothing and names no version contained in a person's branch |
-| S9 | SC-005 | the planted writing switch on a copy changes Counts |
+| S9 | SC-005 | the planted writing switch on a separate workspace file changes Counts (the real switch there does not) |

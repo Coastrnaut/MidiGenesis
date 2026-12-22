@@ -26,7 +26,7 @@ Autonomous run: documented reversible defaults under the owner's standing instru
 owner approvals.
 
 - Q: How does the test show that it would catch a switch that writes a version? → A: The same program runs a planted
-  "switch" that commits the target's head content as a new version on a separate copy of the workspace and requires
+  "switch" that commits the target's head content as a new version on a separate workspace file built the same way and requires
   its record counter to report the changed version count; the real switch must report no change.
 - Q: Which versions may a cleanup preview be asked about? → A: Every assistant candidate the history budget lists as
   eligible; the check requires that the plan names no version a person's branch contains and that the preview writes
