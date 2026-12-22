@@ -23,6 +23,10 @@ Autonomous spec-ahead run: documented reversible defaults under the owner's stan
 - Q: Where is the certification recorded? → A: In the existing per-call record: `pin_held` (MG-657) is the certification and `model_reported` (MG-3798) marks a reply with no model. No new status field. Code fact: today a reply with no model gets the pin as its model and `pin_held` true, a false certification this feature fixes.
 - Q: What does "unconfirmed" after the connect mean in records? → A: The connect writes no call record; the run is certified only by records with `pin_held` true, so before the first reply nothing is certified. The connect's "Connected" text describes the list check only and stays as it is.
 - Q: What are the two stop reasons? → A: `connect.served_model_mismatch` for another model (MG-1329) and a new `connect.served_model_not_reported` for none; MG-1329 used one code for both, so this feature splits it.
+- Q: Which words does a person read? → A: The three words of MG-3995, so that the two records agree: "held" (the answer named exactly the pin), "not held" (another model was asked for or answered) and "not reported" (the answer named no model, or there was no answer). `studio audit export` shows the word of every pinned call as `pin_status` beside `pin_held` (lead, 2026-12-22).
+- Q: What about records already written? → A: They are read and stored back as they are. One that says the pin was held although its answer named no model reads "not proven". A record from before MG-3798 cannot say that its answer named no model, so it reads as the older build wrote it.
+- Q: Who builds the two stop reasons (part B)? → A: MG-1329 T004, in the same change as the stop itself; T005 and T006 here are proved by its test `backlog.cap_0043.ac01_apply_key_ring_connect` (lead ruling, 2026-12-22).
+- Q: Is a name also tried in the proof that a missing rule would be caught? → A: No. Only the address forms are connected to without the rule; a name would be looked up outside this computer.
 - Q: Which bypass-form endpoints are tried? → A: `localhost.` (trailing dot), `127.1`, `2130706433`, `0.0.0.0`, `[::ffff:127.0.0.1]`, `127.0.0.1.example.test`, each with the stand-in's port: at least 6.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -95,7 +99,9 @@ which proves the cases would catch a bypass.
 - **FR-001**: The connect's list check MUST NOT certify the pin: no call record and no "pin held" exists before a reply.
 - **FR-002**: A call record MUST say "pin held" only when the reply names a served model equal to the pin exactly (no alias or prefix match); a reply
   naming no model MUST record "pin not held" and "model not reported" (today it records "pin held", a false certification).
-  A failed call (no answer) keeps today's record; this feature neither certifies nor uncertifies it.
+  A failed call (no answer) keeps today's `pin_held`, and its word is "not reported", never "held".
+- **FR-010**: The audit export MUST show for every pinned call one of "held", "not held", "not reported" and "not proven"
+  (`pin_status`); an unpinned call has no such field and its export row is unchanged.
 - **FR-003**: A reply naming another model MUST stop the session with `connect.served_model_mismatch`; a reply naming no
   model MUST stop it with `connect.served_model_not_reported`.
 - **FR-004**: After a stop, nothing MUST be resent or sent to another model or provider; the operator reconnects.

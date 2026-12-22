@@ -33,9 +33,13 @@ Autonomous spec-ahead run: documented reversible defaults under the owner's stan
 
 - Q: How is the served model compared with the pin? → A: Exact match of the model id the reply reports against the
   pinned id; the pin is always a listed id (the connect already refuses an unlisted pin), so no alias or prefix matching.
-  A reply with an empty model id counts as "none" and is refused (FR-003).
+  A reply with an empty model id is refused with the code of its own (FR-003).
+- Q: One refusal code or two? → A: Two (lead, 2026-12-22, from MG-1331): `connect.served_model_mismatch` when the answer names another model and `connect.served_model_not_reported` when it names none. Both stop the later sends. This replaces the single code wherever this folder says "mismatch" for a missing name.
+- Q: Which runs are pinned? → A: Every studio request to the Claude API whose model is the pinned model of the settings (`claudeConfigFrom` hands the pin to the provider chain). Until now no product route told the call record that a run was pinned, so the check existed only in tests. A request the person sends to another model on purpose is not a pinned run.
+- Q: How far does the stop reach? → A: All chains of one studio window for that pin, not only the chain that got the answer: the studio builds a new chain for most actions. A successful Connect ends it; another pin, or none, is not stopped.
+- Q: What are the exit codes of the sweep? → A: The tool's own table: 0 clean, 5 found, 3 incomplete (a file could not be scanned). 1 means an internal error there and 4 a parse error, so the numbers of the first draft were wrong.
 - Q: What does "until the operator acts" mean after a served-model refusal? → A: The session stays stopped with the code
-  `connect.served_model_mismatch` until the operator connects again (a fresh validation against the list) or changes the
+  of the refusal until the operator connects again (a fresh validation against the list) or changes the
   pin; nothing is resent automatically and no other model or provider is tried (FR-004).
 - Q: Is an "incomplete" sweep a failing result? → A: Yes. The sweep has three results with distinct exit codes: clean (0),
   found (a secret was found) and incomplete (something was skipped); found and incomplete both fail the release check,
@@ -142,8 +146,9 @@ would fail the sweep if read.
   A stored label that breaks the label rule (1..32 of A-Z a-z 0-9 . _ -, not starting with "sk-") MUST be refused the
   same way with `connect.ring_label_invalid`, never repaired or echoed beyond its length.
 - **FR-003**: With a pin set, every reply MUST carry a served model exactly equal to the pinned id (no alias or prefix match); a different or missing served model
-  MUST be refused with `connect.served_model_mismatch` naming the pin and the served id (or "none"), and nothing from the
-  reply is kept as a result.
+  MUST be refused, with `connect.served_model_mismatch` naming the pin and the served id, or with
+  `connect.served_model_not_reported` when the reply names none, and nothing from the reply is kept as a result. The rule
+  holds for every studio chain that sends to the pinned model.
 - **FR-004**: After such a refusal the session MUST send no further request until the operator connects again or changes
   the pin (no automatic resend, no switch to another model or provider).
 - **FR-005**: The connect and refusal records MUST name the key-ring label and model ids only; key text never appears in
@@ -156,7 +161,7 @@ would fail the sweep if read.
   never enter an excluded folder or follow a link.
 - **FR-009**: Files MUST NOT be skipped by name or extension; only unscannable files (size limit, unreadable) are skipped,
   each counted and named; any skip makes the result "incomplete". Every file, binary-named or not, is scanned byte for
-  byte with the same key rules. Results: clean (exit 0), found, incomplete (distinct non-zero exits; found wins).
+  byte with the same key rules. Results: clean (exit 0), found (5), incomplete (3); found wins.
 - **FR-010**: A found secret MUST be reported by path and position only, never by its value. Test keys are generated at
   run time and never committed: keys of the connect tests are marked FAKE; the sweep's planted key is assembled at run
   time inside a scratch repository and is not marked fake, so that the sweep must find it.
