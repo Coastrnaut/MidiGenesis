@@ -178,3 +178,14 @@ add_test(NAME backlog.r8_178.ac02_incomplete COMMAND mg_core_tests inflight_stat
 add_test(NAME backlog.r8_178.ac03 COMMAND mg_core_tests inflight_states_check ac03)
 set_tests_properties(backlog.r8_178.ac01 backlog.r8_178.ac02_never_sent backlog.r8_178.ac02_unknown backlog.r8_178.ac02_incomplete
                      backlog.r8_178.ac03 PROPERTIES PASS_REGULAR_EXPRESSION "inflight_states_check: OK" TIMEOUT 300)
+
+# MG-3308 (full-review residual near MG-483): what every importer does with a stored provider profile reference - the
+# 7 x 3 reader matrix and the no-substitution oracle with a planted resolver
+# (specs/3308-mg-3308-full-review-residual-mg-483). The archive round trip is registered in tests/core/CMakeLists.txt.
+mg_test_program(mg_core_tests provider_reference_import_check core_standalone/provider_reference_import_check.cpp)
+target_link_libraries(provider_reference_import_check PRIVATE mg_core)
+mg_apply_flags(provider_reference_import_check)
+add_test(NAME core.provider_reference_import_matrix COMMAND mg_core_tests provider_reference_import_check matrix)
+set_tests_properties(core.provider_reference_import_matrix PROPERTIES PASS_REGULAR_EXPRESSION "provider_reference_import_check: OK matrix" TIMEOUT 300)
+add_test(NAME core.provider_reference_import_resolve COMMAND mg_core_tests provider_reference_import_check resolve)
+set_tests_properties(core.provider_reference_import_resolve PROPERTIES PASS_REGULAR_EXPRESSION "provider_reference_import_check: OK resolve" TIMEOUT 300)

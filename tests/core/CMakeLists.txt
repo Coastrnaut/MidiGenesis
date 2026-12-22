@@ -1157,6 +1157,15 @@ if(TARGET mg_workspace_qt)
     set_tests_properties(core.archive_replace_existing core.archive_manifest_not_saved PROPERTIES
         PASS_REGULAR_EXPRESSION "archive_replace_check: OK" ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3308: a provider choice in a song's drafts survives a portable archive to another computer, byte-identical, and
+    # resolves missing there (no substitution).
+    mg_test_program(mg_qt_tests provider_reference_archive_check core/r6_archive/provider_reference_archive_check.cpp)
+    target_link_libraries(provider_reference_archive_check PRIVATE mg_workspace_qt mg_core Qt6::Core)
+    mg_apply_flags(provider_reference_archive_check)
+    add_test(NAME core.provider_reference_archive_roundtrip COMMAND mg_qt_tests provider_reference_archive_check
+             "${CMAKE_CURRENT_BINARY_DIR}/provider_reference_archive")
+    set_tests_properties(core.provider_reference_archive_roundtrip PROPERTIES PASS_REGULAR_EXPRESSION "provider_reference_archive_check: OK"
+        TIMEOUT 300 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2645: midigenesis_ws check-archive: the whole song, on this computer.
     mg_test_program(mg_qt_tests archive_check_check core/r6_archive/archive_check_check.cpp)
     target_link_libraries(archive_check_check PRIVATE mg_workspace_qt mg_core Qt6::Core)
