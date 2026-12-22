@@ -14,6 +14,16 @@
 - The file server (`midigenesis_mcp`) holds sessions but has no song workspace, so it has no `song.propose`.
 - No server lets a session start from the song of the workspace. The chain "refine, keep, propose" cannot be walked on either server. A candidate id alone would therefore not help: the session must also be able to open the song.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: How does a session come to the song of the workspace? → A: the song is an entry in the existing list of projects and is opened with the existing tool; no new tool (default, nobody could be asked).
+- Q: Is the base revision still required with a candidate id? → A: yes. The assistant names the revision it means, as with text; it must also be the one at which the song was opened.
+- Q: Which refusal comes first when several apply? → A: read-only server, wrong combination of inputs, unknown session or candidate, other music, stale, then the lock check at storing.
+- Q: How long is a discarded id known? → A: as long as its session is open, for the last 256 discarded ids; older ones count as unknown.
+- Q: Do the AI roles inside the studio get the candidate id? → A: no. They have no session.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Propose a refined song by its id (Priority: P1)
@@ -102,6 +112,7 @@ Assistants that send score text see no difference.
 - **FR-005**: A proposal by id MUST be refused with `ws.service.stale` unless the revision at which the song was opened, the base revision of the call and the current revision of the song are the same.
 - **FR-006**: Locks, leave to propose, read-only state and approval MUST be checked by the same steps as for a proposal by text.
 - **FR-007**: Each wrong input MUST be refused with its own code: unknown id, discarded id, id of another session, id of other music, both inputs, neither input, half of the pair of session and candidate. A refusal MUST store nothing.
+  The refusals are tried in this order: read-only server, combination of inputs, session, candidate, other music, stale, locks. A discarded id is remembered while its session is open (the last 256).
 - **FR-008**: Calls with score text MUST give the same answers as before.
 - **FR-009**: The tools that the AI roles inside the studio see MUST stay unchanged, in wording and in fields.
 - **FR-010**: `workspace.revise_song` MUST stay unchanged.
