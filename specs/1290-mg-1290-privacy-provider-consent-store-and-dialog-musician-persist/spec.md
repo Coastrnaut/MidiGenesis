@@ -139,5 +139,7 @@ asks but writes nothing fails.
 
 - The question text uses the MG-3449 statement `send-rights-v1`.
 - The MG-2530 rights statement on a provider grant stays as it is; the new record does not replace it.
+- Known limit: an older build that rewrites the store keeps only the lists it knows and so drops rights answers; the
+  store schema id is not bumped, so older builds still read every grant.
 - Size: about 3-4 hours with the dialog; split proposed: MG-1290a (store, CLI, view, test; ~2.5 h) and MG-1290-gui
   (dialog; ~1.5 h).
