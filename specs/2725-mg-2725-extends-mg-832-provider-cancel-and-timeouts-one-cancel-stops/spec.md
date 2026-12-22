@@ -187,8 +187,8 @@ candidate and the main version keeps the mute.
   person's decision with the existing retry (acknowledgement required) and abandon choices.
 - **FR-010**: Each reconciliation MUST be written in one transaction with one reconciliation event naming the proof;
   verification MUST be idempotent and MUST never change a call settled in any state other than uncertain.
-- **FR-011**: Verification MUST run when the person opens the pending decisions of a session and on the person's
-  explicit verify command; it is never followed by an automatic send, retry or provider switch. A reconciliation
+- **FR-011**: Verification MUST run on the person's explicit verify command (`studio budget verify`) and, in the studio
+  window (GUI split), when the person opens the pending decisions of a session; it is never followed by an automatic send, retry or provider switch. A reconciliation
   with proof is written by the system (actor `system`); calls without proof stay for the person.
 - **FR-012**: A track mute edit made while a generation request is in flight MUST commit and return within 100 ms;
   provider work MUST NOT hold the song's write path while it waits for a provider.
