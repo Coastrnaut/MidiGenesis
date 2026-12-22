@@ -18,7 +18,7 @@
 **Independent test**: `backlog.r8_261.ac02`, `backlog.r8_261.ac04`
 
 - [ ] T004 [US1] Case `ac02` in tests/core_standalone/response_containment_check.cpp: for injection, unexpected tool, malformed JSON, oversized, a locked-note patch and an out-of-scope bar patch, run `ingestRoleResult` (src/orchestration/result_ingestion.cpp:721) and, for tool runs, `ingestToolRun` (result_ingestion.cpp:787); assert Quarantined with the typed code and `songFingerprint` byte-identical before/after, and no candidate branch created
-- [ ] T005 [US1] Case `ac04`: a scripted mock of kind local-compatible returns a role result with 40 note additions whose 31st has an out-of-range pitch type; assert a typed refusal, zero notes applied, note count and values unchanged (fingerprint), and a MaxTokens stop is quarantined as `ingest.provider` and never repaired
+- [ ] T005 [US1] Case `ac04`: a scripted mock of kind local-compatible returns a role result with 40 note additions whose 31st gives its pitch as a string (a schema mismatch); assert a typed refusal, zero notes applied, note count and values unchanged (fingerprint), and a MaxTokens stop is quarantined as `ingest.provider` and never repaired
 - [ ] T006 [US1] If T004/T005 find any partial write, fix it in src/orchestration/result_ingestion.cpp or src/orchestration/candidate_store.cpp so the answer is applied whole or not at all (FR-005); otherwise record "no change needed" in plan Results
 
 ## Phase 4: User Story 2 - a critique-only role cannot edit (P1)
@@ -43,7 +43,7 @@
 
 **Independent test**: `backlog.r8_261.ac05`
 
-- [ ] T015 [US4] Add `CorrectionOffer`, `correctionOfferFor(const IngestResult&, std::string baseToken)` and `askAgainRequest(const CorrectionOffer&, const TaskActor&, std::string_view headToken, bool decided)` in include/midigenesis/orchestration/correction_offer.h and src/orchestration/correction_offer.cpp: lines from `formatIngestIssueLines` ("<= 20 fixed lines", never model text), actions ask_again, edit_by_hand, discard; errors `orch.correction.accepted` (result not quarantined), `orch.correction.not_permitted` (not the person), `ws.service.stale` (head != base), `orch.correction.decided`; returns the request text only, sends nothing; add the source to the mg_core source list
+- [ ] T015 [US4] Add `CorrectionOffer`, `correctionOfferFor(const IngestResult&, std::string baseToken)` and `askAgainRequest(const CorrectionOffer&, const TaskActor&, std::string_view headToken, bool decided)` in include/midigenesis/orchestration/correction_offer.h and src/orchestration/correction_offer.cpp: lines from `formatIngestIssueLines` ("<= 20 fixed lines", never model text), actions ask_again, edit_by_hand, discard; errors `orch.correction.accepted` (result not quarantined), `orch.correction.not_permitted` (not the person), `ws.service.stale` (head != base), `orch.correction.decided`; returns the request text only and sends nothing: the caller hands it to the existing role request path, which records it before sending and shows consent, budget and outbound content as for any call (no new send path); add the source to the mg_core source list
 - [ ] T016 [US4] Case `ac05`: offers for each quarantine kind carry the code and no substring of the planted model text; agent actor refused; moved head refused; decided offer refused; the scripted mock's send counter stays 0
 
 ## Phase 7: User Story 5 - repair bound with isolation (P3)
