@@ -45,7 +45,7 @@ description: "Task list for MG-2447 (extends MG-338 Atomic revision commit)"
 ## Phase 6: Polish
 
 - [X] T009 Add a reviewed entry for the new driver program to tests/r6/end_user_paths/honesty-reasons.json and rows for any test dropped by the gate core filter to tests/governance/gate_core_step/core-step-dropped-tests.tsv (sorted)
-- [ ] T010 Reconfigure, build `mg_core_tests mg_qt_tests` through the build token, run `^(backlog\.r8_174\.|core\.mg2447_|test_workspace_atomic$|governance\.workspace_fault_oracle$|governance\.(interface_index|r6_test_honesty)$)` through the test token, and regenerate/check the interface index if it reports a defect
+- [X] T010 Reconfigure, build `mg_core_tests mg_qt_tests` through the build token, run `^(backlog\.r8_174\.|core\.mg2447_|test_workspace_atomic$|governance\.workspace_fault_oracle$|governance\.(interface_index|r6_test_honesty)$)` through the test token, and regenerate/check the interface index if it reports a defect
 
 ## Dependencies
 
