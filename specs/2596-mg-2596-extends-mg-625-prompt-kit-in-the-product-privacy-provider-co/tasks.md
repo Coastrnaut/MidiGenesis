@@ -24,3 +24,7 @@
 ## Dependencies
 
 T001 -> T002 -> T003 -> T004 (same file); T005 independent; T006 after T004; T007, T008 last. MVP: all of US1.
+
+## Phase 4: Convergence
+
+- [ ] T009 Add a call to tests/ai/audit/r8_323_reasoning_verdict_check.cpp whose request asks for "off" but whose transport hands no setting over (refused before sending): the record carries no effort_accepted, per Edge Cases (partial)
