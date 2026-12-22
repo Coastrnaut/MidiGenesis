@@ -1,0 +1,8 @@
+{
+  "harmonies": [{"bars": [["C"], ["F"], ["G"], ["C"]], "name": "main"}],
+  "key": {"mode": "major", "tonic": "C"},
+  "mgl_version": 1,
+  "sections": [{"bars": 4, "name": "A"}],
+  "tempos": [{"bpm": 100}],
+  "tracks": [{"engine": "@ENGINE@", "name": "T", "params": {"@PARAM@": @VALUE@}, "register": {"high": "C6", "low": "C3"}}]
+}
