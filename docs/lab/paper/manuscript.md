@@ -1652,6 +1652,8 @@ item 10); the LLM step is recorded, not shown to be repeatable.
 - *Structure.* RP-031 scored no structure, only key, mode and metre.
 - *Revision.* RP-031 gives no test of model revision: every note edit after the plan came from offline rules.
 - *Metrics.* Adherence uses the product's own key estimate from the notes, so an error there enters every arm.
+  On 26 other songs of ours, on a later build, it named another key than the plan in 4 (0.154, 95% interval 0.044 to
+  0.349), each time the relative key or a fifth away (`research-review-audit/rp501-reader-errors.md`).
   The offline engine with no model (arm R, context only) also had a median of 1.000, so a median of 1.000 on this score says little.
 - *Re-execution.* Planned reproduction steps completed and reviewed: one of three, the Linux step (2026-12-15). E26 was not run (Slot H), and nothing is concluded from it.
 
