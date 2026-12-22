@@ -49,6 +49,8 @@ MainWindow::Options opts(QTemporaryDir& d) {
     o.libraryPath = d.filePath("library.sqlite");
     o.autosaveMs = 0;
     o.audioDevice = false;
+    o.shell = QStringLiteral("studio2");  // the person's studio: its notification centre holds the notice
+    o.workspaceDir = d.filePath("compose.mgworkspace");
     o.credentialStore = std::make_shared<MemoryStore>();
     o.credentialTarget = "MidiGenesis/test-mg4051-memory";
     return o;
@@ -112,7 +114,7 @@ std::vector<std::string> planFallbackNotices(MainWindow& w) {
     if (!hub) return out;
     for (const auto& n : hub->center().notices()) {
         const std::string t = noticeText(n);
-        if (t.find("AI plan failed") != std::string::npos) out.push_back(t);
+        if (t.find("Compose: the AI plan failed") != std::string::npos) out.push_back(t);  // not the status-line copy
     }
     return out;
 }
