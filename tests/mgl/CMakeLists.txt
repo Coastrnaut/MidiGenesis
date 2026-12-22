@@ -115,6 +115,10 @@ add_test(NAME cli.mgl_import COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midig
 add_test(NAME cli.mgl_decompile_overlap COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DDIR=${MG_MGL_OUT}/decompile_overlap"
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_decompile_overlap.cmake")
 set_tests_properties(cli.mgl_decompile_overlap PROPERTIES PASS_REGULAR_EXPRESSION "cli.mgl_decompile_overlap: OK" TIMEOUT 300)
+# MG-2628: a plan compiled with a PICKUP decompiles back to PICKUP, from the project and the MIDI file, losslessly.
+add_test(NAME backlog.r8_355.ac02 COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DDIR=${MG_MGL_OUT}/decompile_pickup_mg2628"
+         "-DPLAN=${MG_FIXTURE_DIR}/r6_decompile_overlap/pickup.mgl" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_decompile_pickup_mg2628.cmake")
+set_tests_properties(backlog.r8_355.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "backlog.r8_355.ac02: OK" TIMEOUT 300)
 mg_test_program(mg_core_tests note_import_check core_standalone/note_import_check.cpp)
 target_link_libraries(note_import_check PRIVATE mg_core)
 mg_apply_flags(note_import_check)
