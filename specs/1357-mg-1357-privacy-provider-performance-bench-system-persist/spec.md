@@ -39,9 +39,18 @@ approvals.
   not otherwise flagged.
 - Q: What if the call fails before the first byte (timeout, refused connection)? → A: `connect_ms` is recorded when the
   connection was set up; `first_byte_ms` is omitted (never 0) when no byte arrived.
-- Q: Are the figures shown anywhere else? → A: The studio audit view and the per-call CLI audit listing show what the
-  record holds; changing the studio window is a GUI split (new id). The figures are numbers only: no host, address or
-  content is added to the record.
+- Q: Are the figures shown anywhere else? → A: Not in this item. The per-call cost and usage summary (its `millis`
+  column) and the studio audit view stay as they are; showing the two figures there is a follow-up (CLI summary: new
+  id; studio window: GUI split). The figures are numbers only: no host, address or content is added to the record.
+
+### Session 2026-12-22 (clarify pass)
+
+- Q: Do the new fields change any hash or the reproducibility manifest? → A: No. They are left out of the request,
+  response and schema hashes and out of the MG-106 manifest, like `latency_ms`.
+- Q: Does adding the fields change the audit format version? → A: No; the format stays 2 and the fields join the
+  optional-field list (as `requested_model`), so readers that ignore unknown fields are unaffected.
+- Q: Which attempt's figures does a decorator that sends several times record? → A: The attempt whose answer is
+  returned (the last one); figures of earlier attempts are not kept separately.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -84,7 +93,7 @@ through the audited Claude route; read the record.
 
 - Connection reused: `connect_ms` is 0.
 - A request with several attempts (account failover, retry in the budget decorator): the record of the call carries the
-  figures of the attempt whose answer was kept; the earlier attempts' times stay in the total as today.
+  figures of the attempt whose answer was returned (the last one); the earlier attempts' times stay in the total as today.
 - Clock order: if measurement ever gives connect_ms > first_byte_ms, both are clamped to keep connect_ms <= first_byte_ms
   <= total; values are never negative.
 - The key lookup stays excluded from every figure (MG-1356).
@@ -108,6 +117,7 @@ through the audited Claude route; read the record.
   computer, no real model is reached, no request is resent.
 - **FR-008**: The check MUST be registered as `backlog.cap_0071.ac01_record_time_first_byte_separately` and MUST fail on
   a planted route that records only the total.
+- **FR-009**: The new fields MUST NOT enter the request, response or schema hashes or the reproducibility manifest.
 
 ### Key Entities
 
