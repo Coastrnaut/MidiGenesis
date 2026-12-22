@@ -60,7 +60,7 @@ so it keeps one part and says so.
 - A program change back to the same instrument is not a change and is not reported.
 - Several changes on one channel give one warning per change, each with its tick.
 - The drum channel (10) changing drum kit is reported the same way (it is still one part).
-- A channel that has only controller events and no notes gives no part, as today.
+- A channel that has only controller events and no notes still gives a part, as today, and never a warning (there is no first note).
 
 ## Requirements
 
@@ -71,9 +71,10 @@ so it keeps one part and says so.
 - **FR-002**: Every note of the file MUST land in exactly one part, unchanged.
 - **FR-003**: When a channel changes to a different instrument at a later tick than the start of its first note, in any file format, the import MUST add one warning
   `import.channel_instrument_change` per change, naming the file track (1-based), the channel (1-based), the tick, and the old and new instrument
-  numbers; the notes stay in that one part.
-- **FR-004**: The warning MUST reach the musician everywhere the import report is shown: the `midigenesis_ws import` output and the studio's import
-  report, as one line per warning with its place (not a summed count).
+  numbers (1-based, 1-128); the notes stay in that one part.
+- **FR-004**: The warning MUST reach the musician in the `midigenesis_ws import` output (text and `--json`) as one line per warning with its place
+  (not a summed count). Showing it in the studio's import status message is the studio window slot's split (plan §Splits) and is not part of this
+  feature's acceptance.
 - **FR-005**: The song made by the import MUST be the same as before this feature, byte for byte; only the report gains the new warning. Stored
   projects open and replay unchanged.
 
