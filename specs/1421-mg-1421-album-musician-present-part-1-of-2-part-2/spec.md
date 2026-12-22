@@ -5,6 +5,13 @@
 **Status**: Draft
 **Input**: Ledger MG-1421 "album, musician: present" (CAP-0117). Part 1 = AC-4: "The arc report names the adjacent pair and the constraint that separate the chosen order from the next best one." Test `cli.studio.album_arc_deciding_pair` [fail: the report gives only the two scores]. AC-3 (the album panel in the studio window, `gui.album_panel.percentile_and_palette`) is part 2, built by another slot, and is out of scope here.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Which adjacent pair does each rule name? → A: Pair rules name their own pair: `alternates` the pair after the middle song (k, k+1), `neighbours`, `rise_fall`, `arch_fall_before_peak` and `arch_rise_after_peak` the pair that falls or rises; end rules name the pair at their end: `opener` and `tempo_peak` the first two songs, `closer_calmer` and `closer_not_weakest` the last two, `arch_peak_at_end` the pair that ends on the peak (the first two songs when the peak opens) (lead decision, reversible).
+- Q: What happens when the deciding-pair option is given without an order profile? → A: Nothing is scored, as today: the outcome stays "no profile chosen" and there is no deciding-pair member; no error (same as `--rank` and `--suggest-order`) (lead decision, reversible).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Why this order and not the next one (Priority: P1)
@@ -32,8 +39,8 @@ A musician runs the album arc check under an order profile and asks why the chos
 
 ### Functional Requirements
 
-- **FR-001**: Under each frozen order profile (classic-v1, rise-v1, arch-v1), the product MUST list an order's failure sites: each names its rule and the adjacent pair of positions where it is judged; the number of sites MUST equal the profile score.
-- **FR-002**: The arc check MUST accept a deciding-pair option, only together with an order profile; without the option its report is unchanged.
+- **FR-001**: Under each frozen order profile (classic-v1, rise-v1, arch-v1), the product MUST list an order's failure sites: each names its rule and the adjacent pair of positions where it is judged (mapping in Clarifications); the number of sites MUST equal the profile score.
+- **FR-002**: The arc check MUST accept a deciding-pair option; it takes effect only with an order profile and at least one compared order (without a profile the outcome stays "no profile chosen", no error); without the option the report is unchanged.
 - **FR-003**: The chosen order is the album order when it reaches the best compared score, else the first compared order reaching the best score (the MG-2673 advisory order).
 - **FR-004**: The next best order is the first compared order whose score is the lowest score above the chosen order's score (compared orders as in the arc check: every order up to 8 tracks, otherwise the seeded sample).
 - **FR-005**: The deciding site is the first site of the next best order (in its order) whose rule and pair of track ids occur more often among the next best order's sites than among the chosen order's sites; the report names the rule, the two track ids and a plain statement.
