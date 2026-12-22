@@ -39,7 +39,8 @@
 - [ ] T006 [US2] Tests in `tests/gui/test_refused_edit_told.cpp`: `anotherWriterTakesEditsBack` (two edits, by the delay, by Undo and
   by Redo: one notice with both names and "changed elsewhere", nothing undone, the other writer's song is shown, the status is not
   failed); `readOnlyFolderSaysSo`; `undoRefusedByTheFolder`; `failedSaveKeepsEdits` (disk full: edits wait, status failed, no
-  taken-back notice; after the fault is gone they are stored) (FR-003 to FR-006, FR-008)
+  taken-back notice; after the fault is gone they are stored; and when another writer came first, the retry takes them back with
+  the notice); `closingWhileEditsAreRefused` (the close stops, the notice names the edit) (FR-003 to FR-006, FR-008)
 - [ ] T007 [US2] `src/gui/document.h`, `src/gui/document.cpp`: signals `editsTakenBack` and `undoRefused`; the first in `settleStore`,
   `flushPending`, `onSaveTimer` and `retrySave`, and in `commitEdit` when more than the caller's edit was taken back; the second in
   `undo` and `redo`, which read the song again after `ws.service.stale`
