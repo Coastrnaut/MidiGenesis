@@ -5,6 +5,16 @@
 **Status**: Draft
 **Input**: Ledger MG-2011 "candidate chooser, system: guard". AC-1: a rejected output cannot be promoted: promote on a rejected candidate returns a refusal and leaves main unchanged. Test `backlog.cap_0436.ac01_refuse_promotion_disabled_rejected_o`; planted fault: a rejected candidate is promoted.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is a reversible lead default, not an owner approval.
+
+- Q: Which actions count as "promote"? → A: The three promotion paths of saved candidate versions: keep as a named alternative, stage a promotion into a branch, and accept a staged promotion. Approving a task candidate in the approval inbox is a different action with its own final reject decision and is not changed here.
+- Q: What does the refusal say? → A: One code for all three paths, and the message "version <id> was rejected; reinstate it before promoting it".
+- Q: Should staging a rejected candidate return a preview with a warning instead? → A: No; staging is refused too, so no merge is ever offered for a rejected candidate.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Promotion of a rejected candidate is refused (Priority: P1)
