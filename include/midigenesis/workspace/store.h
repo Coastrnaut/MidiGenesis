@@ -398,6 +398,11 @@ public:
     virtual Result<std::vector<ProposalRecord>> proposals(std::optional<ProposalStatus> status, std::size_t limit) = 0;
     // MG-340
     virtual Result<std::optional<JournalEntry>> journalEntry(const AttemptId& attempt) = 0;
+    // MG-2529: the journal entry linked to a provider ledger attempt (migration 0006), if any.
+    virtual Result<std::optional<JournalEntry>> journalEntryForProviderAttempt(const ProviderAttemptId& id) {
+        (void)id;
+        return Result<std::optional<JournalEntry>>::fail("ws.store.unsupported", "this store cannot look up journal entries by provider attempt");
+    }
     virtual Result<std::vector<AttemptRecord>> attemptsForSession(const SessionId& session) = 0;  // oldest first
 
     // MG-485 provider budget ledger.

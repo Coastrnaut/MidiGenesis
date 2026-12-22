@@ -541,6 +541,11 @@ public:
     }
     // MG-340
     Result<std::optional<JournalEntry>> journalEntry(const AttemptId& id) override { return findIn(st().journal, id); }
+    Result<std::optional<JournalEntry>> journalEntryForProviderAttempt(const ProviderAttemptId& id) override {  // MG-2529
+        for (const auto& [aid, e] : st().journal)
+            if (e.providerAttempt && *e.providerAttempt == id) return std::optional<JournalEntry>(e);
+        return std::optional<JournalEntry>{};
+    }
     Result<std::vector<AttemptRecord>> attemptsForSession(const SessionId& session) override {
         std::vector<AttemptRecord> out;
         for (const auto& id : st().attemptOrder) {
@@ -601,6 +606,11 @@ public:
     }
     // MG-340
     Result<std::optional<JournalEntry>> journalEntry(const AttemptId& id) override { return findIn(st().journal, id); }
+    Result<std::optional<JournalEntry>> journalEntryForProviderAttempt(const ProviderAttemptId& id) override {  // MG-2529
+        for (const auto& [aid, e] : st().journal)
+            if (e.providerAttempt && *e.providerAttempt == id) return std::optional<JournalEntry>(e);
+        return std::optional<JournalEntry>{};
+    }
     Result<std::vector<AttemptRecord>> attemptsForSession(const SessionId& session) override {
         std::vector<AttemptRecord> out;
         for (const auto& id : st().attemptOrder) {

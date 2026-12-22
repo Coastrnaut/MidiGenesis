@@ -1203,6 +1203,14 @@ public:
     }
     // MG-340
     Result<std::optional<JournalEntry>> journalEntry(const AttemptId& id) override { return readJournalEntry(impl_, id); }
+    Result<std::optional<JournalEntry>> journalEntryForProviderAttempt(const ProviderAttemptId& id) override {  // MG-2529
+        auto q = runSql(impl_, "SELECT attempt_id FROM request_journal WHERE provider_attempt_id = ? LIMIT 1", {text(id.str())});
+        if (!q.ok()) return q.error();
+        if (!q.value().next()) return std::optional<JournalEntry>{};
+        auto aid = idOf<IdKind::Attempt>(q.value().value(0));
+        if (!aid.ok()) return aid.error();
+        return readJournalEntry(impl_, aid.value());
+    }
     Result<std::vector<AttemptRecord>> attemptsForSession(const SessionId& session) override { return readAttemptsForSession(impl_, session); }
     Result<std::optional<CandidateRecord>> candidateForAttempt(const AttemptId& id) override { return readCandidateForAttempt(impl_, id); }
     Result<std::vector<ProposalRecord>> proposals(std::optional<ProposalStatus> status, std::size_t limit) override {
@@ -1245,6 +1253,14 @@ public:
     }
     // MG-340
     Result<std::optional<JournalEntry>> journalEntry(const AttemptId& id) override { return readJournalEntry(impl_, id); }
+    Result<std::optional<JournalEntry>> journalEntryForProviderAttempt(const ProviderAttemptId& id) override {  // MG-2529
+        auto q = runSql(impl_, "SELECT attempt_id FROM request_journal WHERE provider_attempt_id = ? LIMIT 1", {text(id.str())});
+        if (!q.ok()) return q.error();
+        if (!q.value().next()) return std::optional<JournalEntry>{};
+        auto aid = idOf<IdKind::Attempt>(q.value().value(0));
+        if (!aid.ok()) return aid.error();
+        return readJournalEntry(impl_, aid.value());
+    }
     Result<std::vector<AttemptRecord>> attemptsForSession(const SessionId& session) override { return readAttemptsForSession(impl_, session); }
     Status insertJournalEntry(const JournalEntry& e) override {
         if (done_) return closed();

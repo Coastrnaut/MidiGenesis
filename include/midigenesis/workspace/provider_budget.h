@@ -40,7 +40,11 @@ struct ReservationRequest {
     std::int64_t inputTokens = 0;  // worst case
     std::int64_t outputTokens = 0;
     std::optional<std::int64_t> costMicros;  // worst case; nullopt = unknown (refused under a cost limit)
+    // MG-2529: input tokens the conversation already holds; added to inputTokens for every input-token check and charged
+    // with the reservation (0..kMaxReservedTokens).
+    std::int64_t retainedContextTokens = 0;
 };
+
 
 enum class SettleOutcome { Completed, FailedUnsent, FailedSent, Cancelled };
 
@@ -61,6 +65,36 @@ struct AttemptCharge {
     std::optional<std::int64_t> costMicros;  // nullopt = unknown
 };
 AttemptCharge attemptCharge(const ProviderAttemptRecord& a);
+
+// MG-2529: the answer for a plan of N worst-case calls of one shape (read-only; never an admission).
+struct PlanEligibility {
+    bool eligible = false;
+    int callsRequested = 0;   // 1..10000
+    int callsThatFit = 0;     // 0..callsRequested
+    std::string bindingLimit; // requests | input_tokens | output_tokens | cost | cost_policy | breaker | "" when eligible
+    std::string bindingBudget;  // session | role | "" when eligible
+    std::string code;         // the refusal code of the first call that does not fit ("" when eligible)
+    std::string message;
+};
+
+// MG-2529: a session's attempts grouped for the person after a limit. Every attempt is in exactly one group.
+struct UncertaintyGroupEntry {
+    ProviderAttemptId id;
+    std::string role;
+    std::string model;
+    bool mock = false;  // a mock:/replay: provider profile; never a real model's result
+};
+struct UncertaintyGroup {
+    std::vector<UncertaintyGroupEntry> attempts;
+    AttemptCharge charge;  // sum of the attempts' charges (costMicros nullopt when any is unknown)
+};
+struct UncertaintyView {
+    std::string sessionLabel;
+    // uncertain, retained, completed_no_result, failed, cancelled, open (this order)
+    std::vector<std::pair<std::string, UncertaintyGroup>> groups;
+};
+inline constexpr int kMaxPlanCalls = 10000;
+inline constexpr int kMaxBreakerThreshold = 1000;
 
 struct BudgetUsage {
     std::int64_t requests = 0;
@@ -104,6 +138,18 @@ public:
     // (subject = the new session budget). Never automatic. Errors: ws.budget.not_permitted (not a user),
     // ws.budget.no_session, ws.budget.exists (`to` already exists), ws.budget.label, ws.budget.limits, ws.store.*.
     Result<ProviderBudgetRecord> renewSession(std::string_view from, std::string to, BudgetLimitValues limits, const Actor& actor);
+    // MG-2529: the session's per-call cost ceiling (0 = none) and call breaker threshold K (0 = none). A person only;
+    // records a `budget.guards_set` event. Errors: ws.budget.not_permitted, ws.budget.no_session, ws.budget.limits.
+    Result<ProviderBudgetRecord> setGuards(std::string_view label, std::int64_t maxCallCostMicros, int breakerThreshold, const Actor& actor);
+    // MG-2529: closes the breaker: a person only; writes `budget.breaker_reset` (subject = the session budget); the
+    // consecutive failure count restarts after it. Sends nothing. Errors: ws.budget.not_permitted, ws.budget.no_session.
+    Status resetBreaker(std::string_view label, const Actor& actor);
+    // MG-2529: read-only: N calls of the request's shape, admitted cumulatively by the reserve() rule (breaker, cost
+    // policy, role, session). N = 1 gives reserve()'s verdict and code. Never implies a later admission.
+    // Errors: ws.budget.plan (calls outside 1..10000), ws.budget.text, ws.budget.reservation, ws.budget.no_session.
+    Result<PlanEligibility> eligibility(const ReservationRequest& request, int calls);
+    // MG-2529: read-only grouping of the session's attempts (see UncertaintyView). Errors: ws.budget.no_session.
+    Result<UncertaintyView> uncertaintyView(std::string_view label);
 
     // Totals from stored rows; an empty role means the whole session. Errors: ws.budget.no_session.
     Result<BudgetUsage> usage(std::string_view label, std::string_view role = {});
