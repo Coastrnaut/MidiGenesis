@@ -92,7 +92,7 @@ network object; with equal addresses the request passes every check up to the co
    sent, **Then** it is refused with `net.unchecked_destination`, naming both addresses as host:port, before any name
    lookup or connection.
 2. **Given** equal addresses, **When** the request is sent, **Then** it proceeds exactly as under MG-139 and MG-170.
-3. **Given** a provider chain built with a consent gate whose consent request names a different address than the
+3. **Given** a local-provider chain built with a consent gate whose consent request names a different address than the
    provider's configured URL, **When** the chain is built, **Then** building is refused with
    `factory.consent_destination_mismatch` and no provider exists.
 4. **Given** a 3xx answer, **When** it arrives, **Then** it is never followed (MG-139 FR-007), so no request reaches an
@@ -132,7 +132,7 @@ network object; with equal addresses the request passes every check up to the co
   destination admitted by the networking policy has the same scheme, host and port, and otherwise MUST be refused with
   `net.unchecked_destination` before any name lookup or connection. Addresses are compared as (scheme, host, port) in
   the consent key's normal form; the refusal names both as host:port and says nothing was sent.
-- **FR-006**: A provider chain built with a consent gate MUST give the provider the consent request's address as its
+- **FR-006**: A provider chain for a local provider built with a consent gate MUST give the provider the consent request's address as its
   checked address, and MUST refuse to build with `factory.consent_destination_mismatch` when that address differs from
   the provider's configured address.
 - **FR-007**: Without a checked address, requests MUST behave exactly as in MG-139, MG-170 and MG-171, and their
