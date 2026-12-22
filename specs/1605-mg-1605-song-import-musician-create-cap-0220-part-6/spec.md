@@ -62,7 +62,7 @@ An engineer reading the ledger sees which test holds AC-7 and AC-8 and that a br
   that hold it.
 - **FR-001a**: AC-7 and AC-8 MUST be treated as equal to AC-3 (ledger fail text "Same as AC3."); no new check is added for them.
 - **FR-002**: A planted fault (a local, uncommitted edit, reverted before any commit) that breaks the section estimate MUST make that test fail, and the test MUST pass again once the fault is removed.
-- **FR-003**: The feature MUST NOT change product code, stored formats or the test, unless FR-001 finds a gap; a gap goes to a new id.
+- **FR-003**: The feature MUST NOT change product code, stored formats, the test or any CMake file, unless FR-001 finds a gap; a gap goes to a new id.
 - **FR-004**: Stored projects MUST open and replay unchanged; the import without the estimate MUST give the same song as before.
 
 ### Key Entities
