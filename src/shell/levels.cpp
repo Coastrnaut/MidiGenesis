@@ -108,7 +108,7 @@ const std::vector<std::string_view>& catalogueItems() {
         "action:actionPlayExternal", "action:actionMidiPanic", "action:actionMidiDevices",
         "action:actionTransportLoop", "action:actionThemeSystem", "action:actionThemeLight",
         "action:actionThemeDark", "action:actionThemeHighContrast", "action:actionReducedMotion",
-        "action:actionFollowPlayhead", "action:actionSaveLayout", "action:actionResetLayout", "action:actionViewBack",
+        "action:actionFollowPlayhead", "action:actionRollSoundCues", "action:actionSaveLayout", "action:actionResetLayout", "action:actionViewBack",
         "action:actionViewForward",
         "action:actionNextPanel", "action:actionPreviousPanel", "action:actionFoldLeft", "action:actionFoldRight",
         "action:actionFoldBottom", "action:actionFocusEditor", "action:actionOpenEditorWindow",

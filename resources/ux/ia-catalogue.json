@@ -5091,6 +5091,37 @@
    "reachable_today": true
   },
   {
+   "id": "action:actionRollSoundCues",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Piano roll sound cues",
+   "purpose": "Hear a short sound for a note, a rest or a locked place when the position in the piano roll moves.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "sometimes",
+   "task": "edit",
+   "primary": false,
+   "current": "View > Piano roll sound cues",
+   "home": {
+    "type": "contextual",
+    "target": "header/transport"
+   },
+   "panels_group": null,
+   "routes": [
+    "View > Piano roll sound cues"
+   ],
+   "keys": "Alt+V, U",
+   "help": "Switch the short sounds of the piano roll on or off. Step with N and Shift+N.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
    "id": "action:actionSaveLayout",
    "kind": "action",
    "shells": [

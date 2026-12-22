@@ -81,3 +81,12 @@ target_link_libraries(register_fix_check PRIVATE mg_core)
 mg_apply_flags(register_fix_check)
 add_test(NAME core.findings.stage_register_fix COMMAND mg_core_tests register_fix_check)
 set_tests_properties(core.findings.stage_register_fix PROPERTIES PASS_REGULAR_EXPRESSION "register_fix_check: OK" TIMEOUT 300)
+
+# MG-2012 (CAP-0437 AC-1): diverse candidate archive - kept members pairwise below the similarity threshold (recomputed
+# in the test), left-out candidates name the kept one they are like, each member opens as a draft with its record's
+# content, a moved branch is left out, no writes, determinism, 100 candidates within 1 s.
+mg_test_program(mg_core_tests candidate_archive_check core_standalone/candidate_archive_check.cpp)
+target_link_libraries(candidate_archive_check PRIVATE mg_core)
+mg_apply_flags(candidate_archive_check)
+add_test(NAME backlog.cap_0437.ac01_choose_diverse_candidate_archive COMMAND mg_core_tests candidate_archive_check)
+set_tests_properties(backlog.cap_0437.ac01_choose_diverse_candidate_archive PROPERTIES PASS_REGULAR_EXPRESSION "candidate_archive_check: OK" TIMEOUT 300)

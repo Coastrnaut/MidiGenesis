@@ -72,7 +72,9 @@ inline std::vector<SeededPlan> seededPlans() {
     // structural codes: MG-735 seed variants
     const std::vector<std::string> structural = {"mgl.sem.duplicate_name", "mgl.parse.unclosed_block", "mgl.sem.param_range",
                                                  "mgl.sem.range",          "mgl.arr.channel_conflict", "mgl.parse.missing_header",
-                                                 "mgl.parse.duplicate_statement", "mgl.arr.too_many_tracks"};
+                                                 "mgl.parse.duplicate_statement", "mgl.arr.too_many_tracks",
+                                                 "mgl.parse.duplicate_item", "mgl.arr.duplicate_override",
+                                                 "mgl.motif.duplicate_name", "mgl.harm.duplicate_modulation"};  // MG-1412
     for (const auto& seed : mgl::diagnosticSeeds()) {
         if (std::find(structural.begin(), structural.end(), seed.code) == structural.end()) continue;
         for (int v = 0; v < static_cast<int>(kPerCode); ++v)
