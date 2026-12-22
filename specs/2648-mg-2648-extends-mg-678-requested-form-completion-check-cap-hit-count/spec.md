@@ -173,7 +173,7 @@ the counts match exactly.
   failed check and send nothing.
 - **FR-004**: The ledger MUST mark a sent attempt whose send ended by a cancellation as a late cancel; the precheck's
   used totals MUST include such attempts at their charge (their worst case when no usage was reported) and MUST report
-  their count; attempts cancelled before sending MUST count nothing.
+  their count in the result (in its JSON when bounds are given, so the MG-678 JSON of an unbounded call is unchanged); attempts cancelled before sending MUST count nothing.
 - **FR-005**: The requested-form check MUST add a section-order finding that compares the brief's section labels with
   the delivered sections' labels position by position up to the shorter list, ignoring letter case and surrounding
   spaces, with status
