@@ -10,6 +10,28 @@ report alone is insufficient when a wrong form has the same number of sections (
 cap checks are narrower than human-referenced soft-band responses, and genre soft ranges are not owned by MG-678
 (codex-wave-027:24). AC-4: truncation (max-token stop) per call class is counted and asserted (R-IDEA-30558).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: Does the step allowance count automatic rate-limit retries? → A: No; it counts the plan's first-try calls. The
+  worst case with retries (calls x (1 + the retry limit)) is shown as information, because retries happen only on rate
+  limits and are already bounded by MG-678's retry limit.
+- Q: In what unit is the wait bound given, and what is its range? → A: Milliseconds, 1..86,400,000 (one day); absent or
+  0 means no wait check; outside the range is refused with `budget.plan_invalid`.
+- Q: How is a late cancellation recognised in the ledger? → A: A sent attempt whose send ended with a cancellation
+  failure (the request was already handed to the provider). The ledger marks such an attempt `late_cancel`; MG-678
+  already charges it at its worst case when no usage was reported, so only the mark and the count are new.
+- Q: How does section order treat songs with a different section count? → A: Order compares positions up to the
+  shorter list; it is `missing` only when a compared position differs. A count difference alone is the existing
+  sections field's finding, so the two findings never double-report the same fault.
+- Q: Which answers count as truncated? → A: Every sent attempt whose response carries the max-tokens stop reason,
+  whether or not the answer was usable (MG-1293 no-answer length stops included). An answer with no reported stop
+  reason counts as `stop_unknown`, never as truncated.
+
 ## Background
 
 MG-678 added three budget measurements: cap hits per call class, a plan precheck that compares a multi-call plan's
@@ -140,23 +162,26 @@ the counts match exactly.
 - **FR-001**: The plan precheck MUST accept an optional step allowance (maximum first-try calls of the step) and refuse
   with `budget.plan_over_steps` when the plan has more calls; the line shows allowance and plan calls and, as
   information, the worst case with automatic rate-limit retries.
-- **FR-002**: The plan precheck MUST accept an optional wait bound and refuse with `budget.plan_wait_over_bound` when
+- **FR-002**: The plan precheck MUST accept an optional wait bound in milliseconds (1..86,400,000; 0 or absent = no
+  check; else `budget.plan_invalid`) and refuse with `budget.plan_wait_over_bound` when
   the unavoidable pace wait, (calls - 1) x ceil(60,000 / requests per minute) ms, exceeds it; the retry-wait worst case
   is reported as information only.
 - **FR-003**: Share, step and wait verdicts MUST be computed and reported independently; the gate MUST name every
   failed check and send nothing.
-- **FR-004**: The precheck's used totals MUST include attempts cancelled after their request was handed to the provider
-  at their charged worst case, and MUST report their count; attempts cancelled before sending MUST count nothing.
+- **FR-004**: The ledger MUST mark a sent attempt whose send ended by a cancellation as a late cancel; the precheck's
+  used totals MUST include such attempts at their charge (their worst case when no usage was reported) and MUST report
+  their count; attempts cancelled before sending MUST count nothing.
 - **FR-005**: The requested-form check MUST add a section-order finding that compares the brief's section labels with
-  the delivered sections' labels position by position, ignoring letter case and surrounding spaces, with status
+  the delivered sections' labels position by position up to the shorter list, ignoring letter case and surrounding
+  spaces, with status
   `delivered`, `missing` (first differing position, requested and delivered orders) or `not_stated` (no labels in the
   brief); `missing` makes the form `incomplete`.
 - **FR-006**: The section-order finding MUST NOT change the existing three fields or their order (sections, length,
   tempo); it is reported beside them, so MG-678 results and tests stay unchanged where order matches or is not stated.
 - **FR-007**: Every form result and the counters' output MUST carry a fixed scope statement: what is checked and what
   is not established (human-referenced soft bands, genre soft ranges, musical quality).
-- **FR-008**: The budget ledger MUST count, per call class, sent attempts, truncations (stop reason max tokens) and
-  stop-unknown answers, readable as data and as JSON with sorted keys, labels and counts only.
+- **FR-008**: The budget ledger MUST count, per call class, sent attempts, truncations (stop reason max tokens, usable answer or not) and
+  stop-unknown answers (no stop reason reported), readable as data and as JSON with sorted keys, labels and counts only.
 - **FR-009**: The MG-678 retry rule MUST stay unchanged (no automatic resend of uncertain or ambiguous failures);
   nothing in this feature sends, retries or switches provider.
 - **FR-010**: All of this stays in the Qt-free, network-free core; reports hold labels, numbers and field values only

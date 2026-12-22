@@ -31,5 +31,5 @@
 
 ## Notes
 
-- Product-facing names (CLI commands refusal codes `budget.plan_over_steps`, `budget.plan_wait_over_bound`, field names, test names) are not
+- Product-facing names (refusal codes `budget.plan_over_steps`, `budget.plan_wait_over_bound`, field names, test names) are not
   implementation details (constitution rule for requirements.md items).
