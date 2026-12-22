@@ -23,6 +23,21 @@ requested model, served model and effort with the registration, and (3) the time
 with the registration's timeout. Any mismatch gives the verdict `not_run` with reason `provenance_mismatch` and lists
 each mismatch. Proposed test name (the ledger gives none): `evidence.provenance_check`.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Decided with documented defaults under the standing rule for autonomous work (no owner question).
+
+- Q: How is a timeout read from a command line? → A: The value after the `--timeout` argument (or in
+  `--timeout=N`) of each recorded call; a call with no timeout argument is a mismatch, and two different values on one
+  line is a mismatch.
+- Q: What exit code does the check use? → A: 0 for pass; 5 for `not_run provenance_mismatch` (report written first);
+  7 for malformed inputs (no report), matching the other evidence commands.
+- Q: Are the expected exit codes of plan steps compared too? → A: Yes: a recorded exit that is not in the step's
+  expected exits is a mismatch of kind `exit`.
+- Q: Where is the report written? → A: Only to the `--out` file the caller names; nothing in the run folder changes.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A run that followed its plan passes (Priority: P1)
@@ -78,7 +93,8 @@ A run whose calls, models, effort or timeout drifted from the plan is marked `no
 ### Functional Requirements
 
 - **FR-001**: The check MUST compare the run's recorded calls with the frozen plan's steps: same count, same order, and
-  identical command lines (program, configuration and every argument).
+  identical command lines (program, configuration and every argument), and each recorded exit within the step's
+  expected exits.
 - **FR-002**: The check MUST compare each wire-log call's requested model id, served model id and effort with the
   registration.
 - **FR-003**: The check MUST compare the timeout given on each recorded command line with the registration's timeout;
