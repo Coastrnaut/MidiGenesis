@@ -11,6 +11,21 @@ sequence permutation baseline: every order of the same tracks when the count is 
 orders otherwise. The report gives each continuity metric for the album's order and its percentile among the controls,
 as a descriptive number with no quality claim.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is the recommended reversible default (owner rule 2026-12-04), recorded as a lead-reviewable
+decision.
+
+- Q: Which join declaration are the measures read under? → A: The all-free join (no key or tempo relation, no bands):
+  continuity reads values only, so the album's relation plan never changes them.
+- Q: Which order does the report place, the album order or the proposed one? → A: The album order (the current order of
+  the measured songs); an order profile, if given, changes the proposal but not the continuity report.
+- Q: Is the album order itself one of the controls? → A: As in the sequence baseline: when exhaustive it is one of the
+  orders and only the other orders count as equal ties; when sampled the controls are the 100,000 shuffled orders and
+  the album order is placed among them without being counted.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The user is a researcher describing how the album's chosen order joins its songs, compared with the other orders of
@@ -58,8 +73,8 @@ percentile itself over all orders of the songs.
 - **FR-002**: The value of a metric for an order MUST be the mean over the order's adjacent joins where it is defined;
   unknown when it is defined at none.
 - **FR-003**: The controls MUST be the existing sequence baseline: every order of the measured songs when there are at
-  most 8 (exhaustive), else the album order plus 100,000 orders shuffled from the sequence's seeded stream (seed
-  20261203 unless a seed is given).
+  most 8 (exhaustive), else 100,000 orders shuffled from the sequence's seeded stream (seed 20261203 unless a seed
+  is given); measured under the all-free join.
 - **FR-004**: The percentile of the album order for a metric MUST be 100 x (controls with a lower value + half of the
   other controls with an equal value) / controls with a defined value; null with fewer than two such controls or an
   unknown album value.
