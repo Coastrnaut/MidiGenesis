@@ -12,6 +12,14 @@
 - A reply that ends normally with no text and no tool calls is still accepted as a success. Only the factory and the contextual actions later turn it into `factory.empty_reply` or `ctx.empty_reply`.
 - A reply that stopped at the output limit after some text is accepted as a success, and the text is cut off.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Where is the partial text of a cut-off reply kept? → A: in a separate field of the reply (the cut-off text), never in the answer text; records that show replies show it labelled as cut off.
+- Q: Which failure kinds do the two codes use? → A: `response.empty` uses MalformedResponse; `response.truncated` keeps LimitExceeded with the exchange marked as taken place (as today), so the budget charges both.
+- Q: May any caller still accept a cut-off reply as an answer? → A: no; a caller that wants more text raises the output limit and asks again, as the failure message says.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An empty answer is a failure the person can see (Priority: P1)
