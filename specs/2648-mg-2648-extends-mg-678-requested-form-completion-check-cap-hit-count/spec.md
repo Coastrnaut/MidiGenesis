@@ -120,7 +120,8 @@ its fixed items.
 
 1. **Given** any form result, **When** it is produced, **Then** it lists `checks` (sections, section_order, length,
    tempo) and `not_established` (human-referenced soft bands, genre soft ranges, musical quality).
-2. **Given** the cap-hit and truncation output, **When** read, **Then** it states that counts are events, not quality.
+2. **Given** the combined counters output (cap hits and stop counts), **When** read, **Then** it states that counts are
+   events, not quality; the MG-678 cap-hit output alone stays exactly as before.
 
 ---
 
