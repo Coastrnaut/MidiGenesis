@@ -9,11 +9,21 @@
 
 36 studio panel descriptions still say "Not docked yet". 34 of those panels are in fact reachable in the studio (the Panels tab, the composer tabs, the role views, the compare dock or the quick-start wizard), so the note is out of date. Two panels are reachable nowhere: the boundary cadence list (every section end with its cadence) and the punch join view (the in and out joins of a punch edit). A person can never see them, and nothing stops the next panel from being left the same way.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Which page holds Boundary cadences? → A: The Arrange page with the other lanes (the Harmony lane's home, "arrange/lanes", professional level), tabbed beside the Harmony lane; not Analyze.
+- Q: Which page holds Punch joins? → A: The Edit page, tabbed beside the Section inspector (its home there), professional level.
+- Q: What replaces the out-of-date "Not docked yet" notes? → A: One plain sentence naming where the panel is shown (for example "Shown in the composer tabs (Regions)."), from the place that builds it.
+- Q: What counts as "built" for the check? → A: The class name used in a `new <Class>(` or `make_unique<Class>`/`make_shared<Class>` expression in a studio source file other than the panel's own file; test files do not count.
+- Q: Which files does the check read? → A: The studio sources in src/gui (headers for the phrase, .cpp files for construction); other folders are out of scope.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The two hidden panels can be reached (Priority: P1)
 
-A person on the Analyze or Edit page opens "Boundary cadences" or "Punch joins" from the Panels tab, the View menu's panel list or the command palette, like any other panel, at the level that shows analysis panels.
+A person on the Arrange or Edit page opens "Boundary cadences" or "Punch joins" from the Panels tab, the View menu's panel list or the command palette, like any other panel, at the level that shows analysis panels.
 
 **Why this priority**: a built panel that no one can open is lost work and a broken promise in its own description.
 
@@ -54,11 +64,11 @@ A check over the studio sources fails when any panel description says "Not docke
 
 ### Functional Requirements
 
-- **FR-001**: The boundary cadence panel MUST be reachable as the "Boundary cadences" panel on the Analyze page (beside the Harmony lane), at the professional level, by keyboard, the Panels tab and the command palette, like other analysis panels.
-- **FR-002**: The punch join panel MUST be reachable as the "Punch joins" panel on the Edit page (beside the Section inspector), following the shared selection: the active track and the selected range; with no range it states the reason.
+- **FR-001**: The boundary cadence panel MUST be reachable as the "Boundary cadences" panel on the Arrange page (tabbed beside the Harmony lane), at the professional level, by keyboard, the Panels tab and the command palette, like other analysis panels.
+- **FR-002**: The punch join panel MUST be reachable as the "Punch joins" panel on the Edit page (tabbed beside the Section inspector), following the shared selection (the active track and the selected range), re-read when the selection or the song changes; with no range it states the reason.
 - **FR-003**: Both panels MUST have an empty-state reason and next step and a help entry, like every panel (MG-599 rules), and appear in the interface catalogue with their page, level and purpose.
-- **FR-004**: No studio panel description MAY say "Not docked yet"; the 34 out-of-date notes MUST be replaced by where the panel lives.
-- **FR-005**: A repository check MUST fail when a studio header comment says "not docked yet" (any case) or when a studio panel class is built nowhere in the studio sources outside its own file; it MUST name each finding; it has no allow-list.
+- **FR-004**: No studio panel description MAY say "Not docked yet"; the 34 out-of-date notes MUST be replaced by one sentence naming where the panel is shown.
+- **FR-005**: A repository check over src/gui MUST fail when a header comment says "not docked yet" (any case) or when a class named *Panel declared there is built (a `new <Class>(`, `make_unique<Class>` or `make_shared<Class>`) in no src/gui source other than its own file (test files do not count); it MUST name each finding; it has no allow-list.
 - **FR-006**: Two planted inputs (a "Not docked yet" header and an unbuilt panel) MUST each make the check fail.
 - **FR-007**: The panels stay read-only: showing them never edits the song; stored songs and saved layouts open unchanged (a saved layout without the new panels keeps them hidden until shown).
 - **FR-008**: No menu mnemonic or shortcut changes beyond the new panel entries; the menu-letter checks pass and keyboard.md lists any new entry.
