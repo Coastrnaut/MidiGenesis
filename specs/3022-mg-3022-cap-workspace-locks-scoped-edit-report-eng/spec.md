@@ -69,9 +69,9 @@ while the head moved is rejected.
 
 ### Functional Requirements
 
-- **FR-001** (AC-1): Every scoped edit accepted through the workspace's commit path MUST yield a report with the intended changed notes (inside its declared scope, by id, split into added, removed and altered), the actual changed notes of the song, and whether they agree.
+- **FR-001** (AC-1): Every scoped edit accepted through the workspace's commit path MUST yield a report with the intended changed notes (inside its declared scope, by id, split into added, removed and altered), the actual changed notes of the song, and whether they agree. Every note list is in ascending note id order.
 - **FR-002** (AC-1): The actual changed notes MUST be measured from the stored head before the edit and the stored head after it; on refusal the list is empty.
-- **FR-003** (AC-1): On any refusal the report MUST give the refusal code and message, the notes outside the scope the edit tried to change (when that is the reason), and the head version and content hash read before and after the attempt, with "prior score kept" true only when both are equal.
+- **FR-003** (AC-1): On any refusal (outside scope, stale, lock, or a proposal that is unknown, rejected or no longer pending) the report MUST give the refusal code and message, the notes outside the scope the edit tried to change (when that is the reason), and the head version and content hash read before and after the attempt, with "prior score kept" true only when both are equal.
 - **FR-004**: The commit path, its refusal codes and its rules (stale revision, locks, declared scope) MUST stay exactly as they are; the report only describes what happened.
 - **FR-005**: The report MUST be available to every caller of scoped acceptance through reporting variants of the acceptance calls, which leave the existing calls and their results unchanged and store nothing; the develop-idea panel of the studio window shows it (a split for the studio window slot).
 
