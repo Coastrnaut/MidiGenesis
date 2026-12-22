@@ -1,7 +1,7 @@
 # Research: MG-3020
 
 ## R1 State rule
-- Decision: accepted = `windowAccepted(w)`; never_attempted = not accepted and no attempt with `!beforeSending` (no attempts at all included); otherwise attempted. Offline (native) windows are accepted or, if not merged, attempted with source "offline engine".
+- Decision: accepted = `windowAccepted(w)`; an uncertain window (real.uncertain) is always attempted; never_attempted = not accepted, not uncertain, and no attempt with `!beforeSending` (no attempts at all included); otherwise attempted. Offline (native) windows are accepted or, if not merged, attempted with source "offline engine".
 - Rationale: `beforeSending` already marks failures before the transport (MG-1134); `windowClass` maps budget/cancel to not_sent the same way.
 - Alternatives: derive from `windowClass` == not_sent (misses an attempted window that later ran out of budget during repair).
 
