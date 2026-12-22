@@ -19,8 +19,8 @@ retriggers; Escape, focus loss and hiding stop a pointer audition); MG-520 key a
 
 Autonomous run: documented reversible defaults under the owner's standing instruction, not owner approvals.
 
-- Q: Which tests register the scenarios? → A: backlog.r3309.ac01 (both keyboards, focus change and destroy) and
-  backlog.r3309.ac01_planted, slots of one offscreen Qt test, 600 s timeout.
+- Q: Which tests register the scenarios? → A: backlog.mg_3309.ac01 (both keyboards, focus change and destroy) and
+  backlog.mg_3309.ac01_planted, slots of one offscreen Qt test, 600 s timeout.
 - Q: How does focus move away in the check? → A: A focus-out event sent to the keyboard (as MG-416's pointer check does);
   focus returns with a focus-in event before the next press.
 - Q: On the strip, what counts as "auditions again"? → A: The strip's auditioner reports an active audition after the
