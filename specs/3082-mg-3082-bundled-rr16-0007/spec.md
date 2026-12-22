@@ -42,14 +42,14 @@ A musician zooms the roll out to the whole song on a very dense song (100,000 no
 ### Edge Cases
 
 - The 1,000,000-note scene stays reported only; this id requires the target on notes100k alone.
-- A slow or loaded host: the test runs alone (no other tests at the same time), as the existing timing tests do.
+- A slow or loaded host: the test runs alone (no other tests at the same time), as the existing timing tests do. A miss is rerun once under the gate's rerun rule; a pass only on the rerun goes to the run's known-flaky list; a miss on both runs is a product finding that blocks the batch, reported with the measured p95, and the lead decides between renderer work under this id and the ruling of Clarifications Q1.
 - The empty song: unchanged, covered by ac01.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: The product renderer on the notes100k song at whole-song zoom MUST have a warm-frame p95 below 33 ms in optimized builds, and a test MUST fail when it does not.
+- **FR-001**: The product renderer on the notes100k song at whole-song zoom MUST have a warm-frame p95 (the nearest-rank 95th percentile of 20 warm frames) below 33 ms in optimized builds, and a test MUST fail when it does not.
 - **FR-002**: The same run MUST report 0 click mismatches.
 - **FR-003**: A planted renderer that skips the whole-song preparation step MUST fail the required-target test.
 - **FR-004**: Debug builds MUST report the timing without requiring it; click identity is required in every build.
