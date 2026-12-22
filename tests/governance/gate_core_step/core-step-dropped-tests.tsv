@@ -20,6 +20,7 @@ ai.repair_turn_payload	same test, same sources, runs in test-release	yes
 ai.song_layers	same test, same sources, runs in test-release	yes
 ai.song_specialists_said	same test, same sources, runs in test-release	yes
 ai.subtranslation_fidelity	same test, same sources, runs in test-release	yes
+ai.toolloop_truncated_code	same test, same sources, runs in test-release	yes
 ai.untrusted_text_boundary	same test, same sources, runs in test-release	yes
 album.cadence_across_key_change	same test, same sources, runs in test-release	yes
 album.hook_links	same test, same sources, runs in test-release	yes
@@ -1287,6 +1288,8 @@ mcp.r6_plan_replay	same test, same sources, runs in test-release	yes
 mcp.r6_promote_merge	same test, same sources, runs in test-release	yes
 mcp.r6_screen	same test, same sources, runs in test-release	yes
 mcp.recipe_tools	same test, same sources, runs in test-release	yes
+mcp.role_tools_domain_screen	same test, same sources, runs in test-release	yes
+mcp.role_tools_draft_snapshot	same test, same sources, runs in test-release	yes
 mcp.score_motifs_shared	same test, same sources, runs in test-release	yes
 mcp.score_reader_draft	same test, same sources, runs in test-release	yes
 mcp.stdio_bad_grant	same test, same sources, runs in test-release	yes
@@ -1341,6 +1344,7 @@ mgl.instrument_name_follows_program	same test, same sources, runs in test-releas
 mgl.motif.diatonic_transpose	same test, same sources, runs in test-release	yes
 mgl.motif.out_of_key_named	same test, same sources, runs in test-release	yes
 mgl.pitched_drum_bass_clash	same test, same sources, runs in test-release	yes
+mgl.plan_roles_migration	same test, same sources, runs in test-release	yes
 mgl.r6_decompile_overlap_lossless	same test, same sources, runs in test-release	yes
 mgl.repair_counterexamples	same test, same sources, runs in test-release	yes
 mgl.section_overrides	same test, same sources, runs in test-release	yes

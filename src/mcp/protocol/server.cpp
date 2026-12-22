@@ -208,8 +208,8 @@ Json McpServer::dispatch(const Message& m, const std::string& revision, bool mod
             error = err(code::InvalidParams, "Invalid params: unknown cursor");
             return Json();
         }
-        if (m.method == "resources/list") result["resources"] = resourceListJson();
-        else if (m.method == "resources/templates/list") result["resourceTemplates"] = resourceTemplateListJson();
+        if (m.method == "resources/list") result["resources"] = resourceListJson(options_.permissions);  // MG-2366
+        else if (m.method == "resources/templates/list") result["resourceTemplates"] = resourceTemplateListJson(options_.permissions);
         else result["prompts"] = promptListJson();
         cacheHints(result, modern, false);
     } else if (m.method == "resources/read") {
