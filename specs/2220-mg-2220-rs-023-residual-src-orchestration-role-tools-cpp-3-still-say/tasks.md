@@ -29,7 +29,7 @@
 ## Phase 5: Polish
 
 - [X] T007 Add rows for the two new tests to tests/governance/gate_core_step/core-step-dropped-tests.tsv only if the core filter drops them (core.gate_core_step_dropped_list), and run `mg_repo_check cmake-script-policy --root <slot>` (must print OK)
-- [ ] T008 Delete RESUME.md and commit
+- [X] T008 Delete RESUME.md and commit
 
 ## Dependencies
 
