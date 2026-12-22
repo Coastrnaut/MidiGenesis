@@ -778,6 +778,13 @@ std::unique_ptr<AiConnectionFlow> makeStudioConnectionFlow(StudioAiConnection* c
     return std::make_unique<StudioConnectionFlow>(connection);
 }
 
+QString networkSettingsKey(const qt::NetworkSettings& n) {
+    QStringList parts{qt::networkModeName(n.mode)};
+    for (const auto& e : n.allowlist) parts << QStringLiteral("a:%1:%2").arg(e.host).arg(e.port);
+    for (const auto& p : n.localProfiles) parts << QStringLiteral("l:%1:%2").arg(p.host).arg(p.port);
+    return parts.join(QLatin1Char(','));
+}
+
 StudioAiConnection* findStudioAiConnection(QObject* window) {
     return window ? window->findChild<StudioAiConnection*>(QStringLiteral("studioAiConnection"), Qt::FindDirectChildrenOnly) : nullptr;
 }

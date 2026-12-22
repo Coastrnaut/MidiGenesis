@@ -37,6 +37,7 @@
 #include "midigenesis/qt/consent.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/local_detect.h"
+#include "midigenesis/qt/netpolicy.h"
 #include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/qt/providersettings.h"
 
@@ -197,5 +198,8 @@ std::unique_ptr<AiConnectionFlow> makeStudioConnectionFlow(StudioAiConnection* c
 StudioAiConnection* installStudioAiConnection(MainWindow* window, mg::ai::OnlineOfferPolicy* policy, const QString& settingsFile,
                                               std::shared_ptr<qt::CredentialStore> store, StudioAiConnection::ConsentAsk ask = {});
 StudioAiConnection* findStudioAiConnection(QObject* window);
+// MG-4071: the stored network settings as part of the route key: the mode, every allowlist host and port and every approved
+// LAN server and port, so a kept provider is never reused after any of them changed.
+QString networkSettingsKey(const qt::NetworkSettings& n);
 
 }  // namespace mg::gui
