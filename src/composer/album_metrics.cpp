@@ -572,6 +572,11 @@ Result<ArcBaseline> arcBaseline(const Album& a, const std::vector<TrackReadings>
             if (score == b.observedScore) equal += count;
         }
         b.percentile = 100.0 * (double(worse) + double(equal) / 2.0) / double(b.orders);
+        std::size_t better = 0;  // MG-1419
+        for (const auto& [score, count] : b.distribution)
+            if (score < b.observedScore) better += count;
+        b.rank = 1 + better;
+        b.ties = b.method == "exhaustive" && equal > 0 ? equal - 1 : equal;
         b.bestScore = b.distribution.begin()->first;
         b.worstScore = b.distribution.rbegin()->first;
     }
@@ -599,6 +604,14 @@ Json arcBaselineToJson(const ArcBaseline& b) {
     j["percentile"] = b.percentile;
     j["best_score"] = u64(b.bestScore);
     j["worst_score"] = u64(b.worstScore);
+    if (b.orders > 0) {  // MG-1419
+        j["rank"] = u64(b.rank);
+        j["ties"] = u64(b.ties);
+        if (b.ties > 0)
+            j["tie_statement"] = "tie: " + std::to_string(b.ties) + " other " + (b.ties == 1 ? "order reaches" : "orders reach") +
+                                 " the album order's score " + std::to_string(b.observedScore) + " (rank " + std::to_string(b.rank) +
+                                 " of " + std::to_string(b.orders) + " " + b.method + " orders)";
+    }
     j["statement"] = "observed order of " + b.profile + " at percentile " + fmtPercent(b.percentile) + " of " + std::to_string(b.orders) +
                      " " + b.method + " orders (lower score is better; a guard, not a quality judgement)";
     return j;

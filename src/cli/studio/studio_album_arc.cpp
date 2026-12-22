@@ -99,7 +99,10 @@ CatalogInfo arcCatalog() {
             "orders": {"type": "integer", "minimum": 0}, "method": {"type": "string", "enum": ["exhaustive", "sampled"]},
             "seed": {"type": "integer", "minimum": 0}, "distribution": {"type": "object"},
             "best_score": {"type": "integer", "minimum": 0},
-            "worst_score": {"type": "integer", "minimum": 0}}},
+            "worst_score": {"type": "integer", "minimum": 0},
+            "rank": {"type": "integer", "minimum": 1, "description": "MG-1419: 1 + compared orders with a strictly lower score"},
+            "ties": {"type": "integer", "minimum": 0, "description": "MG-1419: other compared orders with exactly the album order's score"},
+            "tie_statement": {"type": "string", "description": "MG-1419: present when ties > 0"}}},
         "suggestion": {"type": "object", "description": "MG-2673, only with --suggest-order on a scored report with orders compared",
             "required": ["order", "score", "applied", "same_as_album", "statement"], "properties": {
             "order": {"type": "array", "items": {"type": "string"}}, "score": {"type": "integer", "minimum": 0},

@@ -176,6 +176,12 @@ struct ArcBaseline {
     // MG-2673: album positions (0-based) of the first compared order reaching bestScore (exhaustive: lexicographic
     // from the album order; sampled: seed order); empty when no order was compared. Not part of arcBaselineToJson.
     std::vector<std::size_t> bestOrder;
+    // MG-1419: competition rank of the album order among the compared orders (1 + orders with a strictly lower score)
+    // and the tie count (compared orders with exactly the observed score, minus the album order itself when the
+    // comparison is exhaustive). Both read only the distribution, so they never depend on input order. 0 when no order
+    // was compared.
+    std::size_t rank = 0;
+    std::size_t ties = 0;
 };
 // Profile = `orderProfile`, else a.orderProfile, else no profile. `readings` in album order (size = a.tracks).
 // Errors: ws.album.order_profile (unknown name), ws.album.metrics (sizes).
