@@ -1053,6 +1053,7 @@ mcp.chord_snap_candidate_gate	same test, same sources, runs in test-release	yes
 mcp.critique_sources	same test, same sources, runs in test-release	yes
 mcp.end_to_end	same test, same sources, runs in test-release	yes
 mcp.export_musicxml_xsd	same test, same sources, runs in test-release	yes
+mcp.gate_draft_branch	same test, same sources, runs in test-release	yes
 mcp.lane_id_fields	same test, same sources, runs in test-release	yes
 mcp.literature_metrics	same test, same sources, runs in test-release	yes
 mcp.melody_harmonize	same test, same sources, runs in test-release	yes

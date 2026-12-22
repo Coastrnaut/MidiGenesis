@@ -507,6 +507,12 @@ target_link_libraries(request_fields_check PRIVATE mg_core)
 mg_apply_flags(request_fields_check)
 add_test(NAME core.export.request_keeps_fields COMMAND mg_core_tests request_fields_check)
 set_tests_properties(core.export.request_keeps_fields PROPERTIES PASS_REGULAR_EXPRESSION "request_fields_check: OK" TIMEOUT 300)
+# MG-3848: evaluate.gate accepts a candidate on a draft branch of the bound song; promotion stays with the person.
+mg_test_program(mg_core_tests mcp_gate_draft_branch_check core_standalone/mcp_gate_draft_branch_check.cpp)
+target_link_libraries(mcp_gate_draft_branch_check PRIVATE mg_core)
+mg_apply_flags(mcp_gate_draft_branch_check)
+add_test(NAME mcp.gate_draft_branch COMMAND mg_core_tests mcp_gate_draft_branch_check)
+set_tests_properties(mcp.gate_draft_branch PROPERTIES PASS_REGULAR_EXPRESSION "mcp_gate_draft_branch_check: OK" TIMEOUT 300)
 # MG-2128: the engine rule report (labelled rules, per-rule violation counts and rates per render).
 mg_test_program(mg_core_tests engine_rules_check core_standalone/engine_rules_check.cpp)
 target_link_libraries(engine_rules_check PRIVATE mg_core)
