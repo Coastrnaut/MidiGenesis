@@ -15,6 +15,17 @@ On a plan whose TEMPO line holds a non-ASCII character (a lex failure, `mgl.lex.
 AC-2: `generate --prompt "a techno song"` uses preset techno; a listed genre word with no preset ("punk") gives the
 notice `... using the default preset progressive_trance ...; "punk" names no preset (did you mean rock?)` (MG-3743).
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Which diagnostics count as a lex failure? → A: An error whose code starts with `mgl.lex.` in the text parse of
+  the plan; parse errors of other kinds keep each command's present behaviour.
+- Q: For fuzz with several seed plans, is one bad seed enough to refuse? → A: Yes, the first PLAN that fails to lex
+  stops the run with exit 4 and its file name, before any case runs (no partial fuzz report).
+- Q: Which parameter does the AC-3 test change? → A: `PARAM rest` on a melodic engine track in the middle section of a
+  three-section plan, compiled with one fixed seed; notes are compared per section by start tick.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A plan that cannot be read always says so the same way (Priority: P1)
