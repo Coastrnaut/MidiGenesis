@@ -34,7 +34,7 @@ A musician asked a role for a change. The returned music broke a rule (a note ou
 
 ### Edge Cases
 
-- A result recorded before this feature (no bar stored with its failures): listed with "no bar" for each failure; nothing is recomputed from model text, and the stored record is not rewritten.
+- A result recorded before this feature (no bar stored with its failures): listed with "no bar" and the failure code alone as its text; nothing is recomputed from model text, and the stored record is not rewritten.
 - Many failures: the list keeps the stored order and the stored truncation notice ("more issues were found than are kept").
 - A later accepted result for the same task: the task's diagnostics entry stays listed (history), marked "superseded by a later result", still not approvable.
 - A session that cannot be read: reported in the inbox notes as today.
