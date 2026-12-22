@@ -37,7 +37,6 @@ struct LlmEndpointConfig {
     double temperature = 0.7;
     double topP = 0.9;
     NetworkSettings network;    // MG-139: defaults to Offline; callers opt in explicitly
-    NetworkSettingsSource liveNetwork;  // MG-2335: the person's current settings, judged before every request; empty = set-up only
     ConsentCheck consent;       // MG-171/MG-486: required when consentRequired(...) says so (see consentPolicy)
     // MG-178 (trailing so existing aggregate initialisers keep working):
     int contextTokens = 0;               // the model's context length as configured by the user; 0 = unknown (no check)
@@ -52,6 +51,7 @@ struct LlmEndpointConfig {
     // MG-1196: called once after the transport ran, with the exact body bytes and whether any of the request left this
     // program. Not called when the request was refused before the transport (nothing was sent). Never logged here.
     std::function<void(const QByteArray& body, bool requestSent)> onTransport;
+    NetworkSettingsSource liveNetwork;  // MG-2335: the person's current settings, judged before every request; empty = set-up only
 };
 
 // MG-168: the single guarded HTTP transport shared by every provider adapter. The MG-139 policy is evaluated
@@ -60,7 +60,6 @@ struct LlmEndpointConfig {
 struct GuardedHttpRequest {
     QString url;
     NetworkSettings network;
-    NetworkSettingsSource liveNetwork;  // MG-2335: empty = no live check (old route)
     std::vector<std::pair<QByteArray, QByteArray>> headers;
     QByteArray body;
     int timeoutMs = 60000;
@@ -74,6 +73,7 @@ struct GuardedHttpRequest {
     int idleTimeoutMs = 0;
     std::function<bool()> shouldCancel;
     QByteArray method = "POST";  // MG-178: "POST" (JSON body) or "GET" (no body, e.g. GET /v1/models)
+    NetworkSettingsSource liveNetwork;  // MG-2335: empty = no live check (old route)
 };
 #if QT_CONFIG(ssl)
 // MG-170: peer verification on, TLS 1.2 or later; applied to every HTTPS provider request.
