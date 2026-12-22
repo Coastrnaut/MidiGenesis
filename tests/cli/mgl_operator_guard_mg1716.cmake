@@ -45,6 +45,13 @@ if(CASE STREQUAL "ac01")
             fail("the source changed after format --out '${_spelling}'")
         endif()
     endforeach()
+    # the relative ./ spelling, run from the plan's folder
+    execute_process(COMMAND "${EXE}" mgl format plan.mgl --out ./plan.mgl WORKING_DIRECTORY "${DIR}"
+                    OUTPUT_VARIABLE _o ERROR_VARIABLE _e RESULT_VARIABLE _rc TIMEOUT 300)
+    source_kept("${_plan}" "${_before}" _kept)
+    if(NOT _rc EQUAL 2 OR NOT "${_o}${_e}" MATCHES "--out names the input file" OR NOT _kept)
+        fail("format plan.mgl --out ./plan.mgl (relative) exited ${_rc}: ${_o}${_e}")
+    endif()
     run(_out _rc mgl format "${_plan}" --out "${DIR}/new.mgl")
     if(NOT _rc EQUAL 0 OR NOT EXISTS "${DIR}/new.mgl")
         fail("format --out to a new file exited ${_rc}: ${_out}")
