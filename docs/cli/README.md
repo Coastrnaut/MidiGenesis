@@ -2968,6 +2968,10 @@ described here and in the [command catalog](../../tests/resources/generated/refe
   or `error.code`. Messages for people go to standard error.
 - **Exit codes.** 0 means the command ran. A check that ran gives 0 and puts its verdict in `result.outcome`, so read
   that field. Other codes are in the [exit-code table](#exit-codes) and the [error-code table](#error-codes).
+- **Requests on standard input.** `--request -` reads at most 1 MiB (1,048,576 bytes) and waits at most 30 seconds
+  for the end of input. More than 1 MiB is refused with `ws.command.size`; a request that has not ended after 30
+  seconds is refused with `ws.command.timeout`. Both give exit 4 and run nothing. The same limits hold for
+  `midigenesis_ws command DIR --request -` (MG-2215). A request file (`--request FILE`) has the 1 MiB limit only.
 - **Repeatable runs.** `--seed N` fixes every random choice and every new id; `--clock 2026-01-01T00:00:00Z` fixes
   every time stamp. Two runs with the same song, seed and clock print the same bytes.
 - **Look before you write.** `--dry-run` runs on a copy and saves nothing. A command that writes needs

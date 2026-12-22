@@ -1,6 +1,7 @@
 // Studio command family core (MG-662, R6-061): exit-code table, registry, envelope and run(). See studio_core.h.
 // Qt-free and network-free: links only mg_core and mg_mcp.
 #include "studio_core.h"
+#include "studio_request_read.h"
 
 #include "studio_catalog.h"
 #include "../option_table.h"
@@ -661,7 +662,12 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             std::string text;
             const std::string src = p.get("request");
             if (src == "-") {
-                text.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+                // MG-2215: bounded in size and time; nothing is opened before the request is read and checked.
+                auto got = readBoundedRequest(in, kMaxRequestBytes);
+                if (got.outcome == RequestReadOutcome::timeout) return fail(kRequestTimeoutCode, kRequestTimeoutMessage);
+                if (got.outcome == RequestReadOutcome::oversize)
+                    return fail("ws.command.size", "the request is larger than 1 MiB; nothing was executed");
+                text = std::move(got.text);
             } else {
                 auto t = readText(src, kMaxRequestBytes + 1);
                 if (!t.ok()) return fail("studio.io.request", "cannot read the request file: " + t.error().message);
