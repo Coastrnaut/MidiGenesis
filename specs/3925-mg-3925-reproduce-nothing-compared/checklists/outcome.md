@@ -9,30 +9,30 @@ mean implementation is complete.
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is the condition for nothing_compared stated in countable terms (compared entries and differences)? [Completeness, Spec §FR-001]
-- [ ] CHK002 Is the content of the reason (compared count and skipped count) specified? [Completeness, Spec §FR-002]
-- [ ] CHK003 Is the exit code required for both the plain and the tracked run? [Completeness, Spec §FR-004]
+- [x] CHK001 Is the condition for nothing_compared stated in countable terms (compared entries and differences)? [Completeness, Spec §FR-001] Met: FR-001 (0 compared entries and no difference).
+- [x] CHK002 Is the content of the reason (compared count and skipped count) specified? [Completeness, Spec §FR-002] Met: FR-002 and data-model.md (0 compared, N skipped).
+- [x] CHK003 Is the exit code required for both the plain and the tracked run? [Completeness, Spec §FR-004] Met: FR-004 (with or without --track) and Story 1 scenario 2.
 
 ## Requirement Clarity
 
-- [ ] CHK004 Is "compared entry" defined so that the count is unambiguous? [Clarity, Spec §Assumptions]
-- [ ] CHK005 Is the exit code value for nothing_compared named, not only "not 0"? [Clarity, Spec §Clarifications]
+- [x] CHK004 Is "compared entry" defined so that the count is unambiguous? [Clarity, Spec §Assumptions] Met: Assumptions (an entry with a result on at least one side, as compared.entries counts).
+- [x] CHK005 Is the exit code value for nothing_compared named, not only "not 0"? [Clarity, Spec §Clarifications] Met: Clarifications Q1 (the validation exit used by differs) and contract table (5).
 
 ## Requirement Consistency
 
-- [ ] CHK006 Do FR-001 and FR-005 leave no overlap between nothing_compared, reproduced and differs? [Consistency, Spec §FR-001, §FR-005]
-- [ ] CHK007 Is the outcome table in the contract consistent with the functional requirements? [Consistency, contracts/reproduce-outcome.md]
+- [x] CHK006 Do FR-001 and FR-005 leave no overlap between nothing_compared, reproduced and differs? [Consistency, Spec §FR-001, §FR-005] Met: FR-001 needs no difference and 0 entries; FR-005 covers >=1 entry or differences; the contract table rows are disjoint.
+- [x] CHK007 Is the outcome table in the contract consistent with the functional requirements? [Consistency, contracts/reproduce-outcome.md] Met: contracts/reproduce-outcome.md rows match FR-001, FR-004 and FR-005.
 
 ## Scenario and Edge Coverage
 
-- [ ] CHK008 Is the case "0 compared entries but differences found" addressed? [Edge Case, Spec §Edge Cases]
-- [ ] CHK009 Is the one-entry reproduced case kept as an acceptance scenario? [Coverage, Spec §User Story 1 scenario 3]
+- [x] CHK008 Is the case "0 compared entries but differences found" addressed? [Edge Case, Spec §Edge Cases] Met: Edge Cases first bullet (stays differs) and contract row 2.
+- [x] CHK009 Is the one-entry reproduced case kept as an acceptance scenario? [Coverage, Spec §User Story 1 scenario 3] Met: User Story 1 scenario 3 and SC-002.
 
 ## Records and Readers
 
-- [ ] CHK010 Is it stated that no recorded report or committed file changes, and that other outcomes keep their bytes? [Spec §FR-006, §Clarifications]
-- [ ] CHK011 Are readers of the outcome (release assembly, track labels) named with the expected effect? [Dependency, Spec §Assumptions]
-- [ ] CHK012 Is the record schema change (new outcome value, new field) named in the plan? [Traceability, plan.md §Files]
+- [x] CHK010 Is it stated that no recorded report or committed file changes, and that other outcomes keep their bytes? [Spec §FR-006, §Clarifications] Met: FR-006, Clarifications Q2 and data-model.md last line.
+- [x] CHK011 Are readers of the outcome (release assembly, track labels) named with the expected effect? [Dependency, Spec §Assumptions] Met: Assumptions second bullet (release assembly and track labels accept only reproduced; no change).
+- [x] CHK012 Is the record schema change (new outcome value, new field) named in the plan? [Traceability, plan.md §Files] Met: plan.md Files row for record-schemas.json.
 
 ## Notes
 
