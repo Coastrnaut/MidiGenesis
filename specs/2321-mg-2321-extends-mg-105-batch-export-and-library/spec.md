@@ -11,6 +11,16 @@ CX015-0296..0298 (a draw fixture of paired takes, each pair pointing back to its
 "keep origin identical export @ take-index [extension]", test `backlog.r8_048.ac01`, which fails when the MG-105
 behaviour is reverted to its passed state. Started under owner decisions 311 and 323, group R7-G090.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run; each answer is a reversible lead decision with the conservative option.
+
+- Q: Is the take index the item's position in the batch, or a number that changes the seed of each take? → A: The position (0-based). The seed is never changed, so the export stays identical to its origin (FR-001, FR-003).
+- Q: Does this item add a window, panel or command to show the take index? → A: No. It is recorded in the batch result and the library tags, which the existing library search already filters; no new UI or CLI contract.
+- Q: Is a take whose library row could not be written still reported with its index and origin? → A: Yes, every outcome carries them, whatever its error (FR-001).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every exported take says where it came from and where it stood in the batch (Priority: P1)
