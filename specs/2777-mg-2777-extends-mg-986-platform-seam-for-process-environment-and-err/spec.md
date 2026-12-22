@@ -26,6 +26,16 @@ on main; this feature adds no behaviour, only the ledger's six test names over t
   drive and share rules byte for byte. Test: `core.composer_quickstart`
   (`tests/core_standalone/composer_quickstart_check.cpp` lines 137-149).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is a documented, reversible default chosen by the agent, not an owner approval.
+
+- Q: Should each test run only the part of the check that proves its AC, or the whole existing check? → A: The whole existing check, with no change to the check programs; each check already fails as a whole when its AC's behaviour is reverted, and splitting them would be new test code for no new proof.
+- Q: Does AC-3 also cover the MCP host-config path rule (MAC-RUN-009)? → A: No. AC-3 names the quick start only; the host-config rule is a separate item and is not touched here.
+- Q: Is a POSIX folder path on Windows to be accepted too? → A: No. Windows keeps its drive and share rules; the test on Windows checks that a POSIX path is still refused there.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The ledger's tests name the work that already exists (Priority: P1)
