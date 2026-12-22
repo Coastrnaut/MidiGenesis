@@ -18,7 +18,7 @@ vectors; a planted corrupt stream is refused".
 
 Autonomous run: each answer is the recommended, reversible default.
 
-- Q: Where can the person choose the compact form? → A: In the library request and on the workspace command line (`export --compact` for a whole-song archive); the studio dialog and the studio CLI keep the stored form for now (a later id); their output stays byte-identical.
+- Q: Where can the person choose the compact form? → A: In the library request and on the workspace command line (`midigenesis_ws export DIR --out FILE.mgarchive --compact`, archive format only; with another format it is a usage error, exit 2); the studio dialog and the studio CLI keep the stored form for now (a later id); their output stays byte-identical.
 - Q: Which entries are compressed? → A: Every entry, the manifest included, when DEFLATE makes it strictly smaller; otherwise that entry is stored. The manifest stays first.
 - Q: What is "the snapshot" that the compact archive must beat? → A: The snapshot database file the archive carries (the staged backup database, its size in bytes as written by the export).
 - Q: How is a corrupt stream reported? → A: `ws.archive.deflate` with a short reason (for example "reserved block type", "distance too far back", "stream ends early", "more data than declared"); the partly written output file is removed.
