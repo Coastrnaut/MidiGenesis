@@ -24,8 +24,8 @@
 
 ## Phase 4: Polish
 
-- [ ] T007 Reconfigure, build mg_core_tests and midigenesis through the build token, run `ctest -R "^backlog\.r8_003\.|^cli\.(r6_export|export)"` and the interface-index/test-honesty governance checks; record results in RESUME.md
-- [ ] T008 Remove RESUME.md and commit
+- [X] T007 Reconfigure, build mg_core_tests and midigenesis through the build token, run `ctest -R "^backlog\.r8_003\.|^cli\.(r6_export|export)"` and the interface-index/test-honesty governance checks; record results in RESUME.md
+- [X] T008 Remove RESUME.md and commit
 
 ## Dependencies
 
