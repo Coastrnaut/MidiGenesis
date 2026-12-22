@@ -61,7 +61,8 @@ public:
     Result<AlbumRevision> commit(const album::Album& next, std::string_view baseToken, std::string reason, const Actor& caller);
     // Stores `envelope` as the first version of a new alternative branch "album-<track.id>" forked from main's head and,
     // in the same transaction as that version, the album revision in which the track with track.id (planned) gets the
-    // branch, key, tempo and energy of `track`, or `track` is appended. The branch record itself is created just
+    // branch and keeps its planned key, tempo and energy, or `track` is appended (its values are then also the plan).
+    // MG-4154: either way the track's `song` holds key, tempo and energy of `track` and the new song version. The branch record itself is created just
     // before (its own transaction); on a later failure it remains without any version of its own.
     Result<AlbumTrackAdded> addTrack(std::string_view baseToken, album::Track track, RevisionEnvelope envelope, std::string reason,
                                      const Actor& caller);
