@@ -5,6 +5,18 @@
 (registered by MG-1603, passed) [fail: Import creates empty tracks with no notes].
 **Source**: ledger MG-1618. Related: MG-1603 (MusicXML import, note F1 at least 0.99, ties joined).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Is a part that holds only control changes or directions (no notes) a track? → A: No: a track needs at least one note; directions in
+  such a part are not read into a track (today's behaviour), and the left-out part is not reported as a loss
+- Q: Should a new test name be added? → A: No: the ledger names the MG-1603 test; the new checks go into its `round_trip` mode
+- Q: Is the person told that a rest-only part was left out? → A: Not in this feature (out of scope; the import's not-read list is
+  unchanged)
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every imported track has notes (Priority: P1)
