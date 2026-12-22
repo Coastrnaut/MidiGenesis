@@ -17,6 +17,16 @@ What is missing: a person cannot listen to a matched passage, the count of share
 commonness and musical context, and the bundle's screen does not say which notes it screened compared with the MIDI that
 was delivered.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is a documented, reversible default chosen by the agent, not an owner approval.
+
+- Q: How are clips and detail asked for? → A: `studio screen ... --clips DIR [--clip-margin BARS]` and `studio screen ... --detail`; the bundle export gains `--originality-screen-detail` (valid only with `--originality-screen`), which adds the detail and the note source to `originality_screen.json`; the bundle writes no clips.
+- Q: What is "the count" a match shows? → A: The number of shared melodic patterns (n-grams) between the song line and the reference line, the numerator of the existing overlap share, so overlap = count / the reference line's patterns; for a combined-mode passage, also its equal notes.
+- Q: Where does the section name come from? → A: The song's stored sections; the context names the section holding the passage's first note, or "no section" when the song has none, and the bar range from the passage.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Listen to each matched passage (Priority: P1)
@@ -86,7 +96,7 @@ exactly the notes of that delivered MIDI.
 - **FR-001**: The screen MUST offer an opt-in clips request writing, for each kept passage, a song clip and a reference clip.
 - **FR-002**: A clip MUST hold every note of every contributing track that overlaps the passage widened by the margin (1 bar each side by default), with stored onset, length, pitch and velocity, each track kept apart under its name.
 - **FR-003**: Each passage entry MUST name its clip files, their sha256 and the margin kept.
-- **FR-004**: The screen MUST offer an opt-in detail request adding to each match: shared count, passage, commonness (weighted overlap or "absent" with reason) and context (song section name and bars; reference bars).
+- **FR-004**: The screen MUST offer an opt-in detail request adding to each match: shared count (the shared patterns behind its overlap share), passage, commonness (weighted overlap or "absent" with reason) and context (song section name and bars; reference bars).
 - **FR-005**: With detail in the bundle export, the screen MUST read the delivered MIDI's notes and name the delivered file, its sha256 and the tracks screened and left out; with detail in the studio, it names the branch and revision.
 - **FR-006**: Without the requests, reports, bundles and stored songs stay byte-identical; detector, threshold and outcome rules are unchanged; offline; no provider.
 
