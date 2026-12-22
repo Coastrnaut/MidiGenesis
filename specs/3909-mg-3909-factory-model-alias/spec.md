@@ -149,7 +149,8 @@ is never started.
   (`model-resolved.json`). The first non-empty resolved model sets it. A later cell resolved to a different model MUST
   append a pending boundary {from, to, cell, attempt, at}, flag that cell's record with `model_boundary` {from, to},
   pause the run with `factory.model.resolved_changed` (exit 4) and start no further cell.
-- **FR-007**: While a boundary is pending, every `factory run` and `factory rerun` MUST pause before any send with
+- **FR-007**: While a boundary is pending, every `factory run`, `factory rerun` and `factory interleave` start of that
+  run folder MUST pause before any send with
   `factory.model.resolved_changed`.
 - **FR-008**: `factory consent` on a run with pending boundaries MUST mark them accepted (accepted_at), set the
   current resolved model to the newest boundary's `to`, and record the accepted boundaries in consent.json
@@ -165,11 +166,11 @@ is never started.
   `versions/2.1.355`), else from the name of a same-size file in the sibling `../share/claude/versions` folder, else from
   a `package.json` beside a `cli.js` bundle, else "unknown". The likely resolution per alias is the highest version id
   of the family found (dated snapshot ids are listed but not chosen).
+- **FR-012**: Fixed-id arms, their labels, plans, consents and attempt records MUST be byte-identical to today.
+  Consent, the usage guard, the no-silent-fallback rule and the no-automatic-resend rule are unchanged.
+- **FR-013**: The help text and the interface index name the new command and the new codes.
 - **FR-014**: The resolved-model comparison spans the whole run folder (`model-resolved.json` persists across
   invocations and reruns); the alias rules apply to `cli` arms only (mock arms keep a free model label).
-- **FR-012**: Fixed-id arms, their labels, plans, consents and attempt records MUST be byte-identical to today. Consent, the usage guard, the no-silent-fallback rule and the
-  no-automatic-resend rule are unchanged.
-- **FR-013**: The help text and the interface index name the new command and the new codes.
 
 ### Key Entities
 
@@ -194,6 +195,7 @@ is never started.
   newest Opus is what the alias resolves to on 2.1.355 (claude-opus-5-6, research and the lead).
 - The package scan is a best-effort hint: the CLI's own resolution at send time is authoritative, and the record of
   each cell is the evidence.
-- A change of CLI version already pauses a run through the existing consent rule (cli_version); this feature adds the
-  model rule for the same CLI version.
+- A change of CLI version is already refused: the arm pins `cli_version`, the host refuses another program version
+  (`factory.cli_version`) and the consent records the version, so a CLI update means a new arm file (an edit of the
+  arm, no code change) and a new plan; this feature adds the model rule for a change under the same CLI version.
 - Tests use the planted fake Claude and planted package files only; no real CLI or provider is run.
