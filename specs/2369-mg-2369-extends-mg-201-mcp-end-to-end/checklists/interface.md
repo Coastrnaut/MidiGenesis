@@ -10,37 +10,37 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all diagnostic fields and their "absent" values (empty path, 0 line/column) listed for the shared shape? [Completeness, Spec §FR-001]
-- [ ] CHK002 Is the diagnostic cap stated with its number for both routes? [Completeness, Spec §FR-002]
-- [ ] CHK003 Are the outputs that must not change named (stderr, exit codes, --lint, --value-ranges, compile, decompile, MCP)? [Completeness, Spec §FR-003, §FR-004]
-- [ ] CHK004 Are the paged tools and the bar-window sizes to cover named? [Completeness, Spec §FR-006]
+- [x] CHK001 Are all diagnostic fields and their "absent" values (empty path, 0 line/column) listed for the shared shape? [Completeness, Spec §FR-001]
+- [x] CHK002 Is the diagnostic cap stated with its number for both routes? [Completeness, Spec §FR-002]
+- [x] CHK003 Are the outputs that must not change named (stderr, exit codes, --lint, --value-ranges, compile, decompile, MCP)? [Completeness, Spec §FR-003, §FR-004]
+- [x] CHK004 Are the paged tools and the bar-window sizes to cover named? [Completeness, Spec §FR-006]
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "same result" defined (data, compact canonical form) rather than printed text? [Clarity, Spec §Clarifications]
-- [ ] CHK006 Is "each bar once" defined for both offset paging and bar windows? [Clarity, Spec §US2]
+- [x] CHK005 Is "same result" defined (data, compact canonical form) rather than printed text? [Clarity, Spec §Clarifications]
+- [x] CHK006 Is "each bar once" defined for both offset paging and bar windows? [Clarity, Spec §US2]
 
 ## Requirement Consistency
 
-- [ ] CHK007 Do FR-001a and the clarification agree about --brief, --lint and --value-ranges? [Consistency]
-- [ ] CHK008 Does the AC-3 statement (no new behaviour) agree with FR-007 and the user stories? [Consistency, Spec §US3]
+- [x] CHK007 Do FR-001a and the clarification agree about --brief, --lint and --value-ranges? [Consistency]
+- [x] CHK008 Does the AC-3 statement (no new behaviour) agree with FR-007 and the user stories? [Consistency, Spec §US3]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK009 Are the success criteria countable (0 differing sources, 0 repeats/gaps, planted faults reported, 0 goldens)? [Measurability, Spec §SC-001..004]
-- [ ] CHK010 Is each planted fault described precisely enough that a test must reject it? [Acceptance Criteria, Spec §FR-005, §FR-006]
+- [x] CHK009 Are the success criteria countable (0 differing sources, 0 repeats/gaps, planted faults reported, 0 goldens)? [Measurability, Spec §SC-001..004]
+- [x] CHK010 Is each planted fault described precisely enough that a test must reject it? [Acceptance Criteria, Spec §FR-005, §FR-006]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK011 Are transport-refused and non-UTF-8 sources handled by a stated rule (skipped by name)? [Edge Case, Spec §Edge Cases]
-- [ ] CHK012 Are empty pages (offset past total, window past the end) defined? [Edge Case, Spec §Edge Cases]
-- [ ] CHK013 Is the over-100-diagnostics case part of the comparison set? [Coverage, Spec §US1 AC3]
+- [x] CHK011 Are transport-refused and non-UTF-8 sources handled by a stated rule (skipped by name)? [Edge Case, Spec §Edge Cases]
+- [x] CHK012 Are empty pages (offset past total, window past the end) defined? [Edge Case, Spec §Edge Cases]
+- [x] CHK013 Is the over-100-diagnostics case part of the comparison set? [Coverage, Spec §US1 AC3]
 
 ## Dependencies and Assumptions
 
-- [ ] CHK014 Is the comparison corpus named and its origin (MG-831) recorded? [Assumption, Spec §Assumptions]
-- [ ] CHK015 Is backward compatibility for readers of the old CLI JSON addressed? [Assumption, Spec §Assumptions]
-- [ ] CHK016 Are the existing tests that cover AC-3 named? [Dependency, Spec §What already exists]
+- [x] CHK014 Is the comparison corpus named and its origin (MG-831) recorded? [Assumption, Spec §Assumptions]
+- [x] CHK015 Is backward compatibility for readers of the old CLI JSON addressed? [Assumption, Spec §Assumptions]
+- [x] CHK016 Are the existing tests that cover AC-3 named? [Dependency, Spec §What already exists]
 
 ## Notes
 
