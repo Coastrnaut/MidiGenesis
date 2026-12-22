@@ -18,6 +18,23 @@ file, tells the caller the save failed (`ws.store.io`) - the conservative direct
 ("saved" only from a successful commit; a failure is sticky and pauses billable work) is the surface this feature
 extends. MG-338's statement hook is the fault vehicle.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: documented reversible defaults under the owner's standing instruction (decisions 311 and 323), not
+owner approvals.
+
+- Q: What starts the resolution of a lost acknowledgement - the workspace on its own, or the caller that saw the
+  failure? → A: The caller asks for it explicitly with the save's branch, base token and intended envelope hash; the
+  workspace never resolves on its own and no surface triggers it automatically in this feature.
+- Q: Is the "confirmed by read-back" mark stored in the workspace? → A: No. It lives only in the in-memory save status;
+  nothing is written, so the schema and every stored file stay unchanged.
+- Q: Which failures may be resolved - only `ws.store.io`, or any sticky save failure? → A: Any sticky failure; the
+  read-back is the proof either way, and a failure before the commit simply resolves to "not persisted".
+- Q: Does a persisted resolution count as a commit in the save status counters? → A: Yes, it counts as one commit
+  (the version was stored); the failure counter is left as it was.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A save whose confirmation was lost is resolved from what is on disk (Priority: P1)
@@ -106,7 +123,9 @@ stored blob set) before the approval and after it; after each failed step compar
   failed with its original error.
 - **FR-004**: Any other stored head MUST give "diverged"; the status stays failed.
 - **FR-005**: Resolution MUST never resend, retry or write anything; it only reads.
-- **FR-006**: A status that is not failed MUST be left unchanged ("nothing to resolve").
+- **FR-006**: A status that is not failed MUST be left unchanged ("nothing to resolve"). Resolution runs only when
+  the caller asks for it; the "confirmed by read-back" mark is never stored. A persisted resolution counts one commit
+  and leaves the failure count unchanged; any sticky failure may be resolved.
 - **FR-007**: After a failure at any one storage step of an approval (before or after it), the reopened workspace MUST
   satisfy the relational invariants of User Story 2.
 - **FR-008**: After every failure reported with nothing committed, every reopened component hash MUST equal the
