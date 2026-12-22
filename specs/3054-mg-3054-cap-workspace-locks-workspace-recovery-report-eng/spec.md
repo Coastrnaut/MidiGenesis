@@ -8,6 +8,17 @@
 
 **Input**: Ledger MG-3054: "New capability workspace-locks: workspace-recovery-report. Recovered workspace equals last committed revision; planted run where it does not (test must reject)." One acceptance sentence (AC-1, source row CX012-0125).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Decided with documented defaults under the standing rule for autonomous work (no owner question).
+
+- Q: How is "the branch's current head version" read for the check? → A: From the stored branch record read fresh in the report, not from the scan, so a head reused from the open (knownHead) is still checked against the store (FR-001).
+- Q: Which fingerprint is compared? → A: The envelope fingerprint: the head content is encoded again and its fingerprint must equal the version's stored envelope fingerprint (FR-001).
+- Q: Is the save time shown in local time? → A: The record keeps UTC milliseconds; the text shows UTC in ISO form; local time is for the GUI split (FR-002).
+- Q: Where is the report reachable outside the studio? → A: Nowhere new in this feature; it is a library reader with text and JSON, tested directly. A CLI surface is out of scope (FR-006).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - After a crash, the person is told what was recovered, and it is exactly the last saved version (Priority: P1)
