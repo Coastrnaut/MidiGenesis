@@ -171,6 +171,17 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.r8_185.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2458_branch_backup ${_mg_case}: OK"
             TIMEOUT 300 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-2459 (extends MG-350): after a storage fault the safe version is named, saving resumes and export works, the
+    # project lock and writer queue hold; the recovery copy holds the unsaved notes and no fault text shows a path; a
+    # save cut off by process termination stays unresolved while the prior version is intact.
+    mg_test_program(mg_qt_tests mg2459_disk_failure workspace_qt/mg2459_disk_failure.cpp)
+    target_link_libraries(mg2459_disk_failure PRIVATE mg_core mg_workspace_qt Qt6::Core)
+    mg_apply_flags(mg2459_disk_failure)
+    foreach(_mg_case ac01 ac02 ac03)
+        add_test(NAME backlog.r8_186.${_mg_case} COMMAND mg_qt_tests mg2459_disk_failure ${_mg_case})
+        set_tests_properties(backlog.r8_186.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2459_disk_failure ${_mg_case}: OK"
+            TIMEOUT 300 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-2968 (additions to MG-382): a view switch writes nothing across sessions; undo, merge staging, restore, history
     # search, promotion and the cleanup preview land on the right branch around switches.
     mg_test_program(mg_qt_tests mg2968_switch_journey workspace_qt/mg2968_switch_journey.cpp)
