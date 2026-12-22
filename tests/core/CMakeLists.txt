@@ -907,7 +907,12 @@ add_test(NAME ai.prompt_whole_words COMMAND mg_core_tests prompt_words_check who
 add_test(NAME ai.prompt_readback_same_words COMMAND mg_core_tests prompt_words_check readback)
 add_test(NAME ai.prompt_whole_words_replay COMMAND mg_core_tests prompt_words_check replay)
 add_test(NAME ai.prompt_words_planted COMMAND mg_core_tests prompt_words_check planted)
+# MG-3952: a note value in a request is no metre (same program).
+add_test(NAME ai.prompt_meter_note_words COMMAND mg_core_tests prompt_words_check metre)
+add_test(NAME ai.prompt_meter_readers_agree COMMAND mg_core_tests prompt_words_check metre-agree)
+add_test(NAME ai.prompt_meter_replay COMMAND mg_core_tests prompt_words_check metre-replay)
 set_tests_properties(ai.prompt_whole_words ai.prompt_readback_same_words ai.prompt_whole_words_replay ai.prompt_words_planted
+                     ai.prompt_meter_note_words ai.prompt_meter_readers_agree ai.prompt_meter_replay
                      PROPERTIES PASS_REGULAR_EXPRESSION "prompt_words_check: OK" TIMEOUT 300)
 # MG-3841: hand-worked calibration examples for the derived and neutral analysis profiles, with a planted weight change.
 mg_test_program(mg_core_tests profile_calibration_examples_check core_standalone/profile_calibration_examples_check.cpp)

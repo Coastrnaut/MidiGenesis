@@ -17,6 +17,13 @@ ai.plan_value_nobody_chose	same test, same sources, runs in test-release	yes
 ai.prompt_defaults_marked	same test, same sources, runs in test-release	yes
 ai.prompt_kit_lessons	same test, same sources, runs in test-release	yes
 ai.prompt_kit_ranges	same test, same sources, runs in test-release	yes
+ai.prompt_meter_note_words	same test, same sources, runs in test-release	yes
+ai.prompt_meter_readers_agree	same test, same sources, runs in test-release	yes
+ai.prompt_meter_replay	same test, same sources, runs in test-release	yes
+ai.prompt_readback_same_words	same test, same sources, runs in test-release	yes
+ai.prompt_whole_words	same test, same sources, runs in test-release	yes
+ai.prompt_whole_words_replay	same test, same sources, runs in test-release	yes
+ai.prompt_words_planted	same test, same sources, runs in test-release	yes
 ai.refused_plan_fix_staged	same test, same sources, runs in test-release	yes
 ai.repair_dropped_material	same test, same sources, runs in test-release	yes
 ai.repair_turn_payload	same test, same sources, runs in test-release	yes
