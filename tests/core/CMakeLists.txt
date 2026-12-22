@@ -1934,6 +1934,12 @@ target_link_libraries(send_rights_check PRIVATE mg_core)
 mg_apply_flags(send_rights_check)
 add_test(NAME core.send_rights COMMAND mg_core_tests send_rights_check all "${CMAKE_CURRENT_BINARY_DIR}/send_rights_work")
 set_tests_properties(core.send_rights PROPERTIES PASS_REGULAR_EXPRESSION "send_rights_check: OK" TIMEOUT 120)
+# MG-3450: personal details in the Proof E sentence (made-up fixtures, counting mock transport, no provider).
+mg_test_program(mg_core_tests brief_personal_check ai/brief_personal_check.cpp)
+target_link_libraries(brief_personal_check PRIVATE mg_core)
+mg_apply_flags(brief_personal_check)
+add_test(NAME core.brief_personal COMMAND mg_core_tests brief_personal_check "${MG_FIXTURE_DIR}/brief_personal")
+set_tests_properties(core.brief_personal PROPERTIES PASS_REGULAR_EXPRESSION "brief_personal_check: OK" TIMEOUT 120)
 # MG-3662: the Claude Code usage reader's parser, arguments, due rule and log entry (planted reports only).
 mg_test_program(mg_core_tests cli_usage_reader_check ai/cli_usage_reader_check.cpp)
 target_link_libraries(cli_usage_reader_check PRIVATE mg_core)
