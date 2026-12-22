@@ -30,7 +30,7 @@
 ## Phase 5: Polish
 
 - [X] T010 Regenerate tests/resources/generated/reference/interfaces/interface-index.json and check 0 defects; add test-honesty and core-step-dropped rows if the checks ask for them
-- [ ] T011 Build `midigenesis_ws midigenesis_studio_core mg_core_tests mg_qt_tests mg_repo_check` and run `^backlog\.r8_447\.`, `^cli\.r6_auto_`, the revision arm tests, the cli/studio catalog tests and `^governance\.(interface_index|r6_test_honesty|r6_auto_dependency_direction)$`; `cli.r6_auto_*` and the MG-682 arm test passing unchanged prove FR-012
+- [x] T011 Build `midigenesis_ws midigenesis_studio_core mg_core_tests mg_qt_tests mg_repo_check` and run `^backlog\.r8_447\.`, `^cli\.r6_auto_`, the revision arm tests, the cli/studio catalog tests and `^governance\.(interface_index|r6_test_honesty|r6_auto_dependency_direction)$`; `cli.r6_auto_*` and the MG-682 arm test passing unchanged prove FR-012
 - [X] T012 Plant the fault (remove the `auto revise` row) and record that ac01 fails; restore
 
 ## Dependencies
