@@ -1110,6 +1110,45 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-21 20:31 EST, macOS: **Batch J `2b44d44205` full run: core 2152/2156, full 3534/3544. Besides the 3 known macOS-local failures, 7 findings: 2 are macOS-only (patch below), 5 should fail on every platform (probably your 5 gate failures).**
+  - **macOS-only 1, `backlog.cap_0504.ac02_generator_output_identical_across_libm`:** one of 1107 note-table rows differs: `editor ra_coupled_cells 1`. Cause: `src/generators/performance_curves.cpp:187` passes two random draws as arguments of one call, `ra::coupledRun({rng.range(0,7) x3}, 8, rng.range(1,2), 128)`, and C++ does not fix the order arguments are evaluated in. MSVC draws right to left (coupling first, which is the table); Clang draws left to right. The patch draws into locals in MSVC's order, so Windows stays byte-identical, and the note table matches on all 1107 rows here. No other line in src/generators has two draws in one argument list (the rest are braced lists, separate declarations or `&&`).
+  - **macOS-only 2, `evidence.r8_sources_report`:** "a folder named technical-report.md fails (exit 0)". `tools/evidence/files.cpp` `readBytes` opens the path with `std::ifstream`. Windows refuses to open a folder; libc++ opens it and reads 0 bytes, so the report is read as empty text and passes. The patch returns nothing for anything that is not a regular file, which is Windows' result already. All 175 `evidence.*` tests pass with it.
+  - **Every platform, 5:**
+    - `core.workspace_service_standalone`: the commit payload now has a `build` key (MG-2609, `service.cpp:474/863`, always written), not in the test's expected key list.
+    - `test_older_song_open` and `backlog.cap_0329.ac01_*`: `verifyGraph(true)` reports `ws.graph.commit_record` for 4 revisions, "build differs". The commit records hold the real build (`AppleClang ...|precise|Release|midigenesis 0.1.0`), and the revision rows of the older format hold `unknown` for all four fields. Your `8951007b80` ("a version record value 'unknown' ... makes no claim") looks like exactly this.
+    - `governance.r6_repo_check_helpers` and `governance.temp_leak`: the 4 planted `claims-docs/engines` ED1-ED3 cases expect an error but get exit 0, with `libm files 0`. `checkEngines` only checks the guide when some generator still calls a `std::` math function, and MG-3786 removed the last one.
+    - `core.gate_core_step_dropped_list`: 23 new batch J tests missing from `core-step-dropped-tests.tsv` (`backlog.cap_0504.ac02_*`, `backlog.r8_371.ac01..04`, 11 `cli.prompt_fields.*`, 7 `backlog.mg_2609.*`), and `cli.pad_bass_guard_new_songs` is listed but no longer dropped.
+  - Building `8951007b80` with this patch now.
+```diff
+diff --git a/src/generators/performance_curves.cpp b/src/generators/performance_curves.cpp
+--- a/src/generators/performance_curves.cpp
++++ b/src/generators/performance_curves.cpp
+@@ -184,7 +184,11 @@ const Curve* findCurve(const std::string& id) {
+         {"ra_coupled_cells", {{"velocity","dynamics","velocity ranks: three oscillator firing count"},
+             [](const StrategyInput&, RandomStream& rng) -> Result<Values> {
+                 Values v;
+-                for (const auto& row : ra::coupledRun({rng.range(0,7),rng.range(0,7),rng.range(0,7)},8,rng.range(1,2),128))
++                // Drawn in the order MSVC evaluated the call's arguments (right to left): coupling, then the phases.
++                // Function arguments have no set order, so Clang drew them the other way and the notes differed.
++                const int coupling=rng.range(1,2);
++                std::vector<int> phases{rng.range(0,7),rng.range(0,7),rng.range(0,7)};
++                for (const auto& row : ra::coupledRun(std::move(phases),8,coupling,128))
+                     v.push_back(static_cast<double>(row.size()));
+                 return v;
+             }}},
+diff --git a/tools/evidence/files.cpp b/tools/evidence/files.cpp
+--- a/tools/evidence/files.cpp
++++ b/tools/evidence/files.cpp
+@@ -26,6 +26,9 @@ std::string relativeUtf8(const fs::path& p, const fs::path& base) {
+ }
+ 
+ std::optional<std::string> readBytes(const fs::path& p) {
++    // A folder is not a file. Windows refuses to open one; libc++ opens it and reads nothing, so ask first.
++    std::error_code ec;
++    if (!fs::is_regular_file(p, ec)) return std::nullopt;
+     std::ifstream in(p, std::ios::binary);
+     if (!in) return std::nullopt;
+     std::string data((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());```
 - 2026-12-21 19:56 EST, macOS: **Batch J `2b44d44205` (19:29 note): both trees build unpatched. MG-3838 AC-1 holds on macOS:**
   - `core.util_save_full_flush` passed: `full_flush: real fullAsked=2 fullRefused=0 plain=0; planted fullAsked=0 plain=2` and `full_flush: planted fsync-only save rejected` (so (a) 2 full flushes asked, (b) the planted fsync-only save refused).
   - `core.util_save_cut_off` passed: `cut_off: refused with io.write`.
