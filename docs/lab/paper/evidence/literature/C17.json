@@ -1272,8 +1272,8 @@
      "review_status": "reviewed",
      "review_note": "reviewed: supports, direct, counted (same lab as Dai 2020) (independent-review-round3-C17, 2026-12-03)",
      "verification": "RP-104 2026-12-03: both Zenodo DOIs resolve in DataCite to the same title and 4 authors (2021); OpenAlex W3196954682 (arXiv 2109.00663); cached PDF sha256 matches the C01 record; locator read, finding confirmed.",
-     "bibliography_doi": "10.5281/zenodo.5625667",
-     "alias_note": "Work key doi:10.5281/zenodo.5574609 kept for cross-claim de-duplication with C01/C02 (lead decision 2); the bibliography cites doi:10.5281/zenodo.5625667, the record in the ISMIR proceedings community (same file 000017.pdf); 5574609 is an earlier separate upload of the same paper.",
+     "bibliography_doi": "10.5281/zenodo.5574609",
+     "alias_note": "Work key doi:10.5281/zenodo.5574609 kept for cross-claim de-duplication with C01/C02 (lead decision 2); the bibliography cites the same DOI (corrected 2026-12-22, RP-269). doi:10.5281/zenodo.5625667 is the record in the ISMIR proceedings community (same file 000017.pdf); 5574609 is an earlier separate upload of the same paper.",
      "lead_fix": "alias recorded (bibliography cites zenodo.5625667, ISMIR community; key 5574609 kept), melodic-tonic and aggregate-rate limits added, per lead decision 2 and review-round3-C17.json"
     },
     {
