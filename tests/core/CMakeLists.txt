@@ -2435,6 +2435,12 @@ target_link_libraries(tuning_gap_kept_check PRIVATE mg_core)
 mg_apply_flags(tuning_gap_kept_check)
 add_test(NAME backlog.cap_0501.ac01_fix_remaining_midi_export_drop COMMAND mg_core_tests tuning_gap_kept_check)
 set_tests_properties(backlog.cap_0501.ac01_fix_remaining_midi_export_drop PROPERTIES PASS_REGULAR_EXPRESSION "tuning_gap_kept_check: OK" TIMEOUT 120)
+# MG-3917 (part b of MG-2118): swells, pedalling and tempo runs reach the score as marks.
+mg_test_program(mg_core_tests musicxml_expression_marks_check core_standalone/musicxml_expression_marks_check.cpp)
+target_link_libraries(musicxml_expression_marks_check PRIVATE mg_core)
+mg_apply_flags(musicxml_expression_marks_check)
+add_test(NAME backlog.cap_0501.ac02_keep_dynamics_musicxml_export COMMAND mg_core_tests musicxml_expression_marks_check)
+set_tests_properties(backlog.cap_0501.ac02_keep_dynamics_musicxml_export PROPERTIES PASS_REGULAR_EXPRESSION "musicxml_expression_marks_check: OK" TIMEOUT 120)
 # MG-2742 (extends MG-879): the planted files and core rules of backlog.r8_469.ac01..ac03 (tests in tests/cli/CMakeLists.txt).
 mg_test_program(mg_core_tests mg2742_import_warnings_check core_standalone/mg2742_import_warnings_check.cpp)
 target_link_libraries(mg2742_import_warnings_check PRIVATE mg_core)

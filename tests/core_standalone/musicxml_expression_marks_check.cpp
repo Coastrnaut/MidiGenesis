@@ -77,8 +77,8 @@ std::string problems(const std::string& xml) {
     need("<pedal type=\"stop\" line=\"yes\"/>", 2);
     need("<words>rit.</words>", 1);
     need("<words>accel.</words>", 0);
-    // The release at 3780 sits inside the note at 3360: placed by an offset, as tempo marks are.
-    need("<pedal type=\"stop\" line=\"yes\"/></direction-type><offset sound=\"yes\">420</offset>", 1);
+    // The releases at 3780 and 5700 sit inside the notes at 3360 and 5280: placed by an offset, as tempo marks are.
+    need("<pedal type=\"stop\" line=\"yes\"/></direction-type><offset sound=\"yes\">420</offset>", 2);
     if (!exporter::checkMusicXmlStructure(xml).empty()) p += "structure check fails; ";
     const auto back = exporter::readMusicXml(xml);
     if (!back.ok()) p += "score cannot be read back; ";
@@ -132,7 +132,7 @@ MG_TEST_MAIN(musicxml_expression_marks_check) {
     // Rise then fall: two hairpins meeting at the peak; accel. from two faster changes.
     Composition swell = c;
     swell.tracks[0].controls = {cc(0, 7, 40), cc(960, 7, 100), cc(1920, 7, 40)};
-    swell.timeMap = TimeMap{};
+    swell.timeMap = TimeMap{480};
     swell.timeMap.setMeter(0, 4, 4);
     swell.timeMap.setTempo(0, 100);
     swell.timeMap.setTempo(1920, 110);
@@ -149,7 +149,7 @@ MG_TEST_MAIN(musicxml_expression_marks_check) {
     // without any controller event; one slower change alone writes no word.
     Composition quiet = c;
     quiet.tracks[0].controls = {cc(0, 11, 60), cc(960, 11, 70), cc(1920, 11, 40), cc(2160, 11, 90)};  // change 10; then 50 in half a beat
-    quiet.timeMap = TimeMap{};
+    quiet.timeMap = TimeMap{480};
     quiet.timeMap.setMeter(0, 4, 4);
     quiet.timeMap.setTempo(0, 120);
     quiet.timeMap.setTempo(3840, 110);
