@@ -43,9 +43,9 @@ Answered with documented, reversible defaults (autonomous spec-ahead run, no own
 - Q: How are plan fields carried in the file? → A: as two new mark kinds beside mg:chord and mg:role: `mg:section {...}` on the first
   track at each section start (label, type, bars, energy, tension when declared) and `mg:motif {...}` at tick 0 (id, degrees,
   durations, provenance); "energy curve" means the per-section energy targets.
-- Q: What does the score do with two notes of one pitch starting together on one track? → A: writes both as a chord pair with the same
-  pitch only if the reader accepts it; otherwise writes one and lists a `duplicate_note` item `dropped` with its tick and track. The
-  plan's test decides which, and the report is never silent.
+- Q: What does the score do with two notes of one pitch starting together on one track? → A: both are written, the second copy in
+  its own voice (the MG-1267/MG-1268 layering already does this); the test proves both read back. A copy that cannot be placed is
+  listed as `duplicate_note` / `dropped` with its tick and track, never silently.
 - Q: Which test name does AC-6 get? → A: provisionally `backlog.cap_0502.ac06_replace_keeps_similar_folder`; the lead confirms or
   renames it at allocation.
 
@@ -61,8 +61,8 @@ then read the score back. Every item is there, or it is listed in the export rep
 1. **Given** a song with two key changes inside the song, **When** exported to MusicXML, **Then** both key signatures are in the
    score at their measures.
 2. **Given** a tempo change in the middle of a bar, **When** exported, **Then** the score has a metronome mark at that position.
-3. **Given** two notes of one pitch starting together on one track, **When** exported, **Then** the score has both, or the report lists
-   a `duplicate_note` item.
+3. **Given** two notes of one pitch starting together on one track, **When** exported, **Then** the score has both (in separate voices), or the
+   report lists a `duplicate_note` item.
 4. **Given** a note longer than its bar, **When** exported, **Then** its tied parts add up to its length, or the report lists the
    change.
 
