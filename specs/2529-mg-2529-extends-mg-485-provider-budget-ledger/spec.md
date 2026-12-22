@@ -151,7 +151,8 @@ refused calls; the view lists each in exactly one group.
   MG-485, and the existing MG-485 tests MUST still pass unchanged.
 - **FR-011**: The existing read-only `budget check` command MUST accept a planned-call count and report the eligibility
   answer; a new read-only `budget uncertainty` command MUST print the uncertainty view; both reserve, send and change
-  nothing.
+  nothing. The person-only `budget set` gains the guard fields and a `budget breaker-reset` command resets the breaker
+  (FR-012); neither sends anything.
 - **FR-012**: The cost policy and breaker threshold MUST be settable only by a person; a breaker reset MUST be an
   explicit person action recorded as a `budget.breaker_reset` event, after which the consecutive count restarts.
 - **FR-010**: No new field may hold prompts, responses, credentials, account e-mail or paths; tests make zero outbound
