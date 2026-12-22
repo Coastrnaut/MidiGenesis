@@ -8,6 +8,21 @@
 
 **Input**: User description: "MG-3845: the two-note minimum for a theme fragment gives about 15 fragment hits in unrelated music (every MG-3046 distractor). Raise the minimum under a new report version so the MG-680 output stays readable for old reports. AC-1: the new report version finds no fragment hits in the six distractors and still finds the planted fragments; the old version's output is unchanged; the change is named in the report."
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run: each answer is the recommended, reversible default.
+
+- Q: Why 3/4 of the theme? → A: In the MG-3046 song the near-miss distractor starts with the theme's first three notes
+  (C E G), so a fixed minimum of 3 still matches it; 3/4 of a five-note theme is 4 notes, which no distractor holds, and
+  it scales with longer themes (8 notes: 6). At least 3 keeps a short theme's fragment from being a single interval.
+- Q: Where is the version chosen? → A: An explicit report version argument of the theme search (default 1); the report
+  records its version and the minimum it used. The MG-680 detector is unchanged and only receives the larger minimum.
+- Q: How is "the old version's output is unchanged" proven? → A: The new check makes the version 1 report of the copied
+  MG-3046 song and compares its JSON with a reference hash recorded before the change (from the unchanged build), and
+  the MG-1480 and MG-3046 checks still pass unchanged.
+
 ## What already exists
 
 - The theme search (MG-1480, report `midigenesis.theme_search_report.v1`) runs the MG-680 development detector over
