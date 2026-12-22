@@ -74,6 +74,7 @@ that hold the words. The list holds checkpoint times and reasons, never the word
   then and stored without the words.
 - A draft deleted later (if that is ever possible) still appears in the stored list, marked "no longer stored" when
   the history screen cannot find it.
+- A request with an empty description: nothing is scanned and the list is empty, never "every draft".
 - Old songs whose entries were deleted before this feature show no list and the existing notice. Nothing is
   recomputed and nothing is guessed.
 - Parts made by a mock provider are marked kept with the mock's label, never as a real model.
@@ -93,7 +94,9 @@ that hold the words. The list holds checkpoint times and reasons, never the word
 - **FR-003** (AC-2): Deleting a request's words MUST first find every saved draft of the song that holds them, then
   erase the words, and return the list of those drafts (checkpoint id, time, reason) and store it in one append-only
   record in the same change as the erase, without the words. A draft holds the words when its text contains the
-  request's description byte for byte; every saved draft of the song is checked, on every branch.
+  request's description byte for byte, either as typed or as written in the saved draft (escaped the way the draft
+  stores text); every saved draft of the song is checked, on every branch. An empty description scans nothing and
+  gives an empty list.
 - **FR-004**: The history screen MUST show that stored list for a deleted entry, also after reopening. Entries deleted
   before this feature show no list.
 - **FR-005**: Stored songs replay unchanged. Entries and candidates stored before this feature give the old views.
@@ -115,7 +118,8 @@ that hold the words. The list holds checkpoint times and reasons, never the word
   case, 0 marks.
 - **SC-002**: In the AC-2 scenario, the list names exactly 2 of the 3 drafts, the same after reopening, and contains 0
   bytes of the deleted words.
-- **SC-003**: Each planted fault (marking skipped, listing skipped) makes its test fail.
+- **SC-003**: Each of the four planted faults makes its test fail: marking skipped, marks by order, listing skipped,
+  and words in the record.
 
 ## Assumptions
 

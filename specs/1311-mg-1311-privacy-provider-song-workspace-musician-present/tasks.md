@@ -49,7 +49,8 @@
 
 - [ ] T006 [US2] In `src/composer/prompt_history.cpp` add `erasePromptListing`. Inside the same write transaction, before `tx->erasePrompt`:
   1. Read the entry's brief description.
-  2. For every `checkpoints()` row with a `draftHash`, read the blob and record the row when it contains the description bytes.
+  2. For every `checkpoints()` row with a `draftHash`, read the blob and record the row when it contains the description bytes, either raw or JSON-escaped (as `nlohmann::json(description).dump()` without its quotes).
+     - An empty description scans nothing.
   3. Append an event `composer.prompt_erased` with payload `{"seq":n,"drafts":[{"checkpoint","at","reason"}]}`, newest first, with no text.
   4. Erase and commit.
   5. Return the list and the notice (adding "No saved draft of this song holds the words." when the list is empty).
@@ -62,6 +63,8 @@
   4. Reopen; `erasedDraftHolders` gives the same list.
   5. Assert the event payload contains 0 bytes of the description.
   6. A request with no draft gives an empty list and the extra notice sentence.
+     - A description with a quote and a non-ASCII letter is still found.
+     - An empty description gives an empty list.
   7. An entry erased through the old path (no event) gives nullopt.
   8. Cover PF-3 and PF-4.
 - [ ] T009 [US2] Register `backlog.cap_0025.ac02_show_draft_holding_erased_prompt` in the Qt guard of `tests/privacy_provider_r7.cmake`:
@@ -74,6 +77,7 @@
 - [ ] T011 [US2] (MG-1311d) `src/gui/prompt_history_panel.cpp`:
   - The delete status lists the drafts.
   - A deleted entry's row shows "still in N saved drafts" from `erasedDraftHolders`.
+  - A listed draft the panel can no longer find shows "no longer stored".
   - Offscreen test.
 
 ## Phase 6: Polish
