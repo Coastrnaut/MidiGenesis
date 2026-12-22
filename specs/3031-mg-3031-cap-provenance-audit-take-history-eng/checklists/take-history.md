@@ -37,11 +37,11 @@ Ownership: `[x]` means the reviewer judged the requirement text satisfies the it
 ## Non-Functional and Constraints
 
 - [x] CHK014 - Is the read-only requirement measurable (files byte-identical after reading)? [Non-Functional, Spec §FR-005, §SC-003]
-- [x] CHK015 - Is the scope limit (attempt folders only, event log left to `factory state`) stated to the reader of the output? [Scope, Spec §FR-008]
+- [x] CHK015 - Is the scope limit (attempt folders only, event log left to factory state) stated to the reader of the output? [Scope, Spec §FR-008]
 
 ## Dependencies, Assumptions and Split
 
-- [x] CHK016 - Is the dependency on the folder layout written by `factory post` recorded? [Assumption, Spec §Assumptions]
+- [x] CHK016 - Is the dependency on the folder layout written by factory post recorded? [Assumption, Spec §Assumptions]
 - [x] CHK017 - Are runner-side dispatch refusals and cutoff/timeout classification recorded as a split rather than left unstated? [Scope, Spec §Assumptions]
 
 ## Notes

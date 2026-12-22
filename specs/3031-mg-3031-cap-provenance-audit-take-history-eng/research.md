@@ -2,8 +2,8 @@
 
 ## R1 Where the take facts live
 - Decision: read `attempt-N/post.json` (`built`, `outputs.midi`, `reasons`, `kind`, `state`) and `attempt-N/song.mid`.
-- Rationale: `factory post` writes exactly these (src/orchestration/factory_post.cpp computeAttempt); no new record.
-- Alternatives: the song's events.jsonl (checked by `factory state`, out of scope by clarification).
+- Rationale: factory post writes exactly these (src/orchestration/factory_post.cpp computeAttempt); no new record.
+- Alternatives: the song's events.jsonl (checked by factory state, out of scope by clarification).
 
 ## R2 Take integrity
 - Decision: SHA-256 of song.mid bytes compared with `outputs.midi`; a mismatch is `factory.take.differs`, an absent file `factory.take.missing`.

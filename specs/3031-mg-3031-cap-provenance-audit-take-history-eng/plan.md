@@ -26,7 +26,7 @@ factory commands. Nothing is written; existing folders read unchanged.
 
 - Qt-free core: the function lives in src/orchestration (mg_core). PASS
 - Offline, no provider call, no spend. PASS
-- Single source of truth: reads the files `factory post` writes; no second record. PASS
+- Single source of truth: reads the files factory post writes; no second record. PASS
 - Locks/revisions: not touched (read only). PASS
 - Tooling in C++/CMake; no new Python. PASS
 
