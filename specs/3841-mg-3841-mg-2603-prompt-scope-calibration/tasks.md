@@ -31,7 +31,7 @@
 
 ## Phase 6: User Story 4 - calibration examples (P2)
 
-- [ ] T012 [US4] Write tests/core_standalone/profile_calibration_examples_check.cpp: fixed metric values; neutral folk_waltz expected from common weights (sum 15) and derived boom_bap expected from lofi_hiphop emphases (sum 20), both as hand-worked fractions; boom_bap equals lofi_hiphop; planted one-weight change no longer matches
+- [ ] T012 [US4] Write tests/core_standalone/profile_calibration_examples_check.cpp: fixed metric values; neutral folk_waltz expected from common weights (sum 15) and derived boom_bap expected from lofi_hiphop emphases (sum 20), both as hand-worked fractions; boom_bap equals lofi_hiphop; planted one-weight change no longer matches; every preset profile's unrounded weights sum to 1 within 0.001 (SC-002)
 - [ ] T013 [US4] Register program and test core.profile_calibration_examples in tests/core/CMakeLists.txt
 
 ## Phase 7: Polish
