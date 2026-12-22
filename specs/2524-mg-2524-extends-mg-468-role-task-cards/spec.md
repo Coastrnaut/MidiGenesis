@@ -58,7 +58,7 @@ On the task screen, the person sees the tasks grouped under the song section the
 - Two sections share one label (for example two "Chorus" sections): tasks are grouped by the section the region's bars fall in, and the headings carry their bar ranges to tell them apart.
 - A task's region spans two sections: it is listed under the section where the region starts.
 - Every task result of the session is unreadable: every card still loads with its unreadable row.
-- A mock provider result that is unreadable is still labelled as a mock where the task row says so; an unreadable record never supplies a model name.
+- A mock provider result that is unreadable: the card's provider and model line still comes from the task's stored attempt records (so a mock stays labelled a mock there); the unreadable row itself claims no model and no mock flag, and never supplies a model name.
 - A stored session written before this feature reads and groups with no stored change (grouping is computed when shown, never stored).
 
 ## Requirements *(mandatory)*
