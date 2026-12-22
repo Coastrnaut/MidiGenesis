@@ -6373,6 +6373,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.role.result/2",
+      "owner": "MG-362",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/362-mg-362-structured-result-ingestion",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.role.tools/1",
       "owner": "MG-361",
       "owner_source": "source-header",

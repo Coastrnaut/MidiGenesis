@@ -721,6 +721,23 @@ add_test(NAME cli.prompt_fields.unknown_genre_named COMMAND midigenesis generate
 set_tests_properties(cli.prompt_fields.unknown_genre_named PROPERTIES PASS_REGULAR_EXPRESSION "notice: no genre word in the prompt matched a preset; using the default preset progressive_trance [^\n]*\"shoegaze\" names no preset [(]did you mean rock[?][)]")
 add_test(NAME cli.prompt_fields.meter_flag_wins COMMAND midigenesis generate --prompt "a waltz" --meter 4/4 --bars 8 --seed 1 --out "${MG_CLI_OUT}/prompt_fields_flags.mid")
 set_tests_properties(cli.prompt_fields.meter_flag_wins PROPERTIES PASS_REGULAR_EXPRESSION "prompt meter: \"waltz\" overridden by --meter 4/4\nprompt length: not stated; overridden by --bars 8")
+# MG-2969 (additions to MG-064): prompt conflicts are printed and stored with the key and tempo lines; MIDI bytes unchanged.
+foreach(_mg2969 lines project)
+    if(_mg2969 STREQUAL "lines")
+        set(_mg2969_name cli.mg2969_prompt_key_conflicts)
+    else()
+        set(_mg2969_name cli.mg2969_prompt_project_metadata)
+    endif()
+    add_test(NAME ${_mg2969_name}
+        COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg2969_${_mg2969}" -DMODE=${_mg2969}
+                -P "${PROJECT_SOURCE_DIR}/tests/cli/prompt/mg2969_prompt_conflicts.cmake")
+    set_tests_properties(${_mg2969_name} PROPERTIES PASS_REGULAR_EXPRESSION "mg2969_prompt_conflicts ${_mg2969}: OK" TIMEOUT 300)
+endforeach()
+# MG-2341: mgl diff compares canonical forms
+add_test(NAME cli.mg2341_mgl_diff
+    COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis> -DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg2341_mgl_diff
+            -DREPO=${PROJECT_SOURCE_DIR} -P "${PROJECT_SOURCE_DIR}/tests/cli/mgl/mg2341_mgl_diff.cmake")
+set_tests_properties(cli.mg2341_mgl_diff PROPERTIES PASS_REGULAR_EXPRESSION "mg2341_mgl_diff: OK" TIMEOUT 300)
 add_test(NAME cli.prompt_tempo_override COMMAND midigenesis generate --prompt "house groove at 124 bpm" --tempo 100 --seed 1 --out "${MG_CLI_OUT}/prompt_tempo_override.mid")
 set_tests_properties(cli.prompt_tempo_override PROPERTIES PASS_REGULAR_EXPRESSION "prompt tempo: 124 BPM overridden by --tempo 100")
 add_test(NAME cli.analyze_profile_setup COMMAND midigenesis generate --preset house --seed 1 --out "${MG_CLI_OUT}/house.mid" --project "${MG_CLI_OUT}/house.mgproj")
@@ -1035,6 +1052,13 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET midigenes
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_lab_arm_minor_mode"
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/lab/r6_lab_arm_minor_mode.cmake")
     set_tests_properties(cli.r6_lab_arm_minor_mode PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_lab_arm_minor_mode: OK" TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+    # MG-2830: the P001 key report names its denominator and pitched instruments; joined fixture and F# bound.
+    add_test(NAME cli.mg2830_p001_fsharp_joined
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DREPO=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg2830_p001_fsharp_joined"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/lab/mg2830_p001_fsharp_joined.cmake")
+    set_tests_properties(cli.mg2830_p001_fsharp_joined PROPERTIES PASS_REGULAR_EXPRESSION "cli.mg2830_p001_fsharp_joined: OK" TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
     set_tests_properties(cli.r6_studio_lab_plant_detect_rank PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_studio_lab_plant_detect_rank: OK"
         TIMEOUT 900 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")

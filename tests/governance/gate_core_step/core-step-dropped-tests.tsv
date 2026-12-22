@@ -624,6 +624,10 @@ cli.locks_before_saving_commands	same test, same sources, runs in test-release	y
 cli.locks_before_saving_function	same test, same sources, runs in test-release	yes
 cli.memory	same test, same sources, runs in test-release	yes
 cli.metrics_batch	same test, same sources, runs in test-release	yes
+cli.mg2341_mgl_diff	same test, same sources, runs in test-release	yes
+cli.mg2830_p001_fsharp_joined	same test, same sources, runs in test-release	yes
+cli.mg2969_prompt_key_conflicts	same test, same sources, runs in test-release	yes
+cli.mg2969_prompt_project_metadata	same test, same sources, runs in test-release	yes
 cli.mgl_arrange_energy_project	same test, same sources, runs in test-release	yes
 cli.mgl_compile_a	same test, same sources, runs in test-release	yes
 cli.mgl_compile_b	same test, same sources, runs in test-release	yes
