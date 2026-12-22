@@ -729,3 +729,14 @@ mg_mgl_cli(spec_ok 0 "mgl|spec|${MG_MGL_FX}/spec/good.json|--plan|${MG_MGL_FX}/s
 mg_mgl_cli(spec_other_plan 5 "mgl|spec|${MG_MGL_FX}/spec/good.json|--plan|${MG_MGL_FX}/arrange/energy.mgl" "-DREGEX=plan.spec.follow")
 mg_mgl_cli(spec_prompt 0 "mgl|spec|${MG_MGL_FX}/spec/good.json|--prompt|plan" "-DREGEX=bass_octave: at least 1 bar")
 mg_mgl_cli(spec_usage 2 "mgl|spec|--prompt|spec" "-DREGEX=needs --brief TEXT")
+# MG-2695 (extends MG-735): diagnostic messages name the offending text; mgl.compile.no_effect is emitted (specs/2695-*).
+add_test(NAME backlog.r8_422.ac01 COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DDIR=${MG_MGL_OUT}/unknown_mode_mg2695"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_unknown_mode_mg2695.cmake")
+set_tests_properties(backlog.r8_422.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "backlog.r8_422.ac01: OK" TIMEOUT 300)
+mg_test_program(mg_core_tests mgl_diag_messages_mg2695_check core_standalone/mgl_diag_messages_mg2695_check.cpp)
+target_link_libraries(mgl_diag_messages_mg2695_check PRIVATE mg_core)
+mg_apply_flags(mgl_diag_messages_mg2695_check)
+add_test(NAME backlog.r8_422.ac02 COMMAND mg_core_tests mgl_diag_messages_mg2695_check ac02)
+set_tests_properties(backlog.r8_422.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "mgl_diag_messages_mg2695_check ac02: OK" TIMEOUT 600)
+add_test(NAME backlog.r8_422.ac03 COMMAND mg_core_tests mgl_diag_messages_mg2695_check ac03)
+set_tests_properties(backlog.r8_422.ac03 PROPERTIES PASS_REGULAR_EXPRESSION "mgl_diag_messages_mg2695_check ac03: OK" TIMEOUT 300)
