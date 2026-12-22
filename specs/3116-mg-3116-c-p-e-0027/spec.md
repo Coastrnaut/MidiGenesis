@@ -34,7 +34,8 @@ lists the library.
 
 **Why this priority**: it is the whole feature; a wrong count could make the musician delete the copy holding more work.
 
-**Independent Test**: backlog.mg3116.ac01 runs the journey on temporary folders and reads the list's text and JSON.
+**Independent Test**: backlog.mg3116.ac01 (the original edited) and backlog.mg3116.ac02 (the restored copy edited) run
+the journey on temporary folders and read the list's text and JSON.
 
 **Acceptance Scenarios**:
 
@@ -58,7 +59,8 @@ lists the library.
 ### Functional Requirements
 
 - **FR-001**: After a backup, a restore into another folder and an edit of one copy, a library rebuild over both folders
-  MUST list the song once, as in several places, naming both folders.
+  MUST list the song once, as in several places, naming exactly the two song folders (the backup kept inside the
+  original's folder is not a place).
 - **FR-002**: Each place MUST show its own version and branch counts, in the text list and in the JSON list.
 - **FR-003**: Each place's counts MUST equal the counts that folder reports on its own.
 - **FR-004**: The journey MUST use the musician's commands `backup`, `restore`, `library rebuild` and `library list`,
