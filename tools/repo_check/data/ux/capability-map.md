@@ -711,6 +711,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `abAuditionHearB` | control | View > Compare candidates > A/B (Compare dock) | Compose | Both | View menu > Compare candidates > A/B tab | 2 | MG-500 hear the candidate at the same position |
 | `abAuditionToggle` | control | View > Compare candidates > A/B (Compare dock) | Compose | Both | View menu > Compare candidates > A/B tab | 2 | MG-500 switch A/B at the same position (Ctrl+T) |
 | `abAuditionState` | control | View > Compare candidates > A/B (Compare dock) | Compose | Both | View menu > Compare candidates > A/B tab | 2 | MG-500 active side, play state and position in words |
+| `abAuditionJudge` | control | View > Compare candidates > A/B (Compare dock) | Compose | Both | View menu > Compare candidates > A/B tab | 2 | MG-1389 the judge reading of this pair in words (read-only, reachable by Tab) |
 | `abAuditionAligned` | control | View > Compare candidates > A/B (Compare dock) | Compose | Both | View menu > Compare candidates > A/B tab | 2 | MG-500 candidate settings replaced by the original for a fair comparison |
 | `abAuditionLoopFrom` | control | View > Compare candidates > A/B (Compare dock) | Compose | Both | View menu > Compare candidates > A/B tab | 2 | MG-501 first bar to loop |
 | `abAuditionLoopTo` | control | View > Compare candidates > A/B (Compare dock) | Compose | Both | View menu > Compare candidates > A/B tab | 2 | MG-501 last bar to loop |
