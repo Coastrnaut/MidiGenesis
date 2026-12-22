@@ -1,7 +1,7 @@
 # Tasks: MG-1606 one-track MIDI file opens as separate parts, or says what it could not separate
 
 **CTest regex**: `^backlog\.cap_0221\.ac01_separate_format_0_midi_import_track$`
-**Area regex** (cycle-time rule 2b, touched src/midi, src/workspace): `^(backlog\.cap_0220|backlog\.cap_0593|backlog\.cap_0236|backlog\.mg_3525|backlog\.mg_1604|backlog\.mg_3550|core\.midi|core\.workspace_legacy|cli\.ws_import)`
+**Area regex** (cycle-time rule 2b, touched src/midi, src/workspace): `^(backlog\.cap_0220|backlog\.cap_0593|backlog\.cap_0236|backlog\.mg_3525|backlog\.mg_1604|backlog\.mg_3550|core\.midi_format|core\.workspace_legacy_import_standalone|backlog\.cap_0222)`
 (plus `ctest --preset agent-ninja-product` because tests/ and CMake files change).
 
 **Planted faults** (each local, uncommitted, reverted before any commit; each must make the new test fail):
@@ -32,7 +32,7 @@
 
 - [ ] T006 [US2] In src/midi/smf.cpp, in the `for (auto& [ch, tr] : byChannel)` loop (line 952) before `tr.sortEvents()`: if the part has notes, let `first` = earliest note start and `current = tr.program`; walk its ProgramChange controls in tick order; for each with `tick > first` and `value != current` push `{kChannelInstrumentChange, "channel <ch+1> changes instrument; its notes stay in one part", static_cast<int>(ti), tick, "instrument <current+1> -> <value+1>"}`; set `current = value` for every change. Rule (data-model.md): "changes before the first note set the current instrument silently. Parts without notes give no warning."
 - [ ] T007 [US2] In src/workspace/legacy_import.cpp lines 160 and 162 replace `midi::isPlausibilityWarning` with `midi::isPlacedImportWarning` (one line each via `describeImportWarning`, not summed)
-- [ ] T008 [US2] Extend `format0Split()`: (a) channel 0 changes to program 48 at bar 9 after its notes started -> exactly 1 `kChannelInstrumentChange` warning with track 0, the tick, value `instrument 1 -> 49`; the part keeps all notes; (b) a change back to the same program and changes before the first note -> 0 warnings; (c) a format 1 file with the same mid-song change on one track -> 1 warning; (d) `projectText` of the song with and without the change-detection is identical to the song before the feature (compare against a copy with `report.warnings` ignored: the score has no new field); (e) `readLegacy` of the file written to a ScopedTempDir gives a warning line starting `import.channel_instrument_change at track 1 tick `
+- [ ] T008 [US2] Extend `format0Split()`: (a) channel 0 changes to program 48 at bar 9 after its notes started -> exactly 1 `kChannelInstrumentChange` warning with track 0, the tick, value `instrument 1 -> 49`; the part keeps all notes; (b) a change back to the same program and changes before the first note -> 0 warnings; (c) a format 1 file with the same mid-song change on one track -> 1 warning; (d) the score is untouched: the part keeps its ProgramChange control at the change tick with value 48, `tr.program` stays 0, and `projectText` of the song has no `instrument_change` text (FR-005; the unchanged bytes of existing fixtures are held by the area regex); (e) `readLegacy` of the file written to a ScopedTempDir gives a warning line starting `import.channel_instrument_change at track 1 tick `
 - [ ] T009 [P] [US2] Add the row `| import.channel_instrument_change | a channel changes to another instrument after its first note; its notes stay in one part |` to the table in docs/cli/README.md:2801-2806 and name it in the section text as MG-1606
 
 ## Phase 5: Polish
