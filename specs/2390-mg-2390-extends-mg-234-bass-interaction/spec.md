@@ -14,6 +14,21 @@ MG-234). Full review: partial."
 patterns (MG-235 textures and the existing comping styles), the pads and the arpeggio order strategies (MG-236 and the
 existing arpeggios) keep their own suites; this feature changes none of them and no generator.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (group agent rules): documented reversible defaults, not owner approvals.
+
+- Q: Should the other families' properties also be checked against the bass strategies (the reverse direction)? →
+  A: No; that is those families' own coverage (MG-235, MG-236), which the ledger calls independent. This feature checks
+  only that MG-234's evidence does not hold for them.
+- Q: Which role does a non-bass strategy get when run on the bass inputs? → A: The bass inputs unchanged (role bass,
+  the MG-234 registers), so the separation is measured on exactly the inputs MG-234's evidence uses; a strategy that
+  refuses them is counted (FR-002).
+- Q: Where does the check live? → A: Beside the MG-234 suite, reusing its property definitions, so the bass properties
+  are not copied a second time.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The bass-interaction evidence does not lean on other families (Priority: P1)
