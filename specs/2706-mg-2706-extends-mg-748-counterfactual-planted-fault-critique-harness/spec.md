@@ -6,6 +6,23 @@ AC1 expected magnitude and overlapping fault families (with the drafted planted 
 checker mutations; AC3 per-metric planted-edit validation and per-facet preservation; AC4 melody outer voice or registral
 gap. Tests backlog.r8_433.ac01..ac04.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Where can a person reach the checks report? → A: As a Qt-free core document (`mg.critique.counterfactual_checks/1`)
+  built by one library call and exercised by the backlog tests; the MG-748 `studio critique counterfactual` command is
+  left byte-identical, and a CLI or MCP surface for the new report is a proposed split, not part of this id.
+- Q: Which fault sizes does each part use? → A: Magnitude, ambiguity and control rows use both sizes (2 and 8 bars); the
+  metric validation matrix and the preservation rows use size 8 only.
+- Q: What value of a metric is compared before and after a planting? → A: The whole-song value the metric registry
+  computes for the song (faulted minus original); no metric code changes.
+- Q: When does a same-timbre part mask the melody? → A: In a bar, when the pitch ranges sounding in that bar of the
+  melody and of the same-program part are less than 3 semitones apart (they overlap or nearly touch), in either
+  direction; a melody at least 3 semitones above (outer top voice) or below (outer bottom voice) is not masked.
+- Q: Which checker does the mutation report validate? → A: The MG-084 prompt adherence items reached by the brief route
+  (tempo, key, metre); each mutation is applied to a copy of the song, never to stored songs.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Planted faults have an expected size, and shared metrics are flagged (Priority: P1)
@@ -78,10 +95,11 @@ the lead but with a different program gives none.
 
 **Acceptance Scenarios**:
 
-1. **Given** a lead and a same-program pad sounding above the lead's lowest note within the gap in some bars, **When**
-   the check runs, **Then** a finding per such bar names the bar, the melody track and the masking track.
-2. **Given** the lead on top of every same-program part, or at least the gap (3 semitones) above them, **When** the
-   check runs, **Then** no finding is given.
+1. **Given** a lead and a same-program pad whose pitch range in some bars overlaps the lead's or lies less than 3
+   semitones from it, **When** the check runs, **Then** a finding per such bar names the bar, the melody track and the
+   masking track.
+2. **Given** the lead at least 3 semitones above (or below) every same-program part in every bar, **When** the check
+   runs, **Then** no finding is given.
 3. **Given** a song with no melody track (no track with role Lead or Melody), **When** the check runs, **Then** the
    check reports `not_applicable` with reason `no_melody`.
 
@@ -119,9 +137,12 @@ the lead but with a different program gives none.
   minimum).
 - **FR-008**: Per-facet preservation: for each planted class, every metric of the families of classes that share no
   metric with it is listed with its change and `preserved` (absolute change at most 0.05).
-- **FR-009**: A melody audibility check: for each bar and each melody track (role Lead or Melody), each non-drum track
-  with the same program whose highest note sounding in that bar is above the melody's lowest note minus 3 semitones
-  gives a finding (bar, melody track, masking track, both pitches); no melody track gives `not_applicable`.
+- **FR-009**: A melody audibility check: for each bar and each melody track (role Lead or Melody), each non-drum,
+  non-melody track with the same program whose pitch range sounding in that bar overlaps the melody's range or lies less
+  than 3 semitones from it (either direction) gives a finding (bar, melody track, masking track, the melody's lowest and
+  highest pitch, the part's lowest and highest pitch); no melody track gives `not_applicable` with reason `no_melody`.
+- **FR-011**: The report is a Qt-free core document built by one call; no CLI or MCP surface is added and the MG-748
+  command output is unchanged.
 - **FR-010**: Offline and deterministic: no provider call, 0 USD, the same input gives byte-identical output; no metric
   registry row, no metric the CHART reads, no generated note, no stored request changes.
 
