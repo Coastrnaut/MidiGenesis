@@ -22,7 +22,7 @@
 
 - [ ] T003 [US1] In `cmdExport` (src/cli_ws/ws_cli.cpp), after the archive name check (line 572) and before `insideDir` (line 575): with `a.has("format")`, refuse a target whose `lowerExt` is not in `extensionsOf(format)` with `ws.cli.usage`, kExitUsage, message per contracts/ws-export-refusal.md
 - [ ] T004 [US1] Add one sentence to the export help text (src/cli_ws/ws_cli.cpp ~line 181): "With --format the file name must end with that format's extension."
-- [ ] T005 [US1] Fill tests/cli/ws_export_extension_guard.cmake: the 15 mismatched pairs, no extension, `.txt`, the existing-target `--overwrite` case (sha256 before and after), the `--json` case, the 5 accepted names (`take.mid`, `take.MIDI`, `take.mgproj`, `take.json`, `take.mgarchive`), the no-`--format` cases, then the planted `cli-ws-export-output` run that must fail the verdict; print `ws_export_extension_guard: OK`
+- [ ] T005 [US1] Fill tests/cli/ws_export_extension_guard.cmake: the 15 mismatched pairs, no extension, `.txt`, the existing-target `--overwrite` case (sha256 before and after), the `--json` case, the 5 accepted names (`take.mid`, `take.midi`, `take.mgproj`, `take.json`, `take.mgarchive`) and the letter-case case `take.MID`, the no-`--format` cases, then the planted `cli-ws-export-output` run that must fail the verdict; print `ws_export_extension_guard: OK`
 - [ ] T006 [US1] Register `backlog.cap_0300.ac01_refuse_export_format_not_matching_fi` in tests/cli/CMakeLists.txt inside `if(TARGET midigenesis_ws)` next to `cli.ws_export_compact` (PASS_REGULAR_EXPRESSION `ws_export_extension_guard: OK`, TIMEOUT 300, same ENVIRONMENT)
 
 ## Phase 4: Polish
