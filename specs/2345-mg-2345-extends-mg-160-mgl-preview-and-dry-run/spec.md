@@ -19,6 +19,19 @@ replacement of a misspelled engine by the registered one, before anyone applies 
 (tests/mgl/fix_preview_cli.cmake). This id adds no new behaviour for AC-2; it names `backlog.r8_072.ac02` as a run of
 that existing check.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Which preview outputs gain the list? → A: `midigenesis mgl inspect` JSON (key `phrase_expansion`, present only when a
+  plan has phrase cells) and its text summary line per list; the MCP tool output and the studio editor are unchanged.
+- Q: Is a nested phrase listed as its own entry or unrolled? → A: Unrolled into its items, each with depth; the nested
+  phrase's name is kept as the item's `via`.
+- Q: How is an item's start given? → A: In whole notes from the phrase start, written as a fraction ("3/4"), the plan
+  language's own unit.
+- Q: What does `backlog.r8_072.ac02` run? → A: The existing `fix_preview_check` program in a mode that runs only the
+  engine-substitution case, so it fails if that fix stops being offered or previewed.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See what a phrase unrolls into in each section (Priority: P1)
