@@ -93,10 +93,14 @@ call to a held-out function is caught.
   step shapes the bar before the end on each regenerated track (fill ramp for drum roles, pickup for pitched roles);
   otherwise nothing is shaped.
 - **FR-004**: The report states the section the span is in, the section it leads into (or none), and whether and why the
-  boundary was or was not shaped: "shaped", "not on a section boundary", "no following section", "no sections".
+  boundary was or was not shaped: "shaped", "not on a section boundary", "no following section", "no sections". A
+  section's name is its label, else its type. The log gains one line "form: <section> -> <next|none> (<reason>)".
+  With the flag off these fields are empty and the log is unchanged.
 - **FR-005**: The step reads only the cue, the span, the declared chord and the key; it draws no random numbers and names
   no held-out measure; the held-out guard covers the regeneration source.
 - **FR-006**: Results are the same for the same song, span, seed and flag.
+- **FR-007**: Shaping changes only fresh notes chosen after the lock and protection rules; the existing post-check of
+  the regeneration still runs, so a locked or protected note is never moved.
 
 ### Key Entities
 
