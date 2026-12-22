@@ -233,19 +233,19 @@ int planted(const fs::path& dir) {
     CHECK(writeContainer(compact, sources, options).ok());
     auto entries = readContainerDirectory(compact);
     CHECK(entries.ok() && entries->size() == 3);
-    CHECK((*entries)[0].method == 8 && (*entries)[0].compressedSize < text.size() && (*entries)[0].versionNeeded == 20);
-    CHECK((*entries)[1].method == 0 && (*entries)[1].compressedSize == random.size());  // incompressible: stored
-    CHECK((*entries)[2].method == 0);
-    auto back = readContainerEntry(compact, (*entries)[0], 1u << 20);
+    CHECK(entries.value()[0].method == 8 && entries.value()[0].compressedSize < text.size() && entries.value()[0].versionNeeded == 20);
+    CHECK(entries.value()[1].method == 0 && entries.value()[1].compressedSize == random.size());  // incompressible: stored
+    CHECK(entries.value()[2].method == 0);
+    auto back = readContainerEntry(compact, entries.value()[0], 1u << 20);
     CHECK(back.ok() && back.value() == text);
     const fs::path out = dir / "manifest.out";
-    CHECK(extractContainerEntry(compact, (*entries)[0], mg::pathToUtf8(out)).ok());
+    CHECK(extractContainerEntry(compact, entries.value()[0], mg::pathToUtf8(out)).ok());
     {
         std::ifstream in(out, std::ios::binary);
         const std::string got((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
         CHECK(got == text);
     }
-    std::printf("container: %zu manifest bytes stored as %llu\n", text.size(), static_cast<unsigned long long>((*entries)[0].compressedSize));
+    std::printf("container: %zu manifest bytes stored as %llu\n", text.size(), static_cast<unsigned long long>(entries.value()[0].compressedSize));
 
     // The default (and deflate = false) writes the same bytes as before: no entry compressed.
     const std::string plain = mg::pathToUtf8(dir / "plain.mgarchive"), plainOff = mg::pathToUtf8(dir / "plain_off.mgarchive");
@@ -258,13 +258,13 @@ int planted(const fs::path& dir) {
         CHECK(x == y);
         auto pe = readContainerDirectory(plain);
         CHECK(pe.ok());
-        for (const auto& e : *pe) CHECK(e.method == 0);
+        for (const auto& e : pe.value()) CHECK(e.method == 0);
     }
 
     // A damaged compressed entry: flip one byte in the middle of its data.
     {
         std::fstream f(compact, std::ios::binary | std::ios::in | std::ios::out);
-        const auto at = static_cast<std::streamoff>((*entries)[0].dataOffset + (*entries)[0].compressedSize / 2);
+        const auto at = static_cast<std::streamoff>(entries.value()[0].dataOffset + entries.value()[0].compressedSize / 2);
         f.seekg(at);
         char c = 0;
         f.read(&c, 1);
@@ -272,10 +272,10 @@ int planted(const fs::path& dir) {
         f.seekp(at);
         f.write(&c, 1);
     }
-    auto damaged = readContainerEntry(compact, (*entries)[0], 1u << 20);
+    auto damaged = readContainerEntry(compact, entries.value()[0], 1u << 20);
     CHECK(!damaged.ok() && (damaged.error().code == kDeflateError || damaged.error().code == "ws.archive.crc"));
     const fs::path out2 = dir / "manifest2.out";
-    auto ex = extractContainerEntry(compact, (*entries)[0], mg::pathToUtf8(out2));
+    auto ex = extractContainerEntry(compact, entries.value()[0], mg::pathToUtf8(out2));
     CHECK(!ex.ok() && !fs::exists(out2));
     std::printf("container: a damaged compressed entry refused (%s)\n", damaged.error().code.c_str());
     return 0;
