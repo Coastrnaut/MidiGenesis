@@ -265,7 +265,7 @@ void TestComposerAccessibilityExt::lockStateNamesPlanted() {
 
 namespace {
 // Selects the Bass note (locked track) on the studio's roll with focus on the roll, presses Up `presses` times.
-RefusalRun runRefusal(MainWindow& w, LayeredRollWidget* roll, StableId bass, StableId c3, int presses) {
+RefusalRun runRefusal(MainWindow& w, LayeredRollWidget* roll, StableId /*bass*/, StableId c3, int presses) {
     RefusalRun out;
     roll->adoptSelection({c3});
     roll->setFocus(Qt::ShortcutFocusReason);

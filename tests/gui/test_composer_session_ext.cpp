@@ -52,13 +52,13 @@ ArmRun runArm(bool tools) {
     p.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
     p.toolsCheck()->setChecked(tools);
     if (!p.startFromPlan()) return a;
-    QTest::qWaitFor([&] { return !p.isRunning(); }, 60000);
+    if (!QTest::qWaitFor([&] { return !p.isRunning(); }, 60000)) return a;
     QCoreApplication::processEvents();
     const int row = firstRow(p, orch::ProposalStatus::Staged);
     if (row < 0 || !p.state()->current()) return a;
     a.base = p.state()->current()->project.score;
     if (!p.approveRow(row)) return a;
-    QTest::qWaitFor([&] { return !p.isRunning(); }, 60000);
+    if (!QTest::qWaitFor([&] { return !p.isRunning(); }, 60000)) return a;
     QCoreApplication::processEvents();
     a.accepted = p.state()->current()->project.score;
     a.log = p.logView()->toPlainText();
