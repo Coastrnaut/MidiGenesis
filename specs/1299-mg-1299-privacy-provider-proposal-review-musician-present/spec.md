@@ -105,6 +105,8 @@ one Retry they are each one higher.
 - A length stop that did return some answer text is not this failure (MG-1293); it follows the existing reply checks.
 - Retry is offered for every failed provider request; refused, stored, saved and uncertain requests do not offer it
   (an uncertain one keeps the MG-505 acknowledgement path).
+- Revising a failed request (MG-1297) stays available next to Retry; a revision is a new saved request and sends
+  nothing, Retry resends the same one.
 - At most 3 retries per request; after that Retry is refused (`orch.revision.retry_limit`) and the musician revises or
   writes a new request.
 - A retry whose saved payload no longer matches (the candidate's annotation or choices changed) is refused as for any
@@ -129,7 +131,8 @@ one Retry they are each one higher.
   length stop MUST never be classed as automatically resendable.
 - **FR-004**: The person MUST be able to retry a failed provider request; each retry needs the provider consent
   confirmation, sends the saved payload once, and is recorded before the send as a retry linked to the failed outcome.
-- **FR-005**: A retry MUST be refused, sending nothing, for agents, without consent, for any state other than failed,
+- **FR-005**: A retry MUST be refused, sending nothing, for agents, without consent, for offline-route requests, for
+  any state other than failed,
   after 3 retries, when the payload no longer matches, for a read-only workspace and in a session that is paused,
   cancelled or completed.
 - **FR-006**: Records written before this feature MUST read as before; the new fields are optional.
