@@ -4918,7 +4918,7 @@
       "owner": "dock:dockProviderStudio",
       "type": "QPushButton",
       "kind": "button",
-      "text": "Stop the batch (Alt+B)",
+      "text": "Stop the batch (Alt+W)",
       "tool_tip": "",
       "accessible_name": "Stop the open batch; nothing is sent again",
       "spoken_name": "Stop the open batch; nothing is sent again",
@@ -6757,11 +6757,11 @@
       "context": "widget-with-children"
     },
     {
-      "id": "shortcut:dock:dockProviderStudio/Alt+B",
+      "id": "shortcut:dock:dockProviderStudio/Alt+W",
       "owner": "dock:dockProviderStudio",
       "kind": "QShortcut",
-      "sequence": "Alt+B",
-      "sequence_native": "Alt+B",
+      "sequence": "Alt+W",
+      "sequence_native": "Alt+W",
       "context": "widget-with-children"
     },
     {
@@ -6813,8 +6813,7 @@
     {
       "sequence": "Alt+B",
       "ids": [
-        "shortcut:dock:dockGenerators/Alt+B",
-        "shortcut:dock:dockProviderStudio/Alt+B"
+        "shortcut:dock:dockGenerators/Alt+B"
       ]
     },
     {
@@ -6833,6 +6832,12 @@
       "sequence": "Alt+R",
       "ids": [
         "shortcut:dock:dockGenerators/Alt+R"
+      ]
+    },
+    {
+      "sequence": "Alt+W",
+      "ids": [
+        "shortcut:dock:dockProviderStudio/Alt+W"
       ]
     },
     {
@@ -7104,13 +7109,6 @@
       "control:KeyboardReferenceDialog/QPushButton:Close"
     ],
     "duplicate_shortcuts": [
-      {
-        "sequence": "Alt+B",
-        "ids": [
-          "shortcut:dock:dockGenerators/Alt+B",
-          "shortcut:dock:dockProviderStudio/Alt+B"
-        ]
-      },
       {
         "sequence": "Ctrl+F",
         "ids": [
