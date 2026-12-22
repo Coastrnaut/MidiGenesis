@@ -84,7 +84,7 @@ or lists note 9 is rejected.
 
 - **SC-001**: For a planted candidate with 3 changed notes, all 3 are listed with correct timing on both sides (test `backlog.mg_3025.ac01_changed_notes_with_timing`).
 - **SC-002**: For a planted target with 2 changed notes, of which 1 is also changed by the candidate, exactly 1 conflict is listed with both sides' fields (test `backlog.mg_3025.ac01_conflicting_edits`).
-- **SC-003**: Planted false previews (a wrong position, a missing conflict, a one-sided note listed as a conflict) are rejected by the oracle in 3 of 3, and the existing MG-2481 preview test still passes unchanged (test `backlog.mg_3025.ac01_planted_preview_rejected`).
+- **SC-003**: Planted false previews (a changed note left out, a wrong position, a missing conflict, a one-sided note listed as a conflict) are rejected by the oracle in 4 of 4, and the existing MG-2481 preview test still passes unchanged (test `backlog.mg_3025.ac01_planted_preview_rejected`).
 
 ## Assumptions
 
