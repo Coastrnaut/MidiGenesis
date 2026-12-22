@@ -107,8 +107,8 @@ Autonomous run: each answer is the recommended, conservative and reversible defa
 - The call failed, was refused or timed out: its state and code stay; the lost text is in the record and the run stops.
 - There is no text to store (an empty reply) and `stream.jsonl` cannot be written: the cell stays failed as an empty reply, the record
   names the file, and the run stops.
-- `reply-1.txt`, `reply-2.txt` and so on (MG-3912) are copies of what `stream.jsonl` holds. A failed save of one of them alone is no loss
-  and changes nothing.
+- `reply-1.txt`, `reply-2.txt` and so on (MG-3912) are copies of what `stream.jsonl` holds. A failed save of one of them still
+  holds the cell and stops the run (FR-001): a disk that refuses one file will refuse the next song.
 - The mock route has no stream: nothing about it changes.
 - Storing the usage after the send fails: as today.
 - A line of the stream is not complete yet when the program ends: the file ends in the middle of a line; the reader already skips it.
