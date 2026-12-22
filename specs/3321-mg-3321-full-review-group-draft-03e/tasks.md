@@ -35,3 +35,7 @@
 ## Dependencies
 
 T001-T003 first; T004-T006 before T007-T011; T009 before T010; T012 last.
+
+## Phase 6: Replay unchanged (lead brief rule)
+
+- [X] T013 Gate the planner on ConstraintSet::newBrief (set only by generate --prompt) in include/midigenesis/ai/ai.h, src/ai/ai.cpp, src/cli/main.cpp; check that three stored briefs with names replay byte-identical and plan differently as new briefs in tests/core_standalone/instrument_request_check.cpp

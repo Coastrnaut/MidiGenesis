@@ -29,6 +29,7 @@ struct Made {
 Made make(const std::string& prompt) {
     Made m;
     m.c = ai::compilePrompt(prompt);
+    m.c.newBrief = true;  // read as a new brief, as generate --prompt does
     const auto plan = ai::planFromConstraints(m.c, 3);
     if (!plan.ok()) return m;
     m.song = gen::composeSong(ai::requestFromPlan(plan.value(), 3));
@@ -146,6 +147,20 @@ MG_TEST_MAIN(instrument_request_check) {
         off.instrumentRequests.clear();
         const auto a = ai::planFromConstraints(c, 5), b = ai::planFromConstraints(off, 5);
         check(a.ok() && b.ok() && ai::planToJson(a.value()).dump() == ai::planToJson(b.value()).dump(), std::string("'") + text + "' plans as before");
+    }
+
+    // A stored brief replayed (newBrief false) plans exactly as before the reader: the names are reported only.
+    for (const char* text : {"choir chords over a dark trance pad", "cello bass and a clarinet lead", "a sitar lead with a french horn"}) {
+        const auto replayed = ai::compilePrompt(text);
+        auto before = replayed;
+        before.instrumentRequests.clear();
+        check(!replayed.newBrief && !replayed.instrumentRequests.empty(), std::string("'") + text + "' is read, not applied, on replay");
+        const auto a = ai::planFromConstraints(replayed, 5), b = ai::planFromConstraints(before, 5);
+        check(a.ok() && b.ok() && ai::planToJson(a.value()).dump() == ai::planToJson(b.value()).dump(), std::string("'") + text + "' replays unchanged");
+        auto fresh = replayed;
+        fresh.newBrief = true;
+        const auto n = ai::planFromConstraints(fresh, 5);
+        check(n.ok() && ai::planToJson(n.value()).dump() != ai::planToJson(a.value()).dump(), std::string("'") + text + "' as a new brief takes the names");
     }
 
     if (failures) {

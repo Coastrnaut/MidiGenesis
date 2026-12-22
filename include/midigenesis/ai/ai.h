@@ -194,6 +194,10 @@ struct ConstraintSet {
     // MG-3321: instrument names (instrument_requests.h), Current grammar only (Round1 reads none). The planner gives each
     // untaken catalogued request's part that instrument; the report says whether the song plays it.
     std::vector<InstrumentRequest> instrumentRequests;
+    // MG-3321/MG-3385: true only where a new brief is read (generate --prompt sets it after compilePrompt). A stored request
+    // or brief replayed leaves it false and is planned as before: the instrument names and the length in words are then
+    // reported but not applied.
+    bool newBrief = false;
 };
 ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar = PromptKeyGrammar::Current,
                             PromptTempoGrammar tempoGrammar = PromptTempoGrammar::Current);

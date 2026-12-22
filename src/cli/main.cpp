@@ -448,6 +448,7 @@ Result<gen::ComposeRequest> requestFrom(const Args& a, const cli::BriefOptions& 
         // CLI never contacts a model: the algorithmic planner of planWithFallback(nullptr, ...), plus the MG-2603 tempo
         // words, read before the plan so a stated length is counted in bars at that tempo.
         auto pc = ai::compilePrompt(a.get("prompt"));
+        pc.newBrief = true;  // MG-3321/MG-3385: a new brief (nothing stored is replayed here)
         ai::applyTempoWords(pc, a.get("prompt"));
         auto plan = ai::planFromConstraints(pc, seed);
         if (!plan) return plan.error();

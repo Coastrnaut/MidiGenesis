@@ -891,7 +891,7 @@ Result<SongPlan> planFromConstraints(const ConstraintSet& c, std::uint64_t seed)
     }
     p.tracks = partsForInstruments(preset, c.instruments);
     for (const auto& r : c.instrumentRequests) {  // MG-3321: a catalogued instrument name gives its part that instrument
-        if (r.instrument.empty() || !r.takenBy.empty()) continue;
+        if (!c.newBrief || r.instrument.empty() || !r.takenBy.empty()) continue;  // a replayed brief plans as before
         auto t = std::find_if(p.tracks.begin(), p.tracks.end(), [&](const TrackPlan& x) { return x.role == r.role; });
         if (t == p.tracks.end()) {
             p.tracks.push_back({r.role, defaultStrategyFor(r.role), "", "added from prompt"});

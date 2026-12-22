@@ -13,6 +13,7 @@
 ### Session 2026-12-22
 
 - Q: Is the instrument line saved in a project like the key and tempo lines? → A: No; it is printed only, so saved projects stay byte-identical (recommended default, autonomous run).
+- Q: Does a stored brief that names an instrument plan differently when it is replayed? → A: No. Only a new brief (generate --prompt) applies the names; a stored request or brief replayed reads them for the report but plans as before (lead brief rule: a reading change applies to new briefs only; a missing marker means the old route).
 - Q: Are instrument names still listed in the "unsupported words ignored" notice? → A: No; every name of FR-001 is read and announced by its instrument line, so it is no longer listed as ignored (recommended default).
 - Q: Which words bind a name to a part? → A: Only the next word, after a space or hyphen, when it is a part word of the existing reader (chords, bass, lead, pad, strings, piano, keys, guitar, brass, arp, arpeggio, drum, percussion, flute, woodwind, trumpet, horn); "choir on the chords" binds to the name's own part (recommended default).
 
@@ -75,11 +76,11 @@ A musician asks for "a sitar lead". There is no sitar sound; the studio says the
 
 - **FR-001**: The offline prompt reader MUST find instrument requests: catalogued instrument names (the product's instrument catalogue: choir, violin, cello, clarinet, french horn, electric piano, nylon guitar, clean guitar, synth bass, electric bass, synth lead, square lead, synth pad, brass section) and a fixed list of known names without a catalogued program (sitar, banjo, harp, organ, accordion, saxophone, sax, oboe, bassoon, marimba, xylophone, ukulele, harmonica, mandolin, tuba, trombone, bagpipes).
 - **FR-002**: Each request MUST be bound to a part as in Edge Cases and recorded with the written word and its position. Own parts: a catalogued name takes its catalogue part (violin, cello: strings; clarinet: winds; french horn, brass section: brass; electric piano: piano; nylon guitar, clean guitar: guitar; synth bass, electric bass: bass; synth lead, square lead: lead; synth pad: pad; choir: pad). Uncatalogued: sitar, banjo, harp, mandolin, ukulele: guitar; organ, accordion: piano; saxophone, sax, oboe, bassoon, harmonica, bagpipes: winds; marimba, xylophone: lead; tuba, trombone: brass.
-- **FR-003**: For a catalogued request, the offline plan MUST give that part's track the requested instrument (adding the part when the preset has none, as the existing part words do).
+- **FR-003**: For a catalogued request in a new brief (generate --prompt), the offline plan MUST give that part's track the requested instrument (adding the part when the preset has none, as the existing part words do).
 - **FR-004**: An instrument report MUST give, per request, the requested word, the part, the program wanted (catalogued only), the program used by that part's track in the composed song, and a status: realised when the program used equals the program wanted, else fallback with one reason, worded as in contracts/instrument-lines.md: `no catalogued program for "<word>"`, `no <part> track in the song`, `the <part> part already plays <name>`, or `the <part> track plays program N instead`.
 - **FR-004a**: The names of FR-001 MUST no longer be listed in the "unsupported words ignored" notice; the instrument line announces them.
 - **FR-005**: `midigenesis generate --prompt` MUST print one `prompt instrument: ...` line per entry (printed only, not saved in a project); prompts without instrument names print nothing new.
-- **FR-006**: Prompts without instrument names, stored plans and Round1 readings MUST give byte-identical plans and songs.
+- **FR-006**: Prompts without instrument names, stored plans, stored requests or briefs replayed (not marked as a new brief) and Round1 readings MUST give byte-identical plans and songs.
 - **FR-007**: Nothing is sent; no provider is contacted.
 
 ### Key Entities
