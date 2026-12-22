@@ -62,7 +62,7 @@ reports, exit codes or repair-turn templates.
   tests/fixtures/mgl/mg3001/five_duplicates.mgl: one duplicate of each kind and no other error.
 - New `cli.mgl_validate_duplicates_planted` (MODE=planted): the same checker on two planted outputs must reject both.
 - Rerun unchanged: `backlog.cap_0264.ac01_lint_summary_counts_match`, `core.r6_mgl_diag_registry`,
-  `core.r6_mgl_diag_quality`, `core.r6_mgl_fixits`, `unit.r6_mcp_validate_matches_cli`.
+  `core.r6_mgl_diag_quality`, `core.r6_mgl_fixits`, `core.r6_mgl_fixits_no_new_errors`, `unit.r6_mcp_validate_matches_cli`.
 
 ## Constitution Check
 

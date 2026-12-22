@@ -3,7 +3,7 @@
 **Input**: spec.md, plan.md, research.md, data-model.md, contracts/validate-lint-text.md, quickstart.md
 
 **Feature CTest regex**:
-`^(cli\.mgl_validate_duplicates_(once|planted)|backlog\.cap_0264\.ac01_lint_summary_counts_match|core\.r6_mgl_diag_(registry|quality)|core\.r6_mgl_fixits|unit\.r6_mcp_validate_matches_cli)$`
+`^(cli\.mgl_validate_duplicates_(once|planted)|backlog\.cap_0264\.ac01_lint_summary_counts_match|core\.r6_mgl_diag_(registry|quality)|core\.r6_mgl_fixits(_no_new_errors)?|unit\.r6_mcp_validate_matches_cli)$`
 
 **Touched areas (cycle-time rule 2b)**: `cli\..*mgl.*` and `mgl\..*` (src/cli changed; CLI suite), `core\.r6_mgl_.*`
 (src/mgl changed), plus `ctest --preset agent-ninja-product` because tests/mgl/CMakeLists.txt changes.
