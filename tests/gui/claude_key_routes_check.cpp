@@ -246,6 +246,7 @@ void ClaudeKeyRoutesCheck::storedValueIsNamed() {
     for (const auto& v : kWrongClaudeKeys) {
         store->items[kTarget] = QString::fromLatin1(v.value);
         m.setBatchOptIn(false);  // refreshes the panel
+        conn->configurationChanged();  // as after a start: a chain built before is not used again
         AiSettingsDeps deps;
         deps.store = store;
         deps.settingsFile = d.filePath("settings.ini");
@@ -261,6 +262,7 @@ void ClaudeKeyRoutesCheck::storedValueIsNamed() {
     }
     store->items.clear();
     m.setBatchOptIn(false);
+    conn->configurationChanged();
     QVERIFY(label(m, "apiKeyStatus").contains("No API key stored"));
     QVERIFY(conn->peek(qt::ProviderEntryPoint::StudioComposeClaude).unavailable.contains("no Claude key is stored"));
     QCOMPARE(store->writes, 0);
