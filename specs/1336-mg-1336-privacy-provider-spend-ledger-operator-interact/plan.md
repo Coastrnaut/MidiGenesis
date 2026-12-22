@@ -76,7 +76,7 @@ src/ai/budget_journal.cpp                   # replay split into a pure replayTex
                                             # reserve and last-settle utc and last outcome; journalRequestDetails()
 include/midigenesis/ai/spend_tariff.h       # SpendTariff, parseSpendTariff() (mg.spend_tariff/1), classMicros(), billedMicros(),
 src/ai/keys/spend_tariff.cpp                # uncachedEquivalentMicros(): the one fixed-point pricing, also used by MG-1337
-src/CMakeLists.txt (MG_CORE_SOURCES)        # add ai/keys/spend_tariff.cpp
+(no CMake edit: src/CMakeLists.txt globs src/ai/**/*.cpp into mg_core)
 tools/evidence/spend_reconcile.h            # SpendInputs, SpendReport, reconcileSpend() (pure), parse helpers
 tools/evidence/spend_reconcile.cpp          # parsing, reconcileSpend(), report JSON, spendReconcileCommand()
 tools/evidence/commands.h, commands.cpp     # register spendReconcileCommand() beside tokenBoundCommand()
