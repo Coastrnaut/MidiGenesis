@@ -2231,7 +2231,7 @@ Source, scripts, briefs, both analysis plans, the deviations file, the manifest 
 repository (internal; no public URL for this report) at pinned commit `f30c9b8d`, under the MIT licence; executables are identified
 in Section 4.2, and run outputs, stored outside version control, by the hashes in `artifact-manifest.json`. Commit ids in this paper were re-pointed on 2026-12-05 after a rewrite of the
 repository history that gave every commit a new id with source content unchanged; the frozen preregistration and
-X8 analysis plan keep the pre-rewrite id of the same pinned build. X8's 187
+X8 analysis plan cite the new id of the same pinned build as well. X8's 187
 inputs are hashed in `paper/exp/x8-results.json`; `x8_run.py` and `x8_analyze.py` regenerated its results until the inputs were lost (deviation 23); the hashes remain
 and would verify a restore. Before the loss, a same-team repetition by a second agent session (not an independent
 reproduction) reported that it reproduced those results byte for byte; its working note is not in the repository, so that match cannot be verified from the repository. Every deterministic result (X1, X4 and X5) is a count the scripts recompute; X8 measures 1-4 were recomputed the same way
