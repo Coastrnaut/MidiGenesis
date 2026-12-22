@@ -408,7 +408,10 @@ Result checkEngines(const fs::path& guide, const fs::path& generators) {
         r.errs.push_back(std::string("ERROR ED2: guide has no '## ") + kDeterminismHeading + "' section");
         return r;
     }
-    if (!libm.empty()) {
+    // The ED rules hold whatever the libm count. Since MG-3786 the generators call no platform maths function (the count is
+    // 0 and stays reported), but a different compiler or other flags can still change MIDI (argument evaluation order,
+    // floating-point contraction), so the byte-identical claim keeps its same-build scope and its E01 and item 16 pointers.
+    {
         const auto items = bullets(*sec);
         for (const auto& b : items) {
             const std::string low = asciiLower(b);
@@ -645,13 +648,7 @@ std::vector<Planted> plantedLoopback(const fs::path& root, const fs::path& tmp) 
 
 std::vector<Planted> plantedEngines(const fs::path& root, const fs::path& tmp) {
     const std::string guide = readFile(root / pathFromUtf8(kGuide));
-    // MG-3786 removed the last direct libm call from the generators, so the real folder no longer arms the ED rules. The
-    // planted cases use a copy of the rule's precondition instead: a generator folder with one direct std::exp call.
-    const fs::path libmGens = tmp / "ed_generators";
-    std::error_code dirEc;
-    fs::create_directories(libmGens, dirEc);
-    putFile(libmGens / "libm_call.cpp", "double f(double x) { return std::exp(x); }\n");
-    const std::string gens = utf8(libmGens);
+    const std::string gens = utf8(root / pathFromUtf8(kGenerators));
     const std::string head = std::string("## ") + kDeterminismHeading + "\n\n";
     auto put = [&](const std::string& name, const std::string& text) {
         putFile(tmp / name, text);
