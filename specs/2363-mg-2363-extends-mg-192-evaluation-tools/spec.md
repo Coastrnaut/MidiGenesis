@@ -5,6 +5,18 @@
 precise one-region exemption remains." AC-2 (residual) "Unknown-value and aesthetic assertions are real. Whole group
 bundles six routes; verify each independently." Tests backlog.r8_090.ac01, backlog.r8_090.ac02.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: answers are documented reversible defaults (recommended options), not owner approvals.
+
+- Q: How is the exemption written in a diagnosis request, and how is it reported? → A: An optional `exempt` object with either `from_bar` and `to_bar` (1-based, inclusive) or `section` (a label as in score.sections); the result then holds `exempted` {from_bar, to_bar, section ("" for bars), count}.
+- Q: Are part (whole-track) findings ever exempted? → A: Only when the region covers every bar of the song; a part slice spans the whole song, so it is otherwise only overlapping and stays.
+- Q: Does flagged_total still count exempted findings? → A: Yes; flagged_total counts every flagged slice and exempted.count says how many of them were left out of the list.
+- Q: Which song makes the unknown-value checks real? → A: A sparse planted song (one short melodic track, no chords) on which the library itself reports unknown metrics; each route's check asserts that at least one unknown entry is present before checking it carries no number.
+- Q: How does a failing route check identify its route? → A: Each check prints one line `route <tool>: unknown-value <ok|FAIL>, aesthetic <ok|FAIL>`, and the case fails if any line has FAIL.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Leave one deliberate region out of a diagnosis (Priority: P1)
@@ -59,6 +71,7 @@ one route fails that route's check only.
 
 ### Edge Cases
 
+- A part (whole-track) finding is exempted only when the region covers every bar.
 - An exempted region that holds no flagged slice gives an exempted count of 0 and the full list.
 - The exemption applies to listed findings only; the global value, typical values and slice count are unchanged.
 - The flagged total keeps counting every flagged slice; the exempted count is reported beside it.
@@ -68,16 +81,17 @@ one route fails that route's check only.
 
 ### Functional Requirements
 
-- **FR-001**: evaluate.diagnose accepts an optional exemption of one region: either 1-based inclusive bars
+- **FR-001**: evaluate.diagnose accepts an optional `exempt` of one region: either 1-based inclusive bars
   (from_bar..to_bar) or one section label, not both.
 - **FR-002**: A flagged slice whose bars lie wholly inside the region is left out of the listed findings; a slice only
   overlapping the region stays.
-- **FR-003**: With an exemption the result states the region (first and last bar, section label when given) and the
-  number of findings left out; without one, the result is byte-identical to MG-192's.
+- **FR-003**: With an exemption the result holds `exempted` {from_bar, to_bar, section, count}; flagged_total still counts
+  every flagged slice; without one, the result is byte-identical to MG-192's.
 - **FR-004**: An unknown section, both forms at once, bars below 1 or from_bar > to_bar are refused with a typed error
   (mcp.evaluate.exempt) and no figures.
 - **FR-005**: One independent check per route covers the six evaluation routes for the unknown-value promise and the
-  no-aesthetic-claim promise; each check reports its route by name.
+  no-aesthetic-claim promise on a sparse song with library-reported unknown metrics; each check prints
+  `route <tool>: unknown-value <ok|FAIL>, aesthetic <ok|FAIL>`.
 - **FR-006**: No metric, CHART input, metric registry row or provider call changes; offline; 0 USD; Qt-free core.
 
 ### Key Entities
