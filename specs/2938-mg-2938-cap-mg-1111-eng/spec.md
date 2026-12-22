@@ -12,6 +12,16 @@ The words used here: a **draft** is the album a `studio auto album` run stores (
 are songs on the run's own draft branches, not yet promoted to main; the **album identity** is that revision's token
 (`a<N>-<sha>`); **main** is the project's main branch.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: How is main's head read? → A: From `midigenesis_ws info <project> --json`: the head revision of the main branch, recorded right after import and compared after every command.
+- Q: What makes the two drafts different? → A: Seeds 1 and 2 with the same brief, stop rule and clock; the draft branches differ because each run makes its own, which FR-003 checks; the songs may or may not differ.
+- Q: Where does the review's album order come from for comparison? → A: From `result.order` of `album duplicates --album T`; tracks rows must follow it, and `album check --album-revision T` must give the same order in `result.order.order`.
+- Q: What does "pairs in album order" mean exactly? → A: For tracks at positions i < j of the measured tracks, the pair has a = track i and b = track j, listed i-major then j; the test builds this list from the order and compares it with the report's pairs.
+- Q: Which planted mismatches are run? → A: T2's pair list compared with the pair list expected from T1's order, and T2's branch list compared with T1's; both must be reported as different by the same comparison the real check uses.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Review the draft I choose (Priority: P1)
