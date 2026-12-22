@@ -759,6 +759,10 @@ class api:
         return client.call("album bible", *words, **given(locals()))
 
     @staticmethod
+    def album_bible_check(client, *words, album: str = None, **host) -> Result:
+        return client.call("album bible-check", *words, **given(locals()))
+
+    @staticmethod
     def album_boundaries(client, *words, album: str = None, around: str = None, out: str = None, select: str = None,
                          track: str = None, **host) -> Result:
         return client.call("album boundaries", *words, **given(locals()))
@@ -826,8 +830,13 @@ class api:
         return client.call("album relations", *words, **given(locals()))
 
     @staticmethod
-    def album_sequence(client, *words, album: str = None, order_profile: str = None, profile_file: str = None,
-                       **host) -> Result:
+    def album_seam_window(client, *words, album: str = None, onset_window: str = None, track: str = None,
+                          **host) -> Result:
+        return client.call("album seam-window", *words, **given(locals()))
+
+    @staticmethod
+    def album_sequence(client, *words, album: str = None, continuity: bool = None, order_profile: str = None,
+                       profile_file: str = None, **host) -> Result:
         return client.call("album sequence", *words, **given(locals()))
 
     @staticmethod

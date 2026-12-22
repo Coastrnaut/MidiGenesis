@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 197
+Catalog version: mg.studio.catalog/1 minor 199
 
-Commands: 197. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 199. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -19336,10 +19336,6 @@ Output schema (`result`):
         "chosen_order",
         "chosen_score",
         "chosen_is_album",
-        "next_order",
-        "next_score",
-        "rule",
-        "pair",
         "statement"
       ],
       "type": "object"
@@ -19840,8 +19836,12 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "continuity": {
+      "description": "MG-1880: also report each join measure of the album order and its percentile among the same control orders (descriptive, not quality)",
+      "type": "boolean"
+    },
     "order_profile": {
-      "description": "order profile of the frozen catalogue (classic-v1, rise-v1, arch-v1) or none (default: none)",
+      "description": "order profile of the frozen catalogue (classic-v1, rise-v1, arch-v1), the advisory low-energy-v1 (MG-1423: keeps the lowest-energy songs out of the opening positions) or none (default: none)",
       "maxLength": 64,
       "minLength": 1,
       "type": "string"
@@ -19863,6 +19863,14 @@ Output schema (`result`):
 {
   "properties": {
     "album": {
+      "type": "object"
+    },
+    "continuity": {
+      "description": "MG-1880, only with --continuity: mg.album.continuity/1 (method, orders, seed, order, metrics [{metric, value, joins, percentile, controls}], not_measured, statement)",
+      "type": "object"
+    },
+    "low_energy": {
+      "description": "MG-1423, only with --order-profile low-energy-v1 and two or more measured tracks: profile, low_set [{id, energy}], opener_zone, positions [{id, position}], breaks, keeps_away, statement",
       "type": "object"
     },
     "note": {
@@ -20048,16 +20056,6 @@ Output schema (`result`):
     },
     "report": {
       "description": "mg.boundary_report/1: boundaries (index, kind declared|proposed, bar, novelty or null; declared: section_before, section_after, measures, unknown, cadence; proposed: nearest_declared), curve, threshold, min_distance, bars, analysed_bars, statement",
-      "required": [
-        "schema",
-        "boundaries",
-        "curve",
-        "declared",
-        "proposed",
-        "threshold",
-        "min_distance",
-        "statement"
-      ],
       "type": "object"
     },
     "selection": {
@@ -20073,6 +20071,151 @@ Output schema (`result`):
     "album",
     "track",
     "report",
+    "note"
+  ],
+  "type": "object"
+}
+```
+
+## studio album seam-window
+
+join measures at the section boundaries of one album track with onsets near a boundary read at it (onset window in ticks, default the humaniser's maximum shift; advisory, read-only)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `read`
+
+Examples:
+
+- `studio album seam-window --project {project} --track one --json` -> exit 7: without an album there is no track to read
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "album": {
+      "description": "album revision token, default the head",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "onset_window": {
+      "description": "ticks around a section boundary within which an onset is read at the boundary, 0 to 480, default 20 (the humaniser's maximum onset shift); 0 is the plain reading",
+      "maxLength": 4,
+      "minLength": 1,
+      "pattern": "^[0-9]+$",
+      "type": "string"
+    },
+    "track": {
+      "description": "album track id whose song is read",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "track"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "album": {
+      "type": "object"
+    },
+    "note": {
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "read"
+      ],
+      "type": "string"
+    },
+    "reading": {
+      "description": "mg.seam_onset_window/1: window, moved, boundaries [{index, bar, tick, section_before, section_after, moved, values, unknown, cadence}], statement",
+      "type": "object"
+    },
+    "track": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "outcome",
+    "album",
+    "track",
+    "reading",
+    "note"
+  ],
+  "type": "object"
+}
+```
+
+## studio album bible-check
+
+the album plan and its songs checked against the album bible: keys, motifs, registers and names (read-only, nothing repaired)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `passed`, `findings`
+
+Examples:
+
+- `studio album bible-check --project {project} --json` -> exit 7: without an album there is nothing to check
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "album": {
+      "description": "album revision token, default the head",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "album": {
+      "type": "object"
+    },
+    "guard": {
+      "description": "mg.album.bible_guard/1, read-only form: outcome, repair_turns 0, findings [{check key|motif|register|name, track, item, message}], statement",
+      "type": "object"
+    },
+    "note": {
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "passed",
+        "findings"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "outcome",
+    "album",
+    "guard",
     "note"
   ],
   "type": "object"
@@ -20444,6 +20587,9 @@ Output schema (`result`):
           "type": "array"
         },
         "motifs": {
+          "items": {
+            "type": "object"
+          },
           "type": "array"
         },
         "not_measured": {
