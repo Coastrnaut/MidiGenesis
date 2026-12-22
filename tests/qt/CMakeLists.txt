@@ -833,7 +833,9 @@ if(MIDIGENESIS_BUILD_QT)
     # and read-only audition; the empty panel's generation request (offscreen).
     foreach(_mg1456 IN ITEMS "gui.approval_inbox.recovered_separate|test_approval_inbox_panel|recoveredSeparate"
                              "gui.candidate_browser.archive_order|test_candidate_browser_panel|archiveOrder"
-                             "gui.candidate_browser.empty_starts_generation|test_candidate_browser_panel|emptyStartsGeneration")
+                             "gui.candidate_browser.empty_starts_generation|test_candidate_browser_panel|emptyStartsGeneration"
+                             # MG-3853: the unlike-candidates view and Open as draft over the shared not_draft fixture.
+                             "gui.candidate_browser.unlike_archive|test_candidate_browser_panel|unlikeArchive")
         string(REPLACE "|" ";" _mg1456 "${_mg1456}")
         list(GET _mg1456 0 _n)
         list(GET _mg1456 1 _t)

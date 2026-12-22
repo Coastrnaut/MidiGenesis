@@ -29,7 +29,7 @@
 
 ## Phase 5: User Story 3 - Keyboard and assistive technology (P2)
 
-- [ ] T009 [US3] Add the slot `unlikeArchive` to tests/gui/test_candidate_browser_panel.cpp using the shared fixture: rows and codes, highest similarity text, limit 1.0 leaves out only the exact copy, Open as draft emits each member's branch, moved branch refused with the code, left-out row disables the button, keys Alt+I / Alt+Y / Alt+W work and clash with no other mnemonic in the panel, accessible names non-empty, a refused choice (limit 1.5 through chooseUnlike) shows `(archive.options)` and keeps the table, event count unchanged; register `gui.candidate_browser.unlike_archive` in tests/qt/CMakeLists.txt (offscreen, timeout)
+- [X] T009 [US3] Add the slot `unlikeArchive` to tests/gui/test_candidate_browser_panel.cpp using the shared fixture: rows and codes, highest similarity text, limit 1.0 leaves out only the exact copy, Open as draft emits each member's branch, moved branch refused with the code, left-out row disables the button, keys Alt+I / Alt+Y / Alt+W work and clash with no other mnemonic in the panel, accessible names non-empty, a refused choice (limit 1.5 through chooseUnlike) shows `(archive.options)` and keeps the table, event count unchanged; register `gui.candidate_browser.unlike_archive` in tests/qt/CMakeLists.txt (offscreen, timeout)
 
 ## Phase 6: Polish
 
