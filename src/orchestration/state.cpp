@@ -13,6 +13,7 @@
 #include "midigenesis/core/section_place.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/orchestration/lock_check.h"
+#include "midigenesis/orchestration/session_locks.h"
 #include "midigenesis/theory/theory.h"
 
 namespace mg::orch {
@@ -708,6 +709,34 @@ CommitResult CompositionState::approve(const Approval& approval) {
     history_.push_back(std::move(rec));
     p.info.status = PendingStatus::Applied;
     p.result.reset();
+    out.snapshot = snap;
+    return out;
+}
+
+CommitResult CompositionState::takeLocks(const Composition& song) {
+    CommitResult out;
+    std::lock_guard<std::mutex> lock(mutex_);
+    mgl::Project next = current_->project;
+    next.score = withLocksOf(song, std::move(next.score));
+    if (toJson(next.score).dump() == toJson(current_->project.score).dump()) {
+        out.error = fail("orch.state.empty_change", "the locks are the same already");
+        return out;
+    }
+    if (history_.size() >= limits_.maxHistory) {
+        out.error = fail("orch.state.limit", "revision history is full");
+        return out;
+    }
+    auto snap = std::make_shared<const Snapshot>(buildSnapshot(std::move(next), current_->constraints, current_->sequence + 1, current_->sequence));
+    current_ = snap;
+    retain(snap);
+    RevisionRecord rec;
+    rec.sequence = snap->sequence;
+    rec.parent = snap->parent;
+    rec.contentRevision = snap->contentRevision;
+    rec.author = kUserAuthor;
+    rec.kind = changeKindName(ChangeKind::LockUpdate);
+    rec.summary = "locks taken over from the open song";
+    history_.push_back(std::move(rec));
     out.snapshot = snap;
     return out;
 }

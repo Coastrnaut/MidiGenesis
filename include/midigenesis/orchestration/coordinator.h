@@ -15,7 +15,9 @@
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <map>
+#include <memory>
 #include <optional>
 #include <set>
 #include <string>
@@ -78,6 +80,9 @@ struct SessionConfig {
     // MG-1593: one run-log note naming the run's tool arm (empty = no note), so tool-use and tools-off runs are labelled
     // apart and never pooled.
     std::string armNote;
+    // MG-4044: the open song beside the session (none = none to follow, or null for now). Asked on the run's thread before
+    // each role and before the review; the session's score then takes over its locks. Never asks a model.
+    std::function<std::shared_ptr<const Composition>()> openSong;
 };
 // Empty when valid, else the reason (error code orch.coord.bad_config).
 std::optional<std::string> validateSessionConfig(const SessionConfig& config);
@@ -258,6 +263,9 @@ private:
     void collect(const std::string& role, SessionStage stage, StepOutput&& out);
     std::string queue(const std::string& role, SessionStage stage, ChangeRequest req, std::string summary, ProposalAuthor author);
     StepOutput runRole(const std::string& role, const SnapshotPtr& snap, const RoleContext& ctx) const;
+    // MG-4044: takes over the locks of the open song and names in the log what is locked when that changed. Proposals that wait
+    // for the review move to the new version, where the lock rule judges them. Returns the version to work on.
+    SnapshotPtr followLocks(SessionStage stage);
     void review(const SnapshotPtr& snap);
     void stageKept(SessionProposal& p);
     SessionStatus finish(SessionStatus s);
@@ -280,6 +288,7 @@ private:
     SessionUsage usage_;
     std::vector<RoleOutcome> outcomes_;  // MG-1141
     std::size_t submitted_ = 0;
+    std::string lockedText_;  // MG-4044: what the log said last about locks
 };
 
 }  // namespace mg::orch

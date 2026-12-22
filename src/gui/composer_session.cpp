@@ -168,9 +168,34 @@ private:
     bool stoppedInFlight_ = false;
 };
 
+// MG-4044: the open song for the run. The window's thread puts it here, the run's thread reads it.
+class OpenSong {
+public:
+    void show(std::shared_ptr<const Composition> song) {
+        std::lock_guard lock(m_);
+        song_ = std::move(song);
+    }
+    std::shared_ptr<const Composition> get() const {
+        std::lock_guard lock(m_);
+        return song_;
+    }
+
+private:
+    mutable std::mutex m_;
+    std::shared_ptr<const Composition> song_;
+};
+
 // ======================================================================= service
 
 ComposerSessionService::ComposerSessionService(StudioDocument* doc, QObject* parent) : QObject(parent), doc_(doc) {
+    openSong_ = std::make_shared<OpenSong>();
+    connect(doc_, &StudioDocument::changed, this, [this] {
+        if (isRunning()) showSongToRun();
+    });
+    connect(doc_, &StudioDocument::songLoaded, this, [this] {
+        followsSong_ = false;
+        openSong_->show(nullptr);
+    });
     watcher_ = new QFutureWatcher<void>(this);
     connect(watcher_, &QFutureWatcher<void>::finished, this, [this] {
         finishRefresh();
@@ -468,13 +493,21 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
         resume_->state = "done";
         saveResumeRecord();
     }
+    cfg.openSong = [song = openSong_] { return song->get(); };
     coordinator_ = std::make_unique<orch::Coordinator>(*state_, cfg);
     runAsync();
     return true;
 }
 
+void ComposerSessionService::showSongToRun() {
+    followsSong_ = followsSong_ && doc_->activeBranchId() == docBranch_;
+    openSong_->show(followsSong_ ? std::make_shared<const Composition>(doc_->comp()) : nullptr);
+}
+
 void ComposerSessionService::runAsync() {
     if (!coordinator_ || isRunning()) return;
+    followsSong_ = true;
+    showSongToRun();
     setStatus(tr("Running (%1)...").arg(providerMode_));
     orch::Coordinator* c = coordinator_.get();
     // While the run is in flight its thread owns the coordinator (log, findings, proposals grow there): the views show
@@ -543,10 +576,10 @@ bool ComposerSessionService::approveRow(int row) {
         if (aiChange) emit aiChangeDecided(false, q(shell::aiChangeRefusedText(aiRole, code.toStdString(), reason.toStdString())));
     };
     // MG-327: the song may have changed since the session started (manual edits, another writer). Refuse before the
-    // session records an approval, so the panel and the document never disagree; nothing is overwritten. MG-3947: a lock that the
-    // person added meanwhile changes no music. The change takes it over, and the song refuses only what the lock protects.
+    // session records an approval, so the panel and the document never disagree; nothing is overwritten. MG-3947, MG-4044: locks that
+    // the person set or took away meanwhile change no music. The change takes them over, and the song refuses only what they protect.
     const QString songNow = doc_->revisionToken();
-    if (songNow != docBase_ && !(!docBase_.isEmpty() && orch::onlyLocksAdded(docBaseScore_, doc_->comp()))) {
+    if (songNow != docBase_ && !(!docBase_.isEmpty() && orch::onlyLocksDiffer(docBaseScore_, doc_->comp()))) {
         note_ = tr("Not applied: ws.service.stale the song changed since this session was prepared; start a new session or review again.") +
                 harmonyNote(p.pendingId);
         refusedAi(QStringLiteral("ws.service.stale"), tr("the song changed since this session was prepared"));
@@ -821,7 +854,7 @@ Status ComposerSessionService::persist() {
             auto result = state_->pendingResult(p.pendingId);
             if (!result) continue;
             const std::string reason = "composer session candidate " + p.id + " (" + p.role + ")";
-            // MG-3947: with a lock that the person added since, as an approval would store it.
+            // MG-3947, MG-4044: with the locks of the song as they are, as an approval would store it.
             auto env = ws::envelopeWithScore(bridge->head().envelope, orch::withLocksOf(doc_->comp(), result->project.score), reason);
             if (!env.ok()) continue;
             auto saved = ws::saveCandidate(*svc, bridge->head(), "session/" + p.id, env.value(), kSessionAgentRole, reason,

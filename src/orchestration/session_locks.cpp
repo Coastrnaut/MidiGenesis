@@ -73,12 +73,19 @@ ai::StructuredResponse LockNotedProvider::send(const ai::StructuredRequest& req)
 }
 
 Composition withLocksOf(const Composition& song, Composition result) {
+    for (Track& t : result.tracks) {
+        t.locked = false;
+        for (Note& n : t.notes) n.locked = false;
+    }
+    for (auto& chord : result.chords) chord.locked = false;
+    for (Section& section : result.sections) section.locked = false;
+    result.metadata.erase(kRegionLocksKey);
     for (const Track& was : song.tracks) {
         const bool lockedNotes = std::any_of(was.notes.begin(), was.notes.end(), [](const Note& n) { return n.locked; });
         if (!was.locked && !lockedNotes) continue;
         Track* now = counterpart(was, song, result);
         if (!now) continue;
-        now->locked = now->locked || was.locked;
+        now->locked = was.locked;
         for (const Note& n : was.notes)
             if (n.locked)
                 for (Note& other : now->notes)
@@ -95,31 +102,9 @@ Composition withLocksOf(const Composition& song, Composition result) {
     return result;
 }
 
-bool onlyLocksAdded(const Composition& before, const Composition& after) {
-    if (before.tracks.size() != after.tracks.size() || before.chords.size() != after.chords.size() || before.sections.size() != after.sections.size())
-        return false;
-    bool added = false, cleared = false;
-    auto takeBack = [&](bool was, bool& now) {
-        added = added || (now && !was);
-        cleared = cleared || (was && !now);
-        now = was;
-    };
-    Composition rest = after;  // `after` with the locks of `before`
-    for (std::size_t i = 0; i < before.tracks.size(); ++i) {
-        const Track& was = before.tracks[i];
-        Track& now = rest.tracks[i];
-        if (was.notes.size() != now.notes.size()) return false;
-        takeBack(was.locked, now.locked);
-        for (std::size_t k = 0; k < was.notes.size(); ++k) takeBack(was.notes[k].locked, now.notes[k].locked);
-    }
-    for (std::size_t i = 0; i < before.chords.size(); ++i) takeBack(before.chords[i].locked, rest.chords[i].locked);
-    for (std::size_t i = 0; i < before.sections.size(); ++i) takeBack(before.sections[i].locked, rest.sections[i].locked);
-    const auto was = regionLockSummaryKeys(before), now = regionLockSummaryKeys(after);
-    for (const auto& key : was) cleared = cleared || std::find(now.begin(), now.end(), key) == now.end();
-    added = added || now.size() > was.size();
-    rest.metadata.erase(kRegionLocksKey);
-    if (const auto regions = before.metadata.find(kRegionLocksKey); regions != before.metadata.end()) rest.metadata[kRegionLocksKey] = regions->second;
-    return added && !cleared && toJson(rest).dump() == toJson(before).dump();
+bool onlyLocksDiffer(const Composition& before, const Composition& after) {
+    const Composition noLocks;
+    return toJson(withLocksOf(noLocks, before)).dump() == toJson(withLocksOf(noLocks, after)).dump();
 }
 
 }  // namespace mg::orch

@@ -42,6 +42,7 @@
 
 namespace mg::gui {
 class RunProviderGate;  // MG-832, composer_session.cpp
+class OpenSong;         // MG-4044, composer_session.cpp
 }
 
 class QCheckBox;
@@ -231,6 +232,10 @@ private:
     QString note_;     // outcome of the last approve/reject, prefixed to the status after the refresh
     QString docBase_;  // MG-327: document revision token the session's approvals are prepared against
     Composition docBaseScore_;  // MG-1623: the song at docBase_ (running session only), read for the harmony warning
+    // MG-4044: the open song as the run sees it, renewed while a run is under way, until another song or branch is shown.
+    std::shared_ptr<OpenSong> openSong_;
+    bool followsSong_ = false;
+    void showSongToRun();
     // MG-1623: " The harmony under this part changed ..." for a change refused as stale, "" when its harmony is the same.
     QString harmonyNote(const std::string& pendingId) const;           // a change of the running session
     QString harmonyNoteRestored(const ws::RevisionId& candidate, const std::string& baseToken) const;  // a saved change

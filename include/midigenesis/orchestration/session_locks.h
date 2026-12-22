@@ -2,7 +2,7 @@
 // Locks in a composer session (MG-3947). Contract: specs/3947-mg-3947-composer-session-song-locks/contracts/session-locks.md.
 //
 // A session works on a score of its own, made from its own plan. These functions give that score the locks of the open song,
-// tell the roles what is locked, and carry a lock that the person added meanwhile over to a result of the session. Whether a
+// tell the roles what is locked, and give the score the locks that the song has by now (MG-4044). Whether a
 // result may be stored is not decided here but by the lock rule (lock_check.h, workspace/lock_rule.h). Part of mg_core: no Qt,
 // no files, no network.
 #include <cstddef>
@@ -43,12 +43,13 @@ private:
     std::string note_;
 };
 
-// `result` with every lock of `song` that has its counterpart there. A track is found by its number, else by a name that only one
+// `result` with exactly the locks of `song` that have their counterpart there (MG-4044: every lock of a session comes from the
+// open song, so any other lock was taken away since). A track is found by its number, else by a name that only one
 // track has; a note by its number in that track; a chord by its place, start and symbol; a section by its name and first bar;
 // region locks are taken as stored. A lock without a counterpart stays missing, and the lock rule names it.
 Composition withLocksOf(const Composition& song, Composition result);
 
-// True when `after` is `before` with at least one more lock and no other difference.
-bool onlyLocksAdded(const Composition& before, const Composition& after);
+// MG-4044: true when the two songs differ in nothing but their locks; also when they are equal.
+bool onlyLocksDiffer(const Composition& before, const Composition& after);
 
 }  // namespace mg::orch
