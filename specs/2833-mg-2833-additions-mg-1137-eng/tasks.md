@@ -20,7 +20,7 @@
 ## Phase 4: Polish
 
 - [X] T007 Run cmake-script-policy and cli.auto_log_album_reload through the test token
-- [ ] T008 Delete RESUME.md in the last commit of this id
+- [X] T008 Delete RESUME.md in the last commit of this id
 
 ## Dependencies
 
