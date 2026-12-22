@@ -203,7 +203,7 @@ int whoMayMute() {
         req.kind = kind;
         req.reason = "mute";
         req.listeningAids = aids;
-        if (kind == ChangeKind::Merge) req.mergeParents = {svc.history("main", 10)->back().id};
+        if (kind == ChangeKind::Merge) req.mergeParents = {svc.history("main", 10)->back().record.id};
         return svc.commit(req, who);
     };
     const std::size_t versions = svc.history("main", 50)->size(), drafts = svc.history("draft", 50)->size();
