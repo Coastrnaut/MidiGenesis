@@ -17,6 +17,17 @@ MG-3915 made the factory pass an arm's planned effort to Claude Code, and refuse
 check, so the person can be shown a ready send that does not carry the planned effort. MG-3913/3914 change the same
 views and are merged first.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is the recommended default (reversible lead decision), recorded here.
+
+- Q: When the arm names no effort and `--help` could not be read, do the views refuse? → A: No; as in the factory
+  host (MG-3915), only an arm that names an effort needs `--help`.
+- Q: Where is the refusal shown? → A: As the route's error, the same way the views already show any route refusal; no
+  new dialog.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The studio refuses as the factory does (Priority: P1)
