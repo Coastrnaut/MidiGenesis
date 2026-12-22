@@ -17,6 +17,16 @@ mask removes only the declared uses and leaves unrelated copies detectable (AC-3
 those as an opt-in, read-only controls section. Screening against approved external reference songs, similarity-banded
 motif development plans and threshold recalibration are out of scope (proposed split, see Assumptions).
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: How does the time-scale probe treat the tempo map and sections? → A: Note onsets and durations are doubled in ticks, tempo and meter events stay as they are, and declared sections double their start bar and length (4/4 or any meter: twice the ticks is twice the bars); the probe sounds half as fast.
+- Q: Are the album's bible motifs masked when a probe pair is compared? → A: No. Probes measure the detector alone, so a probe pair {source, probe} runs the guard with no declared motifs; only the unrelated-copy control uses the album's motifs.
+- Q: Where is the unrelated passage copied for the mask control? → A: The notes of the first span (declared section, else 8 bars) of the first pitched track of the first measured song that holds no masked note are copied, at the same ticks, into a new track appended to a copy of the second measured song; the guard then runs over the album with that copy in place of the second song.
+- Q: How is a probe that came out equal to its source counted? → A: It is reported with outcome `probe_unchanged` and counted as missed in its kind's miss rate (the conservative reading); it is never counted as caught.
+- Q: Which songs take part in the probes when some tracks have no song version? → A: Only measured songs; songs with no pitched notes give `not_applicable` rows with a reason and are left out of the count.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Check the guard on my own album (Priority: P1)
@@ -125,17 +135,18 @@ and the planted unrelated copy is flagged after masking.
   whole-song resemblance over pairs whose MG-746 verdict is clear, and every flag of the MG-746 report MUST be listed
   with its margin = value - that representation's baseline maximum (null when the baseline is empty).
 - **FR-005**: `probes` MUST hold, for every measured song with pitched notes and each kind `transpose` (+5 semitones on
-  pitched tracks), `time_scale` (every onset and duration doubled, sections and bar spans scaled with them) and
+  pitched tracks), `time_scale` (every onset and duration doubled in ticks, tempo and meter events unchanged, declared sections doubled in start bar and length) and
   `mode_change` (relative to the song key: in major, pitch classes of the major third, sixth and seventh lowered one
   semitone; otherwise the minor third, sixth and seventh raised one semitone; pitched tracks only), the outcome of the
-  unchanged MG-746 guard on the two-song album {source, probe}: `caught` (any flag) or `missed`, with the flag kinds and
+  unchanged MG-746 guard on the two-song album {source, probe} with no declared motifs: `caught` (any flag) or `missed`, with the flag kinds and
   representations, and per kind the probe count and miss rate = missed / count.
 - **FR-006**: Each probe MUST differ from its source song in at least one note; a probe equal to its source MUST be
-  reported as an error row (`probe_unchanged`), never as caught.
+  reported with outcome `probe_unchanged`, counted as missed in its kind's miss rate, never as caught. Songs with no
+  pitched notes give `not_applicable` rows with a reason and are left out of the count.
 - **FR-007**: `mask` MUST give per measured song the notes removed by the MG-746 mask and the notes inside declared
   whole uses, and `mask_exact` = (removed == inside); and one unrelated-copy control: a passage of the first measured
-  song outside every masked span (its first pitched track's first span free of masked notes) copied into the second
-  measured song, run through the guard with the album's motifs, reported `caught` or `missed` (`not_applicable` with a
+  song outside every masked span (the first span of its first pitched track that holds no masked note) copied at the
+  same ticks into a new track appended to a copy of the second measured song, run through the guard with the album's motifs, reported `caught` or `missed` (`not_applicable` with a
   reason when no such passage exists or fewer than two songs are measured).
 - **FR-008**: The controls MUST NOT change any song, album, order or workspace revision, and MUST NOT reorder tracks
   (read-only, advice only).
