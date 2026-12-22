@@ -5,6 +5,14 @@
 **Status**: Draft
 **Input**: MG-2580 (R8-307), extends the passed MG-590 connection status and fallback. Part 1: AC-1, AC-5, AC-6.
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: What short text names a remote timeout on the status line? → A: "no answer in time"; the announcement reads "<provider> did not answer in time".
+- Q: Is AC-4 (Continue offline) already covered by a named test? → A: Partly: test_ai_song_flow and test_ai_connection_e2e press Continue offline; naming that control as the AC-4 proof is left to the split part, with this feature naming those tests.
+- Q: Where is the AC-1 test? → A: A core check of the status machine and its texts (backlog.r8_307.ac01, what the studio screen shows), plus a studio-window test (test_connection_timeout_status) for the screen itself and the send count.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The studio says whether the provider was slow or unreachable (Priority: P1)
