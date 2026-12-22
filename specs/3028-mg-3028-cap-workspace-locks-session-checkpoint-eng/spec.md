@@ -58,7 +58,7 @@ a planted report that leaves one out or lists a written part is rejected.
 ### Edge Cases
 
 - A cancel after the last part is written: the compose is complete; no stop record is made (the report is as today).
-- A cancel and a time limit both reached: the first one checked before a part stops it; the record names that reason only.
+- A cancel and a time limit both reached: before each part the cancel is asked first, then the time limit; each part not written is listed once, under the stop that refused it, and both stop records appear when both refused parts (the review note names the time limit when a time stop exists, as now).
 - A part already in flight when the cancel arrives finishes and is kept or refused by the usual checks; nothing is resent.
 - Reports of composes that were not cancelled, including time stops, keep their exact bytes.
 - The main version never changes; only the drafts hold the kept parts, and the person approves as now.
