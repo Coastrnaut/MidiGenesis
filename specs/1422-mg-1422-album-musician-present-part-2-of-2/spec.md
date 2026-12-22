@@ -13,6 +13,22 @@ boundaries at checkerboard novelty peaks where none is declared. Test `core.anal
 Part 1 is MG-1420 (boundary cadence labels). The studio window part (an album panel that plays the selection) belongs to
 another slot and is reported as a split; this feature gives the bar range the window plays and a playable excerpt.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is the recommended reversible default (owner rule 2026-12-04), recorded as a lead-reviewable
+decision.
+
+- Q: How does the musician pick a proposed boundary as well as a declared one? → A: The report gives one list of
+  boundaries in bar order, each marked declared or proposed and numbered from 1; selecting number k picks the k-th entry
+  of that list.
+- Q: Which bar does the novelty of a boundary belong to? → A: The novelty curve value at the boundary's own first bar
+  (the first bar of the section that starts there), so boundary bar 9 reads the curve at bar 9.
+- Q: What range may `around` take? → A: Whole bars 1 to 8 (default 2); anything else is a usage error.
+- Q: What happens when the track has no song yet? → A: The command fails with the album "track has no music" error
+  naming the track; nothing is written.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The user is a musician shaping the form of an album track.
@@ -69,6 +85,7 @@ The musician wants the analysis to point at bars where the music changes clearly
 - Songs shorter than 4 bars have no novelty curve: the novelty is unknown (never 0) and nothing is proposed.
 - A boundary in the first or last two bars has no novelty value (the kernel needs two bars each side): unknown.
 - Selecting a boundary number that does not exist is an error naming the valid range.
+- A track without a song fails with the album "track has no music" error; nothing is written.
 - A proposal is advisory: the song and album are never changed.
 - Songs longer than the analysed bar limit of the novelty curve: bars past the limit get no novelty and no proposal;
   the report states the analysed bar count.
@@ -84,9 +101,9 @@ The musician wants the analysis to point at bars where the music changes clearly
 - **FR-002**: The report MUST measure novelty at every bar of the curve, not only at declared bars, and propose a
   boundary at each bar where the novelty is a strict local maximum of the curve, at least the proposal threshold 0.25,
   and at least 2 bars from every declared boundary.
-- **FR-003**: Selecting boundary k (1-based over declared boundaries, or a proposal) MUST give the play range from
+- **FR-003**: Selecting boundary k (1-based over the one list of declared and proposed boundaries in bar order) MUST give the play range from
   `around` bars before the boundary bar to `around - 1` bars after it (default around = 2: bars b-2 to b+1), clamped
-  to the song's bars, with the start and end ticks and a flag when it was clamped.
+  to the song's bars, with the start and end ticks and a flag when it was clamped; around is 1 to 8 whole bars.
 - **FR-004**: The excerpt of a selection MUST hold exactly the notes that start inside the play range, shifted so the
   range start is time 0, with the song's tempo and metre at the range start; it never starts at bar 1 unless the range
   does.
