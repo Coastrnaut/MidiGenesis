@@ -7,7 +7,8 @@
 Tests are requested by the spec (AC-1 names `backlog.r8_062.ac01`), so each story has its test cases first. All test
 cases live in one QtTest program; each story adds its own slots.
 
-**Shared with MG-2334**: include/midigenesis/qt/llm.h, src/qt/llm.cpp, src/qt/localserver.cpp. Touch only the
+**Shared with MG-2334**: include/midigenesis/qt/netpolicy.h, src/qt/netpolicy.cpp, include/midigenesis/qt/llm.h,
+src/qt/llm.cpp, src/qt/localserver.cpp. Touch only the
 `liveNetwork` fields and the two policy calls named below; merge main first if MG-2334 has landed.
 
 ## Phase 1: Setup

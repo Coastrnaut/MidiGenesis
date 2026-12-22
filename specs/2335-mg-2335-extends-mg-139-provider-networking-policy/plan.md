@@ -80,7 +80,8 @@ tests/qt/test_mg2335_tool_time_allowlist.cpp, tests/qt/CMakeLists.txt         # 
 ### Shared files with MG-2334
 
 MG-2334 (consent and checked address for a non-loopback local provider) edits the same transport: `llm.h`
-(`GuardedHttpRequest`, `LlmEndpointConfig`), `llm.cpp` (`guardedPostJson`, `sendOnce`) and `localserver.cpp`. The two
+(`GuardedHttpRequest`, `LlmEndpointConfig`), `llm.cpp` (`guardedPostJson`, `sendOnce`) and `localserver.cpp`, and adds
+its own pure helpers (`isPrivateLanHost`, `sameOrigin`) to `netpolicy.h`/`netpolicy.cpp`. The two
 features stay separate:
 
 - MG-2335 adds only `liveNetwork` fields and replaces the two `evaluateEndpoint(..., r.network)` calls in
