@@ -94,7 +94,8 @@ ends 0, the workspace holds the project, there is no `recovered-journal` branch,
 - **SC-001**: Project plus torn journal: exit 0, 1 journal warning, 0 `recovered-journal` branches, main has 2 versions
   (the initial one and the project).
 - **SC-002**: Torn journal alone: exit 5, the target folder absent (1 of 1).
-- **SC-003**: Project plus a complete journal: the result of today's MG-333 test is unchanged (1 of 1).
+- **SC-003**: Project plus a complete journal: today's MG-333 command-line test (importProjectAndJournal in the
+  workspace command-line tests) passes unchanged (1 of 1).
 - **SC-004**: The planted fault `journal-blocks-project` is refused by the check (1 of 1).
 
 ## Assumptions
