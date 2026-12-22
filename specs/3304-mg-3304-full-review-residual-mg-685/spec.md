@@ -10,6 +10,22 @@
 entire exit-code table. [covered eng-e1-remainder-receipts:77]" Started under owner decisions 311 and 323 (group
 R7-G005).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (CLAUDE.md "work autonomously"): each answer is the recommended default, recorded as a reversible lead
+decision.
+
+- Q: Which list is "the documented studio error-code list"? → A: The studio library's own documented code table (the
+  one the studio core check already walks, with exits), not a new copy; the contract codes are checked against it.
+- Q: Which source files does the code-literal census read? → A: The files that implement the provider, consent and
+  budget command groups (`studio_provider*` in the studio command library); a literal is a quoted string starting
+  `studio.consent.`, `studio.budget.` or `studio.provider.`; a literal ending in `.` or `_` is a family prefix and must
+  match a documented family.
+- Q: What happens if a real run disagrees with the contract? → A: The test fails; the product is changed only where the
+  contract is unambiguous, and that change is named in the report; the gated MG-685 folder is never edited.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every documented error ends with its documented exit (Priority: P1)
