@@ -71,8 +71,8 @@ fingerprint, is reported as a problem, and the history is not clean.
 - **FR-001**: The take history MUST list every attempt of the song folder in ascending attempt order.
 - **FR-002**: Every listed attempt MUST have exactly one of: a take link (relative file path and fingerprint) or one
   no-output reason code. Never both, never neither.
-- **FR-003**: The no-output reason codes MUST be: `factory.take.not_posted`, `factory.take.not_built` (with the chart
-  check's error codes), `factory.take.missing`, `factory.take.differs`, `factory.take.unreadable`.
+- **FR-003**: The no-output reason codes MUST be: `factory.take.not_posted`, `factory.take.not_built` (with the reason
+  codes of the attempt's post record, for example the chart check's codes or the reply having no chart), `factory.take.missing`, `factory.take.differs`, `factory.take.unreadable`.
 - **FR-004**: A take link MUST be given only when the take file exists and its fingerprint equals the one in the
   attempt's post record.
 - **FR-005**: The history MUST write nothing and change nothing in the folder; existing song folders read as they are.
