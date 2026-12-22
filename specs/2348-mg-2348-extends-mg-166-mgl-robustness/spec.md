@@ -80,7 +80,8 @@ of a too-deep reference chain names the theme or phrase where the chain starts a
   `b`, plain letter) with an example.
 - **FR-002**: Every other non-ASCII character MUST keep today's hint.
 - **FR-003**: A refusal for a reference chain deeper than 64 levels MUST keep the code `mgl.motif.too_deep` and MUST name
-  the theme or phrase the chain starts from and the one where the limit is passed.
+  the theme or phrase the chain starts from and the one where the limit is passed; when they are the same item it is
+  named once. Theme chains (a THEME derived FROM another) and phrase chains are both covered.
 - **FR-004**: Chains of 64 levels or fewer MUST be accepted as today; the limit is unchanged.
 - **FR-005**: Valid plans MUST validate and compile exactly as before (MG-166 FR-006); no diagnostic code is added or
   changed and the MGL grammar is unchanged.
@@ -96,8 +97,9 @@ of a too-deep reference chain names the theme or phrase where the chain starts a
 
 - **SC-001**: For 3 planted plans (one per sign) the hint names the right ASCII spelling, and for `é` the hint is today's.
 - **SC-002**: For the 70-level chain the message contains both names; the 64-level chain is accepted.
-- **SC-003**: The existing lexer fixture (tests/fixtures/mgl/lex/errors.json) and the MG-166 fuzz and adversarial checks
-  give the same codes and locations.
+- **SC-003**: The existing lexer fixture (tests/fixtures/mgl/lex/errors.json), the diagnostic locator baseline
+  (tests/r6/mgl/diagnostics/locator-baseline.json) and the MG-166 fuzz and adversarial checks give the same codes and
+  locations.
 
 ## Assumptions
 
