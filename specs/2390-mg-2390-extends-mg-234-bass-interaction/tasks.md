@@ -31,3 +31,7 @@ T001 -> T002 -> T003/T004 (same file, serial) -> T005 -> T006 -> T007.
 ## Implementation strategy
 
 One story; MVP = T002-T005.
+
+## Phase 5: Convergence
+
+- [ ] T008 Count refused and empty runs per strategy and name every strategy with refusals (id and count) in a qInfo line of crossFamilyIndependence in tests/unit/test_bass_interaction.cpp per FR-002 (partial)
