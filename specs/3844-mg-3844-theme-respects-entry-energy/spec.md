@@ -8,6 +8,28 @@
 
 **Input**: User description: "MG-3844: the song engine's theme recurrence states the main theme on the theme track in the theme sections even where the section's energy is below that track's minimum energy (19 sections in 17 profiles, found by MG-2964), against the genre profile's entry rule. Make it respect the threshold. Default songs change; list every changed default song and golden with its old and new hash, prove only theme-track notes in the named sections changed. AC-1: no default song plays the theme track below its entry energy; every changed default song and golden is listed with its new hash; a planted early theme is caught."
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run: each answer is the recommended, reversible default.
+
+- Q: Are the theme sections re-chosen without the quiet sections (so the theme moves elsewhere), or are the quiet
+  statements dropped? → A: Dropped. The theme sections and every random choice stay as before, so the statements at or
+  above the threshold are unchanged; only the notes that would sound below the threshold are left out. Re-choosing would
+  change other sections too and break FR-003.
+- Q: What does the song report say? → A: The existing note "theme ... recurs in N sections" counts only the sections
+  that keep their statement, and one note per dropped section names it ("theme not stated in <section>: energy below the
+  <track> entry energy"). Report notes are not part of the MIDI.
+- Q: What name has the opt-in switch for the earlier route? → A: `themeBelowEntryEnergy` (request field, package key
+  written only when true), off by default. No CLI flag: it exists for reproduction and the proof, not for new songs.
+- Q: How are old packages reproduced? → A: A package request without the key is first rebuilt by the new route; when
+  that MIDI differs from the recorded hash it is rebuilt by the earlier route, and the result says "identical canonical
+  MIDI (theme route before MG-3844)" when that one matches.
+- Q: Which goldens are compared? → A: Every test whose expected file or hash changes when the slot's product suite runs
+  the affected areas (generators, song, CLI generate, packages); each is listed with old and new hash in
+  `evidence.md` of this folder.
+
 ## What already exists
 
 - Every role of a genre profile has a minimum energy: the song engine leaves a role out of a section whose energy is
