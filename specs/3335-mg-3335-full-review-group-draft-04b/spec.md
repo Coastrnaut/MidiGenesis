@@ -115,7 +115,8 @@ whole-file scope for names and order).
 ### Functional Requirements
 
 - **FR-001**: The command `studio smf diff --what layers` MUST compare two MIDI files in these layers:
-  - metadata: track names, text, copyright, instrument names, track order, sequencer-specific events;
+  - metadata: track names, text, copyright, instrument names, track order, sequencer-specific events, and every other meta type (sequence number,
+  channel prefix, port, SMPTE offset);
   - notation: markers, cue points, lyrics, key signatures, time signatures, song marks;
   - notes;
   - timing: tempo;
@@ -127,9 +128,11 @@ whole-file scope for names and order).
 - **FR-003**: Each layer MUST give its count and all its changes in a stable order (tick, track, channel, kind), each with its bar and beat in A's metre. Names and track order use
   the scope `file`.
 - **FR-004**: Notes MUST be compared by (channel, pitch, start, length, velocity) whatever track they are on, so that a track
-  reorder alone is metadata.
+  reorder alone is metadata. A note whose pitch or start changes is one `lost` plus one `added` change; only a change in length or
+  velocity alone is `changed`.
 - **FR-005**: The report MUST give `bytes_identical` separately from the outcome, and record no file time.
-- **FR-006**: Every other `--what` value, and the output without `layers`, MUST stay byte-identical to today.
+- **FR-006**: Every other `--what` value, and the output without `layers`, MUST stay byte-identical to today. The one exception is
+  the `studio.usage.what` error message, which names the new value.
 - **FR-007**: No provider call, no file written, Qt-free core.
 
 ### Key Entities

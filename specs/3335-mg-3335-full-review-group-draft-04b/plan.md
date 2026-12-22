@@ -46,7 +46,8 @@ a layer outcome. Other `--what` values are not touched. About 2.5 h, no split.
      - track names, compared per track position;
      - track order: the multiset of track contents is equal but the order differs; the scope is `file`;
      - meta 0x01 text that is not a song mark;
-     - meta 0x02, 0x04 and 0x7F.
+     - meta 0x02, 0x04 and 0x7F;
+     - every other meta type (0x00, 0x20, 0x21, 0x54 and any unknown type).
    - **Notation**:
      - meta 0x05 (lyric), 0x06 (marker), 0x07 (cue), 0x59 (key signature), 0x58 (metre);
      - meta 0x01 whose text starts with "mg:" (song marks and mg:key). The test is a prefix check on the payload text.
