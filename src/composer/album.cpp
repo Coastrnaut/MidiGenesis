@@ -346,6 +346,14 @@ Status validateAlbum(const Album& a) {
         if (t.branch && !ws::BranchId::parse(*t.branch).ok())
             return err("ws.album.track", "track " + t.id + ": branch must be a branch id (brn_...)");
         if (auto s = checkSlotValues(t, b); !s.ok()) return s;  // MG-3826
+        if (t.song) {  // MG-4154
+            if (!t.branch) return err("ws.album.track", "track " + t.id + ": song values need the track's song branch");
+            if (auto k = parseAlbumKey(t.song->key); !k.ok()) return k.error();
+            if (t.song->tempo < kMinTempo || t.song->tempo > kMaxTempo) return err("ws.album.track", "track " + t.id + ": song tempo must be 20..300");
+            if (!std::isfinite(t.song->energy) || t.song->energy < 0.0 || t.song->energy > 1.0)
+                return err("ws.album.track", "track " + t.id + ": song energy must be 0..1");
+            if (t.song->revision.empty()) return err("ws.album.track", "track " + t.id + ": song values need the song version they were read from");
+        }
     }
     if (a.laneLayout)
         if (auto s = exporter::checkLayout(*a.laneLayout); !s.ok()) return err("ws.album.lane_layout", s.error().message);
@@ -407,6 +415,14 @@ Json albumToJson(const Album& a) {
         if (t.bars) x["bars"] = *t.bars;
         if (t.motif) x["motif"] = *t.motif;
         if (t.transform) x["transform"] = *t.transform;
+        if (t.song) {  // MG-4154: only when known
+            Json v = Json::object();
+            v["key"] = t.song->key;
+            v["tempo"] = t.song->tempo;
+            v["energy"] = t.song->energy;
+            v["revision"] = t.song->revision;
+            x["song"] = v;
+        }
         tracks.push(x);
     }
     j["tracks"] = tracks;
@@ -482,7 +498,7 @@ Result<Album> albumFromJson(const Json& j) {
 
     MG_TRY(tracks, array(j, "tracks", "album"));
     for (const auto& t : *tracks) {
-        if (auto s = onlyKeys(t, "track", {"id", "title", "key", "tempo", "energy", "slot", "branch", "brightness", "metre", "form_template", "bars", "motif", "transform"});
+        if (auto s = onlyKeys(t, "track", {"id", "title", "key", "tempo", "energy", "slot", "branch", "brightness", "metre", "form_template", "bars", "motif", "transform", "song"});
             !s.ok())
             return s.error();
         Track tr;
@@ -514,6 +530,21 @@ Result<Album> albumFromJson(const Json& j) {
             MG_TRY(bars, integer(t, "bars", "track"));
             if (bars < 1 || bars > 2048) return err("ws.album.slot_field", "track " + id + ": bars must be 1 to 2048");
             tr.bars = static_cast<int>(bars);
+        }
+        if (t.contains("song")) {  // MG-4154
+            const Json& v = t["song"];
+            if (auto s = onlyKeys(v, "track song", {"key", "tempo", "energy", "revision"}); !s.ok()) return s.error();
+            SongValues sv;
+            MG_TRY(skey, str(v, "key", "track song", true));
+            sv.key = skey;
+            MG_TRY(stempo, integer(v, "tempo", "track song"));
+            if (stempo < 0 || stempo > 100000) return err("ws.album.track", "track " + id + ": song tempo must be 20..300");
+            sv.tempo = static_cast<int>(stempo);
+            MG_TRY(senergy, number(v, "energy", "track song", true));
+            sv.energy = senergy;
+            MG_TRY(srev, str(v, "revision", "track song", true));
+            sv.revision = srev;
+            tr.song = std::move(sv);
         }
         a.tracks.push_back(std::move(tr));
     }
@@ -645,6 +676,64 @@ TrackReadings plannedReadings(const Track& t) {
     r.tempo = t.tempo;
     r.key = t.key;
     return r;
+}
+
+PlanEntry planEntry(const Track& t) {
+    PlanEntry e;
+    e.trackId = t.id;
+    const PlannedValues stored{t.key, t.tempo, t.energy};
+    if (t.song) {
+        e.planned = stored;
+        e.song = PlannedValues{t.song->key, t.song->tempo, t.song->energy};
+        e.songVersion = t.song->revision;
+    } else if (t.branch) {
+        e.song = stored;  // stored before MG-4154: the song's values over the plan; the plan is unknown
+    } else {
+        e.planned = stored;
+    }
+    if (e.planned && e.song) {
+        auto pk = parseAlbumKey(e.planned->key);
+        auto sk = parseAlbumKey(e.song->key);
+        if (!(pk.ok() && sk.ok() && sameKey(pk.value(), sk.value()))) e.differs.push_back("key");
+        if (e.planned->tempo != e.song->tempo) e.differs.push_back("tempo");
+    }
+    return e;
+}
+
+Json planEntryToJson(const PlanEntry& e) {
+    const auto values = [](const PlannedValues& v) {
+        Json j = Json::object();
+        j["key"] = v.key;
+        j["tempo"] = v.tempo;
+        j["energy"] = v.energy;
+        return j;
+    };
+    Json j = Json::object();
+    j["track"] = e.trackId;
+    j["planned"] = e.planned ? values(*e.planned) : Json("unknown");
+    if (e.song) {
+        j["song"] = values(*e.song);
+        j["song_version"] = e.songVersion ? *e.songVersion : std::string("unknown");
+    }
+    Json d = Json::array();
+    for (const auto& x : e.differs) d.push(Json(x));
+    j["differs"] = d;
+    return j;
+}
+
+std::string planEntryLine(const PlanEntry& e) {
+    const auto values = [](const PlannedValues& v) {
+        char energy[16];
+        std::snprintf(energy, sizeof energy, "%.2f", v.energy);
+        return v.key + " " + std::to_string(v.tempo) + " " + energy;
+    };
+    std::string s = "plan " + e.trackId + ": planned " + (e.planned ? values(*e.planned) : std::string("unknown"));
+    s += " | song " + (e.song ? values(*e.song) + " (" + (e.songVersion ? *e.songVersion : std::string("version unknown")) + ")"
+                              : std::string("none yet"));
+    s += " | differs: ";
+    if (e.differs.empty()) s += "none";
+    for (std::size_t i = 0; i < e.differs.size(); ++i) s += (i ? ", " : "") + e.differs[i];
+    return s;
 }
 
 Json readingsToJson(const TrackReadings& r) {
