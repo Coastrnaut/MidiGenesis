@@ -732,6 +732,11 @@ environment the sends get, input closed, stopped after 90 s) and reads its two l
 figure) and "Current week (all models)"; after the send it reads again to settle that cell's budget. The guard is
 unchanged except the stop moved to 100% (MG-3907): weekly at 100% stops the run (`cli.usage.weekly_stop`), five-hour at or above the arm's pause limit
 pauses it (`cli.usage.five_hour_pause`), and consent, the outbound byte checks and no resend or switch all still hold.
+A reply's own rate-limit event (MG-3929; statuses as in the Agent SDK reference, SDKRateLimitEvent): `allowed` and
+`allowed_warning` go by the percentage; `rejected` for the weekly window stops the run (`cli.usage.weekly_stop`), for the
+five-hour window pauses it until the reset (`cli.usage.five_hour_pause`); an unknown or missing status gives no reading
+and a normal usage read follows. `isUsingOverage` true stops the run with `cli.usage.extra_usage` (further sends could
+cost money), for every run of the login for 24 h.
 A report that fails, gives no answer, cannot be read, or an API-key variable in the environment (`cli.usage.api_key_set`,
 nothing started) pauses the run with `factory.usage_unknown` and sends nothing; no figure is estimated. Output with no
 "Current week (all models)" line and no usage label at all looks like a model reply, so the command may have been sent to

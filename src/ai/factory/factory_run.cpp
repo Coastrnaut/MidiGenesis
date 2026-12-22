@@ -123,6 +123,10 @@ Json readingJson(const UsageReading& r) {
 UsageCheck checkUsage(const std::optional<UsageReading>& j, const Arm& arm, std::int64_t now, std::optional<std::int64_t> lastSend,
                       std::int64_t sendsStarted) {
     UsageReading r = j.value_or(UsageReading{});
+    // MG-3929 FR-014: extra usage (a reply's isUsingOverage) stops the run before anything else; no figure overrules it.
+    if (j && r.usingOverage)
+        return {"stopped", "cli.usage.extra_usage",
+                "Claude Code reported that this login is using extra usage, so further sends could cost money; the run stops"};
     if (!j || !validateUsageReading(r).ok())
         return {"paused", "factory.usage_unknown",
                 r.failureNote.empty()
@@ -136,8 +140,14 @@ UsageCheck checkUsage(const std::optional<UsageReading>& j, const Arm& arm, std:
     // MG-3929: a shared reading (another read's or a reply's) is valid for 300 s from its source time, also after a send.
     if (r.shared && (now - r.readAt > kUsageShareMaxAgeSeconds || r.readAt - now > 60))
         return {"paused", "factory.usage_stale", "the shared usage reading is older than 5 minutes; nothing was sent"};
-    if (r.limitReached)
-        return {"stopped", "cli.usage.weekly_stop", "Claude Code reported the weekly limit as reached (rate-limit status not allowed); the run stops"};
+    // MG-3929 FR-009 (Agent SDK SDKRateLimitEvent): "allowed" and "allowed_warning" go by the percentage; "rejected"
+    // for the weekly window stops, for the five-hour window pauses until its reset.
+    if (r.weeklyRejected)
+        return {"stopped", "cli.usage.weekly_stop", "Claude Code rejected the send for the weekly limit (rate-limit status rejected); the run stops"};
+    if (r.fiveHourRejected)
+        return {"paused", "cli.usage.five_hour_pause",
+                "Claude Code rejected the send for the five-hour limit; the run pauses until the five-hour reset" +
+                    (r.resetsAt > 0 ? " (" + iso(r.resetsAt) + ")" : std::string()) + "; nothing was sent"};
     if (r.weeklyPercent >= kCliWeeklyStopPercent)
         return {"stopped", "cli.usage.weekly_stop", "weekly usage is at or above the 100% stop; the run stops"};
     if (r.fiveHourReported && r.fiveHourPercent >= arm.pauseLimit)  // MG-3769: a weekly-only report has no five-hour figure
