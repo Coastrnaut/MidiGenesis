@@ -23,7 +23,7 @@ The same enum check covers voicing, cadence, articulation, CLEAR target, transfo
 
 **Smallest testable reading of AC-1** ("invalid phrase" read as the refused word as written): for every refused word
 of the kinds above, the output line shows the word exactly as written in a text plan, the diagnostic code, a hint, and
-the full list of accepted values (with a "did you mean" first when a near value exists).
+the full list of accepted values, or, where a near value exists and a machine fix is offered, that value.
 
 ## Clarifications
 
@@ -31,8 +31,10 @@ the full list of accepted values (with a "did you mean" first when a near value 
 
 Autonomous run: each answer is the documented default, recorded as a reversible lead decision.
 
-- Q: In what form are the instrument names listed? → A: `instruments: <name>, <name>, ...` in catalog order, after
-  `did you mean <name>? ` when there is one, the same form as the role hint (`roles: ...`).
+- Q: In what form are the instrument names listed? → A: `instruments: <name>, <name>, ...` in catalog order, the same
+  form as the role hint (`roles: ...`), when no near name exists. When one exists the hint stays exactly
+  `did you mean <name>?`: the offered machine fix reads that exact form, and the suggested name is itself a valid value
+  (found while planning against the code; recorded here so the spec and plan agree).
 - Q: Do the MCP tool and JSON outputs get the new wording too? → A: Yes; they carry the same diagnostics, so the message
   and hint text change there as well, with no change to their fields.
 - Q: Must the longer hint stay within the diagnostic length bound? → A: Yes; the whole hint stays under the existing
@@ -47,15 +49,15 @@ A planner writes `INSTRUMENT PIANO` and learns from one line which instruments e
 **Why this priority**: the instrument case is the one place where the accepted values are not shown today; a guess
 costs a repair turn.
 
-**Independent Test**: validate a plan with an unknown instrument far from every name, and one near a name; both lines
-list every built-in instrument name, and the near one starts with "did you mean ...?".
+**Independent Test**: validate a plan with an unknown instrument far from every name (the line lists every built-in
+instrument name) and one near a name (the hint is `did you mean <name>?`, unchanged, and the offered fix still works).
 
 **Acceptance Scenarios**:
 
 1. **Given** `INSTRUMENT PIANO`, **When** the plan is validated, **Then** the line shows `'PIANO'`,
    `mgl.arr.unknown_instrument`, and a hint listing every built-in instrument name.
-2. **Given** `INSTRUMENT synth_pd`, **When** validated, **Then** the hint starts `did you mean synth_pad?` and then lists
-   every built-in instrument name.
+2. **Given** `INSTRUMENT synth_pd`, **When** validated, **Then** the hint is exactly `did you mean synth_pad?` and the
+   offered fix replaces the word with `synth_pad`.
 
 ---
 
@@ -106,9 +108,10 @@ examples and rejects it.
 
 ### Functional Requirements
 
-- **FR-001**: The `mgl.arr.unknown_instrument` hint MUST read `instruments: <name>, <name>, ...` with every built-in
-  instrument name in catalog order, preceded by `did you mean <name>? ` when the check's existing nearest-name rule
-  finds one; the hint stays under the 1,024-byte diagnostic text bound.
+- **FR-001**: When the check's existing nearest-name rule finds no near name, the `mgl.arr.unknown_instrument` hint
+  MUST read `instruments: <name>, <name>, ...` with every built-in instrument name in catalog order, under the 1,024-byte
+  diagnostic text bound. When it finds one, the hint MUST stay exactly `did you mean <name>?` (the suggested valid value,
+  in the form the offered fix reads).
 - **FR-002**: Every `mgl.parse.bad_enum` message for a word outside its set (voicing, cadence, articulation, CLEAR
   target, transform, development) MUST quote the word exactly as written; the hints stay as they are.
 - **FR-003**: The valid values shown MUST be exactly the values the check accepts, taken from the same list.
@@ -127,7 +130,7 @@ examples and rejects it.
 
 ### Measurable Outcomes
 
-- **SC-001**: Over the planted plans with 8 refused words (one per enum kind, a role, an instrument), 8 of 8 lines show
+- **SC-001**: Over the planted plans with 8 refused words (one per enum kind, a role, an instrument far from every name), 8 of 8 lines show
   the word as written (role in lower case), the code, a hint and the full accepted values.
 - **SC-002**: Both planted lines of US3 are rejected.
 - **SC-003**: No diagnostic code, severity or exit code changes for any committed fixture (the registry and quality
