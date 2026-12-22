@@ -33,8 +33,8 @@ Independent test: the ownOraclesHold slot passes on 3 forms x 5 seeds x 4 contex
 ## Phase 6: Polish
 
 - [X] T009 Add the baseline fingerprint slot (verifyBaselineFingerprints) in tests/unit/test_canon_coverage.cpp
-- [ ] T010 Build `test_canon_coverage` through the build token, run `^(test_canon_coverage|test_canonic_forms)$` through the test token, and record the result in RESUME.md
-- [ ] T011 Confirm the diff touches only tests/unit/test_canon_coverage.cpp and the spec folder (SC-004); delete RESUME.md
+- [X] T010 Build `test_canon_coverage` through the build token, run `^(test_canon_coverage|test_canonic_forms)$` through the test token, and record the result in RESUME.md
+- [X] T011 Confirm the diff touches only tests/unit/test_canon_coverage.cpp and the spec folder (SC-004); delete RESUME.md
 
 ## Dependencies
 
