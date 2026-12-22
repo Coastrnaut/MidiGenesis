@@ -4,7 +4,7 @@ Each row was judged by reading the code and the assertion. Whether the tests pas
 
 | Requirement | Code | Assertion read | Verdict |
 |---|---|---|---|
-| FR-001 | `src/cli/main.cpp:2040` (int cmdKickLock): `refuseLocked` before the first write | `tests/core_standalone/locks_before_saving_check.cpp:673` (void kickLockCases): track, note, section and region, exit code 5 and the shared text. The command changes no chord, so a locked chord alone cannot be touched by it | met |
+| FR-001 | `src/cli/main.cpp:2052` (int cmdKickLock): `refuseLocked` before the first write | `tests/core_standalone/locks_before_saving_check.cpp:673` (void kickLockCases): track, note, section and region, exit code 5 and the shared text. The command changes no chord, so a locked chord alone cannot be touched by it | met |
 | FR-002 | same | `kickLockCases`: no project, MIDI file or chart; input and an earlier output keep their bytes; no JSON | met |
 | FR-003 | same | `kickLockCases`: the same four kinds elsewhere, locked drums, and a locked bass on which nothing moves | met |
 | FR-004 | without a lock the check returns at once | old and new program compared on 68 files, 0 different (results.md); the older kick-lock tests | met |

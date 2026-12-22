@@ -4,8 +4,8 @@ Each row was judged by reading the code and the assertion. Whether the tests pas
 
 | Requirement | Code | Assertion read | Verdict |
 |---|---|---|---|
-| FR-001 | `src/cli/main.cpp:1871` ("shape.lock_violation"), `src/cli/main.cpp:2184` ("harmonize.lock_violation"), `src/cli/main.cpp:2261` ("restyle.lock_violation"): the shared check; the old comparison is gone | `cli.locks_before_saving_writers`: the check stands before the first write in all three | met |
-| FR-002 | `src/cli/main.cpp:222` (int refuseLocked) takes the code | `tests/core_standalone/locks_before_saving_check.cpp:762` (void shapeCases), `tests/core_standalone/locks_before_saving_check.cpp:828` (void harmonizeAndRestyleCases): code, text and exit code | met |
+| FR-001 | `src/cli/main.cpp:1883` ("shape.lock_violation"), `src/cli/main.cpp:2196` ("harmonize.lock_violation"), `src/cli/main.cpp:2273` ("restyle.lock_violation"): the shared check; the old comparison is gone | `cli.locks_before_saving_writers`: the check stands before the first write in all three | met |
+| FR-002 | `src/cli/main.cpp:225` (int refuseLocked) takes the code | `tests/core_standalone/locks_before_saving_check.cpp:762` (void shapeCases), `tests/core_standalone/locks_before_saving_check.cpp:828` (void harmonizeAndRestyleCases): code, text and exit code | met |
 | FR-003 | the shared check asks the old comparison first (read in `checkLocksBeforeSaving`) | the five earlier codes are each expected in `shapeCases` and `harmonizeAndRestyleCases` | met |
 | FR-004 | same | the accepted cases of both functions: each result passes the shared check | met |
 | FR-005 | without a lock the check returns at once | old and new program compared (results.md) | met |
