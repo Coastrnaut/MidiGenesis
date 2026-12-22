@@ -14,17 +14,17 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Read src/export/lane_export.cpp:256-297, 402-432, 555-600; tests/core_standalone/lane_note_maps_check.cpp; tests/core_standalone/mcp_melody_harmonize_check.cpp:1-100; tests/cli/CMakeLists.txt:866-872; tests/generators/CMakeLists.txt:186-190
+- [X] T001 Read src/export/lane_export.cpp:256-297, 402-432, 555-600; tests/core_standalone/lane_note_maps_check.cpp; tests/core_standalone/mcp_melody_harmonize_check.cpp:1-100; tests/cli/CMakeLists.txt:866-872; tests/generators/CMakeLists.txt:186-190
 
 ## Phase 2: Foundational
 
-- [ ] T002 Create tests/fixtures/lanes/pressure-kick.mgl: MGL 1, 2 bars, a drum track KIT (channel 10, role drums) with `PATCH TRACK KIT BARS 1..2 { NOTE C2 AT BAR 1 LENGTH 1/4; NOTE C2 AT BAR 2 LENGTH 1/4; PRESSURE C2 40 AT BAR 1; PRESSURE C2 90 AT BAR 1 BEAT 2; PRESSURE D2 70 AT BAR 2 }` and a guitar track with two notes (grammar of docs/mgl/README.md:361-363; no grammar change)
+- [X] T002 Create tests/fixtures/lanes/pressure-kick.mgl: MGL 1, 2 bars, a drum track KIT (channel 10, role drums) with `PATCH TRACK KIT BARS 1..2 { NOTE C2 AT BAR 1 LENGTH 1/4; NOTE C2 AT BAR 2 LENGTH 1/4; PRESSURE C2 40 AT BAR 1; PRESSURE C2 90 AT BAR 1 BEAT 2; PRESSURE D2 70 AT BAR 2 }` and a guitar track with two notes (grammar of docs/mgl/README.md:361-363; no grammar change)
 
 ## Phase 3: User Story 1 - Pressure lands on the key that sounds (P1)
 
-- [ ] T003 [US1] In src/export/lane_export.cpp add `std::map<int, int> keyMapOf(const Composition& c, const Lane& lane, std::size_t part)` (the loop of lines 261-265, unchanged in effect) and use it in `mapKeys`
-- [ ] T004 [US1] Give `joinControls` a last parameter `const Lane* map`; when `map` and `!map->noteMap.empty()`, compute `keyMapOf(c, *map, s.part)` once per part and for each event with `e.type == ControlType::PolyPressure` and a key in the map write the copy with `a = to`; every other event unchanged; at line 590 pass `from`
-- [ ] T005 [P] [US1] Create tests/core_standalone/lane_pressure_check.cpp: compile the fixture (or build the same song in memory), export to `industrial-26` with the kick lane's map `{{36, 24}}`: pressure events (tick, value) on key 24 equal the part's events of key 36, none on 36, D2 (38) stays; a word-limited entry `{24, 12, "mute"}` leaves pressure of a part without that word on 24; two keys mapped to one keep all events; without a map the lane track's controls equal the part's controls (FR-003); PF-1: a checker `pressureFollows(song, lane, part, map)` passes on the real track and rejects the copy with 24 put back on 36; print "lane_pressure_check: OK"
+- [X] T003 [US1] In src/export/lane_export.cpp add `std::map<int, int> keyMapOf(const Composition& c, const Lane& lane, std::size_t part)` (the loop of lines 261-265, unchanged in effect) and use it in `mapKeys`
+- [X] T004 [US1] Give `joinControls` a last parameter `const Lane* map`; when `map` and `!map->noteMap.empty()`, compute `keyMapOf(c, *map, s.part)` once per part and for each event with `e.type == ControlType::PolyPressure` and a key in the map write the copy with `a = to`; every other event unchanged; at line 590 pass `from`
+- [X] T005 [P] [US1] Create tests/core_standalone/lane_pressure_check.cpp: compile the fixture (or build the same song in memory), export to `industrial-26` with the kick lane's map `{{36, 24}}`: pressure events (tick, value) on key 24 equal the part's events of key 36, none on 36, D2 (38) stays; a word-limited entry `{24, 12, "mute"}` leaves pressure of a part without that word on 24; two keys mapped to one keep all events; without a map the lane track's controls equal the part's controls (FR-003); PF-1: a checker `pressureFollows(song, lane, part, map)` passes on the real track and rejects the copy with 24 put back on 36; print "lane_pressure_check: OK"
 - [ ] T006 [US1] Register `core.lane_pressure_follows_map` in tests/generators/CMakeLists.txt (pattern 186-190); add the reviewed entry to tests/r6/end_user_paths/honesty-reasons.json
 
 ## Phase 4: User Story 2 - The whole export path, read back (P1)
