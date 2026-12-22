@@ -42,6 +42,15 @@ Ownership: `[x]` means the reviewer judged the requirement-quality item met; it 
 - [x] CHK017 Are the siblings MG-3335, MG-3337 and MG-3485 out of scope? [Scope, Input]
 - [x] CHK018 Is "no exported file, golden, hash or existing output changes" stated, and is the parity-pinned compare left untouched? [Non-Functional, Spec §FR-007, plan.md]
 
+## Re-run 2026-12-21 (Skill): determinism, contract, no-change guarantees
+
+- [ ] CHK019 Is the order of diff events specified, so repeated runs give the same bytes? [Clarity, Spec §FR-001, Clarifications]
+- [ ] CHK020 Is the refusal for `--events` with another `--what` mode specified with its diagnostic id and exit code in the spec, not only in the contract? [Gap, contracts/smf-located.md]
+- [ ] CHK021 Is the meaning of `exact` for a B tick that does not scale to A's PPQ consistent between the edge cases and the data model? [Consistency, Spec §Edge Cases, data-model.md]
+- [ ] CHK022 Is the empty result defined for identical files (no events) and for a song without notes (no risks)? [Coverage, Spec §US1, §Edge Cases]
+- [ ] CHK023 Is the "no bar" placement of a tuning gap (bar 0, beat 0) kept apart from the "bar from 1" rule of diff events? [Consistency, Spec §FR-001, Clarifications]
+- [ ] CHK024 Are the per-id counts of `smf risks` defined for all four risk ids? [Completeness, contracts/smf-located.md]
+
 ## Notes
 
 - Reviewed 2026-12-21 against spec.md, plan.md, research.md, data-model.md and contracts/: all items met.
