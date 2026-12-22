@@ -12,6 +12,13 @@ are held in memory until the last one is back. When a later request fails, is cu
 result object, every earlier good answer is dropped, the action's record says no request was made, and trying again
 pays again. A stop of the program during a later request loses them the same way.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: After an answer that arrived but was cut off or was not one result object, are the remaining requests of that action still sent? → A: No; the action stops there (a provider or length problem would likely repeat at a cost). An answer that is one result object but is refused by the role-result checks does not stop it.
+- Q: When some candidates were stored and a later request failed, how is the outcome recorded? → A: The outcome stays "stored" and the ending failure goes in a new field `failure` of the record; older readers are unchanged.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Answers already paid for wait in Approvals (Priority: P1)
@@ -95,7 +102,8 @@ action reports the store failure.
   stored and wait in Approvals; no further request of that action is sent.
 - **FR-003**: The action's record MUST state the number of requests really sent (counting the failed one) and the failure
   code of the request that ended the action. When at least one candidate was stored, the outcome is "stored" and the
-  failure is kept in a separate field; when none was stored, the outcome is "failed" with that code, as today.
+  failure code is kept in the record's new field `failure`; when none was stored, the outcome is "failed" with that code,
+  as today.
 - **FR-004**: The studio's dialog status MUST say how many alternatives were stored out of how many were asked, and name
   the failure, whenever an action ended early.
 - **FR-005**: When storing an answer fails, no further request of that action MUST be sent, and the action ends with the
