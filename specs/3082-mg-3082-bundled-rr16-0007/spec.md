@@ -14,6 +14,14 @@ MG-1296 built the whole-song zoom bench: include/midigenesis/pianoroll/whole_son
 
 The "clicks select the same note with level of detail" half of RR16-0007 is therefore met on main (ac01, ac03). The gap is the other half: for the product renderer on notes100k the 33 ms target is printed ("met" or "missed") but never required.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Is the 33 ms target required on whichever host runs the gate? → A: Yes, in optimized builds, with the test running alone; this narrows MG-1296's "not a reference host" for notes100k and is a reversible lead default that needs a lead ruling.
+- Q: Which planted fault stands for the skipped step? → A: The existing deferred-preparation plant, run on notes100k with the target required (its preparation step is skipped and done while drawing).
+- Q: Is this a new test or a change to the existing ones? → A: A new test, backlog.rr16_0007.ac01_notes100k_p95_required; backlog.cap_0010.ac01..ac03 are unchanged.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The whole 100,000-note song draws within the frame budget (Priority: P1)
@@ -45,7 +53,7 @@ A musician zooms the roll out to the whole song on a very dense song (100,000 no
 - **FR-002**: The same run MUST report 0 click mismatches.
 - **FR-003**: A planted renderer that skips the whole-song preparation step MUST fail the required-target test.
 - **FR-004**: Debug builds MUST report the timing without requiring it; click identity is required in every build.
-- **FR-005**: The existing tests backlog.cap_0010.ac01..ac03 MUST keep their names and behaviour.
+- **FR-005**: The requirement is checked by a new test, backlog.rr16_0007.ac01_notes100k_p95_required. The existing tests backlog.cap_0010.ac01..ac03 MUST keep their names and behaviour.
 - **FR-006**: The test reads no file, sends nothing and calls no provider.
 
 ## Success Criteria *(mandatory)*
@@ -57,7 +65,7 @@ A musician zooms the roll out to the whole song on a very dense song (100,000 no
 ## Assumptions
 
 - "Raster" is the software drawing path the bench already measures (the fallback path the 33 ms target was set for).
-- This is the smallest testable reading of RR16-0007: require the target the bench already measures. If the gate host misses 33 ms on notes100k, that is a real product finding to fix in the renderer, not a reason to loosen the test. The MG-1296 decision that "this host is not a reference host" is narrowed here for notes100k only; this needs a lead ruling (recorded under Clarifications as a reversible default).
+- This is the smallest testable reading of RR16-0007: require the target the bench already measures. If the gate host misses 33 ms on notes100k, that is a real product finding to fix in the renderer, not a reason to loosen the test. The MG-1296 decision that "this host is not a reference host" is narrowed here for notes100k only; this needs a lead ruling (Clarifications Q1).
 - No song is edited, so no edit path or song kind is involved; no lock or guard.
 - No metric registry rows and nothing the CHART reads.
 - Qt-free core test; about 1 h; no split.
