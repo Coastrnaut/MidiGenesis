@@ -211696,9 +211696,69 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3910",
+      "name": "Factory --wait-for-reset: a run waits for the CLI account's usage limit to reset instead of ending",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3907",
+        "MG-3908",
+        "MG-3669"
+      ],
+      "slug": "mg-3910-factory-wait-for-reset",
+      "spec_path": "specs/3910-mg-3910-factory-wait-for-reset",
+      "scope": "Owner decision 344: factory run and factory interleave take an opt-in flag --wait-for-reset (with --auto-usage, midigenesis_ws only). When the weekly usage of the CLI account is at 100% or the five-hour pause limit is reached, the run stays paused under a named code (cli.usage.weekly_full or cli.usage.five_hour_pause) and keeps its runner instead of ending; it polls only MG-3908's usage reader (exactly -p /usage) at a minimum interval (default 10 minutes, at least 5), logs every poll, and never counts a poll as a cell, attempt or send; a failed or refused reading ends the polling with the run paused and is never retried by the wait; when both figures are below their limits the consent and the plan are checked again, the boundary is recorded and only cells without an attempt are sent, never an uncertain or refused one; a maximum wait, factory stop, factory pause and a takeover end the wait. Without the flag nothing changes",
+      "acceptance": "AC-1: a planted run at weekly 100% with the flag shows state paused cli.usage.weekly_full with a live runner, never stopped, and after a planted drop sends exactly the unsent cells and records one boundary | AC-2: polls keep the minimum interval, each is logged, and cells, attempts and sends do not change while waiting | AC-3: a planted model-like reply during the wait gives one reader start, ends the polling and leaves the run paused with a message naming the reader's code | AC-4: a consent that went stale or a plan that changed during the wait keeps the run paused with nothing sent; an uncertain cell is not resent | AC-5: the maximum wait, STOP and PAUSE end the wait with nothing sent | AC-6: without the flag the weekly stop, the five-hour pause and every stored byte are as before",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T15:25:17+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 344 (via the lead, 2026-12-22), for Music's next build. Change to passed factory features gets a new id (cycle-time rule 8)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3911",
+      "name": "Claude Code CLI runs pass CLAUDE_CONFIG_DIR through, and a factory run never changes its config folder silently",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1206",
+        "MG-3675",
+        "MG-3908"
+      ],
+      "slug": "mg-3911-cli-config-dir",
+      "spec_path": "specs/3911-mg-3911-cli-config-dir",
+      "scope": "A second factory can run on the owner's second login: buildCliEnvironment passes CLAUDE_CONFIG_DIR to Claude Code for the send path and the usage reader alike; factory consent records the folder a run uses (its path only) when the variable is set, each attempt record names it, and a run whose folder differs from its consent, including set against unset, is refused before anything is sent, so a run never switches accounts silently; a relative path is refused; nothing inside the folder is ever opened, listed, copied or logged; an API-key variable still refuses the run. Without the variable behaviour and stored bytes are unchanged",
+      "acceptance": "AC-1: with the variable set the planted fake receives the same value for the send and for -p /usage; other CLAUDE_ variables are still dropped | AC-2: consent.json holds the path and a run under another folder, or set against unset either way, is refused with zero starts of the fake; a new consent under the new folder allows it | AC-3: a planted credentials canary in the folder is unread, unchanged and in no output or record | AC-4: an API-key variable still refuses with the folder set | AC-5: without the variable the child environment, consent.json, run.json and attempt records have the same fields and bytes as before",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T15:25:17+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead brief 2026-12-22 for the owner's second login, for Music's next build. Change to passed factory features gets a new id (cycle-time rule 8)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-22T15:17:14+00:00",
+  "updated_utc": "2026-12-22T15:25:24+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -211956,7 +212016,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2623,
+    "count": 2625,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
