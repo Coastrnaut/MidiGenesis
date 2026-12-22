@@ -97,6 +97,7 @@ A person who gets a refused alternative reads the reason in words, and the line 
 - **SC-002**: In those 30 cases 100% of the new notes lie in the range of the instrument.
 - **SC-003**: For a lead part, all 10 steering choices with 5 seeds give the same notes as before (50 of 50).
 - **SC-004**: The committed song plans build to the same music as before.
+- **SC-006**: Without a steering choice, violin, trumpet and clarinet parts with 5 seeds give the same notes as before (15 of 15).
 - **SC-005**: A person who gets only refused alternatives reads the reason in the window without opening anything else.
 
 ## Assumptions
