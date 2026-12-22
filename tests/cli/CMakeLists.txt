@@ -107,6 +107,11 @@ add_test(NAME cli.batch_clean COMMAND ${CMAKE_COMMAND} -E rm -rf "${MG_CLI_OUT}/
 set_tests_properties(cli.batch_clean PROPERTIES FIXTURES_SETUP cli_batch_dir)
 add_test(NAME cli.batch COMMAND midigenesis batch "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/cli_batch.json" --dir "${MG_CLI_OUT}/batch")
 set_tests_properties(cli.batch PROPERTIES FIXTURES_REQUIRED cli_batch_dir)
+# MG-2973: batch items with "av": true also write the MG-131 audiovisual package; other bundles unchanged; a refused
+# package fails its item (cmake -P on midigenesis batch; judged by exit code).
+add_test(NAME cli.mg2973_batch_av COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg2973_batch_av"
+         -P "${PROJECT_SOURCE_DIR}/tests/cli/mg2973_batch_av.cmake")
+set_tests_properties(cli.mg2973_batch_av PROPERTIES TIMEOUT 600)
 # cli.bad_preset and cli.missing_file: exact exit codes, tests/r6/end_user_paths/end_user_paths.cmake (MG-835).
 set_tests_properties(cli.validate_generated cli.analyze cli.render cli.export PROPERTIES FIXTURES_REQUIRED cli_song)
 set_tests_properties(cli.export PROPERTIES FIXTURES_SETUP cli_bundle)
