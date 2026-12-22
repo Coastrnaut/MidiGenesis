@@ -13,7 +13,7 @@
 
 ## Smallest testable reading
 
-"Key provenance" is read as the source of the key the scale guide uses at the left edge of the view: either **the song's key** or **the key change at bar N**. "Beside the note margin" is read as the top-left corner of the roll, directly to the right of the piano keyboard strip, so the text stays in view however far the roll is scrolled. "Key-fit details" names the place where the scale guide's fit is explained; the smallest reading is this pinned line plus the same words in the spoken guide text. No key estimation from the notes is added (the guides never estimate a key; that would be a new feature).
+"Key provenance" is read as the source of the key the scale guide uses at the left edge of the view: either **the song's key** or **the key change at bar N**. "Beside the note margin" is read as the bottom-left corner of the roll, directly to the right of the piano keyboard strip (the top-left already holds the key and chord labels, the multi-track banner and the isolation line), so the text stays in view however far the roll is scrolled. "Key-fit details" names the place where the scale guide's fit is explained; the smallest reading is this pinned line plus the same words in the spoken guide text. No key estimation from the notes is added (the guides never estimate a key; that would be a new feature).
 
 ## Clarifications
 
@@ -21,7 +21,7 @@
 
 - Q: Is the line its own setting, or shown whenever the scale guide is on? → A: Whenever the scale guide is on (one switch, K, as today); the chord guide alone does not show it. With the scale guide off the drawing stays exactly as today.
 - Q: Which point in time does the line describe? → A: The pinned line describes the view's left edge (it is a view heading). The spoken guide text keeps MG-425's point: the note cursor when there is one, else the left edge.
-- Q: What does the line say for an unknown scale name? → A: The guide's own label for that region followed by the source, e.g. "Key unknown scale "x", from the key change at bar 5".
+- Q: What does the line say for an unknown scale name? → A: The guide's own label for that region followed by the source, in the same words the spoken guide text already uses, e.g. "Key D no_such_scale (unknown scale), from the key change at bar 5".
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -54,7 +54,7 @@ A screen-reader user moves the note cursor; the spoken guide text ends with one 
 
 - An unknown scale name: the line still names the source, with the key shown as the guide shows it (Clarifications Q3).
 - A key change at bar 1: it is the key change at bar 1 (the stored change wins over the song's key, as in the guide).
-- A drum lane view (no pitch rows): no line, as no scale guide is drawn there.
+- A drum lane view: the guides follow the same switch there as today, so the line shows whenever the scale guide is drawn; this id does not change when guides are drawn.
 - Very narrow roll: the line is cut at the roll's edge; its full text stays in the spoken guide text and the tooltip.
 - Classic `.mgproj` songs and song-workspace songs: both carry the same key and key changes; the line reads them the same way. Nothing is edited, so no lock or edit path is involved.
 
@@ -62,7 +62,7 @@ A screen-reader user moves the note cursor; the spoken guide text ends with one 
 
 ### Functional Requirements
 
-- **FR-001**: With the scale guide on, the roll MUST show one line in its top-left corner, beside the keyboard strip, naming the key in force at the view's left edge (Clarifications Q2) and its source: "the song's key" or "from the key change at bar N" (N 1-based).
+- **FR-001**: With the scale guide on, the roll MUST show one line in its bottom-left corner, beside the keyboard strip, naming the key in force at the view's left edge (Clarifications Q2) and its source: "the song's key" or "from the key change at bar N" (N 1-based).
 - **FR-002**: The key and source MUST follow the same rule as the scale guide (the latest change at or before the tick; a later change at the same bar wins). The bar number shown is the bar number the studio shows to people (the first bar is bar 1).
 - **FR-003**: The line MUST be drawn as text in the same label style as the existing guide labels (the theme's text colour, on top of the guides and notes); its meaning is in its words, not its colour.
 - **FR-004**: The roll's spoken guide text MUST end with one more sentence in the line's words (key and source) when the scale guide is on; the existing guide sentence before it is unchanged, and with guides off the text is unchanged.
