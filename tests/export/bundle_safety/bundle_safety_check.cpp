@@ -30,6 +30,8 @@
 
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/json.h"
+#include "midigenesis/export/fluidsynth.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/generators/song.h"
 
@@ -127,6 +129,42 @@ exporter::BundleOptions quick() {
     exporter::BundleOptions bo;
     bo.renderAudio = false;
     bo.includeVariations = false;
+    return bo;
+}
+
+// MG-3483: a sound backend that plays like the oscillator but reports a planted SoundFont (no FluidSynth, no real SoundFont).
+class PlantedSoundFontBackend : public exporter::SynthBackend {
+public:
+    PlantedSoundFontBackend(fs::path file, std::string rendererVersion) : file_(std::move(file)), version_(std::move(rendererVersion)) {}
+    std::string name() const override { return "planted-synth/" + pathToUtf8(file_.filename()); }
+    bool available(std::string* = nullptr) const override { return true; }
+    Result<audio::Buffer> render(const Composition& c, const audio::RenderOptions& opt) const override { return audio::render(c, opt); }
+    std::optional<exporter::SoundFontUse> soundFont() const override {
+        return exporter::SoundFontUse{pathToUtf8(file_.filename()), sha256Hex(readAll(file_)), "CC0 (planted)",
+                                      exporter::soundFontFileVersion(pathToUtf8(file_))};
+    }
+    std::string rendererVersion() const override { return version_; }
+
+private:
+    fs::path file_;
+    std::string version_;
+};
+
+// A planted SoundFont 2 header: RIFF sfbk, LIST INFO with an optional ifil 2.01, an INAM name and filler bytes.
+void writePlantedSoundFont(const fs::path& p, bool withIfil, const std::string& filler) {
+    const auto le32 = [](std::uint32_t v) { std::string b(4, '\0'); for (int i = 0; i < 4; ++i) b[i] = char((v >> (8 * i)) & 0xffu); return b; };
+    std::string info = "INFO";
+    if (withIfil) info += std::string("ifil") + le32(4) + std::string("\x02\x00\x01\x00", 4);
+    info += std::string("INAM") + le32(8) + std::string("planted\0", 8);
+    std::string body = "sfbk" + std::string("LIST") + le32(std::uint32_t(info.size())) + info + filler;
+    writeAll(p, "RIFF" + le32(std::uint32_t(body.size())) + body);
+}
+
+exporter::BundleOptions withSound(const exporter::SynthBackend* backend) {
+    exporter::BundleOptions bo;
+    bo.includeVariations = false;
+    bo.includeMusicXml = false;
+    bo.audioBackend = backend;
     return bo;
 }
 
@@ -303,6 +341,72 @@ MG_TEST_MAIN_ARGS(bundle_safety_check, int argc, char** argv) {
             bytes[bytes.size() / 2] = static_cast<char>(bytes[bytes.size() / 2] ^ 0x01);
             writeAll(mid, bytes);
             got.push_back(std::string("planted_byte_change ") + (hashTree(p2 / "song") != h1 ? "detected" : "missed"));
+        }
+        // MG-3483: the manifest's renderer entry and the bundle check's rule for it
+        {
+            const fs::path p = root / "renderer";
+            fs::create_directories(p);
+            writePlantedSoundFont(p / "a.sf2", true, "first");
+            writePlantedSoundFont(p / "b.sf2", true, "second");
+            writePlantedSoundFont(p / "noifil.sf2", false, "third");
+            const PlantedSoundFontBackend sa(p / "a.sf2", "2.3.4"), sb(p / "b.sf2", "2.3.4"), sn(p / "noifil.sf2", "");
+            const auto exportWith = [&](const exporter::SynthBackend* be, const std::string& name) {
+                auto r = exporter::exportBundle(a, nullptr, pathToUtf8(p), name, withSound(be));
+                if (!r) throw std::runtime_error("renderer export " + name + ": " + r.error().message);
+                return p / name;
+            };
+            const auto manifestOf = [](const fs::path& dir) {
+                auto j = Json::parse(readAll(dir / "manifest.json"));
+                if (!j) throw std::runtime_error("manifest not JSON");
+                return j.value();
+            };
+            const auto checkCode = [](const fs::path& dir) {
+                auto st = exporter::checkBundleFiles(pathToUtf8(dir));
+                return st.ok() ? std::string("ok") : st.error().code;
+            };
+            const fs::path da = exportWith(&sa, "a"), da2 = exportWith(&sa, "a2"), db = exportWith(&sb, "b"), dn = exportWith(&sn, "n");
+            const fs::path dosc = exportWith(nullptr, "osc");
+            const Json ma = manifestOf(da);
+            const Json& e = ma["audio"]["renderer"];
+            const bool hashOk = e["soundfont"]["sha256"].asString() == sha256Hex(readAll(p / "a.sf2"));
+            const bool nameOk = e["name"].asString() == "planted-synth/a.sf2";
+            got.push_back("renderer_entry " + checkCode(da) + (nameOk ? " name" : " wrong_name") + " version=" + e["version"].asString() +
+                          " soundfont=" + e["soundfont"]["name"].asString() + (hashOk ? " sha256" : " wrong_sha256") +
+                          " sfversion=" + e["soundfont"]["version"].asString());
+            const Json& en = manifestOf(dn)["audio"]["renderer"];
+            got.push_back("renderer_unknown_versions " + checkCode(dn) + " version=" + en["version"].asString() + " sfversion=" +
+                          en["soundfont"]["version"].asString());
+            const bool differ = manifestOf(db)["audio"]["renderer"].dump(0) != e.dump(0);
+            const bool repeatSame = readAll(da / "manifest.json") == readAll(da2 / "manifest.json");
+            got.push_back(std::string("renderer_other_soundfont ") + (differ ? "entries_differ" : "entries_equal") +
+                          (repeatSame ? " repeat_same_bytes" : " repeat_differs"));
+            // planted: entry removed (manifest.json is not in its own file list, so the hashes still match)
+            {
+                Json m = manifestOf(da2);
+                Json au = Json::object();
+                for (const auto& [k, v] : m["audio"].asObject())
+                    if (k != "renderer") au[k] = v;
+                m["audio"] = au;
+                writeAll(da2 / "manifest.json", m.dump(1) + "\n");
+                auto st = exporter::checkBundleFiles(pathToUtf8(da2));
+                const bool says = !st.ok() && st.error().message.find("no complete renderer entry") != std::string::npos;
+                got.push_back("planted_entry_removed " + checkCode(da2) + (says ? " says_missing" : " silent"));
+            }
+            // planted: the entry names another SoundFont hash
+            {
+                Json m = manifestOf(db);
+                const std::string recordHash = m["audio"]["renderer"]["soundfont"]["sha256"].asString();
+                const std::string other = sha256Hex(readAll(p / "a.sf2"));
+                m["audio"]["renderer"]["soundfont"]["sha256"] = other;
+                writeAll(db / "manifest.json", m.dump(1) + "\n");
+                auto st = exporter::checkBundleFiles(pathToUtf8(db));
+                const bool both = !st.ok() && st.error().message.find(other) != std::string::npos &&
+                                  st.error().message.find(recordHash) != std::string::npos;
+                got.push_back("planted_other_soundfont " + checkCode(db) + (both ? " names_both" : " names_not_both"));
+            }
+            const Json mo = manifestOf(dosc);
+            got.push_back("renderer_oscillator " + checkCode(dosc) + (mo["audio"].contains("renderer") ? " has_entry" : " no_entry") +
+                          (fs::exists(dosc / "preview.wav.soundfont.json") ? " record" : " no_record"));
         }
         bundle_interrupted::runCases(argv[0], root / "interrupted", got);
     } catch (const std::exception& e) {
