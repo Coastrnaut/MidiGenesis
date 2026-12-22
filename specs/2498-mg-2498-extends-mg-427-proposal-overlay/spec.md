@@ -15,6 +15,16 @@
 - **Walk**: the person's pass through the steps in musical order, deciding accept or reject for each.
 - **Approval path**: the person's compare-and-commit of a version (MG-329 for the exact candidate).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: documented reversible defaults under the owner's standing instruction, not owner approvals.
+
+- Q: On which branch is the walk applied? → A: The person's active branch, which must be the branch the proposal was prepared for (main when the record names none); another branch is refused with `ws.bridge.branch`, as in MG-382.
+- Q: How does the applied version name the proposal and the accepted steps? → A: In its version label: "Walk of proposal <first 12 characters of the record hash>: accepted steps 1, 3, 4 of 5" (the person's label, when given, is put first and the walk text follows after " - "); the full approval keeps the MG-329 record unchanged, with the same label.
+- Q: When is the branch "moved"? → A: When the head of the target branch is no longer the version the proposal was prepared on (its base token); checked before anything is written.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Go through the changes and keep only some (Priority: P1)
@@ -35,7 +45,7 @@ pattern; the applied version compared note by note with the base plus only the a
 2. **Given** a walk, **When** the person accepts or rejects the current step, **Then** the current step moves to the next
    undecided one; "previous" moves back to the step before; the counts (accepted, rejected, undecided) are shown.
 3. **Given** every step decided with at least one accepted, **When** the person applies the walk, **Then** one version is
-   committed on their branch with exactly the accepted operations, and the decision names the proposal and the accepted
+   committed on their branch with exactly the accepted operations, and its label names the proposal and the accepted
    steps.
 4. **Given** every step accepted, **When** applied, **Then** it is the MG-329 approval of the exact candidate.
 5. **Given** the branch moved after the proposal was prepared, **When** applied, **Then** it is refused with
@@ -77,11 +87,11 @@ Applying with undecided steps, with nothing accepted, or by an assistant is refu
 - **FR-002**: The person MUST be able to accept or reject any step, and move to the next undecided or the previous step.
 - **FR-003**: The walk MUST show the counts of accepted, rejected and undecided steps.
 - **FR-004**: Applying MUST commit exactly the accepted operations in one version on the person's branch, through the
-  approval path, with a decision that names the proposal and the accepted step numbers.
+  approval path, with a version label that names the proposal and the accepted step numbers (wording in Clarifications).
 - **FR-005**: When every step is accepted, applying MUST be the approval of the exact candidate.
 - **FR-006**: Applying MUST be refused, writing nothing, when steps are undecided (`review.walk.undecided`), when nothing
   is accepted (`review.walk.empty`), when the caller is not the person (`review.walk.not_permitted`), when the branch
-  moved (`ws.service.stale`) or when the accepted part fails the proposal checks (`review.walk.revalidate`).
+  moved (`ws.service.stale`), when the person's branch is not the proposal's branch (`ws.bridge.branch`) or when the accepted part fails the proposal checks (`review.walk.revalidate`).
 - **FR-007**: The proposal and its stored records MUST never change; the walk itself is not stored.
 - **FR-008**: No provider call, no metric, no network.
 
