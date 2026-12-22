@@ -1,7 +1,7 @@
 # Feature Specification: A song exported as JSON imports back as the same song
 
 **Feature**: MG-1829 | **Created**: 2026-12-22 | **Status**: Draft
-**Source**: CAP-0325, source unit P-E-0033. Nearest: none named. Related: MG-1830 and MG-1831 change the same import command (MGL refusals).
+**Source**: CAP-0325, source unit P-E-0033. Nearest: none named. Related: MG-1830, MG-1831 and MG-1607 change the same import command (`cmdImport`); merge note, different lines.
 
 ## Background
 
@@ -16,7 +16,7 @@ is. The operator expects either the same song back or a clear hint.
 Answered with documented, reversible defaults (no owner question needed).
 
 - Q: Which title does the imported song get? → A: The score's title; when it is empty, the file name without extension (as every import does); `--title` still overrides
-- Q: Do other importers (studio commands that read a source file) get the score reader too? → A: Yes, every caller of the shared source reader; the acceptance is proven through `midigenesis_ws import`
+- Q: Do other importers (studio commands that read a source file) get the score reader too? → A: No; only `midigenesis_ws import` detects a score JSON (and any caller that names the `score` format); studio commands that treat `.json` as an MGL plan stay unchanged (revised at checklist review: studio commands branch on the plan format)
 - Q: How is the import recorded in the history? → A: As a manual-edit commit with the reason "import score <file name>", like a project import; a lock change when the locks differ
 
 ## User Scenarios & Testing
@@ -57,7 +57,7 @@ Answered with documented, reversible defaults (no owner question needed).
 - **FR-001**: A `.json` file whose top-level `schema` is `midigenesis.composition` MUST be imported as a score, giving a main version with the same
   score hash as the file's score.
 - **FR-002**: `--format score` MUST select this reader for any file; the format list in the usage text and refusals MUST name it.
-- **FR-003**: A score JSON this build cannot read MUST be refused with `ws.import.score`, exit 2, the reason and the hint, before the target is
+- **FR-003**: A score JSON this build cannot read (a `schemaVersion` above this build's, or content the score reader refuses) MUST be refused with `ws.import.score`, exit 2, the reason and the hint, before the target is
   touched.
 - **FR-004**: Every other `.json` file MUST be read as an MGL plan exactly as today.
 - **FR-004a**: The song title MUST be the score's title, else the file name without extension; `--title` overrides it; the commit reason is
