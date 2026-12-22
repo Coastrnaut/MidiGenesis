@@ -56,7 +56,7 @@ I Qt-free core PASS. II replay PASS (field absent = no range; old bytes unchange
 - `ac01_planted` (planted faults, each must be rejected by the same assertion as ac01): (1) the range step skipped in `applySteering` (simulated by measuring the engine's notes against the range without reshaping: the busy fixture reports "not met"); (2) a report that says "met" for 8.00 per bar against 2-4 (a hand-made `SteeringResult` fed to the line check); (3) the realised value counted over the fresh notes only, ignoring kept notes (a fixture with a locked note per bar where only the full count lies in range). Prints `steering_range_check planted: OK (3 rejected)`.
 
 Feature regex: `^backlog\.mg_3111\.ac01(_unchanged|_refusals|_planted)?$`.
-Regression regex: `^(core\.contextual_actions|core\.r6_variant_jobs.*|backlog\.r8_309\.ac0[12])$` (the studio window steering tests need the Qt preset).
+Regression regex: `^(core\.contextual_actions|core\.variant_jobs|backlog\.r8_309\.ac0[12])$` (the studio window steering tests need the Qt preset).
 
 ## Proposed splits
 
