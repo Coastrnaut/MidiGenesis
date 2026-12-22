@@ -49,7 +49,7 @@ percentile itself over all orders of the songs.
    "exhaustive", 6 control orders, and for each metric the album order's value and its percentile, equal to an
    independent recomputation over the 6 orders.
 2. **Given** an album above 8 measured songs, **When** continuity is asked for twice with the same seed, **Then** the
-   method is "sampled" with the album order plus 100,000 seeded orders, and both reports are identical; a different
+   method is "sampled" with 100,000 seeded orders as controls, and both reports are identical; a different
    seed may give different percentiles.
 3. **Given** planted reports that rank the album order against one order only, or against a different control set,
    **When** they are checked, **Then** the test rejects them.
