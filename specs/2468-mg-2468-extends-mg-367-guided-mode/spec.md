@@ -20,7 +20,7 @@ Each answer is a reversible default taken in the autonomous run (recommended opt
 - Q: How does the decision log show an approved edit? → A: The existing `mg.mode.decision/1` event gains an optional `edited_from` member (written only when set): `candidate` names the edited record, `edited_from` the original. A missing member means the MG-367 route (no edit).
 - Q: When does the automatic analysis run and is it stored? → A: On every review-screen refresh, for each waiting candidate of a guided session; it reads the evaluation already stored with the candidate and runs the existing lock check offline. It is held in memory only; nothing new is stored and no record is rewritten.
 - Q: Which modes and moves does the transition matrix cover? → A: The three session modes (guided, collaborative, autonomous) times every MG-357 task-lifecycle move, each cell allowed, refused with its code, or gated on an approval; the matrix is a documented table in the contract and the test walks it cell by cell.
-- Q: How does the person start an edit from the review screen? → A: An "Edit candidate" button with the keyboard equivalent Alt+E on the approval inbox opens the selected candidate's draft branch in the studio's piano roll; "Approve edit" and "Discard edit" then act on it. Alt+E is checked against the existing inbox and menu letters before it is fixed in keyboard.md.
+- Q: How does the person start an edit from the review screen? → A: An "Edit candidate" button with the keyboard equivalent Alt+I on the approval inbox opens the selected candidate's draft branch in the studio's piano roll; Approve (Alt+A) then decides the edit and "Discard edit" (Alt+Y) drops it. Alt+E is not used because it is the Edit menu's menu-bar letter (refused by the keymap); Alt+I and Alt+Y are free in the inbox and in the menu bar (F, E, G, T, N, V, H).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -104,7 +104,7 @@ Every ingestion of a role result in a guided session (store the candidate, list 
 
 ### Functional Requirements
 
-- **FR-001**: In a guided session, the person MUST be able to open a stored candidate of a task waiting approval for editing (Edit candidate, Alt+E, in the review screen), change its notes on the candidate's own draft branch, and store the edit as a new candidate record whose `edited_from` member names the original candidate record hash.
+- **FR-001**: In a guided session, the person MUST be able to open a stored candidate of a task waiting approval for editing (Edit candidate, Alt+I, in the review screen), change its notes on the candidate's own draft branch, and store the edit as a new candidate record whose `edited_from` member names the original candidate record hash.
 - **FR-002**: An edited candidate MUST be validated like a role result (note range, lengths, track/chord/note locks) before it is stored; invalid edits are refused with the reason and nothing is stored.
 - **FR-003**: Approving an edited candidate MUST commit it through the person's compare-and-commit against the original candidate's base version; a stale base is refused and nothing is written.
 - **FR-004**: The decision record of an approved edit MUST name the original candidate record hash, the edited candidate record hash and the actor (always the person); the original candidate MUST stay stored unchanged.
