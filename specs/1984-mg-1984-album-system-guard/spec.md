@@ -10,6 +10,19 @@
 album bible one repair turn: keys, motifs, registers and names checked with one repair turn. Test
 `backlog.cap_0417.ac01_guard_album_bible_one_repair_turn` [fail: unlimited repair turns, or no check of names].
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is the recommended reversible default (owner rule 2026-12-04).
+
+- Q: Does the read-only command store or change anything? → A: No; it reads the stored album and its track songs and
+  lists findings (outcome passed or findings), repair turns 0.
+- Q: Are the findings ordered? → A: Yes: by track in album order, then check (key, motif, register, name), then item,
+  so the output is deterministic.
+- Q: What counts as a pitched part for the register check? → A: Every song part except drums and percussion roles and
+  the percussion channel, as in the other album measures.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The actor is the system that receives an album candidate (its plan and the songs of its tracks), for example from a
@@ -58,7 +71,8 @@ steps.
 - **FR-003** (registers): every note of a pitched song part MUST lie in the playable range of the part's instrument.
 - **FR-004** (names): when the palette is non-empty, every song part name MUST be a palette part (case ignored); every
   motif name referenced MUST exist in the bible.
-- **FR-005**: each finding MUST give the check (key, motif, register, name), the track and the item.
+- **FR-005**: each finding MUST give the check (key, motif, register, name), the track and the item, ordered by track
+  (album order), check, then item.
 - **FR-006**: a candidate with findings MUST get exactly one repair turn; the repaired candidate is checked again and
   never repaired a second time. Outcomes: passed, repaired, failed_after_repair; the number of repair turns used is
   reported (0 or 1).
