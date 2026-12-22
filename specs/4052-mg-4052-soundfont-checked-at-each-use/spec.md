@@ -105,11 +105,12 @@ is used or the record names the old fingerprint, and the test oracle reports it.
 ### Functional Requirements
 
 - **FR-001**: Before each instrument preview, song play or paused load, mixer meter measurement, key audition, instrument
-  browser audition and export with audio, the studio MUST check the SoundFont it uses again.
+  browser audition, export with audio and export-assistant render, the studio MUST check the SoundFont it uses again, with
+  the settings last applied (a path typed in the panel but not applied does not change what plays).
 - **FR-002**: When the file no longer has the approved fingerprint, or is missing, the studio MUST use the oscillator for
   that use and every later one until the file is approved again or put back, and MUST show the visible fallback banner and
-  the action's status (with the reason) before any sound is made; every rendered and cached audio of the old result is
-  cleared.
+  the action's status (with the reason) before any sound is made, that is before the sound source is loaded or played;
+  every rendered and cached audio of the old result is cleared.
 - **FR-003**: A file put back exactly as approved MUST be used with FluidSynth again at the next use, without a new
   approval.
 - **FR-004**: The exported sound record MUST name only the sound source that made the audio: after a replacement it names
