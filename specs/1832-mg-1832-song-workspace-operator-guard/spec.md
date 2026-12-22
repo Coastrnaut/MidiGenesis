@@ -114,4 +114,5 @@ consistent): import is refused; no target folder exists.
   deleted before import; a real second machine is not available to the tests.
 - The score hash is the canonical score content hash the workspace already stores per version.
 - Smallest testable reading: a test-only feature; if the check passes on main with no product change, the feature
-  is the test plus its record.
+  is the test plus its record. If the check finds a fault, the fix is a scoped product change named in tasks.md
+  under this id, and the stored archive format stays as it is.
