@@ -33,3 +33,7 @@ T001-T002 -> T003-T005 -> T006-T007 -> T008 -> T009. T010 waits on MG-769, MG-72
 
 - [X] T011 Report cad.type precision and recall per subtype (secondary `cadence_subtypes`) in scripts/experiments/e51/analysis.py per FR-002 (partial)
 - [X] T012 Report per-rule three-way agreement (candidates where product, reference and detector agree, over all candidates) in scripts/experiments/e51/analysis.py per FR-004 (partial)
+
+## Phase 6: Convergence
+
+- [ ] T013 Resolve the evidence layout of the recorded E51 run per the spec's evidence requirement (partial): the committed registry record (4a638e5a2a, frozen `mg_evidence results write`) holds result.md, result.json (secondary.disagreements, secondary.kappa, per-rule data), manifest.json and deviations.md but no separate disagreements.json; the frozen record is not rewritten by an agent, so the lead records a wording note that the disagreements file is result.json's secondary.disagreements, or copies it from the run folder of record (lead or owner decision)
