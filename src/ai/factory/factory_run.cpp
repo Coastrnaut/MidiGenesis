@@ -73,12 +73,16 @@ StructuredRequest requestFor(const Arm& arm, const std::string& text, const std:
     return r;
 }
 
-// Refusals that stop the run (FR-010): spend, credit, login or usage limits.
+// Refusals that stop the run (FR-010): spend, credit, login or usage limits. MG-4047 FR-017: decided by kind and code;
+// the words are searched only in failures without a kind of their own meaning (another provider's invalid request or
+// server error), never in our own messages (codes cli.* and factory.*), and "login" is no such word.
 bool spendLike(const ProviderFailure& f) {
     if (f.kind == FailureKind::SpendLimit || f.kind == FailureKind::Authentication) return true;
+    if (f.kind != FailureKind::InvalidRequest && f.kind != FailureKind::ServerError) return false;
+    if (f.code.rfind("cli.", 0) == 0 || f.code.rfind("factory.", 0) == 0) return false;
     std::string t = f.message + " " + f.code;
     std::transform(t.begin(), t.end(), t.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-    for (const char* w : {"usage limit", "credit balance", "spend limit", "spending limit", "usage_limit", "login"})
+    for (const char* w : {"usage limit", "credit balance", "spend limit", "spending limit", "usage_limit"})
         if (t.find(w) != std::string::npos) return true;
     return false;
 }
@@ -230,10 +234,9 @@ Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation) {
     if (f.code == "cli.model_limit")
         return {"spend", "refused", "stop", "wait until the limit of this model resets, " + again + "; runs of other models can go on"};
     if (f.code == "cli.login") return {"spend", "refused", "stop", "log in to Claude Code again, " + again};
-    const Outcome limited{"rate_limit", "refused", "pause", "wait a while, " + again};
-    if (f.code == "cli.rate_limited") return limited;  // its message says "login": no spend word
+    // MG-4047 FR-017: a rate limit or an overload pauses, whatever its words say
+    if (f.kind == FailureKind::RateLimited || f.kind == FailureKind::Overloaded) return {"rate_limit", "refused", "pause", "wait a while, " + again};
     if (spendLike(f)) return {"spend", "refused", "stop", "wait for the limit to reset or raise it, " + again};
-    if (f.kind == FailureKind::RateLimited || f.kind == FailureKind::Overloaded) return limited;
     if (f.kind == FailureKind::MalformedResponse) return {"malformed", "failed", "", rerun};
     if (f.kind == FailureKind::Timeout) return {"timeout", "uncertain", "", "the call passed its wall limit and was ended with all it started; " + rerun};
     return {"other", "failed", "", "read the record, then " + rerun};
@@ -926,21 +929,20 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             if (!signs.empty()) {
                 rec["continued"] = Json(true);  // a plain mark for every report
                 rec["continuation"] = continuationJson(facts, signs, resp, arm);
+                if (limitReached && !arm.allowContinuation) {  // Claude Code came to its own end before the factory could end it: the same answer
+                    limitReached = false;
+                    resp.failure = makeFailure(FailureKind::LimitExceeded, "cli.continued", "Claude Code continued the reply past the output limit");
+                }
                 for (std::size_t i = 0; i < facts.replies.size(); ++i)
                     if (!facts.replies[i].text.empty())
                         store("reply-" + std::to_string(i + 1) + ".txt", facts.replies[i].text);
-            }
-            const bool notAllowed = !signs.empty() && !arm.allowContinuation;
-            if (limitReached && notAllowed) {  // Claude Code came to its own end before the factory could end it: the same answer
-                limitReached = false;
-                resp.failure = makeFailure(FailureKind::LimitExceeded, "cli.continued", "Claude Code continued the reply past the output limit");
             }
             const Outcome oc = limitReached
                                    ? Outcome{"limit_reached", "failed", "",
                                              std::string(resp.text.empty() ? "no text came" : "the text that came is in reply.txt; it is not a song") +
                                                  "; the same settings may well end the same way, so choose a lower effort" +
                                                  (arm.effort.empty() ? std::string() : " than " + arm.effort) + " in a new arm"}
-                                   : classify(resp, cell->number, notAllowed);
+                                   : classify(resp, cell->number, !signs.empty() && !arm.allowContinuation);
             std::string state = oc.state, code;
             std::string text = resp.text;
             if (text.empty() && oc.cls == "continued")  // MG-3912: the process was ended before a result line
