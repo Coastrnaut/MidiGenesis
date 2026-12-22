@@ -27,6 +27,7 @@ same request again unchanged; the words say what a person can do.
 - Q: How does `factory status` count a new safety-stopped cell? → A: As refused (like a cell the model declined), named "stopped by Claude's safety check" with the next step (FR-013).
 - Q: What decides an old record when its stream.jsonl is missing? → A: The record's code alone; without a stream nothing is called a safety stop (Edge Cases).
 - Q: Does a safety stop in one run of an interleave stop the other runs? → A: No; like any held cell it stops nothing, and every run goes on (FR-006).
+- Q: What happens to a song that came from Claude Code's own second try after a safety stop (lead 2026-12-22)? → A: It is kept and held with its own reason, `factory.safety_retried`, and counts only after a person accepts it with `factory accept-retry`; the record names how often Claude Code tried again (FR-014 to FR-016). Research decides later whether such a song may count by default; that changes only the default.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -125,12 +126,31 @@ same request again unchanged. Old records are not rewritten; `factory status` na
 3. **Given** an old `cli.model_swap` record whose stream shows another model, **When** `factory status` is asked, **Then**
    it is not named.
 
+### User Story 6 - A song from Claude Code's own second try is held for a person (Priority: P2)
+
+Claude Code tries once more by itself after a safety stop. When that second try gives a complete answer, the song is kept
+but held: the record says that Claude Code tried again by itself and how often, and the song counts only after a person
+reads it and accepts it.
+
+**Acceptance Scenarios**:
+
+1. **Given** a stream with a stopped first answer, Claude Code's retry line and a complete second answer, **When** a
+   factory cell records it, **Then** the state is `held`, the class `safety_retried`, the code `factory.safety_retried`,
+   `reply.txt` holds the answer, nothing is joined, the record's `safety_stop` block names `retries` and `safety_stops`,
+   and the next step says how to accept it.
+2. **Given** such a cell, **When** `factory post` is asked before acceptance, **Then** it is refused with
+   `factory.safety_retry_unaccepted`; **When** a person runs `factory accept-retry --run DIR --cell N --author NAME
+   --reply-sha256 SHA` with the sha256 of reply.txt, **Then** `acceptance.json` is written beside the attempt (the record
+   never changes) and post, import and status then treat the song as replied, accepted by that person.
+3. **Given** a wrong sha256 or a cell that is not of class `safety_retried`, **When** `factory accept-retry` is asked,
+   **Then** it is refused with `factory.accept_retry` and nothing is written.
+
 ### Edge Cases
 
 - No result line and no retry message: the outcome is unknown (`cli.uncertain`), as today.
 - A result with is_error false and stop_reason `refusal`: unchanged, class `refused_by_model` (the model declined).
-- A retry message followed by a good final answer (is_error false): not a safety stop; the reply had more than one
-  message, so the continuation rules hold it for a person, and the record counts the retry message.
+- A retry message followed by a good final answer (is_error false): not a safety stop; held as `safety_retried` for a
+  person (US6), before the continuation rules.
 - A usage limit named in the same result (MG-4047) stays first, because it stops or pauses the whole run; the safety
   block is still recorded.
 - Void sessions (isolation rules), the API key source and a real model swap stay first, as today.
@@ -170,6 +190,15 @@ same request again unchanged. Old records are not rewritten; `factory status` na
   again; write the brief differently, or leave the song out.
 - **FR-013**: `factory status` MUST count a cell whose last attempt is a safety stop as refused and name it "stopped by
   Claude's safety check" with its next step.
+- **FR-014**: A Claude Code answer that is ok after one or more retry lines MUST be held with class `safety_retried` and
+  code `factory.safety_retried`, before the continuation rules; reply.txt keeps the answer; nothing is joined; the
+  `safety_stop` block names `retries` and `safety_stops`.
+- **FR-015**: `factory accept-retry --run DIR --cell N --author NAME --reply-sha256 SHA` MUST write `acceptance.json`
+  (schema `mg.factory.retry_acceptance/1`: cell, author, accepted_at, reply_sha256) beside the last attempt only when
+  its class is `safety_retried`, the sha256 is that of reply.txt and no acceptance exists; otherwise it refuses with
+  `factory.accept_retry` and writes nothing. The attempt record never changes.
+- **FR-016**: Until it is accepted, `factory post` MUST refuse a `safety_retried` attempt with
+  `factory.safety_retry_unaccepted`; after it, post, import and status treat it as replied, accepted by the person.
 
 ### Key Entities
 

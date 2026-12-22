@@ -36,6 +36,12 @@
 - [ ] T011 [US5] In src/ai/factory/factory_cells.cpp (status): a held cell of class safety_stop counts as refused and is named "stopped by Claude's safety check" with its next step; old records of contract rule 4 are named "a safety stop recorded under an older name (CODE)"; no file is written
 - [ ] T012 [P] [US5] Studio case in tests/gui/test_ai_verbs_gui.cpp: a transport answering failureCode cli.safety_stop leaves the send control disabled and the status names the code and the words; nothing is written
 
+## Phase 5b: User Story 6 - Claude Code's own second try (P2)
+
+- [ ] T016 [P] [US6] Tests: safety_stop_retry_ok through factory run (held, class safety_retried, reply.txt kept, retries 1) in tests/core_standalone/factory_run_check.cpp; post refused before acceptance, accept-retry with a wrong sha256 refused, with the right one acceptance.json written and post accepted, in tests/cli/factory/test_factory_cli_route.cpp
+- [ ] T017 [US6] In src/ai/factory/factory_run.cpp: classify an ok answer with refusalRetries > 0 as {"safety_retried","held"} before the continuation rules, keep reply.txt, write the safety_stop block; in src/ai/factory/factory_cells.cpp: acceptRetry (FR-015) and the accepted state in withAcceptedJoin and status; include/midigenesis/ai/factory.h declares acceptRetry
+- [ ] T018 [US6] The CLI verb `factory accept-retry` in src/cli/factory_cli.cpp (and its help), and in src/orchestration/factory_post.cpp refuse class safety_retried without acceptance with factory.safety_retry_unaccepted
+
 ## Phase 6: Polish
 
 - [ ] T013 docs/cli/README.md: the code cli.safety_stop, class safety_stop, factory.safety_stop_unchanged, the old-name note and that the retry line is no continuation
