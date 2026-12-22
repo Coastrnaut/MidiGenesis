@@ -70,7 +70,7 @@ option, and with a planted failure after each written file; list the parent fold
 - An item name that is not a plain file name (for example `../escape attempt`) is made safe as the bundle is today; the
   audiovisual folder uses the same safe name with `_av`.
 - A song with no notes: the package has no first-onset point and is not refused for alignment (unchanged behaviour).
-- The test-only delay is never set by any command; with it unset the export is byte-identical to today.
+- The test-only delay is never set by any command; with it unset (or negative, treated as 0) the export is byte-identical to today.
 
 ## Requirements *(mandatory)*
 
