@@ -597,6 +597,9 @@ QString ProviderStudio::sendBatch() {
     auto cfg = batchConfig();
     if (!cfg || qt::addressOrigin(cfg->baseUrl).toStdString() != b.destination)
         return say(tr("Nothing was sent: the provider settings changed. Show a new offer."));
+    // MG-1291: after a switch the recorded grant is not enough; the new recipient is shown before the batch leaves.
+    if (const auto request = currentConsentRequest(); request && consent_->isSwitch(*request) && !ensureConsent(*request, tr("a batch of requests")))
+        return say(tr("Nothing was sent: the new recipient %1 (model '%2') was not allowed.").arg(request->destination, request->model));
     if (prefs_.inspectPayload) {  // MG-487: only the approved bytes leave
         const PayloadRenderer render = [&](bool, bool) { return qt::previewClaudeBatchPayload(*cfg, b.items, qt::defaultPrivacyPolicy()); };
         const InspectorDecision d = inspectPayload(render);
@@ -886,7 +889,7 @@ bool ProviderStudio::switchAccount(const QString& selection) {
     return ok;
 }
 
-bool ProviderStudio::ensureConsent(const qt::ConsentRequest& request) {
+bool ProviderStudio::ensureConsent(const qt::ConsentRequest& request, const QString& feature) {
     const auto ask = [this](const qt::ConsentRequest& r) {
         ++prompts_;
         if (prompter_) return prompter_(r);
@@ -894,7 +897,7 @@ bool ProviderStudio::ensureConsent(const qt::ConsentRequest& request) {
         dlg.exec();
         return dlg.chosenScope();
     };
-    return confirmRecipient(*consent_, request, true, tr("checking the connection"), ask, this) != qt::ConsentScope::None;  // MG-1291
+    return confirmRecipient(*consent_, request, true, feature, ask, this) != qt::ConsentScope::None;  // MG-1291
 }
 
 // ---------------- the one provider action ----------------
@@ -911,7 +914,7 @@ ProviderStudio::Outcome ProviderStudio::checkStatus() {
         return Outcome::Gated;
     }
     const qt::ConsentRequest request = qt::consentRequestFor(models_->providerSettings());
-    if (!ensureConsent(request)) {
+    if (!ensureConsent(request, tr("checking the connection"))) {
         setLastCheck(tr("Not sent: consent was declined for %1 (model '%2').").arg(request.destination, request.model));
         return Outcome::ConsentDeclined;
     }

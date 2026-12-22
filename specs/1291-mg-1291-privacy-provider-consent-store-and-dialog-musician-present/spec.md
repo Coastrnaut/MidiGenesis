@@ -158,5 +158,6 @@ and ask; the question names the new model; "Do not allow" sends nothing; "Allow"
 
 - "Feature" is the name of what the send is for (the verb or role task), as the request already carries.
 - Retention facts come from the existing retention disclosure of the provider kind (MG-179).
-- The Claude Code backend shows its whole outbound text before every send (MG-3588) and needs no second disclosure.
+- The Claude Code backend and the request preview of the AI verbs show the whole outbound text before every send
+  (MG-3588, MG-3589) and need no second disclosure.
 - Built whole; no split.

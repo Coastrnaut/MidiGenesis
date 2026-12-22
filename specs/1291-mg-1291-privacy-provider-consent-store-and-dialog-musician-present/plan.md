@@ -11,7 +11,7 @@ src/ai/provider/online_offer.cpp; the studio window asks it in `StudioAiConnecti
 disclosure of the recipient now in use. This also covers a switch through `accept`, which is what the window calls. After
 the fallback `connection_failed` of a local model, `offerCloud` returns an offer and `answerCloudOffer` either keeps the
 fallback or allows one request. In the window one function, `confirmRecipient` (src/gui/consentdialog.h), is the check of
-all four ways to a provider.
+all five ways to a provider.
 
 ## Technical Context
 
@@ -45,7 +45,7 @@ No registry rows: PASS. Post-design: PASS.
 - Window: `qt::ConsentStore::isSwitch/noteRecipient` (in memory) and `confirmRecipient(store, request, needed, feature,
   prompter, parent)`: asks with the MG-171 dialog when consent is missing or the recipient is another one, with the
   disclosure lines; a grant is recorded only when it was needed and missing. Used by `StudioAiConnection::route`,
-  `MainWindow::ensureConsent` (Claude and local planning), `ProviderStudio::ensureConsent`,
+  `MainWindow::ensureConsent` (Claude and local planning), `ProviderStudio::ensureConsent` (status check and batch),
   `ComposerSessionService::grantProvider`.
 - `StudioAiConnection::offeredCloudRoute`: due when the MG-590 status says the local model is unavailable or slow, Claude
   is set up (key, model, network mode approved remote) and this failure was not offered yet; a question box with No as

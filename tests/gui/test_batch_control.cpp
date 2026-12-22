@@ -97,6 +97,35 @@ class TestBatchControl : public QObject {
 private slots:
     void initTestCase() { QStandardPaths::setTestModeEnabled(true); }
 
+    // MG-1291: the grant is recorded, but the last request went to another recipient: the batch shows the new one first.
+    void aBatchAfterASwitchShowsTheRecipientFirst() {
+        Bench b;
+        b.ready();
+        QVERIFY(b.studio->setBudget(3, 0, 1.0));
+        qt::ConsentRequest elsewhere;
+        elsewhere.provider = "local";
+        elsewhere.destination = "http://127.0.0.1:1";
+        elsewhere.model = "other-model";
+        b.window->consentStore().noteRecipient(elsewhere);
+        QStringList shown;
+        qt::ConsentScope answer = qt::ConsentScope::None;
+        b.studio->setConsentPrompter([&](const qt::ConsentRequest& r) {
+            shown = r.outboundFields;
+            return answer;
+        });
+        (void)b.press("studioBatchOffer");
+        QVERIFY(b.canSend());
+        const QString refused = b.press("studioBatchSend");
+        QVERIFY2(refused.contains("Nothing was sent") && refused.contains("test-model"), qPrintable(refused));
+        QVERIFY2(shown.join('\n').contains("another AI") && shown.join('\n').contains("test-model"), qPrintable(shown.join('\n')));
+        QCOMPARE(b.server.connections, 0);
+        answer = qt::ConsentScope::Session;
+        (void)b.press("studioBatchOffer");
+        const QString sent = b.press("studioBatchSend");
+        QVERIFY2(sent.contains("Sent once"), qPrintable(sent));
+        QCOMPARE(b.server.requests.size(), 1);
+    }
+
     // Scenarios 1 to 3 and 5.
     void acceptedOfferIsSentOnce() {
         Bench b;
