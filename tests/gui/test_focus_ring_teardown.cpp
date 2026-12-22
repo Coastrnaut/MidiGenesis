@@ -1,9 +1,14 @@
 // MG-2557 fix (batch P, macOS finding of 2026-12-22): the focus ring's handle must live as long as the focusChanged
 // connection. A window whose open child dialog has the keyboard focus is deleted while focus changes are sent (by a
-// child that goes during the window's teardown, as a hiding dialog does on macOS). The product's ring must survive it
-// with the handle still alive; the planted variant is the old handle (deleted on the window's destroyed()), which a
-// tracked stand-in shows is read after it was freed. The stand-in only compares pointers, so the planted run itself has
-// no undefined behaviour on any platform.
+// child that goes during the window's teardown, as a hiding dialog does on macOS). The product's ring must come through
+// it with its handle alive.
+// What Windows can and cannot show: the old code read a freed QPointer here. That is undefined behaviour; macOS's
+// allocator trapped it (13 crashing tests), but on Windows the read of freed memory does not crash, so running the old
+// code would pass by luck and prove nothing (checked 2026-12-22: the old focus_ring.cpp passed ringSurvivesWindowTeardown
+// on Windows in 3 of 3 runs). The planted variant therefore keeps the old lifetime (a handle deleted on
+// the window's destroyed()) with a tracked stand-in that counts each read after the free instead of making it: it shows
+// that this scenario reaches the fault on every platform. The stand-in only compares pointers, so no run has undefined
+// behaviour.
 #include "mg_test_main.h"
 #include <QApplication>
 #include <QDialog>
@@ -77,11 +82,12 @@ Teardown tearDown(const std::function<void(QWidget*)>& install) {
     auto* edit = new QLineEdit(dialog);
     (new QVBoxLayout(dialog))->addWidget(edit);
     dialog->resize(240, 80);
-    dialog->setAttribute(Qt::WA_KeyboardFocusChange);
     dialog->show();
     dialog->activateWindow();
     edit->setFocus(Qt::TabFocusReason);
     QCoreApplication::processEvents();
+    // Keyboard navigation seen in the dialog (offscreen does not activate it, so Qt does not set the flag itself).
+    dialog->setAttribute(Qt::WA_KeyboardFocusChange);
     emit qApp->focusChanged(nullptr, edit);  // offscreen may not deliver the activation: the ring is asked to follow
     t.ringSeen = edit->findChild<QWidget*>(QStringLiteral("mgFocusRing")) != nullptr;
     new FocusSender(root, &t.windowGone, &t.sentAfterGone);
