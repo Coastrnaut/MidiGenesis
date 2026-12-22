@@ -8,6 +8,20 @@
 and the saved .mgproj (24 of 24 classic cases). Song folders already refuse them. The roll's shared edit step must refuse any
 roll edit that would change material a region lock protects, name the lock, and leave the song unchanged.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: What does the refusal say, and with which code? → A: Code pianoroll.region_locked; text "the edit would change
+  locked material: <locks>; nothing was changed", where <locks> is MG-443's lock description (for example "region:rl1
+  (time lock; reason: groove approved)"). The studio shows it as the roll's refusal; the command line's studio edit maps it
+  to its existing locked-material code ws.service.locked.
+- Q: How is the planted variant made without changing the product? → A: The test runs the same matrix against a copy of the
+  edit applied without the check (the roll's own result before the lock check, through a test-only path) and expects the
+  oracle to report at least one should-be-refused edit as stored; no product switch or environment variable is added.
+- Q: How are the checks registered? → A: backlog.mg_3928.ac01 (classic matrix), backlog.mg_3928.ac02 (song-folder matrix)
+  and backlog.mg_3928.ac03_planted, plus the glob test test_roll_region_lock; offscreen, with a timeout.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A region lock holds on the roll in a classic song (Priority: P1)
@@ -79,8 +93,8 @@ A planted variant removes the region-lock check from the roll's edit step; the c
 - **FR-001**: The roll's shared edit step (used by the studio's layered roll in classic songs and song folders, and by the
   command line's studio edit) MUST refuse a note edit whose result changes material a region lock of the song protects,
   using MG-443's region-lock rule and MG-1559's time and edit aspects.
-- **FR-002**: The refusal MUST name each lock it breaks with its id, its kind (time lock or edit lock, none for a lock that
-  protects everything) and its reason, and say that nothing was changed.
+- **FR-002**: The refusal (code pianoroll.region_locked) MUST name each lock it breaks with its id, its kind (time lock or
+  edit lock, none for a lock that protects everything) and its reason, and say that nothing was changed.
 - **FR-003**: A refused edit MUST leave the song unchanged (no undo step, nothing saved).
 - **FR-004**: Edits the locks allow, and edits outside every lock, MUST behave exactly as before.
 - **FR-005**: In song folders the outcome of every case MUST stay the same as before (refused there already); the command
