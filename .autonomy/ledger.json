@@ -112320,14 +112320,15 @@
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
-      "started_utc": null,
-      "updated_utc": "2026-12-12T04:10:52+00:00",
+      "started_utc": "2026-12-12T14:34:10+00:00",
+      "updated_utc": "2026-12-22T22:07:13+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-13 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-373 (pass); MG-364/MG-366 read-set invalidation library (pass)."
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-13 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-373 (pass); MG-364/MG-366 read-set invalidation library (pass).",
+        "Re-check 2026-12-22, the clash check of parallel roles exists but has no caller in the product (conflict_resolution.cpp:255), found by the re-check of MG-2166."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -140255,7 +140256,7 @@
       "attempts": 1,
       "source_revision": "c80b3955bc03d5081286bd1f14d638d3d61b8577",
       "started_utc": null,
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-22T22:07:13+00:00",
       "checks": [
         {
           "name": "configure",
@@ -140296,7 +140297,8 @@
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0405 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest -. Split part 2 of CAP-0405 by the full review",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G134 (roles and MCP) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
-        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec) and analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec) and analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "Re-check 2026-12-22, unmet promise: studio role run cannot use a draft and does not name the version read (MG-4150)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -141108,7 +141110,7 @@
       "attempts": 1,
       "source_revision": "0aaef06a6510c47abf2ffad8e642f3e893ce48ee",
       "started_utc": null,
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-22T22:07:13+00:00",
       "checks": [
         {
           "name": "configure",
@@ -141148,7 +141150,8 @@
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0413 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-735. Split part 2 of CAP-0413 by the full review",
-        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec) and analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec) and analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "Re-check 2026-12-22, unmet promise: the private name list cannot be given to the program (MG-4149)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -144242,14 +144245,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-22T22:07:13+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0474 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-788; MG-1107. Full review: fix_ac (full-review-cap2:159; research-rulings-R5b:46)",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G085 (evaluation) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G085 (evaluation) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Research 2026-12-22, for AC-4: the chance baseline of kick and bass also turns each bar by sixteenths (groove_baseline.cpp:50, 56), so 18 of 19 songs beat it; without the turn 5 of 19, against basses of other songs 0 of 18. Swap whole parts from other songs and leave the turn out; until then the note says that the figure mostly shows a shared grid."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -147688,7 +147692,7 @@
       "attempts": 1,
       "source_revision": "509066242b091a447247d4fba5139d1aeec6df79",
       "started_utc": "2026-12-19T04:10:44+00:00",
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-22T22:07:13+00:00",
       "checks": [
         {
           "name": "configure",
@@ -147729,7 +147733,8 @@
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0532 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-346; MG-560; MG-385; MG-384. Full review: keep (full-review-cap2:217)",
         "Behaviour change in offline drafts (integration 1a4817b330, 2026-12-19): the full-song window patch keeps the longer note of any duplicate start+pitch pair, so the MG-2166 refusal no longer drops whole windows. Goldens re-pinned openly: mg1127 defaults-identity final hash 436ce789 -> fa0fce46 (request digests unchanged); r6 journeys m-compose notes 6999 -> 6934. Cite this in any cross-build comparison of offline drafts.",
-        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "Re-check 2026-12-22, known fault: paid answers in low-tuned songs are refused for notes the song allows (MG-4131)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -151558,7 +151563,7 @@
       "attempts": 1,
       "source_revision": "22c719203b6987bc470d8a63037840b6bae1dc30",
       "started_utc": null,
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-22T22:07:13+00:00",
       "checks": [
         {
           "name": "configure",
@@ -151598,7 +151603,8 @@
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-006 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-021 (pass). Full review: not_covered (r8-full-review-1:7)",
-        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec) and analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec) and analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "Re-check 2026-12-22, unmet promises: the motif answer is not reachable (MG-4151), and a move in time out of the key gives no warning (MG-4152)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -162491,7 +162497,7 @@
       "attempts": 1,
       "source_revision": "22c719203b6987bc470d8a63037840b6bae1dc30",
       "started_utc": "2026-12-21T02:10:19+00:00",
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-22T22:07:13+00:00",
       "checks": [
         {
           "name": "configure",
@@ -162532,7 +162538,8 @@
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-309 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-594 (pass). Full review: not_covered (r8-full-review-2:46). Full review adds AC-3 from covered R-B-0007. Full review adds AC-4 from covered codex-wave-010:191",
         "[on MG-594] full review 2026-12-12: full review covered R-B-0007 (full-review-a:4): partial; residual allocated as a new id: tooltip of a disabled context-menu entry shows the reason || full review covered codex-wave-010:191 (codex-handoff-2-review:464): partial; residual allocated as a new id: Actual project score and head unchanged, not merely track presence. || full review research_a R-IDEA-6279 (research-a-review-10:48): delivered; covered by MG-594 tests/gui/test_context_ai_actions.cpp:77-225 (menusToolbarAndCreate, noWorkspace)",
-        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "Re-check 2026-12-22, known fault: register lower or higher can leave the instrument's range and is then refused with a wrong reason (MG-4148)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -167775,7 +167782,7 @@
       "attempts": 1,
       "source_revision": "22c719203b6987bc470d8a63037840b6bae1dc30",
       "started_utc": null,
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-22T22:07:13+00:00",
       "checks": [
         {
           "name": "configure",
@@ -167816,7 +167823,8 @@
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-441 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-760 (pass). Full review: partial (r8-full-review-2:178); acceptance narrowed to the residual; drafted: AC-1: After E17 supports it, plain generate ends each section on a closing tone (default engine mode boundary-aware). Test backlog.r8_441.ac01 [fail: planted: MG-760 behaviour reverted to its passed state, so this ask fails] | AC-2: Tell engines where section and phrase ends fall and add a realised-melody seam check. Test backlog.r8_441.ac02 [fail: planted: MG-760 behaviour reverted to its passed state, so this ask fails] | AC-3: A check shows engine content responds to section position (cadences, long notes, tonic at phrase ends). Test backlog.r8_441.ac03 [fail: planted: MG-760 behaviour reverted to its passed state, so this ask fails] Full review adds AC-2 from covered RR10-0037. Full review adds AC-3 from covered eng-e1-remainder-receipts:179",
         "[on MG-760] full review 2026-12-12: full review covered RR10-0037 (codex-handoff-2-review:192): partial; residual allocated as a new id: Boundary duration assertion is not pitch membership. || full review covered eng-e1-remainder-receipts:179 (codex-handoff-2-review:341): partial; residual allocated as a new id: Deterministic mode checks present; direct linkage of no-oracle dependency assertion remains. || full review research_a R-IDEA-2043 (research-a-review-03:25): delivered; covered by MG-760 tests/r6/boundary_melody/boundary_melody_check.cpp:84 core.r6_boundary_melody; tests/r6/boundary_melody/heldout_check.cmake:61 governance.r6_boundary_engine_heldout; tests/r6/boundary_melody/engine_mode_flag.cmake:1 cli.r6_engine_mode_flag || full review research_a R-IDEA-3153 (research-a-review-02:111): delivered; covered by MG-760 tests/r6/boundary_melody/boundary_melody_check.cpp:107 core.r6_boundary_melody || full review research_a R-IDEA-5116 (research-a-review-06:92): delivered; covered by MG-760 tests/r6/boundary_melody/boundary_melody_check.cpp (core.r6_boundary_melody: closing pitch class at section end, byte-identical reruns, default mode unchanged); heldout_check.cmake (governance.r6_boundary_engine_heldout: engine never reads seam measures); engine_mode_flag.cmake",
-        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec) and analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec) and analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "Re-check 2026-12-22, test gap: the check would stay green without the engines' own rule (MG-4153)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -173646,7 +173654,7 @@
       "attempts": 1,
       "source_revision": "d19b3d7f37230a4cc129266c5ba2de7923a42c1c",
       "started_utc": null,
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-22T22:07:13+00:00",
       "checks": [
         {
           "name": "configure",
@@ -173688,7 +173696,8 @@
         "full review bundle: covered codex-wave-009:369",
         "[on MG-378] full review 2026-12-12: full review covered codex-wave-009:369 (codex-handoff-2-review:403): partial; residual allocated as a new id: Final revision attributes both original source and human edit/approval without raw prompt.; person-edited AI draft provenance before approval is not in the fixture || full review covered CX013-0173 (a-review-l2:53): partial; residual allocated as a new id: reopen with transcripts off; approval-to-proposing-role link after reopen with transcripts off not tested",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G026 (song workspace) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
-        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "Re-check 2026-12-22, known fault: AI edits applied in the studio are recorded as the person's work, so the roll and the AI export mark are wrong (MG-4146); unmet promise: approvals do not name their draft (MG-4147)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -179617,7 +179626,7 @@
       "attempts": 1,
       "source_revision": "66c305e8e18939dbe03c65083c35e4d66851a039",
       "started_utc": null,
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-22T22:07:13+00:00",
       "checks": [
         {
           "name": "configure",
@@ -179657,7 +179666,8 @@
       "divergence": null,
       "notes": [
         "full review bundle: c R-B-0020",
-        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "Re-check 2026-12-22, known fault: in the studio window every edit makes the first track active again (MG-4126)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -181522,7 +181532,7 @@
       "attempts": 1,
       "source_revision": "64bcc792da4363f5383fe97239298cc2202b1857",
       "started_utc": "2026-12-21T15:39:05+00:00",
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-22T22:07:13+00:00",
       "checks": [
         {
           "name": "configure",
@@ -181562,7 +181572,8 @@
       "divergence": null,
       "notes": [
         "full review c R-G-0003 (full-review-b-verify:455; full-review-b:1150); backlog only, owner-start",
-        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec) and analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec) and analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "Re-check 2026-12-22, known fault (small): coming back from a finding loses the selected notes (MG-4127)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -186976,7 +186987,7 @@
       "attempts": 1,
       "source_revision": "c80b3955bc03d5081286bd1f14d638d3d61b8577",
       "started_utc": null,
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-22T22:07:13+00:00",
       "checks": [
         {
           "name": "configure",
@@ -187017,7 +187028,8 @@
       "notes": [
         "full review traces: covered codex-wave-009:235",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G005 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
-        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "Re-check 2026-12-22, unmet promise: the recorded provider of a song is never read back (MG-4128)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -191766,7 +191778,7 @@
       "attempts": 1,
       "source_revision": "b236fb7b93316240e07c27a5792399ee9f756c7f",
       "started_utc": null,
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-22T22:07:13+00:00",
       "checks": [
         {
           "name": "configure",
@@ -191806,7 +191818,8 @@
       "divergence": null,
       "notes": [
         "research cleanup lane D (docs/lab/research-review-audit/lane-d/engineering-asks.md on research/paper) LD-01 (RP-325); tech debt.",
-        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec) and analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec) and analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "Re-check 2026-12-22, test gap: nothing runs the citation check's tests (MG-4130)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -191826,7 +191839,7 @@
       "attempts": 1,
       "source_revision": "5580df32f4c034857aa3d0ab92f870f677baddf3",
       "started_utc": null,
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-22T22:07:13+00:00",
       "checks": [
         {
           "name": "configure",
@@ -191866,7 +191879,8 @@
       "divergence": null,
       "notes": [
         "research cleanup lane D (docs/lab/research-review-audit/lane-d/engineering-asks.md on research/paper) LD-03 (RP-288); cleanup.",
-        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec) and analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec) and analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "Re-check 2026-12-22, unmet promise: the owner guide points to a removed file (MG-4129)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -195499,7 +195513,7 @@
       "attempts": 1,
       "source_revision": "b7f04322fabded328f43e70c6700cbc72d36f938",
       "started_utc": null,
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-22T22:07:13+00:00",
       "checks": [
         {
           "name": "configure",
@@ -195541,7 +195555,8 @@
         "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); its spec folder was merged to main before this allocation. Allocated afterwards in id order by the ledger helper on 2026-12-14 (no ledger records existed past MG-3537)",
         "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): work merged and the product tests ran green in gate 4; pass held only by the open 'run the tests' task of tasks.md (written as deferred to the final test run). Tick it after checking that the named tests ran in gate 4, then record from that run",
         "Gate 7c (MG-1000 run 20261215T104527Z, b7f04322f, product guards 2189/2189): core.lane_note_maps\r Passed in test-product.log",
-        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec) and analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec) and analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "Re-check 2026-12-22, known fault: key pressure stays on the old key when the note map moves the note (MG-4140)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -197496,7 +197511,7 @@
       "attempts": 1,
       "source_revision": "f9c3f0e7d2da7324fde6d891c748466f0ef8f6c0",
       "started_utc": null,
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-22T22:07:13+00:00",
       "checks": [
         {
           "name": "configure",
@@ -197537,7 +197552,9 @@
       "notes": [
         "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); its spec folder was merged to main before this allocation. Allocated afterwards in id order by the ledger helper on 2026-12-14 (no ledger records existed past MG-3537)",
         "Gate 4 (MG-1000 run 20261215T024320Z, f9c3f0e7d, fast gate configure/build-release/test-product 2160/2160) green; the feature's own tests ran in it. Recorded by the ledger helper 2026-12-14",
-        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "Re-check 2026-12-22, known faults: Undo of a kept candidate drops later tempo, controller, section and lock changes (MG-4132); an AI edit of controllers only cannot be kept (MG-4133).",
+        "Re-check 2026-12-22, unmet promise: editing a kept candidate as a child is not offered anywhere (MG-4145)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -207644,7 +207661,7 @@
       "attempts": 1,
       "source_revision": "95923968d2e9f4c509f415aa8332c53727a61cd3",
       "started_utc": "2026-12-19T20:21:51+00:00",
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-22T22:07:13+00:00",
       "checks": [
         {
           "name": "configure",
@@ -207684,7 +207701,8 @@
       "divergence": null,
       "notes": [
         "Music suggestion batch 3 (owner decision 306), music-suggestions/SUGGESTIONS.md; exact steps and acceptance in music-testdrive/cli-f720663c14/FINDINGS.md and lessons-candidates.md (spec takes them verbatim, planted fixtures only) MS-20 (P3, F#11); CLI consistency group",
-        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "Re-check 2026-12-22, unmet promise: unknown names exit 5 and unreadable files 3 on some routes (MG-4143)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -207706,7 +207724,7 @@
       "attempts": 1,
       "source_revision": "95923968d2e9f4c509f415aa8332c53727a61cd3",
       "started_utc": "2026-12-19T20:21:52+00:00",
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-22T22:07:13+00:00",
       "checks": [
         {
           "name": "configure",
@@ -207746,7 +207764,8 @@
       "divergence": null,
       "notes": [
         "Music suggestion batch 3 (owner decision 306), music-suggestions/SUGGESTIONS.md; exact steps and acceptance in music-testdrive/cli-f720663c14/FINDINGS.md and lessons-candidates.md (spec takes them verbatim, planted fixtures only) MS-21 (P3, F#12/13/16); CLI consistency group",
-        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "Re-check 2026-12-22, unmet promise: --help and the line limit do not hold for every listed command (MG-4144)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -207768,7 +207787,7 @@
       "attempts": 1,
       "source_revision": "95923968d2e9f4c509f415aa8332c53727a61cd3",
       "started_utc": "2026-12-19T20:21:52+00:00",
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-22T22:07:13+00:00",
       "checks": [
         {
           "name": "configure",
@@ -207808,7 +207827,8 @@
       "divergence": null,
       "notes": [
         "Music suggestion batch 3 (owner decision 306), music-suggestions/SUGGESTIONS.md; exact steps and acceptance in music-testdrive/cli-f720663c14/FINDINGS.md and lessons-candidates.md (spec takes them verbatim, planted fixtures only) MS-21b (P3, F#8); CLI consistency group",
-        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "Re-check 2026-12-22, known fault: chart-replace blames the lane for a missing or extra field (MG-4142)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -207830,7 +207850,7 @@
       "attempts": 1,
       "source_revision": "95923968d2e9f4c509f415aa8332c53727a61cd3",
       "started_utc": "2026-12-19T20:21:53+00:00",
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-22T22:07:13+00:00",
       "checks": [
         {
           "name": "configure",
@@ -207871,7 +207891,8 @@
       "notes": [
         "Music suggestion batch 3 (owner decision 306), music-suggestions/SUGGESTIONS.md; exact steps and acceptance in music-testdrive/cli-f720663c14/FINDINGS.md and lessons-candidates.md (spec takes them verbatim, planted fixtures only) MS-22 (P3, F#10); CLI consistency group",
         "Ledger helper correction 2026-12-19 (record of batch 1219a): spec_path changed from specs/3752-mg-3752-chart-write-noop-transpose (allocated, never created) to specs/3752-mg-3752-chart-write-noop-overlap, the folder the feature was specified in.",
-        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "Re-check 2026-12-22, known fault: the receipt of a no-op names bytes that were never written, and such an edit can be refused (MG-4141)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -210136,7 +210157,7 @@
       "attempts": 1,
       "source_revision": "22c719203b6987bc470d8a63037840b6bae1dc30",
       "started_utc": "2026-12-21T02:02:03+00:00",
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-22T22:07:13+00:00",
       "checks": [
         {
           "name": "configure",
@@ -210176,7 +210197,8 @@
       "divergence": null,
       "notes": [
         "Lead allocation under owner decision 322 (2026-12-20): finding reported by the MG-3779 slot agent; its spec excludes docking.",
-        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "Re-check 2026-12-22, test gap: redo, loading another song while a pair plays and a second writer are not tested; add them with the next id on this panel (MG-4127 or later)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -213695,13 +213717,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-22T12:12:12+00:00",
+      "updated_utc": "2026-12-22T22:07:13+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Split from MG-3329 under owner decision 322 (lead standing authority), 2026-12-22"
+        "Split from MG-3329 under owner decision 322 (lead standing authority), 2026-12-22",
+        "Re-check of MG-3381, 2026-12-22, to be covered here too: a bare tonic is a user constraint for the tonic only, and the note says that the mode is a default [planted: modeStated ignored] (ai.cpp:691-693; lead_composer.cpp:463-469)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -221257,9 +221280,794 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4126",
+      "name": "In the studio window an edit, Undo or Redo keeps the track the person chose",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3061"
+      ],
+      "slug": "mg-4126-active-track-kept-after-edit",
+      "spec_path": "specs/4126-mg-4126-active-track-kept-after-edit",
+      "scope": "Every document change makes the first track active again: TrackManagerPanel::refresh emits layersChanged (track_manager_panel.cpp:143, 157), the shell hands over its own layer model (studio_shell.cpp:949-950), whose active track never follows the person (studio_shell.cpp:946, layers.cpp:57-59). The second drawn note lands in the wrong track",
+      "acceptance": "AC-1: with the third track active a note edit, Undo and Redo leave it active in the layer model, the draw track and the edit scope, in a classic song and in a song folder [planted: setLayers with the first track] | AC-2: two clicks with the Draw tool on the second track put both notes there | AC-3: colours and visibility set in the Track manager still reach the roll | AC-4: when the active track is deleted or hidden another one becomes active",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T22:07:00+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check of MG-3061, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4127",
+      "name": "Opening a finding and coming back keeps the selected notes",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3113"
+      ],
+      "slug": "mg-4127-finding-return-keeps-notes",
+      "spec_path": "specs/4127-mg-4127-finding-return-keeps-notes",
+      "scope": "Opening a finding on another track drops the selected notes, and Alt+Left does not bring them back (studio_shell.cpp:2375-2393; gesture.cpp:34), although FR-004 says the selection stays",
+      "acceptance": "AC-1: after Alt+Left the same two notes are selected in the roll and in the shared selection [planted: the scope change alone] | AC-2: a note deleted meanwhile is left out | AC-3: the roll and the inspector name the same selection while the finding is shown | AC-4: built after or with MG-4126",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T22:07:00+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check of MG-3113, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4128",
+      "name": "Opening or importing a song names its recorded provider when it is not set up here",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3308"
+      ],
+      "slug": "mg-4128-song-names-missing-provider",
+      "spec_path": "specs/4128-mg-4128-song-names-missing-provider",
+      "scope": "A song stores its provider choice (quick_start_wizard.cpp:320), but no product code reads it back (quickstart.cpp:226; provider_profile.cpp:272, 343 have no caller)",
+      "acceptance": "AC-1: the studio shows kind, address, model and what to do, and the song opens [planted: choice not read] | AC-2: the same after an archive import and on the command line | AC-3: nothing is contacted or switched | AC-4: a damaged choice is named and the song opens | AC-5: no refusal repeats key-like text from kind, id or origin [planted: the raw kind text]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T22:07:00+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check of MG-3308, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4129",
+      "name": "The owner validation guide names the DAW steps where they are now",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3454"
+      ],
+      "slug": "mg-4129-owner-guide-names-real-paths",
+      "spec_path": "specs/4129-mg-4129-owner-guide-names-real-paths",
+      "scope": "docs/lab/owner/owner-validation.md:111, 124 point to a guide removed on 2026-12-14; the text is in docs/guides/professional.md:239. The check misses it (owner_scripts.cpp:256-260)",
+      "acceptance": "AC-1: both places name professional.md and its section | AC-2: governance.owner_scripts fails when a repository path in the guide does not exist [planted: the old name]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T22:07:00+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check of MG-3454, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4130",
+      "name": "The citation check's own tests run again",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3453"
+      ],
+      "slug": "mg-4130-citation-check-tests-run",
+      "spec_path": "specs/4130-mg-4130-citation-check-tests-run",
+      "scope": "Commit cf1b87619f removed the CTest entries of test_citations.py; nothing runs it (scripts/experiments/citations.py:30; tests/r6/paper/citations/citations.cmake)",
+      "acceptance": "AC-1: ctest lists the cache, keys and pins groups, and each fails on a planted fault [planted: docs/pdf added to the default] | AC-2: family_d.tsv:78 names only tests that exist | AC-3: if MG-1083 retires the script first, the check of the default folder moves with it",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T22:07:00+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check of MG-3453, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4131",
+      "name": "An AI answer is checked against the song's own tuning, and a refused answer says why and is kept",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2166",
+        "MG-3547"
+      ],
+      "slug": "mg-4131-paid-answer-range-follows-tuning",
+      "spec_path": "specs/4131-mg-4131-paid-answer-range-follows-tuning",
+      "scope": "In a song in drop D, C sharp or C a paid answer for the guitar is refused because it uses the song's own low notes: the range rule asks instrumentForTrack (result_ingestion.cpp:518), which knows standard tuning only, while every other song check asks instrumentInSong (low_tuning.cpp:132-142). The answer is not stored and the person sees only the code (contextual_actions.cpp:738-743); the same in revision_request.cpp:409-413 and for full-song parts, where a paid repair with a wrong reason follows (full_song_workflow.cpp:55, 684). A synth bass below E1 in an opened song is hit too",
+      "acceptance": "AC-1: in a drop C song an answer with guitar notes 36 to 39 is accepted for Vary, Regenerate, a revision and a full-song part [planted: today's instrumentForTrack] | AC-2: a note below the song's tuned range is still refused, and a song in standard tuning behaves as today | AC-3: the synth bass of an opened song is accepted down to its opened range | AC-4: no repair request is sent for a note the song allows [planted] | AC-5: a refused paid answer is kept with its reason, and the person sees the note, the allowed range and where to find the answer; nothing is sent again by itself",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T22:07:00+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check of MG-2166, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4132",
+      "name": "Undo of a kept candidate never drops a later change without a word",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3578"
+      ],
+      "slug": "mg-4132-candidate-undo-sees-every-change",
+      "spec_path": "specs/4132-mg-4132-candidate-undo-sees-every-change",
+      "scope": "CandidateFlow::undo restores the whole base version (candidate_flow.cpp:471-484) after a check that compares only note start, length, pitch and loudness (edit.cpp:310-325, candidate_record.cpp:162). A tempo, controller, articulation, section or lock change made after Apply is dropped, and the person reads only \"Apply undone\"; the restore skips the lock check (service.cpp:613, 662). The spec promises candidate.stale. The dropped state stays in the history",
+      "acceptance": "AC-1: apply a candidate, change tempo, controller, articulation, section, lock (one test each), press Undo: refused with candidate.stale, the reason says what changed, and nothing is lost [planted: today's hash] | AC-2: without a later change Undo works as today | AC-3: Apply on a base that differs only in such a field is judged by the same rule | AC-4: records kept before stay usable, their stored hashes unchanged | AC-5: shown in the studio's Kept candidates tab and on the command line",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T22:07:00+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check of MG-3578, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4133",
+      "name": "A paid AI edit that changes only controllers or bends can be kept and applied",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3578"
+      ],
+      "slug": "mg-4133-ai-controller-change-can-be-kept",
+      "spec_path": "specs/4133-mg-4133-ai-controller-change-can-be-kept",
+      "scope": "The reply check accepts such an edit (verbs.cpp:304), then the store refuses it as candidate.unchanged (candidate_record.cpp:69) because its hash sees notes only, and the panel clears the reply (ai_verb_panel.cpp:559-564)",
+      "acceptance": "AC-1: a stand-in reply that changes only a controller curve or a bend is kept, shown as such, applied and undone [planted: today's comparison] | AC-2: a reply that changes nothing at all is still refused as unchanged | AC-3: when a reply can't be kept for another reason its text stays available with the reason (with MG-3939); nothing is sent again by itself",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T22:07:00+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check of MG-3578, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4134",
+      "name": "A brief's tempo in words, its refusals, its corrections and its note values are read right",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3948"
+      ],
+      "slug": "mg-4134-brief-text-read-right",
+      "spec_path": "specs/4134-mg-4134-brief-text-read-right",
+      "scope": "Seen on 37b6567bed: \"one forty BPM\" is read as 40 (ai.cpp:538-545); \"without drums\" gives drums and the first value beats a correction (ai.cpp:670, 691, 704-709); \"1/16 hats\" becomes the metre 1/16 (ai.cpp:706)",
+      "acceptance": "AC-1: one forty, one eighty and one seventy-four give 140, 180 and 174; \"forty BPM\" stays 40 [planted: today's reading] | AC-2: a refused part is absent, or the read-back says plainly that the refusal was not understood | AC-3: \"120, no, 126\" gives 126, or the read-back says it was not understood | AC-4: \"Funk at 100 BPM with 1/16 hats\" stays in 4/4 | AC-5: round6/contracts/adherence.md:53-55 describes the present key rule",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T22:07:00+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research 2026-12-22 (page rp409-rp760-briefs-and-workflows.md)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4135",
+      "name": "The genre field of a brief accepts every style the program lists",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3948"
+      ],
+      "slug": "mg-4135-brief-genre-field-all-styles",
+      "spec_path": "specs/4135-mg-4135-brief-genre-field-all-styles",
+      "scope": "The field accepts 10 of 59 styles and refuses \"rock\", though the same command lists it as available (brief.cpp:68-73, brief_panel.cpp:60). Seen once",
+      "acceptance": "AC-1: every listed style is accepted from the file, the command line and the studio [planted: today's list] | AC-2: an unknown style is refused with the list | AC-3: both lists come from one source",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T22:07:00+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4136",
+      "name": "The offline way from a brief to a plan follows a length given in the text",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3949"
+      ],
+      "slug": "mg-4136-offline-plan-follows-length",
+      "spec_path": "specs/4136-mg-4136-offline-plan-follows-length",
+      "scope": "All 150 test plans had the same 20 bars (toPlanBrief); MG-3949 names only the AI plan",
+      "acceptance": "AC-1: a brief with a length in bars or minutes gives a plan of that length, within one section's rounding, which is named [planted: today's fixed 20 bars] | AC-2: without a length the plan is as today and says that the length is a default",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T22:07:00+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4137",
+      "name": "A cadence goal is checked when the chords are given by name",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2036"
+      ],
+      "slug": "mg-4137-cadence-checked-with-chord-names",
+      "spec_path": "specs/4137-mg-4137-cadence-checked-with-chord-names",
+      "scope": "mgl validate accepts AUTHENTIC on Dm-F, because the goal is checked only with roman numerals (harmony.cpp:245), and mgl effects calls it \"as planned\" (direction_effects.cpp:370-373). All 28 committed plans use chord names",
+      "acceptance": "AC-1: AUTHENTIC on Dm-F by name gives the same finding as by numeral, in validate and in effects [planted: numerals only] | AC-2: a right cadence by name passes | AC-3: a chord name that can't be read in the key is named as unchecked, never as as planned | AC-4: no committed plan changes its notes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T22:07:00+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research 2026-12-22 (page rp215-rp401-form-and-intent.md)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4138",
+      "name": "A campaign job's seed has an effect or is refused",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3547"
+      ],
+      "slug": "mg-4138-campaign-job-seed-used",
+      "spec_path": "specs/4138-mg-4138-campaign-job-seed-used",
+      "scope": "Seeds 11 and 12 with the same evolutionSeed give the same file; only evolutionSeed counts (evolution.cpp:33, 248). build.md:454 shows both fields without saying so. Seen on 37b6567bed",
+      "acceptance": "AC-1: two job seeds with the same evolutionSeed give two files, or the field is refused with a message that names evolutionSeed [planted: today's silent field] | AC-2: a job without seed gives the same bytes as today | AC-3: build.md says what each field does",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T22:07:00+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research RP-604 and RP-505, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4139",
+      "name": "The range check judges an instrument by its own range in every role",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3547"
+      ],
+      "slug": "mg-4139-range-check-knows-the-instrument",
+      "spec_path": "specs/4139-mg-4139-range-check-knows-the-instrument",
+      "scope": "analyze passes a cello with ROLE BASS down at E1, because the bass role's range is used (voice_counterpoint_instruments.cpp:344-350). Seen on 37b6567bed",
+      "acceptance": "AC-1: a cello at E1 with ROLE BASS gets an objection, a synth bass at E1 does not [planted: today's lookup] | AC-2: when a default range is used, the result names it, also when it passes | AC-3: tuned songs and opened songs keep their range | AC-4: a value the CHART reads changes only under a new version (research rules on it before work starts)",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T22:07:00+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research RP-604 and RP-505, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4140",
+      "name": "Key pressure follows the note map in the lane export",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3541"
+      ],
+      "slug": "mg-4140-lane-export-pressure-follows-map",
+      "spec_path": "specs/4140-mg-4140-lane-export-pressure-follows-map",
+      "scope": "When a lane's note map moves a note, its key pressure stays on the old key (lane_export.cpp:270-289, 410-432), so the file presses a key that does not sound",
+      "acceptance": "AC-1: with 36=24 the pressure of key 36 is written on 24 [planted: today's order] | AC-2: a map, a range and a key switch together are exported by the command and by MCP, and the .mid is read back | AC-3: without a map the bytes are as today",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T22:07:00+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check of passed features, rows 79-85, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4141",
+      "name": "A chart edit that changes no note is a no-op in the writer itself",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3752"
+      ],
+      "slug": "mg-4141-chart-no-change-is-a-no-op",
+      "spec_path": "specs/4141-mg-4141-chart-no-change-is-a-no-op",
+      "scope": "The command puts the parent's bytes back but the receipt keeps hashes of bytes that were never written (chart_writer.cpp:1332-1335, main.cpp:2691-2696), and the size and identity checks can refuse such an edit first (chart_writer.cpp:1162, 1282)",
+      "acceptance": "AC-1: source_sha256 and midi_sha256 of the receipt equal the written file, also with a protection record [planted: today's receipt] | AC-2: a chart just under the size limit takes --transpose 0 | AC-3: MCP chart.write and chart.morph have the same rule and the overlap note | AC-4: tests for the chart-morph no-op, its overlap note, overlaps the parent already had, and drum lanes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T22:07:00+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check of passed features, rows 79-85, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4142",
+      "name": "chart-replace names the wrong field of an entry instead of the lane",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3751"
+      ],
+      "slug": "mg-4142-chart-replace-names-wrong-field",
+      "spec_path": "specs/4142-mg-4142-chart-replace-names-wrong-field",
+      "scope": "A missing or extra field is reported as an unknown lane (chart_writer.cpp:1463-1464, 1507-1508)",
+      "acceptance": "AC-1: a missing section, a section in lanes, a stray field, missing notes and a non-object entry each name the field, the entry and the line, exit 5 [planted: today's message] | AC-2: lane NOPE still exits 2 | AC-3: the note-shape, range and scopes refusals are tested",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T22:07:00+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check of passed features, rows 79-85, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4143",
+      "name": "Every listed command uses exit 2 for an unknown name and 4 for a file it cannot parse",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3749"
+      ],
+      "slug": "mg-4143-exit-codes-name-and-file",
+      "spec_path": "specs/4143-mg-4143-exit-codes-name-and-file",
+      "scope": "Unknown names exit 5 on several routes (main.cpp:974-976, 2664, 2685; chart_writer.cpp:554, 951, 954, 1365), and a file that is not JSON exits 3 on every occurrences command (main.cpp:2924-2930, 3078)",
+      "acceptance": "AC-1: each route in the report of the re-check exits 2 and names the value [planted: today's code] | AC-2: a text file gives 4 and a missing file 3 for all five occurrences forms, and chart-extract gives 4 for a file that is no chart | AC-3: straddle, stale hash and wrong approval stay 5 | AC-4: scripts of ours that read these codes are updated",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T22:07:00+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check of passed features, rows 79-85, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4144",
+      "name": "--help works the same on every command, and no listed command prints an overlong line",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3750"
+      ],
+      "slug": "mg-4144-help-works-on-every-command",
+      "spec_path": "specs/4144-mg-4144-help-works-on-every-command",
+      "scope": "Commands with their own parser take --help as an unknown option or a file (main.cpp:3591-3707, lanes_cli.cpp:487, target_cli.cpp:119, tension_rank_cli.cpp:88); occurrences join, lock-check, chart check --json and chart lint --json print one line of any length (main.cpp:2916, 3087; chart_identity_cli.cpp:67, 127)",
+      "acceptance": "AC-1: the test takes the names from midigenesis --help itself; each exits 0 on stdout with the documented layout [planted: one own parser] | AC-2: no line over 4096 bytes, the same JSON | AC-3: --out files are byte-identical to today",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T22:07:00+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check of passed features, rows 79-85, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4145",
+      "name": "A person can edit a kept candidate as a child",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3578"
+      ],
+      "slug": "mg-4145-kept-candidate-edited-as-child",
+      "spec_path": "specs/4145-mg-4145-kept-candidate-edited-as-child",
+      "scope": "The library can make a child from an edited candidate (candidate_flow.cpp:357-368), but no window, command or MCP tool offers it",
+      "acceptance": "AC-1: offered in the Kept candidates tab and on the command line; the parent stays unchanged and the child names it | AC-2: locks and scope hold for the child | AC-3: a damaged record no longer blocks the whole list (candidate_flow.cpp:229-234), it is named and the rest is usable",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T22:07:00+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check of passed features, rows 79-85, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4146",
+      "name": "An AI edit applied in the studio is recorded as the model's work",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2887"
+      ],
+      "slug": "mg-4146-ai-edit-recorded-as-ai",
+      "spec_path": "specs/4146-mg-4146-ai-edit-recorded-as-ai",
+      "scope": "Applying an AI edit from the AI panel or the candidate list commits it as the person's work without naming the model (candidate_flow.cpp:416-426; ai_verb_panel.cpp:550, 600, 616), so the piano roll marks its notes as written by a person (authorship.cpp:195-197) and an export with the AI mark switched on leaves the mark out (ai_provenance.cpp:22)",
+      "acceptance": "AC-1: Apply in both places names the model, and the roll marks the new notes as AI [planted: provider dropped] | AC-2: the same for Create, chart repair and chart patch, also over MCP | AC-3: an export with the setting on carries the mark | AC-4: offline variants stay unmarked | AC-5: versions stored before whose candidate record names a provider are shown as AI, or as unknown, never as a person's; stored records are not rewritten",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T22:07:00+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check of passed features, rows 65-71, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4147",
+      "name": "Approvals name the draft they came from, and the version shows it",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2887"
+      ],
+      "slug": "mg-4147-approvals-name-their-draft",
+      "spec_path": "specs/4147-mg-4147-approvals-name-their-draft",
+      "scope": "No approval names its draft and no command shows that it was edited before approval; only the test sets these fields (service.cpp:568, 888, 1279; studio_branch.cpp:308-343; document_bridge.cpp:227)",
+      "acceptance": "AC-1: Approve and partial acceptance store the draft, partial gives edited = yes [planted: draft not passed] | AC-2: studio revision show and the history name draft, role, model and edited | AC-3: still so after reopening with transcripts off",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T22:07:00+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check of passed features, rows 65-71, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4148",
+      "name": "Steering stays inside the range of the track's instrument",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2582"
+      ],
+      "slug": "mg-4148-steering-stays-in-instrument-range",
+      "spec_path": "specs/4148-mg-4148-steering-stays-in-instrument-range",
+      "scope": "Register lower or higher uses the range of the role, the check uses the instrument (edit.cpp:634, 703; contextual_actions.cpp:561-568), so on violin, trumpet or clarinet the program refuses its own result and says that nothing would change (context_action_dialog.cpp:209)",
+      "acceptance": "AC-1: violin, trumpet and clarinet, lower and higher, five seeds each: none is refused for its range [planted: the role's range] | AC-2: a refused alternative says why in words | AC-3: a Lead part gives the same notes as today | AC-4: tuned songs use the tuned range (with MG-4131)",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T22:07:00+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check of passed features, rows 65-71, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4149",
+      "name": "The person's list of artist and song names is read and used for every AI plan",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1977"
+      ],
+      "slug": "mg-4149-name-list-used-for-ai-plans",
+      "spec_path": "specs/4149-mg-4149-name-list-used-for-ai-plans",
+      "scope": "The two functions that take the private list have no caller outside the test (llm_song_plan.h:405, plan_artist_scan.cpp:63)",
+      "acceptance": "AC-1: a listed name in TITLE is refused in the window and in studio song write [planted: setter call removed] | AC-2: the repair field shows the same reason | AC-3: an unreadable list is reported before a request | AC-4: the list is never stored in a song, export, log or request; tests use invented names only",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T22:07:00+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check of passed features, rows 65-71, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4150",
+      "name": "studio role run can work on a draft and says which version was read",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1955"
+      ],
+      "slug": "mg-4150-role-run-on-a-draft",
+      "spec_path": "specs/4150-mg-4150-role-run-on-a-draft",
+      "scope": "The binding to a draft works in the library, but studio role run leaves it out and never prints the version that was read (studio_roles.cpp:196)",
+      "acceptance": "AC-1: --branch alt-1 reads the draft [planted: binding dropped] | AC-2: the result names branch and version | AC-3: an unknown branch is refused before any provider call | AC-4: it says beforehand that proposing is not possible on a draft",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T22:07:00+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check of passed features, rows 65-71, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4151",
+      "name": "A person can ask for an answer to a motif and reads its relation report",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2279"
+      ],
+      "slug": "mg-4151-motif-answer-reachable",
+      "spec_path": "specs/4151-mg-4151-motif-answer-reachable",
+      "scope": "The answer function has no caller outside the tests (motif_develop.cpp:157-232, 504), so its warning about notes outside the key is never seen",
+      "acceptance": "AC-1: a command stores a waiting candidate and prints the report with the warning [planted: no caller] | AC-2: the same from the window | AC-3: an empty source bar or locked bars are refused with the reason",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T22:07:00+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check of passed features, rows 65-71, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4152",
+      "name": "studio edit apply names a note that a move takes out of the key",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2279"
+      ],
+      "slug": "mg-4152-edit-apply-names-moved-note",
+      "spec_path": "specs/4152-mg-4152-edit-apply-names-moved-note",
+      "scope": "Only pitches are compared, so a note moved in time into a part with another key gives no warning (studio_edit.cpp:263)",
+      "acceptance": "AC-1: F moved from a C major bar to a G major bar gives one warning [planted: the pitch condition] | AC-2: a move inside C major gives none",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T22:07:00+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check of passed features, rows 65-71, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4153",
+      "name": "The phrase-end check tests the engine and not the compiler's own cadence step",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2714"
+      ],
+      "slug": "mg-4153-phrase-end-check-tests-engine",
+      "spec_path": "specs/4153-mg-4153-phrase-end-check-tests-engine",
+      "scope": "The compiler closes every lead part itself afterwards (compiler.cpp:844, directives.cpp:570-591), so the check would stay green if no engine used the phrase ends. Concluded by reading",
+      "acceptance": "AC-1: each phrase engine, asked directly, closes at the declared ends [planted: its rule switched off] | AC-2: an engine that is told the ends and ignores them is reported",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T22:07:00+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check of passed features, rows 65-71, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-22T21:50:29+00:00",
+  "updated_utc": "2026-12-22T22:07:20+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -221535,7 +222343,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2839,
+    "count": 2867,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }

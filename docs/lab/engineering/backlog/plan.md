@@ -11943,3 +11943,115 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-4125 — The built-in sound plays pressure or says that it doesn't, and analyze is tested for it
 
 **Dependency:** MG-1393. **Spec slug:** mg-4125-pressure-heard-or-named. **Scope:** fluidsynth.cpp:382 drops pressure without telling the person; no test runs analyze and reads the pressure and MPE counts (main.cpp:1045-1046). **Acceptance:** AC-1: rendering a song with pressure names the number of unheard events, or they reach the synthesiser [planted: today's silent skip] | AC-2: analyze on the guide's example gives 1 zone, 2 voices, 2 bends, 1 timbre, 3 pressure [planted: the two lines removed] | AC-3: a plain song has no such key.
+
+#### MG-4126 — In the studio window an edit, Undo or Redo keeps the track the person chose
+
+**Dependency:** MG-3061. **Spec slug:** mg-4126-active-track-kept-after-edit. **Scope:** Every document change makes the first track active again: TrackManagerPanel::refresh emits layersChanged (track_manager_panel.cpp:143, 157), the shell hands over its own layer model (studio_shell.cpp:949-950), whose active track never follows the person (studio_shell.cpp:946, layers.cpp:57-59). The second drawn note lands in the wrong track. **Acceptance:** AC-1: with the third track active a note edit, Undo and Redo leave it active in the layer model, the draw track and the edit scope, in a classic song and in a song folder [planted: setLayers with the first track] | AC-2: two clicks with the Draw tool on the second track put both notes there | AC-3: colours and visibility set in the Track manager still reach the roll | AC-4: when the active track is deleted or hidden another one becomes active.
+
+#### MG-4127 — Opening a finding and coming back keeps the selected notes
+
+**Dependency:** MG-3113. **Spec slug:** mg-4127-finding-return-keeps-notes. **Scope:** Opening a finding on another track drops the selected notes, and Alt+Left does not bring them back (studio_shell.cpp:2375-2393; gesture.cpp:34), although FR-004 says the selection stays. **Acceptance:** AC-1: after Alt+Left the same two notes are selected in the roll and in the shared selection [planted: the scope change alone] | AC-2: a note deleted meanwhile is left out | AC-3: the roll and the inspector name the same selection while the finding is shown | AC-4: built after or with MG-4126.
+
+#### MG-4128 — Opening or importing a song names its recorded provider when it is not set up here
+
+**Dependency:** MG-3308. **Spec slug:** mg-4128-song-names-missing-provider. **Scope:** A song stores its provider choice (quick_start_wizard.cpp:320), but no product code reads it back (quickstart.cpp:226; provider_profile.cpp:272, 343 have no caller). **Acceptance:** AC-1: the studio shows kind, address, model and what to do, and the song opens [planted: choice not read] | AC-2: the same after an archive import and on the command line | AC-3: nothing is contacted or switched | AC-4: a damaged choice is named and the song opens | AC-5: no refusal repeats key-like text from kind, id or origin [planted: the raw kind text].
+
+#### MG-4129 — The owner validation guide names the DAW steps where they are now
+
+**Dependency:** MG-3454. **Spec slug:** mg-4129-owner-guide-names-real-paths. **Scope:** docs/lab/owner/owner-validation.md:111, 124 point to a guide removed on 2026-12-14; the text is in docs/guides/professional.md:239. The check misses it (owner_scripts.cpp:256-260). **Acceptance:** AC-1: both places name professional.md and its section | AC-2: governance.owner_scripts fails when a repository path in the guide does not exist [planted: the old name].
+
+#### MG-4130 — The citation check's own tests run again
+
+**Dependency:** MG-3453. **Spec slug:** mg-4130-citation-check-tests-run. **Scope:** Commit cf1b87619f removed the CTest entries of test_citations.py; nothing runs it (scripts/experiments/citations.py:30; tests/r6/paper/citations/citations.cmake). **Acceptance:** AC-1: ctest lists the cache, keys and pins groups, and each fails on a planted fault [planted: docs/pdf added to the default] | AC-2: family_d.tsv:78 names only tests that exist | AC-3: if MG-1083 retires the script first, the check of the default folder moves with it.
+
+#### MG-4131 — An AI answer is checked against the song's own tuning, and a refused answer says why and is kept
+
+**Dependency:** MG-2166, MG-3547. **Spec slug:** mg-4131-paid-answer-range-follows-tuning. **Scope:** In a song in drop D, C sharp or C a paid answer for the guitar is refused because it uses the song's own low notes: the range rule asks instrumentForTrack (result_ingestion.cpp:518), which knows standard tuning only, while every other song check asks instrumentInSong (low_tuning.cpp:132-142). The answer is not stored and the person sees only the code (contextual_actions.cpp:738-743); the same in revision_request.cpp:409-413 and for full-song parts, where a paid repair with a wrong reason follows (full_song_workflow.cpp:55, 684). A synth bass below E1 in an opened song is hit too. **Acceptance:** AC-1: in a drop C song an answer with guitar notes 36 to 39 is accepted for Vary, Regenerate, a revision and a full-song part [planted: today's instrumentForTrack] | AC-2: a note below the song's tuned range is still refused, and a song in standard tuning behaves as today | AC-3: the synth bass of an opened song is accepted down to its opened range | AC-4: no repair request is sent for a note the song allows [planted] | AC-5: a refused paid answer is kept with its reason, and the person sees the note, the allowed range and where to find the answer; nothing is sent again by itself.
+
+#### MG-4132 — Undo of a kept candidate never drops a later change without a word
+
+**Dependency:** MG-3578. **Spec slug:** mg-4132-candidate-undo-sees-every-change. **Scope:** CandidateFlow::undo restores the whole base version (candidate_flow.cpp:471-484) after a check that compares only note start, length, pitch and loudness (edit.cpp:310-325, candidate_record.cpp:162). A tempo, controller, articulation, section or lock change made after Apply is dropped, and the person reads only "Apply undone"; the restore skips the lock check (service.cpp:613, 662). The spec promises candidate.stale. The dropped state stays in the history. **Acceptance:** AC-1: apply a candidate, change tempo, controller, articulation, section, lock (one test each), press Undo: refused with candidate.stale, the reason says what changed, and nothing is lost [planted: today's hash] | AC-2: without a later change Undo works as today | AC-3: Apply on a base that differs only in such a field is judged by the same rule | AC-4: records kept before stay usable, their stored hashes unchanged | AC-5: shown in the studio's Kept candidates tab and on the command line.
+
+#### MG-4133 — A paid AI edit that changes only controllers or bends can be kept and applied
+
+**Dependency:** MG-3578. **Spec slug:** mg-4133-ai-controller-change-can-be-kept. **Scope:** The reply check accepts such an edit (verbs.cpp:304), then the store refuses it as candidate.unchanged (candidate_record.cpp:69) because its hash sees notes only, and the panel clears the reply (ai_verb_panel.cpp:559-564). **Acceptance:** AC-1: a stand-in reply that changes only a controller curve or a bend is kept, shown as such, applied and undone [planted: today's comparison] | AC-2: a reply that changes nothing at all is still refused as unchanged | AC-3: when a reply can't be kept for another reason its text stays available with the reason (with MG-3939); nothing is sent again by itself.
+
+#### MG-4134 — A brief's tempo in words, its refusals, its corrections and its note values are read right
+
+**Dependency:** MG-3948. **Spec slug:** mg-4134-brief-text-read-right. **Scope:** Seen on 37b6567bed: "one forty BPM" is read as 40 (ai.cpp:538-545); "without drums" gives drums and the first value beats a correction (ai.cpp:670, 691, 704-709); "1/16 hats" becomes the metre 1/16 (ai.cpp:706). **Acceptance:** AC-1: one forty, one eighty and one seventy-four give 140, 180 and 174; "forty BPM" stays 40 [planted: today's reading] | AC-2: a refused part is absent, or the read-back says plainly that the refusal was not understood | AC-3: "120, no, 126" gives 126, or the read-back says it was not understood | AC-4: "Funk at 100 BPM with 1/16 hats" stays in 4/4 | AC-5: round6/contracts/adherence.md:53-55 describes the present key rule.
+
+#### MG-4135 — The genre field of a brief accepts every style the program lists
+
+**Dependency:** MG-3948. **Spec slug:** mg-4135-brief-genre-field-all-styles. **Scope:** The field accepts 10 of 59 styles and refuses "rock", though the same command lists it as available (brief.cpp:68-73, brief_panel.cpp:60). Seen once. **Acceptance:** AC-1: every listed style is accepted from the file, the command line and the studio [planted: today's list] | AC-2: an unknown style is refused with the list | AC-3: both lists come from one source.
+
+#### MG-4136 — The offline way from a brief to a plan follows a length given in the text
+
+**Dependency:** MG-3949. **Spec slug:** mg-4136-offline-plan-follows-length. **Scope:** All 150 test plans had the same 20 bars (toPlanBrief); MG-3949 names only the AI plan. **Acceptance:** AC-1: a brief with a length in bars or minutes gives a plan of that length, within one section's rounding, which is named [planted: today's fixed 20 bars] | AC-2: without a length the plan is as today and says that the length is a default.
+
+#### MG-4137 — A cadence goal is checked when the chords are given by name
+
+**Dependency:** MG-2036. **Spec slug:** mg-4137-cadence-checked-with-chord-names. **Scope:** mgl validate accepts AUTHENTIC on Dm-F, because the goal is checked only with roman numerals (harmony.cpp:245), and mgl effects calls it "as planned" (direction_effects.cpp:370-373). All 28 committed plans use chord names. **Acceptance:** AC-1: AUTHENTIC on Dm-F by name gives the same finding as by numeral, in validate and in effects [planted: numerals only] | AC-2: a right cadence by name passes | AC-3: a chord name that can't be read in the key is named as unchecked, never as as planned | AC-4: no committed plan changes its notes.
+
+#### MG-4138 — A campaign job's seed has an effect or is refused
+
+**Dependency:** MG-3547. **Spec slug:** mg-4138-campaign-job-seed-used. **Scope:** Seeds 11 and 12 with the same evolutionSeed give the same file; only evolutionSeed counts (evolution.cpp:33, 248). build.md:454 shows both fields without saying so. Seen on 37b6567bed. **Acceptance:** AC-1: two job seeds with the same evolutionSeed give two files, or the field is refused with a message that names evolutionSeed [planted: today's silent field] | AC-2: a job without seed gives the same bytes as today | AC-3: build.md says what each field does.
+
+#### MG-4139 — The range check judges an instrument by its own range in every role
+
+**Dependency:** MG-3547. **Spec slug:** mg-4139-range-check-knows-the-instrument. **Scope:** analyze passes a cello with ROLE BASS down at E1, because the bass role's range is used (voice_counterpoint_instruments.cpp:344-350). Seen on 37b6567bed. **Acceptance:** AC-1: a cello at E1 with ROLE BASS gets an objection, a synth bass at E1 does not [planted: today's lookup] | AC-2: when a default range is used, the result names it, also when it passes | AC-3: tuned songs and opened songs keep their range | AC-4: a value the CHART reads changes only under a new version (research rules on it before work starts).
+
+#### MG-4140 — Key pressure follows the note map in the lane export
+
+**Dependency:** MG-3541. **Spec slug:** mg-4140-lane-export-pressure-follows-map. **Scope:** When a lane's note map moves a note, its key pressure stays on the old key (lane_export.cpp:270-289, 410-432), so the file presses a key that does not sound. **Acceptance:** AC-1: with 36=24 the pressure of key 36 is written on 24 [planted: today's order] | AC-2: a map, a range and a key switch together are exported by the command and by MCP, and the .mid is read back | AC-3: without a map the bytes are as today.
+
+#### MG-4141 — A chart edit that changes no note is a no-op in the writer itself
+
+**Dependency:** MG-3752. **Spec slug:** mg-4141-chart-no-change-is-a-no-op. **Scope:** The command puts the parent's bytes back but the receipt keeps hashes of bytes that were never written (chart_writer.cpp:1332-1335, main.cpp:2691-2696), and the size and identity checks can refuse such an edit first (chart_writer.cpp:1162, 1282). **Acceptance:** AC-1: source_sha256 and midi_sha256 of the receipt equal the written file, also with a protection record [planted: today's receipt] | AC-2: a chart just under the size limit takes --transpose 0 | AC-3: MCP chart.write and chart.morph have the same rule and the overlap note | AC-4: tests for the chart-morph no-op, its overlap note, overlaps the parent already had, and drum lanes.
+
+#### MG-4142 — chart-replace names the wrong field of an entry instead of the lane
+
+**Dependency:** MG-3751. **Spec slug:** mg-4142-chart-replace-names-wrong-field. **Scope:** A missing or extra field is reported as an unknown lane (chart_writer.cpp:1463-1464, 1507-1508). **Acceptance:** AC-1: a missing section, a section in lanes, a stray field, missing notes and a non-object entry each name the field, the entry and the line, exit 5 [planted: today's message] | AC-2: lane NOPE still exits 2 | AC-3: the note-shape, range and scopes refusals are tested.
+
+#### MG-4143 — Every listed command uses exit 2 for an unknown name and 4 for a file it cannot parse
+
+**Dependency:** MG-3749. **Spec slug:** mg-4143-exit-codes-name-and-file. **Scope:** Unknown names exit 5 on several routes (main.cpp:974-976, 2664, 2685; chart_writer.cpp:554, 951, 954, 1365), and a file that is not JSON exits 3 on every occurrences command (main.cpp:2924-2930, 3078). **Acceptance:** AC-1: each route in the report of the re-check exits 2 and names the value [planted: today's code] | AC-2: a text file gives 4 and a missing file 3 for all five occurrences forms, and chart-extract gives 4 for a file that is no chart | AC-3: straddle, stale hash and wrong approval stay 5 | AC-4: scripts of ours that read these codes are updated.
+
+#### MG-4144 — --help works the same on every command, and no listed command prints an overlong line
+
+**Dependency:** MG-3750. **Spec slug:** mg-4144-help-works-on-every-command. **Scope:** Commands with their own parser take --help as an unknown option or a file (main.cpp:3591-3707, lanes_cli.cpp:487, target_cli.cpp:119, tension_rank_cli.cpp:88); occurrences join, lock-check, chart check --json and chart lint --json print one line of any length (main.cpp:2916, 3087; chart_identity_cli.cpp:67, 127). **Acceptance:** AC-1: the test takes the names from midigenesis --help itself; each exits 0 on stdout with the documented layout [planted: one own parser] | AC-2: no line over 4096 bytes, the same JSON | AC-3: --out files are byte-identical to today.
+
+#### MG-4145 — A person can edit a kept candidate as a child
+
+**Dependency:** MG-3578. **Spec slug:** mg-4145-kept-candidate-edited-as-child. **Scope:** The library can make a child from an edited candidate (candidate_flow.cpp:357-368), but no window, command or MCP tool offers it. **Acceptance:** AC-1: offered in the Kept candidates tab and on the command line; the parent stays unchanged and the child names it | AC-2: locks and scope hold for the child | AC-3: a damaged record no longer blocks the whole list (candidate_flow.cpp:229-234), it is named and the rest is usable.
+
+#### MG-4146 — An AI edit applied in the studio is recorded as the model's work
+
+**Dependency:** MG-2887. **Spec slug:** mg-4146-ai-edit-recorded-as-ai. **Scope:** Applying an AI edit from the AI panel or the candidate list commits it as the person's work without naming the model (candidate_flow.cpp:416-426; ai_verb_panel.cpp:550, 600, 616), so the piano roll marks its notes as written by a person (authorship.cpp:195-197) and an export with the AI mark switched on leaves the mark out (ai_provenance.cpp:22). **Acceptance:** AC-1: Apply in both places names the model, and the roll marks the new notes as AI [planted: provider dropped] | AC-2: the same for Create, chart repair and chart patch, also over MCP | AC-3: an export with the setting on carries the mark | AC-4: offline variants stay unmarked | AC-5: versions stored before whose candidate record names a provider are shown as AI, or as unknown, never as a person's; stored records are not rewritten.
+
+#### MG-4147 — Approvals name the draft they came from, and the version shows it
+
+**Dependency:** MG-2887. **Spec slug:** mg-4147-approvals-name-their-draft. **Scope:** No approval names its draft and no command shows that it was edited before approval; only the test sets these fields (service.cpp:568, 888, 1279; studio_branch.cpp:308-343; document_bridge.cpp:227). **Acceptance:** AC-1: Approve and partial acceptance store the draft, partial gives edited = yes [planted: draft not passed] | AC-2: studio revision show and the history name draft, role, model and edited | AC-3: still so after reopening with transcripts off.
+
+#### MG-4148 — Steering stays inside the range of the track's instrument
+
+**Dependency:** MG-2582. **Spec slug:** mg-4148-steering-stays-in-instrument-range. **Scope:** Register lower or higher uses the range of the role, the check uses the instrument (edit.cpp:634, 703; contextual_actions.cpp:561-568), so on violin, trumpet or clarinet the program refuses its own result and says that nothing would change (context_action_dialog.cpp:209). **Acceptance:** AC-1: violin, trumpet and clarinet, lower and higher, five seeds each: none is refused for its range [planted: the role's range] | AC-2: a refused alternative says why in words | AC-3: a Lead part gives the same notes as today | AC-4: tuned songs use the tuned range (with MG-4131).
+
+#### MG-4149 — The person's list of artist and song names is read and used for every AI plan
+
+**Dependency:** MG-1977. **Spec slug:** mg-4149-name-list-used-for-ai-plans. **Scope:** The two functions that take the private list have no caller outside the test (llm_song_plan.h:405, plan_artist_scan.cpp:63). **Acceptance:** AC-1: a listed name in TITLE is refused in the window and in studio song write [planted: setter call removed] | AC-2: the repair field shows the same reason | AC-3: an unreadable list is reported before a request | AC-4: the list is never stored in a song, export, log or request; tests use invented names only.
+
+#### MG-4150 — studio role run can work on a draft and says which version was read
+
+**Dependency:** MG-1955. **Spec slug:** mg-4150-role-run-on-a-draft. **Scope:** The binding to a draft works in the library, but studio role run leaves it out and never prints the version that was read (studio_roles.cpp:196). **Acceptance:** AC-1: --branch alt-1 reads the draft [planted: binding dropped] | AC-2: the result names branch and version | AC-3: an unknown branch is refused before any provider call | AC-4: it says beforehand that proposing is not possible on a draft.
+
+#### MG-4151 — A person can ask for an answer to a motif and reads its relation report
+
+**Dependency:** MG-2279. **Spec slug:** mg-4151-motif-answer-reachable. **Scope:** The answer function has no caller outside the tests (motif_develop.cpp:157-232, 504), so its warning about notes outside the key is never seen. **Acceptance:** AC-1: a command stores a waiting candidate and prints the report with the warning [planted: no caller] | AC-2: the same from the window | AC-3: an empty source bar or locked bars are refused with the reason.
+
+#### MG-4152 — studio edit apply names a note that a move takes out of the key
+
+**Dependency:** MG-2279. **Spec slug:** mg-4152-edit-apply-names-moved-note. **Scope:** Only pitches are compared, so a note moved in time into a part with another key gives no warning (studio_edit.cpp:263). **Acceptance:** AC-1: F moved from a C major bar to a G major bar gives one warning [planted: the pitch condition] | AC-2: a move inside C major gives none.
+
+#### MG-4153 — The phrase-end check tests the engine and not the compiler's own cadence step
+
+**Dependency:** MG-2714. **Spec slug:** mg-4153-phrase-end-check-tests-engine. **Scope:** The compiler closes every lead part itself afterwards (compiler.cpp:844, directives.cpp:570-591), so the check would stay green if no engine used the phrase ends. Concluded by reading. **Acceptance:** AC-1: each phrase engine, asked directly, closes at the declared ends [planted: its rule switched off] | AC-2: an engine that is told the ends and ignores them is reported.
