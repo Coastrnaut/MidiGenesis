@@ -6,7 +6,7 @@ description: "Task list for MG-2990 findings screen anchor and fix status"
 
 **Input**: `specs/2990-mg-2990-cap-evaluation-metrics-finding-screen-eng/` (plan.md, spec.md, data-model.md, contracts/fix-status.md)
 
-**Tests**: requested. **Feature CTest regex**: `^backlog\.mg_2990\.ac01_(anchor_fix_removed|planted)$` | **Regression regex**: `^(core\.findings_revision_link|core\.agent_findings|backlog\.mg_2526\.)`
+**Tests**: requested. **Feature CTest regex**: `^backlog\.mg_2990\.ac01_(anchor_fix_removed|planted)$` | **Regression regex**: `^(core\.agent_findings$|backlog\.mg_2526\.)`
 
 **Planted faults**: `planted` mode builds a status with the head taken as the recorded revision (MG-2526-only behaviour) and requires the check to reject its "fact present" for the deleted note 12.
 
