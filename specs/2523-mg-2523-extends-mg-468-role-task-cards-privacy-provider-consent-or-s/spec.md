@@ -22,8 +22,8 @@ Autonomous spec-ahead run: documented reversible defaults under the owner's stan
 
 - Q: Which profile does the card name: the task's assigned profile or the one recorded on the last result? → A: The
   assigned profile (the MG-468 card's provider field); the last result keeps its own MG-468 provenance text.
-- Q: Which key prefixes count as secret-like? → A: "sk-", "sk-ant-", "pp_" is not secret (it is the id); plus the length
-  rule (32 or more characters without a space). The list lives next to the existing redaction rules.
+- Q: Which labels count as secret-like? → A: Any label the existing secret-redaction rules would alter ("sk-",
+  "sk-ant-" prefixes, long unbroken runs); "pp_" ids are not secret. No second rule list is kept.
 - Q: Does the card text change for MG-468 machine-readable output (JSON lines)? → A: Only the provider line text and two
   new optional fields (profile name, profile configured yes/no); existing fields keep their values.
 
@@ -84,8 +84,8 @@ card text.
 - **FR-003**: When the profile is not configured on this computer, the card MUST say so ("profile <id> is not configured
   on this computer") and MUST NOT invent a name.
 - **FR-004**: Offline tasks MUST keep the MG-468 offline text.
-- **FR-005**: A label that looks like a secret (begins with "sk-" or "sk-ant-", or is 32 or more characters
-  with no space) MUST NOT be shown; the FR-002 name is used instead.
+- **FR-005**: A label that the existing secret-redaction rules would alter (they cover the "sk-" and "sk-ant-" key
+  prefixes and long unbroken character runs) MUST NOT be shown; the FR-002 name is used instead.
 - **FR-006**: Labels longer than 60 characters MUST be cut to 60 with an ellipsis.
 - **FR-007**: Callers that do not supply configured profiles MUST get the MG-468 card text unchanged; nothing is written
   to the project by building cards.
