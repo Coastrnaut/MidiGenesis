@@ -32,7 +32,7 @@ Fields read (tests/tools/real_validation.cpp:2199-2214 and 6589-6598): `schema`,
 | R3 | `not_dry` | `sent` != 0 or any `transport_spy` counter != 0 |
 | R4 | `verdict` | `verdict` != "accepted" |
 | R5 | `model` | `model` or `effort` differs from the registration |
-| R6 | `repairs` | dry run `repairs` != 0 or registration `repairs` != 0 |
+| R6 | `repairs` | dry run `repairs` != 0 (a registration with repairs != 0 is malformed, exit 3) |
 | R7 | `arm` | any cell's `arm` != registration `arm` (first offending cell named) |
 | R8 | `brief_unregistered` | a cell's `prompt` is not in `briefs` |
 | R9 | `plan_count` | a registered brief has a cell count != k (each such brief named with found and k) |

@@ -21,7 +21,7 @@ run, any paid arm D call. Every task below is offline and uses planted records.
 
 **Independent test**: `backlog.cap_0054.ac01_check_paid_arm_d_registration` (count cases)
 
-- [ ] T005 [US1] Rules R1..R10 of data-model.md in tools/evidence/arm_registration.cpp, in order: command "bench", not mock, sent 0 and every transport_spy counter 0, verdict "accepted", model and effort equal, repairs 0 (both files), every cell's arm equals the registration arm, no unregistered prompt, per registered brief cell count == k (each failing brief with found and expected), no repeated seed within a brief; brief and cell order ignored
+- [ ] T005 [US1] Rules R1..R10 of data-model.md in tools/evidence/arm_registration.cpp, in order: command "bench", not mock, sent 0 and every transport_spy counter 0, verdict "accepted", model and effort equal, dry-run repairs 0, every cell's arm equals the registration arm, no unregistered prompt, per registered brief cell count == k (each failing brief with found and expected), no repeated seed within a brief; brief and cell order ignored
 - [ ] T006 [P] [US1] Planted fixtures in tests/evidence/arm_registration/fixtures/: `match` (6 briefs P001..P006 x 10 seeds, matching budget), `k-minus-1` (P004 has 9 cells), `seed-repeat`, `other-arm`, `unregistered-brief`, `repairs-1`, `model-differs`, `mock`, `sent-1`, `verdict-refused`, `not-bench`, plus malformed `dup-brief`, `k-0`, `no-cells`, `wrong-schema`; each a `<name>.registration.json` + `<name>.dry-run.json` pair
 
 ## Phase 4: User Story 2 - budget matches (P1)
@@ -34,7 +34,7 @@ run, any paid arm D call. Every task below is offline and uses planted records.
 
 ## Phase 5: Polish
 
-- [ ] T010 tests/evidence/arm_registration/check.cmake (first line `cmake_minimum_required(VERSION 3.25)`): runs every fixture pair, expects exit 0 for `match` and `rounding-ok`, exit 7 with the named code for each fault (`k-minus-1` must name P004, found 9, expected 10), exit 3 for the malformed ones; byte-identical inputs before and after; collects failures, ends with message(FATAL_ERROR) on any, else prints "arm registration: OK"
+- [ ] T010 tests/evidence/arm_registration/check.cmake (first line `cmake_minimum_required(VERSION 3.25)`): runs every fixture pair, expects exit 0 for `match` and `rounding-ok`, exit 7 with the named code for each fault (`k-minus-1` must name P004, found 9, expected 10), exit 3 for the malformed ones; byte-identical inputs before and after; also fails when tools/evidence/arm_registration.cpp includes proc.h or a network header or calls `launch` or `std::system` (SC-004); collects failures, ends with message(FATAL_ERROR) on any, else prints "arm registration: OK"
 - [ ] T011 Register `backlog.cap_0054.ac01_check_paid_arm_d_registration` in tests/evidence/CMakeLists.txt (`-DEXE=$<TARGET_FILE:mg_evidence> -DSRC=... -DWORK=${CMAKE_BINARY_DIR}/evidence/cap_0054_arm_d`, LABELS evidence, TIMEOUT 300, PASS_REGULAR_EXPRESSION "arm registration: OK"); add its row to tests/governance/gate_core_step/core-step-dropped-tests.tsv (sorted) and a reviewed entry to tests/r6/end_user_paths/honesty-reasons.json
 - [ ] T012 Run `interface_index.cmake -DMODE=check` (regenerate tests/resources/generated/reference/interfaces/interface-index.json only if it reports the new schema or command); `mg_repo_check cmake-script-policy` OK; build `mg_evidence`, run the test regex above; fill plan Results in specs/1340-mg-1340-privacy-provider-evaluation-metric-catalog-and-calibration-r/plan.md, delete RESUME.md
 
