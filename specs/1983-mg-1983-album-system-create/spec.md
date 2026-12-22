@@ -10,6 +10,19 @@
 ticks, defaulting to the humaniser's maximum onset shift. A planted onset moved within that window across the boundary
 gives the same seam value as the grid onset. Frozen E17 scoring stays on the unhumanised realisation and is not rerun.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is the recommended reversible default (owner rule 2026-12-04).
+
+- Q: Which tracks does the window apply to? → A: Every track the frozen seam reading reads (it decides what it scores);
+  the window moves onsets only.
+- Q: Is this a new command or an option of an existing one? → A: A new read-only album command for one track, so the
+  default window applies without changing any existing command's output.
+- Q: Which note changes when a moved note would overlap the next note of the same pitch? → A: None; the reading moves
+  onsets only and keeps every note (the seam measures read onsets and pitches).
+
 ## User Scenarios & Testing *(mandatory)*
 
 The actor is the system reading the joins between sections of an album song. A humanised note that starts a few ticks
