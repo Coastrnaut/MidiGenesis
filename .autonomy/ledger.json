@@ -162880,14 +162880,14 @@
         "MG-677"
       ],
       "slug": "mg-2646-extends-mg-677-audit-telemetry-fields-and-audit-export-priva",
-      "spec_path": "specs/2646-mg-2646-extends-mg-677-audit-telemetry-fields-and-audit-export-priva",
+      "spec_path": "specs/2646-mg-2646-extends-mg-677-audit-export-sent-effort-served-identity",
       "scope": "Rule-8 addition to the passed MG-677 (a change to a passed feature gets a new id). Class rule-8. Source R8-373; source units: R-IDEA-30323; R-IDEA-7531:res1. Start: owner-start",
       "acceptance": "AC-1: Per-call audit contains actual sent effort and served identity, not just model/profile label. (residual after MG-677) | AC-2 (per-configuration part): Report provider-reported source and unknown values distinctly in each configuration of the audit export | AC-3: new_r8_needed (uncovered part): served vs requested model is not in MG-677 spec or its tests (requested_model exists in include/midigenesis/ai/audit.h:49 from another feature, not exported or checked here). [r8_covered R-IDEA-4153] | Not built here: the per-task aggregates of AC-2, moved to MG-3865 (split under owner decision 322, 2026-12-22)",
-      "state": "pending",
+      "state": "pass",
       "attempts": 1,
       "source_revision": "c10e875075314a03fd1bd4a1cc2734c00599f591",
       "started_utc": null,
-      "updated_utc": "2026-12-22T12:19:55+00:00",
+      "updated_utc": "2026-12-22T12:31:36+00:00",
       "checks": [
         {
           "name": "configure",
@@ -162944,14 +162944,14 @@
         "MG-677"
       ],
       "slug": "mg-2647-extends-mg-677-audit-telemetry-fields-and-audit-export",
-      "spec_path": "specs/2647-mg-2647-extends-mg-677-audit-telemetry-fields-and-audit-export",
+      "spec_path": "specs/2647-mg-2647-extends-mg-677-audit-export-per-call-values-or-unavailable",
       "scope": "Rule-8 addition to the passed MG-677 (a change to a passed feature gets a new id). Class rule-8. Source R8-374; source units: R-IDEA-13126; R-IDEA-30381; R-IDEA-30551; R-IDEA-30729; R-IDEA-32009; R-IDEA-7366; R-IDEA-7444:res1. Start: owner-start",
       "acceptance": "AC-1 (per-call part): Record each field per call | AC-7: Per-call values or explicit unavailability, including hash/build, survive export. (residual after MG-677) | Not built here: the rest of AC-1 (arms compared at equal measured budgets) and AC-2..AC-6, moved to MG-3866 (split under owner decision 322, 2026-12-22)",
-      "state": "pending",
+      "state": "pass",
       "attempts": 1,
       "source_revision": "c10e875075314a03fd1bd4a1cc2734c00599f591",
       "started_utc": null,
-      "updated_utc": "2026-12-22T12:20:09+00:00",
+      "updated_utc": "2026-12-22T12:32:07+00:00",
       "checks": [
         {
           "name": "configure",
@@ -211608,7 +211608,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-22T12:30:06+00:00",
+  "updated_utc": "2026-12-22T12:32:16+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -211837,6 +211837,18 @@
       "to": "specs/2669-mg-2669-extends-mg-697-batch-script-transactional",
       "note": "lead correction: the spec folder was created under a shorter name; spec_path now points at the folder the Spec Kit run made",
       "utc": "2026-12-22T11:59:12+00:00"
+    },
+    {
+      "from": "specs/2646-mg-2646-extends-mg-677-audit-telemetry-fields-and-audit-export-priva",
+      "to": "specs/2646-mg-2646-extends-mg-677-audit-export-sent-effort-served-identity",
+      "note": "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; it now names the folder the Spec Kit run made",
+      "utc": "2026-12-22T12:31:34+00:00"
+    },
+    {
+      "from": "specs/2647-mg-2647-extends-mg-677-audit-telemetry-fields-and-audit-export",
+      "to": "specs/2647-mg-2647-extends-mg-677-audit-export-per-call-values-or-unavailable",
+      "note": "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; it now names the folder the Spec Kit run made",
+      "utc": "2026-12-22T12:32:06+00:00"
     }
   ],
   "round8": {
