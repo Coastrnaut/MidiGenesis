@@ -8,6 +8,18 @@
 
 **Input**: User description: "MG-2701: extends passed MG-743. Candidates with equal note fingerprints grouped as one distinct output (separate from metric ties) and reported as one parameter neighbourhood; near-duplicate suppression on musical similarity that keeps the top candidate; MGL fixtures with transposed, re-timed, segment-shuffled and melody-altered copies with per-type flag rates; similar-section query without copy warning; a within-song verse-repeat flag with threshold and report; per-representation deterministic goldens bound independently. Tests backlog.r8_428.ac01..ac07."
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is a documented, reversible default chosen by the agent, not an owner approval.
+
+- Q: Which representation and threshold does suppression use by default? → A: Interval, all voices, the MG-743 default n, whole song, threshold 0.8 (the MG-270 and MG-1231 near-copy default); the caller may pick contour or onset and a threshold in (0, 1].
+- Q: When does a copy count as flagged in the flag-rate table? → A: When its whole-song resemblance to its source in that representation is at or above 0.8; the table states the threshold and n.
+- Q: How are the four copy types made? → A: Transposed: every pitched note +5 semitones. Re-timed: every onset and length scaled by 3/2. Segment-shuffled: 4-bar blocks reordered by a fixed seeded permutation that moves every block. Melody-altered: every fourth note of the top line moved +2 semitones. Each copy is written as MGL from the frozen MG-743 fixture songs.
+- Q: Where are the results shown? → A: As Qt-free library functions with JSON and text forms, read by the check program; no CLI, MCP or GUI surface in this feature (a later id may add one).
+- Q: How is "unknown" similarity treated in grouping and suppression? → A: Never as similar: an unknown candidate stays its own output and is kept, marked unknown.
+
 ## User Scenarios & Testing *(mandatory)*
 
 MG-743 gives one detector library with three representations (interval, contour, onset) and exact resemblance and
