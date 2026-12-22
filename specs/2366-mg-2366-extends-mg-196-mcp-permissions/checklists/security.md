@@ -10,37 +10,37 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are the gating capabilities named for every fixed resource and for the template? [Completeness, Spec §FR-004]
-- [ ] CHK002 Is the list rule stated separately for the resource list and the template list? [Completeness, Spec §FR-001, §FR-002]
-- [ ] CHK003 Are the refusal replies (reason and shape) defined for an existing-but-unoffered resource and for an unknown address? [Completeness, Spec §FR-003]
-- [ ] CHK004 Is the session-restriction case defined for summary reads? [Coverage, Spec §US2]
+- [x] CHK001 Are the gating capabilities named for every fixed resource and for the template? [Completeness, Spec §FR-004]
+- [x] CHK002 Is the list rule stated separately for the resource list and the template list? [Completeness, Spec §FR-001, §FR-002]
+- [x] CHK003 Are the refusal replies (reason and shape) defined for an existing-but-unoffered resource and for an unknown address? [Completeness, Spec §FR-003]
+- [x] CHK004 Is the session-restriction case defined for summary reads? [Coverage, Spec §US2]
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "read-only grant" defined as a closed set of named capabilities? [Clarity, Spec §FR-004]
-- [ ] CHK006 Is "offered to this client" defined precisely enough to decide every URI? [Clarity, Spec §FR-003]
+- [x] CHK005 Is "read-only grant" defined as a closed set of named capabilities? [Clarity, Spec §FR-004]
+- [x] CHK006 Is "offered to this client" defined precisely enough to decide every URI? [Clarity, Spec §FR-003]
 
 ## Requirement Consistency
 
-- [ ] CHK007 Do the clarifications (keep the denied reason) agree with FR-003 and the edge cases? [Consistency]
-- [ ] CHK008 Is the "no tool, no capability added" rule consistent between spec FR-006, plan constraints and the contract? [Consistency]
+- [x] CHK007 Do the clarifications (keep the denied reason) agree with FR-003 and the edge cases? [Consistency]
+- [x] CHK008 Is the "no tool, no capability added" rule consistent between spec FR-006, plan constraints and the contract? [Consistency]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK009 Are the success criteria countable (listed/readable counts, 0 mismatches, 0 goldens edited)? [Measurability, Spec §SC-001..004]
-- [ ] CHK010 Is the planted fault defined so the test must reject it? [Acceptance Criteria, Spec §FR-007, §SC-005]
+- [x] CHK009 Are the success criteria countable (listed/readable counts, 0 mismatches, 0 goldens edited)? [Measurability, Spec §SC-001..004]
+- [x] CHK010 Is the planted fault defined so the test must reject it? [Acceptance Criteria, Spec §FR-007, §SC-005]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK011 Are the default-policy (unchanged bytes) and the withdrawn-policy scenarios both covered? [Coverage, Spec §FR-005]
-- [ ] CHK012 Are over-long URIs and unknown URIs covered? [Edge Case, Spec §Edge Cases]
-- [ ] CHK013 Is the grant-change-between-lists case addressed, including the absence of change notifications? [Edge Case]
+- [x] CHK011 Are the default-policy (unchanged bytes) and the withdrawn-policy scenarios both covered? [Coverage, Spec §FR-005]
+- [x] CHK012 Are over-long URIs and unknown URIs covered? [Edge Case, Spec §Edge Cases]
+- [x] CHK013 Is the grant-change-between-lists case addressed, including the absence of change notifications? [Edge Case]
 
 ## Non-Functional, Dependencies and Assumptions
 
-- [ ] CHK014 Are the offline / no provider / no shell, file, network or code tool constraints stated? [Security, Spec §Assumptions]
-- [ ] CHK015 Is the scope boundary for prompts recorded as an explicit exclusion? [Assumption, Spec §Clarifications]
-- [ ] CHK016 Is the dependency on MG-196 and MG-197 behaviour documented without editing their spec folders? [Dependency, Spec §Input]
+- [x] CHK014 Are the offline / no provider / no shell, file, network or code tool constraints stated? [Security, Spec §Assumptions]
+- [x] CHK015 Is the scope boundary for prompts recorded as an explicit exclusion? [Assumption, Spec §Clarifications]
+- [x] CHK016 Is the dependency on MG-196 and MG-197 behaviour documented without editing their spec folders? [Dependency, Spec §Input]
 
 ## Notes
 
