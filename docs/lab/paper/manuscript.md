@@ -400,6 +400,10 @@ temperament, major or minor functional tonality, chord labels and a regular metr
 the built-in preview render, metrics read notated values (ticks, MIDI note numbers, velocities), not sound. No metric
 is declared invariant to a change of instrument, and metrics that take the melody from the lead track read track
 roles, which an imported MIDI file infers from its program numbers.
+In a later exploratory check on another build, 36 pairs of offline engines were compared on 12 metrics. One seed gave the
+wrong order or a tie in 17 of 149 cases in which the order over 20 other seeds was clear, and in 43 of 214 cases when the
+unclear ones are counted (`research-review-audit/rp601-rp606-rp214-seed-spread.md`; cases of one song are related). An order
+between engines that rests on one seed is therefore weak evidence.
 
 ### 3.8 Reproduction and export (implemented, tested-repo, tested-X1)
 
