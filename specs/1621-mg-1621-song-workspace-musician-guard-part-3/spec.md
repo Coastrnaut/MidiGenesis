@@ -11,6 +11,19 @@ approves; an approved merge records "merge; accept_semantic=<n>: <keys>" in the 
 the acceptance test under the ledger name and closes one gap: with many findings the record is cut at its size limit (2000 bytes), so some
 approved findings can vanish from the record without a sign.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Does an agent's approval count? â†’ A: No change from MG-745: approval is an explicit parameter of the person's merge action (never prompted,
+  never inferred); agents' merges keep their own review rules
+- Q: Should the record be widened instead of cut? â†’ A: No: the 2000-byte limit stays (stored schema unchanged); the record cuts on a whole key
+  and says how many more
+- Q: Is the new test a copy of the MG-745 check? â†’ A: No: a short check under the ledger name covering listed, refused, approved and recorded,
+  plus the many-findings case; the MG-745 check stays as it is
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - No merge hides a theory finding (Priority: P1)
