@@ -1434,7 +1434,8 @@ private:
                             const std::string m = upper(cur().text);
                             if (m == "SNAP") f.mode = FollowMode::Snap;
                             else if (m == "TRANSPOSE") f.mode = FollowMode::Transpose;
-                            else return expected("SNAP or TRANSPOSE after the followed harmony name");
+                            else if (m == "RELATIVE") f.mode = FollowMode::Relative;  // MG-2592
+                            else return expected("SNAP, TRANSPOSE or RELATIVE after the followed harmony name");
                             bump();
                         }
                     }

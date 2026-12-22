@@ -12,6 +12,15 @@
 #include "midigenesis/analysis/brief_adherence.h"
 #include "midigenesis/analysis/chord_beat_fit.h"
 #include "midigenesis/analysis/metric_registry.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/midi/smf.h"
+#include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/format.h"
+#include "midigenesis/mgl/parser.h"
+#include "midigenesis/mgl/theme_follow.h"
+
+#include <fstream>
+#include <sstream>
 
 using namespace mg;
 
@@ -189,12 +198,113 @@ void ac03() {
            "no sections: 8-bar windows");
 }
 
+// ---------------- US3: FOLLOW HARMONY ... RELATIVE ----------------
+
+std::string followPlan(const std::string& mode, const std::string& motif = "C5 E5 G5 A5") {
+    return "MGL 1\nCOMPOSITION \"Relative\"\nPPQ 480\nKEY C_MAJOR\nTEMPO 120\nMETER 4/4\nSECTION A 2 BARS\nHARMONY { A | G7 }\n"
+           "THEME M { MOTIF " + motif + "; RHYTHM 1/4 1/4 1/4 1/4 }\nTRACK LEAD { ROLE LEAD; THEME M; FOLLOW HARMONY main " + mode + " }\n";
+}
+
+std::vector<int> leadPitches(const std::string& text) {
+    std::vector<int> out;
+    auto p = mgl::parseText(text);
+    if (!p.ok()) {
+        expect(false, "plan parses: " + (p.diagnostics.empty() ? std::string() : p.diagnostics[0].message));
+        return out;
+    }
+    auto c = mgl::compile(*p.document);
+    if (!c.ok()) {
+        expect(false, "plan compiles: " + (c.diagnostics.empty() ? std::string() : c.diagnostics[0].message));
+        return out;
+    }
+    for (const auto& t : c.composition->tracks)
+        if (t.name == "LEAD") {
+            auto notes = t.notes;
+            std::stable_sort(notes.begin(), notes.end(), [](const Note& a, const Note& b) { return a.start < b.start; });
+            for (const auto& n : notes) out.push_back(n.pitch);
+        }
+    return out;
+}
+
+void ac02() {
+    // A major is outside C major: roles land on its tones (C#), TRANSPOSE keeps the scale's minor third (C).
+    const auto rel = leadPitches(followPlan("RELATIVE"));
+    const std::vector<int> wantRel{69, 73, 76, 77, 67, 71, 74, 76};  // A4 C#5 E5 F5 | G4 B4 D5 E5
+    expect(rel == wantRel, "RELATIVE over | A | G7 | gives A C# E F and G B D E");
+    const auto tr = leadPitches(followPlan("TRANSPOSE"));
+    const std::vector<int> wantTr{69, 72, 76, 77, 67, 71, 74, 76};  // A4 C5 E5 F5 | G4 B4 D5 E5
+    expect(tr == wantTr, "TRANSPOSE gives A C E F (diatonic steps C->A) and G B D E");
+    expect(rel != tr, "RELATIVE differs from TRANSPOSE over a chord outside the key");
+    // A seventh role (B over C major) over a triad lands on the root an octave up; over G7 on its own seventh F.
+    const auto sev = leadPitches(followPlan("RELATIVE", "C5 E5 G5 B5"));
+    expect(sev.size() == 8 && sev[3] == 81 && sev[7] == 77, "seventh role: A5 over A (triad), F5 over G7");
+    // Direct: a note over no chord stays; a chromatic note keeps its semitones from the preceding role note.
+    std::vector<Note> notes(3);
+    notes[0].start = 0; notes[0].pitch = 72;          // C5, root role
+    notes[1].start = 480; notes[1].pitch = 73;        // C#5, chromatic: +1 from the root
+    notes[2].start = 4 * 480; notes[2].pitch = 64;    // E4 over no chord
+    ChordEvent a;
+    a.start = 0; a.duration = 4 * 480; a.root = 9; a.pitchClasses = {9, 1, 4};
+    auto tp = mgl::parseText(followPlan("RELATIVE"));
+    const auto tr0 = mgl::buildTimeline(*tp.document);
+    if (!tr0.ok()) { expect(false, "timeline"); return; }
+    const mgl::MusicalTimeline& tl = *tr0.timeline;
+    mgl::followHarmony(notes, {a}, tl, KeySignature{0, "major"}, mgl::FollowMode::Relative);
+    expect(notes[0].pitch == 69 && notes[1].pitch == 70 && notes[2].pitch == 64, "chromatic +1 from the realised root; no chord: unchanged");
+}
+
+std::string readFile(const std::string& path) {
+    std::ifstream in(path, std::ios::binary);
+    std::ostringstream ss;
+    ss << in.rdbuf();
+    return ss.str();
+}
+
+void ac04(const std::string& fixtures) {
+    auto p = mgl::parseText(followPlan("RELATIVE"));
+    expect(p.ok() && p.document->tracks.size() == 1 && p.document->tracks[0].follow && p.document->tracks[0].follow->mode &&
+               *p.document->tracks[0].follow->mode == mgl::FollowMode::Relative,
+           "parse FOLLOW HARMONY main RELATIVE");
+    auto f = mgl::formatSource(followPlan("RELATIVE"), mgl::OutputForm::Text);
+    expect(f.ok() && f.text->find("FOLLOW HARMONY main RELATIVE") != std::string::npos, "the formatter writes RELATIVE");
+    auto j = mgl::formatSource(followPlan("RELATIVE"), mgl::OutputForm::Json);
+    expect(j.ok() && j.text->find("\"mode\": \"relative\"") != std::string::npos, "JSON mode relative");
+    if (j.ok()) {
+        auto back = mgl::loadJson(*j.text);
+        expect(back.ok() && back.document->tracks[0].follow->mode == mgl::FollowMode::Relative, "JSON round trip keeps relative");
+    }
+    auto bad = mgl::parseText(followPlan("SIDEWAYS"));
+    expect(!bad.ok(), "an unknown mode word is refused");
+    // Plans without RELATIVE compile byte-identically to the build before MG-2592 (hashes recorded from it).
+    std::istringstream pins(readFile(fixtures + "/mg2592/follow_pins.sha256"));
+    std::string line;
+    int checked = 0;
+    while (std::getline(pins, line)) {
+        if (line.empty() || line[0] == '#') continue;
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        const auto sp = line.find("  ");
+        if (sp == std::string::npos) continue;
+        const std::string want = line.substr(0, sp), rel = line.substr(sp + 2);
+        auto pp = mgl::parseText(readFile(fixtures + "/" + rel));
+        if (!pp.ok()) { expect(false, rel + " parses"); continue; }
+        auto c = mgl::compile(*pp.document);
+        if (!c.ok()) { expect(false, rel + " compiles"); continue; }
+        const auto bytes = midi::writeSmf(midi::compositionToSmf(*c.composition));
+        const std::string got = sha256Hex(bytes);
+        expect(got == want, rel + " compiles byte-identically (got " + got + ")");
+        ++checked;
+    }
+    expect(checked >= 3, "at least three pinned plans checked");
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(mg2592_harmony_relative_check, int argc, char** argv) {
     const std::string mode = argc > 1 ? argv[1] : "";
     if (mode == "ac01") ac01();
     else if (mode == "ac03") ac03();
+    else if (mode == "ac02") ac02();
+    else if (mode == "ac04" && argc > 2) ac04(argv[2]);
     else {
         std::fprintf(stderr, "usage: mg2592_harmony_relative_check ac01|ac02|ac03|ac04\n");
         return 2;

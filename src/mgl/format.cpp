@@ -269,7 +269,7 @@ private:
         if (t.follow) {
             if (t.follow->kind == FollowKind::Harmony)
                 items.push_back("FOLLOW HARMONY " + nameOnly(t.follow->target, p + "/follow/target") +
-                                (t.follow->mode ? (*t.follow->mode == FollowMode::Transpose ? " TRANSPOSE" : " SNAP") : ""));
+                                (t.follow->mode ? (*t.follow->mode == FollowMode::Transpose ? " TRANSPOSE" : *t.follow->mode == FollowMode::Relative ? " RELATIVE" : " SNAP") : ""));
             else items.push_back("FOLLOW TRACK " + t.follow->target);
         }
         if (t.registerLow && t.registerHigh) items.push_back("REGISTER " + *t.registerLow + ".." + *t.registerHigh);

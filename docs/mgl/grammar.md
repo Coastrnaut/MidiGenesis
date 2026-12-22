@@ -289,7 +289,7 @@ TRACK ANSWER { ROLE LEAD; THEME LINE }
 track = "TRACK" name "{" kitem { ";" kitem } [";"] "}" ;
 kitem = "ENGINE" Identifier
       | "ROLE" word
-      | "FOLLOW" ( "HARMONY" [ Identifier [ SNAP | TRANSPOSE ] ] | "TRACK" name )
+      | "FOLLOW" ( "HARMONY" [ Identifier [ SNAP | TRANSPOSE | RELATIVE ] ] | "TRACK" name )
       | "REGISTER" pitch ".." pitch
       | "THEME" name
       | "VARIATION" number
@@ -320,8 +320,10 @@ oitem = "ENGINE" Identifier | "THEME" name | "DENSITY" number | "VARIATION" numb
   smaller way, a tritone down), before `FOLLOW HARMONY`; `KEY_CHANGE KEEP` plays them as written, and `mgl validate --lint` names the
   notes that are not in the new key (`lint.theme.key_mismatch`). Engine tracks already follow the key; plans without a modulation are
   unchanged.
-- `FOLLOW HARMONY [name [SNAP|TRANSPOSE]]` on a theme track bends the theme to the chords (SNAP moves strong-beat
-  notes to chord tones, TRANSPOSE moves the theme with each chord root). `FOLLOW TRACK t`, and FOLLOW HARMONY on an
+- `FOLLOW HARMONY [name [SNAP|TRANSPOSE|RELATIVE]]` on a theme track bends the theme to the chords (SNAP moves strong-beat
+  notes to chord tones, TRANSPOSE moves the theme with each chord root; RELATIVE (MG-2592) reads the theme against the
+  key's tonic triad and its diatonic seventh and keeps each such note's role in the sounding chord, so C E G over A major
+  is A C# E, while other notes keep their scale steps, or chromatic semitones, from the preceding role note). `FOLLOW TRACK t`, and FOLLOW HARMONY on an
   engine track that names another harmony than its sections play or a mode, change no note and warn `mgl.compile.no_effect` (MG-1401).
 - `VARIATION v` moves about v/2 of engine notes to neighbouring chord tones; `DENSITY` (0..1) thins engine notes;
   `PARAM name = value` sets an engine parameter (repeatable, each name once).
@@ -435,7 +437,7 @@ All 53 reserved keywords, with where each is used.
 | `VOICING` | HARMONY item |
 
 Contextual words that are not reserved (identifiers, any case): the enum values listed above, the repeat count
-`x<N>`, `R` (rest), `SNAP`/`TRANSPOSE` after `FOLLOW HARMONY name`, the transform operations and `NOTES`,
+`x<N>`, `R` (rest), `SNAP`/`TRANSPOSE`/`RELATIVE` after `FOLLOW HARMONY name`, the transform operations and `NOTES`,
 `CONTROLS`, `ALL` after `CLEAR`, the statement `ARRANGE`, the SECTION item `ENDING` with `HIT` and `FADE`, and the TRACK item
 `KEY_CHANGE` with `KEEP`.
 

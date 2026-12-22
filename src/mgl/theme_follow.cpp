@@ -66,6 +66,58 @@ int transpose(int pitch, const ChordEvent& c, const KeySignature& key, const std
     return foldMidi(pitch + shift);
 }
 
+// MG-2592: the chord's own pitch class for a role (0 root, 1 third, 2 fifth, 3 seventh) as an interval above its root;
+// none when the chord has no such tone (a seventh role over a triad lands on the root an octave up).
+std::optional<int> roleInterval(const ChordEvent& c, int role) {
+    if (role == 0) return 0;
+    static const int lo[] = {0, 3, 6, 9}, hi[] = {0, 4, 8, 11};
+    for (int iv = lo[role]; iv <= hi[role]; ++iv)
+        for (int pc : c.pitchClasses)
+            if ((((pc - c.root) % 12) + 12) % 12 == iv) return iv;
+    return std::nullopt;
+}
+
+int nearestWithPc(int pc, int around) {  // the pitch of class pc nearest `around`; ties lower
+    const int base = around - ((((around - pc) % 12) + 12) % 12);  // at or below
+    return (around - base) <= (base + 12 - around) ? base : base + 12;
+}
+
+void followRelative(std::vector<Note>& notes, const std::vector<ChordEvent>& chords, const KeySignature& key, const std::vector<int>* iv) {
+    const int tonic = ((key.tonic % 12) + 12) % 12;
+    static const std::vector<int> kMajor{0, 2, 4, 5, 7, 9, 11};
+    const std::vector<int>& sc = iv && iv->size() >= 7 ? *iv : kMajor;
+    const int roles[] = {0, sc[2], sc[4], sc[6]};
+    std::optional<int> prevOrig, prevReal;  // the preceding role note, as written and as realised
+    for (auto& n : notes) {
+        const ChordEvent* c = chordAt(chords, n.start);
+        if (!c || c->pitchClasses.empty()) continue;
+        const int d = (((n.pitch - tonic) % 12) + 12) % 12;
+        int role = -1;
+        for (int r = 0; r < 4; ++r)
+            if (roles[r] == d) role = r;
+        if (role >= 0) {
+            const int refRoot = n.pitch - roles[role];
+            const int root = nearestWithPc(((c->root % 12) + 12) % 12, refRoot);
+            const auto rv = roleInterval(*c, role);
+            const int out = foldMidi(root + (rv ? *rv : 12));
+            prevOrig = n.pitch;
+            prevReal = out;
+            n.pitch = out;
+            continue;
+        }
+        if (!prevOrig) {  // before any role: measured from the reference root below the note
+            prevOrig = n.pitch - d;
+            prevReal = nearestWithPc(((c->root % 12) + 12) % 12, *prevOrig);
+        }
+        if (std::find(sc.begin(), sc.end(), d) != sc.end()) {
+            const int k = absoluteDegree(n.pitch, tonic, sc) - absoluteDegree(*prevOrig, tonic, sc);
+            n.pitch = foldMidi(moveBySteps(*prevReal, k, tonic, sc));
+        } else {
+            n.pitch = foldMidi(*prevReal + (n.pitch - *prevOrig));
+        }
+    }
+}
+
 }  // namespace
 
 bool themeFitsLoop(const Rational& theme, const Rational& loop) {
@@ -96,6 +148,10 @@ void followHarmony(std::vector<Note>& notes, const std::vector<ChordEvent>& chor
     std::optional<int> prev;
     const auto scale = theory::findScale(key.scale);
     const std::vector<int>* iv = scale.ok() ? &scale.value().intervals : nullptr;
+    if (mode == FollowMode::Relative) {
+        followRelative(notes, chords, key, iv);
+        return;
+    }
     for (auto& n : notes) {
         const ChordEvent* c = chordAt(chords, n.start);
         if (c && !c->pitchClasses.empty()) {

@@ -227,8 +227,8 @@ std::vector<GrammarProduction> buildProductions() {
          {"mgl.sem.unknown_reference", "mgl.compile.no_effect"}, {}, "MGL 1\nTRACK T { FOLLOW %s }\n",
          {"HARMONY", "HARMONY main SNAP", "TRACK BASS"},
          "FOLLOW TRACK, and FOLLOW HARMONY on an engine track that names another harmony or a mode, change no note and warn (MG-1401)."});
-    add({"follow_mode", "value", R"('SNAP' | 'TRANSPOSE')", "", {"mgl.parse.expected"}, {}, {}, "MGL 1\nTRACK T { FOLLOW HARMONY main %s }\n",
-         {"SNAP", "transpose"}, "Only after an explicit harmony name."});
+    add({"follow_mode", "value", R"('SNAP' | 'TRANSPOSE' | 'RELATIVE')", "", {"mgl.parse.expected"}, {}, {}, "MGL 1\nTRACK T { FOLLOW HARMONY main %s }\n",
+         {"SNAP", "transpose", "RELATIVE"}, "Only after an explicit harmony name. RELATIVE (MG-2592) keeps each theme note's role in the chord."});
     add({"param", "operand", R"(Identifier , "=" , number)", "", {"mgl.parse.expected"},
          {"mgl.sem.unknown_param", "mgl.sem.param_range", "mgl.sem.param_integer", "mgl.sem.param_truncated", "mgl.sem.params_without_engine"},
          {}, "MGL 1\nTRACK T { ENGINE bass_octave; PARAM %s }\n", {"octave_jump = 0.5", "length = 4"}, "An engine parameter."});

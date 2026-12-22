@@ -636,8 +636,9 @@ public:
                         okMode = false;
                     } else if (*mode == "snap") fs.mode = FollowMode::Snap;
                     else if (*mode == "transpose") fs.mode = FollowMode::Transpose;
+                    else if (*mode == "relative") fs.mode = FollowMode::Relative;  // MG-2592
                     else {
-                        sink_.error("mgl.schema.enum", "unknown follow mode '" + *mode + "'", at(fp, "mode"), {}, "use snap or transpose");
+                        sink_.error("mgl.schema.enum", "unknown follow mode '" + *mode + "'", at(fp, "mode"), {}, "use snap, transpose or relative");
                         okMode = false;
                     }
                 }
@@ -981,7 +982,8 @@ Json toJson(const Document& d) {
                 JsonObject f;
                 f["kind"] = Json(t.follow->kind == FollowKind::Harmony ? "harmony" : "track");
                 f["target"] = Json(t.follow->target);
-                if (t.follow->mode) f["mode"] = Json(*t.follow->mode == FollowMode::Transpose ? "transpose" : "snap");
+                if (t.follow->mode)
+                    f["mode"] = Json(*t.follow->mode == FollowMode::Transpose ? "transpose" : *t.follow->mode == FollowMode::Relative ? "relative" : "snap");
                 e["follow"] = Json(std::move(f));
             }
             if (t.registerLow && t.registerHigh) {

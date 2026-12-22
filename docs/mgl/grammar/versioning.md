@@ -65,7 +65,7 @@ copies taken from the repository history:
 - revision 8 (`STYLE`; MG-1959; grammar revision 6)
 - revision 9 (`TUNING`; MG-1424; grammar revision 7)
 - revision 10 (`ANCHOR` in an IN block; MG-3812; grammar revision 8)
-- revision 11 (`CUE n SECONDS`; MG-2339; grammar revision 9)
+- revision 11 (`CUE n SECONDS`, MG-2339; follow mode `relative` / `RELATIVE`, MG-2592; grammar revision 9)
 - the R6-004 songs, as they are now
 - round-1 legacy JSON plans
 - two refused future-version documents

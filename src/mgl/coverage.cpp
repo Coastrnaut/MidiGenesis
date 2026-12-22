@@ -213,7 +213,8 @@ std::vector<ConstructInfo> build() {
             {"track", "The target must name another track; follow cycles are errors (mgl.sem.cycle)."}});
     values("follow_mode", "/tracks/*/follow/mode", "FOLLOW HARMONY main ", R::Compiled, "MG-620",
            {{"snap", "Default on a THEME track: strong-beat theme notes (beat 1, and beat 3 in 4/4) that are not chord tones move to the nearest chord tone."},
-            {"transpose", "Every theme note moves by the scale steps from the key tonic to the sounding chord's root (smallest move; chromatic roots move by semitones)."}});
+            {"transpose", "Every theme note moves by the scale steps from the key tonic to the sounding chord's root (smallest move; chromatic roots move by semitones)."},
+            {"relative", "MG-2592: theme notes on the tonic triad or its diatonic seventh keep that role in the sounding chord (A major turns C E G into A C# E); other notes keep their scale steps from the preceding role note."}});
     // Track roles: score roles with role defaults (instrument program/range, drum channel 10), validated against TrackRole.
     for (int i = 0; i <= static_cast<int>(TrackRole::Other); ++i) {
         const auto role = static_cast<TrackRole>(i);

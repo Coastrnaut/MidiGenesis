@@ -44,8 +44,8 @@ set_tests_properties(core.mgl_theme_follow PROPERTIES PASS_REGULAR_EXPRESSION "m
 mg_test_program(mg_core_tests mg2592_harmony_relative_check core_standalone/mg2592_harmony_relative_check.cpp)
 target_link_libraries(mg2592_harmony_relative_check PRIVATE mg_core)
 mg_apply_flags(mg2592_harmony_relative_check)
-foreach(_mg2592 IN ITEMS ac01 ac03)
-    add_test(NAME backlog.r8_319.${_mg2592} COMMAND mg_core_tests mg2592_harmony_relative_check ${_mg2592})
+foreach(_mg2592 IN ITEMS ac01 ac02 ac03 ac04)
+    add_test(NAME backlog.r8_319.${_mg2592} COMMAND mg_core_tests mg2592_harmony_relative_check ${_mg2592} "${MG_FIXTURE_DIR}")
     set_tests_properties(backlog.r8_319.${_mg2592} PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "mg2592_harmony_relative_check: OK")
 endforeach()
 

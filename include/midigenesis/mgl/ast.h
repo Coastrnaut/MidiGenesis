@@ -194,12 +194,12 @@ struct PhraseStmt {
 
 enum class FollowKind { Harmony, Track };
 // MG-620: how a theme track realizes FOLLOW HARMONY (absent = Snap). Engines ignore it.
-enum class FollowMode { Snap, Transpose };
+enum class FollowMode { Snap, Transpose, Relative };  // MG-2592: Relative
 
 struct FollowSpec {
     FollowKind kind = FollowKind::Harmony;
     std::string target;
-    std::optional<FollowMode> mode;  // MG-620: `FOLLOW HARMONY <name> SNAP|TRANSPOSE`; only with kind Harmony
+    std::optional<FollowMode> mode;  // MG-620: `FOLLOW HARMONY <name> SNAP|TRANSPOSE` (MG-2592: |RELATIVE); only with kind Harmony
 };
 
 // MG-1465: a MIDI controller over one section, on a straight line from `from` to `to`; without `to` one event at its start.
