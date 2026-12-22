@@ -29,7 +29,9 @@ endif()
 run(0 preview drums_breakbeat --seed 3 --out "${DIR}/g2.mid")
 expect_hash("${DIR}/g2.mid" a56973af94151314af784026f1fb0418049e548ec65324f7b820dc5c56904bd7)
 run(0 generate --seed 4 --bars 8 --out "${DIR}/g3.mid")
-expect_hash("${DIR}/g3.mid" b0a627c0cf85dc31eb7cff328bf599e369989f76f6152956cd39a8d90e3bcadb)
+# MG-3844 re-recorded g3 (was b0a627c0cf85dc31eb7cff328bf599e369989f76f6152956cd39a8d90e3bcadb): the theme track leaves out
+# its notes in theme sections below its entry energy.
+expect_hash("${DIR}/g3.mid" 70336f7384f2bee353893a28c6181802bf0de53ba678b553fc65ee1bb47ae918)
 
 # The rule, from the MIDI alone. chords: one "a-b-c" pitch-class string per bar (cycled); scale: pitch classes.
 # Notes on channel 10 are skipped. Sets checked/strong in the caller.

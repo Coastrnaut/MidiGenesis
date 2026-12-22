@@ -56,3 +56,29 @@ The other 42 default songs are byte-identical.
 | boom_bap | 078e7e817f9305dc7115aac9aa2e6428d8fbd26480cf240fac2c73dd379615be | d693ea3a11febe0cd2650066a4f6d3ace980ae91b8922fbdc2dea635aaa1f461 |
 | lofi_hiphop | 0ae121b0b2d68d4d5d016900b9b6af95bfd32fbf135755c1d27edc6505b6c4e6 | 0820e1e00ae3ba032f82d6628954b8d036f35950d15068ba4e0798774851a451 |
 | trap | 61d1709227c9c459d5363177b510e7b0bde9105d7adaa2a4e9c122aa2c974616 | e4cdee075b1f4a5074c1ad6a9316211a42cd72241c19f403b517a3c77916c864 |
+
+Other goldens re-recorded. Each one changes only through this rule; the other tracks are identical by construction:
+
+| Golden | Item | Old | New |
+|---|---|---|---|
+| tests/cli/preview_fit.cmake | `generate --seed 4 --bars 8` g3.mid | b0a627c0cf85dc31eb7cff328bf599e369989f76f6152956cd39a8d90e3bcadb | 70336f7384f2bee353893a28c6181802bf0de53ba678b553fc65ee1bb47ae918 |
+| tests/journeys/r6/goldens/cli.txt, mcp.txt | compose proposal hash | 58b4b84fb023b5a4a5c1d107883630efa80ff05a293913b376e16aed0e3d1ac3 | 621b47bea0c49d90181c835ab2e05764823417e3505885529076ca9ebfc32b92 |
+| same | promote envelope/content hash | c3c0e40ea1e41f82eb96f7b3c2b0f2f93a5c50b8a57e63bb71104658a92e9761 | 2cf7cf4ac06a3b17e5a66743085be2454e27245b30ffa9db40ad575ed21b1226 |
+| same | promote score hash | ec895a3e2854656e22cbfd5b7a10710f1f2c7ef22fc4d08ed11eb8a1ae79870e | 84b9a139139a0b3127979c5b3fba85cbef32837c1ab9c61150f266242ee87f6f |
+| same | m-compose notes | 6934 | 6928 |
+| cli.r6_studio_analyze_composite (fixture a = techno seed 7) | studio analyze report | 3747269a162073bc895abbceb742d708e6166069ff2d572173a2a45a56769528 | 1bc157c82a6166f1bf69eb67b8a554cb96d2aeb0c9133b70e9e5cc6573a1e6cc |
+| same | studio analyze --all report (tests/fixtures/r6_registry_report/analyze_composite_all_report.json) | e202d697bc61c1bb9ee8feedc3fe2cbd45fb604363e8e281f175ea1a3e501fac | 54bc490537ad748afeb4b712923e9c9d81b71e06c32dde3884e702187fd39f2c |
+| same | legacy analyze | 0875593e7561f22de9a37036d4aa2baa547f754d5217e0e70e09ba6df6c9a4f3 | 883935806df7fef1eff7e8caab465894ffc7114974d0ff8e59bf681bbeed27bb |
+| same | legacy analyze --weights jazz | 0ad0c59ec3cf1be09b242f793b1cc29fe5a0e62189e88315aa7a769987df579e | dfd536d563392255cd54a052499153ff22f3cda089edcb0d797bf6be762fdea8 |
+
+## Metric (CHART-read) changes in pinned files
+
+- The `analyze_composite_all_report.json` metric report of techno seed 7 changes. It is pinned per runtime: Windows is
+  re-recorded here. The Linux (glibc-2.39, glibc-2.43) and macOS (libsystem_m-macos-27) runtime pin sets under
+  tests/fixtures/runtime-pins/*/goldens/tests/fixtures/r6_registry_report/ must be re-recorded on those runtimes. They
+  are open, as with that test's version 6.
+- The frozen metric baselines (tests/fixtures/metrics/baseline_v1.txt, baseline_v2.txt and the runtime-pins metric
+  baselines) are unchanged. Their `reference_trance` fixture (tests/support/metric_reference_fixtures.h) keeps the earlier
+  route (`themeBelowEntryEnergy = true`). Measured with the new route, its `longform.theme_recurrence` would go from 0.5
+  to 0.333 and about 25 other metric values would move slightly.
+- No lock-r2 or Music folder is touched.
