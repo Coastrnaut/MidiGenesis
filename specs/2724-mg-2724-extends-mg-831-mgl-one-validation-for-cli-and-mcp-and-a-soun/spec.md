@@ -24,6 +24,19 @@ pickup example; the current model reference must be lint-clean.
 AC-3 is checked only indirectly today (the engine fix of `mgl.fix_preview` is built from the hint). This id adds a direct
 assertion of the hint text. AC-4 has no oracle in the ledger; see Assumptions.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Which hints count as "hints containing statements" for AC-4? → A: The hints that tell the writer which header
+  statement to write: those of `mgl.parse.missing_header` and of the version diagnostics of the header (parser.cpp:50-66).
+  Each must name the header exactly as `MGL 1`. A planted plan without a header and one with `MGL 2` make sure the
+  check is never vacuous. This is the smallest testable reading; a wider reading needs a research or owner ruling.
+- Q: Which unknown-engine hints are asserted? → A: Both forms in semantic.cpp:384-385: "did you mean bass_octave?" for a
+  near name, and "list registered strategies with `midigenesis catalog`" for an engine with no near name.
+- Q: In which unit are the pickup ticks given? → A: In the song's ticks (its PPQ), plus the requested length as the plan's
+  fraction (for example "1/4").
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See whether the pickup sounds (Priority: P1)
@@ -55,8 +68,10 @@ first note sounds before the downbeat.
    check).
 2. **Given** a plan with the engine `bass_octav`, **When** it is validated by the command line and by MCP, **Then** the
    hint of `mgl.sem.unknown_engine` is exactly "did you mean bass_octave?" in both.
-3. **Given** the MG-831 parity corpus, **When** it is validated, **Then** every hint that shows a whole plan starts that
-   plan with the header `MGL 1`.
+3. **Given** a plan without a header and a plan with `MGL 2`, **When** each is validated by the command line and by MCP,
+   **Then** the hint names the header exactly as `MGL 1`.
+4. **Given** an engine name with no near registered name, **Then** the hint is "list registered strategies with
+   `midigenesis catalog`" in both outputs.
 
 ### Edge Cases
 
@@ -77,10 +92,10 @@ first note sounds before the downbeat.
 - **FR-003**: The pickup part MUST NOT be counted in the report's failed list, its `plan_vs_brief` and `score_vs_plan`
   parts or the baseline attainment; those keep their meaning.
 - **FR-004**: The command line and the MCP tool MUST show the same pickup part (one report builder).
-- **FR-005**: A test MUST assert the exact hint text of `mgl.sem.unknown_engine` for a misspelled engine, in the command
-  line and MCP outputs.
-- **FR-006**: A test MUST assert that every hint in the MG-831 parity corpus run that shows a whole plan starts it with
-  `MGL 1` (smallest reading of AC-4).
+- **FR-005**: A test MUST assert the exact hint text of `mgl.sem.unknown_engine` in both its forms (near name, no near
+  name), in the command line and MCP outputs.
+- **FR-006**: A test MUST assert that the hints of the header diagnostics (missing header, wrong version) name the header
+  exactly as `MGL 1`, in the command line and MCP outputs (smallest reading of AC-4).
 - **FR-007**: `backlog.r8_451.ac02` MUST run the existing guide example lint check; no new product behaviour.
 
 ### Key Entities
@@ -98,9 +113,8 @@ first note sounds before the downbeat.
 
 ## Assumptions
 
-- AC-4 ("hint containing statements start with MGL; oracle: none") is read as: a hint that shows a whole plan starts it
-  with the `MGL 1` header. This reading needs a research or owner ruling; if no hint in the corpus shows a whole plan,
-  the test asserts that and passes vacuously, and the report says so.
+- AC-4 ("hint containing statements start with MGL; oracle: none") is read as in Clarifications; the wider reading
+  (every statement quoted in any hint is valid MGL) needs a research or owner ruling.
 - "played note" means the earliest note start of the song given to the report; "realised" means the plan compiled with
   seed 1, as the instrument already does.
 
