@@ -14,6 +14,16 @@ shows the best five in its review, and proposes minimal changes (for example a t
 the person approves. This feature is a test addition: it adds an acceptance check that the ranking the person reads
 follows a style change, and changes no product behaviour, output or golden.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (group agent rules): documented reversible defaults, not owner approvals.
+
+- Q: Which profile does the check move the song toward? → A: The first catalog profile, in ranking order after the best match, whose tempo range excludes the song's tempo and for which the specialist offers a tempo proposal; the fixture fails loudly if none exists.
+- Q: Are scores compared exactly or with a tolerance? → A: Exactly: both sides are MG-215's own rounded score of the same stored song, so any difference is a real mismatch.
+- Q: Which surface counts as the ranking output? → A: The review's ranking list and its JSON form, read after the change; both must agree entry by entry.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The style ranking follows my change (Priority: P1)
@@ -59,6 +69,7 @@ after it) fails its oracle.
   the review MUST list its first five.
 - **FR-004**: Every pair of profiles whose order differs before and after MUST differ in score in the direction of the
   new order.
+- **FR-004a**: The review's ranking list and its JSON form MUST agree entry by entry.
 - **FR-005**: The requested profile MUST change the review's selection and targets but not its ranking.
 - **FR-006**: No product behaviour, output or golden changes; no provider is called.
 
