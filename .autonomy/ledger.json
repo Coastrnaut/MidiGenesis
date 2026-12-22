@@ -106553,8 +106553,8 @@
         "MG-294",
         "MG-284"
       ],
-      "slug": "mg-1140-listening-packet-b5-rev3",
-      "spec_path": "specs/1140-mg-1140-listening-packet-b5-rev3",
+      "slug": "mg-1140-listening-packet",
+      "spec_path": "specs/1140-mg-1140-listening-packet",
       "scope": "`studio listen packet` and `studio listen unblind`; `mg_evidence listening-check`; ITU-R BS.1770-5 integrated loudness through libebur128 (MIT); the O8 details: 15 ms fade-in, LUFS per excerpt, the section at the 30% start, a time stamp per trial, a pause between A and B; the draw details: the partial Fisher-Yates variant, the list and call order, and a redraw on a code collision, with `mapping_sha256` printed; built on MG-1045's packet and the existing render path (MG-294 FluidSynth, MG-284 oscillator), with no second renderer; MG-1102 is the lock and edit-cost oracle, not the renderer (research ruling section 67 correction). Source: research rulings sections 66 and 67, agents-1210b/b64 runbook section 6, b5 Rev 3 (research/paper). Research accepts a hash-pinned round8 build labelled \"exploratory listening; round8 build, not main\". Group G10 (Wave 2). Start: after research's T6 verdict. Files: the studio listen commands, mg_evidence listening-check, the loudness wrapper, their tests. Shared files: none",
       "acceptance": "draw_codes.py reproduces the key and `mapping_sha256` on planted pairs; BS.1770 integrated loudness is within 0.1 LU of the reference values; the packet uses the single render path (no second renderer); the O8 details are checked by `mg_evidence listening-check`; the feature's spec names the tests for each | Candidate: short excerpt plus section-seam or full-song audition for form judgments. Compare same first excerpt on two songs differing later; identical early clip cannot expose whole-song difference | Personal audition workflow could compare same intended section or alternate sections with stated start and levels and optionally expose render silence vs no-note vs clipping diagnosis after choice. A | New listening packets match their excerpts by ITU-R BS.1770-5 integrated loudness and also log the RMS level of each excerpt; the packet names its matching rule. Test: the two excerpts of a pair with equal RMS and different loudness are within 0.1 LU after matching, unless the peak ceiling holds one back, which is flagged [planted: the RMS gain of today; no RMS level in the key] | original-gain and level-matched playback both labelled | original-gain and level-matched playback both labelled | BS.1770 loudness per excerpt in the key not asserted end to end (algorithm tested in listen.loudness_bs1770, fade-in and start section at library level) | LUFS logged per excerpt in the key not asserted end to end; draw, codes with whole redraw, timer, key folder and unblind checked | loudness of each excerpt logged in the key not asserted; fade-in and start section asserted at library level only | custody by a non-rater and revealing the seed afterwards are procedure, not checked; listen.draw_oracle skips while research's golden is absent | equal integrated loudness in playback; oracle: unmatched playback loudness | Packets made before the change stay: they are not drawn again, their files and keys are byte-identical, and they are read and unblinded with the RMS matching they record. Test: an old packet is read and unblinded with the same result [planted: an old packet reported as matched by loudness]",
       "state": "pending",
@@ -137548,15 +137548,15 @@
       "name": "MGL plan and diagnostics, researcher: create (part 3: F16 brief generator [feature: seeded brief generation])",
       "phase": "Backlog",
       "predecessors": [],
-      "slug": "mg-1874-mgl-plan-and-diagnostics-researcher-create-part-3",
-      "spec_path": "specs/1874-mg-1874-mgl-plan-and-diagnostics-researcher-create-part-3",
+      "slug": "mg-1874-mgl-plan-and-diagnostics-researcher-brief-generator",
+      "spec_path": "specs/1874-mg-1874-mgl-plan-and-diagnostics-researcher-brief-generator",
       "scope": "One capability on one artifact for one actor (owner option C granularity). Actor researcher; artifact MGL plan and diagnostics; class product; drafted by joint. Source CAP-0349; source units: R-IDEA-43506; R-IDEA-11309; R-IDEA-11010; RR10-0024; NA-0208. Nearest: MG-739; MG-1023; MG-290; MG-701. Start: owner-start; split from CAP-0349 by the full review; artifact F16 brief generator [feature: seeded brief generation]",
       "acceptance": "AC-3: The generator draws the five choices (plan, tempo, tonic, mode, character) from the seed by the grammar-v3 section 3 sha256 rule and writes byte-identical fields for the same seed and grammar hash. The checker applies V1-V8 automatically. V9 (description against D1-D7) and the copying and artist-imitation checks stay reading checks outside the generator",
-      "state": "pending",
-      "attempts": 1,
+      "state": "pass",
+      "attempts": 2,
       "source_revision": "60854a54ef0e50b42c484e6f6d215d459d6ca52f",
       "started_utc": null,
-      "updated_utc": "2026-12-22T19:32:48+00:00",
+      "updated_utc": "2026-12-22T19:45:48+00:00",
       "checks": [
         {
           "name": "configure",
@@ -137608,15 +137608,15 @@
       "name": "MGL plan and diagnostics, researcher: create (part 4: varied-repeat planting fixture [feature: plant varied repeat sections])",
       "phase": "Backlog",
       "predecessors": [],
-      "slug": "mg-1875-mgl-plan-and-diagnostics-researcher-create-part-4",
-      "spec_path": "specs/1875-mg-1875-mgl-plan-and-diagnostics-researcher-create-part-4",
+      "slug": "mg-1875-mgl-plan-and-diagnostics-researcher-varied-repeat",
+      "spec_path": "specs/1875-mg-1875-mgl-plan-and-diagnostics-researcher-varied-repeat",
       "scope": "One capability on one artifact for one actor (owner option C granularity). Actor researcher; artifact MGL plan and diagnostics; class product; drafted by joint. Source CAP-0349; source units: R-IDEA-43506; R-IDEA-11309; R-IDEA-11010; RR10-0024; NA-0208. Nearest: MG-739; MG-1023; MG-290; MG-701. Start: owner-start; split from CAP-0349 by the full review; artifact varied-repeat planting fixture [feature: plant varied repeat sections]",
       "acceptance": "AC-4: No band is claimed. The planter takes the varied fraction as a parameter, and the fraction measured on the output must equal its label, as for MG-717's graded levels. The test uses fixture levels. The source idea, a musician-facing per-section repetition control (exact, varied, new), is traced separately",
-      "state": "pending",
-      "attempts": 1,
+      "state": "pass",
+      "attempts": 2,
       "source_revision": "60854a54ef0e50b42c484e6f6d215d459d6ca52f",
       "started_utc": null,
-      "updated_utc": "2026-12-22T19:33:06+00:00",
+      "updated_utc": "2026-12-22T19:46:33+00:00",
       "checks": [
         {
           "name": "configure",
@@ -167395,15 +167395,15 @@
       "predecessors": [
         "MG-749"
       ],
-      "slug": "mg-2707-extends-mg-749-explanation-consistency-across-seeds-and-repe",
-      "spec_path": "specs/2707-mg-2707-extends-mg-749-explanation-consistency-across-seeds-and-repe",
+      "slug": "mg-2707-extends-mg-749-explanation-consistency",
+      "spec_path": "specs/2707-mg-2707-extends-mg-749-explanation-consistency",
       "scope": "Rule-8 addition to the passed MG-749 (a change to a passed feature gets a new id). Class rule-8. Source R8-434; source units: CX007-0017. Start: owner-start",
       "acceptance": "AC-1: AC1 explanation of a reclassified bar (local measurement and changed song reference) in the critique round record; UI unchecked (residual after MG-749) | AC-2: Existing consistency fixture checks unchanged/flip totals; exact local bar identity needs proof.; no guarantee or test that an edit at one bar leaves a distant bar finding unchanged [covered RR10-0033] | AC-3: Rater flip count, located-fault persistence and retention of contradicted statements are separate obligations. [covered codex-wave-027:36]",
-      "state": "pending",
-      "attempts": 1,
+      "state": "pass",
+      "attempts": 2,
       "source_revision": "60854a54ef0e50b42c484e6f6d215d459d6ca52f",
       "started_utc": null,
-      "updated_utc": "2026-12-22T19:40:28+00:00",
+      "updated_utc": "2026-12-22T19:46:51+00:00",
       "checks": [
         {
           "name": "configure",
@@ -215288,8 +215288,8 @@
         "MG-3588",
         "MG-3656"
       ],
-      "slug": "mg-3915-cli-effort-probe",
-      "spec_path": "specs/3915-mg-3915-cli-effort-probe",
+      "slug": "mg-3915-factory-cli-effort",
+      "spec_path": "specs/3915-mg-3915-factory-cli-effort",
       "scope": "CliStudioRoute::findProgram also runs a local --help listing (same live-call refusal, time limits and process rules as --version) and fills CliProgram support for effort only, with the levels the CLI lists; max-turns behaviour unchanged. Factory run, rerun, interleave and --dry-run refuse before any send with their own code when the arm names an effort and the CLI has no --effort, does not list the level, or its help cannot be read; the studio keeps not_controlled_by_cli. Each cell records the effort passed (value, effort_control passed); plan and hash unchanged",
       "acceptance": "AC-1: through the real factory path the full argument list for high, xhigh and max has exactly one --effort LEVEL. AC-2: planted help without the flag, without the level, empty or failing: refusal, zero sends. AC-3: an arm without effort passes none. AC-4: request and system bytes unchanged; the fake's --help shows the flag as the real 2.1.355 does",
       "state": "pending",
@@ -218690,7 +218690,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-22T19:45:07+00:00",
+  "updated_utc": "2026-12-22T19:47:04+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
