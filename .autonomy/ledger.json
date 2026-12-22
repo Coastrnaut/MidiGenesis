@@ -211785,9 +211785,94 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3913",
+      "name": "Classic recovery journal reads past a damaged record, and a failed autosave is shown",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-563"
+      ],
+      "slug": "mg-3913-recovery-journal-resync",
+      "spec_path": "specs/3913-mg-3913-recovery-journal-resync",
+      "scope": "RecoveryJournal::recoverLatest (src/core/project.cpp) stops at the first damaged or torn record, so every later autosave of a classic .mgproj song is unreachable after a torn write; it resynchronises at the next record header and returns the newest record whose length and sha256 verify, never an unverified one, in time linear in the file size for journals the product writes; append and undamaged journals unchanged byte for byte; the classic autosave timer (src/gui/mainwindow.cpp) no longer ignores a failed autosave: it is shown once per failure streak without a blocking dialog and cleared after a good write",
+      "acceptance": "AC-1: good record, then a damaged one (wrong hash, wrong length, torn header, torn body, a body containing MGJ1), then a later save: recovery returns the later save | AC-2: an undamaged journal recovers the same content and is written with the same bytes as before | AC-3: a planted failing autosave shows one non-blocking notice per failure streak and clears after a good write",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T15:45:53+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "RP-283 ST-08/ST-12 (research/paper docs/lab/research-review-audit/rp283-failure-recovery-map.md); confirmed by the lead in code; allocated under decision 322"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3914",
+      "name": "Studio asks before rerunning an uncertain factory cell, and shows live cells as sending",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3772"
+      ],
+      "slug": "mg-3914-factory-rerun-confirm",
+      "spec_path": "specs/3914-mg-3914-factory-rerun-confirm",
+      "scope": "The studio's factory page reruns an uncertain cell at once (src/gui/factory_run_page.cpp rerunSelected), so the same song can be paid for twice; rerunning an uncertain cell now sends nothing until the person confirms a question saying the first try may already have used allowance, then sends exactly once; cancelling sends nothing; held, failed and refused cells unchanged; the factory page and the ask view read cell states with MG-3772's liveness rule, so a cell a live runner is sending shows as sending with no rerun advice",
+      "acceptance": "AC-1: rerunning a planted uncertain cell sends nothing until confirmed, then sends exactly once; cancelling sends nothing | AC-2: held, failed and refused cells rerun as before with no question | AC-3: with a live runner the page and the ask view show the cell as sending and rerun is off; with a dead one it is uncertain",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T15:45:53+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "RP-283 FA-01/FA-02 (research/paper docs/lab/research-review-audit/rp283-failure-recovery-map.md); Music's 2026-12-22 report; allocated under decision 322"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3915",
+      "name": "The CLI route reads --effort support from the program's help; factory refuses an arm effort the CLI cannot take; cells record the effort passed",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3588",
+        "MG-3656"
+      ],
+      "slug": "mg-3915-cli-effort-probe",
+      "spec_path": "specs/3915-mg-3915-cli-effort-probe",
+      "scope": "CliStudioRoute::findProgram also runs a local --help listing (same live-call refusal, time limits and process rules as --version) and fills CliProgram support for effort only, with the levels the CLI lists; max-turns behaviour unchanged. Factory run, rerun, interleave and --dry-run refuse before any send with their own code when the arm names an effort and the CLI has no --effort, does not list the level, or its help cannot be read; the studio keeps not_controlled_by_cli. Each cell records the effort passed (value, effort_control passed); plan and hash unchanged",
+      "acceptance": "AC-1: through the real factory path the full argument list for high, xhigh and max has exactly one --effort LEVEL. AC-2: planted help without the flag, without the level, empty or failing: refusal, zero sends. AC-3: an arm without effort passes none. AC-4: request and system bytes unchanged; the fake's --help shows the flag as the real 2.1.355 does",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T15:45:53+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead 2026-12-22 (top priority, all song sending waits on it): support.effort was never filled, so the effort was dropped and recorded not_controlled_by_cli. Allocated by the critical-path agent under decision 322."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-22T15:36:08+00:00",
+  "updated_utc": "2026-12-22T15:46:28+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -212045,7 +212130,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2626,
+    "count": 2629,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
