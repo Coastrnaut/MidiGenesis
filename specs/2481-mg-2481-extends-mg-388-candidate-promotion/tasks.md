@@ -45,4 +45,4 @@ MVP US1, then US2; one build at the end.
 
 ## Phase 6: Convergence
 
-- [ ] T010 Exercise the one-line count of non-note changes (a renamed track in the fixture candidate: 1 other change in the count and the text) in tests/core_standalone/promotion_view_check.cpp per FR-004 (partial)
+- [X] T010 Exercise the one-line count of non-note changes (a renamed track in the fixture candidate: 1 other change in the count and the text) in tests/core_standalone/promotion_view_check.cpp per FR-004 (partial)

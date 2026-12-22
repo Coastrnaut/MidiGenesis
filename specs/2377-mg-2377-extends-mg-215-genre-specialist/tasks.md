@@ -18,7 +18,7 @@
 ## Phase 3: Polish
 
 - [X] T005 Register backlog.r8_104.ac01 and ac01_planted in tests/agent_insight.cmake and 2 rows in tests/governance/gate_core_step/core-step-dropped-tests.tsv
-- [ ] T006 Build mg_core_tests and run `-R "^(backlog\.r8_104\.|test_orch_genre)"`; record in RESUME.md
+- [X] T006 Build mg_core_tests and run `-R "^(backlog\.r8_104\.|test_orch_genre)"`; record in RESUME.md
 
 ## Dependencies
 

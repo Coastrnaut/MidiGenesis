@@ -47,4 +47,4 @@ MVP US1, then US2; one build at the end.
 
 ## Phase 6: Convergence
 
-- [ ] T012 Cover the per-bar beat in a 6/8 bar (eighth-note beats: a kick on an eighth is not syncopated) in the syncopation mode, and the no-kick rub refusal in the rub mode, in tests/core_standalone/bass_rub_syncopation_check.cpp per FR-005 and FR-002 (partial)
+- [X] T012 Cover the per-bar beat in a 6/8 bar (eighth-note beats: a kick on an eighth is not syncopated) in the syncopation mode, and the no-kick rub refusal in the rub mode, in tests/core_standalone/bass_rub_syncopation_check.cpp per FR-005 and FR-002 (partial)
