@@ -119,7 +119,8 @@ saved settings and find no effort; save an explicit "high" for a model that supp
 - **FR-005**: The limits display MUST NOT show a capability-table or default value as the model's limit.
 - **FR-006**: A request body built from the saved settings MUST omit effort when the model takes none and MUST carry the
   person's explicit supported level.
-- **FR-007**: Existing derived values, saved settings layouts and goldens MUST stay unchanged.
+- **FR-007**: Existing derived values, the derived snapshot saved with the settings, the provider settings layout, the
+  panel's value rows and their texts, and every existing golden MUST stay byte-identical.
 - **FR-008**: No provider is contacted; all tests use planted model lists and mock ports.
 
 ### Key Entities
