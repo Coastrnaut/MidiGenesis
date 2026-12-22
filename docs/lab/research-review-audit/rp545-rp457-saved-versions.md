@@ -104,5 +104,34 @@ A made-up difference between two runs (one score size changed by 1) was reported
 
 ## Results
 
-**State on 2026-12-22, 14:50 EST.** Part A, first run: 25 song folders, 377 versions, 377 passed; all 25 planted faults refused by
-`backup`. The second run and part B are still to come.
+### A. RP-545: pass, in both runs
+
+2026-12-22, 14:43 to 14:56 EST. The numbers below are the same in the second run, which built all folders anew.
+
+- **Versions.** 377 of 377 versions in 25 song folders passed every check (12 songs with 29, 12 with 2, the album with 5).
+  25 of them are the empty first version. The 377 versions hold 281 different scores. Going back to an older version
+  stores no new score.
+- **Exact 95% interval for the share that fails:** 0% to 0.97%, if versions were independent. They are not, because they come from
+  25 songs; per song it is 0 of 25, 0% to 13.7%. This describes our fixtures, not songs in use.
+- **Edits behind them:** 72 transpositions, 36 new parts, 36 velocity edits, 72 tempo changes and 72 restores, on two
+  branches. The scores are 325 to 170,279 bytes long.
+- **Lists.** `history` over all branches named exactly the stored versions in 25 of 25 folders. The restored song had the
+  same version ids in 25 of 25. `health` found no problem.
+- **All stored objects.** Our own hash was right for 760 of 760 objects (scores, plans, locks, constraints, envelopes).
+- **Planted faults.** Refused in 25 of 25 songs, with exit code 5:
+
+| Command on the damaged copy | Refused | Names the damaged object | Names the version | Left a file behind |
+| --- | --- | --- | --- | --- |
+| `backup` | 25 | 25 | 0 | 0 |
+| `health` | 25 | 25 | 0 | - |
+| `export` of that version | 25 | 25 | 0 | 0 |
+| `restore` of the damaged backup | 25 | 0 (says that the copy does not match its recorded hash) | 0 | 0 |
+
+  Our own hash saw the change in 25 of 25.
+
+**What a person gets to see.** The message holds a 64-character hash. It does not say which version, branch or date is damaged.
+The rule counts the hash as a name, so this is a pass, but it is little help for choosing a version that is still good.
+
+### B. RP-457
+
+State at 15:10 EST: still running.
