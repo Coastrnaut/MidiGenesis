@@ -26,7 +26,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T010 [US1] CLI test slot : a saved library with per-location records lists each copy with its versions, branches and interrupted reason (text) and carries  (--json); an entry without records prints as before, in tests/workspace_qt/test_ws_cli_library.cpp
+- [ ] T010 [US1] CLI test slot `libraryListShowsLocations`: a saved library with per-location records lists each copy with its versions, branches and interrupted reason (text) and carries `locations` (--json); an entry without records prints as before, in tests/workspace_qt/test_ws_cli_library.cpp
 
 - [ ] T009 Build mg_core_tests and midigenesis_ws; run `^(backlog\.cap_0573\..*|core\.workspace_library_standalone)$` and the ws CLI library tests; confirm no golden changed
 
