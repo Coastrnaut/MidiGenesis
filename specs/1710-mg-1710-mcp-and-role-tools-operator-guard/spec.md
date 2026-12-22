@@ -13,6 +13,16 @@
 open predecessor. `midigenesis_ws_mcp`'s argument handling is shared with the studio CLI group (slot 3); this feature
 changes only the `--grant-merge` check.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (group agent rules): documented reversible defaults, not owner approvals.
+
+- Q: Which exit code does a refused merge grant use? → A: 2, the usage code the server already uses for a bad `--grant-merge` name, for both the path-like and the missing-branch case.
+- Q: Is the existence check done for `--grant-propose` too? → A: No; proposals go to a new draft branch, so only the merge target must exist.
+- Q: Which messages are printed? → A: `midigenesis_ws_mcp: --grant-merge '<name>' is path-like (empty, . or .. segment, or a leading or trailing /)` and `midigenesis_ws_mcp: --grant-merge: no branch '<name>' in this workspace`, on stderr.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Lint never calls a broken plan fine (Priority: P1)
