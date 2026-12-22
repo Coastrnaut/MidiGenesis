@@ -96,8 +96,10 @@ undo entry), and that undoing it restores the track byte for byte.
   that start inside the take's span, then add the take). Overdub is the default.
 - **FR-005**: Keeping a take in either mode MUST be one change to the song: one workspace version when the song is in a
   workspace, one undo entry otherwise; a single undo MUST restore the track exactly.
-- **FR-006**: A replace that would remove a locked note, or any keep into a locked track, MUST be refused with the
-  locked refusal and leave the song unchanged.
+- **FR-006**: A replace that would remove a locked note, a keep into a locked track, or a keep that changes material
+  inside a region lock MUST be refused with the locked refusal (`edit.locked`) and leave the song unchanged. This holds
+  for both song kinds: workspace songs and classic `.mgproj` songs (whose other hand edits skip region locks until
+  MG-3928); the check is made on the take itself, not only by the workspace commit.
 - **FR-007**: The kept result MUST report how many notes were added and, for replace, how many were removed.
 - **FR-008**: An offset outside 0..500 MUST be refused with code `record.offset_range`; it is never clamped silently.
 - **FR-009**: Recording MUST make no network or provider call (unchanged).
