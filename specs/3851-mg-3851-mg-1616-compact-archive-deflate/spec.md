@@ -12,6 +12,18 @@ dependency). Encryption is not part of this id (owner question)". Acceptance AC-
 smaller than the snapshot and imports with identical version hashes; the in-house inflater reads standard DEFLATE test
 vectors; a planted corrupt stream is refused".
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run: each answer is the recommended, reversible default.
+
+- Q: Where can the person choose the compact form? → A: In the library request and on the workspace command line (`export --compact` for a whole-song archive); the studio dialog and the studio CLI keep the stored form for now (a later id); their output stays byte-identical.
+- Q: Which entries are compressed? → A: Every entry, the manifest included, when DEFLATE makes it strictly smaller; otherwise that entry is stored. The manifest stays first.
+- Q: What is "the snapshot" that the compact archive must beat? → A: The snapshot database file the archive carries (the staged backup database, its size in bytes as written by the export).
+- Q: How is a corrupt stream reported? → A: `ws.archive.deflate` with a short reason (for example "reserved block type", "distance too far back", "stream ends early", "more data than declared"); the partly written output file is removed.
+- Q: Does the ratio limit change for compressed entries? → A: No: the existing limit (100) applies; a long history that would compress more than 100 to 1 in one entry keeps that entry stored instead (the writer checks the same limit), so every archive the product writes imports.
+
 ## What already exists (MG-353, MG-354, MG-1616 slice 1, MG-3850)
 
 - A portable archive stores every entry uncompressed (stored); import refuses any compressed entry
@@ -71,7 +83,7 @@ The in-house reader must decode any valid DEFLATE stream, not only what the in-h
 - An entry that DEFLATE would not make smaller is kept stored, also in a compact archive.
 - Empty entries are stored.
 - The ratio check still applies to compressed entries; an entry that declares more than the ratio limit times its
-  stored size is refused before extraction.
+  stored size is refused before extraction, and the writer never writes one (it stores such an entry).
 - Inflation never writes more than the declared size; a longer stream is refused.
 - A compact archive past 4 GiB uses the same large records (MG-3850).
 
