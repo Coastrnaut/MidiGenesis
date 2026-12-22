@@ -56,7 +56,7 @@ revision, tracks and notes are unchanged and the attempt is still refused.
 - The fix is the first offered fix of the first error diagnostic, in the checker's order, that carries a fix; one fix per call.
 - A staged text over 64 KiB is refused (`orch.llmplan.repair_text`).
 - A staged text that still fails the checks is still kept for review; the staged-fix event records whether the staged
-  text passes the checks (`passes`), so the person sees it before choosing.
+  text passes the same checks the person's repair applies (`passes`), so the person sees it before choosing.
 - Staging twice records two events; the last staged text is the one returned each time (same input gives same output).
 
 ## Requirements *(mandatory)*
@@ -72,7 +72,9 @@ revision, tracks and notes are unchanged and the attempt is still refused.
 - **FR-004**: The staged text MUST be returned for review; the song takes it only when the person repairs the refused plan
   with it through the existing person-only repair.
 - **FR-005**: Staging MUST be refused with a stable code when the attempt is unknown, not refused, has no kept text, has no
-  offered fix, or the workspace is read-only; nothing is stored then.
+  offered fix, or the workspace is read-only; nothing is stored then. Codes: `orch.llmplan.unknown`,
+  `orch.llmplan.not_refused`, `orch.llmplan.no_fix` (no kept text, no offered fix, or the fix does not apply),
+  `orch.llmplan.repair_text` (staged text over 64 KiB), `ws.service.read_only`.
 - **FR-006**: No fix is applied to any plan or song without this call.
 - **FR-007**: The CTest test `ai.refused_plan_fix_staged` MUST pass with scripted mock replies only and MUST catch the
   planted fault "the fix is applied silently to the song".
