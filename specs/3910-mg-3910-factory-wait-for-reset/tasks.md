@@ -61,3 +61,8 @@ MVP: phases 1 to 5 together (a wait without its safety rules is never delivered)
 ## Phase 8: Convergence
 
 - [x] T016 Name `factory.session_limit` as a code of a wait in spec.md, contracts/wait-for-reset.md and docs/cli/README.md per FR-003 (partial)
+
+## Phase 9: Follow-up of the lead's review
+
+- [ ] T017 Ask again at the time that the reader names (`cli.usage.folder_limit`), else one interval later (`cli.usage.start_record_unwritable`), in src/qt/cli_studio_route.cpp, src/cli_ws/factory_host.cpp and src/ai/factory/factory_run.cpp; tests in tests/core_standalone/factory_reset_wait_check.cpp and tests/cli/factory/test_factory_reset_wait.cpp; one planted build that ignores the time (FR-015)
+- [ ] T018 core.factory_reset_wait names a refusal of the reader that is asked again, and does not run into its time limit (FR-006)

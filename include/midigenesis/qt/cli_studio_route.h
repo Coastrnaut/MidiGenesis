@@ -158,6 +158,8 @@ public:
     // machine take turns (a lock file in the temporary folder, waited for up to 120 s).
     void setKeepRawUsageReport(bool keep) { keepRawUsage_ = keep; }
     std::string lastUsageRawFile() const { return lastUsageRawFile_; }
+    // MG-3910: after a readUsage() that gave no reading because of the folder limit (MG-4108), when the next read can start; else 0.
+    std::int64_t nextUsageReadDue() const { return nextUsageReadDue_; }
     // MG-3929: runs of one login share the newest valid reading (ai::SharedUsage) in <share folder>/
     // midigenesis-claude-usage-shared-v3.json (MG-4108), beside the turn lock; readUsage() uses it while it is at most 300 s from
     // its source time, and holds every run from a new read for 60 s after a report without figures.
@@ -218,6 +220,7 @@ private:
     bool usageSharing() const;
     bool keepRawUsage_ = false;          // MG-3773
     std::string lastUsageRawFile_;       // MG-3773
+    std::int64_t nextUsageReadDue_ = 0;  // MG-3910
     std::atomic<bool> sending_{false};
     std::mutex m_;
     std::shared_ptr<mg::ai::ModelProvider> current_;

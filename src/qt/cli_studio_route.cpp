@@ -851,6 +851,7 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
     std::string rawFile;
     std::optional<int> exitCode;  // MG-3908: logged on the read's line
     lastUsageRawFile_.clear();
+    nextUsageReadDue_ = 0;
     Result<UsageReading> r = Error{"cli.usage.reader_failed", "Claude Code was not found"};
     std::optional<UsageReading> sharedUse;  // MG-3929
     bool folderStopSeen = false;            // MG-4108: paused by the folder stop, not by a read of this lane
@@ -935,6 +936,7 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                             return Next::Pause;
                         case ai::UsageStep::FolderLimit:
                             stopNow = Error{ai::kUsageFolderLimitCode, ai::usageFolderLimitText(*shared, at)};
+                            nextUsageReadDue_ = shared->nextReadDue;
                             return Next::Pause;
                         case ai::UsageStep::CountDead:
                             if (const std::string e = countDead(); !e.empty() || recount > 3) {
@@ -1129,8 +1131,10 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                 if (started) {
                     if (m.modelReplyStop)
                         r = Error{r.error().code, r.error().message + "; " + ai::usageFolderStopText(m)};
-                    else if (ai::usageFailuresInRow(m) >= ai::kUsageFolderLimitFailures)
+                    else if (ai::usageFailuresInRow(m) >= ai::kUsageFolderLimitFailures) {
                         r = Error{r.error().code, r.error().message + "; " + ai::usageFolderLimitText(m, now())};
+                        nextUsageReadDue_ = m.nextReadDue;
+                    }
                     else
                         r = Error{r.error().code, r.error().message + "; " + ai::usageFailuresText(m)};
                 }

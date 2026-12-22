@@ -64,6 +64,8 @@ struct UsageReading {
     bool usingOverage = false;
     // MG-3910: set with failureNote when the reader must not be asked again (a suspected model reply, an API-key variable).
     bool neverAskAgain = false;
+    // MG-3910: set with failureNote when the reader knows when its next read can start (the folder limit of MG-4108; 0 unknown).
+    std::int64_t askAgainAt = 0;
 };
 // cli.usage.invalid when a percentage is outside 0..100, the source is empty or the time is not set.
 Status validateUsageReading(const UsageReading& r);

@@ -735,13 +735,17 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     std::string waitCause;
     std::optional<UsageReading> limitReading;
     auto shouldWait = [&] { return halt == "paused" && !waitCause.empty() && haltCode == waitCause; };
-    auto figuresMissing = [&](const std::string& note) {
+    std::int64_t askAgainAt = 0;  // the time the reader named for its next read (0: none)
+    auto figuresMissing = [&](const std::optional<UsageReading>& r) {
+        const std::string note = r ? r->failureNote : std::string();
+        askAgainAt = r ? r->askAgainAt : 0;
         limitReading.reset();
         halt = "paused"; haltCode = waitCause = "factory.usage_unknown";
         haltMessage = "the usage figures are missing" + (note.empty() ? std::string() : " (" + note + ")");
     };
     auto reachLimit = [&](const UsageReading& r) {
         limitReading = r;
+        askAgainAt = 0;
         halt = "paused"; haltCode = waitCause = reachedLimit(r, arm);
         haltMessage = haltCode == "cli.usage.weekly_full" ? "weekly usage is at 100%" : "five-hour usage is at or above the pause limit";
     };
@@ -846,7 +850,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 return kStop;
             }
             if (canWait && u.code == "factory.usage_unknown" && !(reading && reading->neverAskAgain)) {
-                figuresMissing(reading ? reading->failureNote : std::string());
+                figuresMissing(reading);
                 return kStop;
             }
             if (!u.halt.empty()) { halt = u.halt; haltCode = u.code; haltMessage = u.message; return kStop; }
@@ -1182,7 +1186,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 if (canWait && more && loginLimit && settled && !reachedLimit(*after, arm).empty()) {
                     if (halt.empty()) reachLimit(*after);  // MG-3910: this cell stays refused; the wait is for the others
                 } else if (canWait && more && loginLimit && !settled && !(after && after->neverAskAgain)) {
-                    if (halt.empty()) figuresMissing(after ? after->failureNote : std::string());
+                    if (halt.empty()) figuresMissing(after);
                 } else if (code == "cli.session_limit") {  // MG-4047: the halt names the limit
                     halt = "paused"; haltCode = "factory.session_limit";
                     haltMessage = at + "; the run pauses" + stays;
@@ -1228,7 +1232,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             if (!settled) {
                 appendEvent(run, now(), "unsettled", cell->number, attempt, "paused", "factory.usage_unsettled");
                 if (canWait && next < work.size() && !(after && after->neverAskAgain)) {  // MG-3910: the run waits until the figures are back
-                    if (halt.empty()) figuresMissing(after ? after->failureNote : std::string());
+                    if (halt.empty()) figuresMissing(after);
                 } else if (halt.empty() || shouldWait()) {
                     halt = "paused"; haltCode = "factory.usage_unsettled";
                     haltMessage = "cell " + std::to_string(cell->number) + ": no after-send usage reading settled its budget; enter a "
@@ -1249,7 +1253,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     auto waitForReset = [&]() -> bool {
         const std::int64_t since = now(), until = since + opt.resetMaxWaitSeconds;
         // MG-4047: usage is not read before a session limit's own reset time
-        std::int64_t nextPoll = std::max({since + opt.resetPollSeconds, opt.holdUntil, sessionLimitUntil(run, since)});
+        // One interval later, or at the time that the reader named; an earlier question would only get the same answer.
+        const auto oneLater = [&](std::int64_t from) { return askAgainAt > from ? askAgainAt : from + opt.resetPollSeconds; };
+        std::int64_t nextPoll = std::max({oneLater(since), opt.holdUntil, sessionLimitUntil(run, since)});
         const std::string before = limitReading ? figures(*limitReading) : std::string("unknown");
         std::optional<UsageReading> last = limitReading;  // empty while the figures are missing
         int polls = 0, missing = haltCode == "factory.usage_unknown" ? 1 : 0, notOurs = 0;
@@ -1310,8 +1316,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     if (!r || !r->neverAskAgain) {  // FR-015: still paused, asked again one interval later
                         ++missing;
                         last.reset();
-                        nextPoll = now() + opt.resetPollSeconds;
-                        figuresMissing(r ? r->failureNote : std::string());
+                        figuresMissing(r);
+                        nextPoll = oneLater(now());
                         show();
                         continue;
                     }

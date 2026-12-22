@@ -339,7 +339,7 @@ void safeWaiting(const fs::path& root) {
             u.neverAskAgain = true;
             return u;
         };
-        const auto res = r.wait();
+        const auto res = r.wait([](RunOptions& o) { o.resetMaxWaitSeconds = 3600; });  // a wrong program that asks on ends soon
         check(ended(res, "paused", "factory.usage_unknown", 4) && r.readAt.size() == 2 && r.sent.empty() && r.attempts() == 0,
               "a suspected model reply: one poll, no second try, paused, nothing sent");
         check(res.ok() && res.value().message.find("no further usage reading is made") != std::string::npos &&
@@ -373,6 +373,30 @@ void safeWaiting(const fs::path& root) {
                   (kind != "failed" || seen["message"].asString().find("planted: no figures") != std::string::npos),
               kind + ": the status says that the figures are missing, never 0%");
     }
+    // The reader names the time of its next read (cli.usage.folder_limit): the run asks once, then, not one interval later.
+    for (const std::int64_t interval : {std::int64_t{300}, std::int64_t{7200}})
+        for (const bool atStart : {true, false}) {
+            const std::string name = std::string(atStart ? "named_start_" : "named_poll_") + std::to_string(interval);
+            Rig r(root, name, 2);
+            std::int64_t due = 0;
+            std::size_t sentBefore = 9;
+            const int first = atStart ? 1 : 2;  // the reading without figures: before the first song, or at the first poll
+            r.figures = [&](int call) -> std::optional<UsageReading> {
+                if (call < first) return r.reading(100);
+                if (call > first) {
+                    if (call == first + 1) sentBefore = r.sent.size();
+                    return r.reading(1);
+                }
+                UsageReading u;
+                u.failureNote = "planted (cli.usage.folder_limit)";
+                due = u.askAgainAt = r.clock + 1800;
+                return u;
+            };
+            const auto res = r.wait([&](RunOptions& o) { o.resetPollSeconds = interval; });
+            check(ended(res, "done", "", 0) && r.sent == std::vector<int>({1, 2}) && sentBefore == 0, name + ": nothing sent before the figures are back");
+            const auto next = static_cast<std::size_t>(first);  // the reading after it
+            check(r.readAt.size() > next && r.readAt[next] >= due && r.readAt[next] <= due + 100, name + ": asked again once, at the time the reader named");
+        }
     {  // no figures at all until the longest wait
         Rig r(root, "missing_always", 1);
         r.figures = [](int) { return std::optional<UsageReading>(); };

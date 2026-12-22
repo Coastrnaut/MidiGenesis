@@ -179,7 +179,9 @@ maximum wait.
   polling at once: the run ends `paused` (exit 4) with `factory.usage_unknown` and a message holding the reader's own note and
   "the wait for the reset ended; no further usage reading is made".
 - **FR-015**: Any other poll without figures (a failed, late or unreadable report, or one without figures) MUST keep the run
-  paused and MUST be followed by the next poll one interval later, until the maximum wait. The status MUST show the reason, how
+  paused and MUST be followed by the next poll one interval later, until the maximum wait. When the reader names the time of its next read (the
+  folder limit of MG-4108, `cli.usage.folder_limit`), the next poll MUST be at that time instead, whether it is sooner or later than one interval;
+  no program was started for the poll before it. `cli.usage.start_record_unwritable` names no time, so it is asked again one interval later. The status MUST show the reason, how
   many polls in a row gave no figures, and no figures; unknown figures MUST never be shown or used as 0%.
 - **FR-016**: The wait MUST follow what Claude Code itself reports (MG-3929, MG-4047). A window with status "rejected" counts as reached
   whatever its figure says. A cell refused by the session limit or the weekly limit begins a wait like the older wording, when the
@@ -219,7 +221,7 @@ maximum wait.
 
 - **SC-001**: In a planted reset, 100% of the unsent songs are sent exactly once with no action by a person.
 - **SC-002**: During a planted wait, 0 cells, attempts or sends are added, and 0 polls are closer together than the
-  interval.
+  interval, except a poll at the time that the reader named (FR-015).
 - **SC-003**: In every planted fault (model-like answer, API key set, stale consent, changed plan, expired
   wait, STOP, PAUSE), 0 songs are sent after the fault and the run names its reason.
 - **SC-005**: After any number of planted reports without figures, 0 songs are sent, and the run goes on by itself once a report
