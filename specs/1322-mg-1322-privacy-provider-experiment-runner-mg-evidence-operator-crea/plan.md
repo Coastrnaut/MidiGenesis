@@ -1,0 +1,93 @@
+# Implementation Plan: Resume a planned campaign without replaying finished cells (MG-1322)
+
+**Branch**: `feat/spec-ahead-1` (spec ahead; a build agent implements later) | **Date**: 2026-12-22 | **Spec**: [spec.md](spec.md)
+
+## Summary
+
+`kit run --resume` (tools/evidence/kit/run/run.cpp:140-440, MG-1043/1044/1764) already keeps every attempt with a
+terminal line and records a started attempt without one as `failed` with `evidence.kit.interrupted` (run.cpp:195-219);
+that cell is then terminal and never runs again. This feature adds an opt-in `--rerun-interrupted` (valid only with
+`--resume`, modes offline_development, mock, replay; refused exit 7 `evidence.kit.rerun_not_allowed` for paid and
+local_model before any write) that reruns each interrupted cell once as attempt 2 of the same attempt id, and a new
+read-only `kit campaign-check --run-dir DIR` that checks one result per planned cell, no finished cell started again,
+at most two attempts per cell, calls per attempt within the operation's `maxCalls`, output sizes within
+`maxOutputBytes`, and a zero plan budget in no-send modes. Without the option `kit run` is byte-for-byte the old route.
+
+**Operator only (never an agent)**: paid or local-model campaigns and any decision about a cell whose request may have
+reached a provider (MG-341 rule: never resent automatically). **Agent-doable (this plan)**: the no-send rerun, the
+check, and mock-only tests.
+
+## Technical Context
+
+**Language/Version**: C++20 (MSVC primary; GCC/Clang dev builds)
+**Primary Dependencies**: mg_evidence_lib kit run (tools/evidence/kit/run/run.cpp, run.h, report.cpp:167 `runCommands()`),
+operation registry (tools/evidence/kit/ops/registry.h: `Operation::maxCalls` :79, `maxOutputBytes` :75;
+`mock_reply/1` registry.cpp:36), the pause hook (`runall::installPauseHook`, tools/evidence/journal.h; kill points
+`artifact:`, `index:`, `terminal:` per ok attempt, run.cpp:396-406)
+**Storage**: the run folder as today (plan.json, attempts.jsonl, artifacts/, index.csv, work/); new journal fields
+`attempt` (integer, absent = 1) and `rerun_of` (journal line number of the interrupted line) on rerun lines only
+**Testing**: CMake script tests in tests/evidence/campaign/campaign.cmake (MODE resume, caps, restart) registered in
+tests/evidence/CMakeLists.txt as `backlog.cap_0036.ac01_resume_without_replay`, `backlog.cap_0036.ac02_campaign_caps`,
+`backlog.cap_0036.ac03_planted_full_restart` (LABELS evidence, PASS_REGULAR_EXPRESSION "campaign: OK"); existing
+`evidence.r8_kit_ops_cancel` and the other `evidence.r8_kit_ops_*` / `evidence.r8_kit_rec_*` unchanged
+**Target Platform**: Windows x64 of record; Linux/macOS dev builds
+**Project Type**: research tool (Qt-free CLI)
+**Performance Goals**: the 6-cell mock campaign and its resume each finish in under 10 s
+**Constraints**: Qt-free, network-free; mock transport only (spy `real_sends` 0); no change to paid/local_model
+behaviour except the new refusal of the option
+**Scale/Scope**: about 80 lines in run.cpp, about 220 lines in a new campaign.cpp, one test script, one definition fixture
+
+## Constitution Check
+
+- I/II Qt-free, offline: kit code is Qt-free; tests use mock transport only. PASS
+- III Safe optional integrations: no automatic resend in any mode that can send; the option is refused there. PASS
+- Studio 2.0 no-resend rule (MG-341): kept; only zero-budget modes rerun. PASS
+- V Proportionate verification: three focused tests plus the unchanged MG-1043/1044 kit tests as regression. PASS
+- Old route: without the option the journal and result are unchanged (`evidence.r8_kit_ops_cancel` asserts one terminal
+  line per attempt and still passes). PASS
+
+Post-design re-check: PASS.
+
+## Project Structure
+
+### Documentation (this feature)
+
+```text
+specs/1322-mg-1322-privacy-provider-experiment-runner-mg-evidence-operator-crea/
+├── spec.md  plan.md  research.md  data-model.md  quickstart.md  tasks.md
+├── contracts/campaign.md
+└── checklists/requirements.md, checklists/campaign-resume.md
+```
+
+### Source Code (repository root)
+
+```text
+tools/evidence/kit/run/run.cpp        # --rerun-interrupted flag, mode refusal, rerun loop, attempt/rerun_of fields,
+                                      # attempt-2 artifact name <id>-a2-<name>
+tools/evidence/kit/run/campaign.cpp   # campaignCheckCommand(): read run folder, rules C1..C8, report
+tools/evidence/kit/run/run.h          # Command campaignCheckCommand();  // MG-1322
+tools/evidence/kit/run/report.cpp     # runCommands() gains campaignCheckCommand()
+tools/evidence/CMakeLists.txt         # kit/run/campaign.cpp (shared list, append only)
+tests/evidence/campaign/campaign.cmake            # MODE resume | caps | restart
+tests/evidence/campaign/mock-campaign.json        # definition: arm reply (mock_reply/1), mode mock, seeds [1,2]
+tests/evidence/CMakeLists.txt                     # three add_test rows
+tests/governance/gate_core_step/core-step-dropped-tests.tsv, tests/r6/end_user_paths/honesty-reasons.json
+```
+
+**Structure Decision**: extend `kit run`, add one kit command; no new library.
+
+**Shared with**: sibling experiment-runner ids MG-1323/1324/1326/1341/1350/1351/1352 add commands to
+tools/evidence/commands.cpp or kit lists, sources to tools/evidence/CMakeLists.txt and tests to
+tests/evidence/CMakeLists.txt (append-only lines). This feature owns `tools/evidence/kit/run/campaign.cpp`, the
+`--rerun-interrupted` code in kit/run/run.cpp and `tests/evidence/campaign/`. MG-1326 (job and provider timing) may add
+fields to the same kit run journal lines: both features only add fields, never rename one; whichever lands second
+merges in run.cpp's line building. No sibling plans a function or test named here (MG-1350 `cap-prefix`, MG-1324
+`record-scan`).
+
+## Splits
+
+None (no GUI part).
+
+## Complexity Tracking
+
+None.
