@@ -115,7 +115,8 @@ window on the same song folder lists it too, and the MOCK provider has received 
 - An offline engine whose proposal is refused: its reason is shown in words; it is not listed under refused AI answers,
   because nothing was paid and the engine can make it again.
 - A change of loudness only, on a note that already has an identical twin in the song, is not a new doubled note.
-- Many refused answers: the view shows the newest 20 and counts the older ones; all stay stored.
+- Many refused answers: the view shows the newest 20 and counts the older ones; all stay stored. A row lists up to 64 notes in
+  words and the number of the others; the record holds all notes of the answer.
 
 ## Requirements *(mandatory)*
 
@@ -144,13 +145,14 @@ window on the same song folder lists it too, and the MOCK provider has received 
 - **FR-012**: The album check of the parts' registers, which knows the song, MUST use the same range of the song.
 - **FR-013**: The range lookups that building a song uses MUST stay as they are: a plan gives the same notes as before.
 - **FR-014**: The stored answer MUST NOT contain the answer's own words, keys or addresses: only codes, the program's own
-  sentences, track names of the song and note numbers.
+  sentences, track names of the song and note numbers. A track name that the song does not have is not repeated; the record says
+  "a track that this song does not have".
 
 ### Key Entities
 
 - **Range of a track in its song**: lowest and highest note, and the instrument's name; none for drums and unknown programs.
 - **Refused answer**: the action or revision it belongs to, the time, the code, the reasons in words, the notes (added,
-  changed, removed) or the statement that none could be read.
+  changed, removed) or the statement that none could be read, the model that served it, and whether it was a MOCK.
 
 ## Success Criteria *(mandatory)*
 
