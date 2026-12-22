@@ -20552,6 +20552,7 @@ Output schema (`result`):
         },
         "findings": {
           "items": {
+            "description": "also seam: {from, to, join} or null (seam_note)",
             "properties": {
               "kind": {
                 "enum": [
@@ -20565,9 +20566,6 @@ Output schema (`result`):
                 "minimum": 1,
                 "type": "integer"
               },
-              "seam": {
-                "description": "{from, to, join} or null (seam_note)"
-              },
               "statement": {
                 "type": "string"
               },
@@ -20579,7 +20577,6 @@ Output schema (`result`):
               "kind",
               "track",
               "position",
-              "seam",
               "statement"
             ],
             "type": "object"
