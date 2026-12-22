@@ -7,7 +7,7 @@
 New `mg_evidence kit base-check --brief FILE` (tools/evidence/kit/ops/scoped/base_check.cpp, registered with the kit
 commands). It reads one brief (or bare scoped object), compiles `base_plan` with `orch::wb::loadPlan(plan, 0)`
 (never the brief seed), applies `lock_tracks` as the kit's compileBase does, validates the scope (tracks exist,
-1 <= from_bar <= to_bar <= totalBars), then runs the five checks of FR-002 and prints `mg.kit.base_check/1`
+1 <= from_bar <= to_bar <= totalBars), then runs the remaining five checks of FR-002 and prints `mg.kit.base_check/1`
 {schema, seed: 0, feasible, codes}. The by-construction checks plant one edit on a copy: the pitch of the first locked
 note (lock comparison = `orch::wb::lockSnapshot` differs, or the locked notes' (track, start, duration, pitch) list
 differs), and the pitch of the first note outside the scope (out-of-scope comparison = the list of notes not in scope

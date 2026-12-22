@@ -46,7 +46,7 @@ researcher runs one check per base before sealing the brief set and gets a list 
    planted edit outside the scope is not caught by the scope check (nothing outside the scope), **When** checked,
    **Then** the codes include `lock_check_vacuous` or `scope_check_vacuous`.
 7. **Given** any base, **When** checked, **Then** the result names no note, pitch, bar content or MGL text, only codes
-   and counts' pass or fail.
+   and the feasible flag.
 
 ### Edge Cases
 
