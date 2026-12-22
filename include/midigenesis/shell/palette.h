@@ -10,6 +10,7 @@
 #include <cstdint>
 #include <functional>
 #include <map>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -106,6 +107,16 @@ std::vector<std::string> aliasesFor(std::string_view id);
 // MG-1650: one line naming an entry and exactly what Enter does: "<label> (<menu path>), keys <keys>|no keys: runs the
 // command <id> | opens the panel <catalogue id> | opens the setting <section> (<catalogue id>)[; unavailable: <reason>]".
 std::string paletteTargetText(const PaletteEntry& e);
+// MG-2469: a palette list describes the song revision it was built at. Running an entry after the song moved on is
+// refused (code palette.stale_revision): nothing runs, nothing is sent, and the studio rebuilds the list.
+inline constexpr std::string_view kPaletteStaleCode = "palette.stale_revision";
+struct PaletteRunRefusal {
+    std::string code;
+    std::string reason;  // "the song changed since this list was built (built at <A>, now <B>); the list was refreshed, choose again"
+};
+// nullopt when `builtAt` is empty (no song when built) or equal to `current`; otherwise the refusal (<B> "none" when
+// `current` is empty).
+std::optional<PaletteRunRefusal> paletteRunCheck(std::string_view builtAt, std::string_view current);
 // Menu text without access-key ampersands and a trailing "..." ("&Open..." -> "Open").
 std::string cleanMenuText(std::string_view text);
 

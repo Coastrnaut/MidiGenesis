@@ -180,6 +180,16 @@ mg_apply_flags(mg2589_theme_recurrence_split_check)
 add_test(NAME backlog.r8_316.ac01 COMMAND mg_core_tests mg2589_theme_recurrence_split_check)
 set_tests_properties(backlog.r8_316.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2589_theme_recurrence_split_check: OK" TIMEOUT 300)
 
+# MG-2469 (backlog.r8_196.ac01 to ac03, extends MG-371): a stale palette list is refused, a late result after a cancel
+# changes no branch head and keeps committed notes, and it is kept as a candidate and listed as late (Qt-free).
+mg_test_program(mg_core_tests mg2469_cancel_late_check core_standalone/mg2469_cancel_late_check.cpp)
+target_link_libraries(mg2469_cancel_late_check PRIVATE mg_core)
+mg_apply_flags(mg2469_cancel_late_check)
+foreach(_mg_case IN ITEMS ac01 ac02 ac03)
+    add_test(NAME backlog.r8_196.${_mg_case} COMMAND mg_core_tests mg2469_cancel_late_check ${_mg_case})
+    set_tests_properties(backlog.r8_196.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2469_cancel_late_check ${_mg_case}: OK" TIMEOUT 300)
+endforeach()
+
 # MG-3831 (backlog.r8_316.ac02 to ac06): theme and hook recurrence read from the notes, the hook marked by hand and the
 # outcome for an untagged import (Qt-free). One case per acceptance point.
 mg_test_program(mg_core_tests hook_recurrence_check core_standalone/hook_recurrence_check.cpp)
