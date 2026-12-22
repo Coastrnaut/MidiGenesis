@@ -388,15 +388,16 @@ private slots:
         Rig a;
         a.open("usage_headings_no_figures.txt");
         a.route->setUsageShareFolder(share.path());
+        Rig b;
+        b.open("usage_ok.txt");
+        b.route->setUsageShareFolder(share.path());
+        b.route->beginUsageRun();  // b's run started before a's failure, so that failure costs b one try
         auto f1 = a.route->readUsage();
         QVERIFY(!f1.ok());
         QCOMPARE(QString::fromStdString(f1.error().code), QString("cli.usage.reader_failed"));
         QVERIFY(QString::fromStdString(f1.error().message).startsWith("figures missing"));
         QCOMPARE(a.starts().size(), 1);
         QVERIFY(!a.logLines().last().contains("possible_send"));
-        Rig b;
-        b.open("usage_ok.txt");
-        b.route->setUsageShareFolder(share.path());
         b.t = a.t + 60;
         auto held = b.route->readUsage();
         QVERIFY(!held.ok() && held.error().code == "cli.usage.reader_failed");
