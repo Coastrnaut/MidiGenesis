@@ -6,42 +6,42 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Create src/gui/resume_choice.h and src/gui/resume_choice.cpp (namespace mg::gui, picked up by the src/gui glob) with the header comment naming MG-3940 and contracts/resume-choice.md
+- [x] T001 Create src/gui/resume_choice.h and src/gui/resume_choice.cpp (namespace mg::gui, picked up by the src/gui glob) with the header comment naming MG-3940 and contracts/resume-choice.md
 
 ## Phase 2: Foundational
 
-- [ ] T002 In src/gui/resume_choice.h/.cpp add `ResumeItem` {key, role, state (orch::TaskState), runsStarted} and `resumableItems(const orch::SessionView&)`: tasks in queue order whose state is Queued, Ready, WaitingApproval, Interrupted or Uncertain; runsStarted = history transitions whose target is Running (data-model.md "ResumeItem")
-- [ ] T003 In src/gui/resume_choice.h/.cpp add `ResumeMark` (NotStarted, WaitingApproval, Interrupted, Uncertain), `markFor(TaskState)` and `markText`/`markMeaning` with the exact texts of contracts/resume-choice.md
-- [ ] T004 In src/gui/resume_choice.h/.cpp add `SizeClass` (Compact, Regular, Wide), `sizeClassFor(std::optional<QSize>)` (width < 1024 compact, 1024-1919 regular, >= 1920 wide, none regular) and `thumbnailSize(SizeClass)` (96x54, 160x90, 240x135)
+- [x] T002 In src/gui/resume_choice.h/.cpp add `ResumeItem` {key, role, state (orch::TaskState), runsStarted} and `resumableItems(const orch::SessionView&)`: tasks in queue order whose state is Queued, Ready, WaitingApproval, Interrupted or Uncertain; runsStarted = history transitions whose target is Running (data-model.md "ResumeItem")
+- [x] T003 In src/gui/resume_choice.h/.cpp add `ResumeMark` (NotStarted, WaitingApproval, Interrupted, Uncertain), `markFor(TaskState)` and `markText`/`markMeaning` with the exact texts of contracts/resume-choice.md
+- [x] T004 In src/gui/resume_choice.h/.cpp add `SizeClass` (Compact, Regular, Wide), `sizeClassFor(std::optional<QSize>)` (width < 1024 compact, 1024-1919 regular, >= 1920 wide, none regular) and `thumbnailSize(SizeClass)` (96x54, 160x90, 240x135)
 
 ## Phase 3: User Story 1 - See what Resume will continue (P1) MVP
 
 **Goal**: a resume choice with one thumbnail per resumable task. **Independent test**: planted session, read the dialog.
 
-- [ ] T005 [US1] `drawThumbnail(const ResumeItem&, QSize)` in src/gui/resume_choice.cpp: a QImage of that size with the mark's shape (circle outline, hourglass, broken bar, question mark), the mark's short text (contracts/resume-choice.md), the name shortened with an ellipsis and "runs N" (FR-004: shape and text)
-- [ ] T006 [US1] `ResumeChoiceDialog` in src/gui/resume_choice.h/.cpp: title "Resume this run?", count line, a scroll area with one QLabel per item (pixmap, tooltip = full name, accessible name "<name>: <state>"), Resume and Not now buttons (Not now default); accessors thumbnailCount(), thumbnailSizes(), thumbnailNames()
-- [ ] T007 [US1] In src/gui/session_controls_bar.h/.cpp add `setResumeItemsSource`, `setAvailableScreenSource`, `setResumeChooser`; `resume()` with a source: no items -> status "Nothing to resume." and false; else build the dialog and ask the chooser (default exec() == Accepted)
-- [ ] T008 [US1] Wire the items source in src/gui/studio_shell.cpp from `s.sessions.load(sid)` and `resumableItems`; add `hasResumeItemsSource()` to SessionControlsBar and assert it on the studio's bar in tests/gui/test_context_ai_actions.cpp (its run-controls block)
-- [ ] T009 [US1] tests/gui/test_resume_choice.cpp (new, offscreen, planted SQLite session as in test_session_controls_bar.cpp): slots for 2 resumable + 1 finished (2 thumbnails in task order, names and states), 0 resumable (no dialog, "Nothing to resume."), 12 resumable (12 thumbnails), and a changed state changes its mark
+- [x] T005 [US1] `drawThumbnail(const ResumeItem&, QSize)` in src/gui/resume_choice.cpp: a QImage of that size with the mark's shape (circle outline, hourglass, broken bar, question mark), the mark's short text (contracts/resume-choice.md), the name shortened with an ellipsis and "runs N" (FR-004: shape and text)
+- [x] T006 [US1] `ResumeChoiceDialog` in src/gui/resume_choice.h/.cpp: title "Resume this run?", count line, a scroll area with one QLabel per item (pixmap, tooltip = full name, accessible name "<name>: <state>"), Resume and Not now buttons (Not now default); accessors thumbnailCount(), thumbnailSizes(), thumbnailNames()
+- [x] T007 [US1] In src/gui/session_controls_bar.h/.cpp add `setResumeItemsSource`, `setAvailableScreenSource`, `setResumeChooser`; `resume()` with a source: no items -> status "Nothing to resume." and false; else build the dialog and ask the chooser (default exec() == Accepted)
+- [x] T008 [US1] Wire the items source in src/gui/studio_shell.cpp from `s.sessions.load(sid)` and `resumableItems`; add `hasResumeItemsSource()` to SessionControlsBar and assert it on the studio's bar in tests/gui/test_context_ai_actions.cpp (its run-controls block)
+- [x] T009 [US1] tests/gui/test_resume_choice.cpp (new, offscreen, planted SQLite session as in test_session_controls_bar.cpp): slots for 2 resumable + 1 finished (2 thumbnails in task order, names and states), 0 resumable (no dialog, "Nothing to resume."), 12 resumable (12 thumbnails), and a changed state changes its mark
 
 ## Phase 4: User Story 2 - Sized for the available screen (P1)
 
-- [ ] T010 [US2] Size-class line in `ResumeChoiceDialog` ("Thumbnails sized for a <class> screen (available W x H px)" or "(available size not known)"); `sizeClassText()` accessor; the default screen source reads `QGuiApplication::screenAt(window centre)` then `screen()` -> `availableGeometry().size()` once at open
-- [ ] T011 [US2] Slot in tests/gui/test_resume_choice.cpp: available 800x600, 1366x768, 2560x1440 and none -> 96x54, 160x90, 240x135, 160x90 and the matching size line
+- [x] T010 [US2] Size-class line in `ResumeChoiceDialog` ("Thumbnails sized for a <class> screen (available W x H px)" or "(available size not known)"); `sizeClassText()` accessor; the default screen source reads `QGuiApplication::screenAt(window centre)` then `screen()` -> `availableGeometry().size()` once at open
+- [x] T011 [US2] Slot in tests/gui/test_resume_choice.cpp: available 800x600, 1366x768, 2560x1440 and none -> 96x54, 160x90, 240x135, 160x90 and the matching size line
 
 ## Phase 5: User Story 3 - Legend of exactly the marks shown (P2)
 
-- [ ] T012 [US3] Legend in `ResumeChoiceDialog`: one row per distinct mark in mark order, "<short text> - <meaning>"; `legendEntries()` accessor
-- [ ] T013 [US3] Slot in tests/gui/test_resume_choice.cpp: interrupted + uncertain -> 2 entries; only queued -> 1 entry (not started); the entries equal the drawn marks for each mix
+- [x] T012 [US3] Legend in `ResumeChoiceDialog`: one row per distinct mark in mark order, "<short text> - <meaning>"; `legendEntries()` accessor
+- [x] T013 [US3] Slot in tests/gui/test_resume_choice.cpp: interrupted + uncertain -> 2 entries; only queued -> 1 entry (not started); the entries equal the drawn marks for each mix
 
 ## Phase 6: User Story 4 - Resume sends nothing again (P1)
 
-- [ ] T014 [US4] In src/gui/session_controls_bar.cpp: Not now -> status "Nothing was resumed." and false, no controls call; Resume -> the existing `controls_.resume` path only
-- [ ] T015 [US4] Slots in tests/gui/test_resume_choice.cpp: Resume keeps the uncertain task uncertain and no task's runs-started count grows (reload the session after); Not now leaves every task state and history unchanged
+- [x] T014 [US4] In src/gui/session_controls_bar.cpp: Not now -> status "Nothing was resumed." and false, no controls call; Resume -> the existing `controls_.resume` path only
+- [x] T015 [US4] Slots in tests/gui/test_resume_choice.cpp: Resume keeps the uncertain task uncertain and no task's runs-started count grows (reload the session after); Not now leaves every task state and history unchanged
 
 ## Phase 7: Polish
 
-- [ ] T016 [P] Keyboard and default button check in tests/gui/test_resume_choice.cpp (Not now is the default, both buttons focusable) per FR-009, and a 50-task open under 200 ms (QElapsedTimer) per SC-005
+- [x] T016 [P] Keyboard and default button check in tests/gui/test_resume_choice.cpp (Not now is the default, both buttons focusable) per FR-009, and a 50-task open under 200 ms (QElapsedTimer) per SC-005
 - [ ] T017 Build mg_studio_tests (-j 5, build token) and run `^(test_resume_choice|test_session_controls_bar|test_context_ai_actions)$` offscreen through the test token; record the result in the commit
 
 ## Dependencies

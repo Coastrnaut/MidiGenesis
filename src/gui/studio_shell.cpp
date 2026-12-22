@@ -1365,6 +1365,11 @@ void StudioShell::consolidateDocks() {
                     [this](ComposerServices& s, QWidget* p) -> QWidget* {
                         auto* b = new SessionControlsBar(s.controls, p);
                         if (auto sid = s.latestOpenSession()) b->setSession(*sid);
+                        // MG-3940: Resume first shows what it will continue, read from the saved session when it opens.
+                        b->setResumeItemsSource([&s](const ws::SessionId& sid) {
+                            auto view = s.sessions.load(sid);
+                            return view.ok() ? resumableItems(view.value()) : std::vector<ResumeItem>{};
+                        });
                         // MG-369 follow-up: the person's explicit promotion of the session's draft (autonomous or
                         // collaborative) into main, through the mode authority (one merge version, decision recorded).
                         b->setPromoter([this, &s](const ws::SessionId& sid) -> Result<QString> {

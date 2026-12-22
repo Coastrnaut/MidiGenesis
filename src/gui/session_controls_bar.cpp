@@ -1,6 +1,8 @@
 #include "session_controls_bar.h"
 
+#include <QGuiApplication>
 #include <QHBoxLayout>
+#include <QScreen>
 #include <QLabel>
 #include <QMessageBox>
 #include <QPushButton>
@@ -170,6 +172,28 @@ bool SessionControlsBar::pause() {
 
 bool SessionControlsBar::resume() {
     if (!session_) return false;
+    // MG-3940: the resume choice. Not now changes nothing (no controls call); Resume runs the existing path only.
+    if (items_) {
+        std::vector<ResumeItem> items = items_(*session_);
+        if (items.empty()) {
+            setStatus(tr("Nothing to resume."));
+            return false;
+        }
+        std::optional<QSize> available;
+        if (screen_) {
+            available = screen_();
+        } else {
+            QScreen* sc = QGuiApplication::screenAt(window()->geometry().center());
+            if (!sc) sc = screen();
+            if (sc) available = sc->availableGeometry().size();
+        }
+        ResumeChoiceDialog choice(std::move(items), available, this);
+        const bool go = chooser_ ? chooser_(choice) : choice.exec() == QDialog::Accepted;
+        if (!go) {
+            setStatus(tr("Nothing was resumed."));
+            return false;
+        }
+    }
     return finish(controls_.resume(*session_, mg::orch::TaskActor::user()), tr("Resumed from the saved records."));
 }
 

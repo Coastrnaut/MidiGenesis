@@ -450,6 +450,7 @@ private slots:
         auto* bar = w.findChild<SessionControlsBar*>("sessionControlsBar");
         QVERIFY(bar && bar->lastState());
         QCOMPARE(bar->lastState()->session.str(), full.value().str());
+        QVERIFY(bar->hasResumeItemsSource());  // MG-3940: the studio's Resume shows the resume choice first
 
         // One decision concerns one candidate; the song changes only by the person's approval.
         QCOMPARE(svc.snapshot("main").value().revision.id.str(), head);
