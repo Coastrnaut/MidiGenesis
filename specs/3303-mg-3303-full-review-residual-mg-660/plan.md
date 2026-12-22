@@ -18,7 +18,7 @@ lookups and 0 connections.
 **Language/Version**: C++20 (MSVC), CMake 3.25+ script mode for the census
 **Primary Dependencies**: Qt 6 Network (test only, existing `mg_qt_tests`), existing `tests/support/mock_http_server.h`
 **Storage**: none
-**Testing**: CTest: `governance.network_census` (cmake -P), `backlog.r8_660.redirect_relay_all_paths` (mg_qt_tests)
+**Testing**: CTest: `governance.network_census` (cmake -P), `provider.redirect_relay_all_paths` (mg_qt_tests)
 **Target Platform**: Windows x64 primary; Linux/macOS CI run the same tests
 **Project Type**: desktop application, tests only
 **Performance Goals**: census under 10 s; Qt test under 30 s
@@ -41,7 +41,7 @@ Post-design re-check: unchanged, PASS.
 tests/governance/network_census/network_census.cmake   # census + planted self-test (MODE=check|plant_file|plant_policy)
 tests/governance/CMakeLists.txt or tests/CMakeLists.txt # registration of governance.network_census (+ planted runs)
 tests/qt/test_transport_redirect_paths.cpp              # three paths x (redirect, relay)
-tests/qt/CMakeLists.txt                                 # registration backlog.r8_660.redirect_relay_all_paths
+tests/qt/CMakeLists.txt                                 # registration provider.redirect_relay_all_paths
 ```
 
 **Structure Decision**: tests only; the census reads `src/` and `include/` of the source tree passed as `-DROOT`.

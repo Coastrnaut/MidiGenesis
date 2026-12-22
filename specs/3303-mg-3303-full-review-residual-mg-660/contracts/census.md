@@ -9,6 +9,6 @@
   a `QTcpSocket`, runs the check, and passes only when the check reports that file (`network_census: planted caught`).
 - MODE=plant_policy: same, with the manual-policy line removed from the copy of `src/qt/llm.cpp`.
 
-## Qt test backlog.r8_660.redirect_relay_all_paths
+## Qt test provider.redirect_relay_all_paths
 
 `mg_qt_tests test_transport_redirect_paths`: slots `redirectRefusedOnEveryPath`, `relayRefusedOnEveryPath`.

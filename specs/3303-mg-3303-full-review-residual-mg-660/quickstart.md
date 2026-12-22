@@ -3,7 +3,7 @@
 Build `mg_qt_tests` (token), then:
 
 ```
-ctest --preset agent-ninja-release -R "^(governance\.network_census.*|backlog\.r8_660\..*|backlog\.cap_0072\..*)$"
+ctest --preset agent-ninja-release -R "^(governance\.network_census.*|provider\.redirect_relay_all_paths|backlog\.cap_0072\..*)$"
 ```
 
 Expected: the census reports 2 allowed files and managers 1 = manual policy 1; both planted runs say "planted caught";
