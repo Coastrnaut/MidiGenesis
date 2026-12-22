@@ -1,0 +1,30 @@
+# Contract: safety stop (MG-4119)
+
+## Codes
+
+| Code | Where | Meaning |
+| --- | --- | --- |
+| `cli.safety_stop` | stream reader, attempt record, studio status | Claude's safety check stopped the reply |
+| `factory.safety_stop_unchanged` | `factory rerun --cell N` | refused: the cell's last attempt was a safety stop |
+| `factory.reply_incomplete` | `factory post` | also for class `safety_stop` |
+
+## Words
+
+- `cli.safety_stop` message: "Claude's safety check stopped this request; it was not sent again. Write the brief
+  differently, or leave this song out."
+- Attempt next step: "Claude's safety check stopped this request; it was not sent again. Write the brief differently in a
+  new plan, or leave this song out."
+- Rerun refusal: "cell N was stopped by Claude's safety check; it is not sent again unchanged. Write the brief differently
+  in a new plan (a new run folder), or leave the song out."
+- Status note for old records: "cell N: a safety stop recorded under an older name (CODE)".
+
+## Rules
+
+1. Order: void, API key source, model swap, no result, max turns, max budget, usage limit, **safety stop**, execution
+   error, throttle, login, overload, unknown error.
+2. A user line with `isSynthetic` and `refusal_retry` true is no continuation.
+3. A safety stop never halts or pauses a run, never counts toward `factory.repeated_error`, is classified before the
+   continuation and output-limit rules, and is never joined or posted.
+4. A last attempt is a safety stop when its code is `cli.safety_stop`, or its code is `cli.model_swap`,
+   `cli.error_result` or `factory.cli_continued` and its stream.jsonl shows a safety stop (a result with stop_reason
+   `refusal`, the system event or a retry line) and no model other than `<synthetic>` and the pinned one.
