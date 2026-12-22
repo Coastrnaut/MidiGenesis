@@ -7,7 +7,7 @@
 
 **Planted faults (each must be rejected by `analysis.song_context_planted`)**:
 - PF-1 role coverage written as 100% for a lead that starts notes in 8 of 32 bars (true 25%).
-- PF-2 key coverage written as 100% for a 16-bar song whose bars 9-16 have no notes (true 50%).
+- PF-2 key coverage written as 100% for a 16-bar song with sections A (bars 1-8) and B (bars 9-16) whose section B has no notes (true 50%).
 - PF-3 metre map with the 3/4 run from bar 9 dropped (one run instead of two).
 - PF-4 accents counted in a part whose notes all have velocity 90 (true 0).
 
@@ -34,7 +34,7 @@ The test builds the correct report, applies each fault to a copy of its JSON, an
 
 **Independent test**: `analysis.song_context_keys`
 
-- [ ] T007 [US2] In `tests/analysis/song_context_check.cpp` case `keys`: sections A (bars 1-8, C major scale and triads) and B (bars 9-16, E major) → C major, E major, keyCoverage 1.0; 16 bars with no sections and notes only in bars 1-8 → window 1 known, window 2 "no notes", keyCoverage 0.5; a section gap at bars 9-10 → one "no section" stretch; the key of section A equals the local key that `sectionCadencesLocalKey` reports for the same song; drum notes alone in a stretch → "no notes"
+- [ ] T007 [US2] In `tests/analysis/song_context_check.cpp` case `keys`: sections A (bars 1-8, C major scale and triads) and B (bars 9-16, E major) → C major, E major, keyCoverage 1.0; sections A (bars 1-8) and B (bars 9-16) with notes only in A → A known, B "no notes", keyCoverage 0.5; 16 bars of notes and no sections → two 8-bar windows; a section gap at bars 9-10 → one "no section" stretch; the key of section A equals the local key that `sectionCadencesLocalKey` reports for the same song; drum notes alone in a stretch → "no notes"
 - [ ] T008 [US2] In `src/analysis/song_context.cpp`: stretches = sections with `bars > 0` in stored order, or 8-bar windows from bar 0 when there are none (as `src/analysis/section_cadence.cpp` lines 250-262); bars covered by no section form "no section" stretches; for each stretch copy the song, clear `keyDeclared`, `keyChanges`, `chords`, keep notes starting in `[barToTick(start), barToTick(start+bars))`, call `estimateKeyWith` with `KeyMode::NotesOnly`; reason "no notes" when the result reports `empty`, "no clear key" for `flat_distribution`, "tied" when `tied`; keyCoverage counts each bar once, in the first stretch that holds it
 
 ## Phase 5: User Story 3 - metre map (P2)
@@ -49,7 +49,7 @@ The test builds the correct report, applies each fault to a copy of its JSON, an
 - [ ] T011 `songContextToJson` in `src/analysis/song_context.cpp` per contracts/song-context.md: the `convention` sentence, shares rounded to 4 decimals, `key` null with `reason` for unknown stretches
 - [ ] T012 In `src/cli/main.cpp` cmdAnalyze (line 956), next to the `playing` part: `if (!all) out["context"] = analysis::songContextToJson(analysis::songContext(c.value()));` so `analyze --all` stays byte-identical
 - [ ] T013 In `tests/analysis/song_context_check.cpp` case `planted`: PF-1..PF-4 as listed above are rejected (4 of 4) and the unchanged report is accepted
-- [ ] T014 In `tests/cli/CMakeLists.txt` add `cli.analyze_context` (`midigenesis analyze "${MG_CLI_OUT}/ref.mgproj"`, FIXTURES_REQUIRED cli_song, PASS_REGULAR_EXPRESSION `"keyCoverage"`); the existing analyze --all parity test (tests/cli/CMakeLists.txt near line 568) stays unchanged and must still pass
+- [ ] T014 In `tests/cli/CMakeLists.txt` add `cli.analyze_context` (`midigenesis analyze "${MG_CLI_OUT}/ref.mgproj"`, FIXTURES_REQUIRED cli_song, PASS_REGULAR_EXPRESSION `"keyCoverage"`); the existing analyze --all parity test (tests/cli/CMakeLists.txt near line 568) stays unchanged and must still pass; with `cli.analyze` it covers SC-003 for the default output, which only gains the `context` key
 
 ## Phase 7: Polish
 

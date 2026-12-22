@@ -56,7 +56,7 @@ The person sees the key of each section (or of each 8-bar stretch when the song 
 **Acceptance Scenarios**:
 
 1. **Given** a song whose first section is in C major and whose second is in E major, **When** it is analysed, **Then** two stretches are listed with C major and E major and the key coverage is 100%.
-2. **Given** a 16-bar song whose bars 9-16 have no notes, **When** it is analysed, **Then** bars 9-16 are listed as unknown ("no notes") and the key coverage is 50%.
+2. **Given** a 16-bar song with sections A (bars 1-8) and B (bars 9-16) whose bars 9-16 have no notes, **When** it is analysed, **Then** bars 9-16 are listed as unknown ("no notes") and the key coverage is 50%.
 
 ---
 
@@ -77,7 +77,7 @@ The person sees each metre run of the song: its metre, its first bar and its num
 
 ### Edge Cases
 
-- A song with no notes: no roles, every key stretch unknown ("no notes"), the metre map still listed; no division by zero (coverage shares are 0, and the song length is 0 bars when there is no note and no section).
+- A song with no notes: no roles, no key stretch when it has no sections, and each section listed as unknown ("no notes") when it has sections, the metre map still listed; no division by zero (coverage shares are 0, and the song length is 0 bars when there is no note and no section).
 - Drums and percussion are listed with their accents (loudness accents are meaningful for them) but never read for the key.
 - Several tracks with the same role are read together as that role; the report also names the tracks of each role.
 - A metre change after the last note: the run is listed with 0 bars, and the song length counts up to the end of the last note or section, whichever is later (FR-010).
