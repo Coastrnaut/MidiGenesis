@@ -50,6 +50,7 @@ A script starts the command with `--request -` but its producer stalls without s
 ### Edge Cases
 
 - Exactly 1 MiB of input followed by end of input is accepted (limit is inclusive), as today.
+- When more than 1 MiB has arrived and the time limit passes at the same moment, the size refusal (`ws.command.size`) is reported.
 - Input that ends after more than 1 MiB is refused with `ws.command.size` as today (same code, same exit).
 - A read error on standard input before the limit is treated like end of input (the partial text is then parsed and refused as invalid JSON, as today).
 - A request file (`--request <path>`) keeps its existing bounded read and codes; the time limit applies only to standard input.
@@ -66,7 +67,8 @@ A script starts the command with `--request -` but its producer stalls without s
 - **FR-004**: No workspace store, project lock or song file MUST be opened or changed before the request has been fully read and checked against both limits.
 - **FR-005**: The new code `ws.command.timeout` MUST map to exit code 4 in the shared error-to-exit table, and MUST be listed in the CLI documentation together with the 30-second limit.
 - **FR-006**: Request files (`--request <path>`), requests within both limits, and every existing golden output MUST behave exactly as before.
-- **FR-007**: After a refusal for a time limit the process MUST end promptly even if the producer keeps standard input open.
+- **FR-007**: After a refusal for a time limit the process MUST end promptly (within the SC-002 window) even if the producer keeps standard input open.
+- **FR-008**: The bytes read before a refusal MUST be discarded: never parsed, executed, stored, or written to output or logs.
 
 ### Key Entities
 
