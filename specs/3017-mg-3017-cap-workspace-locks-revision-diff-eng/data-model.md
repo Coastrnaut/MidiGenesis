@@ -6,7 +6,7 @@
 | subject | track \| note \| chord \| section |
 | identity | track id, note id, chord start tick, section start bar |
 | state | identical \| changed \| removed |
-| notes_changed, controls_changed | counts (tracks); 0 otherwise except notes_changed for sections |
+| notes_changed, controls_changed | counts (tracks; controls_changed = the larger of the unmatched events on either side); 0 otherwise except notes_changed for sections |
 
 Order: subject (track, note, chord, section), then identity ascending.
 
