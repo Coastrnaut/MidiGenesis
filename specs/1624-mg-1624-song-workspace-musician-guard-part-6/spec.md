@@ -56,7 +56,7 @@ note names each count; a song with one version and no drafts gets a note that no
 ### Functional Requirements
 
 - **FR-001**: Every one-version export (project file, MIDI, score text) MUST report what stays only in the workspace: the number of other
-  versions, of drafts and other branches, and of pending proposals.
+  versions (each stored version counted once, even when several branches share it), of drafts and other branches, and of pending proposals.
 - **FR-002**: The note MUST say that a whole-song archive keeps them.
 - **FR-003**: When nothing is left behind the note MUST say so; it is never silent.
 - **FR-004**: The whole-song archive export MUST NOT carry the note.
