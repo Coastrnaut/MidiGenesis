@@ -10,6 +10,17 @@
 
 **Dependency**: MG-468 (pass): role task cards built only from stored records. No unpassed predecessor. This feature only reads stored records; it never assigns, starts, retries, approves or sends anything.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is a reversible lead default, not an owner approval.
+
+- Q: Which read failures become an unreadable-result row rather than failing the load? → A: Any failure to list or read one task's stored candidates (the candidate-store and store-read errors for that task). Failures reading the session record or the attempts of the session still fail the whole load, as in MG-468.
+- Q: What is "the task screen" that groups tasks? → A: The Qt-free task card set's grouped view and its text output, which the studio's task cards panel and the CLI show; drawing the headings in the studio widget is the proposed split.
+- Q: Where do section labels and bar ranges come from? → A: From the song's main-head sections at the time the view is built; a task's stored region (label and bars) is matched by its start bar.
+- Q: Is "done" a stored state? → A: Yes: a task counts as done when its stored state is completed; no new state is added.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One unreadable result does not hide every card (Priority: P1)
@@ -54,7 +65,7 @@ On the task screen, the person sees the tasks grouped under the song section the
 
 ### Functional Requirements
 
-- **FR-001**: Building the task cards MUST NOT fail as a whole when one task's stored candidates cannot be read; the error MUST stay limited to that task's card.
+- **FR-001**: Building the task cards MUST NOT fail as a whole when one task's stored candidates cannot be listed or read (see Clarifications for which failures); the error MUST stay limited to that task's card.
 - **FR-002**: A card whose result cannot be read MUST show an unreadable-result row with the reason code and the record identity it could not read, and its last result MUST be marked unreadable.
 - **FR-003**: Cards of tasks whose records read correctly MUST be byte-identical to the cards MG-468 builds.
 - **FR-004**: A failure to read the session itself MUST still fail the whole load with the existing errors.
