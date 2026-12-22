@@ -1,6 +1,6 @@
 # Contract: MG-2693 checks
 
-Each census mode prints  per in-process plant (FR-008) before its OK line.
+Each census mode prints `CENSUS planted <name> caught` per in-process plant (FR-008) before its OK line.
 
 - `mg_core_tests mg2693_parity_census_check ac01 <root>` -> exit 0 and `... ac01: OK commands=<n>` when FR-001 (reference
   and catalog sets) and FR-003 hold; else exit 1 with `CENSUS missing ...` lines.
