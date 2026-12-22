@@ -111,11 +111,14 @@ void TestRunningWorkFollowsOffline::offlineEndsRun() {
     QVERIFY2(r.start(), qPrintable(r.session ? r.session->statusText() : QStringLiteral("no composer session")));
     QVERIFY(r.session->isRunning());
     const int sent = r.mock->requests.load();
+    const std::size_t rowsBefore = r.session->service()->proposalRows().size();  // what arrived so far
     r.w->models()->setNetworkMode(qt::NetworkMode::Offline);
     QVERIFY2(r.session->statusText().contains("network settings changed"), qPrintable(r.session->statusText()));
     QVERIFY(r.mock->cancelled.load());
     QTRY_VERIFY_WITH_TIMEOUT(!r.session->isRunning(), 10000);
     QCOMPARE(r.mock->requests.load(), sent);  // nothing resent
+    QVERIFY(r.session->service()->proposalRows().size() >= rowsBefore);  // what arrived stays
+    QCOMPARE(r.session->coordinator()->status(), orch::SessionStatus::Cancelled);
 }
 
 // US1 scenario 2, SC-002: a change that leaves the network settings equal does not end the run.
