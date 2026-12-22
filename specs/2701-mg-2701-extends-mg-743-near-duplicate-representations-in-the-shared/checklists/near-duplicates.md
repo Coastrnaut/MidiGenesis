@@ -10,31 +10,31 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is "identical notes" defined field by field, separate from metric ties? [Completeness, Spec §FR-001, §Assumptions]
-- [ ] CHK002 Are the suppression representation, n, threshold and walking order defined? [Completeness, Spec §FR-002, §Clarifications]
-- [ ] CHK003 Is each of the four copy transforms defined precisely enough to reproduce? [Completeness, Spec §Clarifications]
-- [ ] CHK004 Is the flagged rule (threshold, whole song, per representation) defined? [Completeness, Spec §Clarifications]
-- [ ] CHK005 Is the verse-repeat rule (verse label, representation, threshold) defined? [Completeness, Spec §FR-005, §Assumptions]
+- [x] CHK001 Is "identical notes" defined field by field, separate from metric ties? [Completeness, Spec §FR-001, §Assumptions]
+- [x] CHK002 Are the suppression representation, n, threshold and walking order defined? [Completeness, Spec §FR-002, §Clarifications]
+- [x] CHK003 Is each of the four copy transforms defined precisely enough to reproduce? [Completeness, Spec §Clarifications]
+- [x] CHK004 Is the flagged rule (threshold, whole song, per representation) defined? [Completeness, Spec §Clarifications]
+- [x] CHK005 Is the verse-repeat rule (verse label, representation, threshold) defined? [Completeness, Spec §FR-005, §Assumptions]
 
 ## Requirement Clarity and Consistency
 
-- [ ] CHK006 Is the "never copy" wording rule stated for every section output? [Clarity, Spec §FR-004]
-- [ ] CHK007 Is unknown similarity handled the same way in grouping, suppression and sections? [Consistency, Spec §Clarifications, §US1-US4]
-- [ ] CHK008 Do FR-007 and the plan agree that MG-743, MG-270 and the ranking archive are unchanged? [Consistency, Spec §FR-007]
+- [x] CHK006 Is the "never copy" wording rule stated for every section output? [Clarity, Spec §FR-004]
+- [x] CHK007 Is unknown similarity handled the same way in grouping, suppression and sections? [Consistency, Spec §Clarifications, §US1-US4]
+- [x] CHK008 Do FR-007 and the plan agree that MG-743, MG-270 and the ranking archive are unchanged? [Consistency, Spec §FR-007]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK009 Does each criterion name its test and expected numbers? [Measurability, Spec §SC-001..SC-005]
-- [ ] CHK010 Is the independence of per-representation goldens measurable (exactly one case fails)? [Measurability, Spec §SC-005]
-- [ ] CHK011 Is each planted fault stated as MG-743 behaviour restored? [Measurability, Spec §SC-006]
+- [x] CHK009 Does each criterion name its test and expected numbers? [Measurability, Spec §SC-001..SC-005]
+- [x] CHK010 Is the independence of per-representation goldens measurable (exactly one case fails)? [Measurability, Spec §SC-005]
+- [x] CHK011 Is each planted fault stated as MG-743 behaviour restored? [Measurability, Spec §SC-006]
 
 ## Coverage and Boundaries
 
-- [ ] CHK012 Are pools of one, missing music, bad thresholds, sections without notes and songs without sections covered? [Edge Case, Spec §Edge Cases, §US1, §US4]
-- [ ] CHK013 Is a performance bound stated? [Non-Functional, Spec §SC-007]
-- [ ] CHK014 Is it stated that no CHART input or metric changes and that results are not legal determinations? [Scope, Spec §FR-008, §Notes]
-- [ ] CHK015 Is the origin of fixture music stated (no copied music)? [Assumption, Spec §Assumptions]
-- [ ] CHK016 Are splits proposed for the over-3-hour scope? [Scope, Spec §Notes]
+- [x] CHK012 Are pools of one, missing music, bad thresholds, sections without notes and songs without sections covered? [Edge Case, Spec §Edge Cases, §US1, §US4]
+- [x] CHK013 Is a performance bound stated? [Non-Functional, Spec §SC-007]
+- [x] CHK014 Is it stated that no CHART input or metric changes and that results are not legal determinations? [Scope, Spec §FR-008, §Notes]
+- [x] CHK015 Is the origin of fixture music stated (no copied music)? [Assumption, Spec §Assumptions]
+- [x] CHK016 Are splits proposed for the over-3-hour scope? [Scope, Spec §Notes]
 
 ## Notes
 
