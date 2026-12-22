@@ -681,7 +681,12 @@ MG_TEST_MAIN(factory_run_check) {
         byRule["joined"]["accepted_by"] = Json("Tester");
         byRule["joined"]["seams"] = Json(JsonArray{Json(JsonObject{{"kind", Json("accepted")}, {"note", Json("a <<SEAM>> b")}, {"line", Json(3)}})});
         check(words() == "joined at line 3 of joined.txt, accepted by Tester", "accepted by a person: " + words());
-        check(planted("seam4", twice, "SONG\n", "repeat", "1 repeated lines taken out").empty(), "a repeat at the seam gives no warning");
+        check(planted("seam4", twice, "SONG\n", "repeat", "1 repeated lines taken out") ==
+                  std::vector<std::string>{"1 repeated lines taken out by an older rule, a bar can be missing" + notYet},
+              "a repeat that an older rule took out warns");
+        byRule["joined"]["accepted_by"] = Json("");
+        byRule["joined"]["seams"] = Json(JsonArray{Json(JsonObject{{"kind", Json("repeat")}, {"note", Json("2 repeated lines taken out")}, {"line", Json(3)}, {"removed", Json("BAR 1\nkick X...")}})});
+        check(words() == "repeated lines taken out before line 3 of joined.txt, accepted by the BAR rule, not by a person: BAR 1 / kick X...", "a repeat warns with its lines: " + words());
         writeFile(root / "one" / "reply.txt", twice);
         const auto one = songText(root / "one", Json(JsonObject{{"turns", Json(1)}, {"reply_sha256", Json(sha256Hex(twice))}}));
         check(one.ok() && one.value().warnings.empty() && !one.value().severalReplies, "a song in one reply gives no warning");
@@ -1047,7 +1052,28 @@ MG_TEST_MAIN(factory_run_check) {
         check(joined(head, "snare X...\nBAR 3\nkick X...\nBAR 4\n" + end).resolved, "a split inside a bar, at a line end, is joined");
         check(!joined(head, "BAR 2\nsnare X...\nBAR 3\nBAR 4\n" + end).resolved, "a bar repeated at the seam with other lines is held");
         const Join again2 = joined(head, "BAR 2\nkick X...\nBAR 3\nBAR 4\n" + end);
-        check(!again2.resolved && again2.text.empty() && again2.unresolvedNote.find("BAR 2 comes again at the seam") == 0, "a bar repeated line for line is held too, and named");
+        check(again2.resolved && again2.text == head + "BAR 3\nBAR 4\n" + end && again2.seams[0].kind == "repeat" && again2.seams[0].line == 6 &&
+                  again2.seams[0].removed == "BAR 2\nkick X...",
+              "the last bar, written again with the same lines, is there once; the seam keeps the first copy");
+        const std::string tail = "BAR 2\nkick X...\nsnare ....X...\nBAR 3\nBAR 4\n" + end;
+        const Join longer = joined(head, tail), halfLine = joined(head + "sna", tail), only = joined("SONG \"a\"\nPAT p KIT\nBARS 2\nBAR 1\n", "BAR 1\nkick X...\nBAR 2\n" + end);
+        check(longer.resolved && longer.text == head.substr(0, head.find("BAR 2")) + tail, "a first copy that is the beginning of the second: the second stays");
+        check(halfLine.resolved && halfLine.text == longer.text, "also when the first copy ends inside a line");
+        check(only.resolved && only.text == "SONG \"a\"\nPAT p KIT\nBARS 2\nBAR 1\nkick X...\nBAR 2\n" + end, "a BAR line alone, written again, is there once");
+        const Join louder = joined("SONG \"a\"\nPAT p LEAD\nBAR 3\nM @90 [E4 G4 C5] 16\n", "BAR 3\nM @80 [E4 G4 C5] 16\nBAR 4\n" + end);
+        check(!louder.resolved && louder.unresolvedNote.find("BAR 3 comes again with other lines") != std::string::npos, "one loudness changed: held");
+        check(!joined(head, "BAR 1\nkick X...\nBAR 2\nkick X...\nBAR 3\nBAR 4\n" + end).resolved, "two bars again are held");
+        // M, G, S and A lines are bars one after the other (research counted 56 such pairs in whole songs)
+        const std::string lead = "SONG \"a\"\nPAT p LEAD\n", chord = "M [E4 G4 C5] 16";
+        for (const auto& [before, after] : {std::pair{lead + chord + "\n", chord + "\n" + end}, std::pair{lead + chord, chord + "\n" + end}}) {
+            const Join second = joined(before, after), old = joinTurns({before, after});
+            check(!second.resolved && second.unresolvedNote.find("it can be a second bar") != std::string::npos, "the same whole M line after the cut is held");
+            check(!old.resolved && old.text.empty(), "also without the setting");
+        }
+        const Join inside = joined(lead + "M [E4 G4 C5]", chord + "\n" + chord + "\n" + end);
+        check(inside.resolved && inside.text == lead + chord + "\n" + chord + "\n" + end && inside.seams[0].removed == "M [E4 G4 C5]", "an M line cut in the middle and written again is there once");
+        const Join drum = joined(head + "snare ....X...\n", "snare ....X...\nBAR 3\nBAR 4\n" + end);
+        check(drum.resolved && drum.text == head + "snare ....X...\nBAR 3\nBAR 4\n" + end && drum.seams[0].removed == "snare ....X...", "a whole drum line that comes again is there once");
         const Join inBar = joined(head + "snare ....X...", "snare ....X...X...\nBAR 3\nBAR 4\n" + end);
         check(inBar.resolved && inBar.seams[0].kind == "repeat" && inBar.text == head + "snare ....X...X...\nBAR 3\nBAR 4\n" + end,
               "a repeated line that is no BAR line is joined once");

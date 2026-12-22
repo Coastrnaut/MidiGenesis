@@ -28,6 +28,7 @@ Attempt record of a continued answer (every other record has no `continuation` f
 | `continued` | true, a plain mark; also in `bench.continued` |
 | `continuation.pieces` | how many replies hold text |
 | `joined.seams[].line` | the line of the seam in `joined.txt`, from 1 |
+| `joined.seams[].removed` | the lines of the first copy that a repeat took out (FR-028); absent in older records |
 | `joined.bar_rule` | true when the join passed the BAR check (FR-022); absent in older records and in other joins |
 | `continuation.rule` | `not_allowed`, `one_text`, `last_alone`, `joined`, `undecided`, `last_reply_cut_off`, `limit_reached` or `failed` |
 | `continuation.set_aside` | the numbers of the replies whose text is not used; only with `last_alone` |

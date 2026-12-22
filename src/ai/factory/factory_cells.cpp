@@ -180,6 +180,13 @@ Result<SongText> songText(const fs::path& dir, const Json& record) {
             const std::string note = seam["note"].asString();
             const auto known = seam["line"].asInt();  // the line on which the next text begins; not in older records
             if (seam["kind"].asString() == "accepted") s.warnings.push_back("joined at line " + std::to_string(known) + who);
+            if (seam["kind"].asString() == "repeat") {
+                std::string gone = seam["removed"].asString();
+                for (std::size_t at = 0; (at = gone.find('\n', at)) != std::string::npos; at += 3) gone.replace(at, 1, " / ");
+                if (gone.size() > 200) gone = gone.substr(0, 200) + "...";
+                s.warnings.push_back(gone.empty() ? note + " by an older rule, a bar can be missing" + who  // older records do not hold the lines
+                                                  : "repeated lines taken out before line " + std::to_string(known) + who + ": " + gone);
+            }
             if (seam["kind"].asString() == "line_end") {  // a line that is lost here shows in no count
                 std::string quoted = note.substr(std::min(note.find(": "), note.size()));
                 quoted.erase(0, 2);

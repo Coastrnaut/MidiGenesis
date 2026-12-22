@@ -121,7 +121,8 @@ Result<std::string> cellRequestText(const Cell& c);
 struct Seam {
     std::string kind;  // repeat | line_end | cut_line
     std::string note;  // what happened, e.g. "3 repeated lines taken out"
-    int line = 0;      // joinContinued: the seam's line in the joined text, from 1
+    int line = 0;      // repeat, joinContinued: the seam's line in the joined text, from 1
+    std::string removed = {};  // repeat: the lines that were taken out
 };
 struct Join {
     bool resolved = true;     // false: a seam the rule cannot decide (the cell is held, factory.seam_unresolved)

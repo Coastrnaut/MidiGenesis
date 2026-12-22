@@ -988,6 +988,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                         for (const auto& s : j.seams) {
                             Json seam(JsonObject{{"kind", Json(s.kind)}, {"note", Json(s.note)}});
                             if (s.line > 0) seam["line"] = Json(s.line);
+                            if (!s.removed.empty()) seam["removed"] = Json(s.removed);
                             seams.push_back(std::move(seam));
                         }
                         rec["joined"] = Json(JsonObject{{"resolved", Json(true)}, {"sha256", Json(sha256Hex(j.text))},

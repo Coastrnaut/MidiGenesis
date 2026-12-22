@@ -50,7 +50,7 @@ Autonomous run: each answer is the recommended, conservative and reversible defa
 - Q: Can such a song still be used? → A: Yes, when a person reads the seam and accepts it. The acceptance is a file of its own; the
   record of the attempt stays as the runner wrote it, and the run's counts keep the cell as held.
 - Q: How is a repeated or lost bar found without a guess? → A: By the BAR lines. The numbers of a pattern must go up, so a bar
-  that comes again is held, also with the same lines (research's ruling). A gap counts
+  that comes again is held, unless it is the last bar and nothing in it differs (FR-028). A gap counts
   only at a seam, and not in a pattern that is copied from another one, because that one may leave bars out.
 - Q: What does `allow_continuation: false` mean? → A: It is refused. Leaving the setting out is the one way to say no, so the
   same plan never has two hashes.
@@ -219,13 +219,20 @@ complete second reply. It notes in a file when it starts the second reply.
   setting on another route, MUST be refused. An arm without it MUST keep its label and plan hash.
 - **FR-013**: With the setting the process MUST NOT be ended for a continuation. The cell is replied only when the last reply
   is complete (FR-001) and the song needs no guess: one reply holds text; or the last reply starts the song again from its
-  header and is a whole song (FR-014); or the next text repeats the end of the one before and no BAR line is among the repeated lines (FR-022); or the text before ends with a line
+  header and is a whole song (FR-014); or the next text repeats the end of the one before as FR-028 allows; or the text before ends with a line
   end and the next one begins with a chart line. Any other case MUST be held with `factory.seam_unresolved`. For a split inside
   a line the message MUST show that line, joined exactly, with the seam marked.
-- **FR-022**: After a join the BAR numbers of each pattern MUST go up, with no repeat and no step back (research's ruling of 2026-12-22).
-  A bar that comes again at a seam is a repeat, also when its lines are the same; the cell is held and the message names the bar. A bar that is missing at a seam MUST hold the cell, unless the
+- **FR-022**: After a join the BAR numbers of each pattern MUST go up, with no repeat and no step back (research's ruling of 2026-12-22);
+  a repeated bar that FR-028 joins once is no repeat. A bar that is missing at a seam MUST hold the cell, unless the
   pattern is copied from another one. The last bars of a pattern count as missing at a seam when its last BAR number is below its
   BARS number. A pattern need not start at bar 1. The check MUST NOT look for gaps elsewhere.
+- **FR-028**: Research's ruling of 2026-12-22, 15:45 (it counted 209 songs): M, G, S and A lines are bars one after the other, so the same whole line
+  twice means two bars. When the last line before the cut is such a whole line and comes again, the cell MUST be held. Lines that come
+  again are joined once only when: (a) the last line before the cut is not whole and is the beginning of the line that follows; or (b)
+  they are whole lines of another kind (drum, N and section lines add no notes the second time); or (c) they are the last bar before
+  the cut, written again right after it with the same number, and the first copy is the same as the second or exactly its beginning.
+  Then the second copy stays. More than one bar again, or a bar with another line in it, MUST be held. The lines that were taken out
+  MUST be in the record and in the warning of FR-021; the raw replies stay as they came. This holds for every join by the runner.
 - **FR-023**: A person MUST be able to accept a join that was held, or one that was joined inside a line or at a line end. The text is all replies
   put together exactly. The person sees every seam first and gives their name and the sha256 of that text. The acceptance MUST be
   stored apart from the attempt's record, which MUST NOT change, and only once. Later steps then use the accepted text.
@@ -247,8 +254,8 @@ complete second reply. It notes in a file when it starts the second reply.
   line and says "not yet accepted by a person"; the song record MUST keep the warning. A song that was joined at a line end MUST get the
   same kind of warning, because a line that is lost there shows in no count: it names the line after which the texts were joined. When
   that line cannot be found for certain, the warning quotes the text of the line and gives no number. `factory post` on the attempt's
-  reply or on the imported text and the studio's "open" MUST show the same words. A repeat at the seam gives no warning, because the
-  repeated lines show that nothing is missing. A song in one reply gets no warning. The words MUST tell who accepted the join: "not yet
+  reply or on the imported text and the studio's "open" MUST show the same words. A repeat at the seam MUST get
+  a warning that shows the lines that were taken out; an older record, which does not hold them, says that a bar can be missing. A song in one reply gets no warning. The words MUST tell who accepted the join: "not yet
   accepted by a person" for a record without the check of FR-022; "accepted by the BAR rule, not by a person" for one that passed it;
   "accepted by NAME" after FR-023. The BAR rule sees a lost bar; it does not see another lost line.
 - **FR-019**: An error result whose text says that the output token maximum was exceeded MUST get class `limit_reached`, state `failed`
@@ -284,7 +291,7 @@ complete second reply. It notes in a file when it starts the second reply.
 
 - **SC-006**: 100% of planted joined songs give a chart that equals the joined text; a build that reads `reply.txt` fails the
   test.
-- **SC-007**: 100% of planted joins with a lost bar at the seam, or with a bar that comes again, with the same or with other lines, are held; a planted pattern that is copied from another one
+- **SC-007**: 100% of planted joins with a lost bar at the seam, or with a bar that comes again with other lines, or with a whole M line that comes again, are held; the last bar written again with the same lines is there once; a planted pattern that is copied from another one
   and starts at a later bar is joined.
 
 ## Assumptions

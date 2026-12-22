@@ -1,6 +1,7 @@
 // MG-3656 (proposal 3656a): join_turns, the factory's seam rule for a reply that arrived in more than one assistant turn,
 // ported from the funk harness (factory.py join_turns). The raw turns are never edited; the join is a derivative with its
-// own hash. Seam kinds: repeat (the next turn repeats the end of the previous one: the repeated lines are taken out),
+// own hash. Seam kinds: repeat (the next turn repeats the end of the previous one: the first copy is taken out, and
+// kept in the seam),
 // line_end (the seam falls at a line end), cut_line (a line was cut in two and is joined). A seam the rule cannot decide
 // (a cut after a space or tab, where the harness glued text without knowing what was lost) is not joined: the cell is
 // held (lead decision 2026-12-17, spec Clarifications). A turn with no text is not a seam and is left out.
@@ -94,6 +95,62 @@ bool newLine(const std::string& before, const std::string& after) {
     return startsStatement(after) || (startsBars(after) && (startsBars(before) || before.rfind("SECTION", 0) == 0));
 }
 
+std::string firstWord(const std::string& line) {
+    std::istringstream words(line);
+    std::string word;
+    words >> word;
+    return word;
+}
+// The number of a BAR line, 0 for any other line.
+int barNumber(const std::string& line) {
+    std::istringstream words(line);
+    std::string word;
+    int number = 0;
+    return words >> word >> number && word == "BAR" ? number : 0;
+}
+// M, G, S and A lines are bars one after the other: the same line twice means two bars.
+bool isBarOfNotes(const std::string& line) {
+    const std::string word = firstWord(line);
+    return word == "M" || word == "G" || word == "S" || word == "A";
+}
+
+// Does the next text repeat the end of the one before? `a` and `b` are their lines. (Research's ruling of 2026-12-22, 15:45)
+struct Repeat {
+    std::optional<std::size_t> from;  // the first copy is the lines from here to the end of `a`; the second copy stays
+    std::string hold;                 // why only a person can decide
+};
+Repeat findRepeat(const std::vector<std::string>& a, const std::vector<std::string>& b, bool endsLine) {
+    const std::string& cut = a.back();
+    if (isBarOfNotes(cut) && cut == b.front())
+        return {{}, "the whole line \"" + cut.substr(0, 60) + "\" comes again; it can be a second bar"};
+    if (const int bar = barNumber(b.front()); bar > 0) {  // the last bar before the cut, written again right after it
+        std::size_t from = a.size();
+        while (from > 0 && barNumber(a[from - 1]) == 0 && firstWord(a[from - 1]) != "PAT") --from;
+        if (from > 0 && barNumber(a[from - 1]) == bar) {
+            --from;
+            std::size_t end = 1;
+            static const std::set<std::string> kNext{"BAR", "PAT", "SECTION", "END", "PART", "LAYER", "SONG"};
+            while (end < b.size() && kNext.count(firstWord(b[end])) == 0) ++end;
+            const std::string first = joinLines(a, from, a.size()) + (endsLine ? "\n" : ""), second = joinLines(b, 0, end) + "\n";
+            if (second.rfind(first, 0) == 0) return {from, {}};
+            return {{}, "BAR " + std::to_string(bar) + " comes again with other lines"};
+        }
+    }
+    for (std::size_t i = a.size() > 200 ? a.size() - 200 : 0; i < a.size(); ++i) {
+        const std::size_t tail = a.size() - i;  // lines a[i..end]
+        if (blank(a[i]) || tail > b.size() || joinLines(a, i, a.size()).size() < 12) continue;
+        const bool whole = cut == b[tail - 1];
+        if (!std::equal(a.begin() + static_cast<std::ptrdiff_t>(i), a.end() - 1, b.begin())) continue;
+        if (!whole && (endsLine || b[tail - 1].rfind(cut, 0) != 0)) continue;  // the last line was cut off and goes on
+        for (std::size_t k = i; k < a.size(); ++k) {
+            if (barNumber(a[k]) > 0) return {{}, a[k] + " and the lines around it come again"};
+            if (whole && isBarOfNotes(a[k])) return {{}, "the whole line \"" + a[k].substr(0, 60) + "\" comes again; it can be a second bar"};
+        }
+        return {i, {}};
+    }
+    return {};
+}
+
 }  // namespace
 
 Join joinTurns(const std::vector<std::string>& all) {
@@ -109,21 +166,19 @@ Join joinTurns(const std::vector<std::string>& all) {
         const auto a = splitLines(trimEndNewlines(out));
         const auto b = splitLines(trimStartNewlines(p));
         const std::string& cut = a.back();
-        // repeat: a[i..] (all but the cut last line) equals the start of b, and b's next line continues the cut line.
-        std::optional<std::size_t> again;
-        const std::size_t from = a.size() > 200 ? a.size() - 200 : 0;
-        for (std::size_t i = from; i < a.size() && !again; ++i) {
-            const std::size_t tail = a.size() - i;  // lines a[i..end]
-            if (blank(a[i]) || tail > b.size()) continue;
-            bool same = true;
-            for (std::size_t k = 0; k + 1 < tail && same; ++k) same = a[i + k] == b[k];
-            if (same && b[tail - 1].rfind(cut, 0) == 0 && joinLines(a, i, a.size()).size() >= 12) again = i;
+        const Repeat repeat = findRepeat(a, b, !out.empty() && out.back() == '\n');
+        if (!repeat.hold.empty()) {
+            j.resolved = false;
+            j.unresolvedNote = "seam " + std::to_string(n) + ": " + repeat.hold;
+            j.seams.clear();
+            return j;
         }
-        if (again) {
-            std::vector<std::string> merged(a.begin(), a.begin() + static_cast<std::ptrdiff_t>(*again));
+        if (repeat.from) {
+            std::vector<std::string> merged(a.begin(), a.begin() + static_cast<std::ptrdiff_t>(*repeat.from));
             merged.insert(merged.end(), b.begin(), b.end());
             out = joinLines(merged, 0, merged.size());
-            j.seams.push_back({"repeat", std::to_string(a.size() - *again) + " repeated lines taken out"});
+            j.seams.push_back({"repeat", std::to_string(a.size() - *repeat.from) + " repeated lines taken out", static_cast<int>(*repeat.from) + 1,
+                               joinLines(a, *repeat.from, a.size())});
         } else if ((!out.empty() && out.back() == '\n') || (!p.empty() && p.front() == '\n') || newLine(cut, b.front())) {
             out = trimEndNewlines(out) + "\n" + joinLines(b, 0, b.size());
             j.seams.push_back({"line_end", "joined at a line end; last line before it: " + cut.substr(0, 60)});
@@ -234,16 +289,12 @@ Join joinContinued(const std::vector<StreamReply>& replies) {
     for (const auto& r : replies) {
         if (blank(r.text)) continue;  // only thinking
         if (out.empty()) { out = r.text; continue; }
+        const std::string why = findRepeat(splitLines(trimEndNewlines(out)), splitLines(trimStartNewlines(r.text)), out.back() == '\n').hold;
+        if (!why.empty()) return hold("at the seam after line " + std::to_string(lineAtEnd(trimEndNewlines(out))) + ": " + why);
         const Join two = joinTurns({out, r.text});
         const bool repeat = two.resolved && two.seams.size() == 1 && two.seams[0].kind == "repeat";
         const int line = lineAtEnd(out);
         if (repeat) {
-            // Taking out repeated lines is safe only when no BAR line is among them: a bar that comes again is a person's decision.
-            const auto before = splitLines(trimEndNewlines(out));
-            const std::size_t taken = before.size() + splitLines(trimStartNewlines(r.text)).size() - splitLines(two.text).size();
-            for (std::size_t i = before.size() - taken; i < before.size(); ++i)
-                if (before[i].rfind("BAR ", 0) == 0)
-                    return hold(before[i] + " comes again at the seam after line " + std::to_string(line) + "; an accepted join keeps both copies");
             out = two.text;
             j.seams.push_back(two.seams[0]);
         } else if (out.back() == '\n' && startsChartLine(trimStartNewlines(r.text))) {
@@ -252,7 +303,7 @@ Join joinContinued(const std::vector<StreamReply>& replies) {
         } else {
             return hold("the replies meet inside line " + std::to_string(line) + ": " + seamShown(out, r.text));
         }
-        j.seams.back().line = line;
+        if (!repeat) j.seams.back().line = line;
         j.joined = true;
     }
     if (j.joined) {  // the song may not start again or go on after its end

@@ -56,6 +56,7 @@
 - [ ] T019 [US4] The BAR rule, exact joins, seam lines and the message with the marked seam in src/ai/factory/factory_join.cpp (FR-013, FR-022)
 - [ ] T020 [US5] `offerJoin`, `acceptJoin` and `withAcceptedJoin` in src/ai/factory/factory_cells.cpp; `factory accept-join` in src/cli/factory_batch_cli.cpp; used by the import, the post, the provenance record and src/gui/factory_ask_view.cpp (FR-023)
 - [ ] T021 [US5] The marks in src/ai/factory/factory_run.cpp, src/orchestration/factory_from_cell.cpp, factory_post.cpp and factory_songs.cpp (FR-024)
+- [ ] T030 [US4] Repeated lines at a seam: which are joined once and which hold the cell, the lines taken out in the record and the warning, in src/ai/factory/factory_join.cpp, factory_run.cpp and factory_cells.cpp; tests in tests/core_standalone/factory_run_check.cpp; run once against the rule of before, which must fail (FR-028)
 - [ ] T022 Tests with synthetic charts in tests/core_standalone/factory_run_check.cpp and the acceptance in tests/cli/factory_from_cell.cmake; run once against a planted build without the BAR rule
 - [ ] T023 docs/cli/README.md: the BAR rule and `factory accept-join` (FR-006)
 
