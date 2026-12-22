@@ -39,8 +39,8 @@
 - [X] T011 [P] Test `neighbours`: markers and lane events unchanged, a mute from bar 1 silences the early note, extract-and-write of section 2 keeps the MIDI bytes and the early note, in tests/core_standalone/chart_early_note_check.cpp
 - [X] T012 [P] Add the byte-identity driver tests/cli/chart_early_note_bytes.cmake, the tests `chart.early_note` and `chart.early_note_fixtures_identical` in tests/cli/CMakeLists.txt, the honesty entry in tests/r6/end_user_paths/honesty-reasons.json and the dropped rows in tests/governance/gate_core_step/core-step-dropped-tests.tsv
 - [X] T013 [P] Document `chart.note.early_start` and where an early note belongs in docs/mgl/chart.md
-- [ ] T014 Build mg_core_tests and midigenesis; run `^chart\.early_note` and the chart neighbours (`^(chart\.|cli\.chart_|cli\.section_selectors|cli\.write_noop_overlap|cli\.edit_trace)`)
-- [ ] T015 Plant faults F1 (counted into the previous section), F2 (every outside note accepted) and F3 (remark left out), each caught by chart.early_note, and revert them (research.md)
+- [X] T014 Build mg_core_tests and midigenesis; run `^chart\.early_note` and the chart neighbours (`^(chart\.|cli\.chart_|cli\.section_selectors|cli\.write_noop_overlap|cli\.edit_trace)`)
+- [X] T015 Plant faults F1 (counted into the previous section), F2 (every outside note accepted) and F3 (remark left out), each caught by chart.early_note, and revert them (research.md)
 
 ## Dependencies
 
