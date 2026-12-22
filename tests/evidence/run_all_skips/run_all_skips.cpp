@@ -283,6 +283,19 @@ void nothingCompared(mgh::Report& rep, const Bins& bins) {
               "the report says why: " + rp.str("outcome_reason"));
     const auto report = readJson(p.tmp() / "repro" / "reproduce-report.json");
     rep.check(hb::text(report.find("outcome")) == "nothing_compared", "RSK-063", "reproduce-report.json: " + show(report.find("outcome")));
+    // --track: a track with no entries has no failing label, yet the exit is still not 0 (the pinned rules as repro_harness)
+    const auto pinned = p.git({"-C", bins.source.string(), "show",
+                               "01c45bfe0c1d2ee1a04839363761638f4f4ab3c5:docs/lab/paper/v2/reproduction-rules.md"});
+    if (!rep.check(pinned.exitCode == 0, "RSK-064", "the pinned reproduction rules are in the source repository: " + pinned.err))
+        return;
+    const fs::path rules = p.tmp() / "rules-pinned.bin";
+    mgh::writeBytes(rules, pinned.out);
+    std::vector<std::string> tracked = {"reproduce", "--build-dir", binRoot, "--out", (p.tmp() / "repro-track").string(), "--track", "A",
+                                        "--rules-file", rules.string()};
+    tracked.insert(tracked.end(), child.begin(), child.end());
+    const auto tr = p.run(tracked);
+    rep.check(tr.code() != 0 && tr.str("outcome") == "nothing_compared", "RSK-065",
+              "every entry skipped, --track A: the exit is not 0: " + tr.brief());
 }
 
 }  // namespace

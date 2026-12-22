@@ -9,7 +9,7 @@
 - [ ] T001 [US1] Set outcome `nothing_compared` and `outcome_reason` ("0 entries were compared (N skipped); nothing was reproduced") when 0 entries were compared and no difference was found, in tools/evidence/reproduce.cpp
 - [ ] T002 [US1] With `--track`, force the validation exit (5) for `nothing_compared` after the track verdict, in tools/evidence/reproduce.cpp
 - [ ] T003 [P] [US1] Add `nothing_compared` to the outcome enum and the optional `outcome_reason` string to evidence-reproduce.schema.json in tools/evidence/record-schemas.json
-- [ ] T004 [P] [US1] Add mode `nothing` (RSK-060..063: exit not 0, outcome, compared.entries "0", reason, report file) to tests/evidence/run_all_skips/run_all_skips.cpp and register `evidence.run_all_reproduce_nothing_compared` in tests/r6/experiments.cmake
+- [ ] T004 [P] [US1] Add mode `nothing` (RSK-060..063: exit not 0, outcome, compared.entries "0", reason, report file; RSK-064/065: the same with --track A and the pinned rules, exit not 0) to tests/evidence/run_all_skips/run_all_skips.cpp and register `evidence.run_all_reproduce_nothing_compared` in tests/r6/experiments.cmake
 
 ## Phase 2: Polish
 
