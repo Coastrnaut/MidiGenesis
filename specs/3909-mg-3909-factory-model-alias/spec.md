@@ -54,7 +54,7 @@ fake receives `--model opus`, and each record names the model the fake's init li
 1. **Given** an arm with `"route": "cli", "model": "opus"`, **When** the person runs `factory plan`, **Then** the plan
    is accepted, the printed plan and the pinned arm show `alias: opus`, and the label differs from a fixed-id arm's.
 2. **Given** that plan approved with `factory consent`, **When** the run sends a cell, **Then** the command line
-   carries `--model opus` and the cell record holds `model_resolved` equal to the init line's model (for example
+   carries `--model opus` and the cell record holds `model_alias` `opus` and `model_resolved` equal to the init line's model (for example
    `claude-opus-5-6`).
 3. **Given** an arm with `"model": "gpt-4"` or `"model": "opus-latest"`, **When** it is planned or sent on the CLI
    route, **Then** it is refused with `cli.model_invalid` (or `factory.arm` at planning) and nothing is started.
@@ -138,8 +138,10 @@ is never started.
 - **FR-003**: For an alias arm, the pinned arm (run.json), and therefore the plan hash the consent approves and the
   arm label, MUST carry `"model_alias": "opus"` (the alias name); the `factory plan` text MUST show `model: alias: opus`.
   Fixed-id arms MUST NOT gain the field.
-- **FR-004**: Every CLI cell record MUST hold `model_resolved`: the `model` field of the stream's system/init line (empty
-  when absent). The existing `model_served` and `model_pinned` fields are unchanged.
+- **FR-004**: Every CLI cell record names the model that answered: `model_served` (MG-3798) already holds the stream's
+  system/init `model` (the first assistant message's model when the init line has none). An alias arm's record MUST
+  also hold `model_alias` (the alias) and `model_resolved` (the same answering model, empty when absent), so a reader
+  never has to know which arms were aliases. Fixed-id records gain no field.
 - **FR-005**: For an alias arm, the stream parser MUST check that the init model is in the alias family
   (`claude-<alias>-…`) and that every assistant message's model equals the init model; otherwise the cell fails with
   `cli.model_swap`. For a fixed-id arm the existing check is unchanged.
@@ -165,8 +167,7 @@ is never started.
   of the family found (dated snapshot ids are listed but not chosen).
 - **FR-014**: The resolved-model comparison spans the whole run folder (`model-resolved.json` persists across
   invocations and reruns); the alias rules apply to `cli` arms only (mock arms keep a free model label).
-- **FR-012**: Fixed-id arms, their plans, consents and attempt records MUST be byte-identical to today, apart from the
-  new `model_resolved` field in CLI attempt records. Consent, the usage guard, the no-silent-fallback rule and the
+- **FR-012**: Fixed-id arms, their labels, plans, consents and attempt records MUST be byte-identical to today. Consent, the usage guard, the no-silent-fallback rule and the
   no-automatic-resend rule are unchanged.
 - **FR-013**: The help text and the interface index name the new command and the new codes.
 
