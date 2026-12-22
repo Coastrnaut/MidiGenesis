@@ -115,7 +115,7 @@ This story is already on main (MG-1228). It is listed so the AC-5 test name has 
 ### Key Entities
 
 - **Key-check audit entry**: utc, provider_kind, code, http_status, outcome (ok, refused, not_sent).
-- **Egress event**: seq, utc, kind (open or end), host:port, purpose, result code, duration_ms (end only).
+- **Egress event**: seq, utc, kind (open or end), host:port, purpose, result code, duration_ms (end only). The destination keeps only host and port: never user info, path, query, headers or body.
 
 ## Success Criteria *(mandatory)*
 
