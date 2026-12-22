@@ -18,9 +18,9 @@ replaced while it is being read, have no test.
 Autonomous run: documented reversible defaults under the owner's standing instruction, not owner approvals.
 
 - Q: Where does the person see the fallback when the Instrument preview panel is hidden behind another tab? → A: In two
-  places, both set before the sound starts: the panel's fallback banner (warning sign and text, never colour alone) and the
-  status line of the action itself (Play names the oscillator and the cause, as MG-2300 does; Preview and auditions name
-  the oscillator in the panel status).
+  places: the panel's fallback banner (warning sign and text, never colour alone), set before the sound source is loaded,
+  and the status line of the action itself as the sound starts (Play names the oscillator and the cause, as MG-2300 does;
+  Preview names the oscillator in the panel status).
 - Q: May audio that was already rendered from the approved file be replayed after the file changed? → A: Yes: audio
   rendered before the change came from the reviewed file. A changed result clears every rendered and cached audio, so
   nothing new is rendered from the changed file and the next render uses the oscillator.
@@ -108,9 +108,9 @@ is used or the record names the old fingerprint, and the test oracle reports it.
   browser audition, export with audio and export-assistant render, the studio MUST check the SoundFont it uses again, with
   the settings last applied (a path typed in the panel but not applied does not change what plays).
 - **FR-002**: When the file no longer has the approved fingerprint, or is missing, the studio MUST use the oscillator for
-  that use and every later one until the file is approved again or put back, and MUST show the visible fallback banner and
-  the action's status (with the reason) before any sound is made, that is before the sound source is loaded or played;
-  every rendered and cached audio of the old result is cleared.
+  that use and every later one until the file is approved again or put back. The visible fallback banner (with the
+  reason) MUST be shown before any sound is made, that is before the sound source is loaded or played, and the action's
+  status names the oscillator as it starts; every rendered and cached audio of the old result is cleared.
 - **FR-003**: A file put back exactly as approved MUST be used with FluidSynth again at the next use, without a new
   approval.
 - **FR-004**: The exported sound record MUST name only the sound source that made the audio: after a replacement it names
