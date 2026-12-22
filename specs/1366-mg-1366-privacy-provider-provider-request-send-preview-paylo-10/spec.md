@@ -74,8 +74,8 @@ This story is already on main (MG-2153). It is listed so the AC-2 test name has 
 - **FR-002**: A success reply with stop max_tokens, non-blank text and no tool call MUST become a provider failure with code `response.truncated`. The partial text is kept apart from the answer.
 - **FR-003**: Both rules MUST apply in the one response normaliser that every provider path already calls. Replayed, recorded replies MUST NOT be normalised again.
 - **FR-004**: AC-2 MUST be covered by the existing reference guard. The ledger test name points at it.
-- **FR-006**: Tests use scripted replies only, and they never count as real models.
 - **FR-005**: Features that continue or report a cut-off reply (MG-1128 plan continuation, the long plan outline) MUST keep their behaviour and stop codes, reading the kept cut-off text.
+- **FR-006**: Tests use scripted replies only, and they never count as real models.
 
 ### Key Entities
 

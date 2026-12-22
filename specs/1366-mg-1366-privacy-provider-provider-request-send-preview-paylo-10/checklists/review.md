@@ -12,12 +12,12 @@
 
 ## Consistency
 
-- [x] CHK004 Are features that today continue or report a cut-off reply (plan continuation, long plan outline) required to keep their behaviour and codes? [Conflict, Gap] - met after fix: new FR-006 and an Edge Cases line keep MG-1128 and long-plan behaviour and codes.
+- [x] CHK004 Are features that today continue or report a cut-off reply (plan continuation, long plan outline) required to keep their behaviour and codes? [Conflict, Gap] - met after fix: new FR-005 and an Edge Cases line keep MG-1128 and long-plan behaviour and codes.
 - [x] CHK005 Is the refusal stop kept apart from the empty rule? [Consistency, Spec Edge Cases] - met by Edge Cases (refusal stays a refusal).
 - [x] CHK006 Is AC-2 stated as existing, with the guard that covers it? [Scope, Spec "What already exists"] - met by "What already exists" (MG-2153, test names).
 
 ## Replay and Safety
 
 - [x] CHK007 Is it stated that recorded replies are not normalised again on replay? [Replay, Spec FR-003, US2 scenario 3] - met by FR-003 and US2 scenario 3.
-- [x] CHK008 Are tests limited to scripted replies that never count as real models? [Safety, Spec FR-005] - met by FR-005.
+- [x] CHK008 Are tests limited to scripted replies that never count as real models? [Safety, Spec FR-006] - met by FR-006 (renumbered in the analyze fixes).
 - [x] CHK009 Is the meaning of "its own failure type" fixed? [Clarity, Spec Assumptions] - met by Assumptions (own stable code, kind MalformedResponse).
