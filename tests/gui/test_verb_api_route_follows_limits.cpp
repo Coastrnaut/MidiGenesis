@@ -244,6 +244,8 @@ void TestVerbApiRouteFollowsLimits::windowPriceAndCapFollow() {
     o.autosaveMs = 0;
     o.audioDevice = false;
     o.credentialStore = store;
+    o.shell = QStringLiteral("studio2");  // the studio shell installs the AI connection
+    o.workspaceDir = d.filePath("limits.mgworkspace");
     MainWindow w(o);
     StudioAiConnection* conn = findStudioAiConnection(&w);
     QVERIFY(conn);
