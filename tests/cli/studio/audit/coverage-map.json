@@ -273,6 +273,7 @@
     "midigenesis review-stdio tools": "legacy:legacy_lab",
     "midigenesis revisions": "legacy:legacy_experiment",
     "midigenesis score-check": "legacy:legacy_file",
+    "midigenesis seam-preview": "legacy:legacy_file",
     "midigenesis shape": "legacy:legacy_file",
     "midigenesis song-from-source": "legacy:legacy_file",
     "midigenesis strategies": "legacy:legacy_info",

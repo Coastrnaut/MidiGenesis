@@ -1908,6 +1908,12 @@
       "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
     },
     {
+      "command": "seam-preview",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
       "command": "shape",
       "coverage": "legacy",
       "program": "midigenesis",
@@ -2750,7 +2756,7 @@
         "studio": 48
       },
       "legacy": {
-        "legacy": 100,
+        "legacy": 101,
         "planned": 5,
         "studio": 20
       },
@@ -2762,7 +2768,7 @@
     },
     "experiments": 18,
     "ia": 153,
-    "legacy": 125,
+    "legacy": 126,
     "mcp": 102,
     "unmapped": 0,
     "violations": 0
