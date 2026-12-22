@@ -153,6 +153,24 @@
       "reason": "MG-1046 adds the shipped operation section_sketch/1 to the registry; the kit result lists every registry version and the old runner had no such field"
     },
     {
+      "field": "environment.actual.operation_versions.scoped_s",
+      "old": "absent",
+      "new": "integer",
+      "reason": "MG-3842 adds the scoped paid route operation scoped_s/1 (MG-1109) to the registry; the kit result lists every registry version and the old runner had no such field"
+    },
+    {
+      "field": "environment.actual.operation_versions.scoped_s_nolock",
+      "old": "absent",
+      "new": "integer",
+      "reason": "MG-3842 adds the scoped paid route operation scoped_s_nolock/1 (MG-1109) to the registry; the kit result lists every registry version and the old runner had no such field"
+    },
+    {
+      "field": "environment.actual.operation_versions.scoped_w",
+      "old": "absent",
+      "new": "integer",
+      "reason": "MG-3842 adds the scoped paid route operation scoped_w/1 (MG-1109) to the registry; the kit result lists every registry version and the old runner had no such field"
+    },
+    {
       "field": "environment.actual.platform",
       "old": "absent",
       "new": "string",
