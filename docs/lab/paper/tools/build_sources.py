@@ -631,12 +631,12 @@ def check_duplicates(jsonl=()):
 def numbers_in(text):
     """The numbers of two or more digits printed in a text, written one way: 1,234 as 1234 and 0.769 as .769."""
     words = "".join(c if c.isdigit() or c in ".," else " " for c in text).split()
-    plain = [w.strip(".,").replace(",", "") for w in words]
+    plain = [w.rstrip(".,").replace(",", "") for w in words]
     return {w.lstrip("0") for w in plain if sum(c.isdigit() for c in w) >= 2}
 
 
 def pages_named(locator):
-    """The PDF pages a locator names: "p. 5", "p5" and "pp. 7-8" give 5, 5 and 7, 8."""
+    """The PDF pages a locator names: "p. 5", "p5" and "pp. 7-8" give 5, 5 and 7, 8. An abstract is on page 1."""
     pages, after_mark = set(), False
     for word in "".join(" " if c in "();,:" else c for c in locator.lower()).split():
         number = word.removeprefix("pp").removeprefix("p").strip(".")
@@ -647,6 +647,8 @@ def pages_named(locator):
             after_mark = True
         else:
             after_mark = word in ("p", "p.", "pp", "pp.")
+    if pages and "abstract" in locator.lower():
+        pages.add(1)
     return pages
 
 

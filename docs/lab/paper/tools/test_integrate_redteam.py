@@ -50,6 +50,8 @@ def test_unrelated_locator():
     pages = ["Title page", "Results: 1,234 of 1,750 files passed (0.705).", "Methods", "Thanks to 12 people and 34 helpers."]
     finding = "Of 1750 files, 1234 passed."
     assert build_sources.pages_named("Table 2 (p. 5); Sec 6 (pp. 7-8), p11") == {5, 7, 8, 11}
+    assert build_sources.pages_named("Abstract; Table 2 (p. 5)") == {1, 5}
+    assert build_sources.numbers_in("0.33 and .33, 1,234 of 7.") == {".33", "1234"}
     assert build_sources.locator_problem(finding, "Results (p. 2)", pages) == ""
     assert build_sources.locator_problem(finding, "Thanks (p. 4)", pages) == "none of the 2 numbers of the finding is on the pages named"
     assert build_sources.locator_problem("61% of 420 pieces", "Results", pages) == "none of the 2 numbers of the finding is in the source"

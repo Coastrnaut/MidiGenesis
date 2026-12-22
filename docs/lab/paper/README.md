@@ -99,8 +99,9 @@ hand. A C++ port in the feature backlog replaces both scripts; update this secti
 | `python -I tools/integrate.py` | the per-claim literature records `evidence/literature/C##.json` and their independent reviews `evidence/literature/review-*.json`, and the hand-written entries in `bibliography-extra.bib` | `evidence-register.json`, `claim-evidence-matrix.csv`, `bibliography.bib`, `search-log.jsonl`, `screening.csv`, `counterarguments.md`, `validation-report.md`, `assertionoutline.md`, `redteam-register.md`, `redteam-register.json` |
 | `python -I tools/build_sources.py --offline` | the same records, `novelty-matrix.md`, `bibliography.bib`, `evidence-register.json` | `sources.json`, `sources.csv`, `SOURCES.md` |
 
-Two read-only checks: `python -I tools/build_sources.py --check-release --pdf-dir <folder>` (counts, cached copies and
-citation keys) and `python -I tools/check_tables.py` (table rows and grades).
+Three read-only checks: `python -I tools/build_sources.py --check-release --pdf-dir <folder>` (counts, cached copies and
+citation keys), `python -I tools/build_sources.py --check-locators C06 --pdf-dir <folder>` (is a finding on the pages its
+record names; a hit is a reason to look) and `python -I tools/check_tables.py` (table rows and grades).
 
 Run `integrate.py` first. A link counts only if its independent reviewer verified it; unreviewed links never count.
 
