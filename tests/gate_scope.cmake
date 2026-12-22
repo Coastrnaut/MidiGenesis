@@ -121,7 +121,9 @@ set(MG_GATE_GOVERNANCE
     r6_theory_definitions_frozen r6_theory_definitions_v2 r6_theory_fixtures_manifest r6_theory_reference
     r6_theory_reference_frozen r6_theory_reference_selftest r8_release_candidate
     r8_release_checklist_data r8_release_checklist_selftest
-    r8_reproduce_rules_readers r8_reproduce_rules_readers_selftest)
+    r8_reproduce_rules_readers r8_reproduce_rules_readers_selftest r6_style_band_sources r8_style_band_pinned
+    r6_corpus_census r6_drift_clean r6_drift_planted r6_drift_unmarked r6_tables_render r6_tables_deterministic
+    r8_manuscript_markers r8_manuscript_markers_selftest)
 set(MG_GATE_DOCS
     artwork audit_fields audit_fields_selftest bench_field_name build_guide_commands_exist check check_negative
     cli_runbook cli_runbook_selftest documented_commands_run guide_ai_composer guide_audit_facts
