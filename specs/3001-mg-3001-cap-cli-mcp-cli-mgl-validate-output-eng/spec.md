@@ -26,7 +26,16 @@ keeps doing so.
 
 ## Clarifications
 
-(none yet)
+### Session 2026-12-22
+
+Autonomous run: each answer is the documented default, recorded as a reversible lead decision.
+
+- Q: Which output streams carry the lines after the change? → A: The same as today: validation errors on standard
+  error, lint findings, skipped lines and the summary on standard output.
+- Q: Does a validation error that is no longer printed still affect the exit code? → A: Yes; the exit code is computed
+  from all validation diagnostics as today.
+- Q: Do the studio commands that report lint results (`studio plan` and similar JSON reports) change? → A: No; only the
+  `mgl validate --lint` text output and the harmony kind word change.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -111,8 +120,9 @@ A person reading a duplicate-harmony error sees the right word.
   `<file>: skipped <rule>: <reason>`.
 - **FR-004**: The duplicate-name message for harmonies MUST read `duplicate harmony name '<name>'`; the other four kinds
   keep their text.
-- **FR-005**: Plain `mgl validate` text, `--json`, `--lint --json`, the MCP `mgl_validate` tool, exit codes and the
-  repair-turn content MUST keep their current content, apart from the FR-004 word wherever the message appears.
+- **FR-005**: Plain `mgl validate` text, `--json`, `--lint --json`, the MCP `mgl_validate` tool, the studio lint JSON
+  reports, the output streams, exit codes (still computed from every validation diagnostic) and the repair-turn content
+  MUST keep their current content, apart from the FR-004 word wherever the message appears.
 - **FR-006**: A planted run that prints both errors for one duplicate, or one skipped line per rule for a shared reason,
   MUST be rejected by the test.
 
