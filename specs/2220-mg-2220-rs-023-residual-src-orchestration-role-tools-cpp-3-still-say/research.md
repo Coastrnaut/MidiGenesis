@@ -29,3 +29,8 @@
 
 - Decision: a one-time review of docs/ outside docs/lab and README.md for the claim: no hits (the only "benefit" hits
   are in src/ and say "no benefit is claimed").
+
+Sweep result (T005, 2026-12-21): docs/README.md, docs/architecture, docs/cli, docs/guides, docs/mcp, docs/metrics,
+docs/mgl and README.md contain no claim that MG-375 measured a benefit (0 hits for "measured a benefit", "tools help",
+"tool use improves"). The script read 2211 files under src/ and include/ with 0 hits after the fix, and 1 hit
+(src/orchestration/roles/role_tools.cpp:3) before it.
