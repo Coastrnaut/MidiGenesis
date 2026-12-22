@@ -10,6 +10,18 @@
 
 **Dependency**: MG-540 (pass): the owner's Narrator and high-contrast review document, its expected-announcement table and its structure checker. Reads MG-533 theme palette and contrast audit. No unpassed predecessor.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead brief): documented reversible defaults, not owner approvals.
+
+- Q: Which colours count as "drawn" for a widget? → A: The widget's effective palette after polish (style sheets applied), its foreground role against its background role; when the widget does not fill its own background, the background of the nearest ancestor that does.
+- Q: How is "a surface added since MG-540" decided? → A: A top-level surface in resources/ux/ia-catalogue.json that the MG-540 review document's surface list does not name; the review document keeps that list, and the checker compares the two.
+- Q: Who can mark a surface out of scope? → A: The review document, with a one-line reason per surface (for example "not reachable at Simple level and covered by its parent dock's script"); a surface with no reason and no scripts fails.
+- Q: What does the planted fault "MG-540 behaviour reverted" mean for each test? → A: For ac01, the check falls back to the palette-only audit (MG-533 rows), so a planted grey-on-grey widget passes and the test fails; for ac02, the review document reverts to MG-540's surface list, so the new surfaces lack scripts and the test fails.
+- Q: Which song and level does the Edit-screen walk use? → A: A small built-in fixture song with two tracks at the Professional level (all Edit docks shown), at the default text scale and the largest text scale.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every piece of text on the Edit screen is readable in every theme (Priority: P1)
@@ -55,12 +67,12 @@ The owner walks through the studio with Narrator, a Windows contrast theme and t
 
 ### Functional Requirements
 
-- **FR-001**: An automated check MUST walk every visible text-drawing widget of the Edit screen in the light, dark and high-contrast themes and compute the contrast of its drawn text colour against its drawn background colour.
+- **FR-001**: An automated check MUST walk every visible text-drawing widget of the Edit screen (Professional level, two-track fixture song, default and largest text scale) in the light, dark and high-contrast themes and compute the contrast of its drawn text colour against its drawn background colour (effective palette after polish; background from the nearest ancestor that fills its background).
 - **FR-002**: Each pair MUST reach 4.5:1 for normal text and 3:1 for large text (at least 18 pt, or 14 pt bold); disabled text is exempt and listed.
 - **FR-003**: The check MUST name theme, widget, colours and ratio for every failing pair and fail on any failure; the report states design targets only.
 - **FR-004**: The review document MUST list every surface added since MG-540, each with a Narrator script, a high-contrast script and an Axe.Windows script (preconditions, numbered steps with keys, expected results), or a reason it is out of scope.
 - **FR-005**: The expected-announcement table MUST gain rows for every control the new scripts reach, and the existing automated comparison with the live studio MUST cover them.
-- **FR-006**: The structure checker MUST refuse a surface from the catalogue that is newer than MG-540 and has neither scripts nor a stated reason.
+- **FR-006**: The structure checker MUST refuse a top-level catalogue surface that the review document's surface list does not name, and a listed surface added since MG-540 that has neither the three scripts nor a one-line out-of-scope reason.
 - **FR-007**: Results MUST stay pending without an owner record; no compliance wording; automated evidence labelled automated.
 - **FR-008**: Nothing downloads, installs or runs Axe.Windows or Narrator in the build, tests or gates; the scripts are for the owner's own tools.
 - **FR-009**: Tests run offscreen and offline; no song file or user setting outside a temporary folder is written.
@@ -82,7 +94,7 @@ The owner walks through the studio with Narrator, a Windows contrast theme and t
 
 ## Assumptions
 
-- "Since MG-540" means catalogue surfaces whose owning feature id is later than MG-540 in the IA catalogue, or surfaces absent from the MG-540 review document's surface list.
+- "Since MG-540" means top-level catalogue surfaces absent from the MG-540 review document's surface list (see Clarifications).
 - The owner installs Axe.Windows and runs Narrator; the walkthrough itself is owner-only real validation, as in MG-540.
 - No metric registry rows; this is an accessibility check, not a musical metric.
 
