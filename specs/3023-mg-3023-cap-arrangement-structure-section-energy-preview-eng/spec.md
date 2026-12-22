@@ -8,6 +8,17 @@
 
 **Input**: User description: "MG-3023: section energy preview lists, per section, layer entry, layer exit and controller motion; planted run where it does not must be rejected."
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is a documented, reversible default chosen by the agent, not an owner approval.
+
+- Q: Where do the target and measured energy in each row come from? → A: From the MG-441 energy curve (section target and measured mean), so the preview and the curve always agree.
+- Q: Are parts named by track name or by role? → A: By track name, with the role in brackets ("Pad 1 (pad)"); an unnamed track uses its role name.
+- Q: How is a person offered the preview? → A: As a Qt-free view with a text form, read by the check program now and by the studio panel later (GUI split); no CLI or MCP surface in this feature.
+- Q: Which controller events count? → A: Control changes and pitch bend count as motion; program changes are listed separately as changes; channel and poly pressure are ignored.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The MG-441 energy curve shows, per section, the planned target and the measured energy. A producer previewing a
