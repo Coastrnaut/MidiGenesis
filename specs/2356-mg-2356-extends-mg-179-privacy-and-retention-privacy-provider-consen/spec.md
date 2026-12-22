@@ -102,11 +102,14 @@ is named in the composition line; a notice whose composition line leaves a sent 
   feature.
 - **FR-004**: The system MUST certify a notice against a musical summary text and return every summary part (MG-2480 row
   field) that the notice does not name: tempo, meter, key, sections, chords and track summaries by the composition line
-  (`score_context`), the title by the `title` line saying it is sent.
+  (`score_context`), the title by the `title` line saying it is sent. Gaps are reported by the MG-2480 field names
+  `tempo`, `metre`, `key`, `title`, `sections`, `chords` and `track_summaries`.
 - **FR-005**: CTest `backlog.mg2356.ac01` (US1), `backlog.mg2356.ac02` (US2) and `backlog.mg2356.ac03` (US3) MUST prove the above
   on synthetic songs and policies with no provider, no key and no network, each rejecting a planted fault (stale notice;
   imported material without the rights line; composition line missing a sent part) and printing `planted fault (...): caught`.
 - **FR-006**: The checks MUST NOT write anything; retention, deletion and stored musical work are untouched.
+- **FR-007**: Consent before the first call, the MG-3449 confirmation, the announced offline fallback and the no-resend rule
+  are unchanged; this feature adds no send path and never switches providers.
 
 ### Key Entities
 
