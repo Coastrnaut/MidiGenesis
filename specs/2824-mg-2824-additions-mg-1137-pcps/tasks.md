@@ -22,7 +22,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T007 Run cmake-script-policy and cli.auto_log_run_compat through the test token
+- [X] T007 Run cmake-script-policy and cli.auto_log_run_compat through the test token
 - [ ] T008 Delete RESUME.md in the last commit of this id
 
 ## Dependencies
