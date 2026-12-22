@@ -79,9 +79,9 @@ against hand-computed values and check the bytes repeat.
 
 ### User Story 2 - Single-sample comparison reports say so (Priority: P1)
 
-Some comparison reports compare one stored version against another (the MCP `evaluate.compare` tool and the candidate
-metric comparison of MG-502). They have exactly one realisation per side. Each of them now carries a sample statement:
-one sample per side, no seed spread and no interval (null, never 0), and a note naming the seed-aware comparison as the
+Some comparison reports compare one stored version against another (the MCP `evaluate.compare` tool, the role tool
+`evaluate_compare` of the durable critique, and the candidate metric comparison of MG-502). They have exactly one realisation per side. Each of them now carries a sample statement:
+one sample per side, no seed spread and no interval (both marked absent; no number is invented, never 0), and a note naming the seed-aware comparison as the
 way to get them.
 
 **Why this priority**: AC-1 says "all comparison reports"; a single-sample report must not look like a measured
@@ -93,7 +93,7 @@ spread null and interval null; the rest of the result is unchanged.
 **Acceptance Scenarios**:
 
 1. **Given** two versions in a planted project, **When** `evaluate.compare` runs, **Then** its result has a `sample`
-   object with one sample per side, null spread, null interval and the note, and every earlier field is unchanged.
+   object with one sample per side, seed spread marked absent, interval marked absent and the note, and every earlier field is unchanged.
 2. **Given** a candidate metric comparison, **When** it is computed, **Then** its sample statement says one sample per
    column, and its fingerprint and earlier JSON stay as they were (the statement is kept apart).
 3. **Given** the seed-aware comparison of User Story 1, **When** it runs, **Then** its sample statement gives N per side
@@ -153,9 +153,10 @@ the share; the share equals the registered metric's value.
 - **FR-003**: The comparison MUST be deterministic: the same inputs give the same numbers and the same bytes.
 - **FR-004**: The comparison MUST be reachable through the studio command family as `studio analyze seeds --spec A
   --against B --n N`; without `--against` the command MUST behave exactly as in MG-667 (byte-identical output).
-- **FR-005**: Every listed comparison report (seed-aware comparison, MCP `evaluate.compare`, the MG-502 candidate metric
+- **FR-005**: Every listed comparison report (seed-aware comparison, MCP `evaluate.compare`, the durable-critique role tool
+  `evaluate_compare`, the MG-502 candidate metric
   comparison) MUST carry a sample statement: samples per side, whether a seed spread and an interval are present, and a
-  note; single-sample reports MUST give size 1 with null spread and null interval and name the seed-aware comparison.
+  note; single-sample reports MUST give size 1 with seed spread and interval marked absent and name the seed-aware comparison.
 - **FR-006**: Adding the sample statement MUST NOT change any earlier field of those reports; the MG-502 fingerprint and
   JSON MUST stay as they are (the statement is kept apart, as MG-1385 did for section values).
 - **FR-007**: The system MUST offer a per-leap response report of a song's melody line listing every leap (absolute
@@ -186,7 +187,7 @@ the share; the share equals the registered metric's value.
 - **SC-001**: Two runs of the seed-aware comparison on fixture plans give 0 differing bytes, and the result lists exactly
   as many metric rows as there are registered metrics.
 - **SC-002**: 0 unknown values are rendered as 0 in any listed comparison report or in the per-leap report.
-- **SC-003**: 3 of 3 listed comparison reports carry the sample statement; 0 earlier fields of them change.
+- **SC-003**: 4 of 4 listed comparison reports carry the sample statement; 0 earlier fields of them change.
 - **SC-004**: On every metric reference fixture song, both rules' shares in the per-leap report equal the registered
   metric values (0 differences).
 - **SC-005**: The planted all-step melody reports both rules undefined; the planted late-fill melody counts its late
@@ -201,7 +202,8 @@ the share; the share equals the registered metric's value.
 ## Assumptions
 
 - "All comparison reports" means the reports that compare metric values between two pieces of music and exist today:
-  the MCP `evaluate.compare` tool and the MG-502 candidate metric comparison, plus the new seed-aware comparison. Other
+  the MCP `evaluate.compare` tool, the durable-critique role tool `evaluate_compare` and the MG-502 candidate
+  metric comparison, plus the new seed-aware comparison. Other
   comparisons (file diff, branch diff, bundle checks) compare identities, not metric values, and are out of scope.
 - Showing the sample statement in the studio compare panel (src/gui) belongs to the studio window slot and is a split.
 - The leap threshold is the one both registered metrics already use (an absolute interval of 5 semitones or more); the
