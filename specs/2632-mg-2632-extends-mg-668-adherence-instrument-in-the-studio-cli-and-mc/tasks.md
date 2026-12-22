@@ -5,6 +5,8 @@
 
 **Tests**: requested (`backlog.r8_359.ac02`, planted fault: baseline absent).
 
+**Lead note (implement)**: the test is registered in tests/adherence.cmake beside the MG-668 checks instead of tests/cli/CMakeLists.txt (it links mg_studio_cli and mg_mcp like them).
+
 ## Phase 1: Setup
 
 - [ ] T001 Confirm AC-1/AC-8 coverage in the MG-668 tests: `cli.r6_studio_adherence` (harmony_up: declared key C major kept, notes-only key margin non-zero; realised_key evidence notes_only) and `mcp.r6_evaluate_adherence` (realised_key notes_only beside shipped label) in tests/cli/studio/adherence/r6_studio_adherence.cmake and tests/core_standalone/r6_evaluate_adherence_check.cpp
