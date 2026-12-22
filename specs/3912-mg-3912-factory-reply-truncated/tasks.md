@@ -68,3 +68,9 @@ T002 → T003 → T004 → T005; T001 before T004; T006 any time. T007 → T008 
 
 Four steps: the cut-off reply (T001 to T006), the continued reply (T007 to T013), the whole song in later steps (T014 to T018, T024 to
 T026), then the BAR rule, a person's acceptance and the studio's warning (T019 to T023, T027).
+
+## Phase 8: Convergence
+
+- [ ] T031 Hold a join when whole M, G, S or A lines come again, however short they are, in src/ai/factory/factory_join.cpp, with a test of two short lines in tests/core_standalone/factory_run_check.cpp per FR-028 (partial)
+- [ ] T032 Name a reply's own file that cannot be stored, like the other files, in src/ai/factory/factory_run.cpp, with a test in tests/core_standalone/factory_run_check.cpp per FR-015 (partial)
+- [ ] T033 Say in docs/cli/README.md which joins `factory accept-join` cannot take yet: one with a line-end join and repeated lines taken out, and how a held whole line without a line break looks per FR-023 (partial)
