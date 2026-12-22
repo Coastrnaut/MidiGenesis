@@ -260,6 +260,7 @@ void addBuiltinCommands(Registry& r) {
     addAlbumLinksCommand(r);  // MG-1234
     addAlbumDuplicatesCommand(r);  // MG-746
     addAlbumSequenceCommand(r);  // MG-765
+    addAlbumBoundariesCommand(r);  // MG-1422
     addAlbumCueCommands(r);  // MG-2204
     addAlbumFindingsCommand(r);  // MG-1419
     addAutoCommands(r);      // MG-767

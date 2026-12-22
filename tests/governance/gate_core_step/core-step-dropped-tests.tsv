@@ -969,6 +969,7 @@ cli.strategies_pins	same test, same sources, runs in test-release	yes
 cli.strategies_search	same test, same sources, runs in test-release	yes
 cli.studio.album_arc_deciding_pair	same test, same sources, runs in test-release	yes
 cli.studio.album_arc_identical_tie	same test, same sources, runs in test-release	yes
+cli.studio.album_boundaries	same test, same sources, runs in test-release	yes
 cli.studio.album_check_undeclared_links	same test, same sources, runs in test-release	yes
 cli.studio.album_cue_cumulative	same test, same sources, runs in test-release	yes
 cli.studio.album_finding_located	same test, same sources, runs in test-release	yes

@@ -276,6 +276,7 @@ void addAlbumMotifMapCommand(Registry& r);  // MG-703: album motif-map (studio_a
 void addAlbumLinksCommand(Registry& r);  // MG-1234: album links (studio_album_links.cpp)
 void addAlbumDuplicatesCommand(Registry& r);  // MG-746: album duplicates (studio_album_duplicates.cpp)
 void addAlbumSequenceCommand(Registry& r);  // MG-765: album sequence (studio_album_sequence.cpp)
+void addAlbumBoundariesCommand(Registry& r);  // MG-1422: album boundaries (studio_album_boundaries.cpp)
 void addAlbumCueCommands(Registry& r);  // MG-2204: album cue-sheet, album transition (studio_album_cues.cpp)
 void addAlbumFindingsCommand(Registry& r);  // MG-1419: album findings (studio_album_findings.cpp)
 const char* exportManifestSchema();  // MG-2204: the album export manifest schema id (studio_album_export.cpp)
