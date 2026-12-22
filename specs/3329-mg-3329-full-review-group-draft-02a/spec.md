@@ -8,6 +8,14 @@
 
 **Input**: Full-review group DRAFT-02a, 16 ledger asks with one text: "AC-1 only for digit tempos and key on generate --prompt; AC-2 for metre/length/sections, AC-3 edit, AC-4 word tempo, AC-5 zero sends, and song create read-back all missing" (pg RR12-0010, RR13-0001, CX002-0035, CX007-0014, CX007-0139, CX007-0229, CX007-0237, CX011-0001, CX012-0014, CX012-0230, CX014-0241, CX015-0158, CX016-0030, CX016-0230, CX016-0262, codex-wave-019:44). Source draft DRAFT-02a (docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md at c16e2d982b).
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: Are short spoken forms such as "one-twenty bpm" read as a tempo? → A: No. Only standard English number words are read ("one hundred twenty", "a hundred and twenty", "ninety-two"); "one-twenty" stays unread and the tempo stays the preset default (recommended default, avoids guessing).
+- Q: Where do the edits come from, and what does a length edit change? → A: The existing `generate` flags `--tempo`, `--key`, `--meter` and `--bars` are the edits; `--bars` is the length edit and also sets the sections (they are counted from the length). Other flags (`--form`, `--instruments`) are not edits of this read-back (recommended default).
+- Q: How is "no provider contact" shown? → A: The CLI route never builds a provider (documented in requestFrom); the core check runs the read-back with no provider object at all and counts sends on a counting mock that is never handed to it; 0 sends (recommended default).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See how the brief was read before any notes exist (Priority: P1)
@@ -58,7 +66,7 @@ The musician corrects the key (D minor to E minor) and reads back again. Only th
 
 ### Edge Cases
 
-- Compound number words: "one hundred twenty bpm", "a hundred and twenty bpm", "one-twenty"? (the last is not read: only standard English number words 10..999).
+- Compound number words "one hundred twenty bpm", "a hundred and twenty bpm" and "ninety-two bpm" are read; "one-twenty bpm" is not (only standard English number words 10..999).
 - A number word above 200 or below 40 is read and then clamped by the planner, which says so (existing rule).
 - Words the compiler does not use are listed as unresolved (MG-2207 list).
 - A brief with no recognised field: every field source default with the fallback preset named.
