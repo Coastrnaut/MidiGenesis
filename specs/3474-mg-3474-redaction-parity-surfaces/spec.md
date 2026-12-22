@@ -93,7 +93,7 @@ surface's source calls the shared redaction entry point and none defines its own
   redaction under the same policy, so stored transcripts and recorded hashes do not change.
 - **FR-002**: The desktop transcript, the CLI transcript and the consent preview MUST redact free text through that entry point.
 - **FR-003**: A parity check MUST take the planted values and each surface's text and report, per surface, which planted values
-  survive, naming each leaking surface; it MUST also report whether each surface's free text equals the shared result.
+  survive (a value survives when it appears in the surface's text byte for byte), naming each leaking surface; it MUST also report whether each surface's free text equals the shared result.
 - **FR-004**: The test MUST plant at least four kinds of values (a key-like token, an e-mail address, a home path and the
   computer name as a personal term), built at run time, never as source literals of a full key.
 - **FR-005**: The long-input case MUST use a context of at least 1 MiB; the 2-second bound MUST be asserted in optimised
