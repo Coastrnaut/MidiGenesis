@@ -13,6 +13,16 @@ This feature delivers AC-3 in the core (one test, `core.candidate.salvage_plan_o
 - **MG-1457 part C (studio window slot)**: AC-2 `gui.approval_inbox.disjoint_stays_approvable`. Depends on the core rebase of a candidate whose base moved by an unrelated edit (MG-2013 AC-1, `orchestration.candidate_rebase_unrelated`, in this group).
 - **MG-1457 part D (core + studio window slot)**: AC-4 `gui.variation_palette.reuse_region`. Needs a core "apply a stored variation to one region" service that does not exist yet; estimated over 3 hours on its own.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is a reversible lead default, not an owner approval.
+
+- Q: Which step is "the arrangement step" in the full-song compose? → A: Any stage after the plan stage (foundation, rhythm section, orchestration); the review stage keeps its existing roll-back behaviour and is not changed.
+- Q: What counts as a stage failure? → A: An error that ends the stage (the batch run or reading its merged draft fails); quarantined or conflicting windows inside a stage are not failures and keep today's counts.
+- Q: Is the salvage choice stored with the run? → A: Yes, the report's JSON gains a `stage_failure` object only when salvage was on and a stage failed; without it the JSON bytes are unchanged.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A failed arrangement does not lose the plan (Priority: P1)
