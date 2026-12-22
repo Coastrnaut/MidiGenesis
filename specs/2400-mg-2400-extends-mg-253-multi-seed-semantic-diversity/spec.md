@@ -8,6 +8,18 @@
 
 **Input**: User description: "MG-2400: Extends passed MG-253 Multi-seed semantic diversity. AC-1 measure the melodic interval within a voice, not across the merged event stream (test addition). AC-2 assert that disabled strategies are recorded with their reason and excluded from diversity enforcement; the self-test must plant a disabled strategy (catalog_tool.cpp:489). Tests backlog.r8_127.ac01 and ac02 with planted faults."
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead, owner decisions 311 and 323): documented reversible defaults, not owner approvals.
+
+- Q: How are notes assigned to voices? → A: Notes in onset order (ties by pitch descending); each note joins the open voice whose last pitch is nearest, if that distance is at most 7 semitones and that voice has no note at the same onset; otherwise it starts a new voice. Ties between voices go to the voice started first. The interval token of a note is its step from the previous note of its voice (0 for a voice's first note), clamped to +-12 as in MG-253.
+- Q: Which note's interval enters an onset event of the within-voice variant? → A: The top note's, as in MG-253; only the reference note changes (the previous note of the top note's voice instead of the previous onset's top note).
+- Q: How is the disable reason shown in the report? → A: As "`id` (disabled: REASON)" in the existing disabled list; the line format for the empty case ("none needed") is unchanged.
+- Q: What error does disabling without a reason give? → A: `registry.bad_reason` (empty or whitespace-only reason); the existing `setEnabled(id, true)` route keeps working and clears the reason.
+- Q: Who uses the within-voice variant in this feature? → A: Only the diversity self-test and the feature check; enforcement keeps the MG-253 descriptor (FR-003).
+
 ## User Scenarios & Testing *(mandatory)*
 
 MG-253 compares the outputs of each generation strategy across eight seeds with a structural descriptor of the note
@@ -57,7 +69,7 @@ count excludes it.
 
 - Re-enabling a disabled strategy clears its reason.
 - A disabled strategy still appears in the catalogue census (MG-3692 rows), unchanged.
-- Notes starting together inside one voice cannot occur by construction (one note per voice per onset); chord notes go to separate voices.
+- Notes starting together cannot share a voice (one note per voice per onset); chord notes go to separate voices.
 
 ## Requirements *(mandatory)*
 
