@@ -1,0 +1,125 @@
+metric	songs	mean	between_piece_sd	proposed_bound	note
+arrangement.density_balance	24	0.421181	0.190437	0.0380875	
+arrangement.instrumentation_coverage	24	1	0		no spread between songs: no bound
+arrangement.polyphony	24	0.487069	0.151196	0.0302391	
+arrangement.register_collisions	24	0.160657	0.170745	0.034149	
+arrangement.role_separation	24	0.742766	0.17166	0.034332	
+arrangement.section_contrast	24	0.206942	0.178228	0.0356457	
+audio.clipping_ratio	24	0	0		no spread between songs: no bound
+audio.crest_factor_db	24	14.4638	1.765	0.352999	
+audio.peak_dbfs	24	-5.33564	1.60185	0.32037	
+audio.rms_dbfs	24	-20.4693	1.12407	0.224813	
+audio.silence_fraction	24	0.00942523	0.0055031	0.00110062	
+audio.spectral_centroid_hz	24	2463.46	441.219	88.2438	
+audio.transient_density	24	0.563479	0.662698	0.13254	
+development.motif_edit_distance	24	2.79155	0.649437	0.129887	
+development.novelty_ratio	24	0.310245	0.202475	0.0404949	
+development.repetition_balance	24	0.518666	0.276005	0.0552011	
+development.thematic_return_timing	24	20.3292	20.3465	4.06929	
+development.transformation_diversity	24	1.15833	0.343785	0.0687571	
+expression.articulation_variety	24	0.296723	0.262095	0.0524189	
+expression.dynamic_arc_fit	24	0.976596	0.0208123	0.00416245	
+expression.microtiming	24	0	0		no spread between songs: no bound
+expression.velocity_arc	24	0.0175941	0.0102948	0.00205895	
+expression.velocity_range	24	0.293832	0.0802564	0.0160513	
+expressive.accent_consistency	24	0.337521	0.131035	0.026207	
+expressive.articulation_ratio	24	0.898411	0.107929	0.0215859	
+expressive.dynamic_range	24	22.5284	7.82377	1.56475	
+expressive.phrase_end_lengthening	22	1.56918	0.552389	0.110478	
+expressive.tempo_deviation	24	5.23999e-18	0		no spread between songs: no bound
+expressive.velocity_contour_correlation	18	0.213891	0.414564	0.0829129	fewer than 20 songs
+form.boundary_novelty	24	-0.0205784	0.115214	0.0230428	
+form.motif_recurrence	24	0.951681	0.0941384	0.0188277	
+form.phrase_length_entropy	16	0.811091	0.62826	0.125652	fewer than 20 songs
+form.repeated_block_coverage	24	0.793141	0.272668	0.0545335	
+form.section_contrast	24	0.672645	0.142005	0.0284011	
+form.self_similarity_mean	24	0.345977	0.130519	0.0261039	
+groove.accent_agreement	19	0.287452	0.388989	0.0777977	fewer than 20 songs
+groove.complementary_coverage	23	0.141509	0.164653	0.0329306	
+groove.kick_bass_alignment	17	0.411737	0.164957	0.0329914	fewer than 20 songs
+groove.onset_collision_density	24	0.510942	0.212358	0.0424716	
+groove.timing_deviation	24	0.0835235	0.40918	0.081836	
+harmony.accented_nct_resolution	19	0.528359	0.394246	0.0788493	fewer than 20 songs
+harmony.cadence_coverage	24	0.696429	0.460146	0.0920293	
+harmony.cadence_strength	24	0.184028	0.372661	0.0745322	
+harmony.change_rate	24	0.931937	0.0889749	0.017795	
+harmony.chord_tone_duration	24	0.922711	0.062039	0.0124078	
+harmony.chord_tone_ratio	24	0.925008	0.0576814	0.0115363	
+harmony.chromaticism	24	0.133333	0.24789	0.0495779	
+harmony.common_tone_retention	24	0.343748	0.134397	0.0268794	
+harmony.dissonance_rate	24	0.101803	0.0804214	0.0160843	
+harmony.harmonic_rhythm_regularity	24	1	0		no spread between songs: no bound
+harmony.progression_entropy	24	1.51108	0.464994	0.0929988	
+harmony.scale_alignment	24	0.979359	0.031737	0.0063474	
+harmony.voice_leading_smoothness	14	0.872838	0.0722609	0.0144522	fewer than 20 songs
+interval.contour_reversal_rate	24	0.472106	0.170342	0.0340684	
+interval.gap_fill	20	0.623865	0.359147	0.0718294	
+interval.leap_ratio	24	0.156503	0.119415	0.0238829	
+interval.longest_repeat	24	39.2917	23.3025	4.66051	
+interval.mean_abs	24	2.82063	0.867278	0.173456	
+interval.transition_entropy	24	1.08535	0.608633	0.121727	
+longform.energy_arc_fit	24	0.834986	0.22949	0.045898	
+longform.final_resolution	24	0.166667	0.380693	0.0761387	
+longform.form_balance	24	0.726635	0.0940356	0.0188071	
+longform.repetition_balance	24	0.867072	0.0990452	0.019809	
+longform.tension_resolution	24	0.319444	0.466036	0.0932073	
+longform.theme_recurrence	24	0.54494	0.244841	0.0489681	
+longform.transition_smoothness	24	0.800802	0.16878	0.033756	
+melody.contour_variety	24	0.34022	0.200878	0.0401756	
+melody.interval_entropy	24	0.603174	0.114115	0.0228231	
+melody.leap_recovery	24	0.354185	0.419572	0.0839145	
+melody.motif_recurrence	24	0.854969	0.218789	0.0437577	
+melody.phrase_development	24	0.473284	0.386428	0.0772855	
+melody.pitch_entropy	24	0.644944	0.102593	0.0205185	
+melody.range_usage	24	0.515625	0.270258	0.0540516	
+melody.stepwise_ratio	24	0.450087	0.189891	0.0379782	
+pitch.class_entropy_weighted	24	2.62137	0.234417	0.0468833	
+pitch.class_transition_entropy	24	1.63752	0.448102	0.0896204	
+pitch.range_semitones	24	44.3333	6.34286	1.26857	
+pitch.register_shift_jsd	24	0.060392	0.0578694	0.0115739	
+pitch.repeated_ratio	24	0.23781	0.228058	0.0456117	
+pitch.unique_count	24	19.4	3.2346	0.646919	
+rhythm.accent_alignment	24	0.641103	0.153116	0.0306232	
+rhythm.density_consistency	24	0.812189	0.150592	0.0301184	
+rhythm.diversity	24	0.556048	0.129396	0.0258791	
+rhythm.duration_entropy	24	1.40773	0.24602	0.049204	
+rhythm.groove_consistency	24	0.830792	0.138396	0.0276792	
+rhythm.ioi_median	24	0.41875	0.117781	0.0235561	
+rhythm.lhl_syncopation	24	0.111532	0.13966	0.0279319	
+rhythm.meter_coherence	24	0.602734	0.106376	0.0212752	
+rhythm.metric_accent_alignment	24	0.762074	0.131989	0.0263979	
+rhythm.onset_entropy	24	3.45409	0.446185	0.0892371	
+rhythm.pattern_similarity	24	0.845568	0.124738	0.0249476	
+rhythm.syncopation	24	0.312487	0.0690455	0.0138091	
+seam.cadence_at_boundary	12	0.288889	0.435155	0.0870311	fewer than 20 songs
+seam.closing_long_note	22	0.507576	0.43788	0.087576	
+seam.closing_tonic	22	0.295455	0.420008	0.0840016	
+seam.density_step	24	0.237086	0.167442	0.0334884	
+seam.harmonic_continuity	24	0.293631	0.222125	0.044425	
+seam.pitch_jump	17	8.7549	7.2246	1.44492	fewer than 20 songs
+song.energy_curve_fit	24	0.873769	0.0901563	0.0180313	
+song.hook_distinctiveness	11	0.363636	0.258754	0.0517508	fewer than 20 songs
+song.hook_recurrence	13	0.901099	0.195394	0.0390789	fewer than 20 songs
+song.melody_chord_tone_time	24	0.780815	0.133447	0.0266894	
+song.melody_fit_section_min	24	0.963542	0.124887	0.0249773	
+song.melody_in_scale_time	24	0.984736	0.0450285	0.0090057	
+song.melody_strong_beat_chord_tones	24	0.975611	0.0891208	0.0178242	
+song.section_contrast	24	0.228741	0.149269	0.0298538	
+tension.centroid_motion	24	0.445042	0.165759	0.0331517	
+tension.curve_correlation	0				not measured on these songs
+tension.key_distance	24	0.32205	0.0807402	0.016148	
+tension.pc_dispersion	24	0.329848	0.0841178	0.0168236	
+tension.resolution_lag	24	1.21446	0.354602	0.0709204	
+texture.active_track_variance	24	0.476494	0.424009	0.0848018	
+texture.density_arc	23	0.385043	0.305674	0.0611348	
+texture.empty_beat_rate	24	0.000473485	0.00231959	0.000463919	
+texture.polyphony_mean	24	3.67729	1.00761	0.201522	
+texture.polyphony_variance	24	0.727689	0.7873	0.15746	
+texture.register_occupancy	24	2.73092	0.546731	0.109346	
+texture.sustained_overlap	24	0.660182	0.202507	0.0405014	
+voice.assignment_cost	24	2.39649	1.33693	0.267385	
+voice.crossing_rate	24	0.0933817	0.179122	0.0358245	
+voice.outer_contrary_motion	22	0.410934	0.163246	0.0326491	
+voice.parallel_perfect_rate	24	0.114567	0.0707302	0.014146	
+voice.spacing_wide_rate	24	0.242785	0.26979	0.053958	
+voice.unresolved_tendency	16	0.895819	0.148685	0.0297369	fewer than 20 songs
