@@ -1,0 +1,7 @@
+MGL 1
+COMPOSITION "Rename a part"
+KEY C_MAJOR
+SECTION VERSE 4 BARS
+HARMONY main { I | IV | V | I }
+TRACK BEATS { ENGINE drums_rock; ROLE DRUMS }
+TRACK BASS { ENGINE bass_root_fifth; ROLE BASS }
