@@ -163,6 +163,15 @@ set_tests_properties(core.archive_container_zip64 PROPERTIES PASS_REGULAR_EXPRES
 add_test(NAME core.archive_container_zip64_large COMMAND mg_core_tests archive_zip64_check large)
 set_tests_properties(core.archive_container_zip64_large PROPERTIES TIMEOUT 1200 RUN_SERIAL TRUE
     PASS_REGULAR_EXPRESSION "archive_zip64_check: OK \\(large\\)")
+# MG-3851 (MG-1616 part 4): the in-house DEFLATE writer and reader - hand-written RFC 1951 vectors (stored, fixed,
+# dynamic, mixed) and writer round trips; planted damaged streams and compressed container entries.
+mg_test_program(mg_core_tests archive_deflate_check core_standalone/archive_deflate_check.cpp)
+target_link_libraries(archive_deflate_check PRIVATE mg_core)
+mg_apply_flags(archive_deflate_check)
+add_test(NAME core.archive_deflate_vectors COMMAND mg_core_tests archive_deflate_check vectors)
+set_tests_properties(core.archive_deflate_vectors PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "archive_deflate_check: OK \\(vectors\\)")
+add_test(NAME core.archive_deflate_planted COMMAND mg_core_tests archive_deflate_check planted)
+set_tests_properties(core.archive_deflate_planted PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "archive_deflate_check: OK \\(planted\\)")
 if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
     mg_add_qtest(mg_qt_tests test_workspace_archive workspace_qt/test_workspace_archive.cpp)
     target_link_libraries(test_workspace_archive PRIVATE mg_workspace_qt)
