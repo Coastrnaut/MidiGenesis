@@ -6,9 +6,9 @@
 
 **Independent test**: mcp.discovery_cache_hints and its planted variant; interop goldens.
 
-- [ ] T001 [US1] In src/mcp/protocol/server.cpp call cacheHints on the server/discover result (personal false) and the tools/list result (personal false; cacheScope "private" with ttlMs 3600000 when options_.songWorkspace is bound)
-- [ ] T002 [US1] Write tests/core_standalone/discovery_cache_hints_check.cpp: modes hints / hints-planted; modern discover and tools/list carry ttlMs 3600000 and cacheScope public; legacy tools/list has neither; song host tools/list is private; planted strips the hints from the replies and must be caught
-- [ ] T003 [US1] Register mcp.discovery_cache_hints(+_planted) in tests/mcp/CMakeLists.txt; add sorted rows to tests/governance/gate_core_step/core-step-dropped-tests.tsv
+- [X] T001 [US1] In src/mcp/protocol/server.cpp call cacheHints on the server/discover result (personal false) and the tools/list result (personal false; cacheScope "private" with ttlMs 3600000 when options_.songWorkspace is bound)
+- [X] T002 [US1] Write tests/core_standalone/discovery_cache_hints_check.cpp: modes hints / hints-planted; modern discover and tools/list carry ttlMs 3600000 and cacheScope public; legacy tools/list has neither; song host tools/list is private; planted strips the hints from the replies and must be caught
+- [X] T003 [US1] Register mcp.discovery_cache_hints(+_planted) in tests/mcp/CMakeLists.txt; add sorted rows to tests/governance/gate_core_step/core-step-dropped-tests.tsv
 - [ ] T004 [US1] Regenerate tests/fixtures/mcp/interop goldens with `cmake/goldens_update.cmake` CLASS=mcp and review the diff holds only ttlMs/cacheScope on discover and tools/list results
 
 ## Phase 2: Polish

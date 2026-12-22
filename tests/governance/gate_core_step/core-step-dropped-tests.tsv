@@ -1141,6 +1141,8 @@ mcp.chart_patch	same test, same sources, runs in test-release	yes
 mcp.chart_write	same test, same sources, runs in test-release	yes
 mcp.chord_snap_candidate_gate	same test, same sources, runs in test-release	yes
 mcp.critique_sources	same test, same sources, runs in test-release	yes
+mcp.discovery_cache_hints	same test, same sources, runs in test-release	yes
+mcp.discovery_cache_hints_planted	same test, same sources, runs in test-release	yes
 mcp.end_to_end	same test, same sources, runs in test-release	yes
 mcp.exit_on_closed_stdout	same test, same sources, runs in test-release	yes
 mcp.exit_on_closed_stdout_planted	same test, same sources, runs in test-release	yes

@@ -344,3 +344,15 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws_mcp)
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins"
         PASS_REGULAR_EXPRESSION "ws_mcp_option_value_check: OK \\(4 of 4 missing values named, exit 2\\)")
 endif()
+
+# MG-1951 (specs/1951-mg-1951-mcp-and-role-tools-system-create): server/discover and tools/list carry ttlMs and
+# cacheScope on 2026-07-28 (the song workspace host's list private), none on 2025-11-25; planted: hints stripped.
+mg_test_program(mg_core_tests discovery_cache_hints_check core_standalone/discovery_cache_hints_check.cpp)
+target_link_libraries(discovery_cache_hints_check PRIVATE mg_mcp)
+mg_apply_flags(discovery_cache_hints_check)
+add_test(NAME mcp.discovery_cache_hints COMMAND mg_core_tests discovery_cache_hints_check hints)
+set_tests_properties(mcp.discovery_cache_hints PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "discovery_cache_hints_check: OK hints \\(discover and tools/list carry ttlMs and cacheScope; legacy none\\)")
+add_test(NAME mcp.discovery_cache_hints_planted COMMAND mg_core_tests discovery_cache_hints_check hints-planted)
+set_tests_properties(mcp.discovery_cache_hints_planted PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "discovery_cache_hints_check: OK planted \\(hints-planted caught: tools/list has no cache hints\\)")

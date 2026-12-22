@@ -1,2 +1,2 @@
 # RESUME MG-1951
-Done: specify, clarify, plan, checklist, tasks. Next: clarify..converge.
+Done: specify..analyze, T001-T003 (not built). Next: build, goldens T004, T005, converge.

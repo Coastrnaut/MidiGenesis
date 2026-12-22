@@ -50,11 +50,19 @@ const char* kInstructions =
 
 constexpr std::int64_t kStaticTtlMs = 3600000;
 
-// 2026-07-28 caching hints (results of the resources and prompts methods only).
+// 2026-07-28 caching hints (results of server/discover, tools/list and the resources and prompts methods; MG-1951 added
+// the first two).
 void cacheHints(Json& result, bool modern, bool personal) {
     if (!modern) return;
     result["ttlMs"] = Json(personal ? std::int64_t{0} : kStaticTtlMs);
     result["cacheScope"] = Json(personal ? "private" : "public");
+}
+// MG-1951: a result fixed for the life of this server but shaped by its launch (the song workspace host's tool list):
+// cacheable as long as static results, for this client only.
+void hostCacheHints(Json& result, bool modern) {
+    if (!modern) return;
+    result["ttlMs"] = Json(kStaticTtlMs);
+    result["cacheScope"] = Json("private");
 }
 
 bool badCursor(const Json& params) {
@@ -173,6 +181,7 @@ Json McpServer::dispatch(const Message& m, const std::string& revision, bool mod
             return Json();
         }
         result = discoverResult();
+        cacheHints(result, modern, false);  // MG-1951
     } else if (m.method == "tools/list") {
         const Json& cursor = m.params["cursor"];
         if (!cursor.isNull() && !(cursor.isString() && cursor.asString().empty())) {
@@ -187,6 +196,8 @@ Json McpServer::dispatch(const Message& m, const std::string& revision, bool mod
             tools = Json(std::move(kept));
         }
         result["tools"] = std::move(tools);
+        if (options_.songWorkspace) hostCacheHints(result, modern);  // MG-1951
+        else cacheHints(result, modern, false);
     } else if (m.method == "tools/call") {
         result = toolsCall(m.params, error);
         if (error) return Json();
