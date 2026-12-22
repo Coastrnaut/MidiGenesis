@@ -8,6 +8,14 @@
 
 **Input**: User description: "Full-review group DRAFT-02c (1 ask): AC-1 (separate mode source; current code marks bare tonic as stated major and its test must be amended) and AC-2 against a preset default [pg CX014-0226]." Source draft: DRAFT-02c "Bare tonic keeps the mode unspecified" (docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md at c16e2d982b).
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: How is "written songs are byte-identical" shown without an old binary? → A: A check plans each bare-tonic prompt twice, once as compiled and once with the mode flag set to stated, and requires identical plans and identical MIDI bytes, so the flag is provenance only (recommended default, autonomous run).
+- Q: Which presets does the "never overridden" check cover? → A: Every built-in preset of the generator catalogue: for each, the prompt states the mode opposite to the preset's default mode (minor for a major default, major otherwise) and the plan key must equal it (recommended default).
+- Q: Do other routes (MCP, studio) need their own line? → A: No; they read the same compiled provenance; this feature changes the compiler and the shared announcement only. Brief read-back with field sources belongs to MG-3329 (recommended default).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A bare tonic is not shown as a stated major key (Priority: P1)
@@ -55,7 +63,7 @@ A musician asks for "a happy pop song in D minor" where the pop preset's default
 - **FR-001**: The prompt reading MUST record, with a stated key, whether its mode was stated (mode word, short form) or not (bare tonic).
 - **FR-002**: The announced key line for a bare tonic MUST read `prompt key: <key> (tonic stated "<text>"; mode not stated, major by default)`; a key with a stated mode keeps `prompt key: <key> (stated "<text>")`.
 - **FR-003**: The key used for a bare tonic MUST stay the major key of that tonic (the documented rule), so songs written from such prompts are byte-identical to before.
-- **FR-004**: A stated mode MUST never be replaced by a preset default: the plan key equals the stated key for every built-in preset.
+- **FR-004**: A stated mode MUST never be replaced by a preset default: for every built-in preset, a prompt stating the mode opposite to the preset's default mode gives a plan key equal to the stated key.
 - **FR-005**: The existing CLI tests that pinned the old bare-tonic line (cli.prompt_key_bare, cli.prompt_fields.lowercase_key) MUST be amended to the new line; the old and new expected text are named in the report.
 - **FR-006**: Nothing is sent; no provider is contacted.
 
@@ -69,7 +77,7 @@ A musician asks for "a happy pop song in D minor" where the pop preset's default
 
 - **SC-001**: 100% of bare-tonic prompts in the MG-286 prompt set and the MG-2603 lowercase forms are recorded with mode not stated; 100% of prompts with a mode word or short form are recorded with mode stated.
 - **SC-002**: For every built-in preset, a stated mode opposite to the preset default is kept (0 overrides).
-- **SC-003**: Written songs from the two amended CLI tests are byte-identical before and after (same seed).
+- **SC-003**: For each bare-tonic prompt checked, the plan and MIDI bytes are identical whether the mode flag reads stated or not stated (the flag is provenance only).
 - **SC-004**: Planted fault: recording every stated key as mode stated makes the new checks fail.
 
 ## Assumptions
