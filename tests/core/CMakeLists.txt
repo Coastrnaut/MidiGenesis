@@ -58,6 +58,12 @@ target_link_libraries(register_blend_check PRIVATE mg_core)
 mg_apply_flags(register_blend_check)
 add_test(NAME orchestration.register_blend COMMAND mg_core_tests register_blend_check)
 set_tests_properties(orchestration.register_blend PROPERTIES PASS_REGULAR_EXPRESSION "register_blend_check: OK" TIMEOUT 120)
+# MG-2374: the orchestrator chooses a voiced-pair texture; candidate ranking by separation and centrality asserted.
+mg_test_program(mg_core_tests orchestrator_texture_check core_standalone/orchestrator_texture_check.cpp)
+target_link_libraries(orchestrator_texture_check PRIVATE mg_core)
+mg_apply_flags(orchestrator_texture_check)
+add_test(NAME orchestration.orchestrator_texture COMMAND mg_core_tests orchestrator_texture_check)
+set_tests_properties(orchestration.orchestrator_texture PROPERTIES PASS_REGULAR_EXPRESSION "orchestrator_texture_check: OK" TIMEOUT 300)
 # MG-619: Qt-free MGL plan lint (rule fixtures, pilot P0/P1a classes, clean lab plans, corpus baseline; every preset).
 mg_test_program(mg_core_tests mgl_lint_check core_standalone/mgl_lint_check.cpp)
 target_link_libraries(mgl_lint_check PRIVATE mg_core)
