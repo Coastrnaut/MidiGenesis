@@ -85,7 +85,7 @@ Axe.Windows. The studio window's accessibility tree is checked for each and ever
 
 ### User Story 4 - An invalid prompt never loses the text or the focus (Priority: P2)
 
-A person submits a description on the Compose page that is refused (for example empty, or no AI backend available). After the refusal, the prompt field holds the same text,
+A person submits a description on the Compose page that is refused (for example no song can be made from it, or no AI backend is available). After the refusal, the prompt field holds the same text,
 has the keyboard focus, and Tab leaves it to the same next control as before, whatever the refusal message says.
 
 **Independent Test**: backlog.r8_514.ac04 and backlog.r8_514.ac04_planted.
@@ -103,6 +103,7 @@ has the keyboard focus, and Tab leaves it to the same next control as before, wh
 - Text drawn over a translucent ghost note is measured against the composited colour.
 - Text over no rectangle is measured against the canvas background.
 - A panel with fewer than two Tab-focusable controls has no order to check (counted as scanned, no finding).
+- An element clipped by a scrolling viewport parent may lie partly outside it; that is not uia.bounds_outside_parent.
 - Hidden or zero-size elements in the accessibility tree that are off screen because their page is not shown are not
   errors (each page is shown before its scan).
 
