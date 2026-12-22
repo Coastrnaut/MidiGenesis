@@ -1,2 +1,2 @@
 # RESUME MG-2985
-Done: specify. Next: clarify.
+Done: specify, clarify. Next: plan.

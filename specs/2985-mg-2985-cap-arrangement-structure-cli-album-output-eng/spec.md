@@ -14,6 +14,16 @@ The words used here: the **album bible** is the album's shared plan (keys, tempo
 A bible field **targets** a track when the track's control is taken from it: key number k of n targets the tracks at
 positions k, k+n, k+2n, ... (keys cycle in order).
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Which bible field does the test change? → A: The keys, because `--keys` is the bible field `album create --tracks` reads per track; the tempo band is read too but cannot be set beside `--tracks`, so it is checked as fixed (tempo 120 everywhere).
+- Q: How are the two plans made? → A: Two fresh projects (an album can be created only once per project), each importing the same main-01 song first; the second differs only in the second key.
+- Q: What counts as "the same" for a non-targeted track? → A: All six controls equal as text (id, title, key, tempo, slot, energy); for a targeted track the five non-key controls equal and the key equals the new bible key.
+- Q: How are the planted lists made? → A: From the second list as read, changed in the test: t3's key set to D major; t5's key set back to G major; both go through the same comparison, which must report a difference.
+- Q: How are keys written in the output? → A: As the album stores them: "C major", "D major" (the `_` form on the command line is turned into a space).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Changing one key moves only its tracks (Priority: P1)
