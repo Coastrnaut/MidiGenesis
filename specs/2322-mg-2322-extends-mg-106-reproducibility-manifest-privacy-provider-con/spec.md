@@ -91,8 +91,8 @@ all planted; nothing sent) give the expected basis for every fact; a manifest wi
 
 A person runs `midigenesis reproduce generation_settings.json` on an exported bundle. Each of its answers is checked by
 a test, with its exit code: identical (0), not reproduced (5), a changed or missing bundle file (4), a bundle made with
-a model or mock engine (labelled nondeterministic, 5), unreadable file (3). The manifest's documentation and the
-command's help name the two levels of reproduction: the song (this command) and the binaries (the manual
+a model or mock engine (labelled nondeterministic, 5), unreadable file (3). The command's documentation in
+docs/cli/README.md names the two levels of reproduction: the song (this command) and the binaries (the manual
 two-clean-builds job), so nobody reads a song-level "identical" as a binary-level claim.
 
 **Why this priority**: AC-2; today a wrong exit code would go unnoticed and the binary level is not mentioned.
@@ -110,8 +110,9 @@ two-clean-builds job), so nobody reads a song-level "identical" as a binary-leve
 4. **Given** a manifest whose engines include an `llm:` engine, **When** it runs, **Then** it says exact reproduction is
    not expected (nondeterministic) and exits 5.
 5. **Given** a path that does not exist, **When** it runs, **Then** it exits 3.
-6. **Given** `midigenesis help` (or the reproduce usage text), **When** it is read, **Then** it says that reproduce
-   checks the song's MIDI and that binary rebuilds are checked by the release repro job.
+6. **Given** the reproduce section of docs/cli/README.md, **When** it is read, **Then** it says that reproduce checks
+   the song's MIDI and that binary rebuilds are checked by the manual release repro job; the help text and the command's
+   output stay as they are (help goldens unchanged).
 
 ### Edge Cases
 
@@ -155,9 +156,9 @@ two-clean-builds job), so nobody reads a song-level "identical" as a binary-leve
   read stored credentials and MUST contact no provider.
 - **FR-010**: Tests MUST assert every answer of `midigenesis reproduce` with its exit code (identical 0, not reproduced
   5, changed bundle 4, nondeterministic 5, unreadable 3) on a real exported bundle and changed copies.
-- **FR-011**: The reproduce help text and the manifest documentation MUST name the two levels: song-level reproduction
+- **FR-011**: The reproduce documentation in docs/cli/README.md MUST name the two levels: song-level reproduction
   (this command) and binary-level reproduction (the manual two-clean-builds job of MG-1012/MG-3064), which this feature
-  does not duplicate.
+  does not duplicate. The help text and the command's output MUST NOT change.
 
 ### Key Entities
 
