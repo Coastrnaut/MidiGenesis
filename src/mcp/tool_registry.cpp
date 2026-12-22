@@ -143,7 +143,10 @@ bool containsCodeExecutionToken(std::string_view text) {
 }
 
 ToolOutcome errorOutcome(const std::string& message, const std::string& path) {
-    return issuesOutcome(message, {ValidationIssue{path, message}});
+    // MG-1713: the message appears once in the text; the issue list (structured) keeps it with its path.
+    ToolOutcome o = issuesOutcome(message, {ValidationIssue{path, message}});
+    o.text = path.empty() ? message : message + "\n" + path;
+    return o;
 }
 
 Status ToolRegistry::add(ToolSpec spec) {

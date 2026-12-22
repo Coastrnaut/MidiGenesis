@@ -319,3 +319,28 @@ set_tests_properties(backlog.cap_0256.ac01_hide_propose_tool_without_grant PROPE
 add_test(NAME backlog.cap_0256.ac01_hide_propose_tool_without_grant_planted COMMAND mg_core_tests ws_host_listing_check hide-planted)
 set_tests_properties(backlog.cap_0256.ac01_hide_propose_tool_without_grant_planted PROPERTIES TIMEOUT 300
     PASS_REGULAR_EXPRESSION "ws_host_listing_check: OK planted \\(hide-planted caught: song.propose listed without the propose grant\\)")
+
+# MG-1713 (specs/1713-mg-1713-mcp-and-role-tools-operator-present): a tool error message appears once (AC-1), a refused
+# proposal on the song workspace host names --grant-propose (AC-4; planted: host without the hint), and
+# midigenesis_ws_mcp names an option given no value and exits 2 (AC-3; needs the Qt host).
+mg_test_program(mg_core_tests ws_host_messages_check core_standalone/ws_host_messages_check.cpp)
+target_link_libraries(ws_host_messages_check PRIVATE mg_mcp)
+mg_apply_flags(ws_host_messages_check)
+add_test(NAME backlog.cap_0258.ac01_tool_error_message_once COMMAND mg_core_tests ws_host_messages_check error-once)
+set_tests_properties(backlog.cap_0258.ac01_tool_error_message_once PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "ws_host_messages_check: OK error-once \\(one message, issue lines kept\\)")
+add_test(NAME backlog.cap_0258.ac04_refusal_names_grant_propose COMMAND mg_core_tests ws_host_messages_check refusal-hint)
+set_tests_properties(backlog.cap_0258.ac04_refusal_names_grant_propose PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "ws_host_messages_check: OK refusal-hint \\(names --grant-propose and candidate.write\\)")
+add_test(NAME backlog.cap_0258.ac04_refusal_names_grant_propose_planted COMMAND mg_core_tests ws_host_messages_check refusal-hint-planted)
+set_tests_properties(backlog.cap_0258.ac04_refusal_names_grant_propose_planted PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "ws_host_messages_check: OK planted \\(refusal-hint-planted caught: the refusal does not name --grant-propose\\)")
+if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws_mcp)
+    mg_test_program(mg_core_tests ws_mcp_option_value_check "${CMAKE_CURRENT_SOURCE_DIR}/scripts/ws_mcp_option_value_check.cpp")
+    target_link_libraries(ws_mcp_option_value_check PRIVATE mg_test_harness)
+    mg_apply_flags(ws_mcp_option_value_check)
+    add_test(NAME backlog.cap_0258.ac03_ws_mcp_option_needs_value COMMAND mg_core_tests ws_mcp_option_value_check $<TARGET_FILE:midigenesis_ws_mcp>)
+    set_tests_properties(backlog.cap_0258.ac03_ws_mcp_option_needs_value PROPERTIES TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins"
+        PASS_REGULAR_EXPRESSION "ws_mcp_option_value_check: OK \\(4 of 4 missing values named, exit 2\\)")
+endif()

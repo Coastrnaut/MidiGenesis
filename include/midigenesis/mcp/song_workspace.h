@@ -37,5 +37,7 @@ void registerSongMergeTools(ToolRegistry& r);  // MG-654: only under the person'
 // MG-1711: the song tools a host leaves out of tools/list. Without the propose grant these are the tools that need
 // candidate.write (song.compose_draft, song.propose); they stay registered so a call keeps its permission refusal.
 std::set<std::string, std::less<>> songHostUnlistedTools(bool proposeGranted);
+// MG-1713: the host's permission hint for candidate.write refusals (names midigenesis_ws_mcp --grant-propose).
+std::string songHostPermissionHint();
 
 }  // namespace mg::mcp

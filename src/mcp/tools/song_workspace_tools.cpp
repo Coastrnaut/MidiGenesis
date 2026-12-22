@@ -439,4 +439,8 @@ std::set<std::string, std::less<>> songHostUnlistedTools(bool proposeGranted) {
     return {"song.compose_draft", "song.propose"};
 }
 
+std::string songHostPermissionHint() {
+    return "Start midigenesis_ws_mcp with --grant-propose to allow proposals (candidate.write).";
+}
+
 }  // namespace mg::mcp

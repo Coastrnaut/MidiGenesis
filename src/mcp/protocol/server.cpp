@@ -1,6 +1,7 @@
 // MG-184 MCP stdio server core (see header and docs/mcp/README.md "Version selection").
 #include "midigenesis/mcp/server.h"
 
+#include <algorithm>
 #include <set>
 #include <utility>
 
@@ -293,10 +294,14 @@ Json McpServer::toolsCall(const Json& params, std::optional<ProtocolError>& erro
         JsonArray content;
         Json text = Json::object();
         text["type"] = Json("text");
+        // MG-1713: a host may name its own launch flag for candidate.write (midigenesis_ws_mcp --grant-propose).
+        const bool candidate = std::find(missing.begin(), missing.end(), "candidate.write") != missing.end();
+        const std::string hint = candidate && !options_.permissionHint.empty()
+                                     ? options_.permissionHint
+                                     : std::string("The user can grant candidate.write or export.render when starting the server "
+                                                   "(midigenesis_mcp --grant CAP); project.mutate is never granted to tools.");
         text["text"] = Json("mcp.permission.denied: " + spec->name + " needs " + caps + " (class " + sideEffectName(spec->sideEffect) +
-                            ") which is not granted" + (restriction ? " for this session" : "") +
-                            ". Nothing was run. The user can grant candidate.write or export.render when starting the server "
-                            "(midigenesis_mcp --grant CAP); project.mutate is never granted to tools.");
+                            ") which is not granted" + (restriction ? " for this session" : "") + ". Nothing was run. " + hint);
         content.push_back(std::move(text));
         result["content"] = Json(std::move(content));
         result["isError"] = Json(true);

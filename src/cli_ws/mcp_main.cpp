@@ -107,11 +107,17 @@ int main(int argc, char** cargv) {
         } else if (a == "--help" || a == "-h") {
             usage();
             return 0;
-        } else if (a == "--workspace" && i + 1 < argc) {
+        } else if ((a == "--workspace" || a == "--grant-merge") &&
+                   (i + 1 >= argc || argv[static_cast<std::size_t>(i + 1)].empty() ||
+                    argv[static_cast<std::size_t>(i + 1)].rfind("--", 0) == 0)) {
+            // MG-1713: an option with no value (last, empty or another option) is named, never taken as a value.
+            std::fprintf(stderr, "midigenesis_ws_mcp: %s needs a value\n", a.c_str());
+            return 2;
+        } else if (a == "--workspace") {
             dir = argv[static_cast<std::size_t>(++i)];
         } else if (a == "--grant-propose") {
             propose = true;
-        } else if (a == "--grant-merge" && i + 1 < argc) {
+        } else if (a == "--grant-merge") {
             const std::string& b = argv[static_cast<std::size_t>(++i)];
             const bool valid = !b.empty() && b.size() <= 128 &&
                                b.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_./-") == std::string::npos;
@@ -193,6 +199,7 @@ int main(int argc, char** cargv) {
     }
     options.songWorkspace = &service.value();
     options.unlistedTools = mcp::songHostUnlistedTools(propose);  // MG-1711
+    options.permissionHint = mcp::songHostPermissionHint();       // MG-1713
 
     mcp::ToolRegistry registry = mcp::builtinRegistry();
     mcp::registerSongWorkspaceTools(registry);

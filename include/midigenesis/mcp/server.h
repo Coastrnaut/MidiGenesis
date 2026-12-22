@@ -48,6 +48,9 @@ struct ServerOptions {
     // MG-1711: tool names left out of tools/list; calls to them are still dispatched, so an ungranted call keeps its
     // permission refusal. Default empty (every registered tool is listed).
     std::set<std::string, std::less<>> unlistedTools;
+    // MG-1713: the sentence a permission refusal for candidate.write ends with (how to grant it). Empty = the general
+    // server's sentence (midigenesis_mcp --grant CAP); the song workspace host names --grant-propose instead.
+    std::string permissionHint;
 };
 
 class McpServer {
