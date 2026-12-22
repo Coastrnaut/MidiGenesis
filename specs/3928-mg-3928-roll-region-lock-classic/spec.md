@@ -118,8 +118,9 @@ named, and broken locks without the check.
 
 ### Measurable Outcomes
 
-- **SC-001**: 24 of 24 classic cases (3 locks x 8 edits) give the expected outcome: 16 refused with the lock named and the
-  saved file unchanged, 8 allowed and saved.
+- **SC-001**: 24 of 24 classic cases (3 locks x 8 edits) give the expected outcome: 18 refused (8 + 6 + 4) with the lock
+  named and the saved file unchanged, 6 allowed (0 + 2 + 4) and saved, as contracts/refusal.md (corrected at converge
+  before any gate; it said 16 and 8).
 - **SC-002**: 24 of 24 song-folder cases give the same outcomes.
 - **SC-003**: The planted variant fails 1 of 1.
 - **SC-004**: The existing roll, region-lock and command-line studio-edit tests pass unchanged.

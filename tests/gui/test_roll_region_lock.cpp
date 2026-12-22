@@ -165,6 +165,7 @@ QString bar1(const Composition& c) {
 
 struct Outcome {
     bool shownChanged = false, storedChanged = false, lockNamed = false, timingWrong = false;
+    bool undoReachesLock = true;  // classic: one undo after the edit takes the lock out again (no undo step was added)
     QString message, stored;
 };
 
@@ -219,7 +220,14 @@ Outcome probe(Way way, const QString& aspect, Edit e) {
     }
     o.storedChanged = o.stored != before;
     o.message = refused.isEmpty() ? (err.isEmpty() ? r.view.statusText() : err) : refused;
-    o.lockNamed = o.message.contains(QLatin1String("rl1")) || o.message.contains(QLatin1String("groove approved"));
+    // FR-002: the id, the kind (time or edit lock; none for a lock of everything) and the reason, all of them.
+    o.lockNamed = o.message.contains(QLatin1String("region:rl1")) && o.message.contains(QLatin1String("reason: groove approved")) &&
+                  (aspect == QLatin1String("all") || o.message.contains(aspect + QLatin1String(" lock")));
+    if (!workspace) {  // FR-003: a refused edit adds no undo step, so the next undo removes the lock added before it
+        r.doc.undo();
+        const auto left = regionLocksOf(r.doc.comp());
+        o.undoReachesLock = left.ok() && left.value().empty();
+    }
     if (o.timingWrong) o.message = err;
     return o;
 }
@@ -238,6 +246,7 @@ QStringList matrix(Way way) {
             qInfo().noquote() << line;
             if (refuse && (o.storedChanged || o.shownChanged || !o.lockNamed)) wrong << "should be refused: " + line;
             if (o.timingWrong) wrong << "stored at the wrong time: " + line;
+            if (refuse && !o.undoReachesLock) wrong << "a refused edit added an undo step: " + line;
             if (!refuse && !o.storedChanged) wrong << "should go through: " + line;
         }
     return wrong;
