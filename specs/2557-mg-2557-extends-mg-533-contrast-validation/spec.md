@@ -99,7 +99,7 @@ the Brief tab current).
 - **FR-003**: Selection of a list row MUST be measured as drawn in each theme, target 3:1 between the selected and the unselected row.
 - **FR-004**: The focus and selection measurements MUST be written to a capture report (plain text `contrast-capture-report.txt`, one row per measurement, with totals) in the test's temporary work folder and printed; nothing is written into the repository.
 - **FR-005**: Each label of each shown tab bar of the studio window MUST reach 4.5:1 against its tab's drawn face, in each theme, under both simulated system colour schemes.
-- **FR-006**: The current tab of the AI composer dock MUST carry a non-text indicator of at least 3:1 against the unselected tab face, in each theme.
+- **FR-006**: The current tab of the AI composer dock MUST carry a non-text indicator of at least 3:1 against the unselected tab face, in each theme: either its face differs from the unselected face by 3:1, or one pixel row inside it spans at least 60 % of the tab's width with pixels at 3:1 against the unselected face (an underline or edge line).
 - **FR-007**: Where a check finds a fault in the product, the product MUST be fixed so the check passes; the fix changes presentation only (no song, stored project or setting format change).
 - **FR-008**: Each AC MUST have a planted variant in which a fault of its kind is caught by the new check while MG-533's palette audit of the same window passes.
 - **FR-009**: No document or test MUST claim WCAG conformance; the targets are design targets, as in MG-533.
