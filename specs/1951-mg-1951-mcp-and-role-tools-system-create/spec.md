@@ -11,6 +11,17 @@
 **Dependency and data ownership**: Builds on MG-191/MG-198 (protocol revision 2026-07-28 support; caching hints on the
 resources and prompts results). No open predecessor. Part 2 (the multiverse tool) is MG-1952.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (group agent rules): documented reversible defaults, not owner approvals.
+
+- Q: Should the song workspace host's tool list get ttlMs 0 (no caching) because it depends on grants? → A: No; the list
+  is fixed for the life of the host process, so ttlMs stays 3600000 and only cacheScope becomes "private".
+- Q: How is the planted variant made? → A: The test also reads a golden-style reply with the hints removed and must
+  report it missing (the oracle is a function of the reply, run on the real reply and on the stripped one).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A client knows how long the catalogue stays valid (Priority: P1)
