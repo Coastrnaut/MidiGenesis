@@ -15,6 +15,14 @@ version, and the record checks. The cost of that report grows with every version
 reads far more than the first. Each stored object is already checked against its fingerprint whenever it is read or
 reused, so the whole-history report on every save mostly re-reads music the save never touches.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Where does the person read how many objects a write check read? → A: The write check the studio command line runs reports its count and problems; the command's own output stays unchanged (no new field in the studio envelope), and the test reads the count by running that same check on the same song folder the command writes into, next to the command's result.
+- Q: What counts as one object read? → A: Each version record and each stored object (envelope or a part it names) the check reads; database pages are not counted.
+- Q: Is damage in the database's own page structure checked before a write? → A: No; a damaged page the write reads stops it with the store's damage error (remembered by the write guard), and a damaged page it does not read is found by the next opening, health or backup.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A save of a long song checks only what it builds on (Priority: P1)
@@ -32,7 +40,7 @@ number on the 1-version song.
 **Acceptance Scenarios**:
 
 1. **Given** a song folder with 1 version, **When** a studio write runs, **Then** it is stored as one new version and the
-   write check names how many objects it read.
+   write check run on that folder reports how many objects it read.
 2. **Given** a song folder with 200 versions, **When** the same studio write runs, **Then** it is stored as one new
    version and the write check read at most 1.2 times the objects it read for the 1-version song.
 
@@ -88,8 +96,8 @@ and the database bytes are unchanged.
 - A write that stores an object whose fingerprint already exists in the file: the stored copy is checked before it is
   reused; a damaged stored copy refuses the write.
 - The song file cannot be opened at all: refused as today.
-- Damage inside the database's own page structure that the write does not touch: found by the next opening, health or
-  backup, not by the write.
+- Damage inside the database's own page structure: a damaged page the write reads stops it with the store's damage
+  error, remembered by the write guard; one it does not read is found by the next opening, health or backup.
 - `--dry-run` and read commands: unchanged (they never write into the song folder).
 
 ## Requirements *(mandatory)*
@@ -116,7 +124,8 @@ and the database bytes are unchanged.
 ### Key Entities
 
 - **Write check**: the check made before a studio command-line write; lists problems found and the number of objects
-  it read (records and stored objects).
+  it read (each version record and each stored object; database pages are not counted). The studio envelope gets no new
+  field.
 - **Whole-history report**: the existing integrity report (database checks, every stored object, record checks), run at
   opening, health and backup.
 
