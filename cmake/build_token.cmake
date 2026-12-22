@@ -118,12 +118,16 @@ if(NOT _mg_host_rule)
     endif()
 endif()
 
+# _args is only for looking at the command. As a list it splits an argument that contains a semicolon and drops an empty
+# one, so the command itself runs from _quoted: one quoted "${CMAKE_ARGVn}" per argument, which arrives unchanged.
 set(_args "")
+set(_quoted "")
 set(_seen FALSE)
 math(EXPR _last "${CMAKE_ARGC} - 1")
 foreach(i RANGE 0 ${_last})
     if(_seen)
         list(APPEND _args "${CMAKE_ARGV${i}}")
+        string(APPEND _quoted " \"\${CMAKE_ARGV${i}}\"")
     elseif("${CMAKE_ARGV${i}}" STREQUAL "--")
         set(_seen TRUE)
     endif()
@@ -439,7 +443,7 @@ endif()
 
 # Chore C6: run the command under mg_job_run (see the header) from a per-token copy, so a build that relinks the
 # runner never finds it in use. No runner found or the copy failed: the command runs directly, as before.
-set(_run ${_args})
+set(_run_under "")
 if(NOT MG_HOST_WINDOWS)
     message(STATUS "build_token: no job runner on this host (Windows job objects only); the command runs directly")
 elseif(NOT JOB_RUNNER STREQUAL "OFF")
@@ -473,7 +477,7 @@ elseif(NOT JOB_RUNNER STREQUAL "OFF")
         set(_copy "${TOKEN_DIR}/${_runner_prefix}-${_token}.exe")
         file(COPY_FILE "${_runner}" "${_copy}" ONLY_IF_DIFFERENT RESULT _crc)
         if(_crc STREQUAL "0")
-            set(_run "${_copy}" ${_args})
+            set(_run_under "${_copy}")
         else()
             message(STATUS "build_token: could not copy the job runner (${_crc}); running without it")
         endif()
@@ -529,7 +533,7 @@ if(NOT _sharing STREQUAL "")
     endif()
 endif()
 
-execute_process(COMMAND ${_run} RESULT_VARIABLE _rc ${_limit_args})
+cmake_language(EVAL CODE "execute_process(COMMAND \${_run_under} ${_quoted} RESULT_VARIABLE _rc \${_limit_args})")
 if(POOL STREQUAL "quick" AND NOT _rc MATCHES "^[0-9]+$" AND _rc MATCHES "timeout")
     message(STATUS "build_token: quick pool limit: the command ran longer than ${QUICK_LIMIT} s and was stopped; "
                    "run long tests through -DPOOL=test instead")
