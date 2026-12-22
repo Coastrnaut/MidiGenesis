@@ -118,7 +118,8 @@ A-C#-E-F#); on a G7 chord both give G-B-D-E.
 ### Functional Requirements
 
 - **FR-001**: The chord-fit details MUST add per track `chord_beat_chord_tones` (counted chord changes where a sounding
-  note is a chord tone of the new chord / counted changes) with null and reason as in US1.
+  note is a chord tone of the new chord / counted changes) and `chord_beat_changes` (the counted changes), with null and
+  `chord_beat_reason` as in US1.
 - **FR-002**: The chord-fit details MUST add `sections`: per section (or window) per track the in-scale share in the key
   in force, with the key name and its source.
 - **FR-003**: Existing per-track fields (chord_tone_time, strong_beat_chord_tones, in_scale_time, span fields) and every
