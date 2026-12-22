@@ -98,8 +98,9 @@ action reports the store failure.
 
 - **FR-001**: Each good answer of a contextual AI action MUST be stored as a candidate (or judged and refused) before the
   next request of that action is sent.
-- **FR-002**: When a later request fails, is cut off or is not one result object, the answers already stored MUST stay
-  stored and wait in Approvals; no further request of that action is sent.
+- **FR-002**: When a later request fails (the provider's code), is cut off at the output limit (`ctx.reply_cut_off`) or is
+  not one result object (`ctx.reply_malformed`), the answers already stored MUST stay stored and wait in Approvals; no
+  further request of that action is sent.
 - **FR-003**: The action's record MUST state the number of requests really sent (counting the failed one) and the failure
   code of the request that ended the action. When at least one candidate was stored, the outcome is "stored" and the
   failure code is kept in the record's new field `failure`; when none was stored, the outcome is "failed" with that code,
