@@ -1,6 +1,6 @@
 # Contract: `phrases` in `midigenesis analyze` (schema mg.phrase_boundaries/1)
 
-Shown in the normal analyze output only; absent from `analyze --all` (unchanged bytes) and absent when the report is empty.
+Shown in the normal analyze output only; absent from `analyze --all` (unchanged bytes). With no melody it is still shown: source none, note "no melody", empty `phrases`, boundaries with join `none` (song_end for the last).
 
 ```json
 "phrases": {"schema": "mg.phrase_boundaries/1", "source": "lead",

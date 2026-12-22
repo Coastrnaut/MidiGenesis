@@ -49,7 +49,7 @@ include/midigenesis/analysis/phrase_boundaries.h   NEW  PhraseRow, PhraseBoundar
 src/analysis/phrase_boundaries.cpp                 NEW  uses detail::melodyPhrases (src/analysis/metric_families.h:95)
                                                          and boundaryCadenceLabels (boundary_cadence.h)
 CMake source list of mg_core analysis              EDIT add the new .cpp (same list as playing_report.cpp)
-src/cli/main.cpp                                   EDIT cmdAnalyze beside line 1046: `if (!all && !r.empty()) out["phrases"] = ...`
+src/cli/main.cpp                                   EDIT cmdAnalyze beside line 1046: `if (!all) out["phrases"] = analysis::phraseBoundaryJson(analysis::phraseBoundaryReport(c.value()))`
 tests/analysis/phrase_boundaries_check.cpp         NEW  cases rests, cadence, planted
 tests/analysis/CMakeLists.txt                      EDIT register (pattern lines 3-10)
 tests/cli/analyze_phrases.cmake                    NEW  analyze shows `phrases`; analyze --all has no `phrases` and is unchanged
