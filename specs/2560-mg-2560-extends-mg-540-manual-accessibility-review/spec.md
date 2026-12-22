@@ -69,12 +69,12 @@ The owner walks through the studio with Narrator, a Windows contrast theme and t
 
 - **FR-001**: An automated check MUST walk every visible text-drawing widget of the Edit screen (Professional level, two-track fixture song, default and largest text scale) in the light, dark and high-contrast themes and compute the contrast of its drawn text colour against its drawn background colour (effective palette after polish; background from the nearest ancestor that fills its background).
 - **FR-002**: Each pair MUST reach 4.5:1 for normal text and 3:1 for large text (at least 18 pt, or 14 pt bold); disabled text is exempt and listed.
-- **FR-003**: The check MUST name theme, widget, colours and ratio for every failing pair and fail on any failure; the report states design targets only.
+- **FR-003**: The check MUST name theme, widget, colours and ratio for every failing pair and fail on any failure, or when a theme yields no rows (an empty walk); the report states design targets only.
 - **FR-004**: The review document MUST gain a Surfaces section listing every top-level surface (catalogue kinds page, dock, panel and dialog) with the Narrator, high-contrast and Axe.Windows scripts that cover it, or a one-line out-of-scope reason. One script may cover several surfaces (it names their catalogue ids); every script has preconditions, numbered steps with keys and expected results.
 - **FR-005**: The expected-announcement table MUST gain rows for every control the new scripts reach, and the existing automated comparison with the live studio MUST cover them.
-- **FR-006**: The structure checker MUST refuse a top-level catalogue surface that the review document's surface list does not name, and a listed surface added since MG-540 that has neither the three scripts nor a one-line out-of-scope reason.
+- **FR-006**: The structure checker MUST refuse a top-level catalogue surface that the review document's surface list does not name, a table id that is not in the catalogue or appears twice, a named script with no matching heading, and a listed surface added since MG-540 that has neither the three scripts nor a non-empty one-line out-of-scope reason.
 - **FR-007**: Results MUST stay pending without an owner record; no compliance wording; automated evidence labelled automated.
-- **FR-008**: Nothing downloads, installs or runs Axe.Windows or Narrator in the build, tests or gates; the scripts are for the owner's own tools.
+- **FR-008**: Nothing downloads, installs or runs Axe.Windows or Narrator in the build, tests or gates; the scripts are for the owner's own tools and carry no download link or URL.
 - **FR-009**: Tests run offscreen and offline; no song file or user setting outside a temporary folder is written.
 
 ### Key Entities
@@ -100,4 +100,4 @@ The owner walks through the studio with Narrator, a Windows contrast theme and t
 
 ## Notes
 
-- Estimate about 3 h (one Qt check, document additions, checker rule). Proposed split if exceeded: MG-2560a Edit-screen contrast walk (US1) and MG-2560b review-document coverage (US2).
+- Estimate about 3.5 h (one Qt check, document additions, checker rule), over the 3 h guide. Proposed split if exceeded: MG-2560a Edit-screen contrast walk (US1) and MG-2560b review-document coverage (US2).

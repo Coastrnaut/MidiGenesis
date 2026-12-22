@@ -10,42 +10,42 @@
 
 ## Contrast walk
 
-- [ ] CHK001 Is "drawn colour" defined for foreground and background, including transparent widgets? [Clarity, Spec §FR-001, Clarifications]
-- [ ] CHK002 Are the targets and the large-text threshold quantified? [Clarity, Spec §FR-002]
-- [ ] CHK003 Is the set of widgets walked defined (types, visible only)? [Completeness, Spec §FR-001, research.md R2]
-- [ ] CHK004 Are exemptions (disabled text, hidden widgets) listed? [Completeness, Spec §FR-002, Edge Cases]
-- [ ] CHK005 Are custom canvases (piano roll) covered or explicitly referred to MG-533 rows? [Coverage, Spec Edge Cases]
-- [ ] CHK006 Are the fixture song, level and text scales of the walk named? [Clarity, Spec §FR-001]
-- [ ] CHK007 Is the report content of a failing row defined? [Completeness, Spec §FR-003]
-- [ ] CHK008 Is an empty walk treated as a failure? [Edge Case, Gap]
+- [x] CHK001 Is "drawn colour" defined for foreground and background, including transparent widgets? [Clarity, Spec §FR-001, Clarifications]
+- [x] CHK002 Are the targets and the large-text threshold quantified? [Clarity, Spec §FR-002]
+- [x] CHK003 Is the set of widgets walked defined (types, visible only)? [Completeness, Spec §FR-001, research.md R2]
+- [x] CHK004 Are exemptions (disabled text, hidden widgets) listed? [Completeness, Spec §FR-002, Edge Cases]
+- [x] CHK005 Are custom canvases (piano roll) covered or explicitly referred to MG-533 rows? [Coverage, Spec Edge Cases]
+- [x] CHK006 Are the fixture song, level and text scales of the walk named? [Clarity, Spec §FR-001]
+- [x] CHK007 Is the report content of a failing row defined? [Completeness, Spec §FR-003]
+- [x] CHK008 Is an empty walk treated as a failure? [Edge Case, Spec §FR-003]
 
 ## Surfaces section
 
-- [ ] CHK009 Is "top-level surface" defined by catalogue kinds? [Clarity, Spec §FR-004]
-- [ ] CHK010 Is "added since MG-540" decidable without judgement? [Clarity, Spec Clarifications, §FR-006]
-- [ ] CHK011 Is it stated that one script may cover several surfaces? [Completeness, Spec §FR-004]
-- [ ] CHK012 Is the out-of-scope reason required to be non-empty? [Clarity, Spec §FR-006]
-- [ ] CHK013 Are unknown ids in the table refused? [Coverage, Gap]
-- [ ] CHK014 Is the expected-announcement extension tied to the new scripts? [Consistency, Spec §FR-005]
+- [x] CHK009 Is "top-level surface" defined by catalogue kinds? [Clarity, Spec §FR-004]
+- [x] CHK010 Is "added since MG-540" decidable without judgement? [Clarity, Spec Clarifications, §FR-006]
+- [x] CHK011 Is it stated that one script may cover several surfaces? [Completeness, Spec §FR-004]
+- [x] CHK012 Is the out-of-scope reason required to be non-empty? [Clarity, Spec §FR-006]
+- [x] CHK013 Are unknown ids in the table refused? [Coverage, Spec §FR-006]
+- [x] CHK014 Is the expected-announcement extension tied to the new scripts? [Consistency, Spec §FR-005]
 
 ## Owner-only status and claims
 
-- [ ] CHK015 Is it stated that results stay pending without an owner record? [Spec §FR-007]
-- [ ] CHK016 Is compliance wording forbidden in the report and document? [Spec §FR-003, §FR-007]
-- [ ] CHK017 Is the Windows contrast theme marked owner-only? [Spec Edge Cases]
+- [x] CHK015 Is it stated that results stay pending without an owner record? [Spec §FR-007]
+- [x] CHK016 Is compliance wording forbidden in the report and document? [Spec §FR-003, §FR-007]
+- [x] CHK017 Is the Windows contrast theme marked owner-only? [Spec Edge Cases]
 
 ## No downloads
 
-- [ ] CHK018 Is it stated that nothing downloads, installs or runs Axe.Windows or Narrator? [Spec §FR-008]
-- [ ] CHK019 Is it stated whether AX scripts may carry a download link? [Gap, contracts/surfaces-section.md]
+- [x] CHK018 Is it stated that nothing downloads, installs or runs Axe.Windows or Narrator? [Spec §FR-008]
+- [x] CHK019 Is it stated whether AX scripts may carry a download link? [Spec §FR-008, contracts/surfaces-section.md]
 
 ## Planted faults and acceptance
 
-- [ ] CHK020 Does each acceptance test have a planted fault tied to the MG-540 state? [Measurability, Spec Clarifications, §SC-005]
-- [ ] CHK021 Are all success criteria countable? [Measurability, Spec §SC-001..005]
+- [x] CHK020 Does each acceptance test have a planted fault tied to the MG-540 state? [Measurability, Spec Clarifications, §SC-005]
+- [x] CHK021 Are all success criteria countable? [Measurability, Spec §SC-001..005]
 
 ## Dependencies
 
-- [ ] CHK022 Are MG-540 and MG-533 named as predecessors and reused units? [Dependency, Spec header]
-- [ ] CHK023 Is the "no metric registry rows" rule stated? [Spec Assumptions]
-- [ ] CHK024 Is a split proposed for an estimate over 3 hours? [Spec Notes, plan.md Complexity]
+- [x] CHK022 Are MG-540 and MG-533 named as predecessors and reused units? [Dependency, Spec header]
+- [x] CHK023 Is the "no metric registry rows" rule stated? [Spec Assumptions]
+- [x] CHK024 Is a split proposed for an estimate over 3 hours? [Spec Notes, plan.md Complexity]
