@@ -14,6 +14,15 @@ The words used here: a **song run** is a `studio auto run` (branch `auto/run-N`)
 **album run** is a `studio auto album` (branch `auto-album/run-N`), read with its own route `auto log --album-run N`;
 **before and after** means before and after one album run in the same project.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: If the song route's text output contains nothing (only JSON is produced), does the text comparison still count? →
+  A: No; the test requires both forms to be non-empty, so an empty text output fails instead of passing trivially.
+- Q: Is the album run's own number also 1? → A: Yes; song and album runs are numbered separately, so the album run in
+  this project is album run 1 (MG-1137 A6).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An album run leaves the song run's log exactly as it was (Priority: P1)
