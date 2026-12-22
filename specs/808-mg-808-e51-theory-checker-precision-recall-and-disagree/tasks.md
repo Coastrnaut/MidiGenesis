@@ -23,7 +23,7 @@
 ## Phase 4: Verification
 
 - [X] T009 Build Release through the build token and run `ctest --preset agent-ninja-release -R "^(research\.r6_e51|governance\.r6_no_python_tooling)$"`
-- [ ] T010 [US3] RUN OF RECORD (OPEN, pre-build): after MG-769 and MG-721 pass, run `python -I scripts/experiments/run_experiment.py E51 --bin-root <evidence build>` from a clean tree and commit docs/lab/engineering/rounds/round6/results/E-51/ (result.md, disagreements.json, manifest); compare local kappa with MG-721's validated cohen_kappa
+- [X] T010 [US3] RUN OF RECORD (OPEN, pre-build): after MG-769 and MG-721 pass, run `python -I scripts/experiments/run_experiment.py E51 --bin-root <evidence build>` from a clean tree and commit docs/lab/engineering/rounds/round6/results/E-51/ (result.md, disagreements.json, manifest); compare local kappa with MG-721's validated cohen_kappa (done: the registered run of record exists, recorded by 4a638e5a2a on 2026-12-12 after MG-769 and MG-721 passed: of_record true, mock false, mode registered, exit 0, driving commit 3b30d4a9b2 clean, evidence source 3190b5597e; outcome not estimable with its reason (control inside the passing range on nine permissive rules); the frozen `mg_evidence results write` stores result.md, result.json, manifest.json and deviations.md, the disagreements and kappa inside result.json secondary; not rerun, no holdout or sealed input touched)
 
 ## Dependencies
 
