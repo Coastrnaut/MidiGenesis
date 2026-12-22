@@ -24,7 +24,7 @@
 
 - [X] T007 Register `backlog.mg2984.ac01` (PASS_REGULAR_EXPRESSION `mg2984_attempt_class_check: OK`, TIMEOUT 300) in tests/privacy_provider_r7.cmake
 - [X] T008 Add the sorted row for `backlog.mg2984.ac01` to tests/governance/gate_core_step/core-step-dropped-tests.tsv
-- [ ] T009 Build mg_core_tests through the build token and run `^backlog\.mg2984\.ac01$` through the test token (quickstart.md)
+- [X] T009 Build mg_core_tests through the build token and run `^backlog\.mg2984\.ac01$` through the test token (quickstart.md)
 
 ## Dependencies
 
