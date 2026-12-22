@@ -25,8 +25,10 @@ namespace mg::ws {
 inline constexpr const char* kRecoveredBranchName = "recovered-journal";
 inline constexpr std::size_t kMaxReportedDrops = 200;
 
-enum class LegacyFormat { Project, Midi, Mgl, Journal, SongText };
-std::string_view legacyFormatName(LegacyFormat f);  // mgproj | midi | mgl | journal | songtext
+// MG-2319: MusicXml is read only by `ws reimport` (an edited score of a song); `ws import` does not offer it, so neither
+// legacyFormatFromName nor legacyFormatForPath returns it.
+enum class LegacyFormat { Project, Midi, Mgl, Journal, SongText, MusicXml };
+std::string_view legacyFormatName(LegacyFormat f);  // mgproj | midi | mgl | journal | songtext | musicxml
 std::optional<LegacyFormat> legacyFormatFromName(std::string_view name);
 // By extension (case-insensitive): .mgproj, .mid/.midi, .mgl/.json, .txt (a song text, MG-3545). A journal is never inferred.
 std::optional<LegacyFormat> legacyFormatForPath(const std::string& path);

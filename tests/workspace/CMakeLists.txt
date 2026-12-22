@@ -244,6 +244,20 @@ target_link_libraries(durable_critique_core_check PRIVATE mg_core)
 mg_apply_flags(durable_critique_core_check)
 add_test(NAME core.durable_critique_standalone COMMAND mg_core_tests durable_critique_core_check)
 set_tests_properties(core.durable_critique_standalone PROPERTIES PASS_REGULAR_EXPRESSION "durable_critique_check: OK")
+
+# MG-2301: intentional exception bars kept by the critique loop (specs/2301-mg-2301-extends-mg-067-ai-critic).
+mg_test_program(mg_core_tests critique_exception_check core_standalone/critique_exception_check.cpp)
+target_link_libraries(critique_exception_check PRIVATE mg_core)
+mg_apply_flags(critique_exception_check)
+add_test(NAME backlog.r8_028.ac01 COMMAND mg_core_tests critique_exception_check keep)
+set_tests_properties(backlog.r8_028.ac01 PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "critique_exception_check: OK keep \\([0-9]+ kept rounds, exception bars unchanged, rollback named, no-exception records unchanged, resume equal\\)")
+add_test(NAME backlog.r8_028.ac01_refusals COMMAND mg_core_tests critique_exception_check refusals)
+set_tests_properties(backlog.r8_028.ac01_refusals PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "critique_exception_check: OK refusals \\(7 invalid cases, 0 events written\\)")
+add_test(NAME backlog.r8_028.ac01_planted COMMAND mg_core_tests critique_exception_check planted)
+set_tests_properties(backlog.r8_028.ac01_planted PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "critique_exception_check: OK planted \\(passed behaviour caught\\)")
 # MG-375: Qt-free full song workflow check (staged five-minute seven-track study offline, plan-only and tool-use variants
 # with scripted mocks and their comparison, shared budget, real-run gate label), every preset.
 mg_test_program(mg_core_tests full_song_core_check core_standalone/full_song_check.cpp)

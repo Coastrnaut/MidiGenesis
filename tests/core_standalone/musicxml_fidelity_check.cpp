@@ -99,7 +99,10 @@ int checkPreservedGoldens() {
     // plain=271eb3444c7c61178afeba77611e61e10627495b814112e0bed605d5fe570d7c
     // song=0ae296c5b6b7a53909935e11da7fc8a3ae7f22826a8d7493fa914494167c9ff7
     CHECK(sha256Hex(a->xml) == "a3f10218dc3656c6fe2881f8d453551bf45256f7869aff00167e4c2eb4fedc37");
-    CHECK(sha256Hex(b->xml) == "50938f51964b9dc67783ac89df17b59d29dc573bdf862fb57a962feb34491ad8");
+    // Version change (MG-2319, 2026-12-21): performed onsets off the 1/32 grid are kept as note attack offsets, so the
+    // generated song's pin moved (only attack attributes were added). Previous version:
+    // song=50938f51964b9dc67783ac89df17b59d29dc573bdf862fb57a962feb34491ad8
+    CHECK(sha256Hex(b->xml) == "77f53ff827e417b80851bd22251466244e6631643c399a332493f6005f056bfd");
     return 0;
 }
 

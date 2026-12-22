@@ -323,6 +323,7 @@ Json provenanceToJson(const Provenance& p) {
     if (p.toolLoop) {  // MG-611 (absent for single requests, so earlier records are unchanged)
         j["tool_loop"] = true;
         j["tool_calls"] = p.toolCalls;
+        if (p.callsPerTurn != 8) j["calls_per_turn"] = p.callsPerTurn;  // MG-1953 (absent at the default 8)
     }
     Json u = Json::object();
     u["reported"] = p.usage.reported;
@@ -460,6 +461,8 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
             LoopBudgetGuard guard(provider, turns, tokens, budget, *tools);
             ai::ToolLoopOptions opts;
             opts.maxIterations = turns;
+            opts.maxToolCallsPerTurn = tools->policy().callsPerTurn();  // MG-1953
+            prov.callsPerTurn = opts.maxToolCallsPerTurn;
             const ai::ToolLoopResult r = tools->run(guard, req, offered, opts);
             // MG-611 follow-up: turns replayed from a durable loop's records were sent (and paid) by an earlier run of
             // this session; they count against the session's call and token budgets exactly as when they were sent.

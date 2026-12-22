@@ -271,6 +271,7 @@ void addScriptCommands(Registry& r);    // MG-697: run, replay (studio_script.cp
 void addSongCommands(Registry& r);      // MG-696: song create, song status (studio_song.cpp)
 void addValidityCommands(Registry& r);  // MG-722: validity metamorphic|levels|matrix (studio_validity.cpp)
 void addAlbumArcCommand(Registry& r);   // MG-702: album arc (studio_album_arc.cpp)
+void addAlbumTimbreCommand(Registry& r);  // MG-2667: album timbre (studio_album_timbre.cpp)
 void addAlbumMotifMapCommand(Registry& r);  // MG-703: album motif-map (studio_album_motifs.cpp)
 void addAlbumLinksCommand(Registry& r);  // MG-1234: album links (studio_album_links.cpp)
 void addAlbumDuplicatesCommand(Registry& r);  // MG-746: album duplicates (studio_album_duplicates.cpp)
@@ -409,6 +410,10 @@ Executed executeRequest(const Registry& registry, ws::WorkspaceService& service,
 // MG-697 test only (cli.r6_studio_script_kill_census): called by `studio run` after each executed line ("line", its
 // number) and right before the atomic commit ("commit", 0). Pass an empty function to remove.
 void setScriptProbeForTest(std::function<void(std::string_view point, int line)> probe);
+
+// MG-3066 test only (backlog.mg3066.ac01_max_seconds_incomplete): replaces the elapsed seconds that `studio validity
+// metamorphic --max-seconds` compares with its budget before each pair. Pass an empty function to remove.
+void setValidityElapsedForTest(std::function<double()> elapsedSeconds);
 
 // Runs `studio <command words> [options]` (args[0] must be "studio"). One envelope on `out` with --json; diagnostics
 // on `err`; `in` is read only by `--request -`. Returns the exit code.

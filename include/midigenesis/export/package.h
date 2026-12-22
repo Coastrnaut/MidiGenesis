@@ -26,7 +26,9 @@ struct ScheduledEvent { std::size_t sample; bool noteOn; int channel; int pitch;
 std::vector<ScheduledEvent> schedule(const Composition& c, int sampleRate);
 // MG-3522: the SoundFont a backend plays, for the record beside a sound file (soundfont_record.h). name is the file name only;
 // licence is the text recorded when the SoundFont was approved (MG-294), empty when not known.
-struct SoundFontUse { std::string name, sha256, licence; };
+// MG-3483: `version` is the SoundFont file's format version ("2.01", from its ifil field) or "unknown"; it goes into the
+// bundle manifest's renderer entry only (the MG-3522 record does not carry it).
+struct SoundFontUse { std::string name, sha256, licence; std::string version = "unknown"; };
 class SynthBackend {
 public:
     virtual ~SynthBackend() = default;
@@ -37,6 +39,8 @@ public:
     virtual Result<audio::Buffer> render(const Composition& c, const audio::RenderOptions& opt) const = 0;
     // MG-3522: the SoundFont this backend plays; none (the oscillator) means no record is written and no output changes.
     virtual std::optional<SoundFontUse> soundFont() const { return std::nullopt; }
+    // MG-3483: the renderer's own version text (FluidSynth: its version string); "unknown" when the backend has none.
+    virtual std::string rendererVersion() const { return "unknown"; }
 };
 class OscillatorBackend : public SynthBackend {
 public:
@@ -73,7 +77,8 @@ std::string safeFileName(const std::string& raw);  // no path separators, reserv
 struct ExportDrop {
     std::string target;       // "full_composition.mid", "variations/<name>.mid" or "score.musicxml"
     std::string kind;         // tempo_change, key_change, same_pitch_overlap, overlap_truncated, percussion_track,
-                              // microtiming, controllers, velocities, legato, chord_symbol, muted_track (chord_duration and duplicate_pitch are no
+                              // microtiming, controllers, velocities, chord_symbol, muted_track (legato is written as text since
+                              // MG-2319; chord_duration and duplicate_pitch are no
                               // longer produced: MG-1267/MG-1268 write such notes in further voices)
     std::string disposition;  // dropped, changed, fixed
     int track = -1;
@@ -84,10 +89,25 @@ struct ExportDrop {
 };
 // The export report sidecar (export_report.json, schema midigenesis.export_report version 1): every difference as an
 // item in a fixed order, counts per kind and the score structure check. No paths, no time stamps.
+// MG-2319 (AC-1): how far the written score was checked for interchange. level is the last check passed, in the order
+// structure, then read-back: "none" (no score), "structure" (no structure issue) or "read_back" (also read back by the
+// product's own score reader; its losses are counted, not failed). The product runs no schema validation and says so.
+struct InterchangeCheck {
+    std::string level = "none";
+    bool structureRun = false;
+    int structureIssues = 0;
+    bool readBackRun = false;  // needs the song as well as the score
+    bool readBackOk = false;
+    int readBackNotes = 0, readBackKept = 0, readBackLosses = 0;
+    std::string readBackError;  // reader error code when the read-back failed
+    Json toJson() const;        // {"level", "schema", "structure": {...}, "read_back": {...}}
+};
 struct ExportDropReport {
     std::vector<ExportDrop> items;  // sorted by (target, track, tick, pitch, kind, detail)
     bool musicxmlStructureChecked = false;
     std::vector<std::string> musicxmlStructureIssues;
+    InterchangeCheck interchange;  // MG-2319: written as "interchange" after "musicxmlStructure"
+    Json fidelity;  // MG-2614: exportFidelity of the written files, as "fidelity" (null: not computed, not written)
     std::map<std::string, int> counts() const;
     Json toJson() const;
 };
@@ -186,6 +206,9 @@ struct BundleOptions { bool renderAudio = true; bool includeVariations = true; b
                        // MG-1524: also write score.abc and score.ly (toTextNotation of the song that is read as notes). Codes
                        // notation.empty and notation.meter (nothing written). Default off: bundles keep their bytes.
                        bool textNotation = false;
+                       // MG-2991: also write roundtrip_report.json (roundTripReport of the written score and full MIDI file).
+                       // Needs the score (includeMusicXml). Default off: bundles keep their bytes.
+                       bool roundTripReport = false;
                        Json revision; };  // MG-1532: the version of the song, written as "revision" to export_report.json; null = not
 // musicXmlUnsupported: the MusicXML fidelity report (MusicXmlReport::unsupported) of score.musicxml, also written to
 // quality_report.json as musicxmlUnsupported; empty when no MusicXML was written. midiRewritten: SmfExportReport::describe()
@@ -199,10 +222,13 @@ struct BundleResult { std::string directory; std::vector<std::string> files; std
                       // Empty for a normal export; callers show them.
                       std::vector<std::string> notes;
                       std::vector<ScoreFinding> notation;  // MG-1529: ScoreImport::notation of score.musicxml
-                      std::optional<TextNotation> textNotation; };  // MG-1524: set when score.abc and score.ly were written
+                      std::optional<TextNotation> textNotation;  // MG-1524: set when score.abc and score.ly were written
+                      std::string roundTrip; };  // MG-2991: RoundTripReport::summary() when roundtrip_report.json was written
 // MG-648: merges the score items, the MIDI rewrites and key approximations of each written MIDI file (target name, report)
 // and the structure check of the score (when `score` is given) into one sorted report.
-ExportDropReport makeExportDropReport(const MusicXmlReport* score, const std::vector<std::pair<std::string, midi::SmfExportReport>>& midiFiles);
+// MG-2319: with `song` (the song the score was written from) the score is also read back for the interchange level.
+ExportDropReport makeExportDropReport(const MusicXmlReport* score, const std::vector<std::pair<std::string, midi::SmfExportReport>>& midiFiles,
+                                      const Composition* song = nullptr);
 Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeRequest* request, const std::string& parentDir, const std::string& name, const BundleOptions& opt);
 // MG-1041 amendment 001: a replace that was stopped between its two folder moves leaves no bundle `name` in parentDir and
 // the old one in "<name>.previous-<token>". Puts that old bundle back, unchanged, and says so in `note`. Does nothing when
@@ -252,6 +278,9 @@ Json reproducibilityManifest(const Composition& c, const gen::ComposeRequest* re
                              const RecordedPlan* recorded = nullptr);
 // MG-2609: every file that the bundle's manifest.json in `folder` lists has the recorded hash. OK as well when there is no
 // manifest.json, or one of another kind. Code bundle.changed, with "<file>: <reason>" in the message.
+// MG-3483: when the manifest lists preview.wav.soundfont.json (a preview made with a SoundFont), its audio.renderer entry
+// must hold name, version, soundfont.name, soundfont.sha256 and soundfont.version, and the renderer name, SoundFont name
+// and SHA-256 must equal the record's (contract specs/3483-mg-3483-bundle-renderer-identity/contracts).
 Status checkBundleFiles(const std::string& folder);
 struct ReproCheck { bool deterministic = false; bool identical = false; std::string reason; std::vector<std::string> missingAssets; };
 ReproCheck reproduce(const Json& manifest, const std::string& expectedMidiSha256);

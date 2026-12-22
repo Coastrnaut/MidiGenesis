@@ -2,6 +2,9 @@
 // C++, ported from scripts/experiments/citations.py (MG-663), which stays as the equivalence oracle until X06.
 //
 //   mg_evidence sources check --paper-dir DIR [--pdf-dir DIR]... [--rule FILE] [--out-dir DIR] [--public] [--json]
+//   mg_evidence sources check --paper-pins FILE [--root DIR] ...   (MG-1116: the paper files as the git objects
+//   <commit>:<path>/<rel> of FILE (mg.sources_paper_pins.v1) under --root, each checked against its pinned sha256;
+//   an unpinned read, a mismatch or an absent commit exits 5 with code sources.validation.pin; no folder is read)
 //
 // keys      every DOI, arXiv id, [@key] and \cite{} key of manuscript.md against bibliography.bib and sources.json
 // recount   counted links per reason from evidence/literature/C##.json and review-*.json with the counting rule data

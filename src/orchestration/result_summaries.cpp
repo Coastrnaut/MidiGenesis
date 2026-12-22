@@ -2,10 +2,12 @@
 #include "midigenesis/orchestration/result_summaries.h"
 
 #include <algorithm>
+#include <cctype>
 #include <map>
 #include <set>
 #include <utility>
 
+#include "midigenesis/orchestration/candidate_annotations.h"
 #include "midigenesis/orchestration/candidate_store.h"
 #include "midigenesis/orchestration/conflict_resolution.h"
 #include "midigenesis/orchestration/dependency_invalidation.h"
@@ -37,6 +39,27 @@ std::string conflictText(const ConflictRecord& c) {
     return t + " (could not be carried onto version " + c.checkedRevision.str() + ")";
 }
 
+OutputOutcome outcomeOf(DecisionChoice c) {
+    return c == DecisionChoice::Approve ? OutputOutcome::Accepted : c == DecisionChoice::Reject ? OutputOutcome::Rejected : OutputOutcome::RevisionRequested;
+}
+
+EarlierDecision earlierOf(const ModeDecision& d) {
+    return {outcomeOf(d.choice), d.rationale.empty() ? std::string(kNoReasonRecorded) : d.rationale, d.at};
+}
+
+bool isDigit(char c) { return c >= '0' && c <= '9'; }
+char lower(char c) { return c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c; }
+
+// Reads a positive whole number at text[i] (at most 6 digits); returns 0 when there is none.
+int readNumber(std::string_view text, std::size_t& i) {
+    std::size_t j = i;
+    int n = 0;
+    while (j < text.size() && isDigit(text[j]) && j - i < 6) n = n * 10 + (text[j++] - '0');
+    if (j == i || (j < text.size() && isDigit(text[j]))) return 0;
+    i = j;
+    return n;
+}
+
 struct Rebased {
     std::string successor;
     std::string checked;
@@ -66,6 +89,29 @@ std::string_view withdrawnCauseName(WithdrawnCause c) {
     return "none";
 }
 
+std::vector<int> barMarkers(std::string_view text) {
+    std::set<int> bars;
+    for (std::size_t i = 0; i + 3 < text.size(); ++i) {
+        if (i > 0 && (std::isalnum(static_cast<unsigned char>(text[i - 1])) != 0)) continue;  // word start only
+        if (lower(text[i]) != 'b' || lower(text[i + 1]) != 'a' || lower(text[i + 2]) != 'r') continue;
+        std::size_t j = i + 3;
+        if (j < text.size() && lower(text[j]) == 's') ++j;
+        if (j >= text.size() || text[j] != ' ') continue;
+        ++j;
+        const int from = readNumber(text, j);
+        if (from < 1) continue;
+        int to = from;
+        if (j + 1 < text.size() && text[j] == '-' && isDigit(text[j + 1])) {
+            ++j;
+            to = readNumber(text, j);
+            if (to < from || to - from >= 64) continue;
+        }
+        if (j < text.size() && std::isalpha(static_cast<unsigned char>(text[j])) != 0) continue;  // "bar 9b" names nothing
+        for (int b = from; b <= to; ++b) bars.insert(b);
+    }
+    return {bars.begin(), bars.end()};
+}
+
 std::string OutputLine::text() const {
     std::string t = std::string(outputOutcomeName(outcome));
     if (cause != WithdrawnCause::None) t += " (" + std::string(withdrawnCauseName(cause)) + ")";
@@ -74,6 +120,23 @@ std::string OutputLine::text() const {
     t += " - reason: " + reason;
     for (const auto& a : also) t += "; " + a;
     t += ". Stored artifact: version " + candidateRevision.str() + " on " + candidateBranch + ", patch " + shortHash(patchHash) + ".";
+    if (note) {
+        t += " Person's note: \"" + *note + "\"";
+        if (!bars.empty()) {
+            t += " (bars ";
+            for (std::size_t i = 0; i < bars.size(); ++i) t += (i ? ", " : "") + std::to_string(bars[i]);
+            t += ")";
+        }
+        t += ".";
+    }
+    for (const auto& e : earlier)
+        t += " Earlier decision: " + std::string(outputOutcomeName(e.choice)) + " at " + ws::formatUtc(e.at) + " - reason: " + e.rationale + ".";
+    if (supersedes) {
+        t += " Supersedes candidate " + shortHash(*supersedes);
+        if (supersededDecision)
+            t += " (" + std::string(outputOutcomeName(supersededDecision->choice)) + " - reason: " + supersededDecision->rationale + ")";
+        t += ".";
+    }
     return t;
 }
 
@@ -116,13 +179,17 @@ Result<ResultSummary> buildResultSummary(ws::WorkspaceService& song, SessionServ
     out.session = session;
     out.branch = head.value().branch.name;
     std::map<std::string, ModeDecision> decisionOf;
+    std::map<std::string, std::vector<ModeDecision>> historyOf;  // MG-2527: every patch decision per candidate, oldest first
     {
         auto rd = song.store().read();
         if (!rd.ok()) return rd.error();
         auto ds = sessionDecisions(*rd.value(), session);
         if (!ds.ok()) return ds.error();
         for (const auto& d : ds.value())
-            if (d.subject == DecisionSubject::Patch && !d.candidate.empty()) decisionOf[d.candidate] = d;
+            if (d.subject == DecisionSubject::Patch && !d.candidate.empty()) {
+                decisionOf[d.candidate] = d;
+                historyOf[d.candidate].push_back(d);
+            }
     }
     std::vector<std::string> roleOrder;
     std::map<std::string, std::vector<OutputLine>> byRole;
@@ -211,8 +278,9 @@ Result<ResultSummary> buildResultSummary(ws::WorkspaceService& song, SessionServ
             std::size_t firstAlso = 0;
             if (auto it = decisionOf.find(c.recordHash); it != decisionOf.end()) {
                 const auto& d = it->second;
-                l.outcome = d.choice == DecisionChoice::Approve ? OutputOutcome::Accepted : d.choice == DecisionChoice::Reject ? OutputOutcome::Rejected
-                                                                                                                                 : OutputOutcome::RevisionRequested;
+                l.outcome = outcomeOf(d.choice);
+                const auto& hist = historyOf[c.recordHash];
+                for (std::size_t i = 0; i + 1 < hist.size(); ++i) l.earlier.push_back(earlierOf(hist[i]));
                 if (d.choice == DecisionChoice::Approve) l.resultRevision = d.resultRevision;
                 l.reason = d.rationale;
             } else if (!causes.empty()) {
@@ -225,6 +293,20 @@ Result<ResultSummary> buildResultSummary(ws::WorkspaceService& song, SessionServ
             }
             for (std::size_t i = firstAlso; i < causes.size(); ++i) l.also.push_back(alsoText(causes[i].first, causes[i].second));
             if (l.reason.empty()) l.reason = kNoReasonRecorded;
+            for (const auto& [original, r] : rebased)
+                if (r.successor == c.recordHash) {
+                    l.supersedes = original;
+                    if (auto od = decisionOf.find(original); od != decisionOf.end()) l.supersededDecision = earlierOf(od->second);
+                    break;
+                }
+            if (auto an = candidateAnnotation(song, c.recordHash); an.ok()) {
+                if (an.value() && !an.value()->content.note.empty()) {
+                    l.note = an.value()->content.note;
+                    l.bars = barMarkers(*l.note);
+                }
+            } else {
+                note("an annotation", an.error().code);
+            }
             auto rat = candidateRationale(song, c.recordHash);
             if (rat.ok() && rat.value() && !rat.value()->summary.empty()) l.summary = rat.value()->summary;
             else if (!rat.ok()) note("a recorded summary", rat.error().code);

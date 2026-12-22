@@ -2,6 +2,7 @@
 // command line to UTF-8, creates the Qt application object the storage driver needs and binds the standard streams. No GUI.
 // Network: only `studio critique s5a`, to a local model server on this computer (MG-1196, studio_host.cpp).
 #include <cstdio>
+#include <cstdlib>
 #include <filesystem>
 #include <iostream>
 #include <string>
@@ -16,7 +17,23 @@
 
 #include "midigenesis/core/fs.h"
 #include "../cli/factory_batch_cli.h"
+#include "studio_request_read.h"
 #include "ws_cli.h"
+
+namespace {
+// MG-2215: after a request read was given up on its time limit, a reader thread may still be blocked inside the C
+// runtime's standard-input read and hold the lock that a normal exit takes; flush and end the process directly.
+int finish(int code) {
+    if (mg::studio::requestReaderAbandoned()) {
+        std::cout.flush();
+        std::cerr.flush();
+        std::fflush(stdout);
+        std::fflush(stderr);
+        std::_Exit(code);
+    }
+    return code;
+}
+}  // namespace
 
 #ifdef _WIN32
 int wmain(int argc, wchar_t** argv) {
@@ -30,13 +47,13 @@ int wmain(int argc, wchar_t** argv) {
     std::vector<std::string> args;
     for (int i = 1; i < argc; ++i) args.push_back(mg::pathToUtf8(std::filesystem::path(argv[i])));
     mg::cli::setFactoryProgram(std::filesystem::path(argv[0]));  // MG-3679: hashed into the run envelope
-    return mg::wscli::run(args, std::cout, std::cerr, std::cin);
+    return finish(mg::wscli::run(args, std::cout, std::cerr, std::cin));
 }
 #else
 int main(int argc, char** argv) {
     QCoreApplication app(argc, argv);
     std::vector<std::string> args(argv + 1, argv + argc);
     mg::cli::setFactoryProgram(mg::pathFromUtf8(argv[0]));  // MG-3679: hashed into the run envelope
-    return mg::wscli::run(args, std::cout, std::cerr, std::cin);
+    return finish(mg::wscli::run(args, std::cout, std::cerr, std::cin));
 }
 #endif

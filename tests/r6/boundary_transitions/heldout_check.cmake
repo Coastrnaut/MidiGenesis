@@ -48,8 +48,15 @@ function(scan out fn_list_var)
 endfunction()
 
 # US3-1: the real sources.
-set(_tier_a "${ROOT}/src/generators/transition_generation.cpp" "${ROOT}/include/midigenesis/generators/transition_generation.h")
-set(_tier_b "${ROOT}/src/mgl/compiler.cpp" "${ROOT}/src/mgl/replay.cpp" "${ROOT}/src/cli/mgl_cli.cpp" "${ROOT}/src/cli/studio/studio_reproduce.cpp")
+# MG-2719: the form-aware regeneration step (regen_form) is tier A, the regeneration that runs it (edit.cpp) tier B.
+# EXTRA_TIER_A (optional) adds one more tier A file: backlog.r8_446.ac03 passes a planted copy that must be reported.
+set(_tier_a "${ROOT}/src/generators/transition_generation.cpp" "${ROOT}/include/midigenesis/generators/transition_generation.h"
+            "${ROOT}/src/generators/regen_form.cpp" "${ROOT}/include/midigenesis/generators/regen_form.h")
+if(EXTRA_TIER_A)
+    list(APPEND _tier_a "${EXTRA_TIER_A}")
+endif()
+set(_tier_b "${ROOT}/src/mgl/compiler.cpp" "${ROOT}/src/mgl/replay.cpp" "${ROOT}/src/cli/mgl_cli.cpp" "${ROOT}/src/cli/studio/studio_reproduce.cpp"
+            "${ROOT}/src/generators/edit.cpp")
 list(LENGTH _tier_a _na)
 foreach(_f IN LISTS _tier_a _tier_b)
     if(NOT EXISTS "${_f}")

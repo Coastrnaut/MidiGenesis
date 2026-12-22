@@ -5,4 +5,4 @@
 - primary: {metric, per_rule: {rule: {product: tally, verdict}}, controls: {permissive, strict}, mde}
 - secondary: {reference: {rule: tally}, kappa: {rule: effect_row}, disagreements: {category: count}, f1, hard_negative_false_alarms}
 - coverage: [{unit, status}]
-Files in ctx.out_dir: per-rule.json, disagreements.json.
+Files in ctx.out_dir (the run's output folder, not committed): per-rule.json, disagreements.json. The committed record holds their data in result.json `secondary.*` (FR-004).

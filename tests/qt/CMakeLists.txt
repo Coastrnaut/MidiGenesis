@@ -48,6 +48,10 @@ if(MIDIGENESIS_BUILD_QT)
                 MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
         endif()
     endforeach()
+    # MG-2321 (R8-048, extends MG-105): batch takes keep their index and origin; their MIDI equals a single export.
+    add_test(NAME backlog.r8_048.ac01 COMMAND mg_qt_tests test_mg2321_batch_take_origin)
+    set_tests_properties(backlog.r8_048.ac01 PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2623 (R8-350): the serialized next request on each route names no withheld track (real song tools, scripted model).
     add_test(NAME backlog.r8_350.ac01 COMMAND mg_qt_tests test_tool_result_alias_routes)
     set_tests_properties(backlog.r8_350.ac01 PROPERTIES TIMEOUT 300 ENVIRONMENT
@@ -562,6 +566,10 @@ if(MIDIGENESIS_BUILD_QT)
     set_tests_properties(test_experiment_monitor PROPERTIES TIMEOUT 180)
     # MG-3603: the proof E window over captured replies (offscreen, bounded).
     set_tests_properties(test_proof_e_gui PROPERTIES TIMEOUT 300)
+    # MG-3852: the variant window's Read context and Context section controls (offscreen, offline engine, no provider).
+    add_test(NAME gui.variant_context_section COMMAND mg_studio_tests test_variant_generation_panel contextSectionControls)
+    set_tests_properties(gui.variant_context_section PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1614: the record's test name for one slot of the variant window test (offscreen, no provider).
     add_test(NAME backlog.cap_0223.ac07_duplicate_take_try_another_seed COMMAND mg_studio_tests test_variant_generation_panel tryAnotherSeed)
     set_tests_properties(backlog.cap_0223.ac07_duplicate_take_try_another_seed PROPERTIES TIMEOUT 300 ENVIRONMENT
@@ -938,7 +946,9 @@ if(MIDIGENESIS_BUILD_QT)
     # and read-only audition; the empty panel's generation request (offscreen).
     foreach(_mg1456 IN ITEMS "gui.approval_inbox.recovered_separate|test_approval_inbox_panel|recoveredSeparate"
                              "gui.candidate_browser.archive_order|test_candidate_browser_panel|archiveOrder"
-                             "gui.candidate_browser.empty_starts_generation|test_candidate_browser_panel|emptyStartsGeneration")
+                             "gui.candidate_browser.empty_starts_generation|test_candidate_browser_panel|emptyStartsGeneration"
+                             # MG-3853: the unlike-candidates view and Open as draft over the shared not_draft fixture.
+                             "gui.candidate_browser.unlike_archive|test_candidate_browser_panel|unlikeArchive")
         string(REPLACE "|" ";" _mg1456 "${_mg1456}")
         list(GET _mg1456 0 _n)
         list(GET _mg1456 1 _t)
