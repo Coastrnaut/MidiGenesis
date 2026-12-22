@@ -3,14 +3,14 @@
 **Input**: plan.md, spec.md, research.md, data-model.md, contracts/validate-output.md
 
 **Feature CTest regex**: `^(backlog\.r8_075\.ac0[12]|test_mgl_lexer|unit\.r6_mcp_validate_matches_cli|core\.r6_mgl_diag_(registry|quality|locators))$`;
-touched areas: `cli\.mgl.*`, `mgl\..*`, `core\.r6_mgl_fuzz.*` and `ctest --preset agent-ninja-product` (tests/ CMake change).
+touched areas: `cli\.mgl.*`, `mgl\..*` (includes the MG-166 campaign `cli.mgl_fuzz_corpus`, tests/mgl/CMakeLists.txt:103-108) and `ctest --preset agent-ninja-product` (tests/ CMake change).
 
 **Planted faults** (run once each, record the failing case in research.md, revert):
 - F1: the sharp hint returned for every non-ASCII character → ac01 case `other` (é) fails.
 - F2: U+266D mapped to the sharp hint → ac01 case `flat` fails.
 - F3: the too-deep message names only the item at the limit → ac02 case `chain70` fails (start name missing).
 - F4: the depth check moved to `> 63` → ac02 case `chain64` fails (refused).
-- F5: the code changed to `mgl.motif.chain_too_deep` → ac02 and `test_mgl_lexer`-style code checks fail (code must stay).
+- F5: the code changed to `mgl.motif.chain_too_deep` → ac02 fails on its code check (the code must stay `mgl.motif.too_deep`).
 
 ## Phase 1: Setup
 
@@ -32,7 +32,7 @@ touched areas: `cli\.mgl.*`, `mgl\..*`, `core\.r6_mgl_fuzz.*` and `ctest --prese
 
 - [ ] T004 [US2] In src/mgl/motif.cpp change `tooDeep(depth, path, loc)` to also take the item kind and name; message
   "references nest deeper than 64 levels: <kind> '<start>' reaches <kind> '<name>'" with start = `path_.front()` (the
-  item itself, named once, when `path_` is empty); update the calls in `phrase()` (:417, :443) and `theme()`; hint, code
+  item itself, named once, when `path_` is empty); update the four calls: `theme()` (:295, :306) and `phrase()` (:417, :430); hint, code
   `mgl.motif.too_deep`, path and location unchanged; limit `kMaxMotifDepth` = 64 unchanged
 
 ## Phase 4: Polish

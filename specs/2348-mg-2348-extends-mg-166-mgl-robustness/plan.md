@@ -17,7 +17,7 @@ names in the `mgl.motif.too_deep` message. Codes, locations, limits and grammar 
 - src/mgl/lexer.cpp:186-193: a byte >= 0x80 outside strings and comments gives `mgl.lex.non_ascii` with the hint "names
   and keywords are ASCII; put free text in a quoted string", then `advanceCodePoint()` (:79) skips the code point.
 - src/mgl/motif.cpp:238-244 `tooDeep(depth, path, loc)`: `mgl.motif.too_deep`, "motif references nest deeper than 64
-  levels", hint "flatten the chain of phrase/theme references"; called from `phrase()` (:417, :443) and `theme()`.
+  levels", hint "flatten the chain of phrase/theme references"; called from `theme()` (:295, :306, theme FROM levels) and `phrase()` (:417, :430).
   `path_` (pushed at :420) is the current resolution chain (used by `cycle()` :199-222 for `mgl.motif.cycle`).
 - src/theory/scales_chords.cpp:101-112: note names accept up to two accidentals, chord symbols (:201) only one.
 - tests/fixtures/mgl/lex/errors.json pins codes and positions only (case `non_ascii_name`), not hints; read by
