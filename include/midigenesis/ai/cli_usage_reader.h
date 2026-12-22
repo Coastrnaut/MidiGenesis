@@ -71,7 +71,8 @@ std::string usageRawFileName(std::int64_t at);
 // reply's own rate-limit event, in one file beside the turn lock. It holds the figures, their source time and source,
 // a sha256 of the login key, and the last report without figures (time and reason, never a figure); no key, token,
 // path or account name. Only a real read or a finished reply writes it.
-inline constexpr const char* kUsageSharedSchema = "mg.cli_usage_shared/1";
+inline constexpr const char* kUsageSharedSchema = "mg.cli_usage_shared/2";  // /1 files are ignored (MG-3929 FR-016)
+inline constexpr std::int64_t kUsageExtraUsageHoldSeconds = 24 * 3600;     // FR-014: extra usage holds the login
 inline constexpr const char* kUsageSharedFileName = "midigenesis-claude-usage-shared.json";
 inline constexpr const char* kUsageStreamSource = "claude stream rate_limit_event";
 inline constexpr std::int64_t kUsageShareMaxAgeSeconds = 300;   // from the source time, also after a send
@@ -79,6 +80,12 @@ struct SharedUsage {
     std::optional<UsageReading> reading;  // readAt = source time; source kUsageReaderSource or kUsageStreamSource
     std::string status;                   // the stream event's status ("allowed", ...); empty for a /usage reading
     std::int64_t failedAt = 0;            // the last report without figures (0: none)
+    // MG-3929 (lead, agent-guard's finding): a running number of failed reads of this login, written under the lock
+    // and kept past the hold, and its value at the last good read; a run is charged one try for every failure since
+    // its start (or its last reading), also for one it never saw during its hold. Time does not decide it.
+    std::int64_t failedReads = 0;
+    std::int64_t failedReadsAtSuccess = 0;
+    std::int64_t extraUsageAt = 0;        // FR-014: a reply said isUsingOverage true (0: none); held kUsageExtraUsageHoldSeconds
     std::string failureReason;
 };
 // sha256 hex of "claude-config:" + the settings folder given to Claude Code (CLAUDE_CONFIG_DIR), or of
@@ -94,11 +101,33 @@ std::string sharedUsageText(const SharedUsage& s, const std::string& loginKey);
 // The newest figure by source time counts, also when it is lower (a manual reset keeps the same reset time); an older
 // one never replaces a newer one; at the same time the higher counts. The failure part of `old` is kept.
 SharedUsage mergeSharedReading(const std::optional<SharedUsage>& old, const UsageReading& incoming, const std::string& status);
-// The last valid "rate_limit_event" line of a reply stream with rate_limit_info.unifiedWindows.seven_day.utilization
-// (0.01 = 1%, 0..1): a reading with weeklyPercent = utilization * 100, no five-hour figure (fiveHourReported false,
-// never 0%), readAt = the line's written_at (UTC, "YYYY-MM-DDTHH:MM:SS[.fff]Z"), source kUsageStreamSource, and
-// limitReached when the window's status (else the event's) is not "allowed". nullopt when there is none, or it is
-// malformed or has no weekly window. Claude Code does not document this event (source_documented false).
-std::optional<std::pair<UsageReading, std::string>> readingFromStream(std::string_view rawStream);
+// A reply stream's "rate_limit_event" lines (Agent SDK reference SDKRateLimitEvent / RateLimitInfo: status "allowed",
+// "allowed_warning" or "rejected"; rateLimitType "five_hour", "seven_day", "seven_day_opus", "seven_day_sonnet" or
+// "overage"; utilization 0..1). The stream's unifiedWindows.seven_day and isUsingOverage fields are not in the
+// reference (seen in the recorded streams; source_documented false).
+// - reading: the last event with a weekly utilization (0.01 = 1%; above 1 counts as 100; negative or not finite is
+//   malformed): weeklyPercent = utilization * 100, no five-hour figure (fiveHourReported false, never 0%), readAt = the
+//   line's written_at (UTC, "YYYY-MM-DDTHH:MM:SS[.fff]Z"), source kUsageStreamSource. "allowed" and "allowed_warning" go
+//   by the percentage. "rejected" (the window's status, else the event's): weeklyRejected for the weekly window (the
+//   window's own status, or the type seven_day), fiveHourRejected for a five_hour type (with resetsAt);
+//   seven_day_opus and seven_day_sonnet limit one model family only and leave the reading by its percentage (MG-4047). A rejected event
+//   with no readable type, or an unknown or missing status, makes unknownStatus true and the reply gives no reading.
+// - usingOverage: isUsingOverage true in any event, also one without a weekly window.
+// nullopt when the stream has no parseable rate-limit event at all.
+struct StreamUsage {
+    std::optional<UsageReading> reading;
+    std::string status;          // the counted event's status
+    bool unknownStatus = false;  // some event's status could not be read as documented: no reading, never shared
+    bool usingOverage = false;
+    bool fiveHourRejected = false;  // also from an event without a weekly window
+    std::int64_t fiveHourResetsAt = 0;
+    std::int64_t eventAt = 0;  // the last event's written_at
+    // MG-4047: the last event whose status is "rejected", also with an unknown status elsewhere, no weekly window or
+    // no written_at: its rateLimitType as given ("" when not given) and its resetsAt (0 unknown).
+    bool rejected = false;
+    std::string rejectedType;
+    std::int64_t rejectedResetsAt = 0;
+};
+std::optional<StreamUsage> readingFromStream(std::string_view rawStream);
 
 }  // namespace mg::ai

@@ -54,8 +54,14 @@ struct UsageReading {
     // MG-3929: true when the reading came from the login's shared recent reading (written by another read or by a
     // reply's rate-limit event); readAt is then its source time and it is valid for kUsageShareMaxAgeSeconds only.
     bool shared = false;
-    // MG-3929: a reply's rate-limit event whose status is not "allowed": counts as the weekly stop.
-    bool limitReached = false;
+    // MG-3929 (rate-limit statuses, Agent SDK SDKRateLimitEvent): "allowed" and "allowed_warning" go by the percentage;
+    // "rejected" for the weekly window is the weekly stop, for the five-hour window the five-hour pause until resetsAt.
+    bool weeklyRejected = false;
+    bool fiveHourRejected = false;
+    std::int64_t resetsAt = 0;  // the rejected window's reset (seconds since the epoch; 0 unknown)
+    // MG-3929 FR-014: a reply's event said isUsingOverage true: further sends could cost money; the run stops
+    // (cli.usage.extra_usage). The reading's figures may be absent then; this is checked before anything else.
+    bool usingOverage = false;
 };
 // cli.usage.invalid when a percentage is outside 0..100, the source is empty or the time is not set.
 Status validateUsageReading(const UsageReading& r);
@@ -93,14 +99,15 @@ struct GuardDecision {
     bool allow = false;
     std::string code;          // "allow" or the refusal code
     std::string message;       // plain English, names only
-    bool setsSessionStop = false;   // cli.usage.weekly_stop
+    bool setsSessionStop = false;   // cli.usage.weekly_stop, cli.usage.extra_usage
     bool clearsSessionStop = false; // a valid reading under 100% while the session was stopped
     int proofSendsUsed = 0;    // rows of the chosen proof run
     int proofTotalUsed = 0;    // all rows
 };
 
 // The contract's table order: consent.required, cli.api_key_source, cli.flag_forbidden, cli.request_too_large,
-// cli.proof.budget_unknown, cli.proof.budget_spent, cli.calls.cap, cli.usage.unknown, cli.usage.weekly_stop,
+// cli.proof.budget_unknown, cli.proof.budget_spent, cli.calls.cap, cli.usage.extra_usage (MG-3929, before the
+// reading's age), cli.usage.unknown, cli.usage.weekly_stop (100%, or the weekly window rejected),
 // cli.usage.five_hour_pause, allow. A session stopped by the weekly limit stays stopped until a valid reading below 100% (MG-3907).
 GuardDecision decideSend(const SendFacts& f);
 

@@ -5,6 +5,9 @@
 #include "midigenesis/ai/live_call_guard.h"
 
 #include <QCryptographicHash>
+#include <atomic>
+#include <QCoreApplication>
+#include <algorithm>
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
@@ -16,6 +19,13 @@
 #include <QSaveFile>
 #include <QStandardPaths>
 #include <QTimeZone>
+
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
 
 #include "midigenesis/ai/cli_usage_reader.h"
 #include "midigenesis/ai/claude_cli.h"
@@ -612,17 +622,62 @@ Json studioCliCallRecord(const CliSendPreview& p, std::int64_t callNumber, const
 QString CliStudioRoute::usageLogFile() const { return QDir(dataDir_).filePath(QStringLiteral("usage-log.jsonl")); }
 
 namespace {
-// MG-3929: the shared reading file and its text; missing or unreadable is "none".
+// MG-3929: the shared reading file and its text; missing or unreadable is "none". On Windows the file is opened with
+// FILE_SHARE_DELETE (QFile opens without it), so a reader holding it never makes the writer's replacement fail.
 std::optional<std::string> readSmallFile(const QString& path) {
+#ifdef _WIN32
+    const HANDLE h = CreateFileW(reinterpret_cast<const wchar_t*>(QDir::toNativeSeparators(path).utf16()), GENERIC_READ,
+                                 FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING,
+                                 FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (h == INVALID_HANDLE_VALUE) return std::nullopt;
+    std::string out(64 * 1024, '\0');
+    DWORD got = 0;
+    const BOOL ok = ReadFile(h, out.data(), static_cast<DWORD>(out.size()), &got, nullptr);
+    CloseHandle(h);
+    if (!ok) return std::nullopt;
+    out.resize(got);
+    return out;
+#else
     QFile f(path);
     if (!f.open(QIODevice::ReadOnly)) return std::nullopt;
     const QByteArray b = f.read(64 * 1024);
     return b.toStdString();
+#endif
 }
-bool writeShared(const QString& path, const std::string& text) {
-    QSaveFile f(path);  // replaced whole in one step: a reader never sees half a file
-    return f.open(QIODevice::WriteOnly) && f.write(text.data(), static_cast<qint64>(text.size())) == static_cast<qint64>(text.size()) &&
-           f.commit();
+// The marker beside the shared file: while it exists the shared file is not trusted (a write could not replace it, so
+// it may hold an older reading or miss a failure note); every lane then takes it as unknown and reads afresh.
+QString invalidMarker(const QString& path) { return path + QStringLiteral(".invalid"); }
+// A marker left behind (a crash before the next good write) is honoured for kUsageShareMaxAgeSeconds only: by then any
+// reading the untrusted file holds is too old to be used anyway, so the login is never blocked for ever.
+bool sharedTrusted(const QString& path) {
+    const QFileInfo m(invalidMarker(path));
+    if (!m.exists()) return true;
+    const qint64 age = m.lastModified().secsTo(QDateTime::currentDateTime());
+    return age > mg::ai::kUsageShareMaxAgeSeconds || age < -60;
+}
+// Replaces the shared file in one step (a reader never sees half a file), retrying for at most 2 s while another
+// process holds it (the caller holds the write lock). Empty on success, else the last error. When every try fails the
+// file is removed, or failing that marked untrusted, so no lane sends on the older reading it still holds.
+std::string writeShared(const QString& path, const std::string& text) {
+    QString error;
+    QElapsedTimer t;
+    t.start();
+    for (;;) {
+        QSaveFile f(path);
+        if (f.open(QIODevice::WriteOnly) && f.write(text.data(), static_cast<qint64>(text.size())) == static_cast<qint64>(text.size()) &&
+            f.commit()) {
+            QFile::remove(invalidMarker(path));
+            return std::string();
+        }
+        error = f.errorString();
+        if (t.elapsed() >= 2000) break;
+        QThread::msleep(20);
+    }
+    if (!QFile::remove(path) && QFileInfo::exists(path)) {
+        QFile m(invalidMarker(path));
+        if (m.open(QIODevice::WriteOnly)) m.write(QDateTime::currentDateTimeUtc().toString(Qt::ISODate).toUtf8());
+    }
+    return (error.isEmpty() ? QStringLiteral("the shared file could not be replaced") : error).toStdString();
 }
 }  // namespace
 
@@ -662,33 +717,114 @@ std::string CliStudioRoute::usageLoginKeyNow() const {
     return ai::usageLoginKey(it == env.end() ? std::string() : it->second);
 }
 
+int CliStudioRoute::nextLaneId() {
+    static std::atomic<int> n{0};
+    return ++n;
+}
+
+// MG-3929: one line per usage read started, in the share folder beside the turn lock: the process, the route (lane),
+// the time in ms and what it saw (no reading, the failed-read number, what this run is charged up to, no hold). It
+// holds no report text, figure or account data; it is restarted once it passes 1 MiB.
+void CliStudioRoute::logReadStart(const std::optional<ai::SharedUsage>& seen) {
+    const QString path = QDir(usageShareFolder()).filePath(QStringLiteral("midigenesis-claude-usage-starts.jsonl"));
+    if (QFileInfo(path).size() > (1 << 20)) QFile::remove(path);
+    Json e(JsonObject{{"schema", Json(std::string("mg.cli_usage_read_start/1"))},
+                      {"at_ms", Json(static_cast<std::int64_t>(QDateTime::currentMSecsSinceEpoch()))},
+                      {"clock", Json(now())},
+                      {"pid", Json(static_cast<std::int64_t>(QCoreApplication::applicationPid()))},
+                      {"lane", Json(static_cast<std::int64_t>(laneId_))},
+                      {"reason", Json(std::string(seen ? "no valid shared reading, every failure counted, no hold"
+                                                       : "no shared file (or not trusted)"))},
+                      {"failed_reads", Json(seen ? seen->failedReads : std::int64_t{0})},
+                      {"counted", Json(chargedFailures_)}});
+    (void)appendLine(path, e.dump());
+}
+
+void CliStudioRoute::beginUsageRun() {
+    chargedFailures_ = 0;
+    if (!usageSharing()) return;
+    const QString path = QDir(usageShareFolder()).filePath(QString::fromLatin1(ai::kUsageSharedFileName));
+    if (sharedTrusted(path))
+        if (auto t = readSmallFile(path))
+            if (auto s = ai::parseSharedUsage(*t, usageLoginKeyNow(), now(), holdSeconds_)) chargedFailures_ = s->failedReads;
+}
+
+// MG-3929: a write of the shared file that failed after its retries: one usage-log line with the error (no figure).
+void CliStudioRoute::logShareWriteFailure(const std::string& error, std::int64_t at) {
+    Json e(JsonObject{{"schema", Json(std::string("mg.cli_usage_share_write_failed/1"))}, {"at", Json(at)},
+                      {"error", Json(error)}, {"shared_file_trusted", Json(sharedTrusted(QDir(usageShareFolder()).filePath(
+                                                       QString::fromLatin1(ai::kUsageSharedFileName))))}});
+    (void)appendLine(usageLogFile(), e.dump());
+}
+
 std::optional<UsageReading> CliStudioRoute::shareReplyReading(const std::string& rawStream) {
     if (!usageSharing()) return std::nullopt;
     const auto got = ai::readingFromStream(rawStream);
-    if (!got) return std::nullopt;  // no, a malformed or a window-less event changes nothing
+    if (!got) return std::nullopt;  // no parseable rate-limit event changes nothing
+    // MG-3929 FR-009/FR-014: an unknown status gives no reading and drops the shared one (a normal read follows);
+    // extra usage (isUsingOverage) is written to the shared file and holds every run of the login.
+    if (!got->reading && !got->unknownStatus && !got->usingOverage && !got->fiveHourRejected) return std::nullopt;
     const std::int64_t at = now();
     const std::string key = usageLoginKeyNow();
     // Only the short write lock, never the readers' turn (a usage read can hold that for minutes).
     const QString path = QDir(usageShareFolder()).filePath(QString::fromLatin1(ai::kUsageSharedFileName));
     ai::SharedUsage merged;
+    std::string writeError;
     {
         QLockFile write(QDir(usageShareFolder()).filePath(QStringLiteral("midigenesis-claude-usage-shared.lock")));
         write.setStaleLockTime(0);
         (void)write.tryLock(10 * 1000);
         std::optional<ai::SharedUsage> old;
-        if (auto t = readSmallFile(path)) old = ai::parseSharedUsage(*t, key, at, holdSeconds_);
-        merged = ai::mergeSharedReading(old, got->first, got->second);
-        (void)writeShared(path, ai::sharedUsageText(merged, key));
+        if (sharedTrusted(path))
+            if (auto t = readSmallFile(path)) old = ai::parseSharedUsage(*t, key, at, holdSeconds_);
+        if (got->reading) {
+            merged = ai::mergeSharedReading(old, *got->reading, got->status);
+        } else {
+            merged = old.value_or(ai::SharedUsage{});
+            if (got->unknownStatus) {
+                merged.reading.reset();
+                merged.status.clear();
+            }
+        }
+        if (got->usingOverage && merged.extraUsageAt == 0) merged.extraUsageAt = got->eventAt > 0 ? got->eventAt : at;
+        // A five-hour rejection in this reply holds the login's shared reading too (the pause until the reset).
+        if (got->fiveHourRejected) {
+            if (!merged.reading) {
+                UsageReading f;
+                f.readAt = got->eventAt > 0 ? got->eventAt : at;
+                f.source = ai::kUsageStreamSource;
+                f.fiveHourReported = false;
+                merged.reading = f;
+            }
+            merged.reading->fiveHourRejected = true;
+            merged.reading->resetsAt = got->fiveHourResetsAt;
+        }
+        writeError = writeShared(path, ai::sharedUsageText(merged, key));
+    }
+    if (!writeError.empty()) {
+        // Not shared: this lane may still settle on its own reply's figure; the other lanes read afresh.
+        logShareWriteFailure(writeError, at);
+        if (got->reading) merged.reading = *got->reading;
+    }
+    if (merged.extraUsageAt > 0) {  // never overruled by a percentage
+        UsageReading x = merged.reading.value_or(UsageReading{});
+        x.usingOverage = true;
+        if (x.readAt <= 0) x.readAt = merged.extraUsageAt;
+        if (x.source.empty()) x.source = ai::kUsageStreamSource;
+        if (!merged.reading) x.fiveHourReported = false;
+        merged.reading = x;
     }
     if (!merged.reading) return std::nullopt;
     UsageReading r = *merged.reading;  // the newest by source time (this reply's, or a newer one another run wrote)
-    r.shared = r.source != got->first.source || r.readAt != got->first.readAt || r.weeklyPercent != got->first.weeklyPercent;
+    r.shared = !got->reading || r.source != got->reading->source || r.readAt != got->reading->readAt ||
+               r.weeklyPercent != got->reading->weeklyPercent;
     Json e = usageLogEntry(Result<UsageReading>(r), at, std::nullopt, {}, std::string(), std::nullopt);
     e["source"] = Json(r.source);
     e["source_read_at"] = Json(r.readAt);
     e["source_documented"] = Json(false);
     e["shared"] = Json(r.shared);
     e["from_reply"] = Json(true);
+    if (r.usingOverage) e["extra_usage"] = Json(true);  // FR-014
     if (!appendLine(usageLogFile(), e.dump())) return std::nullopt;
     return r;
 }
@@ -725,10 +861,16 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
             const auto look = [&]() {
                 shared.reset();
                 at = now();
-                if (sharing)
+                if (sharing && sharedTrusted(sharePath))
                     if (auto t = readSmallFile(sharePath)) shared = ai::parseSharedUsage(*t, key, at, holdSeconds_);
-                if (shared && shared->reading) return Next::Use;
-                if (shared && shared->failedAt > 0) return shared->failedAt != chargedFailureAt_ ? Next::Failed : Next::Wait;
+                const std::int64_t count = shared ? shared->failedReads : 0;
+                if (chargedFailures_ < 0) chargedFailures_ = count;  // this run's start
+                if (shared && (shared->reading || shared->extraUsageAt > 0)) return Next::Use;
+                // Every failed read since this run's start (or its last reading, or the login's last good read) costs
+                // it one try, whether or not it looked during that failure's hold.
+                const std::int64_t base = std::max(chargedFailures_, shared ? shared->failedReadsAtSuccess : 0);
+                if (count > base) return Next::Failed;
+                if (shared && shared->failedAt > 0) return Next::Wait;  // the hold: no new read for 60 s
                 return Next::Read;
             };
             QLockFile turn(QDir(usageShareFolder()).filePath(QStringLiteral("midigenesis-claude-usage.lock")));
@@ -756,17 +898,33 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                 }
             }
             if (next == Next::Use) {
-                sharedUse = *shared->reading;
+                // MG-3929 FR-014: extra usage recorded for this login stops every run; no percentage overrules it.
+                UsageReading u = shared->reading.value_or(UsageReading{});
+                if (shared->extraUsageAt > 0) {
+                    u.usingOverage = true;
+                    if (!shared->reading) {
+                        u.readAt = shared->extraUsageAt;
+                        u.source = ai::kUsageStreamSource;
+                        u.fiveHourReported = false;
+                        u.shared = true;
+                    }
+                }
+                sharedUse = u;
                 r = *sharedUse;
+                chargedFailures_ = shared->failedReads;  // a reading: later failures count from here
             } else if (next == Next::Failed) {
-                chargedFailureAt_ = shared->failedAt;
+                chargedFailures_ = std::max(chargedFailures_, shared->failedReadsAtSuccess) + 1;
                 r = Error{"cli.usage.reader_failed",
-                          "a usage read of this login failed " + std::to_string(at - shared->failedAt) + " s ago (" +
-                              shared->failureReason + "), so no new read starts for " + std::to_string(holdSeconds_) + " s"};
+                          "a usage read of this login failed (" + std::to_string(shared->failedReads - chargedFailures_ + 1) +
+                              " not yet counted by this run" +
+                              (shared->failedAt > 0 ? ", " + std::to_string(at - shared->failedAt) + " s ago: " + shared->failureReason
+                                                    : std::string()) +
+                              "), so this run counts it as one of its tries and starts no read"};
             } else if (next == Next::Wait) {
                 r = Error{"cli.usage.reader_failed", "waited " + std::to_string(waited.elapsed() / 1000) +
                                                          " s for another usage read of this login; no read was started"};
             } else {
+            if (sharing) logReadStart(shared);  // every start: lane, time and why (no content, no account data)
             // MG-3774 AC-3: the full argument list (prefix arguments included) holds -p once, followed by exactly
             // /usage; it is given to the program as a list (QProcess: no shell, no command string built here).
             std::vector<std::string> argv;
@@ -828,19 +986,26 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
             if (!sharing) {
             } else if (r.ok()) {
                 std::optional<ai::SharedUsage> cur;
-                if (auto t = readSmallFile(sharePath)) cur = ai::parseSharedUsage(*t, key, at, holdSeconds_);
+                if (sharedTrusted(sharePath))
+                    if (auto t = readSmallFile(sharePath)) cur = ai::parseSharedUsage(*t, key, at, holdSeconds_);
                 ai::SharedUsage m = ai::mergeSharedReading(cur, r.value(), std::string());
                 m.failedAt = 0;
                 m.failureReason.clear();
-                (void)writeShared(sharePath, ai::sharedUsageText(m, key));
+                m.failedReadsAtSuccess = m.failedReads;  // a good read: every run counts later failures from here
+                chargedFailures_ = m.failedReads;
+                if (const std::string e = writeShared(sharePath, ai::sharedUsageText(m, key)); !e.empty()) logShareWriteFailure(e, at);
             } else if (started) {
                 // Every failed read that started (no answer in time, an exit code, no figures, a suspected model
                 // reply) holds the login; it is this run's own try, so it is not returned to this run a second time.
-                ai::SharedUsage m = shared.value_or(ai::SharedUsage{});
+                std::optional<ai::SharedUsage> cur;  // the file as it is now, under the write lock
+                if (sharedTrusted(sharePath))
+                    if (auto t = readSmallFile(sharePath)) cur = ai::parseSharedUsage(*t, key, now(), holdSeconds_);
+                ai::SharedUsage m = cur.value_or(ai::SharedUsage{});
                 m.failedAt = now();
                 m.failureReason = r.error().message;
-                chargedFailureAt_ = m.failedAt;
-                (void)writeShared(sharePath, ai::sharedUsageText(m, key));
+                m.failedReads += 1;
+                chargedFailures_ = m.failedReads;  // this run's own try
+                if (const std::string e = writeShared(sharePath, ai::sharedUsageText(m, key)); !e.empty()) logShareWriteFailure(e, at);
             }
             }
         }

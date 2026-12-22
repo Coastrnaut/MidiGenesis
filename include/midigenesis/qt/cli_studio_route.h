@@ -163,10 +163,14 @@ public:
     // its source time, and holds every run from a new read for 60 s after a report without figures.
     // shareReplyReading() takes a finished reply's rate-limit event as the after-send reading and writes it to the
     // shared file (no /usage read); nullopt when the reply has no usable event. The folder is the temporary folder
-    // unless set (test seam).
+    // unless set (test seam). A write that still fails after 2 s of retries is logged, and the shared file is removed
+    // or marked untrusted (<file>.invalid, honoured for 300 s), so no lane sends on the older reading it holds.
     std::optional<mg::ai::UsageReading> shareReplyReading(const std::string& rawStream);
     void setUsageShareFolder(const QString& dir) { shareDir_ = dir; }
     void setUsageFailureHoldSeconds(int s) { holdSeconds_ = s; }  // test seam (default kUsageFailureHoldSeconds)
+    // MG-3929: takes the login's failed-read number now as this run's start (readUsage() does so at its first look);
+    // a run is charged one try for each failed read of the login after it.
+    void beginUsageRun();
     QString usageShareFolder() const;
 
     bool sessionStopped() const { return sessionStopped_; }
@@ -186,6 +190,8 @@ private:
     mg::ai::SendFacts facts(const CliSendPreview& p, const std::optional<mg::ai::UsageReading>& reading,
                             const std::vector<std::string>& args, const std::vector<std::string>& apiKeyNames) const;
     void applyDecision(const mg::ai::GuardDecision& d);
+    void logShareWriteFailure(const std::string& error, std::int64_t at);  // MG-3929
+    void logReadStart(const std::optional<mg::ai::SharedUsage>& seen);      // MG-3929
     void logRefusal(const CliSendPreview& p, const mg::ai::GuardDecision& d, const std::string& authMode,
                     const std::vector<std::string>& names) const;
 
@@ -200,7 +206,10 @@ private:
     int usageTimeoutMs_ = static_cast<int>(mg::ai::kUsageReadTimeoutSeconds) * 1000;  // MG-3929
     QString shareDir_;                   // MG-3929 (empty: the temporary folder)
     int holdSeconds_ = static_cast<int>(mg::ai::kUsageFailureHoldSeconds);  // MG-3929
-    std::int64_t chargedFailureAt_ = 0;  // MG-3929: the shared failure this route already returned once
+    // MG-3929: the login's failed-read number this route is charged up to (-1: not begun; set at its first look).
+    std::int64_t chargedFailures_ = -1;
+    static int nextLaneId();
+    int laneId_ = nextLaneId();  // MG-3929: names this route in the share folder's start log
     std::string usageLoginKeyNow() const;
     std::optional<Error> testFolderRefusal() const;
     bool usageSharing() const;

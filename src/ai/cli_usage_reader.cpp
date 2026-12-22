@@ -3,6 +3,8 @@
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 
+#include <algorithm>
+#include <cmath>
 #include <cctype>
 #include <charconv>
 #include <cstdio>
@@ -256,7 +258,9 @@ std::optional<SharedUsage> parseSharedUsage(std::string_view text, const std::st
         u.fiveHourReported = r["five_hour_reported"].asBool(false);
         u.fiveHourPercent = u.fiveHourReported ? r["five_hour_percent"].asDouble(-1) : 0;
         u.source = r["source"].asString();
-        u.limitReached = r["limit_reached"].asBool(false);
+        u.weeklyRejected = r["weekly_rejected"].asBool(false);
+        u.fiveHourRejected = r["five_hour_rejected"].asBool(false);
+        u.resetsAt = r["resets_at"].asInt(0);
         u.shared = true;
         s.status = r["status"].asString();
         const bool okSource = u.source == kUsageReaderSource || u.source == kUsageStreamSource;
@@ -264,6 +268,11 @@ std::optional<SharedUsage> parseSharedUsage(std::string_view text, const std::st
             percentOk(u.weeklyPercent) && (!u.fiveHourReported || percentOk(u.fiveHourPercent)))
             s.reading = u;
     }
+    s.failedReads = std::max<std::int64_t>(0, j["failed_reads"].asInt(0));
+    s.failedReadsAtSuccess = std::min(s.failedReads, std::max<std::int64_t>(0, j["failed_reads_at_success"].asInt(0)));
+    // FR-014: extra usage holds every run of the login for 24 h; no reading clears it.
+    const std::int64_t x = j["extra_usage_at"].asInt(0);
+    if (x > 0 && x - now <= 60 && now - x <= kUsageExtraUsageHoldSeconds) s.extraUsageAt = x;
     const std::int64_t f = j["failed_at"].asInt(0);
     if (f > 0 && f - now <= 0 && now - f <= holdSeconds) {
         s.failedAt = f;
@@ -279,10 +288,17 @@ std::string sharedUsageText(const SharedUsage& s, const std::string& loginKey) {
         Json r(JsonObject{{"read_at", Json(u.readAt)}, {"weekly_percent", Json(u.weeklyPercent)},
                           {"five_hour_reported", Json(u.fiveHourReported)},
                           {"five_hour_percent", u.fiveHourReported ? Json(u.fiveHourPercent) : Json()},
-                          {"source", Json(u.source)}, {"limit_reached", Json(u.limitReached)}});
+                          {"source", Json(u.source)}, {"weekly_rejected", Json(u.weeklyRejected)},
+                          {"five_hour_rejected", Json(u.fiveHourRejected)}});
+        if (u.resetsAt > 0) r["resets_at"] = Json(u.resetsAt);
         if (!s.status.empty()) r["status"] = Json(s.status);
         j["reading"] = r;
     }
+    if (s.failedReads > 0) {
+        j["failed_reads"] = Json(s.failedReads);
+        j["failed_reads_at_success"] = Json(s.failedReadsAtSuccess);
+    }
+    if (s.extraUsageAt > 0) j["extra_usage_at"] = Json(s.extraUsageAt);
     if (s.failedAt > 0) {
         j["failed_at"] = Json(s.failedAt);
         j["failure_reason"] = Json(s.failureReason);
@@ -297,15 +313,18 @@ SharedUsage mergeSharedReading(const std::optional<SharedUsage>& old, const Usag
     if (out.reading) {
         const UsageReading& o = *out.reading;
         if (o.readAt > in.readAt) return out;                                       // an older figure never replaces
-        if (o.readAt == in.readAt && o.weeklyPercent > in.weeklyPercent) return out;  // same time: the higher counts
+        // Same time: the higher counts, and a rejection is never lost to a higher allowed figure.
+        const bool inRejected = in.weeklyRejected || in.fiveHourRejected;
+        if (o.readAt == in.readAt && !inRejected && (o.weeklyRejected || o.fiveHourRejected || o.weeklyPercent > in.weeklyPercent))
+            return out;
     }
     out.reading = in;
     out.status = status;
     return out;
 }
 
-std::optional<std::pair<UsageReading, std::string>> readingFromStream(std::string_view raw) {
-    std::optional<std::pair<UsageReading, std::string>> last;
+std::optional<StreamUsage> readingFromStream(std::string_view raw) {
+    std::optional<StreamUsage> out;
     std::size_t pos = 0;
     while (pos < raw.size()) {
         const auto nl = raw.find('\n', pos);
@@ -316,24 +335,69 @@ std::optional<std::pair<UsageReading, std::string>> readingFromStream(std::strin
         if (!pj.ok()) continue;
         const Json j = pj.value();
         if (!j.isObject() || j["type"].asString() != "rate_limit_event" || !j["rate_limit_info"].isObject()) continue;
+        if (!out) out = StreamUsage{};
         const Json& info = j["rate_limit_info"];
-        if (!info["unifiedWindows"].isObject() || !info["unifiedWindows"]["seven_day"].isObject()) continue;
-        const Json& week = info["unifiedWindows"]["seven_day"];
-        if (!week["utilization"].isNumber()) continue;
-        const double u = week["utilization"].asDouble(-1);
         const auto at = utcSeconds(j["written_at"].asString());
-        if (u < 0 || u > 1 || !at) continue;
-        const std::string status = week["status"].isString() ? week["status"].asString() : info["status"].asString();
+        if (at) out->eventAt = *at;
+        // FR-014: extra usage in any event, also one without a weekly window; never cleared by a later one.
+        if (info["isUsingOverage"].isBool() && info["isUsingOverage"].asBool(false)) out->usingOverage = true;
+        const bool hasWeek = info["unifiedWindows"].isObject() && info["unifiedWindows"]["seven_day"].isObject();
+        const Json week = hasWeek ? info["unifiedWindows"]["seven_day"] : Json();
+        const std::string windowStatus = hasWeek && week["status"].isString() ? week["status"].asString() : std::string();
+        const std::string eventStatus = info["status"].isString() ? info["status"].asString() : std::string();
+        const std::string type = info["rateLimitType"].isString() ? info["rateLimitType"].asString() : std::string();
+        if (eventStatus == "rejected" || windowStatus == "rejected") {  // MG-4047: the last rejection, whatever else holds
+            out->rejected = true;
+            out->rejectedType = type;
+            out->rejectedResetsAt = info["resetsAt"].isNumber() ? static_cast<std::int64_t>(info["resetsAt"].asDouble(0)) : 0;
+        }
+        const auto known = [](const std::string& v) { return v == "allowed" || v == "allowed_warning" || v == "rejected"; };
+        const std::string status = !windowStatus.empty() ? windowStatus : eventStatus;
+        if (!known(status) || (!eventStatus.empty() && !known(eventStatus))) {
+            out->unknownStatus = true;  // FR-009: no reading, never shared, the run does not end
+            continue;
+        }
+        bool weeklyRejected = windowStatus == "rejected";
+        if (eventStatus == "rejected") {
+            if (type == "five_hour") {
+                out->fiveHourRejected = true;  // the five-hour pause until its reset, never the weekly stop
+                out->fiveHourResetsAt = info["resetsAt"].isNumber() ? static_cast<std::int64_t>(info["resetsAt"].asDouble(0)) : 0;
+            } else if (type == "seven_day") {
+                weeklyRejected = true;
+            } else if (type == "seven_day_opus" || type == "seven_day_sonnet") {
+                // One model family only: the login's weekly figure counts as usual; MG-4047 stops that model's run
+                // from the refused reply itself (rejected, rejectedType).
+            } else if (windowStatus != "rejected") {
+                out->unknownStatus = true;  // rejected with no readable type: no reading; a normal read follows
+                continue;
+            }
+        }
+        if (!hasWeek || !week["utilization"].isNumber() || !at) continue;
+        double u = week["utilization"].asDouble(-1);
+        if (!std::isfinite(u) || u < 0) continue;  // malformed
+        if (u > 1) u = 1;                          // FR-015: above 1 counts as 100%
         UsageReading r;
         r.weeklyPercent = u * 100;
         r.fiveHourReported = false;
         r.fiveHourPercent = 0;
         r.readAt = *at;
         r.source = kUsageStreamSource;
-        r.limitReached = status != "allowed";
-        last = std::make_pair(r, status);
+        r.weeklyRejected = weeklyRejected;
+        if (weeklyRejected && week["resetsAt"].isNumber()) r.resetsAt = static_cast<std::int64_t>(week["resetsAt"].asDouble(0));
+        out->reading = r;
+        out->status = status;
     }
-    return last;
+    if (out) {
+        if (out->unknownStatus) {
+            out->reading.reset();
+            out->status.clear();
+        } else if (out->reading) {
+            out->reading->fiveHourRejected = out->fiveHourRejected;
+            if (out->fiveHourRejected && !out->reading->weeklyRejected) out->reading->resetsAt = out->fiveHourResetsAt;
+        }
+        if (out->reading) out->reading->usingOverage = out->usingOverage;
+    }
+    return out;
 }
 
 }  // namespace mg::ai
