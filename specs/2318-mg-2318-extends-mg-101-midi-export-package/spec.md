@@ -8,6 +8,15 @@
 
 **Input**: User description: "MG-2318 (extends passed MG-101 MIDI export package; rule-8 addition, source R8-045). AC-1 include an AI disclosure for standalone MIDI @ disclosure-sidecar (backlog.r8_045.ac01); AC-2 keep the leading interval before the first tempo event @ song.mid (backlog.r8_045.ac02); AC-3 warn when the tempo map outlasts the notes @ daw-export-warnings (backlog.r8_045.ac03)."
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: How does a person ask for the disclosure sidecar from the command line? → A: `midigenesis export --ai-disclosure`; a plain project file carries no version records, so from the CLI the sidecar says "none_recorded" unless a caller passes a mark (the studio does, MG-1225).
+- Q: Which notes count for "the last note ends"? → A: every note of every track that is written (muted tracks left out with --exclude-muted do not count).
+- Q: How are bars numbered in the warning? → A: 1-based with the song's meter map; a change's bar is the bar it starts; the note-end bar is the bar holding the last sounding tick.
+- Q: Does the warning change any written file? → A: no; it is printed and carried in the result only.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A MIDI file taken out of the package can still be matched to its AI disclosure (Priority: P1)
@@ -89,7 +98,7 @@ tick of the last such change and of the last note end; songs without such a chan
 
 ### Functional Requirements
 
-- **FR-001**: The export package MUST accept an opt-in disclosure sidecar option (off by default). With it off no
+- **FR-001**: The export package MUST accept an opt-in disclosure sidecar option (off by default; CLI `midigenesis export --ai-disclosure`). With it off no
   ai_disclosure.json is written and every file keeps its bytes.
 - **FR-002**: With it on, the package MUST hold ai_disclosure.json with: schema "midigenesis.ai_disclosure", version 1,
   ai_involvement ("ai_assisted" when a mark was given, else "none_recorded"), the mark's text, models, roles, app and
