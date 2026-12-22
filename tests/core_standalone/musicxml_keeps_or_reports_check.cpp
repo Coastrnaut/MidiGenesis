@@ -1,8 +1,8 @@
 // MG-3920 (part a of MG-2119, CAP-0502 AC-1): the MusicXML export keeps every tempo change, key change, doubled note and note
 // length inside the song, or lists in the export report each one it cannot write. Qt-free; links only mg_core.
 // The song: 7 bars of 4/4; tempo changes on the barline of bar 2, inside bar 3 and on the barline of bar 6; key changes at
-// bar 3 (E flat major), two at bar 5 (G major, then D major: the score shows only the last) and at bar 6 (B minor, the
-// signature of D major, so the score writes no new key); a doubled note and a note that lasts 2 bars. The score is read back
+// bar 3 (E flat major), two at bar 5 (G major, then D major: the score shows only the last) and at bar 6 (D lydian, written
+// as D major, so the score writes no new key); a doubled note and a note that lasts 2 bars. The score is read back
 // with readMusicXml. Planted fault `silent-key`: the same report with its key items removed must be refused.
 #include "mg_test_main.h"
 #include <algorithm>
@@ -48,7 +48,7 @@ Composition planted() {
     c.keyChanges.push_back({2, {3, "major"}});   // bar 3: E flat major
     c.keyChanges.push_back({4, {7, "major"}});   // bar 5: G major, replaced in the same bar
     c.keyChanges.push_back({4, {2, "major"}});   // bar 5: D major
-    c.keyChanges.push_back({5, {11, "minor"}});  // bar 6: B minor, the signature of D major
+    c.keyChanges.push_back({5, {2, "lydian"}});  // bar 6: D lydian, written as D major: no new key
     return c;
 }
 

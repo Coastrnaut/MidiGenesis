@@ -16,7 +16,7 @@
 **Goal**: every key change inside the song is in the score or in the report. **Independent test**: the feature regex.
 
 - [ ] T002 [US1] Write tests/core_standalone/musicxml_keeps_or_reports_check.cpp: a 7-bar 4/4 song with tempo changes on the
-  barline of bar 2, inside bar 3 and on the barline of bar 6; key changes at bar 3, two at bar 5 and a same-signature one at bar 6;
+  barline of bar 2, inside bar 3 and on the barline of bar 6; key changes at bar 3, two at bar 5 and a same-signature one at bar 6 (D lydian after D major);
   a doubled note and a note over 2 bars. Read the score back with readMusicXml and check every tempo, the bar 3 and bar 5 keys,
   the dropped item at bar 5 and the changed item at bar 6 ("1-based bar"), both copies and the full length. Planted fault
   `silent-key`: the report without its key items is refused. A song with one written change gains no key item.

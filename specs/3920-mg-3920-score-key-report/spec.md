@@ -15,7 +15,7 @@ Context found in the code (2026-12-22):
 - Tempo and key changes after the last measure, and tempos that are not whole BPM, are already reported.
 - Tempo changes inside the song are written at their position, and doubled notes (same pitch, same onset) get their own voice.
 - The silent loss: the score shows only the last key change of a bar, and a change to a key with the same signature as the bar
-  before (for example D major to B minor) writes nothing. Neither is reported.
+  before (for example D major to D lydian, both written as D major) writes nothing. Neither is reported.
 
 ## User Scenarios & Testing *(mandatory)*
 
