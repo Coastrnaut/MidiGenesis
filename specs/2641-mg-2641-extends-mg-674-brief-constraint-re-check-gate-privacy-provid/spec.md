@@ -5,6 +5,14 @@
 **Status**: Draft
 **Input**: MG-2641 (R8-368), extends the passed MG-674 brief-constraint re-check gate. Part 1 of a split: AC-1 and AC-5.
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: Should AC-5 get a second copy of the MG-1279 command-line test under a new name, or is the existing test named as the proof? → A: Named as the proof; no duplicate program. A new backlog test name runs the same check on its own work folder so the ledger can point at it.
+- Q: Which export is "the delivered file"? → A: The standard MIDI export the person receives (the version-3 file), read back with the normal importer.
+- Q: Does the delivered-file check need a product change? → A: No, unless the test finds a gap; the MG-674 re-check already measures notes, and this feature proves it on the file.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A brief violation in the delivered file is caught whatever the model says (Priority: P1)
@@ -65,7 +73,7 @@ checks the decision is recorded and reopened, and an unknown field is refused.
 - **FR-003**: A revision whose delivered notes break a brief field the song met before MUST be refused, naming the field.
 - **FR-004**: A planted rule that trusts the declared key MUST fail the AC-1 test.
 - **FR-005**: The AC-5 proof MUST be a test that runs the command line with `--accept-plan-value`; the existing MG-1279
-  test `core.studio_song_accept_plan_value` is named as that proof.
+  check is named as that proof and registered once more as `backlog.r8_368.ac05` on its own work folder.
 - **FR-006**: Mock providers only, no network; existing goldens and product behaviour stay unchanged.
 
 ### Key Entities
