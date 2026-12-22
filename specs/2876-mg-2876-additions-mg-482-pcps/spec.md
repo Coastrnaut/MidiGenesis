@@ -12,6 +12,20 @@ reopen/resume never re-authorizes network use. AC-3: factory audit observes chai
 restriction. AC-4: no-switch behaviour across four classes. AC-5: exact-payload preview byte check, raw-media refusal,
 allowlist/TLS/no-redirect.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run: each answer is the recommended, reversible default.
+
+- Q: Which "alternate connection" does AC-1 mean? → A: The key-file account failover (MG-172), the only path that sends a
+  second request on its own after a refusal; provider switches always need a person's choice and fresh consent (MG-493) and
+  are covered by AC-4.
+- Q: Which "four classes" does AC-4 mean? → A: The four failure classes that must never switch silently: rate limit, spend
+  limit, overload, and authentication or permission without a key-file account.
+- Q: Does this feature change product code? → A: No, unless the new test finds a gap; the per-request checks already run in the
+  guarded transport. The feature adds the failover test and the proof table.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The account failover request is judged like the first one (Priority: P1)
