@@ -91,11 +91,11 @@ worktree is gone.
 - **FR-001**: Before removing a worktree, the cleanup MUST find every experiment song index under it and check each
   listed song at the same relative path under the backup for presence and sha256.
 - **FR-002**: When any listed song is absent or differs, the cleanup MUST remove nothing and MUST name every such file
-  with its reason.
+  with its reason, `absent` or `sha256 differs`.
 - **FR-003**: When every listed song is confirmed, the cleanup MUST remove the worktree by the normal, non-forced
   removal and report the number of songs confirmed.
 - **FR-004**: A malformed index, a missing backup folder or overlapping folders MUST stop the cleanup with a named
-  reason and remove nothing.
+  reason and remove nothing; when the normal removal itself refuses, that refusal is reported and nothing is forced.
 - **FR-005**: Paths containing "holdout" MUST never be entered or opened; such a worktree or backup folder is refused.
 - **FR-006**: The backup MUST only be read.
 
