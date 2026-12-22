@@ -138,7 +138,7 @@ its fields, is refused with the reason.
 ### Functional Requirements
 
 - **FR-001**: Each job MUST get one timing record built from monotonic marks: queue entered, job started, each provider
-  send and answer, outputs written (or cancelled).
+  send and answer, write started, outputs written (or cancelled).
 - **FR-002**: The record MUST hold job_ms, queue_ms, write_ms, provider span (first send to last answer),
   provider_busy_ms (sum of call times), provider_calls, provider_source and provider_mock, each in whole milliseconds.
 - **FR-003**: `provider_source` MUST be one of `measured`, `audit_duration`, `unavailable`, `none_sent`, and the provider
@@ -153,16 +153,16 @@ its fields, is refused with the reason.
 - **FR-007**: The timing record MUST carry no prompt, answer, request id, path or credential; only marks, counts and
   durations.
 - **FR-008**: A record missing for an older job MUST be shown as `not_recorded`, never as 0.
+- **FR-009**: Tests MUST use an injected clock and planted records only, with zero outbound connections.
 - **FR-010**: Each record MUST carry the job id and attempt number and `other_ms` (FR-004's remainder); one record per
   attempt, in the run folder's `job-timing.jsonl`.
 - **FR-011**: The presentation MUST show one row per job attempt with unknown values as `-` plus their source, and a
   totals row summing measured values only, with the count of unknown rows.
-- **FR-009**: Tests MUST use an injected clock and planted records only, with zero outbound connections.
 
 ### Key Entities
 
-- **Mark**: a named point on the monotonic clock (queue_entered, started, provider_send, provider_answer, written,
-  cancelled) in milliseconds from an arbitrary origin.
+- **Mark**: a named point on the monotonic clock (queue_entered, started, provider_send, provider_answer,
+  write_started, written, cancelled) in milliseconds from an arbitrary origin.
 - **Job timing record**: the derived durations and the provider source for one job.
 - **Check result**: pass, or the refusal reason, per record.
 
