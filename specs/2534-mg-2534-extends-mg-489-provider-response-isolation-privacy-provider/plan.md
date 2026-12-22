@@ -46,7 +46,7 @@ after denied proposals), `backlog.r8_261.ac03` (critique-only role), `backlog.r8
 no partial apply, truncation), `backlog.r8_261.ac05` (correction offer), `backlog.r8_261.ac06` (repair bound with
 isolation); Qt test function `everyHttpRouteRefusesRedirect` in tests/qt/test_redirect_allowlist.cpp registered as
 `backlog.r8_261.ac01_http_redirect` in tests/qt/CMakeLists.txt; existing `test_response_isolation`,
-`test_response_isolation_chain`, `test_result_ingestion`, `test_mcp_role_ingestion` and
+`test_response_isolation_chain`, `test_result_ingestion`, `test_mcp_role_ingestion`, `core.result_ingestion` and
 `backlog.cap_0072.ac01_enforce_host_allowlist_redirect` unchanged and passing
 **Target Platform**: Windows x64 of record; Linux/macOS dev builds
 **Project Type**: desktop app with a Qt-free core, CLI and MCP
