@@ -8,6 +8,26 @@ privacy-provider-consent-spend; nearest MG-1140, MG-404), started under owner de
 multiple mock briefs and seeds, interrupt second, resume without replaying completed first. Assert caps and one output
 per planned cell. Plant restart of full campaign." Tests `backlog.cap_0036.acNN`.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: Which modes may rerun an interrupted cell? → A: Offline development, mock and replay (the zero-budget modes that
+  produce outputs). Dry run never produces an output, so a dry-run cell is never rerun; its one `not_sent` record counts
+  as its one result. Paid and local model refuse the option (FR-003).
+- Q: How does the operator ask for the rerun? → A: With an explicit option on the existing resume (`--rerun-interrupted`,
+  valid only with `--resume`); there is no automatic rerun and no default change.
+- Q: How is the rerun recorded? → A: The interrupted attempt keeps its `failed` (interrupted) line; the rerun is a new
+  `started` line of the same cell with attempt 2 and a reference to the interrupted line, then its own finish line. Its
+  output gets the attempt in its name so it can never be written onto an earlier output.
+- Q: What does the campaign check count as "one output" for a dry-run campaign? → A: One `not_sent` record per planned
+  cell; for the other no-send modes one accepted output (or one ok finish for an operation without an artifact).
+- Q: How does the check signal its verdict? → A: A report on standard output (and to a file when one is named); exit 0
+  pass, 7 fail, 3 unreadable or malformed run folder, 2 wrong usage.
+
 ## Who runs what
 
 - **Operator only, never an agent**: any campaign in a mode that can send to a real model (paid, local model), and any
@@ -122,6 +142,12 @@ started again.
   only when every planned cell has exactly one output and no cap is broken.
 - **FR-006**: The check MUST fail, naming every cell concerned, on a planted full restart (finished cells started
   again), on more than one output for a cell, and on any broken cap.
+- **FR-008**: The rerun MUST be requested with an explicit resume option, valid only together with resume, in offline
+  development, mock or replay mode; a dry-run cell is never rerun. The rerun MUST keep the interrupted attempt's record,
+  be recorded as attempt 2 of the same cell with a reference to it, and name its output with the attempt so it can never
+  overwrite an earlier output.
+- **FR-009**: The check MUST exit 0 on pass, 7 on fail, 3 on an unreadable or malformed run folder and 2 on wrong usage;
+  in a dry-run campaign one `not_sent` record per planned cell counts as that cell's one result.
 - **FR-007**: The check MUST change nothing in the run folder and MUST start no program and make no network connection;
   tests MUST use planted plans with the mock transport only (zero outbound connections).
 
