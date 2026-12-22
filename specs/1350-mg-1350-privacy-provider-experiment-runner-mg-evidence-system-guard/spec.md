@@ -20,10 +20,12 @@ approvals.
   no option to declare a cell by hand (conservative: an unreadable identity refuses, never passes).
 - Q: Which recorded runs can the check read? → A: Fullsong checkpoints only (the command whose checkpoint has a settings
   line and window keys); a checkpoint of another command is refused with `evidence.cap_prefix.unsupported`.
-- Q: How is a position counted when the checkpoint and the wire log both have lines for a request? → A: The cap point is
-  counted in the wire log's result lines (1-based); the compared requests are the checkpoint's dispatch lines before
-  that position; a dispatch line at the cap point itself (the refused request) is not compared. A resumed run (more than
-  one settings line, or a replayed answer) is refused with `evidence.cap_prefix.resumed`.
+- Q: Which record holds the cap point, the checkpoint or the wire log? → A: The checkpoint alone (decided while
+  planning, after reading the client): each request has a `dispatch` line (key, request digest) followed by an `answer`
+  or a `failed` line (code, sent-or-not); the cap point is the 1-based dispatch position of the first `failed` line that
+  was not sent and carries a cap code. The compared requests are the dispatch lines before it; the refused request's
+  own dispatch line is not compared. The wire log is not read. A paused or resumed run (a `paused` line, more than one
+  settings line, or one key dispatched twice) is refused with `evidence.cap_prefix.resumed`.
 - Q: May the uncapped run carry a cap of its own? → A: Yes, if its own cap point (if any) lies after the capped run's
   prefix; otherwise it is not long enough and the check fails with `evidence.cap_prefix.longer`.
 - Q: What are the exit codes and output forms? → A: The evidence tool's usual ones: 0 pass, 5 fail, 7 refused, 3
@@ -37,8 +39,8 @@ windows because it "knew" money was short, the songs made under a cap would no l
 without one, and a study arm with a tighter cap would be a different treatment, not a shorter run of the same one.
 
 Every run of the paid-run client already writes a checkpoint with one dispatch line per request (the request's window
-key and the audit digest of the request: model, output limit, schema, system text and turns) and a wire log with one
-result line per request, including the refusal code of a request the cap stopped before sending. Nothing today compares
+key and the audit digest of the request: model, output limit, schema, system text and turns), followed by its answer
+or a failure line with the refusal code and whether anything was sent (a request the cap stopped was not sent). Nothing today compares
 a capped run with an uncapped run of the same cell. This feature adds that comparison as a read-only check of the
 evidence tool.
 
@@ -52,8 +54,7 @@ connection.
 ### User Story 1 - Prove a capped run is a prefix of the uncapped run (Priority: P1)
 
 A researcher has two recorded runs of the same cell (same brief, seed, settings and order): one under a cap that
-stopped it, one without a cap (or with a cap it never reached). The check reads both runs' dispatch lines in order and
-the capped run's result lines, finds the cap point (the first request the cap refused), and confirms that every request
+stopped it, one without a cap (or with a cap it never reached). The check reads both runs' checkpoints in order, finds the cap point (the first request the cap refused), and confirms that every request
 the capped run sent before that point is identical, in the same position, to the uncapped run's request.
 
 **Why this priority**: AC-1; it is the whole capability.
@@ -88,7 +89,7 @@ damaged.
 
 **Acceptance Scenarios**:
 
-1. **Given** a "capped" run whose wire log has no cap refusal, **When** the check runs, **Then** it refuses (exit 7,
+1. **Given** a "capped" run whose checkpoint has no unsent cap refusal, **When** the check runs, **Then** it refuses (exit 7,
    `evidence.cap_prefix.no_cap_point`) and says the run did not stop on its cap.
 2. **Given** checkpoints whose settings lines differ in a field other than the cap-only fields (for example the seed), **When** the check runs, **Then** it refuses
    with `evidence.cap_prefix.cell_mismatch`.
@@ -105,7 +106,7 @@ damaged.
   (`prefix 0`), so a reader sees there was nothing to compare.
 - A request the capped run dispatched but has no answer for (uncertain, crash) counts as dispatched: its digest is still
   compared; an uncertain request is never resent by this check or anything it starts.
-- A resumed run (more than one settings line or a replayed answer in its checkpoint) is refused with
+- A paused or resumed run (a `paused` line, more than one settings line, or one key dispatched twice) is refused with
   `evidence.cap_prefix.resumed`: only single uninterrupted runs are compared.
 - Mock records are labelled mock in the report; a mock pair proves the rule for the code path only and is never counted
   as a real model's evidence.
@@ -120,11 +121,11 @@ damaged.
 ### Functional Requirements
 
 - **FR-001**: The evidence tool MUST offer a read-only check that takes a capped run and an uncapped run (each its
-  checkpoint and wire log) and decides whether the capped run's dispatched requests are, in order, equal to the uncapped
+  checkpoint) and decides whether the capped run's dispatched requests are, in order, equal to the uncapped
   run's first requests up to the cap point.
-- **FR-002**: The cap point MUST be the 1-based position, among the capped run's wire-log result lines, of the first one
-  whose refusal code is a cap code (Edge Cases list); the compared requests are the checkpoint dispatch lines before that
-  position; a capped run with no such line MUST be refused (`evidence.cap_prefix.no_cap_point`).
+- **FR-002**: The cap point MUST be the 1-based position, among the capped run's checkpoint dispatch lines, of the request
+  whose `failed` line is the first one marked not sent with a cap code (Edge Cases list); the compared requests are the
+  dispatch lines before that position; a capped run with no such line MUST be refused (`evidence.cap_prefix.no_cap_point`).
 - **FR-003**: Two requests are equal when both their window key and their request digest are equal; the digest is the
   one the run recorded (it covers model, output limit, schema, system text and turns), never recomputed from content.
 - **FR-004**: The check MUST fail (exit 5) on the first differing position (`evidence.cap_prefix.differs`) or when the
@@ -147,8 +148,8 @@ damaged.
 
 ### Key Entities
 
-- **Run record pair**: the capped run and the uncapped run of one cell, each a checkpoint (dispatch lines: key, request
-  digest) and a wire log (result lines: refusal code).
+- **Run record pair**: the capped run and the uncapped run of one cell, each a checkpoint (one settings line; per request a
+  dispatch line with key and request digest, then an answer line or a failed line with code and sent-or-not).
 - **Cap point**: the 1-based position of the first request the cap refused in the capped run.
 - **Prefix verdict**: pass or fail, the cap point, the prefix length, the first differing position (if any) with both
   sides' key and digest, and the mock label.
@@ -172,7 +173,7 @@ damaged.
 
 ## Assumptions
 
-- The paid-run client's checkpoint dispatch lines and wire-log result lines are the record of what was sent; this
+- The paid-run client's checkpoint lines are the record of what was sent; this
   feature reads them and changes neither the client nor its records.
 - Making the real capped/uncapped pairs is operator work on consented lanes (owner- or operator-run, never an agent);
   how many pairs a study needs is research's call.
