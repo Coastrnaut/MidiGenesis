@@ -8,6 +8,7 @@ ai.capability_fingerprint	same test, same sources, runs in test-release	yes
 ai.content_scope	same test, same sources, runs in test-release	yes
 ai.grammar_decoding	same test, same sources, runs in test-release	yes
 ai.long_plan_outline	same test, same sources, runs in test-release	yes
+ai.loop_refused_limit_counts	same test, same sources, runs in test-release	yes
 ai.mg2709_plan_grammar	same test, same sources, runs in test-release	yes
 ai.plan_artist_scan	same test, same sources, runs in test-release	yes
 ai.plan_loop_stops_on_valid	same test, same sources, runs in test-release	yes
@@ -16,6 +17,7 @@ ai.plan_value_nobody_chose	same test, same sources, runs in test-release	yes
 ai.prompt_defaults_marked	same test, same sources, runs in test-release	yes
 ai.prompt_kit_lessons	same test, same sources, runs in test-release	yes
 ai.prompt_kit_ranges	same test, same sources, runs in test-release	yes
+ai.refused_plan_fix_staged	same test, same sources, runs in test-release	yes
 ai.repair_dropped_material	same test, same sources, runs in test-release	yes
 ai.repair_turn_payload	same test, same sources, runs in test-release	yes
 ai.song_layers	same test, same sources, runs in test-release	yes
@@ -1285,6 +1287,7 @@ mgl.chart_analysis_planted_corpus	same test, same sources, runs in test-release	
 mgl.chart_analysis_v2	same test, same sources, runs in test-release	yes
 mgl.chart_headroom	same test, same sources, runs in test-release	yes
 mgl.chart_zero_length_diagnostic	same test, same sources, runs in test-release	yes
+mgl.chord_tone_fit_alarm	same test, same sources, runs in test-release	yes
 mgl.compile.no_silent_recorded_only	same test, same sources, runs in test-release	yes
 mgl.compile.song_level_theme_stream	same test, same sources, runs in test-release	yes
 mgl.decompile.plan_level_roundtrip	same test, same sources, runs in test-release	yes
