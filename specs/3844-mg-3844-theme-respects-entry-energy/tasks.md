@@ -13,7 +13,7 @@
 
 ## Phase 3: User Story 1 - The theme track waits for its entry energy (P1)
 
-- [ ] T003 [US1] In `composeSong`, keep `themeSections`, `recurTheme` and the span erase unchanged; skip each recurrence note whose start lies in a section with energy below the theme track's `minEnergy` unless `themeBelowEntryEnergy`; count kept statements in "theme <id> recurs in N sections" and add "theme not stated in <label>: energy <e> below the <track> entry energy <m>" per dropped section, in src/generators/song.cpp
+- [ ] T003 [US1] In `composeSong`, after the note-id loop and unless `themeBelowEntryEnergy`, leave out every theme-track note whose section (start + 1/8 beat) is a theme section with energy below the theme track's `minEnergy` (the lyric verse kept); count kept statements in "theme <id> recurs in N sections" and add "theme not stated in <label>: energy <e> below the <track> entry energy <m> (<k> notes)" per dropped section, in src/generators/song.cpp
 - [ ] T004 [US1] Write the check: every default song has 0 theme-track notes in a section below the threshold (MG-2964 section rule, 1/8 beat early); both routes compared: other tracks, sections, chords, tempo identical; theme track = earlier notes minus notes in sections below threshold, in tests/core_standalone/theme_entry_energy_check.cpp
 - [ ] T005 [US1] Register `core.mg3844_theme_entry_energy` (mg_core_tests, PASS_REGULAR_EXPRESSION "mg3844_theme_entry_energy_check: OK") next to core.genre_profiles.blocks_and_energy_entry in tests/core/CMakeLists.txt
 
