@@ -9,6 +9,25 @@ AC-1 a critique round record shows the revision count, the note diff and the ren
 call the app verifies stored state instead of resending, with reconciliation where possible; AC-3 a mute during
 generation is acknowledged within 100 ms.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: Does reconciliation with stored proof need the person's decision? → A: No; it records what the workspace already
+  proves (no choice is involved), so the system may write it, labelled actor `system` in its event; every call without
+  proof stays for the person's retry or abandon decision.
+- Q: Do the new round fields change the round record's schema version? → A: No; they are optional additions to
+  `mg.critique.round/1` (as MG-2301 added `exceptions`), written for new rounds and absent in older ones.
+- Q: How is a note's position in the diff given? → A: As the bar (1-based) and the offset in ticks from the start of
+  that bar, with the track name; pitch as a MIDI note number.
+- Q: What exactly proves "never sent"? → A: The journal attempt linked to the provider call is still at its intent with
+  no dispatch permit issued (MG-339 dispatch); a ledger attempt with no journal link is never reconciled as not sent.
+- Q: How is the 100 ms mute bound measured? → A: On the person's thread with a steady clock, from the start of the mute
+  edit call to its committed return, every one of 50 repetitions, with the scripted provider blocked in flight.
+
 ## Background
 
 MG-832 made a cancel stop exactly one request, kept late paid answers, and recorded a request stopped after it was sent
@@ -146,11 +165,13 @@ candidate and the main version keeps the mute.
   rounds of the loop up to and including this round.
 - **FR-002**: Every such round record MUST carry the note diff of the evaluated revision against the version it was
   evaluated on: per note the operation (added, removed, modified), track, bar, position, pitch and, for modified notes,
-  the before and after values of every changed attribute; at most 64 notes in song order, with a cut flag, and counts
+  the before and after values of every changed attribute (position = bar and tick offset in that bar, pitch = MIDI
+  note number); at most 64 notes in song order, with a cut flag, and counts
   equal to the record's added/removed/modified counts.
 - **FR-003**: Every such round record MUST carry the rendered change: a fingerprint of the MIDI file rendered from the
   version before and from the evaluated revision, and "changed" or "unchanged"; a rendering failure is recorded as such.
-- **FR-004**: The three fields MUST be optional when reading: a round record without them MUST read, display and replay
+- **FR-004**: The three fields are optional additions to `mg.critique.round/1` (no new schema version) and MUST be
+  optional when reading: a round record without them MUST read, display and replay
   exactly as in MG-374 (old route), and resuming such a loop MUST NOT fail the replay check because of them.
 - **FR-005**: A loop cancelled during a round MUST keep every earlier round record unchanged and MUST NOT write a record
   for the stopped round.
@@ -159,13 +180,15 @@ candidate and the main version keeps the mute.
 - **FR-007**: Verification MUST reconcile an uncertain call to completed only when the request journal holds a committed
   receipt linked to that call, charging the receipt's usage (or the reservation when the usage is unknown).
 - **FR-008**: Verification MUST reconcile an uncertain call to not sent only when the journal shows that no dispatch was
-  ever permitted for it, releasing its charge.
+  ever permitted for it (its linked journal attempt is still at its intent), releasing its charge; a call with no
+  journal link is never reconciled as not sent.
 - **FR-009**: Every other uncertain call MUST stay uncertain and charged at its reservation, and be listed for the
   person's decision with the existing retry (acknowledgement required) and abandon choices.
 - **FR-010**: Each reconciliation MUST be written in one transaction with one reconciliation event naming the proof;
   verification MUST be idempotent and MUST never change a call settled in any state other than uncertain.
 - **FR-011**: Verification MUST run when the person opens the pending decisions of a session and on the person's
-  explicit verify command; it is never followed by an automatic send, retry or provider switch.
+  explicit verify command; it is never followed by an automatic send, retry or provider switch. A reconciliation
+  with proof is written by the system (actor `system`); calls without proof stay for the person.
 - **FR-012**: A track mute edit made while a generation request is in flight MUST commit and return within 100 ms;
   provider work MUST NOT hold the song's write path while it waits for a provider.
 - **FR-013**: A mute during generation MUST NOT cancel, delay or resend the generation request, and the later result
