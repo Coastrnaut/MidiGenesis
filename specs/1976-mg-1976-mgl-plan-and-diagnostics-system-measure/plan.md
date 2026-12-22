@@ -52,7 +52,7 @@ tests/fixtures/mgl/mg1976/            # short_section.mgl, hostile_chords.mgl, f
 - Wording: section_length → "section '<s>' is <b> bar(s); engine <e> needs at least <n> bars in a song" + hint "lengthen
   the section to <n> bars or choose another engine"; chords → "engine <e> refuses the chords of section '<s>' ([code])" +
   hint "change the section's harmony or choose an engine that follows any chords"; other → today's text.
-- Both reasons (edge case): the longer run is tried first, so a cell that passes when longer is section_length.
+- Both reasons (edge case): section_length is decided first, and only when the longer run succeeds AND the section's bars are below the measured song-situation minimum (FR-002); otherwise the chords run decides. Sections of 8 bars or more skip the longer run.
 - `LintFinding::operator==` stays defaulted; the new field takes part in it (no external equality readers of this rule).
 - Default lint, AI flow (src/orchestration/llm_song_plan.cpp `lintPlan(*check.document)`) and studio do not set
   engineCells, so nothing changes there (FR-007).

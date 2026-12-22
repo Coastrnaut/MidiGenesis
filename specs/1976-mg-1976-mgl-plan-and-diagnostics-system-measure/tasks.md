@@ -21,14 +21,14 @@ touched areas: MGL, CLI and MCP suites (src/mgl changes reach CLI `--lint` and M
 ## Phase 2: Foundational
 
 - [ ] T003 Add `bool classifyRefusals = false;` to `CompileOptions` and `std::string cause; int neededBars = 0;` to `FamilyFallback` in include/midigenesis/mgl/compiler.h ("cause: section_length | chords | other | empty when classification off")
-- [ ] T004 In src/mgl/compiler.cpp, where a refusing cell is recorded in `familyCounts.fallbacks`, when `classifyRefusals`: run the refusing engine on a copy of the cell's `StrategyInput` with `bars = gen::kLimitProbeMaxBars` → ok means `section_length`; else on a copy whose chords are those of `gen::limitProbeInput(info, gen::LimitSituation::Song)` with the cell's bars → ok means `chords`; else `other`; both runs use the cell's seed and are discarded
+- [ ] T004 In src/mgl/compiler.cpp, where a refusing cell is recorded in `familyCounts.fallbacks`, when `classifyRefusals`: when the cell's bars are below `gen::kLimitProbeMaxBars`, run the refusing engine on a copy of the cell's `StrategyInput` with `bars = gen::kLimitProbeMaxBars` → ok means candidate `section_length` (confirmed in T006 against the measured minimum; otherwise it falls through to the chords run); and in every case also on a copy whose chords are those of `gen::limitProbeInput(info, gen::LimitSituation::Song)` with the cell's bars, recording whether it succeeds (`chords` when it does and the cell is not section_length; else `other`); both runs use the cell's seed and are discarded
 - [ ] T005 [P] Add `std::string cause;` to `LintFinding` in include/midigenesis/mgl/lint.h and emit `"cause"` in `lintReportJson` (src/mgl/lint.cpp) only when non-empty
 
 ## Phase 3: User Story 1 - Section too short (P1) MVP
 
 **Independent test**: `mgl.lint_engine_limits_in_context` case section_length
 
-- [ ] T006 [US1] In the engineCells block of src/mgl/lint.cpp set `co.classifyRefusals = true`; for `section_length` look up `gen::measureEngineLimits(reg, info, gen::LimitSituation::Song).minBars` (cached per engine for this lint call) and word the finding "section '<s>' is <b> bar(s); engine <e> needs at least <n> bars in a song" with hint "lengthen the section to <n> bars or choose another engine"; set `cause`
+- [ ] T006 [US1] In the engineCells block of src/mgl/lint.cpp set `co.classifyRefusals = true`; for a candidate `section_length` look up `gen::measureEngineLimits(reg, info, gen::LimitSituation::Song).minBars` (cached per engine for this lint call); keep `section_length` only when the section's bars are below that minimum (FR-002), else re-classify the cell with the chords run result recorded by T004; word the finding "section '<s>' is <b> bar(s); engine <e> needs at least <n> bars in a song" with hint "lengthen the section to <n> bars or choose another engine"; set `cause`
 - [ ] T007 [US1] Create tests/mgl/lint_engine_limits_context_check.cpp case section_length (short_section: one finding, cause section_length, both numbers; fixed_section: none) and register `mgl.lint_engine_limits_in_context` in tests/mgl/CMakeLists.txt (TIMEOUT 300) with its honesty entry in tests/r6/end_user_paths/honesty-reasons.json
 
 ## Phase 4: User Story 2 - Chords (P1)
