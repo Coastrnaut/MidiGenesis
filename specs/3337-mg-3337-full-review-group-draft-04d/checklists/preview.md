@@ -10,27 +10,27 @@
 
 ## Source asks
 
-- [ ] CHK001 Does each of the 4 source asks map to its own scenario, with what that ask adds stated? [Traceability, Spec §Which source ask]
-- [ ] CHK002 Are the draft's three acceptance rows (overrun measure, dangling tie, clean score) traced to scenarios? [Traceability, Spec §Which source ask]
+- [x] CHK001 Does each of the 4 source asks map to its own scenario, with what that ask adds stated? [Traceability, Spec §Which source ask] -- The spec's source-ask table maps AC-1..4 to US1 s1, US1 s2 plus US2 s2, US2 s1 and US3, each with what its ask adds.
+- [x] CHK002 Are the draft's three acceptance rows (overrun measure, dangling tie, clean score) traced to scenarios? [Traceability, Spec §Which source ask] -- The paragraph under the table maps the three draft rows to US1 s3, US1 s4 and US2 s3.
 
 ## Voice and placement
 
-- [ ] CHK003 Is "voice" defined for both targets, including MIDI, which has no voices? [Clarity, Spec §Assumptions]
-- [ ] CHK004 Is the voice number of each note in a same-pitch unison pair stated, so the scenario can be checked? [Measurability, Spec §US1]
-- [ ] CHK005 Is the scope (note, bar, track, score) defined for every item kind, including those with no single place? [Completeness, Spec §FR-001, §Edge Cases]
-- [ ] CHK006 Is the item order fully defined? [Clarity, Spec §FR-005]
+- [x] CHK003 Is "voice" defined for both targets, including MIDI, which has no voices? [Clarity, Spec §Assumptions] -- Assumptions: the score writer's voice for both targets; research R1 gives the reasons.
+- [x] CHK004 Is the voice number of each note in a same-pitch unison pair stated, so the scenario can be checked? [Measurability, Spec §US1] -- Fixed: US1 s1 now states that the longer note is voice 1 and the shorter one voice 2.
+- [x] CHK005 Is the scope (note, bar, track, score) defined for every item kind, including those with no single place? [Completeness, Spec §FR-001, §Edge Cases] -- FR-001 lists the four scopes; Edge Cases give bar 0, voice 0 and scope track for items with no single place; plan Design 3 sets the scope of every drop.
+- [x] CHK006 Is the item order fully defined? [Clarity, Spec §FR-005] -- FR-005 orders by bar, beat, part, voice, kind, pitch.
 
 ## Feasibility of the scenarios
 
-- [ ] CHK007 Can the overrun-measure and dangling-tie scenarios be produced, given that the writer pads bars and closes ties? [Assumption, Spec §US1, research R2]
+- [x] CHK007 Can the overrun-measure and dangling-tie scenarios be produced, given that the writer pads bars and closes ties? [Assumption, Spec §US1, research R2] -- Fixed: US1 s3 and s4 now use planted scores, matching research R2.
 
 ## Destination and byte identity
 
-- [ ] CHK008 Is the difference between the two targets stated with a concrete kind? [Clarity, Spec §US3]
-- [ ] CHK009 Are the outputs that must stay byte-identical named? [Completeness, Spec §FR-006]
+- [x] CHK008 Is the difference between the two targets stated with a concrete kind? [Clarity, Spec §US3] -- US3 s1: velocities is a MusicXML item and not a MIDI one.
+- [x] CHK009 Are the outputs that must stay byte-identical named? [Completeness, Spec §FR-006] -- FR-006 names studio export, studio smf risks and midigenesis score-check.
 
 ## Errors and edge cases
 
-- [ ] CHK010 Are the failure exits (unknown format, unreadable input, writer failure) specified in the spec as well as the contract? [Consistency, Spec §Edge Cases, contracts]
-- [ ] CHK011 Is the lock and song-kind note stated (the MG-3928 rule)? [Coverage, Spec §Edge Cases]
-- [ ] CHK012 Is the GUI split named, with its slot? [Dependency, Spec §Assumptions]
+- [x] CHK010 Are the failure exits (unknown format, unreadable input, writer failure) specified in the spec as well as the contract? [Consistency, Spec §Edge Cases, contracts] -- Fixed: Edge Cases now give exits 2, 3/4 and 6, matching the contract.
+- [x] CHK011 Is the lock and song-kind note stated (the MG-3928 rule)? [Coverage, Spec §Edge Cases] -- Edge Cases: the preview only reads, so no song kind changes and the MG-3928 note does not apply.
+- [x] CHK012 Is the GUI split named, with its slot? [Dependency, Spec §Assumptions] -- Assumptions: MG-3337b, the studio export dialog, in the studio window slot.

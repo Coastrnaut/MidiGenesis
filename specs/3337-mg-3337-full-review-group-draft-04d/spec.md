@@ -60,15 +60,15 @@ change is listed with its bar, its beat and its voice, so they can fix it first 
 **Acceptance Scenarios**:
 
 1. **Given** a track with two notes of the same pitch at the same start, one 1 beat long and one 2 beats long (bar 3), **When**
-   the musician previews the MIDI target, **Then** one item at bar 3 names voice 2 (the note the MIDI writer shortens or moves)
-   and gives the ticks lost. Voice numbers follow the score writer's rule, so the same note has the same voice in the MusicXML
-   preview.
+   the musician previews the MIDI target, **Then** one item at bar 3 names the voice of the note the MIDI writer shortens or moves,
+   and gives the ticks lost. Voices are numbered as the score writer numbers them: the longer note is voice 1 and the shorter
+   one voice 2, so the same note has the same voice in the MusicXML preview.
 2. **Given** a tempo change after the last bar, **When** the musician previews the MusicXML target, **Then** an item of kind
    tempo_change names its bar, with scope `score` and voice 0, because it belongs to no voice.
-3. **Given** a song whose export holds a bar that is longer than its metre in one voice (the overrun-measure fixture), **When**
-   the MusicXML target is previewed, **Then** an item of kind overfull_bar names that bar and that voice.
-4. **Given** a song whose score export holds a tie that reaches no note of the same pitch (the dangling-tie fixture), **When**
-   the MusicXML target is previewed, **Then** an item of kind broken_tie names its bar and its voice.
+3. **Given** a score that holds a bar longer than its metre in one voice (the overrun-measure fixture: a planted score, because
+   the studio's own writer pads every bar), **When** the MusicXML preview checks it, **Then** an item of kind overfull_bar names that bar and that voice.
+4. **Given** a score that holds a tie which reaches no note of the same pitch (the dangling-tie fixture, also planted, because
+   the writer closes every tie), **When** the MusicXML preview checks it, **Then** an item of kind broken_tie names its bar and its voice.
 
 ---
 
@@ -111,7 +111,8 @@ not a MIDI one.
 
 - A song without notes: the preview is clean, except for score-wide items such as a tempo change after the end.
 - Items with no single place (a track's controllers as a whole): bar 0, voice 0, and scope `track`, with the count in the detail.
-- Unknown format: refused as a usage error, and nothing runs.
+- Unknown or missing format: refused as a usage error (exit 2), and nothing runs. Unreadable input: exit 3 or 4, as for
+  `studio smf risks`. A score writer failure: exit 6, as for `midigenesis score-check`.
 - A project's branch that does not exist: refused as `studio export` refuses it today.
 - Locked tracks or regions are only read. The preview changes no song kind (classic .mgproj or project), so the MG-3928 lock
   note does not apply.
