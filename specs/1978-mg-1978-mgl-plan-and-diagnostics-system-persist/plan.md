@@ -59,7 +59,7 @@ brief file states `duration_seconds`.
 ```text
 include/midigenesis/mgl/semantic.h        PlanLengthFit, planLengthSeconds, planLengthFit, checkPlanDurationAgainstBrief
 src/mgl/semantic.cpp                      implementation
-src/mgl/diagnostic registry (existing table) one warning row
+src/mgl/diagnostic_registry.cpp            one warning row (and src/mgl/diagnostic_census.cpp if it lists codes)
 include/midigenesis/orchestration/llm_song_plan.h  lengthFit fields, lengthFitText
 src/orchestration/llm_song_plan.cpp       compute, store, read, text
 src/composer/ai_song_flow.cpp             note sentence
