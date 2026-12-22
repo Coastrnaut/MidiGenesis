@@ -6,7 +6,7 @@ description: "Task list for MG-2994 theory check report"
 
 **Input**: `specs/2994-mg-2994-cap-evaluation-metrics-theory-check-report-eng/` (plan.md, spec.md, data-model.md, contracts/check-report.md)
 
-**Tests**: requested. **Feature CTest regex**: `^backlog\.mg_2994\.ac01_(report_named_located|planted)$` (covers AC-1..AC-6: CX015-0035, CX015-0151, CX015-0197, CX015-0201 and the two later asks in the ledger acceptance) | **Regression regex**: `^(cli\.r6_theory_|cli\.studio_theory_|core\.r6_studio_catalog_|governance\.interface_index)`
+**Tests**: requested. **Feature CTest regex**: `^backlog\.mg_2994\.ac01_(report_named_located|planted)$` (covers AC-1..AC-6: CX015-0035, CX015-0151, CX015-0197, CX015-0201, CX015-0203, CX015-0221) | **Regression regex**: `^(cli\.r6_theory_|cli\.studio_theory_|core\.r6_studio_catalog_|governance\.interface_index)`
 
 **Planted faults**: three mutated copies of a good report: one entry without `definitions_version`; one entry with `located_notes: []`; the rule list without `vl.unresolved_seventh` while the check marked it not applicable. Each must fail the validator.
 

@@ -24,8 +24,8 @@ Autonomous run: each answer is a documented, reversible default chosen by the ag
 `studio theory check` (MG-757) returns the canonical checker reports: each located finding carries its rule id, the
 definitions hash, a scope inside its evidence and pitches with ticks. A reader still has to know which written convention
 a rule id stands for, which definitions version was read, and which notes (part, pitch, bar and beat) are meant; rules
-that did not run are only visible as an outcome word. Six review asks (CX015-0035, -0151, -0197, -0201 and two more in
-the ledger) ask for the same thing: one readable report.
+that did not run are only visible as an outcome word. Six review asks (CX015-0035, -0151, -0197, -0201, -0203 and
+-0221) ask for the same thing: one readable report.
 
 ### User Story 1 - Each finding says what rule, which version and which notes (Priority: P1)
 
