@@ -150,6 +150,28 @@ static int run() {
     CHECK(applyChangeWalk(person, w, TaskActor::user()).error().code == "ws.service.stale");
     CHECK(events(store1) == e1);
 
+    // Another branch (T010, T011): a record naming another branch, and a record naming none applied on a draft branch,
+    // are refused with ws.bridge.branch before anything is written, with some and with every step accepted.
+    {
+        auto other = song.createBranch("other", ws::BranchKind::Draft, "main", ws::Actor::user()).take();
+        auto onOther = ws::DocumentBridge::attach(song, "other").take();
+        const std::size_t e2 = events(store1);
+        ChangeWalk elsewhere = w;
+        elsewhere.record.branch = other.id;
+        CHECK(applyChangeWalk(person, elsewhere, TaskActor::user()).error().code == "ws.bridge.branch");
+        ChangeWalk elsewhereAll = elsewhere;
+        for (auto& s : elsewhereAll.steps) s.decision = WalkDecision::Accepted;
+        CHECK(applyChangeWalk(person, elsewhereAll, TaskActor::user()).error().code == "ws.bridge.branch");
+        ChangeWalk unnamed = w;
+        unnamed.record.branch.reset();
+        CHECK(applyChangeWalk(onOther, unnamed, TaskActor::user()).error().code == "ws.bridge.branch");
+        ChangeWalk unnamedAll = elsewhereAll;
+        unnamedAll.record.branch.reset();
+        CHECK(applyChangeWalk(onOther, unnamedAll, TaskActor::user()).error().code == "ws.bridge.branch");
+        CHECK(applyChangeWalk(person, unnamed, TaskActor::user()).error().code == "ws.service.stale");  // on main: the stale rule
+        CHECK(events(store1) == e2);
+    }
+
     // Planted: a walk that applies a rejected step (step 2) gives a different version than the oracle.
     {
         ChangeWalk planted = w;
@@ -174,6 +196,65 @@ static int run() {
         for (std::size_t i = 1; i <= all.steps.size(); ++i) CHECK(decide(all, i, WalkDecision::Accepted).ok());
         CHECK(applyChangeWalk(person2, all, TaskActor::user()).ok());
         CHECK(notes(song2.snapshot("main").take().envelope.score) == notes(loadCandidate(song2, cand2.recordHash).take().envelope.score));
+    }
+
+    // Same bar and beat (T012): ordered by track name, then remove, change, add.
+    {
+        ws::MemoryWorkspaceStore store3;
+        ws::IdGenerator ids3;
+        auto song3 = ws::WorkspaceService::create(store3, "walk3", ids3).take();
+        auto person3 = ws::DocumentBridge::attach(song3).take();
+        Composition seed = mgtest::modeSong();
+        Note extra;  // a second Bass note on bar 2 beat 1
+        extra.id = seed.allocateId();
+        extra.start = mgtest::kModeBar;
+        extra.duration = mgtest::kModeBar / 2;
+        extra.pitch = 60;
+        seed.tracks[0].notes.push_back(extra);
+        Track arp;
+        arp.id = seed.allocateId();
+        arp.name = "Arp";
+        arp.role = TrackRole::Lead;
+        Note a;
+        a.id = seed.allocateId();
+        a.start = mgtest::kModeBar;
+        a.duration = mgtest::kModeBar / 2;
+        a.pitch = 72;
+        arp.notes.push_back(a);
+        seed.tracks.push_back(arp);
+        CHECK(person3.edit(seed, "seed").ok());
+        SessionService sessions3(store3, ids3, mgtest::StepClock{});
+        const auto sid3 = mgtest::createModeSession(sessions3, ws::SessionMode::Guided, "main").take();
+        const auto session3 = sessions3.load(sid3).take();
+        const auto* t3 = session3.task("bass@s01");
+        CHECK(t3 != nullptr);
+        auto base3 = song3.snapshot("main").take();
+        NotePatch tie;
+        tie.add = {NoteAdd{"Bass", 50, mgtest::kModeBar, mgtest::kModeBar / 4, 90}};
+        StableId bar2 = 0;  // the fixture's own bar-2 note, not the extra one
+        for (const auto& n : base3.envelope.score.tracks[0].notes)
+            if (n.start == mgtest::kModeBar && n.id != extra.id) bar2 = n.id;
+        CHECK(bar2 != 0);
+        tie.remove = {bar2};
+        NoteModify mb;
+        mb.id = extra.id;
+        mb.velocity = 70;
+        NoteModify ma;
+        ma.id = a.id;
+        ma.velocity = 60;
+        tie.modify = {mb, ma};
+        auto r3 = checkNotePatch(base3.envelope.score, IngestScope::song(t3->record.role), tie);
+        if (r3.outcome != IngestOutcome::Accepted) std::fprintf(stderr, "tie patch refused: %s\n", r3.issues.empty() ? "?" : r3.issues.front().code.c_str());
+        CHECK(r3.outcome == IngestOutcome::Accepted);
+        auto cand3 = storeIngestedCandidate(song3, ws::processIdGenerator(), t3->record.id,
+                                            CandidateProvenance{t3->record.role, "offline", "scripted-fixture", true}, base3, r3,
+                                            ws::UtcTime{1700000000000}).take();
+        auto tw = startChangeWalk(song3, cand3.recordHash).take();
+        CHECK(tw.steps.size() == 4);
+        const std::vector<std::string> tieCues = {"~", "x", "~", "+"};
+        const std::vector<std::string> tieTracks = {"Arp", "Bass", "Bass", "Bass"};
+        for (std::size_t i = 0; i < 4; ++i)
+            CHECK(tw.steps[i].bar == 2 && tw.steps[i].beat == 1 && tw.steps[i].cue == tieCues[i] && tw.steps[i].track == tieTracks[i]);
     }
 
     std::printf("change walk: 5 steps in order, 3 accepted applied as one version, 5 refusals wrote nothing, full walk = approval\n");

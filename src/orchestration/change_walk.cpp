@@ -183,6 +183,9 @@ Result<ws::CommitResult> applyChangeWalk(ws::DocumentBridge& person, const Chang
     if (walk.undecided() > 0)
         return R::fail("review.walk.undecided", std::to_string(walk.undecided()) + " step(s) still need a choice before the walk can be applied");
     if (walk.accepted() == 0) return R::fail("review.walk.empty", "no change was accepted, so there is nothing to apply");
+    // A record that names no branch was prepared for main (Clarifications Q1); checked before anything is written.
+    if (!walk.record.branch && person.head().branch.kind != ws::BranchKind::Main)
+        return R::fail("ws.bridge.branch", "this proposal was prepared for the main branch; the active branch is '" + person.head().branch.name + "'");
     const std::string text = walkLabel(walk, label);
     if (walk.accepted() == walk.steps.size()) return approveCandidate(person, walk.record, text);
     auto base = person.service().snapshotAt(walk.record.baseRevision.str());
