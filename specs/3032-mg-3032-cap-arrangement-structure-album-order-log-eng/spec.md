@@ -13,6 +13,16 @@ draft branch `auto-album/run-N/<track id>` per album track; its **decision log**
 run (kinds album_budget, album_track, album_check, album_repair, album_stop and similar), each chained to the one before
 by a hash; the **song ids** are the album's track ids.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Which records count as "track records" in FR-003? → A: The first-pass `album_track` records (one per album track, album order); later repair records name their track too but are not required to follow album order.
+- Q: What is the naming check the planted logs must fail? → A: The test's own comparison: the budget record's `split[].track`, the `album_track` records' `track` and `branch`, and the stop record's `run`, `branch` and `track_branches` against run N and the album's track ids; it never reads the hashes.
+- Q: How is a planted log made? → A: From a copy of the records read back, changed in memory (stop `run` + 1; one track record's `track` set to another id; one record removed; two track records swapped); the stored log is never written.
+- Q: Does "every record checked" mean the whole session log or only this run? → A: The run's records as read for its log run number, in seq order; the chain check runs over those, which is the whole album session log for a run started in a fresh project.
+- Q: Is a second run in the same project part of this feature? → A: Yes, briefly: a second run on the same world names run 2 and branches `auto-album/run-2/...` only, and its log run differs from the first.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The log tells which run and which songs (Priority: P1)
@@ -48,7 +58,7 @@ for each song, the song id and its draft branch, in album order; the chain check
 
 ### Edge Cases
 
-- A second album run in the same project has its own run number; its log names only its own run and branches.
+- A second album run in the same project has run number 2; its log names only run 2 and `auto-album/run-2/...` branches (Clarifications Q5).
 - An album of no tracks is out of scope (it has no songs to name).
 
 ## Requirements *(mandatory)*
