@@ -90,6 +90,9 @@ public:
     void setPadBassGuard(std::function<bool()> guard) { padBassGuard_ = std::move(guard); }
     // Each repair send's preview and the person's answer. Unset: a dialog showing the outbound text.
     void setRepairConfirm(std::function<bool(const QString& request)> confirm) { repairConfirm_ = std::move(confirm); }
+    // MG-3450: the person's answer to the personal-details question (Keep, Sanitise, Edit or Cancel). Unset: a question
+    // box with the four choices, Cancel the default and the Escape answer.
+    void setPersonalChoice(std::function<ai::personal::Choice(const QString& question)> choice) { personalChoice_ = std::move(choice); }
 
     bool localBrief();      // Brief: the local brief (0 calls, nothing sent)
     bool prepareAiBrief();  // the AI brief's preview (outbound text and cost); sent only by confirmSend
@@ -120,6 +123,10 @@ private:
     std::shared_ptr<VerbTransport> backend() const;
     bool ensureRun();
     orch::sentence::Transport dispatcher(const std::string& sentence);
+    // MG-3450: asks about the sentence's personal details; Go = prepare it, Sanitised = prepare `*sanitised`, Stop = nothing.
+    enum class PersonalOutcome { Go, Sanitised, Stop };
+    PersonalOutcome reviewPersonal(const std::string& sentence, std::string* sanitised);
+    QString personalNote(const ai::personal::Review& review) const;  // " The brief holds 2 personal details: ...; kept."
     void showResult();
     void setStatus(const QString& s);
     void updateButtons();
@@ -129,6 +136,7 @@ private:
     std::shared_ptr<VerbTransport> transport_;
     bool pinned_ = false;
     std::function<bool(const QString&)> repairConfirm_;
+    std::function<ai::personal::Choice(const QString&)> personalChoice_;  // MG-3450
     std::function<bool()> padBassGuard_;  // MG-1544
     std::shared_ptr<orch::sentence::Run> run_;  // M2: a running send holds its own reference
     std::shared_ptr<VerbTransport> runTransport_;

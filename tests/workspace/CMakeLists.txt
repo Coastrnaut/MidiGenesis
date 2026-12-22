@@ -195,6 +195,12 @@ target_link_libraries(workspace_atomic_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_atomic_core_check)
 add_test(NAME core.workspace_atomic_standalone COMMAND mg_core_tests workspace_atomic_core_check)
 set_tests_properties(core.workspace_atomic_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_atomic_check: OK")
+# MG-2447: Qt-free lost save resolution (persisted, not persisted, diverged, nothing to resolve), every preset.
+mg_test_program(mg_core_tests mg2447_lost_save_check core_standalone/mg2447_lost_save_check.cpp)
+target_link_libraries(mg2447_lost_save_check PRIVATE mg_core)
+mg_apply_flags(mg2447_lost_save_check)
+add_test(NAME core.mg2447_lost_save COMMAND mg_core_tests mg2447_lost_save_check)
+set_tests_properties(core.mg2447_lost_save PROPERTIES PASS_REGULAR_EXPRESSION "mg2447_lost_save_check: OK" TIMEOUT 300)
 
 # MG-339: Qt-free durable proposal receipt check (atomic receipt, exact restore, refusals, recovery), every preset.
 mg_test_program(mg_core_tests workspace_receipt_core_check core_standalone/workspace_receipt_check.cpp)

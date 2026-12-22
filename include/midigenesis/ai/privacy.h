@@ -125,6 +125,8 @@ struct RetentionDisclosure {
     std::vector<std::string> facts;
     std::string sourceUrl;
     std::string checkedOn;  // date the facts were read on the provider's documentation
+    // MG-2355: who controls what the recipient keeps (the user guide's "Who controls it"); shown by the privacy notice.
+    std::string controlledBy;
 };
 RetentionDisclosure retentionDisclosure(ProviderKind kind, bool remote);
 // MG-3801: what Anthropic's documentation says about the content of a Claude batch.

@@ -244,27 +244,31 @@ const std::vector<StaticResource>& staticResources() {
     static const std::vector<StaticResource> v{
         {kGuideUri, "mgl-guide", "MGL guide (MGL 1)",
          std::string("Rules and canonical examples of the MGL plan language, version 1 (reference SHA-256 ") + mgl::kModelReferenceLintCleanSha256 + ").",
-         "text/markdown", mgl::modelReferenceLintClean()},
+         "text/markdown", mgl::modelReferenceLintClean(), "catalog.read"},
         {kSchemaUri, "mgl-schema", "MGL JSON schema (revision " + std::to_string(mgl::kMglSchemaRevision) + ")",
          std::string("JSON Schema of MGL version 1 JSON plans, ") + mgl::kMglSchemaId + " revision " + std::to_string(mgl::kMglSchemaRevision) + " (SHA-256 " + mgl::kMglSchemaSha256 + ").",
-         "application/schema+json", mgl::mglSchemaText()},
+         "application/schema+json", mgl::mglSchemaText(), "catalog.read"},
         {kEnginesUri, "engine-catalog", "Generator engine catalog (v1)",
          "Registered generator strategies: id, name, version, category, track roles and parameter ranges.", "application/json",
-         engineCatalogText()},
+         engineCatalogText(), "catalog.read"},
         {kWorkflowUri, "composer-workflow", "Composer workflow (v1)",
          "How to compose with MidiGenesis tools: inspect, preview, propose patches as candidates, compare, hand over to the user.",
-         "text/markdown", kWorkflow},
+         "text/markdown", kWorkflow, "catalog.read"},
     };
     return v;
 }
 
-Json resourceListJson() {
+Json resourceListJson(const PermissionPolicy& permissions) {
     JsonArray a;
-    for (const auto& r : staticResources()) a.push_back(resourceEntry(r));
+    for (const auto& r : staticResources())
+        if (permissions.granted(r.capability)) a.push_back(resourceEntry(r));  // MG-2366
     return Json(std::move(a));
 }
 
-Json resourceTemplateListJson() {
+Json resourceListJson() { return resourceListJson(PermissionPolicy{}); }
+
+Json resourceTemplateListJson(const PermissionPolicy& permissions) {
+    if (!permissions.granted(kSummaryTemplateCapability)) return Json(JsonArray{});  // MG-2366
     Json t = Json::object();
     t["uriTemplate"] = Json(kSummaryTemplate);
     t["name"] = Json("project-summary");
@@ -276,6 +280,8 @@ Json resourceTemplateListJson() {
     a.push_back(std::move(t));
     return Json(std::move(a));
 }
+
+Json resourceTemplateListJson() { return resourceTemplateListJson(PermissionPolicy{}); }
 
 std::optional<ReadResult> readResource(const Json& uriJson, WorkspaceSessions* workspace, const PermissionPolicy& permissions,
                                        ResourceError& error) {
@@ -290,7 +296,7 @@ std::optional<ReadResult> readResource(const Json& uriJson, WorkspaceSessions* w
     }
     for (const auto& r : staticResources()) {
         if (r.uri != uri) continue;
-        if (!permissions.granted("catalog.read")) {
+        if (!permissions.granted(r.capability)) {  // MG-2366: the declared capability, the same one the list uses
             error = notFound(uri);
             error.message = "Resource not available";
             error.data["reason"] = Json("mcp.permission.denied");
@@ -317,7 +323,7 @@ std::optional<ReadResult> readResource(const Json& uriJson, WorkspaceSessions* w
         error = notFound(uri);
         return std::nullopt;
     }
-    if (!permissions.granted("score.read") || (s->restriction && !s->restriction->count("score.read"))) {
+    if (!permissions.granted(kSummaryTemplateCapability) || (s->restriction && !s->restriction->count(kSummaryTemplateCapability))) {
         error = notFound(uri);
         error.message = "Resource not available";
         error.data["reason"] = Json("mcp.permission.denied");

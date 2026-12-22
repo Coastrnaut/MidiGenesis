@@ -673,7 +673,12 @@ void ComposerWorkbench::populateTools() {
         toolTable_->setItem(i, 1, new QTableWidgetItem(qs(t->title)));
         toolTable_->setItem(i, 2, new QTableWidgetItem(qs(mcp::sideEffectName(t->sideEffect))));
         toolTable_->setItem(i, 3, new QTableWidgetItem(caps.join(", ")));
-        toolTable_->setItem(i, 4, new QTableWidgetItem(qs(t->description)));
+        auto* description = new QTableWidgetItem(qs(t->description));
+        if (description->text().size() > 512) {  // MG-2787: a screen reader name stays under 512 characters
+            description->setData(Qt::AccessibleTextRole, tr("Description of %1").arg(qs(t->name)));
+            description->setData(Qt::AccessibleDescriptionRole, description->text());
+        }
+        toolTable_->setItem(i, 4, description);
     }
 }
 

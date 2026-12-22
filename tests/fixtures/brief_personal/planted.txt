@@ -1,0 +1,11 @@
+# MG-3450 planted briefs: made-up people, places and contacts only. Format: <kinds, comma-separated>TAB<sentence>.
+name,health	a slow ballad for my sister Maren Holloway, who is recovering from chemotherapy
+place	an upbeat funk song for the block party at 14 Larkspur Lane
+contact	a lullaby; send questions to quill.tester@example.invalid
+name	a waltz for Dr Odalric Penhallow and his retirement dinner
+health,place	a gentle song about my diabetes diagnosis, from the town where I live in Brindlemoor
+contact,name	a birthday jingle for my friend Tavi, call me on +1 555 0100 2233
+name,place	a march named Corwin Ashdale was born in Quellbridge
+health	soft piano for the week after my surgery and the depression that followed
+place,contact	a reggae tune for 221 Fenwick Road, phone (555) 010-4477
+name	a theme for my late father Ignatius in D minor
