@@ -9,6 +9,27 @@ complete launching path, not only in the synthetic profile assertion (residual a
 the first result produced after a handoff names the new provider and the exact approved scope, and excludes the stale
 route.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: Where is the approval record kept? → A: As one append-only session event `orch.handoff.applied` (subject = the
+  session), written after the last task moved; no new table or migration.
+- Q: What does the scope fingerprint cover? → A: SHA-256 of the canonical JSON of the scope only (session, role, task
+  keys requested, target profile and model, moved tasks with assignment version, base revision and context
+  fingerprint, budget label); the approval id and time are outside it.
+- Q: Which approval stamps a launched result? → A: The route always comes from the current assignment. The newest
+  approval that lists the task stamps the result only when its recorded assignment version and profile equal the
+  current ones; otherwise the result carries no handoff block. A caller that names an approval that does not match is
+  refused as a stale route.
+- Q: May the approval record name the old profile? → A: Yes, as audit history (`from_profile` per moved task); the
+  result's provenance references the approval only by id and fingerprint and never copies the old profile.
+- Q: Which callers use the launch step in this feature? → A: The core and the tests; the studio's session continuation
+  switches to it in the GUI split; the studio CLI has no session continuation today and only reads approvals.
+
 ## Background
 
 MG-461 lets the musician move the unfinished tasks of a role to another provider (or to offline work) after a context
@@ -96,7 +117,8 @@ of its provenance names the old profile.
 ### Functional Requirements
 
 - **FR-001**: The product MUST have one launch step that starts a session task on the route its current assignment
-  names, used by every session continuation (studio, CLI, tests) instead of a private runner.
+  names; every session continuation uses it instead of a private runner (the studio's continuation moves to it in the
+  GUI split).
 - **FR-002**: The launch step MUST refuse done tasks (never sent again), in-progress tasks (running, waiting for
   review), and tasks with a request or tool-loop turn of unknown outcome; a refusal sends nothing and creates no
   request.
@@ -104,15 +126,17 @@ of its provenance names the old profile.
   configuration; a route the host cannot resolve is refused with no fallback and no provider switch.
 - **FR-004**: The launch step MUST recheck consent for a provider route before the first call on that route and refuse
   without it; offline routes need no consent.
-- **FR-005**: Applying a handoff MUST store one approval record per apply: approval id, actor (the person), time,
+- **FR-005**: Applying a handoff MUST store one approval record per apply (event `orch.handoff.applied`): approval id, actor (the person), time,
   session, role, task keys requested, the target profile and model, for every moved task its id, new assignment
-  version, base revision and context fingerprint, the budget label, and a fingerprint of that scope.
+  version, previous profile, base revision and context fingerprint, the budget label, and a fingerprint of that scope
+  (SHA-256 of its canonical JSON, approval id and time excluded).
 - **FR-006**: The first and every later result of a task launched under an approval MUST carry in its provenance the
   route profile and model, the approval id, the assignment version and the approval's scope fingerprint.
 - **FR-007**: The provenance route fields MUST name only the route actually used; the profile that the task had before
   the handoff MUST NOT appear in the result's provenance.
-- **FR-008**: A launch whose current assignment version or profile differs from the one the approval recorded for that
-  task MUST be refused as a stale route; nothing is sent.
+- **FR-008**: A launch that names an approval whose recorded assignment version or profile for that task differs from
+  the current one MUST be refused as a stale route; nothing is sent. Without a named approval, the newest matching
+  approval stamps the result and a non-matching one stamps nothing.
 - **FR-009**: Stored fields added by this feature MUST be optional: tasks without an approval record launch on their
   assignment and their results carry the pre-feature provenance, byte for byte; MG-461 tests MUST pass unchanged.
 - **FR-010**: Neither the approval record nor provenance may hold prompts, responses, credentials, account e-mail or
