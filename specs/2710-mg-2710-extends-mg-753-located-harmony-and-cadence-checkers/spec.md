@@ -13,6 +13,27 @@ cadence not counted as closed (contradicted by the MG-756 rule). Partial review 
 not establish the chord-map key lookup for modulating passages) and NA-0937 (checker provenance is shown, not the routing
 of three individual metrics). AC-2..AC-5 of the ledger row are already covered elsewhere and are not repeated here.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: Which labeller result maps to which ambiguity source? → A: Read the realised finding's span evidence, penultimate
+  span first, then final: status Unknown gives `realised_unknown`; status Unlabelled with reason `low_coverage` gives
+  `realised_low_coverage`; Unlabelled with any other reason (`empty`, `no_template`, `tie`) gives `realised_unlabelled`.
+  `key_differs` means the realised mode's key differs from the chord-map key in effect at that phrase end.
+- Q: Which key does the chord-map mode use at a phrase end? → A: The declared key in effect at that phrase end
+  (`key_scope` `phrase_end`, MG-753 FR-004); the realised mode uses one song key (`key_scope` `song`). US3's test checks
+  the first, and nothing in either mode changes.
+- Q: How is the input kind chosen for version 2? → A: From the existing `realisation` field: `mgl_plan` is a score;
+  `recorded` and `workspace` with humanize `unknown` are performed. No new input flag.
+- Q: Is closure a new rule or finding? → A: No. It is a field of the audition rows only; findings, rule outcomes and the
+  seam metric keep their meaning.
+- Q: Where are the tests? → A: `backlog.r8_437.ac01` is a CLI script test beside the MG-2700 theory CLI tests (US1);
+  `backlog.r8_437.ac02` (US2) and `backlog.r8_437.ac03` (US3) are core tests beside the MG-753 cadence checks.
+
 ## Background
 
 MG-753 ships one cadence checker with two modes (`realised_notes`, `chord_map`). Later features added versions on top of
