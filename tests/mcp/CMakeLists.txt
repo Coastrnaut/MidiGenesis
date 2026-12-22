@@ -188,6 +188,14 @@ mg_apply_flags(lane_id_fields_check)
 add_test(NAME mcp.lane_id_fields COMMAND mg_core_tests lane_id_fields_check)
 set_tests_properties(mcp.lane_id_fields PROPERTIES PASS_REGULAR_EXPRESSION "lane_id_fields_check: OK" TIMEOUT 300)
 
+# MG-2366 (extends MG-196): resources are listed only under their read-only grant and read only when listed; the planted
+# MG-196 unfiltered list is caught. Qt-free, in-process servers, no network or provider.
+mg_test_program(mg_core_tests resource_grant_check mcp/resource_grant_check.cpp)
+target_link_libraries(resource_grant_check PRIVATE mg_mcp)
+mg_apply_flags(resource_grant_check)
+add_test(NAME backlog.r8_093.ac01 COMMAND mg_core_tests resource_grant_check)
+set_tests_properties(backlog.r8_093.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "resource_grant_check: OK" TIMEOUT 300)
+
 # MG-3634 (F25): CLI and MCP parity of the MG Chart commands (map coverage, equal outcomes, refusals, size caps, client
 # path refusal, budget cancellation). tests/mcp/chart_cli_parity.cmake runs the CLI, chart_cli_parity_check the tools.
 mg_test_program(mg_core_tests chart_cli_parity_check mcp/chart_cli_parity_check.cpp)
