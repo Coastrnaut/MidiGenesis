@@ -14,6 +14,14 @@
 - **Finding**: one line of the diagnosis for one track pair in one bar: a register collision (warning) or an intentional
   blend (info, naming the declaration that allows it).
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: How does a declaration name its tracks? → A: By exact track name (case-sensitive); a name shared by two tracks is refused as ambiguous.
+- Q: Does a blend change the 2-semitone collision rule (for example allow only unisons)? → A: No; a blend allows every collision of its pair in its bars, whatever the interval within 2 semitones.
+- Q: What is the shape of a declaration list? → A: A list of objects `{"tracks":[a,b]}` with optional `"bars":[first,last]` (1-based, inclusive).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A declared blend is not reported as a fault (Priority: P1)
@@ -84,8 +92,8 @@ notes involved equals the count the existing metric reports. The metric value it
 - **FR-004**: With no declarations every finding MUST be a register collision, and the distinct notes in the findings MUST
   equal the metric's involved-note count (old route).
 - **FR-005**: The metric value MUST NOT change; no metric is added or altered.
-- **FR-006**: Declarations MUST be refused with named errors for an unknown or unpitched track, one track named twice, a
-  bad bar range and malformed input.
+- **FR-006**: Declarations (`{"tracks":[a,b]}`, optional `"bars":[first,last]`) MUST be refused with named errors for an
+  unknown, unpitched or ambiguous (shared) track name, one track named twice, a bad bar range and malformed input.
 - **FR-007**: The result MUST be a JSON object with schema `mg.register_blend_diagnosis/1`, counts of collisions and blends,
   and one text line per finding: `bar <n>: <a> and <b> collide in register (<k> notes)` or
   `bar <n>: <a> and <b> blend in register on purpose (<k> notes, declaration <i>)`.
