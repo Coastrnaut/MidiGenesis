@@ -60,3 +60,7 @@ control (no IA catalogue change).
 ## Complexity Tracking
 
 No violations.
+
+## Results
+
+Targeted run 2026-12-22 (slot 2, Release Ninja): backlog.r8_304.ac01, backlog.r8_304.ac02, test_provider_wire_effort, test_provider_parameters, test_provider_parameters_panel, governance.r6_test_honesty, governance.gate_core_step_dropped_list(_selftest) passed. Planted always-fits rule refused. No golden changed.
