@@ -106773,11 +106773,11 @@
       "spec_path": "specs/1151-mg-1151-ne6-b-own-pid-kill-restart-operator",
       "scope": "N3 own PID tracking, kill and restart keep the hold (no release, no resend); N4 operator log without Q values",
       "acceptance": "`ne6.kill_restart_hold`: killed child keeps its reservation, restart resumes the same cell without a send; log scan finds 0 Q fields",
-      "state": "pending",
+      "state": "pass",
       "attempts": 2,
       "source_revision": "c80b3955bc03d5081286bd1f14d638d3d61b8577",
       "started_utc": "2026-12-11T01:12:21+00:00",
-      "updated_utc": "2026-12-22T16:40:53+00:00",
+      "updated_utc": "2026-12-22T16:43:07+00:00",
       "checks": [
         {
           "name": "configure",
@@ -106875,7 +106875,7 @@
         ".autonomy/evidence/MG-1807/20261222T152728Z/manifest.json"
       ],
       "blocker": null,
-      "divergence": null,
+      "divergence": "Predecessor MG-1150 is built and on main; its own test ne6.reserve_last_2u passed in the same gate (MG-1807/20261222T152728Z). Only its ledger record is open, waiting on its own predecessors. Lead decision under the standing divergence practice.",
       "notes": [
         "Allocated from the engineering allocation draft alloc-eng.md (steer.md 844e3741f + a6314cbee) for the owner, PM session 18:48 EST: 'both research and engineering needs to put all these features on the ledger'. Priority P1. Kind: new. Research table B4. Predecessors as drafted: MG-1150",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G113 (build, gate, docs) in backlog-review r7-groups.tsv ac3e965a; grouping only."
@@ -213921,7 +213921,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-22T16:41:52+00:00",
+  "updated_utc": "2026-12-22T16:43:47+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
