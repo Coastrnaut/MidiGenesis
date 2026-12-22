@@ -236,6 +236,31 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
           "two-turn reply flagged and joined");
     check(read(run2 + "/cells/001/attempt-1/joined.txt") == "SONG \"Two\"\nTEMPO 100\nSECTION A\nEND OF SONG\n", "joined text");
 
+    // MG-3912: the final stop reason decides: cut off with text, cut off without text, continued to its end.
+    auto oneSong = [&](const QString& name, const QString& stream) {
+        const QString folder = d + "/" + name;
+        const QStringList base = {"--arm", d + "/arm.json", "--pool", d + "/pool1.json", "--run", folder};
+        Out plan = run(ws, QStringList{"factory", "plan"} + base);
+        (void)run(ws, {"factory", "consent", "--run", folder, "--plan-sha256", planSha(plan.out)});
+        (void)run(ws, {"factory", "usage", "--run", folder, "--five-hour", "10", "--weekly", "20"});
+        (void)run(ws, QStringList{"factory", "run"} + base + QStringList{"--fake-claude", fake}, stream);
+        return record(folder, 1, 1);
+    };
+    const QJsonObject cut = oneSong("runCut", "factory_truncated.jsonl"), cutEmpty = oneSong("runCutEmpty", "factory_truncated_empty.jsonl"),
+                      continued = oneSong("runContinued", "factory_truncated_continued.jsonl");
+    for (const QJsonObject& c : {cut, cutEmpty})
+        check(c.value("state").toString() == "held" && c.value("class").toString() == "truncated" &&
+                  c.value("code").toString() == "factory.reply_truncated" && c.value("stop_reason").toString() == "max_tokens" &&
+                  c.value("next_action").toString().contains("factory rerun --cell 1"),
+              "a cut-off reply is held with its stop reason and the rerun command");
+    check(read(d + "/runCut/cells/001/attempt-1/reply.txt") == "SONG \"Cut\"\nTEMPO 100\n" && !cut.value("reply_sha256").toString().isEmpty(),
+          "the text that came is kept");
+    check(!QFile::exists(d + "/runCutEmpty/cells/001/attempt-1/reply.txt") && !cutEmpty.contains("reply_sha256"), "no text: nothing is kept as a reply");
+    check(continued.value("state").toString() == "replied" && continued.value("class").toString() == "ok" && continued.value("turns").toInt() == 2 &&
+              continued.value("stop_reason").toString() == "end_turn" && continued.value("joined").toObject().value("resolved").toBool() &&
+              read(d + "/runContinued/cells/001/attempt-1/joined.txt") == "SONG \"Cut\"\nTEMPO 100\nSECTION A\nEND OF SONG\n",
+          "a reply continued to its end is replied and joined as before");
+
     // MG-3668: one run folder, three cells: a model refusal (held, run goes on), a malformed stream (failed, run goes on)
     // and a hung call that starts a child of its own, ended at a 2 s wall limit with that child (uncertain, timeout).
     const QString run3 = d + "/run3";
@@ -313,6 +338,11 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
         Out swap = run(cli, QStringList{"factory", "record", "event", song2, "--kind", "result", "--attempt",
                                         runSwap + "/cells/001/attempt-1/record.json", "--file", "reply.txt"} + tool);
         check(swap.code == 5 && swap.err.contains("factory.record_attempt"), "v2: a model swap attempt is refused for import");
+        write(song2 + "/reply.txt", read(d + "/runCut/cells/001/attempt-1/reply.txt"));  // MG-3912
+        Out cutImport = run(cli, QStringList{"factory", "record", "event", song2, "--kind", "result", "--attempt",
+                                             d + "/runCut/cells/001/attempt-1/record.json", "--file", "reply.txt"} + tool);
+        check(cutImport.code == 5 && cutImport.err.contains("factory.record_attempt") && cutImport.err.contains("cut off"),
+              "v2: a cut-off attempt is refused for import");
     }
 
     // MG-3669: --detach (mock route): the command returns at once and the runner finishes the run on its own.

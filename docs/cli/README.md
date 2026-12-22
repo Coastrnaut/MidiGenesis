@@ -799,6 +799,30 @@ failed cell and the run-level items (no consent, no fresh usage reading, a pilot
 a stall, a dead runner, a finished batch below its completion target), each with its next command, and decides none of
 them.
 
+Waiting for a usage reset (MG-3910). `factory run` and `factory interleave` with `--auto-usage` take `--wait-for-reset`.
+Without it a run ends when weekly usage is at 100% (`cli.usage.weekly_stop`) or five-hour usage is at the pause limit
+(`cli.usage.five_hour_pause`). With it the run stays alive and `paused`, with code `cli.usage.weekly_full` or
+`cli.usage.five_hour_pause`:
+
+- It reads Claude Code's usage report (`-p /usage`, no model call) every 10 minutes; `--reset-poll-minutes` takes 5 to
+  120. Each reading is a `reset_poll` line in `events.log` and a line in `usage-log.jsonl`. A reading is never a cell, an
+  attempt or a send. During a quiet window (`QUIET`, `gate.lock`) no reading starts.
+- A reading that fails or looks like a model reply ends the wait at once: `factory.usage_unknown`, exit 4. The wait never
+  tries again by itself.
+- When both figures are under their limits, the plan and the consent are checked again. A changed plan ends the run with
+  `factory.plan_changed`, a consent that no longer holds with `consent.stale`; both exit 4 and nothing is sent. A consent
+  holds for 24 hours: approve the same plan again with `factory consent` during a longer wait.
+- Then a `reset_resume` line marks the boundary and the run sends only the cells it has not sent yet. An uncertain, refused,
+  held or failed cell is never sent again without `factory rerun`.
+- The wait ends after 168 hours at the latest (`factory.reset_wait_expired`, exit 4); `--reset-max-wait-hours` takes 1 to
+  192. `factory stop` and `factory pause` end it within seconds. `factory status` and `factory watch` show the wait.
+
+A reply cut off at the output limit (MG-3912). When the last stop reason of a reply is `max_tokens` or
+`model_context_window_exceeded`, the song is not finished: the cell is `held`, class `truncated`, code
+`factory.reply_truncated`, and is never sent again by itself. The text that came stays in the attempt's `reply.txt`. Read it,
+then send the song again with `factory rerun --cell N`; a higher `max_tokens` is a new arm with its own plan and consent. A
+reply that Claude Code continued to its end in a second turn is a normal reply.
+
 A send the runner is still making (MG-3772). While a live runner holds `runner.lock` (the rule above: on this host its
 process with the same start time and a fresh heartbeat; on another host a fresh heartbeat; an unreadable lock counts as
 held), `status`, `watch`, `status --attention` and the runner's own `status.tsv` show a cell whose latest attempt is

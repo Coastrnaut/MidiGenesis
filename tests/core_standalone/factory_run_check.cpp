@@ -675,6 +675,47 @@ MG_TEST_MAIN(factory_run_check) {
               "wall limit in the label");
     }
 
+    // --- MG-3912: a reply cut off at the output limit is held, with or without text; it is never a finished song
+    {
+        Runner r;
+        r.run = root / "truncated";
+        r.planted.answer = [](int n) {
+            SendOutcome o = ok(n == 2 ? "" : "SONG \"half\"");
+            if (n == 1 || n == 2) o.response.stopReason = StopReason::MaxTokens;
+            if (n == 3) o.response.stopReason = StopReason::ContextWindowExceeded;
+            if (n == 3) o.turns = {"SONG \"first\"", "SONG \"half\""};
+            if (n == 4) o.response.stopReason = StopReason::EndTurn;
+            return o;
+        };
+        RunOptions o;
+        o.jobs = 1;
+        auto res = r.go(arm, pool(4), o);
+        auto dir = [&](int n) { return r.run / "cells" / ("00" + std::to_string(n)) / "attempt-1"; };
+        check(res.ok() && r.planted.sends == 4 && res.value().state != "stopped", "a cut-off reply does not stop the run");
+        for (int n = 1; n <= 3; ++n) {
+            const Json rec = readJson(dir(n) / "record.json");
+            const std::string cell = "cut-off cell " + std::to_string(n);
+            check(rec["state"].asString() == "held" && rec["class"].asString() == "truncated" &&
+                      rec["code"].asString() == "factory.reply_truncated" && rec["bench"]["state"].asString() == "stopped" &&
+                      rec["next_action"].asString().find("factory rerun --cell " + std::to_string(n)) != std::string::npos &&
+                      rec["stop_reason"].asString() == stopReasonName(n == 3 ? StopReason::ContextWindowExceeded : StopReason::MaxTokens) &&
+                      !rec.contains("joined"),
+                  cell + ": held, named, not done, stop reason kept, not joined");
+            const bool text = n != 2;
+            check(rec.contains("reply_sha256") == text && fs::exists(dir(n) / "reply.txt") == text &&
+                      (!text || rec["reply_sha256"].asString() == sha256Hex("SONG \"half\"")),
+                  cell + ": the text is kept when there is any");
+        }
+        const Json whole = readJson(dir(4) / "record.json");
+        check(whole["state"].asString() == "replied" && whole["class"].asString() == "ok" && !whole.contains("failure"), "a finished reply is as before");
+        r.planted.sends = 0;
+        (void)r.go(arm, pool(4), o);
+        check(r.planted.sends == 0, "a cut-off cell is not sent again without factory rerun");
+        o.rerunCell = 1;
+        (void)r.go(arm, pool(4), o);
+        check(r.planted.sends == 1, "factory rerun sends it once");
+    }
+
     // --- join_turns
     {
         Join rep = joinTurns({"SONG \"a\"\nTEMPO 100\nG A1 B1 C", "TEMPO 100\nG A1 B1 C2 D2\nEND OF SONG"});

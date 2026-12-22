@@ -261,7 +261,7 @@ Status setFlag(const std::filesystem::path& runDir, const std::string& name, boo
 
 // MG-3668: the class of an attempt's outcome and its next action (contracts/classes.md of spec 3668).
 struct Outcome {
-    std::string cls;         // ok | refused_by_model | spend | rate_limit | malformed | timeout | other
+    std::string cls;         // ok | refused_by_model | truncated (MG-3912) | spend | rate_limit | malformed | timeout | other
     std::string state;       // replied | held | refused | failed | uncertain
     std::string runEffect;   // "" | stop | pause
     std::string nextAction;  // one line for the person

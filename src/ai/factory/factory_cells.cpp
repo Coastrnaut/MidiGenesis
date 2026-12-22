@@ -52,7 +52,7 @@ std::string benchProblem(const Json& b) {
 
 std::string benchState(const std::string& recordState, const std::string& cls) {
     if (recordState == "replied" || recordState == "delivered") return "done";
-    if (recordState == "held") return cls == "refused_by_model" ? "refused" : "done";
+    if (recordState == "held") return cls == "refused_by_model" ? "refused" : cls == "truncated" ? "stopped" : "done";
     if (recordState == "refused") return "refused";
     return "stopped";  // failed, sending, uncertain and anything unknown: started and not finished
 }

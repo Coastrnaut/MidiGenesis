@@ -166,6 +166,9 @@ Outcome classify(const StructuredResponse& r, int cell) {
     const std::string rerun = "factory rerun --cell " + std::to_string(cell);
     if (r.ok && r.stopReason == StopReason::Refusal)
         return {"refused_by_model", "held", "", "reword the brief (a recorded brief edit), then " + rerun};
+    // MG-3912: the final stop reason decides; a reply continued to its end in a second turn does not come here.
+    if (r.ok && (r.stopReason == StopReason::MaxTokens || r.stopReason == StopReason::ContextWindowExceeded))
+        return {"truncated", "held", "", "the reply was cut off at the output limit; read what came, then " + rerun};
     if (r.ok && !r.text.empty()) return {"ok", "replied", "", ""};
     if (r.ok) return {"malformed", "failed", "", rerun};
     const ProviderFailure& f = r.failure;
@@ -733,16 +736,25 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             if (!out.rawStream.empty()) (void)saveText(dir / "stream.jsonl", out.rawStream);
             const Outcome oc = classify(resp, cell->number);
             std::string state = oc.state, code;
-            if (oc.cls != "ok") {
+            auto keepReply = [&] {  // the reply text as it came, its sha256 and its number of turns
+                (void)saveText(dir / "reply.txt", resp.text);
+                rec["reply_sha256"] = Json(sha256Hex(resp.text));
+                std::vector<std::string> turns = out.turns.empty() && !out.rawStream.empty() ? assistantTurnTexts(out.rawStream) : out.turns;
+                rec["turns"] = Json(static_cast<std::int64_t>(std::max<std::size_t>(turns.size(), 1)));
+                return turns;
+            };
+            if (oc.cls == "truncated") {  // MG-3912: part of a song, kept to read; its turns are not joined
+                code = "factory.reply_truncated";
+                rec["failure"] = Json(JsonObject{{"kind", Json(failureKindName(resp.failure.kind))}, {"code", Json(code)},
+                                                 {"message", Json("the reply was cut off at the output limit; it is not a finished song")}});
+                if (!resp.text.empty()) (void)keepReply();
+            } else if (oc.cls != "ok") {
                 code = resp.failure.code.empty() ? (oc.cls == "malformed" ? std::string("factory.empty_reply") : oc.cls) : resp.failure.code;
                 rec["failure"] = Json(JsonObject{{"kind", Json(failureKindName(resp.failure.kind))}, {"code", Json(code)},
                                                  {"message", Json(resp.failure.message)}});
             } else {
-                (void)saveText(dir / "reply.txt", resp.text);
-                const std::string replySha = sha256Hex(resp.text);
-                rec["reply_sha256"] = Json(replySha);
-                std::vector<std::string> turns = out.turns.empty() && !out.rawStream.empty() ? assistantTurnTexts(out.rawStream) : out.turns;
-                rec["turns"] = Json(static_cast<std::int64_t>(std::max<std::size_t>(turns.size(), 1)));
+                const std::vector<std::string> turns = keepReply();
+                const std::string replySha = rec["reply_sha256"].asString();
                 Join j = turns.size() > 1 ? joinTurns(turns) : Join{};
                 if (turns.size() > 1 && (j.joined || !j.resolved)) {  // FR-011: flagged; the raw reply stays as it came
                     if (!j.resolved) {
