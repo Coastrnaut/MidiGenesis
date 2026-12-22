@@ -434,6 +434,8 @@ backlog.r8_047.ac03	same test, same sources, runs in test-release	yes
 backlog.r8_047.ac04	same test, same sources, runs in test-release	yes
 backlog.r8_054.ac04_documented_exit_examples	same test, same sources, runs in test-release	yes
 backlog.r8_080.ac01	same test, same sources, runs in test-release	yes
+backlog.r8_081.ac01	same test, same sources, runs in test-release	yes
+backlog.r8_081.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_099.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_099.ac01_planted	same test, same sources, runs in test-release	yes
 backlog.r8_099.ac02	same test, same sources, runs in test-release	yes

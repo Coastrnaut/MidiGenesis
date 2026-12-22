@@ -142,6 +142,15 @@ foreach(_part ac01 ac02 ac03)
     set_tests_properties(backlog.r8_256.${_part} PROPERTIES PASS_REGULAR_EXPRESSION "budget_guards_check: OK" TIMEOUT 300)
 endforeach()
 
+# MG-2354 (R8-081, extends MG-177): every planned musical unit counted once (ac01) and a sent, possibly processed request
+# held for the person, never repeated (ac02). Scripted and fault-injection mocks with a fake clock.
+mg_test_program(mg_core_tests outcome_denominator_check core_standalone/outcome_denominator_check.cpp)
+target_link_libraries(outcome_denominator_check PRIVATE mg_core)
+mg_apply_flags(outcome_denominator_check)
+add_test(NAME backlog.r8_081.ac01 COMMAND mg_core_tests outcome_denominator_check tally)
+add_test(NAME backlog.r8_081.ac02 COMMAND mg_core_tests outcome_denominator_check resend)
+set_tests_properties(backlog.r8_081.ac01 backlog.r8_081.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "outcome_denominator_check: OK" TIMEOUT 300)
+
 # MG-2570 (R8-297, extends MG-559): the plan request never resends a failed provider call (6 failure kinds, 1 call
 # each); the bounded repair of an invalid reply stays (planted pre-change loop refused).
 mg_test_program(mg_core_tests mg2570_no_resend_check core_standalone/mg2570_no_resend_check.cpp)
