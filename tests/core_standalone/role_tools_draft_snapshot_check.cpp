@@ -50,7 +50,7 @@ Composition song(bool withLead) {
         c.tracks.push_back(t);
     };
     addTrack("Bass", TrackRole::Bass, 40, 4);
-    if (withLead) addTrack("DraftLead", TrackRole::Melody, 72, 6);
+    if (withLead) addTrack("DraftLead", TrackRole::Lead, 72, 6);
     return c;
 }
 bool commit(ws::WorkspaceService& svc, const std::string& branch, Composition c, const std::string& reason) {

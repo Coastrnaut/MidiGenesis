@@ -483,10 +483,10 @@ Result<std::vector<ai::ClientTool>> buildRoleClientTools(const ToolRegistry& reg
             // loop without schema checks passed it through).
             Json input = offeredInput;
             if (isSongBoundTool(name)) {  // MG-3601: the bound song workspace, never the model's choice
-                auto bound = song.snapshot("main");
-                if (!bound.ok()) return {false, bound.error().code + ": " + bound.error().message};
+                auto head = song.snapshot("main");
+                if (!head.ok()) return {false, head.error().code + ": " + head.error().message};
                 JsonObject copy = offeredInput.isObject() ? offeredInput.asObject() : JsonObject{};
-                copy["project_id"] = Json(bound.value().workspace.str());
+                copy["project_id"] = Json(head.value().workspace.str());
                 input = Json(std::move(copy));
             }
             if (offeredInput.isObject())
