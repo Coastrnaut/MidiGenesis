@@ -48,15 +48,16 @@ list and bytes.
 
 **Acceptance Scenarios**:
 
-1. **Given** two sections named "Verse/1" and "Verse:1", **When** their section clips are listed, **Then** they get two different
-   folders.
+1. **Given** two sections named "Verse/1" and "Verse:1", **When** their section clips are listed, **Then** the folders the clips
+   would be written to (`clips/<folder>/`) are two different names.
 2. **Given** an explicit clip list with both names, **When** it is checked, **Then** it is refused as `duplicate name`.
 
 ### Edge Cases
 
 - On a disk that does not tell "Song" from "song", the "Song" neighbour is not made, and the log says so.
-- A neighbour folder that is a link is not followed and not changed (covered by the existing MG-1041 bundle-safety tests; named in
-  the log).
+- A neighbour folder that is a link is out of this check's scope: making a link needs rights a test runner may lack, and no
+  existing test covers it (export.bundle_safety has no link case). The recovery code reads only real folders (it does not follow
+  links); the gap is recorded in the report for a later id.
 
 ## Requirements *(mandatory)*
 
