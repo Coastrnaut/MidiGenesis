@@ -91,6 +91,8 @@ A reviewer can see, for each remaining acceptance item, which existing test prov
 
 - **SC-001**: Scenario 1: 2 requests seen, 2 name checks. Scenario 2: 1 request seen, refusal code returned. Scenario 3: 0 requests.
 - **SC-002**: Every test in the proof table passes (100%).
+- **SC-003**: Planted fault: when the second lookup answers this computer instead of a private address, scenario 2's check of
+  "only A's request seen" fails (the new test detects a failover that skips the re-check).
 
 ## Assumptions
 
