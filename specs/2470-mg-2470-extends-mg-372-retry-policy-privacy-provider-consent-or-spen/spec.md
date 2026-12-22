@@ -28,8 +28,8 @@ Autonomous spec-ahead run: documented reversible defaults under the owner's stan
   per chain.
 - Q: How many chains does one history show? → A: At most 100 chains per task, oldest first; beyond that the history is
   marked truncated with the number left out (never silently cut).
-- Q: Which proposal states are shown? → A: The existing proposal states of the workspace (pending, accepted, rejected,
-  stale) as stored; an unknown stored state is shown as "not recorded".
+- Q: Which proposal states are shown? → A: The existing proposal states of the workspace (pending, approved, rejected,
+  stale, superseded) as stored; an unknown stored state is shown as "not recorded".
 - Q: What is the command-line form? → A: `ws take-history <project> --task <task-id> [--json]`, read-only; JSON schema
   `mg.take_history/1`.
 - Q: Who may read the take history? → A: Any actor that may open the project read-only; reading never needs consent
@@ -75,7 +75,7 @@ succeeded. That candidate stays a pending proposal; no branch, track or note cha
 
 **Independent Test**: After the run of story 1, the project holds exactly one candidate record and one pending proposal
 for the task, every branch head is unchanged, and the take history marks the proposal as "pending"; after the person
-accepts it, the take history marks it "accepted".
+accepts it, the take history marks it "approved".
 
 **Acceptance Scenarios**:
 
@@ -109,7 +109,7 @@ accepts it, the take history marks it "accepted".
 - **FR-003**: The counted costs shown MUST be the journal's own counted amounts (the reported cost when known, otherwise
   the reservation; zero only for attempts proven unsent), so their sum equals the task's share of the session total.
 - **FR-004**: The take history MUST show at most one candidate per chain, attached to the take that succeeded, with the
-  proposal state (pending, accepted, rejected or stale).
+  proposal state (pending, approved, rejected, stale or superseded).
 - **FR-005**: When a chain has more than one candidate record, the take history MUST report the task as inconsistent with
   a stable diagnostic code and MUST NOT present either candidate as the result.
 - **FR-006**: Reading the take history MUST NOT change the project: no row, event, branch head or file is written.

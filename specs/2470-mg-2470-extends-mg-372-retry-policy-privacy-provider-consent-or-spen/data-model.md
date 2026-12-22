@@ -14,7 +14,7 @@
 | candidate | candidateForAttempt | at most one per chain |
 
 ## TakeChain
-- takes (oldest first), candidate (optional), proposalState (pending|accepted|rejected|stale|"not recorded"),
+- takes (oldest first), candidate (optional), proposalState (pending|approved|rejected|stale|superseded|"not recorded"),
   inconsistent (bool, code `ws.take_history.inconsistent`).
 
 ## TakeHistory
