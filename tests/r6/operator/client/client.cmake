@@ -16,6 +16,7 @@ if(Python3_FOUND)
                "cli.studio_client_archive_deep_path|client/client_archive_deep_path|studio_client_archive_deep_path: OK|cli|600"
                "governance.r6_experiment_scaffold|scaffold/experiment_scaffold|r6_experiment_scaffold: OK|governance|600"
 
+               "governance.r6_experiment_design_guards|scaffold/experiment_design_guards|r6_experiment_design_guards: OK|governance|300"
                "governance.r6_experiment_script_lint|scaffold/experiment_lint|r6_experiment_script_lint: OK|governance|300"
                "cli.r6_operator_authored_replay|driver/authored_replay|r6_operator_authored_replay: OK|cli|900")
         string(REPLACE "|" ";" _t "${_t}")

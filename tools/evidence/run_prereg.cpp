@@ -83,6 +83,11 @@ Outcome runPreregCommand(const Args& a, const std::string& entry) {
         if (!fs::is_regular_file(p, ec) || !((*lock)[key] == mg::Json(sha256Path(p))))
             changed += (changed.empty() ? "" : ", ") + std::string(file);
     }
+    if (lock->contains("design_sha256")) {  // MG-1876: a design sealed with the entry never changes either
+        const fs::path p = folder / "design.json";
+        if (!fs::is_regular_file(p, ec) || !((*lock)["design_sha256"] == mg::Json(sha256Path(p))))
+            changed += (changed.empty() ? "" : ", ") + std::string("design.json");
+    }
     if (!changed.empty())
         throw EvidenceError(kExitRefused, "evidence.refused.freeze_mismatch",
                             "freeze_mismatch: " + changed + " changed after freeze; a frozen entry never changes");
