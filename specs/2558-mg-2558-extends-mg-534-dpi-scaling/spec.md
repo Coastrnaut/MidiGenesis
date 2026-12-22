@@ -26,6 +26,7 @@ Autonomous run (group agent rules): documented reversible defaults, not owner ap
 - Q: Which names are checked at each scale (AC-2)? → A: MG-529's naming rules over the Studio 2.0 window on every workspace page, plus one rule for scaling: a spoken name must never be the elided form of a caption (ending in the ellipsis character "…") because the caption was cut to fit. The scan runs in each scale run.
 - Q: What is the tie rule at a note boundary (AC-3)? → A: Each note covers the half-open span from its start to its end: the pointer's logical position belongs to the note whose span contains it, so the exact boundary point belongs to the later note. On the Studio 2.0 piano roll the position is first floored to whole logical pixels (its integer note rectangles); on the legacy piano roll it is used as it is. At a fractional scale, a click on any device pixel whose logical position lies before the boundary selects the earlier note and any at or after it the later note.
 - Q: What is the planted variant? → A: AC-1: a control of the piano roll screen planted below its minimum size is caught by the dense scan, while MG-534's passed scan (legacy window, three-track song) reports nothing. AC-2: a control whose spoken name is an elided caption is caught, while MG-529's passed scan reports nothing. AC-3: a hit rule with an inclusive right edge (the legacy roll's earlier rule) gives the boundary to the earlier note and fails the oracle, while MG-534's centre clicks pass on it.
+- Q: How are the scale runs registered? → A: As MG-534: backlog.r8_285.ac01 and ac02 run at 100 % and again as `_125`, `_150` and `_200` with the toolkit scale factor set; ac03 runs at 125 %; each planted variant once at 100 % (ac03_planted at 125 %). Each test has a 600 s timeout. Reversible default.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -84,6 +85,7 @@ one device pixel earlier the earlier note is.
 - **FR-003**: Both piano rolls MUST follow the half-open tie rule of the Clarifications at 125 %; where a roll does not, it MUST be fixed in its hit rule (presentation and selection only, no song change).
 - **FR-004**: The tie rule MUST be written in the piano roll's documentation comment and in this spec.
 - **FR-005**: AC-1, AC-2 and AC-3 MUST each have a planted variant per the Clarifications.
+- **FR-007**: Each scale run MUST first prove the scale was applied (MG-534's device pixel ratio check) and MUST finish within 600 s.
 - **FR-006**: The checks MUST run on the offscreen platform with a timeout, start no process and open no connection.
 
 ### Key Entities
