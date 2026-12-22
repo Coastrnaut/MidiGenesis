@@ -8,6 +8,20 @@ MG-2511 split from passed core work df571c84cd). AC-1: each template row shows i
 AC-2: the explanation matches the core result | AC-3: a template without an explanation shows none rather than a guess;
 offscreen test."
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (lead's standing rule: recommended option taken, recorded here, reversible).
+
+- Q: Do the rows change while the person types parameter values? → A: No. A row describes the template's own texts;
+  typed values are explained only in the explanation area of the selected template.
+- Q: Which typed values are explained when the preview is refused for screening? → A: Every typed value whose core
+  explanation list is not empty, in the order the template declares its parameters; the core's refusal names only the
+  first, the status line keeps that message unchanged.
+- Q: Does the explanation area replace the status line? → A: No. The status line keeps the core's refusal message; the
+  area adds the explanation beside it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See each template's screening result (Priority: P1)
@@ -60,14 +74,15 @@ choices, too long, braces) shows only the core's refusal message and no explanat
 
 ### Functional Requirements
 
-- **FR-001**: Every row of the template list MUST end with " - screening: nothing found" when the core explanation list of
+- **FR-001**: Every row of the template list (built from the template's own texts, never from typed values) MUST end with " - screening: nothing found" when the core explanation list of
   that template is empty, otherwise " - screening: N finding(s)" with N the length of that list ("1 finding", "N findings").
 - **FR-002**: The panel MUST show, under the template description, an explanation area for the selected template:
   "Screening found nothing in this template." or "Screening found N finding(s) in this template:" followed by the core's
   notice text for that template's explanation list, unchanged.
 - **FR-003**: When rendering the preview is refused with a screening code (hidden character, phrase addressed to a model,
   artist reference) for a typed value, the explanation area MUST add "In the value typed for <parameter label>:" and the
-  core's notice text for that value's explanations, for each typed value that has explanations.
+  core's notice text for that value's explanations, for each typed value that has explanations, in the template's
+  parameter order. The status line keeps the core's refusal message unchanged.
 - **FR-004**: When the core gives no explanation, the panel MUST add none: no reason, fix or count of its own.
 - **FR-005**: Each row's tooltip MUST hold the same explanation area text for that template, so the result is reachable
   without selecting the row.
