@@ -8,6 +8,16 @@
 
 **Input**: Ledger MG-2436 (rule-8 addition to the passed MG-323 SQLite adapter; source R8-163, unit codex-wave-009:244). AC-1: Unicode title and load after schema migration (residual after MG-323). Start: owner-start.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Decided with documented defaults under the standing rule for autonomous work (no owner question).
+
+- Q: What is the maximum title length the edge case uses? → A: The workspace title limit, 256 bytes (ids.h kMaxTitleBytes): 64 four-byte emoji, exactly 256 bytes (Edge Cases).
+- Q: How is "byte-identical" compared? → A: The UTF-8 bytes of the stored title read back through the workspace service equal the bytes written; no Unicode normalization on either side (FR-001).
+- Q: Which titles are checked? → A: Two: "Café 夜曲 🎹" with "é" written as e + U+0301, and the 256-byte emoji title; each through the same create, downgrade, upgrade and reopen path (SC-001).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An older workspace with a non-English title opens unchanged after an upgrade (Priority: P1)
@@ -32,7 +42,7 @@ its Latin-1 approximation, "Caf? ?? ?") is rejected by the same comparison.
 ### Edge Cases
 
 - Characters outside the Basic Multilingual Plane (the emoji) and combining marks (e + U+0301) are both in the title, kept as written (no normalization).
-- A title at the adapter's maximum length in bytes, made of 4-byte characters, survives unchanged.
+- A title at the workspace limit of 256 bytes, made of 64 four-byte emoji, survives unchanged.
 - Song text that carries Unicode (track names) is covered by the version content hashes.
 
 ## Requirements *(mandatory)*
@@ -48,7 +58,7 @@ its Latin-1 approximation, "Caf? ?? ?") is rejected by the same comparison.
 
 ### Measurable Outcomes
 
-- **SC-001**: 1 of 1 Unicode titles and 3 of 3 version hashes are unchanged after the migration and a second reopen (test `backlog.r8_163.ac01_unicode_title_after_migration`).
+- **SC-001**: 2 of 2 Unicode titles (the mixed title and the 256-byte emoji title) and 3 of 3 version hashes are unchanged after the migration and a second reopen (test `backlog.r8_163.ac01_unicode_title_after_migration`).
 - **SC-002**: 1 of 1 planted lossy copies is rejected (same test, its planted case).
 
 ## Assumptions
