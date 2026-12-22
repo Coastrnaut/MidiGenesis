@@ -43,7 +43,8 @@ Post-design: PASS.
 ```text
 tests/r6/rp178_journey/rp178_journey_check.cpp   # new: 7 steps + --plant <step>
 tests/r6/rp178_journey/SOURCES.md                # step -> predecessor test and fixture map
-tests/core/CMakeLists.txt                        # register backlog.r8_448.ac01 and ac01_plants (needs ws and ws_mcp targets)
+tests/mcp/CMakeLists.txt                         # register backlog.r8_448.ac01 and ac01_plants beside MG-831 (needs ws and ws_mcp targets)
+tests/r6/rp178_journey/plants.cmake              # runs the seven plants
 ```
 
 **Structure Decision**: Registered beside the MG-831 parity test pattern: only `if(TARGET midigenesis_ws_mcp AND TARGET

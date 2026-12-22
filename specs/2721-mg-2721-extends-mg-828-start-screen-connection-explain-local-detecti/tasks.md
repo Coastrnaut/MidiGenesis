@@ -22,7 +22,7 @@ Tests are the deliverable (FR-005). Mocks and scripted providers only; 0 outboun
 
 ## Phase 2: User Story 1 - One session exercises every fix in order (P1)
 
-- [ ] T002 [US1] Write tests/r6/rp178_journey/rp178_journey_check.cpp skeleton: arguments `<ws_mcp> <ws> <workdir> [--plant P]`, fresh workspace and copied fixtures in `<workdir>`, step runner printing `step <name>: ok|FAIL <detail>`, outbound-connection count kept at 0 (scripted providers only), final `rp178_journey_check: OK` or `rp178_journey_check plant P: OK`
+- [ ] T002 [US1] Write tests/r6/rp178_journey/rp178_journey_check.cpp skeleton: arguments `<ws_mcp> <ws> <workdir> [--plant P]`, fresh workspace and copied fixtures in `<workdir>`, step runner printing `step <name>: ok|FAIL <detail>`, the source fixtures hashed before and after the run (must match, FR-006), a send counter on every scripted provider and no real provider object constructed (0 outbound connections, SC-003), final `rp178_journey_check: OK` or `rp178_journey_check plant P: OK`
 - [ ] T003 [US1] Step offer: `OnlineOfferPolicy` snapshot, `accept`, then `withdraw(before)`; expect the mode and choice equal to the snapshot (include/midigenesis/ai/online_offer.h:79-109); plant P1
 - [ ] T004 [US1] Step markers: `readSmf` (include/midigenesis/midi/smf.h:52) of the MG-830 fixture with section markers and a key change at bar 5; expect names, bars and both keys; plant P2
 - [ ] T005 [US1] Step locks: two tracks named Piano, lock the second by id (include/midigenesis/core/region_locks.h:50-59); expect an edit of the second refused, of the first accepted; plant P3
@@ -33,7 +33,7 @@ Tests are the deliverable (FR-005). Mocks and scripted providers only; 0 outboun
 
 ## Phase 3: Registration
 
-- [ ] T010 Register in tests/core/CMakeLists.txt inside `if(TARGET midigenesis_ws_mcp AND TARGET midigenesis_ws)`: `mg_test_program(mg_core_tests rp178_journey_check r6/rp178_journey/rp178_journey_check.cpp)` linked to mg_core; `add_test(NAME backlog.r8_448.ac01 COMMAND mg_core_tests rp178_journey_check $<TARGET_FILE:midigenesis_ws_mcp> $<TARGET_FILE:midigenesis_ws> ${CMAKE_CURRENT_BINARY_DIR}/r8_448)` with `PASS_REGULAR_EXPRESSION "rp178_journey_check: OK"`, TIMEOUT 300 and the MG-831 ENVIRONMENT settings (tests/mcp/CMakeLists.txt:177-181)
+- [ ] T010 Register in tests/mcp/CMakeLists.txt beside unit.r6_mcp_validate_matches_cli (lines 165-181), inside `if(TARGET midigenesis_ws_mcp AND TARGET midigenesis_ws)`: `mg_test_program(mg_core_tests rp178_journey_check r6/rp178_journey/rp178_journey_check.cpp)` linked to mg_core; `add_test(NAME backlog.r8_448.ac01 COMMAND mg_core_tests rp178_journey_check $<TARGET_FILE:midigenesis_ws_mcp> $<TARGET_FILE:midigenesis_ws> ${CMAKE_CURRENT_BINARY_DIR}/r8_448)` with `PASS_REGULAR_EXPRESSION "rp178_journey_check: OK"`, TIMEOUT 300 and the MG-831 ENVIRONMENT settings (tests/mcp/CMakeLists.txt:177-181)
 - [ ] T011 Register `backlog.r8_448.ac01_plants`: a CMake script (tests/r6/rp178_journey/plants.cmake) that runs the check once per P1..P7 with `--plant` and requires each `plant P: OK` line; RUN_SERIAL not needed (own workdir per plant)
 - [ ] T012 Add a core-step-dropped-tests.tsv row only if the gate core filter drops the new tests; run the feature regex through the test token
 
