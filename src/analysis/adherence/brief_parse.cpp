@@ -60,7 +60,7 @@ Result<std::vector<TrackRole>> rolesFrom(const Json& j, const std::string& field
 Result<SectionRequest> sectionFrom(const Json& j, std::size_t index) {
     const std::string at = "sections[" + std::to_string(index) + "]";
     if (!j.isObject()) return bad("type", at + " must be an object");
-    static const std::set<std::string, std::less<>> known = {"label", "bars", "energy", "required_roles", "excluded_roles", "motif_return", "key", "silent"};
+    static const std::set<std::string, std::less<>> known = {"label", "bars", "energy", "required_roles", "excluded_roles", "motif_return", "theme_return", "key", "silent"};
     for (const auto& [k, v] : j.asObject())
         if (!known.count(k)) return bad("field", at + ": unknown field '" + k + "'");
     SectionRequest s;
@@ -88,6 +88,11 @@ Result<SectionRequest> sectionFrom(const Json& j, std::size_t index) {
         auto m = stringFrom(j["motif_return"], at + ".motif_return", 64);
         if (!m.ok()) return m.error();
         s.motifReturn = m.value();
+    }
+    if (j.contains("theme_return")) {  // MG-2376
+        auto m = stringFrom(j["theme_return"], at + ".theme_return", 64);
+        if (!m.ok()) return m.error();
+        s.themeReturn = m.value();
     }
     if (j.contains("key")) {
         auto ks = stringFrom(j["key"], at + ".key", 32);

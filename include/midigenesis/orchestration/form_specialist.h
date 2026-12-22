@@ -9,7 +9,9 @@
 // contrasting section (a registered strategy for the track role), a development (a registered MG-244 algorithmic-form
 // strategy) and a climax (minimal section energy changes); every candidate is dry-run on a private copy, confirmed by
 // the same measurement and kept only when nothing outside its allowed region changed and the MG-202 lock invariant
-// holds. Offline and deterministic; an enabled provider may add a short commentary over the symbolic findings only.
+// holds. MG-2376 adds an open ending (`open`): a plan revision giving a non-final section its own copy of its harmony
+// ending on V with a half-cadence goal, confirmed when the section's last realised chord is no longer the tonic and no
+// note outside it changed. The form review JSON labels its registry values ("metrics_label"). Offline and deterministic; an enabled provider may add a short commentary over the symbolic findings only.
 // Part of mg_core (ADR 0003).
 #include <cstddef>
 #include <cstdint>
@@ -33,8 +35,8 @@ inline constexpr double kReturnMin = 0.8;
 inline constexpr double kContrastMax = 0.3;
 inline constexpr double kMinFormDistance = 0.1;
 
-enum class FormDevice { Return, Contrast, Development, Climax };
-std::string formDeviceName(FormDevice d);  // return | contrast | development | climax
+enum class FormDevice { Return, Contrast, Development, Climax, Open };
+std::string formDeviceName(FormDevice d);  // return | contrast | development | climax | open
 std::optional<FormDevice> formDeviceFromName(const std::string& name);
 
 enum class FormConstraintKind { Return, Contrast, Development, Climax };
@@ -100,7 +102,7 @@ FormReview analyseForm(const Snapshot& snapshot, const FormOptions& options = {}
 Json formReviewToJson(const FormReview& review);
 
 struct FormRequest {
-    std::string device;     // return | contrast | development | climax
+    std::string device;     // return | contrast | development | climax | open
     std::string section;    // target section
     std::string reference;  // reference section (not used for climax)
     std::string track;      // not used for climax

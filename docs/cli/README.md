@@ -2841,11 +2841,19 @@ estimated from the notes.
 
 The brief is either a JSON object (`schema` `midigenesis.brief/1`, all fields optional: `prompt`, `tempo`, `key` such
 as `"D minor"`, `meter` such as `"3/4"`, `duration_seconds`, `genre`, `instruments`, `plan` (a song plan object),
-`sections` (`label`, `bars`, `energy`, `required_roles`, `excluded_roles`, `motif_return`, `key`), `required_roles`,
+`sections` (`label`, `bars`, `energy`, `required_roles`, `excluded_roles`, `motif_return`, `theme_return`, `key`), `required_roles`,
 `excluded_roles`, `excluded_pitch_classes`, `energy_tolerance`, `role_ranges` (`[{role, low, high}]`), `chromaticism`
 (`none`, `passing`, `free`), `silent` in a section, and `asks`: 1 to 64 free-text asks of up to 200 characters, such
 as `"warm low strings"`) or an MGL plan file (its KEY, TEMPO, METER, SECTIONs and
 track ROLEs). `--prompt TEXT` checks a prompt alone; the prompt is compiled offline and nothing contacts a model.
+
+A section's `theme_return` (MG-2376) names the label of an earlier section whose theme should come back here on any
+pitched instrument. It adds the soft item `section.theme_return`: the best pair of a track in the earlier section and a
+track in this one, compared bar by bar over the bars they share (onset in the bar and pitch above the track's lowest
+note, so a transposed theme still counts), drums excluded. The item is met at a similarity of 0.8 or more and its
+actual value names the carrier, the source and the similarity (`returns on strings (from piano), similarity 0.9500`,
+with `, exact` when the pitches are the same), the best pair when it is not met, or `no pitched notes`. A label that is
+unknown, the section itself or a later section is an invalid brief value (exit 5).
 
 The `asks` member (MG-1445) lists every ask of the brief once, with the status `met`, `not_met` or `unmeasured` and
 the totals of each. An ask that nothing measures is listed as `unmeasured` with the reason, and never counted as met:

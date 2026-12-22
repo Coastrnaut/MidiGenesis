@@ -12,6 +12,7 @@
 #include "midigenesis/analysis/key_estimate.h"
 #include "midigenesis/analysis/py_sum.h"
 #include "midigenesis/theory/theory.h"
+#include "theme_return.h"
 
 namespace mg::analysis {
 
@@ -84,6 +85,14 @@ Result<StructureAdherenceReport> evaluateStructureAdherence(const StructureReque
     for (const auto& s : q.sections) {
         if (s.bars && *s.bars < 1) return bad("section bars must be >= 1");
         if (s.energy && !(*s.energy >= 0.0 && *s.energy <= 1.0)) return bad("section energy must be 0..1");
+    }
+    std::vector<int> themeSource(q.sections.size(), -1);  // MG-2376: index of the earlier requested section named by theme_return
+    for (std::size_t i = 0; i < q.sections.size(); ++i) {
+        if (!q.sections[i].themeReturn) continue;
+        for (std::size_t j = 0; j < i; ++j)
+            if (q.sections[j].label == *q.sections[i].themeReturn) { themeSource[i] = static_cast<int>(j); break; }
+        if (themeSource[i] < 0 || q.sections[i].themeReturn->empty())
+            return bad("section " + std::to_string(i + 1) + " theme_return '" + *q.sections[i].themeReturn + "' must name an earlier section");
     }
 
     Ctx x{c, c.sections, 0};
@@ -160,6 +169,16 @@ Result<StructureAdherenceReport> evaluateStructureAdherence(const StructureReque
             bool back = false;
             for (const auto& t : c.tracks) for (const auto& n : t.notes) if (n.motifId == *sr.motifReturn && inRange(n, reg.startTick, reg.endTick)) back = true;
             add("section.motif_return", false, back, "motif " + *sr.motifReturn, back ? "returns" : "absent", reg);
+        }
+        if (sr.themeReturn) {  // MG-2376: the earlier section's theme on any pitched instrument
+            const auto tr = adherence_detail::crossTrackReturn(c, x.sections[static_cast<std::size_t>(themeSource[i])], sec);
+            char sim[32];
+            std::snprintf(sim, sizeof sim, "%.4f", tr.similarity);
+            std::string act;
+            if (!tr.reason.empty()) act = tr.reason;
+            else if (tr.met) act = "returns on " + tr.carrier + " (from " + tr.source + "), similarity " + sim + (tr.exact ? ", exact" : "");
+            else act = "absent (best " + tr.carrier + "/" + tr.source + " " + sim + ")";
+            add("section.theme_return", false, tr.met, "return of " + *sr.themeReturn, act, reg);
         }
         if (sr.key) {
             KeySignature declared = c.key;
