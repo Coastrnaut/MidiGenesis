@@ -49,6 +49,19 @@ approvals.
   whose start lies inside the view's tick range (frames get faster). The check must fail on it and name at least one
   dropped crossing note.
 
+### Session 2026-12-22 (clarify pass)
+
+- Q: Do the planted sustained notes change the shared stress fixture? → A: No. They are added to a copy of the
+  notes100k song inside the bench; the notes100k case and its fingerprint (MG-543) stay unchanged.
+- Q: How is a proposal mark counted as drawn? → A: By note id and place: a mark is drawn when the overlay layer holds a
+  rectangle with that note id intersecting the view at the mark's place (old place for removed, new place for added,
+  both places for changed, each counted separately).
+- Q: Can the check run in an ordinary CTest run without a reference host? → A: Yes; it runs serially (frame times are
+  measured) with a 900-second limit, and only the presence and plant verdicts decide pass or fail.
+- Q: Are notes off screen vertically (pitch above or below the view) part of the crossing check? → A: No; only time
+  (left edge) crossings, as the acceptance item names; the whole-song and window views show all 128 pitch rows, so no
+  pitch is off screen.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The proposal frame on the large song is timed (Priority: P1)
@@ -94,6 +107,7 @@ independent geometric list.
 - A removed note's mark is drawn at its old place, a changed note's at both places; each place is checked on its own.
 - A window wider than the song's end: the part after the end has no notes; the check still runs.
 - The overlay adds no hit-test targets; click identity stays MG-1296's check and is not repeated here.
+- The shared notes100k fixture is never changed; planted sustained notes live in a copy (fingerprint unchanged).
 
 ## Requirements *(mandatory)*
 
