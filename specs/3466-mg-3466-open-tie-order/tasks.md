@@ -19,7 +19,7 @@
 - [ ] T006 [P] [US1] src/analysis/originality_screen.cpp: rows add sourceIndex and refLine after the old keys
 - [ ] T007 [P] [US1] src/mgl/decompiler.cpp: sections by start bar, bars, type, energy, tension; chord pieces by start, duration, symbol, root, pitch classes, bass
 - [ ] T008 [US1] tests/core_standalone/order_sites.tsv: replace the seven open-tie rows with closed rows (no MG-3466 open note, no "not allocated")
-- [ ] T009 [US1] tests/core_standalone/tie_order_check.cpp: modes motif, originality, suite, lab, semantic, sections, chords, each with 40 tied items and a written-out expectation; register backlog.mg3466.<mode> in tests/core/CMakeLists.txt
+- [ ] T009 [US1] tests/core_standalone/tie_order_check.cpp: modes motif, originality, suite, lab, semantic, sections, chords, each with 40 tied items and a written-out expectation (originality: 40 transposed lines of one source and track, so the overlap ties and the passage spans show the order); register backlog.mg3466.<mode> in tests/core/CMakeLists.txt
 
 ## Phase 4: User Story 2 - changed outputs are named (P2)
 
