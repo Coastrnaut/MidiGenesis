@@ -13,6 +13,28 @@ asap") and 350 ("i want songs switched to 5.6 as soon as its ready, not worried 
 PM on 2026-12-22. Today every factory arm pins `"model": "claude-opus-5-5"`. The installed Claude Code CLI 2.1.355 ships
 `claude-opus-5-6`; a later CLI update that offers a newer Opus must need no code change.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (CLAUDE.md: no blocking questions); each answer is the recommended default, recorded as a reversible
+lead decision.
+
+- Q: Is the cell answered by the new model kept as a delivered song or held? → A: Kept as delivered (state replied),
+  flagged with `model_boundary`; the owner is "not worried about fair comparisons", and nothing is resent.
+- Q: Is the resolved model compared only within one invocation, or across later runs and reruns of the same folder? →
+  A: Across the whole run folder: `model-resolved.json` persists, so a later `factory run` or `factory rerun` compares
+  against it.
+- Q: Does the alias rule apply to mock arms too? → A: No, `cli` arms only; a mock arm's model stays a free label and its
+  pinned arm is unchanged.
+- Q: Where does `factory models` find the package and its version for a native install? → A: The `--claude` path (or
+  the `claude` program found on PATH by file lookup only) is the file scanned; the version is its file name when it
+  sits in a `versions` folder, else the name of a same-size file in the sibling `../share/claude/versions` folder, else
+  a `package.json` beside a `cli.js` bundle, else "unknown".
+- Q: Which id per alias does the report call the likely resolution? → A: The highest version found in the family
+  (`claude-opus-5-6` above `claude-opus-5-5`; dated snapshot ids and `[1m]`-style suffixes are listed but never chosen),
+  always labelled "likely; the CLI resolves the alias at send time".
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Run songs on whatever Opus the CLI offers (Priority: P1)
@@ -138,7 +160,11 @@ is never started.
   NOT start any program, MUST NOT open the person's `.claude` folder, credentials or settings, and MUST NOT contact any
   network. With no readable package it MUST report the version if known and "the CLI resolves aliases at send time".
 - **FR-011**: The version is read from the package file name when it lies in a `versions` folder (for example
-  `versions/2.1.355`), else from a `package.json` beside a bundle, else "unknown".
+  `versions/2.1.355`), else from the name of a same-size file in the sibling `../share/claude/versions` folder, else from
+  a `package.json` beside a `cli.js` bundle, else "unknown". The likely resolution per alias is the highest version id
+  of the family found (dated snapshot ids are listed but not chosen).
+- **FR-014**: The resolved-model comparison spans the whole run folder (`model-resolved.json` persists across
+  invocations and reruns); the alias rules apply to `cli` arms only (mock arms keep a free model label).
 - **FR-012**: Fixed-id arms, their plans, consents and attempt records MUST be byte-identical to today, apart from the
   new `model_resolved` field in CLI attempt records. Consent, the usage guard, the no-silent-fallback rule and the
   no-automatic-resend rule are unchanged.
