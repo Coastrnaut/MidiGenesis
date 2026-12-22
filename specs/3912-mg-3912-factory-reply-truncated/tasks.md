@@ -19,9 +19,9 @@
 
 ## Phase 3: User Story 2 - finished replies are unchanged (P1)
 
-**Goal**: only the final stop reason decides. **Independent test**: the continued stream is replied and joined.
+**Goal**: a one-reply answer is classed as before. **Independent test**: one reply in two lines is replied without new fields.
 
-- [ ] T005 [US2] Test the continued reply in tests/cli/factory/test_factory_cli_route.cpp and run every existing factory test unchanged (FR-005, SC-003)
+- [ ] T005 [US2] Test one reply in two lines in tests/cli/factory/test_factory_cli_route.cpp and run every existing factory test, changed only where it planted a two-turn stream (FR-005, SC-003)
 
 ## Phase 4: Polish
 
@@ -34,13 +34,13 @@
 - [ ] T009 [US3] Class `continued`, the record block and the refused import in src/ai/factory/factory_run.cpp, factory_cells.cpp and src/orchestration/factory_record.cpp (FR-009, FR-011)
 - [ ] T010 [US4] The arm setting `allow_continuation` in src/ai/factory/factory_spec.cpp, shown by src/cli/factory_batch_cli.cpp, and the rule without a guess, its name and each reply's file (FR-012 to FR-015)
 - [ ] T011 [US3] The fake Claude program notes the start of a second reply (tests/tools/fake_claude_cli.cpp); planted streams without song text in tests/fixtures/claude_cli/
-- [ ] T012 [US3] Tests of Stories 3 and 4 in tests/core_standalone/factory_run_check.cpp and tests/cli/factory/test_factory_cli_route.cpp; run them once against a planted build that reads only the final stop reason (FR-007, SC-004, SC-005)
+- [ ] T012 [US3] Tests of Stories 3 and 4 in tests/core_standalone/factory_run_check.cpp and tests/cli/factory/test_factory_cli_route.cpp; include the refused import of a continued attempt (FR-009); run them once against a planted build that reads only the final stop reason (FR-007, SC-004, SC-005)
 - [ ] T013 The class, the code and the setting in docs/cli/README.md (FR-006)
 
 ## Dependencies
 
-T002 → T003 → T004 → T005; T001 before T004; T006 any time.
+T002 → T003 → T004 → T005; T001 before T004; T006 any time. T007 → T008 → T009 → T010 → T012; T011 before T012; T013 any time.
 
 ## Implementation strategy
 
-One step: the whole feature is one class rule with its records and tests.
+Two steps: the cut-off reply (T001 to T006), then the continued reply (T007 to T013).

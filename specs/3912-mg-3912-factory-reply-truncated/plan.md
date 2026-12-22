@@ -22,7 +22,7 @@ message. The arm gets `allow_continuation`.
 
 **Storage**: attempt `record.json` (new values of existing fields) and `reply.txt`
 
-**Testing**: CTest: `core.factory_run` (class rules), `cli.factory_cli_route` (fake Claude program, three planted
+**Testing**: CTest: `core.factory_run` (class rules), `cli.factory_cli_route` (fake Claude program, planted
 streams), the attempt import test
 
 **Target Platform**: Windows x64 (primary), Linux x64, macOS arm64
@@ -33,7 +33,7 @@ streams), the attempt import test
 
 **Constraints**: records of replies with any other stop reason keep their fields and values
 
-**Scale/Scope**: three small source changes, two fixtures, tests, one docs line
+**Scale/Scope**: small changes in ten source files, nine planted streams, tests, two docs paragraphs
 
 ## Constitution Check
 
@@ -43,7 +43,7 @@ streams), the attempt import test
 | II Local-first, deterministic core | Pass: Qt-free, no new input |
 | III Safe optional integrations | Pass: never an automatic resend |
 | IV MIDI correctness | Pass: a half song is no longer taken for a whole one |
-| V Proportionate verification | Pass: the three planted cases and the existing suites |
+| V Proportionate verification | Pass: the planted cases of all four stories and the existing suites |
 | VI Honest claims | Pass: the record says that the reply was cut off |
 | VII Privacy | Pass: the reply text is stored where replies are stored today |
 
@@ -76,7 +76,7 @@ src/qt/claude_cli.cpp, factory_cli_route.cpp # ends the child; the route's facts
 src/cli/factory_batch_cli.cpp                # shows the setting
 tests/tools/fake_claude_cli.cpp              # notes the start of a second reply
 docs/cli/README.md
-tests/fixtures/claude_cli/                   # three planted streams
+tests/fixtures/claude_cli/                   # nine planted streams
 tests/core_standalone/factory_run_check.cpp
 tests/cli/factory/test_factory_cli_route.cpp
 ```

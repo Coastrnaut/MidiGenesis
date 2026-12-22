@@ -38,8 +38,8 @@ Autonomous run: each answer is the recommended, conservative and reversible defa
 - Q: Can a normal run hold more than one assistant message? → A: Yes. Claude Code writes one line per content block, so a
   reply with thinking and text gives two lines with the same message id. Replies are counted by message id, never by line.
 - Q: Which text of a continued song is the song? → A: The result line repeats only the last reply, so `reply.txt` alone can
-  start in the middle of a line. The song is the text of all replies in order. It is joined only when that needs no guess
-  (FR-013); else the cell is held, also with the setting.
+  start in the middle of a line. The song is the text of all replies in order, unless the last reply starts it again
+  (FR-014). It is joined only when that needs no guess (FR-013); else the cell is held, also with the setting.
 - Q: Is a line that was cut in two joined? → A: Not for a continued reply. Whether the next reply goes on in the same line or
   begins a new one cannot be read from the bytes, so it would be a guess.
 - Q: What does `allow_continuation: false` mean? → A: It is refused. Leaving the setting out is the one way to say no, so the
@@ -71,8 +71,8 @@ and says why and what to do; the other songs go on.
 
 **Why this priority**: past and running batches must stay comparable.
 
-**Independent Test**: the existing factory tests pass; a planted reply in two lines of one message
-is accepted.
+**Independent Test**: the existing factory tests pass; a planted reply in two lines of one message is
+replied.
 
 **Acceptance Scenarios**:
 
@@ -131,7 +131,6 @@ complete second reply. It notes in a file when it starts the second reply.
   it can stop the run.
 - The stream gives no stop reason and only a first count of tokens for each reply (Claude Code 2.1.355): the record says that
   they were not given; the total of the result line is kept.
-
 - The model's context window is full (`model_context_window_exceeded`): the reply is cut off too and is held in the same way.
 - Several turns of which the last one is cut off: held; the last turn is stored as the reply, the number of turns is
   recorded and the turns are not joined.
