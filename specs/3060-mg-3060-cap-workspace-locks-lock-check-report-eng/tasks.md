@@ -19,7 +19,7 @@
 **Independent test**: `backlog.mg_3060.ac01_locked_track_channel_flagged`.
 
 - [ ] T003 [US1] In `trackPart` (src/orchestration/lock_check.cpp), when the locked track is present and no bars changed, keep "its settings would change" inside the parentheses and append ": " + the `settingChanges` list joined with ", " after the closing parenthesis; texts for a gone track or changed bars unchanged
-- [ ] T004 [US1] Create tests/core_standalone/channel_lock_check.cpp mode `locked`: planted song with a locked bass (channel index 1, program 33) and a melody; channel-only change to index 2 is refused by `checkLocksBeforeSaving` with code `locks.refused` and text containing "track 'Bass' is locked (its settings would change): channel 2 to 3"; channel and program change contains ": channel 2 to 3, program 33 to 34"; no change passes; `trackHeardOtherwise` is not involved; prints `channel_lock_check: OK locked`
+- [ ] T004 [US1] Create tests/core_standalone/channel_lock_check.cpp mode `locked`: planted song with a locked bass (channel index 1, program 33) and a melody; channel-only change to index 2 is refused by `checkLocksBeforeSaving` with code `locks.refused` and text containing "track 'Bass' is locked (its settings would change): channel 2 to 3"; channel and program change contains ": channel 2 to 3, program 33 to 34"; no change passes; the channel-only change passes `orch::lockViolations` with the exemption "track:Bass" (the person changed the lock itself); prints `channel_lock_check: OK locked`
 
 ## Phase 4: User Story 2 - channel entering locked bars (P1)
 
@@ -35,7 +35,7 @@
 ## Phase 6: Registration and polish
 
 - [ ] T008 Register in tests/cli/CMakeLists.txt after `locks_before_saving_check` (~826): `mg_test_program(mg_core_tests channel_lock_check "${CMAKE_CURRENT_SOURCE_DIR}/core_standalone/channel_lock_check.cpp")`, link mg_core, `mg_apply_flags`, tests `backlog.mg_3060.ac01_locked_track_channel_flagged` (locked), `backlog.mg_3060.ac01_channel_entering_locked_bars_flagged` (entering), `backlog.mg_3060.ac01_planted_channel_blind_check_rejected` (planted), each PASS_REGULAR_EXPRESSION `channel_lock_check: OK <mode>`
-- [ ] T009 Add honesty-reasons and core-step-dropped rows if the core filter drops the new tests; re-configure, build through the build token; run `ctest -R "^backlog\.mg_3060\.|^cli\.locks_before_saving_function$|^cli\.locks_before_saving_commands$|^core\.locked_bars_workspace$"`; if an existing test changes a channel inside locked bars and expected a pass, record it as a finding in the commit message rather than editing that gated test
+- [ ] T009 Add honesty-reasons and core-step-dropped rows if the core filter drops the new tests; re-configure, build through the build token; run `ctest -R "^backlog\.mg_3060\.|^cli\.locks_before_saving_function$|^cli\.locks_before_saving_commands$|^core\.locked_bars_workspace$"`; if an existing test changes a channel inside locked bars and expected a pass, stop and report it to the lead as a finding (the new rule would refuse an edit that test calls allowed); never edit that gated test
 
 ## Dependencies
 
