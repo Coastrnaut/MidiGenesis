@@ -8,6 +8,19 @@
 
 **Input**: Ledger MG-3016 (capability evaluation-metrics, repair report), AC-1: "repair named with previous and final score difference"; a planted run where that does not hold must be rejected (review ask CX012-0095).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: Where does the plain name of a fault come from? → A: From the frozen failure taxonomy (mg-763/1): each album code already has a one-line meaning there, so no new wording is invented and the name cannot drift from the code.
+- Q: What does a score look like in the result? → A: Two whole numbers, satisfied album checks and located faults, as `score_before`, `score_after` and `score_difference` (after minus before for each number); absent when there is no candidate.
+- Q: Which readers show the new fields? → A: The album run result (`studio auto album` output). The decision log's `album_repair` steps are not changed (they already hold `satisfied_before` and `satisfied_after`), so record chains and hashes stay the same.
+- Q: How is the kept score shown? → A: `kept` is "after" for an accepted repair and "before" for every rejected one with a candidate; absent without a candidate.
+- Q: Does the output schema of the album command need updating? → A: Yes: the `repairs` item description in the command's output schema names the new keys; the schema id stays `mg.auto.album_run/1` because keys are only added.
+
 ## Background
 
 The autonomous album run (`studio auto album`, result `mg.auto.album_run/1`) repairs one track per pass and lists each repair in `repairs` with its pass, track, fault code, branch, whether it was accepted and why. The album score it uses to decide (how many album checks are satisfied, and on a tie how many faults are left) is written only into the decision log, not into the result a person reads. So a reader of the result sees "accepted" without seeing what was repaired in words or by how much the score moved.
@@ -43,7 +56,7 @@ A person reading an album run's result sees for each repair the fault it targete
 
 ### Functional Requirements
 
-- **FR-001**: Every entry of the album run's `repairs` MUST carry the fault's plain name next to its code (one fixed name per album fault code).
+- **FR-001**: Every entry of the album run's `repairs` MUST carry the fault's plain name next to its code: the code's meaning from the frozen failure taxonomy (mg-763/1). An entry with no located fault carries neither.
 - **FR-002**: Every entry MUST carry the score before the repair: the number of satisfied album checks and the number of located faults.
 - **FR-003**: An entry for which a candidate was checked MUST carry the score after (satisfied checks and faults of the candidate) and the difference (after minus before, for both numbers); an entry without a candidate MUST carry neither.
 - **FR-004**: Every entry with a candidate MUST say which score the album keeps ("before" or "after"), consistent with its reason (after only for `accepted`).
@@ -67,7 +80,7 @@ A person reading an album run's result sees for each repair the fault it targete
 ## Assumptions
 
 - The reading of "repair report" as the album run's repairs list is the smallest one that has a score to compare; it is stated in the Background and the report names it.
-- The plain names of the album codes are short fixed English phrases kept with the codes.
+- The plain names are the meanings the frozen failure taxonomy already gives each album code.
 - The score is the album loop's own decision score, not a metric; no metric, registry row or CHART reading changes.
 - Dependencies: the album loop of MG-768 and its locality tests (MG-768, MG-1111), on main.
 
