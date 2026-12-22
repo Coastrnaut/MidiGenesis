@@ -91,7 +91,7 @@ struct Rig {
     }
     ~Rig() {
         mock->released = true;  // never leave a run waiting on the mock
-        if (session) QTest::qWaitFor([&] { return !session->isRunning(); }, 30000);
+        if (session) (void)QTest::qWaitFor([&] { return !session->isRunning(); }, 30000);
     }
 };
 
