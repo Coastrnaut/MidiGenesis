@@ -40,3 +40,7 @@ T001 → T002 → T003 → T004 (same file) → T005 → T006, T007 → T008.
 ## Implementation Strategy
 
 US1 first (MVP), then US2; one commit after verification.
+
+## Phase 5: Convergence
+
+- [ ] T009 Record in converge.md that `harmonyTemplatesByRole` plans at 60 s and 240 s, not the 120 s and 600 s of T002 (600 s cannot fill 8 sections of at most 32 bars at 128 BPM; 60 s and 240 s reach both template lengths), per T002 (contradicts)
