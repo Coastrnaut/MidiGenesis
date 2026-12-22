@@ -67,3 +67,13 @@ mg_apply_flags(archive_open_report_check)
 add_test(NAME backlog.r8_262.ac01 COMMAND mg_core_tests archive_open_report_check ac01)
 add_test(NAME backlog.r8_262.ac03 COMMAND mg_core_tests archive_open_report_check ac03)
 set_tests_properties(backlog.r8_262.ac01 backlog.r8_262.ac03 PROPERTIES PASS_REGULAR_EXPRESSION "archive_open_report_check: OK" TIMEOUT 300)
+# MG-2577 (extends MG-588): a local context too small for one planned request is warned (ac01, with the planted
+# always-fits rule refused); the chosen model's limits are the provider's, the person's or "unknown" with the working
+# assumption named apart, after newest-Opus selection skips a retired model (ac02)
+# (specs/2577-mg-2577-extends-mg-588-automatic-provider-parameters-privacy-provide).
+mg_test_program(mg_core_tests provider_limits_check core_standalone/provider_limits_check.cpp)
+target_link_libraries(provider_limits_check PRIVATE mg_core)
+mg_apply_flags(provider_limits_check)
+add_test(NAME backlog.r8_304.ac01 COMMAND mg_core_tests provider_limits_check ac01)
+add_test(NAME backlog.r8_304.ac02 COMMAND mg_core_tests provider_limits_check ac02)
+set_tests_properties(backlog.r8_304.ac01 backlog.r8_304.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "provider_limits_check: OK" TIMEOUT 300)
