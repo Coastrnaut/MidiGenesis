@@ -35,7 +35,7 @@ A person runs the analysis with the per-role option and sees, for each role (for
 
 **Why this priority**: it is the whole ask.
 
-**Independent Test**: a planted song with three roles (drums, bass, lead) whose parts differ clearly (the lead moves by step, the bass by leap, the drums are unpitched).
+**Independent Test**: a planted 8-bar song in C major, 4/4, with chords C-Am-F-G twice and sections A (bars 1-4) and B (bars 5-8), and three parts: drums (kick and snare on the percussion channel, eighth notes), bass (roots and fifths, leaps of a fifth, quarter notes) and lead (stepwise eighth-note line).
 
 **Acceptance Scenarios**:
 
@@ -49,8 +49,8 @@ A person runs the analysis with the per-role option and sees, for each role (for
 ### Edge Cases
 
 - A role with several parts (two guitars): one entry for the role, computed on all its parts together; the entry names the parts.
-- A song with one role: one entry; its values equal the song-wide values except where a metric reads the song's chords or sections only (those are the same anyway).
-- Parts with no notes: left out of their role; a role whose parts all have no notes is listed with "no notes" and every metric unknown.
+- A song with one role: one entry; its role-only song is the song itself, so its values equal the full listing's. A song with no parts: `byRole` is empty.
+- Parts with no notes stay in their role and are named; a role whose parts all have no notes is listed with note count 0 and its metrics as the listing gives them for that song (mostly unknown).
 - Muted parts: counted in their role as in the song-wide listing (the analysis reads them today).
 - A metric that compares parts with each other (arrangement metrics): on one role it reads only that role's parts; the value is shown as computed, with the scope named.
 - Songs of every kind the analysis reads (project, MGL or MIDI file) are covered; nothing is written back.
@@ -62,9 +62,9 @@ A person runs the analysis with the per-role option and sees, for each role (for
 - **FR-001**: The analysis MUST offer an opt-in `--by-role` option that adds one per-role part; without it the output does not change in any byte.
 - **FR-002**: With the option, the output MUST list each role present in the song once, in the score model's role order (drums, bass, piano, lead, pad, strings, arpeggio, guitar, winds, brass, chords, percussion, other), with the names of its parts; roles without parts are left out.
 - **FR-003**: For each role, every registered metric MUST be listed once, in registry order, with its value or "unknown" and its reason, computed on a song that keeps only that role's parts and every song-level element (chords, sections, key, tempo and metre), read with the default rules: the song-wide options `--melody-track`, `--weights` and `--brief` do not apply to it.
-- **FR-004**: Each per-role value MUST equal the song-wide value of the same metric computed on that role-only song.
+- **FR-004**: Each per-role entry MUST equal the entry the full listing (`--all`, no other option) gives for a file holding only that role's parts and the song-level elements; this includes the four baseline entries the full listing reads as in the first metric version.
 - **FR-005**: Per-role values MUST NOT be fed to the CHART, a range profile, a stored score, a song's revisions or any gate; no metric, metric meaning or registry row changes.
-- **FR-006**: The feature's test MUST reject three planted wrong reports: a role missing a metric; a per-role value that differs from the role-only song's value; an unknown value shown as 0.
+- **FR-006**: The feature's test MUST reject three planted wrong reports, each made from the real report by one edit: one metric removed from the lead entry; one lead value changed so it differs from the role-only song's entry; the unknown flag cleared on one drums entry that is unknown.
 
 ### Key Entities
 
@@ -75,7 +75,7 @@ A person runs the analysis with the per-role option and sees, for each role (for
 ### Measurable Outcomes
 
 - **SC-001**: On the planted song, 3 of 3 roles each list the full registry, with the same count of metrics as the full listing.
-- **SC-002**: For every role and every metric of the planted song, the per-role value equals the role-only song's value exactly (or both are unknown with the same reason).
+- **SC-002**: For every role and every metric of the planted song, the per-role entry equals the full-listing entry of the role-only song exactly (value, unknown flag, confidence and reason).
 - **SC-003**: Each planted wrong report of FR-006 is rejected: 3 of 3.
 - **SC-004**: Without the option, the analysis output of the existing analysis tests is byte-identical.
 
