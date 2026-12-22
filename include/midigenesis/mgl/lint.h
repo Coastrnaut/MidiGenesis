@@ -46,6 +46,7 @@ struct LintFinding {
     std::string hint;                     // concrete fix
     std::string track, section, theme;    // subjects (empty when not applicable)
     bool tooLow = false;                  // lint.range.role_gate: the part goes below the lower end of the range
+    std::string cause;                    // MG-1976: lint.engine.precondition only: section_length | chords | other
     bool operator==(const LintFinding&) const = default;
 };
 

@@ -1312,6 +1312,7 @@ mgl.identical_output_ranges	same test, same sources, runs in test-release	yes
 mgl.instrument_name_follows_program	same test, same sources, runs in test-release	yes
 mgl.integer_param_fraction	same test, same sources, runs in test-release	yes
 mgl.integer_param_fraction_audit	same test, same sources, runs in test-release	yes
+mgl.lint_engine_limits_in_context	same test, same sources, runs in test-release	yes
 mgl.lint_pickup	same test, same sources, runs in test-release	yes
 mgl.motif.diatonic_transpose	same test, same sources, runs in test-release	yes
 mgl.motif.out_of_key_named	same test, same sources, runs in test-release	yes

@@ -851,3 +851,10 @@ mg_mgl_cli(transitions_set 0 "mgl|transitions|${MG_MGL_FX}/mg1973/set"
            "-DREGEX=none_a.mgl: no transition at any of its 2 section changes .information..*none_b.mgl: no transition.*songs 3, with a transition 1, without 2, not checked 0")
 mg_mgl_cli(transitions_json 0 "mgl|transitions|${MG_MGL_FX}/mg1973/set|--json" "-DREGEX=mg.transition_report/1")
 mg_mgl_cli(transitions_out_refused 2 "mgl|transitions|${MG_MGL_FX}/mg1973/none_b.mgl|--out|${MG_MGL_FX}/mg1973/none_b.mgl" "-DREGEX=never writes over a plan it reads")
+# MG-1976 (specs/1976-mg-1976-mgl-plan-and-diagnostics-system-measure): lint.engine.precondition names why the engine
+# refused (section length below the measured minimum in a song, or the section's chords).
+mg_test_program(mg_core_tests lint_engine_limits_context_check "${CMAKE_CURRENT_LIST_DIR}/lint_engine_limits_context_check.cpp")
+target_link_libraries(lint_engine_limits_context_check PRIVATE mg_core)
+mg_apply_flags(lint_engine_limits_context_check)
+add_test(NAME mgl.lint_engine_limits_in_context COMMAND mg_core_tests lint_engine_limits_context_check "${MG_MGL_FX}/mg1976")
+set_tests_properties(mgl.lint_engine_limits_in_context PROPERTIES PASS_REGULAR_EXPRESSION "lint_engine_limits_context_check: OK" TIMEOUT 300)

@@ -44,6 +44,9 @@ struct CompileOptions {
     // MG-636: when an engine fails in one section, write that section with the role's fallback engine (announced as the
     // warning mgl.compile.engine_fallback) instead of failing the compile; false restores mgl.compile.engine_failed.
     bool engineFallback = true;
+    // MG-1976: classify each refusing cell recorded in FamilyCounts::fallbacks (FamilyFallback::cause). Off by default:
+    // the default compile runs no extra engine runs and its output is unchanged either way (the runs only read copies).
+    bool classifyRefusals = false;
     // MG-760 (R6-200): BoundaryAware closes each pitched lead ENGINE cell on a closing tone held to the cell end;
     // Default (and no option) leaves every output byte-identical to the output before MG-760.
     gen::EngineMode engineMode = gen::EngineMode::Default;
@@ -98,6 +101,13 @@ struct FamilyFallback {
     std::string code;           // the refusing engine's diagnostic code
     bool familyPick = false;    // the refusing engine was the family's own engine (a substitute, or any Declared cell)
     std::string stage;          // MG-2605: "validation" or "engine" (gen::refusalStage of code); the announcement keeps its own code
+    // MG-1976 (only with CompileOptions::classifyRefusals; empty otherwise): why the engine refused, from two extra runs
+    // of the refusing engine on copies of the cell's input. "section_length": it plays the cell at
+    // gen::kLimitProbeMaxBars bars (a candidate; the lint keeps it only when the section is below the measured minimum);
+    // "chords": it plays the cell's bars over the song situation's I-V-vi-IV loop in the cell's key; "other": neither.
+    std::string cause;
+    int neededBars = 0;         // the bars of the passing longer run (0 = unknown)
+    bool chordsFit = false;     // the chords run played (kept so a rejected section_length candidate can be re-classified)
 };
 
 // MG-897: how the engine family touched the plan's cells (unmuted cells; reported, never hidden).

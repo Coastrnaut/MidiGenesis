@@ -808,7 +808,21 @@ LintReport lintPlan(const Document& doc, const LintOptions& options) {
             co.seed = 1;
             co.engineFallback = true;
             co.registry = &reg;
+            co.classifyRefusals = true;  // MG-1976: each refusing cell carries its cause
             const CompileResult cr = compile(doc, co);
+            std::map<std::string, int> songMinBars;  // measured once per engine for this lint call
+            auto minBarsInSong = [&](const std::string& engine) {
+                auto it = songMinBars.find(engine);
+                if (it != songMinBars.end()) return it->second;
+                int n = 0;
+                if (auto info = reg.info(engine); info.ok()) n = gen::measureEngineLimits(reg, info.value(), gen::LimitSituation::Song).minBars;
+                return songMinBars.emplace(engine, n).first->second;
+            };
+            auto sectionBars = [&](const std::string& name) {
+                for (const auto& s : doc.sections)
+                    if (s.name == name) return s.bars;
+                return 0;
+            };
             std::vector<const Diagnostic*> notes;
             for (const auto& d : cr.diagnostics)
                 if (d.code == "mgl.compile.engine_fallback") notes.push_back(&d);
@@ -818,8 +832,26 @@ LintReport lintPlan(const Document& doc, const LintOptions& options) {
                 const auto& cell = cells[i];
                 if (registerKnown.count({cell.track, cell.requested})) continue;
                 const Diagnostic& d = *notes[i];
-                c.add(kEnginePrecondition, Severity::Error, d.location, d.path,
-                      "before compile: " + d.message, d.hint, cell.track, cell.section);
+                // MG-1976: a longer section only explains the refusal when this section is below the engine's measured
+                // minimum in a song; otherwise the chords run decides.
+                std::string cause = cell.cause;
+                const int bars = sectionBars(cell.section);
+                int needed = 0;
+                if (cause == "section_length") {
+                    needed = minBarsInSong(cell.requested);
+                    if (!(needed > bars)) cause = cell.chordsFit ? "chords" : "other";
+                }
+                std::string message = "before compile: " + d.message, hint = d.hint;
+                if (cause == "section_length") {
+                    message = "before compile: section '" + cell.section + "' is " + std::to_string(bars) + (bars == 1 ? " bar" : " bars") + "; engine " +
+                              cell.requested + " needs at least " + std::to_string(needed) + " bars in a song";
+                    hint = "lengthen the section to " + std::to_string(needed) + " bars or choose another engine";
+                } else if (cause == "chords") {
+                    message = "before compile: engine " + cell.requested + " refuses the chords of section '" + cell.section + "' ([" + cell.code + "])";
+                    hint = "change the section's harmony or choose an engine that follows any chords";
+                }
+                c.add(kEnginePrecondition, Severity::Error, d.location, d.path, message, hint, cell.track, cell.section);
+                if (!c.out.empty() && c.out.back().rule == kEnginePrecondition) c.out.back().cause = cause;
                 ++reported;
             }
             if (reported) report.rulesRun.emplace_back(kEnginePrecondition);
@@ -872,6 +904,7 @@ Json lintReportJson(const LintReport& r) {
         e["track"] = Json(f.track);
         e["section"] = Json(f.section);
         e["theme"] = Json(f.theme);
+        if (!f.cause.empty()) e["cause"] = Json(f.cause);  // MG-1976: only lint.engine.precondition carries one
         fs.push_back(std::move(e));
     }
     j["findings"] = Json(std::move(fs));
