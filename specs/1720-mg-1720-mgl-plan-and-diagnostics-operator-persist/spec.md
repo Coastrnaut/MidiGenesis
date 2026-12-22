@@ -16,6 +16,15 @@ docs/architecture and docs/metrics folders) and never fetches external links. It
 only the links section on the checked-out tree (the pinned revision) and proves on a planted copy that a moved file
 and a missing anchor are reported.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Should the named test run in the gate's product guards or only in CI like docs.check? → A: In the product guards
+  (its name is not a governance or docs test), so a moved file breaks the next gate, not only CI.
+- Q: Where does the planted root live? → A: In the test's own build folder, written fresh at each run; nothing is
+  written in the repository.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A link never points at a moved file (Priority: P1)
