@@ -130,7 +130,7 @@ exists afterwards and main is unchanged.
 ### Functional Requirements
 
 - **FR-001**: Automatic revision MUST start from the current version of the song on main (its notes, note numbers,
-  locks and stored settings), not from a song newly made from the plan.
+  locks, stored settings and intent constraints), not from a song newly made from the plan.
 - **FR-002**: The draft MUST differ from the starting version only in the located part: for located repair only in the
   located bars of that part, for resample only in that part.
 - **FR-003**: The distance before the first round MUST be measured on the starting version, and the record's initial
