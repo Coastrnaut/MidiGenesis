@@ -190,6 +190,18 @@ foreach(_mg_case IN ITEMS ac02 ac03 ac04 ac05 ac06)
     set_tests_properties(backlog.r8_316.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "hook_recurrence_check ${_mg_case}: OK" TIMEOUT 300)
 endforeach()
 
+# MG-3323 (DRAFT-03d): return entries (found with the later bars, or not found with the section types searched), read
+# from the notes; a tag alone never counts (Qt-free, read-only).
+mg_test_program(mg_core_tests hook_return_check core_standalone/hook_return_check.cpp)
+target_link_libraries(hook_return_check PRIVATE mg_core)
+mg_apply_flags(hook_return_check)
+foreach(_mg_pair IN ITEMS "ac01;hook_return_located" "ac02;not_found_sections_searched" "ac03;label_only_not_found")
+    list(GET _mg_pair 0 _mg_case)
+    list(GET _mg_pair 1 _mg_name)
+    add_test(NAME backlog.mg3323.${_mg_case}_${_mg_name} COMMAND mg_core_tests hook_return_check ${_mg_case})
+    set_tests_properties(backlog.mg3323.${_mg_case}_${_mg_name} PROPERTIES PASS_REGULAR_EXPRESSION "hook_return_check ${_mg_case}: OK" TIMEOUT 300)
+endforeach()
+
 # MG-483 (extended by MG-484): Qt-free provider profile and role routing check (every preset incl. core-only).
 mg_test_program(mg_core_tests provider_routing_check core_standalone/provider_routing_check.cpp)
 target_link_libraries(provider_routing_check PRIVATE mg_core)
