@@ -10,6 +10,16 @@
 that ends a tune is read as notes: the import skips empty lines, so a sentence such as "Learned at the old band" after the
 tune adds ten notes (its letters a to g) and the only sign is "decoration(s) left out" (its other letters).
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Does an empty line straight after `K:`, before any music, end the tune? → A: Yes, as ABC 2.1 says; the tune then has no
+  music and the import refuses it as an empty tune with that line, as it refuses a tune without notes today (recommended:
+  the standard's rule, and never half an import).
+- Q: Which lines count as empty? → A: A line with nothing but spaces or tabs. A line that holds only a `%` comment or is a
+  `%%` formatting line is not empty and does not end the tune (recommended: the standard counts a comment as a line).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Notes after a tune's end are never imported (Priority: P1)
@@ -64,13 +74,15 @@ second `X:` and nothing is written.
 - A `%%` formatting line or a `%` comment line after the end: left out as today's formatting/comment rules say; they do
   not count as text.
 - A file whose last line of music is followed only by empty lines: no text note at all.
+- An empty line straight after `K:`: the tune ends there with no music and the import is refused, naming that line.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: In an ABC import, the first empty line (only spaces or tabs, after removing nothing else) after the `K:` field
-  MUST end the tune; nothing after it is read as notes, rests, bar lines, decorations or fields.
+- **FR-001**: In an ABC import, the first empty line (nothing but spaces or tabs) after the `K:` field MUST end the tune;
+  nothing after it is read as notes, rests, bar lines, decorations or fields. A tune that ends before any music is refused
+  as a tune without notes, with the line of the empty line.
 - **FR-002**: Each non-empty line after the end of the tune, other than comment or formatting lines and other than `X:`,
   MUST be left out and counted; the import report MUST say "<n> line(s) of text after the tune left out" with the number of
   the first such line.
