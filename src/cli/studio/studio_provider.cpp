@@ -8,6 +8,7 @@
 #include <filesystem>
 #include <optional>
 #include <set>
+#include <tuple>
 #include <vector>
 #include <string_view>
 
@@ -793,6 +794,44 @@ R cmdBudgetUncertainty(Invocation& inv) {
     return j;
 }
 
+// MG-2725: the person checks the session's uncertain calls against stored proof (request-journal receipts and intents
+// that were never dispatched). Reconciles only with proof; the rest is held. Sends nothing.
+R cmdBudgetVerify(Invocation& inv) {
+    const std::string session = inv.params["session"].asString();
+    auto ledger = ledgerFor(inv);
+    auto b = ledger.sessionBudget(session);
+    if (!b.ok()) return R(b.error());
+    if (!b.value()) return failJ("studio.budget.no_session", "no budget session '" + session + "'");
+    Json reconciled = Json::array();
+    Json held = Json::array();
+    if (!inv.dryRun) {
+        auto rep = ledger.verifyUncertain(session, ws::hostActor(ws::Host::Cli));
+        if (!rep.ok()) return R(rep.error());
+        for (const auto& [list, to, proof] : {std::tuple{&rep->reconciledCompleted, "completed", "receipt"},
+                                              std::tuple{&rep->reconciledUnsent, "failed_unsent", "never_dispatched"}})
+            for (const auto& id : *list) {
+                Json e = Json::object();
+                e["attempt"] = id.str();
+                e["to"] = to;
+                e["proof"] = proof;
+                reconciled.push(e);
+            }
+        for (const auto& h : rep->held) {
+            Json e = Json::object();
+            e["attempt"] = h.attempt.str();
+            e["reason"] = h.reason;
+            e["mock"] = h.mock;
+            held.push(e);
+        }
+    }
+    Json j = Json::object();
+    j["session"] = session;
+    j["reconciled"] = reconciled;
+    j["held"] = held;
+    j["sent"] = 0;
+    return j;
+}
+
 // MG-2529: the person closes the session's call breaker; recorded as budget.breaker_reset. Sends nothing.
 R cmdBudgetBreakerReset(Invocation& inv) {
     const std::string session = inv.params["session"].asString();
@@ -1059,6 +1098,20 @@ void addProviderCommands(Registry& r) {
                    "read",
                    {{{"studio", "budget", "uncertainty", "--input", "{song}", "--json"}, 9,
                      "a song without a budget session is refused with studio.budget.no_session"}})));
+    r.add(row("budget verify", "check a budget session's uncertain calls against stored proof: a stored receipt completes a call, a request never dispatched releases it, the rest is held (sends nothing)",
+              true, true, {0, 1, 2, 3, 4, 5, 7, 9}, cmdBudgetVerify,
+              info(R"({"type": "object", "additionalProperties": false, "required": ["session"], "properties": {
+                       "session": {"type": "string", "minLength": 1, "maxLength": 64, "description": "budget session label"}}})",
+                   R"({"type": "object", "required": ["session", "reconciled", "held", "sent"], "properties": {"session": {"type": "string"},
+                       "reconciled": {"type": "array", "items": {"type": "object", "required": ["attempt", "to", "proof"], "properties": {
+                         "attempt": {"type": "string"}, "to": {"type": "string", "enum": ["completed", "failed_unsent"]},
+                         "proof": {"type": "string", "enum": ["receipt", "never_dispatched"]}}}},
+                       "held": {"type": "array", "items": {"type": "object", "required": ["attempt", "reason", "mock"], "properties": {
+                         "attempt": {"type": "string"}, "reason": {"type": "string"}, "mock": {"type": "boolean"}}}},
+                       "sent": {"type": "integer", "enum": [0]}}})",
+                   "write",
+                   {{{"studio", "budget", "verify", "--project", "{project}", "--session", "nosuch", "--json"}, 9,
+                     "a session that does not exist is refused with studio.budget.no_session"}})));
     r.add(row("budget breaker-reset", "the person closes a budget session's call breaker (recorded as budget.breaker_reset; sends nothing)", true, true,
               {0, 1, 2, 3, 4, 5, 7, 9}, cmdBudgetBreakerReset,
               info(R"({"type": "object", "additionalProperties": false, "required": ["session"], "properties": {

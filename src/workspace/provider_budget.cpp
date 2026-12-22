@@ -592,6 +592,69 @@ Result<UncertaintyView> ProviderBudgetLedger::uncertaintyView(std::string_view l
     return v;
 }
 
+Result<VerifyReport> ProviderBudgetLedger::verifyUncertain(std::string_view sessionLabel, const Actor& actor) {
+    auto tx = store_->write();
+    if (!tx.ok()) return tx.error();
+    StoreTransaction& w = *tx.value();
+    auto session = w.sessionBudget(sessionLabel);
+    if (!session.ok()) return session.error();
+    if (!session.value()) return fail<VerifyReport>("ws.budget.no_session", "no session budget '" + std::string(sessionLabel) + "'");
+    auto all = w.providerAttempts(session.value()->id);
+    if (!all.ok()) return all.error();
+    VerifyReport rep;
+    const UtcTime t = now();
+    const std::string invokedBy = actor.kind == ActorKind::User ? "user" : actor.kind == ActorKind::Agent ? "agent" : "system";
+    for (auto rec : all.value()) {
+        if (rec.state != AttemptState::Uncertain) continue;
+        const bool mock = mockProfile(rec.providerProfile);
+        auto entry = w.journalEntryForProviderAttempt(rec.id);
+        if (!entry.ok()) return entry.error();
+        std::optional<AttemptRecord> journalAttempt;
+        if (entry.value()) {
+            auto ja = w.attempt(entry.value()->attempt);
+            if (!ja.ok()) return ja.error();
+            journalAttempt = ja.value();
+        }
+        std::string proof;
+        if (journalAttempt && journalAttempt->state == DispatchState::Completed) {
+            proof = "receipt";
+            rec.state = AttemptState::Completed;
+            rec.dispatched = true;
+            rec.usageKnown = journalAttempt->usage.known;
+            rec.inputTokens = journalAttempt->usage.known ? journalAttempt->usage.inputTokens : std::nullopt;
+            rec.outputTokens = journalAttempt->usage.known ? journalAttempt->usage.outputTokens : std::nullopt;
+            rec.costMicros = journalAttempt->usage.known ? journalAttempt->usage.costMicros : std::nullopt;  // unknown: charged at the reservation
+            rec.failureCode.clear();
+            rep.reconciledCompleted.push_back(rec.id);
+        } else if (journalAttempt && journalAttempt->state == DispatchState::Intent && !entry.value()->dispatchedAt) {
+            proof = "never_dispatched";
+            rec.state = AttemptState::FailedUnsent;
+            rec.dispatched = false;
+            rec.failureCode = "budget.never_dispatched";
+            rep.reconciledUnsent.push_back(rec.id);
+        } else {
+            rep.held.push_back({rec.id, "no stored proof; it may have been charged; retry or abandon it", mock});
+            continue;
+        }
+        rec.updatedAt = t;
+        if (auto st = w.updateProviderAttempt(rec); !st.ok()) return st.error();
+        auto evtId = ids_->next<IdKind::Event>();
+        if (!evtId.ok()) return evtId.error();
+        Json payload = Json::object();
+        payload["from"] = "uncertain";
+        payload["to"] = std::string(attemptStateName(rec.state));
+        payload["proof"] = proof;
+        payload["journal_attempt"] = journalAttempt->id.str();
+        payload["actor"] = "system";
+        payload["invoked_by"] = invokedBy;
+        if (auto st = w.appendEvent(EventRecord{evtId.value(), "budget.attempt_reconciled", rec.id.str(), payload.dump(), t}); !st.ok())
+            return st.error();
+    }
+    if (rep.reconciledCompleted.empty() && rep.reconciledUnsent.empty()) return rep;  // nothing changed: no commit needed
+    if (auto st = w.commit(); !st.ok()) return st.error();
+    return rep;
+}
+
 Result<int> ProviderBudgetLedger::recoverInterrupted() {
     auto tx = store_->write();
     if (!tx.ok()) return tx.error();
