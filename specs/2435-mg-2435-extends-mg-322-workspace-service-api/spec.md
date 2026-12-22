@@ -69,6 +69,7 @@ disabled, no_song, read_only, stale.
 ### Edge Cases
 
 - Restore of a checkpoint whose revision is already the head: refused as ws.service.noop, as today.
+- The test machine does not permit creating a symbolic link (Windows without the privilege): the link row is skipped with a printed note and the other rows still run.
 - A copied folder still open in the original process: the copy opens on its own file; the original is not locked by it.
 - A mutation entry that cannot touch locked material (create branch only copies): it is not refused, and the test records this as expected.
 - unknown together with any other reason: unknown wins (the command cannot be looked up).
@@ -80,7 +81,7 @@ disabled, no_song, read_only, stale.
 - **FR-001** (AC-1): Restoring a checkpoint record's revision MUST give its exact score as a new revision.
 - **FR-002** (AC-1): The command-line and studio part-acceptance entries MUST give byte-identical heads for the same song, proposal and selection.
 - **FR-003** (AC-1): A copied, closed song folder MUST open with the original's head, and changes to either MUST NOT reach the other.
-- **FR-004** (AC-1): Different spellings of one song path MUST report one canonical path; a symbolic link in a parent folder (other than the platform's own mapping) MUST be refused with ws.store.permission.
+- **FR-004** (AC-1): Different spellings of one song path (relative, trailing separator, and the platform's `/tmp` mapping) MUST open the same song: the same workspace id and the same head ("one canonical path"; no path accessor is added); a symbolic link in a parent folder (other than the platform's own mapping) MUST be refused with ws.store.permission.
 - **FR-005** (AC-2): A stale base token MUST give exactly ws.service.stale on commit and stage.
 - **FR-006** (AC-2): Every mutation entry that can change locked material MUST refuse with exactly ws.service.locked and leave the head unchanged.
 - **FR-007** (AC-2): A snapshot handed out MUST stay unchanged after any later commit from any adapter.
@@ -103,5 +104,6 @@ disabled, no_song, read_only, stale.
 
 ## Assumptions
 
+- The gated MG-322 and MG-392 tests are not edited; the new checks live in new test programs.
 - Test first: if a check fails on the current product, the fix is the smallest change in the service that makes it pass, recorded in the plan.
 - The macOS `/tmp` case runs only where the platform maps `/tmp`; elsewhere that row checks that the path is returned unchanged.
