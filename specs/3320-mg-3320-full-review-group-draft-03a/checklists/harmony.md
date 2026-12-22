@@ -42,6 +42,14 @@ Ownership: `[x]` means the reviewer judged the requirement-quality item met; it 
 - [x] CHK017 Are the passed predecessors named? [Dependency, Assumptions]
 - [x] CHK018 Is the treatment of the MG-637 half of the ask stated (unchanged; motivation only)? [Traceability, research.md R5]
 
+## Re-run 2026-12-21 (Skill): no-chord bars, refusal ids, determinism
+
+- [ ] CHK019 Does the spec state whether a bar with no heard chord lists non-chord tones, consistently in FR-003 and the edge cases? [Consistency, Spec §FR-003, §Edge Cases]
+- [ ] CHK020 Are both refusal ids for an over-long song (core and command) named in the spec, and do they match the contract? [Consistency, Spec §Edge Cases, contracts/harmony-notes.md]
+- [ ] CHK021 Is the bar limit (1024 bars) stated as one number in the spec and the contract? [Clarity, Spec §Edge Cases]
+- [ ] CHK022 Is "deterministic" made measurable (byte-identical output for the same song)? [Measurability, Spec §FR-005]
+- [ ] CHK023 Is independence from the declared chords stated for both heard chords and non-chord tones, with a measurable criterion? [Completeness, Spec §FR-004, §SC-002]
+
 ## Notes
 
 - Reviewed 2026-12-21 against spec.md, plan.md, research.md, data-model.md and contracts/: all items met after the clarify step.
