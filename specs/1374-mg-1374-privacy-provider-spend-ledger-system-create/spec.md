@@ -181,8 +181,9 @@ with the bound; a planted estimator that undercounts a long tool declaration mus
 
 - **Sent output limit record**: per role request, the output limit sent and its source.
 - **Conservative input bound**: the input tokens reserved under a cap; never lower than the estimate.
-- **Held fixture**: a committed request description with the provider-reported input count from an earlier recorded
-  run; no new provider call is made to create or use it.
+- **Held fixture**: a committed request description with a reference input count: either the provider-reported count
+  from an earlier recorded run (the MG-286 records, labelled reported) or the byte-level worst case of a synthetic
+  Unicode or tool-heavy request (labelled synthetic). No new provider call is made to create or use it.
 
 ## Success Criteria *(mandatory)*
 
