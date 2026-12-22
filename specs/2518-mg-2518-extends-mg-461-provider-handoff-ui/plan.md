@@ -125,3 +125,33 @@ tests/resources/generated/reference/interfaces/interface-index.json   # regenera
 ## Complexity Tracking
 
 None.
+
+### Converge table (read 2026-12-22, slot 1)
+
+TL = src/orchestration/task_launch.cpp; PH = src/orchestration/provider_handoff.cpp; CS = src/orchestration/candidates/candidate_store.cpp; HL = tests/core_standalone/handoff_launch_check.cpp (ac01 route, ac02 provenance); HS = tests/cli/studio/handoff_show/handoff_show_check.cpp. "pending run" = written after converge, not built yet.
+
+| Item | Met by | Verdict |
+|---|---|---|
+| FR-001 | TL launchAssignedTask, the one launch step; HL | partial in use: no product caller yet (grep finds none outside TL). The studio's session continuation still runs its own path until the GUI split for slot 8 moves it here |
+| FR-002 | TL:63-70 done, in_progress, unresolved and state refusals; TL:21-26 unknown request or tool-loop turn; HL ac01 0 sends | met |
+| FR-003 | TL:82 route only from the current assignment through the host resolver; not_configured with no fallback; HL ac01 | met |
+| FR-004 | TL:83-84 refuses without consent | partial: the launch step trusts the caller's consentConfirmed flag instead of asking the consent store itself; a caller that passes true without a check would send |
+| FR-005 | PH recordApproval (one orch.handoff.applied event per apply, scope hash over the canonical JSON); HL ac02; HS | met |
+| FR-006 | TL stamps HandoffStamp; CS:161-165 provenance.handoff; HL ac02 stampVerdict | met |
+| FR-007 | model and profile from the route used (TL); the old profile is never copied; HL ac02 old-profile search | met |
+| FR-008 | TL:97 stale_route for a named approval that no longer holds; TL:30 newest matching approval otherwise; HL ac02 | met |
+| FR-009 | CS:161 handoff written only when set; HL "without a handoff" key set {mock, model, providerProfile, role}; core.provider_handoff and cap_0003 pass | met |
+| FR-010 | approval and stamp hold ids and hashes only | met |
+| FR-011 | HL CountingProvider (Mock), planted old-route launcher and unstamped result | met |
+| FR-012 | `handoff show` approvals (src/cli/studio/studio_provider.cpp cmdHandoffShow), results with provenance (T016, pending run); HS | met by reading, run pending |
+| SC-001 | HL ac01 routeVerdict | met |
+| SC-002 | HL ac02 stampVerdict (handoff block equals the approval, old profile 0 times) | met |
+| SC-003 | HL ac02 stale named approval refused, 0 sends | met |
+| SC-004 | HL key set unchanged; MG-461 tests pass | met |
+| US1 AC1-AC5, US2 AC1-AC6 | HL ac01 and ac02 cases as listed above | met |
+
+Gaps to carry (new ids): the studio continuation calling launchAssignedTask (GUI split); the launch step checking consent itself (or taking a consent check function, not a flag).
+
+Prepared T015 (final run, after the next build): build mg_core_tests and mg_studio_cli targets, regenerate the command catalog, CLI reference and interface index for the handoff show `results` field (MODE=write, then MODE=check), then run
+`^(backlog\.r8_245\.ac0[12]|cli\.r8_245_handoff_show|core\.provider_handoff|backlog\.cap_0003\.ac01_fail_middle_role_handoff_offline|governance\.(interface_index|r6_test_honesty))$`,
+fill the counts here, then converge again.
