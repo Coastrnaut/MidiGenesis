@@ -21,9 +21,9 @@
 
 ## Phase 3: User Story 1 - mark the song context (P1) MVP
 
-- [ ] T004 [US1] In `src/qt/claude.cpp` `buildMessagesBody`, after the messages are built, put `cache_control {"type":"ephemeral"}` on the last content block of message n when `cacheBreakpoints(req)` holds "turn:<n>"; nothing else changes.
+- [ ] T004 [US1] In `src/qt/claude.cpp` `buildMessagesBody`, after the messages are built, put `cache_control {"type":"ephemeral"}` on the last content block of message n (a user turn lists its tool_result blocks first and its text block last, `claude.cpp:90-97`) when `cacheBreakpoints(req)` holds "turn:<n>"; nothing else changes.
 - [ ] T005 [US1] In `src/ai/provider/toolloop.cpp` `runToolLoop`, before the first call, set `req.stableContextTurn = req.turns.size() - 1` when unset and turns are non-empty.
-- [ ] T006 [US1] Extend `tests/qt/test_cache_prefix_body.cpp`: a scripted 3-call tool conversation (turns 1, 3, 5) with caching on gives 3 markers per body (system, last tool, message 0) and 0 on messages 1..; caching off gives the MG-1330 off bytes; PF-1.
+- [ ] T006 [US1] Write `tests/qt/test_mg1368_stable_context_body.cpp` (picked up by the tests/qt glob; MG-1330's `tests/qt/test_cache_prefix_body.cpp` stays unchanged and keeps guarding PF-3): a scripted 3-call tool conversation (turns 1, 3, 5) with caching on gives 3 markers per body (system, last tool, message 0) and 0 on messages 1..; caching off gives the MG-1330 off bytes; a one-turn request with the turn declared marks turn 0; PF-1.
 - [ ] T007 [US1] In `src/ai/consent/audit.cpp` `requestHash` add `"stable_turn"` only when `cachePrefix` and `stableContextTurn` are set.
 
 ## Phase 4: User Story 2 - record the settings (P1)
@@ -31,7 +31,7 @@
 - [ ] T008 [US2] Add `std::optional<Json> cache;` to `AuditRecord` and "cache" to `kAuditRecordOptionalFields` in `include/midigenesis/ai/audit.h`.
 - [ ] T009 [US2] In `src/ai/consent/audit.cpp`: set it in `RecordingProvider::send` only when `req.cachePrefix` and the provider kind is "claude" ({"prefix":true,"kind":"ephemeral","marked":[...]}); write it in `auditToJson` next to `requested_model`; read it back where `requested_model` is read; absent stays absent.
 - [ ] T010 [US2] Write `tests/ai/privacy/mg1368_cache_record_check.cpp` (Qt-free; a test-local ModelProvider with kind Claude and isMock true): 3 records with `cache` naming system, tools, turn:0; caching off: no field; a stored audit JSON without the field round-trips byte-identical; a local-kind provider gets no field; PF-2.
-- [ ] T011 [US2] Register `backlog.cap_0082.ac01_mark_stable_song_context_prompt_cach` running the record check, and add the body test case to the existing `backlog.cap_0044.ac01_cache_setting` run (tests/qt/CMakeLists.txt:69-72), in `tests/privacy_provider_r7.cmake`.
+- [ ] T011 [US2] In `tests/privacy_provider_r7.cmake` register `backlog.cap_0082.ac01_mark_stable_song_context_prompt_cach` running `mg_qt_tests test_mg1368_stable_context_body` (Qt guard, offscreen environment as at :55-62) and `backlog.cap_0082.ac01_record` running the Qt-free record check (PASS "mg1368_cache_record_check: OK").
 
 ## Phase 5: Polish
 

@@ -30,7 +30,7 @@ read as before.
 ## Technical Context
 
 **Language/Version**: C++20. **Dependencies**: mg_core (helper, tool loop, audit), mg_qt (Claude body).
-**Testing**: extend `tests/qt/test_cache_prefix_body.cpp` (MG-1330's body test) with a 3-call conversation body set and
+**Testing**: new `tests/qt/test_mg1368_stable_context_body.cpp` (MG-1330's `tests/qt/test_cache_prefix_body.cpp` unchanged) with a 3-call conversation body set and
 the planted tail marker; new Qt-free `tests/ai/privacy/mg1368_cache_record_check.cpp` for the audit field (a test-local
 ModelProvider reporting kind Claude, isMock true). Registered in `tests/privacy_provider_r7.cmake`.
 **Constraints**: at most 4 breakpoints (3 used); no change with caching off. **Scale**: about 1.5 h, no split.
@@ -50,6 +50,6 @@ include/midigenesis/ai/provider.h, cache_marks.h (new), audit.h
 src/ai/provider/cache_marks.cpp (new), toolloop.cpp
 src/ai/consent/audit.cpp
 src/qt/claude.cpp
-tests/qt/test_cache_prefix_body.cpp, tests/ai/privacy/mg1368_cache_record_check.cpp
+tests/qt/test_mg1368_stable_context_body.cpp, tests/ai/privacy/mg1368_cache_record_check.cpp
 tests/privacy_provider_r7.cmake
 ```
