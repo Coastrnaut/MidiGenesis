@@ -231,6 +231,16 @@ MG_TEST_MAIN_ARGS(fake_claude_cli, int argc, char** argv) {
         const char* planted = std::getenv("FAKE_CLAUDE_HELP");
         return planted && std::string(planted) == "fail" ? 3 : 0;
     }
+    // MG-3929 test seam: `--hold-file PATH` holds PATH open (as an ordinary reader would, without delete sharing) for
+    // FAKE_CLAUDE_HOLD_MS (default 3000) ms, printing "held" once it is open; a test writes the file meanwhile.
+    if (args.size() == 2 && args[0] == "--hold-file") {
+        std::ifstream held(args[1], std::ios::binary);
+        if (!held) return 2;
+        std::cout << "held\n" << std::flush;
+        const char* ms = std::getenv("FAKE_CLAUDE_HOLD_MS");
+        std::this_thread::sleep_for(std::chrono::milliseconds(ms ? std::atoi(ms) : 3000));
+        return 0;
+    }
     if (args.size() == 1 && (args[0] == "--version" || args[0] == "-v")) {
         std::cout << "0.0.0-fake (Claude Code fake)\n" << std::flush;
         return 0;
