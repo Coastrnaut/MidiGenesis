@@ -898,6 +898,17 @@ target_link_libraries(prompt_key_check PRIVATE mg_core)
 mg_apply_flags(prompt_key_check)
 add_test(NAME core.prompt_key COMMAND mg_core_tests prompt_key_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.prompt_key PROPERTIES PASS_REGULAR_EXPRESSION "prompt_key_check: OK")
+# MG-3948: request words are read as whole words; stored briefs keep the earlier reading. The planted mode proves each
+# planted fault is caught.
+mg_test_program(mg_core_tests prompt_words_check core_standalone/prompt_words_check.cpp)
+target_link_libraries(prompt_words_check PRIVATE mg_core)
+mg_apply_flags(prompt_words_check)
+add_test(NAME ai.prompt_whole_words COMMAND mg_core_tests prompt_words_check whole)
+add_test(NAME ai.prompt_readback_same_words COMMAND mg_core_tests prompt_words_check readback)
+add_test(NAME ai.prompt_whole_words_replay COMMAND mg_core_tests prompt_words_check replay)
+add_test(NAME ai.prompt_words_planted COMMAND mg_core_tests prompt_words_check planted)
+set_tests_properties(ai.prompt_whole_words ai.prompt_readback_same_words ai.prompt_whole_words_replay ai.prompt_words_planted
+                     PROPERTIES PASS_REGULAR_EXPRESSION "prompt_words_check: OK" TIMEOUT 300)
 # MG-3841: hand-worked calibration examples for the derived and neutral analysis profiles, with a planted weight change.
 mg_test_program(mg_core_tests profile_calibration_examples_check core_standalone/profile_calibration_examples_check.cpp)
 target_link_libraries(profile_calibration_examples_check PRIVATE mg_core)

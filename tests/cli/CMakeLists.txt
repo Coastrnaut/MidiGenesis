@@ -956,6 +956,26 @@ if(TARGET midigenesis_ws AND TARGET midigenesis)
     set_tests_properties(cli.r6_compose_empty_folder cli.r6_migration_note PROPERTIES TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
+# MG-3948: request words on the person's way (generate --read-back, compose --brief with a stored and a marked brief); the
+# planted runs must fail.
+if(TARGET midigenesis_ws AND TARGET midigenesis)
+    foreach(_case whole_words brief_mark)
+        foreach(_plant OFF ON)
+            set(_name "cli.request_reading_${_case}")
+            set(_pass "request_reading: OK")
+            if(_plant)
+                set(_name "${_name}_planted")
+                set(_pass "request_reading: [0-9]+ failure")
+            endif()
+            add_test(NAME ${_name}
+                COMMAND ${CMAKE_COMMAND} "-DMG=$<TARGET_FILE:midigenesis>" "-DWS=$<TARGET_FILE:midigenesis_ws>"
+                        "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/request_reading_${_plant}" -DCASE=${_case} -DPLANT=${_plant}
+                        -P "${PROJECT_SOURCE_DIR}/tests/cli/request_reading.cmake")
+            set_tests_properties(${_name} PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "${_pass}"
+                ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+        endforeach()
+    endforeach()
+endif()
 # MG-2974 (additions to MG-332): the offline chain create..command with --json on the real midigenesis_ws, main
 # unchanged until the explicit merge apply, two planted misuses (exit 2, exit 7); judged by exit code.
 if(TARGET midigenesis_ws)
