@@ -189,6 +189,30 @@ Result<ArcBaseline> arcBaseline(const Album& a, const std::vector<TrackReadings>
                                 const std::optional<std::string>& orderProfile = std::nullopt, std::uint64_t seed = kArcBaselineSeed);
 Json arcBaselineToJson(const ArcBaseline& b);
 
+// MG-1421: what separates the chosen order from the next best one, over the same compared orders as arcBaseline.
+// Chosen = the album order when its score is at most the best compared score, else ArcBaseline::bestOrder. Next best =
+// the first compared order (walk order of arcBaseline) whose score is the lowest compared score above the chosen
+// score. The deciding site is the first failure site of the next best order whose (rule, from track, to track) occurs
+// more often among its sites than among the chosen order's sites. Advisory and read-only.
+struct ArcDecidingPair {
+    bool scored = false;   // false: no profile chosen or no order compared
+    bool found = false;    // false: no compared order scores above the chosen order
+    std::vector<std::size_t> chosen;  // album positions (0-based)
+    std::size_t chosenScore = 0;
+    bool chosenIsAlbum = false;
+    std::vector<std::size_t> next;
+    std::size_t nextScore = 0;
+    std::string rule;
+    std::size_t fromPos = 0;  // album positions of the deciding pair's tracks
+    std::size_t toPos = 0;
+};
+Result<ArcDecidingPair> arcDecidingPair(const Album& a, const std::vector<TrackReadings>& readings,
+                                        const std::optional<std::string>& orderProfile = std::nullopt,
+                                        std::uint64_t seed = kArcBaselineSeed);
+// {chosen_order, chosen_score, chosen_is_album, next_order, next_score, rule, pair{from,to}, statement}; the next-order
+// members are null when found is false.
+Json arcDecidingPairToJson(const Album& a, const ArcDecidingPair& d);
+
 // Outcomes: pass | fail | not_applicable (nothing declared) | not_measured (no song version).
 struct TrackCheck {
     std::string track;

@@ -11,6 +11,7 @@
 #include <map>
 #include <numeric>
 #include <set>
+#include <tuple>
 #include <utility>
 
 #include "midigenesis/analysis/album_links.h"
@@ -581,6 +582,108 @@ Result<ArcBaseline> arcBaseline(const Album& a, const std::vector<TrackReadings>
         b.worstScore = b.distribution.rbegin()->first;
     }
     return b;
+}
+
+// MG-1421 -----------------------------------------------------------------------------------------------------
+Result<ArcDecidingPair> arcDecidingPair(const Album& a, const std::vector<TrackReadings>& readings,
+                                        const std::optional<std::string>& orderProfile, std::uint64_t seed) {
+    auto b = arcBaseline(a, readings, orderProfile, seed);
+    if (!b.ok()) return b.error();
+    ArcDecidingPair d;
+    if (!b->scored || b->orders == 0) return d;
+    d.scored = true;
+    const std::size_t n = readings.size();
+    std::vector<std::size_t> identity(n);
+    std::iota(identity.begin(), identity.end(), std::size_t{0});
+    if (b->observedScore <= b->bestScore) {
+        d.chosen = identity;
+        d.chosenScore = b->observedScore;
+        d.chosenIsAlbum = true;
+    } else {
+        d.chosen = b->bestOrder;
+        d.chosenScore = b->bestScore;
+    }
+    auto above = b->distribution.upper_bound(d.chosenScore);
+    if (above == b->distribution.end()) return d;
+    const std::size_t target = above->first;
+    auto orderedOf = [&](const std::vector<std::size_t>& perm) {
+        std::vector<TrackReadings> ordered;
+        ordered.reserve(n);
+        for (auto i : perm) ordered.push_back(readings[i]);
+        return ordered;
+    };
+    auto scoreOf = [&](const std::vector<std::size_t>& perm) {
+        return orderProfileScore(b->profile, orderedOf(perm), a.margin).value_or(0);
+    };
+    std::vector<std::size_t> perm = identity;
+    bool got = false;
+    if (n <= kExhaustiveLimit) {
+        do {
+            if (scoreOf(perm) == target) {
+                got = true;
+                break;
+            }
+        } while (std::next_permutation(perm.begin(), perm.end()));
+    } else {
+        RandomStream rng(seed);
+        for (std::size_t k = 0; k < kArcBaselineSamples && !got; ++k) {
+            std::iota(perm.begin(), perm.end(), std::size_t{0});
+            rng.shuffle(perm);
+            got = scoreOf(perm) == target;
+        }
+    }
+    if (!got) return d;
+    d.next = perm;
+    d.nextScore = target;
+    using Key = std::tuple<std::string, std::size_t, std::size_t>;
+    auto keysOf = [&](const std::vector<std::size_t>& order) {
+        std::vector<Key> keys;
+        for (const auto& site : orderFailureSites(b->profile, orderedOf(order), a.margin).value_or(std::vector<OrderFailureSite>{}))
+            keys.emplace_back(site.rule, order[site.from], order[site.to]);
+        return keys;
+    };
+    const std::vector<Key> chosenKeys = keysOf(d.chosen), nextKeys = keysOf(d.next);
+    for (const auto& k : nextKeys) {
+        if (std::count(nextKeys.begin(), nextKeys.end(), k) > std::count(chosenKeys.begin(), chosenKeys.end(), k)) {
+            d.found = true;
+            d.rule = std::get<0>(k);
+            d.fromPos = std::get<1>(k);
+            d.toPos = std::get<2>(k);
+            break;
+        }
+    }
+    return d;
+}
+
+Json arcDecidingPairToJson(const Album& a, const ArcDecidingPair& d) {
+    auto ids = [&](const std::vector<std::size_t>& order) {
+        Json arr = Json::array();
+        for (auto pos : order) arr.push(Json(a.tracks[pos].id));
+        return arr;
+    };
+    Json j = Json::object();
+    j["chosen_order"] = ids(d.chosen);
+    j["chosen_score"] = u64(d.chosenScore);
+    j["chosen_is_album"] = d.chosenIsAlbum;
+    if (d.found) {
+        j["next_order"] = ids(d.next);
+        j["next_score"] = u64(d.nextScore);
+        j["rule"] = d.rule;
+        Json pair = Json::object();
+        pair["from"] = a.tracks[d.fromPos].id;
+        pair["to"] = a.tracks[d.toPos].id;
+        j["pair"] = pair;
+        j["statement"] = "the next best order (score " + std::to_string(d.nextScore) + ") fails " + d.rule + " at " +
+                         a.tracks[d.fromPos].id + " -> " + a.tracks[d.toPos].id + "; the chosen order (score " +
+                         std::to_string(d.chosenScore) + ") does not; advisory, the album is not re-ordered";
+    } else {
+        j["next_order"] = Json();
+        j["next_score"] = Json();
+        j["rule"] = Json();
+        j["pair"] = Json();
+        j["statement"] = "no other compared order scores differently (score " + std::to_string(d.chosenScore) + "); no deciding pair";
+    }
+    return j;
 }
 
 Json arcBaselineToJson(const ArcBaseline& b) {
