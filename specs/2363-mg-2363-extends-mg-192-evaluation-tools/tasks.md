@@ -10,25 +10,25 @@ description: "Task list for MG-2363 one-region exemption and per-route honesty c
 
 ## Phase 1: Setup
 
-- [ ] T001 Register `mg_test_program(mg_core_tests mg2363_evaluation_routes_check core_standalone/mg2363_evaluation_routes_check.cpp)` linked to mg_mcp and tests backlog.r8_090.ac01 and ac02 (PASS_REGULAR_EXPRESSION `mg2363_evaluation_routes_check acNN: OK`, TIMEOUT 600) in tests/core/CMakeLists.txt
+- [X] T001 Register `mg_test_program(mg_core_tests mg2363_evaluation_routes_check core_standalone/mg2363_evaluation_routes_check.cpp)` linked to mg_mcp and tests backlog.r8_090.ac01 and ac02 (PASS_REGULAR_EXPRESSION `mg2363_evaluation_routes_check acNN: OK`, TIMEOUT 600) in tests/core/CMakeLists.txt
 
 ## Phase 2: Foundational
 
-- [ ] T002 Write the in-process server harness (workspace sessions on a temp root, tools/call, open helper; as in core_standalone/mcp_usability_check.cpp) and the planted MGL songs (a two-section song with a deviating bar range; a sparse one-track song) in tests/core_standalone/mg2363_evaluation_routes_check.cpp
+- [X] T002 Write the in-process server harness (workspace sessions on a temp root, tools/call, open helper; as in core_standalone/mcp_usability_check.cpp) and the planted MGL songs (a two-section song with a deviating bar range; a sparse one-track song) in tests/core_standalone/mg2363_evaluation_routes_check.cpp
 
 ## Phase 3: User Story 1 - one-region exemption (P1)
 
 **Independent Test**: ac01.
 
-- [ ] T003 [US1] Parse `exempt` in diagnose (src/mcp/tools/evaluation_tools.cpp): either from_bar/to_bar ("int 1..100000", from_bar <= to_bar) or section ("string 1..64", must exist), never both or neither; refusals code mcp.evaluate.exempt with path /exempt or /exempt/section and no figures
-- [ ] T004 [US1] Leave out flagged slices with start_bar >= from_bar and end_bar <= to_bar before max_flagged, keep flagged_total, add `exempted` {from_bar, to_bar, section, count} only when exempt is given; add the `exempt` input and `exempted` output to the diagnose schema in src/mcp/tools/evaluation_tools.cpp
-- [ ] T005 [US1] Write ac01 in tests/core_standalone/mg2363_evaluation_routes_check.cpp: bars exemption removes inside findings and counts them; an overlapping finding stays; section exemption equals its bars; default output equals the output before the change (no `exempted` key, same dump as a second default call); refusals; phrase findings present on the sectioned song
+- [X] T003 [US1] Parse `exempt` in diagnose (src/mcp/tools/evaluation_tools.cpp): either from_bar/to_bar ("int 1..100000", from_bar <= to_bar) or section ("string 1..64", must exist), never both or neither; refusals code mcp.evaluate.exempt with path /exempt or /exempt/section and no figures
+- [X] T004 [US1] Leave out flagged slices with start_bar >= from_bar and end_bar <= to_bar before max_flagged, keep flagged_total, add `exempted` {from_bar, to_bar, section, count} only when exempt is given; add the `exempt` input and `exempted` output to the diagnose schema in src/mcp/tools/evaluation_tools.cpp
+- [X] T005 [US1] Write ac01 in tests/core_standalone/mg2363_evaluation_routes_check.cpp: bars exemption removes inside findings and counts them; an overlapping finding stays; section exemption equals its bars; default output equals the output before the change (no `exempted` key, same dump as a second default call); refusals; phrase findings present on the sectioned song
 
 ## Phase 4: User Story 2 - per-route checks (P1)
 
 **Independent Test**: ac02.
 
-- [ ] T006 [US2] Write ac02 in tests/core_standalone/mg2363_evaluation_routes_check.cpp: one function per route (evaluate.gate, metrics, diagnose, compare, uncertainty, adherence) on the sparse song, each printing `route <tool>: unknown-value <ok|FAIL>, aesthetic <ok|FAIL>` per spec FR-005, with a non-empty unknown set for the four measuring routes taken from analysis::computeSymbolicMetrics
+- [X] T006 [US2] Write ac02 in tests/core_standalone/mg2363_evaluation_routes_check.cpp: one function per route (evaluate.gate, metrics, diagnose, compare, uncertainty, adherence) on the sparse song, each printing `route <tool>: unknown-value <ok|FAIL>, aesthetic <ok|FAIL>` per spec FR-005, with a non-empty unknown set for the four measuring routes taken from analysis::computeSymbolicMetrics
 
 ## Phase 5: Polish
 
