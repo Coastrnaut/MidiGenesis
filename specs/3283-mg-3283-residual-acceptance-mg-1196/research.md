@@ -16,3 +16,9 @@
 
 ## R3 A real model run
 Not needed for acceptance and never run here (no real LM Studio or model; owner rule). Reported as an owner step.
+
+## Reply without a findings array
+
+- Decision: report accepted 0 and an empty rejected list, with no warning.
+- Rationale: there is nothing to reject; the reply is still saved with its hash, and a reader sees zero accepted findings.
+- Alternatives considered: refusing the reply (would change MG-1196's existing behaviour for such replies).

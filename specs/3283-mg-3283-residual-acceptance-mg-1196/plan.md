@@ -18,6 +18,8 @@ in-process stand-in for the loopback call; no socket, no model).
 
 Offline and local-provider rules unchanged (no new connection, consent first, loopback only) PASS; frozen research text
 untouched (core.s5a_reference) PASS; Qt-free core PASS; no golden or hash change (new result keys only) PASS.
+Post-design re-check (2026-12-21 plan re-run): still PASS; the clarification for a reply without a findings array is
+what the code already does, so no code change.
 
 ## Project Structure
 
