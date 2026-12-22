@@ -19343,10 +19343,6 @@ Output schema (`result`):
         "chosen_order",
         "chosen_score",
         "chosen_is_album",
-        "next_order",
-        "next_score",
-        "rule",
-        "pair",
         "statement"
       ],
       "type": "object"
@@ -20337,6 +20333,9 @@ Output schema (`result`):
           "type": "array"
         },
         "motifs": {
+          "items": {
+            "type": "object"
+          },
           "type": "array"
         },
         "not_measured": {
