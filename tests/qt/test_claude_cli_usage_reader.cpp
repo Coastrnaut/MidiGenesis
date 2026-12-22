@@ -339,8 +339,10 @@ private slots:
         r.open("usage_ok.txt");
         r.route->setUsageShareFolder(r.tmp.path());
         const auto event = [](const char* util, const char* at, const char* status = "allowed") {
-            return std::string(R"({"type":"rate_limit_event","rate_limit_info":{"status":"allowed","resetsAt":1798146000,"unifiedWindows":{"seven_day":{"utilization":)") +
-                   util + R"(,"resetsAt":1798146000,"status":")" + status + R"("}}},"written_at":")" + at + "\"}\n";
+            // Plain escaped strings: moc does not read raw string literals.
+            return std::string("{\"type\":\"rate_limit_event\",\"rate_limit_info\":{\"status\":\"allowed\",\"resetsAt\":1798146000,"
+                               "\"unifiedWindows\":{\"seven_day\":{\"utilization\":") +
+                   util + ",\"resetsAt\":1798146000,\"status\":\"" + status + "\"}}},\"written_at\":\"" + at + "\"}\n";
         };
         // 2026-12-22T16:51:06Z = 1797958266; the rig's clock is set near it.
         r.t = 1797958266 + 10;
