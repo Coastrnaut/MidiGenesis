@@ -23,8 +23,8 @@ description: "Task list for MG-2441"
 
 ## Phase 3: Polish
 
-- [ ] T006 Build mg_core_tests and midigenesis through the token; run quickstart.md's regex and the studio CLI suite for the changed src/cli/studio file; record in specs/2441-mg-2441-extends-mg-328-mgl-bridge/evidence/tests.md
-- [ ] T007 Run governance.interface_index and governance.r6_test_honesty (honesty entry for the new PASS_REGULAR_EXPRESSION program if needed)
+- [X] T006 Build mg_core_tests and midigenesis through the token; run quickstart.md's regex and the studio CLI suite for the changed src/cli/studio file; record in specs/2441-mg-2441-extends-mg-328-mgl-bridge/evidence/tests.md
+- [X] T007 Run governance.interface_index and governance.r6_test_honesty (honesty entry for the new PASS_REGULAR_EXPRESSION program if needed)
 
 ## Dependencies
 
