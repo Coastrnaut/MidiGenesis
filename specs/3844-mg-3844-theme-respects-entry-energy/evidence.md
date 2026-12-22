@@ -74,8 +74,8 @@ Other goldens re-recorded. Each one changes only through this rule; the other tr
 
 Kept on the earlier route (`themeBelowEntryEnergy = true`) because they are frozen records of one reference song:
 tests/support/metric_reference_fixtures.h `reference_trance`, and the AutoCreator reference fixture in tests/unit/test_song.cpp
-(the same progressive_trance seed 2026 song). With the new default, that song states its theme in 2 sections (verse and
-climax), not the 3 that the AutoCreator fixture asks for. Follow-up proposed to the lead: choose the theme sections among
+(the same progressive_trance seed 2026 song). With the new default, that song states its theme in 2 sections, not the 3 that
+the AutoCreator fixture asks for. Follow-up proposed to the lead: choose the theme sections among
 those at or above the theme track's entry energy, so that three statements remain.
 
 ## Metric (CHART-read) changes in pinned files
