@@ -8,6 +8,14 @@
 
 **Input**: User description: "Full-review group DRAFT-03d (3 asks, pg CX002-0021, CX011-0016, CX013-0294): matched bars from note content (not motif tags), list of sections searched, plan-label-only false positive. AC-1: a hook that returns is located (bars 1-2 recur in bars 17-18: the entry cites 17-18). AC-2: a hook that never appears is unrealised with the sections searched ("not found; searched verse, chorus")." Source draft: DRAFT-03d (docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md at c16e2d982b). Residual of MG-3831 (pass), which already finds every place where a recorded theme or the declared hook is played, read from the notes (`studio melody recurrence`, report mg.hook_recurrence/1).
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Which place is the "first" when a theme is played in several parts at once? → A: The place that starts earliest in the song (ties: lower track); a later place is one that starts in a bar after the first place's last bar (recommended default, autonomous run).
+- Q: Which sections are "searched"? → A: Every section of the song, the one holding the first place included, named by type (recommended default).
+- Q: Are the entries printed as text as well as in the report? → A: They are in the report only (the studio command prints the report); no new text output (recommended default).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A returning hook is located (Priority: P1)
@@ -51,9 +59,9 @@ The plan says the hook returns, but the notes never play it again. The entry rea
 ### Functional Requirements
 
 - **FR-001**: The recurrence report MUST add one return entry per recorded theme, in recorded order, then one for the declared hook when it is measured.
-- **FR-002**: An entry MUST be found exactly when the notes play the theme (or hook) again after its first place: a place, as MG-3831 finds them from the notes, that starts in a later bar than the first place ends.
+- **FR-002**: An entry MUST be found exactly when the notes play the theme (or hook) again after its first place: a place, as MG-3831 finds them from the notes, that starts in a bar after the last bar of the first place (the place that starts earliest; ties: lower track).
 - **FR-003**: A found entry MUST list the bars (1-based) covered by every later place, each once, ascending, and a summary `found in bars a-b, c-d` (one range per run of consecutive bars).
-- **FR-004**: A not-found entry MUST list the section types searched (each once, in song order) and the summary `not found; searched <types joined by ", ">`, or `not found; searched the whole song` without sections.
+- **FR-004**: A not-found entry MUST list the section types searched (every section of the song, each type once, in song order) and the summary `not found; searched <types joined by ", ">`, or `not found; searched the whole song` without sections.
 - **FR-005**: Tags on notes MUST never make an entry found: only places read from the pitches and rhythm count.
 - **FR-006**: The entries MUST be part of the report printed by `studio melody recurrence` as an added list; every existing field keeps its value.
 - **FR-007**: Nothing is sent; the song is not changed.
