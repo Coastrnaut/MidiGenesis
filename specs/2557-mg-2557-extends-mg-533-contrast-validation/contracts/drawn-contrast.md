@@ -20,8 +20,8 @@ Rules: ratios unrounded (`contrastRatio`); grids of different size give an Indic
 
 | Test | Slot(s) | Pass |
 |------|---------|------|
-| backlog.r8_284.ac01 | paintedPages | 0 rows below 4.5 over every page and theme, rows > 0 per page |
-| backlog.r8_284.ac01_planted | paintedPagesPlanted | planted faint label caught; MG-533 audit passes |
+| backlog.r8_284.ac01 | paintedPages | 0 rows below 4.5 over every page and theme, rows > 0 per page; each widget measured inside its own text area (check box and radio label rectangle, group box title, label contents) |
+| backlog.r8_284.ac01_planted | paintedPagesPlanted | planted faint label, faint check box (beside its dark indicator) and faint group box title caught; MG-533 audit passes (review 2026-12-22) |
 | backlog.r8_284.ac02 | focusSelectionReport | 0 indicator rows below 3:1; report file written |
 | backlog.r8_284.ac02_planted | focusSelectionPlanted | a cue-less control in a window without the ring caught; MG-533 audit passes; the same control in the studio is ringed |
 | backlog.r8_284.ac02_ring | focusRingHiddenFromAccessibility | the keyboard focus ring is not in the accessibility tree (focused button has 0 accessible children); planted: a plain overlay child is found (review 2026-12-22) |

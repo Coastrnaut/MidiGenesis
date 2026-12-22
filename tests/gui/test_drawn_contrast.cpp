@@ -12,6 +12,10 @@
 #include <QAbstractButton>
 #include <QAccessible>
 #include <QAction>
+#include <QCheckBox>
+#include <QRadioButton>
+#include <QStyle>
+#include <QStyleOption>
 #include <QApplication>
 #include <QComboBox>
 #include <QDockWidget>
@@ -136,6 +140,48 @@ QString ownText(QWidget* w) {
     if (auto* g = qobject_cast<QGroupBox*>(w)) return g->title();
     return {};
 }
+// The rectangle where a widget draws its own text, so the measure sees only the text and the face behind it (review
+// 2026-12-22: over the whole widget the most contrasting colour anywhere, such as a check box's dark indicator, was taken
+// for the text, so faint text beside a dark indicator passed).
+QRect textArea(QWidget* w) {
+    QStyle* st = w->style();
+    if (auto* b = qobject_cast<QCheckBox*>(w)) {
+        QStyleOptionButton o;
+        o.initFrom(b);
+        o.text = b->text();
+        o.icon = b->icon();
+        o.iconSize = b->iconSize();
+        return st->subElementRect(QStyle::SE_CheckBoxContents, &o, b);
+    }
+    if (auto* b = qobject_cast<QRadioButton*>(w)) {
+        QStyleOptionButton o;
+        o.initFrom(b);
+        o.text = b->text();
+        o.icon = b->icon();
+        o.iconSize = b->iconSize();
+        return st->subElementRect(QStyle::SE_RadioButtonContents, &o, b);
+    }
+    if (auto* g = qobject_cast<QGroupBox*>(w)) {
+        QStyleOptionGroupBox o;
+        o.initFrom(g);
+        o.text = g->title();
+        o.lineWidth = 1;
+        o.midLineWidth = 0;
+        o.textAlignment = g->alignment();
+        o.subControls = QStyle::SC_GroupBoxFrame | QStyle::SC_GroupBoxLabel;
+        if (g->isCheckable()) o.subControls |= QStyle::SC_GroupBoxCheckBox;
+        o.features = g->isFlat() ? QStyleOptionFrame::Flat : QStyleOptionFrame::None;
+        return st->subControlRect(QStyle::CC_GroupBox, &o, QStyle::SC_GroupBoxLabel, g);
+    }
+    if (auto* l = qobject_cast<QLabel*>(w)) return l->contentsRect();
+    return w->rect();
+}
+// The drawn label measured inside its text area (inset 1 there; the whole widget at inset 3 otherwise).
+roll::DrawnLabel textContrast(QWidget* c) {
+    const QRect a = textArea(c).intersected(c->rect());
+    const bool own = a != c->rect();
+    return roll::drawnLabelContrast(grabGrid(c, a), own ? 1 : 3);
+}
 struct PageCounts {
     int measured = 0, exempt = 0, small = 0;
 };
@@ -154,7 +200,7 @@ QStringList paintedFailures(QWidget* root, const QString& where, PageCounts* cou
             ++counts->small;
             continue;
         }
-        const roll::DrawnLabel m = roll::drawnLabelContrast(grabGrid(c), 3);
+        const roll::DrawnLabel m = textContrast(c);
         if (!m.measured) {
             ++counts->small;
             continue;
@@ -425,11 +471,41 @@ void TestDrawnContrast::paintedPagesPlanted() {
     faint->show();
     faint->raise();
     settle();
+    // Faint text beside a dark indicator or frame (review 2026-12-22): a check box and a group box title.
+    QPalette fp = page->palette();
+    fp.setColor(QPalette::WindowText, QColor(205, 205, 205));
+    fp.setColor(QPalette::ButtonText, QColor(205, 205, 205));
+    fp.setColor(QPalette::Text, QColor(205, 205, 205));
+    auto* box = new QCheckBox(QStringLiteral("Planted faint check box"), page);
+    box->setObjectName(QStringLiteral("plantedFaintCheck"));
+    box->setPalette(fp);
+    box->resize(box->sizeHint() + QSize(8, 8));
+    box->move(4, 60);
+    auto* group = new QGroupBox(QStringLiteral("Planted faint group"), page);
+    group->setObjectName(QStringLiteral("plantedFaintGroup"));
+    group->setPalette(fp);
+    group->resize(220, 70);
+    group->move(4, 100);
+    for (QWidget* x : std::initializer_list<QWidget*>{box, group}) {
+        x->show();
+        x->raise();
+    }
+    settle();
+    for (QWidget* x : std::initializer_list<QWidget*>{box, group}) {  // what the whole-widget measure saw
+        const roll::DrawnLabel whole = roll::drawnLabelContrast(grabGrid(x), 3), own = textContrast(x);
+        qInfo().noquote() << x->objectName() << QStringLiteral("whole widget %1:1, text area %2:1").arg(whole.ratio, 0, 'f', 2).arg(own.ratio, 0, 'f', 2);
+    }
     PageCounts c;
     const QStringList found = paintedFailures(page, QStringLiteral("light planted"), &c);
-    bool caught = false;
-    for (const QString& f : found) caught = caught || f.contains(QStringLiteral("plantedFaintLabel"));
+    bool caught = false, caughtBox = false, caughtGroup = false;
+    for (const QString& f : found) {
+        caught = caught || f.contains(QStringLiteral("plantedFaintLabel"));
+        caughtBox = caughtBox || f.contains(QStringLiteral("plantedFaintCheck"));
+        caughtGroup = caughtGroup || f.contains(QStringLiteral("plantedFaintGroup"));
+    }
     QVERIFY2(caught, qPrintable(QStringLiteral("planted faint label not reported; rows: ") + found.join("; ")));
+    QVERIFY2(caughtBox, qPrintable(QStringLiteral("planted faint check box not reported; rows: ") + found.join("; ")));
+    QVERIFY2(caughtGroup, qPrintable(QStringLiteral("planted faint group box not reported; rows: ") + found.join("; ")));
     QVERIFY2(mg533Passes(w, QStringLiteral("light")), "MG-533's palette audit failed on the planted window");
     qInfo("planted faint label caught; MG-533's palette audit passes the same window");
 }
