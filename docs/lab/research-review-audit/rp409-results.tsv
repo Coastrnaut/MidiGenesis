@@ -1,0 +1,475 @@
+class	phrasing	field	stated	program	verdict	word named as unresolved	default happens to fit
+plain	Write a house track at 124 BPM in A minor, 3 minutes long.	tempo	124	124.0	right		
+plain	Write a house track at 124 BPM in A minor, 3 minutes long.	key	A minor	A minor	right		
+plain	Write a house track at 124 BPM in A minor, 3 minutes long.	length	180	93 bars	right		
+plain	Write a house track at 124 BPM in A minor, 3 minutes long.	genre	[house, deep_house]	house	right		
+plain	A jazz tune in F major, 4/4, 140 bpm.	tempo	140	140.0	right		
+plain	A jazz tune in F major, 4/4, 140 bpm.	key	F major	F major	right		
+plain	A jazz tune in F major, 4/4, 140 bpm.	metre	4/4	4/4	right		
+plain	A jazz tune in F major, 4/4, 140 bpm.	genre	[jazz, cool_jazz, bebop, modal_jazz]	jazz	right		
+plain	Funk at 105 BPM in E minor with guitar and brass.	tempo	105	105.0	right		
+plain	Funk at 105 BPM in E minor with guitar and brass.	key	E minor	E minor	right		
+plain	Funk at 105 BPM in E minor with guitar and brass.	genre	[funk]	funk	right		
+plain	Funk at 105 BPM in E minor with guitar and brass.	with	guitar	drums, bass, guitar, brass	right		
+plain	Funk at 105 BPM in E minor with guitar and brass.	with	brass	drums, bass, guitar, brass	right		
+plain	Make a synthwave song in D minor, 90 BPM, 2 minutes.	tempo	90	90.0	right		
+plain	Make a synthwave song in D minor, 90 BPM, 2 minutes.	key	D minor	D minor	right		
+plain	Make a synthwave song in D minor, 90 BPM, 2 minutes.	length	120	45 bars	right		
+plain	Make a synthwave song in D minor, 90 BPM, 2 minutes.	genre	[synthwave]	synthwave	right		
+plain	Rock song, 130 BPM, G major, 4/4, with guitar.	tempo	130	130.0	right		
+plain	Rock song, 130 BPM, G major, 4/4, with guitar.	key	G major	G major	right		
+plain	Rock song, 130 BPM, G major, 4/4, with guitar.	metre	4/4	4/4	right		
+plain	Rock song, 130 BPM, G major, 4/4, with guitar.	genre	[rock]	rock	right		
+plain	Rock song, 130 BPM, G major, 4/4, with guitar.	with	guitar	drums, bass, guitar, lead	right		
+plain	An ambient piece in C major at 70 BPM, 5 minutes.	tempo	70	70.0	right		
+plain	An ambient piece in C major at 70 BPM, 5 minutes.	key	C major	C major	right		
+plain	An ambient piece in C major at 70 BPM, 5 minutes.	length	300	88 bars	right		
+plain	An ambient piece in C major at 70 BPM, 5 minutes.	genre	[ambient]	ambient	right		
+plain	Techno in F minor, 132 BPM, 4 minutes.	tempo	132	132.0	right		
+plain	Techno in F minor, 132 BPM, 4 minutes.	key	F minor	F minor	right		
+plain	Techno in F minor, 132 BPM, 4 minutes.	length	240	132 bars	right		
+plain	Techno in F minor, 132 BPM, 4 minutes.	genre	[techno]	techno	right		
+plain	A bossa nova in D major at 126 BPM with piano.	tempo	126	126.0	right		
+plain	A bossa nova in D major at 126 BPM with piano.	key	D major	D major	right		
+plain	A bossa nova in D major at 126 BPM with piano.	genre	[bossa_nova]	bossa_nova	right		
+plain	A bossa nova in D major at 126 BPM with piano.	with	piano	drums, bass, lead, piano	right		
+plain	Metal at 160 BPM in D minor, 3 minutes.	tempo	160	160.0	right		
+plain	Metal at 160 BPM in D minor, 3 minutes.	key	D minor	D minor	right		
+plain	Metal at 160 BPM in D minor, 3 minutes.	length	180	120 bars	right		
+plain	Metal at 160 BPM in D minor, 3 minutes.	genre	[metal]	metal	right		
+plain	A nocturne in B minor at 60 BPM, 3/4.	tempo	60	60.0	right		
+plain	A nocturne in B minor at 60 BPM, 3/4.	key	B minor	B minor	right		
+plain	A nocturne in B minor at 60 BPM, 3/4.	metre	3/4	3/4	right		
+plain	A nocturne in B minor at 60 BPM, 3/4.	genre	[nocturne]	nocturne	right		
+ellipsis	house, 124, A minor	tempo	124	124.0	missed	yes	yes
+ellipsis	house, 124, A minor	key	A minor	A minor	right		
+ellipsis	house, 124, A minor	genre	[house, deep_house]	house	right		
+ellipsis	trap. 142. C minor. guitar.	tempo	142	140.0	missed	yes	
+ellipsis	trap. 142. C minor. guitar.	key	C minor	C minor	right		
+ellipsis	trap. 142. C minor. guitar.	genre	[trap]	trap	right		
+ellipsis	trap. 142. C minor. guitar.	with	guitar	drums, bass, lead, guitar	right		
+ellipsis	funk / E minor / 108 / brass	tempo	108	104.0	missed	yes	
+ellipsis	funk / E minor / 108 / brass	key	E minor	E minor	right		
+ellipsis	funk / E minor / 108 / brass	genre	[funk]	funk	right		
+ellipsis	funk / E minor / 108 / brass	with	brass	drums, bass, brass	right		
+ellipsis	jazz, 96, 3/4, G minor	tempo	96	140.0	missed	yes	
+ellipsis	jazz, 96, 3/4, G minor	key	G minor	G minor	right		
+ellipsis	jazz, 96, 3/4, G minor	metre	3/4	3/4	right		
+ellipsis	jazz, 96, 3/4, G minor	genre	[jazz, cool_jazz, bebop, modal_jazz, jazz_waltz]	jazz	right		
+ellipsis	piano, D major, 2:30	key	D major	D major	right		
+ellipsis	piano, D major, 2:30	length	150	160 bars	missed		
+ellipsis	piano, D major, 2:30	with	piano	drums, bass, piano, lead, pad	right		
+ellipsis	techno 130 F minor 3min	tempo	130	130.0	missed	yes	yes
+ellipsis	techno 130 F minor 3min	key	F minor	F minor	right		
+ellipsis	techno 130 F minor 3min	length	180	98 bars	right		
+ellipsis	techno 130 F minor 3min	genre	[techno]	techno	right		
+ellipsis	Bb major, 88, pop	tempo	88	112.0	missed	yes	
+ellipsis	Bb major, 88, pop	key	Bb major	Bb major	right		
+ellipsis	Bb major, 88, pop	genre	[pop]	pop	right		
+ellipsis	DnB, 174, F# minor, 4 min	tempo	174	172.0	missed	yes	
+ellipsis	DnB, 174, F# minor, 4 min	key	F# minor	F# minor	right		
+ellipsis	DnB, 174, F# minor, 4 min	length	240	172 bars	right		
+ellipsis	DnB, 174, F# minor, 4 min	genre	[drum_and_bass]	drum_and_bass	right		
+ellipsis	6/8, E minor, 70, strings	tempo	70	128.0	missed	yes	
+ellipsis	6/8, E minor, 70, strings	key	E minor	E minor	right		
+ellipsis	6/8, E minor, 70, strings	metre	6/8	6/8	right		
+ellipsis	6/8, E minor, 70, strings	with	strings	drums, bass, lead, strings, pad	right		
+ellipsis	lofi. 78. A minor. 1:45.	tempo	78	74.0	missed	yes	
+ellipsis	lofi. 78. A minor. 1:45.	key	A minor	A minor	right		
+ellipsis	lofi. 78. A minor. 1:45.	length	105	64 bars	missed		
+ellipsis	lofi. 78. A minor. 1:45.	genre	[lofi_hiphop]	lofi_hiphop	right		
+length in bars	A 32-bar techno loop in A minor at 128 BPM.	tempo	128	128.0	right		
+length in bars	A 32-bar techno loop in A minor at 128 BPM.	key	A minor	A minor	right		
+length in bars	A 32-bar techno loop in A minor at 128 BPM.	length	32 bars	72 bars	missed	yes	
+length in bars	A 32-bar techno loop in A minor at 128 BPM.	genre	[techno]	techno	right		
+length in bars	Give me 16 bars of funk in E minor.	key	E minor	E minor	right		
+length in bars	Give me 16 bars of funk in E minor.	length	16 bars	80 bars	missed	yes	
+length in bars	Give me 16 bars of funk in E minor.	genre	[funk]	funk	right		
+length in bars	A 64 bar house track, 122 BPM.	tempo	122	122.0	right		
+length in bars	A 64 bar house track, 122 BPM.	length	64 bars	112 bars	missed	yes	
+length in bars	A 64 bar house track, 122 BPM.	genre	[house, deep_house]	house	right		
+length in bars	Jazz in B flat major, thirty-two bars.	key	Bb major	Bb major	right		
+length in bars	Jazz in B flat major, thirty-two bars.	length	32 bars	32 bars	missed	yes	yes
+length in bars	Jazz in B flat major, thirty-two bars.	genre	[jazz, cool_jazz, bebop, modal_jazz]	jazz	right		
+length in bars	An ambient piece of 48 bars in D major.	key	D major	D major	right		
+length in bars	An ambient piece of 48 bars in D major.	length	48 bars	88 bars	missed	yes	
+length in bars	An ambient piece of 48 bars in D major.	genre	[ambient]	ambient	right		
+length in bars	24 measures of jazz blues in C major at 90 BPM.	tempo	90	90.0	right		
+length in bars	24 measures of jazz blues in C major at 90 BPM.	key	C major	C major	right		
+length in bars	24 measures of jazz blues in C major at 90 BPM.	length	24 bars	68 bars	missed	yes	
+length in bars	24 measures of jazz blues in C major at 90 BPM.	genre	[jazz_blues]	jazz_blues	right		
+length in bars	Eight bars of boom bap in D minor at 88 BPM.	tempo	88	88.0	right		
+length in bars	Eight bars of boom bap in D minor at 88 BPM.	key	D minor	D minor	right		
+length in bars	Eight bars of boom bap in D minor at 88 BPM.	length	8 bars	80 bars	missed	yes	
+length in bars	Eight bars of boom bap in D minor at 88 BPM.	genre	[boom_bap]	boom_bap	right		
+length in bars	A rock song that lasts 80 bars, 140 BPM, E major.	tempo	140	140.0	right		
+length in bars	A rock song that lasts 80 bars, 140 BPM, E major.	key	E major	E major	right		
+length in bars	A rock song that lasts 80 bars, 140 BPM, E major.	length	80 bars	112 bars	missed	yes	
+length in bars	A rock song that lasts 80 bars, 140 BPM, E major.	genre	[rock]	rock	right		
+length in bars	Pop, G major, total length 72 bars.	key	G major	G major	right		
+length in bars	Pop, G major, total length 72 bars.	length	72 bars	112 bars	missed	yes	
+length in bars	Pop, G major, total length 72 bars.	genre	[pop]	pop	right		
+length in bars	A minuet in G major, 3/4, 40 bars long.	key	G major	G major	right		
+length in bars	A minuet in G major, 3/4, 40 bars long.	metre	3/4	3/4	right		
+length in bars	A minuet in G major, 3/4, 40 bars long.	length	40 bars	48 bars	missed	yes	
+length in bars	A minuet in G major, 3/4, 40 bars long.	genre	[minuet]	minuet	right		
+rough length	A pop song of about three minutes in C major.	key	C major	C major	right		
+rough length	A pop song of about three minutes in C major.	length	[162, 198]	112 bars	missed	yes	
+rough length	A pop song of about three minutes in C major.	genre	[pop]	pop	right		
+rough length	House at 126 BPM, roughly 4 minutes.	tempo	126	126.0	right		
+rough length	House at 126 BPM, roughly 4 minutes.	length	[216, 264]	126 bars	right		
+rough length	House at 126 BPM, roughly 4 minutes.	genre	[house, deep_house]	house	right		
+rough length	An ambient piece, somewhere around ten minutes, in E minor.	key	E minor	E minor	right		
+rough length	An ambient piece, somewhere around ten minutes, in E minor.	length	[540, 660]	88 bars	missed	yes	
+rough length	An ambient piece, somewhere around ten minutes, in E minor.	genre	[ambient]	ambient	right		
+rough length	A techno track just under five minutes at 130 BPM.	tempo	130	130.0	right		
+rough length	A techno track just under five minutes at 130 BPM.	length	[255, 300]	72 bars	missed	yes	
+rough length	A techno track just under five minutes at 130 BPM.	genre	[techno]	techno	right		
+rough length	Jazz, two and a half minutes or so, in F major.	key	F major	F major	right		
+rough length	Jazz, two and a half minutes or so, in F major.	length	[135, 165]	32 bars	missed	yes	
+rough length	Jazz, two and a half minutes or so, in F major.	genre	[jazz, cool_jazz, bebop, modal_jazz]	jazz	right		
+rough length	A rock song between 3 and 4 minutes, A major.	key	A major	A major	right		
+rough length	A rock song between 3 and 4 minutes, A major.	length	[180, 240]	120 bars	right		
+rough length	A rock song between 3 and 4 minutes, A major.	genre	[rock]	rock	right		
+rough length	A lo-fi hip hop beat, 90 seconds give or take, in D minor.	key	D minor	D minor	right		
+rough length	A lo-fi hip hop beat, 90 seconds give or take, in D minor.	length	[81, 99]	28 bars	right		
+rough length	A lo-fi hip hop beat, 90 seconds give or take, in D minor.	genre	[lofi_hiphop]	lofi_hiphop	right		
+rough length	Trap at 140 BPM, no longer than 2 minutes.	tempo	140	140.0	right		
+rough length	Trap at 140 BPM, no longer than 2 minutes.	length	[20, 120]	70 bars	right		
+rough length	Trap at 140 BPM, no longer than 2 minutes.	genre	[trap]	trap	right		
+rough length	A synthwave song of at least 3 minutes in F# minor.	key	F# minor	F# minor	right		
+rough length	A synthwave song of at least 3 minutes in F# minor.	length	[180, 420]	75 bars	right		
+rough length	A synthwave song of at least 3 minutes in F# minor.	genre	[synthwave]	synthwave	right		
+rough length	A funk groove, half a minute, in G minor.	key	G minor	G minor	right		
+rough length	A funk groove, half a minute, in G minor.	length	[27, 33]	80 bars	missed	yes	
+rough length	A funk groove, half a minute, in G minor.	genre	[funk]	funk	right		
+metaphor	A song that leads the listener home, in D minor at 84 BPM.	tempo	84	84.0	right		
+metaphor	A song that leads the listener home, in D minor at 84 BPM.	key	D minor	D minor	right		
+metaphor	Rain on a tin roof, E minor, 72 BPM.	tempo	72	72.0	right		
+metaphor	Rain on a tin roof, E minor, 72 BPM.	key	E minor	E minor	right		
+metaphor	Like a train that never stops, techno at 134 BPM.	tempo	134	134.0	right		
+metaphor	Like a train that never stops, techno at 134 BPM.	genre	[techno]	techno	right		
+metaphor	A house with the lights off: quiet, in A minor, 60 BPM.	tempo	60	60.0	right		
+metaphor	A house with the lights off: quiet, in A minor, 60 BPM.	key	A minor	A minor	right		
+metaphor	Music for rocking a baby to sleep, in F major, 3/4.	key	F major	F major	right		
+metaphor	Music for rocking a baby to sleep, in F major, 3/4.	metre	3/4	3/4	right		
+metaphor	The sky turning brass at sunset, C major, 90 BPM.	tempo	90	90.0	right		
+metaphor	The sky turning brass at sunset, C major, 90 BPM.	key	C major	C major	right		
+metaphor	A love letter padded with doubt, in B minor.	key	B minor	B minor	right		
+metaphor	As if the keys to the old flat were lost, in G minor at 100 BPM.	tempo	100	100.0	right		
+metaphor	As if the keys to the old flat were lost, in G minor at 100 BPM.	key	G minor	G minor	right		
+metaphor	Sunlight drumming on the water, D major, 110 BPM.	tempo	110	110.0	right		
+metaphor	Sunlight drumming on the water, D major, 110 BPM.	key	D major	D major	right		
+metaphor	A heart hung on strings of light, A major, 2 minutes.	key	A major	A major	right		
+metaphor	A heart hung on strings of light, A major, 2 minutes.	length	120	64 bars	right		
+metre in words	A folk waltz in three-four time, G major.	key	G major	G major	right		
+metre in words	A folk waltz in three-four time, G major.	metre	3/4	3/4	right		
+metre in words	A folk waltz in three-four time, G major.	genre	[folk_waltz]	folk_waltz	right		
+metre in words	Rock in seven-eight, E minor, 140 BPM.	tempo	140	140.0	right		
+metre in words	Rock in seven-eight, E minor, 140 BPM.	key	E minor	E minor	right		
+metre in words	Rock in seven-eight, E minor, 140 BPM.	metre	7/8	4/4	missed	yes	
+metre in words	Rock in seven-eight, E minor, 140 BPM.	genre	[rock]	rock	right		
+metre in words	A pop ballad in six-eight time, D major, 60 BPM.	tempo	60	60.0	right		
+metre in words	A pop ballad in six-eight time, D major, 60 BPM.	key	D major	D major	right		
+metre in words	A pop ballad in six-eight time, D major, 60 BPM.	metre	6/8	4/4	missed	yes	
+metre in words	A pop ballad in six-eight time, D major, 60 BPM.	genre	[pop]	pop	right		
+metre in words	Progressive rock with five beats in a bar, A minor.	key	A minor	A minor	right		
+metre in words	Progressive rock with five beats in a bar, A minor.	metre	5/4	4/4	missed	yes	
+metre in words	Progressive rock with five beats in a bar, A minor.	genre	[progressive_rock]	progressive_rock	right		
+metre in words	A march in two-four, B flat major.	key	Bb major	Bb major	right		
+metre in words	A march in two-four, B flat major.	metre	2/4	4/4	missed	yes	
+metre in words	A march in two-four, B flat major.	genre	[march]	march	right		
+metre in words	Jazz in waltz time, F major, 150 BPM.	tempo	150	150.0	right		
+metre in words	Jazz in waltz time, F major, 150 BPM.	key	F major	F major	right		
+metre in words	Jazz in waltz time, F major, 150 BPM.	metre	3/4	3/4	right		
+metre in words	Jazz in waltz time, F major, 150 BPM.	genre	[jazz, cool_jazz, bebop, modal_jazz, jazz_waltz]	jazz	right		
+metre in words	A slip jig in nine-eight, D major.	key	D major	D major	right		
+metre in words	A slip jig in nine-eight, D major.	metre	9/8	4/4	missed	yes	
+metre in words	A slip jig in nine-eight, D major.	genre	[slip_jig]	slip_jig	right		
+metre in words	House in common time, C minor, 124 BPM.	tempo	124	124.0	right		
+metre in words	House in common time, C minor, 124 BPM.	key	C minor	C minor	right		
+metre in words	House in common time, C minor, 124 BPM.	metre	4/4	4/4	missed	yes	yes
+metre in words	House in common time, C minor, 124 BPM.	genre	[house, deep_house]	house	right		
+metre in words	A pop song in twelve-eight, A major.	key	A major	A major	right		
+metre in words	A pop song in twelve-eight, A major.	metre	12/8	4/4	missed	yes	
+metre in words	A pop song in twelve-eight, A major.	genre	[pop]	pop	right		
+metre in words	Cinematic, three beats to the bar, D minor.	key	D minor	D minor	right		
+metre in words	Cinematic, three beats to the bar, D minor.	metre	3/4	4/4	missed	yes	
+metre in words	Cinematic, three beats to the bar, D minor.	genre	[cinematic]	cinematic	right		
+negation	House at 124 BPM without drums.	tempo	124	124.0	right		
+negation	House at 124 BPM without drums.	genre	[house, deep_house]	house	right		
+negation	House at 124 BPM without drums.	without	drums	drums, bass, pad	wrong		
+negation	A rock song in E minor, no bass.	key	E minor	E minor	right		
+negation	A rock song in E minor, no bass.	genre	[rock]	rock	right		
+negation	A rock song in E minor, no bass.	without	bass	drums, bass, lead	wrong		
+negation	Jazz in F major, but leave out the piano.	key	F major	F major	right		
+negation	Jazz in F major, but leave out the piano.	genre	[jazz, cool_jazz, bebop, modal_jazz]	jazz	right		
+negation	Jazz in F major, but leave out the piano.	without	piano	drums, bass, piano, lead	wrong		
+negation	Ambient, no drums at all, in C major.	key	C major	C major	right		
+negation	Ambient, no drums at all, in C major.	genre	[ambient]	ambient	right		
+negation	Ambient, no drums at all, in C major.	without	drums	pad, lead, bass, drums	wrong		
+negation	Pop in G major, not in 4/4 but in 3/4.	key	G major	G major	right		
+negation	Pop in G major, not in 4/4 but in 3/4.	metre	3/4	4/4	wrong		
+negation	Pop in G major, not in 4/4 but in 3/4.	genre	[pop]	pop	right		
+negation	Anything but techno: a funk tune at 104 BPM.	tempo	104	104.0	right		
+negation	Anything but techno: a funk tune at 104 BPM.	genre	[funk]	techno	wrong		
+negation	A piano piece in D minor, not longer than 2 minutes, no strings.	key	D minor	D minor	right		
+negation	A piano piece in D minor, not longer than 2 minutes, no strings.	length	[10, 120]	64 bars	right		
+negation	A piano piece in D minor, not longer than 2 minutes, no strings.	with	piano	drums, bass, piano, lead, strings, pad	right		
+negation	A piano piece in D minor, not longer than 2 minutes, no strings.	without	strings	drums, bass, piano, lead, strings, pad	wrong		
+negation	Trap without guitar, 140 BPM, C minor.	tempo	140	140.0	right		
+negation	Trap without guitar, 140 BPM, C minor.	key	C minor	C minor	right		
+negation	Trap without guitar, 140 BPM, C minor.	genre	[trap]	trap	right		
+negation	Trap without guitar, 140 BPM, C minor.	without	guitar	drums, bass, lead, guitar	wrong		
+negation	Not a waltz. A pop ballad in 4/4, A major.	key	A major	A major	right		
+negation	Not a waltz. A pop ballad in 4/4, A major.	metre	4/4	4/4	right		
+negation	Not a waltz. A pop ballad in 4/4, A major.	genre	[pop]	folk_waltz	wrong		
+negation	Synthwave, no lead, just pad and bass, in F minor.	key	F minor	F minor	right		
+negation	Synthwave, no lead, just pad and bass, in F minor.	genre	[synthwave]	synthwave	right		
+negation	Synthwave, no lead, just pad and bass, in F minor.	with	pad	drums, bass, lead, pad	right		
+negation	Synthwave, no lead, just pad and bass, in F minor.	with	bass	drums, bass, lead, pad	right		
+negation	Synthwave, no lead, just pad and bass, in F minor.	without	lead	drums, bass, lead, pad	wrong		
+numbers in words	Techno at one hundred and thirty beats per minute in A minor.	tempo	130	130.0	right		
+numbers in words	Techno at one hundred and thirty beats per minute in A minor.	key	A minor	A minor	right		
+numbers in words	Techno at one hundred and thirty beats per minute in A minor.	genre	[techno]	techno	right		
+numbers in words	A funk track at ninety-six BPM.	tempo	96	96.0	right		
+numbers in words	A funk track at ninety-six BPM.	genre	[funk]	funk	right		
+numbers in words	House, a hundred and twenty-four BPM, three minutes.	tempo	124	40.0	wrong		
+numbers in words	House, a hundred and twenty-four BPM, three minutes.	length	180	112 bars	missed	yes	
+numbers in words	House, a hundred and twenty-four BPM, three minutes.	genre	[house, deep_house]	house	right		
+numbers in words	Rock at one forty BPM in E major.	tempo	140	40.0	wrong		
+numbers in words	Rock at one forty BPM in E major.	key	E major	E major	right		
+numbers in words	Rock at one forty BPM in E major.	genre	[rock]	rock	right		
+numbers in words	An ambient piece, sixty BPM, lasting six minutes.	tempo	60	60.0	right		
+numbers in words	An ambient piece, sixty BPM, lasting six minutes.	length	360	88 bars	missed	yes	
+numbers in words	An ambient piece, sixty BPM, lasting six minutes.	genre	[ambient]	ambient	right		
+numbers in words	Trap at seventy BPM, ninety seconds.	tempo	70	70.0	right		
+numbers in words	Trap at seventy BPM, ninety seconds.	length	90	96 bars	missed	yes	
+numbers in words	Trap at seventy BPM, ninety seconds.	genre	[trap]	trap	right		
+numbers in words	Jazz in G minor, one eighty BPM, two minutes.	tempo	180	80.0	wrong		
+numbers in words	Jazz in G minor, one eighty BPM, two minutes.	key	G minor	G minor	right		
+numbers in words	Jazz in G minor, one eighty BPM, two minutes.	length	120	32 bars	missed	yes	
+numbers in words	Jazz in G minor, one eighty BPM, two minutes.	genre	[jazz, cool_jazz, bebop, modal_jazz]	jazz	right		
+numbers in words	Pop, one hundred BPM, four minutes, D major.	tempo	100	100.0	right		
+numbers in words	Pop, one hundred BPM, four minutes, D major.	key	D major	D major	right		
+numbers in words	Pop, one hundred BPM, four minutes, D major.	length	240	112 bars	missed	yes	
+numbers in words	Pop, one hundred BPM, four minutes, D major.	genre	[pop]	pop	right		
+numbers in words	Drum and bass at one seventy-four BPM, F minor.	tempo	174	74.0	wrong		
+numbers in words	Drum and bass at one seventy-four BPM, F minor.	key	F minor	F minor	right		
+numbers in words	Drum and bass at one seventy-four BPM, F minor.	genre	[drum_and_bass]	drum_and_bass	right		
+numbers in words	A nocturne at fifty-two beats a minute in D flat major.	tempo	52	52.0	right		
+numbers in words	A nocturne at fifty-two beats a minute in D flat major.	key	Db major	Db major	right		
+numbers in words	A nocturne at fifty-two beats a minute in D flat major.	genre	[nocturne]	nocturne	right		
+change of mind	House at 120 BPM, no, make that 126 BPM.	tempo	126	120.0	wrong		
+change of mind	House at 120 BPM, no, make that 126 BPM.	genre	[house, deep_house]	house	right		
+change of mind	In C minor. Actually, change it to E minor. Techno.	key	E minor	C minor	wrong		
+change of mind	In C minor. Actually, change it to E minor. Techno.	genre	[techno]	techno	right		
+change of mind	A 3 minute pop song; sorry, I meant 4 minutes.	length	240	84 bars	wrong		
+change of mind	A 3 minute pop song; sorry, I meant 4 minutes.	genre	[pop]	pop	right		
+change of mind	Not D major but D minor, please, rock at 130 BPM.	tempo	130	130.0	right		
+change of mind	Not D major but D minor, please, rock at 130 BPM.	key	D minor	D major	wrong		
+change of mind	Not D major but D minor, please, rock at 130 BPM.	genre	[rock]	rock	right		
+change of mind	Jazz at 150 BPM; scrap that, funk at 102 BPM.	tempo	102	150.0	wrong		
+change of mind	Jazz at 150 BPM; scrap that, funk at 102 BPM.	genre	[funk]	jazz	wrong		
+change of mind	First I wanted 3/4, now I want 6/8, in G major.	key	G major	G major	right		
+change of mind	First I wanted 3/4, now I want 6/8, in G major.	metre	6/8	3/4	wrong		
+change of mind	Drop the tempo from 140 BPM to 110 BPM. Synthwave in A minor.	tempo	110	140.0	wrong		
+change of mind	Drop the tempo from 140 BPM to 110 BPM. Synthwave in A minor.	key	A minor	A minor	right		
+change of mind	Drop the tempo from 140 BPM to 110 BPM. Synthwave in A minor.	genre	[synthwave]	synthwave	right		
+change of mind	I said F major earlier, but go with B flat major. Bossa nova.	key	Bb major	F major	wrong		
+change of mind	I said F major earlier, but go with B flat major. Bossa nova.	genre	[bossa_nova]	bossa_nova	right		
+change of mind	Ambient in D major, was 5 minutes, should be 7 minutes.	key	D major	D major	right		
+change of mind	Ambient in D major, was 5 minutes, should be 7 minutes.	length	420	88 bars	wrong		
+change of mind	Ambient in D major, was 5 minutes, should be 7 minutes.	genre	[ambient]	ambient	right		
+change of mind	Trap in G minor instead of G major, 144 BPM.	tempo	144	144.0	right		
+change of mind	Trap in G minor instead of G major, 144 BPM.	key	G minor	G minor	right		
+change of mind	Trap in G minor instead of G major, 144 BPM.	genre	[trap]	trap	right		
+key spellings	Jazz in C sharp minor.	key	C# minor	C# minor	right		
+key spellings	Jazz in C sharp minor.	genre	[jazz, cool_jazz, bebop, modal_jazz]	jazz	right		
+key spellings	Rock in F♯ minor.	key	F# minor	F major (mode not stated, major by default)	wrong		
+key spellings	Rock in F♯ minor.	genre	[rock]	rock	right		
+key spellings	Pop in B-flat major.	key	Bb major	Bb major	right		
+key spellings	Pop in B-flat major.	genre	[pop]	pop	right		
+key spellings	House in Gm.	key	G minor	G minor	right		
+key spellings	House in Gm.	genre	[house, deep_house]	house	right		
+key spellings	Techno in E flat minor.	key	Eb minor	Eb minor	right		
+key spellings	Techno in E flat minor.	genre	[techno]	techno	right		
+key spellings	Funk in D dorian.	key	D dorian	D dorian	right		
+key spellings	Funk in D dorian.	genre	[funk]	funk	right		
+key spellings	Ambient in the key of A flat.	key	Ab ?	Ab major (mode not stated, major by default)	right		
+key spellings	Ambient in the key of A flat.	genre	[ambient]	ambient	right		
+key spellings	Metal, key: c minor.	key	C minor	C minor	right		
+key spellings	Metal, key: c minor.	genre	[metal]	metal	right		
+key spellings	Synthwave in A min.	key	A minor	A minor	right		
+key spellings	Synthwave in A min.	genre	[synthwave]	synthwave	right		
+key spellings	Cinematic in D Phrygian.	key	D phrygian	D phrygian	right		
+key spellings	Cinematic in D Phrygian.	genre	[cinematic]	cinematic	right		
+tempo in words	A slow pop song in C major.	tempo	[40, 90]	96.0	wrong		
+tempo in words	A slow pop song in C major.	key	C major	C major	right		
+tempo in words	A slow pop song in C major.	genre	[pop]	pop	right		
+tempo in words	A fast rock song in E minor.	tempo	[130, 220]	140.0	right		
+tempo in words	A fast rock song in E minor.	key	E minor	E minor	right		
+tempo in words	A fast rock song in E minor.	genre	[rock]	rock	right		
+tempo in words	A piano piece, adagio, in D minor.	tempo	[50, 80]	128.0	wrong		
+tempo in words	A piano piece, adagio, in D minor.	key	D minor	D minor	right		
+tempo in words	A piano piece, adagio, in D minor.	with	piano	drums, bass, piano, lead, pad	right		
+tempo in words	Strings, andante, G major.	tempo	[70, 110]	128.0	wrong		
+tempo in words	Strings, andante, G major.	key	G major	G major	right		
+tempo in words	Strings, andante, G major.	with	strings	drums, bass, lead, strings, pad	right		
+tempo in words	A classical piece, allegro, in D major.	tempo	[110, 170]	120.0	right		
+tempo in words	A classical piece, allegro, in D major.	key	D major	D major	right		
+tempo in words	A classical piece, allegro, in D major.	genre	[classical]	classical	right		
+tempo in words	Classical, presto, in A minor.	tempo	[160, 220]	120.0	wrong		
+tempo in words	Classical, presto, in A minor.	key	A minor	A minor	right		
+tempo in words	Classical, presto, in A minor.	genre	[classical]	classical	right		
+tempo in words	Largo for strings in C minor.	tempo	[40, 66]	128.0	wrong		
+tempo in words	Largo for strings in C minor.	key	C minor	C minor	right		
+tempo in words	Largo for strings in C minor.	with	strings	drums, bass, lead, strings, pad	right		
+tempo in words	An upbeat funk tune in G major.	tempo	[105, 180]	115.0	right		
+tempo in words	An upbeat funk tune in G major.	key	G major	G major	right		
+tempo in words	An upbeat funk tune in G major.	genre	[funk]	funk	right		
+tempo in words	A jazz tune at a moderate tempo in F major.	tempo	[90, 125]	140.0	wrong		
+tempo in words	A jazz tune at a moderate tempo in F major.	key	F major	F major	right		
+tempo in words	A jazz tune at a moderate tempo in F major.	genre	[jazz, cool_jazz, bebop, modal_jazz]	jazz	right		
+tempo in words	Very slow ambient in E major.	tempo	[30, 70]	60.0	right		
+tempo in words	Very slow ambient in E major.	key	E major	E major	right		
+tempo in words	Very slow ambient in E major.	genre	[ambient]	ambient	right		
+form	A pop song: intro, verse, chorus, verse, chorus, outro, in C major.	key	C major	C major	right		
+form	A pop song: intro, verse, chorus, verse, chorus, outro, in C major.	genre	[pop]	pop	right		
+form	A pop song: intro, verse, chorus, verse, chorus, outro, in C major.	form	{seq: [intro, verse, chorus, verse, chorus, outro]}	[[intro, 4], [verse1, 16], [prechorus1, 8], [chorus1, 16], [verse2, 16], [prechorus2, 8], [chorus2, 16], [bridge, 8], [chorus3, 16], [outro, 4]]	missed	yes	
+form	AABA jazz in B flat major.	key	Bb major	Bb major	right		
+form	AABA jazz in B flat major.	genre	[jazz, cool_jazz, bebop, modal_jazz]	jazz	right		
+form	AABA jazz in B flat major.	form	{seq: [a, a, b, a]}	[[a1, 8], [a2, 8], [b, 8], [a3, 8]]	missed	yes	yes
+form	Rock with two verses and three choruses, E minor.	key	E minor	E minor	right		
+form	Rock with two verses and three choruses, E minor.	genre	[rock]	rock	right		
+form	Rock with two verses and three choruses, E minor.	form	{count: {chorus: 3, verse: 2}}	[[intro, 8], [verse1, 16], [chorus1, 16], [verse2, 16], [chorus2, 16], [solo, 16], [chorus3, 16], [outro, 8]]	missed	yes	yes
+form	House with an 8-bar intro, 124 BPM.	tempo	124	124.0	right		
+form	House with an 8-bar intro, 124 BPM.	genre	[house, deep_house]	house	right		
+form	House with an 8-bar intro, 124 BPM.	form	{bars: {intro: 8}}	[[intro, 16], [groove1, 32], [breakdown, 16], [groove2, 32], [outro, 16]]	missed	yes	
+form	Techno with a breakdown in the middle, 130 BPM.	tempo	130	130.0	right		
+form	Techno with a breakdown in the middle, 130 BPM.	genre	[techno]	techno	right		
+form	Techno with a breakdown in the middle, 130 BPM.	form	{has: [breakdown]}	[[intro, 8], [build1, 8], [drop1, 16], [breakdown, 8], [build2, 8], [drop2, 16], [outro, 8]]	missed	yes	yes
+form	A pop ballad that starts with the chorus, G major.	key	G major	G major	right		
+form	A pop ballad that starts with the chorus, G major.	genre	[pop]	pop	right		
+form	A pop ballad that starts with the chorus, G major.	form	{first: chorus}	[[intro, 4], [verse1, 16], [prechorus1, 8], [chorus1, 16], [verse2, 16], [prechorus2, 8], [chorus2, 16], [bridge, 8], [chorus3, 16], [outro, 4]]	missed	yes	
+form	Funk: verse, chorus, bridge, chorus.	genre	[funk]	funk	right		
+form	Funk: verse, chorus, bridge, chorus.	form	{seq: [verse, chorus, bridge, chorus]}	[[intro, 4], [verse1, 16], [chorus1, 8], [verse2, 16], [chorus2, 8], [bridge, 8], [vamp, 16], [outro, 4]]	missed	yes	
+form	A rock song without an intro, A major.	key	A major	A major	right		
+form	A rock song without an intro, A major.	genre	[rock]	rock	right		
+form	A rock song without an intro, A major.	form	{absent: [intro]}	[[intro, 8], [verse1, 16], [chorus1, 16], [verse2, 16], [chorus2, 16], [solo, 16], [chorus3, 16], [outro, 8]]	missed	yes	
+form	A synthwave song ending with a long outro of 16 bars, D minor.	key	D minor	D minor	right		
+form	A synthwave song ending with a long outro of 16 bars, D minor.	genre	[synthwave]	synthwave	right		
+form	A synthwave song ending with a long outro of 16 bars, D minor.	form	{bars: {outro: 16}}	[[intro, 8], [verse1, 16], [chorus1, 16], [verse2, 16], [chorus2, 16], [bridge, 8], [chorus3, 16], [outro, 8]]	missed	yes	
+form	A minuet with a trio, G major, 3/4.	key	G major	G major	right		
+form	A minuet with a trio, G major, 3/4.	metre	3/4	3/4	right		
+form	A minuet with a trio, G major, 3/4.	genre	[minuet]	minuet	right		
+form	A minuet with a trio, G major, 3/4.	form	{has: [trio]}	[[minuet_a, 8], [minuet_b, 8], [trio_a, 8], [trio_b, 8], [return_a, 8], [return_b, 8]]	missed	yes	
+loose typing	tecno at 130bpm in a minor	tempo	130	130.0	right		
+loose typing	tecno at 130bpm in a minor	key	A minor	A minor	right		
+loose typing	tecno at 130bpm in a minor	genre	[techno]	progressive_trance	missed	yes	
+loose typing	hose music, 124 bmp	tempo	124	128.0	missed	yes	
+loose typing	hose music, 124 bmp	genre	[house, deep_house]	progressive_trance	missed	yes	
+loose typing	jaz in f major w/ piano	key	F major	F major	right		
+loose typing	jaz in f major w/ piano	genre	[jazz, cool_jazz, bebop, modal_jazz]	progressive_trance	missed	yes	
+loose typing	jaz in f major w/ piano	with	piano	drums, bass, piano, lead, pad	right		
+loose typing	FUNK!!! 105BPM!!! E MINOR!!!	tempo	105	105.0	right		
+loose typing	FUNK!!! 105BPM!!! E MINOR!!!	key	E minor	E minor	right		
+loose typing	FUNK!!! 105BPM!!! E MINOR!!!	genre	[funk]	funk	right		
+loose typing	rock,130bpm,gmajor	tempo	130	130.0	right		
+loose typing	rock,130bpm,gmajor	key	G major	G major	right		
+loose typing	rock,130bpm,gmajor	genre	[rock]	rock	right		
+loose typing	ambiant, 70 bpm, 5 mins, c maj	tempo	70	70.0	right		
+loose typing	ambiant, 70 bpm, 5 mins, c maj	key	C major	D minor	missed	yes	
+loose typing	ambiant, 70 bpm, 5 mins, c maj	length	300	88 bars	right		
+loose typing	ambiant, 70 bpm, 5 mins, c maj	genre	[ambient]	progressive_trance	missed	yes	
+loose typing	dnb 174bpm f#minor	tempo	174	174.0	right		
+loose typing	dnb 174bpm f#minor	key	F# minor	F# minor	right		
+loose typing	dnb 174bpm f#minor	genre	[drum_and_bass]	drum_and_bass	right		
+loose typing	lo fi hiphop 80 b.p.m. in d minor	tempo	80	74.0	missed	yes	
+loose typing	lo fi hiphop 80 b.p.m. in d minor	key	D minor	D minor	right		
+loose typing	lo fi hiphop 80 b.p.m. in d minor	genre	[lofi_hiphop]	lofi_hiphop	right		
+loose typing	sythwave, 3mins, Amin	key	A minor	D minor	missed	yes	
+loose typing	sythwave, 3mins, Amin	length	180	96 bars	right		
+loose typing	sythwave, 3mins, Amin	genre	[synthwave]	progressive_trance	missed	yes	
+loose typing	boom-bap @ 90, Cm, gitar	tempo	90	90.0	missed	yes	yes
+loose typing	boom-bap @ 90, Cm, gitar	key	C minor	A minor	missed	yes	
+loose typing	boom-bap @ 90, Cm, gitar	genre	[boom_bap]	boom_bap	right		
+loose typing	boom-bap @ 90, Cm, gitar	with	guitar	drums, bass, piano, lead	missed	yes	
+other instrument names	Jazz with upright bass and a saxophone.	genre	[jazz, cool_jazz, bebop, modal_jazz]	jazz	right		
+other instrument names	Jazz with upright bass and a saxophone.	with	bass	drums, bass, lead	right		
+other instrument names	Jazz with upright bass and a saxophone.	with	winds/brass/lead	drums, bass, lead	missed	yes	yes
+other instrument names	A string quartet in G major.	key	G major	G major	right		
+other instrument names	A string quartet in G major.	with	strings	drums, bass, piano, lead, strings, pad, arpeggio	missed	yes	yes
+other instrument names	House with a Rhodes and congas, 122 BPM.	tempo	122	122.0	right		
+other instrument names	House with a Rhodes and congas, 122 BPM.	genre	[house, deep_house]	house	right		
+other instrument names	House with a Rhodes and congas, 122 BPM.	with	piano/chords	drums, bass, chords, pad	missed	yes	yes
+other instrument names	House with a Rhodes and congas, 122 BPM.	with	drums	drums, bass, chords, pad	missed	yes	yes
+other instrument names	A pop ballad for voice and acoustic guitar in D major.	key	D major	D major	right		
+other instrument names	A pop ballad for voice and acoustic guitar in D major.	genre	[pop]	pop	right		
+other instrument names	A pop ballad for voice and acoustic guitar in D major.	with	lead/vocal/choir	drums, bass, pad, lead, guitar	missed	yes	yes
+other instrument names	A pop ballad for voice and acoustic guitar in D major.	with	guitar	drums, bass, pad, lead, guitar	right		
+other instrument names	Funk with clavinet and a horn section, E minor.	key	E minor	E minor	right		
+other instrument names	Funk with clavinet and a horn section, E minor.	genre	[funk]	funk	right		
+other instrument names	Funk with clavinet and a horn section, E minor.	with	piano/chords	drums, bass, brass	missed	yes	
+other instrument names	Funk with clavinet and a horn section, E minor.	with	brass	drums, bass, brass	right		
+other instrument names	Ambient for cello and choir in A minor.	key	A minor	A minor	right		
+other instrument names	Ambient for cello and choir in A minor.	genre	[ambient]	ambient	right		
+other instrument names	Ambient for cello and choir in A minor.	with	strings	pad, strings, piano, lead, bass	missed	yes	yes
+other instrument names	Ambient for cello and choir in A minor.	with	pad/choir/vocal	pad, strings, piano, lead, bass	missed	yes	yes
+other instrument names	Rock with two guitars and an organ, A major.	key	A major	A major	right		
+other instrument names	Rock with two guitars and an organ, A major.	genre	[rock]	rock	right		
+other instrument names	Rock with two guitars and an organ, A major.	with	guitar	drums, bass, guitar, lead	right		
+other instrument names	Rock with two guitars and an organ, A major.	with	piano/chords/pad	drums, bass, guitar, lead	missed	yes	
+other instrument names	Techno with a 909 and an acid line, 132 BPM.	tempo	132	132.0	right		
+other instrument names	Techno with a 909 and an acid line, 132 BPM.	genre	[techno]	techno	right		
+other instrument names	Techno with a 909 and an acid line, 132 BPM.	with	drums	drums, bass, lead, pad, arpeggio	missed	yes	yes
+other instrument names	Techno with a 909 and an acid line, 132 BPM.	with	bass/lead/arpeggio	drums, bass, lead, pad, arpeggio	missed	yes	yes
+other instrument names	A trio for flute, viola and piano in F major.	key	F major	F major	right		
+other instrument names	A trio for flute, viola and piano in F major.	with	winds	drums, bass, piano, lead, pad, winds	right		
+other instrument names	A trio for flute, viola and piano in F major.	with	strings	drums, bass, piano, lead, pad, winds	missed	yes	
+other instrument names	A trio for flute, viola and piano in F major.	with	piano	drums, bass, piano, lead, pad, winds	right		
+other instrument names	Boom bap with dusty drums and a muted trumpet, D minor.	key	D minor	D minor	right		
+other instrument names	Boom bap with dusty drums and a muted trumpet, D minor.	genre	[boom_bap]	boom_bap	right		
+other instrument names	Boom bap with dusty drums and a muted trumpet, D minor.	with	drums	drums, bass, lead, brass	right		
+other instrument names	Boom bap with dusty drums and a muted trumpet, D minor.	with	brass	drums, bass, lead, brass	right		
+story with other numbers	My sister turns 30 on May 3, so I need a pop song in D major, about 110 BPM.	tempo	[105, 115]	110.0	right		
+story with other numbers	My sister turns 30 on May 3, so I need a pop song in D major, about 110 BPM.	key	D major	D major	right		
+story with other numbers	My sister turns 30 on May 3, so I need a pop song in D major, about 110 BPM.	genre	[pop]	pop	right		
+story with other numbers	We have 4 minutes of film, but the cue itself is 90 seconds, cinematic, C minor.	key	C minor	C minor	right		
+story with other numbers	We have 4 minutes of film, but the cue itself is 90 seconds, cinematic, C minor.	length	90	84 bars	wrong		
+story with other numbers	We have 4 minutes of film, but the cue itself is 90 seconds, cinematic, C minor.	genre	[cinematic]	cinematic	right		
+story with other numbers	The last one was 128 BPM and dragged on; this house track should be 118 BPM.	tempo	118	128.0	wrong		
+story with other numbers	The last one was 128 BPM and dragged on; this house track should be 118 BPM.	genre	[house, deep_house]	house	right		
+story with other numbers	For a band of 5 people: rock, E major, 2 guitars, 135 BPM.	tempo	135	135.0	right		
+story with other numbers	For a band of 5 people: rock, E major, 2 guitars, 135 BPM.	key	E major	E major	right		
+story with other numbers	For a band of 5 people: rock, E major, 2 guitars, 135 BPM.	genre	[rock]	rock	right		
+story with other numbers	For a band of 5 people: rock, E major, 2 guitars, 135 BPM.	with	guitar	drums, bass, guitar, lead	right		
+story with other numbers	Route 66 at night, synthwave, 100 BPM, F minor.	tempo	100	100.0	right		
+story with other numbers	Route 66 at night, synthwave, 100 BPM, F minor.	key	F minor	F minor	right		
+story with other numbers	Route 66 at night, synthwave, 100 BPM, F minor.	genre	[synthwave]	synthwave	right		
+story with other numbers	I have 10 seconds to catch their ear. Trap, 140 BPM, 2 minutes.	tempo	140	140.0	right		
+story with other numbers	I have 10 seconds to catch their ear. Trap, 140 BPM, 2 minutes.	length	120	70 bars	right		
+story with other numbers	I have 10 seconds to catch their ear. Trap, 140 BPM, 2 minutes.	genre	[trap]	trap	right		
+story with other numbers	Take 5 is my favourite, but write this jazz tune in 4/4, G minor.	key	G minor	G minor	right		
+story with other numbers	Take 5 is my favourite, but write this jazz tune in 4/4, G minor.	metre	4/4	4/4	right		
+story with other numbers	Take 5 is my favourite, but write this jazz tune in 4/4, G minor.	genre	[jazz, cool_jazz, bebop, modal_jazz]	jazz	right		
+story with other numbers	Played 1/16 hats all night; techno, 4/4, 133 BPM.	tempo	133	133.0	right		
+story with other numbers	Played 1/16 hats all night; techno, 4/4, 133 BPM.	metre	4/4	1/16	wrong		
+story with other numbers	Played 1/16 hats all night; techno, 4/4, 133 BPM.	genre	[techno]	techno	right		
+story with other numbers	Bring in the bass after 8 bars. House in C minor, 125 BPM, 64 bars in all.	tempo	125	125.0	right		
+story with other numbers	Bring in the bass after 8 bars. House in C minor, 125 BPM, 64 bars in all.	key	C minor	C minor	right		
+story with other numbers	Bring in the bass after 8 bars. House in C minor, 125 BPM, 64 bars in all.	length	64 bars	112 bars	missed	yes	
+story with other numbers	Bring in the bass after 8 bars. House in C minor, 125 BPM, 64 bars in all.	genre	[house, deep_house]	house	right		
+story with other numbers	Bring in the bass after 8 bars. House in C minor, 125 BPM, 64 bars in all.	with	bass	drums, bass, pad	right		
+story with other numbers	It is for a 3/4 length coat advert: funk in 4/4, 108 BPM.	tempo	108	108.0	right		
+story with other numbers	It is for a 3/4 length coat advert: funk in 4/4, 108 BPM.	metre	4/4	3/4	wrong		
+story with other numbers	It is for a 3/4 length coat advert: funk in 4/4, 108 BPM.	genre	[funk]	funk	right		
+metaphor	A song that leads the listener home, in D minor at 84 BPM.	read in		instrument lead	read in		
+metaphor	A house with the lights off: quiet, in A minor, 60 BPM.	read in		genre house	read in		
+metaphor	The sky turning brass at sunset, C major, 90 BPM.	read in		instrument brass	read in		
+metaphor	A love letter padded with doubt, in B minor.	read in		instrument pad	read in		
+metaphor	As if the keys to the old flat were lost, in G minor at 100 BPM.	read in		instrument piano	read in		
+metaphor	Sunlight drumming on the water, D major, 110 BPM.	read in		instrument drums	read in		
+metaphor	A heart hung on strings of light, A major, 2 minutes.	read in		instrument strings	read in		
+numbers in words	Drum and bass at one seventy-four BPM, F minor.	read in		instrument bass; instrument drums	read in		
+key spellings	Jazz in C sharp minor.	read in		instrument arpeggio	read in		
