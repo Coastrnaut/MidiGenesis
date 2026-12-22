@@ -5,6 +5,14 @@
 **Status**: Draft
 **Input**: Rule-8 addition to the passed MG-431 (source R8-228, unit CX015-0106). AC-1: announce a piano roll edit to the screen reader on the piano roll screen [test-addition]; test backlog.r8_228.ac01; a planted run with the MG-431 behaviour reverted must fail.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Which piano rolls announce? → A: Every layered roll with a roll editor: the studio window's roll and the extra roll window; the old single-track roll is out of scope.
+- Q: Which undo and redo are announced? → A: Those started from the roll (its keys or its menu); undo started elsewhere keeps today's behaviour.
+- Q: What does a refusal announcement say? → A: The same refusal text the roll already shows in its status line.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A committed roll edit is spoken (Priority: P1)
@@ -34,10 +42,10 @@ A screen-reader user edits notes in the layered piano roll with the keyboard (nu
 
 ### Functional Requirements
 
-- **FR-001**: Every committed piano roll edit (keyboard or pointer) MUST raise one polite announcement whose text is the edit's undo label, when an accessibility client is active.
-- **FR-002**: Every refused roll edit MUST raise one assertive announcement with the refusal text.
+- **FR-001**: Every committed edit in a layered piano roll (the studio window's roll and the extra roll window; keyboard or pointer) MUST raise one polite announcement whose text is the edit's undo label, when an accessibility client is active.
+- **FR-002**: Every refused roll edit MUST raise one assertive announcement with the refusal text the roll shows in its status line.
 - **FR-003**: Roll announcements MUST NOT be dropped as repeats, MUST NOT move focus, and MUST also appear as status text.
-- **FR-004**: Undo and redo from the roll MUST be announced with the undo entry words.
+- **FR-004**: Undo and redo started from the roll MUST be announced with the undo entry words.
 - **FR-005**: The announcement MUST NOT change the song, its revision or its undo history; both song kinds (song workspace and classic .mgproj) are covered.
 - **FR-006**: A planted build that does not announce (MG-431 behaviour as passed) MUST fail backlog.r8_228.ac01.
 - **FR-007**: No provider calls in tests.
