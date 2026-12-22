@@ -79,7 +79,7 @@ AiConnectionWiring* wiringOf(MainWindow& w) {
     return w.findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly);
 }
 // The studio's route, chosen and connected to the stand-in.
-std::shared_ptr<CliStudioRoute> connect(MainWindow& w, QTemporaryDir& d, const char* mode = "replay") {
+std::shared_ptr<CliStudioRoute> connectRoute(MainWindow& w, QTemporaryDir& d, const char* mode = "replay") {
     AiConnectionWiring* wiring = wiringOf(w);
     if (!wiring) return nullptr;
     auto route = wiring->cliRoute();
@@ -113,7 +113,7 @@ private slots:
         QTemporaryDir d;
         storeMode(d, NetworkMode::LocalOnly);
         MainWindow w(opts(d));
-        auto route = connect(w, d);
+        auto route = connectRoute(w, d);
         QVERIFY(route);
         // A preview made while networking is on.
         auto early = route->prepare("proj-1", QString(), "ask", std::string(), "make the chorus brighter");
@@ -152,7 +152,7 @@ private slots:
         QTemporaryDir d;
         storeMode(d, NetworkMode::LocalOnly);
         MainWindow w(opts(d));
-        auto route = connect(w, d, "hang");
+        auto route = connectRoute(w, d, "hang");
         QVERIFY(route);
         QVERIFY(route->recordConsent("proj-1").ok());
         auto p = route->prepare("proj-1", d.filePath("project"), "ask", std::string(), "make the chorus brighter");
@@ -179,7 +179,7 @@ private slots:
     void noStoredModeOldRoute() {
         QTemporaryDir d;  // no network mode stored: the old route
         MainWindow w(opts(d));
-        auto route = connect(w, d);
+        auto route = connectRoute(w, d);
         QVERIFY(route);
         auto p = route->prepare("proj-1", QString(), "ask", std::string(), "make the chorus brighter");
         QVERIFY2(p.ok(), p.ok() ? "" : p.error().code.c_str());
@@ -195,7 +195,7 @@ private slots:
         QTemporaryDir d;
         storeMode(d, NetworkMode::Offline);
         MainWindow w(opts(d));
-        auto route = connect(w, d);
+        auto route = connectRoute(w, d);
         QVERIFY(route);
         QString why;
         QVERIFY2(refusesOffline(*route, &why), qPrintable(why));
