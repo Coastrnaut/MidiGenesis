@@ -69,6 +69,7 @@ are byte-identical, and they equal the shared report computed directly from the 
 - A proposal record written before this feature (no stored change kind exists in any record; it is always computed) reads with the old fields unchanged and the new fields added.
 - A candidate that only changes chords, sections, song settings or locks and no notes or sound: change "other", with the changed categories named; never "nothing".
 - A note change on a track whose sound also changed: change "both".
+- A record that names no base revision and whose candidate has no first parent: change "unknown" with the reason "no base version".
 - Reading the report stores nothing: no version, event, decision or refusal record.
 
 ## Requirements *(mandatory)*
@@ -77,10 +78,10 @@ are byte-identical, and they equal the shared report computed directly from the 
 
 - **FR-001** (AC-1..AC-7): Every proposal report MUST carry its decision (staged, accepted or rejected, from the latest decision record, as today) as one field and its change kind as a separate field; neither is derived from the other.
 - **FR-002** (AC-1..AC-7): The change kind MUST be computed by comparing the stored candidate with the base revision its staged record names (its first parent when the record names none), by stable note and track identity: "notes" when any note is added, removed, moved or altered and no track sound field changed; "sound" when only track sound fields changed (instrument, channel, controllers, engine, mute, solo, group); "both" when both changed; "other" when only chords, sections, song settings, rules or locks changed; "nothing" when the two are identical; "unknown" with a reason when either side cannot be read.
-- **FR-003** (AC-1..AC-7): The report MUST give the counts behind the change kind: notes changed, tracks whose sound changed with the changed sound fields named, and the other categories changed.
+- **FR-003** (AC-1..AC-7): The report MUST give the counts behind the change kind: notes changed, tracks whose sound changed with the changed sound fields named (tracks by id, fields by name, both ascending), and the other categories changed (by name, ascending).
 - **FR-004**: For an accepted proposal the report MUST also name the version it was accepted into; the change kind still describes the candidate against its base.
 - **FR-005**: `studio proposals list` and `studio proposals show` MUST give identical decision and change fields, from one shared report. The musical tool server has no proposal read today and this feature adds none. The studio window's proposal list shows the same two fields as separate labels (a split for the studio window slot).
-- **FR-006**: The report MUST be read-only: it stores nothing, changes no version, no record and no refusal, and every existing field and refusal code of the proposal commands stays as it is. A filter by decision (`--state`) keeps working as before, and the change kind is computed for every proposal the filtered list returns.
+- **FR-006**: The report MUST be read-only: it stores nothing, changes no version, no record and no refusal, and every existing field and refusal code of the proposal commands stays as it is. The new fields hold revision ids, counts and field names only: no task text beyond what the report already shows, no transcript, no credential. A filter by decision (`--state`) keeps working as before, and the change kind is computed for every proposal the filtered list returns.
 
 ### Key Entities
 
