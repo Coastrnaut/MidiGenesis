@@ -35,7 +35,8 @@ calls salvage on damage → a folder is created.
 ## Phase 4: User Story 2 - salvage (P1)
 
 - [ ] T004 [US2] Implement `src/workspace/salvage_restore.cpp` (module glob, no CMake edit): open the source with
-  `open(path, true)` (else `ws.salvage.open`); `checkTarget`-equivalent refusals (`ws.restore.exists`,
+  `open(path, true)` (else `ws.salvage.open`); when the database's folder holds `kBackupManifestFile`, compare its
+  recorded SHA-256 with the file (`sha256File`) and set `fingerprintMismatch`; `checkTarget`-equivalent refusals (`ws.restore.exists`,
   `ws.restore.target`); classify every version (research R2: `snapshotAt` ok and no `verifyGraph(true)` finding with it
   as subject); `ws.salvage.nothing` when none is intact; in a staging folder next to the target, create the new song,
   re-commit kept versions per branch in sequence order (main first, then branches by fork sequence; fork from the new
@@ -45,11 +46,14 @@ calls salvage on damage → a folder is created.
 - [ ] T005 [US2] Add slot `salvageKeepsIntactAndListsLost`: on the T003 damaged backup → saved 6, lost 2, total 8;
   `lostVersions` names main #4 and the alternative's #2 with their branch and a `ws.*` code; main of the new song holds
   versions equal (canonical score hash) to source 1, 2, 3, 5, 6 in that order; the alternative is re-forked from the copy
-  of #3 and `reforks` says so; `notCarried` lists sessions, proposals, named versions, checkpoints; the event is in the
-  new song's history; the source database's SHA-256 is unchanged.
+  of #3 and `reforks` says so; `notCarried` lists sessions, proposals, named versions, checkpoints; the alternative's damaged head
+  is listed as lost and its kept line ends at its copy of #3's fork; `fingerprintMismatch` is true (the backup database
+  was changed); the event is in the new song's history; neither the report fields nor the event payload contain the
+  source or target folder text; the source database's SHA-256 is unchanged.
 - [ ] T006 [US2] Add slot `salvageRefusals`: every version damaged → `ws.salvage.nothing`, no folder; a truncated source
   file → `ws.salvage.open`, no folder; existing target → `ws.restore.exists`, the existing folder unchanged; a kept
-  version with a track lock keeps the lock.
+  version with a track lock keeps the lock; a song with an intact merge version keeps it with its first parent only and
+  the report says its other parent was dropped.
 - [ ] T007 [US2] Register in `tests/fault_storage.cmake` after the MG-2112 lines: `mg_add_qtest(mg_qt_tests
   test_salvage_restore workspace_qt/test_salvage_restore.cpp)`, link `mg_workspace_qt Qt6::Sql`, and
   `add_test(NAME backlog.cap_0229.ac06_salvage_lists_damaged_versions COMMAND mg_qt_tests test_salvage_restore)` with
