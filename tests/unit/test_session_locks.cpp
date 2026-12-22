@@ -70,7 +70,7 @@ private slots:
     void compilesOverTheSong();
     void namesTheLockInTheWay();
     void takesOverLocks();
-    void seesAddedLocksOnly();
+    void seesOtherDifferencesThanLocks();
 };
 
 void TestSessionLocks::namesWhatIsLocked() {
@@ -183,6 +183,17 @@ void TestSessionLocks::takesOverLocks() {
     });
     QCOMPARE(dump(orch::withLocksOf(locked, song())), dump(locked));
 
+    // MG-4044: exactly the locks of the song; each one that it no longer has is taken away.
+    QCOMPARE(dump(orch::withLocksOf(song(), locked)), dump(song()));
+    const Composition other = with([](Composition& s) {
+        track(s, "BASS").locked = true;
+        s.sections[0].locked = true;
+        s.chords[0].locked = true;
+        track(s, "LEAD").notes[0].locked = true;
+        lockBars(s, 1, 1, {});
+    });
+    QCOMPARE(dump(orch::withLocksOf(other, locked)), dump(other));
+
     // Another number, the same name: found by its name. Then its notes are other notes, and the rule sees that.
     Composition renumbered = song();
     track(renumbered, "LEAD").id = 900;
@@ -197,7 +208,8 @@ void TestSessionLocks::takesOverLocks() {
     QVERIFY2(has(broken.front(), "track 'LEAD' is locked"), broken.front().c_str());
 }
 
-void TestSessionLocks::seesAddedLocksOnly() {
+// MG-4044: locks that were set, taken away or replaced leave the song the same; one note more, less or louder does not.
+void TestSessionLocks::seesOtherDifferencesThanLocks() {
     const Composition base = song();
     const std::vector<std::pair<const char*, std::function<void(Composition&)>>> locks{
         {"track", [](Composition& s) { track(s, "LEAD").locked = true; }},
@@ -206,22 +218,24 @@ void TestSessionLocks::seesAddedLocksOnly() {
         {"section", [](Composition& s) { s.sections[0].locked = true; }},
         {"region", [](Composition& s) { lockBars(s, 1, 2, {}); }},
     };
-    QVERIFY(!orch::onlyLocksAdded(base, base));
+    const Composition bassLocked = with([](Composition& s) { track(s, "BASS").locked = true; });
+    QVERIFY(orch::onlyLocksDiffer(base, base));
     for (const auto& [what, lock] : locks) {
-        const Composition added = with(lock);
-        QVERIFY2(orch::onlyLocksAdded(base, added), what);
-        QVERIFY2(!orch::onlyLocksAdded(added, base), what);  // cleared
-        Composition edited = added;
+        const Composition locked = with(lock);
+        QVERIFY2(orch::onlyLocksDiffer(base, locked), what);
+        QVERIFY2(orch::onlyLocksDiffer(locked, base), what);
+        QVERIFY2(orch::onlyLocksDiffer(bassLocked, locked), what);
+        Composition edited = locked;
         track(edited, "BASS").notes[0].velocity -= 1;
-        QVERIFY2(!orch::onlyLocksAdded(base, edited), what);
-        // One lock instead of another.
-        if (std::string(what) != "track") {
-            QVERIFY2(!orch::onlyLocksAdded(with([](Composition& s) { track(s, "LEAD").locked = true; }), added), what);
-        }
+        QVERIFY2(!orch::onlyLocksDiffer(base, edited), what);
+        QVERIFY2(!orch::onlyLocksDiffer(edited, base), what);
     }
-    Composition moreNotes = with([](Composition& s) { track(s, "LEAD").locked = true; });
-    track(moreNotes, "BASS").notes.pop_back();
-    QVERIFY(!orch::onlyLocksAdded(base, moreNotes));
+    Composition fewerNotes = bassLocked;
+    track(fewerNotes, "BASS").notes.pop_back();
+    QVERIFY(!orch::onlyLocksDiffer(base, fewerNotes));
+    Composition renamed = base;
+    renamed.title = "Another title";
+    QVERIFY(!orch::onlyLocksDiffer(base, renamed));
 }
 
 MG_QTEST_MAIN(test_session_locks, TestSessionLocks)

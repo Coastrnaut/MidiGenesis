@@ -146,6 +146,7 @@ private slots:
     void checkingAnApproval();
     void lockedMaterialRefused();
     void lockInvariantOracle();
+    void takesOverTheLocksOfASong();
     void authorRules();
     void constraintValidation();
     void emptyChangeRefused();
@@ -432,6 +433,47 @@ void TestOrchState::lockedMaterialRefused() {
     // unknown lock targets are invalid requests
     orch::LockEdit bad = lockTrack("NOPE");
     expectStageRefused(*st, lockRequest(*st->current(), bad), "orch.state.invalid_request");
+}
+
+// MG-4044: exactly the locks of the song, as one version of the person's; nothing else changes, and equal locks are no version.
+void TestOrchState::takesOverTheLocksOfASong() {
+    auto st = makeState();
+    const auto first = st->current();
+    Composition song = first->project.score;
+    QCOMPARE(QString::fromStdString(st->takeLocks(song).error.code), QString("orch.state.empty_change"));
+    QCOMPARE(st->history().size(), std::size_t(1));
+
+    const auto waiting = st->stage(txRequest(*first, {program(song.tracks[0].name, 33)}));
+    QVERIFY(waiting.ok());
+    song.tracks[0].locked = true;
+    song.title = "Another title";  // only the locks are taken
+    const auto taken = st->takeLocks(song);
+    QVERIFY2(taken.ok(), taken.error.message.c_str());
+    QCOMPARE(taken.snapshot->sequence, std::uint64_t(2));
+    QVERIFY(st->current() == taken.snapshot);
+    QCOMPARE(taken.snapshot->locks.tracks, std::vector<std::string>{song.tracks[0].name});
+    QCOMPARE(taken.snapshot->constraints.size(), first->constraints.size());
+    Composition expected = first->project.score;
+    expected.tracks[0].locked = true;
+    QCOMPARE(toJson(taken.snapshot->project.score).dump(), toJson(expected).dump());
+    QCOMPARE(st->history().back().kind, std::string("lock_update"));
+    QCOMPARE(st->history().back().author, std::string("user"));
+    QVERIFY(!first->project.score.tracks[0].locked);  // an older version stays as it was
+    QCOMPARE(QString::fromStdString(st->approve(approvalFor(*waiting.pending)).error.code), QString("orch.state.stale"));
+    expectStageRefused(*st, txRequest(*st->current(), {program(song.tracks[0].name, 33)}), "orch.state.mgl");
+
+    song.tracks[0].locked = false;
+    QVERIFY(st->takeLocks(song).ok());
+    QCOMPARE(toJson(st->current()->project.score).dump(), toJson(first->project.score).dump());
+    QCOMPARE(st->current()->sequence, std::uint64_t(3));
+
+    orch::StateLimits one;
+    one.maxHistory = 1;
+    auto full = makeState(one);
+    Composition other = full->current()->project.score;
+    other.tracks[0].locked = true;
+    QCOMPARE(QString::fromStdString(full->takeLocks(other).error.code), QString("orch.state.limit"));
+    QCOMPARE(full->current()->sequence, std::uint64_t(1));
 }
 
 void TestOrchState::lockInvariantOracle() {
