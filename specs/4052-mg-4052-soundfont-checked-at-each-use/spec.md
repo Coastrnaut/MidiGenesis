@@ -92,15 +92,13 @@ is used or the record names the old fingerprint, and the test oracle reports it.
 
 ### Edge Cases
 
-- The file is replaced while it is being read: the read result is not remembered, and the next use reads it again
-  (MG-1347's rule; tested here).
+- The file is replaced while it is being read: MG-1347's rule (the read result is not remembered) is unchanged; there is
+  no way to time a replacement inside one read from the studio, so it keeps MG-1347's reading-only evidence.
 - An unchanged file costs only a look at its size and times on each use; it is not read again (MG-1347's settled rule).
 - The person changes nothing for a long time: no check runs in the background; the check runs only when sound is about to
   be made or exported.
 - The oscillator was already in use without FluidSynth or without a SoundFont: nothing is checked and nothing changes. Not
   approved: the file is checked at each use, so a file approved or put back is picked up at the next use.
-- The file changes during an export's own render: after the export the studio checks the file once more; when it changed,
-  the status says the sound record may not match the file now on disk (never silent).
 
 ## Requirements *(mandatory)*
 
@@ -117,8 +115,8 @@ is used or the record names the old fingerprint, and the test oracle reports it.
 - **FR-004**: The exported sound record MUST name only the sound source that made the audio: after a replacement it names
   the oscillator, never the old fingerprint or licence.
 - **FR-005**: An unchanged file MUST NOT be read again at each use (one look at its size and times).
-- **FR-006**: A file deleted after the check MUST give "SoundFont missing" at the next use; a file replaced while it is read
-  MUST NOT be remembered.
+- **FR-006**: A file deleted after the check MUST give "SoundFont missing" at the next use, never an approval from
+  memory.
 - **FR-007**: The approval manifest is never changed by a check; nothing is downloaded and nothing is sent.
 - **FR-008**: The tests MUST go the person's way: the studio window (offscreen) with its own panels and actions, synthetic
   SoundFonts and the substitute FluidSynth library; a planted variant without the check at the time of use MUST fail.
@@ -144,7 +142,7 @@ is used or the record names the old fingerprint, and the test oracle reports it.
 ## Assumptions
 
 - The substitute FluidSynth library of the existing tests stands in for a real one; no real SoundFont is used.
-- A replacement during the few seconds of one render is reported after the export (edge case), not prevented inside the
-  render.
+- A replacement during the few seconds of one render is not detected: the check runs at the start of each use, and the
+  person replacing the file during that render is out of scope.
 - The check uses MG-1347's fingerprint rule unchanged (size, times, the 2-second window).
 - No new menu item, setting, file format or command is added.
