@@ -238,3 +238,4 @@ private:
 };
 
 MG_QTEST_MAIN(test_active_track_kept_after_edit, TestActiveTrackKeptAfterEdit)
+#include "test_active_track_kept_after_edit.moc"
