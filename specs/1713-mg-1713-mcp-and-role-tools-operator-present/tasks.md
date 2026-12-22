@@ -7,7 +7,7 @@
 **Independent test**: backlog.cap_0258.ac01_tool_error_message_once.
 
 - [ ] T001 [US1] In src/mcp/tool_registry.cpp make errorOutcome set text to the message, plus "\n<path>" when a path is given (structured issue unchanged)
-- [ ] T002 [US1] Mode `error-once` in tests/core_standalone/ws_host_messages_check.cpp: a failing builtin tool call (score.summary on an unknown project) and a failing song tool call; each message's first line occurs once in the text
+- [ ] T002 [US1] Mode `error-once` in tests/core_standalone/ws_host_messages_check.cpp: a failing builtin tool call (score.summary on an unknown project) and a failing song tool call; each message's first line occurs once in the text; an invalid-arguments call keeps its lead line and issue lines
 
 ## Phase 2: User Story 3 - a refused proposal names its flag (P2)
 
