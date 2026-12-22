@@ -274,6 +274,7 @@
         "engine_family_cli.cmake",
         "exit_codes.cmake",
         "form_score_cli.cmake",
+        "compare_states_n.cmake",
         "experiment_design_guards.cmake",
         "experiment_freeze.cmake",
         "experiment_lint.cmake",
