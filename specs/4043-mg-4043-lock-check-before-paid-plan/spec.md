@@ -17,6 +17,22 @@ Since MG-3947 the generation refuses to start when its plan cannot keep what is 
 the person has then paid for a plan, and has approved it, which already starts a stored session. This feature asks the same question before
 the request, and asks it again before the approval changes anything.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented defaults in an autonomous run; each answer is reversible.
+
+- Q: How can the page know that a plan which does not exist yet cannot keep a lock? → A: It tries the plan that the built-in planner makes from the
+  same brief. This can be wrong in single cases (a track the AI would have named otherwise); the message therefore says that a plan from this
+  brief cannot keep the lock, and names the ways on.
+- Q: Is any lock at all a reason to refuse? → A: No. A lock that a plan from this brief keeps (a locked track with a usual name) lets the request
+  through, because the session would start too.
+- Q: Is the announced repair question sent when a lock was set after the first question? → A: Yes. It belongs to the request that the person
+  already pays for, and without it the paid plan is lost.
+- Q: Does the refusal clear a plan that was under review? → A: No. Asking for a new plan and being refused leaves the earlier plan in review.
+- Q: What comes first, the missing AI connection or the lock? → A: The lock.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - No payment for a plan that the song cannot take (Priority: P1)
