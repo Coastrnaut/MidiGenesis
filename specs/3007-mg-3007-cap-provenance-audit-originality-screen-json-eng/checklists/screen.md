@@ -10,35 +10,35 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Does the spec define exactly which notes a clip holds (tracks, range, margin) and with which note properties? [Completeness, Spec §FR-002]
-- [ ] CHK002 Are the clip file names, their sha256 and the margin kept named in the report? [Completeness, Spec §FR-003]
-- [ ] CHK003 Does the spec define every field of the match detail (count, passage, commonness, context)? [Completeness, Spec §FR-004]
-- [ ] CHK004 Are the note-source fields defined for both the bundle and the studio project? [Completeness, Spec §FR-005]
+- [x] CHK001 Does the spec define exactly which notes a clip holds (tracks, range, margin) and with which note properties? [Completeness, Spec §FR-002] (met: FR-002: every note of each contributing track overlapping the widened range, with onset, length, pitch, velocity)
+- [x] CHK002 Are the clip file names, their sha256 and the margin kept named in the report? [Completeness, Spec §FR-003] (met: FR-003 and Key Entities Clip: file, sha256, margin bars kept)
+- [x] CHK003 Does the spec define every field of the match detail (count, passage, commonness, context)? [Completeness, Spec §FR-004] (met: FR-004 and Key Entities Match detail list the four fields)
+- [x] CHK004 Are the note-source fields defined for both the bundle and the studio project? [Completeness, Spec §FR-005] (met: FR-005: bundle file, sha256, screened and left-out tracks; project branch and revision)
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "the count" defined so that it can be checked against the existing overlap share? [Clarity, Spec §Clarifications]
-- [ ] CHK006 Is "unquantised" defined as the stored timing rather than the detector's grid? [Clarity, Spec §US1]
-- [ ] CHK007 Is a hand-off defined, and is it stated how a clip keeps it? [Clarity, Spec §US1]
-- [ ] CHK008 Is the source of the section name defined, with the case of a song without sections? [Clarity, Spec §Clarifications]
+- [x] CHK005 Is "the count" defined so that it can be checked against the existing overlap share? [Clarity, Spec §Clarifications] (met: Clarifications Q2: shared patterns = numerator of the overlap share)
+- [x] CHK006 Is "unquantised" defined as the stored timing rather than the detector's grid? [Clarity, Spec §US1] (met: US1 and FR-002: stored onset and length, not the comparison grid)
+- [x] CHK007 Is a hand-off defined, and is it stated how a clip keeps it? [Clarity, Spec §US1] (met: US1: a line moving between tracks; each track kept apart under its name)
+- [x] CHK008 Is the source of the section name defined, with the case of a song without sections? [Clarity, Spec §Clarifications] (met: Clarifications Q3: stored sections, the first note's section, "no section" otherwise)
 
 ## Requirement Consistency
 
-- [ ] CHK009 Do the edge cases for modes other than combined agree with FR-001 ("each kept passage")? [Consistency, Spec §Edge Cases]
-- [ ] CHK010 Is the bundle's behaviour on clips consistent between the clarifications and FR-001? [Consistency, Spec §Clarifications]
+- [x] CHK009 Do the edge cases for modes other than combined agree with FR-001 ("each kept passage")? [Consistency, Spec §Edge Cases] (met: Edge Cases: top mode gives a clip pair per located passage, unlocated ones say why; FR-001 says each kept passage)
+- [x] CHK010 Is the bundle's behaviour on clips consistent between the clarifications and FR-001? [Consistency, Spec §Clarifications] (met: FR-001 now says the bundle writes no clips, matching Clarifications Q1)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK011 Does each SC name a fixture, an expected value and a test name? [Measurability, Spec §SC-001..SC-004]
-- [ ] CHK012 Are all six planted faults named, one per kind of error a report could contain? [Measurability, Spec §SC-004]
+- [x] CHK011 Does each SC name a fixture, an expected value and a test name? [Measurability, Spec §SC-001..SC-004] (met: SC-001..SC-004 name fixtures, expected values and backlog.mg_3007 test names)
+- [x] CHK012 Are all six planted faults named, one per kind of error a report could contain? [Measurability, Spec §SC-004] (met: SC-004 lists six faults covering clips (3) and detail and note source (3))
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK013 Are refusals defined for a bad margin, existing clip files and the bundle detail option without the screen option? [Coverage, Gap]
-- [ ] CHK014 Are margins at the song edges, the 64-entry cap and line-only references covered? [Edge Case, Spec §Edge Cases]
+- [x] CHK013 Are refusals defined for a bad margin, existing clip files and the bundle detail option without the screen option? [Coverage, Gap] (met: Edge Cases Refusals bullet added (exit 2 and 7))
+- [x] CHK014 Are margins at the song edges, the 64-entry cap and line-only references covered? [Edge Case, Spec §Edge Cases] (met: Edge Cases cover song edges, the 64 cap and line-only references)
 
 ## Non-Functional and Assumptions
 
-- [ ] CHK015 Is byte identity stated for every report and bundle written without the new requests, and for stored songs? [Spec §FR-006]
-- [ ] CHK016 Is it stated that no metric, CHART input, detector, threshold or outcome rule changes? [Assumption, Spec §Assumptions]
+- [x] CHK015 Is byte identity stated for every report and bundle written without the new requests, and for stored songs? [Spec §FR-006] (met: FR-006: reports, bundles and stored songs byte-identical without the requests)
+- [x] CHK016 Is it stated that no metric, CHART input, detector, threshold or outcome rule changes? [Assumption, Spec §Assumptions] (met: Assumptions and FR-006: no metric or CHART input; detector, threshold and outcome unchanged)
 \n## Notes\n\n- Mark items `[x]` only after review confirms the requirement-quality criterion is satisfied\n- Leave items unchecked when they still require clarification, correction, or reviewer evaluation\n

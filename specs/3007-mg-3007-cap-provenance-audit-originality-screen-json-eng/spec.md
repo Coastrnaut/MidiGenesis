@@ -88,12 +88,13 @@ exactly the notes of that delivered MIDI.
 - More passages than the screen keeps (64): clips only for kept entries.
 - A margin reaching before the song's start or after its end: cut at the edge, and the clip says how many margin bars it kept.
 - A reference given only as lines without a whole song: the reference clip holds those lines' notes.
+- Refusals: a margin outside 0..4 bars or a margin without the clips request is a usage error (exit 2); a clip file that already exists is refused without the overwrite option (exit 7) and nothing is written; the bundle detail option without the bundle screen option is a usage error (exit 2).
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: The screen MUST offer an opt-in clips request writing, for each kept passage, a song clip and a reference clip.
+- **FR-001**: The studio screen command MUST offer an opt-in clips request (the bundle writes no clips) writing, for each kept passage, a song clip and a reference clip.
 - **FR-002**: A clip MUST hold every note of every contributing track that overlaps the passage widened by the margin (1 bar each side by default), with stored onset, length, pitch and velocity, each track kept apart under its name.
 - **FR-003**: Each passage entry MUST name its clip files, their sha256 and the margin kept.
 - **FR-004**: The screen MUST offer an opt-in detail request adding to each match: shared count (the shared patterns behind its overlap share), passage, commonness (weighted overlap or "absent" with reason) and context (song section name and bars; reference bars).
