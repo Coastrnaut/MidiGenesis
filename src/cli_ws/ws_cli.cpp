@@ -2319,6 +2319,10 @@ int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& e
         return kExitOk;
     }
     if (sub == "studio") return studio::run(args, studioHost(), out, err, in);  // MG-662: Qt-free command family
+    // MG-4108: the clearing command needs the studio route, so the host handles it before the batch runner.
+    if (sub == "factory" && args.size() >= 3 && args[1] == "usage" &&
+        std::find(args.begin(), args.end(), std::string("--clear-suspected")) != args.end())
+        return factoryClearSuspectedStop(args, out, err);
     if (sub == "factory")  // MG-3656: the song factory batch runner (mock and Claude Code CLI routes)
         return mg::cli::runFactoryCommand(std::vector<std::string>(args.begin() + 1, args.end()), out, err, factoryHostRoutes(),
                                          factoryDetacher(), factoryUsageReader());

@@ -171,6 +171,9 @@ public:
     // MG-3929: takes the login's failed-read number now as this run's start (readUsage() does so at its first look);
     // a run is charged one try for each failed read of the login after it.
     void beginUsageRun();
+    // MG-4108: `midigenesis_ws factory usage --clear-suspected`: removes the folder stop that a suspected model reply set
+    // for this login (its share folder and settings folder); the failure count stays; nothing is started or sent.
+    Result<bool> clearSuspectedStop();
     QString usageShareFolder() const;
 
     bool sessionStopped() const { return sessionStopped_; }
@@ -191,7 +194,7 @@ private:
                             const std::vector<std::string>& args, const std::vector<std::string>& apiKeyNames) const;
     void applyDecision(const mg::ai::GuardDecision& d);
     void logShareWriteFailure(const std::string& error, std::int64_t at);  // MG-3929
-    void logReadStart(const std::optional<mg::ai::SharedUsage>& seen);      // MG-3929
+    void logReadStart(const std::optional<mg::ai::SharedUsage>& seen, const std::string& reason);  // MG-3929, MG-4108
     void logRefusal(const CliSendPreview& p, const mg::ai::GuardDecision& d, const std::string& authMode,
                     const std::vector<std::string>& names) const;
 

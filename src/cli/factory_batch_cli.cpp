@@ -50,6 +50,7 @@ const char* kUsage =
     "       factory rerun --arm ARM.json --pool POOL.json --run DIR --cell N [--claude PATH] [--quiet-dir DIR] [--auto-usage]\n"
     "       factory release --run DIR --author NAME\n"
     "       factory usage --run DIR --five-hour P --weekly P\n"
+    "       factory usage --clear-suspected [--fake-claude PATH]   (midigenesis_ws only, MG-4108: clears the folder stop)\n"
     "       factory consent --run DIR --plan-sha256 SHA\n"
     "       factory status --run DIR [--attention [--stall-minutes 1..240]] [--json]\n"
     "       factory pause|resume|stop --run DIR\n"
@@ -60,7 +61,10 @@ const char* kUsage =
     "       (run and rerun take --detach in midigenesis_ws: the runner continues on its own)\n"
     "       (--auto-usage, midigenesis_ws only: read Claude Code's usage report (`claude -p /usage`, no other argument) before\n"
     "        and after every send instead of a typed `factory usage` reading; the 100% weekly stop and the five-hour pause still\n"
-    "        apply; a failed reading pauses; a model-like answer is cli.usage.reader_model_reply_suspected, never retried)\n"
+    "        apply; a failed reading pauses; a model-like answer is cli.usage.reader_model_reply_suspected, never retried, and\n"
+    "        stops every usage read of the login until `factory usage --clear-suspected`; after 8 failed reads in a row no\n"
+    "        read starts for 30 minutes (cli.usage.folder_limit); a read whose start record cannot be written is never\n"
+    "        started (cli.usage.start_record_unwritable))\n"
     "       (run, rerun and interleave take --gate-ref TEXT: the gate record of this build, recorded as gated in every\n"
     "        attempt's build block; without it the build is recorded as not gated)\n";
 

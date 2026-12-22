@@ -15,6 +15,7 @@
 #include <mutex>
 
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/json.h"
 #include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/ai/cli_usage_reader.h"
 #include "midigenesis/core/platform.h"
@@ -165,7 +166,8 @@ mg::cli::UsageReaderMaker factoryUsageReader() {
                 if (reading.error().code == "cli.usage.reader_model_reply_suspected")
                     failed.failureNote = "Claude Code answered the usage command with text that looks like a model reply, so the command "
                                          "may have been sent to the model as a prompt (counted as a possible send in usage-log.jsonl); "
-                                         "it was not tried again and nothing else was sent (" + reading.error().code + ")";
+                                         "it was not tried again and nothing else was sent (" + reading.error().code + ": " +
+                                         reading.error().message + ")";
                 else
                     failed.failureNote = "the usage report could not be read (" + reading.error().code + ": " + reading.error().message + ")";
                 if (!kept.empty()) failed.failureNote += "; its text is kept in " + kept;
@@ -176,6 +178,31 @@ mg::cli::UsageReaderMaker factoryUsageReader() {
             return u;
         };
     };
+}
+
+int factoryClearSuspectedStop(const std::vector<std::string>& args, std::ostream& out, std::ostream& err) {
+    std::optional<std::string> fake;
+    for (std::size_t i = 2; i < args.size(); ++i) {
+        if (args[i] == "--clear-suspected") continue;
+        if (args[i] == "--fake-claude" && i + 1 < args.size()) {
+            fake = args[++i];
+        } else {
+            err << "{\"error\":{\"code\":\"cli.usage\",\"message\":\"usage: factory usage --clear-suspected [--fake-claude PATH]\"}}\n";
+            return 2;
+        }
+    }
+    // No program is started: the route only needs the login's settings folder and the share folder (a planted stand-in
+    // uses the test share folder, MG_TEST_USAGE_SHARE_DIR).
+    CliStudioRoute route{QString(), QString()};
+    if (fake) route.setProgram(fakeProgram(*fake, std::string(), {}));
+    const auto cleared = route.clearSuspectedStop();
+    if (!cleared.ok()) {
+        err << "{\"error\":{\"code\":\"" << cleared.error().code << "\",\"message\":" << Json(cleared.error().message).dump() << "}}\n";
+        return 2;
+    }
+    out << (cleared.value() ? "folder stop cleared: the failed-read count stays as it was, and the next run may start one usage read\n"
+                            : "no folder stop was set\n");
+    return 0;
 }
 
 }  // namespace mg::wscli
