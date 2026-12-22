@@ -12,6 +12,19 @@
 development.thematic_return_timing, development.novelty_ratio, development.repetition_balance), their cells, classes and
 values are used as they are. This feature reads them; it never changes them.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: documented reversible defaults (lead brief), not owner approvals. No blocker found (offline, Qt-free, no
+registry row, no metric definition change).
+
+- Q: How is the shuffled copy permuted so it is the same on every machine? → A: A Fisher-Yates shuffle of the melody line's pitches driven by SplitMix64 with the fixed seed 267 (integer arithmetic only, index = draw mod (i + 1)); if the result is the identity, the pitches are rotated left by one. Each note keeps its onset, duration, velocity and track; only the pitch of each melody-line note is replaced.
+- Q: When are two rhythmic windows equal? → A: When the four inter-onset intervals are equal in ticks exactly (no tolerance, no tempo scaling), mirroring the exact interval match of MG-267.
+- Q: Where do the reports appear in this id? → A: As an analysis API with one readable text line per report for the candidate chooser, the variation report and the refine change report; studio window and refine CLI wiring is a proposed follow-up id (keeps CLI outputs, schemas and goldens unchanged here).
+- Q: Which values do the seed-sensitivity rows use? → A: The raw values (spec units) of the five registered metrics; the normalised value is not repeated. Changes and ranges are in the same raw units.
+- Q: What exactly is the MG-267 "reverted" state for each planted test? → A: AC-1: a report built from the first take only (no per-take changes, no range, no seed-sensitive names); AC-2: a report holding only the MG-267 novelty ratio (rhythmic novelty absent); AC-3: a refine report without the shuffle check (no outcome, no flag). The oracle of each ask must reject that state.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Seed sensitivity of the takes in the candidate chooser (Priority: P1)
