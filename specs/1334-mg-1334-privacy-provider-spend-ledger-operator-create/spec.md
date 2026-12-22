@@ -8,6 +8,26 @@ owner decisions 311 and 323. AC-1: run concurrent spend stream own ledger: each 
 cap file and key fence. Test `backlog.cap_0048.ac01_run_concurrent_spend_stream_own_ledg`; planted failure: both streams
 writing one shared ledger file.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: How does a paid run say which stream it uses? → A: Its profile names the lane's stream (`"stream": "<lane>"`); the
+  stream folder is the folder of the spend journal the run names, and that folder's stream record must name the same
+  lane. A profile without `stream` takes the old route (FR-008).
+- Q: Over which streams is a key fenced? → A: Over the sibling streams of one streams folder (the parent of the stream
+  folders); the operator keeps one streams folder per machine. Streams in other folders are not compared.
+- Q: Can a stream's cap be raised later? → A: No; the cap file is written once and the ledger's cap equals it. A raise
+  is a new stream with its new approval (a raise command would need its own id).
+- Q: How does `run-all` hold the lock while it starts one `run` per entry? → A: `run-all` takes the stream's lock for its
+  whole run and starts its entries with `--stream-held yes`; an entry started that way runs only when it finds the
+  lock held (busy) and refuses with `stream_lock_not_held` when the lock is free, so no entry ever runs a stream unlocked.
+- Q: What is the run lock's name and reach? → A: `MidiGenesisSpendStream-<lane>`, machine-wide for this user; two
+  streams folders with the same lane name share it (conservative: they block each other).
+
 ## Background
 
 Paid evidence lanes run side by side, each on its own provider key (owner amendment 2026-12-10, "7A per-lane keys":
@@ -107,8 +127,8 @@ refused while B's lock is free; two lock names never coincide.
 - A stream folder inside a sealed folder is refused as `sealed_boundary` without being read.
 - A missing or damaged stream record or cap file: the run is refused (`stream_unreadable`); nothing is repaired
   automatically.
-- A cap file is never edited by the tooling after creation; raising a cap needs a new approval recorded by the
-  operator as a new cap line (append only), read as the latest line.
+- A cap file is written once, at creation, and never edited by the tooling; raising a stream's cap is out of scope
+  (the operator creates a new stream with the new approval, e.g. lane `p1-2`).
 - The lock cannot be created by the system: the run is refused (`stream_lock_unavailable`), never run unlocked.
 - Crash while holding the lock: the lock is released when the process ends; the ledger's own crash rules (uncertain
   requests stay booked, never resent) are unchanged.
@@ -139,6 +159,8 @@ refused while B's lock is free; two lock names never coincide.
 - **FR-007**: A paid run (single entry or run-all) whose profile names a stream MUST hold that stream's run lock from
   before its first step to its end, and MUST be refused with `stream_busy` when the lock is held by another run, or
   `stream_lock_unavailable` when it cannot be created.
+- **FR-011**: A run started by `run-all` with `--stream-held yes` MUST run only while its stream's lock is held and
+  MUST refuse with `stream_lock_not_held` when the lock is free.
 - **FR-008**: A profile that names no stream MUST take the old route: the existing spend checks unchanged, plus the
   note `stream_unregistered` in the preflight report (never silent, never a refusal).
 - **FR-009**: The tooling MUST never send to a provider, read a key or credential, or authorize spend; reservation
@@ -151,7 +173,7 @@ refused while B's lock is free; two lock names never coincide.
 
 - **Spend stream**: one lane's folder with its stream record, cap file and ledger.
 - **Stream record**: lane, key label, run lock name, ledger file name, created time.
-- **Cap file**: append-only lines of approved cap and approval words; the latest line is the cap.
+- **Cap file**: the approved cap and the approval words, written once at creation; the ledger's own cap equals it.
 - **Key fence**: the rule that a key label belongs to at most one stream in a streams folder and one lane in a profile's
   lane-to-key map.
 - **Run lock**: a machine-wide lock named after the stream, held by the one run of that stream.
@@ -171,7 +193,7 @@ refused while B's lock is free; two lock names never coincide.
 
 ## Traceability
 
-- AC-1 → User Stories 1-3, FR-001..FR-007, SC-001..SC-004. Old route → FR-008, SC-005. Safety → FR-009, FR-010.
+- AC-1 → User Stories 1-3, FR-001..FR-007, FR-011, SC-001..SC-004. Old route → FR-008, SC-005. Safety → FR-009, FR-010.
 
 ## Assumptions
 
