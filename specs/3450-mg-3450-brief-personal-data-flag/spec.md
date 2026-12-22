@@ -129,6 +129,8 @@ planted words.
   name]", "[a health detail]", "[a place]", "[contact details]". Spans are sorted and never overlap.
 - **FR-003**: When there are findings, the studio MUST show them (kind, words, suggestion) and ask the person to choose
   Keep, Sanitise, Edit or Cancel. The default and the Escape answer is Cancel; closing the question counts as Cancel.
+  The question says that the check looks for common cues only and can miss a detail, and that the outbound text is
+  still shown before the send.
 - **FR-004**: Keep MUST send the prepared text byte-identical. Sanitise MUST replace exactly the flagged spans by their
   suggestions, prepare the send again from the sanitised sentence and put that sentence in the editor. Edit and Cancel
   MUST send nothing and leave the sentence unchanged.
