@@ -161,7 +161,7 @@ changed under a control that should leave them unchanged (E64). 8 of 898 declare
 arm, with its registered bound of 2 tool turns, gave no accepted plan in 119 counted cells (Slot C).
 
 The scope is narrow by choice: no listening study with participants and no user study (the owner's own blind session was not held, Section 6.4), no claim about musical quality, and no test of whether
-plans beat direct note writing, whether roles or tools help, or how models compare (Sections 9 and 10).
+plans beat direct note writing, whether roles help, whether tools improve the songs, or how models compare (Sections 9 and 10). Later studies tested one narrow question about tools: how many plans the validator accepts (Section 6.4).
 
 ### Contributions
 
@@ -1483,7 +1483,7 @@ How to read the table:
   pairs, 90% interval 0.218 to 0.392 by method 10. RR-1 and P3 pooled, a labelled sensitivity row: +0.322 over 180 pairs, 90% interval 0.244 to 0.395 by method 10. All
   these studies use the same 30 development prompts and one model, so the pairs of one prompt are not independent and the
   intervals may be too narrow. An exploratory recomputation that resamples whole prompts gives 90% intervals of 0.208 to
-  0.408 and 0.228 to 0.417; both still exclude zero. The result says which plans the validator accepts, not how the music sounds.
+  0.408 and 0.228 to 0.417; both still exclude zero. The result says which plans the validator accepts, not how the music sounds. The tool arm could call that same validator while it wrote, with up to 6 calls and one repair; the direct arm had one call and one repair. So part of the gain is built into the comparison.
 - **Protocol O and P2 were computed on 2026-12-13** (rulings §247, §248) from the run logs, the result files and the song lists. Every interval includes
   zero, so these studies do not show a difference in completed songs, and they do not show that the arms are equal. O with
   P2, a labelled sensitivity row: -0.035 over 115 pairs, 90% interval -0.106 to 0.036 by method 10. Build, model, effort and output limits were the same in all 230 rows; the briefs and the driver script differ. A song fails here when its plan fails, and the plan is made before the
@@ -1550,7 +1550,7 @@ compiler validates but does not generate (Section 5.8). On the later RC1 build, 
 accepted plan or song (Slot C); the arms differ, so this is not a product rate. The experiments also show the limits of our own plan: a
 ceiling, a truncated parameter test and a ranking endpoint that a random ranking matches.
 
-**Scope.** None of this says the music is good, that plans beat notes, or that roles, tools or models differ. If those
+**Scope.** None of this says the music is good, that plans beat notes, or that roles or models differ. About tools, the later studies show one thing only: with the plan checker as a tool, more plans were accepted, at a higher cost (Section 6.4). If those
 arms are run in later work, replay lets the engine stage be re-executed exactly for each plan and seed on the same
 binary and runtime library, so engine output can be held fixed or sampled deliberately. Recorded trails make inspection
 possible without ensuring it (Pineau et al. 2021; Raji et al. 2020), and LLM results remain recorded but not shown to be
@@ -1562,7 +1562,7 @@ report only as design rationale.
 
 Each paragraph below takes one pipeline step and its focus claim, and splits what we can say by evidence label. Claim
 C04 (roles) stays an open question here; its one registered contrast, arm C against arm D designed to match arm C's median cost, did not show higher adherence (Section 6, Slot G). It compares only
-the plan step, so it does not test roles.
+the plan step, so it does not test roles. *Literature:* at the same workload, two coding agents that split the work succeeded less often than one agent doing all of it (Khatua et al. 2026, preprint). An audit of nine multi-agent studies found a mean difference of -0.042 against sampled or budget-matched baselines (Sajjadi Mohammadabadi 2026, preprint). Neither is about music (technical report Section 1.2).
 
 **Plan (C01).** *Literature:* Bhandari et al. (2026) report that an LLM-only baseline (ComposerX) matched the
 requested key and time signature on every valid output, and the key significantly more often than their plan executed
@@ -1595,8 +1595,7 @@ as proposals (Section 3.5). *Observed:* in exploratory runs, tool use varied wit
 diagnosis tool misled on 2 of 4 songs (Section 5.11). In X8, all 28 Qwen-tools plans and 6 of the 14 Claude-tools
 plans accepted without repair had made tool calls (a count from the lost raw record; Section 5.8). *Untested
 hypothesis:* that tools help a model diagnose or repair a score is untested; the tool-grounded diagnosis arm did not
-run (Section 10.1). T1, T1b and RR vary tool use or tool turns on development briefs, and the O-min pilot offers the
-roles no tools; they are separate exploratory studies (Section 6.4) and test no such hypothesis.
+run (Section 10.1). *Separate later studies (Section 6.4; exploratory, development briefs):* with the plan checker and the engine list as tools and at most 6 calls, more plans were accepted than by direct writing with one repair call: +0.317 in T1, +0.300 in RR-1 and +0.333 in P3. The checker is also the rule for acceptance, and a tool attempt cost about three times a direct attempt. *Post hoc, P3 only:* up to three direct attempts, stopped at the first accepted plan, would have reached 0.875 at about 0.20 USD per brief, against 0.833 at about 0.36 USD for one tool attempt (tools minus direct -0.042, 90% bootstrap interval -0.142 to 0.075). So these studies do not show that tools beat more direct attempts at equal cost. The O-min pilot offers the roles no tools; its outcome, completed songs, says little about tools.
 
 **Revision (C06).** *Literature:* Stechly et al. (2025) found that, with a sound verifier, the content of the feedback
 mattered little in three of four tasks, and re-asking the model matched or beat it. Olausson et al. (2024) found that
@@ -1605,7 +1604,7 @@ with codes and locations and then refuses; a commit on a stale base revision or 
 3.6). *Observed:* in X4, 240 of 240 injected stale, locked and invalid edits were refused with state unchanged, and 80
 of 80 controls were accepted (Section 5.4). The X8 harness accepted 48 plans with no repair turn, 77 after one and 58
 after two, with full diagnostics and hints rather than the product's codes and locations (Section 5.8; counts from the
-lost raw record). *Untested hypothesis:* that a located repair fixes more than an equal-budget resample is untested in
+lost raw record). *Post hoc, RP-031 (Claude, medium effort, accepted plans only):* one repair call with the full compiler diagnostics succeeded for 38 of 101 refused plans (arm A and var-A); a fresh plan with no repair was accepted in 59 of 300 cells (arm D). The mean difference per brief was +0.198 (90% bootstrap interval 0.112 to 0.284; higher in 20 briefs, the same in 3, lower in 7), at a similar cost per call (0.061 and 0.069 USD). The arms ran at different times. The repair call also showed the refused plan, so this does not isolate the diagnostics. *Untested hypothesis:* that a located repair fixes more faults in the music than an equal-budget resample is untested in
 this report (the registered RC1 entry E29 was not estimable; Section 6.2, Slot H), and X4 did not measure false
 refusals of valid proposals (Section 5.4; Section 8.2, item 5). RC1 entry E06 measured one narrow case on the later
 build: 0 of 300 allowed one-note edits beside a region lock were refused.
@@ -1636,7 +1635,7 @@ item 10); the LLM step is recorded, not shown to be repeatable.
 
 - *Plan.* Exploratory: the plans of arm C's route scored higher than arm A's on the named key, mode and metre when failed plans count 0. Where both arms have a value, arm C's shift was not above 0, so the difference comes from failed cells.
   Exploratory: no closer following could be shown for arm C's plans than for arm D's, which does not show that they are equal. The limits stand in Slot G.
-- *Tools.* All 30 tool cells stopped at the registered limit of two tool turns, so RC1 says nothing about tools beyond that limit.
+- *Tools.* All 30 tool cells of RP-031 and all 89 counted cells of R-1 stopped at the registered limit of two tool turns, so RC1 says nothing about tools beyond that limit. Later studies with limits of 6 and 12 are in Section 6.4.
 - *Structure.* RP-031 scored no structure, only key, mode and metre.
 - *Revision.* RP-031 gives no test of model revision: every note edit after the plan came from offline rules.
 - *Metrics.* Adherence uses the product's own key estimate from the notes, so an error there enters every arm.
@@ -2078,7 +2077,7 @@ higher adherence, and it compares only the plan step, so it is not a test of rol
 8. That the plan/engine split causes any result. No ablation isolates it; E02 removes only the plan's section blocks.
 9. That realised plans have long-range or album-level structure that a listener would perceive.
 10. Determinism beyond one machine and build, or for the LLM step. Accepted LLM results are recorded but not shown to be
-    reproducible: hosted API outputs often differ at temperature 0, and local Qwen repeatability is untested. The
+    reproducible: hosted API outputs often differ at temperature 0. In RP-031 the same request, with the provider's default sampling, did not give the same plan twice: none of the 95 pairs of accepted arm D plans for one brief had the same hash. Local Qwen repeatability is untested. The
     planned macOS A-ind leg (deviation item 39) has not run. It would not test this limit directly: it reruns RC1
     offline entries, not X1 or X8, on another build and CPU architecture, under tolerances, not byte identity.
 11. Independent reproduction. Same-team reruns are repetitions, not reproduction. No independent-group reproduction
@@ -2200,7 +2199,7 @@ nested in it, and endpoints would be measured on realised notes by an independen
 | CS-2 Locks vs scope instruction only | Is any scoped benefit due to the workspace locks, or only to telling the model the scope? | Family F2, exploratory (S vs S-nolock on E); run only if pilot triggers T3 and T4 (defined below the table) hold |
 | CS-3 Plan-first vs direct notes | Do briefs meet more independent explicit constraints when the LLM writes an MGL plan that the engines realise than when it writes notes directly? | Not in the 400 USD study; a second paid study beside the chosen design is rejected (not affordable, needs its own engineering and brief set); needs a direct-notes arm and its validator |
 | CS-4 Plan vs seed vs engine | How much note-level variation comes from the plan, the seed and the engine family? | Candidate; a 0 USD option |
-| CS-5 Located repair vs resampling | After a failed plan, does one located repair fix more independently checked constraints than a generic repair or a fresh sample at equal cost? | Not in the 400 USD study; a second paid study beside the chosen design is rejected (not affordable, needs its own engineering and brief set) |
+| CS-5 Located repair vs resampling | After a failed plan, does one located repair fix more independently checked constraints than a generic repair or a fresh sample at equal cost? | Partly answered after the runs, for accepted plans against a fresh sample only (Section 7.2, Revision). Not in the 400 USD study; a second paid study beside the chosen design is rejected (not affordable, needs its own engineering and brief set) |
 | CS-6 Tool grounding | Do read-only tools help the model locate planted musical faults better than no tools, or than the same facts pasted into the prompt? | Not in the 400 USD study; a second paid study beside the chosen design is rejected (not affordable, needs its own engineering and brief set) |
 | CS-7 Roles vs single agent | Do coordinated role agents reduce cross-track constraint errors compared with one agent following the same role partition at the same token budget? | Precision study only; rejected as confirmatory (over the cap) |
 | CS-8 Metric validity | Which metrics respond to their stated construct, stay invariant where declared, and agree with an independent checker on material the system did not write? | Candidate; 0 USD; must finish before any paid study scores outcomes |

@@ -35,7 +35,9 @@ proven quality gain. Metrics are guards, not goals.
 - **Claude Code over the CLI.** Use the offline commands of the loop above.
 - **Tool budget.** A tool loop stops with `tool.loop_limit` when it reaches its provider-call limit (default 8).
   In the RP-031 stage 1 run, the tools arm at `--tool-iterations 2` hit the limit in 6 of 6 cells. A limit stop is
-  a failed attempt, not evidence that tools help or hurt; plan-only versus tool use is not yet measured.
+  a failed attempt, not evidence that tools help or hurt. At a limit of 6, with the plan checker as a tool, 54 of 60
+  attempts gave an accepted plan, against 35 of 60 direct attempts with one repair (study T1), at about three times the
+  cost per attempt. In a later study, up to three direct attempts did about as well for less money. Nobody has compared how the songs sound.
 - **Spend.** Paid calls need a cap the owner approved. Never spend without one.
 
 ## Form and harmony
