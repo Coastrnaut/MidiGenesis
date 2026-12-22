@@ -175,7 +175,14 @@ int ac05() {
     CHECK(withCode(c.rep, "import.duplicate_note").empty());
 
     // Existing reports (MG-830/MG-879): a zero-length note and a note-off without note-on.
-    const auto bad = import(file(false, {}, {channel(0, 0x90, 70, 90), channel(0, 0x80, 70, 0), channel(100, 0x80, 72, 0)}));
+    // Read without a write round trip: the writer puts a note-off before a note-on at the same tick.
+    Imported bad;
+    {
+        const auto raw = file(false, {}, {channel(0, 0x90, 70, 90), channel(0, 0x80, 70, 0), channel(100, 0x80, 72, 0)});
+        auto got = midi::smfToComposition(raw, bad.rep);
+        bad.ok = got.ok();
+    }
+    for (const auto& w : bad.rep.warnings) std::fprintf(stderr, "warning: %s at %lld\n", w.code.c_str(), static_cast<long long>(w.tick));
     CHECK(bad.ok && withCode(bad.rep, "import.zero_length").size() == 1 && withCode(bad.rep, "import.unmatched_note_off").size() == 1);
     CHECK(bad.rep.unmatchedNoteOffs == 1);
     return 0;
@@ -217,6 +224,9 @@ int ac03() {
     auto dorian = exporter::exportProductionMidi(song({2, "dorian"}), w.string(), p);
     CHECK(dorian.ok());
     const auto& approx = dorian.value().midiReport.keyApprox;
+    for (const auto& a : approx)
+        std::fprintf(stderr, "approx: tick %lld key %d %s minor %d sf %d text %d\n", static_cast<long long>(a.tick), a.key.tonic, a.key.scale.c_str(),
+                     a.writtenMinor ? 1 : 0, a.sharpsFlats, a.modeText ? 1 : 0);
     CHECK(approx.size() == 1 && approx[0].key == (KeySignature{2, "dorian"}) && !approx[0].writtenMinor && approx[0].sharpsFlats == 0);
     CHECK(approx[0].modeText);  // V3 keeps the exact mode in an mg:key text beside the signature
     CHECK(!dorian.value().midiReport.describe().empty());
