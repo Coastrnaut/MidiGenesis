@@ -13,6 +13,21 @@ AC-2: the list equals a comparison of the two revisions made by separate code."
 **Builds on**: MG-1060 (reject and undo restore the exact old revision, pass), MG-498 (labelled note diff), MG-383
 (version diff). Source CX007-0011. MG-1060 is not reopened.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous spec-ahead run: recommended documented defaults under the owner's standing instruction (decisions 311 and
+323).
+
+- Q: Is the difference stored with the undo or computed when asked? → A: Computed when asked from the two stored
+  versions; nothing new is stored, so stored songs replay unchanged and older versions give their difference too.
+- Q: Which note fields make a note "changed"? → A: Track, start, pitch, duration and velocity (the fields a person sees
+  in the roll). A note whose only change is its articulation or motif tag is not listed here (the version comparison of
+  MG-383 reports it); the separate comparison in the tests applies the same five fields.
+- Q: Which two versions does an undo compare? → A: The version the undo started from (the head just before it) and the
+  version the undo wrote (the restored head); for redo the same, in its direction.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - After undo I see exactly which notes came back or went away (Priority: P1)
@@ -56,6 +71,7 @@ separate comparison of the base and the proposal's result. Planted: a non-empty 
 - Undo of a version that only changed locks or song settings: the note list is empty (lock and setting changes are
   reported by MG-383, not here).
 - A note whose start or track changed counts as changed, not as removed plus added.
+- A note whose only change is its articulation or motif tag: not listed (see Clarifications).
 - Reject all: one list per proposal, in proposal order.
 - Redo: the list is the reverse of the undo's (added and removed swapped, same changed ids).
 
@@ -72,6 +88,7 @@ separate comparison of the base and the proposal's result. Planted: a non-empty 
   different.
 - **FR-005**: The acceptance tests MUST compare each list with a comparison of the same two versions made by separate
   code, and include planted cases (a missing changed note; a non-empty list for an empty proposal) that they reject.
+- **FR-007**: Nothing new is stored; the difference is computed from the two stored versions when asked.
 - **FR-006**: Reading the difference writes nothing and contacts no provider; it runs without the studio window.
 
 ### Key Entities
