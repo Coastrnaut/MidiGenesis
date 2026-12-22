@@ -82,10 +82,11 @@ the damaged role followed by those two, in run order.
 - **FR-001**: The recovery view MUST say whether every requested role has an outcome (complete) and MUST always list the
   optional runnable roles that did not run, even when complete.
 - **FR-002**: The view MUST name the first damaged part in run order (a role whose outcome fell back) with its reason code, and
-  the number of damaged parts.
+  the number of damaged parts (roles with at least one fallback outcome).
 - **FR-003**: The view MUST list the requested roles after the damaged part that have no outcome ("never attempted").
 - **FR-004**: The view MUST give the recovery list: the damaged role (when there is one), then every requested role without an
   outcome, in run order, without duplicates.
+- **FR-006**: Outcomes for roles outside the run order MUST be listed as unknown roles and never change the other fields.
 - **FR-005**: CTest `backlog.mg2922.ac01` MUST use synthetic run fixtures,
   pass on the fixtures above, and reject a planted view that hides the skipped roles when complete or leaves a never-attempted
   role out of the recovery list.
