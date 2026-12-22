@@ -10,34 +10,34 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is every format's list of accepted extensions written out? [Completeness, Spec §FR-001, data-model.md]
-- [ ] CHK002 Is the existing-target case (with --overwrite) covered? [Completeness, Spec §US1 scenario 2, §FR-003]
-- [ ] CHK003 Is the --json output of a refusal specified? [Completeness, Spec §US1 scenario 5]
-- [ ] CHK004 Is the documentation change named? [Gap, plan §Design 3-4]
+- [x] CHK001 Is every format's list of accepted extensions written out? [Completeness, Spec §FR-001, data-model.md]
+- [x] CHK002 Is the existing-target case (with --overwrite) covered? [Completeness, Spec §US1 scenario 2, §FR-003]
+- [x] CHK003 Is the --json output of a refusal specified? [Completeness, Spec §US1 scenario 5]
+- [x] CHK004 Is the documentation change named? [Gap, plan §Design 3-4]
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "extension" defined (last one, case-insensitive)? [Clarity, Spec §FR-001, §Edge Cases]
-- [ ] CHK006 Is the content of the refusal message specified (format, accepted extensions, nothing written)? [Clarity, Spec §FR-002]
-- [ ] CHK007 Is the order of the check relative to disk checks stated? [Clarity, Spec §FR-004]
+- [x] CHK005 Is "extension" defined (last one, case-insensitive)? [Clarity, Spec §FR-001, §Edge Cases]
+- [x] CHK006 Is the content of the refusal message specified (format, accepted extensions, nothing written)? [Clarity, Spec §FR-002]
+- [x] CHK007 Is the order of the check relative to disk checks stated? [Clarity, Spec §FR-004]
 
 ## Requirement Consistency
 
-- [ ] CHK008 Is the archive refusal's kept wording consistent with FR-002? [Consistency, Spec §Edge Cases, contracts/ws-export-refusal.md]
-- [ ] CHK009 Do SC-001's case count and the clarification's count agree? [Consistency, Spec §SC-001, §Clarifications]
+- [x] CHK008 Is the archive refusal's kept wording consistent with FR-002? [Consistency, Spec §Edge Cases, contracts/ws-export-refusal.md]
+- [x] CHK009 Do SC-001's case count and the clarification's count agree? [Consistency, Spec §SC-001, §Clarifications]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK010 Can "target absent" be measured for each case? [Measurability, Spec §FR-003]
-- [ ] CHK011 Is the planted fault defined so its run must fail the verdict? [Measurability, Spec §FR-006, §Clarifications]
+- [x] CHK010 Can "target absent" be measured for each case? [Measurability, Spec §FR-003]
+- [x] CHK011 Is the planted fault defined so its run must fail the verdict? [Measurability, Spec §FR-006, §Clarifications]
 
 ## Scenario Coverage
 
-- [ ] CHK012 Are runs without --format required to behave as before? [Coverage, Spec §FR-005, §US1 scenario 4]
-- [ ] CHK013 Are names with several dots, no extension and unknown extensions addressed? [Edge Case, Spec §Edge Cases]
+- [x] CHK012 Are runs without --format required to behave as before? [Coverage, Spec §FR-005, §US1 scenario 4]
+- [x] CHK013 Are names with several dots, no extension and unknown extensions addressed? [Edge Case, Spec §Edge Cases]
 
 ## Constraints and Scope
 
-- [ ] CHK014 Is it stated that the product carries no switch to skip the guard? [Constraint, Spec §Clarifications, research R3]
-- [ ] CHK015 Is the scope limited to the one command that takes a file name, with the others named as out of scope? [Scope, Spec §Assumptions]
-- [ ] CHK016 Is it stated that stored projects and songs are untouched? [Constraint, Spec §Assumptions]
+- [x] CHK014 Is it stated that the product carries no switch to skip the guard? [Constraint, Spec §Clarifications, research R3]
+- [x] CHK015 Is the scope limited to the one command that takes a file name, with the others named as out of scope? [Scope, Spec §Assumptions]
+- [x] CHK016 Is it stated that stored projects and songs are untouched? [Constraint, Spec §Assumptions]

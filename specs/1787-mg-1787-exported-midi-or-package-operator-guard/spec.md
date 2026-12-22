@@ -73,7 +73,9 @@ does not exist afterwards; matching pairs still write.
 - **FR-001**: When `--format` is given, `midigenesis_ws export` MUST refuse with exit 2 (`ws.cli.usage`) a target whose last
   extension (case-insensitive) is not one of that format's extensions: mid `.mid`/`.midi`, mgproj `.mgproj`, json `.json`,
   archive `.mgarchive`.
-- **FR-002**: The refusal MUST name the format and its accepted extensions, and MUST say nothing was written.
+- **FR-002**: The refusal MUST name the format and its accepted extensions, and MUST say nothing was written; the one exception
+  is the existing archive refusal, which keeps its text ("the name of an archive must end with .mgarchive") so its output does
+  not change.
 - **FR-003**: A refused export MUST leave the target path absent, or, when it existed, byte-identical.
 - **FR-004**: The check MUST run before any file system access for the target (exists, folder, workspace open).
 - **FR-005**: Matching pairs and exports without `--format` MUST behave and write exactly as before (same bytes, same output).
