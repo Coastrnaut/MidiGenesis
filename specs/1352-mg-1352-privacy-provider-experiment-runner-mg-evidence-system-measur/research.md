@@ -21,7 +21,7 @@
 ## R3 Other classes
 
 - `output_problem`: `failure_code` `response.truncated`; `failure_kind` `malformed_response` or `context_exhausted`;
-  stop reason `max_tokens` or `model_context_window_exceeded` on an answered request; a stop reason outside the known
+  stop reason `max_tokens` or `model_context_window_exceeded` (or `length`) on an answered request; a stop reason outside the known
   list (`end_turn`, `max_tokens`, `stop_sequence`, `tool_use`, `pause_turn`, `refusal`, `model_context_window_exceeded`,
   `stop`, `length`, `tool_calls`, `function_call`, `content_filter`).
 - `not_sent`: a `refused` line, or a result with `failed_before_sending` true.

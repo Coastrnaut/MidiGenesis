@@ -113,9 +113,11 @@ also show that a refusal really stopped the song: a request sent after a content
 - **FR-001**: The evidence tool MUST offer a read-only classification of a paid-run record (one or more songs, one record
   each) into request classes `content_refusal`, `output_problem`, `provider_failure`, `not_sent`, `uncertain` and
   `answered`.
-- **FR-002**: A request MUST be `content_refusal` only when its recorded stop reason is "refusal"; no HTTP status,
-  failure kind or code alone may make it one.
-- **FR-003**: A request cut at the output limit, an unreadable answer or an unknown stop reason MUST be
+- **FR-002**: A request MUST be `content_refusal` only when its recorded stop reason is a refusal signal: "refusal"
+  (the Claude route) or "content_filter" (the OpenAI-compatible local route); no HTTP status, failure kind or code alone
+  may make it one.
+- **FR-003**: A request cut at the output limit (failure code `response.truncated`, or an answer whose stop reason is
+  "max_tokens", "length" or "model_context_window_exceeded"), an unreadable answer or an unknown stop reason MUST be
   `output_problem`; a rate limit, overload, server error, timeout, network, account, permission, not-found, spend-limit
   or invalid-request failure that was sent MUST be `provider_failure`; a request failed before sending MUST be
   `not_sent`.
@@ -143,7 +145,7 @@ also show that a refusal really stopped the song: a request sent after a content
 
 ### Measurable Outcomes
 
-- **SC-001**: On a planted record with one request of each kind (12 kinds), 12 of 12 land in the expected class, and 0
+- **SC-001**: On a planted record with one request of each kind (13 kinds), 13 of 13 land in the expected class, and 0
   failed requests are counted as content refusals.
 - **SC-002**: On 5 planted songs (one per outcome) the outcomes are 5 of 5 right and the refusal rate is exactly 1/5.
 - **SC-003**: A planted song with a request after a refusal fails and names the position.
