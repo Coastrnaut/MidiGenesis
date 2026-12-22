@@ -117,3 +117,15 @@ with a C major signature; a file with a doubled note; a file with a zero-length 
 - The 70% share and 16-note minimum are reversible defaults (lead decision under the autonomous rule).
 - "Duplicated" means overlapping same pitch on one channel of one file track; two notes of one pitch on different
   channels are deliberate doubling.
+
+## Notes: proposed split (part 2 of 2, new ids for the lead to allocate)
+
+- **Lock guard by event identity on DAW reimport** (ledger AC1, test ac01): today MG-1392 refuses any locked song
+  (ws.reimport.locked); part 2 would let a reimport through when every locked note comes back as the same event (track,
+  onset, pitch, length) and list each changed locked note in a lock check report.
+- **Unresolved note matches in the merge report** (ledger AC2, test ac02): show the mg.match/1 groups (MG-3676) that stay
+  unresolved after a reimport in the merge report.
+- **AI mark option on the production song.mid route** (part of ledger AC4): the bundle route carries the mark (proved by
+  ac04); the production route has no mark option yet.
+- **Every MIDI export surface compared** (ledger AC-2): one test that runs the RP-178 overlap fixture through every MIDI
+  export path and compares their reports line for line.
