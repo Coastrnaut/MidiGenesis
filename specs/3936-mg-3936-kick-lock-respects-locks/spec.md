@@ -14,6 +14,19 @@
 notes, writes the file and reports success. MG-3558 promised that every command that writes a song checks all locks first. Its
 list of commands does not have this one, and nothing notices when a command is missing from the list.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented defaults in an autonomous run; each answer is reversible.
+
+- Q: When some notes that would move are locked and others are free, does the command move the free ones? → A: No, it refuses. A
+  half-done lock to the kick would look finished; the message says what to unlock.
+- Q: Which code stands in front of the refusal? → A: `locks.refused`, as in the other commands of MG-3558. This command had no code of
+  its own for locks, so there is nothing to keep.
+- Q: What counts as writing a song for the list of commands? → A: A function of the command line that saves a project, or that turns
+  a song into a MIDI file. Reports, sound files and texts are not songs.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Locked bass notes stay where they are (Priority: P1)
