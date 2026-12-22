@@ -17,6 +17,7 @@
 
 #include "ai_verb_preview.h"
 #include "brief_editor.h"
+#include "midigenesis/workspace/approval_author.h"
 #include "midigenesis/workspace/chart_project.h"
 
 namespace mg::gui {
@@ -597,7 +598,9 @@ bool AiVerbPanel::applyResult() {
             updateHeader();
             return false;
         }
-        auto r = ws::chartproj::importChart(*song_, branch_, check_->resultChart, check_->dialect, "claude-code", ws::Actor::user());
+        // MG-4146: the person approves the model's new song; the backend's model is named as its author.
+        const ws::ProviderRef model{"ai_verb.create", ws::modelLabel(transport_ ? transport_->label().toStdString() : std::string())};
+        auto r = ws::chartproj::importChart(*song_, branch_, check_->resultChart, check_->dialect, "claude-code", ws::Actor::user(), {}, model);
         if (!r.ok()) {
             record("refused", r.error().code);
             setStatus(tr("Apply refused (%1): %2. The song is unchanged.").arg(q(r.error().code), q(r.error().message)));
