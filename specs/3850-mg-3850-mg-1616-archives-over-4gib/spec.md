@@ -12,6 +12,18 @@ slice-1 FR-005 by design. The large round-trip test needs about 13 GiB of free d
 it is short". Acceptance AC-1: "an archive over 4 GiB exports and imports with identical version hashes; with too little
 disk the test skips and says why; a planted 32-bit size field is caught".
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run: each answer is the recommended, reversible default.
+
+- Q: Where does the real round-trip test run? → A: In the Qt workspace test program set (it needs the song database), as `test_workspace_archive_large`, labelled `full`, serial, with a one-hour timeout; the gate's product step does not run it, CI's full run does.
+- Q: What does the size refusal say now? → A: `ws.archive.too_large` with "the archive would exceed 64 GiB" (the default cap), else "the archive would exceed the size limit"; the import refusal keeps `ws.archive.limit` and its message.
+- Q: How much free space is required and where is it measured? → A: 14 GiB in the test's temporary folder, measured once before any file is written; equal counts as enough.
+- Q: Is the planted 32-bit check run on every build? → A: Yes: it uses small files with the test-only threshold lowered, in the existing every-run container check, so it needs no disk.
+- Q: Does a version keep the same identifier and content hash after import? → A: Yes: "identical version hashes" means each revision's identifier and content hash and the stored-data digest are equal before and after.
+
 ## What already exists (MG-353, MG-354, MG-1282, MG-1616 slice 1, MG-3814)
 
 - The archive file format holds entries and archives past 4 GiB (the large-archive records of slice 1); the writer
