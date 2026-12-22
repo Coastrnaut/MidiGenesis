@@ -204,7 +204,7 @@ void sharedCases() {
     EXPECT(free && free->failedAt == 0);
     // MG-3929 FR-016: a file of the first schema (with its limit_reached) is ignored, so it never ends a run.
     std::string old1 = text;
-    old1.replace(old1.find("mg.cli_usage_shared/2"), 21, "mg.cli_usage_shared/1");
+    old1.replace(old1.find("mg.cli_usage_shared/3"), 21, "mg.cli_usage_shared/1");
     EXPECT(!parseSharedUsage(old1, key, 1100));
     // FR-014: extra usage is kept for 24 h from its time, and a newer reading never clears it.
     SharedUsage x;
@@ -235,6 +235,100 @@ void sharedCases() {
     w.reading->weeklyRejected = true;
     auto wr = parseSharedUsage(sharedUsageText(w, key), key, 1100);
     EXPECT(wr && wr->reading && wr->reading->weeklyRejected && !wr->reading->fiveHourRejected);
+}
+
+// MG-4108: the folder limit, the start record and the folder stop (data-model.md, every row of the decision).
+void folderCases() {
+    const std::string key = usageLoginKey("");
+    const std::int64_t t = 1'800'000'000, lim = 300;
+    // A /2 file (MG-3929) is still read: its reading and counters, no start record, due time or stop.
+    SharedUsage v2;
+    v2.reading = reading(20, t);
+    v2.failedReads = 5;
+    v2.failedReadsAtSuccess = 2;
+    std::string v2t = sharedUsageText(v2, key);
+    v2t.replace(v2t.find("mg.cli_usage_shared/3"), 21, kUsageSharedSchemaV2);
+    auto p2 = parseSharedUsage(v2t, key, t + 10);
+    EXPECT(p2 && p2->reading && p2->failedReads == 5 && p2->startSeq == 0 && !p2->openStart && p2->nextReadDue == 0 && !p2->modelReplyStop);
+    // Round trip of the new fields; no path or account text.
+    SharedUsage a;
+    a.failedReads = 9;
+    a.failedReadsAtSuccess = 1;
+    a.startSeq = 9;
+    a.nextReadDue = t + 1800;
+    a.openStart = SharedUsage::Start{10, t, 3, 4242};
+    a.modelReplyStop = SharedUsage::Stop{t - 5, 2};
+    auto ar = parseSharedUsage(sharedUsageText(a, key), key, t);
+    EXPECT(ar && ar->startSeq == 9 && ar->nextReadDue == t + 1800 && ar->openStart && ar->openStart->n == 10 &&
+           ar->openStart->pid == 4242 && ar->modelReplyStop && ar->modelReplyStop->lane == 2);
+    // The stop never expires (also 24 h later); a due time far ahead counts as one wait from now; a future start
+    // record is not trusted.
+    auto late = parseSharedUsage(sharedUsageText(a, key), key, t + 86400);
+    EXPECT(late && late->modelReplyStop);
+    SharedUsage far;
+    far.nextReadDue = t + 99999;
+    far.openStart = SharedUsage::Start{1, t + 120, 1, 1};
+    auto fr = parseSharedUsage(sharedUsageText(far, key), key, t);
+    EXPECT(fr && fr->nextReadDue == t + kUsageFolderLimitWaitSeconds && !fr->openStart);
+    // No reading older than an open start record is used.
+    SharedUsage older;
+    older.reading = reading(10, t - 20);
+    older.openStart = SharedUsage::Start{1, t - 10, 1, 1};
+    auto ol = parseSharedUsage(sharedUsageText(older, key), key, t);
+    EXPECT(ol && !ol->reading);
+
+    // Eight failures in a row: the eighth sets the due time 30 minutes later; a failure after the wait sets the next.
+    SharedUsage f;
+    for (int i = 0; i < 7; ++i) recordFailedUsageRead(f, t + i * 61, "x");
+    EXPECT(usageFailuresInRow(f) == 7 && f.nextReadDue == 0);
+    recordFailedUsageRead(f, t + 500, "x");
+    EXPECT(usageFailuresInRow(f) == 8 && f.nextReadDue == t + 500 + 1800);
+    recordFailedUsageRead(f, t + 2400, "x");
+    EXPECT(usageFailuresInRow(f) == 9 && f.nextReadDue == t + 2400 + 1800);
+    // A reply's reading never resets the count (mergeSharedReading leaves the counters).
+    auto mr = mergeSharedReading(f, reading(30, t + 2401), "allowed");
+    EXPECT(mr.failedReads == 9 && mr.failedReadsAtSuccess == 0);
+
+    // The decision table, in its order.
+    const auto at = [&](SharedUsage x) { return std::optional<SharedUsage>(x); };
+    EXPECT(decideUsageStep(std::nullopt, 0, t, lim) == UsageStep::Read);
+    SharedUsage u;
+    u.reading = reading(10, t);
+    u.modelReplyStop = SharedUsage::Stop{t, 1};
+    EXPECT(decideUsageStep(at(u), 0, t, lim) == UsageStep::Use);  // a valid reading is still used during the stop
+    SharedUsage st;
+    st.modelReplyStop = SharedUsage::Stop{t - 86400, 1};
+    st.failedReads = 1;
+    EXPECT(decideUsageStep(at(st), 0, t, lim) == UsageStep::Stopped);
+    SharedUsage ch;
+    ch.failedReads = 2;
+    EXPECT(decideUsageStep(at(ch), 1, t, lim) == UsageStep::Charge);
+    EXPECT(decideUsageStep(at(ch), 2, t, lim) == UsageStep::Read);
+    SharedUsage op;
+    op.openStart = SharedUsage::Start{1, t - lim - 30, 1, 1};
+    EXPECT(decideUsageStep(at(op), 0, t, lim) == UsageStep::Wait);
+    EXPECT(decideUsageStep(at(op), 0, t + 1, lim) == UsageStep::CountDead);
+    SharedUsage fl = f;  // 9 in a row, due at t + 4200 (its 60 s hold long over, as the parse gives it)
+    fl.failedAt = 0;
+    EXPECT(decideUsageStep(at(fl), fl.failedReads, t + 4199, lim) == UsageStep::FolderLimit);
+    EXPECT(decideUsageStep(at(fl), fl.failedReads, t + 4200, lim) == UsageStep::Read);  // the hold ended long before
+    SharedUsage ho;
+    ho.failedReads = 1;
+    ho.failedAt = t;
+    EXPECT(decideUsageStep(at(ho), 1, t, lim) == UsageStep::Wait);
+    // Seven in a row is below the limit: the hold only.
+    SharedUsage seven;
+    for (int i = 0; i < 7; ++i) recordFailedUsageRead(seven, t, "x");
+    seven.failedAt = 0;
+    EXPECT(decideUsageStep(at(seven), 7, t, lim) == UsageStep::Read);
+    // The pause texts name the reason, the count, the due time (UTC and EST) and an action.
+    const std::string lt = usageFolderLimitText(fl, t + 4000);
+    EXPECT(lt.find("9 failed usage reads in a row") != std::string::npos && lt.find(" UTC (") != std::string::npos &&
+           lt.find(" EST)") != std::string::npos && lt.find("factory usage --run DIR") != std::string::npos);
+    const std::string stt = usageFolderStopText(st);
+    EXPECT(stt.find("model reply") != std::string::npos && stt.find("--clear-suspected") != std::string::npos &&
+           stt.find("1 failed usage read in a row") != std::string::npos);
+    EXPECT(usageTimeText(86400) == "1970-01-02 00:00:00 UTC (19:00 EST)");
 }
 
 // MG-3929 AC-6: the newest figure by source time counts, also when lower (a manual reset keeps the reset time); an
@@ -336,6 +430,7 @@ MG_TEST_MAIN_ARGS(cli_usage_reader_check, int argc, char** argv) {
     sharedCases();
     mergeCases();
     streamCases();
+    folderCases();
     if (g_fail) return 1;
     std::printf("cli_usage_reader_check: OK (all)\n");
     return 0;
