@@ -202,6 +202,8 @@ good song. `validate --value-ranges` lists numbers of the plan whose neighbours 
 compiles it like any other plan and writes the plan (`--out`, else standard output) and the song (`--project`). A value
 MGL refuses is refused with the MGL code and the place in the input, and nothing is written. The ABC notation it reads,
 leaves out (counted in a note) and refuses: `specs/1600-mg-1600-song-import-musician-create-cap-0220/contracts/import.md`.
+An ABC tune ends at the first empty line after `K:`; text after it is left out with a note naming its first line, and a
+second `X:` is refused (MG-4063, `specs/4063-mg-4063-abc-text-after-tune/contracts/abc-tune-end.md`).
 
 `registers` (MG-638) plans registers for the whole mix: it suggests a REGISTER band per pitched engine track (bass
 low, harmony in the middle, melody above, a high layer above the melody; one sustained harmony part per band among
