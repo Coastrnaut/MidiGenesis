@@ -11,6 +11,21 @@ This id delivers the stand-alone part: one diagnosis per role reply, a batch rep
 cause, the fallback supply record and separate stage lines. Wiring into the run records, the window display, brief and seed
 history, section planning, the audible comparison and replay identity capture are splits."
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is the recommended option, recorded as a reversible lead-agent default.
+
+- Q: When is a clipped reply counted as reasoning exhaustion? → A: When it stopped at the output limit, its visible answer is
+  empty and reasoning tokens are at least 90% of its output tokens; the status is then `no_answer` and the cause
+  `reasoning_exhausted` (status and cause are separate fields).
+- Q: What is the interrupted material of a reply that was not cut off? → A: `none`; the material is named only for a reply
+  that stopped at the output limit.
+- Q: How is the reasoning share rounded? → A: Down to a whole percent (3900 of 4096 is 95%).
+- Q: What does one stage line look like? → A: `<stage>: model <id or unknown>, <n> tokens` (or `tokens not reported`), with the
+  stage names `no_answer_truncation`, `repair`, `model_accepted_plan`, `offline_fallback`, `stored_result`.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Each role reply gets one plain diagnosis (Priority: P1)
