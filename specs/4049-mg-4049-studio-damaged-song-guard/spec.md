@@ -9,6 +9,21 @@ into a file known to be damaged. The command-line tools refuse the same file. A 
 leaves nothing to look at. MG-4113 (the save-time check does not grow with the history) goes in the same change, with its own
 spec folder.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Must the open wait for the check before the song becomes writable, or may the song be writable while the check still
+  runs? → A: The check is one step of the open, before anything is stored; it runs off the window's thread and the window keeps
+  answering (the open's progress shows "Checking the song file"), and the song becomes writable only after a clean result. This
+  keeps the file byte-identical for a damaged song and means "not slowed on the UI thread" as "the window is never blocked".
+- Q: How is the damage named to the person? → A: One notice and the status bar: "The song file is damaged: <first problem>
+  (and N more). Nothing is stored into it." followed by the three ways on with their menu names (Look read-only is the open
+  window itself; File > Restore Backup as New Workspace; Save Recovery Copy). The problem text is the integrity report's own line.
+- Q: Does the studio follow the same rule as the command line (MG-4113 AC-4)? → A: Yes, one rule: the whole history is checked
+  when a song is opened (and on health and backup); each later write checks the current version and everything that write
+  uses (MG-4113). The studio's open check is the whole-history check.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A damaged song is named and nothing more is stored into it (Priority: P1)
@@ -68,14 +83,16 @@ an older version); the notice and the status bar are read; an edit is tried; the
 - **FR-004**: The database file MUST stay byte-identical from before the open to after the window closes, for a damaged song.
 - **FR-005**: A damaged newest version MUST open read-only on the newest version that reads intact, naming which version is shown.
 - **FR-006**: An undamaged song MUST open writable and store edits as before.
-- **FR-007**: The check MUST run off the window's thread; the window keeps processing input while it runs.
+- **FR-007**: The check MUST be a step of the open before anything is stored, run off the window's thread, and the window MUST
+  keep processing input while it runs; the song becomes writable only after a clean result.
 - **FR-008**: The acceptance test MUST go the person's way (studio window offscreen, a damaged song folder made by the test), and a
   planted fault (no check after the open) MUST make it fail.
 
 ### Key Entities
 
 - **Damage report**: the problems the integrity check found (text per problem), the time of the check and whether the check ran.
-- **Damage notice**: one notice naming the first problem, the count of others, and the three ways on.
+- **Damage notice**: one notice: "The song file is damaged: <first problem> (and N more). Nothing is stored into it." and the
+  three ways on with their menu names.
 
 ## Success Criteria *(mandatory)*
 
