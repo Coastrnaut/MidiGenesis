@@ -287,6 +287,13 @@ MG_TEST_MAIN_ARGS(fake_claude_cli, int argc, char** argv) {
         // MG-3929: FAKE_CLAUDE_USAGE_DELAY_MS (0..600000) delays the answer, as a slow report would.
         if (const int d = toInt(envOr("FAKE_CLAUDE_USAGE_DELAY_MS"), 0, 600000, 0); d > 0)
             std::this_thread::sleep_for(std::chrono::milliseconds(d));
+        // MG-3929: FAKE_CLAUDE_USAGE_HANG_FIRST=N: the first N starts counted in FAKE_CLAUDE_COUNT never answer.
+        if (const int n = toInt(envOr("FAKE_CLAUDE_USAGE_HANG_FIRST"), 0, 1000, 0); n > 0) {
+            std::ifstream counted(envOr("FAKE_CLAUDE_COUNT"), std::ios::binary);
+            int starts = 0;
+            for (std::string l; std::getline(counted, l);) ++starts;
+            if (starts <= n) sleepForever();
+        }
         // MG-3773: FAKE_CLAUDE_USAGE_ONCE names a report printed on the first call only (a `.used` file marks it).
         if (const std::string once = envOr("FAKE_CLAUDE_USAGE_ONCE"); !once.empty() && !std::filesystem::exists(once + ".used")) {
             std::ofstream(once + ".used") << "used\n";

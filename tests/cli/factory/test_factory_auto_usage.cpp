@@ -56,6 +56,7 @@ Out run(const QString& exe, const QStringList& args, const QStringList& addEnv =
         env.remove(QString::fromLatin1(k));
     env.remove(QStringLiteral("MG_BUILD_TOKEN_DIR"));
     env.insert("MG_FACTORY_USAGE_RETRY_MS", "50");  // MG-3773: the one retry's wait, short in tests  // the machine's quiet folder never holds a test run
+    env.insert("MG_TEST_USAGE_LOCK_DIR", gHome);  // MG-3929: this test's own usage lock, never another test's or a real run's
     env.insert("FAKE_CLAUDE_FIXTURE", QStringLiteral(MG_CLAUDE_CLI_FIXTURES "/success.jsonl"));
     // AC-5: Claude Code's usual credential places all point at the planted canaries.
     env.insert("HOME", gHome);
@@ -376,6 +377,7 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
             env.insert("APPDATA", gHome + "/AppData/Roaming");
             env.insert("LOCALAPPDATA", gHome + "/AppData/Local");
             env.insert("MG_FACTORY_USAGE_RETRY_MS", "0");
+            env.insert("MG_TEST_USAGE_LOCK_DIR", gHome);  // one lock for the two runs, apart from the machine's
             env.insert("FAKE_CLAUDE_USAGE_FIXTURE", d + "/ok.txt");
             env.insert("FAKE_CLAUDE_USAGE_BUSY", d + "/usage-busy.marker");
             p.setProcessEnvironment(env);
