@@ -15,8 +15,10 @@
 | moreBroken | count | broken versions beyond the 20 listed |
 
 ## Rules
-- A chained version is broken when its recomputed hash differs (fields_changed), when a parent's current recordHash
-  differs from the one its hash was built with, detected as: the version's own fields unchanged but the hash only
-  matches with the parent's old value - in practice reported when the parent is broken (parent_link_changed), when its
-  stored value is malformed (hash_damaged), or when a parent id no longer resolves (parent_missing).
-- Versions are walked in sequence order from the lowest.
+- Versions are walked in sequence order from the lowest; every version is counted once as chained or unchained.
+- A chained version is checked by recomputing its hash from its stored fields and its parents' stored recordHash values:
+  - `hash_damaged`: its stored value is not 64 lowercase hex.
+  - `parent_missing`: a parent id no longer resolves to a stored version.
+  - `fields_changed`: the recomputed hash differs and every parent is itself intact (the change is in this record).
+  - `parent_link_changed`: the recomputed hash differs and a parent is broken (the damage started earlier).
+- An unchained parent contributes "-" to the hash, so a chained child of a pre-feature version is checked normally.
