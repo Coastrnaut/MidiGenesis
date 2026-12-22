@@ -9,3 +9,6 @@
 - Decision: trim the common prefix and suffix, then a classic LCS table on the remaining lines; at each change removed lines print before added lines.
 - Rationale: deterministic and exact; trimming keeps the table small for typical edits.
 - Alternatives: Myers diff (same result class, more code).
+
+## R3 Residual check
+- T001 result: at 2b3551dad4~1, `grep -c '"diff"' src/cli/mgl_cli.cpp` = 0 (no `mgl diff` subcommand).

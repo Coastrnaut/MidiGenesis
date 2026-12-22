@@ -11,4 +11,4 @@
 - Alternatives: the JSON grammar (larger, meant for tools).
 
 ## R3 Residual check
-- `git grep -n "mglGrammarEbnf" src/orchestration`: 0 hits before this feature.
+- T001 result: at 67aa3e046b~1, `grep -c mglGrammarEbnf src/orchestration/llm_song_plan.cpp` = 0 (and no other src/orchestration file names it).
