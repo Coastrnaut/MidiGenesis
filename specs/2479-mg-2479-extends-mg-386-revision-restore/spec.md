@@ -69,11 +69,11 @@ into the document is rejected.
 
 ### Functional Requirements
 
-- **FR-001** (AC-1): Browsing the history and previewing a version MUST NOT change the song, the branch head, the active branch, the undo history or the playback position, and MUST write nothing.
+- **FR-001** (AC-1): Browsing the history and previewing a version MUST NOT change the song, the branch head, the active branch, the undo history or the playback position, and MUST write nothing: the branch's version count, every branch head, the checkpoints and the decisions are the same before and after.
 - **FR-002** (AC-2): An audition of a version MUST give the transport exactly that version's music and a label naming the version (branch, number, save time), without changing the song or its history.
-- **FR-003** (AC-2): Ending an audition MUST give the transport the current head's music and the playback position saved when the audition began.
-- **FR-004**: An audition MUST be refused for an unknown or unreadable version with the existing restore error codes, leaving playback as it was.
-- **FR-005** (AC-1, AC-2): The tests MUST include planted copies the oracle rejects: a browse that writes or resets the position, and an audition that loads the old version into the song.
+- **FR-003** (AC-2): Ending an audition MUST give the transport the head's music as read at the end (a commit during the audition is included) and the playback position saved when the audition began.
+- **FR-004**: An audition MUST be refused for an unknown or unreadable version with the existing restore error codes (ws.restore.unknown, ws.blob.*, ws.envelope.*, ws.version.content, ws.service.branch), leaving playback as it was.
+- **FR-005** (AC-1, AC-2): The tests MUST include planted copies the oracle rejects: a browse that writes or resets the position, and an audition that loads the old version into the song. Both are rejected by the same before/after comparison of the FR-001 state (song head token, branch, undo depth, position, version count).
 - **FR-006**: The history window controls and the transport wiring are delivered by the split MG-2479-gui.
 
 ### Key Entities
