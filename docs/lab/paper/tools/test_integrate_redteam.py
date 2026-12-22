@@ -22,8 +22,18 @@ def test_link_fields():
     assert integrate.shared_authors(links, works) == [("C99-R1", "a", "b", ["bo li"])]
 
 
+def test_search_text():
+    query = {"source": "crossref", "query": "music rules", "date": "2026-12-03", "examined": 20, "returned": 99}
+    record = {"scope": "rule checks", "queries": [query], "conclusion": "none found"}
+    assert integrate.search_text("plain text", "C03") == "plain text"
+    assert integrate.search_text(record, "C03") == (
+        'Looked for: rule checks. Queries: crossref "music rules" on 2026-12-03 (20 of 99 results examined). '
+        "Conclusion: none found (full record: evidence/literature/C03.json)")
+
+
 def main():
     test_link_fields()
+    test_search_text()
     d = {
         "claim_contrary": [{"work_key": "arxiv:1", "title": "T1", "stance": "mixed"}],
         "redteam_response": {
