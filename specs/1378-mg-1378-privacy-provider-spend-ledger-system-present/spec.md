@@ -18,6 +18,24 @@ attempt's usage; AC-2 is the multi-role AI song dry run of the paid-run driver (
 one plan stage and the role calls of the coordinator), which already prices a worst case. Paid and live runs stay
 operator-run; nothing here sends a request.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: How does the operator ask for the per-song report? → A: A new read-only factory command, `factory song-usage --run
+  DIR`, printing one line per song and, with `--json`, the rows of the report; it never writes the run folder.
+- Q: How does the operator ask for the comparison, and how are the two runs matched? → A: A new read-only paid-run
+  driver command, `mg_real_run dry-compare --dry DIR --run DIR [--out FILE]`; the runs match when command (aisong),
+  brief hash, seed, provider, model, output limit, plan output limit and call count are equal.
+- Q: The role calls' request bound grows with each later request; which bound is a mock request compared with? → A:
+  With the bound of its own request number within the stage (the dry run lists each), and the stage's reported sums
+  with the stage totals; a request beyond the call count is `over`.
+- Q: Are cache read and cache write tokens part of the per-song report? → A: No; factory records do not keep them, so
+  the report covers input, output and reasoning only and says so (cache fields stay with the sibling cost ids).
+
 ## Background
 
 A factory run makes songs from a pool of briefs; a song (cell) may need several attempts (refused, failed, uncertain,
@@ -122,15 +140,17 @@ comparison lists each role's reported usage against the bounds, and no field imp
   or assume them from other fields.
 - **FR-005**: Each song MUST say `complete: true` only when every attempt reported every input and output field; the
   per-attempt mean MUST name its denominator (the attempts that reported).
-- **FR-006**: The report MUST be read-only: it reads the run folder only, writes nothing there and contacts nothing.
-- **FR-007**: The AI song dry run MUST give, for the plan stage and the role calls, the per-request and stage request
-  bound, output bound and money reservation as whole numbers (tokens; micro-USD), from the same rules and limits it
+- **FR-006**: The report (`factory song-usage --run DIR [--json]`) MUST be read-only: it reads the run folder only,
+  writes nothing there and contacts nothing; it covers input, output and reasoning tokens only.
+- **FR-007**: The AI song dry run MUST give, for the plan stage and the role calls, the bounds of each request number
+  and the stage totals of the request bound, output bound and money reservation as whole numbers (tokens; micro-USD), from the same rules and limits it
   prices today; the existing decimal worst-case fields keep their values and meaning.
-- **FR-008**: A read-only comparison MUST set a later mock run's reported usage per request, grouped by role, beside the
-  dry run's bounds of its stage, marking each request `within` or `over` and each request without reported usage
-  `missing`.
-- **FR-009**: The comparison MUST refuse (`real.compare_mismatch`, nothing written) when the two runs differ in brief,
-  seed, provider, model or limits, and MUST refuse a run that is not a mock run (`real.compare_not_mock`), so no real
+- **FR-008**: A read-only comparison (`mg_real_run dry-compare --dry DIR --run DIR [--out FILE]`) MUST set a later mock
+  run's reported usage per request, grouped by role, beside the dry run's bound for that request number in its stage,
+  marking each request `within` or `over` (a request beyond the call count is `over`), each request without reported
+  usage `missing`, and the stage sums against the stage totals.
+- **FR-009**: The comparison MUST refuse (`real.compare_mismatch`, nothing written) when the two runs differ in command,
+  brief hash, seed, provider, model, output limit, plan output limit or call count, and MUST refuse a run that is not a mock run (`real.compare_not_mock`), so no real
   spend is ever presented as a dry-run comparison.
 - **FR-010**: Neither the dry run nor the comparison MUST contain any charged, spent or billed field or wording; the
   dry-run money is labelled `reservation` and the mock money is 0 labelled `mock`.
