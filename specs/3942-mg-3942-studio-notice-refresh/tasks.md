@@ -20,7 +20,7 @@
 - [ ] T004 [US1] Implement `noticeLineName` in src/gui/ai_settings_page.cpp: recipient_header "who receives it", retention_facts "retention facts", title "song title", track_names "track names", score_context "song summary", else the id with "_" as " " (FR-003)
 - [ ] T005 [US1] Post the alert in `checkNotice()` (src/gui/ai_settings_page.cpp) through `deps_.post(text, false)` only when the changed set is non-empty and differs from `announced_`: "The privacy notice in AI settings is out of date; choose Refresh notice to read it again." (FR-007)
 - [ ] T006 [US1] Run `checkNotice()` in `showEvent` and start `noticeTimer_` (2000 ms, calls `checkNotice()`); stop it in `hideEvent` (src/gui/ai_settings_page.cpp) (FR-001)
-- [ ] T007 [P] [US1] Test slots `currentHasNoMark` and `changesAreMarked` in tests/gui/test_ai_settings_notice_refresh.cpp: no change → empty mark; title shared, track names shared, context size limit changed → the mark names exactly `noticeStaleIds` translated by `noticeLineName`, with the 1-line and N-line wordings; the notice text is unchanged; a change undone clears the mark at the next check (SC-001)
+- [ ] T007 [P] [US1] Test slots `currentHasNoMark` and `changesAreMarked` in tests/gui/test_ai_settings_notice_refresh.cpp: no change → empty mark; title shared, track names shared, context size limit changed → the mark names exactly `noticeStaleIds` translated by `noticeLineName`, with the 1-line and N-line wordings; the notice text is unchanged; a change undone clears the mark at the next check; saving the local connection (the page's own change) leaves no mark; the mark is named "Notice status" and the Refresh notice button takes tab focus (SC-001, FR-006, FR-009)
 
 ## Phase 4: User Story 2 - Read the notice again (P1)
 
