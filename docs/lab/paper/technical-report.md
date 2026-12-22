@@ -1786,7 +1786,7 @@ E31 later registered the RQ18 arms (row RQ18).
 | RQ18: album-level shared plan | Not run | The pinned build had no album layer; one has since been merged on the main branch (Section 4), so the offline arms (shared bible vs independent songs vs shuffled order) can run at 0 USD, off the pinned build. RC1 entry E31 registered them on the frozen build but could not estimate its registered contrasts there (no link command; arms B and C are equal by construction; rulings §42; manuscript Section 10.1). In that layer the album palette and harmonic signature are stored but never checked, and there is one fixed arc template, so the order profile is not user-chosen; a provider cap is needed only for an LLM-planned shared-plan arm; such arms could check album-level constraints, not perceived coherence, heard links or diversity |
 | RQ09: persistence under crash injection | Deferred | A paper harness for crash injection and archive roundtrip beyond the existing repository tests, which we cite as tests, not as paper experiments |
 | RQ10: network boundary | Deferred | A traffic-capture setup around the command line and MCP server, with canary payloads; even then, no privacy guarantee |
-| RQ19: reference-overlap screening error rates | Deferred | A command-line or harness entry point to the core screening (a product change), synthetic positive and negative controls, a commonness-weighted baseline, adjudicated cases and a stated operating point, and lawful reference material; even then, the screen sees only user-chosen references |
+| RQ19: reference-overlap screening error rates | Measured on made-up pairs only (2026-12-22, a later ungated build): the combined mode missed 20 of 160 planted copies, all with added notes, and flagged 9 of 100 pairs that were not copies (`research-review-audit/rp582-rp768-rp539-runs.md`) | A commonness-weighted baseline, adjudicated cases and a stated operating point, and lawful reference material; even then, the screen sees only user-chosen references |
 
 In the existing logs, any comparison across these arms is confounded by model, settings, prompt version and run
 count. We therefore report them only as exploratory observations (manuscript Section 5.11).
@@ -2040,8 +2040,7 @@ The notes below give the evidence behind some of these items. They are kept from
    decompiler messages.
 7. Add a null-perturbation control and graded degradations to X6, and environment perturbations (working directory,
    environment, thread count, second machine) to X1.
-8. Run the deferred tests: traffic capture (RQ10), crash injection and archive roundtrip (RQ09), and reference-overlap
-   screening error rates (RQ19).
+8. Run the deferred tests: traffic capture (RQ10), crash injection and archive roundtrip (RQ09), and reference-overlap screening error rates on real music (RQ19; made-up pairs were run on 2026-12-22).
 9. Repeat X1 across machines and compilers. The planned RC1 reproduction in Section 11 covers the RC1 runs, not X1.
 10. Check the cited SeraEdit sections and numbers against the SoftwareX version of record, and the M6(GPT)3 plan
     schema and evaluation against its IEEE ICMEW version, once those are reachable; measure false refusals as SeraEdit

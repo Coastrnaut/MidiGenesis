@@ -43,7 +43,7 @@ merged here. Into REV-06: `rev06-manuscript-edits.md`. Into REV-09: `rev09-narro
 | REV-01 | P0 | 2026-12-07 | f9df35020 | All 392 counted links located on hash-verified bytes; none unavailable | Done; 1 owner item |
 | REV-02 | P0 | 2026-12-07 | 352245e48 | No link inaccurate, but 258 of 392 support their reason only in narrower words | Done; 1 item moved to REV-09 |
 | REV-03 | P0 | 2026-12-08/09 | a1ceb76f6 | Freeze conditions C1-C3 hold on 3190b5597 | Done, superseded form (G2) |
-| REV-04 | P0 | 2026-12-07/09 | 5a561c6e2, 6b2069231 | 19 of 27 X8 numbers verifiable; 6 rest on a lost raw record | Disclosure applied; limitation stays |
+| REV-04 | P0 | 2026-12-07/09 | 5a561c6e2, 6b2069231 | 19 of 27 X8 numbers verifiable; 6 rest on a lost raw record (2026-12-22: the Claude part was re-checked from a committed copy; the Qwen part stays lost) | Disclosure applied; limitation stays |
 | REV-05 | P0 | 2026-12-07 | f01559fe7 | 40 manuscript narrowings; no comparative or quality overclaim left | Done |
 | REV-06 | P1 | 2026-12-09 | bc2552cc3 | Manuscript reframed as an internal RC1 exploratory report | Closed 2026-12-12: applied; checked in the XC-25 and XC-27 reads |
 | REV-07 | P1 | 2026-12-07 | 2cb5b5766 | Closest-work matrix 134 of 139 cells verified; no unsupported "first" | Done |
@@ -138,7 +138,7 @@ Working files are under `docs/lab/research-review-audit/` unless a path is given
 - **Dispositions.** Fixed: disclosures 4a-4i (bc2552cc3); the reproducibility sentence no longer claims a recompute
   that is impossible (687eda93a). Cannot be fixed: the 6 raw-only numbers stay unverifiable. The X38 corpus is a new
   sample, not a restore. This is a permanent limitation.
-- **Headline.** X8's main counts hold on committed files; the repair-turn split cannot be re-checked.
+- **Headline.** X8's main counts hold on committed files; the repair-turn split could not be re-checked then (2026-12-22: the Claude part was, from a committed copy; the Qwen part cannot be).
 - **Working file.** `rev04-x8-disclosure.md` (6b2069231).
 
 ### REV-05: claims mapped to evidence type (P0)

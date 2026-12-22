@@ -1758,8 +1758,7 @@ Beyond the threats above (full list of the earlier limitations in technical repo
    generator files call the C math library (for example `log`, `exp`, `pow`, `sin`, `cos`), whose results can differ between runtime versions; these calls reach default humanisation and
    `contour_wave`, so X1's `generate` pairs and X8's plans depend on them. X1's identity holds for one machine at
    one update level.
-11. **Lock authority:** locks bind roles, not authenticated callers; every command-line call acts as the person, who
-   may unlock, so an agent with shell access can clear a lock.
+11. **Lock authority:** locks bind roles, not authenticated callers; on the evaluated builds every command-line call acts as the person, who may unlock, so an agent with shell access can clear a lock. On main (4ed0625108, read on 2026-12-22) a non-interactive call clears a lock only with `--allow-lock-override`, and the history records whether a person, a script or an agent session used it. An agent with shell access can still pass that option.
 12. **No cost or energy accounting** for the language-model stage beyond the recorded spend of exploratory runs.
 13. **Selection toward typical output:** guard bands, a reviser that rejects guarded regressions and ranking on the same
    measures favour output close to the band, typical within the style; no novelty or surprise measure balances them, and
