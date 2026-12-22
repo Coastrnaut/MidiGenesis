@@ -7,6 +7,8 @@
 #include <QUrl>
 
 #include "midigenesis/ai/keyfile.h"
+#include "midigenesis/ai/outbound_summary.h"
+#include "midigenesis/orchestration/role_tools.h"
 #include "midigenesis/qt/lmstudio_log.h"
 
 namespace mg::qt {
@@ -323,6 +325,11 @@ ConsentRequest consentRequestFor(const ProviderSettings& p) {
     const bool onThisComputer = !claude && hostIsLoopback(base);
     r.dataCategories = onThisComputer ? localServerDataCategories() : defaultDataCategories();
     if (onThisComputer) r.textVersion = mg::ws::kLocalConsentTextVersion;
+    // MG-2528: a grant covers every later job for this destination and model, so the dialog names every part and tool.
+    QStringList tools;
+    for (const auto& t : mg::orch::everyRoleToolName()) tools << QString::fromStdString(t);
+    r.outboundFields = {QStringLiteral("Parts a request can have: ") + QString::fromStdString(mg::ai::outboundEveryPartText()),
+                        QStringLiteral("Tools the model can be offered (many jobs offer none): ") + tools.join(QStringLiteral(", "))};
     r.model = claude ? modelOrEmpty(p.claudeModel) : modelOrEmpty(p.localModel);
     r.maxOutputTokensPerRequest = p.limits.maxOutputTokens;
     r.maxRequestsPerSession = p.limits.maxRequestsPerSession;

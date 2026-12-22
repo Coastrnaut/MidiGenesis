@@ -6,6 +6,7 @@
 
 #include <algorithm>
 
+#include "midigenesis/orchestration/llm_song_plan.h"
 #include "midigenesis/qt/payload.h"
 #include "midigenesis/qt/transport_counters.h"
 
@@ -180,6 +181,7 @@ mg::ai::ProviderResponse ProviderChain::complete(const std::string& system, cons
     req.system = system;
     req.turns = {{"user", user, {}, {}}};
     req.maxTokens = planMaxTokens_ > 0 ? planMaxTokens_ : 1;
+    req.reasoning = planReasoning_;
     const auto r = send(req);
     mg::ai::ProviderResponse out;
     out.ok = r.ok;
@@ -337,6 +339,7 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
     } else if (o.local) {
         chain->planModel_ = o.local->model.toStdString();
         chain->planMaxTokens_ = o.local->maxTokens;
+        if (o.entry == ProviderEntryPoint::StudioComposeLocal && !remote) chain->planReasoning_ = mg::orch::kDefaultPlanReasoning;
     } else {
         chain->planModel_ = o.claudeCli->model.toStdString();
         chain->planMaxTokens_ = o.claudeCli->maxTokens;

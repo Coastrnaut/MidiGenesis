@@ -11,6 +11,8 @@
 #include <QtTest>
 
 #include "consentdialog.h"
+#include "midigenesis/orchestration/role_tools.h"
+#include "midigenesis/qt/providersettings.h"
 
 using namespace mg;
 using namespace mg::gui;
@@ -34,6 +36,7 @@ class TestConsentDialog : public QObject {
     Q_OBJECT
 private slots:
     void showsEverythingAndDefaultsToDeny();
+    void showsThePartsAndToolsOfARequest();
     void allowSessionAndPersistent();
     void denyGrantsNothing();
     void requestConsentRecordsOnlyAffirmativeChoice();
@@ -54,6 +57,22 @@ void TestConsentDialog::showsEverythingAndDefaultsToDeny() {
     QVERIFY(deny->isDefault());
     QVERIFY(!allow->isDefault());
     QVERIFY(d.findChild<QRadioButton*>("consentSession")->isChecked());
+}
+
+// MG-2528 AC-1: the dialog of a real provider configuration names the parts and every tool a request can offer.
+void TestConsentDialog::showsThePartsAndToolsOfARequest() {
+    ProviderSettings ps;
+    ps.provider = ProviderChoice::Claude;
+    ps.claudeModel = "claude-test-model";
+    ConsentRequest r = consentRequestFor(ps);
+    const auto tools = mg::orch::everyRoleToolName();
+    QVERIFY(tools.size() > 10);
+    ConsentDialog d(r);
+    for (const char* part : {"instructions for the model", "what the tools answer about the song", "limit of output tokens"})
+        QVERIFY2(d.summaryText().contains(part), part);
+    for (const auto& t : tools) QVERIFY2(d.summaryText().contains(QString::fromStdString(t)), t.c_str());
+    r.outboundFields.clear();  // planted: the dialog before MG-2528
+    QVERIFY(!ConsentDialog(r).summaryText().contains(QString::fromStdString(tools.front())));
 }
 
 void TestConsentDialog::allowSessionAndPersistent() {

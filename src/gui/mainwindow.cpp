@@ -79,6 +79,7 @@
 #include "candidate_decisions_panel.h"
 #include "midigenesis/ai/ai.h"
 #include "midigenesis/ai/keyfile.h"
+#include "midigenesis/ai/outbound_summary.h"
 #include "midigenesis/ai/structured.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/package.h"
@@ -1704,7 +1705,12 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
         return -1;
     }
     // MG-171: affirmative consent for this destination and model before anything is constructed or sent.
-    const qt::ConsentRequest request = qt::consentRequestFor(ps);
+    qt::ConsentRequest request = qt::consentRequestFor(ps);
+    // MG-2528: this job's own parts first, from the request the job will send.
+    auto planned = ai::structuredPlanRequest(prompt.toStdString(), ps.limits.maxOutputTokens, true);
+    if (!ps.claudeEffort.isEmpty() && qt::validateEffort(ps.claudeEffort).ok()) planned.reasoning = ps.claudeEffort.toStdString();
+    request.outboundFields.prepend(tr("This job sends: %1. If the answer cannot be used, one more request sends it back with the reason.")
+                                       .arg(QString::fromStdString(ai::outboundSummaryText(ai::outboundSummary(planned)))));
     if (!ensureConsent(request)) {
         statusBar()->showMessage(tr("Not sent: network use was not allowed."));
         return -1;

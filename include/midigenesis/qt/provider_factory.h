@@ -228,6 +228,7 @@ private:
     ProviderEntryPoint entry_ = ProviderEntryPoint::Test;
     std::string planModel_;
     int planMaxTokens_ = 1;
+    std::string planReasoning_;  // MG-2528: "low" for the studio's song plan on a model server on this computer; else ""
     std::vector<std::string> layers_;
     std::unique_ptr<mg::ai::SessionAudit> ownAudit_;
     std::shared_ptr<mg::ws::ProviderBudgetPort> persistentPort_;  // MG-485; declared before owned_ so it outlives the layers

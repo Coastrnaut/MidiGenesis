@@ -91,6 +91,7 @@ std::optional<RoleToolEntry> entryUnderScope(const RoleToolEntry& e, ContentScop
 const std::vector<RoleToolSet>& roleToolSets();
 const RoleToolSet* roleToolSet(std::string_view role);  // null for an unknown role
 std::vector<std::string> roleToolNames(std::string_view role);  // MCP names, table order; empty for unknown roles
+std::vector<std::string> everyRoleToolName();  // MG-2528: the tools any role may be offered, sorted, each once
 // The entries of a role offered in one binding (table order).
 std::vector<RoleToolEntry> roleToolEntries(std::string_view role, ToolBinding binding);
 // Core rules (no registry): every built-in role exactly once and no unknown role, at most 16 tools, unique names per

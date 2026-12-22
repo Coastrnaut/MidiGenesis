@@ -31,6 +31,7 @@ QString consentKey(const ConsentRequest& r) { return r.providerName + "|" + r.de
 
 QString describeConsentRequest(const ConsentRequest& r) {
     QString s = QStringLiteral("Destination: %1\nProvider: %2\nModel: %3\nData sent: %4\n").arg(r.destination, r.providerName, r.model, r.dataCategories.join("; "));
+    for (const QString& line : r.outboundFields) s += line + "\n";  // MG-2528
     s += QStringLiteral("Limits: up to %1 output tokens per request").arg(r.maxOutputTokensPerRequest);
     s += r.maxRequestsPerSession > 0 ? QStringLiteral(", %1 requests per session").arg(r.maxRequestsPerSession) : QStringLiteral(", no per-session request limit");
     if (!r.costNote.isEmpty()) s += "\nCost: " + r.costNote;

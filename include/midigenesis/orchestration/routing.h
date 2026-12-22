@@ -9,10 +9,13 @@
 #include <cstddef>
 #include <functional>
 #include <map>
+#include <optional>
+#include <set>
 #include <string>
 #include <string_view>
 #include <vector>
 
+#include "midigenesis/ai/outbound_summary.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/ai/provider_profile.h"
 #include "midigenesis/core/json.h"
@@ -73,6 +76,13 @@ using AvailabilityCheck = std::function<ProfileAvailability(const ai::ProviderPr
 // The provider for exactly this profile (an MG-482 factory chain) or null when none is supplied.
 using ProviderLookup = std::function<ai::ModelProvider*(const ai::ProviderProfile&)>;
 
+// MG-2528: one next step for an existing but unavailable profile, chosen from the availability reason.
+struct NextStep {
+    std::string reasonClass;  // not_running | not_configured | consent_declined | other
+    std::string text;         // one fixed sentence; never a key, path or prompt
+};
+NextStep nextStepFor(std::string_view reason);
+
 struct DispatchRecord {
     std::string role;
     std::string task;
@@ -89,12 +99,19 @@ struct DispatchRecord {
     bool ok = false;
     std::string failureCode;
     std::string message;
+    // MG-2528, written to JSON only when set (older records read unchanged):
+    std::optional<ai::OutboundSummary> outbound;  // a request for a server other than this computer: its parts and tools, no content
+    std::optional<NextStep> nextStep;             // routing.profile_unavailable only
+    std::string suggestedProfile;  // a line of its own after a failed local dispatch: the remote profile the person could choose
 };
 Json dispatchRecordToJson(const DispatchRecord& r);  // no prompt text, no secrets
 
 struct DispatchResult {
     ai::StructuredResponse response;
     DispatchRecord record;
+    // MG-2528: on routing.profile_unavailable the request as it was given, for another try, and its ai::requestHash.
+    std::optional<ai::StructuredRequest> keptRequest;
+    std::string keptDigest;
 };
 
 class RoutedDispatcher {
@@ -103,6 +120,8 @@ public:
     RoutedDispatcher(const RoutingTable& table, const ai::ProviderProfileRegistry& registry, AvailabilityCheck availability, ProviderLookup lookup);
     // Codes: routing.offline (kind offline), routing.unknown_role, routing.profile_missing, routing.profile_unavailable,
     // routing.provider_missing; never retryable, never substituted. On success the response is the provider's.
+    // MG-2528: after a failed dispatch to a model server on this computer (not a cancelled one, not a declined consent)
+    // the log gets one line, once per role, that names a configured remote profile. It switches and sends nothing.
     DispatchResult dispatch(std::string_view roleId, std::string_view taskId, ai::StructuredRequest req);
     const std::vector<DispatchRecord>& records() const { return records_; }
 
@@ -111,7 +130,9 @@ private:
     const ai::ProviderProfileRegistry& registry_;
     AvailabilityCheck availability_;
     ProviderLookup lookup_;
+    void suggestRemote(const DispatchRecord& failed);
     std::vector<DispatchRecord> records_;
+    std::set<std::string> suggestedRoles_;
 };
 
 }  // namespace mg::orch

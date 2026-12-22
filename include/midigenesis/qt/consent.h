@@ -33,6 +33,10 @@ struct ConsentRequest {
     // covers imported material only when it records the person's rights confirmation (mg::ws::kConsentRightsStatement).
     // Neither field is part of the consent key.
     QString importedOrigin;
+    // MG-2528: which parts requests have and which tools they may offer (names, never content), one line each; shown in
+    // the dialog, not part of the consent key. consentRequestFor fills what any request under the grant can hold; a job
+    // that is known when it asks puts its own line first.
+    QStringList outboundFields;
     bool rightsConfirmed = false;  // the person confirmed they may send the imported material (recorded with the grant)
 };
 

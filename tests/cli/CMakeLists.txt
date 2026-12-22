@@ -1702,7 +1702,7 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli)
     target_link_libraries(ws_take_history_check PRIVATE mg_core mg_ws_cli Qt6::Core)
     mg_apply_flags(ws_take_history_check)
     add_test(NAME cli.ws_take_history COMMAND mg_qt_tests ws_take_history_check "${CMAKE_CURRENT_BINARY_DIR}/ws_take_history")
-    set_tests_properties(cli.ws_take_history PROPERTIES PASS_REGULAR_EXPRESSION "ws_take_history_check: OK" TIMEOUT 300)
+    set_tests_properties(cli.ws_take_history PROPERTIES PASS_REGULAR_EXPRESSION "ws_take_history_check: OK" TIMEOUT 300 ENVIRONMENT "${_mg_script_env}")
     # MG-2870 cli.studio_song_launch: dry-run launch prerequisites, a refused plan re-opened at its located error, retained work.
     mg_test_program(mg_qt_tests studio_song_launch cli/studio/song/song_launch_check.cpp)
     target_link_libraries(studio_song_launch PRIVATE mg_core mg_ws_cli Qt6::Core)

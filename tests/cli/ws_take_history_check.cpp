@@ -5,6 +5,8 @@
 // Usage: mg_core_tests ws_take_history_check <work dir>
 #include "mg_test_main.h"
 
+#include <QCoreApplication>
+
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -50,6 +52,7 @@ std::size_t count(const std::string& s, const std::string& what) {
 
 MG_TEST_MAIN_ARGS(ws_take_history_check, int argc, char** argv) {
     if (argc < 2) return 2;
+    QCoreApplication app(argc, argv);  // the project lock and the SQLite plugin need it
     std::error_code ec;
     const fs::path song = fs::path(argv[1]) / "song.mgworkspace";
     fs::remove_all(argv[1], ec);
