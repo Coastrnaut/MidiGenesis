@@ -2,6 +2,7 @@
 #include "midigenesis/orchestration/role_commitments.h"
 
 #include <algorithm>
+#include <utility>
 
 namespace mg::orch {
 
@@ -39,7 +40,7 @@ Result<RoleCommitmentRecord> parseRoleCommitments(const Json& record) {
     if (record.contains("base_tracks")) {
         auto base = textList(record["base_tracks"], "base_tracks");
         if (!base) return base.error();
-        out.baseTracks = base.take();
+        out.baseTracks = std::move(base).take();
     }
     if (!record["roles"].isArray()) return R::fail("orch.commitments.malformed", "roles is not a list");
     for (const Json& r : record["roles"].asArray()) {
@@ -51,7 +52,7 @@ Result<RoleCommitmentRecord> parseRoleCommitments(const Json& record) {
         if (r.contains("writes")) {
             auto w = textList(r["writes"], "writes of " + c.role);
             if (!w) return w.error();
-            c.writes = w.take();
+            c.writes = std::move(w).take();
         }
         if (!r["merge_position"].isInt() || r["merge_position"].asInt() < 1)
             return R::fail("orch.commitments.position", "role " + c.role + " has a merge position below 1 or none");
@@ -59,7 +60,7 @@ Result<RoleCommitmentRecord> parseRoleCommitments(const Json& record) {
         if (r.contains("depends_on")) {
             auto d = textList(r["depends_on"], "depends_on of " + c.role);
             if (!d) return d.error();
-            c.dependsOn = d.take();
+            c.dependsOn = std::move(d).take();
         }
         out.roles.push_back(std::move(c));
     }

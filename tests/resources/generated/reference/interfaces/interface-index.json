@@ -6,7 +6,7 @@
     "matcher": 3,
     "mcp": 108,
     "mcp-route": 3,
-    "schema": 398,
+    "schema": 399,
     "sidecar": 1,
     "studio": 195,
     "trace": 2
@@ -6387,6 +6387,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/361-mg-361-role-context",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.role_commitments/1",
+      "owner": "MG-3055",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3055-mg-3055-cap-arrangement-structure-role-commitment-record-eng",
       "support": "supported"
     },
     {

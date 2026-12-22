@@ -203,7 +203,7 @@ MG_TEST_MAIN(role_commitments_check) {
         check(rec.ok() && rec.value().roles[0].dependsOn.has_value(), "empty depends_on is declared");
         if (rec.ok()) {
             const Json rep = checkRoleCommitments(rec.value());
-            check(rep["roles"][0]["declared"].asBool() && rep["ok"].asBool(), "empty depends_on checks ok and declared");
+            check(rep["roles"].asArray()[0]["declared"].asBool() && rep["ok"].asBool(), "empty depends_on checks ok and declared");
         }
     }
 
