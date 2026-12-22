@@ -13,7 +13,7 @@
 
 ## Phase 3: User Story 1 - later commands read T1 (P1)
 
-- [X] T004 [US1] In tests/cli/studio/auto_album/auto_album_persisted_handoff.cmake run clean-4 offline (seed 1, fixed clock, max_iterations 2), take T1 = result.album.revision; run album duplicates/check/export --album T1 as separate processes; assert exit 0, token T1, check and duplicates versions = export track_sources versions (4 tracks)
+- [X] T004 [US1] In tests/cli/studio/auto_album/auto_album_persisted_handoff.cmake run clean-4 offline (seed 1, fixed clock, max_iterations 2), take T1 = result.album.revision; run album duplicates --album T1 and album check/export --album-revision T1 as separate processes; assert exit 0, token T1, check and duplicates versions = export track_sources versions (4 tracks)
 - [X] T005 [US1] In tests/cli/studio/auto_album/auto_album_persisted_handoff.cmake copy the project folder after the run and assert album duplicates --album T1 there gives the same result.report text; assert an unknown token exits 2
 
 ## Phase 4: User Story 2 - a later run does not move T1 (P1)

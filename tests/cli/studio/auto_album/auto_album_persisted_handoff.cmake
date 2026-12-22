@@ -2,7 +2,7 @@
 # exact persisted album and revision. Real studio binary midigenesis_ws, every command its own process (cmake -P,
 # offline only, 0 USD):
 #  H1 clean-4 `auto album` on a fresh project: album token T1 (result.album.revision).
-#  H2 `album duplicates --album T1`, `album check --album T1` and `album export --album T1`: exit 0, all name T1, and the
+#  H2 `album duplicates --album T1`, `album check --album-revision T1` and `album export --album-revision T1`: exit 0, all name T1, and the
 #     song version of each track in duplicates equals the one export names (4 tracks).
 #  H3 a copy of the project folder, made after the run exited: duplicates and check of T1 answer with the same report
 #     and check result text.
@@ -59,8 +59,8 @@ macro(read_album dir token prefix what)
         string(JSON _v ERROR_VARIABLE _e GET "${_d}" result tracks ${_i} song_revision)
         list(APPEND ${prefix}_versions "${_v}")
     endforeach()
-    run("${WS}" _c _rc studio album check --project "${dir}" --album "${token}" --json)
-    expect_ok("${_c}" "${_rc}" "${what} album check --album")
+    run("${WS}" _c _rc studio album check --project "${dir}" --album-revision "${token}" --json)
+    expect_ok("${_c}" "${_rc}" "${what} album check --album-revision")
     expect_json("${_c}" "${token}" "${what} check names the token" result album token)
     string(JSON ${prefix}_check ERROR_VARIABLE _e GET "${_c}" result)
 endmacro()
@@ -78,8 +78,8 @@ endif()
 read_album("${_p}" "${_t1}" first "H2")
 set(_out "${WORK}/export")
 file(MAKE_DIRECTORY "${_out}")
-run("${WS}" x rc studio album export --project "${_p}" --album "${_t1}" --out "${_out}" --json)
-expect_ok("${x}" "${rc}" "H2 album export --album")
+run("${WS}" x rc studio album export --project "${_p}" --album-revision "${_t1}" --out "${_out}" --json)
+expect_ok("${x}" "${rc}" "H2 album export --album-revision")
 expect_json("${x}" "${_t1}" "H2 export names the token" result album token)
 foreach(_i RANGE 3)
     list(GET first_versions ${_i} _v)

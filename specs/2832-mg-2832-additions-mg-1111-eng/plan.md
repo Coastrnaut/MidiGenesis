@@ -6,7 +6,7 @@
 
 Test-only: a new CMake script `tests/cli/studio/auto_album/auto_album_persisted_handoff.cmake` (CTest
 `cli.auto_album_persisted_handoff`) drives the real `midigenesis_ws` as separate processes: import main-01, run
-`studio auto album` with clean-4 offline (MG-1111's inputs), then `album duplicates|check|export --album T1`, the same on a
+`studio auto album` with clean-4 offline (MG-1111's inputs), then `album duplicates --album T1`, `album check|export --album-revision T1`, the same on a
 copy of the project folder, a second run, and `--album T1` again. No product change.
 
 ## Technical Context

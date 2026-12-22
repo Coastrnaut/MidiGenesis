@@ -24,3 +24,8 @@
 **Metrics:** 6 FR + 3 SC; 8 tasks; coverage 100%; ambiguities 0; duplications 0; critical 0.
 
 **Next Actions:** LOW only; proceed to `/speckit-implement`.
+
+## Implementation note (2026-12-22)
+
+The first run showed `album check` and `album export` take `--album-revision TOKEN`; only `album duplicates` takes
+`--album`. The spec, plan, tasks and test now name each command's own option (wording only; FR/SC ids unchanged).

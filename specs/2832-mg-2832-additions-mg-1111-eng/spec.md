@@ -29,7 +29,7 @@ a **second command** is a later, separate `midigenesis_ws` process (`studio albu
 ### User Story 1 - The next command reads exactly what the run stored (Priority: P1)
 
 A musician runs `studio auto album`, notes the album token it prints, and later runs `studio album duplicates --album
-<token>` and `studio album check --album <token>` as new commands. Both succeed and read that album revision, and they
+<token>` and `studio album check --album-revision <token>` as new commands. Both succeed and read that album revision, and they
 name the same song version for each track as `studio album export` does.
 
 **Why this priority**: AC-1, the handoff from the run to a later command through what is on disk.
@@ -39,7 +39,7 @@ name the same song version for each track as `studio album export` does.
 **Acceptance Scenarios**:
 
 1. **Given** a fresh project and the clean-4 album brief run offline, **When** `album duplicates --album T1` and `album
-   check --album T1` run, **Then** both exit 0 and name T1, and each track's song version equals the one `album export`
+   check --album-revision T1` run, **Then** both exit 0 and name T1, and each track's song version equals the one `album export`
    names.
 2. **Given** a copy of the project folder, **When** `album duplicates --album T1` runs on the copy, **Then** it exits 0 and
    its report is byte-identical to the one read from the original.
@@ -72,7 +72,7 @@ first album: the duplicates report is byte-identical to before and each track's 
 
 - **FR-001**: The test MUST run every command as a separate process against the real studio binary, offline, with no
   provider and no spend.
-- **FR-002**: It MUST assert that `album duplicates --album T1` and `album check --album T1` exit 0, name T1 and name the
+- **FR-002**: It MUST assert that `album duplicates --album T1` and `album check --album-revision T1` exit 0, name T1 and name the
   same per-track song versions as `album export`.
 - **FR-003**: It MUST assert that a copy of the project folder answers `album duplicates --album T1` with a byte-identical
   report.
