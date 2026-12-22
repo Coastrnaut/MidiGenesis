@@ -9,6 +9,25 @@ context, the call breaker and the cost policy are additional. AC-2: a concurrent
 multi-call eligibility and liveness. AC-3: a view that separates uncertain attempts from retained musical results after
 a concurrent limit (CX013-0235).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: Does the call breaker count failures per role or for the whole session? → A: For the whole session budget
+  (conservative: one failing provider stops every role of that session); per-role breakers are out of scope.
+- Q: After a person resets the breaker, do earlier failures still count? → A: No; the consecutive count restarts from the
+  first sent attempt settled after the reset event.
+- Q: Who may set the cost policy and breaker threshold? → A: Only a person, when opening the session or through an
+  explicit set command; agents and roles cannot change them (refused with `ws.budget.not_permitted`).
+- Q: What is the bound on waiting for admission (liveness)? → A: The store's write wait of at most 5 seconds; when it is
+  exceeded the reservation is refused with `ws.store.busy` and nothing is sent or queued.
+- Q: How do people read the eligibility check and the uncertainty view outside the studio window? → A: Through the
+  existing read-only studio CLI budget commands: `budget check` gains a planned-call count, and a new read-only
+  `budget uncertainty` command prints the grouped view; the studio window display is a GUI split.
+
 ## Background
 
 MG-485 made one guarantee: concurrent callers cannot together reserve more than a session or role limit allows, because
@@ -120,12 +139,18 @@ refused calls; the view lists each in exactly one group.
   stores nothing, reserves nothing and reports eligible or not, the binding limit, and how many calls fit.
 - **FR-006**: Eligibility MUST never imply a later admission; single-call reservation stays the only admission step.
 - **FR-007**: Every concurrent reservation MUST return admitted or refused within a bounded time (no unbounded wait on
-  the store); the ledger MUST NOT retry, resend or queue a refused call.
+  the store: after at most 5 seconds of waiting it is refused with `ws.store.busy`); the ledger MUST NOT retry, resend
+  or queue a refused call.
 - **FR-008**: The ledger MUST offer a read-only uncertainty view of a session that groups its attempts as uncertain,
   completed with a retained musical result, completed without a retained result, failed, cancelled and open, with each
   group's charge and a mock label per attempt.
 - **FR-009**: Stored fields added by this feature MUST be optional; a workspace without them MUST behave exactly as in
   MG-485, and the existing MG-485 tests MUST still pass unchanged.
+- **FR-011**: The existing read-only `budget check` command MUST accept a planned-call count and report the eligibility
+  answer; a new read-only `budget uncertainty` command MUST print the uncertainty view; both reserve, send and change
+  nothing.
+- **FR-012**: The cost policy and breaker threshold MUST be settable only by a person; a breaker reset MUST be an
+  explicit person action recorded as a `budget.breaker_reset` event, after which the consecutive count restarts.
 - **FR-010**: No new field may hold prompts, responses, credentials, account e-mail or paths; tests make zero outbound
   connections and use planted ledgers only.
 
