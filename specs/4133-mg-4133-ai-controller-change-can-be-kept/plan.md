@@ -69,7 +69,7 @@ src/gui/ai_verb_preview.cpp / .h                # show(check, note, keptOk): App
 tests/fixtures/ai_verbs/replies/section_controller.txt, section_bend.txt   # new stand-in replies
 tests/gui/test_ai_verbs_gui.cpp                 # new cases (AC-1..3)
 tests/core_standalone/candidate_record_check.cpp
-tests/mgl/chart_patch_check.cpp                 # controller-only patch now staged (was candidate.unchanged)
+tests/mgl/chart_patch_check.cpp                 # controller-only patch now staged, in process and through `studio chart patch` (cli mode)
 ```
 
 **Structure Decision**: one rule in the store; the panel only reports it.
