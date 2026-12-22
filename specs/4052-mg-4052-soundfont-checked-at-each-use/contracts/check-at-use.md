@@ -8,6 +8,8 @@
 | Key audition, instrument browser audition | the note is rendered | oscillator; banner |
 | Export with audio | the bundle is written | audio by the oscillator; no preview.wav.soundfont.json; the record names neither the old fingerprint nor its licence |
 
+The export assistant takes its backend through the same panel call, so it is checked the same way.
+
 File put back as approved: FluidSynth again at the next use. File deleted: soundfont.missing, oscillator.
 Unchanged settled file: no new full read.
 
