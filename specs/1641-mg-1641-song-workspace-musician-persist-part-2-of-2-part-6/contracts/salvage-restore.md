@@ -1,0 +1,12 @@
+# Contract: strict and salvage restore (core, Qt-free)
+
+| Source | Strict restore | Salvage |
+|--------|----------------|---------|
+| no damage | as today | new song with every version; lost 0 |
+| some versions damaged | refused (`ws.restore.content`), nothing created | new song with intact versions; report lists the lost |
+| every version damaged | refused | `ws.salvage.nothing`, nothing created |
+| does not open | refused | `ws.salvage.open`, nothing created |
+| target exists | `ws.restore.exists` | `ws.restore.exists` |
+
+Guarantees: the source is opened read-only and its bytes do not change; saved + lost = total; no paths in the report or
+event; no network.
