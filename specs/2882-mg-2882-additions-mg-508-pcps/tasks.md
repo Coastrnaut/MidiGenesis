@@ -45,3 +45,7 @@ T002 → T003 → T004 → T005 → T006 → T007 → T008 → T009 → T010 (on
 ## Implementation Strategy
 
 MVP is US1; US2 and US3 prove refusals and the checks.
+
+## Phase 7: Convergence
+
+- [X] T011 Refuse a preview whose result equals the target head with `ws.service.noop` before saveCandidate writes a branch, in src/orchestration/selective_acceptance.cpp, and cover it in the forged-lock case of tests/core_standalone/propose_selection_check.cpp per FR-004a (missing)
