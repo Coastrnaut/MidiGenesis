@@ -29,6 +29,22 @@ Context found in the code (2026-12-22):
 - The studio archive export takes the current time and a random number for the archive's id, and its export manifest says
   `"reproducible": false`.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented, reversible defaults (autonomous spec-ahead run, no owner question).
+
+- Q: Which export routes does the golden table cover? → A: `studio export --format mid`, the production MIDI folder's full-song
+  file (`studio export --format production`), and `midigenesis generate --out` for two presets; three plans or presets, two seeds each.
+- Q: How does a plan ask for held notes? → A: a new song-level MGL statement `HOLD ACROSS SECTIONS` (absent = today).
+- Q: Does a measure finding stop an export? → A: No; it is reported with the other score structure issues, as today's structure
+  check is.
+- Q: Where do the archive's times come from? → A: the time of the newest revision of the exported project (its creation time when
+  no revision has one); the archive id is derived from the archive's content list.
+- Q: Does a content-derived archive id change how archives open? → A: No; opening reads the id only to show it, and two archives of
+  the same version may share it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The same file on every system (Priority: P1)
