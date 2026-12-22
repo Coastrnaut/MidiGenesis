@@ -211608,9 +211608,38 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3907",
+      "name": "CLI sends run until the CLI account's weekly usage reaches 100% (owner amendment 2026-12-22)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3656",
+        "MG-3588"
+      ],
+      "slug": "mg-3907-cli-weekly-to-100",
+      "spec_path": "specs/3907-mg-3907-cli-weekly-to-100",
+      "scope": "Replace the fixed 79% weekly stop of the Claude Code CLI send guard (studio, factory run, factory batch) with a stop at 100% of the CLI account's weekly usage; refusal code cli.usage.weekly_stop unchanged; the 5-hour pause (95% default, 1..95), API-key refusal, auth-mode logging, never --bare, consent, approved-bytes refusal, no silent fallback or switch, no automatic resend and reading freshness unchanged. Adds a planted N-process parallel factory test over fake Claude",
+      "acceptance": "AC-1: planted weekly readings 78, 79, 95 and 99 send and 100 stops with cli.usage.weekly_stop in the guard, factory run and factory batch. AC-2: help, settings panel and send preview name 100%, none names 79%. AC-3: 5 (and 20 when cheap) concurrent factory run processes over fake Claude each complete their cells in their own run folders with unique song numbering and no network. AC-4: every other guard assertion unchanged",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T14:16:27+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-22 lead session: \"yes remove the 79% and make it a priority for musics next build\"; via the PM, decisions 338 and 341: \"i dont want the 79% safeguard anymore\", \"it needs to run until 100%\". Change to passed features MG-3588/MG-3656 (cycle-time rule 8); CLAUDE.md amended in 17663a2244. Allocated by the critical-path agent under decision 322."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-22T14:06:14+00:00",
+  "updated_utc": "2026-12-22T14:16:52+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -211868,7 +211897,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2620,
+    "count": 2621,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
