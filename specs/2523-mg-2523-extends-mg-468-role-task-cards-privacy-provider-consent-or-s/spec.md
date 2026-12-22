@@ -14,6 +14,19 @@
 pp_..."), which a musician cannot read. This feature adds the profile's readable name to the card; every other card field
 and its source stay as MG-468 defined them.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous spec-ahead run: documented reversible defaults under the owner's standing authorization (decisions 311 and 323), not owner approvals.
+
+- Q: Which profile does the card name: the task's assigned profile or the one recorded on the last result? → A: The
+  assigned profile (the MG-468 card's provider field); the last result keeps its own MG-468 provenance text.
+- Q: Which key prefixes count as secret-like? → A: "sk-", "sk-ant-", "pp_" is not secret (it is the id); plus the length
+  rule (32 or more characters without a space). The list lives next to the existing redaction rules.
+- Q: Does the card text change for MG-468 machine-readable output (JSON lines)? → A: Only the provider line text and two
+  new optional fields (profile name, profile configured yes/no); existing fields keep their values.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The task card names the provider profile I chose (Priority: P1)
@@ -71,13 +84,15 @@ card text.
 - **FR-003**: When the profile is not configured on this computer, the card MUST say so ("profile <id> is not configured
   on this computer") and MUST NOT invent a name.
 - **FR-004**: Offline tasks MUST keep the MG-468 offline text.
-- **FR-005**: A label that looks like a secret (begins with a known key prefix such as "sk-", or is 32 or more characters
+- **FR-005**: A label that looks like a secret (begins with "sk-" or "sk-ant-", or is 32 or more characters
   with no space) MUST NOT be shown; the FR-002 name is used instead.
 - **FR-006**: Labels longer than 60 characters MUST be cut to 60 with an ellipsis.
 - **FR-007**: Callers that do not supply configured profiles MUST get the MG-468 card text unchanged; nothing is written
   to the project by building cards.
 - **FR-008**: The acceptance test `backlog.r8_250.ac01` MUST fail when the card falls back to the MG-468 id-only text with
   profiles supplied (planted reversion).
+- **FR-010**: The card MUST name the task's assigned profile; the last-result provenance keeps its MG-468 text. Two
+  optional card fields are added (profile name, profile configured yes/no); existing fields keep their values.
 - **FR-009**: Tests MUST use planted profiles and mock exchanges only; no provider call.
 
 ### Key Entities
