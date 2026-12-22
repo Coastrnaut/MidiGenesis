@@ -39,7 +39,7 @@ is fixed in the reader that leaks the carriage return, never by rewriting stored
   include/midigenesis/midi/smf.h:73 `writeSmf` gives MIDI bytes; include/midigenesis/mgl/format.h:29 `formatText`.
 - .gitattributes has no rule for tests/fixtures/mgl (only `examples/*.mgl -text`), so the test makes the non-LF forms
   in memory instead of committing CRLF files.
-- Corpus: tests/fixtures/mgl/compile, valid, lint and tests/core/r6/mgl/versions-v3 (the version corpus, MG-3763).
+- Corpus: tests/fixtures/mgl/compile, valid, lint and tests/r6/mgl/versions-v3 (the version corpus, MG-3763).
 
 ## Constitution Check
 

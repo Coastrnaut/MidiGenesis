@@ -20,7 +20,7 @@ touched areas: the MGL suite (src/mgl/fixits.cpp changed) and `ctest --preset ag
 - [ ] T002 Create tests/core_standalone/mgl_crlf_compile_equal_check.cpp skeleton: forms LF, CRLF ("every `\n` -> `\r\n`"),
   CR ("every `\n` -> `\r`"), mixed ("line i ends with `\n`, `\r\n`, `\r` in turn (i mod 3)"); register
   `mgl.crlf_compile_equal` in tests/mgl/CMakeLists.txt (args: tests/fixtures/mgl/compile, valid, mg1979 and
-  tests/core/r6/mgl/versions-v3; PASS_REGULAR_EXPRESSION "mgl_crlf_compile_equal_check: OK", TIMEOUT 600) and add its
+  tests/r6/mgl/versions-v3; PASS_REGULAR_EXPRESSION "mgl_crlf_compile_equal_check: OK", TIMEOUT 600) and add its
   honesty entry to tests/r6/end_user_paths/honesty-reasons.json
 
 ## Phase 2: Foundational
