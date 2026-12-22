@@ -1357,6 +1357,7 @@ orchestration.register_blend	same test, same sources, runs in test-release	yes
 orchestration.role_change_report	same test, same sources, runs in test-release	yes
 orchestration.role_commitments	same test, same sources, runs in test-release	yes
 orchestration.role_output_budget	same test, same sources, runs in test-release	yes
+orchestration.taste_loop	same test, same sources, runs in test-release	yes
 regress.credit_only	same test, same sources, runs in test-release	yes
 regress.join_first_pass	same test, same sources, runs in test-release	yes
 regress.labels	same test, same sources, runs in test-release	yes

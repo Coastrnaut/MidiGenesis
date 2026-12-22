@@ -64,6 +64,12 @@ target_link_libraries(orchestrator_texture_check PRIVATE mg_core)
 mg_apply_flags(orchestrator_texture_check)
 add_test(NAME orchestration.orchestrator_texture COMMAND mg_core_tests orchestrator_texture_check)
 set_tests_properties(orchestration.orchestrator_texture PROPERTIES PASS_REGULAR_EXPRESSION "orchestrator_texture_check: OK" TIMEOUT 300)
+# MG-2601: owner preference loop, takes bound to order positions and a learned taste model (synthetic-test only).
+mg_test_program(mg_core_tests taste_loop_check core_standalone/taste_loop_check.cpp)
+target_link_libraries(taste_loop_check PRIVATE mg_core)
+mg_apply_flags(taste_loop_check)
+add_test(NAME orchestration.taste_loop COMMAND mg_core_tests taste_loop_check)
+set_tests_properties(orchestration.taste_loop PROPERTIES PASS_REGULAR_EXPRESSION "taste_loop_check: OK" TIMEOUT 120)
 # MG-619: Qt-free MGL plan lint (rule fixtures, pilot P0/P1a classes, clean lab plans, corpus baseline; every preset).
 mg_test_program(mg_core_tests mgl_lint_check core_standalone/mgl_lint_check.cpp)
 target_link_libraries(mgl_lint_check PRIVATE mg_core)
