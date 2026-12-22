@@ -472,9 +472,10 @@ Result<RecordsResult> writeFullsongRecords(const fs::path& dir, const RecordsInp
         j["success"] = r.success;
         j["response_sha256"] = r.textSha256;
         j["stop_reason"] = r.stopReason;
-        Json u = Json::object();
-        u["input_tokens"] = r.inputTokens;
-        u["output_tokens"] = r.outputTokens;
+        Json u = Json::object();  // MG-3313: unknown usage is "reported": false with null counts, never 0
+        u["reported"] = r.usageReported;
+        u["input_tokens"] = r.usageReported ? Json(r.inputTokens) : Json();
+        u["output_tokens"] = r.usageReported ? Json(r.outputTokens) : Json();
         j["usage"] = u;
         j["wall_ms"] = r.wallMs;
         j["source"] = r.fromCheckpoint ? "checkpoint" : "provider";

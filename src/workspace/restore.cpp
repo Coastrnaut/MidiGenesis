@@ -2,6 +2,7 @@
 // specs/349-mg-349-restore-verification/contracts/restore.md.
 #include "midigenesis/workspace/restore.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -12,6 +13,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/workspace/migration_safety.h"
 #include "midigenesis/workspace/schema.h"
 #include "midigenesis/workspace/service.h"
 
@@ -64,6 +66,79 @@ Result<std::size_t> decodeAllVersions(WorkspaceStore& store, const ImportObserve
     return n;
 }
 
+// True when `path` is `folder` or lies inside it (links and letter case resolved as far as the path exists).
+bool insideFolder(const fs::path& path, const fs::path& folder) {
+    std::error_code ec;
+    const fs::path a = fs::weakly_canonical(path, ec);
+    if (ec) return false;
+    const fs::path b = fs::weakly_canonical(folder, ec);
+    if (ec) return false;
+    const auto [end, rest] = std::mismatch(b.begin(), b.end(), a.begin(), a.end());
+    (void)rest;
+    return end == b.end();
+}
+
+// The new folder of a restore: a free place with a plain name, never inside the copy that is restored.
+Status checkTarget(const std::string& sourceDirectory, const std::string& targetDirectory) {
+    if (targetDirectory.empty()) return Status::fail("ws.restore.target", "no target folder was given");
+    const fs::path target = pathFromUtf8(targetDirectory).lexically_normal();
+    std::error_code ec;
+    if (fs::exists(target, ec) || fs::is_symlink(target, ec))
+        return Status::fail("ws.restore.exists", "the target folder already exists; a restore never overwrites anything");
+    const std::string name = pathToUtf8(target.filename());
+    if (name.empty() || name.front() == '.') return Status::fail("ws.restore.target", "the target folder name is not valid");
+    if (insideFolder(target, pathFromUtf8(sourceDirectory)))
+        return Status::fail("ws.restore.target", "the target folder lies inside the copy that is restored; choose a place outside it");
+    return okStatus();
+}
+
+// MG-1394: is this the folder of a copy made before a file upgrade (its manifest names that schema)?
+bool isMigrationCopy(const fs::path& dir) {
+    std::error_code ec;
+    const fs::path manifest = dir / kMigrationBackupManifestFile;
+    const auto size = fs::file_size(manifest, ec);
+    if (ec || size > kMaxMigrationManifestBytes) return false;
+    std::ifstream in(manifest, std::ios::binary);
+    std::string text(static_cast<std::size_t>(size), '\0');
+    in.read(text.data(), static_cast<std::streamsize>(text.size()));
+    auto j = Json::parse(text);
+    return j.ok() && j.value().isObject() && j.value()["schema"].isString() && j.value()["schema"].asString() == kMigrationBackupSchema;
+}
+
+// MG-1394: the checks of verifyBackupForRestore for a copy made before a file upgrade. Never writes the copy.
+Result<BackupCheck> verifyMigrationCopyForRestore(const std::string& directory, const StoreOpener& open, const ImportObserver& observer) {
+    using R = Result<BackupCheck>;
+    if (!open) return R::fail("ws.restore.target", "no store opener");
+    auto m = verifyMigrationBackupFolder(directory);
+    if (!m.ok()) return m.error();
+    if (m->fromVersion > kSchemaVersion)
+        return R::fail("ws.restore.schema", "the copy has file version " + std::to_string(m->fromVersion) +
+                                                "; this version of MidiGenesis reads 1.." + std::to_string(kSchemaVersion));
+    if (auto s = reportImport(observer, ImportStep::Verify, 0.5); !s.ok()) return s.error();
+    auto copy = openBackupCopy(pathToUtf8(pathFromUtf8(directory) / kMigrationBackupDatabaseFile), open);
+    if (!copy.ok()) return R::fail("ws.backup.integrity", "the copy cannot be opened (" + copy.error().code + ")");
+    if ((copy->upgradedFrom > 0 ? copy->upgradedFrom : kSchemaVersion) != m->fromVersion)
+        return R::fail("ws.migration.manifest", "the copy's file version is not the one in its manifest");
+    auto problems = copy->store->integrityProblems();
+    if (!problems.ok()) return problems.error();
+    if (!problems->empty()) return R::fail("ws.backup.integrity", "the copy failed its integrity check");
+    auto n = decodeAllVersions(*copy->store, observer);
+    if (!n.ok()) return n.error();
+    BackupCheck check;
+    check.versionsChecked = n.value();
+    check.manifest.backupId = m->id;
+    check.manifest.createdAt = m->createdAt;
+    check.manifest.fileSha256 = m->fileSha256;
+    check.manifest.fileBytes = m->fileBytes;
+    check.manifest.snapshot.schemaVersion = m->fromVersion;
+    auto reader = copy->store->read();
+    if (!reader.ok()) return reader.error();
+    auto song = reader.value()->workspace();
+    if (!song.ok()) return song.error();
+    if (song.value()) check.manifest.snapshot.workspaceId = song.value()->id.str();
+    return check;
+}
+
 }  // namespace
 
 Result<BackupCheck> verifyBackupForRestore(const std::string& backupDirectory, const StoreOpener& open, const ImportObserver& observer) {
@@ -85,20 +160,17 @@ Result<BackupCheck> verifyBackupForRestore(const std::string& backupDirectory, c
     return BackupCheck{std::move(verified).take(), n.value()};
 }
 
-Result<RestoreReport> restoreBackupAsNewWorkspace(const std::string& backupDirectory, const std::string& targetDirectory,
-                                                  const std::string& databaseFileName,
-                                                  const StoreOpener& open, std::optional<UtcTime> now, const ImportObserver& observer) {
-    using R = Result<RestoreReport>;
-    if (targetDirectory.empty()) return R::fail("ws.restore.target", "no target folder was given");
-    const fs::path target = pathFromUtf8(targetDirectory).lexically_normal();
-    std::error_code ec;
-    if (fs::exists(target, ec) || fs::is_symlink(target, ec))
-        return R::fail("ws.restore.exists", "the target folder already exists; a restore never overwrites anything");
-    const std::string name = pathToUtf8(target.filename());
-    if (name.empty() || name.front() == '.') return R::fail("ws.restore.target", "the target folder name is not valid");
-    auto check = verifyBackupForRestore(backupDirectory, open, observer);
-    if (!check.ok()) return check.error();
+namespace {
 
+// Copies the checked file into a staging folder next to the target, opens it there (its upgrade, if it needs one, runs in
+// the staging folder), records the restore and publishes by renaming.
+Result<RestoreReport> createRestoredWorkspace(const std::string& sourceDirectory, const std::string& targetDirectory,
+                                              const std::string& databaseFileName, const BackupCheck& check, bool upgradeCopy,
+                                              const StoreOpener& open, std::optional<UtcTime> now, const ImportObserver& observer) {
+    using R = Result<RestoreReport>;
+    const fs::path target = pathFromUtf8(targetDirectory).lexically_normal();
+    const std::string name = pathToUtf8(target.filename());
+    std::error_code ec;
     fs::path parent = target.parent_path();
     // MG-1644 FR-004: a failed restore also takes away the parent folders that it made (deepest first, empty ones only).
     struct MadeFolders {
@@ -123,7 +195,7 @@ Result<RestoreReport> restoreBackupAsNewWorkspace(const std::string& backupDirec
     if (!fs::create_directory(staging, ec) || ec) return R::fail("ws.restore.io", "the restore staging folder cannot be created");
 
     auto run = [&]() -> Result<RestoreReport> {
-        const fs::path src = pathFromUtf8(backupDirectory) / kBackupDatabaseFile;
+        const fs::path src = pathFromUtf8(sourceDirectory) / kBackupDatabaseFile;
         if (databaseFileName.empty() || databaseFileName.find_first_of("/\\:") != std::string::npos)
             return Error{"ws.restore.target", "invalid database file name"};
         const fs::path dst = staging / pathFromUtf8(databaseFileName);
@@ -132,12 +204,12 @@ Result<RestoreReport> restoreBackupAsNewWorkspace(const std::string& backupDirec
         if (!fs::copy_file(src, dst, fs::copy_options::none, cec) || cec)
             return Error{"ws.restore.io", "the backup copy could not be copied into the new folder"};
         auto hash = sha256File(pathToUtf8(dst));
-        if (!hash.ok() || hash->first != check->manifest.fileSha256 || hash->second != check->manifest.fileBytes)
+        if (!hash.ok() || hash->first != check.manifest.fileSha256 || hash->second != check.manifest.fileBytes)
             return Error{"ws.backup.hash", "the copied file does not match the verified backup"};
         if (auto s = reportImport(observer, ImportStep::Create, 0.5); !s.ok()) return s.error();
         RestoreReport report;
-        report.manifest = check->manifest;
-        report.versionsChecked = check->versionsChecked;
+        report.manifest = check.manifest;
+        report.versionsChecked = check.versionsChecked;
         {
             auto store = open(pathToUtf8(dst), false);
             if (!store.ok()) return store.error();
@@ -153,8 +225,9 @@ Result<RestoreReport> restoreBackupAsNewWorkspace(const std::string& backupDirec
             if (!evtId.ok()) return evtId.error();
             Json payload = Json::object();
             payload["actor"] = Json("system");
-            payload["backup"] = Json(check->manifest.backupId);
-            payload["backupCreatedAt"] = Json(formatUtc(check->manifest.createdAt));
+            payload["backup"] = Json(check.manifest.backupId);
+            payload["backupCreatedAt"] = Json(formatUtc(check.manifest.createdAt));
+            if (upgradeCopy) payload["fromFileVersion"] = Json(check.manifest.snapshot.schemaVersion);
             {
                 auto tx = store.value()->write();
                 if (!tx.ok()) return tx.error();
@@ -184,6 +257,28 @@ Result<RestoreReport> restoreBackupAsNewWorkspace(const std::string& backupDirec
     made.keep = true;
     report->targetDirectory = pathToUtf8(target);
     return report;
+}
+
+}  // namespace
+
+Result<RestoreReport> restoreBackupAsNewWorkspace(const std::string& backupDirectory, const std::string& targetDirectory,
+                                                  const std::string& databaseFileName,
+                                                  const StoreOpener& open, std::optional<UtcTime> now, const ImportObserver& observer) {
+    if (auto s = checkTarget(backupDirectory, targetDirectory); !s.ok()) return s.error();
+    auto check = verifyBackupForRestore(backupDirectory, open, observer);
+    if (!check.ok()) return check.error();
+    return createRestoredWorkspace(backupDirectory, targetDirectory, databaseFileName, check.value(), false, open, now, observer);
+}
+
+Result<RestoreReport> restoreCopyAsNewWorkspace(const std::string& copyDirectory, const std::string& targetDirectory,
+                                                const std::string& databaseFileName,
+                                                const StoreOpener& open, std::optional<UtcTime> now, const ImportObserver& observer) {
+    if (!isMigrationCopy(pathFromUtf8(copyDirectory)))
+        return restoreBackupAsNewWorkspace(copyDirectory, targetDirectory, databaseFileName, open, now, observer);
+    if (auto s = checkTarget(copyDirectory, targetDirectory); !s.ok()) return s.error();
+    auto check = verifyMigrationCopyForRestore(copyDirectory, open, observer);
+    if (!check.ok()) return check.error();
+    return createRestoredWorkspace(copyDirectory, targetDirectory, databaseFileName, check.value(), true, open, now, observer);
 }
 
 }  // namespace mg::ws

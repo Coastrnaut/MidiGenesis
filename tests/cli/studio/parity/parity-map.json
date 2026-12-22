@@ -1714,6 +1714,17 @@
         }
       ]
     },
+    "theory harmony-notes": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_harmony_notes.cpp",
+          "calls": [
+            "analysis::harmonyFromNotes("
+          ]
+        }
+      ]
+    },
     "run": {
       "kind": "cli_only",
       "cli": [
@@ -2187,6 +2198,17 @@
         }
       ]
     },
+    "smf risks": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_smf_risks.cpp",
+          "calls": [
+            "midi::exportRisks("
+          ]
+        }
+      ]
+    },
     "mgl ablate": {
       "kind": "cli_only",
       "cli": [
@@ -2545,6 +2567,10 @@
       "class": "presentation"
     },
     "action:actionFollowPlayhead": {
+      "kind": "exempt",
+      "class": "playback"
+    },
+    "action:actionRollSoundCues": {
       "kind": "exempt",
       "class": "playback"
     },
@@ -3079,6 +3105,10 @@
     "dialog:QInputDialog:Promote candidate": {
       "kind": "seam",
       "command": "branch promote"
+    },
+    "dialog:QInputDialog:Restore backup": {
+      "kind": "exempt",
+      "class": "storage"
     },
     "dialog:QInputDialog:Restore version": {
       "kind": "seam",

@@ -1884,6 +1884,13 @@ set(MG_API_VERB_ROUTE_TEMP "${CMAKE_CURRENT_BINARY_DIR}/api_verb_route_temp")
 file(MAKE_DIRECTORY "${MG_API_VERB_ROUTE_TEMP}")
 set_tests_properties(core.api_verb_route PROPERTIES PASS_REGULAR_EXPRESSION "api_verb_route_check: OK" TIMEOUT 300
                      ENVIRONMENT "TEMP=${MG_API_VERB_ROUTE_TEMP};TMP=${MG_API_VERB_ROUTE_TEMP};TMPDIR=${MG_API_VERB_ROUTE_TEMP}")
+# MG-3449: the send rights rule (material of a request, the check before any send, the record line, a failed write
+# refused). Qt-free, no provider; its own work folder in the build tree.
+mg_test_program(mg_core_tests send_rights_check ai/send_rights_check.cpp)
+target_link_libraries(send_rights_check PRIVATE mg_core)
+mg_apply_flags(send_rights_check)
+add_test(NAME core.send_rights COMMAND mg_core_tests send_rights_check all "${CMAKE_CURRENT_BINARY_DIR}/send_rights_work")
+set_tests_properties(core.send_rights PROPERTIES PASS_REGULAR_EXPRESSION "send_rights_check: OK" TIMEOUT 120)
 # MG-3662: the Claude Code usage reader's parser, arguments, due rule and log entry (planted reports only).
 mg_test_program(mg_core_tests cli_usage_reader_check ai/cli_usage_reader_check.cpp)
 target_link_libraries(cli_usage_reader_check PRIVATE mg_core)
@@ -2196,3 +2203,10 @@ target_link_libraries(infill_controls_check PRIVATE mg_core)
 mg_apply_flags(infill_controls_check)
 add_test(NAME backlog.cap_0162.ac02_infill_honours_controls COMMAND mg_core_tests infill_controls_check)
 set_tests_properties(backlog.cap_0162.ac02_infill_honours_controls PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "infill_controls_check: OK")
+# MG-1412 (CAP-0112 AC-7): a conflict names its token and gives one repair that validates in place; the later place
+# changes, the first stays (seven conflict kinds, seed variants of the four new kinds).
+mg_test_program(mg_core_tests mgl_conflict_repair_check "${PROJECT_SOURCE_DIR}/tests/core_standalone/mgl_conflict_repair_check.cpp")
+target_link_libraries(mgl_conflict_repair_check PRIVATE mg_core)
+mg_apply_flags(mgl_conflict_repair_check)
+add_test(NAME mgl.validate.conflict_repair_validates COMMAND mg_core_tests mgl_conflict_repair_check)
+set_tests_properties(mgl.validate.conflict_repair_validates PROPERTIES PASS_REGULAR_EXPRESSION "mgl_conflict_repair_check: OK" TIMEOUT 300)

@@ -10,8 +10,10 @@
 // no network.
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "midigenesis/core/result.h"
 #include "midigenesis/workspace/utc_time.h"
@@ -52,5 +54,17 @@ std::string migrationBackupFolderName(int fromVersion, int toVersion, UtcTime t,
 // database file's size and SHA-256 equal the manifest's. The engine integrity check is the adapter's job (it runs it
 // before publishing). Errors: ws.migration.manifest, ws.migration.missing, ws.migration.hash. Messages carry no paths.
 Result<MigrationBackupManifest> verifyMigrationBackupFolder(const std::string& directory);
+
+// MG-1394: the safety copies of a song folder, newest first (by date, then name); staging folders are left out and a song
+// without copies gives an empty list. A copy whose manifest, parts or size are wrong has `problem` instead of a manifest;
+// the hash is checked only by verifyMigrationBackupFolder. Reads only. Errors: ws.migration.missing (cannot be listed).
+struct MigrationCopyListing {
+    std::string directory;
+    std::optional<MigrationBackupManifest> manifest;
+    std::optional<Error> problem;
+};
+Result<std::vector<MigrationCopyListing>> listMigrationCopies(const std::string& songFolder);
+// One sentence for the backup status: how many copies are kept, the newest date and how to restore; empty without copies.
+std::string describeMigrationCopies(const std::vector<MigrationCopyListing>& copies);
 
 }  // namespace mg::ws

@@ -314,3 +314,10 @@ target_link_libraries(pianoroll_scoped_undo_check PRIVATE mg_core)
 mg_apply_flags(pianoroll_scoped_undo_check)
 add_test(NAME backlog.cap_0204.ac04_scoped_undo_keeps_independent_changes COMMAND mg_core_tests pianoroll_scoped_undo_check)
 set_tests_properties(backlog.cap_0204.ac04_scoped_undo_keeps_independent_changes PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_scoped_undo_check: OK" TIMEOUT 300)
+
+# MG-2218: the place under the listening position (locked, note, rest) and its three sounds.
+mg_test_program(mg_core_tests pianoroll_sound_cues_check core_standalone/pianoroll_sound_cues_check.cpp)
+target_link_libraries(pianoroll_sound_cues_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_sound_cues_check)
+add_test(NAME backlog.cap_0577.ac01_piano_roll_earcons COMMAND mg_core_tests pianoroll_sound_cues_check)
+set_tests_properties(backlog.cap_0577.ac01_piano_roll_earcons PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_sound_cues_check: OK" TIMEOUT 300)

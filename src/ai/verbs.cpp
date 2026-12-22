@@ -600,6 +600,7 @@ Result<VerbPrepared> buildVerbRequest(const VerbInput& in) {
     if (in.verb != Verb::Create) {
         const Composition& c = *in.song;
         r.baseScoreHash = edit::canonicalEventHash(c);
+        r.material = sendrights::materialOf(&c, r.baseScoreHash);  // MG-3449: never changes the request text
         auto src = cp::chartSourceOf(c);
         const auto dialect = dialectOf(c);
         const bool edits = in.verb == Verb::SectionEdit || in.verb == Verb::GlobalChange;

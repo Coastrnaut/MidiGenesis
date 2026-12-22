@@ -7,6 +7,8 @@
 #include <QMetaObject>
 #include <QThread>
 
+#include <filesystem>
+
 #include "cli_send_preview.h"
 #include "midigenesis/core/json.h"
 
@@ -39,6 +41,20 @@ QString CliRouteVerbTransport::projectDir() const {
 
 VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& request) {
     VerbSendResult out;
+    if (auto rights = ai::sendrights::checkSend(request.material, request.rights, request.textSha256); !rights.ok()) {
+        out.failureCode = rights.error().code;  // MG-3449: before the preview, the guard and any provider call
+        out.failureText = rights.error().message;
+        return out;
+    }
+    if (request.material.imported()) {
+        // MG-3449: the person's Yes is recorded with this request in the project folder, before the preview opens.
+        const std::filesystem::path dir(projectDir().toStdWString());
+        if (auto s = ai::sendrights::appendRecord(dir, request.material, *request.rights, label().toStdString()); !s.ok()) {
+            out.failureCode = s.error().code;
+            out.failureText = s.error().message;
+            return out;
+        }
+    }
     // The verb's one user turn, with no system prompt (the transmitted text is the request text byte for byte).
     auto p = route_->prepare(projectId(), projectDir(), ai::verbs::verbName(request.verb), std::string(), request.text);
     if (!p) {

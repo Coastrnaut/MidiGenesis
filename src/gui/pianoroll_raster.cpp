@@ -326,6 +326,7 @@ void LayeredRollWidget::setScene(std::shared_ptr<const Scene> scene, const mg::T
     quantizePreview_.clear();  // MG-417: a preview never survives a song change
     reasons_->hide();
     quantizeText_.clear();
+    placeText_.clear();  // MG-2218: said of the song as it was
     syncPickList();
     // MG-427: a proposal preview never outlives the content it was computed from.
     // MG-551 follow-up: the fingerprint (a pass over every note) is computed only when a proposal needs it.
@@ -884,6 +885,54 @@ void LayeredRollWidget::showStatus(const QString& text) {
     updateAccessibleText();
 }
 
+void LayeredRollWidget::reachPlace(Tick at) {
+    const TickRange step = stepAround(*song_, snap_, at);
+    const auto place = placeAt(*song_, gesture_.activeTrack(), step.begin, step.end);
+    if (!place) return showStatus(tr("No active track."));
+    listenAt_ = step.begin;
+    placeText_ = QString::fromStdString(mg::roll::placeText(*song_, *place));
+    if (const std::int64_t x = vp_.xOfTick(step.begin); x < 0 || x >= vp_.width) panView(x - vp_.width / 4, 0);
+    emit placeReached(*place);
+}
+
+void LayeredRollWidget::stepListening(int direction) {
+    if (!song_ || !scene_) return showStatus(tr("No song is open."));
+    const NoteItem* cursor = gesture_.cursor() ? scene_->findNote(gesture_.cursor()) : nullptr;
+    const bool cursorMoved = cursor && cursor->noteId != listenCursor_;
+    Tick to = 0;
+    if (cursorMoved) {
+        to = cursor->start;  // the person chose another note since: go on from there
+    } else if (!listenAt_ || *listenAt_ >= songEndTick(*song_)) {
+        to = std::clamp<Tick>(vp_.tickAtX(0), 0, std::max<Tick>(0, songEndTick(*song_) - 1));
+    } else if (const auto next = listenStep(*song_, snap_, *listenAt_, direction)) {
+        to = *next;
+    } else {
+        return showStatus(direction > 0 ? tr("Already at the end of the song.") : tr("Already at the start of the song."));
+    }
+    const auto place = placeAt(*song_, gesture_.activeTrack(), to, to + 1);
+    if (!place) return showStatus(tr("No active track."));
+    reachPlace(to);
+    // The first editable note that starts in this step takes the note cursor, so the note keys go on from here.
+    const TickRange step = stepAround(*song_, snap_, to);
+    if (const TrackItems* track = scene_->track(gesture_.activeTrack()))
+        for (const NoteItem& n : track->items)
+            if (n.start >= step.begin && n.start < step.end && !n.locked) {
+                handle(gesture_.focusNote(*scene_, n.noteId));
+                break;
+            }
+    listenCursor_ = gesture_.cursor();
+    showStatus(placeText_);
+}
+
+void LayeredRollWidget::moveNoteCursor(CursorStep step, bool extend) {
+    handle(gesture_.stepCursor(*scene_, step, extend));
+    const NoteItem* n = song_ && gesture_.cursor() ? scene_->findNote(gesture_.cursor()) : nullptr;
+    if (!n || n->trackId != gesture_.activeTrack()) return;
+    reachPlace(n->start);
+    listenCursor_ = n->noteId;
+    updateAccessibleText();  // the status line keeps the selection count
+}
+
 void LayeredRollWidget::setWideScope(bool on) {
     if (on == wideScope_) return;
     wideScope_ = on;
@@ -934,6 +983,7 @@ void LayeredRollWidget::updateAccessibleText() {
     d += QLatin1Char(' ') + guideText();  // MG-425
     d += QLatin1Char(' ') + tr("Rendering: %1.").arg(renderPathText());  // MG-429
     if (glSurface_) glSurface_->update();
+    if (!placeText_.isEmpty()) d += QLatin1Char(' ') + placeText_;  // MG-2218
     // MG-428: playhead, follow state and transport refusals.
     if (playhead_.visible || playhead_.stale) d += QLatin1Char(' ') + playheadText() + QLatin1Char('.');
     d += QLatin1Char(' ') + QString::fromStdString(follow_.text()) + QLatin1Char('.');
@@ -1610,6 +1660,11 @@ void LayeredRollWidget::keyPressEvent(QKeyEvent* e) {
     }
     // MG-414 keyboard paths: each press is at most one edit through the same sink checks.
     if (!scene_) return QWidget::keyPressEvent(e);
+    // MG-2218: N / Shift+N step the listening position.
+    if (e->key() == Qt::Key_N && (e->modifiers() == Qt::NoModifier || e->modifiers() == Qt::ShiftModifier)) {
+        stepListening(e->modifiers() == Qt::ShiftModifier ? -1 : 1);
+        return;
+    }
     // MG-420: B toggles the draw tool; Ctrl+Enter adds a note after the note cursor (checked before Enter).
     if (e->key() == Qt::Key_B && e->modifiers() == Qt::NoModifier) {
         setTool(gesture_.tool() == RollTool::Draw ? RollTool::Select : RollTool::Draw);
@@ -1677,10 +1732,10 @@ void LayeredRollWidget::keyPressEvent(QKeyEvent* e) {
     if (e->modifiers().testFlag(Qt::ControlModifier)) {
         const bool ext = e->modifiers().testFlag(Qt::ShiftModifier);
         switch (e->key()) {
-            case Qt::Key_Right: handle(gesture_.stepCursor(*scene_, CursorStep::Next, ext)); return;
-            case Qt::Key_Left: handle(gesture_.stepCursor(*scene_, CursorStep::Prev, ext)); return;
-            case Qt::Key_Up: handle(gesture_.stepCursor(*scene_, CursorStep::Up, ext)); return;
-            case Qt::Key_Down: handle(gesture_.stepCursor(*scene_, CursorStep::Down, ext)); return;
+            case Qt::Key_Right: moveNoteCursor(CursorStep::Next, ext); return;
+            case Qt::Key_Left: moveNoteCursor(CursorStep::Prev, ext); return;
+            case Qt::Key_Up: moveNoteCursor(CursorStep::Up, ext); return;
+            case Qt::Key_Down: moveNoteCursor(CursorStep::Down, ext); return;
             case Qt::Key_Space: handle(gesture_.toggleCursor(*scene_)); return;
             case Qt::Key_Home:
                 if (ext) { handle(gesture_.extendCursorTo(*scene_, true)); return; }

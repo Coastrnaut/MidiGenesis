@@ -147,6 +147,7 @@ RecordsInput plantedRun() {
     q.requestId = "req-1";
     q.textSha256 = sha256Hex(std::string("not json"));
     q.success = true;
+    q.usageReported = true;
     q.inputTokens = 10;
     q.outputTokens = 2;
     in.requests.push_back(q);
@@ -257,6 +258,71 @@ int checkLineage() {
     RecordsInput unknown = plantedRun();
     unknown.requests.clear();
     CHECK(buildLineage(unknown)[0].origin == "unattributed");
+    return 0;
+}
+
+// MG-3313 oracle: a row's usage is honest when "reported" is a bool, an unreported request has both counts null, and a
+// reported one has two whole numbers (zero allowed). `unreported` names the requests whose provider sent no usage.
+bool usageRowsHonest(const std::vector<Json>& rows, const std::vector<std::string>& unreported) {
+    for (const Json& r : rows) {
+        const Json& u = r["usage"];
+        if (!u["reported"].isBool()) return false;
+        const bool known = u["reported"].asBool();
+        const bool listed = std::find(unreported.begin(), unreported.end(), r["request_id"].asString()) != unreported.end();
+        if (known == listed) return false;
+        for (const char* k : {"input_tokens", "output_tokens"}) {
+            if (!known && !u[k].isNull()) return false;
+            if (known && (!u[k].isInt() || u[k].asInt() < 0)) return false;
+        }
+    }
+    return true;
+}
+
+int checkUsageUnknown(const fs::path& dir) {
+    // Three requests: reported counts, reported zero, not reported.
+    RecordsInput in = plantedRun();
+    RequestRecord zero = in.requests[0];
+    zero.requestId = "req-zero";
+    zero.inputTokens = 0;
+    zero.outputTokens = 0;
+    RequestRecord unknown = in.requests[0];
+    unknown.requestId = "req-unknown";
+    unknown.usageReported = false;
+    unknown.inputTokens = 0;  // whatever the counts hold, an unreported request never shows them
+    unknown.outputTokens = 0;
+    in.requests = {in.requests[0], zero, unknown};
+    CHECK(writeFullsongRecords(dir / "usage", in, "", "").ok());
+    const auto wire = rowsOf(read(dir / "usage" / "wire.jsonl"));
+    CHECK(wire.size() == 3);
+    CHECK(wire[0]["usage"].dump() == R"({"input_tokens":10,"output_tokens":2,"reported":true})");
+    CHECK(wire[1]["usage"].dump() == R"({"input_tokens":0,"output_tokens":0,"reported":true})");
+    CHECK(wire[2]["usage"].dump() == R"({"input_tokens":null,"output_tokens":null,"reported":false})");
+    CHECK(usageRowsHonest(wire, {"req-unknown"}));
+    // Planted: a writer that puts 0 for the unknown request (or drops the flag) is refused.
+    auto planted = wire;
+    planted[2]["usage"]["input_tokens"] = 0;
+    planted[2]["usage"]["output_tokens"] = 0;
+    CHECK(!usageRowsHonest(planted, {"req-unknown"}));
+    planted = wire;
+    planted[2]["usage"] = Json::parse(R"({"input_tokens":0,"output_tokens":0})").value();
+    CHECK(!usageRowsHonest(planted, {"req-unknown"}));
+    planted = wire;
+    planted[2]["usage"]["reported"] = true;
+    CHECK(!usageRowsHonest(planted, {"req-unknown"}));
+
+    // Usage changes only wire.jsonl (and its hash in manifest.json): every other file has the same bytes.
+    RecordsInput all = plantedRun(), none = plantedRun();
+    for (auto& r : none.requests) r.usageReported = false;
+    CHECK(writeFullsongRecords(dir / "all", all, "k.mid", "ff").ok() && writeFullsongRecords(dir / "none", none, "k.mid", "ff").ok());
+    int compared = 0;
+    for (const auto& e : fs::recursive_directory_iterator(dir / "all")) {
+        if (!e.is_regular_file()) continue;
+        const fs::path rel = fs::relative(e.path(), dir / "all");
+        const bool differs = rel == "wire.jsonl" || rel == "manifest.json";
+        CHECK((read(e.path()) == read(dir / "none" / rel)) != differs);
+        ++compared;
+    }
+    CHECK(compared >= 14);
     return 0;
 }
 
@@ -426,6 +492,7 @@ MG_TEST_MAIN(fullsong_records_check) {
     if (int rc = checkLineage()) return rc;
     if (int rc = checkFolder(dir.path)) return rc;
     if (int rc = checkUsage()) return rc;
+    if (int rc = checkUsageUnknown(dir.path)) return rc;
     if (int rc = checkSummary(dir.path)) return rc;
     std::printf("fullsong_records_check: OK\n");
     return 0;

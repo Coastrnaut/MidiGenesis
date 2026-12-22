@@ -52,7 +52,7 @@
    "lead"
   ]
  },
- "metricCount": 152,
+ "metricCount": 153,
  "metrics": {
   "arrangement.density_balance": {
    "confidence": 0.5,
@@ -309,6 +309,12 @@
   "groove.kick_bass_alignment": {
    "confidence": 0.625,
    "explanation": "8 of 8 kicks and 8 of 32 bass onsets coincide within 60 ticks",
+   "unknown": false,
+   "value": 0.4
+  },
+  "groove.kick_bass_alignment_v2": {
+   "confidence": 0.625,
+   "explanation": "8 of 8 kicks and 8 of 32 bass onsets coincide within 60 ticks (kicks: GM 35/36)",
    "unknown": false,
    "value": 0.4
   },

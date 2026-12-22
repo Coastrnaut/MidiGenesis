@@ -1,7 +1,7 @@
 {
   "baseline_count": 39,
-  "count": 152,
-  "distinct_after_dedup": 148,
+  "count": 153,
+  "distinct_after_dedup": 149,
   "metrics": [
     {
       "baseline": true,
@@ -4257,6 +4257,34 @@
       ],
       "units": "velocity balance (0.5 = none)",
       "unknown_when": "fewer than four onsets, or onsets only on or only off group starts",
+      "version": 2
+    },
+    {
+      "baseline": false,
+      "card": {
+        "construct": "estimates: kick and bass onsets coincide more often",
+        "evidence_status": "unchecked",
+        "interpretation": "diagnostic, not quality",
+        "known_failure_modes": "catalogue descriptor beside the unchanged old id; the CHART, lock statistics and weight profiles read the old id (research ruling g019); no validity check recorded",
+        "reference": "no validity check recorded; registry source: original implementation; versioned fix of groove.kick_bass_alignment (MG-1687, owner decision 325: the old id is unchanged and the CHART reads the old id)"
+      },
+      "category": "rhythm",
+      "confidence": "min(1, (|K| + |B|) / 64)",
+      "direction": "kick and bass onsets coincide more often",
+      "family": "versioned",
+      "fixture": "tests/analysis/research_metrics_check.cpp cases voice_pairs_tracks, closing_tonic_section, all_lead_tracks, chromaticism_weighted, accent_grouping",
+      "formula": "as groove.kick_bass_alignment, except K = distinct onset ticks of kick notes found by the kick rule on drum tracks (role drums/percussion or channel 10): every note of a drum track whose name or group has the word kick or kicks; else notes on the keys declared in the song metadata analysis.kick_keys (comma-separated whole numbers 0..127; an invalid list is ignored); else GM 35 and 36; raw = (K onsets with a B onset within tol + B onsets with a K onset within tol) / (|K| + |B|), tol = ppq / 8",
+      "id": "groove.kick_bass_alignment_v2",
+      "kind": "descriptor",
+      "overlap": "shared-input: groove.kick_bass_alignment",
+      "scope": "kick x bass tracks",
+      "source": "original implementation; versioned fix of groove.kick_bass_alignment (MG-1687, owner decision 325: the old id is unchanged and the CHART reads the old id)",
+      "target_range": [
+        0.4,
+        0.9
+      ],
+      "units": "share of kick and bass onsets",
+      "unknown_when": "no kick onset under the kick rule or no bass onset",
       "version": 2
     }
   ],
