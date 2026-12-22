@@ -24,3 +24,9 @@
 - Decision: the check's judge `judgeConcurrentOutcome(observed)` is applied to the real outcome (must pass) and to four
   planted outcomes (two stored from one base; an agent commit on main stored; a merged draft over a moved base; a
   statement with one claim or surface removed) which must each fail with a named reason.
+
+## Line references (T001)
+- src/workspace/service.cpp:577-578 agent on main refused `ws.service.not_permitted`; :582-584 stale check (before the
+  no-change check at :807-808), inside the single write transaction (:805 "Compare-and-commit").
+- src/orchestration/parallel_roles.cpp:564-568 moved head sets `baseMoved` and writes no merged draft.
+- include/midigenesis/workspace/writer_queue.h:7-11 one job at a time, stale returned, never retried or rebased.

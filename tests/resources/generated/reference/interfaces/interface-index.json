@@ -6,7 +6,7 @@
     "matcher": 3,
     "mcp": 108,
     "mcp-route": 3,
-    "schema": 404,
+    "schema": 405,
     "sidecar": 1,
     "studio": 195,
     "trace": 2
@@ -4973,6 +4973,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/3649-mg-3649-edit-trace",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.edit.transaction_scope/1",
+      "owner": "MG-2471",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/2471-mg-2471-extends-mg-373-parallel-role-execution",
       "support": "supported"
     },
     {
