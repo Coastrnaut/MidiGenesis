@@ -238,7 +238,7 @@ complete second reply. It notes in a file when it starts the second reply.
   name followed by a grid, the join MUST add the missing line break, as a line-end seam whose warning names the added break. The same
   pair cut inside a grid (the last grid shorter than its neighbour) stays a join inside the line.
 - **FR-030**: After every join by the runner, the joined text MUST be read as a chart of the run's dialect (funk or industrial;
-  for mixed or unknown, as either). When the reader finds an error on a line, the cell MUST be held with factory.seam_unresolved and
+  for mixed, as either; a cell list run without a dialect, `unknown`, names no dialect to read against and is not read). When the reader finds an error on a line, the cell MUST be held with factory.seam_unresolved and
   the reader's line and reason in the note, never resolved; the note MUST say whether that line is at a seam (the seam's line or
   one beside it) or away from every seam (the model's own text). Every reply stays stored as it came and nothing is sent again.
   Song-level remarks (such as a missing END OF SONG line) do not hold a join.
