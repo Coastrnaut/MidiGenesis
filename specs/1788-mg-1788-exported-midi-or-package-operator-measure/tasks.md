@@ -3,7 +3,7 @@
 **Input**: specs/1788-mg-1788-exported-midi-or-package-operator-measure/ (plan.md, spec.md, research.md, data-model.md, contracts/folder-rule.md)
 
 **Feature CTest regex**: `^backlog\.cap_0301\.ac01_export_folder_rules_aligned$`; touched areas:
-`^backlog\.mg3524\.|^core\.r6_studio_(export_manifest|album)$|^cli\.studio\.album_|^cli\.ws_|^backlog\.cap_017[0-9]\.|^cli\.r6_validity`
+`^backlog\.mg3524\.|^core\.r6_studio_(export_manifest|album)$|^cli\.studio\.album_|^cli\.ws_|^backlog\.cap_017[0-9]\.|^cli\.r6_validity|^cli\.midi_export\.creates_folders$`
 plus `ctest --preset agent-ninja-product` (tests/ and CMake files change).
 
 **Planted faults** (existing seams, no new product switch): `ws-export-unknown-revision` (`midigenesis_ws export --revision
@@ -18,7 +18,7 @@ no-such-revision` into a missing folder; the refusal comes after the folders are
 
 ## Phase 2: Foundational
 
-- [ ] T002 Run `^backlog\.cap_017[0-9]\.|^cli\.export_studio_production` style production export tests (MG-1520 folder creation) to prove the move changed nothing
+- [ ] T002 Run `^cli\.midi_export\.creates_folders$|^backlog\.cap_017[0-9]\.` (MG-1520 folder creation and production export tests) to prove the move changed nothing
 
 ## Phase 3: User Story 1 - Export into a missing folder (P1)
 
