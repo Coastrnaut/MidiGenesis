@@ -15,12 +15,12 @@ Goal: a live runner's in-flight cell reads sending on the page and in the ask vi
 
 - [x] T003 [P] [US2] Pass `runnerAlive(run, now).value_or(false)` to `cellStates` in `FactoryRunPage::refresh` (src/gui/factory_run_page.cpp) and in `refreshSongs` and `openDelivered` (src/gui/factory_ask_view.cpp)
 - [x] T004 [US2] Live-cell steps in the same slot of tests/gui/test_factory_panel.cpp: with the lock, state "sending", no "rerun --cell" advice, Rerun off and `rerunSelected` refused; after release, "uncertain"
-- [ ] T005 [US2] Public `refreshSongList()` on `FactoryAskView` (src/gui/factory_ask_view.h) that re-reads the song list, so a test (or the shell) can refresh it without a run step
-- [ ] T006 [US2] New slot `liveCellReadsSending` in tests/gui/test_factory_ask.cpp: plan 3 songs (nothing sent), plant cell 1 attempt 1 as sending, take the runner lock: the song line reads "sending"; release the lock: it reads "uncertain"
+- [X] T005 [US2] Public `refreshSongList()` on `FactoryAskView` (src/gui/factory_ask_view.h) that re-reads the song list, so a test (or the shell) can refresh it without a run step
+- [X] T006 [US2] New slot `liveCellReadsSending` in tests/gui/test_factory_ask.cpp: plan 3 songs (nothing sent), plant cell 1 attempt 1 as sending, take the runner lock: the song line reads "sending"; release the lock: it reads "uncertain"
 
 ## Phase 3: Polish
 
-- [ ] T007 Build mg_studio_tests (-j 5, token) and run `^(test_factory_panel|test_factory_ask)$` plus the batch's targeted regex `test_project|autosave|journal|recovery|factory|failure_paths|test_audit`
+- [X] T007 Build mg_studio_tests (-j 5, token) and run `^(test_factory_panel|test_factory_ask)$` plus the batch's targeted regex `test_project|autosave|journal|recovery|factory|failure_paths|test_audit`
 
 ## Dependencies
 
@@ -29,5 +29,5 @@ Parallel: T003 and T005 touch different files.
 
 ## Phase 4: Convergence
 
-- [ ] T008 Build the rerun question in one function (title, text and No as the default button) in src/gui/factory_run_page.h and src/gui/factory_run_page.cpp, and check its title, text and default in tests/gui/test_factory_panel.cpp per FR-002 (partial)
-- [ ] T009 Count questions during the first held rerun in tests/gui/test_factory_panel.cpp (expect 0) and drop the conditional held step per FR-004 (partial)
+- [X] T008 Build the rerun question in one function (title, text and No as the default button) in src/gui/factory_run_page.h and src/gui/factory_run_page.cpp, and check its title, text and default in tests/gui/test_factory_panel.cpp per FR-002 (partial)
+- [X] T009 Count questions during the first held rerun in tests/gui/test_factory_panel.cpp (expect 0) and drop the conditional held step per FR-004 (partial)
