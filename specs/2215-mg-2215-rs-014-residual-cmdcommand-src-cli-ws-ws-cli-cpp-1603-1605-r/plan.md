@@ -20,7 +20,7 @@ limits. The two program mains end the process promptly after a timeout refusal.
 
 **Storage**: N/A (the reader runs before any store is opened)
 
-**Testing**: CTest; Qt-free check program `r6_studio_core_check` (mg_core_tests) and a Qt check for the ws route
+**Testing**: CTest; Qt-free check program `r6_studio_core_check` (mg_core_tests) and the in-process acceptance program `mg2215_bound_stdin` (mg_qt_tests, links mg_ws_cli)
 
 **Target Platform**: Windows x64 (record), Linux x64, macOS arm64
 
@@ -69,8 +69,10 @@ src/cli/studio/studio_core_host_main.cpp  # flush and _Exit after an abandoned r
 src/cli_ws/ws_cli.cpp                     # cmdCommand uses the helper
 src/cli_ws/main.cpp                       # flush and _Exit after an abandoned reader
 docs/cli/README.md                        # limits and ws.command.timeout documented
-tests/cli/studio/core/studio_core_check.cpp  # new modes bounded_request and the acceptance case
-tests/core/CMakeLists.txt                 # registers backlog.cap_0574.ac01_bound_stdin_request_read and core.r6_studio_request_read
+tests/cli/studio/core/studio_core_check.cpp  # new mode request_read: helper limits and the 30 s CLI timeout (Qt-free)
+tests/core/CMakeLists.txt                 # registers core.r6_studio_request_read
+tests/cli/studio/core/test_mg2215_bound_stdin.cpp  # new: acceptance, both routes in process through mg_ws_cli
+tests/cli/CMakeLists.txt                  # registers backlog.cap_0574.ac01_bound_stdin_request_read (mg_qt_tests)
 ```
 
 **Structure Decision**: the helper file is named `studio_*.cpp` so the existing glob in src/cli/studio/studio_sources.cmake
