@@ -166,7 +166,7 @@ void ac01() {
         auto nrep = mgl::previewCompile(*n.document);
         expect(!nrep.cue && nrep.sectionTimes.empty(), "inspect without CUE: unchanged report");
     }
-    (void)codes;
+    (void)&codes;
 }
 
 }  // namespace
