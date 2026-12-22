@@ -46,6 +46,7 @@ A person reads the coverage report of a 16-bar song with drums, bass and keys pl
 - A song of one bar: every part with notes is "playing".
 - A part sounding in exactly 2 bars (a note crossing a bar line): "playing".
 - Drum and percussion parts follow the same rule.
+- Notes after the song's last bar (past the end of its last section) are not counted; a part whose notes all lie there is "stray" with 0 bars.
 - Muted parts are read like the song-wide metric reads them (counted).
 - Songs of every kind the analysis reads (project, MGL or MIDI file) are covered; nothing is written back.
 - The full analysis listing (`--all`) is unchanged and does not show the report.
@@ -57,7 +58,7 @@ A person reads the coverage report of a 16-bar song with drums, bass and keys pl
 - **FR-001**: The normal analysis output MUST gain a coverage report when the song has at least one part (none for a song without parts); its about text says it is not the song-wide instrumentation coverage; it is not shown with the full listing; the song-wide metric values, the CHART, ranges and stored scores do not change.
 - **FR-002**: For each part, in score order, the report MUST give the number of the song's bars in which the part sounds (a note longer than zero overlaps the bar), the song's bar count (the end of its last section, or of its last note when it has no sections), and a state: "playing" (sounds in at least 2 bars, or in the only bar of a one-bar song), "stray" (has notes but sounds in at most 1 bar of a longer song, including a part whose notes all have length zero) or "silent" (no notes).
 - **FR-003**: The report MUST give the number of playing parts, the number of parts, and "full" true only when every part is playing; and for each role with parts, in the score model's role order, the state of its best part (playing before stray before silent).
-- **FR-004**: The feature's test MUST reject a planted wrong report in which the stray lead of User Story 1 is marked "playing" and coverage is marked full.
+- **FR-004**: The feature's test MUST reject a planted wrong report made from the real report of User Story 1 scenario 1 by setting the lead's state to "playing", the playing count to 4 and full to true (a single stray note counted as full coverage).
 
 ### Key Entities
 
