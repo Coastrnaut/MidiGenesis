@@ -96,7 +96,7 @@ fixture's.
 
 ### Edge Cases
 
-- An empty file or a zip with no files: still `ws.import.zip`.
+- A zip with no files (it starts with the end-of-archive signature) is still `ws.import.zip`; an empty file is not a zip and keeps today's error.
 - A kind with nothing dropped still shows its kept count.
 - A message whose actual value is unknown (a stream without a size) says "more than <limit>".
 
@@ -104,7 +104,7 @@ fixture's.
 
 ### Functional Requirements
 
-- **FR-001**: A file starting with the zip signature MUST be refused by `midigenesis_ws import` with `ws.import.zip` and the actionable message of
+- **FR-001**: A file starting with a zip signature (`PK\x03\x04`, or `PK\x05\x06` for an empty archive) MUST be refused by `midigenesis_ws import` with `ws.import.zip` and the actionable message of
   US1, before any folder is created; existing songs MUST be untouched.
 - **FR-002**: The import report MUST give, per event kind present, kept, folded and dropped counts, and for each dropped item its file track
   (1-based) and tick (at most 20 per kind, then "and N more"); kinds MUST NOT be summed into one number. It MUST appear in `midigenesis_ws import` text output and as `import_report` in `--json`.
@@ -129,7 +129,7 @@ fixture's.
 - **SC-002**: The planted file's report has one line for each kind it contains (at least 7 distinct kinds, two of them meta types) with correct counts, and every dropped item has a place.
 - **SC-003**: The implausible tempo line gives value and tick, and the song's tempo equals the file's.
 - **SC-004**: The notation note matches the fixture in 3 of 3 values.
-- **SC-005**: 100% of the listed limit refusals carry both numbers.
+- **SC-005**: 100% of the listed limit refusals carry both numbers; five are proven by the test, the project-file case (256 MB limit) by review.
 - **SC-006**: The key estimate differs between bass and other roles for the fixture.
 
 ## Assumptions
