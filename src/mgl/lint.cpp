@@ -844,10 +844,10 @@ LintReport lintPlan(const Document& doc, const LintOptions& options) {
                 std::string message = "before compile: " + d.message, hint = d.hint;
                 if (cause == "section_length") {
                     message = "before compile: section '" + cell.section + "' is " + std::to_string(bars) + (bars == 1 ? " bar" : " bars") + "; engine " +
-                              cell.requested + " needs at least " + std::to_string(needed) + " bars in a song";
+                              cell.requested + " needs at least " + std::to_string(needed) + " bars in a song (track " + cell.track + ")";
                     hint = "lengthen the section to " + std::to_string(needed) + " bars or choose another engine";
                 } else if (cause == "chords") {
-                    message = "before compile: engine " + cell.requested + " refuses the chords of section '" + cell.section + "' ([" + cell.code + "])";
+                    message = "before compile: engine " + cell.requested + " refuses the chords of section '" + cell.section + "' ([" + cell.code + "]) (track " + cell.track + ")";
                     hint = "change the section's harmony or choose an engine that follows any chords";
                 }
                 c.add(kEnginePrecondition, Severity::Error, d.location, d.path, message, hint, cell.track, cell.section);
