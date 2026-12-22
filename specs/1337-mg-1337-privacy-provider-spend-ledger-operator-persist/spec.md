@@ -31,7 +31,8 @@ approvals.
   `--spend-records FILE` (a file in the run's output folder, never in a repository); without it no record is written and
   the run behaves as before.
 - Q: What exactly is "booked" in a record? → A: The amount the shared charge rule books for the attempt: the priced
-  reported usage when usage is reported and priced, else the reserved worst case; 0 for a request refused before sending.
+  reported usage when usage is reported and priced, else the reserved worst case; 0 for a request refused before sending and for a released request (a credit or
+  provider refusal, by the MG-871 amendment 001 table).
 - Q: How are amounts rounded? → A: Each usage class is rounded up to the next micro-USD once (the MG-1153 and MG-1336
   rule); sums are exact integer additions with overflow refused.
 - Q: How is a per-task figure written when the total does not divide evenly? → A: As the integer total, the denominator
@@ -149,10 +150,15 @@ both bookings equal an independent formula; a planted shared wrong estimator is 
 - A request cancelled or timed out after sending: outcome `uncertain`, booked at its worst case, billed absent.
 - A price missing for a class the usage reports: billed absent (`unpriced`), never 0; the worst case was already refused
   before sending by the existing unpriced rule.
+- A negative reported token count: the record is refused (`negative count`) and the request is marked uncertain;
+  nothing is resent.
 - A cost overflow of 64-bit micro-USD: the record is refused and the request is marked uncertain; nothing is resent.
 - A record file that cannot be written: the driver stops before the next send (no send without its record), as the key
   ring does on a failed save.
 - Reasoning tokens: recorded only when the endpoint gave a reasoning breakdown; otherwise absent, never 0.
+- Cache-write split: the 1-hour share is the endpoint's own breakdown of the cache-write count (labelled `reported`,
+  0 included, as the MG-1134 usage rows read it); the 5-minute share is the cache-write count minus the 1-hour share.
+  The split is never estimated locally.
 - A mock provider: every record carries `mock: true` and 0 billed micro-USD; mock records never count as a real model's.
 - Records written before this feature do not exist; ledgers and audits of earlier runs are read as before.
 
@@ -176,23 +182,42 @@ both bookings equal an independent formula; a planted shared wrong estimator is 
 - **FR-008**: A per-task summary MUST list every attempted task (refused and failed calls included) with calls, tokens
   by class and amounts, and MUST give run figures divided by the number of attempted tasks, naming that denominator.
 - **FR-009**: A per-key reconciliation MUST compare each key's spent and reserved amounts in the key ring with the sums
-  of the records naming that key (charged and unresolved), across rollovers, and name every key that differs.
+  of the records naming that key (charged and unresolved), across rollovers, and name every key that differs; the comparison starts from each key's spent and reserved amounts
+  written at the start of the run, so earlier runs' spend is not a difference.
 - **FR-010**: Records MUST be appended one per line and flushed before the next request is sent; a failed write MUST
-  stop further sends of that run.
+  stop further sends of that run; a record path outside the run's folder, an existing file or a file that cannot be opened MUST be refused before
+  the first send.
 - **FR-011**: Records MUST hold labels, counts, codes and amounts only: no prompt, answer, key, credential, account
   e-mail or path.
 - **FR-012**: Reservation before send, no automatic resend and no silent provider or key switch stay unchanged; writing
   a record never sends, retries or switches anything.
 - **FR-014**: The driver MUST write records only when `--spend-records FILE` is given; per-task figures MUST be written
-  as total, denominator and quotient rounded half up; the per-key comparison MUST use the key-ring ledger's spent,
+  as total, denominator and quotient rounded half up, in a summary file written beside the records when the run ends or
+  stops; the per-key comparison MUST use the key-ring ledger's spent,
   reserved and rollover records with no tolerance.
-- **FR-013**: Runs without a record sink configured MUST behave exactly as before (the old route); the key-ring ledger
-  and the budget ledger formats are not changed.
+- **FR-015**: Each record MUST carry exactly one outcome: `charged_reported` (usage reported and every class priced;
+  booked = billed), `unpriced` (usage reported, a class without a price; booked = worst case, billed absent),
+  `charged_worst` (answered without usage, truncated answers included; booked = worst case), `held_unresolved`
+  (uncertain after sending: timeout, cancel, network loss after sending or a malformed answer; booked = worst case),
+  `released` (credit or provider refusal with HTTP 400 or above, or failed before sending; booked 0) or `refused_unsent`
+  (refused by a local check before sending; booked 0). The selection is the MG-871 amendment 001 table, with one
+  change: a truncated answer (failure code `response.truncated`, an answer cut at its output limit) is `charged_worst`
+  (or `charged_reported` with usage), never held or released; other `response.*` failures stay `held_unresolved`.
+- **FR-016**: The driver's decimal prices MUST be turned into the fixed-point tariff exactly (at most six fraction
+  digits per USD-per-million-tokens price); a price that cannot be turned exactly makes the request unreservable and
+  nothing is sent, as an unknown price is today.
+- **FR-017**: Where the shared charge rule books more than the validation budget booked before (some failures after
+  sending with HTTP 400 or above and no usage were booked as 0), the new booking is the stricter one; no booking becomes
+  lower, and no reservation, resend or switch changes.
+- **FR-013**: Runs without a record sink configured MUST write no record and otherwise behave as before (the old
+  route), except for the shared worst case and charge rule of FR-007 and FR-017, which apply to every paid run; the
+  key-ring ledger and the budget ledger formats are not changed.
 
 ### Key Entities
 
 - **Cost record**: one per request; identity, outcome, counts with origin labels, amounts in micro-USD, tariff date.
-- **Tariff**: dated per-class rates in micro-USD per million tokens (same file as MG-1336's `mg.spend_tariff/1`).
+- **Tariff**: dated per-class rates in micro-USD per million tokens, in MG-1336's `mg.spend_tariff/1` form and fixed-point
+  pricing, built from the driver's own prices (no second price source).
 - **Task summary**: per attempted task, counts and amounts; run figures per attempted task.
 - **Key reconciliation**: per key, ring amounts against record sums, with differences.
 
@@ -209,13 +234,14 @@ both bookings equal an independent formula; a planted shared wrong estimator is 
 
 ## Traceability
 
-- AC-1 → US2, FR-008. AC-2 → US3, FR-009. AC-3 → US1, FR-002, FR-004. AC-4 → US1, FR-005. AC-5 → US4, FR-007.
-  AC-6 → US4, FR-006. AC-7 → US2, FR-008. AC-8 → US1, FR-002, FR-003. Safety and old route → FR-010..FR-013.
+- AC-1 → US2, FR-008. AC-2 → US3, FR-009. AC-3 → US1, FR-002, FR-004, FR-016. AC-4 → US1, FR-005. AC-5 → US4, FR-007, FR-015, FR-017.
+  AC-6 → US4, FR-006. AC-7 → US2, FR-008. AC-8 → US1, FR-002, FR-003. Safety and old route → FR-010..FR-014.
 
 ## Assumptions
 
 - "Task" is the task label the driver passes for each request (the role task of the run), not a new identifier.
 - "Ring" is the MG-871 key ring and "validation" is the budget of the paid-run driver (the validation tool); both sit in
   the provider chain of the driver.
-- The tariff file is shared with MG-1336 (`mg.spend_tariff/1`), so reconciliation and records use one price source.
+- The tariff form and its fixed-point pricing are MG-1336's (`mg.spend_tariff/1`), so reconciliation and records price
+  alike; the records' tariff is built from the driver's prices.
 - The studio window has no part in this feature.

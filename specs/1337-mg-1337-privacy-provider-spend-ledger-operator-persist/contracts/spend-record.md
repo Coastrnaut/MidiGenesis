@@ -40,11 +40,12 @@ For a class with count `n` and rate `r` (micro-USD per million tokens): `classMi
 |----------|---------|--------|
 | usage reported, every class priced | `charged_reported` | `billed_micros` |
 | usage reported, a class unpriced | `unpriced` | `worst_micros` |
-| answered without usage (truncated included) | `charged_worst` | `worst_micros` |
-| failure, uncertain after sending (timeout, cancel, network after send, `response.*`) | `held_unresolved` | `worst_micros` |
+| answered without usage, or failure `response.truncated` without usage | `charged_worst` | `worst_micros` |
+| failure, uncertain after sending (timeout, cancel, network after send, `response.*` other than `response.truncated`) | `held_unresolved` | `worst_micros` |
 | failure, credit or provider refusal with HTTP >= 400, or failed before sending | `released` | 0 |
 
-The table is the MG-871 amendment 001 table (`keyRingCostWithoutUsage`) applied by both decorators. A truncated answer
+The table is the MG-871 amendment 001 table (`keyRingCostWithoutUsage`) applied by both decorators, with the one
+change for `response.truncated` (research R4). A truncated answer
 is never `released`.
 
 ## Library functions (mg_core, Qt-free, no I/O except the file writer)

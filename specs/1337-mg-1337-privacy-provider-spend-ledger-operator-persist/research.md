@@ -42,6 +42,10 @@
   `keyRingCostWithoutUsage`, key_ring.cpp:502) and `unpriced` (usage reported but a class has no price; booked at the
   worst case, billed absent). The budget keeps its ledger shape: `held_unresolved` and `charged_worst` book the worst
   case with reason text naming the kind.
+- **Truncated answers**: the resilience layer turns an answer cut at its output limit into the failure
+  `response.truncated` (src/ai/provider/resilience.cpp:170). The MG-871 table keeps every `response.*` failure without
+  usage reserved; the shared rule charges `response.truncated` at the worst case instead (it was answered, so it is
+  billed), which is final rather than held. Other `response.*` failures stay held.
 - **Rationale**: the budget's rule "HTTP >= 400 without usage: assumed not billed" (budget.cpp:495-496) and the ring's
   table disagree for server errors and overloads after sending; AC-5 asks for one rule. The ring's table is the more
   careful one and is already owner-reviewed (MG-871 amendment 001).

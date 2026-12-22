@@ -14,11 +14,11 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain — met: none written; smallest readings recorded in Assumptions
-- [x] Requirements are testable and unambiguous — met: FR-001..FR-015 each name an observable output or code
+- [x] Requirements are testable and unambiguous — met: FR-001..FR-017 each name an observable output or code
 - [x] Success criteria are measurable — met: SC-001..SC-004 give 100%, 8 of 8, identical round trip and 0 USD
 - [x] Success criteria are technology-agnostic (no implementation details) — met: SC-001..SC-004 speak of cells, checks and cost
 - [x] All acceptance scenarios are defined — met: each story has Given/When/Then scenarios
-- [x] Edge cases are identified — met: Edge Cases list 8 cases
+- [x] Edge cases are identified — met: Edge Cases list 10 cases
 - [x] Scope is clearly bounded — met: "Who does what" separates operator-run and agent-doable parts
 - [x] Dependencies and assumptions identified — met: Assumptions name the task label, the ring, the validation budget and the MG-1336 tariff
 
