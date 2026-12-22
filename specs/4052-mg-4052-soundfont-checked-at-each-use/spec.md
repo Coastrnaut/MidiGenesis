@@ -11,6 +11,23 @@ replaced on disk after its approval, with the window still open, is therefore pl
 sound record names the old file's fingerprint and licence. Gap G2: an approved file deleted after the check, and a file
 replaced while it is being read, have no test.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: documented reversible defaults under the owner's standing instruction, not owner approvals.
+
+- Q: Where does the person see the fallback when the Instrument preview panel is hidden behind another tab? → A: In two
+  places, both set before the sound starts: the panel's fallback banner (warning sign and text, never colour alone) and the
+  status line of the action itself (Play names the oscillator and the cause, as MG-2300 does; Preview and auditions name
+  the oscillator in the panel status).
+- Q: May audio that was already rendered from the approved file be replayed after the file changed? → A: Yes: audio
+  rendered before the change came from the reviewed file. A changed result clears every rendered and cached audio, so
+  nothing new is rendered from the changed file and the next render uses the oscillator.
+- Q: While the oscillator is in use because the file was not approved, is the file checked again at each use? → A: Yes, the
+  same check, so a file put back exactly as approved (or approved in the panel) is used with FluidSynth at the next use
+  (FR-003); a configuration without FluidSynth or without a SoundFont is not checked.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A replaced sound file is not played (Priority: P1)
@@ -80,7 +97,8 @@ is used or the record names the old fingerprint, and the test oracle reports it.
 - An unchanged file costs only a look at its size and times on each use; it is not read again (MG-1347's settled rule).
 - The person changes nothing for a long time: no check runs in the background; the check runs only when sound is about to
   be made or exported.
-- The oscillator was already in use (no FluidSynth, no SoundFont, not approved): nothing changes.
+- The oscillator was already in use without FluidSynth or without a SoundFont: nothing is checked and nothing changes. Not
+  approved: the file is checked at each use, so a file approved or put back is picked up at the next use.
 - The file changes during an export's own render: after the export the studio checks the file once more; when it changed,
   the status says the sound record may not match the file now on disk (never silent).
 
@@ -92,7 +110,8 @@ is used or the record names the old fingerprint, and the test oracle reports it.
   browser audition and export with audio, the studio MUST check the SoundFont it uses again.
 - **FR-002**: When the file no longer has the approved fingerprint, or is missing, the studio MUST use the oscillator for
   that use and every later one until the file is approved again or put back, and MUST show the visible fallback banner and
-  status (with the reason) before any sound is made.
+  the action's status (with the reason) before any sound is made; every rendered and cached audio of the old result is
+  cleared.
 - **FR-003**: A file put back exactly as approved MUST be used with FluidSynth again at the next use, without a new
   approval.
 - **FR-004**: The exported sound record MUST name only the sound source that made the audio: after a replacement it names
