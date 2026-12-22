@@ -362,6 +362,10 @@ if(MIDIGENESIS_BUILD_QT)
     target_compile_definitions(test_real_validation_cli PRIVATE MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_FAKE_CLAUDE_PROGRAM="fake_claude_cli"
         MG_QT_TESTS_EXE="$<TARGET_FILE:mg_qt_tests>" MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
     set_tests_properties(test_real_validation_cli PROPERTIES TIMEOUT 900)
+    # MG-2775: the wire log names each request by its checkpoint key and attempt, equal across a resume (fakes only).
+    add_test(NAME backlog.r8_502.ac01 COMMAND mg_qt_tests test_real_validation_cli stableRequestIdsAcrossResume)
+    set_tests_properties(backlog.r8_502.ac01 PROPERTIES TIMEOUT 900 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # RP-173 integrity (MG-642 FR-015): resuming a real song production run commits the selected song exactly once.
     # Same tool code with mock adapters only, in its own temporary folder.
     mg_test_program(mg_qt_tests real_song_resume_commits_once integrity/real_song_resume_commits_once.cpp)
