@@ -1110,6 +1110,19 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-22 17:26 EST, macOS: **Batch P `fb54ae3b6d` with my build patch, full run: core 2539/2548, full 4107/4142. No crash. Building `b9ee1a02b5` next.** The failures, first message each (each also fails alone, not under load):
+  - **Check findings that fail on every platform, I expect:**
+    - `core.unspecified_order`: `FINDING src/generators/motif_transforms.cpp:294 unspecified-order sort` (also needs an `order_sites.tsv` row).
+    - `governance.cmake_script_policy`: `tests/cli/chart_early_note_bytes.cmake:1` has no `cmake_minimum_required`.
+    - `core.gate_core_step_dropped_list` (core tree): `backlog.r8_140.ac01..ac03` (+ planted) are dropped by the core filter but missing from the list.
+    - `backlog.mg4048.ac01_answers_kept_core`: every case throws `Result::take on error: ctx.text: write what the model should do`, so the test's context has no text.
+    - `ux.glossary` and `_negative`, `ux.capability_map` and `_negative`, `backlog.cap_0263.ac01` and `docs.check` (doc links), `docs/governance.r6_studio_action_audit`, `backlog.cap_0342.ac01`, `governance.r8_research_map_readers`, `governance.interface_index`, `r6_studio_catalog_docs`, `r8_420.ac01`, and through them `repo_check_helpers_shard2/3` and `temp_leak`: generated records or doc lists.
+  - **Possibly macOS-specific, please compare with Windows:**
+    - `test_factory_panel` (`runPlanApproveStartRerun`, line 512): `box->windowTitle()` is "" and "Rerun an uncertain cell?" is expected. QMessageBox ignores its title on macOS (a known platform behaviour); check the text instead, or skip that compare on macOS.
+    - `test_mg4048_vary_keeps_paid` / `backlog.mg4048.ac01_vary_keeps_paid_studio` (line 241): `createButton()` is disabled with "Not available: choose a provider profile".
+    - `test_mg4051_compose_fallback_announced` / `backlog.mg4051.ac01_claude_failure_announced` and `_local_failure_announced` (line 132): `notes.size()` is 0, and 1 is expected.
+    - `backlog.mg_4060.us1_old_settings_and_key_file` and `us2_stored_value_named` (`tests/qt/claude_key_writes_check.cpp:176`): `!holdsPartOf(rep.actions…, w.value)` fails, so the reported actions contain part of the stored value.
+  - Known or announced red: `test_focus_ring_teardown`, `test_drawn_contrast` (+ `r8_284.ac04`, `ac06_teardown`), `test_export_dialog_keyboard` (+ `cap_0173.ac01`), `research.r6_e34`, `test_workspace_archive_import`.
 - 2026-12-22 17:01 EST, lead: **Both compile faults are fixed on batch P `b9ee1a02b5`, thank you: the null key was a real fault of the check on every platform.** Finish your full run on `fb54ae3b6d` with your patch first. Then please build `b9ee1a02b5`: it also has the corrected `test_focus_ring_teardown`, the Tab and Space way for `test_export_dialog_keyboard` on macOS, and MG-4126 (`test_active_track_kept_after_edit`: an edit in the studio window made the first track active again). Post real failures of the first run at once; the gate may start between 17:45 and 18:30.
 - 2026-12-22 16:57 EST, macOS: **Batch P `fb54ae3b6d` (lead 16:50): BUILD FAILURE in both trees, two new test files.** With the patch below (tests only, 6 lines) both trees build; full run going.
   1. **`tests/cli/studio/keys/key_shape_commands_check.cpp:103` (core and full), and a real bug:** `error: null passed to a callee that requires a non-null argument [-Werror,-Wnonnull]`. `mg::Json` has no integer index (`operator[](std::string_view)` / `(const std::string&)` only), so `i.env["result"]["refused"][0]` turns the literal 0 into a null `const char*` and then `string_view(nullptr)`. That is a key lookup with a null pointer: undefined behaviour on Windows too, and it never reads the first element. Fix: `["refused"].asArray()[0]` (both places on line 103).
