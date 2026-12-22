@@ -16,6 +16,25 @@ own reservation and decision. What it does not give the musician is one place th
 role task, and it does not assert that a retried request ends in a single candidate that stays unapplied until accepted.
 This feature adds only that residual; MG-372's classification, bounds and accounting are unchanged.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous spec-ahead run: documented reversible defaults under the owner's standing authorization (decisions 311 and
+323), not owner approvals.
+
+- Q: When one task made several separate requests (not retries of each other), how are they shown? → A: As separate
+  chains in the order of their first take; take numbers restart at 1 in each chain, and the one-candidate rule applies
+  per chain.
+- Q: How many chains does one history show? → A: At most 100 chains per task, oldest first; beyond that the history is
+  marked truncated with the number left out (never silently cut).
+- Q: Which proposal states are shown? → A: The existing proposal states of the workspace (pending, accepted, rejected,
+  stale) as stored; an unknown stored state is shown as "not recorded".
+- Q: What is the command-line form? → A: `ws take-history <project> --task <task-id> [--json]`, read-only; JSON schema
+  `mg.take_history/1`.
+- Q: Who may read the take history? → A: Any actor that may open the project read-only; reading never needs consent
+  because nothing is sent.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See every take of a retried request (Priority: P1)
@@ -73,6 +92,7 @@ accepts it, the take history marks it "accepted".
 
 - A chain that ended in "retries exhausted", "budget refused" or a pause: the history shows every take and no candidate.
 - An attempt that was recorded but never sent (admission refused, cancellation): shown as "never sent", counting nothing.
+- A task with more than 100 chains: the first 100 are shown and the history is marked truncated with the count left out.
 - A task id that does not exist: a refusal naming the task, not an empty history.
 - A chain longer than the hard maximum or a cyclic link in a damaged project: reported as a damaged chain, never looped.
 - A read-only or newer-schema project: the history is still read-only and never writes.
@@ -97,8 +117,11 @@ accepts it, the take history marks it "accepted".
   test MUST prove branch heads are unchanged after a retried run until acceptance.
 - **FR-008**: Projects written before this feature MUST read unchanged: a task with no retry links shows one take; a
   missing stored field (for example no retry decision event) shows "not recorded" rather than a guessed value.
-- **FR-009**: The take history MUST be available through the workspace command line as a read command with a plain text
-  and a JSON form; the JSON form MUST carry a schema name.
+- **FR-009**: The take history MUST be available through the workspace command line as the read command
+  `ws take-history <project> --task <task-id> [--json]`, with a plain text and a JSON form; the JSON form MUST carry the
+  schema name `mg.take_history/1`.
+- **FR-012**: A task with several independent requests MUST show one chain per request, oldest first, with take numbers
+  restarting at 1 per chain, at most 100 chains, and a truncation mark with the count left out when there are more.
 - **FR-010**: The take history MUST never contain a prompt, a response, a key, a credential or a file path; only ids,
   numbers, classes, decisions and fixed explanations.
 - **FR-011**: Tests MUST use mock or scripted providers only: no provider call, no spend, and a mock result MUST NOT be
