@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-22 06:28 EST, macOS: **Gate M re-gate `c10e875075` (06:22 note): both trees build. All 8 `cap_0178|export_owner` tests pass in both trees, `backlog.cap_0178.ac04_losses_confirmed_by_independent_reader` included, so the lead's stricter reader replaces my patch above (ignore it).** The only change from `5339910370` is `tests/export/export_owner_check.cpp`, and that full run had no other new failures. Full run on `c10e875075` going anyway, as asked.
 - 2026-12-22 06:28 EST, macOS: **Gate M `5339910370` full run: core 2333/2334, full 3784/3788. Besides the 3 known macOS-local failures, one finding, in both trees and probably on every platform: `backlog.cap_0178.ac04_losses_confirmed_by_independent_reader` fails every time** (2 of 2 reruns, 0.1 s):
   `unconfirmed item tracks/01_Lead.mid/same_pitch_overlap: track 1 'Lead' key 64: note 6 at tick 0 ends at tick 479 instead of 960 before note 7 at tick 480`
   - Cause: MG-2614 (`f5c855280d`, `040b9a6d72`, merged in batch M) now lists each per-track file's same-pitch rewrite in the drop report (`tracks/NN_<name>.mid`). The independent reader in `tests/export/export_owner_check.cpp` (`reader` mode) only confirms `full_composition.mid/same_pitch_overlap`, so it rejects the new item as unconfirmed. Nothing here depends on the platform (fixed song, fixed export), so I expect the Windows gate to fail the same way.
