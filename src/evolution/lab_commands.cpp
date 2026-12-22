@@ -39,6 +39,16 @@
 
 namespace mg::labcmd {
 
+// MG-3466: highest note per onset (the top voice) of a note list, onset order; zero-length notes dropped. A stable sort
+// keeps notes of one onset and pitch in the track's stored order, so the first written of them is the one kept.
+std::vector<Note> labTopVoice(std::vector<Note> notes) {
+    std::stable_sort(notes.begin(), notes.end(), [](const Note& a, const Note& b) { return a.start != b.start ? a.start < b.start : a.pitch > b.pitch; });
+    std::vector<Note> out;
+    for (const auto& n : notes)
+        if (n.duration > 0 && (out.empty() || out.back().start != n.start)) out.push_back(n);
+    return out;
+}
+
 namespace {
 
 template <class T>
@@ -86,14 +96,6 @@ std::uint64_t noteCount(const Composition& c) {
     return n;
 }
 
-// Highest note per onset (the top voice) of a note list, onset order; zero-length notes dropped.
-std::vector<Note> topVoice(std::vector<Note> notes) {
-    std::sort(notes.begin(), notes.end(), [](const Note& a, const Note& b) { return a.start != b.start ? a.start < b.start : a.pitch > b.pitch; });
-    std::vector<Note> out;
-    for (const auto& n : notes)
-        if (n.duration > 0 && (out.empty() || out.back().start != n.start)) out.push_back(n);
-    return out;
-}
 
 double round6(double v) { return std::round(v * 1e6) / 1e6; }
 
@@ -372,7 +374,7 @@ Result<Json> detect(const Composition& song, const std::string& detector, const 
         std::vector<Note> in;
         for (const auto& n : t->notes)
             if (n.start >= a && n.start < b) in.push_back(n);
-        motif = topVoice(in);
+        motif = labTopVoice(in);
         source["kind"] = "window";
         source["track"] = src.track;
         source["bar"] = src.bar;

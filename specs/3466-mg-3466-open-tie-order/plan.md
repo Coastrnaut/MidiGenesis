@@ -7,7 +7,7 @@
 Seven sorts in mg_core get a stated order (research R1): three become `std::stable_sort` with a note why the input order is
 right (reversed motif, lab top voice, semantic descriptor), four get a completed key (originality rows; suite notes;
 round-trip sections and chord pieces). The pure helpers that hold three of them become named, declared functions so a test
-can plant 40 ties straight into the code the product runs: `motifRetrograde` (album_motif_map.h), `labTopVoice`
+can plant 40 ties straight into the code the product runs: `albumMotifRetrograde` (album_motif_map.h), `labTopVoice`
 (lab_commands.h) and `suiteNotesInOrder` (transform_suite.h). The other four are reached through their public functions
 (`semanticDescriptor`, `roundtripProjection` twice, `originalityScreenJson`). The seven open-tie rows of
 tests/core_standalone/order_sites.tsv are replaced by closed rows. One new core test program (`tie_order_check`, mg_core
@@ -43,7 +43,7 @@ and the existing goldens of the touched areas
 ## Project Structure
 
 ```text
-src/analysis/album/album_motif_map.cpp, include/midigenesis/analysis/album_motif_map.h   # motifRetrograde (stable)
+src/analysis/album/album_motif_map.cpp, include/midigenesis/analysis/album_motif_map.h   # albumMotifRetrograde (stable)
 src/analysis/originality_screen.cpp                                                     # rows: + sourceIndex, refLine
 src/analysis/transform_suite.cpp, include/midigenesis/analysis/transform_suite.h         # suiteNotesInOrder: off, pitch, dur, vel
 src/evolution/lab_commands.cpp, include/midigenesis/evolution/lab_commands.h             # labTopVoice (stable)
