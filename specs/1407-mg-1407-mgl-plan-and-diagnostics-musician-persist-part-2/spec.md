@@ -66,7 +66,8 @@ compare the code and name pairs of the findings.
 - **FR-001**: Every grammar fuzz finding MUST carry a stable `code`, `mgl.fuzz.<kind>` (kind: exception, timeout,
   unbounded, unsanitized, roundtrip, expectation, stability, disagreement), built from the kind only.
 - **FR-002**: Every finding MUST carry the offending `name`, built only from what the fault is about: the diagnostic
-  code for unsanitized and disagreement findings, the mutation class for expectation findings, the variant for
+  code for unsanitized and disagreement findings (an unsanitized finding about raw text, with no diagnostic code, names
+  the case's production), the mutation class for expectation findings, the variant for
   stability findings, the derived construct (production) of the case for exception, timeout, unbounded and roundtrip
   findings, and `harness` for a whole-run harness exception.
 - **FR-003**: `code` and `name` MUST never contain the case number or the run seed; the case number stays in `case`.

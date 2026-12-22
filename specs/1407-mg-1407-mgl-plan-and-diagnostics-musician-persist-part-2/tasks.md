@@ -33,4 +33,4 @@ MVP is US1 (the only story).
 
 ## Phase 5: Convergence
 
-- [ ] T007 State in spec.md FR-002 that an unsanitized finding about raw text (no diagnostic code) names the case's production, as src/mgl/grammar_fuzz.cpp and the contract do, per FR-002 (partial)
+- [X] T007 State in spec.md FR-002 that an unsanitized finding about raw text (no diagnostic code) names the case's production, as src/mgl/grammar_fuzz.cpp and the contract do, per FR-002 (partial)
