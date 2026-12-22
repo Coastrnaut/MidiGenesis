@@ -12,7 +12,7 @@ cmake -P cmake/msvc_env.cmake -- cmake -DPOOL=test -DSLOTS=3 -P cmake/build_toke
 
 Expected:
 
-- `backlog.cap_0029.ac01_synced_open_warned_once` prints `synced_open_notice_check: OK` (A, A, B gives 2 notices; local
+- `backlog.cap_0029.ac01_warn_project_synced_cloud_folder` prints `synced_open_notice_check: OK` (A, A, B gives 2 notices; local
   and classic give 0; share names the share; the planted every-open tracker gives 3 and is rejected; spellings of one
   path count once).
 - `test_synced_open_notice` passes (studio window: open A twice and B, 2 notices with count 1, texts name the File menu

@@ -41,7 +41,7 @@ shell (include/midigenesis/shell/notifications.h `Notice`, `NoticeAction`, `Noti
 NotificationHub)
 **Storage**: none (the warned-songs memory is in memory, one session)
 **Testing**: Qt-free program `synced_open_notice_check` (tests/core_standalone/synced_open_notice_check.cpp) registered in
-tests/privacy_provider.cmake as `backlog.cap_0029.ac01_synced_open_warned_once`; GUI test tests/gui/test_synced_open_notice.cpp
+tests/privacy_provider.cmake as `backlog.cap_0029.ac01_warn_project_synced_cloud_folder`; GUI test tests/gui/test_synced_open_notice.cpp
 (glob-registered by tests/qt/CMakeLists.txt:521 as `test_synced_open_notice`); regression `core.composer_quickstart`
 (tests/composer.cmake:14-18), `test_session_view_restore`, `test_studio`
 **Target Platform**: Windows x64 of record; Linux/macOS dev builds (share prefixes are Windows rules; POSIX paths only match

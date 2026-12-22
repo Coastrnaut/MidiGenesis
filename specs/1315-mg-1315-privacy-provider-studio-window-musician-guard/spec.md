@@ -9,7 +9,9 @@
 **Input**: MG-1315 (ledger source CAP-0029, units R-B-0028, RR03-0001; actor musician; artifact studio window; guard;
 nearest MG-550, MG-404; scheduling group R7-G025), started under owner decisions 311 and 323. Acceptance (ledger, no AC
 labels): "Open synced project twice, then a different project. Check warning frequency and usable archive-export
-guidance. Plant repeated warning on every selection."
+guidance. Plant repeated warning on every selection." Source CAP-0029 row 1 (closing-tally c-allocation-draft.tsv at 201f05e57): "warn
+project synced cloud folder", expected "warning shown once with archive export hint", test
+`backlog.cap_0029.ac01_warn_project_synced_cloud_folder`.
 
 **Reading**: the smallest testable reading. When a new song is created in a synchronised folder or on a network share,
 the location check already warns (`composer.location.sync_folder`, `composer.location.network_share`) and names archive
@@ -64,7 +66,7 @@ does not repeat it; opening a different song from a synchronised folder warns ag
 **Why this priority**: it is the whole acceptance; a warning repeated on every open is noise people learn to ignore, and a
 warning without a usable next step does not protect the song.
 
-**Independent Test**: `backlog.cap_0029.ac01_synced_open_warned_once` (planted paths, no real sync client) and the studio
+**Independent Test**: `backlog.cap_0029.ac01_warn_project_synced_cloud_folder` (planted paths, no real sync client) and the studio
 window test `test_synced_open_notice`.
 
 **Acceptance Scenarios**:
