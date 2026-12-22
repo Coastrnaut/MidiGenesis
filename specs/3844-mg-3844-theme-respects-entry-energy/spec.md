@@ -26,9 +26,9 @@ Autonomous run: each answer is the recommended, reversible default.
 - Q: How are old packages reproduced? → A: A package request without the key is first rebuilt by the new route; when
   that MIDI differs from the recorded hash it is rebuilt by the earlier route, and the result says "identical canonical
   MIDI (theme route before MG-3844)" when that one matches.
-- Q: Which goldens are compared? → A: Every test whose expected file or hash changes when the slot's product suite runs
-  the affected areas (generators, song, CLI generate, packages); each is listed with old and new hash in
-  `evidence.md` of this folder.
+- Q: Which goldens are compared? → A: Every test of the areas that compose songs (CTest names containing generat, song,
+  genre, preset, package, repro, golden, recipe, cli. or mgl) whose expected file or hash changes; each is listed with
+  old and new value in `evidence.md` of this folder.
 
 ## What already exists
 
@@ -79,7 +79,7 @@ new MIDI hash); the evidence file lists the same plus each changed golden.
 **Acceptance Scenarios**:
 
 1. **Given** the 59 profiles, **When** the check runs, **Then** it prints the changed profiles, and their count equals the
-   count of profiles whose theme section lies below the threshold.
+   count of profiles whose earlier-route song has at least one theme-track note in a section below the threshold.
 2. **Given** a song package written before this change (no theme route recorded), **When** it is reproduced, **Then**
    the reproduction still reports identical canonical MIDI (it is rebuilt by the earlier route when the new one differs).
 
@@ -100,8 +100,8 @@ sees the entry check reject it, naming the track and section.
 - A theme track with minimum energy 0: nothing changes.
 - A theme section whose energy equals the threshold: the theme stays (at or above enters).
 - A section that the arrangement already excludes for the track: unchanged (MG-251 already removes it).
-- Theme reuse (opt-in MG-1543) copies notes of an earlier section of the same type; it copies what the theme track holds
-  after this change.
+- Theme reuse (opt-in MG-1543, off in every default song) copies notes of an earlier section of the same type; it copies
+  what the theme track holds after this change. FR-001 governs the theme statements; a reuse copy keeps the MG-1543 rule.
 - Songs from explicit role specs (recipes) and AI plans follow the same rule: their roles' minimum energy applies.
 - Stored songs (projects, packages, MIDI files) are never re-composed by this change.
 
