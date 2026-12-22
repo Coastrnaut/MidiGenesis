@@ -37,7 +37,7 @@ tests/workspace/CMakeLists.txt            # register backlog.r8_084.ac01
 tests/cli/CMakeLists.txt                  # backlog.r8_084.ac01_host (studio_core block)
 docs/guides/privacy-security.md           # "Recorded fields": run_setup fields (kRunSetupFields list, docs.audit_fields)
 tools/repo_check/checks/audit_fields.cpp  # register kRunSetupFields in the list table
-docs/architecture/interface-index.json    # regenerated
+tests/resources/generated/reference/interfaces/interface-index.json    # regenerated
 ```
 
 **Structure Decision**: A host-declared `promptFormat` (name and version, like `LocalModelDeclaration`) is set on the

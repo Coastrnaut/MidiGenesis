@@ -28,7 +28,7 @@ Tests are requested (FR-008). Mocks and replays only; no provider call; 0 USD.
 
 - [ ] T006 [US2] Add `ComparisonResult compareAudits(const SessionAudit&, const SessionAudit&)` in include/midigenesis/ai/audit.h and src/ai/consent/audit.cpp: comparable only when both setups exist, neither has `contract_changed`, no contract field is unknown and fingerprints match; otherwise reasons name each differing or unknown field (`prompt_format`, `system_hash`, `brief_hash`, `tool_schema_hash`, `output_schema_hash`, `budget`, `setup_unknown`, `contract_changed`); per-run facts per FR-005; `mock` true when either run is mock; no text fields
 - [ ] T007 [US2] Add the `audit compare A B` row and catalog (exit codes 0, 2 studio.usage.audit, 3 studio.io.audit; examples) beside `audit export` in src/cli/studio/studio_audit.cpp `addAuditCommands`; read-only, song optional, sends nothing
-- [ ] T008 [US2] Regenerate docs/architecture/interface-index.json for the new command
+- [ ] T008 [US2] Regenerate tests/resources/generated/reference/interfaces/interface-index.json for the new command
 
 ## Phase 4: Tests
 
