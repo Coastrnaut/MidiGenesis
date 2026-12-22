@@ -95,3 +95,105 @@ error found here is only a rough guide for them.
 `43706013ac9c74f41e6d65f98f17571518ce7b0ada1acfffd3aec52180621258`. On made-up plan A (C major, chords C F G C) every answer was right,
 and moved up a fifth it was wrong with class "fifth". Plan B has the same notes but states A minor: it was wrong with class
 "relative". `plant.py` checks every error class, four known intervals and the file edits.
+
+## Results
+
+2026-12-22, 16:34 to 16:47 EST. No program failed. The second run gave the same: 896 files compared, 0 differ, every key answer equal.
+
+### Part 1: 56 checks, 49 surface, 7 analysis-dependent
+
+Table with file:line: `rp501-check-labels.tsv`. The ten rows drawn at random kept their labels, but I did both looks myself.
+
+- **Analysis-dependent: 7.** Four rest on the key reader: the prompt's key, a section's key estimate, the finding `key.mismatch` and the
+  song's key against the plan. Three rest on a similarity threshold: return, contrast and development.
+- **Surface: 49.** 9 read the notes, 15 read notes and a declaration, and 25 read only a declaration. Those 25 say that a file or a plan
+  *states* the right thing. The climax constraint is one: it compares the declared energy of the sections, not the music.
+
+### Part 2: the key reader disagrees with the plan in 4 of 26 songs
+
+| Reader | Right, of 26 songs | 95% interval | Songs read otherwise |
+| --- | --- | --- | --- |
+| Key: notes, kk (decides adherence) | **22** (0.846) | 0.651 to 0.956 | main-10, 16, 18, 23 |
+| Key: shipped, kk; and the key verdict "met" | 22 each | 0.651 to 0.956 | the same |
+| Key: notes, temperley | 19 (0.731) | 0.522 to 0.884 | the same and album 02, album 03, main-05 |
+| Tempo, from the file; metre, from the file | 28 of 28 each | 0.877 to 1.000 | none |
+| Baseline: C major / 120 / 4/4 | 1 of 26 / 1 of 28 / **19 of 28** | 0.001 to 0.196 / 0.001 to 0.183 / 0.476 to 0.841 | |
+
+**So the share of wrong key answers is 0.154 (95% interval 0.044 to 0.349).** In every song all 10 files got the same answer.
+
+| Song | Stated | Read | Kind | Lead over second choice | Chords of the plan |
+| --- | --- | --- | --- | --- | --- |
+| main-10 | A minor | E minor | fifth | 0.021 | Am C G Am |
+| main-16 | F minor | Ab major | relative | 0.223 | Fm Db Ab Eb |
+| main-18 | D minor | F major | relative | 0.152 | Dm Bb F C |
+| main-23 | Bb major | F major | fifth | 0.281 | Bb F Gm F |
+
+- Two fifths, two relatives, no parallel, no other, no tie. Temperley: five relatives, one fifth, one other.
+- In all four songs every pitched note lies inside both scales, so the notes allow both readings. "Wrong" means "not what the plan states".
+- **The reader's lead gives no warning:** in three of the four it is larger than in several songs read right (lowest: 0.050).
+- **The two modal songs always fail.** main-06 (A mixolydian) is read as A major, main-11 (E dorian) as E minor. The verdict is
+  "violated" in all 20 files. By the code it can never be "met" for mixolydian, dorian, phrygian, lydian or locrian: it asks for
+  the same tonic and the same scale, and the reader offers only major and minor (`adherence_instrument.cpp:649-654`).
+- Sections (seed 1): 102 of 133 are read in the song's stated key; in 17 of 26 songs all are. Not planned: 3 of 12 minor and 1 of 14 major songs were read otherwise; both relative errors go from minor to major. Too few to call a lean.
+
+**Is the reader told? Key: no. Tempo and metre: yes, that is all there is.**
+
+- With the key, tempo and metre events removed or replaced, or without names and programs, all three key readers gave the same answer in
+  28 of 28 songs. The main result therefore stands for files without the statement.
+- One exception: "shipped" uses the plan's last chord and reads the project file of main-10 as C major. Notes-only: 28 of 28 unchanged.
+- Without the events, tempo is 120 and metre 4/4 for every song; with wrong events (97, 5/4) those are the answer, 28 of 28. So "28 of
+  28" says that the file carries the plan's values. **It is no evidence that the music sounds in that tempo or metre.**
+
+**Planted failures.** Moved up a fifth, all 28 answers moved up a fifth for each reader; the 22 songs read right before became wrong with class
+"fifth", and their verdict became "violated". Saved again but unmoved, all stayed the same. My parser found one tempo and one metre
+event, as stated, in 280 of 280 files. My own key estimate gave the product's key in 280 of 280.
+
+**Not planned: a later change is missed by some checks.** Made-up plan A with 160 and 4/4 from bar 5: `studio adherence` and the prompt
+items still pass tempo and metre, because they read only the first event; `--findings` on the same file reports both as violated.
+
+### Part 3: the reader's error beside the figures in the papers
+
+The estimate is the same in the evidence build 3190b5597 (the diff of `key_estimate.cpp` only adds text and stored scores).
+
+| Figure | Gap | What it rests on | Beside a reader error of 0.154 (0.044 to 0.349) |
+| --- | --- | --- | --- |
+| RP-031, C against A, `manuscript.md:1260-1265` | shift 0.5 | in all 16 briefs where C was higher, A had no accepted plan | the reader cannot explain it |
+| RP-031, C against B, `:1280-1284` | shift 1.0 | B had no accepted plan at all | the reader cannot explain it |
+| RP-031, C against D, `:1267-1278` | shift 0.0; C higher in 7, lower in 3 | in 6 of the 7 D had no plan; in the 3, songs were read as the relative major | **the 3 are the kind of error found here in 2 of 12 minor songs; they are no safe evidence against C** |
+| RP-031, medians of 1.000, `:1249-1253`, and Slot G's supplement rows `:1296-1307` | none | in 28 of 30 briefs one key check | a brief below 1 can be a reader error; a median of 1.000 is little affected |
+| E10, `:1145` | 0.0; 3 of 24 songs differ | share of adherence fields passed, on these same 24 songs | in 6 of 24 songs the key fails from the start here (4 and the 2 modal), so it can hardly fall further |
+| E65, `:1100` | 87 of 1,368 cells pass | all fields together | per-field reasons are not in the result, so the key's part is unknown |
+| E17, `:1146` | 0.0 | cadences judged in one key per song, on these 24 songs | both arms use the same rule; a wrong key can hide a cadence in both |
+
+X2 and X8 score the *declared* key and are not touched. **Default hits:** "4/4" is right in 19 of 28 songs without any reading.
+
+## What this means
+
+- One "violated" key verdict is not enough to call a song a failure: about one song in six was read otherwise. Print the error beside every key figure.
+- RP-501's three clauses now have an answer (labels, errors beside the gaps, default hits); the lead decides. RP-403 and RP-452 stay
+  open: labelled passages with an independent key check were not used here.
+
+## For engineering (no edit made)
+
+1. **A modal request can never be met** (`adherence_instrument.cpp:649-654`, a hard failure in `findings.cpp:142`). Known and pending: MG-2042
+   AC-2. New: `docs/lab/engineering/rounds/round6/contracts/adherence.md:53-55` still describes the older rule without the tonic. `midigenesis_ws studio adherence --plan main-11.mgl --score main-11.1.mid --json`.
+2. **A relative key is a hard mismatch.** Known and pending: MG-2192 AC-1. Two cases here: main-16 and main-18.
+3. **Only the first tempo and metre are judged** (`analysis.cpp:598-599,623`). Known and pending: MG-2000 AC-1.
+
+## Papers: sentences to change (not edited)
+
+- `technical-report.md:1831`. Old: "Its accuracy is unmeasured, so the scored key remains the declared key." Proposed: "On 26 of our own
+  later plans it named the stated key in 22 (95% interval 0.651 to 0.956); the scored key remains the declared key." The same at `:666`.
+- `manuscript.md:1650`. Old: "so an error there enters every arm." Proposed addition: "On 26 other songs of ours it named another key than the
+  plan in 4 (0.154, 95% interval 0.044 to 0.349), each time the relative key or a fifth away."
+- No sentence in `manuscript.md` is contradicted. The two in the technical report are out of date.
+
+## Not checked
+
+- Whether the reader or the song is at fault in the four songs. That needs a listener or labelled passages.
+- The RP-031 songs. The 24 plans come from a Claude Code session, the 4 album plans are fixtures; other music may give another error.
+- The evidence build was not run; its estimate was compared by reading the diff.
+- Songs that change key (none here), the chord and section readers, the form thresholds, and whether my list of 56 is complete.
+
+`later.py` (the try with a later change) was written after the results:
+`b20716ba2b9dc0d7e7c6f9cee60271bbb1ffd8164b0109dab107ff718c95a7dd`. No rule was changed after a result.
