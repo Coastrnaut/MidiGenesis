@@ -108,8 +108,26 @@ struct SearchConstraints {
     int endPitchClass = -1;          // required final pitch class, -1 = tonic
     bool chordTonesOnStrongBeats = true;
     int beamWidth = 32;
+    // MG-2287 tied repeat pattern (contract specs/2287-mg-2287-extends-mg-036-constrained-melody-search/contracts/
+    // melody-conflict.md): per position -1 (free) or an earlier position whose pitch it repeats; empty = none. With
+    // tieRepeats a position repeating the one just before it extends that note. Defaults keep every MG-036 output.
+    std::vector<int> repeatOf;
+    bool tieRepeats = false;
 };
+// Errors search.bad_spec (also for a repeat entry that is not -1 or an earlier position, or a pattern longer than the
+// positions) and search.infeasible (MG-2287: the message ends with the minimal conflict set, "a line exists, widen the
+// beam (beamWidth N)" or "undecided within the search budget").
 Result<std::vector<Note>> constrainedMelody(const SearchConstraints& c, const Context& ctx, RandomStream& rng);
+
+// MG-2287: exact feasibility of a request and, when infeasible, a minimal conflict set among the active constraints
+// range, max_leap, end_pitch, chord_tones_strong_beats, repeat_pattern (deletion order; no named one can be dropped).
+inline constexpr std::size_t kMelodyConflictNodeBudget = 200000;
+struct MelodyConflictReport {
+    std::string status;                 // feasible | infeasible | undecided
+    std::vector<std::string> conflict;  // fixed order; empty unless infeasible
+    std::size_t nodes = 0;
+};
+Result<MelodyConflictReport> explainMelodyConflict(const SearchConstraints& c, const Context& ctx);
 
 // ---------------- MG-037 Markov ----------------
 struct MarkovModel {

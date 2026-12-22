@@ -180,6 +180,16 @@ mg_apply_flags(mg2589_theme_recurrence_split_check)
 add_test(NAME backlog.r8_316.ac01 COMMAND mg_core_tests mg2589_theme_recurrence_split_check)
 set_tests_properties(backlog.r8_316.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2589_theme_recurrence_split_check: OK" TIMEOUT 300)
 
+# MG-2287 (backlog.r8_014.ac01..ac03, extends MG-036): constrained melody conflict set, tied repeat pattern and refusal
+# text naming the set (Qt-free).
+mg_test_program(mg_core_tests mg2287_melody_conflict_check core_standalone/mg2287_melody_conflict_check.cpp)
+target_link_libraries(mg2287_melody_conflict_check PRIVATE mg_core)
+mg_apply_flags(mg2287_melody_conflict_check)
+foreach(_mg2287_ac ac01 ac02 ac03)
+    add_test(NAME backlog.r8_014.${_mg2287_ac} COMMAND mg_core_tests mg2287_melody_conflict_check ${_mg2287_ac})
+    set_tests_properties(backlog.r8_014.${_mg2287_ac} PROPERTIES PASS_REGULAR_EXPRESSION "mg2287_melody_conflict_check ${_mg2287_ac}: OK" TIMEOUT 600)
+endforeach()
+
 # MG-2651 (backlog.r8_378.ac01..ac05, extends MG-680): development checks report (label check, album trace with false hits
 # within and across albums, detection error beside a seeded chance baseline, static claim, inversion class; Qt-free).
 mg_test_program(mg_core_tests mg2651_development_checks_check core_standalone/mg2651_development_checks_check.cpp)
