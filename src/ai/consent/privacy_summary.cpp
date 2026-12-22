@@ -80,6 +80,7 @@ PrivacySummary describeWhatIsSent(const PrivacySummaryInput& in) {
         false);
     const auto d = retentionDisclosure(in.provider, in.remote);
     add("retention", d.summary, false);
+    add("retention_control", d.controlledBy, false);  // MG-2355: who controls what the recipient keeps
     s.retentionFacts = d.facts;
     s.retentionSource = d.sourceUrl;
     s.retentionCheckedOn = d.checkedOn;

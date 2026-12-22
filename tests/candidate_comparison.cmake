@@ -98,6 +98,36 @@ target_link_libraries(candidate_archive_check PRIVATE mg_core)
 mg_apply_flags(candidate_archive_check)
 add_test(NAME backlog.cap_0437.ac01_choose_diverse_candidate_archive COMMAND mg_core_tests candidate_archive_check)
 set_tests_properties(backlog.cap_0437.ac01_choose_diverse_candidate_archive PROPERTIES PASS_REGULAR_EXPRESSION "candidate_archive_check: OK" TIMEOUT 300)
+# MG-1389 (specs/1389-mg-1389-a-b-player-musician-present): the A/B player's words. AC-1: disagreeing judge orders read
+# tie with both picks; AC-2: raw and aligned renders labelled, changed settings listed. Each with a planted variant.
+mg_test_program(mg_core_tests ab_player_text_check core_standalone/ab_player_text_check.cpp)
+target_link_libraries(ab_player_text_check PRIVATE mg_core)
+mg_apply_flags(ab_player_text_check)
+add_test(NAME backlog.cap_0099.ac01_show_judge_order_disagreement_tie COMMAND mg_core_tests ab_player_text_check ac01)
+add_test(NAME backlog.cap_0099.ac01_show_judge_order_disagreement_tie_planted COMMAND mg_core_tests ab_player_text_check ac01-planted)
+add_test(NAME backlog.cap_0099.ac02_show_raw_aligned_render_comparison COMMAND mg_core_tests ab_player_text_check ac02)
+add_test(NAME backlog.cap_0099.ac02_show_raw_aligned_render_comparison_planted COMMAND mg_core_tests ab_player_text_check ac02-planted)
+set_tests_properties(backlog.cap_0099.ac01_show_judge_order_disagreement_tie PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "ab_player_text_check: OK ac01 \\(")
+set_tests_properties(backlog.cap_0099.ac01_show_judge_order_disagreement_tie_planted PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "ab_player_text_check: OK planted ac01 \\(skipped disagreement step caught")
+set_tests_properties(backlog.cap_0099.ac02_show_raw_aligned_render_comparison PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "ab_player_text_check: OK ac02 \\(")
+set_tests_properties(backlog.cap_0099.ac02_show_raw_aligned_render_comparison_planted PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "ab_player_text_check: OK planted ac02 \\(skipped raw/aligned labels caught")
+
+# MG-2517 (specs/2517-mg-2517-extends-mg-457-candidate-generation-ui): critique rounds grouped by their shared fact,
+# one label per group. The planted variant runs the same oracle on the passed MG-457 state (one unlabelled row per round).
+mg_test_program(mg_core_tests critique_groups_check core_standalone/critique_groups_check.cpp)
+target_link_libraries(critique_groups_check PRIVATE mg_core)
+mg_apply_flags(critique_groups_check)
+add_test(NAME backlog.r8_244.ac01 COMMAND mg_core_tests critique_groups_check ac01)
+add_test(NAME backlog.r8_244.ac01_planted COMMAND mg_core_tests critique_groups_check ac01-planted)
+set_tests_properties(backlog.r8_244.ac01 PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "critique_groups_check: OK ac01 \\(")
+set_tests_properties(backlog.r8_244.ac01_planted PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "critique_groups_check: OK planted ac01 \\(passed state caught")
+
 # MG-3853: the archive view helpers (rows in words, opening a member) over the shared fixture with a not_draft record.
 mg_test_program(mg_core_tests candidate_archive_view_check core_standalone/candidate_archive_view_check.cpp)
 target_link_libraries(candidate_archive_view_check PRIVATE mg_core)
