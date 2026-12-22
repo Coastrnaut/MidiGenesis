@@ -1,6 +1,6 @@
 # RP-543 and RP-213: are good edits refused as stale, and do three simple relations hold?
 
-Protocol written 2026-12-22, 16:55 EST, before the first real result. Exploratory: no registered entry, no claim changes. Offline,
+Protocol written 2026-12-22, 16:53 EST, before the first real result. Exploratory: no registered entry, no claim changes. Offline,
 0 USD, no model. Nothing was listened to. Until now the scripts ran on one made-up plan only (`try/made.mgl`); what that showed
 is listed under "Known before the run".
 
