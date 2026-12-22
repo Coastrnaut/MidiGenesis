@@ -1,6 +1,8 @@
 // Layered piano roll edit scope and note edits (MG-413, MG-414). Qt-free.
 #include "midigenesis/pianoroll/edit.h"
 
+#include "midigenesis/core/region_locks.h"
+
 #include <algorithm>
 #include <map>
 #include <set>
@@ -215,8 +217,24 @@ namespace {
 void addCreations(Composition& song, const NoteEdit& e);
 }  // namespace
 
+namespace {
+Status applyValidated(Composition& song, const NoteEdit& e, const EditScope& scope);
+}  // namespace
+
+// Region locks (MG-443, MG-1559) hold on every roll edit, also in a classic song with no workspace service to refuse it:
+// the edit is made on a copy, and a copy that changes protected material is refused with the locks named.
 Status applyEdit(Composition& song, const NoteEdit& e, const EditScope& scope) {
     if (Status v = validateEdit(song, e, scope); !v.ok()) return v;
+    Composition next = song;
+    if (Status st = applyValidated(next, e, scope); !st.ok()) return st;
+    if (const auto v = regionLockViolations(song, next); !v.empty())
+        return fail("pianoroll.region_locked", "the edit would change locked material: " + describeLockViolations(song, v) + "; nothing was changed");
+    song = std::move(next);
+    return okStatus();
+}
+
+namespace {
+Status applyValidated(Composition& song, const NoteEdit& e, const EditScope&) {
     if (e.kind == EditKind::PasteReplace || e.kind == EditKind::PasteInsert) {  // MG-3777: targets first, then the new notes
         std::set<StableId> ids;
         for (const auto& tg : e.targets) ids.insert(tg.noteId);
@@ -272,6 +290,7 @@ Status applyEdit(Composition& song, const NoteEdit& e, const EditScope& scope) {
     }
     return okStatus();
 }
+}  // namespace
 
 namespace {
 void addCreations(Composition& song, const NoteEdit& e) {
