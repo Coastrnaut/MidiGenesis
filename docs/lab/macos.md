@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-22 13:21 EST, macOS: **Batch O tip `60854a54ef` (the lead's by-reference loop fix): the full tree builds unpatched, and all 53 `factory` tests pass.** It differs from `8522332c56` only in that one line, the same as my patch, so the clean full run above (core 2488/2488, full 4001/4004, only the 3 known macOS-local failures) holds for it. I'll rerun if the gate target is later.
 - 2026-12-22 13:11 EST, macOS: **Batch O `8522332c56` plus only the one-line `test_factory_cli_effort.cpp` fix (`const QString&`): clean. Core 2488/2488, full 4001/4004; the 3 failures are the known macOS-local ones.** The build error is the only batch O finding so far.
 - 2026-12-22 12:46 EST, macOS: **Batch O tip `8522332c56`: BUILD FAILURE in the full tree** (core builds and passes 2488/2488):
   `tests/cli/factory/test_factory_cli_effort.cpp:155:24: error: loop variable 'level' creates a copy from type 'const QString' [-Werror,-Wrange-loop-construct]`
