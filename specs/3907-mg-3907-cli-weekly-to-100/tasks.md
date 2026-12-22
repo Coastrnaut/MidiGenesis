@@ -81,4 +81,4 @@ MVP: T002-T004 and T007-T010 (both guards at 100%). Then wording, then the paral
 
 ## Phase 8: Convergence
 
-- [ ] T022 Record the measured N = 20 outcome in the spec clarification and FR-008 (N = 5 only; N = 20 measured 78.5 s, follow-up) per FR-008 (partial)
+- [X] T022 Record the measured N = 20 outcome in the spec clarification and FR-008 (N = 5 only; N = 20 measured 78.5 s, follow-up) per FR-008 (partial)

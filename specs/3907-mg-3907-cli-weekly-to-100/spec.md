@@ -46,9 +46,9 @@ rule) and recorded here.
   the test asserts each cell record's actual route is `cli` with the fake's version, and that each process's own fake
   record file (FAKE_CLAUDE_RECORD, one per process) exists and names that run's folder. The fake program makes no
   connection by construction.
-- Q: When is N = 20 included, given "under about 60 seconds"? → A: The N = 20 case is part of the same test when the
-  measured N = 5 case finishes in under 15 seconds on the development machine (so 20 runs project to under about 60
-  seconds); the measurement and the decision are recorded in the plan. Otherwise only N = 5 runs and the plan says why.
+- Q: When is N = 20 included, given "under about 60 seconds"? → A: Only when it costs under about 60 seconds. Measured
+  on 2026-12-22: N = 5 took 9.6 s and N = 20 took 78.5 s, so the test runs N = 5 only and N = 20 is a follow-up (lead,
+  2026-12-22: "ship N=5 and split N=20 into a follow-up").
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -166,8 +166,8 @@ seconds) and checks every run folder afterwards.
   and 100 stops, in the core guard check, the factory run check, the factory automatic-usage CLI test, the studio route
   Qt test and the proof-D GUI test. No other assertion is loosened.
 - **FR-008**: A new planted test `factory.parallel_processes` MUST start N separate `factory run` processes at once over
-  the fake Claude program, each with its own run folder and pool, with N = 5 (and N = 20 when it costs under about 60
-  seconds), and check that each completes its cells, no folder or output is shared or corrupted, cell numbering is unique
+  the fake Claude program, each with its own run folder and pool, with N = 5 (N = 20 measured 78.5 s, over the about 60
+  seconds allowed, so it is a follow-up), and check that each completes its cells, no folder or output is shared or corrupted, cell numbering is unique
   per run, and no network is reached.
 - **FR-009**: Any shared-state defect that the parallel test finds MUST be fixed under this id.
 - **FR-010**: Tests use fakes and planted readings only; no test runs a real `claude` program or a provider.
