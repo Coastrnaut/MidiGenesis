@@ -15,6 +15,17 @@ On fb5dd0b012 one condition covers three different mistakes: `!entry.isObject() 
 `chart.replace.lane` "Unknown lane: <code>" (exit 2 through `chartRefusalCode`, src/cli/main.cpp:200-205). A request
 whose entry `{"lane":"BASS","section":3,"notes":[...]}` sits in `lanes` is told that BASS is an unknown lane.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Which request line is named for a missing field, which has no line of its own? → A: The line where the entry
+  starts (`lanes[I]` / `scopes[I]`); a stray field names its own line.
+- Q: Is an entry without `lane` a field mistake or an unknown lane? → A: A field mistake (exit 5, `chart.replace.field`,
+  field `lane` missing); only a present string lane code that the dialect does not know is an unknown lane (exit 2).
+- Q: Does an empty `notes` list or a malformed `generated` block change? → A: No; they keep `chart.replace.note` "supply
+  one or more notes" and the generator refusal (exit 5), and are outside this fix.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A malformed entry names its field (Priority: P1)
@@ -70,7 +81,7 @@ the request file, so they can fix it at once.
 
 - An entry with several mistakes: the first in a fixed order is named (not an object, then a stray field, then a missing
   field, then the lane code, then the notes).
-- `lane` present but not a string: named as a field mistake of `lane` (exit 5), not an unknown lane.
+- `lane` missing, or present but not a string: named as a field mistake of `lane` (exit 5), not an unknown lane.
 - `generated` stays an allowed optional field in both kinds of entry.
 - Top-level field refusals (MG-3751) are unchanged.
 - A refused request never writes `--out` (as today).
@@ -111,6 +122,6 @@ AC-1 → US1, FR-001..FR-003, SC-001. AC-2 → US2, FR-004, SC-002. AC-3 → US3
 ## Assumptions
 
 - "Exit 5" for field mistakes follows the ledger AC; the request is well-formed JSON but breaks a rule of the format.
-- "The line" is the request line of the entry (or the stray field), found as for MG-3751's positions.
+- "The line" is the request line where the entry starts, or the stray field's own line (Clarifications).
 - The MCP has no chart-replace tool (src/mcp/cli_parity.cpp:25 lists it cli-only), so only the CLI changes.
 - Agent tests use the planted funk chart and planted requests only; nothing here is operator-run.
