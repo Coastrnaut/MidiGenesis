@@ -5115,7 +5115,7 @@
    "routes": [
     "View > Piano roll sound cues"
    ],
-   "keys": "Alt+V, U",
+   "keys": "Alt+V, E",
    "help": "Switch the short sounds of the piano roll on or off. Step with N and Shift+N.",
    "moved_by": "MG-596",
    "covers": [],
@@ -5176,7 +5176,7 @@
    "routes": [
     "View > Reset layout"
    ],
-   "keys": "Alt+V, E",
+   "keys": "Alt+V, T",
    "help": "Go back to the standard panel arrangement of this page.",
    "moved_by": "MG-598",
    "covers": [],

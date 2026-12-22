@@ -86,7 +86,7 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `actionThemeHighContrast` | View > High contrast | window | none | Alt+V, H |
 | `actionReducedMotion` | View > Reduce motion | window | none | Alt+V, M |
 | `actionFollowPlayhead` | View > Follow playhead | window | none | Alt+V, F |
-| `actionRollSoundCues` | View > Piano roll sound cues | window | none | Alt+V, U |
+| `actionRollSoundCues` | View > Piano roll sound cues | window | none | Alt+V, E |
 | `actionInstrumentPreview` | View > Instrument preview | window | none | Alt+V, I |
 | `actionInstrumentBrowser` | View > Instrument browser | window | none | Alt+V, B |
 | `actionTrackMixer` | View > Track mixer | window | none | Alt+V, K |
@@ -303,7 +303,7 @@ and the header To start button.
 | `actionTransportLoop` | Transport > Loop | window | Ctrl+L | Ctrl+L or Alt+N, L |
 | `actionSwitchStudioPanels` | View > Studio or Panels tab | window | Ctrl+Tab | Ctrl+Tab |
 | `actionToggleLevel` | View > Professional level | window | Ctrl+Shift+L | Ctrl+Shift+L or Alt+V, A |
-| `actionResetLayout` | View > Reset layout | window | none | Alt+V, E |
+| `actionResetLayout` | View > Reset layout | window | none | Alt+V, T |
 | `actionViewBack` | View > Go > Previous view | window | Alt+Left | Alt+Left or Alt+V, G, P |
 | `actionViewForward` | View > Go > Next view | window | Alt+Right | Alt+Right or Alt+V, G, N |
 | `actionOpenEditorWindow` | View > Undocked views > Editor window | window | none | Alt+V, U, E |

@@ -1153,7 +1153,7 @@ void MainWindow::buildMenus() {
     fp->setCheckable(true);
     fp->setChecked(true);
     // MG-2218: a short sound for a note, a rest and a locked place when the position in the layered roll moves.
-    auto* cues = act(view, tr("Piano roll sound c&ues"), "actionRollSoundCues", QKeySequence(), [this] { rollCues_->setEnabled(!rollCues_->enabled()); });
+    auto* cues = act(view, tr("Piano roll sound cu&es"), "actionRollSoundCues", QKeySequence(), [this] { rollCues_->setEnabled(!rollCues_->enabled()); });
     cues->setCheckable(true);
     cues->setChecked(rollCues_->enabled());
     // MG-535: text size follows Windows (default) or a per-user studio choice; applied before the window is shown.

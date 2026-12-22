@@ -913,7 +913,7 @@
       "menu": "menu:View",
       "text": "Piano roll sound cues",
       "objectName": "actionRollSoundCues",
-      "mnemonic": "U",
+      "mnemonic": "E",
       "shortcut": "",
       "shortcut_native": "",
       "checkable": true,
