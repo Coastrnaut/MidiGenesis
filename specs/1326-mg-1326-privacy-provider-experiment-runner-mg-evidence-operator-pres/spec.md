@@ -147,7 +147,8 @@ its fields, is refused with the reason.
   provider_busy_ms (sum of call times), provider_calls, provider_source and provider_mock, each in whole milliseconds.
 - **FR-003**: `provider_source` MUST be one of `measured`, `audit_duration`, `unavailable`, `none_sent`, and the provider
   fields MUST be filled exactly as that source allows (FR-002 and User Story 2).
-- **FR-004**: The provider span MUST lie inside the job interval, and queue_ms + provider span + write_ms MUST NOT exceed
+- **FR-004**: The provider span MUST lie inside the job interval, starting no earlier than the job's start mark (not
+  during the queue wait) and ending no later than its end mark, and queue_ms + provider span + write_ms MUST NOT exceed
   job_ms; a record that breaks either is refused.
 - **FR-005**: The provider time MUST never be derived from the job's total; a record with provider time equal to the job
   total while any queue or write time is above 0 MUST be refused (`provider_copied`).

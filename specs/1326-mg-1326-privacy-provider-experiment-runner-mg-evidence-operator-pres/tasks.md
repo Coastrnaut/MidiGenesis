@@ -20,7 +20,7 @@ injected clock and planted marks/records only.
 
 **Independent test**: `backlog.cap_0040.ac01_job_interval_contains_provider`
 
-- [ ] T004 [US1] `checkTiming` containment and arithmetic in tools/evidence/job_timing.cpp: span start >= started... precisely first send >= queue_entered and last answer <= ended (`provider_outside_job`), marks non-decreasing (`not_monotonic`), queue_ms + span + write_ms <= job_ms (`parts_exceed_job`), busy <= span when measured
+- [ ] T004 [US1] `checkTiming` containment and arithmetic in tools/evidence/job_timing.cpp: first send >= started_ms and last answer <= ended_ms, else `provider_outside_job` (a job cannot call its provider while still queued or after it ended), marks non-decreasing (`not_monotonic`), queue_ms + span + write_ms <= job_ms (`parts_exceed_job`), busy <= span when measured
 - [ ] T005 [US1] Create tests/evidence/job_timing/test_job_timing.cpp (program `mg_evidence_job_timing_test`, links mg_evidence_lib) case `ac01`: injected clock advancing queue 300 ms, provider 1200 ms, write 50 ms gives queue_ms 300, provider_span_ms 1200, provider_busy_ms 1200, write_ms 50, other_ms 0, job_ms 1550; provider delay changed to 700 changes only provider fields and job_ms; three calls give span first send to last answer, provider_calls 3, busy <= span; zero queue gives queue_ms 0; sub-millisecond delay gives 0 measured; prints `job timing: OK`
 
 ## Phase 4: User Story 2 - unknown provider timing is said to be unknown (P1)
