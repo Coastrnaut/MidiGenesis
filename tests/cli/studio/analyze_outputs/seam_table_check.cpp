@@ -165,3 +165,102 @@ MG_TEST_MAIN(r7_seam_table_mg766_null) {
     std::printf("r7_seam_table_mg766_null: OK\n");
     return 0;
 }
+
+// ---- MG-3356 (DRAFT-01): seam row attribution ----
+// mg3356_seam_attribution attribution | planted-swap | planted-guess
+// A hand-built song (480 ppq, 4/4): sections A (bars 1-2), B (3-4), C (5-6). "Lead A" plays bars 1-2 and ends on 72,
+// "Lead B" plays bars 3-4 and starts on 60, "Drums" plays 16 onsets in bar 2 and 4 onsets in each later bar; C has no
+// melody. Expected rows: boundary 0 (bar 3) jump 12 from Lead A to Lead B, density track Drums -3, audition 2..3;
+// boundary 1 (bar 5) no jump, density track Lead B -0.5, audition 4..5. The planted modes put a fault into the rows read
+// here and must fail.
+namespace {
+
+Composition attributionSong() {
+    Composition c;
+    c.sections = {{"A", "verse", 0, 2}, {"B", "chorus", 2, 2}, {"C", "outro", 4, 2}};
+    const Tick bar = 1920, q = 480;
+    Track a{};
+    a.name = "Lead A";
+    a.role = TrackRole::Lead;
+    a.channel = 0;
+    for (Tick t = 0; t < 2 * bar; t += 2 * q) a.notes.push_back({0, t, q, t + 2 * q >= 2 * bar ? 72 : 67, 90});
+    Track b{};
+    b.name = "Lead B";
+    b.role = TrackRole::Lead;
+    b.channel = 1;
+    for (Tick t = 2 * bar; t < 4 * bar; t += 2 * q) b.notes.push_back({0, t, q, t == 2 * bar ? 60 : 64, 90});
+    Track d{};
+    d.name = "Drums";
+    d.role = TrackRole::Drums;
+    d.channel = 9;
+    for (Tick t = bar; t < 2 * bar; t += q / 4) d.notes.push_back({0, t, q / 8, 36, 100});
+    for (Tick t = 2 * bar; t < 6 * bar; t += q) d.notes.push_back({0, t, q / 8, 36, 100});
+    c.tracks = {a, b, d};
+    return c;
+}
+
+std::string str(const Json& j) { return j.isString() ? j.asString() : std::string("null"); }
+double numOr(const Json& j, double fallback) { return j.isInt() ? static_cast<double>(j.asInt()) : (j.type() == Json::Type::Double ? j.asDouble() : fallback); }
+
+}  // namespace
+
+MG_TEST_MAIN_ARGS(mg3356_seam_attribution, int argc, char** argv) {
+    const std::string mode = argc > 1 ? argv[1] : "attribution";
+    const Composition song = attributionSong();
+    Json rec = analysis::seamTableRecord(realisation(song, song, "default"));
+    Json rows = rec["boundaries"];
+    if (!rows.isArray() || rows.asArray().size() != 2) {
+        std::fprintf(stderr, "FAIL: two boundary rows expected, got %s\n", rows.dump().c_str());
+        return 1;
+    }
+    if (mode == "planted-swap") {  // the from and to tracks swapped
+        Json r0 = rows[0];
+        const Json from = r0["pitch_jump_from_track"];
+        r0["pitch_jump_from_track"] = r0["pitch_jump_to_track"];
+        r0["pitch_jump_to_track"] = from;
+        Json fixed = Json::array();
+        fixed.push(r0);
+        fixed.push(rows[1]);
+        rows = fixed;
+    } else if (mode == "planted-guess") {  // a track named although the jump is unknown
+        Json r1 = rows[1];
+        r1["pitch_jump_from_track"] = "Lead B";
+        Json fixed = Json::array();
+        fixed.push(rows[0]);
+        fixed.push(r1);
+        rows = fixed;
+    } else if (mode != "attribution") {
+        std::fprintf(stderr, "unknown mode %s\n", mode.c_str());
+        return 2;
+    }
+    const Json& r0 = rows[0];
+    const Json& r1 = rows[1];
+    // US1: the pitch-jump tracks
+    expect(numOr(r0["pitch_jump_semitones"], -1) == 12, "row 0 jump is 12 (got " + r0["pitch_jump_semitones"].dump() + ")");
+    expect(str(r0["pitch_jump_from_track"]) == "Lead A" && str(r0["pitch_jump_to_track"]) == "Lead B" && str(r0["pitch_jump_attribution"]) == "reproduced",
+           "row 0 names Lead A -> Lead B, reproduced (got " + str(r0["pitch_jump_from_track"]) + " -> " + str(r0["pitch_jump_to_track"]) + ", " +
+               str(r0["pitch_jump_attribution"]) + ")");
+    expect(r1["pitch_jump_semitones"].isNull(), "row 1 jump unknown (no melody after)");
+    expect(r1["pitch_jump_from_track"].isNull() && r1["pitch_jump_to_track"].isNull() && str(r1["pitch_jump_attribution"]) == "no_jump",
+           "row 1 names no track, no_jump");
+    // US2: the density track and its sign
+    expect(str(r0["density_step_track"]) == "Drums" && std::fabs(numOr(r0["density_step_track_signed"], 0) + 3.0) < 1e-9,
+           "row 0 density track Drums -3 (got " + str(r0["density_step_track"]) + " " + r0["density_step_track_signed"].dump() + ")");
+    expect(str(r1["density_step_track"]) == "Lead B" && std::fabs(numOr(r1["density_step_track_signed"], 0) + 0.5) < 1e-9,
+           "row 1 density track Lead B -0.5 (got " + str(r1["density_step_track"]) + " " + r1["density_step_track_signed"].dump() + ")");
+    // the per-track changes sum to the row's step: row 0 = Lead A -0.5 + Lead B +0.5 + Drums -3
+    expect(std::fabs(numOr(r0["density_step_signed"], 99) + 3.0) < 1e-9, "row 0 density_step_signed -3 (got " + r0["density_step_signed"].dump() + ")");
+    // US3: audition bars
+    expect(numOr(r0["audition_from_bar"], 0) == 2 && numOr(r0["audition_to_bar"], 0) == 3, "row 0 audition bars 2..3");
+    expect(numOr(r1["audition_from_bar"], 0) == 4 && numOr(r1["audition_to_bar"], 0) == 5, "row 1 audition bars 4..5");
+    // the attribution never names a track on a guess
+    for (const Json* r : {&r0, &r1})
+        if (str((*r)["pitch_jump_attribution"]) != "reproduced")
+            expect((*r)["pitch_jump_from_track"].isNull() && (*r)["pitch_jump_to_track"].isNull(), "no track named without a reproduced jump");
+    if (g_fail) {
+        std::fprintf(stderr, "mg3356_seam_attribution: %d failure(s)\n", g_fail);
+        return 1;
+    }
+    std::printf("mg3356_seam_attribution: OK\n");
+    return 0;
+}
