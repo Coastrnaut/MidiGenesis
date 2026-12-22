@@ -52,4 +52,4 @@ MVP is US1; US2 keeps stored work unchanged and lands in the same commit series.
 
 ## Phase 8: Convergence
 
-- [ ] T015 Check in tests/cli/prompt/mg2969_prompt_conflicts.cmake that `generate --prompt --project` stores project metadata tempoWords "ranges" per FR-008 (partial: implemented in src/cli/main.cpp, no test reads it)
+- [X] T015 Check in tests/cli/prompt/mg2969_prompt_conflicts.cmake that `generate --prompt --project` stores project metadata tempoWords "ranges" per FR-008 (partial: implemented in src/cli/main.cpp, no test reads it)
