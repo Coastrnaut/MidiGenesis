@@ -484,15 +484,17 @@ void TestFactoryPanel::runPlanApproveStartRerun() {
     QCOMPARE(page->cells()->item(2, 3)->text(), QStringLiteral("uncertain"));
     int asked = 0;
     bool answer = false;
-    page->setRerunAsk([&](int cell) {
+    int askedCell = 0;
+    page->setRerunAsk([&](int cell) -> bool {
         ++asked;
-        QCOMPARE(cell, 3);
+        askedCell = cell;
         return answer;
     });
     table->selectRow(2);
     QVERIFY(child<QPushButton>(page, "factoryRerun")->isEnabled());
     QVERIFY(!page->rerunSelected());  // cancelled: nothing sent, no attempt added
     QCOMPARE(asked, 1);
+    QCOMPARE(askedCell, 3);
     QCOMPARE(page->lastCode(), QStringLiteral("factory.rerun_cancelled"));
     QVERIFY(!fs::exists(fac::attemptFolder(run, 3, 3)));
     answer = true;
