@@ -66,6 +66,11 @@ public:
     void cancel();
     void selectJob(int index);
     bool tryAnotherSeed();  // for the selected duplicate row; false when nothing was started
+    // MG-3852: the offline engine's context arm (MG-1061) and chosen context section (MG-2208; 0 = none). Defaults (off,
+    // none) leave the engine as the host set it; otherwise the offline engine runs nativeVariantGenerator with them.
+    // Disabled for a provider engine, while a job runs and when read-only.
+    QCheckBox* contextArmBox() const { return contextArm_; }
+    QSpinBox* contextSectionBox() const { return contextSection_; }
 
     bool busy() const { return busy_; }
     QString limitsText() const;
@@ -103,6 +108,9 @@ private:
     bool startTry(const Duplicate& duplicate);
     bool finishTry(const mg::ws::EventId& job);  // true when the next try was started
     int& sameResults(const Duplicate& duplicate);
+    mg::orch::VariantGenerator activeGenerator() const;  // MG-3852
+    QString contextText() const;                          // MG-3852: "" with the defaults
+    void updateEngineLabel();
 
     mg::orch::VariantJobService& jobs_;
     std::optional<mg::ws::TaskId> task_;
@@ -134,6 +142,8 @@ private:
     QSpinBox* maxRequests_ = nullptr;
     QSpinBox* maxTokens_ = nullptr;
     QSpinBox* maxSeconds_ = nullptr;
+    QCheckBox* contextArm_ = nullptr;      // MG-3852
+    QSpinBox* contextSection_ = nullptr;   // MG-3852
     QLabel* limits_ = nullptr;
     QCheckBox* acknowledge_ = nullptr;
     QPushButton* generate_ = nullptr;
