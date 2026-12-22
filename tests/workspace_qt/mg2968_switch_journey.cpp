@@ -329,7 +329,7 @@ int journey(const QString& root) {
         // S8: the cleanup preview writes nothing and names no version a person's branch contains.
         {
             std::set<std::string> persons;
-            for (const std::string b : {std::string("main"), std::string(kAlt), promotedBranch}) {
+            for (const std::string& b : {std::string("main"), std::string(kAlt), promotedBranch}) {
                 auto c = contained(svc, b);
                 persons.insert(c.begin(), c.end());
             }
@@ -357,7 +357,7 @@ int journey(const QString& root) {
         }
         // S1 again in session 3.
         const Counts before = counts(o.value()).take();
-        for (const std::string b : {std::string(kAlt), std::string("main"), promotedBranch, std::string("main")}) {
+        for (const std::string& b : {std::string(kAlt), std::string("main"), promotedBranch, std::string("main")}) {
             CHECK(switchTo(svc, b).ok());
             ++switches;
         }
