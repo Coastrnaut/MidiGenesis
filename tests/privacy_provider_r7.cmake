@@ -97,3 +97,14 @@ target_link_libraries(mg2984_attempt_class_check PRIVATE mg_core)
 mg_apply_flags(mg2984_attempt_class_check)
 add_test(NAME backlog.mg2984.ac01 COMMAND mg_core_tests mg2984_attempt_class_check)
 set_tests_properties(backlog.mg2984.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2984_attempt_class_check: OK" TIMEOUT 300)
+
+# MG-2983 (new capability provider-privacy: run-record) backlog.mg2983.ac01/ac02: the provider run record shows the effective
+# route, source and settings per role and announces each offline fallback (route); repair turns carry the previous rejection's
+# reason, path and message and the four outcomes are counted apart (repair). Synthetic fixtures, loopback profiles, no key.
+mg_test_program(mg_core_tests mg2983_provider_run_record_check core_standalone/mg2983_provider_run_record_check.cpp)
+target_link_libraries(mg2983_provider_run_record_check PRIVATE mg_core)
+mg_apply_flags(mg2983_provider_run_record_check)
+add_test(NAME backlog.mg2983.ac01 COMMAND mg_core_tests mg2983_provider_run_record_check route)
+set_tests_properties(backlog.mg2983.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2983_provider_run_record_check route: OK" TIMEOUT 300)
+add_test(NAME backlog.mg2983.ac02 COMMAND mg_core_tests mg2983_provider_run_record_check repair)
+set_tests_properties(backlog.mg2983.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "mg2983_provider_run_record_check repair: OK" TIMEOUT 300)
