@@ -1187,6 +1187,14 @@ mg_apply_flags(atomic_export_check)
 add_test(NAME backlog.cap_0502.ac04_atomic_export COMMAND mg_core_tests atomic_export_check
          "${MG_FIXTURE_DIR}/r6/main/songs/main-01.mgl" "${CMAKE_CURRENT_BINARY_DIR}/backlog_cap_0502_ac04")
 set_tests_properties(backlog.cap_0502.ac04_atomic_export PROPERTIES PASS_REGULAR_EXPRESSION "atomic_export_check: OK" TIMEOUT 600)
+# MG-3923 (part d of MG-2119): `studio export --song-marks` stores the plan fields (MG-2723 plan marks) and the import
+# restores chords, section energy and tension, motifs and roles; without marks the bytes are unchanged. In process, Qt-free.
+mg_test_program(mg_core_tests plan_marks_roundtrip_check cli/studio/export/plan_marks_roundtrip_check.cpp)
+target_link_libraries(plan_marks_roundtrip_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(plan_marks_roundtrip_check)
+add_test(NAME backlog.cap_0502.ac05_plan_fields_round_trip_midi COMMAND mg_core_tests plan_marks_roundtrip_check
+         "${MG_FIXTURE_DIR}/r6/main/songs/main-01.mgl" "${CMAKE_CURRENT_BINARY_DIR}/backlog_cap_0502_ac05")
+set_tests_properties(backlog.cap_0502.ac05_plan_fields_round_trip_midi PROPERTIES PASS_REGULAR_EXPRESSION "plan_marks_roundtrip_check: OK" TIMEOUT 600)
 # MG-1417: `studio album check` reports undeclared cross-track links (written and compiled, not run).
 add_test(NAME cli.studio.album_check_undeclared_links COMMAND mg_core_tests r6_studio_album_export_check links
          "${MG_FIXTURE_DIR}/r6/main/songs" "${CMAKE_CURRENT_BINARY_DIR}/cli_studio_album_check_undeclared_links")
