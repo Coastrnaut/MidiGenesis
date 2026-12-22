@@ -10,28 +10,28 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are the fields of each preview row listed? [Completeness, Spec §FR-001]
-- [ ] CHK002 Is the entry and exit rule defined, including the first section? [Completeness, Spec §FR-002, §Edge Cases]
-- [ ] CHK003 Is controller motion defined, including its direction rule? [Completeness, Spec §FR-003]
-- [ ] CHK004 Are the counted controller kinds named? [Completeness, Spec §Clarifications]
+- [x] CHK001 Are the fields of each preview row listed? [Completeness, Spec §FR-001]
+- [x] CHK002 Is the entry and exit rule defined, including the first section? [Completeness, Spec §FR-002, §Edge Cases]
+- [x] CHK003 Is controller motion defined, including its direction rule? [Completeness, Spec §FR-003]
+- [x] CHK004 Are the counted controller kinds named? [Completeness, Spec §Clarifications]
 
 ## Requirement Clarity and Consistency
 
-- [ ] CHK005 Is the boundary tick assigned to exactly one section? [Clarity, Spec §Edge Cases]
-- [ ] CHK006 Is the energy source in the preview the same as in the curve? [Consistency, Spec §Clarifications]
-- [ ] CHK007 Is part naming defined for named and unnamed tracks? [Clarity, Spec §Clarifications]
+- [x] CHK005 Is the boundary tick assigned to exactly one section? [Clarity, Spec §Edge Cases]
+- [x] CHK006 Is the energy source in the preview the same as in the curve? [Consistency, Spec §Clarifications]
+- [x] CHK007 Is part naming defined for named and unnamed tracks? [Clarity, Spec §Clarifications]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK008 Does the positive criterion name its test and exact expected rows? [Measurability, Spec §SC-001]
-- [ ] CHK009 Does the planted criterion name what is dropped and that it is rejected? [Measurability, Spec §SC-002]
+- [x] CHK008 Does the positive criterion name its test and exact expected rows? [Measurability, Spec §SC-001]
+- [x] CHK009 Does the planted criterion name what is dropped and that it is rejected? [Measurability, Spec §SC-002]
 
 ## Coverage and Boundaries
 
-- [ ] CHK010 Are no-change sections, held controllers and songs without sections covered? [Edge Case, Spec §US1, §Edge Cases]
-- [ ] CHK011 Is it stated that the energy curve, stored songs and metrics are unchanged? [Scope, Spec §FR-004, §FR-005]
-- [ ] CHK012 Is the GUI part separated as a studio window split? [Scope, Spec §Notes]
-- [ ] CHK013 Is a time bound stated? [Non-Functional, Spec §SC-003]
+- [x] CHK010 Are no-change sections, held controllers and songs without sections covered? [Edge Case, Spec §US1, §Edge Cases]
+- [x] CHK011 Is it stated that the energy curve, stored songs and metrics are unchanged? [Scope, Spec §FR-004, §FR-005]
+- [x] CHK012 Is the GUI part separated as a studio window split? [Scope, Spec §Notes]
+- [x] CHK013 Is a time bound stated? [Non-Functional, Spec §SC-003]
 
 ## Notes
 

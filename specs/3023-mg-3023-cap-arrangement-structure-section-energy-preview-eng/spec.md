@@ -57,7 +57,7 @@ in the chorus.
 
 - **FR-001**: The preview MUST list per declared section, in song order: label, start bar, bars, target energy, measured energy (or unknown), parts entering, parts leaving, controller motions.
 - **FR-002**: A part enters a section when it sounds in it and did not in the previous section; it leaves when it sounded in the previous section and does not in this one (the MG-1467 rule for parts).
-- **FR-003**: A controller motion is one (part, controller) pair with at least two different values inside the section, listed with first value, last value, lowest, highest and direction (up, down, both).
+- **FR-003**: A controller motion is one (part, controller) pair with at least two different values inside the section, listed with first value, last value, lowest, highest and direction: up when the values never fall and the last is above the first, down for the reverse, else both.
 - **FR-004**: The preview is read-only and opt-in; the energy curve, its text, stored songs and projects are unchanged.
 - **FR-005**: No metric value, definition or registry row changes; no CHART input changes.
 
