@@ -139,5 +139,5 @@ private slots:
     }
 };
 
-MG_QTEST_GUILESS_MAIN(test_studio_missing_runtime, TestStudioMissingRuntime)
-#include "test_studio_missing_runtime.moc"
+MG_QTEST_GUILESS_MAIN(studio_missing_runtime, TestStudioMissingRuntime)
+#include "studio_missing_runtime_test.moc"

@@ -8,27 +8,27 @@
 
 ## Phase 2: Foundational
 
-- [ ] T002 Write the window fixture (temporary settings, journal, library, extensions, `audioDevice=false`, `autosaveMs=0`, optional workspace folder) and the `settle()` helper in tests/gui/test_window_user_flows.cpp
+- [ ] T002 Write the window fixture (temporary settings, journal, library, extensions, `audioDevice=false`, `autosaveMs=0`, optional workspace folder) and the `settle()` helper in tests/gui/window_user_flows_test.cpp
 
 ## Phase 3: US1 View > Panels (W7-43)
 
-- [ ] T003 [US1] Add `viewPanelsOpenPanels`: flow check over the 12 actions of FR-002 (hide dock, trigger, require visible, song unchanged) run unplanted (empty) and with plant `rehide` (failure text starts `panel `) in tests/gui/test_window_user_flows.cpp
+- [ ] T003 [US1] Add `viewPanelsOpenPanels`: flow check over the 12 actions of FR-002 (hide dock, trigger, require visible, song unchanged) run unplanted (empty) and with plant `rehide` (failure text starts `panel `) in tests/gui/window_user_flows_test.cpp
 
 ## Phase 4: US2 Register planner (W7-47)
 
-- [ ] T004 [US2] Add `registerPlannerFromWindow`: crowded song (bass, pad, keys), queued step answering the modal planner (3 rows, song unchanged on open, apply, record after collisions), one undo step, collisions equal the shown after, `actionUndo` restores; plant `locked` gives `apply refused`; a 5 s guard closes any modal left open, in tests/gui/test_window_user_flows.cpp
+- [ ] T004 [US2] Add `registerPlannerFromWindow`: crowded song (bass, pad, keys), queued step answering the modal planner (3 rows, song unchanged on open, apply, record after collisions), one undo step, collisions equal the shown after, `actionUndo` restores; plant `locked` gives `apply refused`; a 5 s guard closes any modal left open, in tests/gui/window_user_flows_test.cpp
 
 ## Phase 5: US3 Preview fallback (W7-54)
 
-- [ ] T005 [US3] Add `previewFallsBackWhenFluidSynthMissing`: missing library and SoundFont paths, FluidSynth source, `applyBackendSettings`, `actionPlay`; status names the original oscillator synth, banner visible, transport playing; plant `configured-none` gives `no fallback banner`, in tests/gui/test_window_user_flows.cpp
+- [ ] T005 [US3] Add `previewFallsBackWhenFluidSynthMissing`: missing library and SoundFont paths, FluidSynth source, `applyBackendSettings`, `actionPlay`; status names the original oscillator synth, banner visible, transport playing; plant `configured-none` gives `no fallback banner`, in tests/gui/window_user_flows_test.cpp
 
 ## Phase 6: US4 Candidate decisions (W7-67)
 
-- [ ] T006 [US4] Add `candidateDecisionsFromWindow`: window on a temporary song workspace, seed through the document, store one assistant candidate (as test_candidate_decisions_panel), `actionCandidateDecisions`, select, Bass bars 3-3, preview safe, accept; main has a new head, the window song equals main, +1 note; plant `stale-preview` gives `accept refused`, in tests/gui/test_window_user_flows.cpp
+- [ ] T006 [US4] Add `candidateDecisionsFromWindow`: window on a temporary song workspace, seed through the document, store one assistant candidate (as test_candidate_decisions_panel), `actionCandidateDecisions`, select, Bass bars 3-3, preview safe, accept; main has a new head, the window song equals main, +1 note; plant `stale-preview` gives `accept refused`, in tests/gui/window_user_flows_test.cpp
 
 ## Phase 7: US5 Missing runtime (W7-118, S-19)
 
-- [ ] T007 [US5] Write tests/gui/test_studio_missing_runtime.cpp: cases no-Qt PATH, empty plugin folder (copied exe + qt.conf), complete; `QT_FORCE_STDERR_LOGGING=1`; 30 s bound and kill of its own child; guide section names both messages; the complete case must be reported as "studio started" by the does-not-start check
+- [ ] T007 [US5] Write tests/gui/studio_missing_runtime_test.cpp: cases no-Qt PATH, empty plugin folder (copied exe + qt.conf), complete; `QT_FORCE_STDERR_LOGGING=1`; 30 s bound and kill of its own child; guide section names both messages; the complete case must be reported as "studio started" by the does-not-start check
 
 ## Phase 8: Polish
 

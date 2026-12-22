@@ -321,5 +321,5 @@ private slots:
     void candidateDecisionsFromWindow() { expectFlow("W7-67", checkCandidateDecisions, "stale-preview", "accept refused"); }
 };
 
-MG_QTEST_MAIN(test_window_user_flows, TestWindowUserFlows)
-#include "test_window_user_flows.moc"
+MG_QTEST_MAIN(window_user_flows, TestWindowUserFlows)
+#include "window_user_flows_test.moc"

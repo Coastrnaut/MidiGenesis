@@ -6,10 +6,10 @@
 
 Two new test programs and one CMake include, no product change:
 
-- `tests/gui/test_window_user_flows.cpp` (runner `mg_studio_tests`, CTest `gui.window_user_flows`): four test
+- `tests/gui/window_user_flows_test.cpp` (runner `mg_studio_tests`, CTest `gui.window_user_flows`): four test
   functions, one per row (W7-43, W7-47, W7-54, W7-67). Each builds a classic `MainWindow` with temporary paths, runs
   its flow check as shipped (must return no failure) and with its plant (must return the named failing step).
-- `tests/gui/test_studio_missing_runtime.cpp` (runner `mg_qt_tests`, CTest `gui.studio_missing_runtime`, Windows only):
+- `tests/gui/studio_missing_runtime_test.cpp` (runner `mg_qt_tests`, CTest `gui.studio_missing_runtime`, Windows only):
   starts the real `midigenesis_studio --smoke-test` through `QProcess` three ways (Qt folder removed from `PATH`;
   a copied program folder whose `qt.conf` points at an empty plugin folder; the complete program) with
   `QT_FORCE_STDERR_LOGGING=1`, a 30 s bound and kill of its own child only; and reads the troubleshooting section.
@@ -40,8 +40,8 @@ Post-design re-check: PASS.
 ## Project Structure
 
 ```text
-tests/gui/test_window_user_flows.cpp      # new
-tests/gui/test_studio_missing_runtime.cpp # new (Windows)
+tests/gui/window_user_flows_test.cpp      # new
+tests/gui/studio_missing_runtime_test.cpp # new (Windows)
 tests/gui/window_user_flows.cmake         # new, registers both
 tests/CMakeLists.txt                      # + include line
 tests/docs/user_flows/user-flows.tsv      # rows
