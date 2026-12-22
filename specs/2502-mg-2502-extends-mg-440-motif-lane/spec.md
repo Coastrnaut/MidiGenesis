@@ -14,7 +14,7 @@
 
 Autonomous run (spec-ahead, owner decisions 311 and 323): documented reversible defaults, not owner approvals.
 
-- Q: Which diagnose output carries the motif check? → A: The `evaluate.diagnose` tool (the diagnose route that the CLI and MCP clients share), with a new optional boolean input `motif_check` (default false) and an optional `motif_check` object in the result; the required inputs and the default result are unchanged.
+- Q: Which diagnose output carries the motif check? → A: The `evaluate.diagnose` MCP tool (the only diagnose route; there is no CLI diagnose command), with a new optional boolean input `motif_check` (default false) and an optional `motif_check` object in the result; the required inputs and the default result are unchanged.
 - Q: How is "an exact supported transformation of an earlier theme" decided for two stored definitions? → A: With the MG-440 relation rule applied to the later definition's scale steps and durations against the earlier definition, using the scale size of the key at the song start; the first matching earlier theme in song order is the source.
 - Q: What is in the unknown counts of a checked theme? → A: One count per MG-440 unknown reason text that occurs among its occurrences; reasons with zero occurrences are omitted.
 - Q: Is there a cap on listed themes? → A: No cap on entries; each text field is clipped to the diagnose tool's existing clip length, and the lineage text is shown as stored, clipped the same way.
@@ -51,7 +51,7 @@ song order with those statuses.
 
 - A theme that matches two earlier themes: the first earlier theme in song order is named as its source and the other is listed under "also matches".
 - A theme whose definition equals an earlier one exactly (relation "original"): derived with relation "original", so duplicates are visible.
-- Duplicate motif ids: first stored definition wins, as in MG-440.
+- Two stored definitions with the same id: both are listed in song order; the later one is reported as derived from the earlier one when its definition matches.
 - Very long motif lists: all themes are listed (no cap), each line bounded in length as other diagnose fields are.
 
 ## Requirements *(mandatory)*
@@ -68,7 +68,7 @@ song order with those statuses.
 
 ### Key Entities
 
-- **Theme check entry**: id, derived flag, source id and source-stored flag (derived only), status, occurrence count, known count, unknown counts by reason, skip reason.
+- **Theme check entry**: id, derived flag, source id and source-stored flag (derived only), status, occurrence count, known count, unknown counts by reason, skip reason, lineage text as stored.
 
 ## Success Criteria *(mandatory)*
 
