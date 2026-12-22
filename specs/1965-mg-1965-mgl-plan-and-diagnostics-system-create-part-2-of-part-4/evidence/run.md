@@ -11,3 +11,5 @@ leaves every pinned request as it was (U1).
 Planted fault: the registered rule without the marks sends a plain "Tempo: 120 BPM" for an unstated tempo; the test's
 predicate statesDefaultAsChosen reports it (asserted). Old flow: a flow record stripped of `plan_defaults` resumes with an
 unmarked request (request event without `defaultsMarked`); a new flow has both fields.
+
+Converge (2026-12-22): converged, 0 findings (FR-001..009, SC-001..005 checked); tasks.md unchanged.
