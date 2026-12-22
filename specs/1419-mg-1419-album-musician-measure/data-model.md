@@ -15,4 +15,4 @@
 
 ## ArcBaseline additions
 - rank (1 + orders strictly better), ties (orders with equal score, album order excluded when exhaustive),
-  tie_statement (present when ties > 0)
+  tie_statement (present when ties > 0); written by `studio album arc --rank` only

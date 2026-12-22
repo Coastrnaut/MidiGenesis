@@ -604,14 +604,6 @@ Json arcBaselineToJson(const ArcBaseline& b) {
     j["percentile"] = b.percentile;
     j["best_score"] = u64(b.bestScore);
     j["worst_score"] = u64(b.worstScore);
-    if (b.orders > 0) {  // MG-1419
-        j["rank"] = u64(b.rank);
-        j["ties"] = u64(b.ties);
-        if (b.ties > 0)
-            j["tie_statement"] = "tie: " + std::to_string(b.ties) + " other " + (b.ties == 1 ? "order reaches" : "orders reach") +
-                                 " the album order's score " + std::to_string(b.observedScore) + " (rank " + std::to_string(b.rank) +
-                                 " of " + std::to_string(b.orders) + " " + b.method + " orders)";
-    }
     j["statement"] = "observed order of " + b.profile + " at percentile " + fmtPercent(b.percentile) + " of " + std::to_string(b.orders) +
                      " " + b.method + " orders (lower score is better; a guard, not a quality judgement)";
     return j;

@@ -19222,6 +19222,10 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "rank": {
+      "description": "MG-1419: also report the album order's rank and ties among the compared orders",
+      "type": "boolean"
+    },
     "suggest_order": {
       "description": "MG-2673: also report an advisory order reaching the best score (never applied)",
       "type": "boolean"
@@ -19271,7 +19275,7 @@ Output schema (`result`):
           "type": "string"
         },
         "rank": {
-          "description": "MG-1419: 1 + compared orders with a strictly lower score",
+          "description": "MG-1419, --rank only: 1 + compared orders with a strictly lower score",
           "minimum": 1,
           "type": "integer"
         },

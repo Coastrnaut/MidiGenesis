@@ -9,7 +9,7 @@
 A Qt-free mg_core builder lists the located findings of an album (palette, reprise, near-duplicate), each naming its
 track and seam, by composing three existing checks: the MG-695 palette check, the MG-703 album motif map and the MG-746
 near-duplicate guard. It adds no rule or threshold of its own. A new read-only studio command `studio album findings`
-prints it. `studio album arc` gains the album order's competition rank and the tie count on a scored report.
+prints it. `studio album arc --rank` adds the album order's competition rank and the tie count to a scored report (without the option the MG-702 output is unchanged).
 
 ## Technical Context
 
@@ -58,9 +58,9 @@ specs/1419-mg-1419-album-musician-measure/ spec.md plan.md research.md data-mode
 include/midigenesis/composer/album_findings.h        # new: AlbumFindings builder
 src/composer/album_findings.cpp                      # new
 include/midigenesis/composer/album_metrics.h         # ArcBaseline: rank, ties
-src/composer/album_metrics.cpp                       # rank and ties in arcBaseline / arcBaselineToJson
+src/composer/album_metrics.cpp                       # rank and ties in arcBaseline (arcBaselineToJson unchanged)
 src/cli/studio/studio_album_findings.cpp             # new: studio album findings
-src/cli/studio/studio_album_arc.cpp                  # output schema: rank, ties, tie_statement
+src/cli/studio/studio_album_arc.cpp                  # --rank: rank, ties, tie_statement
 src/cli/studio/studio_commands.cpp                   # registration
 tests/cli/studio/album_g146/album_g146_check.cpp     # new in-process driver (shared by the G146 ids)
 tests/core/CMakeLists.txt                            # registration

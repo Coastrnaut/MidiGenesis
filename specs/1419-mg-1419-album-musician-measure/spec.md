@@ -32,9 +32,10 @@ decision.
   only: rank = 1 + compared orders with a strictly lower score; tie count = compared orders with the same score, minus
   one for the album order itself when the comparison is exhaustive (the album order is always one of them); the report
   names the method, so a sampled rank is never read as exhaustive.
-- Q: Are the rank and tie fields always present on a scored arc report or only behind an option? → A: Always on a
-  scored report with at least one compared order (they are added fields; existing fields keep their values); the
-  no-profile report and stored captures are unchanged.
+- Q: Are the rank and tie fields always present on a scored arc report or only behind an option? → A: Only with the new
+  option `--rank` (revised during implement: the MG-702 goldens and MG-2673's "without the flag equals the MG-702
+  golden" check require the default output to stay byte-identical); the no-profile report and stored captures are
+  unchanged.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -124,12 +125,12 @@ stated.
   measured. Findings are listed by track position, then kind (palette, reprise, near_duplicate), then bar, then part.
 - **FR-006a**: A near-duplicate finding belongs to the later track of the flagged pair; a seam is written as the two
   adjacent track ids and the 1-based join position; a one-track album gives seam null with the note "no seam (one track)".
-- **FR-007**: `studio album arc` MUST add to a scored report the album order's rank (competition ranking: 1 + orders with
+- **FR-007**: `studio album arc --rank` MUST add to a scored report the album order's rank (competition ranking: 1 + orders with
   a strictly lower score) and the tie count (compared orders with exactly the album order's score, the album order
   itself excluded when the comparison is exhaustive; over the sampled orders otherwise, with the method named), with a statement naming the tie when the tie count is above 0; rank and tie count depend only on
   scores, never on input order.
-- **FR-008**: All existing fields and outcomes of `studio album arc` MUST stay as they are; the no-profile report is
-  unchanged.
+- **FR-008**: Without `--rank` the output of `studio album arc` MUST be byte-identical to before; with it, all existing
+  fields and outcomes keep their values; the no-profile report is unchanged.
 - **FR-009**: Both commands MUST be advisory: they change no album, order, song or workspace state.
 - **FR-010**: The output MUST be deterministic: the same workspace gives the same bytes.
 - **FR-011**: No provider call, no network, no spending; no metric registry row is added (owner decision 325).

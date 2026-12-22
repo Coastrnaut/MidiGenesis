@@ -324,7 +324,9 @@ int modeTie(const fs::path& work) {
         const auto head = albums.head().value().value();
         auto readings = albums.readings(head.album).value();
         for (const char* prof : profiles) {
-            auto r = p.run({"album", "arc", "--order-profile", prof});
+            auto r = p.run({"album", "arc", "--order-profile", prof, "--rank"});
+            auto plain = p.run({"album", "arc", "--order-profile", prof});
+            EXPECT(!plain.env["result"]["arc"].contains("rank") && !plain.env["result"]["arc"].contains("ties"), std::string("without --rank the MG-702 result is unchanged ") + prof);
             EXPECT(r.code == 0 && r.env["result"]["outcome"].asString() == "scored", std::string("arc scored ") + prof + ": " + r.err);
             const Json& arc = r.env["result"]["arc"];
             EXPECT(arc["orders"].asInt() == 24 && arc["method"].asString() == "exhaustive", std::string("all 24 orders compared ") + prof);
