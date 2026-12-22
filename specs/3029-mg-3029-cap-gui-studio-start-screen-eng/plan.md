@@ -10,7 +10,7 @@
 
 **Language/Version**: C++20, Qt 6 Widgets; shell rules Qt-free in mg_core
 **Primary Dependencies**: `StartScreenDialog` (src/gui/start_screen.h; choices built by `makeChoice` at start_screen.cpp:92-98; `openSelectedRecent` 289-309; `reachComposing` 316); shell rules (include/midigenesis/shell/start_screen.h: kStartRecentKey, kMaxRecentSongs); `StudioShell::enterComposing` (studio_shell.cpp:2067); composer helper hosts (studio_shell.cpp:1135-1330); `ComposerServicesProvider`/`WorkspacePanelHost` (composer_tabs.h:27-70, composer_tabs.cpp:55-72); `StudioDocument::switchBranch`/`activeBranch` (src/gui/document.h:168-178) and its `changed()`/`projectOpened()` signals (351-357); `AiVerbPanel` (setVerb, setSentence, prepare; constructor takes the branch); `RegionInstructionPanel(song, branch)`; `CandidateFlowPanel(song, branch)`; `SimpleComposePage` (setAiCreateHandler, createButton)
-**Testing**: tests/gui/test_start_screen.cpp gains slots; new tests/gui/test_helpers_selected_draft.cpp; a Qt-free check for the draft-record codec in tests/core_standalone; registration in tests/qt/CMakeLists.txt and tests/core/CMakeLists.txt
+**Testing**: tests/gui/test_start_screen.cpp gains slots; new tests/gui/test_helpers_selected_draft.cpp; the draft-record codec extends tests/core_standalone/shell_start_screen_check.cpp (core.shell_start_screen, tests/online_offer.cmake:17-21); GUI registration in tests/qt/CMakeLists.txt
 **Constraints**: offscreen; no provider call (AI verbs are only prepared; a planted loopback-free mock transport that refuses to send); consent and outbound text unchanged; song files never written by recording the draft; keyboard.md updated for Alt+R
 **Scale/Scope**: about 4 h; split 3029a (helpers) / 3029b (start screen)
 
