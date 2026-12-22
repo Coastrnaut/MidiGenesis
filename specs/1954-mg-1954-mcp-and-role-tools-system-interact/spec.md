@@ -18,6 +18,24 @@ to hold a call. Test ai.toolloop_truncated_code [fail: A cut-off argument is rep
 - The tool loop has no notion of an output budget across calls: it always offers every tool, even when the budget left
   could not hold a complete call.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (owner's standing rule: routine reversible choices take the recommended default; recorded here).
+
+- Q: Once tools are withheld because a reply did not report usage, are they withheld for the rest of the loop? → A: Yes,
+  for the rest of the loop; usage that was not reported cannot be proven later (conservative, matches the existing
+  `usage.reported` rule).
+- Q: What output limit does a request get when a budget is set? → A: The smaller of the request's own output limit and the
+  budget left; a request whose own limit is already smaller keeps it unchanged.
+- Q: What happens when the model calls a tool in reply to a request that offered no tools? → A: The existing "not offered"
+  refusal (`tool.unknown`) applies, and no handler runs.
+- Q: Does the final turn without tools (MG-1101) cap its output limit to the budget left as well? → A: Yes, the same cap
+  applies; a used-up budget stops it before sending.
+- Q: Should the new code be retried automatically by the loop or the callers? → A: No; like every limit failure it is
+  reported once and nothing is resent (no automatic resend rule).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A cut-off tool argument is named as cut off, not as malformed (Priority: P1)
@@ -62,7 +80,7 @@ the request that follows a large reply carries no tools and a capped output limi
 **Acceptance Scenarios**:
 
 1. **Given** a budget of B output tokens and a minimum call size M, **When** the output tokens reported so far leave
-   fewer than M tokens, **Then** the next request has no tools, its output limit is at most the budget left, the loop log
+   fewer than M tokens, **Then** the next request has no tools, its output limit is the smaller of its own and the budget left, the loop log
    gets one "tools withheld" event, and the result says tools were withheld.
 2. **Given** the same settings, **When** the budget left is M or more, **Then** the request offers every tool unchanged.
 3. **Given** the output tokens reported so far reach or pass B, **When** the loop would send again, **Then** it stops
@@ -115,8 +133,12 @@ as other output-limit cuts, so counts and reports do not grow a new unknown clas
   call size (in output tokens). Before each send it computes the budget left as the budget minus the output tokens
   reported so far.
 - **FR-005**: When the budget left is above 0 and below the minimum call size, or when an earlier reply did not report
-  usage, the next request MUST carry no tools and an output limit no larger than the budget left; the loop log MUST get
-  one event noting "tools withheld" with the budget left, and the result MUST carry a "tools withheld" flag.
+  usage (from then on, for the rest of the loop), the next request MUST carry no tools; the loop log MUST get one event
+  noting "tools withheld" with the budget left for each such request, and the result MUST carry a "tools withheld" flag.
+  A tool call in reply to such a request MUST be refused as not offered (`tool.unknown`), with no handler run.
+- **FR-005a**: With a budget set, every request (the final turn without tools included) MUST have an output limit no
+  larger than the budget left; a request whose own limit is smaller keeps it.
+- **FR-005b**: Neither new code is retried or resent automatically.
 - **FR-006**: When the budget left is 0 or below, the loop MUST stop with `tool.budget_exhausted` before calling the
   provider or the journal's send hook.
 - **FR-007**: With no budget set, every request, result, event log and failure of every existing route MUST stay byte for
