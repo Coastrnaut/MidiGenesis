@@ -1447,8 +1447,9 @@ note inspection (Yao et al. 2023; Gou et al. 2024; Schick et al. 2023). Tool acc
 preprint studied long delegated document edits (52 domains, music notation among them). There, four GPT-family models given a basic harness with generic
 file and Python tools degraded documents more than without tools, by 6% on average after 20 interactions (Laban et al. 2026, Section 4.2). In one music-analysis preprint, five audio-language models followed a tool's stated conclusion even when it was wrong.
 Most failed more often as the reasoning left to them grew (Rajesh et al. 2026, Section 3). Musical diagnoses are untested, and
-validators err in both directions. Recorded action-observation traces let failures like these be classified coarsely
-by inspection. Automated attribution to a specific step is still unreliable (Cemri et al. 2025; Zhang et al. 2025).
+validators err in both directions. Recorded action-observation traces let people sort many failures like these
+coarsely by inspection, but not all: in one preprint on terminal coding agents, 28% of 1,184 failed runs showed no visible
+failure signal, and two authors agreed only moderately on the type of cause (kappa 0.44, 60 runs; Zhao et al. 2026). Automated attribution to a specific step is still unreliable (Cemri et al. 2025; Zhang et al. 2025).
 None of this tests whether tools help.
 
 <!-- source: manuscript.md at commit 738e97a45 (before the REV-16 split), heading "Appendix B. Exploratory provider-run counts" -->
