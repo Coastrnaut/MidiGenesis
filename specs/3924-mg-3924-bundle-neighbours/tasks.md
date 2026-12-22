@@ -35,3 +35,11 @@ T001 -> T002 -> T003 -> T004; T005 after T001 (same file, sequential); T006 -> T
 ## Implementation Strategy
 
 One test file; no product change expected.
+
+## Implementation notes (2026-12-22)
+
+- First run: the fault "after manifest.json" did not fail the replace, because manifest.json (the list of the other files'
+  hashes) is written after them outside the bundle's per-file test switch. The test now skips that name; the step after it
+  is the swap, which the `failAfterSwap` case covers. 15 file fault points plus the swap. No product change.
+- "Song" is not told apart from "song" on this volume (NTFS, case-insensitive folder), so 3 neighbours are checked; the log
+  says so.

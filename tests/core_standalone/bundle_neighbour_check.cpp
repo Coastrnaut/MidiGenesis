@@ -140,6 +140,9 @@ void checkNeighbours(const fs::path& scratch) {
 
     int points = 0;
     for (const auto& file : files) {
+        // manifest.json lists the hashes of the others and is written after them, outside the per-file test switch;
+        // the step after it is the swap, which failAfterSwap covers below.
+        if (file == "manifest.json") continue;
         auto opt = quick();
         opt.replace = true;
         opt.failAfterFile = file;
