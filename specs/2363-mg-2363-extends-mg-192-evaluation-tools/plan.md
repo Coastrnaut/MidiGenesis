@@ -20,7 +20,7 @@ computeSymbolicMetrics); no Qt in the check program
 **Storage**: temporary workspace folder for the planted MGL songs
 
 **Testing**: `backlog.r8_090.ac01|ac02` = `mg_core_tests mg2363_evaluation_routes_check acNN`; regressions:
-`test_mcp_evaluation`, `core.mcp_usability_standalone`, `mcp.interop.*` goldens
+`test_mcp_evaluation`, `core.mcp_usability_standalone`, `mcp.stdio_*` interop goldens and the tool catalogue checks
 
 **Target Platform**: Windows x64 (record), Linux x64, macOS arm64
 
