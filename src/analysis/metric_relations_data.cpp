@@ -322,6 +322,7 @@ const std::vector<Row>& table() {
         MG_R("melody.phrase_development_v2", "relpitch", "tick", "bar", "t_barseg", "ordmel", "chan", "resp", "x_seq", "vel0"),
         MG_R("harmony.chromaticism_weighted", "keyrel", "tick", "bar", "pitchdur_t", "ord", "chan", "resp", "x_pool", "vel0"),
         MG_R("rhythm.accent_alignment_v2", "notpitch", "tick", "bar", "t_grid", "ord", "chan", "resp", "x_pos", "mg287_vel_acc_toward_half"),
+        MG_R("groove.kick_bass_alignment_v2", "notpitch", "tick", "bar", "pitchdur_t", "ord", "chan", "resp", "x_sim", "vel0"),  // MG-1687: as v1
     };
     return t;
 }

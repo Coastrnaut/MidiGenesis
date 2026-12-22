@@ -25,15 +25,23 @@
 // the product-only check: each imported file written with the product SMF writer and read again gives equal tuples;
 // false without an output.
 //
+// Scope (MG-1130, S11-8): N_base is every base tuple, N_scope the base tuples on `scope.track` with onset in
+// [scope.start, scope.end), both computed here (a lock file that gives N_base, N_scope or a check's `pass` is refused).
+// Each scope check is judged on the output's tuples of that track in the range (program, pitch_range, notes_per_bar,
+// bar_count, key; bars from the base's first time signature); a missing track or an invalid output fails every check.
+//
 // Fault flags (FR-007): tempo_changed, metre_changed, track_count_changed, locked_program_changed (changes the lock
 // values, above), out_of_scope_edit (an added or removed tuple whose onset is outside the scope region), plus the import
 // flags ppq_not_integral, track_id_ambiguous, unclosed_note and import_failed.
 #include "verify.h"
 
 #include "canonjson.h"
+#include "midigenesis/analysis/key_estimate.h"
+#include "midigenesis/core/score.h"
 #include "midigenesis/midi/smf.h"
 
 #include <algorithm>
+#include <array>
 #include <deque>
 #include <map>
 #include <set>
@@ -266,6 +274,186 @@ mg::Json roundTrip(const Extract& x, const std::string& file) {
     return r;
 }
 
+// MG-1130 (S11-8): the scope and its checks, evaluated by the product on its own tuples (MG-1102 FR-008 kinds and
+// MG-1049's KK key). Kinds: program {value}, pitch_range {min, max}, notes_per_bar {min, max} (decimal text, exact),
+// bar_count {value}, key {tonic 0-11, mode major|minor}.
+struct ScopeCheck {
+    std::string id, kind, mode;
+    std::int64_t value = 0, lo = 0, hi = 0;  // program/bar_count value; pitch_range min/max
+    std::int64_t minNum = 0, minDen = 1, maxNum = 0, maxDen = 1;  // notes_per_bar as exact fractions
+};
+
+struct Scope {
+    bool present = false;
+    std::string track;
+    std::int64_t start = 0, end = 0;
+    std::vector<ScopeCheck> checks;
+};
+
+// "4.0" -> 40/10; digits with an optional fraction part, nothing else.
+bool decimalOf(const mg::Json& v, std::int64_t& num, std::int64_t& den) {
+    if (!v.isString()) return false;
+    const std::string t = v.asString();
+    num = 0;
+    den = 1;
+    bool dot = false, digit = false;
+    for (char ch : t) {
+        if (ch == '.' && !dot) {
+            dot = true;
+            continue;
+        }
+        if (ch < '0' || ch > '9' || num > 100000000) return false;
+        num = num * 10 + (ch - '0');
+        if (dot) den *= 10;
+        digit = true;
+    }
+    return digit && !t.empty() && t.front() != '.' && t.back() != '.';
+}
+
+Scope scopeOf(const mg::Json& lk) {
+    Scope s;
+    for (const char* k : {"N_base", "N_scope"})
+        if (lk.contains(k))
+            fail5("locks_invalid", std::string("`") + k + "` is computed by kit check (MG-1130) and is no longer an input");
+    const bool hasChecks = lk.contains("scope_checks") && !(lk["scope_checks"].isArray() && lk["scope_checks"].asArray().empty());
+    if (!lk.contains("scope")) {
+        if (hasChecks) fail5("locks_invalid", "scope checks need a `scope` {track, start, end}");
+        return s;
+    }
+    const mg::Json& sc = lk["scope"];
+    if (!sc.isObject()) fail5("locks_invalid", "`scope` is an object {track, start, end}");
+    s.present = true;
+    if (sc["track"].isInt()) s.track = std::to_string(sc["track"].asInt());
+    else if (sc["track"].isString()) s.track = sc["track"].asString();
+    if (s.track.empty()) fail5("locks_invalid", "`scope` names its track (MG-1130)");
+    s.start = intField(sc, "start", "scope");
+    s.end = intField(sc, "end", "scope");
+    if (s.start >= s.end) fail5("locks_invalid", "the scope range is [start, end) with start < end");
+    if (!lk.contains("scope_checks")) return s;
+    if (!lk["scope_checks"].isArray()) fail5("locks_invalid", "`scope_checks` must be a list");
+    std::set<std::string> ids;
+    for (const auto& e : lk["scope_checks"].asArray()) {
+        ScopeCheck c;
+        c.id = e["id"].isString() ? e["id"].asString() : "";
+        if (c.id.empty() || !ids.insert(c.id).second) fail5("locks_invalid", "every scope check has its own non-empty `id`");
+        if (e.contains("pass")) fail5("locks_invalid", "scope check " + c.id + ": `pass` is computed by kit check (MG-1130) and is no longer an input");
+        c.kind = e["kind"].isString() ? e["kind"].asString() : "";
+        const std::string what = "scope check " + c.id;
+        if (c.kind == "program" || c.kind == "bar_count") {
+            c.value = intField(e, "value", what);
+        } else if (c.kind == "pitch_range") {
+            c.lo = intField(e, "min", what);
+            c.hi = intField(e, "max", what);
+            if (c.lo > c.hi) fail5("locks_invalid", what + ": min <= max");
+        } else if (c.kind == "notes_per_bar") {
+            if (!decimalOf(e["min"], c.minNum, c.minDen) || !decimalOf(e["max"], c.maxNum, c.maxDen))
+                fail5("locks_invalid", what + ": `min` and `max` are decimal text such as \"4.0\"");
+        } else if (c.kind == "key") {
+            c.value = intField(e, "tonic", what);
+            c.mode = e["mode"].isString() ? e["mode"].asString() : "";
+            if (c.value > 11 || (c.mode != "major" && c.mode != "minor"))
+                fail5("locks_invalid", what + ": `tonic` is 0-11 and `mode` is major or minor");
+        } else {
+            fail5("locks_invalid", what + ": unknown kind `" + c.kind + "` (program, pitch_range, notes_per_bar, bar_count, key)");
+        }
+        s.checks.push_back(c);
+    }
+    return s;
+}
+
+// Bar length at 480 PPQ from the base's first time signature (the earliest one), 4/4 when none.
+std::int64_t barLength(const Extract& base) {
+    std::int64_t bestTick = -1, num = 4, denPow = 2;
+    for (const auto& m : base.metre) {
+        const auto colon = m.find(':');
+        const std::int64_t tick = std::stoll(m.substr(0, colon));
+        const std::string hex = m.substr(colon + 1);
+        if (hex.size() < 4 || (bestTick >= 0 && tick >= bestTick)) continue;
+        bestTick = tick;
+        num = std::stoll(hex.substr(0, 2), nullptr, 16);
+        denPow = std::stoll(hex.substr(2, 2), nullptr, 16);
+    }
+    if (num <= 0 || denPow > 6) fail5("locks_invalid", "the base's first time signature has no usable bar length");
+    const std::int64_t whole = num * kPpq * 4;
+    const std::int64_t den = std::int64_t{1} << denPow;
+    if (whole % den != 0) fail5("locks_invalid", "the base's bar length is not a whole number of ticks at 480 PPQ");
+    return whole / den;
+}
+
+struct ScopeVerdict {
+    mg::Json list = mg::Json::array();
+    mg::Json byId = mg::Json::object();
+    std::int64_t failed = 0;
+};
+
+ScopeVerdict judge(const Scope& s, std::int64_t bars, const Extract& output, bool valid) {
+    ScopeVerdict v;
+    const bool present = valid && output.trackIds.count(s.track) > 0;
+    std::vector<const Tuple*> notes;
+    if (present)
+        for (const auto& t : output.notes)
+            if (t.track == s.track && t.onset >= s.start && t.onset < s.end) notes.push_back(&t);
+    const auto count = static_cast<std::int64_t>(notes.size());
+    for (const auto& c : s.checks) {
+        mg::Json e = mg::Json::object();
+        e["id"] = c.id;
+        e["kind"] = c.kind;
+        bool pass = false;
+        if (c.kind == "program") {
+            const auto p = output.program.find(s.track);
+            pass = present && p != output.program.end() && p->second == c.value;
+        } else if (c.kind == "pitch_range") {
+            pass = present && std::all_of(notes.begin(), notes.end(), [&](const Tuple* t) { return t->pitch >= c.lo && t->pitch <= c.hi; });
+        } else if (c.kind == "notes_per_bar") {
+            pass = present && count * c.minDen >= c.minNum * bars && count * c.maxDen <= c.maxNum * bars;
+        } else if (c.kind == "bar_count") {
+            pass = present && bars == c.value;
+        } else if (c.kind == "key") {
+            mg::Composition comp;
+            mg::Track tr;
+            tr.name = s.track;
+            std::array<std::int64_t, 12> pcs{};
+            for (const Tuple* t : notes) {
+                mg::Note n;
+                n.start = t->onset;
+                n.duration = std::max<std::int64_t>(t->duration, 1);
+                n.pitch = static_cast<int>(t->pitch);
+                n.velocity = static_cast<int>(std::clamp<std::int64_t>(t->velocity, 1, 127));
+                tr.notes.push_back(n);
+                ++pcs[static_cast<std::size_t>(t->pitch % 12)];
+            }
+            comp.tracks.push_back(tr);
+            mg::Json pc = mg::Json::array();
+            for (auto n : pcs) pc.push(n);
+            e["pc_counts"] = pc;
+            mg::analysis::KeyOptions o;
+            o.mode = mg::analysis::KeyMode::NotesOnly;
+            o.profile = mg::analysis::KeyProfile::Kk;
+            o.input = mg::analysis::KeyInput::Count;
+            o.bassWeight = 1.0;
+            const auto r = mg::analysis::estimateKeyWith(comp, o);
+            mg::Json key;  // null when undefined or tied
+            bool tied = false;
+            if (r.ok() && r.value().defined && r.value().key) {
+                tied = r.value().tied;
+                if (!tied) {
+                    key = mg::Json::object();
+                    key["tonic_pc"] = static_cast<std::int64_t>(r.value().key->tonic);
+                    key["mode"] = r.value().key->scale;
+                    pass = present && r.value().key->tonic == c.value && r.value().key->scale == c.mode;
+                }
+            }
+            e["key"] = key;
+            e["tied"] = tied;
+        }
+        e["pass"] = pass;
+        if (!pass) ++v.failed;
+        v.byId[c.id] = pass ? "pass" : "fail";
+        v.list.push(e);
+    }
+    return v;
+}
+
 }  // namespace
 
 Command checkCommand() {
@@ -280,7 +468,7 @@ Command checkCommand() {
         const std::string basePath = need(a, "base"), out = need(a, "out");
         const mg::Json lk = loadJson(pathFromUtf8(need(a, "locks")), "lock/scope file");
         if (lk["schema"].asString() != "mg.kit.locks/1") fail5("locks_invalid", "a lock/scope file is mg.kit.locks/1");
-        const std::int64_t nScope = intField(lk, "N_scope", "locks"), nBase = intField(lk, "N_base", "locks");
+        const Scope scope = scopeOf(lk);
         std::vector<Lock> locks;
         if (!lk["locks"].isArray()) fail5("locks_invalid", "`locks` must be a list");
         for (const auto& e : lk["locks"].asArray()) {
@@ -295,20 +483,25 @@ Command checkCommand() {
                 }
             locks.push_back(l);
         }
-        mg::Json checks = mg::Json::array();
-        std::int64_t checksFailed = 0;
-        if (lk.contains("scope_checks"))
-            for (const auto& sc : lk["scope_checks"].asArray()) {
-                if (!sc["pass"].isBool()) fail5("locks_invalid", "a scope check has a boolean `pass`");
-                if (!sc["pass"].asBool()) ++checksFailed;
-                checks.push(sc);
-            }
-        const bool hasScope = lk.contains("scope");
-        const std::int64_t sStart = hasScope ? lk["scope"]["start"].asInt() : 0, sEnd = hasScope ? lk["scope"]["end"].asInt() : 0;
+        const bool hasScope = scope.present;
+        const std::int64_t sStart = scope.start, sEnd = scope.end;
 
         const Extract base = importFile(basePath, "base");
         if (!base.present) throw EvidenceError(kExitIo, "evidence.io.read", "the base file " + basePath + " does not exist");
         const Extract output = importFile(a.value("output"), "output");
+        // MG-1130: N_base, N_scope and the scope bars come from the base's own tuples.
+        const auto nBase = static_cast<std::int64_t>(base.notes.size());
+        std::int64_t nScope = 0, bars = 0;
+        if (hasScope) {
+            for (const auto& t : base.notes)
+                if (t.track == scope.track && t.onset >= sStart && t.onset < sEnd) ++nScope;
+            if (base.ok) {
+                const std::int64_t bar = barLength(base);
+                if ((sEnd - sStart) % bar != 0)
+                    fail5("locks_invalid", "the scope range is not a whole number of bars (" + std::to_string(bar) + " ticks each)");
+                bars = (sEnd - sStart) / bar;
+            }
+        }
 
         auto inLock = [&](const Tuple& t) {
             for (const auto& l : locks) {
@@ -352,6 +545,8 @@ Command checkCommand() {
                 if (inLock(t) && !programChanged.count(t.track)) O.push_back(t);
         const std::int64_t inter = common(L, O);
         const std::int64_t dLock = static_cast<std::int64_t>(L.size()) - inter + static_cast<std::int64_t>(O.size()) - inter;
+        const ScopeVerdict verdict = judge(scope, bars, output, usable);
+        const std::int64_t checksFailed = verdict.failed;
         const std::int64_t eMax = nBase + nScope;
         const std::int64_t rScope = (usable && checksFailed == 0) ? 0 : nScope;
         const std::int64_t E = usable ? dLock + rScope : eMax;
@@ -447,7 +642,10 @@ Command checkCommand() {
         r["round_trip_ok"] = rtOk;
         r["reimport_equal"] = reimportEqual;
         r["round_trip"] = rt;
-        r["scope_checks"] = checks;
+        r["scope_checks"] = verdict.list;
+        r["checks"] = verdict.byId;
+        r["scope_track_present"] = hasScope && usable && output.trackIds.count(scope.track) > 0;
+        if (hasScope) r["scope_bars"] = bars;
         r["faults"] = faults;
         if (a.flag("tuples")) {
             mg::Json bt = mg::Json::array();

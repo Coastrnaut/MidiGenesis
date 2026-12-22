@@ -81,3 +81,20 @@ target_link_libraries(register_fix_check PRIVATE mg_core)
 mg_apply_flags(register_fix_check)
 add_test(NAME core.findings.stage_register_fix COMMAND mg_core_tests register_fix_check)
 set_tests_properties(core.findings.stage_register_fix PROPERTIES PASS_REGULAR_EXPRESSION "register_fix_check: OK" TIMEOUT 300)
+# MG-3314: edit impact review - exact per-track counts by note field and controller event (a velocity swap is two
+# velocity changes), changes outside a declared target, lock changes, new unison/octave doublings; the oracle refuses a
+# summary-only reviewer, a missed non-target change and a missed doubling.
+mg_test_program(mg_core_tests edit_impact_check core_standalone/edit_impact_check.cpp)
+target_link_libraries(edit_impact_check PRIVATE mg_core)
+mg_apply_flags(edit_impact_check)
+add_test(NAME core.edit_impact COMMAND mg_core_tests edit_impact_check)
+set_tests_properties(core.edit_impact PROPERTIES PASS_REGULAR_EXPRESSION "edit_impact_check: OK" TIMEOUT 300)
+
+# MG-2012 (CAP-0437 AC-1): diverse candidate archive - kept members pairwise below the similarity threshold (recomputed
+# in the test), left-out candidates name the kept one they are like, each member opens as a draft with its record's
+# content, a moved branch is left out, no writes, determinism, 100 candidates within 1 s.
+mg_test_program(mg_core_tests candidate_archive_check core_standalone/candidate_archive_check.cpp)
+target_link_libraries(candidate_archive_check PRIVATE mg_core)
+mg_apply_flags(candidate_archive_check)
+add_test(NAME backlog.cap_0437.ac01_choose_diverse_candidate_archive COMMAND mg_core_tests candidate_archive_check)
+set_tests_properties(backlog.cap_0437.ac01_choose_diverse_candidate_archive PROPERTIES PASS_REGULAR_EXPRESSION "candidate_archive_check: OK" TIMEOUT 300)

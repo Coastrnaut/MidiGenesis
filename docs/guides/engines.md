@@ -80,9 +80,12 @@ tool's revision rounds may then change notes, as in any song.
   gives the same stream with any compiler (`test_core_model`, cross-checked by the Python oracle
   `oracle.rng_reference`). No standard-library distributions are used. Time is measured in integer ticks.
 - The same request and `--seed` produce byte-identical MIDI with the same build: the same compiler
-  version, compiler flags and floating-point mode. Several generators also call floating-point library
-  functions (`std::sin`, `std::exp`, `std::pow`, `std::log` and others), whose results can differ between
-  compilers and runtime libraries, so MIDI from a different build is not claimed to be identical.
+  version, compiler flags and floating-point mode. The generators call no platform maths function whose last
+  digit may differ: sine, logarithm, exponential, power and the others go through the program's own portable
+  functions (`mg::pmath`, MG-1246 and MG-3786; checked by `governance.portable_math_calls`). A different compiler
+  or other flags can still change a result in other ways, such as the order in which a call's arguments are
+  evaluated (checked for random draws by `governance.rng_draw_order`), so MIDI from a different build is not
+  claimed to be identical.
   Cross-compiler results are tracked by the Round 6 E01 determinism census
   ([experiments](../lab/round6/experiments-r6.md)) and mismatch item 16
   ([paper-code mismatches](https://github.com/Coastrnaut/MidiGenesis/blob/4dfaf356b78affcf3ca07da1acbfccd75ec0a216/docs/lab/round6/paper-code-mismatches.md)). Changing only the seed gives a
@@ -128,7 +131,7 @@ change of locked material is refused: a locked track, section or region lock. Lo
 
 Metrics are explained estimates of measurable properties of a score: pitch and interval statistics, harmony, voice
 leading, tension, rhythm, groove, texture, form, development, expression, originality and prompt adherence. They are
-not judgements of taste or quality. The registry holds <!--count:metrics-->152 metrics. `midigenesis analyze FILE`
+not judgements of taste or quality. The registry holds <!--count:metrics-->153 metrics. `midigenesis analyze FILE`
 reports the baseline metrics with an explanation each, a composite score against a genre weight profile and a
 structural validity check; `--all` reports every metric. Unknown metrics are left out of the composite, never counted
 as zero. In the studio, the Evaluation view shows self-similarity, tension and energy curves. More detail:
@@ -510,9 +513,12 @@ wrote waltz.mid bars=8 ...
   gives the same stream with any compiler (`test_core_model`, cross-checked by the Python oracle
   `oracle.rng_reference`). No standard-library distributions are used. Time is measured in integer ticks.
 - The same request and `--seed` produce byte-identical MIDI with the same build: the same compiler
-  version, compiler flags and floating-point mode. Several generators also call floating-point library
-  functions (`std::sin`, `std::exp`, `std::pow`, `std::log` and others), whose results can differ between
-  compilers and runtime libraries, so MIDI from a different build is not claimed to be identical.
+  version, compiler flags and floating-point mode. The generators call no platform maths function whose last
+  digit may differ: sine, logarithm, exponential, power and the others go through the program's own portable
+  functions (`mg::pmath`, MG-1246 and MG-3786; checked by `governance.portable_math_calls`). A different compiler
+  or other flags can still change a result in other ways, such as the order in which a call's arguments are
+  evaluated (checked for random draws by `governance.rng_draw_order`), so MIDI from a different build is not
+  claimed to be identical.
   Cross-compiler results are tracked by the E01 determinism census
   ([experiments](../lab/round6/experiments-r6.md)) and mismatch item 16
   ([paper-code mismatches](https://github.com/Coastrnaut/MidiGenesis/blob/4dfaf356b78affcf3ca07da1acbfccd75ec0a216/docs/lab/round6/paper-code-mismatches.md)). Changing only the seed gives a
@@ -1354,7 +1360,7 @@ preset; that is a follow-up if research measures a need. No listening or human e
 
 Metrics are explained estimates of measurable properties of a score: pitch and interval statistics, harmony,
 voice leading, tension, rhythm, groove, texture, form, development, expression, audio preview, originality and
-prompt adherence. They are not judgements of taste or quality. The registry holds <!--count:metrics-->152 metrics
+prompt adherence. They are not judgements of taste or quality. The registry holds <!--count:metrics-->153 metrics
 (compared with the built `metric_tool` by the documentation checker); 39 of them form the frozen baseline.
 
 | Page | Contents |

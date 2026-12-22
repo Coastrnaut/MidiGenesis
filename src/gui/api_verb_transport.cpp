@@ -56,6 +56,11 @@ bool ApiRouteVerbTransport::askConsent(const ai::apiroute::Preview& p) {
 VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request) {
     VerbSendResult out;
     const std::string project = projectId();
+    if (auto rights = ai::sendrights::checkSend(request.material, request.rights, request.textSha256); !rights.ok()) {
+        out.failureCode = rights.error().code;  // MG-3449: before consent, the journal and any provider call
+        out.failureText = rights.error().message;
+        return out;
+    }
     if (!route_->stopped() && !route_->consentCovers(project)) {
         auto pv = route_->preview(request.text);
         if (!pv.ok()) {
@@ -74,6 +79,15 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request
         if (auto s = route_->grantConsent(project); !s.ok()) {
             out.failureCode = s.error().code;
             out.failureText = "the consent could not be saved; nothing was sent";
+            return out;
+        }
+    }
+    if (request.material.imported() && !route_->stopped()) {
+        // MG-3449: the person's Yes is recorded with this request, beside the route's call records, before the send.
+        const std::filesystem::path dir = route_->options().folder / "projects" / ai::apiroute::projectKey(project);
+        if (auto s = ai::sendrights::appendRecord(dir, request.material, *request.rights, label().toStdString()); !s.ok()) {
+            out.failureCode = s.error().code;
+            out.failureText = s.error().message;
             return out;
         }
     }

@@ -99,8 +99,10 @@ std::string migrationBackupFolderName(int fromVersion, int toVersion, UtcTime t,
     return "pre-v" + std::to_string(fromVersion) + "-to-v" + std::to_string(toVersion) + "-" + stamp + suffix;
 }
 
-Result<MigrationBackupManifest> verifyMigrationBackupFolder(const std::string& directory) {
-    const fs::path dir = pathFromUtf8(directory);
+namespace {
+
+// The manifest of a published copy whose folder holds exactly the two parts and carries the manifest's id.
+Result<MigrationBackupManifest> readPublishedCopy(const fs::path& dir) {
     std::error_code ec;
     if (!fs::is_directory(dir, ec) || fs::is_symlink(dir, ec)) return RM::fail("ws.migration.missing", "the safety copy folder is missing");
     std::set<std::string> names;
@@ -122,11 +124,63 @@ Result<MigrationBackupManifest> verifyMigrationBackupFolder(const std::string& d
     auto m = migrationManifestFromJson(text);
     if (!m.ok()) return m.error();
     if (m.value().id != pathToUtf8(dir.filename())) return RM::fail("ws.migration.manifest", "the safety copy id does not match its folder");
+    return m;
+}
+
+}  // namespace
+
+Result<MigrationBackupManifest> verifyMigrationBackupFolder(const std::string& directory) {
+    const fs::path dir = pathFromUtf8(directory);
+    auto m = readPublishedCopy(dir);
+    if (!m.ok()) return m;
     auto hashed = sha256File(pathToUtf8(dir / kMigrationBackupDatabaseFile));
     if (!hashed.ok()) return RM::fail("ws.migration.missing", "the safety copy file is unreadable");
     if (hashed.value().second != m.value().fileBytes || hashed.value().first != m.value().fileSha256)
         return RM::fail("ws.migration.hash", "the safety copy file does not match the size or hash in its manifest");
     return m;
+}
+
+Result<std::vector<MigrationCopyListing>> listMigrationCopies(const std::string& songFolder) {
+    using R = Result<std::vector<MigrationCopyListing>>;
+    std::vector<MigrationCopyListing> out;
+    const fs::path root = pathFromUtf8(songFolder) / kMigrationBackupDirectoryName;
+    std::error_code ec;
+    if (!fs::exists(root, ec)) return out;
+    fs::directory_iterator it(root, ec);
+    for (const fs::directory_iterator end; !ec && it != end; it.increment(ec)) {
+        const std::string name = pathToUtf8(it->path().filename());
+        std::error_code entry;
+        if (name.empty() || name.front() == '.' || !it->is_directory(entry)) continue;
+        MigrationCopyListing l;
+        l.directory = pathToUtf8(it->path());
+        auto m = readPublishedCopy(it->path());
+        if (!m.ok()) {
+            l.problem = m.error();
+        } else if (fs::file_size(it->path() / kMigrationBackupDatabaseFile, entry) != m->fileBytes || entry) {
+            l.problem = Error{"ws.migration.hash", "the safety copy file does not have the size in its manifest"};
+        } else {
+            l.manifest = std::move(m).take();
+        }
+        out.push_back(std::move(l));
+    }
+    if (ec) return R::fail("ws.migration.missing", "the safety copies cannot be listed");
+    // Newest first; copies without a readable date come last.
+    std::sort(out.begin(), out.end(), [](const MigrationCopyListing& a, const MigrationCopyListing& b) {
+        const auto ta = a.manifest ? a.manifest->createdAt.ms : -1, tb = b.manifest ? b.manifest->createdAt.ms : -1;
+        return ta != tb ? ta > tb : a.directory > b.directory;
+    });
+    return out;
+}
+
+std::string describeMigrationCopies(const std::vector<MigrationCopyListing>& copies) {
+    if (copies.empty()) return {};
+    std::string out = copies.size() == 1 ? "1 copy" : std::to_string(copies.size()) + " copies";
+    out += " from before a file upgrade kept";
+    if (copies.front().manifest) {
+        const std::string t = formatUtc(copies.front().manifest->createdAt);  // 2026-12-01T12:34:56.789Z
+        out += " (newest " + t.substr(0, 10) + " " + t.substr(11, 5) + " UTC)";
+    }
+    return out + "; File > Restore Backup as New Workspace restores one.";
 }
 
 }  // namespace mg::ws

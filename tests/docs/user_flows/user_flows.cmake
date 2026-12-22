@@ -153,7 +153,7 @@ set(cases
     "\tstudio.startup_workspace\t@@\tstudio.startup_workspace_mg3531_missing\t@@is not registered"
     "\tcovered\ttest_studio_shutdown\t@@\tcovered test_studio_shutdown\t@@malformed row"
     "W7-67\t@@W7-60\t@@duplicate id"
-    "W7-117\tVisuals render through projectM\topen\t-\tfollow-up F7 of MG-3531\n@@@@W7-117: flow of the audit missing"
+    "W7-117\tVisuals render through projectM\topen\t-\tthe render needs an OpenGL 3.3 context and a user-installed libprojectM, offscreen has no OpenGL (midigenesis_visualhost render ends with exit 5 cannot create an OpenGL context, measured 2026-12-21), owner-run on a desktop session, proposed as a split of MG-3840\n@@@@W7-117: flow of the audit missing"
     "\tcovered\tcli.r6_exit_codes_exact\t@@\tpassing\tcli.r6_exit_codes_exact\t@@is not covered or open"
     "\tcovered\ttest_studio\t@@\tcovered\t-\t@@names no test")
 set(rejected 0)

@@ -23,6 +23,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/midi/smf_doc.h"
+#include "midigenesis/midi/smf_located.h"
 #include "midigenesis/mgl/plan_rewrite.h"
 #include "midigenesis/generators/lab_controls.h"
 #include "midigenesis/analysis/lab_perturb.h"
@@ -123,6 +124,8 @@ R cmdSmfDiff(Invocation& inv) {
     const std::string what = inv.params["what"].isString() ? str(inv, "what") : std::string("events");
     if (what != "events" && what != "notes" && what != "maps")
         return R::fail("studio.usage.what", "--what must be events, notes or maps");
+    const bool events = inv.params["events"].isBool() && inv.params["events"].asBool();  // MG-3334
+    if (events && what != "notes") return R::fail("studio.usage.events", "--events applies to --what notes only");
     std::string ba, bb;
     auto a = readDoc(inv, "a", "a", &ba);
     if (!a) return a.error();
@@ -151,6 +154,7 @@ R cmdSmfDiff(Invocation& inv) {
         if (what == "notes") {
             identical = c["lost"].asInt() == 0 && c["added"].asInt() == 0;
             for (const auto& [k, v] : c.asObject()) j[k] = v;
+            if (events) j["events"] = sd::noteEventsJson(sd::noteEvents(a.value(), b.value()));  // MG-3334
         } else {
             identical = c["tempo_identical"].asBool() && c["metre_identical"].asBool();
             j["tempo_identical"] = c["tempo_identical"];
@@ -550,17 +554,20 @@ void addMusicInputCommands(Registry& r) {
            false, cmdSmfDiff,
            info("\"a\": " + file("first SMF") + ", \"b\": " + file("second SMF (its ticks are scaled to the first file's ppq for notes and maps)") +
                     ", \"what\": " + choice("\"events\", \"notes\", \"maps\"", "what to compare (default events)") +
-                    ", \"drop_report\": " + file("export drop report (JSON with items) for --what notes: which differences it covers"),
+                    ", \"drop_report\": " + file("export drop report (JSON with items) for --what notes: which differences it covers") +
+                    ", \"events\": " + R"({"type": "boolean", "description": "MG-3334: with --what notes, list every differing note as events"})",
                 "[\"a\", \"b\"]",
                 R"({"type": "object", "description": "first_difference (events) is an object, or null when the files are identical", "required": ["schema", "what", "inputs", "identical", "outcome"], "properties": {"schema": {"type": "string", "enum": ["mg.smf.diff/1"]},
                     "what": {"type": "string"}, "inputs": {"type": "object"}, "identical": {"type": "boolean"}, "outcome": {"type": "string", "enum": ["identical", "different"]},
                     "notes_a": {"type": "integer"}, "notes_b": {"type": "integer"}, "exact": {"type": "integer"},
                     "lost": {"type": "integer"}, "added": {"type": "integer"}, "diffs": {"type": "array", "items": {"type": "object"}}, "f1": {"type": "object"},
                     "tempo_identical": {"type": "boolean"}, "metre_identical": {"type": "boolean"}, "reported": {"type": "array", "items": {"type": "object"}}, "unreported": {"type": "array", "items": {"type": "object"}},
-                    "drop_items": {"type": "integer"}}})",
+                    "drop_items": {"type": "integer"},
+                    "events": {"type": "array", "description": "MG-3334, --events: id (smf.diff.note_lost, note_added, note_length, note_velocity), track, channel, pitch, tick, bar, beat, offset, exact, a, b", "items": {"type": "object"}}}})",
                 {"identical", "different"},
                 {{{"studio", "smf", "diff", "--a", "{outdir}/a.mid", "--json"}, 2, "--b is required"},
-                 {{"studio", "smf", "diff", "--a", "{outdir}/a.mid", "--b", "{outdir}/b.mid", "--json"}, 3, "files that do not exist cannot be read"}}));
+                 {{"studio", "smf", "diff", "--a", "{outdir}/a.mid", "--b", "{outdir}/b.mid", "--json"}, 3, "files that do not exist cannot be read"}}),
+           {"events"});
     addRow(r, "smf write",
            "write a Standard MIDI File from JSON: a dumped song (events layout), notes rebuilt into --like SONG, validity voices (voices) or an E59 control (control)",
            true, cmdSmfWrite,
