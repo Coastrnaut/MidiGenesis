@@ -10,6 +10,18 @@
 
 **Dependency**: MG-367 (guided mode, pass). Reads MG-363 candidate storage, MG-454 approval inbox, MG-357 task lifecycle, MG-359 session service, MG-458 run policy. No unpassed predecessor.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Each answer is a reversible default taken in the autonomous run (recommended option); none is an owner approval.
+
+- Q: Where does the person's edit of a candidate live before approval? → A: As a person-authored version on the original candidate's own draft branch, stored as a new MG-363 candidate record with an optional `edited_from` member (the original record hash), written only when set so older records keep their exact bytes and hashes. Never on main or the target branch.
+- Q: How does the decision log show an approved edit? → A: The existing `mg.mode.decision/1` event gains an optional `edited_from` member (written only when set): `candidate` names the edited record, `edited_from` the original. A missing member means the MG-367 route (no edit).
+- Q: When does the automatic analysis run and is it stored? → A: On every review-screen refresh, for each waiting candidate of a guided session; it reads the evaluation already stored with the candidate and runs the existing lock check offline. It is held in memory only; nothing new is stored and no record is rewritten.
+- Q: Which modes and moves does the transition matrix cover? → A: The three session modes (guided, collaborative, autonomous) times every MG-357 task-lifecycle move, each cell allowed, refused with its code, or gated on an approval; the matrix is a documented table in the contract and the test walks it cell by cell.
+- Q: How does the person start an edit from the review screen? → A: An "Edit candidate" button with the keyboard equivalent Alt+E on the approval inbox opens the selected candidate's draft branch in the studio's piano roll; "Approve edit" and "Discard edit" then act on it. Alt+E is checked against the existing inbox and menu letters before it is fixed in keyboard.md.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Edit a candidate before I accept it (Priority: P1)
@@ -85,23 +97,23 @@ Every ingestion of a role result in a guided session (store the candidate, list 
 - Projects and sessions stored before this feature reopen and replay unchanged; no stored record is rewritten.
 - A read-only workspace refuses edits and decisions.
 - A closed (cancelled or completed) session refuses edits (`orch.session.closed`).
-- Automatic analysis never queues, sends or retries provider work, and never makes a decision.
+- Automatic analysis never queues, sends or retries provider work, never makes a decision, and stores nothing (held in memory only).
 - The edited content passes the same validation as a role result (range, lengths, locks) before it is stored.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: In a guided session, the person MUST be able to open a stored candidate of a task waiting approval for editing, change its notes, and store the edit as a new candidate that names the original candidate it was edited from.
+- **FR-001**: In a guided session, the person MUST be able to open a stored candidate of a task waiting approval for editing (Edit candidate, Alt+E, in the review screen), change its notes on the candidate's own draft branch, and store the edit as a new candidate record whose `edited_from` member names the original candidate record hash.
 - **FR-002**: An edited candidate MUST be validated like a role result (note range, lengths, track/chord/note locks) before it is stored; invalid edits are refused with the reason and nothing is stored.
 - **FR-003**: Approving an edited candidate MUST commit it through the person's compare-and-commit against the original candidate's base version; a stale base is refused and nothing is written.
 - **FR-004**: The decision record of an approved edit MUST name the original candidate record hash, the edited candidate record hash and the actor (always the person); the original candidate MUST stay stored unchanged.
 - **FR-005**: Only the person may edit a candidate or decide an edited candidate; agents and the system are refused before anything is written.
-- **FR-006**: In a guided session, the review screen MUST show each waiting candidate's offline analysis (added/removed/modified counts, tracks touched, lock check, symbolic measures or "not available") without any user action.
+- **FR-006**: In a guided session, on every refresh, the review screen MUST show each waiting candidate's offline analysis (added/removed/modified counts, tracks touched, lock check, symbolic measures or "not available") without any user action.
 - **FR-007**: The automatic analysis MUST be offline: zero provider calls, no queued or retried work, no decision, no write to the target or main branch.
 - **FR-008**: A plan approval MUST apply only to the plan digest it was given for; a revised plan (any change, including one that keeps its title) MUST be unapproved until approved again, and a revise decision after an approval MUST withdraw that approval.
 - **FR-009**: Ingesting, storing, listing, analysing and editing candidates in a guided session MUST leave the main branch token and the target branch head unchanged until a person's approval.
-- **FR-010**: The task-move rules of every session mode MUST be written down as one matrix and checked cell by cell; a task MUST keep the run policy version it started under when a newer version is saved.
+- **FR-010**: The task-move rules of the three session modes (guided, collaborative, autonomous) over every task-lifecycle move MUST be written down as one matrix and checked cell by cell; a task MUST keep the run policy version it started under when a newer version is saved.
 - **FR-011**: Records stored before this feature MUST load and replay unchanged; a missing "edited from" field MUST take the MG-367 route.
 - **FR-012**: The edit and analysis surfaces MUST have keyboard equivalents and accessible names, and every state (edited, stale, lock refused, analysis unavailable) MUST be stated in words, not by colour alone. Any new menu item or shortcut MUST be added to keyboard.md and pass the menu-letter checks.
 - **FR-013**: No test MAY make a provider call or spend; mock candidates are labelled mock and never count as real model output.
