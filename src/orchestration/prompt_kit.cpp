@@ -143,6 +143,11 @@ const char* kPlanRepairV3 =
     "give a repeated chant hook a contour gesture: a leap up and a fall back somewhere in every 4-bar loop, so the hook " \
     "is not one flat pitch"
 #define MG_LESSON_SOURCE " (source: 4dfaf356b:docs/lab/songs2/NOTES.md)"
+// MG-2709: header of the optional MGL grammar reference; the grammar text (mgl::mglGrammarEbnf) follows it in the request.
+const char* kPlanGrammarV1 =
+    "Reference (optional): the MGL grammar below, in EBNF, as `midigenesis mgl grammar` prints it. Use it to check the form "
+    "of your statements; it adds no rule, and the plan rules above always win.\n";
+
 const char* kPlanLessonsV1 =
     "Advisory lessons (optional advice from offline notes on symbolic songs; nobody listened, and they are not shown to "
     "improve songs; the plan rules above always win, and the song stays original):\n"
@@ -514,6 +519,7 @@ std::vector<PromptEntry> buildCatalogue() {
         {"melody.hooks.user", 2, "melody hooks user turn with chords per beat", kLabHooks, kMelodyUserV2},
         {"plan.channels", 1, "added to the plan prompt when the person chose more than 15 layers", "MG-3546", kPlanChannelsV1},
         {"plan.detail", 1, "long plan: one harmony statement asked on its own after the outline", "MG-1974", kPlanDetailV1},
+        {"plan.grammar", 1, "header of the optional MGL grammar reference, added only when opted in", "MG-2709", kPlanGrammarV1},
         {"plan.layers", 1, "added to the plan prompt when the person chose a number of layers", "MG-3538", kPlanLayersV1},
         {"plan.lessons", 1, "advisory songs2 register and texture lessons, added only when opted in", "MG-1975", kPlanLessonsV1},
         {"plan.names.user", 1, "added to the plan request: a harmony name is declared before it is used", "MG-3553", kPlanNamesV1},
