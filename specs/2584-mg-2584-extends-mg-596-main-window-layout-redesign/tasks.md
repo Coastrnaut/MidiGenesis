@@ -39,14 +39,14 @@ description: "Task list for MG-2584 Extends MG-596 Main window layout redesign"
 
 **Independent test**: `backlog.r8_311.ac02`, `backlog.r8_311.ac03`
 
-- [ ] T006 [US2] Write slots `pageMinimumFollowsFront` (ac02: for each of the five pages, `workspacePages` minimumSizeHint equals the current page's within 1 px) and `hiddenPageKeepsState` (ac03: scroll position of the Create page survives a round trip through Edit) in tests/gui/test_studio_pages.cpp (PF-2)
+- [ ] T006 [US2] Write slots `pageMinimumFollowsFront` (ac02: for each of the four task pages Create, Edit, Arrange and Review (the page widgets in `workspacePages`), `workspacePages` minimumSizeHint equals the current page's within 1 px) and `hiddenPageKeepsState` (ac03: scroll position of the Create page survives a round trip through Edit) in tests/gui/test_studio_pages.cpp (PF-2)
 - [ ] T007 [US2] On `pages_` currentChanged in src/gui/studio_shell.cpp set `QSizePolicy::Ignored` on non-current pages and restore `QSizePolicy::Preferred` on the current page, then `pages_->updateGeometry()`; apply once after the pages are built
 
 ## Phase 5: User Story 3 - No overlap, readable headers (P2, 2584b)
 
 **Independent test**: `backlog.r8_311.ac04`, `backlog.r8_311.ac05`
 
-- [ ] T008 [P] [US3] Write slot `editRowNoOverlap` (ac04) in tests/gui/test_studio_pages.cpp: at the window minimum width, 1280 and 1920 px, default and largest text scale, every pair of visible buttons in the Edit top row (tab bar tabs and RollResizeBar buttons) is disjoint; `editRowMore` (spoken name "More actions") holds the actions that do not fit, Tab reaches it and Enter opens it (PF-3)
+- [ ] T008 [P] [US3] Write slot `editRowNoOverlap` (ac04) in tests/gui/test_studio_pages.cpp: at the window minimum width, 1280 and 1920 px, default and largest text scale, every pair of visible buttons in the Edit top row (tab bar tabs, the tab bar scroll arrows and RollResizeBar buttons) is disjoint; `editRowMore` (spoken name "More actions") holds the actions that do not fit, Tab reaches it and Enter opens it (PF-3)
 - [ ] T009 [P] [US3] Write slot `tracksHeaderElided` (ac05): Tracks dock at 200 px, each TrackPanel header fits or its drawn text ends with "…", and its tooltip and accessible text equal the full label (PF-4)
 - [ ] T010 [US3] Add the overflow to src/gui/roll_resize_bar.h and src/gui/roll_resize_bar.cpp: a QToolButton `editRowMore` (accessible name "More actions", InstantPopup) whose menu holds the QActions of buttons hidden because they do not fit; on resize, hide buttons from the right until the bar fits its width and put their actions in the menu
 - [ ] T011 [US3] In src/gui/editors.cpp TrackPanel: `horizontalHeader()->setTextElideMode(Qt::ElideRight)`; set each header item's tooltip and `Qt::AccessibleTextRole` to the full label

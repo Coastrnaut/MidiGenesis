@@ -118,7 +118,7 @@ Layouts saved per page and level come back after a restart, and "Reset layout" r
 ### Measurable Outcomes
 
 - **SC-001**: At Simple level with no saved layout, Ctrl+3 shows the instrument browser in 100% of runs.
-- **SC-002**: For each of the five pages, the page stack minimum equals that page's own minimum within 1 px.
+- **SC-002**: For each of the four task pages (Create, Edit, Arrange, Review), the page stack minimum equals that page's own minimum within 1 px.
 - **SC-003**: 0 overlapping Edit-toolbar button pairs at the minimum width, 1280 px and 1920 px, at default and largest text scale.
 - **SC-004**: 100% of Tracks headers fit or are elided with an ellipsis, with full tooltip text.
 - **SC-005**: 2 of 2 saved layouts restored after restart; Reset restores the default in 100% of cases.

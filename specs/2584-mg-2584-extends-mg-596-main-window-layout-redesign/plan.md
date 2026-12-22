@@ -21,7 +21,7 @@ text; (5) tests name the saved/reset layout cases and the nine `tab:dockCompare/
 **Testing**: `core.shell_layout` (tests/shell.cmake, Qt-free), mg_studio_tests `test_studio_pages` slots (tests/qt/CMakeLists.txt), clip scan, `gui.menu_letters_free`
 **Target Platform**: Windows record, Linux, macOS (the macOS window minimum is the origin of AC2/AC3)
 **Constraints**: offscreen tests, temp settings files, no layout version change, mg_core Qt-free
-**Scale/Scope**: five pages, 30 docks, nine Compare tabs
+**Scale/Scope**: four task pages (Create, Edit, Arrange, Review) over five workspaces, 30 docks, nine Compare tabs
 
 ## Constitution Check
 
