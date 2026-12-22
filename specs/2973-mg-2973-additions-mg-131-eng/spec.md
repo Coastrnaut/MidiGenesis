@@ -10,6 +10,16 @@
 AC-1 batch generation from a JSON config [r8_covered R-IDEA-6320]; AC-2 the refusal when the first rendered onset is
 more than one sample off, and the atomicity of a refused export, are not tested [research_a R-IDEA-6324].
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run; each answer is a reversible lead decision with the conservative option.
+
+- Q: When is the audiovisual package written relative to the item's bundle? → A: After the bundle succeeds; if the bundle is refused, no package is attempted and the item fails as today.
+- Q: What happens if `"av"` holds something other than true or false? → A: Only the JSON value true asks for the package; any other value is treated as absent, so an old config never starts rendering audio by accident.
+- Q: Does the audiovisual package also get the visual feed of `midigenesis av`? → A: No. The batch writes the MG-131 package only; the feed stays with the `av` command.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Ask a batch for audiovisual packages (Priority: P1)
@@ -68,7 +78,7 @@ option, and with a planted failure after each written file; list the parent fold
 
 - **FR-001**: A `midigenesis.batch` item MAY carry `"av": true`; the batch then also writes the MG-131 audiovisual
   package for that item into the batch folder as `<safe item name>_av`, rendered with the built-in synthetic
-  instrument set (no SoundFont).
+  instrument set (no SoundFont), after the item's bundle succeeds; only the JSON value true asks for it.
 - **FR-002**: Items without the field, or with `"av": false`, behave exactly as today: same files, same bytes.
 - **FR-003**: A refused audiovisual package counts its item as failed (batch exit 6, a line naming the item, the
   refusal code and message) and leaves no new folder for it; other items continue.
