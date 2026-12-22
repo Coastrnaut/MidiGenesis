@@ -12,6 +12,25 @@ the link result both for the album order and for a shuffled order of the EP. Tes
 [fail: A transposed and re-harmonised motif is missed because matching uses absolute pitches.] Builds on the album motif
 map of MG-703 and MG-2674.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is the recommended reversible default (owner rule 2026-12-04), recorded as a lead-reviewable
+decision.
+
+- Q: Where does the link result go in the output? → A: In a new member `order_links` of the result (schema
+  `mg.album.motif_order_links/1`) beside `map`; `map` itself is byte-identical with and without the option.
+- Q: How is the shuffled order drawn when most draws equal the album order? → A: Seeded Fisher-Yates shuffles of the
+  track positions, at most 1,000 draws, the first that differs is used; with one track none can differ, so the
+  shuffled part is null with the note "no other order (one track)".
+- Q: Which motifs get links? → A: Every bible motif in bible order; a not-searchable motif is listed with its status
+  and no pairs.
+- Q: What happens with --order-links when the bible declares no motif? → A: The existing `no_motifs` outcome, unchanged,
+  with no `order_links` member.
+- Q: Which seed names the shuffled order? → A: The command's `--seed` when given, else 20261203; the seed is written in
+  the output.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The user is a musician who declares a motif in the album bible and brings it back in other songs, in another key and
@@ -81,8 +100,12 @@ results.
   count; and the same for one shuffled order.
 - **FR-003**: A pair is linked when both of its songs are measured and carry at least one whole use (type not
   fragmented) of the motif.
-- **FR-004**: The shuffled order MUST be the first seeded random permutation of the album's tracks that differs from the
-  album order (seed from `--seed`, default 20261203), drawn the same way for every motif, and named with its seed.
+- **FR-004**: The shuffled order MUST be the first of at most 1,000 seeded Fisher-Yates permutations of the album's
+  tracks that differs from the album order (seed from `--seed`, default 20261203), the same for every motif, and named
+  with its seed; with one track it is null with the note "no other order (one track)".
+- **FR-004a**: The links go in a result member `order_links` (schema `mg.album.motif_order_links/1`), one entry per
+  bible motif in bible order; a not-searchable motif has its status and no pairs; with no bible motif the existing
+  `no_motifs` outcome is unchanged.
 - **FR-005**: Without `--order-links` the output MUST be byte-identical to the output before this feature.
 - **FR-006**: The option MUST be advisory and read-only: no album, order or song changes; the shuffled order is never
   applied.
