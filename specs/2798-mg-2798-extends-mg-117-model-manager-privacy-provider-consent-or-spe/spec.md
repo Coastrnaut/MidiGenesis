@@ -20,8 +20,8 @@ Autonomous run: documented reversible defaults (lead decision under owner decisi
   "licen" (licence or license) or "qwen", or any table header "License status"/"Licence status"; matched case-insensitively.
 - Q: Should the dock gain a new "local Qwen" row or label? → A: no; the existing "Local OpenAI-compatible server" provider choice is
   the local Qwen entry (no new control, so no UX catalogue change); product code changes only if a check fails.
-- Q: Which texts are collected? → A: every descendant QLabel text, QAbstractButton text, QComboBox item text, QListWidget item
-  text, table header and cell text, and every widget tooltip, plus the local gate reason in three states.
+- Q: Which texts are collected? → A: every label, button, list item, choice-list item, table header and cell, and tooltip
+  in the dock, plus the local gate reason in three states.
 
 ## User Scenarios & Testing *(mandatory)*
 
