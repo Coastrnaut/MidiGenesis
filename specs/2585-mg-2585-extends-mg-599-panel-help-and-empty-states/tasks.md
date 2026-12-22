@@ -45,7 +45,7 @@ Tests (slots of tests/gui/test_panel_help.cpp, run as `mg_studio_tests test_pane
 
 **Independent test**: `backlog.r8_312.ac01_help_view_fields_escape`
 
-- [ ] T006 [US2] Write slot helpViewFieldsAndEscape in tests/gui/test_panel_help.cpp: focus a control in dockTracks, click its help button: one popup with accessible name "Help: Tracks" and the five lines of contracts/help-and-empty-texts.md (values from the catalogue file at MG_SOURCE_DIR); a catalogue item with no keys shows "Keys: not listed" (PF-2); press Escape: popup hidden and focus on the help button (opened with it) (PF-3); open from the keyboard (Tab to the help button, Space) and Escape returns focus to the button; for dockComposer with a tab shown, the tab lines follow; opening twice leaves one popup. Register as backlog.r8_312.ac01_help_view_fields_escape (same block as T004)
+- [ ] T006 [US2] Write slot helpViewFieldsAndEscape in tests/gui/test_panel_help.cpp: focus a control in dockTracks, click its help button: one popup with accessible name "Help: Tracks" and the five lines of contracts/help-and-empty-texts.md (values from the catalogue file at MG_SOURCE_DIR); a catalogue item with no keys shows "Keys: not listed" (PF-2); press Escape: popup hidden and focus on the help button (opened with it) (PF-3); open from the keyboard (Tab to the help button, Space) and Escape returns focus to the button; for dockComposer with a tab shown, the tab lines follow; opening twice leaves one popup; then loop over every QDockWidget of the window that has a PanelHelpHeader: its view shows exactly the five labelled panel lines (SC-002). Escape is checked on Tracks, Library and Composer. Register as backlog.r8_312.ac01_help_view_fields_escape (same block as T004)
 - [ ] T007 [US2] In src/gui/panel_help.cpp replace QWhatsThis in PanelHelpHeader::showHelp with a private PanelHelpView (QFrame, Qt::Popup, accessible name "Help: <name>", one QLabel per line, home text = IaItem::current else the home-type words of data-model.md, Panels group = the group name from IaCatalogue::panelsGroups else "not listed"); store QApplication::focusWidget() on open and restore it in keyPressEvent(Escape); reuse one view per header; keep emitting helpRequested(id); drop the QWhatsThis include if unused
 
 ## Phase 5: User Story 3 - Session tab guidance (P2) - split 2585a
@@ -65,7 +65,7 @@ Tests (slots of tests/gui/test_panel_help.cpp, run as `mg_studio_tests test_pane
 
 - [ ] T011 Update the empty-state rule list in specs/599-mg-599-panel-help-and-empty-states only through a new amendments file if a reader requires it (that feature has passed; never edit its spec files); otherwise none
 - [ ] T012 Add rows for new tests dropped by the gate core filter to tests/governance/gate_core_step/core-step-dropped-tests.tsv (sorted), if the filter drops them
-- [ ] T013 Run the feature CTest regex plus `^(test_studio_pages|test_panels_tab|gui\.menu_letters_free)$` through the test token; record results in quickstart.md
+- [ ] T013 Keep the existing slots of tests/gui/test_panel_help.cpp passing unchanged (everyCataloguePanelHasOneEmptyRule needs no reason for the two new kinds; emptyStatesGuideAndClear's empty-song text for dockSectionEdit is still produced) (FR-007). Run the feature CTest regex plus `^(test_studio_pages|test_panels_tab|gui\.menu_letters_free)$` through the test token; record results in quickstart.md
 
 ## Dependencies
 
