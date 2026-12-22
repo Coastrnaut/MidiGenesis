@@ -10,6 +10,19 @@
 templates per narrative role and the ensemble (profile roles minus exclusions) are not asserted by any lead-composer
 test [research_a R-IDEA-6582]. Tests only, no behaviour change; offline only."
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: How does the test make sure both the 4-chord and the 8-chord templates are reached? → A: It plans at a short and
+  a long duration and records which (role, length) pairs were checked; the test fails if the statement role was not
+  seen at both lengths, so a planner change that hides a variant is reported instead of passing silently.
+- Q: Which modal key stands for "modal" in scenario 1.4? → A: D dorian (a minor-quality mode), the same case the
+  planner's absolute-chord path handles.
+- Q: Which genre profile does the ensemble case use? → A: The existing trance brief of the test (progressive_trance);
+  the expected roles are read from the genre profile list at test time, not copied, so the test checks the relation
+  "profile minus exclusions" rather than a frozen list.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Each section's harmony matches its narrative role (Priority: P1)
