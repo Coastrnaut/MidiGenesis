@@ -95,6 +95,14 @@ from the recorded f200 streams (589 events), not from the reference; isUsingOver
   marker left by a crash never blocks the login), so no lane uses the older reading it holds. No failed write was seen
   in agent-guard's instrumented runs: this is a protection, not a named cause. The third start of
   manyLanesOneHangThenAnswer (once, under load) is not reproduced: cause not proven.
+- Q: How many reads can start while every read fails and runs keep arriving? → A: A run that begins after a failure is
+  not charged for it, so each new run brings its own four tries; but a read starts only when no failure of the login is
+  within its 60 s hold, and only the run holding the machine's turn reads. So the whole share folder starts at most one
+  read per hold plus read time: at most about 60 reads an hour when each read fails at once, about 10 an hour when each
+  runs into the 300 s read limit. There is no other upper limit per hour while runs keep arriving. A cap for the whole
+  folder (failures since the last good read, then no read until a reading is typed in or a longer hold ends) would be a
+  small change (one check in the look and one test); it is left to research's ruling, and --auto-usage stays off until
+  then.
 
 ## User Scenarios & Testing *(mandatory)*
 
