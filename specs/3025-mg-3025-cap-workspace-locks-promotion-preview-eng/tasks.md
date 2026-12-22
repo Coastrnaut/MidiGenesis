@@ -12,14 +12,14 @@
 
 ## Phase 2: Foundational
 
-- [ ] T002 In include/midigenesis/workspace/promotion_view.h add `NoteSpan`, `NoteTiming`, `ConflictingEdit` and the members `timing` ("timing[i].note == notes[i].note"), `conflicts` ("ascending note id; empty without a target"), `targetCompared` and `detailText()` per contracts/promotion-preview.md; leave every existing member, `previewPromotion`'s signature and `text()` unchanged
+- [ ] T002 In include/midigenesis/workspace/promotion_view.h add `NoteSpan`, `NoteTiming`, `ConflictingEdit` and the members `timing` ("timing[i].note == notes[i].note"), `conflicts` ("ascending note id; empty without a target"), `targetCompared` and `detailText()` per contracts/promotion-preview.md (include "midigenesis/core/time.h" for `MusicalPosition`); in the oracle T008 also assert `timing.size() == notes.size()`; leave every existing member, `previewPromotion`'s signature and `text()` unchanged
 
 ## Phase 3: User Story 1 - changed notes with timing (P1)
 
 **Independent test**: `backlog.mg_3025.ac01_changed_notes_with_timing`.
 
 - [ ] T003 [US1] In src/workspace/promotion_view.cpp, after `notes` is filled, fill `timing`: for each NoteChange, `before` = {base score `timeMap.positionAt(before->start)`, `before->duration`} when `before` is set, `after` = {candidate score `timeMap.positionAt(after->start)`, `after->duration`} when `after` is set (stale previews included, from the stored versions)
-- [ ] T004 [P] [US1] Mode `timing` in tests/core_standalone/promotion_view_check.cpp: a planted candidate that moves one note from 3.1.0 to 3.3.0, lengthens another from 240 to 480 and adds a third, and a candidate with a 3/4 meter from bar 5 placing a note after the change; the lists and positions match; print `promotion_view_check: OK timing`
+- [ ] T004 [US1] Mode `timing` in tests/core_standalone/promotion_view_check.cpp: a planted candidate that moves one note from 3.1.0 to 3.3.0, lengthens another from 240 to 480 and adds a third, and a candidate with a 3/4 meter from bar 5 placing a note after the change; the lists and positions match; print `promotion_view_check: OK timing`
 
 ## Phase 4: User Story 2 - conflicting edits (P1)
 
@@ -45,7 +45,7 @@ T001 -> T002 -> T003 -> T004; T002 -> T005 -> T006 -> T007; T004, T007 -> T008 -
 
 ## Parallel opportunities
 
-T004 (test) beside T005 (source) once T003 lands.
+None inside one file pair; the test modes T004, T007 and T008 share one file and run in order.
 
 ## Implementation strategy
 
