@@ -4,7 +4,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Add RESUME.md to specs/1873-mg-1873-mgl-plan-and-diagnostics-researcher-create-part-2/ (removed in the last commit)
+- [X] T001 Add RESUME.md to specs/1873-mg-1873-mgl-plan-and-diagnostics-researcher-create-part-2/ (removed in the last commit)
 
 ## Phase 2: User Story 1 - infeasible bases caught before sealing (P1)
 
