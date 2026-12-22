@@ -15,6 +15,14 @@
 
 "Variation palette" is read as a list in the side-by-side roll panel: the person picks a section of the song (by its label), the list shows the stored passage versions whose changes lie inside that section's bars, and choosing one shows it beside the base. "Retrieve" means open for comparison; it never changes the song (approval stays MG-499's explicit promotion).
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Which stored versions are candidates for the list? → A: Every stored candidate version held on a draft line of the song (whatever made it: passage versions, other proposals); the section rule (FR-002) decides. Rows use the reason stored with the version, which for passage versions is "<part> bars <a>-<b>, seed <n>".
+- Q: In what order are rows listed? → A: The order the versions were stored (oldest first).
+- Q: Should this id be split? → A: No; about 3 h. If it runs long, the listing rule and its test (no window) are one part and the panel list the other; the lead may split along that line.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See the versions of the chorus (Priority: P1)
@@ -27,7 +35,7 @@ A musician made three versions of the chorus bass (bars 9-12) and two of the ver
 
 **Acceptance Scenarios**:
 
-1. **Given** versions stored for "chorus" (3) and "verse" (2), **When** "chorus" is chosen, **Then** 3 rows are listed, named "<part> bars <a>-<b>, seed <n>", in the order they were made.
+1. **Given** versions stored for "chorus" (3) and "verse" (2), **When** "chorus" is chosen, **Then** 3 rows are listed, named "<part> bars <a>-<b>, seed <n>", in the order they were stored (Clarifications Q2).
 2. **Given** that list, **When** a row is chosen (pointer, or Up/Down and Return), **Then** the candidate roll shows that version beside the base, and the panel's status names it.
 3. **Given** a version whose changes reach past the section's last bar, **When** that section is chosen, **Then** it is not listed (it belongs to no single section).
 4. **Given** a section with no stored versions, **When** it is chosen, **Then** the list says "No stored versions for this section." and the candidate roll stays as it was.
@@ -48,7 +56,7 @@ A musician made three versions of the chorus bass (bars 9-12) and two of the ver
 
 - **FR-001**: The side-by-side roll panel MUST offer a choice of the song's sections (by label, in song order) and a list of stored passage versions for the chosen section.
 - **FR-002**: A stored version MUST be listed for a section only when every note it adds, removes or changes lies inside that section's bars in the version's own base song, and it changes at least one note.
-- **FR-003**: Each row MUST name the part, the bars (as people number them, first bar 1) and the seed, and say when the version was made on an older version of the song.
+- **FR-003**: Each row MUST show the reason stored with the version (for passage versions: the part, the bars as people number them, first bar 1, and the seed; Clarifications Q1), and say when the version was made on an older version of the song.
 - **FR-004**: Choosing a row by pointer or keyboard MUST show that version in the candidate roll beside its base, with MG-499's sync and read-only rules.
 - **FR-005**: Listing and showing MUST not change the song, its head, any branch or any stored version.
 - **FR-006**: The test MUST fail on MG-499 as passed and on a planted listing that ignores the section's bars.
@@ -62,4 +70,4 @@ A musician made three versions of the chorus bass (bars 9-12) and two of the ver
 ## Assumptions
 
 - No provider is involved; the fixture versions are made offline with fixed seeds. No metric registry rows; nothing the CHART reads.
-- GUI parts belong to the studio window slot. About 3 h; Clarifications may propose a split.
+- GUI parts belong to the studio window slot. About 3 h; split line in Clarifications Q3.
