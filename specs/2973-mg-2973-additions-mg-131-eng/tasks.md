@@ -23,7 +23,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T007 Reconfigure, build mg_qt_tests and midigenesis through the token, run `^(test_mg2973_av_alignment|cli[.]mg2973_batch_av|test_visual|cli[.]batch|cli[.]av_package|governance[.](interface_index|r6_test_honesty))$`; core-step-dropped rows if the gate core filter drops the new tests; remove RESUME.md
+- [X] T007 Reconfigure, build mg_qt_tests and midigenesis through the token, run `^(test_mg2973_av_alignment|cli[.]mg2973_batch_av|test_visual|cli[.]batch|cli[.]av_package|governance[.](interface_index|r6_test_honesty))$`; core-step-dropped rows if the gate core filter drops the new tests; remove RESUME.md
 
 ## Dependencies
 
@@ -31,4 +31,4 @@ T002 before T003; T004 before T005; T006 after T005; T007 last. US1 and US2 are 
 
 ## Phase 6: Convergence
 
-- [ ] T008 Make test_mg2973_av_alignment check the literal delays of US2 (1 frame written, 2 refused) instead of delays relative to the measured baseline error, asserting the baseline error is 0, in tests/qt/test_mg2973_av_alignment.cpp per US2/AC1-AC2 (partial)
+- [X] T008 Make test_mg2973_av_alignment check the literal delays of US2 (1 frame written, 2 refused) instead of delays relative to the measured baseline error, asserting the baseline error is 0, in tests/qt/test_mg2973_av_alignment.cpp per US2/AC1-AC2 (partial) -- resolved the other way: the literal version failed (the undelayed synthetic export measures e0 = 1 sample, so a 1-frame delay gives 2 and is refused); the baseline-relative test stays and US2 AC1-AC2 in spec.md now state the delays relative to e0

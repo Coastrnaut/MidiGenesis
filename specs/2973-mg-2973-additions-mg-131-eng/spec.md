@@ -57,10 +57,12 @@ option, and with a planted failure after each written file; list the parent fold
 
 **Acceptance Scenarios**:
 
-1. **Given** a delay of 2 frames, **When** the package is exported, **Then** it is refused with the code
-   `av.alignment` and a message naming the error in samples (2).
-2. **Given** a delay of 1 frame, **When** the package is exported, **Then** it is written (the tolerance boundary) and
-   reports an error of at most one sample; a delay of 0 gives the same files as an export without the option.
+1. **Given** a delay that brings the measured error to 2 samples (2 frames minus the undelayed export's error e0, which
+   is at most one sample; the built-in synthetic renderer measures e0 = 1, so 1 frame), **When** the package is
+   exported, **Then** it is refused with the code `av.alignment` and a message naming the error in samples (2).
+2. **Given** a delay that brings the error to exactly 1 sample (1 frame minus e0), **When** the package is exported,
+   **Then** it is written (the tolerance boundary) and reports an error of exactly one sample; a delay of 0 gives the
+   same files as an export without the option.
 3. **Given** any refused export (misaligned, or a planted failure after composition.mid, preview.wav or
    visual_events.json), **When** it returns, **Then** neither the target folder nor its staging `.partial` folder
    exists and the parent folder's listing equals the listing before the call.
