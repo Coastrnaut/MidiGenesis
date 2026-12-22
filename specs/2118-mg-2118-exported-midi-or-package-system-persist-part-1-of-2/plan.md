@@ -41,7 +41,8 @@ Tuning Standard real-time single-note tuning change (`F0 7F 7F 08 02 00 01 <key>
 key its tuned frequency, and after its note-off the same message restoring the key's equal-tempered value; at the start of the
 track, once, RPN 0x0003 (tuning program select) = 0 on that channel. `SmfTuningGap` gains `bool keyTuned` (true for these);
 `describe()` says "tuned by key". `makeExportDropReport` (src/export/package.cpp:1225) adds one item per gap: kind `tuning_gap`,
-disposition `changed` when key-tuned, `dropped` for the unreadable-record case (track -1). Songs without a tuning record never reach
+disposition `changed` when key-tuned, `dropped` for the unreadable-record case (track -1) and for same-key overlaps on one channel
+(counted separately on the gap as `sameKeyOverlaps`). Songs without a tuning record never reach
 this code. Test `backlog.cap_0501.ac01_fix_remaining_midi_export_drop` (tests/core_standalone/tuning_gap_kept_check.cpp): a 19-tone
 song with more simultaneous distinct bends than free channels; read back, every note has either a bend or a key tuning message
 giving its pitch within 1 cent; the report has no `dropped` MIDI item; a song without tuning gives the same bytes as before (hash

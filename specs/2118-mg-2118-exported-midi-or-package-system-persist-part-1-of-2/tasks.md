@@ -4,7 +4,7 @@
 
 **Feature regex**: `^backlog\.cap_0501\.ac0[1-5]_`.
 **Touched-area regexes**:
-- `^(core\.|backlog\.cap_0211\.|backlog\.mg1266|cli\.r6_export)`;
+- `^(core\.|backlog\.cap_0211\.|cli\.r6_export_report)`;
 - plus `ctest --preset agent-ninja-product`, because tests/ and CMake files change.
 
 **Planted faults**: still-dropped, marks-missing, resampled-curve, order-swapped, absolute-bar.
@@ -45,23 +45,26 @@ functions; run them in one slot or in sequence.
 **Goal**: tuned notes keep their tuning.
 **Independent test**: AC-1.
 
-- [ ] T005 [US1] Add `bool keyTuned = false;` to SmfTuningGap in include/midigenesis/midi/smf.h. In describe(), say "tuned by key"
+- [ ] T005 [US1] Add `bool keyTuned = false;` and `int sameKeyOverlaps = 0;` to SmfTuningGap in include/midigenesis/midi/smf.h. In describe(), say "tuned by key"
   when keyTuned is set.
 - [ ] T006 [US1] In applyTuning (src/midi/tuning_table.cpp:294), handle each note with channel < 0:
   - before its note-on, insert an MTS real-time single-note tuning change `F0 7F 7F 08 02 00 01 <key> <xx> <yy> <zz> F7` on its part
     track;
   - after its note-off, insert the restoring message;
   - once per track, insert RPN 0x0003 = 0;
-  - set keyTuned on the gap.
+  - set keyTuned on the gap;
+  - a note overlapping a same-key note on that channel that needs another tuning keeps today's route and counts in sameKeyOverlaps.
 
   Songs without a tuning record stay untouched.
 - [ ] T007 [US1] In makeExportDropReport (src/export/package.cpp:1225), add one item per tuning gap: kind `tuning_gap`, disposition
-  `changed` when keyTuned, or `dropped` when the tuning record cannot be read (track -1). Use the detail texts of data-model.md.
+  `changed` when keyTuned, or `dropped` when the tuning record cannot be read (track -1) or sameKeyOverlaps > 0 (a second item). Use the detail texts of
+  data-model.md. dropAudibility(`tuning_gap`) stays `audible` (the default branch, src/export/package.cpp:1145); no change.
 - [ ] T008 [US1] Write tests/core_standalone/tuning_gap_kept_check.cpp.
   - Build a 19-tone song with more simultaneous distinct bends than there are free channels.
   - Read the file back: every note is within 1 cent of its tuned pitch, from either a bend or a key tuning message.
   - The report has no `dropped` MIDI item.
   - A song without tuning gives the same bytes as before the change (FNV hash recorded in the test).
+  - A same-key overlap case gives one `dropped` item with count 1.
   - Planted fault: `still-dropped`.
 - [ ] T009 [US1] Register `backlog.cap_0501.ac01_fix_remaining_midi_export_drop` in tests/core/CMakeLists.txt.
 

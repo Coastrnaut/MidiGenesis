@@ -3,8 +3,8 @@
 ## R1 Keeping a tuned note without a channel
 - Decision: MTS real-time single-note tuning change on the part's channel, set before the note and restored after it.
 - Rationale: it needs no extra channel; it is the standard way to tune single keys.
-- Limitation: a receiver without MTS plays the key untuned; another note of the same key on that channel at the same time shares
-  the tuning (both noted in the export report detail).
+- Limitation: a receiver without MTS plays the key untuned; an overlapping note of the same key on that channel needing a different
+  tuning cannot be kept and is reported `dropped` (spec edge case).
 - Alternatives: dropping the note (today's silent loss), stealing a channel (changes other parts' sound).
 
 ## R2 Score marks from controllers

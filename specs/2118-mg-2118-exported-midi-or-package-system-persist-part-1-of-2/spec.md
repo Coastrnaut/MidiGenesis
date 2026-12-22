@@ -107,8 +107,8 @@ change is at bar 3 of the new bridge.
 
 ### Edge Cases
 
-- A song with more tuned voices than the file can hold even with per-note tuning: the remaining notes are reported as `dropped`
-  (never silent).
+- Two overlapping notes of the same key on one channel needing different tunings: key tuning cannot hold both, so the later note keeps
+  today's route and is counted in a `tuning_gap` item with disposition `dropped` (never silent).
 - A swell that rises and falls inside one bar: one hairpin per direction run, the shortest written run one beat.
 - Sustain events on a drum track: not written as pedal marks.
 - A controller curve with two points at the same tick: both kept in their order.
@@ -120,7 +120,8 @@ change is at bar 3 of the new bridge.
 
 - **FR-001**: The "named list" of MIDI export drops MUST be the list in this spec: notes of a tuned song that find no free channel
   for their bend (tuning gaps). Each MUST be kept in the file by key tuning and listed as `tuning_gap` / `changed`; a note that still
-  cannot be kept (the tuning record cannot be read) MUST be listed as `tuning_gap` / `dropped`.
+  cannot be kept (the tuning record cannot be read, or a same-key overlap on one channel needs a second tuning) MUST be listed as
+  `tuning_gap` / `dropped`.
 - **FR-002**: The score export MUST write expression-controller swells (controller 11 and 7) as crescendo or diminuendo hairpins,
   sustain (controller 64) as pedal marks, and a slowing or quickening tempo as "rit." or "accel."; what it still cannot write stays in
   the `controllers` item, counted.
