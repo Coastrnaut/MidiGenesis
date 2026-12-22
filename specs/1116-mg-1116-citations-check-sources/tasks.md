@@ -51,7 +51,7 @@ real paper; the planted fixtures are covered by evidence.r8_sources_equivalence.
 
 ## Phase 8: Convergence
 
-- [ ] T013 Add a pinned-source input to `mg_evidence sources check` (`--paper-commit <40-hex> --paper-path docs/lab/paper --pins FILE --root DIR`): every paper file is read as `git show <commit>:<path>/<rel>` and its sha256 must equal its row in the pins file; a mismatch, an unpinned read or an absent commit is refused with exit 7 and code `sources.validation.pin`; never a working-tree fallback per FR-002, US1/AC2 (missing)
+- [ ] T013 Add a pinned-source input to `mg_evidence sources check` (`--paper-pins FILE --root DIR`, the file naming the commit and path): every paper file is read as `git show <commit>:<path>/<rel>` and its sha256 must equal its row in the pins file; a mismatch, an unpinned read or an absent commit is refused with exit 5 (kExitValidation) and code `sources.validation.pin`; never a working-tree fallback per FR-002, US1/AC2 (missing)
 - [ ] T014 Record the pins file tests/fixtures/citations/paper-pins.json (`schema mg.sources_paper_pins.v1`, commit a1369a447 = the baseline base, one `{ path, sha256 }` per file the check reads) per FR-002, SC-001 (missing)
 - [ ] T015 Register `governance.r6_citations_recount` as the C++ recount on the pinned source compared with tests/fixtures/citations/baseline-recount.json (counted links, per reason, provenance-gated, sources.json and SOURCES.md summaries), with planted cases (one changed pin refused, one changed baseline value seen) per SC-001, FR-003 (missing)
 - [ ] T016 Register `governance.r8_citations_rule_parity` again (tests/r6/paper/citations/rule_parity.cmake, retired by Phase 2 D3 cf1b87619f) and list both names in tests/gate_scope.cmake per SC-002, SC-003 (missing)
