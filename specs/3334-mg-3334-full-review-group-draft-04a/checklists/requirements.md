@@ -32,3 +32,4 @@
 ## Notes
 
 - Command names, diagnostic ids, schema ids and test names are product-facing names (CLAUDE.md rule).
+- Re-validated 2026-12-21 in /speckit-specify (lead re-run): the spec in place matches the input; all items pass, no markers.
