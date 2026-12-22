@@ -213930,7 +213930,7 @@
       "slug": "mg-3929-usage-reader-shared",
       "spec_path": "specs/3929-mg-3929-usage-reader-shared",
       "scope": "Claude Code's -p /usage scans all local session history and often needs more than 90 s; reads take turns, so runs starting together block each other; a real report without figure lines was treated as a suspected model reply. The read gets a 300 s limit and a matching lock wait. Runs of the same login (same config folder, stored as a hash, no key text or account name) share one reading, written atomically by the reader or by a finished reply, valid for 300 s from its source time also after a send, so twenty runs need no read around every send. A reply's own rate-limit event gives the weekly figure and status of the login it ran on; within one weekly window the shared figure never goes down. A report with Claude Code's heading lines and no figures is cli.usage.reader_failed (figures missing) and retried; other unlabelled text stays a suspected model reply. Unknown is never 0% and never lets a send through. The 100% weekly stop and the five-hour pause are unchanged; a typed reading keeps its present rule",
-      "acceptance": "AC-1: a fake answer slower than 90 s and under 300 s is read; above 300 s it is stopped and is cli.usage.reader_failed | AC-2: four runs starting together make exactly one read; the other three use the shared reading, logged shared with the source read time | AC-3: a stale (over 300 s), damaged, future-dated or other-login shared file is ignored and a fresh read is made | AC-4: the recorded report shape (rewritten, no personal data) with heading lines and no figures is cli.usage.reader_failed and retried; other unlabelled text stays reader_model_reply_suspected and is not retried | AC-5: an unknown reading is never logged or used as 0% and no send starts | AC-6: a planted reply with a weekly rate-limit event updates the shared reading and settles the receipt without a /usage read; a lower figure in the same window does not lower it; a missing or malformed event, or one without a weekly window, changes nothing | AC-7: a shared figure of 100% or a rate-limit status other than allowed stops every waiting run before its next send; a shared reading older than 300 s is not used",
+      "acceptance": "AC-1: a fake answer slower than 90 s and under 300 s is read; above 300 s it is stopped and is cli.usage.reader_failed | AC-2: four runs starting together make exactly one read; the other three use the shared reading, logged shared with the source read time | AC-3: a stale (over 300 s), damaged, future-dated or other-login shared file is ignored and a fresh read is made | AC-4: the recorded report shape (rewritten, no personal data) with heading lines and no figures is cli.usage.reader_failed and retried; other unlabelled text stays reader_model_reply_suspected and is not retried | AC-5: an unknown reading is never logged or used as 0% and no send starts | AC-6: a planted reply with a weekly rate-limit event updates the shared reading and settles the receipt without a /usage read; the newest figure by source time counts, also when it is lower (a manual reset keeps the same reset time), and an older figure never replaces a newer one; a missing or malformed event, or one without a weekly window, changes nothing | AC-7: a shared figure of 100% or a rate-limit status other than allowed stops every waiting run before its next send; a shared reading older than 300 s is not used",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -213941,7 +213941,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "f200 rehearsal usage logs and x311-funk/run/usage-raw-20261222T170151Z.txt in MidiGenesis-tmp (read only); lead brief 2026-12-22; extends MG-3908, MG-3773, MG-3911"
+        "f200 rehearsal usage logs and x311-funk/run/usage-raw-20261222T170151Z.txt in MidiGenesis-tmp (read only); lead brief 2026-12-22; extends MG-3908, MG-3773, MG-3911",
+        "lead correction 2026-12-22: the recorded streams show that a manual reset lowers the figure and keeps the reset time"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -213949,7 +213950,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-22T17:34:25+00:00",
+  "updated_utc": "2026-12-22T17:41:04+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
