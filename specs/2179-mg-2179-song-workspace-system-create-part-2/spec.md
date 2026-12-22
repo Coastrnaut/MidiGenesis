@@ -57,10 +57,10 @@ fails the test.
 
 **Acceptance Scenarios**:
 
-1. **Given** the three routes, **When** each creates a song, **Then** each one's creation is reported by the shared step
-   (the same creation reason in the first version and the same creation event).
-2. **Given** a route that calls the low-level creation directly (planted), **When** the test runs, **Then** it fails and
-   names that route.
+1. **Given** the three routes, **When** each creates a song, **Then** the song's creation record says it was made by the
+   shared new-song step and names the route (wizard, AI window or command line).
+2. **Given** a route that calls the low-level creation directly (planted), **When** the test runs, **Then** its creation record
+   lacks the new-song mark, and the test fails and names that route.
 
 ### Edge Cases
 
@@ -87,12 +87,14 @@ fails the test.
 - **FR-004**: Anything a route adds after creation (drafts, an imported chart, a plan) MUST be a later version, a draft
   or a checkpoint, never part of the first version.
 - **FR-005**: An initial-workspace summary MUST be defined (title, branch names and kinds, first version's content
-  references, plan state, author and reason, event kinds) and used to compare routes; ids and times are excluded.
+  references, plan state, author and reason, kinds of recorded events) and used to compare routes; ids and times are excluded.
 - **FR-006**: The comparison MUST name the route that differs and the field that differs (for example an extra track).
 - **FR-007**: Existing refusals (occupied folder, a song already open, unwritable folder) MUST keep their messages and
   MUST leave nothing created.
 - **FR-008**: Creation MUST stay offline: no route contacts a provider while creating the song; the AI route's provider
   call happens before Apply under its existing consent, and creation never resends it.
+- **FR-010**: The shared step MUST mark the song's creation record as a new song and name the route; the mark is an
+  added field, so readers that do not know it are unaffected, and songs created another way have no mark.
 - **FR-009**: Existing song folders MUST open unchanged (old route); no stored song is rewritten.
 
 ### Key Entities
@@ -108,7 +110,7 @@ fails the test.
 - **SC-001**: For the same title, the three routes give equal initial-workspace summaries (3 of 3).
 - **SC-002**: A planted extra default track in any one route's first version is detected and named (3 of 3 routes).
 - **SC-003**: An empty title gives "Untitled song" in all 3 routes.
-- **SC-004**: A planted route that bypasses the shared step is detected (1 of 1).
+- **SC-004**: A planted route that bypasses the shared step is detected by its missing new-song mark (1 of 1).
 - **SC-005**: The existing new-song tests (wizard, simple mode, pad/bass guard on new songs) still pass with no change to
   their expectations.
 
