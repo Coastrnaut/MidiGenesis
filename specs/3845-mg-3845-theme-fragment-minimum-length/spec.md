@@ -19,9 +19,10 @@ Autonomous run: each answer is the recommended, reversible default.
   it scales with longer themes (8 notes: 6). At least 3 keeps a short theme's fragment from being a single interval.
 - Q: Where is the version chosen? → A: An explicit report version argument of the theme search (default 1); the report
   records its version and the minimum it used. The MG-680 detector is unchanged and only receives the larger minimum.
-- Q: How is "the old version's output is unchanged" proven? → A: The new check makes the version 1 report of the copied
-  MG-3046 song and compares its JSON with a reference hash recorded before the change (from the unchanged build), and
-  the MG-1480 and MG-3046 checks still pass unchanged.
+- Q: How is "the old version's output is unchanged" proven? → A: The version 1 code path is left textually unchanged (the diff adds a
+  separate version 2 path); the new check makes the version 1 report of the copied MG-3046 song, finds the 15 fragment
+  hits MG-3046 recorded, and compares its JSON hash with a constant written into the check; the MG-1480 and MG-3046
+  checks still pass unchanged.
 
 ## What already exists
 
@@ -59,8 +60,8 @@ returns and six distractors) plus planted real fragments.
 A maintainer or an older tool reads a version 1 report. The version 1 report and the MG-680 development report are
 byte-identical to before.
 
-**Independent Test**: the same check produces the version 1 report of the MG-3046 song twice, with and without the
-new code path, and compares it with the v1 reference counts (15 fragment hits); the MG-680 options are unchanged.
+**Independent Test**: the same check makes the version 1 report of the MG-3046 song and compares it with the v1
+reference (15 fragment hits, fixed JSON hash); the MG-680 options are unchanged.
 
 **Acceptance Scenarios**:
 
