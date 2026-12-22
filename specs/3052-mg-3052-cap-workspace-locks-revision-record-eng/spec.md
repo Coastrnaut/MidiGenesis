@@ -69,7 +69,7 @@ hash equals the first's.
 
 - **FR-001** (AC-1): Every version MUST have a music identity computed from its music only: everything in the score except the song title, track names, track group labels, section labels and lock flags.
 - **FR-002** (AC-1): A version MUST be marked cosmetic only when its content differs from its first parent's while its music identity, lock hash, constraint hash and plan hash all equal the first parent's.
-- **FR-003** (AC-1): A cosmetic rename MUST keep every track id and note id; the comparison with the parent MUST show the renamed items and no note change.
+- **FR-003** (AC-1): A cosmetic rename MUST keep every track id and note id; the version comparison with the parent MUST show, for a track rename, exactly one changed track whose only changed field is its name, and for a section or title rename no changed track, and in every case zero added, removed or changed notes.
 - **FR-004**: The version's facts shown to the person (the revision record view) MUST include the music identity and the cosmetic-only mark, as additions to the existing facts; nothing is stored, and stored projects replay unchanged.
 - **FR-005** (AC-1): The test MUST include planted cases the oracle rejects: a rename that re-creates the track with new ids, and an identity that wrongly includes a name.
 
