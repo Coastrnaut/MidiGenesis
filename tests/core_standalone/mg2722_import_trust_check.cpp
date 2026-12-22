@@ -230,11 +230,16 @@ int ac03() {
     // D dorian is written as the signature with no sharps or flats, read as its minor (B minor).
     CHECK(approx.size() == 1 && approx[0].key == (KeySignature{2, "dorian"}) && approx[0].writtenMinor && approx[0].sharpsFlats == 0);
     CHECK(approx[0].modeText);  // V3 keeps the exact mode in an mg:key text beside the signature
-    CHECK(!dorian.value().midiReport.describe().empty());
+    // The printed report (as the CLI shows it) names the approximation.
+    bool named = false;
+    for (const auto& line : exporter::midiExportReportLines(dorian.value().midiReport))
+        named = named || line.rfind("midi_key_approximated: ", 0) == 0;
+    CHECK(named);
     // Planted contrast: D major is written exactly, so the report holds no approximation.
     p.name = "major";
     auto major = exporter::exportProductionMidi(song({2, "major"}), w.string(), p);
     CHECK(major.ok() && major.value().midiReport.keyApprox.empty());
+    for (const auto& line : exporter::midiExportReportLines(major.value().midiReport)) CHECK(line.rfind("midi_key_approximated: ", 0) != 0);
     return 0;
 }
 
