@@ -6,7 +6,7 @@
     "matcher": 3,
     "mcp": 108,
     "mcp-route": 3,
-    "schema": 399,
+    "schema": 401,
     "sidecar": 1,
     "studio": 195,
     "trace": 2
@@ -4698,6 +4698,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.cli_usage_read_start/1",
+      "owner": "MG-3588",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3588-mg-3588-studio-cli-backend",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.cli_usage_reading/1",
       "owner": "MG-3662",
       "owner_source": "source-header",
@@ -4707,7 +4716,16 @@
     },
     {
       "kind": "schema",
-      "name": "mg.cli_usage_shared/1",
+      "name": "mg.cli_usage_share_write_failed/1",
+      "owner": "MG-3588",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3588-mg-3588-studio-cli-backend",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.cli_usage_shared/2",
       "owner": "MG-3662",
       "owner_source": "source-header",
       "registry": "source",
