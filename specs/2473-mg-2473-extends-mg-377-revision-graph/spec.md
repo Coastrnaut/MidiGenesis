@@ -17,6 +17,18 @@ that the rule decides between real rivals. Nor did any test show that a version 
 version, that one included, can be rebuilt in full. Finally, the plan of tasks and the restart rule of a composing
 session refer to versions, but no test ties them to the graph. These are three proofs over passed behaviour.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: What does "rebuilt completely and matches its recorded fingerprints" mean? → A: the MG-377 full check with
+  content: every stored version is decoded again with all the content it refers to and each recomputed fingerprint
+  equals the one recorded; any difference is a finding naming that version.
+- Q: Which running tasks does the restart test hold? → A: two: one with a recorded send intent (expected uncertain) and
+  one without (expected interrupted), so both branches of the restart rule are shown.
+- Q: How is the comp auditioned in the test? → A: through the shared transport as the MG-1611 take-comp test does, with
+  no audio device (the transport plays offline); accept is refused before the audition and allowed after it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A merge base is chosen the same way every time (Priority: P1)
@@ -57,9 +69,9 @@ session refer to versions, but no test ties them to the graph. These are three p
 
 **Acceptance Scenarios**:
 
-1. **Given** a composing session whose plan has tasks based on versions of the song and one task running, **When** the
-   session is recovered after a restart, **Then** the running task is marked interrupted (or uncertain when a request
-   may have been sent) by the restart rule, the history is unchanged, and every task's base version is a version in it.
+1. **Given** a composing session whose plan has tasks based on versions of the song and two tasks running (one with a
+   recorded send intent, one without), **When** the
+   session is recovered after a restart, **Then** the restart rule marks the first uncertain and the second interrupted, the history is unchanged, and every task's base version is a version in it.
 2. **Given** a planted task whose base version is not in the history, **When** the test reads it, **Then** it reports a
    failure.
 
@@ -93,7 +105,7 @@ session refer to versions, but no test ties them to the graph. These are three p
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: 3 scenarios per story pass; each planted case caught (3 of 3).
+- **SC-001**: all 8 acceptance scenarios pass (3 + 3 + 2); each planted case caught (3 of 3).
 - **SC-002**: The full check reports 0 findings on the honest histories.
 - **SC-003**: The MG-377, MG-1611 take-comp and MG-359 tests pass unchanged.
 
