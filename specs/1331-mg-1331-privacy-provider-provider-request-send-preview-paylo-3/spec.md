@@ -114,8 +114,8 @@ which proves the cases would catch a bypass.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: In 1 of 3 scripted reply cases (the pin) the status is confirmed; in the other 2 it is mismatch and not
-  reported respectively; 0 further sends after either stop.
+- **SC-001**: In 1 of 3 scripted reply cases (the pin) the record says "pin held"; in the other 2 it says "pin not held"
+  (with the other served id; with "model not reported"); 0 further sends after either stop.
 - **SC-002**: 3 planted faults on the pin (certify from the list, accept any listed model, missing id taken as the pin) are
   each detected.
 - **SC-003**: Every bypass-form endpoint (at least 6) is refused with 0 connections; the planted always-accept rule reaches
