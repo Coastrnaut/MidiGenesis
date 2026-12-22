@@ -6,6 +6,16 @@
 **Input**: MG-2520 (R8-247), extends the passed MG-463 cost and token view. Part 1: AC-1 (three-way attribution) and
 the denominator half of AC-2, in the core view (no panel change).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: documented reversible defaults under the owner's standing rule, not owner approvals.
+
+- Q: Which rows count in the reported-usage bucket? → A: The view's rows whose cost source is `estimate` (usage reported and priced); rows with `reserved_estimate` go to the reservation bucket; rows with `unknown` are counted only; rows with `none` (released) are excluded.
+- Q: How is the cost per completed attempt rounded? → A: Integer micro-units, rounded down, shown with the period's currency through the existing cost formatting.
+- Q: What is the exact line? → A: "cost by source: R from reported usage (a attempts), V at the reservation (b attempts), u with an unknown cost; C per completed attempt over n completed" with "at least C" for a lower bound and "none (0 completed)" when nothing completed.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See where the period's cost comes from (Priority: P1)
