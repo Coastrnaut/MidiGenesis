@@ -501,6 +501,12 @@ target_link_libraries(accompany_key_change_check PRIVATE mg_core)
 mg_apply_flags(accompany_key_change_check)
 add_test(NAME core.harmony.accompany_key_change COMMAND mg_core_tests accompany_key_change_check)
 set_tests_properties(core.harmony.accompany_key_change PROPERTIES PASS_REGULAR_EXPRESSION "accompany_key_change_check: OK" TIMEOUT 300)
+# MG-3846: the stored song request keeps chord snap, section tension and end tempo; old requests read as before.
+mg_test_program(mg_core_tests request_fields_check core_standalone/request_fields_check.cpp)
+target_link_libraries(request_fields_check PRIVATE mg_core)
+mg_apply_flags(request_fields_check)
+add_test(NAME core.export.request_keeps_fields COMMAND mg_core_tests request_fields_check)
+set_tests_properties(core.export.request_keeps_fields PROPERTIES PASS_REGULAR_EXPRESSION "request_fields_check: OK" TIMEOUT 300)
 # MG-2128: the engine rule report (labelled rules, per-rule violation counts and rates per render).
 mg_test_program(mg_core_tests engine_rules_check core_standalone/engine_rules_check.cpp)
 target_link_libraries(engine_rules_check PRIVATE mg_core)
