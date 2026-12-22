@@ -104,8 +104,8 @@ kind, id or address of a recorded provider.
 - **FR-007**: A damaged recorded choice MUST be named as unreadable, with its error code and the action, in all the
   places above, never with its stored text.
 - **FR-009**: The studio notice MUST be removed when another song is opened whose choice needs no notice.
-- **FR-008**: No refusal of the provider-choice readers MUST repeat text from a recorded kind; notices name only fields of
-  a valid reference.
+- **FR-008**: No refusal of the provider-choice readers may repeat text from a recorded kind, id or origin; notices name
+  only fields of a valid reference.
 
 ### Key Entities
 
@@ -115,8 +115,8 @@ kind, id or address of a recorded provider.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: In 3 of 3 places (studio open, studio import, command line) a song with a missing provider names kind,
-  address and model.
+- **SC-001**: In 3 of 3 places (studio open, studio import, command line) a song with a recorded provider that is not set
+  up here names kind, address and model; the studio places say it is not set up, the command line that the studio checks.
 - **SC-002**: 0 connections and 0 setting changes while opening or importing.
 - **SC-003**: The damaged choice is named in 3 of 3 places and the song opens.
 - **SC-004**: 0 refusals contain planted key-like kind text.
