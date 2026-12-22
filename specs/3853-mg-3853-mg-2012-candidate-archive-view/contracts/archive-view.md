@@ -9,10 +9,10 @@
 ## Studio (candidate browser panel)
 | Control | objectName | Accessible name | Key |
 |---|---|---|---|
-| Choose unlike candidates | candidateBrowserChooseUnlike | Choose unlike candidates | Alt+H |
+| Choose unlike candidates | candidateBrowserChooseUnlike | Choose unlike candidates | Alt+I (mnemonic) |
 | Similarity limit (spin box, 0.00-1.00 step 0.05, default 0.80) | candidateBrowserUnlikeLimit | Similarity limit | Alt+Y (label) |
 | Unlike candidates table (Place, Candidate, Branch, Similarity, Reason) | candidateBrowserUnlike | Unlike candidates | Tab |
-| Open as draft | candidateBrowserOpenDraft | Open the selected member as its own draft | Alt+F |
+| Open as draft | candidateBrowserOpenDraft | Open the selected member as its own draft | Alt+W (panel shortcut) |
 
 - Signal `draftOpenRequested(QString branch)` on the panel and on the compare dock; the studio shell switches the
   window's branch with it.

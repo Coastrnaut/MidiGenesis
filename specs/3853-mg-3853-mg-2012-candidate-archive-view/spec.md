@@ -24,8 +24,9 @@ accessible name.
 - Q: What happens to the person's current work when a member is opened? → A: The studio's existing branch switch keeps
   work prepared for other branches with them; a refused switch shows its code in the window's status line and the
   studio stays where it was.
-- Q: Which keys are used? → A: "C&hoose unlike candidates" (Alt+H), "Similarit&y limit:" (Alt+Y, the spin box), "Open
-  as dra&ft" (Alt+F); the table is reached with Tab after the spin box.
+- Q: Which keys are used? → A: "Choose unl&ike candidates" (Alt+I), "Similarit&y limit:" (Alt+Y, the spin box) and
+  "Open as draft (Alt+W)" (a panel shortcut, like the browser's Alt+D and Alt+L); the table is reached with Tab after the
+  spin box. The menu letters F, E, G, T, N, V and H are avoided.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -83,10 +84,10 @@ branch; the workspace's stored data is unchanged.
 
 **Acceptance Scenarios**:
 
-1. **Given** the browser, **When** the musician uses the keyboard only, **Then** "Choose unlike candidates" (Alt+H),
-   the similarity limit (label mnemonic Y), the table and "Open as draft" (Alt+F) are reachable and work, with no clash
-   with the browser's existing mnemonics and shortcuts (K, B, C, P, A, T, O, R, Alt+D, Alt+L; Alt+V and Alt+U are taken
-   in the window).
+1. **Given** the browser, **When** the musician uses the keyboard only, **Then** "Choose unlike candidates" (Alt+I),
+   the similarity limit (label mnemonic Y), the table and "Open as draft" (Alt+W) are reachable and work, with no clash
+   with the browser's existing mnemonics and shortcuts (K, B, C, P, A, T, O, R, Alt+D, Alt+L), the window's menus (F, E,
+   G, T, N, V, H) or the taken Alt+V and Alt+U.
 2. Each new control has an accessible name and description; each row's accessible text states the whole row in words
    (never colour alone).
 
