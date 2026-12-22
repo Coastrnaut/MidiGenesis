@@ -10,34 +10,34 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all entry fields (status, counts, skip reason, derived flag, source, relation, lineage) listed? [Completeness, Spec §FR-002, §FR-003]
-- [ ] CHK002 Is the full list of skip reasons closed and named? [Completeness, Spec §FR-002]
-- [ ] CHK003 Is the empty-song result defined? [Completeness, Spec §US1]
+- [x] CHK001 Are all entry fields (status, counts, skip reason, derived flag, source, relation, lineage) listed? [Completeness, Spec §FR-002, §FR-003]
+- [x] CHK002 Is the full list of skip reasons closed and named? [Completeness, Spec §FR-002]
+- [x] CHK003 Is the empty-song result defined? [Completeness, Spec §US1]
 
 ## Requirement Clarity
 
-- [ ] CHK004 Is "derived" defined by a rule that uses only stored data? [Clarity, Spec §FR-003, §Clarifications]
-- [ ] CHK005 Is the scale used for comparing definitions stated? [Clarity, Spec §Clarifications]
-- [ ] CHK006 Is the entry order (stored order, then unknown ids sorted) stated? [Clarity, Spec §FR-001]
+- [x] CHK004 Is "derived" defined by a rule that uses only stored data? [Clarity, Spec §FR-003, §Clarifications]
+- [x] CHK005 Is the scale used for comparing definitions stated? [Clarity, Spec §Clarifications]
+- [x] CHK006 Is the entry order (stored order, then unknown ids sorted) stated? [Clarity, Spec §FR-001]
 
 ## Requirement Consistency
 
-- [ ] CHK007 Do FR-004, SC-003 and the Clarifications agree that the default diagnose output is unchanged? [Consistency]
-- [ ] CHK008 Is the Assumptions text on lineage consistent with FR-003 (no lineage-based derivation)? [Consistency, Spec §Assumptions]
+- [x] CHK007 Do FR-004, SC-003 and the Clarifications agree that the default diagnose output is unchanged? [Consistency]
+- [x] CHK008 Is the Assumptions text on lineage consistent with FR-003 (no lineage-based derivation)? [Consistency, Spec §Assumptions]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK009 Does SC-001 name its test and the exact planted statuses? [Measurability, Spec §SC-001, §US1]
-- [ ] CHK010 Is the planted fault described concretely? [Measurability, Spec §SC-002, §Clarifications]
+- [x] CHK009 Does SC-001 name its test and the exact planted statuses? [Measurability, Spec §SC-001, §US1]
+- [x] CHK010 Is the planted fault described concretely? [Measurability, Spec §SC-002, §Clarifications]
 
 ## Edge Cases and Boundaries
 
-- [ ] CHK011 Are multiple-source matches and exact duplicates covered? [Edge Case, Spec §Edge Cases]
-- [ ] CHK012 Is the all-unknown-relations theme covered? [Edge Case, Spec §US1 scenario 2]
-- [ ] CHK013 Is replay of stored songs saved before the feature defined? [Coverage, Spec §FR-006]
-- [ ] CHK014 Is it stated that the CHART, metric values and registry are untouched? [Dependency, Spec §FR-005]
-- [ ] CHK015 Is the studio display marked as a split? [Scope, Spec §FR-007]
-- [ ] CHK016 Is a performance bound stated for the check? [Non-Functional, Gap]
+- [x] CHK011 Are multiple-source matches and exact duplicates covered? [Edge Case, Spec §Edge Cases]
+- [x] CHK012 Is the all-unknown-relations theme covered? [Edge Case, Spec §US1 scenario 2]
+- [x] CHK013 Is replay of stored songs saved before the feature defined? [Coverage, Spec §FR-006]
+- [x] CHK014 Is it stated that the CHART, metric values and registry are untouched? [Dependency, Spec §FR-005]
+- [x] CHK015 Is the studio display marked as a split? [Scope, Spec §FR-007]
+- [x] CHK016 Is a performance bound stated for the check? [Non-Functional, Spec §SC-004]
 
 ## Notes
 

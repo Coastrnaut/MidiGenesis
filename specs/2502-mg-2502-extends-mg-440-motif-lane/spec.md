@@ -78,6 +78,8 @@ song order with those statuses.
 - **SC-002**: With the planted fault (MG-440 behaviour: only themes with occurrences are reported, skips are silent) the check fails.
 - **SC-003**: Diagnose output without the request is byte-identical to the current output on the existing fixtures.
 
+- **SC-004**: The theme check of a 200-bar song with 20 stored motifs finishes in under 50 ms on the Windows machine of record.
+
 ## Assumptions
 
 - "Derived" is computed from the stored definitions because stored lineage does not name a source theme today (MGL compiles record `mgl theme NAME IDENTITY`); the lineage text is shown as stored.
