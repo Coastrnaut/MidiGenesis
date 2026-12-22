@@ -52,6 +52,9 @@ struct CompileRequest {
     // typed. Must exist, be completed and name a model (ws.plan.audit); its model label and id are recorded with the
     // mgl_compile version. Never inferred from earlier exchanges.
     std::optional<std::int64_t> planAuditId;
+    // MG-3053: the portable source identity of `source` (a file name or label, 1..128 bytes). Set: the compiled version
+    // records the exact source text, this identity and the played-event digest. Unset: stored as before.
+    std::optional<std::string> sourceId;
     std::optional<bool> guardPadBass;  // MG-1544: orch::wb::loadPlan (unset = the setting stored with the song)
     std::vector<gen::PadBassRepair>* padBassRepairs = nullptr;  // MG-1544: receives what the guard repaired
 };

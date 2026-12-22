@@ -65,6 +65,12 @@ target_link_libraries(workspace_plan_origin_check PRIVATE mg_core)
 mg_apply_flags(workspace_plan_origin_check)
 add_test(NAME core.workspace_plan_origin COMMAND mg_core_tests workspace_plan_origin_check)
 set_tests_properties(core.workspace_plan_origin PROPERTIES PASS_REGULAR_EXPRESSION "workspace_plan_origin_check: OK")
+# MG-3053: Qt-free check that a compile naming its source keeps the exact input, the identity and the event digest.
+mg_test_program(mg_core_tests mg3053_compile_recall core_standalone/mg3053_compile_recall.cpp)
+target_link_libraries(mg3053_compile_recall PRIVATE mg_core)
+mg_apply_flags(mg3053_compile_recall)
+add_test(NAME backlog.mg3053.ac01_compile_recall_stored COMMAND mg_core_tests mg3053_compile_recall)
+set_tests_properties(backlog.mg3053.ac01_compile_recall_stored PROPERTIES PASS_REGULAR_EXPRESSION "mg3053_compile_recall ac01: OK")
 # MG-1238: Qt-free check that a scoped proposal's context (chords, key, meter, form, read tracks) is checked against the head.
 mg_test_program(mg_core_tests workspace_proposal_context_check core_standalone/workspace_proposal_context_check.cpp)
 target_link_libraries(workspace_proposal_context_check PRIVATE mg_core)

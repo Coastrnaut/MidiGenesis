@@ -565,6 +565,11 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
             return R::fail("ws.service.plan_origin", "a plan origin is recorded only for kind mgl_compile");
         if (auto st = validatePlanOrigin(*req.planOrigin); !st.ok()) return st.error();
     }
+    if (req.recall) {  // MG-3053
+        if (req.kind != ChangeKind::MglCompile)
+            return R::fail("ws.service.recall", "a compiled input and its source are recorded only for kind mgl_compile");
+        if (auto st = validateCompileRecall(*req.recall); !st.ok()) return st.error();
+    }
     if (req.draftSource && req.kind != ChangeKind::Approval)  // MG-2887
         return R::fail("ws.service.draft_source", "a draft source is recorded only for approvals");
     if (req.restoreTarget && !isRestoreKind(req.kind))
@@ -893,6 +898,19 @@ Result<CommitResult> WorkspaceService::writeCommit(StoreTransaction& w, const Ch
         j["draft_source"] = o;
         payload = j.dump();
     }
+    if (request.recall) {  // MG-3053: only compiles that name their source carry it (existing payloads unchanged)
+        Json j = Json::parse(payload).value();
+        // The input can be far larger than an event payload, so it is a draft blob of the same transaction; the payload
+        // names its content hash, which every verified read checks.
+        auto put = w.writeBlobs().put(BlobKind::Draft, request.recall->input);
+        if (!put.ok()) return put.error();
+        Json o = Json::object();
+        o["input"] = put->ref.hash;
+        o["source"] = request.recall->source;
+        o["event_digest"] = canonicalEventDigest(request.proposed.score);
+        j["recall"] = o;
+        payload = j.dump();
+    }
     EventRecord ev{evtId.value(), "revision.committed", r.id.str(), std::move(payload), t};
     if (auto s = w.appendEvent(ev); !s.ok()) return s.error();
     // MG-561: writes that belong to the same change (e.g. the approval's task move and decision record), inside the
@@ -1211,7 +1229,8 @@ Result<RevisionMetadata> WorkspaceService::revisionMetadata(std::string_view rev
     static const std::set<std::string, std::less<>> kCommitKeys{
         "actor",     "branch",        "kind",          "revision", "sequence", "meta",    "author_type", "role",
         "base_revision", "base_hash", "result_hash", "merge_parents", "target", "provider", "history", "decision", "plan_origin", "build",
-        "draft_source"};  // MG-2887
+        "draft_source",   // MG-2887
+        "recall"};        // MG-3053
     for (const auto& field : p.asObject())
         if (!kCommitKeys.count(field.first)) return mismatch("unknown field in the commit record");
     for (const char* key : {"actor", "branch", "kind", "revision", "sequence"})
@@ -1230,6 +1249,18 @@ Result<RevisionMetadata> WorkspaceService::revisionMetadata(std::string_view rev
             differs(build->buildType, m.build.buildType) || differs(build->engineVersion, m.build.engineVersion))
             return mismatch("build differs");
         m.build = std::move(*build);
+    }
+    if (p.contains("recall")) {  // MG-3053: the stored input must still match its hash, on a compile only
+        const Json& o = p["recall"];
+        if (!o.isObject() || o.asObject().size() != 3 || !o["input"].isString() || !o["source"].isString() ||
+            !o["event_digest"].isString() || m.operation != "mgl_compile")
+            return mismatch("invalid compile recall");
+        auto text = reader.blobs().get(o["input"].asString(), BlobKind::Draft);  // verified: a changed byte fails here
+        if (!text.ok()) return mismatch("the compiled input differs from its recorded hash");
+        RecallRecord rec{text.value(), o["input"].asString(), o["source"].asString(), o["event_digest"].asString()};
+        if (!validateCompileRecall(CompileRecall{rec.input, rec.source}).ok() || rec.eventDigest.size() != 64)
+            return mismatch("invalid compile recall");
+        m.recall = std::move(rec);
     }
     if (p.contains("history")) {
         const Json& h = p["history"];
