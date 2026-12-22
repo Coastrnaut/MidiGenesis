@@ -128,10 +128,10 @@ other route) each end uncertain with the named reason and no send.
 
 ### Functional Requirements
 
-- **FR-001**: After a valid reply is saved (and, for a multi-turn reply, after its joined text is saved or found
+- **FR-001**: After a valid reply (one the runner classes as ok: not failed, refused, malformed or empty) is saved (and, for a multi-turn reply, after its joined text is saved or found
   unresolved), the runner MUST write a reply receipt in the attempt folder before it rewrites the record; the receipt
   names the run, song, attempt, request hash, reply hash, joined-text hash when there is one, the outcome it would record
-  (replied or held), the route actually used and whether it was a mock, the served model and the reported usage.
+  (replied or held), the route actually used and whether it was a mock, the served model and the reported usage, and never the prompt text, the reply text or a credential.
 - **FR-002**: When a folder is opened and an attempt's record still says "sending" with no recovery note, the system MUST
   adopt the saved reply only when all of these hold: the receipt is readable with its schema; its run id equals the
   record's run id (both absent counts as equal) and, when the folder has a run id file, that id too; its song and attempt match the folder; its request hash matches the record's; the saved
@@ -149,12 +149,12 @@ other route) each end uncertain with the named reason and no send.
   `factory rerun`.
 - **FR-007**: Attempt folders without a receipt (written before this feature, or a crash between the reply and the
   receipt) MUST take today's route unchanged.
+- **FR-008**: Tests use planted routes and planted folders only: zero outbound connections, no program started, no
+  credential read; consent and caps behave as today.
 - **FR-009**: Recovery MUST run where it runs today (when a runner opens the folder) and never while a live runner holds
   it; a recovered song MUST count as finished in the run's end report (replied, or held for a person), not as open.
 - **FR-010**: The receipt MUST stay in the attempt folder after the record is rewritten; when it cannot be saved the
   runner MUST continue as today and log a `receipt_unsaved` event.
-- **FR-008**: Tests use planted routes and planted folders only: zero outbound connections, no program started, no
-  credential read; consent and caps behave as today.
 
 ### Key Entities
 
@@ -180,7 +180,8 @@ other route) each end uncertain with the named reason and no send.
 - "crash after durable dispatch before result" -> User Story 2, FR-005, FR-006, SC-002. "crash after valid output before
   checkpoint" -> User Story 1, FR-001..FR-003, SC-001. "book unknown at bound" -> FR-005, SC-004. "validate
   output/hash/identity" -> FR-002. "recover without replay" -> FR-003, FR-006. "Plant stale prior-run output" -> User
-  Story 3, FR-004, SC-003.
+  Story 3, FR-004, SC-003. Old folders -> FR-007. Test boundary -> FR-008. Where recovery runs and how a recovered song
+  counts -> FR-009, User Story 1. Receipt kept or unsaved -> FR-010, Edge Cases.
 
 ## Assumptions
 
