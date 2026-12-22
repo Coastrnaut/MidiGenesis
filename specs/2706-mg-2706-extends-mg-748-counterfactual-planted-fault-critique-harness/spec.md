@@ -39,7 +39,7 @@ pairs that share a metric; the control rows list each arm's mentions at the woul
 **Acceptance Scenarios**:
 
 1. **Given** a fixture song and the frozen expectation table, **When** the report runs, **Then** each scored pair holds
-   one magnitude row per mapped metric with `expected_direction` (+1 or -1), `min_change`, `observed_change` and `met`.
+   one magnitude row per mapped metric with `expected_direction` (+1, -1, or 0 for either direction), `min_change`, `observed_change` and `met`.
 2. **Given** the frozen MG-748 mapping table, **When** the report runs, **Then** `overlaps` lists every pair of classes
    whose metric families share a metric (for example off_key_notes and bass_non_chord_tones share
    harmony.chord_tone_ratio), and a mention counted through a shared metric is marked `ambiguous` with the other classes.
