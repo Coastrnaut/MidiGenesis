@@ -1,0 +1,118 @@
+# Feature Specification: After a run, check its calls and models against the frozen plan and registration
+
+**Feature Branch**: `feat/spec-ahead-2`
+
+**Created**: 2026-12-22
+
+**Status**: Draft
+
+**Input**: MG-1833 (ledger AC-2, CAP-0328 part 2, owner-start): "After a run it compares every recorded call's argv,
+order and count in the run manifest with the frozen plan, and wire-log requested and served model ids and effort with
+the registration. The timeout is checked from the recorded command line, since the wire log does not store it. A
+mismatch marks not_run provenance_mismatch; records are read only." The ledger names no test for this item.
+
+On main: the operator records each run step's call (program, configuration, arguments, exit) and the plan lists each
+step's command line (MG-956/957); the evidence kit's fidelity check compares the requested, pinned and served model and
+effort of each attempt record with the pins (MG-1044), and reads the wire log for timing; the freeze rule FZ-06 says
+the command lines are compared with the frozen plan, but no check does that comparison and none gives the
+`provenance_mismatch` verdict for a run.
+
+Smallest testable reading (stated because the ledger text is short): a read-only evidence command run after a run
+folder is complete, comparing (1) the run's recorded calls with the frozen plan's steps, (2) each wire-log call's
+requested model, served model and effort with the registration, and (3) the timeout value on each recorded command line
+with the registration's timeout. Any mismatch gives the verdict `not_run` with reason `provenance_mismatch` and lists
+each mismatch. Proposed test name (the ledger gives none): `evidence.provenance_check`.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - A run that followed its plan passes (Priority: P1)
+
+The research lead runs the check on a finished run folder. Every call matches the frozen plan in order and count, every
+wire-log call used the registered model and effort, and every command line carries the registered timeout. The check
+passes and changes nothing.
+
+**Why this priority**: the check must not reject faithful runs.
+
+**Independent Test**: a synthetic run folder that matches its plan and registration: verdict pass, every input file
+byte-identical afterwards.
+
+**Acceptance Scenarios**:
+
+1. **Given** a matching run, **When** the check runs, **Then** the verdict is pass with the counts compared.
+2. **Given** the check has run, **When** the inputs are compared with copies taken before, **Then** they are identical.
+
+---
+
+### User Story 2 - Any drift marks the run not run (Priority: P1)
+
+A run whose calls, models, effort or timeout drifted from the plan is marked `not_run` with reason
+`provenance_mismatch`, and the report names each difference, so it cannot be counted as evidence by mistake.
+
+**Why this priority**: the acceptance item.
+
+**Independent Test**: one planted drift per kind; each gives `not_run provenance_mismatch` naming that drift.
+
+**Acceptance Scenarios**:
+
+1. **Given** one call argument differs from the plan, **When** checked, **Then** the report names the step and the
+   differing argument.
+2. **Given** two calls swapped, **When** checked, **Then** the order mismatch is named.
+3. **Given** one extra or one missing call, **When** checked, **Then** the count mismatch is named with both counts.
+4. **Given** a wire-log call whose served model differs from the registered model, **When** checked, **Then** that call
+   and both model ids are named; the same for the requested model and for effort.
+5. **Given** a command line whose timeout differs from the registration (or has none), **When** checked, **Then** the
+   step and both values are named.
+
+### Edge Cases
+
+- A wire log missing: the model and effort rules are reported as not checked, and the verdict is `not_run` with reason
+  `provenance_mismatch` (missing evidence is never a pass).
+- An unreadable or malformed input: refused with a typed error; no verdict is written.
+- Secret-like values in a command line: never printed (shown as a placeholder), as in the existing evidence commands.
+- Runs with mock models: checked the same; the registration says which model id is expected.
+- Song kinds: not applicable (this checks experiment run records, not songs).
+- The check never starts a program, sends a request or reads credentials.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: The check MUST compare the run's recorded calls with the frozen plan's steps: same count, same order, and
+  identical command lines (program, configuration and every argument).
+- **FR-002**: The check MUST compare each wire-log call's requested model id, served model id and effort with the
+  registration.
+- **FR-003**: The check MUST compare the timeout given on each recorded command line with the registration's timeout;
+  a missing timeout is a mismatch.
+- **FR-004**: Any mismatch, or a missing wire log, MUST give the verdict `not_run` with reason `provenance_mismatch`,
+  listing every mismatch (kind, step or call, expected, found); otherwise the verdict is `pass`.
+- **FR-005**: The check MUST only read its inputs and write only its own report; it MUST NOT start programs, contact a
+  provider or read credentials, and MUST NOT print secret-like values.
+- **FR-006**: Malformed inputs MUST be refused with a typed error and no report.
+
+### Key Entities
+
+- **Recorded call**: step number, program, configuration, arguments, exit.
+- **Plan step**: step number, command line, expected exit.
+- **Wire-log call**: attempt id, requested model, served model, effort.
+- **Registration**: model id, effort, timeout.
+- **Provenance report**: verdict, reason, counts compared, mismatch list.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: The matching fixture gives `pass`; all input files byte-identical afterwards.
+- **SC-002**: 7 of 7 planted drifts (argument, order, extra call, missing call, served model, effort, timeout) give
+  `not_run provenance_mismatch`, each naming its own drift.
+- **SC-003**: A fixture without a wire log gives `not_run provenance_mismatch` with the model rules marked not checked.
+
+## Assumptions
+
+- Fixtures are synthetic dev fixtures under the evidence test resources; no real run, holdout or paid record is read.
+- The recorded calls are the run's attempt records of kind "call" (as the operator writes them), the frozen plan is
+  the plan's step list, and the registration is the run's pinned model/effort/timeout record; the exact wire-log field
+  names follow the kit fidelity reader (needs research confirmation of the wire-log field names for served model and
+  effort before implementation).
+- The ledger names no test for AC-2; `evidence.provenance_check` is proposed and needs a ledger wording note.
+- Hooking the check into the run finish (so a run is marked automatically) is outside this item; the run finish can
+  call it later.
