@@ -6,6 +6,14 @@
 **Input**: MG-2647 (R8-374), a rule-8 addition to the passed MG-677 audit export. Part 1: AC-7 and the per-call part of
 AC-1.
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: Is a null `effort_sent` an unknown value? → A: Yes, it is listed in `unavailable`: the record cannot tell "no effort sent" from "recorded before effort was kept" (MG-2620), so it is never shown as measured.
+- Q: Is the mock price 0 a known value? → A: Yes; `usd` is unavailable only when it exports as null.
+- Q: Does `unavailable` repeat in the summary? → A: No; it is per call only. Summaries already count unknown usage, price and latency (MG-677).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every exported call says its value or that it is unknown (Priority: P1)
