@@ -16,5 +16,5 @@
 | Write check | Guard | Outcome |
 |-------------|-------|---------|
 | ok, no problems | recheck(Ok) | write proceeds |
-| ok, problems | setIntegrity(Problems, problems) + recheck(Problems) | refused `ws.health.corrupt`, problems named |
+| ok, problems | setIntegrity(Problems, problems) + recheck(Problems) | refused `ws.health.corrupt`; the guard's message plus "; first problem: <first line>" (names the branch, version and object) |
 | error | recheck(Unknown) | refused `ws.health.integrity_unknown` |
