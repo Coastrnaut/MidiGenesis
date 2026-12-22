@@ -24,9 +24,8 @@
   "verdicts": {
    "counted": 392,
    "contrary": 533,
-   "not_counted": 1,
-   "partial": 101,
-   "unreviewed": 7
+   "not_counted": 6,
+   "partial": 103
   },
   "full_text": 656,
   "with_pdf_url": 634,
@@ -8084,8 +8083,8 @@
     {
      "claim": "C05",
      "reason": "C05-R3",
-     "verdict": "unreviewed",
-     "review_verdict": null,
+     "verdict": "partial",
+     "review_verdict": "partial",
      "directness": "indirect",
      "round": 2
     }
@@ -9791,8 +9790,8 @@
     {
      "claim": "C13",
      "reason": "C13-R1",
-     "verdict": "unreviewed",
-     "review_verdict": null,
+     "verdict": "not_counted",
+     "review_verdict": "supports",
      "directness": "indirect",
      "round": 2
     }
@@ -13689,8 +13688,8 @@
     {
      "claim": "C13",
      "reason": "C13-R1",
-     "verdict": "unreviewed",
-     "review_verdict": null,
+     "verdict": "not_counted",
+     "review_verdict": "supports",
      "directness": "indirect",
      "round": 2
     }
@@ -14422,8 +14421,8 @@
     {
      "claim": "C07",
      "reason": "C07-R4",
-     "verdict": "unreviewed",
-     "review_verdict": null,
+     "verdict": "not_counted",
+     "review_verdict": "supports",
      "directness": "direct",
      "round": 2
     }
@@ -24296,8 +24295,8 @@
     {
      "claim": "C01",
      "reason": "C01-R4",
-     "verdict": "unreviewed",
-     "review_verdict": null,
+     "verdict": "not_counted",
+     "review_verdict": "supports",
      "directness": "indirect",
      "round": 2
     }
@@ -31724,16 +31723,16 @@
     {
      "claim": "C01",
      "reason": "C01-R4",
-     "verdict": "unreviewed",
-     "review_verdict": null,
+     "verdict": "not_counted",
+     "review_verdict": "supports",
      "directness": "indirect",
      "round": 2
     },
     {
      "claim": "C07",
      "reason": "C07-R4",
-     "verdict": "unreviewed",
-     "review_verdict": null,
+     "verdict": "partial",
+     "review_verdict": "partial",
      "directness": "indirect",
      "round": 2
     }
