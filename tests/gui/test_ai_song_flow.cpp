@@ -11,6 +11,8 @@
 // song is opened again; the step then offers a new plan.
 #include "mg_test_main.h"
 #include <algorithm>
+#include <functional>
+#include <vector>
 #include <QAccessible>
 #include <QDockWidget>
 #include <QLabel>
