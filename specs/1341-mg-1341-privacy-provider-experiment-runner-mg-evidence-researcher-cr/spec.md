@@ -14,6 +14,26 @@ optional backend reports not-run and cannot change the default offline pass; pla
 unavailable; planted fault: a direct command-line bypass of consent. (3) Selecting the same optional arm keeps its route
 and label; the default test path stays deterministic and offline with no external communication.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: How does a researcher select a host backend on the command line? → A: `--provider host:<name>`, beside the existing
+  `offline`, `mock:<file>` and `replay:<file>` forms; the provider class shown is `host`.
+- Q: How is a host route's spend reserved? → A: The supplied client declares its worst-case cost per call (0 for a
+  fixture); a client with no declaration is refused before sending (`studio.provider.price_unknown`), so the budget
+  reservation never guesses.
+- Q: Can consent for a host backend be recorded when the host does not supply it? → A: No; `studio consent record --scope
+  host:<name>` is refused with `studio.provider.host_unavailable` unless the running host supplies that backend.
+- Q: Where is the wire receipt kept? → A: In the run manifest the command already prints (`wire_receipt` object) and in
+  the existing budget ledger entry; no new file is written.
+- Q: How does the arm check decide the default arm's verdict? → A: `pass` when every default-arm cell's outcome is pass,
+  `fail` when any is fail, `incomplete` otherwise; it computes the verdict twice (all cells, and default-arm cells only)
+  and refuses (`default_changed`) if the two differ.
+
 ## Researcher and operator boundary
 
 A researcher **creates** an optional arm: names it, names the backend it needs, and marks it optional. Running that arm
@@ -137,13 +157,16 @@ identical route and label fields.
   live MUST be refused before sending (`studio.provider.label_mismatch`).
 - **FR-006**: The experiment runner MUST offer a read-only arm check over experiment cell records that: reports each
   arm's state; requires optional-arm cells with an unavailable backend to be `not_run` (`not_run_required`); refuses a
-  mock, replay or fixture route labelled live (`mock_relabelled_live`); computes the default arm's verdict from default
-  arm cells only and reports that it is unchanged by optional arms; and refuses two cells of the same arm with differing
+  mock, replay or fixture route labelled live (`mock_relabelled_live`); computes the default arm's verdict (`pass`, `fail`,
+  `incomplete`) from all cells and from default-arm cells only and refuses a difference (`default_changed`); and refuses two cells of the same arm with differing
   route or label (`arm_route_changed`).
 - **FR-007**: The default path (offline, no host route) MUST stay byte-for-byte deterministic and offline.
 - **FR-008**: Records written before this feature (no arm fields) MUST be read as the default arm.
 - **FR-009**: Tests MUST use in-process fixture backends supplied by a test host and planted records only, with zero
   outbound connections; a fixture result is labelled a fixture, never a real model.
+- **FR-010**: The host route MUST be selected as `--provider host:<name>`; a supplied client MUST declare its worst-case
+  cost per call, else it is refused before sending (`studio.provider.price_unknown`); consent for `host:<name>` MUST be
+  recordable only while the running host supplies that backend.
 
 ### Key Entities
 
