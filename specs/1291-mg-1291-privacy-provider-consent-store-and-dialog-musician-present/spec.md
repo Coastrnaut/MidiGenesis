@@ -29,9 +29,10 @@ Autonomous spec-ahead run: documented reversible defaults under the owner's stan
 - Q: Which cloud recipient is offered? → A: Only a cloud recipient the musician has already set up in this studio (for
   example a pasted Claude key, MG-587). With none set up, no offer is shown: only the existing offline announcement.
   MidiGenesis never invents a recipient.
-- Q: Is an acknowledged disclosure remembered? → A: For this session only. It is never stored, so after a reopen the
-  first send to any recipient shows its disclosure again (the Round 3 rule of no automatic contact on reopen still
-  holds).
+- Q: Is an acknowledged disclosure remembered? → A: For this session only; it is never stored. The first recipient of a
+  session is presented by the existing accept and consent flow (MG-585, MG-171). Every switch in a session, including one
+  after a reopen, needs the new recipient's disclosure. (Corrected during the plan step: the first draft also asked for a
+  disclosure on the first recipient of a session, which would add a second prompt to the existing accept flow.)
 - Q: What does the uncertainty line say? → A: It always says the facts are as the provider's documentation stated on
   the check date, with the source. When the source does not name this model, it adds "not confirmed for <model>".
 
@@ -97,7 +98,7 @@ readable by a screen reader, and passes the musician's answer to the same rules.
   again.
 - Offline mode chosen by the musician: no offer is shown.
 - No cloud recipient set up: no offer, only the offline announcement.
-- After a reopen, every recipient's disclosure is shown again before its first send (never stored).
+- After a reopen nothing acknowledged is remembered; the next switch shows its disclosure again.
 
 ## Requirements *(mandatory)*
 
