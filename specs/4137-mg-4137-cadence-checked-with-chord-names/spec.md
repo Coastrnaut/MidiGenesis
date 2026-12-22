@@ -18,6 +18,20 @@ cadence "as planned" because it only compares the chords it hears with the chord
 Fault confirmed by reading fb5dd0b012: the comparison is skipped for anything but two numerals, and the effects line
 says "as planned" from the heard chords alone. Most real plans use chord names.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: recommended, reversible defaults.
+
+- Q: How does effects show the finding for a wrong goal, given that effects compiles the plan first? → A: Effects stops
+  on the plan check as it does today for any refused plan and lists the same cadence-mismatch finding; it prints no
+  cadence line.
+- Q: Should validation warn about a goal it cannot check? → A: No; validation stays silent (no new code), and effects
+  names the cadence as not checked with the reason.
+- Q: What if one chord is a numeral and the other a name? → A: Each is read by its own kind in the key at the goal bar;
+  the goal is checked when both are read.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A wrong cadence goal is caught when the chords have names (Priority: P1)
@@ -36,7 +50,8 @@ same finding it gives for `I | vi | ii | IV; CADENCE AUTHENTIC`: the goal is aut
    naming the goal, the bar and "Dm -> F is not a cadence".
 2. **Given** the numeral plan, **When** it is validated, **Then** the finding has the same code and the same kind of
    reading ("not a cadence"), with the chords as written.
-3. **Given** the named plan, **When** effects is asked, **Then** it reports the same finding and no "as planned" line.
+3. **Given** the named plan, **When** effects is asked, **Then** it stops on the plan check with the same finding and
+   prints no cadence line.
 
 ### User Story 2 - A right cadence by name passes (Priority: P1)
 
