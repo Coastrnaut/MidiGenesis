@@ -97,6 +97,9 @@ exactly that command.
 - **FR-006**: A planted golden mode runs the golden cases with one direct call given a different input and passes only
   when exactly that case is DIFFERENT and the others equal; the existing planted map mode keeps covering unmapped and
   missing-call faults.
+- **FR-008**: Each census mode also runs in-process planted copies of its inputs and passes only when each plant is
+  caught: ac01 drops one command from the reference text and renames one audit studio row's command; ac02 drops one IA id
+  from the map copy and adds a second registration of one test name. The plants never touch the committed files.
 - **FR-007**: Nothing committed changes: the parity map, the audit, the generated references and every golden stay
   byte-identical; no provider or network is used.
 
@@ -111,7 +114,8 @@ exactly that command.
 
 - **SC-001**: backlog.r8_420.ac01, backlog.r8_420.ac02 and backlog.r8_420.ac03 pass in the agent's targeted run and the
   batch gate; governance.r6_cli_parity, governance.r6_cli_parity_planted and cli.r6_parity_golden still pass.
-- **SC-002**: Census differences: 0; planted faults caught: 3 of 3 (unmapped, missing call, per-command divergence).
+- **SC-002**: Census differences: 0; planted faults caught: 4 of 4 census plants (FR-008) and 3 of 3 parity plants
+  (unmapped, missing call, per-command divergence).
 - **SC-003**: 0 committed files regenerated or changed by the checks.
 
 ## Assumptions
