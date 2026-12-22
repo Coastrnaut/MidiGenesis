@@ -27,6 +27,7 @@ with kind, part and bar), so that part of the ask is met and is proved here, not
 - Q: Which overlaps are at risk? → A: only the writer's own rule: two notes of the same key on the same track; notes on different tracks are never rewritten and never listed.
 - Q: Where does `smf risks` read its song? → A: the project branch head (--project, --branch), as the theory commands do; it writes no file.
 - Q: Where is a tuning gap placed, which has no single tick? → A: bar 0 and beat 0 (no bar), with the track and the number of notes.
+- Q: In what order are diff events listed, so repeated runs give the same bytes? → A: by tick, then track name, pitch and id (a stable order).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -86,7 +87,7 @@ A musician imports a MusicXML score and sees each thing that was not taken over,
 ### Functional Requirements
 
 - **FR-001**: `studio smf diff --what notes --events` MUST add an `events` array: one entry per differing note with id,
-  track name, bar (from 1), beat (from 1), offset in ticks, tick, pitch, channel, and for length and velocity the A and B values.
+  track name, bar (from 1), beat (from 1), offset in ticks, tick, pitch, channel, and for length and velocity the A and B values; events are ordered by tick, then track name, pitch and id.
 - **FR-002**: Bar and beat MUST be counted from file A's metre map at A's PPQ (4/4 when it has none).
 - **FR-003**: Without `--events` the command's output MUST be byte-identical to the current output.
 - **FR-004**: Notes MUST be matched by (track name, channel, onset, pitch); a matched pair with another duration gives
