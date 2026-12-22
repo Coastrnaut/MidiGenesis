@@ -1028,6 +1028,8 @@ if(MIDIGENESIS_BUILD_QT)
     set_tests_properties(test_accessibility_gate PROPERTIES TIMEOUT 600)
     # MG-608: the AI-first plan accessibility gate over every new or moved the AI-first plan surface (MOCK providers; offscreen).
     set_tests_properties(test_round4_accessibility_gate PROPERTIES TIMEOUT 600)
+    # MG-2787: scans every dock panel and the accessibility tree of every page in both levels.
+    set_tests_properties(test_accessibility_gate_ext PROPERTIES TIMEOUT 900)
     target_compile_definitions(test_accessibility_review PRIVATE MG_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
     # MG-568: drives the W7 keyboard-only journey in both shells and compares failures with the document's register.
     set_tests_properties(test_keyboard_journey PROPERTIES TIMEOUT 400)
@@ -1197,6 +1199,16 @@ if(MIDIGENESIS_BUILD_QT)
         list(GET _ab 1 _ab_slot)
         add_test(NAME gui.ab_audition.${_ab_name} COMMAND mg_studio_tests test_ab_audition ${_ab_slot})
         set_tests_properties(gui.ab_audition.${_ab_name} PROPERTIES TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-2787 (R8-514): the MG-541 gate extended to panel reading order (ac02), the UI Automation bridge rules (ac03) and
+    # the refused-prompt recovery (ac04), each with a planted passed-state variant (ac01 is Qt-free, tests/accessibility_gate_ext.cmake).
+    foreach(_ax "ac02;panelReadingOrder" "ac02_planted;panelReadingOrderPlanted" "ac03;uiaBridgeRules" "ac03_planted;uiaBridgeRulesPlanted"
+            "ac04;promptRecovery" "ac04_planted;promptRecoveryPlanted")
+        list(GET _ax 0 _ax_name)
+        list(GET _ax 1 _ax_slot)
+        add_test(NAME backlog.r8_514.${_ax_name} COMMAND mg_studio_tests test_accessibility_gate_ext ${_ax_slot})
+        set_tests_properties(backlog.r8_514.${_ax_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     # MG-3779: a located finding auditioned before and after its repair at its location (one ctest for the acceptance slot).
