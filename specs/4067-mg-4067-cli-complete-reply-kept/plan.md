@@ -15,7 +15,7 @@ is one small function of its own (another slot works in the same file, MG-3929).
 ## Technical Context
 
 **Language/Version**: C++20, Qt 6 (src/qt is the Qt adapter layer; mg_core untouched)
-**Testing**: QtTest in mg_qt_tests (`tests/qt/qt/test_claude_cli_mg4067_reply_kept.cpp`, picked up by the `^test_claude_cli`
+**Testing**: QtTest in mg_qt_tests (`tests/qt/test_claude_cli_mg4067_reply_kept.cpp`, picked up by the `^test_claude_cli`
 rule that passes the fake claude and fixtures), the fake claude `hang` mode with `success.jsonl` and `truncated.jsonl`
 **Constraints**: never the real program; one start per send; no resend; provider folder local only
 
@@ -32,5 +32,5 @@ rule that passes the fake claude and fixtures), the fake claude `hang` mode with
 
 - src/qt/claude_cli_provider.cpp, include/midigenesis/qt/claude_cli.h (provider: keep reply, raw stream, record field)
 - src/qt/cli_studio_route.cpp, include/midigenesis/qt/cli_studio_route.h (route: save kept reply and stream; `streamPath`)
-- tests/qt/qt/test_claude_cli_mg4067_reply_kept.cpp; tests/qt/CMakeLists.txt (ledger test names)
+- tests/qt/test_claude_cli_mg4067_reply_kept.cpp; tests/qt/CMakeLists.txt (ledger test names)
 - tests/qt/test_claude_cli_studio_route.cpp: unchanged (its cancel case still reports not ok)
