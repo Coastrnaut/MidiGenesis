@@ -18,6 +18,25 @@ long paid answer can be cut off after it was charged. (3) Whether a provider acc
 declared from a table or assumed, never checked; checking it means sending a request, which must only happen after the
 person approved contact.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous spec-ahead run: documented reversible defaults under the owner's standing authorization (decisions 311 and 323), not owner approvals.
+
+- Q: What is the fitted-timeout rule for Claude? → A: 60 s plus the output limit at 30 tokens per second, at least 120 s
+  (today's default) and at most 600 s (the settings maximum); local keeps its rule (60 s plus 40 tokens per second, 300
+  to 900 s). The 30 tokens per second is a conservative assumed rate, labelled "assumed" in the parameter note (FR-003).
+- Q: Which timeout counts as "set by the person"? → A: One whose parameter source is an override (the settings page or an
+  explicit value); a stored value with source "default" is re-derived. Stored settings files are read unchanged (FR-004).
+- Q: What is the capability check request? → A: One request to the local server with a one-field response schema, one
+  no-op tool and an output limit of 16 tokens; "rejected" only on the server's explicit refusal of the schema or the
+  tools (HTTP 400 naming them), "unknown" on any other failure or a timeout (FR-006).
+- Q: How is the 20 ms helper caught without elevation? → A: By the existing table sampling (every 5 ms), proved by a
+  20 ms planted helper and a reported largest sample gap; packet capture is MG-1343's scope (FR-001, FR-002).
+- Q: Is a check result kept between connections? → A: No; it belongs to the connection and is recorded in the run
+  record's capability field; a new connection checks again after its own approval (FR-005).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A brief connection is caught (Priority: P1)
