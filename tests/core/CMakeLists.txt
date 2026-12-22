@@ -758,6 +758,16 @@ add_test(NAME backlog.mg3321.ac01_requested_instrument_realised COMMAND mg_core_
 add_test(NAME backlog.mg3321.ac02_fallback_named COMMAND mg_core_tests instrument_request_check)
 set_tests_properties(backlog.mg3321.ac01_requested_instrument_realised backlog.mg3321.ac02_fallback_named PROPERTIES
                      PASS_REGULAR_EXPRESSION "instrument_request_check: OK" TIMEOUT 300)
+# MG-3350 (DRAFT-03f): each edit turn judged on the property it requested; notes changed shown, never the predicate.
+mg_test_program(mg_core_tests edit_turn_check core_standalone/edit_turn_check.cpp)
+target_link_libraries(edit_turn_check PRIVATE mg_core)
+mg_apply_flags(edit_turn_check)
+foreach(_mg_pair IN ITEMS "ac01;pitch_request_met" "ac02;tempo_only_met" "ac03;other_notes_not_met")
+    list(GET _mg_pair 0 _mg_case)
+    list(GET _mg_pair 1 _mg_name)
+    add_test(NAME backlog.mg3350.${_mg_case}_${_mg_name} COMMAND mg_core_tests edit_turn_check ${_mg_case})
+    set_tests_properties(backlog.mg3350.${_mg_case}_${_mg_name} PROPERTIES PASS_REGULAR_EXPRESSION "edit_turn_check ${_mg_case}: OK" TIMEOUT 300)
+endforeach()
 # MG-3385 (DRAFT-02e): a stated metre or length wins over the preset default; each control names its source (Qt-free).
 mg_test_program(mg_core_tests control_sources_check core_standalone/control_sources_check.cpp)
 target_link_libraries(control_sources_check PRIVATE mg_core)
