@@ -471,6 +471,10 @@ if(MIDIGENESIS_BUILD_QT)
             set_tests_properties(${n} PROPERTIES TIMEOUT 300)
         endif()
     endforeach()
+    # MG-2213: the ledger name of the lock warning test (tests/gui/test_tempo_key_lock_warning.cpp, offscreen).
+    add_test(NAME backlog.cap_0572.ac01_warn_tempo_key_edit_over_locks COMMAND mg_studio_tests test_tempo_key_lock_warning)
+    set_tests_properties(backlog.cap_0572.ac01_warn_tempo_key_edit_over_locks PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-3661: the Song factory panel (tests/gui/test_factory_panel.cpp, offscreen, scratch folders, no provider).
     set_tests_properties(test_factory_panel PROPERTIES TIMEOUT 300)
     # MG-3635 (F26): the experiment monitor panel (tests/gui/test_experiment_monitor.cpp, offscreen, bounded).

@@ -4275,6 +4275,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.bar_diff/1",
+      "owner": "MG-2206",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/2206-mg-2206-rs-003-residual-base-revision-and-stale-refusal-exist-a-mg-1",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.bench_cell/1",
       "owner": "MG-3656",
       "owner_source": "source-header",
