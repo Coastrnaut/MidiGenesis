@@ -413,7 +413,7 @@ protocol was written before the first send.
 <!-- no §1.3 row; context, not a claim; src: factory200-protocol.md (purpose, (a), (c)) -->
 
 **Design.** The factory wrote 100 new funk and 100 new industrial charts through the CLI route, one headless call per
-song, with plugins off, model claude-opus-5-5 and max_tokens 128000. Briefs came from the factory's own brief generator
+song, with plugins off, model claude-opus-5-5 and max_tokens 128000. High effort was requested but never passed to the CLI, so these songs ran at its default effort (documented as medium; the level itself was not recorded). Briefs came from the factory's own brief generator
 with fresh seeds; none repeats a brief of the 400, and no title repeats a title of the 400. The comparison is therefore
 distributional, not paired. The originals are taken at their first published version. Both sets were scored by the same
 binary (lock r2) under the same rules, in report mode only: funk through the R&B CHART v2 profile, industrial through
@@ -440,7 +440,7 @@ charts were counted at their first reply, with one attempt each and no repair.
 before publication are invisible, so the industrial error gap may partly reflect survivorship, and judge-400 was not
 run on the originals here. The originals were not compared byte for byte with their raw replies. (2) The original
 industrial briefs were hand-written and the new ones generated, so length and density may come from the brief rather
-than the factory. (3) The CLI version, plugin setting and dates differ from the original runs. (4) The protocol fixed a
+than the factory. (3) Effort differs: the original runs passed high effort and the new ones did not, so any difference above may come from effort rather than from the factory. The CLI version, plugin setting and dates also differ from the original runs. (4) The protocol fixed a
 hashed, interleaved send order; only positions 1-9 followed it, and the rest ran per genre in cell-number order, so
 time and usage drift can line up with genre and, within a genre, with position in the brief pool. No cell was chosen,
 skipped or resent on its outcome. Each genre is compared with its own originals, which limits the effect here; on the
@@ -450,7 +450,7 @@ the analysis was run. (7) CHART on a MIDI file cannot see chart-text errors: fun
 MIDI and 0 as chart text. Leaving out the pilot changes no verdict; leaving out the held songs moves industrial
 energy_arc from inconclusive to similar. Nobody listened to these songs for research, and nothing here describes how
 they sound.
-<!-- CT-N; src: REPORT.md "Limits"; factory200-protocol.md DEVIATION 2026-12-20 ~21:00 EST -->
+<!-- CT-N; src: REPORT.md "Limits"; effort-correction-2026-12-22.md; factory200-protocol.md DEVIATION 2026-12-20 ~21:00 EST -->
 
 ## 4. Metric audit
 
