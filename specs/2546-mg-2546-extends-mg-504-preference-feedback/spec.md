@@ -16,6 +16,16 @@ preference-record" (test `backlog.r8_273.ac01`).
 - **Section label**: the label of a section of the song, as shown to the person.
 - **Active choice**: a choice recorded after the task's latest reset.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: documented reversible defaults under the owner's standing instruction, not owner approvals.
+
+- Q: Which section labels count as "present in a take"? → A: The labels of the sections in each take's own song (the stored candidate version); both takes must have a section with exactly that label.
+- Q: Does the reset record change? → A: No. The reset record keeps its MG-504 shape; its retired count now includes the section choices it retires.
+- Q: What does the section summary say in plain words? → A: The MG-504 sentence with "for section <label>" after "for this task", so the person sees which section the counts belong to; it is still their stated preference, not a quality measure.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Prefer one take in the chorus and the other in the verse (Priority: P1)
@@ -78,7 +88,7 @@ with the MG-504 payload; a reset after mixed choices.
 ### Functional Requirements
 
 - **FR-001**: A choice MUST accept an optional section label; empty means the whole take.
-- **FR-002**: A section label MUST name a section present in both takes' songs; otherwise the choice is refused with
+- **FR-002**: A section label MUST name a section present (exact label) in the song of each of the two takes; otherwise the choice is refused with
   `orch.preference.section` and nothing is stored. Labels are 1..64 bytes without line breaks.
 - **FR-003**: The stored choice MUST carry the section only when one was given; a whole-take payload MUST be
   byte-identical to MG-504.
