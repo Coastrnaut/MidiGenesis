@@ -36,9 +36,11 @@ Autonomous defaults (reversible decisions under the owner's standing rule; nobod
   name that is already in the parent revision is kept and not refused, so an old song is never locked out. Reading a plan
   file (`mgl validate`, `mgl compile`) gives warnings with the same codes and loads the plan as before; its compiled song
   is byte-identical.
-- Q: Is this a grammar change? → A: No token or syntax changes, but it is a new validation rule, so the MGL grammar
-  revision record gets a new revision ("name rules") with the version-corpus check proving every corpus document keeps its
-  outcome and its song hash.
+- Q: Is this a grammar change? → A: No. Parsing accepts exactly what it accepted before, so by the versioning contract
+  (docs/mgl/grammar/versioning.md, "limit added ... can refuse documents that were valid" is breaking) the rule is kept
+  out of the parser: it refuses only at commit and warns on read. The new codes are an editorial addition to the grammar
+  description's codes; no grammar or schema revision is bumped, and the version-corpus checks prove every corpus
+  document keeps its outcome and song hash.
 - Q: What does "the song left intact" mean? → A: A refused commit changes nothing: same revision, same plan, same notes,
   and the refusal names the code point (as U+XXXX with its name) or the reserved name and the entry it was given to.
 - Q: Is a reserved name compared without letter case? → A: No (clarify session): a lower-case word such as `rhythm`,
@@ -84,7 +86,7 @@ unchanged.
    with `mgl.name.reserved` naming `SECTION` and the entry kind "track", and nothing changes.
 2. **Given** an old plan file that names a section `Verse` and a track `bass`, **When** it is loaded, **Then** nothing is
    reported (ordinary names are not reserved).
-3. **Given** an old song that already has a track named `main`, **When** another change is committed, **Then** it is
+3. **Given** an old song that already has a track named `SECTION`, **When** another change is committed, **Then** it is
    accepted.
 
 ### Edge Cases
@@ -112,8 +114,8 @@ unchanged.
 - **FR-005**: The invisible-code-point diagnostic MUST offer a fix that deletes the code points; the reserved-name
   diagnostic MUST give a hint only.
 - **FR-006**: Both codes MUST be registered in the diagnostic code registry with their names.
-- **FR-007**: The MGL grammar revision record MUST gain a revision for the name rules, and the version-corpus checks MUST
-  pass with every document's outcome and song hash unchanged.
+- **FR-007**: Parsing MUST accept exactly what it accepted before (no grammar or schema revision); the version-corpus
+  checks MUST pass with every document's outcome and song hash unchanged.
 - **FR-008**: The invisible list and the reserved list MUST be fixed in the contract.
 
 ### Key Entities
