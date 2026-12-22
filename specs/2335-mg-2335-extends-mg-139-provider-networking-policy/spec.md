@@ -7,6 +7,27 @@
 started under owner decisions 311 and 323. AC-1: tool-time destination allowlist with strict host matching and redirect
 refusal; test `backlog.r8_062.ac01`, which must fail when the MG-139 behaviour is put back to its passed state.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: Is the live settings check on by default for every provider, or opt-in per caller? → A: Opt-in per caller. A
+  caller that supplies a live source gets the tool-time check; callers that do not (tests, the studio CLI host that pins
+  local-only mode, older code) keep the MG-139 route. The provider chain gains an option to supply it; turning it on in
+  the studio window is a GUI split (studio window slot, new id).
+- Q: How often are the live settings read? → A: Once per request, immediately before the policy decision of that
+  request (so once per tool round); never cached between requests.
+- Q: Which reason code does a tool-time refusal carry? → A: The live decision's own MG-139/MG-170 code (for example
+  `net.offline`, `net.not_allowlisted`, `net.port`, `net.local_only`); the reason text adds that the network settings
+  changed after the work started, and the result marks the refusal as a tool-time refusal.
+- Q: Does a settings change abort a round already on the wire? → A: No. Only explicit cancel and consent revocation
+  abort a request in flight (MG-171); the change takes effect from the next request.
+- Q: In what order do the checks run? → A: Set-up policy, then live policy, then the live-call guard and resolved-address
+  checks (MG-3774, MG-170), then the connection; a refusal at any step sends nothing.
+
 ## Background
 
 MG-139 gave MidiGenesis three network modes (offline by default, local only, approved remote), an explicit allowlist of
@@ -124,6 +145,11 @@ loop stops.
   MUST pass unchanged.
 - **FR-009**: The live source MUST read only the person's per-user network settings; it MUST NOT read or log
   credentials, prompts or project files, and refusals MUST NOT contain any user name or password typed into a URL.
+- **FR-011**: The live settings MUST be read once per request, immediately before that request's policy decision, and
+  never cached between requests; the checks run in the order set-up policy, live policy, live-call guard and
+  resolved-address checks, connection.
+- **FR-012**: The live source MUST be opt-in per caller; the provider chain MUST offer an option to supply it, and a
+  chain built without it MUST take the old route.
 - **FR-010**: Tests MUST make zero outbound connections: stand-in servers on 127.0.0.1, planted resolvers and planted
   settings only.
 
@@ -148,7 +174,7 @@ loop stops.
 
 ## Traceability
 
-- AC-1 → User Stories 1-3, FR-001..FR-007, SC-001..SC-003, SC-005. Old route → FR-008, SC-004.
+- AC-1 → User Stories 1-3, FR-001..FR-007, FR-011, FR-012, SC-001..SC-003, SC-005. Old route → FR-008, SC-004.
   Privacy → FR-009, FR-010.
 
 ## Dependencies and shared code
