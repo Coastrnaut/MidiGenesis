@@ -621,6 +621,12 @@ target_link_libraries(genre_blocks_energy_check PRIVATE mg_core)
 mg_apply_flags(genre_blocks_energy_check)
 add_test(NAME core.genre_profiles.blocks_and_energy_entry COMMAND mg_core_tests genre_blocks_energy_check)
 set_tests_properties(core.genre_profiles.blocks_and_energy_entry PROPERTIES PASS_REGULAR_EXPRESSION "genre_blocks_energy_check: OK" TIMEOUT 600)
+# MG-3844: the theme recurrence respects the theme track's entry energy (both routes compared, every change listed).
+mg_test_program(mg_core_tests theme_entry_energy_check core_standalone/theme_entry_energy_check.cpp)
+target_link_libraries(theme_entry_energy_check PRIVATE mg_core)
+mg_apply_flags(theme_entry_energy_check)
+add_test(NAME core.mg3844_theme_entry_energy COMMAND mg_core_tests theme_entry_energy_check)
+set_tests_properties(core.mg3844_theme_entry_energy PROPERTIES PASS_REGULAR_EXPRESSION "mg3844_theme_entry_energy_check: OK" TIMEOUT 900)
 # MG-634: Qt-free prompt alias resolver and weights for every preset (acceptance words, announced fallback, negative
 # cases, table invariants, reachability and weight coverage; every preset incl. core-only).
 mg_test_program(mg_core_tests preset_aliases_check core_standalone/preset_aliases_check.cpp)
