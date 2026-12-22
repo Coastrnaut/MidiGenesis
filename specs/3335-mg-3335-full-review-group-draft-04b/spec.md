@@ -62,7 +62,7 @@ A musician compares two exports and sees that only names, texts or markers chang
 **Acceptance Scenarios**:
 
 1. **Given** file B equal to A except a renamed track and a different track order, **When** compared by layers, **Then** the
-   outcome is `metadata_only`, the metadata layer lists the rename and the order, and the sounding layer is 0.
+   layer outcome is `metadata_only`, the metadata layer lists the rename and the order, and the sounding layer is 0.
 2. **Given** B equal to A except the key signature and the time signature, with the same note stream, **When** compared,
    **Then** the outcome is `structure_only` and the notation layer lists both changes with their bars, and the sounding layer is
    0.
@@ -121,8 +121,9 @@ whole-file scope for names and order).
   - timing: tempo;
   - programs: program change, bank select;
   - controllers: other controllers, pitch bend, pressure, SysEx.
-- **FR-002**: The outcome MUST be `identical`, `metadata_only`, `structure_only` or `sounding`. Any heard change makes it
-  `sounding`.
+- **FR-002**: The layer outcome (`layer_outcome`) MUST be `identical`, `metadata_only`, `structure_only` or `sounding`. Any heard
+  change makes it `sounding`. The existing `outcome` field keeps its two values: `identical` exactly when the layer outcome is
+  `identical`, otherwise `different`.
 - **FR-003**: Each layer MUST give its count and all its changes in a stable order (tick, track, channel, kind), each with its bar and beat in A's metre. Names and track order use
   the scope `file`.
 - **FR-004**: Notes MUST be compared by (channel, pitch, start, length, velocity) whatever track they are on, so that a track
@@ -134,7 +135,7 @@ whole-file scope for names and order).
 ### Key Entities
 
 - **Layer change**: layer, kind (`added`, `lost` or `changed`), track, channel, bar, beat, offset, value in A, value in B.
-- **Layer report**: schema `mg.smf.layers/1`, outcome, bytes_identical, and per layer: heard or seen, count and changes.
+- **Layer report**: schema `mg.smf.layers/1` inside the `mg.smf.diff/1` reply, layer outcome (what "outcome" means in the scenarios above), bytes_identical, and per layer: heard or seen, count and changes.
 
 ## Success Criteria *(mandatory)*
 
