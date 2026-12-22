@@ -1076,7 +1076,7 @@ void addProviderCommands(Registry& r) {
                        "session": {"type": "string", "minLength": 1, "maxLength": 64, "description": "budget session label, default studio"},
                        "model": {"type": "string", "minLength": 1, "maxLength": 128},
                        "max_tokens": {"type": "integer", "minimum": 1, "maximum": 4096},
-                       "calls": {"type": "integer", "minimum": 1, "maximum": 10000, "description": "planned calls of this shape, default 1 (read-only eligibility)"}}})",
+                       "calls": {"type": "integer", "minimum": 1, "maximum": 10000, "description": "planned calls of this shape, default 1; read-only eligibility"}}})",
                    R"({"type": "object", "required": ["outcome", "session", "reservation"], "properties": {
                        "outcome": {"type": "string", "enum": ["admitted", "refused", "no_session"]}, "session": {"type": "string"},
                        "reservation": {"type": "object"},
