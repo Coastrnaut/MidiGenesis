@@ -14,12 +14,30 @@ std::optional<AlertLevel> composerAlertLevel(const QString& status) {
     return std::nullopt;
 }
 
+QString rollRefusalNextStep(const QString& code, const QString& message) {
+    if (code == QLatin1String("pianoroll.track_locked"))
+        return QObject::tr("Unlock the track in Track controls, or choose another track with Alt+Down.");
+    if (code == QLatin1String("pianoroll.note_locked") || code.startsWith(QLatin1String("lock.")) || message.contains(QLatin1String("region")))
+        return QObject::tr("Unlock it first, or choose another note with Ctrl+Right.");
+    if (code == QLatin1String("pianoroll.out_of_scope") || code == QLatin1String("pianoroll.no_edit_scope") ||
+        code == QLatin1String("pianoroll.scope_changed"))
+        return QObject::tr("Choose an editable track with Alt+Down.");
+    return QObject::tr("Choose another note with Ctrl+Right, or press Esc to clear the selection.");
+}
+
+QString rollRefusalAnnouncement(const QString& code, const QString& message, const QString& noteWords) {
+    QString t = message.trimmed();
+    if (!t.isEmpty() && !t.endsWith(QLatin1Char('.'))) t += QLatin1Char('.');
+    if (!noteWords.isEmpty()) t += QObject::tr(" Selected: %1.").arg(noteWords);
+    return (t + QLatin1Char(' ') + rollRefusalNextStep(code, message)).trimmed();
+}
+
 AlertCenter::AlertCenter(QWidget* source, std::function<void(const QString&)> showStatus, QObject* parent)
     : QObject(parent), source_(source), show_(std::move(showStatus)) {}
 
 bool AlertCenter::post(AlertKind kind, AlertLevel level, const QString& text) {
     QString& last = last_[int(kind)];
-    if (kind == AlertKind::AiChange) last.clear();  // MG-2430: every decision is announced
+    if (kind == AlertKind::AiChange || kind == AlertKind::Edit) last.clear();  // MG-2430/MG-2522: every outcome is announced
     if (text.isEmpty() || text == last) return false;
     last = text;
     history_.push_back({kind, level, text, QDateTime::currentDateTime()});

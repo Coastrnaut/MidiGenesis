@@ -24,6 +24,7 @@
 #include "text_scale.h"
 #include "motion_prefs.h"
 #include "accessible_alerts.h"
+#include "pianoroll_accessible.h"  // MG-2522
 #include "pianoroll_raster.h"
 #include "promotion_notice.h"
 #include "button_space_guard.h"
@@ -780,6 +781,16 @@ void MainWindow::build() {
         if (LayeredRollWidget* roll = shell_->layeredRoll(); roll && alerts_)
             connect(roll, &LayeredRollWidget::renderFallback, alerts_,
                     [this](const QString& text) { alerts_->post(AlertKind::Rendering, AlertLevel::Polite, text); });
+        // MG-2522: a refused roll edit is announced with the selected note and a next step; the announcement is raised
+        // on the status bar, so focus, selection and the note cursor stay where they are.
+        if (LayeredRollWidget* roll = shell_->layeredRoll(); roll && alerts_)
+            connect(roll, &LayeredRollWidget::editRefused, alerts_, [this, roll](const QString& code, const QString& message) {
+                const auto ids = roll->gesture().selectedIds();
+                const QString words = ids.size() == 1 ? describeRollNote(*roll, ids.front())
+                                      : ids.empty()   ? QString()
+                                                      : tr("%n notes", "", int(ids.size()));
+                alerts_->post(AlertKind::Edit, AlertLevel::Assertive, rollRefusalAnnouncement(code, message, words));
+            });
     } else if (!opt_.shell.isEmpty() && opt_.shell != QStringLiteral("classic"))
         statusBar()->showMessage(tr("Unknown shell \"%1\"; the classic studio is shown (use classic or studio2).").arg(opt_.shell));
     (void)installContextAiActions(this);  // MG-594: AI actions in the editors' context menus and the AI actions toolbar

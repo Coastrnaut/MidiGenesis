@@ -226,6 +226,8 @@ bool ApprovalInboxPanel::decide(orch::DecisionChoice choice) {
     if (!r.ok()) {
         refusal_ = q(r.error().message);
         refresh();  // "Not done: <reason>." stays before the waiting count
+        emit refused(tr("%1: %2. Choose Refresh to read the inbox again, then decide the items that still wait.")
+                         .arg(choice == orch::DecisionChoice::Approve ? tr("Not approved") : tr("Not rejected"), refusal_));  // MG-2522
         return false;
     }
     const QString what = choice == orch::DecisionChoice::Approve ? tr("Approved") : tr("Rejected");

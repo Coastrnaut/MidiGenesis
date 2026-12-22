@@ -9,6 +9,7 @@
 #include <string_view>
 #include <vector>
 
+#include "midigenesis/core/region_locks.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/core/time.h"
 #include "midigenesis/pianoroll/edit.h"
@@ -48,6 +49,17 @@ std::string lengthWords(Tick duration, Tick start, const TimeMap* map);
 // "C4 (60)[ Acoustic Snare], bar 1 beat 1, length 1 beat (480 ticks), velocity 96, track 1 Piano[, note cursor]
 // [, selected][, locked][, context, not editable][, outside the view]".
 std::string describeNote(const NoteItem& n, const NoteWording& w, const NoteStates& s);
+
+// MG-2522: the region lock (MG-443) that protects a note, in words. A note is protected when the lock covers its track,
+// names notes among its kinds and its sounding interval [start, start + max(duration, 1)) overlaps the lock's range (the
+// rule of the edit path). A full lock (aspect "all") wins over time and edit locks; among equals the first by id.
+struct RegionLockState {
+    bool protects = false;
+    bool full = false;   // aspect "all": the note is read-only
+    std::string words;   // "locked by a region lock: <reason>", "start and length locked by a region lock: <reason>",
+                         // "pitch and velocity locked by a region lock: <reason>"; empty when not protected
+};
+RegionLockState regionLockState(const std::vector<RegionLock>& locks, const NoteItem& n);
 
 struct AccessibleNote {
     StableId noteId = 0;

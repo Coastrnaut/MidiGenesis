@@ -1234,6 +1234,10 @@ void StudioShell::consolidateDocks() {
                         auto* inbox = new ApprovalInboxPanel(s.song, s.sessions, p);
                         // F6: an approval commits through the workspace service; the studio shows the new version at once.
                         connect(inbox, &ApprovalInboxPanel::decided, this, [this](bool) { followStoredSong(); });
+                        // MG-2522: a refused decision is announced (focus stays in the inbox).
+                        connect(inbox, &ApprovalInboxPanel::refused, this, [this](const QString& text) {
+                            if (auto* alerts = w_->alertCenter()) alerts->post(AlertKind::Approval, AlertLevel::Assertive, text);
+                        });
                         return inbox;
                     }),
                "approvals", tr("Approvals"));

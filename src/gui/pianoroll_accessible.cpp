@@ -148,6 +148,20 @@ void installRollAccessibility() {
     QAccessible::installFactory(rollFactory);
 }
 
+QString describeRollNote(const LayeredRollWidget& roll, StableId noteId) {
+    const auto scene = roll.scene();
+    const NoteItem* n = scene ? scene->findNote(noteId) : nullptr;
+    if (!n) return {};
+    mg::roll::NoteStates s;
+    s.locked = n->locked;
+    const NoteWording w = mg::roll::noteWording(*scene, roll.song(), n->trackId, roll.timeMap(), roll.pitchView());
+    QString t = QString::fromStdString(mg::roll::describeNote(*n, w, s));
+    if (const mg::Composition* song = roll.song())
+        if (auto locks = mg::regionLocksOf(*song); locks.ok())
+            if (const auto rl = mg::roll::regionLockState(locks.value(), *n); rl.protects) t += QStringLiteral(", ") + QString::fromStdString(rl.words);
+    return t;
+}
+
 void refreshRollAccessibility(LayeredRollWidget& roll, RollAccessState& st, bool notify) {
     const bool active = notify && QAccessible::isActive();
     if (notify && !active) {
@@ -182,11 +196,21 @@ void refreshRollAccessibility(LayeredRollWidget& roll, RollAccessState& st, bool
         const auto& who = roll.noteAuthorship();
         return who.known ? QStringLiteral(", ") + QString::fromUtf8(mg::roll::authorWords(who.of(note)).data(), static_cast<qsizetype>(mg::roll::authorWords(who.of(note)).size())) : QString();
     };
+    // MG-2522: region locks (MG-443) in the spoken name; a fully locked note is read-only. Unreadable locks: none here
+    // (the edit path fails closed on its own).
+    std::vector<mg::RegionLock> regionLocks;
+    if (const mg::Composition* song = roll.song())
+        if (auto locks = mg::regionLocksOf(*song); locks.ok()) regionLocks = std::move(locks).take();
     QString cursorWords;
-    for (const auto& a : st.list.notes) {
+    for (auto& a : st.list.notes) {
         const NoteItem* n = scene->findNote(a.noteId);
-        st.names.push_back(n ? QString::fromStdString(mg::roll::describeNote(*n, wordingFor(a.trackId), a.states)) + writtenBy(a.noteId)
-                             : QString());
+        QString name = n ? QString::fromStdString(mg::roll::describeNote(*n, wordingFor(a.trackId), a.states)) : QString();
+        if (n && !regionLocks.empty()) {
+            const mg::roll::RegionLockState rl = mg::roll::regionLockState(regionLocks, *n);
+            if (rl.protects) name += QStringLiteral(", ") + QString::fromStdString(rl.words);
+            if (rl.full) a.states.locked = true;
+        }
+        st.names.push_back(n ? name + writtenBy(a.noteId) : QString());
         if (a.states.cursor) cursorWords = st.names.back();
     }
     if (scene && st.cursor && cursorWords.isEmpty())
