@@ -22,7 +22,7 @@ multiply any such hidden send.
 
 Autonomous run: each answer is the recommended, reversible default.
 
-- Q: Which text counts as a usage label when deciding between a broken report and a model reply? → A: A line that, after leading spaces, starts with "Current session" or "Current week" (any model scope, exact case); output with no such line and at least one non-space character is a suspected model reply.
+- Q: Which text counts as a usage label when deciding between a broken report and a model reply? → A: A line that, after leading spaces, starts with "Current session" or "Current week" (any model scope, exact case), or whose first word is "usage" (any case, followed by the end of the line, a space or a colon; Claude Code's report heading and its transient no-figure states); output with no such line and at least one non-space character is a suspected model reply.
 - Q: Is the "possible send" a separate usage-log line or a field of the read's line? → A: A field (`possible_send: true`) on the read's one line, so every read stays one line and the person counts possible sends by counting lines with that field.
 - Q: What does the paused factory run tell the person? → A: The pause note says "Claude Code answered the usage command with text that looks like a model reply, so the command may have been sent to the model as a prompt (counted as a possible send in usage-log.jsonl); it was not tried again and nothing else was sent", followed by the kept raw-file name.
 - Q: What does the studio route do with a suspected model reply? → A: It returns the code and logs the line; there is no reading, so the guard refuses the send with its existing `cli.usage.unknown` and the studio never retries on its own.
@@ -126,8 +126,9 @@ The API-key refusal, the auth-mode record, the no-live-calls switch and the no-n
 - **FR-003**: Every usage-log line MUST name the auth mode of the read: `subscription` when no API-key variable is set,
   `api_key_set` when one refused it.
 - **FR-004**: Output with no "Current week (all models):" line MUST be classified as
-  `cli.usage.reader_model_reply_suspected` when it holds at least one non-space character and no line that, after
-  leading spaces, starts with "Current session" or "Current week", and as `cli.usage.reader_failed` otherwise. A report
+  `cli.usage.reader_model_reply_suspected` when it holds at least one non-space character and no usage label line (a line that, after
+  leading spaces, starts with "Current session" or "Current week", or whose first word is "usage" in any case), and as
+  `cli.usage.reader_failed` otherwise. A report
   with the figures reads as before.
 - **FR-005**: A `cli.usage.reader_model_reply_suspected` usage-log line MUST carry `possible_send: true`, and its masked
   text MUST be kept like other unreadable reports (MG-3773) so the person can inspect it.
