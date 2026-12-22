@@ -18,7 +18,7 @@
 
 **Independent test**: the GUI slot lists 7 rows (4 kept, 3 left out) with their codes after Choose unlike candidates.
 
-- [ ] T006 [US1] In src/gui/candidate_browser_panel.{h,cpp} add "Choose unl&ike candidates" (candidateBrowserChooseUnlike), "Similarit&y limit:" spin box (candidateBrowserUnlikeLimit, 0.00-1.00 step 0.05, default 0.80) and the table candidateBrowserUnlike (Place, Candidate, Branch, Similarity, Reason) filled from describeDiverseArchive over the shown rows' record hashes; status texts as the contract; refusal shows message and code and keeps the table; accessors for tests
+- [ ] T006 [US1] In src/gui/candidate_browser_panel.{h,cpp} add "Choose unl&ike candidates" (candidateBrowserChooseUnlike), "Similarit&y limit:" spin box (candidateBrowserUnlikeLimit, 0.00-1.00 step 0.05, default 0.80) and the table candidateBrowserUnlike (Place, Candidate, Branch, Similarity, Reason) filled from describeDiverseArchive over the shown rows' record hashes; status texts as the contract; refusal shows message and code and keeps the table; the status names how many shown rows were read (the list it was chosen from); a test entry `chooseUnlike(double limit)` and row accessors
 
 ## Phase 4: User Story 2 - Open a member as its own draft (P1)
 
@@ -29,13 +29,13 @@
 
 ## Phase 5: User Story 3 - Keyboard and assistive technology (P2)
 
-- [ ] T009 [US3] Add the slot `unlikeArchive` to tests/gui/test_candidate_browser_panel.cpp using the shared fixture: rows and codes, highest similarity text, limit 1.0 leaves out only the exact copy, Open as draft emits each member's branch, moved branch refused with the code, left-out row disables the button, keys Alt+I / Alt+Y / Alt+W work and clash with no other mnemonic in the panel, accessible names non-empty, event count unchanged; register `gui.candidate_browser.unlike_archive` in tests/qt/CMakeLists.txt (offscreen, timeout)
+- [ ] T009 [US3] Add the slot `unlikeArchive` to tests/gui/test_candidate_browser_panel.cpp using the shared fixture: rows and codes, highest similarity text, limit 1.0 leaves out only the exact copy, Open as draft emits each member's branch, moved branch refused with the code, left-out row disables the button, keys Alt+I / Alt+Y / Alt+W work and clash with no other mnemonic in the panel, accessible names non-empty, a refused choice (limit 1.5 through chooseUnlike) shows `(archive.options)` and keeps the table, event count unchanged; register `gui.candidate_browser.unlike_archive` in tests/qt/CMakeLists.txt (offscreen, timeout)
 
 ## Phase 6: Polish
 
 - [ ] T010 Add capability rows for the four controls in tools/repo_check/data/ux/capability-map.md and run `mg_repo_check ux-capability|ia-catalogue|panel-reference`
 - [ ] T011 Add sorted rows for the new tests to tests/governance/gate_core_step/core-step-dropped-tests.tsv where the gate's core filter drops them, and the honesty entry for core.candidate_archive_view in tests/r6/end_user_paths/honesty-reasons.json; check with `mg_repo_check test-honesty`
-- [ ] T012 Write specs/3853-mg-3853-mg-2012-candidate-archive-view/evidence/results.md (tests run, results, planted faults, goldens unchanged)
+- [ ] T012 Write specs/3853-mg-3853-mg-2012-candidate-archive-view/evidence/results.md (tests run, results, planted faults, goldens unchanged; a refused branch switch uses the existing MG-382 status)
 
 ## Dependencies
 
