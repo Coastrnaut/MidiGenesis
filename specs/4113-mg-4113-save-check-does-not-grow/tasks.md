@@ -6,15 +6,15 @@ on this branch until the lead assigns one.
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm the fault at src/cli_ws/studio_host.cpp:172 and the verified reads at src/workspace_qt/sqlite_store.cpp:187 and :211 (research R1, R2)
+- [X] T001 Confirm the fault at src/cli_ws/studio_host.cpp:172 and the verified reads at src/workspace_qt/sqlite_store.cpp:187 and :211 (research R1, R2)
 
 ## Phase 2: Tests first (the person's way)
 
-- [ ] T002 Write tests/workspace_qt/test_mg4113_save_check.cpp: helpers make a song folder with N versions (SqliteWorkspaceStore + WorkspaceService::create, then `DocumentBridge::edit` N-1 times on a one-track song, closed afterwards), damage one version's stored score (one changed byte through the test's own QSqlDatabase connection), hash the database files, and run `mg::wscli::run` in-process for `studio edit apply --ops FILE --project DIR --json` (one transpose of the first note) and `health DIR --json`
-- [ ] T003 [US1] Slot `checkDoesNotGrow`: songs of 1 and 200 versions; the studio write is stored on both (exit 0, history + 1); `checkWriteScope` on each folder: no problems, N200 <= 1.2 x N1 (reported with qInfo)
-- [ ] T004 [US2] Slot `damagedOlderStillNamed`: 3 versions, the oldest edited version damaged; `health --json` exits 5 and its problems name the damaged object; the studio write builds on the intact newest version and is stored
-- [ ] T005 [US3] Slot `damagedNewestRefused`: 3 versions, the newest damaged; the studio write exits 5 with `ws.health.corrupt` and a message containing "first problem"; the database bytes are unchanged
-- [ ] T006 Register backlog.mg4113.ac01_check_does_not_grow, ac02_damaged_older_still_named and ac03_damaged_newest_refused in tests/workspace_cli.cmake (mg_add_qtest test_mg4113_save_check linked to mg_ws_cli; offscreen environment, timeout 300)
+- [X] T002 Write tests/workspace_qt/test_mg4113_save_check.cpp: helpers make a song folder with N versions (SqliteWorkspaceStore + WorkspaceService::create, then `DocumentBridge::edit` N-1 times on a one-track song, closed afterwards), damage one version's stored score (one changed byte through the test's own QSqlDatabase connection), hash the database files, and run `mg::wscli::run` in-process for `studio edit apply --ops FILE --project DIR --json` (one transpose of the first note) and `health DIR --json`
+- [X] T003 [US1] Slot `checkDoesNotGrow`: songs of 1 and 200 versions; the studio write is stored on both (exit 0, history + 1); `checkWriteScope` on each folder: no problems, N200 <= 1.2 x N1 (reported with qInfo)
+- [X] T004 [US2] Slot `damagedOlderStillNamed`: 3 versions, the oldest edited version damaged; `health --json` exits 5 and its problems name the damaged object; the studio write builds on the intact newest version and is stored
+- [X] T005 [US3] Slot `damagedNewestRefused`: 3 versions, the newest damaged; the studio write exits 5 with `ws.health.corrupt` and a message containing "first problem"; the database bytes are unchanged
+- [X] T006 Register backlog.mg4113.ac01_check_does_not_grow, ac02_damaged_older_still_named and ac03_damaged_newest_refused in tests/workspace_cli.cmake (mg_add_qtest test_mg4113_save_check linked to mg_ws_cli; offscreen environment, timeout 300)
 
 ## Phase 3: User Story 1 (P1)
 
