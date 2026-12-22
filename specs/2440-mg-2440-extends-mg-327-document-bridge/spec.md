@@ -16,6 +16,14 @@ head: the gesture is lost and the person is not told what changed in between. MG
 appended versions; a new edit after an undo clears the redo step, but nothing proves the version that redo would have
 restored is still kept.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: How is "the base is not in this branch's history" decided when the history is long? → A: The history is read newest first up to the service's history limit; reaching the base ends the list; reaching the branch's first version without the base is `ws.reapply.base`; reaching the limit first returns the versions read with `truncated` set (reapply still works, since the merge uses the base content itself).
+- Q: Does the song plan take part in the comparison of the person's change? → A: No. The person's side is the base version with only the edited song in place (plan and constraints of the base kept), so an attached plan never shows up as a clash; the stored version then follows the bridge's manual-edit plan rules (MG-328).
+- Q: Which merge scope does a reapply use? → A: The whole song: every track, notes, chords, sections and constraints; song-wide parts (tempo, key) follow the MG-3563 rules of the merge.
+
 ## Scope
 
 - **In scope**: the song-workspace behaviour behind AC-1 (what changed in between, and a reapply of the person's own
