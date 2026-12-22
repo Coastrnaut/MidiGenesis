@@ -25,7 +25,7 @@ None.
 
 - [ ] T003 [US1] `tests/gui/test_verb_reply_kept.cpp`: check refused, candidate not stored, Apply refused by a lock, each over the API route and over the
   Claude Code route with stand-ins: text equal, message with reason and place, one request, song and locks unchanged; a failed call with
-  text; an unreadable reply; a new song that cannot be stored
+  text; an unreadable reply; a new song that cannot be stored; spoken names and keyboard focus of the new controls (FR-008)
 - [ ] T004 [US1] `src/gui/ai_verb_panel.h`, `src/gui/ai_verb_panel.cpp`: the last and the kept reply, the place text, `aiVerbReplyShow`, `aiVerbReplyCopy`,
   `aiVerbReplyText`; every branch of research D3; a store of candidates that cannot be opened is a refusal, not silence
 - [ ] T005 [US1] `src/gui/ai_new_song_window.cpp`: a song that cannot be stored keeps its reply in the panel
