@@ -19,7 +19,7 @@
 
 ## Phase 4: Polish
 
-- [ ] T007 Regenerate catalogues and run governance.interface_index, governance.r6_test_honesty, core.r6_studio_catalog_schema and the cli parity tests
+- [X] T007 Regenerate catalogues and run governance.interface_index, governance.r6_test_honesty, core.r6_studio_catalog_schema and the cli parity tests
 
 ## Dependencies
 

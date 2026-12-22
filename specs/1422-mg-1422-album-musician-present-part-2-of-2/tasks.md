@@ -29,7 +29,7 @@
 ## Phase 6: Polish
 
 - [X] T009 Build mg_core_tests, midigenesis_ws, midigenesis through the build token; run the two new tests
-- [ ] T010 Regenerate catalogues with cmake/regen_generated.cmake (command catalogue, CLI reference, studio.py api block, interface index) and check interface index 0 defects, test honesty OK, cmake script policy OK
+- [X] T010 Regenerate catalogues with cmake/regen_generated.cmake (command catalogue, CLI reference, studio.py api block, interface index) and check interface index 0 defects, test honesty OK, cmake script policy OK
 
 ## Dependencies
 
@@ -41,4 +41,4 @@ MVP = core report with proposals and play range (T002-T004, T006, T007); then th
 
 ## Phase 7: Convergence
 
-- [ ] T011 Rebuild after the album boundaries output-schema fix, regenerate the catalogues, and pass core.r6_studio_catalog_schema and governance.interface_index per T010 (partial)
+- [X] T011 Rebuild after the album boundaries output-schema fix, regenerate the catalogues, and pass core.r6_studio_catalog_schema and governance.interface_index per T010 (partial)

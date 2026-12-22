@@ -14,11 +14,11 @@
 
 - [X] T003 [US1] Command `album seam-window` in src/cli/studio/studio_album_seam_window.cpp (declared in studio_core.h, registered in studio_commands.cpp): --track, --onset-window, --album; errors studio.usage.track, studio.usage.onset_window, ws.album.export_track; side effect read; no frozen-seam pattern in the file
 - [X] T004 [US1] Test mode `seamwindow` in tests/cli/studio/album_g147/album_g147_check.cpp: grid song vs the same song with one onset 12 ticks before the boundary; equal values at the default window, a difference at window 0, -1 and 481 refused, byte-identical rerun, album unchanged
-- [ ] T005 [US1] Build through the token and run cli.studio.album_seam_onset_window and core.r6_seam_metrics
+- [X] T005 [US1] Build through the token and run cli.studio.album_seam_onset_window and core.r6_seam_metrics
 
 ## Phase 4: Polish
 
-- [ ] T006 Regenerate catalogues and run governance.interface_index, governance.r6_seam_contract_frozen, core.r6_studio_catalog_schema and cli parity tests
+- [X] T006 Regenerate catalogues and run governance.interface_index, governance.r6_seam_contract_frozen, core.r6_studio_catalog_schema and cli parity tests
 
 ## Dependencies
 
