@@ -129,7 +129,8 @@ share; a planted merged line ("completed") is rejected.
 - **Role reply facts**: role, material, HTTP status, stop reason, usage reported, output/reasoning tokens, visible answer
   length, candidate count (or not a candidate reply), parseable notes, music valid, lineage id.
 - **Role diagnosis**: status, material, cause, recoverable, recovered notes.
-- **Brief outcome**: brief id, route-ok plan, reached assignments with their diagnoses.
+- **Brief outcome**: brief id, route-ok plan (the caller's yes/no: a plan passed routing for this brief), reached
+  assignments (the roles whose turn came, so a reply was recorded) with their diagnoses.
 - **Fallback record**: role, supply, source, model identity, limits.
 - **Stage line**: stage, model, tokens used.
 
