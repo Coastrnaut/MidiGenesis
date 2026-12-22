@@ -135,10 +135,10 @@ the nested leak and refuses on the unreadable entry.
   under it, or the personal list file) is missing or unreadable, or when the folder holds no regular file.
 - **FR-008**: The command MUST NOT write, move, copy or change any file, MUST NOT run any other program, and MUST NOT open
   any network connection.
-- **FR-010**: The command MUST scan every entry of a stored zip under the record and MUST refuse (exit 7) a compressed
-  archive or entry and a `.git` folder; it MUST NOT offer any way to suppress a hit.
 - **FR-009**: A `--json` option MUST print the same result as one JSON object (schema `mg.evidence.record_scan/1`:
   files, hits by kind, and a list of {file, line, kind}) with no matched text.
+- **FR-010**: The command MUST scan every entry of a stored zip under the record and MUST refuse (exit 7) a compressed
+  archive or entry and a `.git` folder; it MUST NOT offer any way to suppress a hit.
 
 ### Key Entities
 

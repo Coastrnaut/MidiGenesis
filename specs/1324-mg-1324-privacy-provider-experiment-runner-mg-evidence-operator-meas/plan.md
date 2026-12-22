@@ -79,7 +79,7 @@ tools/evidence/commands.cpp                # all.push_back(recordScanCommand()) 
 tools/evidence/CMakeLists.txt              # record_scan.cpp (shared list, append only)
 tests/evidence/record_scan/record_scan.cmake   # planted folder, every case, planted fault
 tests/evidence/CMakeLists.txt              # backlog.cap_0038.ac01_scan_record_before_leaving_private_r
-docs/cli/README.md (mg_evidence section) or tools/evidence --help text   # command documented
+(no docs file: mg_evidence commands are documented by their --help summary and usage, cli.h Command)
 ```
 
 **Structure Decision**: one new command in the existing tool; no library change outside tools/evidence.
