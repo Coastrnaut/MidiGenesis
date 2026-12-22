@@ -36,4 +36,4 @@ tests/ai/audit/export.golden.jsonl             # regenerated once
 
 ## Results
 
-(filled after the targeted run)
+Targeted run 2026-12-22: backlog.r8_374.ac07, core.r6_audit_fields, cli.r6_audit_export passed. Planted fault (an unknown left out of unavailable) refused; malformed planted fingerprint exported as unknown; planted key and path in the build redacted. Golden: the single shared change with MG-2646 (41bd9e1a...51d9ed -> 547e8d81...625819). Split: rest of AC-1 (arms at equal measured budgets), AC-2..AC-6.
