@@ -470,6 +470,17 @@ backlog.mg_3551.ac03_mcp_names_are_plain	same test, same sources, runs in test-r
 backlog.mg_3823.ac01_album_stage_command	same test, same sources, runs in test-release	yes
 backlog.mg_3824.ac01_album_stage_planted_cases	same test, same sources, runs in test-release	yes
 backlog.mg_3826.ac01_album_slot_fields	same test, same sources, runs in test-release	yes
+backlog.mg_4131.ac01_every_route	same test, same sources, runs in test-release	yes
+backlog.mg_4131.ac01_later_checks	same test, same sources, runs in test-release	yes
+backlog.mg_4131.ac02_ranges_as_before	same test, same sources, runs in test-release	yes
+backlog.mg_4131.ac03_opened_song	same test, same sources, runs in test-release	yes
+backlog.mg_4131.ac04_no_repair_request	same test, same sources, runs in test-release	yes
+backlog.mg_4131.ac05_no_model_words	same test, same sources, runs in test-release	yes
+backlog.mg_4131.ac05_old_song	same test, same sources, runs in test-release	yes
+backlog.mg_4131.ac05_reason_in_words	same test, same sources, runs in test-release	yes
+backlog.mg_4131.ac05_refused_kept	same test, same sources, runs in test-release	yes
+backlog.mg_4131.ac05_refused_revision	same test, same sources, runs in test-release	yes
+backlog.mg_4131.ac05_store_failure_stops	same test, same sources, runs in test-release	yes
 backlog.r8_003.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_003.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_004.ac01	same test, same sources, runs in test-release	yes
