@@ -44,3 +44,19 @@ mg_apply_flags(studio_budget_refused_proposals_check)
 add_test(NAME core.studio_budget_refused_proposals COMMAND mg_core_tests studio_budget_refused_proposals_check
          "${CMAKE_CURRENT_BINARY_DIR}/studio_budget_refused_proposals")
 set_tests_properties(core.studio_budget_refused_proposals PROPERTIES PASS_REGULAR_EXPRESSION "studio_budget_refused_proposals_check: OK" TIMEOUT 300)
+
+# MG-3304 (residual near MG-685): the whole exit-code table of the provider, consent and budget commands: every contract
+# code maps to its documented exit (and a planted mapping is caught), every declared exit is reached by a real in-process
+# run, and every consent/budget/provider code literal of studio_provider.cpp is documented.
+mg_test_program(mg_core_tests studio_provider_exit_table_check "${_mg685_dir}/exit_table_check.cpp")
+target_link_libraries(studio_provider_exit_table_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(studio_provider_exit_table_check)
+add_test(NAME core.studio_provider_exit_table_contract COMMAND mg_core_tests studio_provider_exit_table_check contract)
+add_test(NAME core.studio_provider_exit_table_runs COMMAND mg_core_tests studio_provider_exit_table_check runs "${_mg685_fx}"
+         "${CMAKE_CURRENT_BINARY_DIR}/studio_provider_exit_table_runs")
+add_test(NAME core.studio_provider_exit_table_census COMMAND mg_core_tests studio_provider_exit_table_check census
+         "${PROJECT_SOURCE_DIR}/src/cli/studio/studio_provider.cpp")
+foreach(_m IN ITEMS contract runs census)
+    set_tests_properties(core.studio_provider_exit_table_${_m} PROPERTIES PASS_REGULAR_EXPRESSION
+                         "studio_provider_exit_table_check: OK ${_m}" TIMEOUT 300)
+endforeach()

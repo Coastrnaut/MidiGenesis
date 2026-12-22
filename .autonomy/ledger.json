@@ -206806,13 +206806,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-21T02:17:06+00:00",
+      "updated_utc": "2026-12-22T14:05:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Lead allocation under owner decision 322 (2026-12-20), from the PM's relay of a research finding; not urgent, behind Wave 1."
+        "Lead allocation under owner decision 322 (2026-12-20), from the PM's relay of a research finding; not urgent, behind Wave 1.",
+        "Research pattern report 2026-12-22 (MidiGenesis-tmp/research-r/mg3796-patterns/REPORT.md, descriptive only): 18 of 21 faulty new replies have bar-count faults, 46 lines; crash, crash2 and china rows carry 32. A crash row longer than a bar is faulty in 21 of 691 new against 5 of 1,422 old. The shape is whole bars plus one short group starting with a hit on the next downbeat, mostly 4 steps; 15 of 46 use a (..)xN repeat, none old. Odd metres and song size do not track. Fix directions for engineering: a cymbal row ends on the bar, with the next-downbeat crash in the next bar, and (..)xN expansion length is checked against bars. Any prompt change gets its own id; F200 results stay as they are."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -211035,17 +211036,18 @@
       "spec_path": "specs/3886-mg-3886-pool-diversity-reference-corpus",
       "scope": "Part c of the MG-2718 split: the candidate pool's diversity is compared with a reference corpus, with a stop or a penalty when the pool collapses. Needs an owner-approved reference corpus (no copied music; any corpus stays outside the repository)",
       "acceptance": "AC-1: with an owner-approved reference corpus, the pool's diversity is reported against it and a collapsing pool stops or is penalised; without the corpus the check reports it as unavailable and never passes silently",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-22T12:29:43+00:00",
+      "updated_utc": "2026-12-22T14:02:44+00:00",
       "checks": [],
       "evidence": [],
       "blocker": "Owner-parked: needs an owner-approved reference corpus (no copied music; kept outside the repository). Split from MG-2718 part c.",
       "divergence": null,
       "notes": [
-        "Split from MG-2718 under owner decision 322 (lead standing authority), 2026-12-22; owner-parked: needs an owner-approved reference corpus"
+        "Split from MG-2718 under owner decision 322 (lead standing authority), 2026-12-22; owner-parked: needs an owner-approved reference corpus",
+        "Research ruling (research-r/g019-rulings.md, relayed by the PM 2026-12-22): allowed as a one-sided collapse check only, from aggregate Lakh statistics (per-genre pairwise similarity, low tail) with attribution. It fires only when a pool is more alike than the low tail, never rewards typicality, never ranks by closeness, never feeds an optimised score, never edits songs, and reports missing statistics. No Lakh file, sequence, fingerprint or per-song value enters the product, repo or prompts. Research damage check before use (planted copy, transposition and near-edit pools fire; a varied pool does not). Unblocked for the synthetic-pool part only; wiring the real Lakh statistics waits for an owner yes."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -211606,9 +211608,609 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3907",
+      "name": "CLI sends run until the CLI account's weekly usage reaches 100% (owner amendment 2026-12-22)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3656",
+        "MG-3588"
+      ],
+      "slug": "mg-3907-cli-weekly-to-100",
+      "spec_path": "specs/3907-mg-3907-cli-weekly-to-100",
+      "scope": "Replace the fixed 79% weekly stop of the Claude Code CLI send guard (studio, factory run, factory batch) with a stop at 100% of the CLI account's weekly usage; refusal code cli.usage.weekly_stop unchanged; the 5-hour pause (95% default, 1..95), API-key refusal, auth-mode logging, never --bare, consent, approved-bytes refusal, no silent fallback or switch, no automatic resend and reading freshness unchanged. Adds a planted N-process parallel factory test over fake Claude",
+      "acceptance": "AC-1: planted weekly readings 78, 79, 95 and 99 send and 100 stops with cli.usage.weekly_stop in the guard, factory run and factory batch. AC-2: help, settings panel and send preview name 100%, none names 79%. AC-3: 5 (and 20 when cheap) concurrent factory run processes over fake Claude each complete their cells in their own run folders with unique song numbering and no network. AC-4: every other guard assertion unchanged",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T14:16:27+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-22 lead session: \"yes remove the 79% and make it a priority for musics next build\"; via the PM, decisions 338 and 341: \"i dont want the 79% safeguard anymore\", \"it needs to run until 100%\". Change to passed features MG-3588/MG-3656 (cycle-time rule 8); CLAUDE.md amended in 17663a2244. Allocated by the critical-path agent under decision 322."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3908",
+      "name": "Usage reader never sends a prompt: plain -p /usage, refuse model replies, no retry on them",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3769",
+        "MG-3773"
+      ],
+      "slug": "mg-3908-usage-reader-no-send",
+      "spec_path": "specs/3908-mg-3908-usage-reader-no-send",
+      "scope": "Follow-up of the passed usage reader (MG-3662, MG-3769, MG-3773): on Claude Code CLI 2.1.353 the reader's arguments (-p /usage with --setting-sources, --settings, --tools, --strict-mcp-config, --no-session-persistence) made Claude Code send /usage to the model as a prompt, a hidden model send on the person's account; usageReportArgs() becomes exactly -p /usage, which prints the local report and is not a model send; output with no 'Current week (all models):' line is classified usage.reader_model_reply_suspected when it holds no usage labels (model prose) and reader_failed otherwise; a suspected model reply is never retried, pauses the run with a plain message and writes a possible-send line to the usage log; other reader failures keep MG-3773's retries; API-key refusal, auth-mode logging, never --bare and never reading stored credentials unchanged",
+      "acceptance": "AC-1: the reader's argv is exactly -p /usage, no other argument is a prompt | AC-2: a planted model-prose reply gives usage.reader_model_reply_suspected with exactly one fake claude invocation and a possible-send usage log line | AC-3: planted week-only and session-and-week reports read ok, empty output and a non-zero exit give reader_failed with MG-3773's retries | AC-4: an API-key variable refuses with zero invocations and the reader opens no network connection | AC-5: help, docs, catalogues and goldens show the new arguments",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T14:21:41+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Music report 2026-12-22 (CLI 2.1.353): the reader's flags made /usage a model prompt; change to passed features MG-3769/MG-3773 (cycle-time rule 8). Allocated by the second critical-path agent under decision 322."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3909",
+      "name": "Factory CLI arms may name a model alias (opus, sonnet, haiku); every cell records the model that answered; a change pauses the run",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3656",
+        "MG-3665",
+        "MG-3798"
+      ],
+      "slug": "mg-3909-factory-model-alias",
+      "spec_path": "specs/3909-mg-3909-factory-model-alias",
+      "scope": "Owner decisions 348 and 350 (via the PM): songs move to the newest Opus as soon as the CLI offers it, with no code change. A cli factory arm's model may be a CLI alias (opus, sonnet, haiku) besides a full claude- id; buildCliArgs accepts exactly those aliases for the factory route and keeps refusing every other non-id (cli.model_invalid); the pinned arm, the plan, the approval hash and the arm label show alias: opus. Every cell records the model that answered, from the stream-json init line (system/init model); within a cell every assistant message must match it (cli.model_swap otherwise), and an alias arm's init model must belong to the alias family. When the resolved model changes from one cell to the next, the run records a model boundary and pauses with factory.model.resolved_changed; it never mixes models silently and never resends; the run resumes only after a new consent (factory consent) that records the accepted boundary. A no-send check, factory models, lists the model ids and aliases found by a bounded string scan of the installed CLI package file (the native executable or a JavaScript bundle) and its version, and reads nothing under ~/.claude, no credentials or settings, and never starts the CLI; when the package cannot be read it reports that the alias resolves at send time. Fixed-id arms, plans and consents stay byte-identical; consent, the usage guard, no silent fallback and no automatic resend unchanged",
+      "acceptance": "AC-1: an arm with model opus validates, its pinned arm, plan and label show the alias, and buildCliArgs passes --model opus for it, while any other non-id still gives cli.model_invalid | AC-2: each cell record has model_resolved from the planted fake's init line | AC-3: a planted fake that answers cell 1 with claude-opus-5-5 and cell 2 with claude-opus-5-6 records a boundary, pauses with factory.model.resolved_changed and sends no further cell; after factory consent the boundary is recorded as accepted and the run continues with no resend | AC-4: factory models over a planted fake package folder lists the planted ids, the newest per alias family and the version, reads no other folder and starts no program; an unreadable package reports resolution at send time | AC-5: fixed-id arm, plan, consent and record bytes unchanged against the existing factory tests; consent, usage guard, no fallback and no resend unchanged",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T15:17:08+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decisions 348 and 350 relayed by the PM 2026-12-22; CLI 2.1.355 package contains claude-opus-5-6 (lead). Change to passed factory features gets a new id (cycle-time rule 8)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3910",
+      "name": "Factory --wait-for-reset: a run waits for the CLI account's usage limit to reset instead of ending",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3907",
+        "MG-3908",
+        "MG-3669"
+      ],
+      "slug": "mg-3910-factory-wait-for-reset",
+      "spec_path": "specs/3910-mg-3910-factory-wait-for-reset",
+      "scope": "Owner decision 344: factory run and factory interleave take an opt-in flag --wait-for-reset (with --auto-usage, midigenesis_ws only). When the weekly usage of the CLI account is at 100% or the five-hour pause limit is reached, the run stays paused under a named code (cli.usage.weekly_full or cli.usage.five_hour_pause) and keeps its runner instead of ending; it polls only MG-3908's usage reader (exactly -p /usage) at a minimum interval (default 10 minutes, at least 5), logs every poll, and never counts a poll as a cell, attempt or send; a failed or refused reading ends the polling with the run paused and is never retried by the wait; when both figures are below their limits the consent and the plan are checked again, the boundary is recorded and only cells without an attempt are sent, never an uncertain or refused one; a maximum wait, factory stop, factory pause and a takeover end the wait. Without the flag nothing changes",
+      "acceptance": "AC-1: a planted run at weekly 100% with the flag shows state paused cli.usage.weekly_full with a live runner, never stopped, and after a planted drop sends exactly the unsent cells and records one boundary | AC-2: polls keep the minimum interval, each is logged, and cells, attempts and sends do not change while waiting | AC-3: a planted model-like reply during the wait gives one reader start, ends the polling and leaves the run paused with a message naming the reader's code | AC-4: a consent that went stale or a plan that changed during the wait keeps the run paused with nothing sent; an uncertain cell is not resent | AC-5: the maximum wait, STOP and PAUSE end the wait with nothing sent | AC-6: without the flag the weekly stop, the five-hour pause and every stored byte are as before",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T15:25:17+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 344 (via the lead, 2026-12-22), for Music's next build. Change to passed factory features gets a new id (cycle-time rule 8)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3911",
+      "name": "Claude Code CLI runs pass CLAUDE_CONFIG_DIR through, and a factory run never changes its config folder silently",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1206",
+        "MG-3675",
+        "MG-3908"
+      ],
+      "slug": "mg-3911-cli-config-dir",
+      "spec_path": "specs/3911-mg-3911-cli-config-dir",
+      "scope": "A second factory can run on the owner's second login: buildCliEnvironment passes CLAUDE_CONFIG_DIR to Claude Code for the send path and the usage reader alike; factory consent records the folder a run uses (its path only) when the variable is set, each attempt record names it, and a run whose folder differs from its consent, including set against unset, is refused before anything is sent, so a run never switches accounts silently; a relative path is refused; nothing inside the folder is ever opened, listed, copied or logged; an API-key variable still refuses the run. Without the variable behaviour and stored bytes are unchanged",
+      "acceptance": "AC-1: with the variable set the planted fake receives the same value for the send and for -p /usage; other CLAUDE_ variables are still dropped | AC-2: consent.json holds the path and a run under another folder, or set against unset either way, is refused with zero starts of the fake; a new consent under the new folder allows it | AC-3: a planted credentials canary in the folder is unread, unchanged and in no output or record | AC-4: an API-key variable still refuses with the folder set | AC-5: without the variable the child environment, consent.json, run.json and attempt records have the same fields and bytes as before",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T15:25:17+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead brief 2026-12-22 for the owner's second login, for Music's next build. Change to passed factory features gets a new id (cycle-time rule 8)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3912",
+      "name": "Factory: a reply cut off at the output limit is held, never counted as a finished song",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3668",
+        "MG-3689"
+      ],
+      "slug": "mg-3912-factory-reply-truncated",
+      "spec_path": "specs/3912-mg-3912-factory-reply-truncated",
+      "scope": "classify() in the factory runner counts every reply with text as class ok, state replied, so a song cut off at the output cap (stop reason max_tokens, or the model context window) counts as finished. Such an attempt gets class truncated, state held and code factory.reply_truncated; the reply text and the stop reason stay stored; the next action names factory rerun --cell N; it is never rerun by itself, never delivered in the arm envelope and never imported as an ok result. The final stop reason decides: a reply Claude Code continued in a second turn that ends with end_turn stays as before, and records of end_turn cells stay byte-identical",
+      "acceptance": "AC-1: a planted reply with text and stop reason max_tokens is held with factory.reply_truncated, reply.txt and reply_sha256 stored | AC-2: a planted cut-off reply without text is held with the same code and no reply file | AC-3: a planted first turn cut off and a second turn ending in end_turn is replied and joined as before | AC-4: the next factory run sends the held cell no further time, factory rerun does | AC-5: an end_turn attempt record has the same fields as before",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T15:35:49+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead brief 2026-12-22 (effort max is about to be used). Change to passed factory features gets a new id (cycle-time rule 8)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3913",
+      "name": "Classic recovery journal reads past a damaged record, and a failed autosave is shown",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-563"
+      ],
+      "slug": "mg-3913-recovery-journal-resync",
+      "spec_path": "specs/3913-mg-3913-recovery-journal-resync",
+      "scope": "RecoveryJournal::recoverLatest (src/core/project.cpp) stops at the first damaged or torn record, so every later autosave of a classic .mgproj song is unreachable after a torn write; it resynchronises at the next record header and returns the newest record whose length and sha256 verify, never an unverified one, in time linear in the file size for journals the product writes; append and undamaged journals unchanged byte for byte; the classic autosave timer (src/gui/mainwindow.cpp) no longer ignores a failed autosave: it is shown once per failure streak without a blocking dialog and cleared after a good write",
+      "acceptance": "AC-1: good record, then a damaged one (wrong hash, wrong length, torn header, torn body, a body containing MGJ1), then a later save: recovery returns the later save | AC-2: an undamaged journal recovers the same content and is written with the same bytes as before | AC-3: a planted failing autosave shows one non-blocking notice per failure streak and clears after a good write",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T15:45:53+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "RP-283 ST-08/ST-12 (research/paper docs/lab/research-review-audit/rp283-failure-recovery-map.md); confirmed by the lead in code; allocated under decision 322"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3914",
+      "name": "Studio asks before rerunning an uncertain factory cell, and shows live cells as sending",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3772"
+      ],
+      "slug": "mg-3914-factory-rerun-confirm",
+      "spec_path": "specs/3914-mg-3914-factory-rerun-confirm",
+      "scope": "The studio's factory page reruns an uncertain cell at once (src/gui/factory_run_page.cpp rerunSelected), so the same song can be paid for twice; rerunning an uncertain cell now sends nothing until the person confirms a question saying the first try may already have used allowance, then sends exactly once; cancelling sends nothing; held, failed and refused cells unchanged; the factory page and the ask view read cell states with MG-3772's liveness rule, so a cell a live runner is sending shows as sending with no rerun advice",
+      "acceptance": "AC-1: rerunning a planted uncertain cell sends nothing until confirmed, then sends exactly once; cancelling sends nothing | AC-2: held, failed and refused cells rerun as before with no question | AC-3: with a live runner the page and the ask view show the cell as sending and rerun is off; with a dead one it is uncertain",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T15:45:53+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "RP-283 FA-01/FA-02 (research/paper docs/lab/research-review-audit/rp283-failure-recovery-map.md); Music's 2026-12-22 report; allocated under decision 322"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3915",
+      "name": "The CLI route reads --effort support from the program's help; factory refuses an arm effort the CLI cannot take; cells record the effort passed",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3588",
+        "MG-3656"
+      ],
+      "slug": "mg-3915-cli-effort-probe",
+      "spec_path": "specs/3915-mg-3915-cli-effort-probe",
+      "scope": "CliStudioRoute::findProgram also runs a local --help listing (same live-call refusal, time limits and process rules as --version) and fills CliProgram support for effort only, with the levels the CLI lists; max-turns behaviour unchanged. Factory run, rerun, interleave and --dry-run refuse before any send with their own code when the arm names an effort and the CLI has no --effort, does not list the level, or its help cannot be read; the studio keeps not_controlled_by_cli. Each cell records the effort passed (value, effort_control passed); plan and hash unchanged",
+      "acceptance": "AC-1: through the real factory path the full argument list for high, xhigh and max has exactly one --effort LEVEL. AC-2: planted help without the flag, without the level, empty or failing: refusal, zero sends. AC-3: an arm without effort passes none. AC-4: request and system bytes unchanged; the fake's --help shows the flag as the real 2.1.355 does",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T15:45:53+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead 2026-12-22 (top priority, all song sending waits on it): support.effort was never filled, so the effort was dropped and recorded not_controlled_by_cli. Allocated by the critical-path agent under decision 322."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3916",
+      "name": "MIDI export keeps the tuning gaps in its named drop list (key tuning)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2118"
+      ],
+      "slug": "mg-3916-mg2118a-tuning-gaps",
+      "spec_path": "specs/3916-mg-3916-mg2118a-tuning-gaps",
+      "scope": "Part a of MG-2118 (CAP-0501, plan specs/2118-mg-2118-exported-midi-or-package-system-persist-part-1-of-2): tuning gaps in the named MIDI export drop list are kept by key tuning (src/midi/tuning_table.cpp) and the drop report (src/export/package.cpp) stops listing them; default exports keep their bytes",
+      "acceptance": "AC-1: each drop in the named list of MIDI export drops is kept in the export; test backlog.cap_0501.ac01_fix_remaining_midi_export_drop",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T16:16:44+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "MG-2118 split by the lead (cycle-time rule 7), spec folder 2118 phase 3"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3917",
+      "name": "Score export writes hairpins, pedal marks and tempo words",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2118"
+      ],
+      "slug": "mg-3917-mg2118b-score-dynamics",
+      "spec_path": "specs/3917-mg-3917-mg2118b-score-dynamics",
+      "scope": "Part b of MG-2118: the MusicXML export (toMusicXml, src/export/package.cpp) writes dynamics, hairpins, pedal marks and expression or tempo text; MIDI bytes unchanged",
+      "acceptance": "AC-2: dynamics and expression text are present in the MusicXML export; test backlog.cap_0501.ac02_keep_dynamics_musicxml_export",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T16:16:44+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "MG-2118 split by the lead, spec folder 2118 phase 4"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3918",
+      "name": "Swell breakpoints, sustain, note order and imported CC curves survive an SMF round trip",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2118"
+      ],
+      "slug": "mg-3918-mg2118c-controller-round-trip",
+      "spec_path": "specs/3918-mg-3918-mg2118c-controller-round-trip",
+      "scope": "Part c of MG-2118: tests first; src/midi/smf.cpp changes only where a test finds a gap; untouched controller points kept",
+      "acceptance": "AC-3: editable swell breakpoints, sustain and note order survive an SMF round trip; test backlog.cap_0501.ac03_keep_editable_swell_breakpoint_throu | AC-4: an imported CC curve exports unchanged, and untouched points are kept; test backlog.cap_0501.ac04_keep_imported_cc_curve_export",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T16:16:44+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "MG-2118 split by the lead, spec folder 2118 phase 2"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3919",
+      "name": "Applying a template keeps a bridge's tempo change relative to its start (named test)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2118"
+      ],
+      "slug": "mg-3919-mg2118d-bridge-tempo",
+      "spec_path": "specs/3919-mg-3919-mg2118d-bridge-tempo",
+      "scope": "Part d of MG-2118: already met by MG-1585; adds the named test in tests/core_standalone/template_tempo_check.cpp",
+      "acceptance": "AC-5: applying a template keeps a bridge's tempo change relative to its start; test backlog.cap_0501.ac05_keep_relative_tempo_change_when_appl",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T16:16:44+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "MG-2118 split by the lead, spec folder 2118 phase 5"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3920",
+      "name": "Score export reports a key change it cannot write (second change in a bar, same signature)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2119"
+      ],
+      "slug": "mg-3920-mg2119a-score-key-report",
+      "spec_path": "specs/3920-mg-3920-mg2119a-score-key-report",
+      "scope": "Part a of MG-2119 (CAP-0502, plan specs/2119-mg-2119-exported-midi-or-package-system-persist-part-2-of-2): toMusicXml (src/export/package.cpp) adds key_change report items for a change replaced by a later one in the same bar (dropped) and a change with the same signature as the bar before (changed); score bytes unchanged",
+      "acceptance": "AC-1: the MusicXML export keeps every tempo change, key change, duplicate note and duration, or lists each one it drops in the export report; test backlog.cap_0502.ac01_musicxml_keeps_tempo_key_or_reports",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T16:16:44+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "MG-2119 split by the lead, spec folder 2119 phase 2"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3921",
+      "name": "MIDI export writes bank MSB, LSB, then program, and a round trip keeps order and role",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2119"
+      ],
+      "slug": "mg-3921-mg2119b-bank-order",
+      "spec_path": "specs/3921-mg-3921-mg2119b-bank-order",
+      "scope": "Part b of MG-2119: test first; src/midi/smf.cpp only on a gap",
+      "acceptance": "AC-3: the MIDI export writes bank select MSB, then LSB, then the program change, and a round trip keeps that order and the detected role; test backlog.cap_0502.ac03_bank_select_before_program",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T16:16:44+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "MG-2119 split by the lead, spec folder 2119 phase 4"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3922",
+      "name": "An interrupted export leaves the old file or the complete new one",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2119"
+      ],
+      "slug": "mg-3922-mg2119c-atomic-export",
+      "spec_path": "specs/3922-mg-3922-mg2119c-atomic-export",
+      "scope": "Part c of MG-2119: test only, through the studio fault switches; code only on a gap",
+      "acceptance": "AC-4: an interrupted export leaves either the old file or the complete new file, never a partial one; test backlog.cap_0502.ac04_atomic_export",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T16:16:44+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "MG-2119 split by the lead, spec folder 2119 phase 3"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3923",
+      "name": "Opt-in song marks store the plan fields in the MIDI file and import restores them",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2119"
+      ],
+      "slug": "mg-3923-mg2119d-plan-fields",
+      "spec_path": "specs/3923-mg-3923-mg2119d-plan-fields",
+      "scope": "Part d of MG-2119: src/midi/song_marks.cpp and include/midigenesis/midi/song_marks.h; opt-in --song-marks / song_marks; default exports keep their bytes",
+      "acceptance": "AC-5: the MIDI export stores the plan fields (chord map, energy curve, tension, motifs and roles), and re-importing the file restores all of them; test backlog.cap_0502.ac05_plan_fields_round_trip_midi",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T16:16:44+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "MG-2119 split by the lead, spec folder 2119 phase 5"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3924",
+      "name": "A replace fault leaves a similarly named folder untouched; colliding section folder names are refused or kept apart",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2119"
+      ],
+      "slug": "mg-3924-mg2119e-replace-neighbours",
+      "spec_path": "specs/3924-mg-3924-mg2119e-replace-neighbours",
+      "scope": "Part e of MG-2119: test first; src/export/bundle_recovery.cpp only on a gap",
+      "acceptance": "AC-6: a write fault during a replace, beside a folder with a similar name, leaves the bytes of that folder unchanged, and two section names that become the same safe folder name are refused or kept apart; provisional test backlog.cap_0502.ac06_replace_keeps_similar_folder (lead to confirm)",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T16:16:44+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "MG-2119 split by the lead, spec folder 2119 phase 6"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3925",
+      "name": "mg_evidence reproduce never reports reproduced when nothing was compared",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-954",
+        "MG-3811"
+      ],
+      "slug": "mg-3925-reproduce-nothing-compared",
+      "spec_path": "specs/3925-mg-3925-reproduce-nothing-compared",
+      "scope": "tools/evidence/reproduce.cpp sets the outcome from the list of differences alone (line 393), so a run whose entries were all skipped, or that compared 0 entries, reports reproduced with exit 0; the outcome now needs at least one compared entry: with 0 compared entries the outcome is nothing_compared, the exit code is not 0, and the report states the number of compared entries; recorded reproductions are not changed",
+      "acceptance": "AC-1: every entry skipped: outcome is not reproduced, exit code is not 0 | AC-2: 0 entries compared: the same, and the report states compared entries 0 | AC-3: one entry with equal files still gives reproduced, exit 0 | AC-4: no recorded reproduction file changes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T16:17:25+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research/paper docs/lab/research-review-audit/rp-statistics-wrap.md section 8 (Reproduction row and engineering task; the lead's brief said section 1); confirmed by the lead in code; allocated under decision 322"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3926",
+      "name": "The studio's factory views refuse an arm effort the CLI does not list, as the factory does",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3915",
+        "MG-3914"
+      ],
+      "slug": "mg-3926-studio-factory-effort-refusal",
+      "spec_path": "specs/3926-mg-3926-studio-factory-effort-refusal",
+      "scope": "src/gui/factory_ask_view.cpp and src/gui/studio_shell.cpp build the factory CLI route without checking the arm's effort against the CLI's --help; they now refuse before any send with factory.cli_effort_unavailable and the factory's wording when the arm names an effort and the help could not be read, does not list --effort or does not list the level; one shared function serves the factory host and both views (no copy); an arm without effort and a listed level behave as before",
+      "acceptance": "AC-1: planted help without --effort, without the level, empty or failing: the ask view and the run page refuse with factory.cli_effort_unavailable and the factory's wording, zero sends | AC-2: a listed level is sent with --effort once | AC-3: an arm without effort is never refused | AC-4: the factory host and the views call the same function",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T16:17:25+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Follow-up named in MG-3915 (spec assumptions); lead 2026-12-22; allocated under decision 322"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3927",
+      "name": "The evidence bundle record schema's lineage_query shape names its real fields, so each record matches exactly one shape",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-910"
+      ],
+      "slug": "mg-3927-bundle-schema-lineage-query",
+      "spec_path": "specs/3927-mg-3927-bundle-schema-lineage-query",
+      "scope": "tools/evidence/record-schemas.json evidence-bundle.schema.json is a oneOf of six shapes; lineage_query is only {\"type\":\"object\"}, so it matches every object: real write, verify and lineage check records match two shapes and are refused, and {\"hello\":1} is accepted; lineage_query now requires id (string), complete (boolean), missing (string or null) and chain (array of objects) with no other properties, as tools/evidence/lineage.cpp lineageQuery writes them",
+      "acceptance": "AC-1: one real output each of bundle write, verify, compare and lineage write, query, check matches exactly one shape | AC-2: {\"hello\":1} matches none | AC-3: a bundle write record without content_root matches none",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T16:20:01+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research finding relayed by the lead 2026-12-22, confirmed by reading (lineage_query has no required field); no existing id (ledger searched for lineage query, record-schemas, evidence-bundle); allocated under decision 322"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-22T12:32:16+00:00",
+  "updated_utc": "2026-12-22T16:20:22+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -211866,7 +212468,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2620,
+    "count": 2641,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }

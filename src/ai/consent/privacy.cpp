@@ -409,6 +409,16 @@ StructuredResponse SongScopedProvider::send(const StructuredRequest& req) {
     return inner_.send(scoped);
 }
 
+// MG-2355: who controls what each recipient keeps (docs/guides/privacy-security.md, "Who controls it").
+namespace {
+constexpr const char* kControlClaude =
+    "Who controls what it keeps: Anthropic, under your own agreement with it; MidiGenesis is not a party to it.";
+constexpr const char* kControlLocal =
+    "Who controls what it keeps: you, through the local server's own settings; MidiGenesis does not operate it.";
+constexpr const char* kControlRemote = "Who controls what it keeps: that server's operator, not MidiGenesis.";
+constexpr const char* kControlNobody = "Who controls what it keeps: nobody; nothing leaves this computer.";
+}  // namespace
+
 RetentionDisclosure claudeBatchRetention() {
     RetentionDisclosure d;
     d.provider = providerKindName(ProviderKind::Claude);
@@ -417,6 +427,7 @@ RetentionDisclosure claudeBatchRetention() {
     d.facts = {"MidiGenesis does not delete the batch there."};
     d.sourceUrl = "https://platform.claude.com/docs/en/build-with-claude/batch-processing";
     d.checkedOn = "2026-12-21";
+    d.controlledBy = kControlClaude;  // MG-2355
     return d;
 }
 
@@ -437,21 +448,26 @@ RetentionDisclosure retentionDisclosure(ProviderKind kind, bool remote) {
             };
             d.sourceUrl = "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention";
             d.checkedOn = "2026-11-30";
+            d.controlledBy = kControlClaude;
             break;
         case ProviderKind::LocalCompatible:
             d.leavesComputer = remote;
             if (remote) {
                 d.summary = "Requests go to a server you approved on another computer or host. MidiGenesis cannot know what that server keeps; "
                             "check its operator's terms.";
+                d.controlledBy = kControlRemote;
             } else {
                 d.summary = "Requests stay on this computer. The local server (for example LM Studio) keeps data according to its own settings.";
+                d.controlledBy = kControlLocal;
             }
             break;
         case ProviderKind::Mock:
             d.summary = "Test provider: nothing leaves this computer.";
+            d.controlledBy = kControlNobody;
             break;
         default:
             d.summary = "Offline: nothing leaves this computer.";
+            d.controlledBy = kControlNobody;
             break;
     }
     return d;

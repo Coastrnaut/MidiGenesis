@@ -5,7 +5,9 @@
 #include <chrono>
 #include <cstdio>
 #include <cmath>
+#include <map>
 #include <optional>
+#include <set>
 #include <utility>
 
 #include "midigenesis/ai/privacy.h"
@@ -83,6 +85,9 @@ std::optional<std::string> validateIterationOptions(const IterationOptions& o) {
     if (o.revision.candidatesPerFinding < 1 || o.revision.candidatesPerFinding > kMaxRevisionCandidates) return "revision.candidatesPerFinding must be 1..8";
     if (o.revision.maxFindings < 1 || o.revision.maxFindings > kMaxRevisionFindings) return "revision.maxFindings must be 1..16";
     if (!std::isfinite(o.critic.flagThreshold) || o.critic.flagThreshold <= 0 || o.critic.flagThreshold > 1) return "critic.flagThreshold must be in (0, 1]";
+    if (o.maxCollateralNotes != -1 && (o.maxCollateralNotes < 0 || o.maxCollateralNotes > 10000)) return "maxCollateralNotes must be -1 or 0..10000";
+    if (!std::isfinite(o.newFindingSeverity) || (o.newFindingSeverity != -1.0 && (o.newFindingSeverity < 0 || o.newFindingSeverity > 1)))
+        return "newFindingSeverity must be -1 or 0..1";
     return std::nullopt;
 }
 
@@ -147,6 +152,114 @@ Status recheckGate(const analysis::AdherenceTargets& brief, const Composition& b
     return okStatus();
 }
 
+std::string iterationFindingKey(const CriticFinding& f) {
+    return f.metric + "|" + f.track + "|" + std::to_string(f.bar) + "|" + std::to_string(f.bars);
+}
+
+RoundDecision decideIterationRound(const RoundDecisionInput& in) {
+    RoundDecision d;
+    std::set<std::string> before, after;
+    if (in.before)
+        for (const auto& f : in.before->findings) before.insert(iterationFindingKey(f));
+    if (in.after)
+        for (const auto& f : in.after->findings) after.insert(iterationFindingKey(f));
+    for (const auto& k : before)
+        if (!after.count(k)) d.resolved.push_back(k);
+    if (in.newFindingSeverity >= 0 && in.after)
+        for (const auto& f : in.after->findings) {
+            const std::string k = iterationFindingKey(f);
+            if (!before.count(k) && f.severity >= in.newFindingSeverity) d.newFindings.push_back(k);
+        }
+    const IterationMeasure& cur = in.beforeMeasure;
+    const IterationMeasure& aft = in.afterMeasure;
+    if (!in.brokenBrief.empty()) {
+        d.reason = "rejected, rolled back: recheck: breaks " + in.brokenBrief;
+        return d;
+    }
+    if (in.maxCollateralNotes >= 0 && in.collateral > in.maxCollateralNotes) {
+        d.reason = "rejected, rolled back: collateral " + std::to_string(in.collateral) + " notes outside the finding > bound " +
+                   std::to_string(in.maxCollateralNotes);
+        return d;
+    }
+    if (!d.newFindings.empty()) {
+        double sev = 0;
+        for (const auto& f : in.after->findings)
+            if (iterationFindingKey(f) == d.newFindings.front()) sev = f.severity;
+        d.reason = "rejected, rolled back: new finding " + d.newFindings.front() + " (severity " + fmt(sev) + " >= " + fmt(in.newFindingSeverity) + ")";
+        return d;
+    }
+    if (in.obligations)
+        for (const auto& ob : *in.obligations)
+            if (after.count(ob.finding)) {
+                d.reason = "rejected, rolled back: breaks prior obligation " + ob.finding + " (resolved in round " + std::to_string(ob.round) + ")";
+                return d;
+            }
+    const bool afterOk = !in.after || in.after->error.empty();
+    const double drop = cur.load - aft.load;
+    const std::string loads = "finding load " + fmt(cur.load) + " -> " + fmt(aft.load) + ", findings " + std::to_string(cur.findings) + " -> " +
+                              std::to_string(aft.findings);
+    if (afterOk && aft.load <= cur.load - in.margin && aft.findings <= cur.findings) {
+        d.accepted = true;
+        d.reason = "accepted: " + loads + " (drop " + fmt(drop) + " >= margin " + fmt(in.margin) + ")";
+    } else {
+        d.reason = "rejected, rolled back: " + loads + (aft.findings > cur.findings ? " (more findings)" : " (drop below margin " + fmt(in.margin) + ")");
+    }
+    return d;
+}
+
+int iterationCollateralNotes(const Composition& before, const Composition& after, const std::string& track, int bar, int bars) {
+    const Tick a = before.timeMap.barToTick(std::max(0, bar - 1)), e = before.timeMap.barToTick(std::max(0, bar - 1) + std::max(1, bars));
+    struct Where {
+        std::string track;
+        Note note;
+    };
+    auto index = [](const Composition& c) {
+        std::map<StableId, Where> m;
+        for (const auto& t : c.tracks)
+            for (const auto& n : t.notes) m[n.id] = {t.name, n};
+        return m;
+    };
+    const auto mb = index(before), ma = index(after);
+    auto outside = [&](const Where& w) { return w.note.start < a || w.note.start >= e || (!track.empty() && w.track != track); };
+    auto same = [](const Note& x, const Note& y) {
+        return x.start == y.start && x.duration == y.duration && x.pitch == y.pitch && x.velocity == y.velocity && x.articulation == y.articulation;
+    };
+    int n = 0;
+    for (const auto& [id, w] : mb) {
+        const auto it = ma.find(id);
+        if (it == ma.end()) n += outside(w) ? 1 : 0;
+        else if (!same(w.note, it->second.note) || w.track != it->second.track) n += (outside(w) || outside(it->second)) ? 1 : 0;
+    }
+    for (const auto& [id, w] : ma)
+        if (!mb.count(id)) n += outside(w) ? 1 : 0;
+    return n;
+}
+
+bool paretoNonDominated(const std::map<std::string, double>& chosen, const std::vector<std::map<std::string, double>>& all) {
+    for (const auto& other : all) {
+        if (&other == &chosen) continue;
+        bool common = false, noWorse = true, better = false;
+        for (const auto& [k, v] : chosen) {
+            const auto it = other.find(k);
+            if (it == other.end()) continue;
+            common = true;
+            if (it->second > v) noWorse = false;
+            if (it->second < v) better = true;
+        }
+        if (common && noWorse && better) return false;
+    }
+    return true;
+}
+
+std::optional<int> minimalCandidateRound(const IterationResult& r) {
+    auto r6 = [](double v) { return std::round(v * 1e6) / 1e6; };
+    for (int k : r.acceptedRounds) {
+        const auto& round = r.rounds[static_cast<std::size_t>(k - 1)];
+        if (r6(round.after.load) == r6(r.final.load)) return k;
+    }
+    return std::nullopt;
+}
+
 IterationResult iterateCritique(const Snapshot& snapshot, const IterationOptions& o, const std::atomic<bool>* cancel) {
     IterationResult out;
     out.basis = kBasis;
@@ -185,6 +298,8 @@ IterationResult iterateCritique(const Snapshot& snapshot, const IterationOptions
         return m;
     };
 
+    out.obligationsRecorded = o.keepObligations;
+    out.newFindingsRecorded = o.newFindingSeverity >= 0;
     mgl::Project current = snapshot.project;
     Measured cur = measure(current);
     out.initial = cur.measure;
@@ -241,6 +356,12 @@ IterationResult iterateCritique(const Snapshot& snapshot, const IterationOptions
         round.notesRemoved = cand.notesRemoved;
         round.notesModified = cand.notesModified;
         round.transaction = cand.transaction;
+        if (o.recordPareto) {
+            std::vector<std::map<std::string, double>> all;
+            for (const auto& c : rev.candidates) all.push_back(c.objectiveAfter);
+            round.paretoNonDominated = paretoNonDominated(all.front(), all);
+            round.paretoCompared = static_cast<int>(all.size());
+        }
         mgl::Project next = current;
         auto tx = cand.transaction;
         tx.baseRevision = mgl::revisionOf(next);
@@ -262,22 +383,30 @@ IterationResult iterateCritique(const Snapshot& snapshot, const IterationOptions
                     broken = "re-check failed (" + rc.error().code + ")";
                 }
             }
-            const double drop = cur.measure.load - after.measure.load;
-            const std::string loads = "finding load " + fmt(cur.measure.load) + " -> " + fmt(after.measure.load) + ", findings " +
-                                      std::to_string(cur.measure.findings) + " -> " + std::to_string(after.measure.findings);
-            if (!broken.empty()) {
-                round.reason = "rejected, rolled back: recheck: breaks " + broken;
-                ++stagnant;
-            } else if (after.report.error.empty() && after.measure.load <= cur.measure.load - o.margin && after.measure.findings <= cur.measure.findings) {
+            if (o.maxCollateralNotes >= 0) round.collateral = iterationCollateralNotes(current.score, next.score, cand.track, cand.bar, cand.bars);
+            RoundDecisionInput in;
+            in.before = &cur.report;
+            in.after = &after.report;
+            in.beforeMeasure = cur.measure;
+            in.afterMeasure = after.measure;
+            in.margin = o.margin;
+            in.brokenBrief = broken;
+            in.collateral = round.collateral;
+            in.maxCollateralNotes = o.maxCollateralNotes;
+            in.newFindingSeverity = o.newFindingSeverity;
+            in.obligations = o.keepObligations ? &out.obligations : nullptr;
+            const RoundDecision d = decideIterationRound(in);
+            round.reason = d.reason;
+            round.newFindings = d.newFindings;
+            if (d.accepted) {
                 round.accepted = true;
-                round.reason = "accepted: " + loads + " (drop " + fmt(drop) + " >= margin " + fmt(o.margin) + ")";
+                if (o.keepObligations)
+                    for (const auto& k : d.resolved) out.obligations.push_back({k, r});
                 current = std::move(next);
                 cur = std::move(after);
                 stagnant = 0;
                 out.acceptedRounds.push_back(r);
             } else {
-                round.reason = "rejected, rolled back: " + loads +
-                               (after.measure.findings > cur.measure.findings ? " (more findings)" : " (drop below margin " + fmt(o.margin) + ")");
                 ++stagnant;
             }
         }
@@ -362,12 +491,32 @@ Json iterationResultToJson(const IterationResult& r) {
         o["accepted"] = x.accepted;
         o["reason"] = x.reason;
         if (!x.recheck.isNull()) o["recheck"] = x.recheck;
+        if (x.collateral >= 0) o["collateral"] = x.collateral;  // MG-2379 fields only while their policy is on
+        if (r.newFindingsRecorded) {
+            Json nf = Json::array();
+            for (const auto& k : x.newFindings) nf.push(Json(k));
+            o["new_findings"] = nf;
+        }
+        if (x.paretoNonDominated) {
+            o["pareto_non_dominated"] = *x.paretoNonDominated;
+            o["pareto_compared"] = x.paretoCompared;
+        }
         rounds.push(o);
     }
     j["rounds"] = rounds;
     Json prov = Json::array();
     for (const auto& p : r.provenance) prov.push(p.label());
     j["provenance"] = prov;
+    if (r.obligationsRecorded) {
+        Json obs = Json::array();
+        for (const auto& ob : r.obligations) {
+            Json x = Json::object();
+            x["finding"] = ob.finding;
+            x["round"] = ob.round;
+            obs.push(x);
+        }
+        j["obligations"] = obs;
+    }
     return j;
 }
 
