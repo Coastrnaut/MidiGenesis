@@ -15,7 +15,7 @@
 Autonomous run (spec-ahead, owner decisions 311 and 323): documented reversible defaults, not owner approvals.
 
 - Q: How do the existing expectation words map to stated directions? → A: invariance "invariant" and "near-invariant" map to unchanged; known-groups "lower" maps to down and "unchanged" to unchanged; any other or missing word maps to "none stated".
-- Q: How is the observed direction of a known-groups row decided? → A: From the sign of the median signed change (degraded minus original) across pieces: unchanged when |median| <= 1e-9 or when the largest absolute change is within tolerance, else up or down.
+- Q: How is the observed direction of a known-groups row decided? → A: From the sign of the median signed change (degraded minus original) across pieces: unchanged when |median| <= 1e-9 (known-groups rows carry no tolerance), else up or down.
 - Q: Does the committed validity report change? → A: No. The new sections are an extension block written only when the validity tool is asked for it (new `extended` sub-command); the committed `validity-study.json` and the `check` route stay byte-identical (FR-005 reads "extension block" for "report version").
 - Q: What is a stratum and when is it excluded? → A: A stratum is one prompt of the benchmark report; it is excluded when fewer than two arms have a value for the outcome in it.
 - Q: Which metrics get the per-track rhythm reading? → A: The registered metrics whose family is the rhythm family (ids beginning `rhythm.`); any other id is refused with `validity.not_rhythm_metric`.

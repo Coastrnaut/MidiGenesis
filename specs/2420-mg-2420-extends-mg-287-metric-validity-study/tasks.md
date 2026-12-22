@@ -29,7 +29,7 @@ order replaced by the pooled order; ac03 per-track list empty.
 ## Phase 4: User Story 2 - stratified ranking (P1)
 
 - [ ] T005 [US2] Implement the stratified ranking in `src/analysis/metric_validity.cpp` from the benchmark JSON (arm -> prompt -> mean over seeds; strata with < 2 valued arms excluded; mid-ranks; order by mean rank asc then arm id; pooledOrder copied from the MG-287 ranking; "not run" without a benchmark)
-- [ ] T006 [US2] Case ac02: a four-prompt planted benchmark built in code; pooled order puts A first, stratified order puts A last; one single-arm prompt is listed as excluded
+- [ ] T006 [US2] Case ac02: a four-prompt planted benchmark built in code; pooled order puts A first, stratified order puts A last; one single-arm prompt is listed as excluded; with no benchmark the stratified section reads "not run"
 
 ## Phase 5: User Story 3 - per-track rhythm (P2)
 
