@@ -133,6 +133,18 @@ void later() {
     check(countCode(early.value().doc, "chart.note.early_start") == 0, "later: no first-section remark");
     std::string why;
     check(soundingClean(early.value().smf, why), "later: the writer keeps same-pitch notes apart: " + why);
+    // One pushed note per bar: bar 1 of section 2 is used only by the early note.
+    const auto single = [](int late) { return replaceAll(laterChart(late), "G x... .... x... .... : A1", "G x... .... .... .... : A1"); };
+    auto s0 = compileChart(single(0), Dialect::Funk);
+    auto s1 = compileChart(single(-20), Dialect::Funk);
+    check(s0.ok() && s1.ok(), "later: the one-note charts build");
+    if (s0.ok() && s1.ok()) {
+        check(!hasEmptyBarRemark(s1.value().doc, "Two") && !hasEmptyBarRemark(s1.value().doc, "One"), "later: no empty bar for the early note alone");
+        const auto& r0 = s0.value().song.table;
+        const auto& r1 = s1.value().song.table;
+        check(r0.size() == r1.size() && r0.size() == 2 && r0[0].events == r1[0].events && r0[1].events == r1[1].events,
+              "later: the one-note chart's sections count as its twin's");
+    }
 }
 
 void first() {
