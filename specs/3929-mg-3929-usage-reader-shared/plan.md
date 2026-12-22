@@ -8,7 +8,11 @@ Qt-free rules in `mg::ai` (include/midigenesis/ai/cli_usage_reader.h, src/ai/cli
 390 s lock wait constants (limit, 60 s hold and 30 s; lead review), the heading-line rule for "figures missing", and the shared-reading file (write text, parse
 with age, future, login and figure checks). `CliStudioRoute::readUsage` (src/qt/cli_studio_route.cpp) waits for the
 turn, uses a valid shared reading (logging it as shared), else reads and, on success, writes the shared file through
-QSaveFile. A finished reply's rate-limit event settles the receipt and updates the shared reading (FactoryOptions::usageFromReply, src/cli_ws/factory_host.cpp, src/ai/factory/factory_run.cpp). The fake gains a usage delay for slow-answer tests.
+QSaveFile. A finished reply's rate-limit event settles the receipt and updates the shared reading (FactoryOptions::usageFromReply, src/cli_ws/factory_host.cpp, src/ai/factory/factory_run.cpp). The fake gains a usage delay for slow-answer tests. Lead review (many lanes): waiters poll the shared file every
+250 ms, every started failed read is recorded and costs each route one try (chargedFailureAt_), the shared file has its
+own write lock, the real program refuses the test folders (MG_TEST_USAGE_LOCK_DIR, MG_TEST_USAGE_SHARE_DIR), and the
+fake gains FAKE_CLAUDE_USAGE_HANG_FIRST; the factory tests (test_factory_auto_usage, test_factory_parallel_processes)
+use their own lock folder.
 
 ## Technical Context
 

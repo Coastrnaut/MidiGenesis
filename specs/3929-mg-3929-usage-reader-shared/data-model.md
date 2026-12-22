@@ -7,7 +7,11 @@ limit_reached, status?}, failed_at?, failure_reason?}`.
 - `login_sha256`: sha256 of "claude-config:" + the CLAUDE_CONFIG_DIR given to Claude Code, or "claude-config:default".
 - `reading` is used at `now` when: source is "claude /usage" or "claude stream rate_limit_event"; 0 <= now - read_at <= 300
   (read_at at most 60 s in the future); weekly 0..100; five-hour 0..100 when reported.
-- `failed_at` (a report without figures) holds every run of the login from a new read while 0 <= now - failed_at <= 60.
+- `failed_at` (any failed read that started: no answer within the limit, an exit code, no figures, a suspected model
+  reply) holds every run of the login from a new read while 0 <= now - failed_at <= 60; each run returns a given
+  `failed_at` once (one try) and then waits for the hold to end or for a reading.
+- The file is written under its own short lock `midigenesis-claude-usage-shared.lock` (10 s wait), never under the
+  readers' turn `midigenesis-claude-usage.lock`.
 - Anything else (unparsable, another schema or login) is ignored.
 - Merge: the newest `read_at` counts, also when lower; at the same `read_at` the higher weekly figure counts.
 

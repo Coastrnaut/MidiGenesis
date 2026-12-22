@@ -14,9 +14,11 @@ which is never retried. Extends MG-3908, MG-3773 and MG-3911.
 
 Autonomous run: each answer is the recommended, reversible default.
 
-- Q: How long does a run wait for another run's read? → A: 330 s (the 300 s limit plus 30 s).
+- Q: How long does a run wait for another run's read? → A: 330 s (the 300 s limit plus 30 s). Superseded by the
+  lead-review session below: 390 s (limit, 60 s hold and 30 s).
 - Q: What if the wait runs out (the other read is still going)? → A: The run checks the shared reading once more and,
-  if there is none it may use, reads the report itself, as before.
+  if there is none it may use, reads the report itself, as before. Superseded by the lead-review session below: a run
+  whose wait ran out starts no read and fails as a reader failure.
 - Q: How is a "figures missing" report retried? → A: With the existing retry waits of the factory reader (3 s, 30 s,
   60 s); each try is one usage-log line.
 - Q: Does a run that used a shared reading write it again? → A: No; only a real, successful read writes it.
@@ -37,6 +39,23 @@ Autonomous run: each answer is the recommended, reversible default.
 - Q: What follows a report without figures? → A: The shared file records the attempt (time and reason, no figure); no
   run of that login starts another usage read for 60 s; a recorded failure is never a figure and never lets a send
   through.
+
+### Session 2026-12-22 (lead review: many lanes on one lock)
+
+- Q: Music runs up to 60 lanes of one login at once. Do waiting lanes each read in turn? → A: No. While a lane waits
+  for the turn it looks at the shared file every 250 ms and takes a valid reading the moment one is written; only the
+  lane holding the turn reads, and a lane whose wait ran out starts no read.
+- Q: Does one hung or failed read pause every lane? → A: No. Every failed read that started (no answer within the
+  limit, an exit code, no figures, a suspected model reply) is recorded in the shared file and holds the login for
+  60 s. Each lane returns one recorded failure once, which costs it one of its four tries (the first and the three
+  retries of the factory); on its next try it waits for the hold to end or a reading to appear, without using a try.
+  So one hung read then an answer: every lane goes on and two reads start; four failures in a row: every lane pauses
+  and nothing is sent.
+- Q: Why a 300 s read limit and not 60 s? → A: User Story 1: a recorded Claude Code usage report took about two
+  minutes, so the 90 s limit before this feature failed real reads. The 300 s limit stays.
+- Q: Can a test folder move the real program off the machine-wide lock? → A: No. MG_TEST_USAGE_LOCK_DIR (lock only)
+  and MG_TEST_USAGE_SHARE_DIR (lock and shared reading) apply to the planted stand-in only; the real program refuses
+  to read while either is set (cli.usage.test_folder_set), so its run sends nothing.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -94,22 +113,20 @@ then use that fresh reading instead of reading again.
 4. **Given** a shared figure of 100% or an event status other than allowed, **When** a run would send, **Then** it
    stops before its next send.
 
-### Session 2026-12-22 (lead review: many lanes on one lock)
+### User Story 6 - Many lanes share one lock (Priority: P1)
 
-- Q: Music runs up to 60 lanes of one login at once. Do waiting lanes each read in turn? → A: No. While a lane waits
-  for the turn it looks at the shared file every 250 ms and takes a valid reading the moment one is written; only the
-  lane holding the turn reads, and a lane whose wait ran out starts no read.
-- Q: Does one hung or failed read pause every lane? → A: No. Every failed read that started (no answer within the
-  limit, an exit code, no figures, a suspected model reply) is recorded in the shared file and holds the login for
-  60 s. Each lane returns one recorded failure once, which costs it one of its four tries (the first and the three
-  retries of the factory); on its next try it waits for the hold to end or a reading to appear, without using a try.
-  So one hung read then an answer: every lane goes on and two reads start; four failures in a row: every lane pauses
-  and nothing is sent.
-- Q: Why a 300 s read limit and not 60 s? → A: User Story 1: a recorded Claude Code usage report took about two
-  minutes, so the 90 s limit before this feature failed real reads. The 300 s limit stays.
-- Q: Can a test folder move the real program off the machine-wide lock? → A: No. MG_TEST_USAGE_LOCK_DIR (lock only)
-  and MG_TEST_USAGE_SHARE_DIR (lock and shared reading) apply to the planted stand-in only; the real program refuses
-  to read while either is set (cli.usage.test_folder_set), so its run sends nothing.
+Music runs up to 60 lanes of one login at once. One hung or failed read does not pause them all, and waiting lanes
+take a fresh reading the moment it is written.
+
+**Acceptance Scenarios**:
+
+1. **Given** 60 lanes starting together, the first read hanging until its limit and the second answering, **When**
+   each lane needs a reading (with its four tries), **Then** every lane gets the reading, none pauses, two reads start
+   in total, and no lane uses more than two tries.
+2. **Given** 60 lanes and every read failing, **When** each lane needs a reading, **Then** every lane pauses after its
+   four tries, four reads start, and nothing is sent (the factory pauses on an unknown reading, FR-006).
+3. **Given** MG_TEST_USAGE_LOCK_DIR or MG_TEST_USAGE_SHARE_DIR set, **When** the real program would read usage,
+   **Then** it refuses with cli.usage.test_folder_set naming the variable, starts nothing and nothing is sent.
 
 ### Edge Cases
 
