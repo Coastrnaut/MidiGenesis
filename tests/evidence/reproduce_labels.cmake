@@ -125,7 +125,7 @@ foreach(line IN LISTS lines)
   endforeach()
 endforeach()
 
-if(count LESS 39)
+if(count LESS 40)
   message(FATAL_ERROR "reproduce_labels.cmake: only ${count} cases read from README.md")
 endif()
 if(failures GREATER 0)

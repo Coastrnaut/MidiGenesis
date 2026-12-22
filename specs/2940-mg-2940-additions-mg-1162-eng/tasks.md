@@ -53,4 +53,4 @@ Foundational protocol work first, then the v2 record (US1) with its cases, then 
 
 ## Phase 7: Convergence
 
-- [ ] T019 Add planted case v2-no-model (v2 leg without model_version, exit 7) in tests/evidence/reproduce_labels/ per FR-004 (partial)
+- [X] T019 Add planted case v2-no-model (v2 leg without model_version, exit 7) in tests/evidence/reproduce_labels/ per FR-004 (partial)

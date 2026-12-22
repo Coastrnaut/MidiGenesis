@@ -49,6 +49,7 @@ scratch folder, fills `@SHA@` with HEAD, `@TREE@` with HEAD's tree, `@OTHERTREE@
 | v2-not-run-no-reason | 7 | - | - | - | - | - |
 | v2-no-engine | 7 | - | - | - | all-reproduced | - |
 | v2-no-seed | 7 | - | - | - | all-reproduced | - |
+| v2-no-model | 7 | - | - | - | all-reproduced | - |
 | v2-two-column-protocol | 7 | - | - | - | all-reproduced | - |
 | v2-unlisted-leg | 0 | same-host | exact | yes | all-reproduced | - |
 
