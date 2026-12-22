@@ -17,7 +17,7 @@ crossing.
 **Language/Version**: C++20, Qt 6 Widgets for the label | **Primary Dependencies**: MG-335 health (`assessHealth`,
 `kDefaultMinFreeBytes`), StudioDocument (`workspaceService`, `workspaceFolder`, `saveStateChanged`) | **Storage**: none
 (reads only) | **Testing**: core `tests/core_standalone/workspace_storage_status_check.cpp` as `core.workspace_storage_status`;
-GUI `tests/gui/test_storage_status.cpp` (offscreen) with alias `backlog.cap_2808.ac01_studio_free_space_last_saved` |
+GUI `tests/gui/test_storage_status.cpp` (offscreen; the ledger row names no test, so no backlog alias) |
 **Target Platform**: Windows x64; Linux/macOS CI | **Constraints**: Qt-free core; no new Alt shortcut; text not colour only |
 **Scale/Scope**: about 150 lines, two tests
 
@@ -40,7 +40,7 @@ src/workspace/health.cpp
 src/gui/storage_status.h/.cpp            (new: StorageStatusLabel)
 src/gui/mainwindow.cpp                   (install beside backupStatusLabel; refresh on the existing 60 s backup timer)
 tests/core_standalone/workspace_storage_status_check.cpp (new), tests/workspace_import.cmake (register)
-tests/gui/test_storage_status.cpp (new, globbed), tests/qt/CMakeLists.txt (backlog alias)
+tests/gui/test_storage_status.cpp (new, globbed by tests/qt/CMakeLists.txt)
 ```
 
 ## Goldens

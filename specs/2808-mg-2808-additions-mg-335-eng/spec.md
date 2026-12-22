@@ -99,6 +99,6 @@ action; above the margin it does not.
 
 ## Assumptions
 
-- Sizes use decimal GB/MB for free space and MiB for the margin as MG-335 states it ("64 MiB").
+- Sizes use decimal GB (at or above 1 GB) or MB for free space, with one decimal, and MiB with one decimal for the margin as MG-335 states it ("64 MiB").
 - Times are local "HH:mm" when the version is from today, else "yyyy-MM-dd HH:mm".
 - The status sits on the status bar beside the save badge and backup status, like them (Tab focus, no shortcut).
