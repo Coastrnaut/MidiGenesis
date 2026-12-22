@@ -58,6 +58,7 @@ it.
 ### Edge Cases
 
 - Discard followed by Escape, Enter (default Keep) or close on the confirmation: kept.
+- A confirmed Discard whose delete fails: the journal is kept and the status line says so (MG-1632 wording).
 - The kept journal cannot be overwritten by the new window's autosave (it writes beside it under another name).
 - A decision made by code (no person, for example the smoke test) keeps its MG-1632 meaning and is not the recovery
   screen; it is out of scope.
@@ -71,13 +72,16 @@ it.
 - **FR-002**: Declining recovery of a song workspace (Open read-only, Escape, close) MUST write nothing in the workspace:
   the song database file and the session marker keep their bytes. Export writes only its exported file.
 - **FR-003**: A declined journal or workspace MUST be offered again at the next start or open.
-- **FR-004**: Only a confirmed Discard MUST remove the journal.
+- **FR-004**: At the recovery screen, only a confirmed Discard MUST remove the journal. (A decision made by code, with
+  no screen, keeps its MG-1632 meaning and is out of scope.)
 - **FR-005**: The acceptance test MUST include the planted MG-020 behaviour and reject it; it runs offscreen, in scratch
   folders, with no provider contact.
 
 ### Key Entities
 
 - **Recovery journal**: the autosaved state of a session that did not close normally.
+- **Recovery screens**: the classic journal offer (dialog title "Recover") and the song workspace question (dialog
+  title "Recover song").
 - **Decline**: No, Escape or close on the recovery question (Open read-only for a song workspace).
 
 ## Success Criteria *(mandatory)*
