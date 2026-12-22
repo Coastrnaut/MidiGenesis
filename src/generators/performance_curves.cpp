@@ -184,7 +184,13 @@ const Curve* findCurve(const std::string& id) {
         {"ra_coupled_cells", {{"velocity","dynamics","velocity ranks: three oscillator firing count"},
             [](const StrategyInput&, RandomStream& rng) -> Result<Values> {
                 Values v;
-                for (const auto& row : ra::coupledRun({rng.range(0,7),rng.range(0,7),rng.range(0,7)},8,rng.range(1,2),128))
+                // One draw per statement: C++ leaves argument order unspecified, and MSVC drew the coupling first (right to
+                // left) while Clang drew the cells first. This keeps MSVC's order, so Windows output is unchanged.
+                const auto coupling = rng.range(1,2);
+                const auto c0 = rng.range(0,7);
+                const auto c1 = rng.range(0,7);
+                const auto c2 = rng.range(0,7);
+                for (const auto& row : ra::coupledRun({c0,c1,c2},8,coupling,128))
                     v.push_back(static_cast<double>(row.size()));
                 return v;
             }}},

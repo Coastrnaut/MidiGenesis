@@ -10839,3 +10839,19 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3849 — Accompaniment of a played part follows key changes
 
 **Dependency:** none. **Spec slug:** mg-3849-accompany-played-part-key-changes. **Scope:** accompanyPlayedPart uses one key for the whole part, so the accompaniment is wrong after a key change. Read the key per section or bar from the song's key map. **Acceptance:** AC-1: a played part over a song with a key change gets accompaniment in the right key on both sides of the change; a single-key song is byte-identical to before; a planted single-key reading is caught.
+
+#### MG-3850 — MG-1616 part 3: portable archives over 4 GiB
+
+**Dependency:** MG-1616. **Spec slug:** mg-3850-mg-1616-archives-over-4gib. **Scope:** Raise the portable archive export cap and the import limit above 4 GiB together, using the in-house ZIP64 of MG-1282 and MG-3814. This reverses slice-1 FR-005 by design. The large round-trip test needs about 13 GiB of free disk and skips with a stated reason when it is short. **Acceptance:** AC-1: an archive over 4 GiB exports and imports with identical version hashes; with too little disk the test skips and says why; a planted 32-bit size field is caught.
+
+#### MG-3851 — MG-1616 part 4: compact portable archive with in-house DEFLATE
+
+**Dependency:** MG-1616. **Spec slug:** mg-3851-mg-1616-compact-archive-deflate. **Scope:** A compact archive of a long history, smaller than the snapshot, using a DEFLATE writer and reader built in-house (owner decision 321: no new dependency). Encryption is not part of this id (owner question). **Acceptance:** AC-1: a compact archive of a long history is smaller than the snapshot and imports with identical version hashes; the in-house inflater reads standard DEFLATE test vectors; a planted corrupt stream is refused.
+
+#### MG-3852 — MG-2208 part 2: choose the context section from the studio, CLI and MCP
+
+**Dependency:** MG-2208. **Spec slug:** mg-3852-mg-2208-context-section-routes. **Scope:** Routes for RegenSpec::contextSection: a studio control, a CLI flag and an MCP argument, each refused the way the library refuses (regen.context_section, regen.context_required). **Acceptance:** AC-1: each route passes the chosen section and gets the library's result; each refusal is shown with its code; the studio control has a keyboard route and an accessible name.
+
+#### MG-3853 — MG-2012 part 2: studio view of the diverse candidate archive
+
+**Dependency:** MG-2012. **Spec slug:** mg-3853-mg-2012-candidate-archive-view. **Scope:** A studio view of orch::chooseDiverseArchive: the chosen members, their similarity, and opening each as its own draft; a fixture for the not_draft reason. **Acceptance:** AC-1: the view lists the members with their similarity and opens each as a draft; the not_draft reason has a fixture and is shown; keyboard route and accessible name.
