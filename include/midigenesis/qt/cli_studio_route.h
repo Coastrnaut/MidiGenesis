@@ -88,6 +88,7 @@ struct CliSendOutcome {
     mg::ai::StructuredResponse response;
     Json callRecord;                   // mg.studio_cli_call/1, null when nothing started
     QString replyPath;                 // the raw reply file in the project's provider folder (empty when none)
+    QString streamPath;                // MG-4067: the raw stream of a send without a usable reply (empty when none)
 };
 
 class CliStudioRoute {
