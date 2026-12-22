@@ -24,7 +24,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T008 Run both parts by script and `mg_repo_check cmake-script-policy` and `test-honesty`; re-run `cmake --preset windows-msvc-ninja` and through the test token `ctest -R "^(backlog\.r8_507\.ac0[13]|governance\.(r6_test_honesty|cmake_script_policy|gate_core_step_dropped_list))$"`; confirm `git diff <base> -- .github CMakePresets.json src` is empty; delete RESUME.md
+- [X] T008 Run both parts by script and `mg_repo_check cmake-script-policy` and `test-honesty`; re-run `cmake --preset windows-msvc-ninja` and through the test token `ctest -R "^(backlog\.r8_507\.ac0[13]|governance\.(r6_test_honesty|cmake_script_policy|gate_core_step_dropped_list))$"`; confirm `git diff <base> -- .github CMakePresets.json src` is empty; delete RESUME.md
 
 ## Dependencies
 
