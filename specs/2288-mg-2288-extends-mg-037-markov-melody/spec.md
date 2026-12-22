@@ -88,7 +88,7 @@ seconds: the stepwise motif scores higher under the baseline (which is mostly st
 
 ### Key Entities
 
-- **Motif comparison row**: id, source (`notes` or `degrees`), intervals, baseline {mean_log2, seen_share}, project
+- **Motif comparison row**: id, source (`notes`, `degrees`, or `melody` for the whole-line row), intervals, baseline {mean_log2, seen_share}, project
   {mean_log2, seen_share} or null with reason, closer_to.
 
 ## Success Criteria *(mandatory)*
