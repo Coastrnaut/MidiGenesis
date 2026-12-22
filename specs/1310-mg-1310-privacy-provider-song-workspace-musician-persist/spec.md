@@ -19,6 +19,14 @@ path from the person's click to the files on disk. Nothing catches a panel that 
 The MG-450 contract also says earlier copies may remain in checkpoint drafts: the brief panel saves the brief as a draft
 before it records the request. Those copies are expected and stay. MG-1311 AC-2 lists them for the person.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: How is the number of draft copies counted when two checkpoints share one stored draft? → A: Stored drafts are kept once per distinct content, so the count is the number of times A occurs inside the distinct stored drafts that the song lists, the same list MG-1311 AC-2 shows.
+- Q: How is the no-draft case (scenario 5) built? → A: The request is recorded without a draft, as the MG-450 file test does, and is then deleted through the history panel. Planning through the brief panel always saves a draft first.
+- Q: What may the unique words contain? → A: ASCII letters, digits and spaces only, at least 24 bytes, so the stored text and the stored brief hold them byte for byte and need no escaping.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Deleting a request's words removes them from the files (Priority: P1)
@@ -45,16 +53,15 @@ the song lists. B is present in its history entry.
    the history.
 4. **Given** a planted fault where the panel only hides the entry and nothing is erased, **When** the files are scanned,
    **Then** the count of A exceeds the draft count and the test fails.
-5. **Given** a brief that never went through a draft (a request recorded by the quick start before any draft exists, or
-   a draft-free fixture), **When** it is deleted and the song closed, **Then** A is found 0 times.
+5. **Given** a request recorded without a draft (as in the MG-450 file test), **When** it is deleted and the song closed, **Then** A is found 0 times.
 
 ### Edge Cases
 
 - The scan runs only after the song is closed (the log is folded into the database at close). A crash before close is
   out of scope, as the MG-450 notice already says.
 - The search is a plain byte comparison, independent of the database engine: no query decides what counts as present.
-- Words that differ only in letter case count as different. The test uses ASCII words long enough (at least 24 bytes)
-  that a chance match is impossible.
+- Words that differ only in letter case count as different. The test uses ASCII letters, digits and spaces, at least
+  24 bytes, so a chance match is impossible and no escaping changes the bytes.
 - Backups and exported archives made before the delete keep their copies, as the MG-450 notice says. They are not scanned.
 - The song's music and its versions are unchanged by the delete.
 
