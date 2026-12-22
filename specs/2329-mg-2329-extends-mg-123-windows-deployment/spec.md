@@ -35,14 +35,14 @@ A person installs the studio on a machine whose graphics driver has no usable Op
 
 **Acceptance Scenarios**:
 
-1. **Given** the package, **When** the studio starts with OpenGL turned off and the piano roll check, **Then** the roll screen shows a demo song, draws at least one frame in software, prints "piano roll: software (OpenGL turned off at start), frames <n>" and exits 0.
+1. **Given** the package, **When** the studio starts with OpenGL turned off and the piano roll check, **Then** the roll screen shows a demo song, draws at least one frame in software, prints "piano roll: software (OpenGL turned off at start), frames <n>, contexts 0" and exits 0.
 2. **Given** OpenGL turned off, **When** the person asks for accelerated drawing (the existing preference "on"), **Then** the roll still draws in software and states the same reason. No OpenGL context is made during the start.
 3. **Given** the packaged-start check, **When** it runs on the package, **Then** it runs the piano roll start with the clean path and the start must exit 0.
 4. **Given** MG-123 as passed (no piano roll start in the check), **When** the test runs, **Then** it fails.
 
 ### Edge Cases
 
-- OpenGL turned off with the preference "off" (the default): software, with the reason "OpenGL turned off at start". The reason for turning off is the stronger one.
+- OpenGL turned off with the preference "off" (the default): software, with the reason "OpenGL turned off at start". The reason for turning off is the stronger one: it comes before every other reason (preference off, module missing, remote session, lost context, no context, old OpenGL, software renderer).
 - A start without the switch: unchanged. The roll follows its preference and the probe exactly as today.
 - A build without the OpenGL module: the switch is accepted and the roll draws in software, as before.
 - A start with no visible window (a failed platform plugin): exit 1 with the reason. The check reports the start failed.
@@ -55,10 +55,10 @@ A person installs the studio on a machine whose graphics driver has no usable Op
 
 - **FR-001**: The studio MUST accept a start switch (`--no-gl`, Clarifications Q1) that turns OpenGL off for the whole start. With it, the piano roll MUST draw in software whatever its preference, and MUST never try to create an OpenGL context.
 - **FR-002**: The roll's render status MUST then give the reason "OpenGL turned off at start".
-- **FR-003**: The studio MUST offer a piano roll start check (`--smoke-roll`) that shows the window, opens the piano roll screen on a demo song, waits up to 5 seconds for at least one drawn frame, prints one line with the path, the reason and the frame count, and exits 0 only when the roll drew in software at least once.
+- **FR-003**: The studio MUST offer a piano roll start check (`--smoke-roll`) that shows the window, opens the piano roll screen on a demo song, waits up to 5 seconds for at least one drawn frame, prints one line with the path, the reason and the frame count, and exits 0 only when the roll drew in software at least once; otherwise it exits 1.
 - **FR-004**: The packaged-start check MUST run that piano roll start, with OpenGL turned off, from the package with the clean path, and MUST expect exit 0. It is left out with the existing no-GUI option, like the window start.
 - **FR-005**: Starts without the switch MUST behave exactly as today.
-- **FR-006**: The test MUST fail on each planted fault: no piano roll start in the check (MG-123 as passed), a switch that does not reach the roll (accelerated is chosen), a check that exits 0 without a drawn frame, and a probe that still makes a context with the switch on.
+- **FR-006**: The test MUST fail on each planted fault: no piano roll start in the check, MG-123 as passed (FR-004); a switch that does not reach the roll, so another reason is given (FR-001, FR-002); a check that exits 0 without a drawn frame (FR-003); a probe that still makes a context with the switch on (FR-001); and a start without the switch whose decision changed (FR-005).
 
 ## Success Criteria *(mandatory)*
 
