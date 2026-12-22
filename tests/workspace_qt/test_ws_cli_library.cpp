@@ -139,7 +139,8 @@ private slots:
         const Out json = runCli({"library", "list", "--index", u8(file), "--json"});
         QCOMPARE(json.code, 0);
         bool sawLocations = false, sawLegacyWithout = false;
-        for (const auto& e : json.json()["entries"].asArray()) {
+        const mg::Json doc = json.json();  // keep the parsed document alive for the loop
+        for (const auto& e : doc["entries"].asArray()) {
             if (e["title"].asString() == "Night Drive") {
                 QCOMPARE(e["locations"].size(), std::size_t(2));
                 QCOMPARE(e["locations"].asArray()[1]["interruptedReason"].asString(), std::string("agent task left running"));

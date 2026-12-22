@@ -352,7 +352,9 @@ int checkDraftApproval() {
     CHECK(m2->editedBeforeApproval && m2->resultHash != d2Hash);
     CHECK(m2->baseRevision == a1->revision);  // the graph is unchanged: the draft is not a parent
     // An approval naming no draft carries none.
-    auto a3 = approve(s.snapshot("main")->envelope, std::nullopt);
+    auto plain = s.snapshot("main")->envelope;
+    plain.score.tracks[0].notes[0].pitch += 2;
+    auto a3 = approve(plain, std::nullopt);
     CHECK(a3.ok());
     auto m3 = s.revisionMetadata(a3->revision.str());
     CHECK(m3.ok() && !m3->draftSource && !m3->editedBeforeApproval);
