@@ -70,3 +70,9 @@ T016 can be written beside any story. The stories share source files, so their c
 ## Implementation strategy
 
 Story 1 alone already ends the damage. It goes into a drop first when time is short; the event (T004) follows with MG-3929.
+
+## Phase 9: Convergence
+
+- [ ] T018 Stop the refused arm's own model too when a model limit names another family, in src/ai/factory/factory_interleave.cpp, with a test in tests/core_standalone/factory_interleave_check.cpp per FR-008 (partial)
+- [ ] T019 Say in the run's message for a throttle that the login's own limit was not reached, in src/ai/factory/factory_run.cpp, with a test in tests/core_standalone/factory_run_check.cpp per US1/AC4 (partial)
+- [ ] T020 Correct the older sentence in docs/cli/README.md that every usage-limit refusal stops the run per FR-014 (contradicts)
