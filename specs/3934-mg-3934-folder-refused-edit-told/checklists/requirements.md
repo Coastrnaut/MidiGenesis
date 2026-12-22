@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain. None was set.
-- [x] Requirements are testable and unambiguous. FR-003 gives the number of notices, their content and order; FR-006 parts the two
+- [x] Requirements are testable and unambiguous. FR-003 gives the number of notices, their content, order and greatest length; FR-006 parts the two
   kinds of answer.
 - [x] Success criteria are measurable. SC-001 to SC-004 count edits, versions and notices; SC-005 names three planted faults.
 - [x] Success criteria are technology-agnostic (no implementation details). No tool or code name occurs in them.

@@ -21,6 +21,22 @@ MG-3931 gave the studio a lock check that answers at once, before an edit starts
 the real delay, and closes what is left: the refusals that only the folder can give, and edits lost beside a change that
 changed nothing.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented defaults in an autonomous run; each answer is reversible.
+
+- Q: Does Undo go on after the waiting edits were taken back? → A: No. The song on screen just became another one, so undoing a
+  further step would hit something the person was not looking at. They can press Undo again.
+- Q: Is an edit in a folder that can only be read refused at once, or after the delay? → A: After the delay, as today, now with
+  the notice. Refusing at once would be a second rule beside the lock rule.
+- Q: What does the notice say for a refusal that is neither another writer nor a read-only folder? → A: The names of the edits
+  and the words of the folder.
+- Q: How long may the list of names be? → A: 300 characters; then the number of names left out.
+- Q: Who tells the person when an action such as an approval stores the waiting edits first and that is refused? → A: The notice
+  names the edits taken back, and the action says as before why it did not run.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A locked edit is refused where it was made (Priority: P1)
@@ -90,7 +106,7 @@ edit. That edit is stored.
 ### Edge Cases
 
 - One edit is being stored and others wait: when the first is refused, the notice names all of them, oldest first.
-- Very many edits wait: the notice names the first ones and says how many more there are.
+- Very many edits wait: the notice names the first ones, up to 300 characters, and says how many more there are.
 - An edit is refused at once and also other edits wait after a failed save: the panel tells the refusal of its own edit, and
   the notice names the edits that were taken back with it.
 - A save was reported as failed but was stored: when it is confirmed later, there is no notice (MG-563).
@@ -106,9 +122,10 @@ edit. That edit is stored.
 - **FR-002**: Edits made before or after a refused edit MUST be stored as if the refused one had never been tried.
 - **FR-003**: When the folder refuses edits that waited, the studio MUST show exactly one notice that names every edit taken back
   (oldest first, by the name it has in the undo list) and the reason in words. For a song changed by another writer the reason
-  says that the song was changed elsewhere; for a folder open for reading only it says so.
+  says that the song was changed elsewhere; for a folder open for reading only it says so; for any other refusal it gives the words of
+  the folder. The names take at most 300 characters; the number of names left out follows.
 - **FR-004**: FR-003 MUST hold wherever the refusal comes up: by the delay, by Undo or Redo, by a retry, or by any other action
-  that first stores what waits.
+  that first stores what waits. Undo and Redo then MUST NOT undo or redo anything.
 - **FR-005**: When Undo or Redo is itself refused by the folder, a notice MUST say that nothing was undone or redone, and why.
 - **FR-006**: A refusal MUST NOT be shown as a failed save. A failed save MUST keep the edits waiting and MUST NOT be shown as
   edits taken back.
@@ -130,8 +147,8 @@ edit. That edit is stored.
 
 - **SC-001**: With the normal delay, 100% of the refused edits of story 1 are refused before the person can make the next one,
   with 0 new versions, and 0 valid edits are lost beside them.
-- **SC-002**: Each refusal by the folder gives exactly 1 notice, and it names 100% of the edits taken back (up to the length
-  limit, after which the number left out is given).
+- **SC-002**: Each refusal by the folder gives exactly 1 notice, and it names 100% of the edits taken back (up to 300
+  characters, after which the number left out is given).
 - **SC-003**: 0 real edits are lost beside an edit without effect.
 - **SC-004**: 0 refusals are shown as a failed save, and 0 failed saves take an edit back.
 - **SC-005**: Planted faults (no check before waiting, no notice, waiting edits dropped after an edit without effect) are each
