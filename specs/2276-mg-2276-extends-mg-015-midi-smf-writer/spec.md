@@ -86,10 +86,10 @@ streams changed. A stream that changed although the edit did not touch it is rep
 - **FR-002**: With it on, export_report.json MUST carry a "length" block after the existing blocks with: arranged
   bars, arranged end tick, the source of the arranged length ("sections" or "notes"), sounded start tick and 1-based
   bar, sounded end tick and 1-based last bar, the end-of-track tick of the written full MIDI file (full_composition.mid), silent lead ticks,
-  silent tail ticks and overrun ticks. Values that do not exist (no notes) MUST be null.
+  silent tail ticks and overrun ticks. Values that do not exist (no notes) MUST be null. The block holds no paths and no time stamps, so the same song gives the same bytes.
 - **FR-003**: The command `midigenesis export` MUST take `--length-report`, which turns the option on and prints one
   line `export_length: arranged_bars=<n> sounded_bars=<a>-<b> silent_lead_ticks=<x> silent_tail_ticks=<y>
-  end_of_track_tick=<t>` ("none" for missing values).
+  end_of_track_tick=<t>` ("none" for missing values). `--length-report` together with `--out` (the MIDI-only export) MUST be refused with exit 2, like the other bundle options.
 - **FR-004**: A Qt-free comparison of two SMF files (by their events: absolute tick, status, meta type and data, in file order) MUST list every event stream (track number, track name, "changed",
   "added" or "removed") whose events differ; identical streams are not listed.
 - **FR-005**: A check MUST take the comparison and the set of touched track numbers and report every listed stream
@@ -109,7 +109,7 @@ streams changed. A stream that changed although the edit did not touch it is rep
 
 - **SC-001**: For the planted song, all nine values of the length block equal the expected values exactly.
 - **SC-002**: 100% of bundle files written without the option are byte-identical to the files written before this
-  feature (the existing export goldens are unchanged).
+  feature (the existing export goldens, for example tests/fixtures/r6_export/planted.export_report.json and the MG-015 SMF goldens, are unchanged).
 - **SC-003**: The planted one-track edit lists exactly 1 changed stream; the planted untouched-stream fault is caught
   in 1 of 1 runs.
 
