@@ -12,7 +12,7 @@ None: MG-3936 (the kept copy of the program and the list of song writers) comes 
 
 ## Phase 2: Foundational
 
-- [ ] T001 `src/cli/main.cpp`: `refuseLocked(before, after, code)`; without a code it prints that of the check
+- [x] T001 `src/cli/main.cpp`: `refuseLocked(before, after, code)`; without a code it prints that of the check
 
 ## Phase 3: User Story 1 - locked bars are heard as before (P1)
 
@@ -20,11 +20,11 @@ None: MG-3936 (the kept copy of the program and the list of song writers) comes 
 
 **Independent test**: `cli.locks_before_saving_commands`, shape cases.
 
-- [ ] T002 [US1] `tests/core_standalone/locks_before_saving_check.cpp`, new `shapeCases`: tempo, pedal and expression refused as in research D2
+- [x] T002 [US1] `tests/core_standalone/locks_before_saving_check.cpp`, new `shapeCases`: tempo, pedal and expression refused as in research D2
   (exit 5, `shape.lock_violation`, the lock and the thing named, no file, input unchanged); accepted: a lock on bars that the slowing does not reach,
   a lock on another track, a lock on notes only with a pedal, no option; an old pedal that the run replaces; unreadable region
   locks; the first refusals keep their codes
-- [ ] T003 [US1] `src/cli/main.cpp`, `cmdShape`: the shared check with `shape.lock_violation`
+- [x] T003 [US1] `src/cli/main.cpp`, `cmdShape`: the shared check with `shape.lock_violation`
 
 ## Phase 4: User Story 2 - the same rule for harmonize and restyle (P2)
 
@@ -32,9 +32,9 @@ None: MG-3936 (the kept copy of the program and the list of song writers) comes 
 
 **Independent test**: `cli.locks_before_saving_commands`, harmonize and restyle cases; planted changes.
 
-- [ ] T004 [US2] `tests/core_standalone/locks_before_saving_check.cpp`, new `harmonizeAndRestyleCases`: a region lock in the changed bars refused with the
+- [x] T004 [US2] `tests/core_standalone/locks_before_saving_check.cpp`, new `harmonizeAndRestyleCases`: a region lock in the changed bars refused with the
   command's code; one on other bars let through; a locked track, section and note as today
-- [ ] T005 [US2] `src/cli/main.cpp`, `cmdHarmonize` and `cmdRestyle`: the shared check with their codes; `refuseLockViolations` removed
+- [x] T005 [US2] `src/cli/main.cpp`, `cmdHarmonize` and `cmdRestyle`: the shared check with their codes; `refuseLockViolations` removed
 
 ## Phase 5: Polish
 
