@@ -14,6 +14,25 @@
 
 The ledger notes say "corrected AC text pending"; this spec follows the acceptance text as written.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: Which provider names count as "a compatible endpoint"? → A: Every provider the run summary names other than
+  `claude` (today `local`: LM Studio on loopback or an approved compatible endpoint); a provider name the tool does not
+  know is labelled `endpoint_claim_unverified` too, never `provider_reported`.
+- Q: Is a partly replayed cell excluded whole, or split? → A: Excluded whole. The row's USD is computed from all of the
+  cell's tokens and cannot be split into sent and replayed parts; the sent spend is visible in `charged_usd_wire`.
+- Q: Where does the presentation read from? → A: One bench run folder: its `result.json` (command `bench`, provider,
+  requested model, mock, wire-log totals) and its `cells.jsonl` rows; any other command's folder is refused.
+- Q: What are the exit codes? → A: 0 presented, 7 refused input (not a bench folder, damaged row, duplicate cell, sealed
+  path), 3 unreadable, 2 usage.
+- Q: Does the bench change its USD or its resume behaviour? → A: No. It only adds the replay count to each row; every
+  existing field, the resume rule and the result summary stay as they are.
+
 ## Background
 
 The comparative benchmark's real-model arms write one row per cell (arm, prompt, seed, the model the provider named in
