@@ -15080,6 +15080,13 @@ Output schema (`result`):
     "reason": {
       "type": "string"
     },
+    "returns": {
+      "items": {
+        "description": "MG-3323: per recorded theme, then the measured hook: name, kind (theme, hook), found (a later place in the notes), bars (1-based, of the later places), searched (section types), summary",
+        "type": "object"
+      },
+      "type": "array"
+    },
     "schema": {
       "enum": [
         "mg.hook_recurrence/1"
@@ -19681,6 +19688,10 @@ Parameter schema:
       "maxLength": 128,
       "minLength": 1,
       "type": "string"
+    },
+    "controls": {
+      "description": "add the guard controls: palettes, baseline, planted-copy probes, mask specificity (MG-2704)",
+      "type": "boolean"
     }
   },
   "type": "object"
@@ -19693,6 +19704,10 @@ Output schema (`result`):
 {
   "properties": {
     "album": {
+      "type": "object"
+    },
+    "controls": {
+      "description": "mg.album.duplicates.controls/1, only with --controls",
       "type": "object"
     },
     "note": {

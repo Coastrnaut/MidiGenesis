@@ -1,5 +1,5 @@
 #pragma once
-// Reusable loopback HTTP mock for provider tests (MG-167+). Listens on 127.0.0.1 only, never on a public
+// Reusable loopback HTTP mock for provider tests (MG-167+). Listens on 127.0.0.1 (and ::1 on request) only, never on a public
 // interface; answers each complete request with the configured status, headers and body. No Q_OBJECT (lambdas
 // only), so it can be included from any test without extra moc processing. Protocol tests only: a reply from
 // this server is never a real model result.
@@ -52,8 +52,24 @@ public:
         // MG-3774: this loopback server is a planted stand-in, not a live model; with MG_NO_LIVE_CALLS=1 the transport
         // reaches it (and child processes started afterwards inherit the registration).
         mg::ai::registerPlantedStandInPort(server.serverPort());
-        connect(&server, &QTcpServer::newConnection, this, [this] {
-            while (auto* s = server.nextPendingConnection()) {
+        connect(&server, &QTcpServer::newConnection, this, [this] { accept(server); });
+    }
+    // MG-2876 (macOS CI): also listen on the IPv6 loopback ::1 at the same port, for tests whose base URL names the host
+    // "localhost": Qt connects by that name and may try ::1 first (macOS), which is refused when only 127.0.0.1 listens.
+    // Both listeners share one request log and script. Returns false when ::1 cannot be bound (an IPv4-only machine).
+    bool listenAlsoOnIpv6Loopback() {
+        if (server6.isListening()) return true;
+        if (!server6.listen(QHostAddress::LocalHostIPv6, server.serverPort())) return false;
+        connect(&server6, &QTcpServer::newConnection, this, [this] { accept(server6); });
+        return true;
+    }
+    bool listensOnIpv6Loopback() const { return server6.isListening(); }
+
+private:
+    QTcpServer server6;  // optional second listener (listenAlsoOnIpv6Loopback)
+    void accept(QTcpServer& from) {
+        {
+            while (auto* s = from.nextPendingConnection()) {
                 ++connections;
                 auto* buf = new QByteArray();
                 connect(s, &QObject::destroyed, this, [buf] { delete buf; });
@@ -102,8 +118,10 @@ public:
                     s->disconnectFromHost();
                 });
             }
-        });
+        }
     }
+
+public:
     quint16 port() const { return server.serverPort(); }
     QString url(const QString& path = "/v1") const { return QString("http://127.0.0.1:%1%2").arg(port()).arg(path); }
     // Body of the most recent request (after the blank line).
