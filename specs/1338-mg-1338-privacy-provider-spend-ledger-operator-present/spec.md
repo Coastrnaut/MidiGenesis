@@ -176,8 +176,9 @@ in every count.
   minimum, median, 90th percentile, maximum, in whole seconds) of attempts and of accepted songs.
 - **FR-008**: Attempts that cost no USD (no-charge routes, mock) MUST stay in every count, denominator and latency
   figure, labelled by route.
-- **FR-009**: All amounts in the new views MUST be whole micro-USD (formatted USD in text); unknown costs are marked
-  "at least" or "upper bound", never shown as exact.
+- **FR-009**: Held amounts in the spend totals view MUST be whole micro-USD (the driver's existing round-up of the
+  dispatch line's worst case), formatted as USD in text; the per-song view MUST show MG-1376's own cost figures
+  unchanged (no second pricing); unknown costs are marked "at least" or "upper bound", never shown as exact.
 - **FR-010**: The views MUST hold labels, ids, dates, counts and amounts only: no prompt, answer, key, credential,
   e-mail or path.
 - **FR-011**: The views MUST NOT contact any provider, reserve, send, resend or switch a provider or key; reservation
