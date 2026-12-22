@@ -39,6 +39,7 @@
 ## Dependencies
 
 T001 → T002 → T003 → T004; T005-T007 after T004; T008 after T007; T009 after T004; T010 after T009; T011 last.
+T009 shares cmdAnalyze with MG-3000, 3003, 3027, 3041, 3042 and 3043: insert after the last of their keys present at merge; tests parse keys, so order does not matter.
 
 ## Implementation Strategy
 
