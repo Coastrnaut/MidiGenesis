@@ -47,7 +47,7 @@ Post-design re-check: PASS.
 specs/2321-mg-2321-extends-mg-105-batch-export-and-library/  plan, research, data-model, contracts/batch-outcome.md, quickstart, tasks
 include/midigenesis/qt/library.h     # BatchOutcome: takeIndex, originName, originSeed
 src/qt/library.cpp                   # set them first for every item; tags on the library entry
-tests/qt/qt/test_mg2321_batch_take_origin.cpp   # new QtTest (picked up by the glob)
+tests/qt/test_mg2321_batch_take_origin.cpp   # new QtTest (picked up by the glob)
 tests/qt/CMakeLists.txt              # CTest alias backlog.r8_048.ac01
 tests/governance/gate_core_step/core-step-dropped-tests.tsv  # only if the gate core filter needs rows (Qt tests are not in the core build)
 ```

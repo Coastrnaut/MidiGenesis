@@ -13,15 +13,15 @@
 
 ## Phase 3: User Story 1 - each take names its index and origin (P1)
 
-**Independent test**: slot `takeIndexAndOrigin` of tests/qt/qt/test_mg2321_batch_take_origin.cpp.
+**Independent test**: slot `takeIndexAndOrigin` of tests/qt/test_mg2321_batch_take_origin.cpp.
 
-- [ ] T003 [US1] Test first: new QtTest tests/qt/qt/test_mg2321_batch_take_origin.cpp, slot `takeIndexAndOrigin`: six takes (two named "song 0", one "a,b", one "../../escape") exported with 3 in parallel; for every i outcome i has takeIndex i, originName == items[i].name, originSeed == items[i].request.seed; library tags `take:<i>` and `origin:<name, commas as _>`; tag search `take:3` returns exactly one entry; a cancelled batch still names index and origin and none is done
+- [ ] T003 [US1] Test first: new QtTest tests/qt/test_mg2321_batch_take_origin.cpp, slot `takeIndexAndOrigin`: six takes (two named "song 0", one "a,b", one "../../escape") exported with 3 in parallel; for every i outcome i has takeIndex i, originName == items[i].name, originSeed == items[i].request.seed; library tags `take:<i>` and `origin:<name, commas as _>`; tag search `take:3` returns exactly one entry; a cancelled batch still names index and origin and none is done
 - [ ] T004 [US1] Set takeIndex/originName/originSeed for every item before any refusal, and add tags `take:<i>`, `origin:<name with ',' replaced by '_'>` to the LibraryEntry in runBatchExport, src/qt/library.cpp
 - [ ] T005 [US1] Register CTest alias `backlog.r8_048.ac01` (COMMAND mg_qt_tests test_mg2321_batch_take_origin, offscreen environment, TIMEOUT 300) in tests/qt/CMakeLists.txt
 
 ## Phase 4: User Story 2 - origin-identical export (P1)
 
-- [ ] T006 [US2] Test: slot `originIdenticalExport` in tests/qt/qt/test_mg2321_batch_take_origin.cpp: each successful take's full_composition.mid SHA-256 equals that of exportBundle(composeSong(request), &request, ..., same options) in another folder
+- [ ] T006 [US2] Test: slot `originIdenticalExport` in tests/qt/test_mg2321_batch_take_origin.cpp: each successful take's full_composition.mid SHA-256 equals that of exportBundle(composeSong(request), &request, ..., same options) in another folder
 
 ## Phase 5: Polish
 
