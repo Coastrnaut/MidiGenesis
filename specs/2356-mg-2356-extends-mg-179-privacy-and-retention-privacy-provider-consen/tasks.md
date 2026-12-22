@@ -26,9 +26,9 @@
 
 ## Phase 5: Tests and registration
 
-- [ ] T005 Write tests/ai/privacy/mg2356_notice_check.cpp with modes ac01 (11 inputs flipped, planted stale notice), ac02 (4 provider kinds byte-identical without the flag; offline without the line; planted notice missing the line) and ac03 (songs with and without chords and title; planted composition line without chords)
-- [ ] T006 Register `backlog.mg2356.ac01..ac03` in tests/privacy_provider_r7.cmake (PASS_REGULAR_EXPRESSION "mg2356_notice_check acNN: OK", TIMEOUT 300)
-- [ ] T007 Add three sorted rows to tests/governance/gate_core_step/core-step-dropped-tests.tsv
+- [X] T005 Write tests/ai/privacy/mg2356_notice_check.cpp with modes ac01 (11 inputs flipped, planted stale notice), ac02 (4 provider kinds byte-identical without the flag; offline without the line; planted notice missing the line) and ac03 (songs with and without chords and title; planted composition line without chords)
+- [X] T006 Register `backlog.mg2356.ac01..ac03` in tests/privacy_provider_r7.cmake (PASS_REGULAR_EXPRESSION "mg2356_notice_check acNN: OK", TIMEOUT 300)
+- [X] T007 Add three sorted rows to tests/governance/gate_core_step/core-step-dropped-tests.tsv
 - [ ] T008 Re-configure, build mg_core_tests through the token, run `^backlog\.mg2356\.ac0[123]$` and the existing notice tests
 
 ## Dependencies

@@ -150,3 +150,16 @@ target_link_libraries(mg2531_excluded_bars_check PRIVATE mg_core)
 mg_apply_flags(mg2531_excluded_bars_check)
 add_test(NAME backlog.mg2531.ac01 COMMAND mg_core_tests mg2531_excluded_bars_check)
 set_tests_properties(backlog.mg2531.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2531_excluded_bars_check: OK" TIMEOUT 300)
+
+# MG-2356 (extends MG-179) backlog.mg2356.ac01..ac03: the privacy notice is tied to the current inputs (staleness by line
+# id), states the rights condition for imported material and names every sent part of the musical summary; each mode
+# rejects one planted fault.
+mg_test_program(mg_core_tests mg2356_notice_check ai/privacy/mg2356_notice_check.cpp)
+target_link_libraries(mg2356_notice_check PRIVATE mg_core)
+mg_apply_flags(mg2356_notice_check)
+add_test(NAME backlog.mg2356.ac01 COMMAND mg_core_tests mg2356_notice_check ac01)
+set_tests_properties(backlog.mg2356.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2356_notice_check ac01: OK" TIMEOUT 300)
+add_test(NAME backlog.mg2356.ac02 COMMAND mg_core_tests mg2356_notice_check ac02)
+set_tests_properties(backlog.mg2356.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "mg2356_notice_check ac02: OK" TIMEOUT 300)
+add_test(NAME backlog.mg2356.ac03 COMMAND mg_core_tests mg2356_notice_check ac03)
+set_tests_properties(backlog.mg2356.ac03 PROPERTIES PASS_REGULAR_EXPRESSION "mg2356_notice_check ac03: OK" TIMEOUT 300)
