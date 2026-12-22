@@ -28,9 +28,9 @@ owner approvals.
 - Q: How does the test show that it would catch a switch that writes a version? → A: The same program runs a planted
   "switch" that commits the target's head content as a new version on a separate copy of the workspace and requires
   its record counter to report the changed version count; the real switch must report no change.
-- Q: Which versions may a cleanup preview be asked about? → A: Every version the history budget lists as a cleanup
-  candidate; the check requires that none of them is a branch head and that the preview writes nothing. If the list is
-  empty the preview is asked about the oldest non-head version instead, and the same holds.
+- Q: Which versions may a cleanup preview be asked about? → A: Every assistant candidate the history budget lists as
+  eligible; the check requires that the plan names no version a person's branch contains and that the preview writes
+  nothing. When none is eligible, the refused preview must also write nothing.
 - Q: Does the feature need a studio window test as well? → A: No. The studio's switch calls the same product path
   (MG-382); this feature proves the history side on files. A GUI test stays with MG-382's existing coverage.
 
@@ -78,10 +78,11 @@ promote a candidate and preview a cleanup; check where each result lands and wha
 3. **Given** that restore, closed and reopened, **When** the history is searched for restores, **Then** the restore
    version is found on the alternative.
 4. **Given** an assistant's candidate version on its own branch, **When** it is promoted as a named alternative,
-   **Then** only that name is added and no branch head moves; **When** a promotion into main is only staged, **Then**
-   nothing is written.
-5. **Given** the reopened workspace, **When** a storage cleanup is previewed, **Then** nothing is written and the
-   preview names no version that is a branch head.
+   **Then** exactly one new branch whose head is that candidate (with its promote decision) is added and no existing
+   branch head moves; **When** a promotion into main is only staged, **Then** nothing is written.
+5. **Given** the reopened workspace, **When** a storage cleanup is previewed for an assistant candidate, **Then**
+   nothing is written and the plan names no version that the person's branches (main, the alternative, the promoted
+   alternative) contain.
 
 ### Edge Cases
 
@@ -101,8 +102,10 @@ promote a candidate and preview a cleanup; check where each result lands and wha
   MUST write nothing.
 - **FR-005**: A restore MUST append exactly one version, with the restored content, to the active branch only.
 - **FR-006**: History search after reopening MUST find the restore version on its branch.
-- **FR-007**: Promotion as a named alternative MUST add only the name; a staged promotion MUST write nothing.
-- **FR-008**: A cleanup preview MUST write nothing and name no branch head (asked about every listed cleanup candidate, or the oldest non-head version when none is listed).
+- **FR-007**: Promotion as a named alternative MUST add exactly one branch (head = the candidate) and its decision,
+  moving no existing head; a staged promotion MUST write nothing.
+- **FR-008**: A cleanup preview MUST write nothing and its plan MUST name no version contained in a person's branch
+  (asked about every eligible cleanup candidate; with none eligible, the refusal itself writes nothing).
 - **FR-009**: Product code, schema, goldens and existing workspaces MUST stay unchanged.
 
 ### Key Entities
