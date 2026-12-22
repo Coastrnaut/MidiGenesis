@@ -83,8 +83,7 @@ tests/workspace_saving.cmake                        # registers backlog.r8_181.a
 
 - CTest regex: `^backlog\.r8_181\.ac0[1-3]$`, plus the regression set
   `^core\.(workspace_checkpoint|workspace_recovery)_standalone$` and the pause/resume check of tests/orchestration.
-- Planted faults (each run by the same program with a `planted-*` argument; the planted run must report FAIL, the
-  test asserts it through a WILL_FAIL twin or the program's own inverted exit, see quickstart):
+- Planted faults (each test's mode runs its planted case inside the same program and must reject it, research R5):
   - `planted-no-draft-time`: scan result with the draft time cleared (MG-343 as passed) must fail ac01.
   - `planted-no-item-time`: restored items without a time must fail ac02.
   - `planted-no-resume-checkpoint`: resume that skips the checkpoint must fail ac03.

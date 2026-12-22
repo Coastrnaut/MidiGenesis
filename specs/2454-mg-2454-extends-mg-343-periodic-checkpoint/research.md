@@ -29,7 +29,9 @@
 - Rationale: whole seconds (clarification); clock skew is reported, not refused.
 
 ## R5 Planted faults
-- Decision: the check program takes a mode argument; planted modes build the MG-343-as-passed result (clear the new
-  fields, or skip the resume checkpoint via the test's own reimplementation of the old sequence) and the program
-  prints `checkpoint_residual_check: PLANTED-REJECTED` when its assertions correctly reject it.
-- Rationale: matches the backlog `ac0N [fail: planted ...]` pattern used by other backlog tests (tests/adherence.cmake).
+- Decision: each test runs the program with its mode (`ac01`, `ac02`, `ac03`). The program first checks the feature,
+  then builds the matching planted MG-343-as-passed case (new fields cleared, or the old resume sequence without the
+  checkpoint, rebuilt inside the test) and runs the same assertions on it; it prints `checkpoint_residual_check: OK`
+  only when the feature passes and the planted case is rejected.
+- Rationale: one test per AC carries its own planted fault, as the backlog `ac0N [fail: planted ...]` acceptance asks
+  (pattern: tests/adherence.cmake backlog.r8_359.ac02).

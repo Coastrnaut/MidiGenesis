@@ -119,8 +119,10 @@ checkpoint fails the test.
   result is otherwise unchanged.
 - **FR-004**: The recovery report MUST list every draft key of the latest checkpoint (the items a recover restores)
   with the id and creation time of the checkpoint it came from.
-- **FR-005**: The person's resume of a paused or pausing session MUST write a checkpoint of reason stage on the session's branch in the same resume,
-  after the session is marked resumed; it becomes the branch's latest checkpoint.
+- **FR-005**: The person's resume of a paused or pausing session MUST write a checkpoint of reason stage on the
+  session's branch in the same resume, after the session is marked resumed and its interrupted tasks are requeued and
+  before the resume is recorded as done; it carries the draft text of the branch's previous latest checkpoint forward
+  (none when there was none), so no draft is lost, and it becomes the branch's latest checkpoint.
 - **FR-006**: A failed post-resume checkpoint MUST make the resume report the storage error; no resume is reported as
   done without its checkpoint.
 - **FR-007**: Refused resumes (read-only, closed, running, not the person) MUST write no checkpoint.
@@ -128,6 +130,7 @@ checkpoint fails the test.
   no stored field is added or rewritten.
 - **FR-009**: Tests MUST make no provider call and spend nothing; each acceptance test MUST fail on a planted run with
   MG-343's passed behaviour (no draft time, no per-item time, no post-resume checkpoint).
+- **FR-011**: The recovery report MUST carry draft keys and times only, never draft text, file paths or credentials.
 - **FR-010**: The studio display of the two times and the per-item times (src/gui) is a split for the studio window
   slot; this feature delivers the Qt-free report values the display reads.
 
@@ -153,7 +156,8 @@ checkpoint fails the test.
 
 - Times are the stored UTC creation times already on version and checkpoint records; no new clock is introduced.
 - "Item" means a draft key of the checkpoint bundle (MGL source, composer session record, studio view).
-- The post-resume checkpoint carries no draft text of its own (like the pause checkpoint), only the boundary.
+- The post-resume checkpoint carries the previous latest checkpoint's draft text forward unchanged (FR-005); it adds no
+  draft of its own.
 - Display wording in the studio is decided by the studio window split.
 
 ## Notes

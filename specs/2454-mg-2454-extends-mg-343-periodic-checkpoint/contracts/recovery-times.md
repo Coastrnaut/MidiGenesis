@@ -17,7 +17,7 @@
 - Checkpoint failure: the resume returns that error and no `session.resumed` event is appended.
 
 ## Tests
-| Test | Program mode | Planted mode that must be rejected |
+| Test | Program mode | Planted case run inside that mode, must be rejected |
 |------|--------------|-------------------------------------|
 | backlog.r8_181.ac01 | `ac01` | `planted-no-draft-time` |
 | backlog.r8_181.ac02 | `ac02` | `planted-no-item-time` |
