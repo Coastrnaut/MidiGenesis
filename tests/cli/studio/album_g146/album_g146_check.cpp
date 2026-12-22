@@ -8,6 +8,7 @@
 //   album_g146_check tie <scratch>        cli.studio.album_arc_identical_tie (MG-1419 AC-3)
 //   album_g146_check motif <scratch>      cli.studio.album_motif_transposed (MG-1415 AC-4)
 //   album_g146_check cues <scratch>       cli.studio.album_cue_cumulative (MG-3107; audio only in <scratch>)
+//   album_g146_check deciding <scratch>   cli.studio.album_arc_deciding_pair (MG-1421 AC-4)
 // Each prints "album_g146_check: OK <mode>".
 #include "mg_test_main.h"
 
@@ -668,10 +669,157 @@ int modeCues(const fs::path& work) {
 }
 
 }  // namespace
+// ---------------- MG-1421 deciding pair ----------------
+// Three songs with the same notes, key and tempo and planned ENERGY 0.2 (lo), 0.9 (hi) and 0.5 (mid), so their energy
+// order is known to the test without reading the product's energy.
+void writeEnergySong(const fs::path& f, const std::string& title, const char* energy) {
+    std::ofstream(f, std::ios::binary) << "MGL 1\nCOMPOSITION \"" << title << "\"\nKEY C_MAJOR\nTEMPO 100\nMETER 4/4\n"
+                                       << "SECTION ONLY 6 BARS { TYPE VERSE; ENERGY " << energy << " }\nHARMONY main { C | F | G | C }\n"
+                                       << "THEME TUNE { MOTIF " << repeat(kMotif, 4) << "; RHYTHM " << repeat(kMotifRhythm, 4)
+                                       << " }\nTRACK LEAD { ROLE LEAD; REGISTER C4..D6; THEME TUNE; PROGRAM 0 }\n";
+}
+
+std::vector<std::string> idsOf(const Json& arr) {
+    std::vector<std::string> v;
+    if (arr.isArray())
+        for (const auto& x : arr.asArray()) v.push_back(x.asString());
+    return v;
+}
+
+// The AC-4 rule for a rise-v1 report: the deciding pair names a rule and two tracks; the two are adjacent (from, to) in
+// the next best order and fall there (planned energy), and the chosen order does not have that fall.
+std::vector<std::string> decidingDefects(const Json& d, const std::map<std::string, double>& planned) {
+    std::vector<std::string> out;
+    if (!d.isObject()) return {"no deciding_pair"};
+    if (!d["chosen_score"].isInt() || !d["next_score"].isInt()) out.push_back("both scores are given");
+    if (!d["rule"].isString() || d["rule"].asString().empty()) out.push_back("no rule named");
+    if (!d["pair"].isObject() || !d["pair"]["from"].isString() || !d["pair"]["to"].isString()) {
+        out.push_back("no adjacent pair named");
+        return out;
+    }
+    const std::string from = d["pair"]["from"].asString(), to = d["pair"]["to"].asString();
+    auto adjacent = [&](const std::vector<std::string>& order) {
+        for (std::size_t i = 0; i + 1 < order.size(); ++i)
+            if (order[i] == from && order[i + 1] == to) return true;
+        return false;
+    };
+    const auto next = idsOf(d["next_order"]), chosen = idsOf(d["chosen_order"]);
+    if (!adjacent(next)) out.push_back("the pair is not adjacent in the next best order");
+    if (!planned.count(from) || !planned.count(to) || !(planned.at(from) > planned.at(to) + 0.05))
+        out.push_back("the pair does not fall in energy (the rule is not failed there)");
+    else if (adjacent(chosen)) out.push_back("the chosen order fails the same rule at the same pair");
+    if (d["statement"].asString().find(from + " -> " + to) == std::string::npos) out.push_back("the statement does not name the pair");
+    if (d["next_score"].isInt() && d["chosen_score"].isInt() && !(d["next_score"].asInt() > d["chosen_score"].asInt()))
+        out.push_back("the next best order does not score above the chosen order");
+    return out;
+}
+
+int modeDeciding(const fs::path& work) {
+    const fs::path lo = work / "lo.mgl", hi = work / "hi.mgl", mid = work / "mid.mgl";
+    writeEnergySong(lo, "Low", "0.2");
+    writeEnergySong(hi, "High", "0.9");
+    writeEnergySong(mid, "Middle", "0.5");
+    const std::map<std::string, double> planned = {{"lo", 0.2}, {"hi", 0.9}, {"mid", 0.5}};
+    const fs::path albumFile = work / "album.json";
+    writeAlbum(albumFile, false);
+    TestProject p;
+    p.dir = work / "project";
+    if (!makeAlbum(p, albumFile, {{"lo", lo}, {"hi", hi}, {"mid", mid}})) return 1;
+    const std::string before = albumHead(p);
+
+    auto r = p.run({"album", "arc", "--order-profile", "rise-v1", "--deciding-pair"});
+    EXPECT(r.code == 0 && r.env["result"]["outcome"].asString() == "scored", "arc scored: " + r.err + r.out);
+    const Json d = r.env["result"]["deciding_pair"];
+    for (const auto& x : decidingDefects(d, planned)) EXPECT(false, "defect: " + x + " in " + d.dump());
+    EXPECT(d["rule"].asString() == "rise_fall", "the rise-v1 rule is named: " + d.dump());
+    EXPECT(idsOf(d["chosen_order"]) == (std::vector<std::string>{"lo", "mid", "hi"}) && !d["chosen_is_album"].asBool() &&
+               d["chosen_score"].asInt() == 0,
+           "the chosen order is the rising advisory order: " + d.dump());
+    EXPECT(idsOf(d["next_order"]) == (std::vector<std::string>{"lo", "hi", "mid"}) && d["next_score"].asInt() == 1,
+           "the next best order is the album order (score 1): " + d.dump());
+    EXPECT(d["pair"]["from"].asString() == "hi" && d["pair"]["to"].asString() == "mid", "the deciding pair is hi -> mid");
+
+    // Without the option the MG-702 result is unchanged (byte-identical apart from the new member).
+    auto plain = p.run({"album", "arc", "--order-profile", "rise-v1"});
+    Json stripped = r.env["result"];
+    stripped.mutObject().erase("deciding_pair");
+    EXPECT(!plain.env["result"].contains("deciding_pair") && plain.env["result"].dump() == stripped.dump(),
+           "without --deciding-pair the result is unchanged");
+    auto noProfile = p.run({"album", "arc", "--deciding-pair"});
+    EXPECT(noProfile.code == 0 && noProfile.env["result"]["outcome"].asString() == "no_profile_chosen" &&
+               !noProfile.env["result"].contains("deciding_pair"),
+           "without a profile nothing is scored: " + noProfile.out);
+    auto again = p.run({"album", "arc", "--order-profile", "rise-v1", "--deciding-pair"});
+    EXPECT(again.out == r.out, "a second run is byte-identical");
+
+    // Every profile: a deciding pair whose scores differ, and, for every order, sites = score.
+    {
+        auto svc = ws::WorkspaceService::open(*p.store);
+        ws::AlbumService albums(svc.value());
+        const auto head = albums.head().value().value();
+        auto readings = albums.readings(head.album).value();
+        for (const char* prof : {"classic-v1", "rise-v1", "arch-v1"}) {
+            auto rp = p.run({"album", "arc", "--order-profile", prof, "--deciding-pair"});
+            const Json& dp = rp.env["result"]["deciding_pair"];
+            EXPECT(rp.code == 0 && dp.isObject() && dp["statement"].isString(), std::string("a deciding pair is reported under ") + prof);
+            if (dp["next_score"].isInt()) {
+                EXPECT(dp["pair"].isObject() && dp["rule"].isString() && dp["next_score"].asInt() > dp["chosen_score"].asInt(),
+                       std::string("a rule and pair separate the orders under ") + prof + ": " + dp.dump());
+                const auto next = idsOf(dp["next_order"]);
+                bool adj = false;
+                for (std::size_t i = 0; i + 1 < next.size(); ++i)
+                    adj = adj || (next[i] == dp["pair"]["from"].asString() && next[i + 1] == dp["pair"]["to"].asString());
+                EXPECT(adj, std::string("the pair is adjacent in the next best order under ") + prof);
+            }
+            std::vector<std::size_t> perm(readings.size());
+            std::iota(perm.begin(), perm.end(), std::size_t{0});
+            do {
+                std::vector<mg::album::TrackReadings> o;
+                for (auto i : perm) o.push_back(readings[i]);
+                const auto sites = mg::album::orderFailureSites(prof, o, head.album.margin);
+                const auto score = mg::album::orderProfileScore(prof, o, head.album.margin);
+                EXPECT(sites && score && sites->size() == *score, std::string("sites = score under ") + prof);
+                for (const auto& site : sites.value_or(std::vector<mg::album::OrderFailureSite>{}))
+                    EXPECT(site.to == site.from + 1 && site.to < o.size(), std::string("a site names an adjacent pair under ") + prof);
+            } while (std::next_permutation(perm.begin(), perm.end()));
+        }
+    }
+    EXPECT(albumHead(p) == before, "the album is never re-ordered or changed");
+
+    // Planted reports: (a) only the two scores, (b) the pair reversed, (c) a pair that does not fail the rule.
+    Json a = Json::object();
+    a["chosen_score"] = d["chosen_score"];
+    a["next_score"] = d["next_score"];
+    EXPECT(!decidingDefects(a, planned).empty(), "planted (a): a report with only the two scores is rejected");
+    Json b = d;
+    b["pair"]["from"] = "mid";
+    b["pair"]["to"] = "hi";
+    EXPECT(!decidingDefects(b, planned).empty(), "planted (b): a reversed pair is rejected");
+    Json c = d;
+    c["pair"]["from"] = "lo";
+    c["pair"]["to"] = "hi";
+    c["statement"] = "the next best order fails rise_fall at lo -> hi";
+    EXPECT(!decidingDefects(c, planned).empty(), "planted (c): a pair that does not fail the rule is rejected");
+
+    // One track: every order scores the same; no deciding pair.
+    TestProject one;
+    one.dir = work / "one";
+    if (!makeAlbum(one, albumFile, {{"lo", lo}})) return 1;
+    auto r1 = one.run({"album", "arc", "--order-profile", "rise-v1", "--deciding-pair"});
+    const Json d1 = r1.env["result"]["deciding_pair"];
+    EXPECT(r1.code == 0 && d1.isObject() && d1["next_order"].isNull() && d1["pair"].isNull() &&
+               d1["statement"].asString().find("no deciding pair") != std::string::npos,
+           "one track: no next best order and no pair: " + r1.out);
+
+    if (g_failures) return std::fprintf(stderr, "%d failure(s)\n", g_failures), 1;
+    std::printf("album_g146_check: OK deciding\n");
+    return 0;
+}
+
 
 MG_TEST_MAIN_ARGS(album_g146_check, int argc, char** argv) {
     if (argc != 3) {
-        std::fprintf(stderr, "usage: album_g146_check findings|tie|motif|cues SCRATCH\n");
+        std::fprintf(stderr, "usage: album_g146_check findings|tie|motif|cues|deciding SCRATCH\n");
         return 2;
     }
     const std::string mode = argv[1];
@@ -683,6 +831,7 @@ MG_TEST_MAIN_ARGS(album_g146_check, int argc, char** argv) {
         if (mode == "tie") return modeTie(argv[2]);
         if (mode == "motif") return modeMotif(argv[2]);
         if (mode == "cues") return modeCues(argv[2]);
+        if (mode == "deciding") return modeDeciding(argv[2]);
     } catch (const std::exception& e) {
         std::fprintf(stderr, "exception: %s\n", e.what());
         return 1;
