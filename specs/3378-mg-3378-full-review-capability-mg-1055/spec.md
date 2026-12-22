@@ -41,8 +41,8 @@ length of the scope. Each is given in beats and in seconds.
 
 **Why this priority**: the full review's ask; it is the measuring basis for the finding in US2.
 
-**Independent Test**: A fixture with a 4-beat piano note followed by 2 beats of pedal and a 16-beat song reports
-note 4 beats, pedal-sustained 2 beats and arrangement 16 beats for the piano, each in its own field.
+**Independent Test**: A fixture of 8 bars of 4/4 with a 4-beat piano note followed by 2 beats of pedal, whose last section
+ends at beat 32 after the last note, reports note 4 beats, pedal-sustained 2 beats and arrangement 32 beats for the piano, each in its own field.
 
 **Acceptance Scenarios**:
 
@@ -91,8 +91,8 @@ separate values; the repair preview is unchanged.
   + shortened + rest time equals the arrangement length.
 - **FR-002**: The playing report MUST give one `arrangement_beats`/`arrangement_seconds` for the scope: from its start to
   its end, where the song end is the later of the last note end and the last section end.
-- **FR-003**: No field MUST sum note, pedal-sustained and arrangement time into one duration; the report's text adds one
-  clause per track naming them separately ("notes sound N beats, the pedal holds M more; the arrangement is K beats").
+- **FR-003**: No field MUST sum note, pedal-sustained and arrangement time into one duration; the report's text appends, after
+  its existing sentence, one clause per track naming them separately ("notes sound N beats, the pedal holds M more; the arrangement is K beats").
 - **FR-004**: The `note.hanging` finding that locates its note MUST add `imported_beats`, `repaired_beats`,
   `pedal_sustained_beats` (from the proposed end until the pedal lifts, at most to the song end; 0 when the pedal is up) and `arrangement_beats`; the not-located
   case MUST add only `arrangement_beats`.
