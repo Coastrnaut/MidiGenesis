@@ -200,3 +200,12 @@ Build 49b6103a98 (not gated); the code is the same on `origin/main` for both.
 **Placed by the lead, 2026-12-22 14:43 (not built yet):** dropped note MG-4039; pad and bass guard MG-4040; return match in scale
 steps MG-4041 (a second value, `return_match` stays as it is; research agrees); coverage description MG-4042; command for
 the transition devices (MG-3373b ruling) MG-4038. MG-2652 stays pending with the warning about offline engines.
+
+## Added 2026-12-22, 16:15 (saved versions, `rp545-rp457-saved-versions.md`)
+
+Build 49b6103a98 (not gated). The two places in the code are the same on main at 96831a8055.
+
+| Finding | Where | Test |
+|---|---|---|
+| A new part made with `studio part alternatives` cannot be accepted while the song still has its plan: `studio proposals accept` ends with exit 7, `plan_not_merged`, although nothing else changed. Making the part detaches the plan, and every difference in plan state counts as a conflict with only one possible answer | `src/workspace/selective_merge.cpp:829`, `src/workspace/merge_conflicts.cpp:115` | import a plan, make one alternative for bars 1 to 4 of a track, accept it with `--base HEAD`: accepted, plan shown as detached. A plan that was really changed on both sides must still be a conflict |
+| Saving from the command line gets slower with every version: a one-note edit at 50,000 notes took 2.3 s at the start and 9.6 s after 200 versions (second run 2.5 and 7.3 s; busy machine). By reading, each write first hashes every stored object | `src/cli_ws/studio_host.cpp:172` | the time of an edit must not grow with the number of versions. The check itself must stay: a damaged older version is still refused or named, see MG-4049 |
