@@ -12,6 +12,16 @@ bar once through paging @ mcp-tool-reply [extension]. Test backlog.r8_096.ac02 |
 --grant-propose; absence of shell/file/network/approve/merge/lock tools; Claude Code as planner and critic [r8_covered
 R-IDEA-6300]". Each planted fault: "MG-201 behaviour reverted to its passed state, so this ask fails".
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is the recommended, reversible default.
+
+- Q: Must the two results match as printed text or as data? → A: As data, compared in compact canonical form (the command line keeps its indented printing; key order and values must be the same).
+- Q: Do `--brief`, `--lint` and `--value-ranges` take part in the comparison? → A: No; MCP `mgl.validate` has none of these options, so only plain `validate --json` is compared, and those options keep their current output.
+- Q: Which side changes when they differ? → A: The command line, because the MCP result follows a published schema that requires `path`, `line` and `column`.
+
 ## What already exists (MG-201, MG-750, MG-831, MG-3839)
 
 - `midigenesis mgl validate PLAN --json` prints `{ok, diagnostics[, flags]}` on stdout; its comment says it is "the MCP
@@ -98,6 +108,7 @@ AC-3 is already covered; the spec records the existing tests so the ledger can c
 - **FR-001**: `midigenesis mgl validate PLAN --json` MUST write every diagnostic with `severity`, `code`, `message`,
   `path` (empty when none), `line` and `column` (0 when unknown), then `hint` and `fixes` when present, exactly as the
   MCP `mgl.validate` result does.
+- **FR-001a**: Only plain `validate --json` changes; with `--brief`, `--lint` or `--value-ranges` the output stays as it is.
 - **FR-002**: The command line `--json` list MUST be capped at 100 diagnostics in the same way as MCP.
 - **FR-003**: The stderr text, the exit codes, the `--lint` output and the JSON of other commands (compile, decompile)
   MUST NOT change.
