@@ -8,6 +8,18 @@
 
 **Input**: User description: "MG-2420: Extends passed MG-287 Metric validity study. AC-1 mark expected direction of a metric under each perturbation in metric details; AC-2 stratify metric change before ranking variants in the ranking report; AC-3 separate per-track rhythm from the combined pattern in the rhythm metric. Tests backlog.r8_147.ac01..ac03 with planted faults reverting to MG-287 behaviour."
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead, owner decisions 311 and 323): documented reversible defaults, not owner approvals.
+
+- Q: How do the existing expectation words map to stated directions? → A: invariance "invariant" and "near-invariant" map to unchanged; known-groups "lower" maps to down and "unchanged" to unchanged; any other or missing word maps to "none stated".
+- Q: How is the observed direction of a known-groups row decided? → A: From the sign of the median signed change (degraded minus original) across pieces: unchanged when |median| <= 1e-9 or when the largest absolute change is within tolerance, else up or down.
+- Q: Does the committed validity report change? → A: No. The new sections are an extension block written only when the validity tool is asked for it (new `extended` sub-command); the committed `validity-study.json` and the `check` route stay byte-identical (FR-005 reads "extension block" for "report version").
+- Q: What is a stratum and when is it excluded? → A: A stratum is one prompt of the benchmark report; it is excluded when fewer than two arms have a value for the outcome in it.
+- Q: Which metrics get the per-track rhythm reading? → A: The registered metrics whose family is the rhythm family (ids beginning `rhythm.`); any other id is refused with `validity.not_rhythm_metric`.
+
 ## User Scenarios & Testing *(mandatory)*
 
 MG-287 states expectations before each no-listener check (invariance, known groups) and reports rank stability of
@@ -82,7 +94,7 @@ details show the unchanged combined value plus two per-track readings that diffe
 - **FR-002**: The rank section MUST add, beside the pooled ranking, a stratified ranking: per stratum (prompt) rank the arms by mean metric value, then order arms by mean within-stratum rank; report per-arm stratum counts and excluded strata (AC-2).
 - **FR-003**: For a rhythm-family metric, the details MUST list the unchanged combined value and per-track readings computed with the unchanged metric definition on single-track slices (MG-272 track slices) (AC-3).
 - **FR-004**: No metric value, metric definition, registry row, stored score or CHART input changes. Making per-track rhythm a scored metric, or changing the rhythm metrics to read tracks separately, needs research or owner ruling and is out of this feature.
-- **FR-005**: New report fields are written under a new report version; stored reports of the old version replay unchanged and a missing field takes the old route.
+- **FR-005**: New fields are written in an extension block produced only on request; the committed validity report and stored reports replay unchanged, and a missing block takes the old route.
 - **FR-006**: The studio metric details display is a split for the studio window slot; this feature delivers the report fields and the validity tool output.
 - **FR-007**: Deterministic, offline, Qt-free; no human ratings are implied (MG-285 stays blocked).
 
