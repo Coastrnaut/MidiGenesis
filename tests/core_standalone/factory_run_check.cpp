@@ -1055,6 +1055,24 @@ MG_TEST_MAIN(factory_run_check) {
         run.planted.sends = 0;
         (void)run.go(arm, pool(2), o);
         check(run.planted.sends == 0, "a continued cell is not sent again");
+        // Claude Code can reach its own error end before the factory ends it; an arm without the setting gets the same answer.
+        for (const bool allowed : {false, true}) {
+            Runner late;
+            late.run = root / (allowed ? "late-allowed" : "late");
+            late.planted.answer = [&](int) {
+                SendOutcome e = failed(FailureKind::ServerError, "cli.error_result", "the CLI reported an error result");
+                e.rawStream = four + own + failedEnd;
+                return e;
+            };
+            Arm set = arm;
+            set.allowContinuation = allowed;
+            (void)late.go(set, pool(1), o);
+            const Json end = readJson(late.run / "cells" / "001" / "attempt-1" / "record.json");
+            check(end["code"].asString() == (allowed ? "factory.reply_limit_reached" : "factory.cli_continued") &&
+                      end["state"].asString() == (allowed ? "failed" : "held") && end["limit_reached"]["replies"].asInt() == 4 &&
+                      !end["continuation"]["ended_by_factory"].asBool(true),
+                  "the error end of a continued answer: " + end["code"].asString());
+        }
 
         auto joined = [](const std::string& a, const std::string& b) {
             std::vector<StreamReply> v(2);

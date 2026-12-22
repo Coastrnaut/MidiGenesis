@@ -230,8 +230,10 @@ Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation) {
     if (f.code == "cli.model_limit")
         return {"spend", "refused", "stop", "wait until the limit of this model resets, " + again + "; runs of other models can go on"};
     if (f.code == "cli.login") return {"spend", "refused", "stop", "log in to Claude Code again, " + again};
+    const Outcome limited{"rate_limit", "refused", "pause", "wait a while, " + again};
+    if (f.code == "cli.rate_limited") return limited;  // its message says "login": no spend word
     if (spendLike(f)) return {"spend", "refused", "stop", "wait for the limit to reset or raise it, " + again};
-    if (f.kind == FailureKind::RateLimited || f.kind == FailureKind::Overloaded) return {"rate_limit", "refused", "pause", "wait a while, " + again};
+    if (f.kind == FailureKind::RateLimited || f.kind == FailureKind::Overloaded) return limited;
     if (f.kind == FailureKind::MalformedResponse) return {"malformed", "failed", "", rerun};
     if (f.kind == FailureKind::Timeout) return {"timeout", "uncertain", "", "the call passed its wall limit and was ended with all it started; " + rerun};
     return {"other", "failed", "", "read the record, then " + rerun};
@@ -909,7 +911,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             }
             StructuredResponse& resp = out.response;
             // FR-019: Claude Code gave up at the output limit. The text that came is part of a song at most.
-            const bool limitReached = !resp.ok && facts.outputLimitError && resp.failure.code == "cli.error_result";
+            bool limitReached = !resp.ok && facts.outputLimitError && resp.failure.code == "cli.error_result";
             if (limitReached) {
                 resp.stopReason = StopReason::MaxTokens;
                 resp.text.clear();
@@ -928,12 +930,17 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     if (!facts.replies[i].text.empty())
                         store("reply-" + std::to_string(i + 1) + ".txt", facts.replies[i].text);
             }
+            const bool notAllowed = !signs.empty() && !arm.allowContinuation;
+            if (limitReached && notAllowed) {  // Claude Code came to its own end before the factory could end it: the same answer
+                limitReached = false;
+                resp.failure = makeFailure(FailureKind::LimitExceeded, "cli.continued", "Claude Code continued the reply past the output limit");
+            }
             const Outcome oc = limitReached
                                    ? Outcome{"limit_reached", "failed", "",
                                              std::string(resp.text.empty() ? "no text came" : "the text that came is in reply.txt; it is not a song") +
                                                  "; the same settings may well end the same way, so choose a lower effort" +
                                                  (arm.effort.empty() ? std::string() : " than " + arm.effort) + " in a new arm"}
-                                   : classify(resp, cell->number, !signs.empty() && !arm.allowContinuation);
+                                   : classify(resp, cell->number, notAllowed);
             std::string state = oc.state, code;
             std::string text = resp.text;
             if (text.empty() && oc.cls == "continued")  // MG-3912: the process was ended before a result line
