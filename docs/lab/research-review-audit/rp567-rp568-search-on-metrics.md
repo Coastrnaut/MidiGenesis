@@ -90,3 +90,10 @@ five melody measures move together, so drift is no count of independent facts.
 Population 20 and not 32 with 16 survivors, because the distance step then takes over 120 s; two budgets; random choice at the same
 N; six presets and two seeds; 12 unseen measures and not 3; arm G, the trace and the plants are new. P5 is unchanged, and the
 pools of RP-567 are added. Pools of single songs run with the guard off: with it on, one rejected song ends the whole campaign.
+
+## Change 1 (16:48 EST, five programs had ended, no score or file had been looked at)
+
+The machine is slow today: one pass of the searches takes about an hour. To stay near two hours the second pass runs the six
+seed-1 cells in full (all arms, the pool and the trace) and leaves out the seed-2 cells. For these there is a weaker check: the
+first 20 generations of every N = 836 search must give the same best scores as its own N = 260 search, run by another program
+start. r_search.py takes the base seed as a second argument for this (new sha256 `5fe0c87a`; nothing else changed).
