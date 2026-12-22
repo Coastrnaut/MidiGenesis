@@ -495,6 +495,12 @@ target_link_libraries(accompany_check PRIVATE mg_core)
 mg_apply_flags(accompany_check)
 add_test(NAME backlog.cap_0180.ac01_accompaniment_follows_played_tempo COMMAND mg_core_tests accompany_check)
 set_tests_properties(backlog.cap_0180.ac01_accompaniment_follows_played_tempo PROPERTIES PASS_REGULAR_EXPRESSION "accompany_check: OK" TIMEOUT 300)
+# MG-3849: the accompaniment of a played part follows the song's key changes; one key stays byte-identical.
+mg_test_program(mg_core_tests accompany_key_change_check core_standalone/accompany_key_change_check.cpp)
+target_link_libraries(accompany_key_change_check PRIVATE mg_core)
+mg_apply_flags(accompany_key_change_check)
+add_test(NAME core.harmony.accompany_key_change COMMAND mg_core_tests accompany_key_change_check)
+set_tests_properties(core.harmony.accompany_key_change PROPERTIES PASS_REGULAR_EXPRESSION "accompany_key_change_check: OK" TIMEOUT 300)
 # MG-2128: the engine rule report (labelled rules, per-rule violation counts and rates per render).
 mg_test_program(mg_core_tests engine_rules_check core_standalone/engine_rules_check.cpp)
 target_link_libraries(engine_rules_check PRIVATE mg_core)
