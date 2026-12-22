@@ -12,6 +12,8 @@ set(MG_GATE_RUN_CHECKS
     governance.r6_bundle_canonical
     governance.r6_bundle_verify
     governance.r6_bundle_volatile_split
+    governance.r6_cleanroom_compare
+    governance.r6_cleanroom_planted_diff
     governance.r6_deviation_planted
     governance.r6_deviation_report
     governance.r6_experiment_script_lint
@@ -122,7 +124,7 @@ set(MG_GATE_GOVERNANCE
     r6_theory_definitions_frozen r6_theory_definitions_v2 r6_theory_fixtures_manifest r6_theory_reference
     r6_theory_reference_frozen r6_theory_reference_selftest r8_release_candidate
     r8_release_checklist_data r8_release_checklist_selftest
-    r8_reproduce_rules_readers r8_reproduce_rules_readers_selftest r6_style_band_sources r8_style_band_pinned
+    r8_reproduce_rules_readers r8_reproduce_rules_readers_selftest r8_research_map_readers r8_research_map_readers_selftest r6_style_band_sources r8_style_band_pinned
     r6_corpus_census r6_drift_clean r6_drift_planted r6_drift_unmarked r6_tables_render r6_tables_deterministic
     r8_manuscript_markers r8_manuscript_markers_selftest
     r6_citations_recount r8_citations_rule_parity)

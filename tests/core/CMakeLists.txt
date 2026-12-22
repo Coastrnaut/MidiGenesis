@@ -28,6 +28,12 @@ target_link_libraries(mgl_core_check PRIVATE mg_core)
 mg_apply_flags(mgl_core_check)
 add_test(NAME core.mgl_standalone COMMAND mg_core_tests mgl_core_check)
 set_tests_properties(core.mgl_standalone PROPERTIES PASS_REGULAR_EXPRESSION "mgl_check: OK")
+# MG-3049: a plan's harmonic map and choir chord role are kept through the plan-to-MGL migration (planted losses rejected).
+mg_test_program(mg_core_tests plan_roles_migration_check core_standalone/plan_roles_migration_check.cpp)
+target_link_libraries(plan_roles_migration_check PRIVATE mg_core)
+mg_apply_flags(plan_roles_migration_check)
+add_test(NAME mgl.plan_roles_migration COMMAND mg_core_tests plan_roles_migration_check)
+set_tests_properties(mgl.plan_roles_migration PROPERTIES PASS_REGULAR_EXPRESSION "plan_roles_migration_check: OK" TIMEOUT 300)
 # MG-619: Qt-free MGL plan lint (rule fixtures, pilot P0/P1a classes, clean lab plans, corpus baseline; every preset).
 mg_test_program(mg_core_tests mgl_lint_check core_standalone/mgl_lint_check.cpp)
 target_link_libraries(mgl_lint_check PRIVATE mg_core)
@@ -180,6 +186,56 @@ mg_apply_flags(mg2589_theme_recurrence_split_check)
 add_test(NAME backlog.r8_316.ac01 COMMAND mg_core_tests mg2589_theme_recurrence_split_check)
 set_tests_properties(backlog.r8_316.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2589_theme_recurrence_split_check: OK" TIMEOUT 300)
 
+# MG-2287 (backlog.r8_014.ac01..ac03, extends MG-036): constrained melody conflict set, tied repeat pattern and refusal
+# text naming the set (Qt-free).
+mg_test_program(mg_core_tests mg2287_melody_conflict_check core_standalone/mg2287_melody_conflict_check.cpp)
+target_link_libraries(mg2287_melody_conflict_check PRIVATE mg_core)
+mg_apply_flags(mg2287_melody_conflict_check)
+foreach(_mg2287_ac ac01 ac02 ac03)
+    add_test(NAME backlog.r8_014.${_mg2287_ac} COMMAND mg_core_tests mg2287_melody_conflict_check ${_mg2287_ac})
+    set_tests_properties(backlog.r8_014.${_mg2287_ac} PROPERTIES PASS_REGULAR_EXPRESSION "mg2287_melody_conflict_check ${_mg2287_ac}: OK" TIMEOUT 600)
+endforeach()
+
+# MG-2651 (backlog.r8_378.ac01..ac05, extends MG-680): development checks report (label check, album trace with false hits
+# within and across albums, detection error beside a seeded chance baseline, static claim, inversion class; Qt-free).
+mg_test_program(mg_core_tests mg2651_development_checks_check core_standalone/mg2651_development_checks_check.cpp)
+target_link_libraries(mg2651_development_checks_check PRIVATE mg_core)
+mg_apply_flags(mg2651_development_checks_check)
+foreach(_mg2651_ac ac01 ac02 ac03 ac04 ac05)
+    add_test(NAME backlog.r8_378.${_mg2651_ac} COMMAND mg_core_tests mg2651_development_checks_check ${_mg2651_ac})
+    set_tests_properties(backlog.r8_378.${_mg2651_ac} PROPERTIES PASS_REGULAR_EXPRESSION "mg2651_development_checks_check ${_mg2651_ac}: OK" TIMEOUT 600)
+endforeach()
+
+# MG-2472 (backlog.r8_199.ac01/ac02/ac07/ac10/ac11, extends MG-374): read-only critique loop review (missing context,
+# superseded constraints, rejected history and reopen, kept/unheard statuses, false edits on intentional chromatic notes).
+mg_test_program(mg_core_tests mg2472_critique_review_check core_standalone/mg2472_critique_review_check.cpp)
+target_link_libraries(mg2472_critique_review_check PRIVATE mg_core)
+mg_apply_flags(mg2472_critique_review_check)
+foreach(_mg2472_ac ac01 ac02 ac07 ac10 ac11)
+    add_test(NAME backlog.r8_199.${_mg2472_ac} COMMAND mg_core_tests mg2472_critique_review_check ${_mg2472_ac})
+    set_tests_properties(backlog.r8_199.${_mg2472_ac} PROPERTIES PASS_REGULAR_EXPRESSION "mg2472_critique_review_check ${_mg2472_ac}: OK" TIMEOUT 600)
+endforeach()
+
+# MG-2379 (backlog.r8_106.ac01/ac02/ac03/ac05, extends MG-219): opt-in critique iteration policies (collateral bound and
+# minimal candidate, new-finding severity, prior obligations and model-text independence, Pareto record; Qt-free).
+mg_test_program(mg_core_tests mg2379_iteration_policies_check core_standalone/mg2379_iteration_policies_check.cpp)
+target_link_libraries(mg2379_iteration_policies_check PRIVATE mg_core)
+mg_apply_flags(mg2379_iteration_policies_check)
+foreach(_mg2379_ac ac01 ac02 ac03 ac05)
+    add_test(NAME backlog.r8_106.${_mg2379_ac} COMMAND mg_core_tests mg2379_iteration_policies_check ${_mg2379_ac})
+    set_tests_properties(backlog.r8_106.${_mg2379_ac} PROPERTIES PASS_REGULAR_EXPRESSION "mg2379_iteration_policies_check ${_mg2379_ac}: OK" TIMEOUT 600)
+endforeach()
+
+# MG-2706 (backlog.r8_433.ac01..ac04, extends MG-748): the counterfactual checks report: magnitude, overlaps and control
+# (ac01), single-property checker mutations (ac02), metric validation and preservation (ac03), melody audibility (ac04).
+mg_test_program(mg_core_tests mg2706_counterfactual_checks_check core_standalone/mg2706_counterfactual_checks_check.cpp)
+target_link_libraries(mg2706_counterfactual_checks_check PRIVATE mg_core)
+mg_apply_flags(mg2706_counterfactual_checks_check)
+foreach(_mg2706_ac ac01 ac02 ac03 ac04)
+    add_test(NAME backlog.r8_433.${_mg2706_ac} COMMAND mg_core_tests mg2706_counterfactual_checks_check ${_mg2706_ac} ${CMAKE_SOURCE_DIR})
+    set_tests_properties(backlog.r8_433.${_mg2706_ac} PROPERTIES PASS_REGULAR_EXPRESSION "mg2706_counterfactual_checks_check ${_mg2706_ac}: OK" TIMEOUT 600)
+endforeach()
+
 # MG-2310 (backlog.r8_037.ac01, extends MG-086): lab rank with a genre weight profile warns for each candidate whose song
 # records another GENRE (summary lines only; ranking unchanged; synthetic songs; Qt-free).
 mg_test_program(mg_core_tests mg2310_rank_genre_check core_standalone/mg2310_rank_genre_check.cpp)
@@ -230,6 +286,18 @@ mg_apply_flags(hook_recurrence_check)
 foreach(_mg_case IN ITEMS ac02 ac03 ac04 ac05 ac06)
     add_test(NAME backlog.r8_316.${_mg_case} COMMAND mg_core_tests hook_recurrence_check ${_mg_case})
     set_tests_properties(backlog.r8_316.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "hook_recurrence_check ${_mg_case}: OK" TIMEOUT 300)
+endforeach()
+
+# MG-3323 (DRAFT-03d): return entries (found with the later bars, or not found with the section types searched), read
+# from the notes; a tag alone never counts (Qt-free, read-only).
+mg_test_program(mg_core_tests hook_return_check core_standalone/hook_return_check.cpp)
+target_link_libraries(hook_return_check PRIVATE mg_core)
+mg_apply_flags(hook_return_check)
+foreach(_mg_pair IN ITEMS "ac01;hook_return_located" "ac02;not_found_sections_searched" "ac03;label_only_not_found")
+    list(GET _mg_pair 0 _mg_case)
+    list(GET _mg_pair 1 _mg_name)
+    add_test(NAME backlog.mg3323.${_mg_case}_${_mg_name} COMMAND mg_core_tests hook_return_check ${_mg_case})
+    set_tests_properties(backlog.mg3323.${_mg_case}_${_mg_name} PROPERTIES PASS_REGULAR_EXPRESSION "hook_return_check ${_mg_case}: OK" TIMEOUT 300)
 endforeach()
 
 # MG-483 (extended by MG-484): Qt-free provider profile and role routing check (every preset incl. core-only).
@@ -573,6 +641,18 @@ target_link_libraries(role_tools_check PRIVATE mg_mcp)
 mg_apply_flags(role_tools_check)
 add_test(NAME core.role_tools COMMAND mg_core_tests role_tools_check)
 set_tests_properties(core.role_tools PROPERTIES PASS_REGULAR_EXPRESSION "role_tools_check: OK")
+# MG-1956: bounded-domain screen of the role tools (q9-rule-v2 section 9 domains; planted collision checks, no provider).
+mg_test_program(mg_core_tests role_tools_domain_screen_check core_standalone/role_tools_domain_screen_check.cpp)
+target_link_libraries(role_tools_domain_screen_check PRIVATE mg_mcp)
+mg_apply_flags(role_tools_domain_screen_check)
+add_test(NAME mcp.role_tools_domain_screen COMMAND mg_core_tests role_tools_domain_screen_check)
+set_tests_properties(mcp.role_tools_domain_screen PROPERTIES PASS_REGULAR_EXPRESSION "role_tools_domain_screen_check: OK" TIMEOUT 300)
+# MG-1955: role tools bound to a draft read that draft on both routes and name the revision read (planted workspace).
+mg_test_program(mg_core_tests role_tools_draft_snapshot_check core_standalone/role_tools_draft_snapshot_check.cpp)
+target_link_libraries(role_tools_draft_snapshot_check PRIVATE mg_mcp)
+mg_apply_flags(role_tools_draft_snapshot_check)
+add_test(NAME mcp.role_tools_draft_snapshot COMMAND mg_core_tests role_tools_draft_snapshot_check)
+set_tests_properties(mcp.role_tools_draft_snapshot PROPERTIES PASS_REGULAR_EXPRESSION "role_tools_draft_snapshot_check: OK" TIMEOUT 120)
 # MG-611: role tool sets v2, song tools, tool-use prompts and the tool path of role tasks (mock providers only).
 mg_test_program(mg_core_tests role_tool_use_check core_standalone/role_tool_use_check.cpp)
 target_link_libraries(role_tool_use_check PRIVATE mg_mcp)
@@ -787,6 +867,52 @@ target_link_libraries(tempo_beat_unit_check PRIVATE mg_core)
 mg_apply_flags(tempo_beat_unit_check)
 add_test(NAME core.brief.tempo_beat_unit COMMAND mg_core_tests tempo_beat_unit_check)
 set_tests_properties(core.brief.tempo_beat_unit PROPERTIES PASS_REGULAR_EXPRESSION "tempo_beat_unit_check: OK" TIMEOUT 300)
+# MG-3321 (DRAFT-03e): an instrument named in a prompt is played by its part, or its fallback is named with the reason.
+mg_test_program(mg_core_tests instrument_request_check core_standalone/instrument_request_check.cpp)
+target_link_libraries(instrument_request_check PRIVATE mg_core)
+mg_apply_flags(instrument_request_check)
+add_test(NAME backlog.mg3321.ac01_requested_instrument_realised COMMAND mg_core_tests instrument_request_check)
+add_test(NAME backlog.mg3321.ac02_fallback_named COMMAND mg_core_tests instrument_request_check)
+set_tests_properties(backlog.mg3321.ac01_requested_instrument_realised backlog.mg3321.ac02_fallback_named PROPERTIES
+                     PASS_REGULAR_EXPRESSION "instrument_request_check: OK" TIMEOUT 300)
+# MG-3316 (DRAFT-03b, amends MG-1054): key, tempo and metre findings staged as parse or realisation.
+mg_test_program(mg_core_tests staged_findings_check core_standalone/staged_findings_check.cpp)
+target_link_libraries(staged_findings_check PRIVATE mg_core)
+mg_apply_flags(staged_findings_check)
+foreach(_mg_pair IN ITEMS "ac01;parse_stage" "ac02;realisation_stage" "ac03;coincidental_default")
+    list(GET _mg_pair 0 _mg_case)
+    list(GET _mg_pair 1 _mg_name)
+    add_test(NAME backlog.mg3316.${_mg_case}_${_mg_name} COMMAND mg_core_tests staged_findings_check ${_mg_case})
+    set_tests_properties(backlog.mg3316.${_mg_case}_${_mg_name} PROPERTIES PASS_REGULAR_EXPRESSION "staged_findings_check ${_mg_case}: OK" TIMEOUT 300)
+endforeach()
+# MG-3350 (DRAFT-03f): each edit turn judged on the property it requested; notes changed shown, never the predicate.
+mg_test_program(mg_core_tests edit_turn_check core_standalone/edit_turn_check.cpp)
+target_link_libraries(edit_turn_check PRIVATE mg_core)
+mg_apply_flags(edit_turn_check)
+foreach(_mg_pair IN ITEMS "ac01;pitch_request_met" "ac02;tempo_only_met" "ac03;other_notes_not_met")
+    list(GET _mg_pair 0 _mg_case)
+    list(GET _mg_pair 1 _mg_name)
+    add_test(NAME backlog.mg3350.${_mg_case}_${_mg_name} COMMAND mg_core_tests edit_turn_check ${_mg_case})
+    set_tests_properties(backlog.mg3350.${_mg_case}_${_mg_name} PROPERTIES PASS_REGULAR_EXPRESSION "edit_turn_check ${_mg_case}: OK" TIMEOUT 300)
+endforeach()
+# MG-3385 (DRAFT-02e): a stated metre or length wins over the preset default; each control names its source (Qt-free).
+mg_test_program(mg_core_tests control_sources_check core_standalone/control_sources_check.cpp)
+target_link_libraries(control_sources_check PRIVATE mg_core)
+mg_apply_flags(control_sources_check)
+foreach(_mg_pair IN ITEMS "ac01;explicit_metre" "ac02;inherited_metre" "ac03;length_from_words")
+    list(GET _mg_pair 0 _mg_case)
+    list(GET _mg_pair 1 _mg_name)
+    add_test(NAME backlog.mg3385.${_mg_case}_${_mg_name} COMMAND mg_core_tests control_sources_check ${_mg_case})
+    set_tests_properties(backlog.mg3385.${_mg_case}_${_mg_name} PROPERTIES PASS_REGULAR_EXPRESSION "control_sources_check ${_mg_case}: OK" TIMEOUT 300)
+endforeach()
+# MG-3384 (DRAFT-02d): the plan keeps the beat unit; song, preview and SMF export/re-import keep the elapsed time.
+mg_test_program(mg_core_tests tempo_beat_elapsed_check core_standalone/tempo_beat_elapsed_check.cpp)
+target_link_libraries(tempo_beat_elapsed_check PRIVATE mg_core)
+mg_apply_flags(tempo_beat_elapsed_check)
+add_test(NAME backlog.mg3384.ac01_dotted_quarter_elapsed COMMAND mg_core_tests tempo_beat_elapsed_check)
+add_test(NAME backlog.mg3384.ac02_export_reimport_elapsed COMMAND mg_core_tests tempo_beat_elapsed_check)
+set_tests_properties(backlog.mg3384.ac01_dotted_quarter_elapsed backlog.mg3384.ac02_export_reimport_elapsed PROPERTIES
+                     PASS_REGULAR_EXPRESSION "tempo_beat_elapsed_check: OK" TIMEOUT 300)
 # MG-622 measuring tool (evidence, not a test): cookbook-style lead sweep with guards on and off.
 mg_test_program(mg_core_tests melody_guard_sweep tools/melody_guard_sweep.cpp)
 target_link_libraries(melody_guard_sweep PRIVATE mg_core)
@@ -1668,6 +1794,12 @@ target_link_libraries(r6_auto_album_locality_check PRIVATE mg_core)
 mg_apply_flags(r6_auto_album_locality_check)
 add_test(NAME core.r6_auto_album_locality COMMAND mg_core_tests r6_auto_album_locality_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.r6_auto_album_locality PROPERTIES PASS_REGULAR_EXPRESSION "r6_auto_album_locality: OK" TIMEOUT 300)
+# MG-3032: the album run's decision log names the run and the song ids in album order, its chain verifies; planted logs fail.
+mg_test_program(mg_core_tests album_order_log_check ${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album/album_order_log_check.cpp)
+target_link_libraries(album_order_log_check PRIVATE mg_core)
+mg_apply_flags(album_order_log_check)
+add_test(NAME core.album_order_log COMMAND mg_core_tests album_order_log_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.album_order_log PROPERTIES PASS_REGULAR_EXPRESSION "album_order_log_check: OK" TIMEOUT 300)
 # MG-767: the studio CLI depends on mg_core, never the reverse (include scan over every MG_CORE_MODULES folder,
 # planted include detected).
 get_directory_property(_mg767_core_modules DIRECTORY "${PROJECT_SOURCE_DIR}/src" DEFINITION MG_CORE_MODULES)
@@ -1764,7 +1896,7 @@ set_tests_properties(core.album_motif_map_exact_sites PROPERTIES PASS_REGULAR_EX
 # MG-746: album near-duplicate guard with intended-reuse exemption (planted transposed, re-rhythmed,
 # re-voiced and transplanted copies flagged on the right pair and span; unplanted frozen songs clear; declared bible
 # motif uses masked). Frozen plan item 004 songs; every preset incl. core-only.
-foreach(_dupguard album_dup_guard_check album_dup_mask_check)
+foreach(_dupguard album_dup_guard_check album_dup_mask_check album_dup_controls_check)
   mg_test_program(mg_core_tests ${_dupguard} "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_duplicates/${_dupguard}.cpp")
   target_link_libraries(${_dupguard} PRIVATE mg_core)
   mg_apply_flags(${_dupguard})
@@ -1773,6 +1905,9 @@ add_test(NAME core.r6_album_dup_guard COMMAND mg_core_tests album_dup_guard_chec
 add_test(NAME core.r6_album_dup_mask COMMAND mg_core_tests album_dup_mask_check "${MG_FIXTURE_DIR}")
 set_tests_properties(core.r6_album_dup_guard PROPERTIES PASS_REGULAR_EXPRESSION "album_dup_guard_check: OK" TIMEOUT 600)
 set_tests_properties(core.r6_album_dup_mask PROPERTIES PASS_REGULAR_EXPRESSION "album_dup_mask_check: OK" TIMEOUT 600)
+# MG-2704: the guard controls (palettes, baseline, planted-copy probes with miss rates, mask specificity; planted faults).
+add_test(NAME core.album_dup_controls COMMAND mg_core_tests album_dup_controls_check "${MG_FIXTURE_DIR}")
+set_tests_properties(core.album_dup_controls PROPERTIES PASS_REGULAR_EXPRESSION "album_dup_controls_check: OK" TIMEOUT 900)
 
 # MG-917 (the platform plan G3): the studio smf event model against values pinned from the Python it replaces (synthetic and
 # planted inputs only).
@@ -2037,6 +2172,13 @@ target_link_libraries(factory_ask_check PRIVATE mg_core)
 mg_apply_flags(factory_ask_check)
 add_test(NAME core.factory_ask COMMAND mg_core_tests factory_ask_check all)
 set_tests_properties(core.factory_ask PROPERTIES PASS_REGULAR_EXPRESSION "factory_ask_check: OK" TIMEOUT 120)
+# MG-1954: a tool argument cut off by the output limit gets its own code; tools withheld when the output budget is too
+# small (scripted providers and fixed stream bytes; planted classifier revert must be caught).
+mg_test_program(mg_core_tests toolloop_truncated_code_check ai/toolloop_truncated_code_check.cpp)
+target_link_libraries(toolloop_truncated_code_check PRIVATE mg_core)
+mg_apply_flags(toolloop_truncated_code_check)
+add_test(NAME ai.toolloop_truncated_code COMMAND mg_core_tests toolloop_truncated_code_check)
+set_tests_properties(ai.toolloop_truncated_code PROPERTIES PASS_REGULAR_EXPRESSION "toolloop_truncated_code_check: OK" TIMEOUT 120)
 # MG-1293: a no-answer length stop states the reasoning share only when reported; no cause asserted otherwise (mocks only).
 mg_test_program(mg_core_tests length_stop_reason_check ai/length_stop_reason_check.cpp)
 target_link_libraries(length_stop_reason_check PRIVATE mg_core)
@@ -2392,3 +2534,61 @@ target_link_libraries(mgl_conflict_repair_check PRIVATE mg_core)
 mg_apply_flags(mgl_conflict_repair_check)
 add_test(NAME mgl.validate.conflict_repair_validates COMMAND mg_core_tests mgl_conflict_repair_check)
 set_tests_properties(mgl.validate.conflict_repair_validates PROPERTIES PASS_REGULAR_EXPRESSION "mgl_conflict_repair_check: OK" TIMEOUT 300)
+# MG-2276 (extends MG-015) backlog.r8_003.ac01: the opt-in length report of export_report.json (arranged length beside the
+# sounded span of the written full MIDI file); ac02: an edit of one track leaves the other event streams unchanged.
+mg_test_program(mg_core_tests mg2276_length_report_check core_standalone/mg2276_length_report_check.cpp)
+target_link_libraries(mg2276_length_report_check PRIVATE mg_core)
+mg_apply_flags(mg2276_length_report_check)
+add_test(NAME backlog.r8_003.ac01 COMMAND mg_core_tests mg2276_length_report_check)
+set_tests_properties(backlog.r8_003.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2276_length_report_check: OK" TIMEOUT 300)
+mg_test_program(mg_core_tests mg2276_stream_diff_check core_standalone/mg2276_stream_diff_check.cpp)
+target_link_libraries(mg2276_stream_diff_check PRIVATE mg_core)
+mg_apply_flags(mg2276_stream_diff_check)
+add_test(NAME backlog.r8_003.ac02 COMMAND mg_core_tests mg2276_stream_diff_check)
+set_tests_properties(backlog.r8_003.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "mg2276_stream_diff_check: OK" TIMEOUT 300)
+# MG-2318 (extends MG-101) backlog.r8_045.ac01..ac03: the opt-in AI disclosure sidecar of the export package, the lead-in
+# before the first tempo event kept in song.mid and full_composition.mid, and the DAW warning when the tempo map outlasts
+# the notes.
+mg_test_program(mg_core_tests mg2318_export_package_check core_standalone/mg2318_export_package_check.cpp)
+target_link_libraries(mg2318_export_package_check PRIVATE mg_core)
+mg_apply_flags(mg2318_export_package_check)
+foreach(_mg_case ac01 ac02 ac03)
+    add_test(NAME backlog.r8_045.${_mg_case} COMMAND mg_core_tests mg2318_export_package_check ${_mg_case})
+    set_tests_properties(backlog.r8_045.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2318_export_package_check ${_mg_case}: OK" TIMEOUT 300)
+endforeach()
+# MG-2723 (extends MG-830) backlog.r8_450.ac01..ac05: opt-in plan marks (sections, motifs, motif notes) come back on import
+# with the song marks' chords and roles, and the AI provenance mark and licence of exported MIDI and MusicXML read back.
+mg_test_program(mg_core_tests mg2723_plan_marks_check core_standalone/mg2723_plan_marks_check.cpp)
+target_link_libraries(mg2723_plan_marks_check PRIVATE mg_core)
+mg_apply_flags(mg2723_plan_marks_check)
+foreach(_mg_case ac01 ac02 ac03 ac04 ac05)
+    add_test(NAME backlog.r8_450.${_mg_case} COMMAND mg_core_tests mg2723_plan_marks_check ${_mg_case})
+    set_tests_properties(backlog.r8_450.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2723_plan_marks_check ${_mg_case}: OK" TIMEOUT 300)
+endforeach()
+# MG-3485 backlog.mg3485.ac01..ac02: the comparison of two revisions in three lists (notes, notation, expression), one
+# planted edit per kind in its own list only.
+mg_test_program(mg_core_tests mg3485_three_list_check core_standalone/mg3485_three_list_check.cpp)
+target_link_libraries(mg3485_three_list_check PRIVATE mg_core)
+mg_apply_flags(mg3485_three_list_check)
+foreach(_mg_case ac01 ac02)
+    add_test(NAME backlog.mg3485.${_mg_case} COMMAND mg_core_tests mg3485_three_list_check ${_mg_case})
+    set_tests_properties(backlog.mg3485.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg3485_three_list_check ${_mg_case}: OK" TIMEOUT 300)
+endforeach()
+# MG-2722 backlog.r8_449.ac03..ac06 (extends MG-830): import.key_untrusted and import.duplicate_note on import, with proofs of
+# the key approximation report, the provenance mark and plan fields. ac01..ac02 are in the proposed split.
+mg_test_program(mg_core_tests mg2722_import_trust_check core_standalone/mg2722_import_trust_check.cpp)
+target_link_libraries(mg2722_import_trust_check PRIVATE mg_core)
+mg_apply_flags(mg2722_import_trust_check)
+foreach(_mg_case ac03 ac04 ac05 ac06)
+    add_test(NAME backlog.r8_449.${_mg_case} COMMAND mg_core_tests mg2722_import_trust_check ${_mg_case})
+    set_tests_properties(backlog.r8_449.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2722_import_trust_check ${_mg_case}: OK" TIMEOUT 300)
+endforeach()
+# MG-3482 backlog.mg3482.ac01..ac02 (part 1 of 2): one part of one section as a named MIDI clip and an audition sound file
+# (original offline synthesizer; files in the system temp folder only).
+mg_test_program(mg_core_tests mg3482_part_clip_check core_standalone/mg3482_part_clip_check.cpp)
+target_link_libraries(mg3482_part_clip_check PRIVATE mg_core)
+mg_apply_flags(mg3482_part_clip_check)
+foreach(_mg_case ac01 ac02)
+    add_test(NAME backlog.mg3482.${_mg_case} COMMAND mg_core_tests mg3482_part_clip_check ${_mg_case})
+    set_tests_properties(backlog.mg3482.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg3482_part_clip_check ${_mg_case}: OK" TIMEOUT 300)
+endforeach()

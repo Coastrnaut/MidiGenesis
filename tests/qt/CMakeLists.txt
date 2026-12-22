@@ -145,6 +145,83 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-338: atomic revision commit on files; the full statement fault matrix runs in governance.workspace_fault_oracle.
     mg_add_qtest(mg_qt_tests test_workspace_atomic workspace_qt/test_workspace_atomic.cpp)
     target_link_libraries(test_workspace_atomic PRIVATE mg_workspace_qt)
+    # MG-2447 (extends MG-338) backlog.r8_174.ac01..ac03: lost save acknowledgement resolved from the stored head;
+    # linked components on one head after a fault at every statement; component digests equal before or after.
+    mg_test_program(mg_qt_tests mg2447_atomic_components workspace_qt/mg2447_atomic_components.cpp)
+    target_link_libraries(mg2447_atomic_components PRIVATE mg_core mg_workspace_qt Qt6::Core)
+    mg_apply_flags(mg2447_atomic_components)
+    foreach(_mg_case IN ITEMS ac01 ac02 ac03)
+        add_test(NAME backlog.r8_174.${_mg_case} COMMAND mg_qt_tests mg2447_atomic_components ${_mg_case})
+        set_tests_properties(backlog.r8_174.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2447_atomic_components ${_mg_case}: OK"
+            TIMEOUT 300 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-2457 (extends MG-347): a restored backup is the same song (suggestion linkage, named snapshot, track digest),
+    # backups during an edit are refused or exact, damaged backups and existing targets are refused.
+    mg_test_program(mg_qt_tests mg2457_backup_restore workspace_qt/mg2457_backup_restore.cpp)
+    target_link_libraries(mg2457_backup_restore PRIVATE mg_core mg_workspace_qt Qt6::Core)
+    mg_apply_flags(mg2457_backup_restore)
+    foreach(_mg_case ac03 ac04 ac05)
+        add_test(NAME backlog.r8_184.${_mg_case} COMMAND mg_qt_tests mg2457_backup_restore ${_mg_case})
+        set_tests_properties(backlog.r8_184.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2457_backup_restore ${_mg_case}: OK"
+            TIMEOUT 300 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-2458 (extends MG-348): scheduled backups keep an unpromoted edit branch (rotation guard with a planted control),
+    # and restoring a snapshot keeps the live edit (restore as a new workspace, in-song restore, undo).
+    mg_test_program(mg_qt_tests mg2458_branch_backup workspace_qt/mg2458_branch_backup.cpp)
+    target_link_libraries(mg2458_branch_backup PRIVATE mg_core mg_workspace_qt Qt6::Core)
+    mg_apply_flags(mg2458_branch_backup)
+    foreach(_mg_case ac01 ac02)
+        add_test(NAME backlog.r8_185.${_mg_case} COMMAND mg_qt_tests mg2458_branch_backup ${_mg_case})
+        set_tests_properties(backlog.r8_185.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2458_branch_backup ${_mg_case}: OK"
+            TIMEOUT 300 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-2459 (extends MG-350): after a storage fault the safe version is named, saving resumes and export works, the
+    # project lock and writer queue hold; the recovery copy holds the unsaved notes and no fault text shows a path; a
+    # save cut off by process termination stays unresolved while the prior version is intact.
+    mg_test_program(mg_qt_tests mg2459_disk_failure workspace_qt/mg2459_disk_failure.cpp)
+    target_link_libraries(mg2459_disk_failure PRIVATE mg_core mg_workspace_qt Qt6::Core)
+    mg_apply_flags(mg2459_disk_failure)
+    foreach(_mg_case ac01 ac02 ac03)
+        add_test(NAME backlog.r8_186.${_mg_case} COMMAND mg_qt_tests mg2459_disk_failure ${_mg_case})
+        set_tests_properties(backlog.r8_186.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2459_disk_failure ${_mg_case}: OK"
+            TIMEOUT 300 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-2784 (extends MG-344): the explicit close compaction folds the journal and leaves write-ahead logging (deferred
+    # while another connection is open, no record changed); read-only opens work without the journal helper files.
+    mg_test_program(mg_qt_tests mg2784_close_compaction workspace_qt/mg2784_close_compaction.cpp)
+    target_link_libraries(mg2784_close_compaction PRIVATE mg_core mg_workspace_qt Qt6::Core)
+    mg_apply_flags(mg2784_close_compaction)
+    foreach(_mg_case ac01 ac02)
+        add_test(NAME backlog.r8_511.${_mg_case} COMMAND mg_qt_tests mg2784_close_compaction ${_mg_case})
+        set_tests_properties(backlog.r8_511.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2784_close_compaction ${_mg_case}: OK"
+            TIMEOUT 300 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-2482 (extends MG-391): a rejected alternate stays available through reopen, edits, export and import until a
+    # confirmed cleanup; the history shows the same after a refresh and a new change at once.
+    mg_test_program(mg_qt_tests mg2482_history_alternate workspace_qt/mg2482_history_alternate.cpp)
+    target_link_libraries(mg2482_history_alternate PRIVATE mg_core mg_workspace_qt Qt6::Core)
+    mg_apply_flags(mg2482_history_alternate)
+    foreach(_mg_case ac01 ac02)
+        add_test(NAME backlog.r8_209.${_mg_case} COMMAND mg_qt_tests mg2482_history_alternate ${_mg_case})
+        set_tests_properties(backlog.r8_209.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2482_history_alternate ${_mg_case}: OK"
+            TIMEOUT 300 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-2445 (extends MG-333): a very large project is refused cleanly by the import command (limit named, nothing
+    # created, no path); fitting and ordinary projects import unchanged.
+    mg_test_program(mg_qt_tests mg2445_large_import workspace_qt/mg2445_large_import.cpp)
+    target_link_libraries(mg2445_large_import PRIVATE mg_core mg_workspace_qt mg_ws_cli Qt6::Core)
+    mg_apply_flags(mg2445_large_import)
+    add_test(NAME backlog.r8_172.ac01 COMMAND mg_qt_tests mg2445_large_import ac01)
+    set_tests_properties(backlog.r8_172.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2445_large_import ac01: OK" RUN_SERIAL TRUE
+        TIMEOUT 600 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2968 (additions to MG-382): a view switch writes nothing across sessions; undo, merge staging, restore, history
+    # search, promotion and the cleanup preview land on the right branch around switches.
+    mg_test_program(mg_qt_tests mg2968_switch_journey workspace_qt/mg2968_switch_journey.cpp)
+    target_link_libraries(mg2968_switch_journey PRIVATE mg_core mg_workspace_qt Qt6::Core)
+    mg_apply_flags(mg2968_switch_journey)
+    add_test(NAME workspace.switch_journey COMMAND mg_qt_tests mg2968_switch_journey)
+    set_tests_properties(workspace.switch_journey PROPERTIES PASS_REGULAR_EXPRESSION "mg2968_switch_journey: OK" TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-339: crash tests - a child process is killed with TerminateProcess at exact points and the file is reopened.
     mg_test_program(mg_qt_tests workspace_crash_child tools/workspace_crash_child.cpp)
     target_link_libraries(workspace_crash_child PRIVATE mg_workspace_qt)
@@ -344,6 +421,10 @@ if(MIDIGENESIS_BUILD_QT)
     target_compile_definitions(test_real_validation_cli PRIVATE MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_FAKE_CLAUDE_PROGRAM="fake_claude_cli"
         MG_QT_TESTS_EXE="$<TARGET_FILE:mg_qt_tests>" MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
     set_tests_properties(test_real_validation_cli PROPERTIES TIMEOUT 900)
+    # MG-2775: the wire log names each request by its checkpoint key and attempt, equal across a resume (fakes only).
+    add_test(NAME backlog.r8_502.ac01 COMMAND mg_qt_tests test_real_validation_cli stableRequestIdsAcrossResume)
+    set_tests_properties(backlog.r8_502.ac01 PROPERTIES TIMEOUT 900 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # RP-173 integrity (MG-642 FR-015): resuming a real song production run commits the selected song exactly once.
     # Same tool code with mock adapters only, in its own temporary folder.
     mg_test_program(mg_qt_tests real_song_resume_commits_once integrity/real_song_resume_commits_once.cpp)
@@ -632,6 +713,15 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.r8_276.ac01 COMMAND mg_qt_tests test_transport_release_tail tailCutAtPlayerPosition)
     set_tests_properties(backlog.r8_276.ac01 PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2390 (specs/2390-mg-2390-extends-mg-234-bass-interaction): no MG-234 bass-interaction property holds for every run
+    # of an accompaniment pattern, pad or arpeggio strategy, each exercised on the MG-234 inputs; planted: a vacuous property.
+    foreach(_r8_117 "ac01;crossFamilyIndependence" "ac01_planted;crossFamilyPlanted")
+        list(GET _r8_117 0 _r8_117_name)
+        list(GET _r8_117 1 _r8_117_slot)
+        add_test(NAME backlog.r8_117.${_r8_117_name} COMMAND mg_qt_tests test_bass_interaction ${_r8_117_slot})
+        set_tests_properties(backlog.r8_117.${_r8_117_name} PROPERTIES TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-2550: a deliberate accelerando range gives one rising tempo per bar; a steady range stays one midpoint tempo.
     add_test(NAME backlog.r8_277.ac01 COMMAND mg_qt_tests test_plan_accelerando accelerandoRisesPerBar)
     set_tests_properties(backlog.r8_277.ac01 PROPERTIES TIMEOUT 300 ENVIRONMENT
@@ -977,6 +1067,7 @@ if(MIDIGENESIS_BUILD_QT)
         message(FATAL_ERROR "Qt6::GuiPrivate (private Qt GUI headers) is required by the accessibility tests")
     endif()
     target_link_libraries(test_accessible_alerts PRIVATE Qt6::GuiPrivate)
+    target_link_libraries(test_ai_change_announcement PRIVATE Qt6::GuiPrivate)  # MG-2430
     target_link_libraries(test_layered_roll_accessibility PRIVATE Qt6::GuiPrivate)
     # Studio-window tests run side by side (gate speed-up, 2026-12-20). MG-1197 had put them under one RESOURCE_LOCK,
     # qt-offscreen, so they ran one at a time: the offscreen platform is per process, but the programs shared one
@@ -1049,6 +1140,8 @@ if(MIDIGENESIS_BUILD_QT)
     set_tests_properties(test_accessibility_gate PROPERTIES TIMEOUT 600)
     # MG-608: the AI-first plan accessibility gate over every new or moved the AI-first plan surface (MOCK providers; offscreen).
     set_tests_properties(test_round4_accessibility_gate PROPERTIES TIMEOUT 600)
+    # MG-2787: scans every dock panel and the accessibility tree of every page in both levels.
+    set_tests_properties(test_accessibility_gate_ext PROPERTIES TIMEOUT 900)
     target_compile_definitions(test_accessibility_review PRIVATE MG_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
     # MG-568: drives the W7 keyboard-only journey in both shells and compares failures with the document's register.
     set_tests_properties(test_keyboard_journey PROPERTIES TIMEOUT 400)
@@ -1211,12 +1304,32 @@ if(MIDIGENESIS_BUILD_QT)
     if(TARGET test_cloud_regression)
         target_link_libraries(test_cloud_regression PRIVATE mg_mcp)
     endif()
-    # A/B player acceptance tests (MG-1381, MG-1382, MG-1384): one ctest per QTest slot of the same program.
-    foreach(_ab "alignment_mode_kept_on_return;alignmentModeKeptOnReturn" "keyboard_accept;keyboardAccept" "fair_pair;fairPairInPanel")
+    # A/B player acceptance tests (MG-1381, MG-1382, MG-1384, MG-1389): one ctest per QTest slot of the same program.
+    foreach(_ab "alignment_mode_kept_on_return;alignmentModeKeptOnReturn" "keyboard_accept;keyboardAccept" "fair_pair;fairPairInPanel"
+            "judge_and_render_labels;judgeAndRenderLabels")
         list(GET _ab 0 _ab_name)
         list(GET _ab 1 _ab_slot)
         add_test(NAME gui.ab_audition.${_ab_name} COMMAND mg_studio_tests test_ab_audition ${_ab_slot})
         set_tests_properties(gui.ab_audition.${_ab_name} PROPERTIES TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-2787 (R8-514): the MG-541 gate extended to panel reading order (ac02), the UI Automation bridge rules (ac03) and
+    # the refused-prompt recovery (ac04), each with a planted passed-state variant (ac01 is Qt-free, tests/accessibility_gate_ext.cmake).
+    foreach(_ax "ac02;panelReadingOrder" "ac02_planted;panelReadingOrderPlanted" "ac03;uiaBridgeRules" "ac03_planted;uiaBridgeRulesPlanted"
+            "ac04;promptRecovery" "ac04_planted;promptRecoveryPlanted")
+        list(GET _ax 0 _ax_name)
+        list(GET _ax 1 _ax_slot)
+        add_test(NAME backlog.r8_514.${_ax_name} COMMAND mg_studio_tests test_accessibility_gate_ext ${_ax_slot})
+        set_tests_properties(backlog.r8_514.${_ax_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-2430: an AI change is announced on the accessibility tree (planted: the MG-308 count-only wiring is caught).
+    foreach(_ac "ac01;announced refusedAndManual restoredApproval" "ac01_planted;announcedPlanted")
+        list(GET _ac 0 _ac_name)
+        list(GET _ac 1 _ac_slots)
+        separate_arguments(_ac_slots)
+        add_test(NAME backlog.r8_157.${_ac_name} COMMAND mg_studio_tests test_ai_change_announcement ${_ac_slots})
+        set_tests_properties(backlog.r8_157.${_ac_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     # MG-3779: a located finding auditioned before and after its repair at its location (one ctest for the acceptance slot).
