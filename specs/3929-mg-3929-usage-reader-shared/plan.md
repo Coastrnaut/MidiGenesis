@@ -5,7 +5,7 @@
 ## Summary
 
 Qt-free rules in `mg::ai` (include/midigenesis/ai/cli_usage_reader.h, src/ai/cli_usage_reader.cpp): the 300 s limit and
-330 s lock wait constants, the heading-line rule for "figures missing", and the shared-reading file (write text, parse
+390 s lock wait constants (limit, 60 s hold and 30 s; lead review), the heading-line rule for "figures missing", and the shared-reading file (write text, parse
 with age, future, login and figure checks). `CliStudioRoute::readUsage` (src/qt/cli_studio_route.cpp) waits for the
 turn, uses a valid shared reading (logging it as shared), else reads and, on success, writes the shared file through
 QSaveFile. A finished reply's rate-limit event settles the receipt and updates the shared reading (FactoryOptions::usageFromReply, src/cli_ws/factory_host.cpp, src/ai/factory/factory_run.cpp). The fake gains a usage delay for slow-answer tests.

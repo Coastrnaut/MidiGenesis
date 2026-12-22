@@ -38,6 +38,20 @@
 
 - [X] T015 Build mg_core_tests, mg_qt_tests, midigenesis_ws, midigenesis; run the quickstart tests and the claude_cli/factory area tests
 
+## Phase 8: Lead review, many lanes (FR-001, FR-010..FR-013, SC-005, SC-006)
+
+- [ ] T016 Waiting runs poll the shared file every 250 ms, read only with the turn, never after the wait ran out;
+  every started failed read recorded; one charge per recorded failure (chargedFailureAt_); short write lock for the
+  shared file; parseSharedUsage hold parameter (src/qt/cli_studio_route.cpp, include/midigenesis/qt/cli_studio_route.h,
+  src/ai/cli_usage_reader.cpp, include/midigenesis/ai/cli_usage_reader.h)
+- [ ] T017 testFolderRefusal: the real program refuses while MG_TEST_USAGE_LOCK_DIR or MG_TEST_USAGE_SHARE_DIR is set;
+  the folders apply to the planted stand-in only (src/qt/cli_studio_route.cpp)
+- [ ] T018 FAKE_CLAUDE_USAGE_HANG_FIRST in tests/tools/fake_claude_cli.cpp; slots manyLanesOneHangThenAnswer,
+  manyLanesFourFailuresAllPause and realRouteRefusesTestFolders in tests/qt/test_claude_cli_usage_reader.cpp
+- [ ] T019 The factory tests take their own lock folder (MG_TEST_USAGE_LOCK_DIR) in
+  tests/cli/factory/test_factory_auto_usage.cpp and tests/cli/factory/test_factory_parallel_processes.cpp
+- [ ] T020 Build and run the targeted tests (usage, claude_cli, factory, send_guard)
+
 ## Dependencies
 
 T001-T003 first; US1..US5 then in any order (US5 needs T002); T015 last.

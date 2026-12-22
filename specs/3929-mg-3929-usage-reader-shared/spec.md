@@ -94,6 +94,23 @@ then use that fresh reading instead of reading again.
 4. **Given** a shared figure of 100% or an event status other than allowed, **When** a run would send, **Then** it
    stops before its next send.
 
+### Session 2026-12-22 (lead review: many lanes on one lock)
+
+- Q: Music runs up to 60 lanes of one login at once. Do waiting lanes each read in turn? → A: No. While a lane waits
+  for the turn it looks at the shared file every 250 ms and takes a valid reading the moment one is written; only the
+  lane holding the turn reads, and a lane whose wait ran out starts no read.
+- Q: Does one hung or failed read pause every lane? → A: No. Every failed read that started (no answer within the
+  limit, an exit code, no figures, a suspected model reply) is recorded in the shared file and holds the login for
+  60 s. Each lane returns one recorded failure once, which costs it one of its four tries (the first and the three
+  retries of the factory); on its next try it waits for the hold to end or a reading to appear, without using a try.
+  So one hung read then an answer: every lane goes on and two reads start; four failures in a row: every lane pauses
+  and nothing is sent.
+- Q: Why a 300 s read limit and not 60 s? → A: User Story 1: a recorded Claude Code usage report took about two
+  minutes, so the 90 s limit before this feature failed real reads. The 300 s limit stays.
+- Q: Can a test folder move the real program off the machine-wide lock? → A: No. MG_TEST_USAGE_LOCK_DIR (lock only)
+  and MG_TEST_USAGE_SHARE_DIR (lock and shared reading) apply to the planted stand-in only; the real program refuses
+  to read while either is set (cli.usage.test_folder_set), so its run sends nothing.
+
 ### Edge Cases
 
 - A shared reading whose source time is exactly 300 s old is still used; 301 s is not.
@@ -102,8 +119,9 @@ then use that fresh reading instead of reading again.
 
 ## Requirements *(mandatory)*
 
-- **FR-001**: The usage report read MUST be stopped after 300 s (one named limit); the wait for another run's read MUST
-  be 330 s (the limit plus 30 s), so a waiting run outlasts a full read.
+- **FR-001**: The usage report read MUST be stopped after 300 s (one named limit); a run waits for another run's read
+  at most the limit plus the 60 s failure hold plus 30 s (390 s), so a waiting run outlasts a full read and its hold;
+  a run whose wait ran out MUST start no read.
 - **FR-002**: After waiting its turn, or on start, a run MUST use a shared reading when its source time is at most 300 s
   before now (also after a send), not more than 60 s in the future, for the same login, and holds valid figures; it
   keeps the shared reading's source time.
@@ -122,7 +140,14 @@ then use that fresh reading instead of reading again.
   reported, never 0; a missing or malformed event, or one without a weekly window, changes nothing; the record names
   the source and marks it undocumented.
 - **FR-009**: A status other than allowed MUST count as the weekly stop.
-- **FR-010**: After a report without figures, no run of that login MUST start another usage read for 60 s.
+- **FR-010**: After a failed read that started (no answer within the limit, an exit code, no figures, a suspected
+  model reply), no run of that login MUST start another usage read for 60 s.
+- **FR-011**: A waiting run MUST look at the shared file at least every 250 ms and use a valid reading as soon as one
+  is written; only the run holding the turn reads.
+- **FR-012**: A recorded failure MUST cost each run at most one try: a run returns a given recorded failure once and
+  afterwards waits for the hold to end or for a reading.
+- **FR-013**: The real program MUST refuse to read while MG_TEST_USAGE_LOCK_DIR or MG_TEST_USAGE_SHARE_DIR is set
+  (cli.usage.test_folder_set, naming the variable), and nothing is started or sent.
 - **FR-007**: The 600 s reading age rule, the 100% weekly stop and the five-hour pause MUST stay unchanged.
 
 ## Success Criteria *(mandatory)*
@@ -131,6 +156,9 @@ then use that fresh reading instead of reading again.
 - **SC-002**: 0 sends happen on an unknown reading in every planted failure.
 - **SC-003**: Each of the four rejected shared-file cases (stale, damaged, future-dated, other login) causes a fresh read.
 - **SC-004**: Three sends with reply events make 1 usage read in all.
+- **SC-005**: 60 lanes, the first read hangs and the second answers: all 60 get the reading, none pauses, 2 reads
+  start, no lane uses more than 2 tries.
+- **SC-006**: 60 lanes, every read fails: all 60 pause after their 4 tries, 4 reads start, and nothing is sent.
 
 ## Assumptions
 
