@@ -104,8 +104,10 @@ equal the library's result; a bad section shows the refused variant with `regen.
 
 ### Edge Cases
 
-- Section 0 or a negative number: refused before anything runs, as outside the list (the command line and the agent
-  tool), or "none" (the studio spin box shows 0 as "none").
+- Section 0: on the command line and the agent tool it is passed to the library and refused there as outside the list
+  (`regen.context_section`); in the studio the spin box shows 0 as "none" (no section). A value that is not a whole
+  number (command line) is a usage refusal (`studio.validation.part`); a negative or non-integer value (agent tool) fails
+  the tool's input schema.
 - A chosen section with no notes: the library's declared fallback (`empty_window`) is reported, not a refusal.
 - The context arm without a section: one bar each side, as the library does.
 - A read-only project in the studio: generation is disabled as before; the controls do not enable it.
@@ -129,6 +131,8 @@ equal the library's result; a bad section shows the refused variant with `regen.
   clashes with no other mnemonic of the panel, and a tab-order place.
 - **FR-009**: The studio controls MUST be disabled while a provider engine is set or a job runs, and the engine line MUST
   name the context choice.
+- **FR-010**: Locks MUST be kept by the library on every route: a locked track is refused (`regen.locked`; the command
+  line keeps its existing `ws.service.locked` mapping) and locked sections and notes stay.
 - **FR-008**: The interface index, studio action audit, parity map and command reference MUST list the new flag and
   argument.
 
@@ -151,4 +155,5 @@ equal the library's result; a bad section shows the refused variant with `regen.
 - The library behaviour (MG-2208) is fixed; this feature adds routes only.
 - `generator.apply` with the new arguments uses the library's selective regeneration rather than the plan transaction;
   without them it keeps the transaction. Locks are kept by the library (locked tracks refused, locked sections kept).
-- Offline and deterministic; no provider is called; the core stays Qt-free.
+- Offline and deterministic; no provider is called on any route; nothing is resent; there is no silent switch of engine
+  (the studio controls apply to the offline engine only and are disabled for a provider engine); the core stays Qt-free.

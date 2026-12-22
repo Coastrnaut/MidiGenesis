@@ -34,5 +34,7 @@
 
 ## R5 Byte identity
 - New request fields default to unset; JSON output members are added only when a section is chosen; the MCP schema adds
-  two optional input properties and two optional provenance properties. The tool's input schema changes (named golden:
-  the interface index entry of generator.apply, regenerated).
+  two optional input properties and two optional provenance properties. The tool's input schema changes (named goldens, regenerated
+  by their tools: the interface index entries of generator.apply and `part alternatives`, the studio action audit and
+  command catalog / CLI reference rows of `part alternatives`, the MCP tool schema snapshots that list generator.apply).
+  Every other golden stays byte-identical.
