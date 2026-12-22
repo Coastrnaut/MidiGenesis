@@ -6,9 +6,9 @@
     "matcher": 3,
     "mcp": 108,
     "mcp-route": 3,
-    "schema": 377,
+    "schema": 383,
     "sidecar": 1,
-    "studio": 186,
+    "studio": 187,
     "trace": 2
   },
   "generated_by": "mg_repo_check interface-index --write (MG-3694); do not edit",
@@ -6111,6 +6111,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.render_evidence/1",
+      "owner": "MG-2965",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/2965-mg-2965-additions-mg-098-eng",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.replay.entry/1",
       "owner": "MG-3631",
       "owner_source": "source-header",
@@ -6399,6 +6408,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.smf.risks/1",
+      "owner": "MG-3334",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3334-mg-3334-full-review-group-draft-04a",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.smf.write/1",
       "owner": "MG-917",
       "owner_source": "source-header",
@@ -6611,6 +6629,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/691-mg-691-album-export-analyze-and-metrics-commands-on-wor",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.studio.harmony_notes/1",
+      "owner": "MG-3320",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3320-mg-3320-full-review-group-draft-03a",
       "support": "supported"
     },
     {
