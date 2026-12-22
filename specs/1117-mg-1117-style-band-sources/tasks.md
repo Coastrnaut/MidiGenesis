@@ -36,3 +36,8 @@ T001 -> T002 -> T003 -> US1 (T004-T005) -> US2 (T006) -> US3 (T007) -> T008.
 ## Implementation strategy
 
 MVP: US1 (same result from the copies); US2 and US3 prove independence from the working tree and self-test strength.
+
+## Phase 7: Convergence
+
+- [ ] T009 Register `governance.r6_style_band_sources` (`mg_repo_check style-band-sources`, self-test first) again; Phase 2 D3 (cf1b87619f) retired it from tests/repo_check/batches/mg-866-claims.cmake while the feature was pending per SC-001, SC-003 (missing)
+- [ ] T010 Register `governance.r8_style_band_pinned` (tests/repo_check/style_band_pinned.cmake, still present) again and list both names in tests/gate_scope.cmake MG_GATE_GOVERNANCE per SC-002, US2 (missing)
