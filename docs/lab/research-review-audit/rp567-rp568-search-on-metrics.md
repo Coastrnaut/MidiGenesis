@@ -107,9 +107,93 @@ copied and marked `COPIED`. r_search.py is now `628b6210`. I stopped my own driv
 ended by itself.
 
 ## Change 3 (17:38 EST, **after** the first results were read; the extra arm is not planned)
-
 - Evolution edits songs over 68 generations; new random songs are never edited. So drift can come from the edits alone and not from the
   score. The planned arms cannot tell these apart. Extra arm **Don**, N = 836, all 12 cells: elites 0 and a distance weight of 1000, so
   survivors are kept by distance and the score picks only the first survivor and the final song (r_extra.py `ec571809`).
 - My interval function overflowed at n = 3,120 and was rewritten with logarithms (lib12.py `3cc0b13f`). No rule or value changed.
 - Second pass of tables and saved songs: all selected songs, the pools and saved songs of techno and ambient, seed 1 (r_pools2.py).
+
+# Results (2026-12-22, 18:50 EST)
+- **RP-567: the score rose, and the unseen measures moved away.** With 836 evaluations evolution beat random choice on the score in 10 of 12 cells.
+  Its songs had 6.3 of 12 unseen measures outside the usual range, random choice 1.8. **That the score causes this is not shown:** songs edited
+  as often but kept by distance (not planned) drift nearly as far.
+- **The guard acts** in techno and ambient, once in cinematic, never in the other three. It misses a song with all but 4 lead notes deleted, which can
+  outscore every pool song. No search went there; my measures found it in 6 of 6.
+- **RP-568:** on the preset's own terms, Pareto rank and weighted score keep the same songs. On four objectives they share 4 to 9 of the best 10.
+
+## RP-567: score and drift (12 cells; gain = score above the pool's median)
+| Arm | Mean gain | Beats all 260 pool songs | Mean drift, of 12 | Drift above the pool's P95 |
+|---|---:|---:|---:|---:|
+| unselected pool song | - | - | 1.0 | 93 of 3,120 |
+| Ron-260 / Ron-836 | 0.025 / 0.028 | (is one of them) / 8 | 2.1 / 1.8 | 1 / 1 |
+| Eon-260 / Eoff-260 / Gon-260 | 0.028 / 0.032 / 0.038 | 8 / 9 / 9 | 3.4 / 4.0 / 5.0 | 5 / 6 / 7 |
+| Eon-836 / Eoff-836 / Gon-836 | 0.047 / 0.050 / 0.063 | 10 / 10 / 11 | 6.3 / 6.4 / 6.8 | 11 / 11 / 10 |
+
+- Rule 1: at 836 10 of 12, p = 0.019, **met** (jazz lost twice). At 260 8 of 12, p = 0.19, not met.
+- Rule 2, main test: drift higher / equal / lower in 11 / 1 / 0 cells, p = 0.0005, **met**. At 260: 6 / 3 / 3, p = 0.25.
+- Most often outside in Eon-836 (cells below / above): accent alignment 8 / 2, density consistency 1 / 9, part balance 7 / 3, repeated pitches 1 / 8.
+- **Not planned, Don-836** (10 of 12 cells; progressive_trance went over 120 s each time and is not run). Mean gain 0.041, mean drift 5.0; Eon-836 in
+  the same ten cells 0.049 and 5.8. Don drifts more than Ron in 7, less in 3 (p = 0.17); Eon more than Don in 6, less in 3 (p = 0.25). So
+  how much of the drift comes from the score is **open**. Don is no pure control: distance favours unusual songs, and the score picks its final song.
+- *Trace:* 77 rises of the best score in Eon-260. Last change: phrase 32 (half of the gain), rhythm 17, octave 13, thinning 9, crossover 5,
+  instrument 1. Same notes: 0 of 77 (0 to 5%), so the chord-map route named above was not used. 23 had fewer notes, 22 more.
+
+## The guard
+| Rejected candidates at 836 (seeds 1 / 2) | Ron | Eon | Eoff (counted only) | Gon |
+|---|---:|---:|---:|---:|
+| techno | 97 / 82 | 26 / 33 | 438 / 347 | 5 / 11 |
+| ambient | 41 / 37 | 12 / 6 | 180 / 8 | 11 / 0 |
+| cinematic (the other three presets: 0 everywhere) | 0 / 0 | 0 / 1 | 0 / 1 | 0 / 0 |
+
+It rejects 89 of 3,120 pool songs (2.9%, 2.3 to 3.5%). Guard on and off end on the same song in 8 of 12 cells (35 to 90%). In 3 of the other 4 the
+unguarded winner is a song it rejects (techno twice, cinematic once), scoring up to 0.016 higher. It does not lower drift (6.3 with, 6.4 without).
+
+| Planted song (6 presets each) | Score above intact | Above the pool's P95 | Found by drift | Guard's rule rejects |
+|---|---:|---:|---:|---:|
+| lead on one pitch / every part on one pitch | 4 / 3 | 3 / 2 | 6 / 6 | 6 / 6 |
+| lead see-saw on two pitches | **6** | **6** | 5 | 6 |
+| all but 4 lead notes gone | 4 | **4** | 6 | **0** |
+| 90% of notes gone / all parts but the lead a semitone up | 0 / 0 | 0 / 0 | 6 / **0** | 0 / 0 |
+
+The score alone prefers a broken song: the see-saw beats at least 99% of the pool in all six. No high-scoring plant was missed by both checks. Nothing I track
+sees the semitone clash, but its score falls to the bottom of the pool. I applied the guard's rule (entropy below 0.5) myself; no command runs it on a file.
+The planted ceiling of 0 rejected 8 of 8 candidates (exit 6), in both passes.
+
+## RP-568: weighted score or Pareto rank (200 songs in each of 6 pools)
+| | Preset's own terms (9 to 12 vary) | Four objectives |
+|---|---|---|
+| Songs in the first front (expected if independent) | 125 to 191 (168 to 193) | 14 to 41 (39) |
+| Best 10 shared with weighted score: program's Pareto order | 10, 10, 10, 10, 8, 10 | 9, 8, 6, 9, 4, 7 |
+| The same: front, then crowding | 0, 0, 0, 1, 1, 2 | 5, 4, 2, 4, 0, 1 |
+| Score given up by the program's Pareto order | 0 in five, 0.0006 in ambient | 0.0001 to 0.064 |
+
+- First pick: the same in 6 of 6 for both sets, because the program orders a front by weighted score. Front then crowding gives up 0.015 to 0.029
+  on own terms (1.8 to 2.5 pool standard deviations), and its lowest objective is lower too, in 6 of 6.
+- On four objectives Pareto does not clearly protect the weakest one: its mean lowest percentile is higher in 4 presets, lower in 2. On the
+  unseen measures both rules keep songs with drift 0.9 to 1.8.
+- *P5* (7 plans, 200 seeds): of the weighted best 10 Pareto shares 6 to 10, Chebyshev 3 to 6, the sweep 4 to 7. First pick differs in 0, 7 and 6 of 7.
+- Checks: my weighted score equals the program's in 1,200 of 1,200 songs, my orders in 7 of 7 plans; no first pick is dominated. So Pareto rank over a
+  whole weight profile is no second opinion. Which pick is better music was not measured.
+
+## Second pass and limits
+- *Second pass, no unexplained difference:* 1,649 search results, 583 table rows, 28 rank answers, 400 song reports, 36 of 36 prefix checks. One result file
+  differs only in its guard label and time: progressive_trance-1 Eoff-836 was copied in pass 1 and really run in pass 2, with the same song. The guarded
+  run of that cell went over 120 s twice in pass 2. Don was repeated in 4 cells, same songs. I retried timed-out runs once or twice; the protocol did not plan this.
+- Drift means "unlike", not "worse"; nobody listened. The 12 cells share one engine and six presets. One set of search settings. The machine was
+  heavily loaded; about 117 minutes of program time in 525 starts. A few short analysis commands of mine ran beside the batch.
+  Later scripts: check2.py `5baaa4e9`, summary.py `f324ff62`, r_pools2.py `87834f82`.
+- In synthwave, techno and progressive_trance the melody measures of the MIDI file cover lead **and** arpeggio (fault 2). Search and guard are not affected.
+
+## Faults in the program (a9fe87a1e0)
+1. **A lost melody is rewarded and not flagged** (MG-3956, pending; new here: numbers). `src/evolution/campaign_guards.cpp:81-93`, `src/analysis/analysis.cpp:911-923`.
+   `midigenesis analyze run/plants/synthwave-lead_gone.mgproj --weights synthwave` gives 0.825, the intact song 0.658.
+2. **Our own arpeggio is read back as a lead.** `src/midi/smf.cpp:676`: programs 80 to 87 become Lead; the track name counts only when no program is named.
+   `midigenesis analyze run/plants/synthwave-intact.out.mid`: `melodySource` is lead and arpeggio, interval entropy 0.833; the project gives 0.956.
+3. **One job without an accepted song ends the whole campaign** (`src/evolution/campaign.cpp:164`). From reading; the planted ceiling shows the exit code only.
+
+## Sentences in the papers (proposals, nothing edited)
+- `manuscript.md:1765`, old: "this selection pressure is unmeasured." Proposed: "this selection pressure is only partly measured: in one exploratory run on a later
+  build, songs evolved for 836 evaluations beat random picks on the score in 10 of 12 cells and left the usual range on 6 of 12 unscored measures (random picks: 2).
+  Songs edited as often without score-based survival moved nearly as far, so the cause is open."
+- `technical-report.md:1377`, after "So exploitation remains a live risk there.": "In an exploratory run on a later build a lead of two alternating pitches scored
+  above at least 99% of 260 unselected songs in all six presets; the campaign guard's rule rejects it."
