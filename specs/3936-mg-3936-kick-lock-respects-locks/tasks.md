@@ -20,11 +20,11 @@ None: the lock check exists (MG-3558).
 
 **Independent test**: `cli.locks_before_saving_commands`, kick-lock cases.
 
-- [ ] T002 [US1] `tests/core_standalone/locks_before_saving_check.cpp`, new `kickLockCases`: locked track, note, section and region, each with
+- [x] T002 [US1] `tests/core_standalone/locks_before_saving_check.cpp`, new `kickLockCases`: locked track, note, section and region, each with
   a bass note that would move (exit 5, the lock named, no file, input unchanged, an earlier output unchanged, no JSON); the same
   locks with a move outside them (written, locked notes identical); a free note that would move into locked bars; locked drums; a
   locked bass without a move; unreadable region locks with and without a move
-- [ ] T003 [US1] `src/cli/main.cpp`, `cmdKickLock`: copy of the song as read, `refuseLocked` before the output is built
+- [x] T003 [US1] `src/cli/main.cpp`, `cmdKickLock`: copy of the song as read, `refuseLocked` before the output is built
 
 ## Phase 4: User Story 2 - no command is forgotten again (P2)
 
@@ -32,11 +32,11 @@ None: the lock check exists (MG-3558).
 
 **Independent test**: `cli.locks_before_saving_writers`.
 
-- [ ] T004 [US2] `tests/cli/song_writers.tsv`: the reviewed list, columns as in data-model.md ("`reason` in words; may be empty only
+- [x] T004 [US2] `tests/cli/song_writers.tsv`: the reviewed list, columns as in data-model.md ("`reason` in words; may be empty only
   for `checked`")
-- [ ] T005 [US2] `tests/core_standalone/locks_before_saving_check.cpp`, part `writers SRC_DIR LIST`: missing line, line too many, unknown kind,
+- [x] T005 [US2] `tests/core_standalone/locks_before_saving_check.cpp`, part `writers SRC_DIR LIST`: missing line, line too many, unknown kind,
   no reason, checked without a check before the first write; planted sources in the test itself for each of these
-- [ ] T006 [US2] `tests/cli/CMakeLists.txt`: `cli.locks_before_saving_writers`; a row in
+- [x] T006 [US2] `tests/cli/CMakeLists.txt`: `cli.locks_before_saving_writers`; a row in
   `tests/governance/gate_core_step/core-step-dropped-tests.tsv`
 
 ## Phase 5: Polish
