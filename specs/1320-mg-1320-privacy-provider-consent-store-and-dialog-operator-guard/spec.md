@@ -30,7 +30,7 @@ The independent human review of each entry point is work a person does: agents n
   of the review state to `reviewed`.
 - **Agent-doable (this feature)**: the register itself with every entry point, its flows, defaults, order, prominence
   and wording, all review states `pending`; the guard that checks the register and finds unregistered consent call
-  sites; the planted preselected entry point; the read-out command. No provider is contacted by any part of it.
+  sites; the planted preselected entry point; the guard's read-only listing mode. No provider is contacted by any part of it.
 
 ## Clarifications
 
