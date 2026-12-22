@@ -283,6 +283,15 @@
       "unreachable": "needs a base composition (locks or another time map); the census compiles without a base"
     },
     {
+      "code": "mgl.compile.chord_tone_fit",
+      "hint": "never",
+      "rule": "compile checks",
+      "severity": "note",
+      "stage": "compile",
+      "template": "harmony.chord_tone_ratio {x} is above the upper edge {x} of the GENRE {x} band (advisory only: the band is engine-calibrated, not a quality target)",
+      "unreachable": "raised only when a GENRE plan's compiled song lies above its calibrated chord-tone band (MG-1960), which the census plans do not; chord_tone_fit_check covers it"
+    },
+    {
       "code": "mgl.compile.clipped",
       "hint": "sometimes",
       "rule": "compile checks",
@@ -2579,6 +2588,6 @@
       "unreachable": "needs a workspace project to apply the transaction against; the census only loads transaction JSON"
     }
   ],
-  "count": 269,
+  "count": 270,
   "schema": "midigenesis.mgl.diagnostics.v1"
 }

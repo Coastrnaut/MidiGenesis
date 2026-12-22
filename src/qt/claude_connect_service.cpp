@@ -124,12 +124,8 @@ Status StudioConnectCommitPort::storeKey(const std::string& key) {
         for (const auto& k : s->allKeys())
             if (isConnectSettingsKey(k)) previousSettings_[k] = s->value(k);
     }
-    const QString secret = QString::fromStdString(key);
-    auto w = store_->write(target_, secret);
-    if (!w.ok()) {
-        // The store's own error text never carries the secret (MG-169), but redact defensively.
-        return Status::fail(w.error().code, redactSecrets(QString::fromStdString(w.error().message), {secret}).toStdString());
-    }
+    auto w = writeClaudeKey(*store_, target_, QString::fromStdString(key));
+    if (!w.ok()) return Status::fail(w.error().code, w.error().message);
     keyWritten_ = true;
     return okStatus();
 }
@@ -212,7 +208,7 @@ void StudioConnectCommitPort::rollback() {
     }
     settingsWritten_ = false;
     if (keyWritten_ && store_) {
-        if (previousKey_) (void)store_->write(target_, *previousKey_);
+        if (previousKey_) (void)store_->write(target_, *previousKey_);  // MG-4060: puts the previous value back, no new key
         else (void)store_->remove(target_);
     }
     keyWritten_ = false;
