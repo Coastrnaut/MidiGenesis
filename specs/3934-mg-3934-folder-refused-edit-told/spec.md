@@ -112,6 +112,9 @@ edit. That edit is stored.
 - A save was reported as failed but was stored: when it is confirmed later, there is no notice (MG-563).
 - The refusal comes while the window closes: the close stops as it does today for edits that are not stored.
 - Undo is refused by the folder itself with no edit waiting: a notice says why nothing was undone.
+- There is nothing to undo or redo: no notice, as today. That is not a refusal.
+- A save failed, and the edits that wait since then are taken back at the next try: the notice names them. The save status goes
+  on saying that the earlier save failed until something is stored, as today (MG-337), because that fault was real.
 
 ## Requirements *(mandatory)*
 
@@ -127,7 +130,7 @@ edit. That edit is stored.
 - **FR-004**: FR-003 MUST hold wherever the refusal comes up: by the delay, by Undo or Redo, by a retry, or by any other action
   that first stores what waits. Undo and Redo then MUST NOT undo or redo anything.
 - **FR-005**: When Undo or Redo is itself refused by the folder, a notice MUST say that nothing was undone or redone, and why.
-- **FR-006**: A refusal MUST NOT be shown as a failed save. A failed save MUST keep the edits waiting and MUST NOT be shown as
+- **FR-006**: A refusal MUST NOT be shown as a failed save; an earlier failed save stays shown until something is stored. A failed save MUST keep the edits waiting and MUST NOT be shown as
   edits taken back.
 - **FR-007**: When a store in progress turns out to change nothing, edits made meanwhile MUST stay and be stored in their turn.
 - **FR-008**: The notice MUST be a normal notice of the studio: shown in the status bar, kept in the list of notices, and
