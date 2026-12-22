@@ -52,7 +52,8 @@
   - For each of the save steps Create, Write, Flush and Replace, set Host::ExportFaults::outputSave and run a studio export of a .mid
     and of a .musicxml over existing files. The old bytes must stay, and no `.*.tmp` file may be left.
   - With no fault, the new file must be complete.
-  - The log names core.util_save_atomic_kill for the kill case.
+  - The log names core.util_save_atomic_kill for the kill case, and the bundle (package) path's existing MG-1041 replace tests plus T014's
+    failAfterFile points for the package export.
   - Planted fault `partial-write`.
 - [ ] T006 [US3] Register `backlog.cap_0502.ac04_atomic_export` in tests/core/CMakeLists.txt.
 - [ ] T007 [US3] Grep src/export and src/cli/studio for export writes that do not go through midi::writeFileAtomic or saveAtomic

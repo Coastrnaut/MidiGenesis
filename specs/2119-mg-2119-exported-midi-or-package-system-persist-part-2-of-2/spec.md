@@ -129,10 +129,10 @@ Re-import the file: all five come back equal.
   order and the detected role.
 - **FR-003**: Every MIDI, MusicXML and package export MUST leave either the old file or the complete new file when it is interrupted.
 - **FR-004**: With song marks on, the MIDI export MUST carry chords, section energy and tension, motifs and roles, and the import MUST
-  restore them. With song marks off, the bytes MUST stay as today.
+  restore them. With song marks off, the bytes MUST stay as today; with song marks on, files of songs with sections or motifs gain the new marks (an intended change; no committed hash holds such a file, re-checked by T001).
 - **FR-005**: A failed replace MUST leave every other folder in the parent unchanged. Colliding safe section folder names MUST be kept
   apart (automatic clips) or refused (explicit lists).
-- **FR-006**: Stored projects replay unchanged, and default exports keep their bytes, except where FR-001 adds a missing item to a score.
+- **FR-006**: Stored projects replay unchanged, and default exports keep their bytes. FR-001 adds export-report items only; the score bytes do not change.
 - **FR-007**: No test calls a provider or spends.
 
 ### Key Entities
