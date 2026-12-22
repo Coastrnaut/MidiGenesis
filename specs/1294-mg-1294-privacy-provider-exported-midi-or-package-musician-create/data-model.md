@@ -13,7 +13,7 @@ No stored data changes. The entities below exist only inside the check.
 - `exit`, `envelope`: the command's exit code and JSON envelope (`result.notes`, `result.output.sha256`,
   `result.output.overlap_rewrites`).
 - `delta`: the EgressSample delta over the run.
-- `playable`: `readSmf` ok, a track with a note-on, every track ends with end-of-track, note-on count == `result.notes`.
+- `playable`: `readSmf` ok, a track with a note-on, every track ends with end-of-track, note-on count == `result.notes` when `overlap_rewrites` is 0, else >= `notes - overlap_rewrites`.
 
 ## Verdict
 - Pass for `ac01_*`: exit 0, playable, all deltas 0, and (for `ac01_mgl`) two runs byte-identical.

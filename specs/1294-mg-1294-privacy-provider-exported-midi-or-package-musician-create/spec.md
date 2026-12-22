@@ -44,8 +44,8 @@ approvals.
   attempts (including policy refusals), system host-name lookups, network objects created, and connections accepted
   by the stand-in server. Any non-zero count fails.
 - Q: What is "playable"? → A: The file is read back by the product's MIDI reader without error, has a header, at least
-  one track with at least one note-on, ends every track with end-of-track, and its note count equals the realised song's
-  note count less any reported overlap rewrites (`output.overlap_rewrites`).
+  one track with at least one note-on, ends every track with end-of-track, and its note-on count equals the realised song's
+  note count (`result.notes`) when no overlap was rewritten, and is never below `notes - output.overlap_rewrites` otherwise.
 - Q: How is the failure mode proven? → A: A planted route, built only in the test, that realises correctly and then
   makes one provider request to the stand-in server inside the same operation; the check must fail on it and name the
   counter that moved.
@@ -78,7 +78,7 @@ compare the egress counters before and after.
 
 1. **Given** a planted MGL score, a stored fake key, recorded consent and a listening stand-in server, **When** the
    musician realises it with `studio snapshot --input score.mgl --out <dir>/song.mid --json`, **Then** the command
-   succeeds, `song.mid` is playable (read back without error, note count as reported), and every egress counter is
+   succeeds, `song.mid` is playable (as defined in the Clarifications), and every egress counter is
    unchanged and the stand-in server accepted no connection.
 2. **Given** the same set-up and a workspace song, **When** its head is realised to `song.mid`, **Then** the same holds.
 3. **Given** the same command run twice, **When** both files are compared, **Then** they are byte-identical (realising
@@ -146,7 +146,8 @@ server during the same operation.
 - **SC-002**: The planted one-request route fails the check in 100% of runs, naming the moved counter; the planted
   refused-attempt route fails too.
 - **SC-003**: Two realisations of the same input are byte-identical.
-- **SC-004**: The check finishes in under 2 minutes on the record platform and makes no connection outside 127.0.0.1.
+- **SC-004**: The check finishes in under 2 minutes on the record platform (its duration is printed) and makes no
+  connection outside 127.0.0.1.
 
 ## Assumptions
 

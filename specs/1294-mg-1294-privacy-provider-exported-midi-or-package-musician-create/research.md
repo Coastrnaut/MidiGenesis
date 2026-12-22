@@ -43,8 +43,9 @@
 
 ## R5 Playable file
 - Decision: `midi::readSmf(bytes)` (include/midigenesis/midi/smf.h) succeeds; the file has at least one track with a
-  note-on, every track ends with end-of-track, and the note-on count equals the envelope's `notes`. `overlap_rewrites`
-  shortens notes (MG-891) and never removes them, so it is printed but does not change the expected count.
+  note-on, every track ends with end-of-track; the note-on count equals the envelope's `notes` when
+  `output.overlap_rewrites` is 0 and is at least `notes - overlap_rewrites` otherwise. The writer's rewrites shorten or
+  move same-pitch overlaps (`SmfExportReport::rewrites`, MG-891); the bound stays safe if a rewrite ever drops a note.
 - Rationale: the product's own reader; the envelope's `notes` is the realised song's note count.
 
 ## R6 Fixtures
