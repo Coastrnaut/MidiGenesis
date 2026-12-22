@@ -54,7 +54,7 @@ reference engine, `contour_arch`.
   reference omitted four until c68c9b4d". Line 675 already says they were added.
 - `paper-code-mismatches.md:234`, now: "model-reference.md generator follow-up pending". Change to:
   "model-reference.md covers the four since c68c9b4d".
-- `findings-backlog.md:387`, FB-028 status, now: "no row there and no backlog row". Change to: "MG-1108, recorded pass".
+- `findings-backlog.md:386`, FB-028 status, now: "no row there and no backlog row". Change to: "MG-1108, recorded pass".
 
 ## Denominators that were missing
 
