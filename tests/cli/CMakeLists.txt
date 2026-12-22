@@ -122,6 +122,12 @@ set_tests_properties(cli.export_midi_rewritten_song PROPERTIES FIXTURES_SETUP cl
 set_tests_properties(cli.export_midi_rewritten PROPERTIES FIXTURES_REQUIRED cli_rewritten
     PASS_REGULAR_EXPRESSION "midi_rewritten: track [0-9]+ '[^']*' key [0-9]+: note [0-9]+ at tick [0-9]+ ends at tick [0-9]+ instead of [0-9]+ before note")
 set_tests_properties(cli.reproduce PROPERTIES FIXTURES_REQUIRED cli_bundle PASS_REGULAR_EXPRESSION "identical")
+# MG-2322 backlog.r8_049.ac02: every answer of `reproduce` with its exit code on copies of the cli_bundle fixture, and
+# the two levels of reproduction named in docs/cli/README.md.
+add_test(NAME backlog.r8_049.ac02 COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DBUNDLE=${MG_CLI_OUT}/Composition_cli"
+         "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r8_049_reproduce" "-DDOCS=${PROJECT_SOURCE_DIR}/docs/cli/README.md"
+         -P "${PROJECT_SOURCE_DIR}/tests/cli/reproduce_answers.cmake")
+set_tests_properties(backlog.r8_049.ac02 PROPERTIES FIXTURES_REQUIRED cli_bundle PASS_REGULAR_EXPRESSION "reproduce_answers: OK" TIMEOUT 300)
 set_tests_properties(cli.analyze PROPERTIES PASS_REGULAR_EXPRESSION "\"harmony.scale_alignment\"")
 # MG-617: analyze reports which tracks formed the melody line.
 if(MG_EXPERIMENT_PYTHON AND WIN32)

@@ -2352,6 +2352,15 @@ song text (`.txt`, the line format of `build_song.py`); lines that cannot be rea
 | `adherence ...` | Checks a piece against a brief ([below](#adherence)) |
 | `tension-rank ...` | Ranks candidates toward a drawn per-bar tension curve ([below](#tension-rank)) |
 
+**Two levels of reproduction (`reproduce`).** At the song level, `reproduce generation_settings.json` re-composes a
+deterministic song from its saved settings and compares the canonical MIDI SHA-256: it prints `identical:` and exits 0,
+prints `not reproduced:` and exits 5 when the MIDI differs or the song used a model or mock engine (nondeterministic),
+exits 4 when a file of the bundle changed after the export (`[bundle.changed]`, nothing is re-composed) and exits 3
+when the file cannot be read. At the binary level, whether two clean Release builds give the same programs is checked
+by the manual two-clean-builds release job (MG-1012/MG-3064, `cmake/repro_manifest.cmake`); `reproduce`, CTest and the
+gate never run it, so an `identical` song says nothing about the binaries. The manifest's `modelRequest.support`, when
+present, lists what the model was declared, assumed and observed to support (`mg.model_support/1`).
+
 Every command accepts only the options in its usage line. An unknown or misspelled option, or an option that needs a
 value but has none, stops with exit 2 before anything is opened or written; the message names the option and, for a
 near match, the one you probably meant. Every failure prints `error: <message>` on stderr.
