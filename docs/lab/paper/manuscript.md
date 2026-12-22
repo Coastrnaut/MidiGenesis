@@ -910,6 +910,16 @@ median plan had 5 sections and 5 tracks; named themes appeared in 17-54 plans pe
 energy ramps less often (technical report Section 6.8, Table T9). This describes what the models wrote, not what the compiler
 realised; arms are not compared.
 
+**Later checks on other plans (2026-12-22, exploratory).** Two offline runs used other Claude-written plans, not the X8
+record. (a) 46 rerun plans, two for each of 23 development briefs, were compiled at ten seeds each. Over 96 metrics the
+median distance between two plans for a brief was 0.514 and between two seeds of one plan 0.083, a ratio of 6.17 (95%
+interval 5.25 to 7.34) and above 1 in all 23 briefs. So on these metrics the plan decides more than the seed; 45 of
+the 46 plans write their tunes out, which leaves the seed less to decide, and the metrics say nothing about quality
+(`research-review-audit/rp355-rp628-runs.md`). (b) 99 plans from paid runs of 2026-12-10 were compiled again on a later,
+ungated build at the original engine seed. 68 gave the identical MIDI file; the other 31 differed in at most 5.4% of their notes
+(`research-review-audit/rp-loop-y.md`). A plan and a seed therefore fix the notes on one build, not across builds, and
+the kept MIDI file remains the record.
+
 **Scope of X8.** For one machine, one build pair and the recorded seeds, X8 supports the following. Plans the earlier
 build had accepted (183 of 229 cells, 58 (42 Claude, re-checked; 16 Qwen, from a lost record) after a second repair
 turn the product does not allow) remained valid on the
@@ -1666,8 +1676,7 @@ settings rather than task need driving tool use (Section 5.11). The claim would 
 analyzer-grounded critiques held as many or more wrong statements about the score (key, chord or bar facts) as the
 same model's critiques without tools.
 
-**Revision (C06).** The gain from a repair loop may come from verification plus resampling rather than from located
-feedback (Stechly et al. 2025). In X4, each stale edit also reverted every intervening commit, so any whole-score check
+**Revision (C06).** The gain from a repair loop may come from verification plus resampling rather than from located feedback (Stechly et al. 2025), although for two small models with six text constraints at once, repair with located tool feedback and past examples did better than resampling (Zhang et al. 2025b). In X4, each stale edit also reverted every intervening commit, so any whole-score check
 would refuse it (Section 5.4). The claim would be falsified if, on fixtures with seed-sensitive failures, located MGL
 diagnostics gave no higher repair rate than an equal-budget generic instruction or equal-budget resampling against the
 same check, for both Claude and Qwen, or if an accepted revision failed a validation or lock check it had passed

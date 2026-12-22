@@ -60,3 +60,10 @@ small per-excerpt check of one construct found (L22)".
 - **Title and record only:** L04, L09. **Title only, no record found:** L21, L23. These four stay open.
 - Read in part, as the table says: L07, L10, L11, L12, L13, L15, L17, L18, L20, L26, L30.
 - Numbers were taken from the papers as printed. No data or code of any paper was re-run.
+
+## Applied, with one correction (research lead, 2026-12-22)
+
+Proposals 1 to 5 are in the papers. **Proposal 1 was wrong about L16.** Appendix B.2 of the source says resampling did better than
+revision when the feedback was strong ("Generate-and-Rank outperforms DeCRIM") and poorly when it was weak. The text above and row L16 say the
+two were about equal; read this correction instead. Proposal 6 is not applied, because its source was read only as an abstract.
+The figures of L01, L03 and L17 and the 0.97 of L22 were checked in the saved texts.

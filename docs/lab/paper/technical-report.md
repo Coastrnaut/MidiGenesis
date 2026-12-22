@@ -148,7 +148,7 @@ engines. A direct-notes path also exists in the product, but this paper does not
 10.1).
 
 **Outside music.** LLM-written formal artefacts run by a deterministic program are established. PAL has the model write
-a program that an interpreter runs (Gao et al. 2023b). Logic-LM translates problems for a symbolic solver, and
+a program that an interpreter runs (Gao et al. 2023b). In PlanCompiler, a model writes a typed plan that is checked and compiled into code; 278 of 300 data tasks succeeded, against 202 and 187 when two other models wrote the code directly, but 13 of the 22 failures had passed validation (Harikumar 2026, single-author preprint, tasks built around its own parts list). Logic-LM translates problems for a symbolic solver, and
 translation is the weak step: GPT-4 formulations were executable for 79.9% of FOLIO and 32.6% of AR-LSAT problems (Pan
 et al. 2023). Grammar-constrained decoding prevents malformed output at decoding time (Geng et al. 2023); we did not
 compare it. The LLM-Modulo position argues against one-way translator-plus-solver pipelines and for external critics
@@ -514,7 +514,7 @@ A composite score is also reported. It is a fixed weighted sum over the analyzer
 chosen by the project's genre preset. Two analyzer limits matter for interpretation. First, the analyzer reads only the
 first lead track. Second, the theme recurrence metric is unknown (not measured) for MGL songs, because their themes are
 not tagged; the composite leaves it out. Metrics capture selected constructs only (Yang and Lerch 2020; Lerch et al.
-2025). So we treat all metrics as diagnostics, not as quality measures. Each needs a matched reference and can be
+2025). So we treat all metrics as diagnostics, not as quality measures. For example, a common polyphony metric based on sounding notes did not follow 25 musicians' rankings of 15 four-part excerpts, while a measure of how independent the parts are did (Row and Fazekas 2026). Each needs a matched reference and can be
 exploited under strong optimisation. Agreement with listeners at the level of systems would not license judging the
 individual candidates that MidiGenesis ranks.
 
@@ -861,8 +861,7 @@ LLM results are recorded but not shown to be reproducible. By default they are r
 result; prompt and reply text are kept only with opt-in transcripts (manuscript Section 3.4). In one preprint,
 API-served models repeated their own temperature-0 outputs in 22.1% of 4,104 runs, and locally deployed models in
 95.6% (Rover et al. 2026, abstract only, not peer reviewed). In another, two 7-8B models repeated exactly, one of them
-hosted (Khatchadourian and Franco 2025). So the hosted path often fails to repeat, but not always. Whether the local
-Qwen path repeats under fixed hardware, software and settings is untested here. Self-hosted serving can be made
+hosted (Khatchadourian and Franco 2025). So the hosted path often fails to repeat, but not always. Whether the local Qwen path repeats under fixed hardware, software and settings is untested here. The program that serves the model has to be recorded as well: in one preprint the same weights, prompts and decoding settings scored up to 16.6 points apart under different serving programs, in the largest cases because of hidden default settings (Pape et al. 2026; LM Studio was not tested). Self-hosted serving can be made
 deterministic (LLM-42, Gond et al. 2026), and we found no documentation that LM Studio serves deterministically. Repetition on one machine is not
 replication, robustness or correctness.
 
@@ -1354,8 +1353,7 @@ critique (A2 vs A1) gave an O3 difference not distinguishable from zero. Objecti
 arms because they had no chord map. The sealed holdout evaluation of that protocol was never run. The critique fitness
 of arm A1 includes two metrics that MG-287 later found gameable (leap recovery and accent alignment). So this result
 is also partly circular. No experiment in this paper tests revision. The literature supports bounded revision only
-with a sound deterministic check the reviser cannot edit. Even then, gains depend on the model, and resampling is a
-competitive baseline in code and math studies. The product's reviser instead reseeds a window against the window's
+with a sound deterministic check the reviser cannot edit. Even then, gains depend on the model, and resampling is a competitive baseline in code and math studies. In text tasks with stacked constraints, resampling beat revision when the feedback was strong and did poorly when it was weak (Ferraz et al. 2024). For two small models at six constraints it fell behind repair with located tool feedback and past examples (36.3% against 49.2%, and 6.8% against 23.6%; Zhang et al. 2025b). The product's reviser instead reseeds a window against the window's
 distance from the song's own median (`src/orchestration/revision_specialist.cpp:192-214`,
 `src/analysis/localization.cpp:136-147`). The default studio session runs one pass. The multi-round loop runs only in
 tests. This is the pinned build's behaviour. A later documentation-only change is listed in Section 4.

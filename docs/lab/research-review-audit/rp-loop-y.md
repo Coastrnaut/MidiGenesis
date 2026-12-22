@@ -94,3 +94,14 @@ None of the sentences I checked in the papers is wrong. I checked only those tie
 - The note-off sentence against S085.
 - Whether any named test passes today; test names come from reading.
 - Whether the 99 kept plans each pair with their MIDI file; I counted files only.
+
+## Run: the 99 kept songs (RP-217; research lead, 2026-12-22 13:56 to 13:57 EST)
+
+Build `build-proto-49b6103a98` (ungated). All 99 pairs match the hashes in their `songs/index.csv`. **All 99 compiled, none was refused; 68 gave the identical file and 31
+changed.** In the 31, between 0 and 5.4% of the kept notes are gone or changed (most: M0 pop-1, then M4 ambient-1 with 3.2%): 18 songs differ only in melody, bass or
+chord notes, 11 only in drums, 2 in both. The engines have changed since the paid runs; which commit did it was not traced, and nobody has listened.
+
+**A trap for anyone who repeats this:** the column `engine_seed` in `songs/index.csv` is the number of the model's sample, not the seed the song was built with.
+These songs were built with engine seed 1. My first try used the column and wrongly showed 89 changed songs. The protocol above says "recorded seed"; read it as seed 1.
+
+Script and outputs: `C:/GIT/MidiGenesis-tmp/research-r/rp217/`.

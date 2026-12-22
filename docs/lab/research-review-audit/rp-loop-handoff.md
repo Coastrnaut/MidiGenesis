@@ -119,3 +119,10 @@ and the moved-path check. That fits decision 97, which removes history checks, b
 on main. Please confirm it was meant, or put the count test back under MG-1126. Two small text fixes can go in now (W-05 in `docs/README.md:261`, W-09 in
 `fast-gate-plan.md:87`), one belongs to the Mac session (W-10), and seven belong with MG-1164, whose page list misses `scripts/experiments/README.md` and
 `fast-gate-plan.md` (`rp-loop-w-patches.tsv`). `studio_theory_fixtures.cpp:114-116` still opens three contract files under `docs/lab`, so those can't move yet.
+
+**From group x and the runs of 2026-12-22:**
+- `git worktree remove` deletes ignored `out/` folders without a word, songs included, and `cmake/agent_slot.cmake:89` cannot see them (`rp-loop-x.md`, E1; no owning id).
+- MG-2141 looks finished on main but is still pending: confirm it in the gate log and record it. MG-2101 should also ask that the secret check reads the rejoined archive.
+- `cli-backend-runbook.md:14, 31, 32` still says the studio never uses the command-line backend (`rp-loop-x.md` has the text).
+- RP-522 confirmed: in 24 exported scores 236 of 9,358 rests have a wrong written value, all in 5 songs, and 0 of 23,430 notes. Tasks 1 and 2 of `rp-loop-j.md` stand.
+- `songs/index.csv` names the model's sample number `engine_seed`; a clearer name would prevent a wrong rebuild (`rp-loop-y.md`, last section).
