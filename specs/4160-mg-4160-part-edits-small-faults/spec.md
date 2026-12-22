@@ -26,6 +26,18 @@ is named; AC-3 = the compile command offers the stable mode by choice, and a com
 finds a renamed part warns before the person uses the new file, naming the part and the choice. Song kinds: MGL plans and
 their projects (classic `.mgproj` from a compile); hand edits in a classic project are not touched.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Decided with documented defaults under the standing rule for autonomous work (no owner question).
+
+- Q: Where is the left-out PARAM named? → A: In the fill receipt as `paramsLeftOut` and as one stderr line
+  `note: [mgl.fill.params_left_out] ...` per fill; exit code 0.
+- Q: Is the rename warning an error that stops the compile? → A: No: a warning (exit 0), printed before the output file is
+  written; the earlier song given as `--base` is never changed, so the person decides before using the new file.
+- Q: Does `R` change how plans are written? → A: No: plan text keeps writing `R` and the stored motif keeps `r`.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A fill works on drums that carry their own setting (Priority: P1)
