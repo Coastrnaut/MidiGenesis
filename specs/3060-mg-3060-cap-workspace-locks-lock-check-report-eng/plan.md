@@ -29,7 +29,7 @@ Lock checks are only asked on new changes; stored projects replay unchanged.
 
 **Storage**: none
 
-**Testing**: CTest; new program `channel_lock_check` (tests/core_standalone/channel_lock_check.cpp) registered in tests/cli/CMakeLists.txt beside `locks_before_saving_check` (~826); reruns of `cli.locks_before_saving_function` and `core.locked_bars_workspace*`
+**Testing**: CTest; new program `channel_lock_check` (tests/core_standalone/channel_lock_check.cpp) registered in tests/cli/CMakeLists.txt beside `locks_before_saving_check` (~826); reruns of `cli.locks_before_saving_function`, `cli.locks_before_saving_commands` and `core.locked_bars_workspace`
 
 **Target Platform**: Windows x64 record; Linux and macOS build
 
