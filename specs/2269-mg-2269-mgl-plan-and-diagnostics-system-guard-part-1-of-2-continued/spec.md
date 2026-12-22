@@ -105,7 +105,8 @@ musician wants to hear, before any note is made, that bar 4 has E major where A 
 - **SC-001**: On a planted set of 6 brief and plan pairs (match, one differing bar, inversion, extension, no progression,
   no key) every finding and "not stated" note is as expected and no other finding appears.
 - **SC-002**: The declaration check reports 3 of 3 planted mismatches, including on a plan that fails compile.
-- **SC-003**: Briefs without a progression give byte-equal validation output before and after this feature.
+- **SC-003**: Briefs without a progression give the same validation output and exit code as before this feature, except
+  the one added note `mgl.sem.brief_no_progression` ("progression not stated").
 
 ## Assumptions
 

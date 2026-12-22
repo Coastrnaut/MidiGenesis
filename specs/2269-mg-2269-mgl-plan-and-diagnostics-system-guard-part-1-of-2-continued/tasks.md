@@ -9,7 +9,7 @@ touched areas: `core\.brief.*`, `cli\.mgl.*`, `mgl\..*` and `ctest --preset agen
 **Planted faults** (run once each, record the failing case in research.md, revert):
 - F1: roman numerals resolved in C major instead of the brief key → ac01 case b_minor fails (VI gives A, not G).
 - F2: the comparison includes the bass note → ac01 case inversion fails (G/B reported).
-- F3: a progression note given as Warning severity → ac01 case exit_code fails under `--lint` exit rules.
+- F3: a progression finding sets `preview.ok = false` → ac01 case exit_code fails (exit 5 instead of 0).
 - F4: the declaration check moved after the compile stage → ac02 case compile_fail_plan fails (no key mismatch).
 
 ## Phase 1: Setup
@@ -27,6 +27,9 @@ touched areas: `core\.brief.*`, `cli\.mgl.*`, `mgl\..*` and `ctest --preset agen
   non-empty
 - [ ] T003 Mode `field`: a brief without the field gives a byte-equal `canonicalBriefText` and `briefHash` to the stored
   fixture; a brief with it round-trips; 65 items and a 17-byte item are refused
+- [ ] T003b In tests/core_standalone/brief_progression_check.cpp mode `field`: the offline song request
+  (composer `songRequestFromBrief`, MG-1399) and every planner prompt text built from a brief are byte-equal for the same
+  brief with and without `progression` (FR-007: the progression is never sent to a model)
 - [ ] T004 Give MG-1966's `BriefValues` a `progression` member and fill it in src/cli/brief_options.cpp (if MG-1966 is not
   built yet, build its `BriefValues` reader as its spec states, shared files noted in spec Notes)
 
@@ -50,6 +53,8 @@ touched areas: `core\.brief.*`, `cli\.mgl.*`, `mgl\..*` and `ctest --preset agen
 
 ## Phase 5: Polish
 
+- [ ] T009b Run `mgl.genre_style_field` (tests/cli/mgl_genre_style.cmake) and update only expectations of the added
+  "progression not stated" note, if it checks the full --brief output
 - [ ] T010 Run planted faults F1-F4, record and revert
 - [ ] T011 Run the feature regex, touched areas and the product preset through the test token
 
