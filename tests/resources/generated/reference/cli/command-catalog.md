@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 189
+Catalog version: mg.studio.catalog/1 minor 190
 
-Commands: 189. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 190. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -5541,7 +5541,7 @@ Parameter schema:
       "type": "boolean"
     },
     "export_report": {
-      "description": "mid and musicxml: also write song.<format>.export_report.json, which lists what the file says differently and names the version; package: name the version in export_report.json",
+      "description": "mid and musicxml: also write song.<format>.export_report.json, which lists what the file says differently and names the version (mid: also the take, the sha256 of song.mid, checked by studio export verify); package: name the version in export_report.json",
       "type": "boolean"
     },
     "format": {
@@ -5779,6 +5779,80 @@ Output schema (`result`):
     "manifest",
     "engine_version",
     "written"
+  ],
+  "type": "object"
+}
+```
+
+## studio export verify
+
+MG-3524: check that an exported MIDI file and its export report are from the same export (--file song.mid); read-only
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation)
+- Outcomes (`result.outcome`): `same_take`, `no_report`, `unmarked_report`
+
+Examples:
+
+- `studio export verify --json` -> exit 2: --file is required
+- `studio export verify --file {outdir}/missing.mid --json` -> exit 3: a file that does not exist cannot be read
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "file": {
+      "description": "the exported MIDI file; its report is the file name plus .export_report.json beside it",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "file"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "midi_take": {
+      "description": "sha256 of the MIDI file",
+      "type": "string"
+    },
+    "pair": {
+      "description": "same_take: the report names this MIDI file; no_report: none beside it; unmarked_report: a report written before takes were recorded",
+      "enum": [
+        "same_take",
+        "no_report",
+        "unmarked_report"
+      ],
+      "type": "string"
+    },
+    "report": {
+      "description": "the report's file name",
+      "type": "string"
+    },
+    "report_take": {
+      "description": "the report's take_sha256",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "pair",
+    "midi_take",
+    "report_take",
+    "report"
   ],
   "type": "object"
 }
