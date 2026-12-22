@@ -34,6 +34,7 @@
 #include "midigenesis/pianoroll/drawn_contrast.h"
 #include "midigenesis/pianoroll/palette.h"
 #include "midigenesis/shell/presentation.h"
+#include "review_hub.h"
 #include "studio_shell.h"
 #include "theme_palette.h"
 
@@ -52,6 +53,12 @@ MainWindow::Options opts(QTemporaryDir& d) {
     o.autosaveMs = 0;
     o.audioDevice = false;
     o.shell = QStringLiteral("studio2");
+    return o;
+}
+// With a song workspace (the composer tabs that need one are created, MG-465).
+MainWindow::Options workspaceOpts(QTemporaryDir& d) {
+    MainWindow::Options o = opts(d);
+    o.workspaceDir = d.filePath("contrast.mgworkspace");
     return o;
 }
 void settle() {
@@ -228,7 +235,11 @@ struct Indicator {
     QString row;
     bool pass = false;
 };
+// Keyboard focus as a person moves it: one real Tab key press first (the window then draws keyboard focus cues).
 Indicator focusIndicator(QWidget* c, QWidget* away, const QString& theme, const QString& label, const QRect& region = QRect()) {
+    away->setFocus(Qt::TabFocusReason);
+    settle();
+    QTest::keyClick(away, Qt::Key_Tab);
     away->setFocus(Qt::TabFocusReason);
     settle();
     const roll::PixelGrid before = grabGrid(c, region);
@@ -503,17 +514,22 @@ void TestDrawnContrast::tabBarLabelsPlanted() {
 }
 
 namespace {
-QStringList composerCase(const QString& current, bool unselectedOnly, int* labels) {
+// AC-4/AC-5 on the AI composer dock at the Professional level with a song workspace (every composer tab shown), the tab
+// `current` made current. reviewApprovals: also the Review hub's Approvals views, where the Approvals tab of the
+// 2026-12-01 capture lives since MG-596.
+QStringList composerCase(const QString& current, bool unselectedOnly, bool reviewApprovals, int* labels) {
     QStringList failures;
     useWindows11IfPresent();
     for (const bool dark : {true, false}) {
         simulateSystemScheme(dark);
         QTemporaryDir d;
-        MainWindow w(opts(d));
+        MainWindow w(workspaceOpts(d));
         if (!showWindow(w)) {
             failures << "studio window not shown";
             break;
         }
+        (void)w.studioShell()->setLevel(shell::Level::Professional);
+        settle();
         QTabWidget* tabs = composerTabs(w);
         if (!tabs || !tabs->isVisible()) {
             failures << "AI composer dock not shown";
@@ -531,6 +547,26 @@ QStringList composerCase(const QString& current, bool unselectedOnly, int* label
             const QString where = QStringLiteral("system %1, theme %2, AI composer (%3 current)").arg(dark ? "dark" : "light", theme, current);
             failures << tabFailures(tabs->tabBar(), where, labels, true, unselectedOnly);
         }
+        if (!reviewApprovals) continue;
+        ReviewHub* hub = w.studioShell()->reviewHub();
+        (void)w.studioShell()->switchTo(shell::Workspace::Analyze, shell::CommandSource::Script);
+        settle();
+        QTabWidget* views = hub ? hub->viewTabs(QStringLiteral("approvals")) : nullptr;
+        if (!hub || !hub->showView(QStringLiteral("approvals")) || !views) {
+            failures << "Review hub Approvals view not shown";
+            break;
+        }
+        settle();
+        for (const QString& theme : kThemes) {
+            w.applyTheme(theme);
+            settle();
+            const QString where = QStringLiteral("system %1, theme %2, Review hub Approvals views").arg(dark ? "dark" : "light", theme);
+            if (!views->isVisible()) {
+                failures << where + ": not shown";
+                continue;
+            }
+            failures << tabFailures(views->tabBar(), where, labels, views->count() > 1, false);
+        }
     }
     restoreSystemScheme();
     return failures;
@@ -539,16 +575,16 @@ QStringList composerCase(const QString& current, bool unselectedOnly, int* label
 
 void TestDrawnContrast::composerTabsApprovals() {
     int labels = 0;
-    const QStringList f = composerCase(QStringLiteral("Approvals"), false, &labels);
+    const QStringList f = composerCase(QStringLiteral("Run controls"), false, true, &labels);
     for (const QString& x : f) qWarning().noquote() << x;
-    qInfo("AI composer, Approvals current: %d labels measured, %d findings", labels, int(f.size()));
+    qInfo("AI composer (Run controls current) and Review hub Approvals: %d labels measured, %d findings", labels, int(f.size()));
     QVERIFY(labels > 0);
     QVERIFY2(f.isEmpty(), qPrintable(f.join('\n')));
 }
 
 void TestDrawnContrast::composerTabsBrief() {
     int labels = 0;
-    const QStringList f = composerCase(QStringLiteral("Brief"), true, &labels);
+    const QStringList f = composerCase(QStringLiteral("Brief"), true, false, &labels);
     for (const QString& x : f) qWarning().noquote() << x;
     qInfo("AI composer, Brief current: %d unselected labels measured, %d findings", labels, int(f.size()));
     QVERIFY(labels > 0);
@@ -562,20 +598,29 @@ void TestDrawnContrast::composerTabsUnmarkedPlanted() {
     w.applyTheme(QStringLiteral("light"));
     QTabWidget* tabs = composerTabs(w);
     QVERIFY(tabs);
-    const int approvals = shownTab(w, tabs, QStringLiteral("Approvals"));
-    QVERIFY2(approvals >= 0, "the Approvals tab is not shown at either level");
-    tabs->setCurrentIndex(approvals);
-    // Planted: every tab, the current one included, drawn the same (the "none selected" capture).
-    tabs->tabBar()->setStyleSheet(QStringLiteral("QTabBar::tab { background: #ffffff; color: #000000; border: none; padding: 4px 10px; }"
-                                                 "QTabBar::tab:selected { background: #ffffff; color: #000000; border: none; }"));
+    // Planted: the passed state's plain tab widget (no current-tab mark) with the composer's labels, every tab drawn
+    // the same (the "none selected" capture).
+    auto* dock = new QDockWidget(QStringLiteral("Planted composer"), &w);
+    auto* plain = new QTabWidget(dock);
+    for (int i = 0; i < tabs->count(); ++i)
+        if (tabs->isTabVisible(i)) plain->addTab(new QWidget(plain), tabs->tabText(i));
+    plain->setCurrentIndex(1);
+    plain->tabBar()->setStyleSheet(QStringLiteral("QTabBar::tab { background: #ffffff; color: #000000; border: none; padding: 4px 10px; }"
+                                                  "QTabBar::tab:selected { background: #ffffff; color: #000000; border: none; }"));
+    dock->setWidget(plain);
+    w.addDockWidget(Qt::RightDockWidgetArea, dock);
+    dock->show();
+    dock->raise();
     settle();
     int labels = 0;
-    const QStringList f = tabFailures(tabs->tabBar(), QStringLiteral("planted"), &labels, true);
+    const QStringList f = tabFailures(plain->tabBar(), QStringLiteral("planted"), &labels, true);
     qInfo().noquote() << f.join('\n');
     bool unmarked = false;
     for (const QString& x : f) unmarked = unmarked || x.contains(QStringLiteral("not marked"));
     QVERIFY2(unmarked, "a current tab drawn like the others was not reported");
     QVERIFY2(mg533Passes(w, QStringLiteral("light")), "MG-533's palette audit failed on the planted window");
+    // The fix: the same bar in the product's marked tab widget is marked.
+    QVERIFY2(tabFailures(tabs->tabBar(), QStringLiteral("product"), &labels, true).isEmpty(), "the product's composer bar is not marked");
 }
 
 void TestDrawnContrast::composerTabsFaintPlanted() {
@@ -588,8 +633,9 @@ void TestDrawnContrast::composerTabsFaintPlanted() {
     const int brief = shownTab(w, tabs, QStringLiteral("Brief"));
     QVERIFY(brief >= 0);
     tabs->setCurrentIndex(brief);
-    for (int i = 0; i < tabs->count(); ++i)
-        if (i != brief) tabs->tabBar()->setTabTextColor(i, QColor(90, 90, 90));  // planted: faint unselected tabs on dark
+    // Planted: faint unselected tab labels on the dark theme (a style sheet, so every style draws it).
+    tabs->tabBar()->setStyleSheet(QStringLiteral("QTabBar::tab { background: #383a3f; color: #5a5a5a; padding: 4px 10px; }"
+                                                 "QTabBar::tab:selected { background: #383a3f; color: #ffffff; }"));
     settle();
     int labels = 0;
     const QStringList f = tabFailures(tabs->tabBar(), QStringLiteral("planted"), &labels, false, true);

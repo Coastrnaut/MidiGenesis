@@ -1,4 +1,6 @@
 #include "studio_shell.h"
+
+#include "marked_tabs.h"
 #include "ai_verb_panel.h"
 #include "brief_editor.h"
 #include "candidate_flow_panel.h"
@@ -1097,10 +1099,11 @@ ai::factory::RouteResolver factoryPanelRoutes(QWidget* window) {
 void StudioShell::consolidateDocks() {
     // MG-399: one AI providers dock (Models setup + Provider studio) and one AI composer dock (Composer session +
     // workbench) holding the existing widgets; the old docks keep a placeholder and are never shown in this shell.
-    auto* providers = new QTabWidget(w_);
+    // MG-2557: both docks' bars mark the current tab (the composer bar showed none selected in the light theme).
+    auto* providers = new MarkedTabWidget(w_);
     providers->setObjectName(QStringLiteral("providersTabs"));
     providers->setAccessibleName(tr("AI providers"));
-    auto* composer = new QTabWidget(w_);
+    auto* composer = new MarkedTabWidget(w_);
     composer->setObjectName(QStringLiteral("composerTabs"));
     composer->setAccessibleName(tr("AI composer"));
     for (const auto& panel : shell::mergedPanels()) {
