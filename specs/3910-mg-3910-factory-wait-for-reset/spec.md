@@ -147,7 +147,8 @@ maximum wait.
 - **FR-002**: The flag MUST be refused with `cli.usage`, before anything is written or sent, when `--auto-usage` is
   missing (there is no other way to see the reset) or on any other factory command, `factory rerun` included.
 - **FR-003**: With the flag, a reading at or above a limit MUST begin a wait after every send that is going has ended and
-  been recorded. The run's state MUST then be `paused`, never `stopped`, with code `cli.usage.weekly_full` when weekly
+  been recorded. A reached limit MUST then show as `paused`, never as `stopped` (only STOP and a takeover stop a waiting
+  run, FR-010), with code `cli.usage.weekly_full` when weekly
   usage is at 100%, else `cli.usage.five_hour_pause`; the code follows the newest reading.
 - **FR-004**: While waiting, the run MUST ask for usage only through the MG-3908 reader (exactly `-p /usage`), the first
   time one poll interval after the wait began and then at least one interval after the previous poll ended. The interval is
@@ -155,7 +156,8 @@ maximum wait.
   retries of a failed report (MG-3773).
 - **FR-005**: Every poll MUST be logged: the reader's usage-log line or lines, and one `reset_poll` event in the run's
   event log with the figures or the failure. A poll MUST NOT create or change a cell, an attempt or a send count.
-- **FR-006**: A poll without a valid reading MUST end the polling at once: the run ends `paused` (exit 4) with
+- **FR-006**: A poll without a valid reading (a failed or unreadable report, a suspected model reply, or an API-key
+  variable that refuses the read) MUST end the polling at once: the run ends `paused` (exit 4) with
   `factory.usage_unknown` and a message holding the reader's own note and "the wait for the reset ended; no further
   usage reading is made". The wait itself never tries again.
 - **FR-007**: When a poll shows weekly usage under 100% and five-hour usage under the pause limit (or not reported), the
@@ -165,7 +167,7 @@ maximum wait.
 - **FR-008**: On resuming, the run MUST record one `reset_resume` event with the wait's start and the figures before and
   after, and then send only cells that had no attempt when the run began and still have none. It MUST NOT send again any
   cell that is uncertain, refused, held or failed. All per-send checks (files, caps, consent, a fresh reading) still run
-  before each send.
+  before each send, and the cell and spend caps count over the whole command, before and after a wait.
 - **FR-009**: A wait MUST end after a maximum time with `factory.reset_wait_expired` (paused, exit 4). The maximum is 168
   hours by default; `--reset-max-wait-hours` accepts 1 to 192. It counts per wait.
 - **FR-010**: STOP, PAUSE and a takeover by another runner MUST end a wait within 5 seconds with their existing codes.
