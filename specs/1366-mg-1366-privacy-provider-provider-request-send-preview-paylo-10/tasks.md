@@ -3,7 +3,7 @@
 **Input**: spec.md, plan.md, data-model.md, contracts/reply-classification.md, research.md
 **Tests**: requested (ledger names, planted faults).
 
-**CTest regex**: `^backlog\.cap_0080\.|^backlog\.cap_0521\.|^core\.plan_continuation$|^backlog\.cap_0007\.ac01_length_stop_reasoning_breakdown$|long_plan_outline`
+**CTest regex**: `^backlog\.cap_0080\.|^backlog\.cap_0521\.|^core\.plan_continuation$|^backlog\.cap_0007\.ac01_length_stop_reasoning_breakdown$|^ai\.long_plan_outline$`
 
 **Planted faults**:
 - PF-1 empty reply treated as success: the empty rule removed from `normalizeResponse`; the ac01 case sees `ok` true and fails.
@@ -21,18 +21,18 @@
 
 ## Phase 3: User Story 1 - empty answer (P1) MVP
 
-- [ ] T003 [US1] Add case `ac01` to `tests/ai/length_stop_reason_check.cpp` (argument `ac01`): end_turn with "", end_turn with "  \n", stop None with "", stop_sequence with "" become `response.empty` with usage kept; end_turn with one tool call and no text stays ok; refusal with "" stays a refusal; PF-1.
+- [ ] T003 [US1] Add argument dispatch to `tests/ai/length_stop_reason_check.cpp` (`ac01`, `ac03`; each prints "length_stop_reason_check acNN: OK"; no argument keeps today's run and its "length_stop_reason_check: OK" line), then add case `ac01` to `tests/ai/length_stop_reason_check.cpp` (argument `ac01`): end_turn with "", end_turn with "  \n", stop None with "", stop_sequence with "" become `response.empty` with usage kept; end_turn with one tool call and no text stays ok; refusal with "" stays a refusal; PF-1.
 - [ ] T004 [US1] In `normalizeResponse` (`src/ai/provider/resilience.cpp`) add the empty rule: `makeFailure(FailureKind::MalformedResponse, "response.empty", "the provider returned an empty answer", 200)`, usage kept.
-- [ ] T005 [US1] Register `backlog.cap_0080.ac01_classify_empty_success_reply_failure` (`mg_core_tests length_stop_reason_check ac01`) in `tests/core/CMakeLists.txt` next to lines 2183-2188, keeping the existing no-argument run of `backlog.cap_0007.ac01_length_stop_reasoning_breakdown` unchanged.
+- [ ] T005 [US1] Register `backlog.cap_0080.ac01_classify_empty_success_reply_failure` (`mg_core_tests length_stop_reason_check ac01`, PASS_REGULAR_EXPRESSION "length_stop_reason_check ac01: OK", TIMEOUT 120) in `tests/core/CMakeLists.txt` next to lines 2183-2188, keeping the existing no-argument run of `backlog.cap_0007.ac01_length_stop_reasoning_breakdown` unchanged.
 
 ## Phase 4: User Story 2 - cut-off answer (P1)
 
-- [ ] T006 [US2] Add case `ac03` to `tests/ai/length_stop_reason_check.cpp`: max_tokens with `{"notes": [` becomes `response.truncated` with `truncatedText` == that text and `text` empty; max_tokens with tool calls unchanged; context-window stop still `context.exhausted`; PF-3.
+- [ ] T006 [US2] Add case `ac03` to `tests/ai/length_stop_reason_check.cpp`: max_tokens with `{"notes": [` becomes `response.truncated` with `truncatedText` == that text and `text` empty and its usage kept; max_tokens with tool calls unchanged; context-window stop still `context.exhausted`; PF-3.
 - [ ] T007 [US2] In `normalizeResponse` add the partial-text rule (kind LimitExceeded, status 200, the MG-1293 usage wording), moving the text to `truncatedText`.
 - [ ] T008 [US2] In `src/orchestration/llm_song_plan.cpp` let `canContinue` also accept `!reply.ok && reply.failure.code == "response.truncated" && !reply.truncatedText.empty()` and continue from `truncatedText`; map that failure to `kPlanStopMaxTokens` in `planStopCode`.
 - [ ] T009 [US2] In `src/orchestration/long_plan.cpp` map a `response.truncated` failure to `truncatedReason` before the `kOutlineStopSendFailed` branch.
 - [ ] T010 [US2] Add a case to `tests/core_standalone/plan_continuation_check.cpp` whose scripted cut-off reply is passed through `normalizeResponse` first; still exactly one continuation and the joined text (PF-4); add the same normalised input to `tests/mgl/long_plan_outline_check.cpp` and expect the truncation reason.
-- [ ] T011 [US2] Register `backlog.cap_0080.ac03_empty_or_truncated_success_replies_c` (`mg_core_tests length_stop_reason_check ac03`) in `tests/core/CMakeLists.txt`.
+- [ ] T011 [US2] Register `backlog.cap_0080.ac03_empty_or_truncated_success_replies_c` (`mg_core_tests length_stop_reason_check ac03`, PASS_REGULAR_EXPRESSION "length_stop_reason_check ac03: OK", TIMEOUT 120) in `tests/core/CMakeLists.txt`.
 
 ## Phase 5: User Story 3 - reference material (P2, existing)
 
