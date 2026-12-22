@@ -17,7 +17,7 @@ Decided with documented defaults under the standing rule for autonomous work (no
 - Q: Does a changed locked item make the diff command fail? → A: No. The diff is a report: the item is shown "changed" and the exit code stays as today; refusing locked edits remains the commit path's job (FR-005).
 - Q: When is a moved note "inside" the request? → A: When its older or its newer version is inside, the same rule as the declared scope of MG-655 (FR-004).
 - Q: Which locks count? → A: Track locks, note locks, chord locks and section locks of the older version; a locked section protects every note sounding in its bars (the MG-655 grain). Region locks of the MGL constraints are out of scope (FR-001, FR-003).
-- Q: How are the request options written? → A: `--request-tracks` with track numbers or names (as the other studio commands) and `--request-bars FROM-TO`, 1-based inclusive (FR-005).
+- Q: How are the request options written? → A: `--request-tracks` with comma-separated track numbers (as `studio branch merge --track`) and `--request-bars FROM-TO`, 1-based inclusive (FR-005).
 - Q: Do controller events have identity? → A: No stable id; they are compared in order with all fields, and the count of differing events is the size of the multiset difference (FR-001, FR-002).
 
 ## User Scenarios & Testing *(mandatory)*
