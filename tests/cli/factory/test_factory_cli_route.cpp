@@ -494,10 +494,10 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
         check(planS.code == 0 && !sys1.isEmpty() && sys1 == systemText.toUtf8(), "the plan freezes the sheet's system text per cell");
         // AC-4: the dry run prints the system text, exactly, between marker lines, before the outbound request block.
         // Text-mode output on Windows turns each line end into CR LF; compare with LF line ends on both sides.
-        const QString planText = QString(planS.out).replace("\r\n", "\n");
+        const QString sheetPlanText = QString(planS.out).replace("\r\n", "\n");
         const QString sysBlock = QStringLiteral("cell 1 system text (exact bytes, between the lines):\n-----\n") +
                                  QString::fromUtf8(sys1).replace("\r\n", "\n") + "\n-----\n";
-        const qsizetype sysAt = planText.indexOf(sysBlock), reqAt = planText.indexOf("cell 1 outbound text");
+        const qsizetype sysAt = sheetPlanText.indexOf(sysBlock), reqAt = sheetPlanText.indexOf("cell 1 outbound text");
         check(sysAt >= 0 && reqAt > sysAt, "AC-4: the plan prints cell 1's system text before its request text");
         check(!plan.out.contains("system text (exact bytes"), "a plan without system text prints no system block");
         (void)run(ws, {"factory", "consent", "--run", runS, "--plan-sha256", planSha(planS.out)});
