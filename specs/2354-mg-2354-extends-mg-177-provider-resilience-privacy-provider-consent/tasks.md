@@ -48,8 +48,8 @@ mock; tally and held mark hold names, groups, kinds and codes only.
 
 ## Phase 6: Polish
 
-- [ ] T017 Run the targeted regex above and `ctest --preset agent-ninja-product`; confirm `core.provider_ops`, `core.retry_policy_standalone`, `test_resilience`, `test_qnam_no_resend` and `test_local_compatible` pass unchanged (SC-004)
-- [ ] T018 Report to the lead: the wording note that FR-005 here supersedes MG-177 FR-006 (MG-177's folder is frozen; no edit), and the proposed splits (studio window view of tallies and held units; full-song runner and factory runs building tallies)
+- [X] T017 Run the targeted regex above and `ctest --preset agent-ninja-product`; confirm `core.provider_ops`, `core.retry_policy_standalone`, `test_resilience`, `test_qnam_no_resend` and `test_local_compatible` pass unchanged (SC-004)
+- [X] T018 Report to the lead: the wording note that FR-005 here supersedes MG-177 FR-006 (MG-177's folder is frozen; no edit), and the proposed splits (studio window view of tallies and held units; full-song runner and factory runs building tallies)
 
 ## Dependencies
 

@@ -81,3 +81,7 @@ tests/core_standalone/outcome_denominator_check.cpp, tests/privacy_provider.cmak
 ## Complexity Tracking
 
 None.
+
+## Results (2026-12-22, slot 1, feat/r7-g010-privacy)
+
+Built (Release). backlog.r8_081.ac01/ac02, core.provider_ops and core.retry_policy_standalone pass (core runner); test_resilience, test_qnam_no_resend and test_local_compatible pass (Qt runner, 18/18 run). agent-ninja-product was not run: the lead's slot rules forbid it, and the gate runs the product guards. Wording note for the lead: FR-005 here supersedes MG-177 FR-006 (MG-177's folder is frozen). Proposed splits: a studio tally view, and runners that build tallies.

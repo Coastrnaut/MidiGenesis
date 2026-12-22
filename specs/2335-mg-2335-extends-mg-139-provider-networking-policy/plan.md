@@ -101,3 +101,7 @@ features stay separate:
 ## Complexity Tracking
 
 None.
+
+## Results (2026-12-22, slot 1, feat/r7-g010-privacy)
+
+Built (Release, mg_qt_tests). Targeted run: backlog.r8_062.ac01, test_mg2335_tool_time_allowlist, test_netpolicy, test_endpoint_policy, test_llm_client, test_provider_local, governance.interface_index and governance.r6_test_honesty all pass (part of 18/18); existing networking tests unchanged (SC-004). The planted revert slot fails as required. No dropped-test rows (Qt alias). Only a loopback QTcpServer stand-in is used.

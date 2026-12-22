@@ -104,3 +104,7 @@ MG-2335 (destination allowlist judged at send time) edits `llm.h`, `llm.cpp` (`g
 ## Complexity Tracking
 
 None.
+
+## Results (2026-12-22, slot 1, feat/r7-g010-privacy)
+
+Built (Release, mg_qt_tests). Targeted run: backlog.r8_061.ac01/ac02, test_mg2334_local_network_consent, test_consent, test_consent_gate, test_fault_consent_race, test_netpolicy, test_provider_local, test_llm_client, core.consent_policy_table, governance.interface_index and governance.r6_test_honesty all pass (part of 18/18). The planted revert slot fails as required. No dropped-test rows: Qt aliases are outside the core-step filter (governance.gate_core_step_dropped_list passes). Nothing was sent; the stand-in server is loopback only.
