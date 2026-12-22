@@ -248,7 +248,9 @@ std::optional<SharedUsage> parseSharedUsage(std::string_view text, const std::st
     auto pj = Json::parse(text);
     if (!pj.ok()) return std::nullopt;
     const Json j = pj.value();
-    if (!j.isObject() || j["schema"].asString() != kUsageSharedSchema || j["login_sha256"].asString() != loginKey) return std::nullopt;
+    if (!j.isObject() || (j["schema"].asString() != kUsageSharedSchema && j["schema"].asString() != kUsageSharedSchemaV2) ||
+        j["login_sha256"].asString() != loginKey)
+        return std::nullopt;
     SharedUsage s;
     if (j["reading"].isObject()) {
         const Json& r = j["reading"];
@@ -278,7 +280,73 @@ std::optional<SharedUsage> parseSharedUsage(std::string_view text, const std::st
         s.failedAt = f;
         s.failureReason = j["failure_reason"].asString();
     }
+    // MG-4108 (absent in a /2 file). A due time further ahead than one wait (a broken clock) counts as one wait from now,
+    // so a damaged file never blocks the login for ever; a start record dated in the future is not trusted.
+    s.startSeq = std::max<std::int64_t>(0, j["start_seq"].asInt(0));
+    const std::int64_t due = j["next_read_due"].asInt(0);
+    if (due > 0) s.nextReadDue = due - now > kUsageFolderLimitWaitSeconds + 60 ? now + kUsageFolderLimitWaitSeconds : due;
+    if (j["open_start"].isObject()) {
+        const Json& o = j["open_start"];
+        SharedUsage::Start st{o["n"].asInt(0), o["at"].asInt(0), o["lane"].asInt(0), o["pid"].asInt(0)};
+        if (st.at > 0 && st.at - now <= 60) s.openStart = st;
+    }
+    if (j["model_reply_stop"].isObject()) {
+        const Json& o = j["model_reply_stop"];
+        s.modelReplyStop = SharedUsage::Stop{std::max<std::int64_t>(1, o["at"].asInt(1)), o["lane"].asInt(0)};
+    }
+    // FR-009: no lane uses a reading older than an open start record (that read was started because none was valid).
+    if (s.reading && s.openStart && s.reading->readAt < s.openStart->at) s.reading.reset();
     return s;
+}
+
+// ---- MG-4108 ----
+std::int64_t usageFailuresInRow(const SharedUsage& s) { return std::max<std::int64_t>(0, s.failedReads - s.failedReadsAtSuccess); }
+
+void recordFailedUsageRead(SharedUsage& s, std::int64_t at, const std::string& reason) {
+    s.failedReads += 1;
+    s.failedAt = at;
+    s.failureReason = reason;
+    if (usageFailuresInRow(s) >= kUsageFolderLimitFailures) s.nextReadDue = at + kUsageFolderLimitWaitSeconds;
+}
+
+UsageStep decideUsageStep(const std::optional<SharedUsage>& s, std::int64_t charged, std::int64_t now, std::int64_t readLimitSeconds) {
+    if (!s) return UsageStep::Read;
+    if (s->reading || s->extraUsageAt > 0) return UsageStep::Use;
+    if (s->modelReplyStop) return UsageStep::Stopped;
+    if (s->failedReads > std::max(charged, s->failedReadsAtSuccess)) return UsageStep::Charge;
+    if (s->openStart) return now - s->openStart->at <= readLimitSeconds + kUsageStartGraceSeconds ? UsageStep::Wait : UsageStep::CountDead;
+    if (usageFailuresInRow(*s) >= kUsageFolderLimitFailures && now < s->nextReadDue) return UsageStep::FolderLimit;
+    if (s->failedAt > 0) return UsageStep::Wait;
+    return UsageStep::Read;
+}
+
+std::string usageTimeText(std::int64_t t) {
+    char utc[32], est[16];
+    const std::tm a = platform::utcCalendar(static_cast<std::time_t>(t));
+    std::strftime(utc, sizeof utc, "%Y-%m-%d %H:%M:%S", &a);
+    const std::tm b = platform::utcCalendar(static_cast<std::time_t>(t - 5 * 3600));  // EST (UTC-5)
+    std::strftime(est, sizeof est, "%H:%M", &b);
+    return std::string(utc) + " UTC (" + est + " EST)";
+}
+
+std::string usageFailuresText(const SharedUsage& s) {
+    return std::to_string(usageFailuresInRow(s)) + " failed usage read" + (usageFailuresInRow(s) == 1 ? "" : "s") +
+           " in a row for this login (after " + std::to_string(kUsageFolderLimitFailures) + " no read starts for 30 minutes)";
+}
+
+std::string usageFolderLimitText(const SharedUsage& s, std::int64_t now) {
+    return usageFailuresText(s) + ", so no usage read starts until " + usageTimeText(s.nextReadDue) + " (in " +
+           std::to_string((std::max<std::int64_t>(0, s.nextReadDue - now) + 59) / 60) +
+           " min), then one single read; nothing is sent meanwhile. A person can wait, or enter a reading with "
+           "`midigenesis_ws factory usage --run DIR --five-hour P --weekly P`";
+}
+
+std::string usageFolderStopText(const SharedUsage& s) {
+    return "a usage read of this login answered at " + usageTimeText(s.modelReplyStop ? s.modelReplyStop->at : 0) + " (lane " +
+           std::to_string(s.modelReplyStop ? s.modelReplyStop->lane : 0) +
+           ") with text that looks like a model reply, so every usage read of this login is stopped until a person clears it "
+           "(" + usageFailuresText(s) + "; no read is due before then). A person can check usage-log.jsonl for the possible "
+           "send, then run `midigenesis_ws factory usage --clear-suspected`";
 }
 
 std::string sharedUsageText(const SharedUsage& s, const std::string& loginKey) {
@@ -298,6 +366,12 @@ std::string sharedUsageText(const SharedUsage& s, const std::string& loginKey) {
         j["failed_reads"] = Json(s.failedReads);
         j["failed_reads_at_success"] = Json(s.failedReadsAtSuccess);
     }
+    if (s.startSeq > 0) j["start_seq"] = Json(s.startSeq);
+    if (s.nextReadDue > 0) j["next_read_due"] = Json(s.nextReadDue);
+    if (s.openStart)
+        j["open_start"] = Json(JsonObject{{"n", Json(s.openStart->n)}, {"at", Json(s.openStart->at)},
+                                          {"lane", Json(s.openStart->lane)}, {"pid", Json(s.openStart->pid)}});
+    if (s.modelReplyStop) j["model_reply_stop"] = Json(JsonObject{{"at", Json(s.modelReplyStop->at)}, {"lane", Json(s.modelReplyStop->lane)}});
     if (s.extraUsageAt > 0) j["extra_usage_at"] = Json(s.extraUsageAt);
     if (s.failedAt > 0) {
         j["failed_at"] = Json(s.failedAt);

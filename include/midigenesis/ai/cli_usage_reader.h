@@ -71,7 +71,10 @@ std::string usageRawFileName(std::int64_t at);
 // reply's own rate-limit event, in one file beside the turn lock. It holds the figures, their source time and source,
 // a sha256 of the login key, and the last report without figures (time and reason, never a figure); no key, token,
 // path or account name. Only a real read or a finished reply writes it.
-inline constexpr const char* kUsageSharedSchema = "mg.cli_usage_shared/2";  // /1 files are ignored (MG-3929 FR-016)
+// MG-4108: /3 adds the start record, the folder limit's due time and the folder stop; /2 files are still read (their
+// reading and counters) and become /3 at the next write; /1 files are ignored (MG-3929 FR-016).
+inline constexpr const char* kUsageSharedSchema = "mg.cli_usage_shared/3";
+inline constexpr const char* kUsageSharedSchemaV2 = "mg.cli_usage_shared/2";
 inline constexpr std::int64_t kUsageExtraUsageHoldSeconds = 24 * 3600;     // FR-014: extra usage holds the login
 inline constexpr const char* kUsageSharedFileName = "midigenesis-claude-usage-shared.json";
 inline constexpr const char* kUsageStreamSource = "claude stream rate_limit_event";
@@ -87,7 +90,45 @@ struct SharedUsage {
     std::int64_t failedReadsAtSuccess = 0;
     std::int64_t extraUsageAt = 0;        // FR-014: a reply said isUsingOverage true (0: none); held kUsageExtraUsageHoldSeconds
     std::string failureReason;
+    // MG-4108: the folder limit. nextReadDue: set with a failure when the failures in a row reach
+    // kUsageFolderLimitFailures (that failure's time + kUsageFolderLimitWaitSeconds; 0: none), cleared by a good read.
+    std::int64_t nextReadDue = 0;
+    std::int64_t startSeq = 0;  // read starts written so far; the next start is number startSeq + 1
+    struct Start {
+        std::int64_t n = 0, at = 0, lane = 0, pid = 0;  // "read n started at `at`" by that lane and process
+    };
+    std::optional<Start> openStart;  // a read that has started and not yet ended
+    struct Stop {
+        std::int64_t at = 0, lane = 0;
+    };
+    std::optional<Stop> modelReplyStop;  // the first suspected model reply; no expiry, cleared only by a person
 };
+
+// ---- MG-4108: the usage-read limit of the whole share folder ----
+inline constexpr std::int64_t kUsageFolderLimitFailures = 8;       // failed reads in a row before the wait
+inline constexpr std::int64_t kUsageFolderLimitWaitSeconds = 1800;  // no read for 30 minutes, then one single read
+inline constexpr std::int64_t kUsageStartGraceSeconds = 30;        // an open start record older than the read limit + this is dead
+inline constexpr const char* kUsageFolderLimitCode = "cli.usage.folder_limit";
+inline constexpr const char* kUsageStartUnwritableCode = "cli.usage.start_record_unwritable";
+inline constexpr const char* kUsageModelReplySuspectedCode = "cli.usage.reader_model_reply_suspected";
+// failedReads - failedReadsAtSuccess, never below 0 (only a good usage read moves failedReadsAtSuccess).
+std::int64_t usageFailuresInRow(const SharedUsage& s);
+// One failed read at `at`: the count rises by one, the hold starts and, from the eighth in a row, the next read is due
+// 30 minutes later.
+void recordFailedUsageRead(SharedUsage& s, std::int64_t at, const std::string& reason);
+// What a lane does next, in this order: Use a valid reading (or extra usage); Stopped by the folder stop; Charge a
+// failure this run has not yet counted (MG-3929); Wait while a start record is open (at most the read limit + 30 s
+// old); CountDead an older open record (it becomes one failure); FolderLimit while 8 or more failures in a row and the
+// due time is ahead; Wait during the 60 s hold; else Read (after writing a start record).
+enum class UsageStep { Use, Stopped, Charge, Wait, CountDead, FolderLimit, Read };
+UsageStep decideUsageStep(const std::optional<SharedUsage>& s, std::int64_t charged, std::int64_t now, std::int64_t readLimitSeconds);
+// "2026-12-22 21:30:00 UTC (16:30 EST)"
+std::string usageTimeText(std::int64_t t);
+// The pause texts: the reason, the failures in a row, when the next read is due (or that a person must clear the
+// stop) and what a person can do (contracts/folder-limit.md).
+std::string usageFolderLimitText(const SharedUsage& s, std::int64_t now);
+std::string usageFolderStopText(const SharedUsage& s);
+std::string usageFailuresText(const SharedUsage& s);
 // sha256 hex of "claude-config:" + the settings folder given to Claude Code (CLAUDE_CONFIG_DIR), or of
 // "claude-config:default" when none is given.
 std::string usageLoginKey(const std::string& configDir);
