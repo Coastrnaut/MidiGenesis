@@ -32,6 +32,7 @@
 #include <set>
 #include <utility>
 
+#include "accessible_naming.h"
 #include "consentdialog.h"
 #include "midigenesis/ai/batch_send.h"
 #include "keys_panel.h"
@@ -753,6 +754,7 @@ void ProviderStudio::refresh() {
         allowUnpriced_->setChecked(prefs_.allowUnpricedBillable);
     }
     cost_->setText(costText());
+    capLabelName(cost_, tr("Cost estimate and session usage"));  // MG-2787
     sendReport_->setText(QString::fromStdString(factory_->sendReport().text()));
     withdrawBatchOffer();
     batchNote_->setText(batchStateText());
@@ -776,6 +778,7 @@ bool ProviderStudio::setPrices(const QString& model, const QString& inputPerMTok
         const auto& e = !in.ok() ? in.error() : !out.ok() ? out.error() : v.error();
         refresh();
         cost_->setText(tr("Rejected: %1. ").arg(QString::fromStdString(e.message)) + costText());
+        capLabelName(cost_, tr("Cost estimate and session usage"));  // MG-2787
         return false;
     }
     prefs_ = next;
@@ -791,6 +794,7 @@ bool ProviderStudio::setCachePrices(const QString& writePerMTok, const QString& 
         const auto& e = !write.ok() ? write.error() : read.error();
         refresh();
         cost_->setText(tr("Rejected: %1. ").arg(QString::fromStdString(e.message)) + costText());
+        capLabelName(cost_, tr("Cost estimate and session usage"));  // MG-2787
         return false;
     }
     prefs_.cacheWritePerMTok = write.value();

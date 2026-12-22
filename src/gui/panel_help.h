@@ -82,11 +82,14 @@ public:
 
 protected:
     void resizeEvent(QResizeEvent* event) override;
+    void showEvent(QShowEvent* event) override;
     bool eventFilter(QObject* watched, QEvent* event) override;
 
 private:
     QPointer<QWidget> header_;
     void layoutHeader();
+    // MG-2787 (reading order on panels): the header sits above the content, so its controls come first in Tab order.
+    void orderHeaderFirst();
 };
 
 // Empty-state classification of every catalogued panel.

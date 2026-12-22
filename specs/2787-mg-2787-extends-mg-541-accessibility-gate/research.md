@@ -15,7 +15,7 @@
   (1 px tolerance); scroll areas' clipped children are exempt when the parent is a viewport.
 - uia.name_whitespace (NameNotWhiteSpace): a name made only of white space.
 - uia.name_length (NameIsReasonableLength): a name over 512 characters.
-- uia.help_equals_name (HelpTextNotEqualToName): help text (description) equal to a non-empty name.
+- (dropped) help text equal to the name: not confirmed as an Axe.Windows error rule; see spec Clarifications.
 
 ## R4 Reading order on panels
 - Decision: the MG-608 rule (upward move over 24 px, more than one is a finding) applied to each dock panel's own Tab

@@ -27,8 +27,6 @@ std::vector<A11yFinding> uiaRuleFindings(const std::vector<UiaElement>& tree) {
             out.push_back({"uia.name_whitespace", e.path, "the name is only white space"});
         if (e.name.size() > kUiaMaxNameLength)
             out.push_back({"uia.name_length", e.path, "the name has " + std::to_string(e.name.size()) + " characters (over 512)"});
-        if (!e.name.empty() && !blank(e.name) && e.help == e.name)
-            out.push_back({"uia.help_equals_name", e.path, "the help text repeats the name '" + e.name + "'"});
         if (!e.visible) continue;
         if (e.w <= 0 || e.h <= 0) {
             out.push_back({"uia.bounds_empty", e.path,

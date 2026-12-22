@@ -9,7 +9,7 @@
 
 ## Phase 2: Foundational
 
-- [X] T002 Declare TabStop, UiaElement, A11yFinding, readingOrderUpMoves and uiaRuleFindings per contracts/a11y-rules.md in include/midigenesis/shell/a11y_rules.h and implement them in src/shell/a11y_rules.cpp (rules uia.bounds_empty, uia.bounds_outside_parent with 1 px tolerance and clipsChildren exemption, uia.name_whitespace, uia.name_length over 512, uia.help_equals_name)
+- [X] T002 Declare TabStop, UiaElement, A11yFinding, readingOrderUpMoves and uiaRuleFindings per contracts/a11y-rules.md in include/midigenesis/shell/a11y_rules.h and implement them in src/shell/a11y_rules.cpp (rules uia.bounds_empty, uia.bounds_outside_parent with 1 px tolerance and clipsChildren exemption, uia.name_whitespace, uia.name_length over 512; help-equals-name dropped, see spec Clarifications)
 
 ## Phase 3: User Story 1 - canvas text contrast (P1)
 

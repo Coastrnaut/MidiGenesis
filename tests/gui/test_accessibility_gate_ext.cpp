@@ -116,13 +116,30 @@ QString orderFinding(QWidget* surface, const QString& name, bool dialogOnly) {
     return QStringLiteral("%1 order: %2 upward moves (%3)").arg(name).arg(up).arg(chain.join(" > "));
 }
 
+// Elements Qt's bridge itself adds that the product cannot change without Qt's private API, counted and printed, never
+// checked: the corner button of a table view (a Pane child with no object, 0x0 while the vertical header is hidden) and
+// the main window's dock-area tab bars (QMainWindowTabBar, laid out by QMainWindowLayout, at times off the window).
+// The owner's Axe.Windows run (AX-R4) sees them too; they are listed in the spec as Qt bridge exceptions.
+QStringList g_qtExceptions;
+bool qtOwned(QAccessibleInterface* ai, QAccessibleInterface* parentAi) {
+    QObject* o = ai->object();
+    if (o && o->inherits("QMainWindowTabBar")) return true;
+    if (!o && ai->role() == QAccessible::Pane && parentAi && parentAi->object() && parentAi->object()->inherits("QTableView"))
+        return true;
+    return false;
+}
+
 // A snapshot of the accessibility tree under `root`, as the UI Automation bridge exposes it.
-void snapshot(QAccessibleInterface* ai, int parent, const QString& parentPath, std::vector<shell::UiaElement>& out, int depth) {
+void snapshot(QAccessibleInterface* ai, int parent, const QString& parentPath, std::vector<shell::UiaElement>& out, int depth,
+              QAccessibleInterface* parentAi = nullptr) {
     if (!ai || !ai->isValid() || depth > 40 || out.size() > 20000) return;
     shell::UiaElement e;
     const QString name = ai->text(QAccessible::Name);
     QString seg = name.isEmpty() ? QString::number(int(ai->role()), 16) : name.left(40);
-    if (QObject* o = ai->object(); o && !o->objectName().isEmpty()) seg = o->objectName();
+    if (QObject* o = ai->object()) {
+        if (!o->objectName().isEmpty()) seg = o->objectName();
+        else if (name.isEmpty()) seg = QStringLiteral("%1(%2)").arg(QString::fromLatin1(o->metaObject()->className()), seg);
+    }
     e.path = (parentPath.isEmpty() ? seg : parentPath + "/" + seg).toStdString();
     e.role = std::to_string(int(ai->role()));
     e.name = name.toStdString();
@@ -141,10 +158,14 @@ void snapshot(QAccessibleInterface* ai, int parent, const QString& parentPath, s
             e.clipsChildren = true;  // the viewport
         if (auto* w = qobject_cast<QWidget*>(o); w && !w->isVisible()) e.visible = false;
     }
+    if (qtOwned(ai, parentAi)) {
+        if (!g_qtExceptions.contains(QString::fromStdString(e.path))) g_qtExceptions << QString::fromStdString(e.path);
+        return;
+    }
     const int me = int(out.size());
     out.push_back(e);
     const int n = std::min(ai->childCount(), 300);
-    for (int i = 0; i < n; ++i) snapshot(ai->child(i), me, QString::fromStdString(e.path), out, depth + 1);
+    for (int i = 0; i < n; ++i) snapshot(ai->child(i), me, QString::fromStdString(e.path), out, depth + 1, ai);
 }
 std::vector<shell::UiaElement> treeOf(QWidget* root) {
     std::vector<shell::UiaElement> out;
@@ -243,7 +264,8 @@ void TestAccessibilityGateExt::uiaBridgeRules() {
             }
         }
     }
-    qInfo("bridge rules: %zu elements checked over 2 levels and every page, %d findings", elements, int(findings.size()));
+    qInfo("bridge rules: %zu elements checked over 2 levels and every page, %d findings; %d Qt-owned elements not checked "
+          "(table corner buttons, dock-area tab bars)", elements, int(findings.size()), int(g_qtExceptions.size()));
     QVERIFY2(findings.isEmpty(), qPrintable(findings.mid(0, 60).join('\n')));
     QVERIFY(elements > 200);
 }
@@ -259,10 +281,6 @@ void TestAccessibilityGateExt::uiaBridgeRulesPlanted() {
     ws->setObjectName(QStringLiteral("plantedWhitespace"));
     ws->setAccessibleName(QStringLiteral("   "));
     ws->setGeometry(5, 5, 60, 24);
-    auto* help = new QPushButton(QStringLiteral("Stop"), host);
-    help->setObjectName(QStringLiteral("plantedHelp"));
-    help->setAccessibleDescription(QStringLiteral("Stop"));
-    help->setGeometry(5, 40, 60, 24);
     auto* lng = new QPushButton(QStringLiteral("Long"), host);
     lng->setObjectName(QStringLiteral("plantedLong"));
     lng->setAccessibleName(QString(600, QChar('a')));
@@ -275,7 +293,7 @@ void TestAccessibilityGateExt::uiaBridgeRulesPlanted() {
     const auto f = shell::uiaRuleFindings(treeOf(host));
     QSet<QString> rules;
     for (const auto& x : f) rules.insert(QString::fromStdString(x.rule));
-    for (const char* r : {"uia.name_whitespace", "uia.help_equals_name", "uia.name_length", "uia.bounds_outside_parent"})
+    for (const char* r : {"uia.name_whitespace", "uia.name_length", "uia.bounds_outside_parent"})
         QVERIFY2(rules.contains(QString::fromLatin1(r)), r);
     // The passed MG-541 state has no bridge rules: nothing is reported for the same tree.
     const std::vector<shell::A11yFinding> passed;

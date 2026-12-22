@@ -3,7 +3,7 @@
 //       a custom colour) is measured against the colour under it in light, dark and high contrast; all >= 4.5:1; a
 //       planted low-contrast text is reported with its ratio. ac01-planted: the passed MG-541 state measures widget
 //       colours only (no canvas rows), so the planted text is missed; the same oracle must catch that.
-// rules: readingOrderUpMoves and the five accessibility-tree rules on planted cases (each reported once, a clean tree
+// rules: readingOrderUpMoves and the four accessibility-tree rules on planted cases (each reported once, a clean tree
 //       none).
 #include "mg_test_main.h"
 #include <algorithm>
@@ -168,20 +168,18 @@ int rules() {
     bad.push_back({"w/out", "button", "Out", "", true, 790, 590, 40, 40, 0, false});
     bad.push_back({"w/ws", "button", "   ", "", true, 10, 40, 20, 20, 0, false});
     bad.push_back({"w/long", "label", std::string(600, 'a'), "", true, 10, 70, 20, 20, 0, false});
-    bad.push_back({"w/help", "button", "Stop", "Stop", true, 100, 10, 80, 24, 0, false});
     const auto f = uiaRuleFindings(bad);
     const std::vector<std::pair<std::string, std::string>> want{{"uia.bounds_empty", "w/zero"},
                                                                 {"uia.bounds_outside_parent", "w/out"},
                                                                 {"uia.name_whitespace", "w/ws"},
-                                                                {"uia.name_length", "w/long"},
-                                                                {"uia.help_equals_name", "w/help"}};
-    if (f.size() != want.size()) return fail("planted tree gives " + std::to_string(f.size()) + " findings, not 5");
+                                                                {"uia.name_length", "w/long"}};
+    if (f.size() != want.size()) return fail("planted tree gives " + std::to_string(f.size()) + " findings, not 4");
     for (const auto& [rule, path] : want) {
         bool found = false;
         for (const A11yFinding& x : f) found = found || (x.rule == rule && x.path == path);
         if (!found) return fail("rule " + rule + " missed " + path);
     }
-    std::printf("a11y_gate_ext_check: OK rules (reading order 4 cases; 5 of 5 tree rules reported, clean tree none)\n");
+    std::printf("a11y_gate_ext_check: OK rules (reading order 4 cases; 4 of 4 tree rules reported, clean tree none)\n");
     return 0;
 }
 

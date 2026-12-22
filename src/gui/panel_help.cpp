@@ -165,6 +165,43 @@ void PanelScrollArea::setHeader(QWidget* header) {
         header_->show();
     }
     layoutHeader();
+    orderHeaderFirst();
+}
+
+void PanelScrollArea::showEvent(QShowEvent* event) {
+    QScrollArea::showEvent(event);
+    orderHeaderFirst();
+}
+
+void PanelScrollArea::orderHeaderFirst() {
+    // MG-2787: the panel's Tab-focusable widgets in focus-chain order, the header's first, so Tab reads the panel top
+    // down (the MG-608 reading-order rule, now applied to panels). Only the order inside this panel changes.
+    if (!header_) return;
+    QList<QWidget*> head, rest;
+    QWidget* start = this;
+    QWidget* c = start->nextInFocusChain();
+    for (int guard = 0; c && c != start && guard < 20000; ++guard, c = c->nextInFocusChain()) {
+        if (!isAncestorOf(c) || !(c->focusPolicy() & Qt::TabFocus) || c->focusProxy()) continue;
+        (header_->isAncestorOf(c) ? head : rest) << c;
+    }
+    if (head.isEmpty() || rest.isEmpty()) return;
+    // Qt moves a compound widget together with its focus children, so only the outermost widgets are reordered: a
+    // nested scroll area keeps its own viewport and children right after it.
+    QList<QWidget*> outer;
+    for (QWidget* w : rest) {
+        bool nested = false;
+        for (QWidget* o : rest) nested = nested || (o != w && o->isAncestorOf(w));
+        if (!nested) outer << w;
+    }
+    const QList<QWidget*> order = head + outer;
+    bool inOrder = true;
+    for (int i = 0; i + 1 < order.size() && inOrder; ++i) {
+        QWidget* n = order[i]->nextInFocusChain();
+        while (n && n != order[i] && !order.contains(n)) n = n->nextInFocusChain();
+        inOrder = n == order[i + 1];
+    }
+    if (inOrder) return;
+    for (int i = 0; i + 1 < order.size(); ++i) QWidget::setTabOrder(order[i], order[i + 1]);
 }
 
 void PanelScrollArea::layoutHeader() {

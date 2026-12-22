@@ -35,7 +35,6 @@ inline constexpr std::size_t kUiaMaxNameLength = 512;
 //                              (1 px tolerance; children of a clipping viewport are exempt)
 // uia.name_whitespace         (NameNotWhiteSpace): a non-empty name made only of white space
 // uia.name_length             (NameIsReasonableLength): a name over 512 characters
-// uia.help_equals_name        (HelpTextNotEqualToName): help text equal to a non-empty name
 std::vector<A11yFinding> uiaRuleFindings(const std::vector<UiaElement>& tree);
 
 }  // namespace mg::shell

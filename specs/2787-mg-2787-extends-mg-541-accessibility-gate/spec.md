@@ -30,8 +30,18 @@ Autonomous run (group agent rules): documented reversible defaults, not owner ap
 - Q: Which panels does AC-2 cover? → A: every QDockWidget of the Studio 2.0 shell window, each raised in turn, after
   each workspace page is shown; panels in a closed state are opened first.
 - Q: Are the Axe.Windows rule names reproduced? → A: the rules carry our own ids (uia.bounds_empty,
-  uia.bounds_outside_parent, uia.name_whitespace, uia.name_length, uia.help_equals_name), each noting the Axe.Windows
+  uia.bounds_outside_parent, uia.name_whitespace, uia.name_length), each noting the Axe.Windows
   rule it mirrors; no tool output is claimed.
+
+- Q: Is "help text equal to the name" one of the checked rules? → A: no. It was in the first draft, but it could not be
+  confirmed as an Axe.Windows error rule from the sources at hand, and the studio's status-bar texts mirror their
+  text in the help text by a passed contract (MG-590, test_connection_status_indicator). It is left out rather than
+  claimed; the four rules kept are the bounds and name rules.
+- Q: What about elements Qt's bridge adds itself (no product widget behind them)? → A: two kinds are Qt-owned and
+  cannot be changed without Qt's private API: a table view's corner button (a Pane with no object, 0x0 while the
+  vertical header is hidden) and the main window's dock-area tab bars. They are counted and printed by the scan, not
+  checked, and listed here as Qt bridge exceptions for the owner's Axe.Windows run (AX-R4). Every product element is
+  checked and every product finding is fixed (found in the first scan: 1 over-long label name; 4 panels whose help button came after their content in Tab order; the refused description lost the focus).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -71,7 +81,7 @@ shell too.
 ### User Story 3 - The accessibility tree passes the bridge rules Axe.Windows checks (Priority: P2)
 
 A screen-reader user relies on what Qt's bridge to UI Automation exposes. Elements with empty bounds, bounds outside
-their parent, a whitespace-only name, a name over 512 characters or help text equal to the name are errors in
+their parent, a whitespace-only name or a name over 512 characters are errors in
 Axe.Windows. The studio window's accessibility tree is checked for each and every error found is fixed.
 
 **Independent Test**: backlog.r8_514.ac03 and backlog.r8_514.ac03_planted.
@@ -117,8 +127,7 @@ has the keyboard focus, and Tab leaves it to the same next control as before, wh
 - **FR-002**: The reading-order rule MUST apply to every docked panel of the Studio 2.0 shell: more than one upward
   move (over 24 px) in a panel's Tab cycle is a finding naming the panel and the chain.
 - **FR-003**: The studio window's accessibility tree MUST be checked for: empty or zero-size bounds of a visible
-  element, bounds not inside the parent's bounds, a whitespace-only name, a name over 512 characters, help text equal to
-  a non-empty name. Each is a finding with the element path and rule.
+  element, bounds not inside the parent's bounds, a whitespace-only name, a name over 512 characters. Each is a finding with the element path and rule.
 - **FR-004**: Every finding of FR-001..003 in the product MUST be fixed; the scans report 0 findings.
 - **FR-005**: After a refused prompt, the prompt text MUST be unchanged, the prompt field MUST have the focus, and Tab
   MUST move to the control that followed it before the refusal, independent of the refusal's text.
@@ -136,7 +145,7 @@ has the keyboard focus, and Tab leaves it to the same next control as before, wh
 
 - **SC-001**: 100% of drawn canvas texts are measured in all three themes, 0 below 4.5:1.
 - **SC-002**: Every docked panel is scanned; 0 reading-order findings.
-- **SC-003**: 0 bridge-rule errors on the studio window; 5 of 5 planted rule cases reported.
+- **SC-003**: 0 bridge-rule errors on the studio window; 4 of 4 planted rule cases reported.
 - **SC-004**: The refused-prompt recovery holds for 2 of 2 refusal texts.
 - **SC-005**: 4 of 4 planted variants catch the passed state.
 

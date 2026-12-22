@@ -93,8 +93,22 @@ void checkName(QWidget* w, const QString& name, const QString& rulePrefix, QList
 void exposeLabelText(QWidget* w) {
     auto* l = qobject_cast<QLabel*>(w);
     if (!l || l->accessibleName().isEmpty() || !l->pixmap().isNull()) return;
+    if (l->property("mgCappedName").toBool()) return;  // MG-2787: capLabelName keeps a short name for a long text
     if (l->accessibleDescription().isEmpty()) l->setAccessibleDescription(l->accessibleName());
     l->setAccessibleName(QString());
+}
+
+void capLabelName(QLabel* l, const QString& shortName) {
+    if (!l) return;
+    const bool longText = l->text().size() > 512;
+    l->setProperty("mgCappedName", longText);
+    if (longText) {
+        l->setAccessibleName(shortName);
+        l->setAccessibleDescription(l->text());
+    } else {
+        l->setAccessibleName(QString());
+        l->setAccessibleDescription(shortName);
+    }
 }
 
 void exposeLabelTextTree(QWidget* root) {
