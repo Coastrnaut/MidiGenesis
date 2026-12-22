@@ -76,11 +76,20 @@ Re-check 2026-12-22 (C:/GIT/MidiGenesis-tmp/spec-handover/recheck-batch-o.md, pa
 | SC-003, SC-004 | - | targeted suites | not run on the fix: T022 |
 | contract | - | docs/cli/README.md | missing: T021 |
 
-- [ ] T015 Build and verify that `factory interleave` resolves every run with a cell still to send before its first position, so a refused arm stops the interleave with zero sends in every run (src/ai/factory/factory_interleave.cpp), per FR-003, US2/2 (partial)
-- [ ] T016 Pass the new refusal cases in tests/cli/factory/test_factory_cli_effort.cpp: rerun refused, refused before consent (not consent.required), mixed interleave (high listed, max not) refused for run b with zero sends, per FR-003, SC-002, US2/1 (partial)
-- [ ] T017 Pass findProgramFillsEffortSupport in tests/qt/test_claude_cli_live_guard.cpp: on the real findProgram path, helpRead true, effort true, levels low..max; a listing without --effort leaves effort off, per FR-001 (partial)
-- [ ] T018 Add `--max-turns` to the planted help of findProgramFillsEffortSupport and assert support.maxTurns stays false, per FR-002 (partial)
-- [ ] T019 Assert that the no-effort cell record holds `effort` "" in tests/cli/factory/test_factory_cli_effort.cpp, per FR-005, US1/3 (partial)
-- [ ] T020 Assert that the plan sha256 of each effort arm equals the no-effort arm's, in tests/cli/factory/test_factory_cli_effort.cpp, per FR-008, US1/4 (partial)
-- [ ] T021 Document factory.cli_effort_unavailable (three reasons; run, rerun and interleave; before consent; interleave checks every run first) and the record field `effort` in docs/cli/README.md, per contracts/effort-control.md (missing)
-- [ ] T022 Build the drop targets at -j 5 through the reserved token and run cli.factory_cli_effort, test_claude_cli_live_guard, core.factory_interleave and the factory, claude_cli, cli_send and usage_reader suites, per SC-003, SC-004 (partial)
+- [X] T015 Build and verify that `factory interleave` resolves every run with a cell still to send before its first position, so a refused arm stops the interleave with zero sends in every run (src/ai/factory/factory_interleave.cpp), per FR-003, US2/2 (partial)
+- [X] T016 Pass the new refusal cases in tests/cli/factory/test_factory_cli_effort.cpp: rerun refused, refused before consent (not consent.required), mixed interleave (high listed, max not) refused for run b with zero sends, per FR-003, SC-002, US2/1 (partial)
+- [X] T017 Pass findProgramFillsEffortSupport in tests/qt/test_claude_cli_live_guard.cpp: on the real findProgram path, helpRead true, effort true, levels low..max; a listing without --effort leaves effort off, per FR-001 (partial)
+- [X] T018 Add `--max-turns` to the planted help of findProgramFillsEffortSupport and assert support.maxTurns stays false, per FR-002 (partial)
+- [X] T019 Assert that the no-effort cell record holds `effort` "" in tests/cli/factory/test_factory_cli_effort.cpp, per FR-005, US1/3 (partial)
+- [X] T020 Assert that the plan sha256 of each effort arm equals the no-effort arm's, in tests/cli/factory/test_factory_cli_effort.cpp, per FR-008, US1/4 (partial)
+- [X] T021 Document factory.cli_effort_unavailable (three reasons; run, rerun and interleave; before consent; interleave checks every run first) and the record field `effort` in docs/cli/README.md, per contracts/effort-control.md (missing)
+- [X] T022 Build the drop targets at -j 5 through the reserved token and run cli.factory_cli_effort, test_claude_cli_live_guard, core.factory_interleave and the factory, claude_cli, cli_send and usage_reader suites, per SC-003, SC-004 (partial)
+
+Convergence results (2026-12-22, fix/mg-3915-converge on 512f3d6169, logs in C:/GIT/MidiGenesis-tmp/mg3915-logs):
+- Own tests: core.factory_interleave, test_claude_cli_live_guard (findProgramFillsEffortSupport), cli.factory_cli_effort:
+  "100% tests passed out of 3".
+- Planted proof for G1 (the pre-check loop skipped): cli.factory_cli_effort failed with "interleave: refused with
+  factory.cli_effort_unavailable for run b" and "interleave: zero sends in either run (none of run a's cells went out)";
+  reverted and rebuilt.
+- Area run (factory, claude_cli, cli_send, usage_reader, send_guard, proof_d, interface_index, r6_test_honesty, MCP
+  catalog): "100% tests passed out of 71".
