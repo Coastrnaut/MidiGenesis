@@ -10,30 +10,30 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is the measured section energy defined by formula and source? [Completeness, Spec §Clarifications]
-- [ ] CHK002 Are the fields of each energy boundary and their unknown values defined? [Completeness, Spec §Key Entities]
-- [ ] CHK003 Are register fields, the "raised" rule and the chorus label rule defined? [Completeness, Spec §FR-002, §Clarifications, §Assumptions]
-- [ ] CHK004 Is the articulation set covered by the score requirement named? [Completeness, Spec §Clarifications]
+- [x] CHK001 Is the measured section energy defined by formula and source? [Completeness, Spec §Clarifications]
+- [x] CHK002 Are the fields of each energy boundary and their unknown values defined? [Completeness, Spec §Key Entities]
+- [x] CHK003 Are register fields, the "raised" rule and the chorus label rule defined? [Completeness, Spec §FR-002, §Clarifications, §Assumptions]
+- [x] CHK004 Is the articulation set covered by the score requirement named? [Completeness, Spec §Clarifications]
 
 ## Requirement Clarity and Consistency
 
-- [ ] CHK005 Is it unambiguous how a person requests each view? [Clarity, Spec §Clarifications]
-- [ ] CHK006 Do FR-005 and the user stories agree on which outputs may change (only mixed-articulation chords)? [Consistency]
-- [ ] CHK007 Is "measured change" consistent between the edge cases (unknown, never 0) and the scenarios? [Consistency, Spec §Edge Cases, §US1]
+- [x] CHK005 Is it unambiguous how a person requests each view? [Clarity, Spec §Clarifications]
+- [x] CHK006 Do FR-005 and the user stories agree on which outputs may change (only mixed-articulation chords)? [Consistency]
+- [x] CHK007 Is "measured change" consistent between the edge cases (unknown, never 0) and the scenarios? [Consistency, Spec §Edge Cases, §US1]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK008 Does every built acceptance criterion name its test and expected values? [Measurability, Spec §SC-001..SC-003]
-- [ ] CHK009 Is each planted fault tied to MG-245 behaviour? [Measurability, Spec §SC-005]
-- [ ] CHK010 Is byte-identity stated for analyze, texture and score separately? [Measurability, Spec §SC-006]
+- [x] CHK008 Does every built acceptance criterion name its test and expected values? [Measurability, Spec §SC-001..SC-003]
+- [x] CHK009 Is each planted fault tied to MG-245 behaviour? [Measurability, Spec §SC-005]
+- [x] CHK010 Is byte-identity stated for analyze, texture and score separately? [Measurability, Spec §SC-006]
 
 ## Coverage and Boundaries
 
-- [ ] CHK011 Are fewer-than-two-sections, silent sections and sections without pitched notes covered? [Edge Case, Spec §Edge Cases, §US2]
-- [ ] CHK012 Is AC-4 marked as needing a ruling, with the reason, and kept out of the built scope? [Dependency, Spec §FR-004, §Notes]
-- [ ] CHK013 Is it stated that no metric value, definition or registry row changes? [Scope, Spec §FR-006]
-- [ ] CHK014 Are splits proposed for the over-3-hour scope? [Scope, Spec §Notes]
-- [ ] CHK015 Is a performance expectation stated? [Non-Functional, Gap]
+- [x] CHK011 Are fewer-than-two-sections, silent sections and sections without pitched notes covered? [Edge Case, Spec §Edge Cases, §US2]
+- [x] CHK012 Is AC-4 marked as needing a ruling, with the reason, and kept out of the built scope? [Dependency, Spec §FR-004, §Notes]
+- [x] CHK013 Is it stated that no metric value, definition or registry row changes? [Scope, Spec §FR-006]
+- [x] CHK014 Are splits proposed for the over-3-hour scope? [Scope, Spec §Notes]
+- [x] CHK015 Is a performance expectation stated? [Non-Functional, Spec §SC-007]
 
 ## Notes
 

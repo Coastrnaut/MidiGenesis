@@ -127,6 +127,7 @@ declaration and genre statistics), so it waits for a research ruling and is not 
 - **SC-004**: backlog.r8_122.ac04 stays not built and is reported as waiting for a research ruling.
 - **SC-005**: Each built check fails with its planted fault (MG-245 behaviour: no planned change, no register, one articulation per chord).
 - **SC-006**: Existing analyze, section texture and score export outputs are byte-identical on every existing fixture without mixed-articulation chords.
+- **SC-007**: On a 200-bar song with 12 sections both views finish in under 100 ms.
 
 ## Assumptions
 
