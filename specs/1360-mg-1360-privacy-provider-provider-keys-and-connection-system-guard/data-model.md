@@ -17,7 +17,7 @@ Rules:
   and reported a breakdown.
 
 ## Pair row (schema mg.bench.reasoning_pair/1)
-- `prompt`, `seed`; `off` and `bounded`: {`complete`, `empty_arrangement`, `status`, `stop`, `limit_reason`,
+- `prompt`, `seed`; `off` and `bounded`: {`complete`, `empty_arrangement`, `status`, `stop` (the last entry of the cell's `stop_reasons`), `limit_reason`,
   `usage_split`}.
 - Totals per side: `complete`, `empty_arrangement`, and a count per limit reason.
 - Header: `arm`, `off_setting` ("off"), `bounded_setting`.

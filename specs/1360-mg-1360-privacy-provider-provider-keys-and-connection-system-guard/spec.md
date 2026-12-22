@@ -120,6 +120,7 @@ cut while writing, and a healthy short answer that ended normally.
 - **Reasoning setting**: off | low | medium | high, per run, local arms only.
 - **Cell usage split**: visible tokens, reasoning tokens, or "not reported"; "inconsistent" when damaged.
 - **Limit reason**: none | reasoning | output | unknown.
+- **Brief**: one benchmark prompt, named by its prompt id in the reports.
 - **Pair row**: brief, seed, both sides' completeness, stop reason, limit reason, usage split.
 
 ## Success Criteria *(mandatory)*
