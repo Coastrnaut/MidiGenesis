@@ -9,47 +9,47 @@ read-only and back-compat, testability)
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Are all fields of a take (number, outcome, class, decision, counted cost, predecessor, retry actor) listed? [Completeness, Spec §FR-001]
-- [ ] CHK002 - Is the source of take numbering stated so it cannot differ from MG-372? [Completeness, Spec §FR-002]
-- [ ] CHK003 - Is the error for an unknown task specified with a code? [Completeness, Spec §Edge Cases]
-- [ ] CHK004 - Are the JSON schema name and command-line form specified? [Completeness, Spec §FR-009]
+- [x] CHK001 - Are all fields of a take (number, outcome, class, decision, counted cost, predecessor, retry actor) listed? [Completeness, Spec §FR-001]
+- [x] CHK002 - Is the source of take numbering stated so it cannot differ from MG-372? [Completeness, Spec §FR-002]
+- [x] CHK003 - Is the error for an unknown task specified with a code? [Completeness, Spec §Edge Cases]
+- [x] CHK004 - Are the JSON schema name and command-line form specified? [Completeness, Spec §FR-009]
 
 ## Requirement Clarity
 
-- [ ] CHK005 - Is "counted cost" defined by the existing accounting rule rather than a new one? [Clarity, Spec §FR-003]
-- [ ] CHK006 - Is "retry actor" defined for automatic, person and unrecorded cases? [Clarity, Spec §FR-001, §FR-008]
-- [ ] CHK007 - Are the proposal states named with the workspace's own vocabulary? [Clarity, Spec §FR-004]
-- [ ] CHK008 - Is "take" distinguished from a recording take? [Clarity, Spec §Assumptions]
+- [x] CHK005 - Is "counted cost" defined by the existing accounting rule rather than a new one? [Clarity, Spec §FR-003]
+- [x] CHK006 - Is "retry actor" defined for automatic, person and unrecorded cases? [Clarity, Spec §FR-001, §FR-008]
+- [x] CHK007 - Are the proposal states named with the workspace's own vocabulary? [Clarity, Spec §FR-004]
+- [x] CHK008 - Is "take" distinguished from a recording take? [Clarity, Spec §Assumptions]
 
 ## Requirement Consistency
 
-- [ ] CHK009 - Is the one-candidate rule stated per chain consistently in FR-004, FR-012 and the clarifications? [Consistency]
-- [ ] CHK010 - Are the read-only rule (FR-006) and "nothing applied before acceptance" (FR-007) consistent about who checks branch heads? [Consistency, Plan §Summary]
+- [x] CHK009 - Is the one-candidate rule stated per chain consistently in FR-004, FR-012 and the clarifications? [Consistency]
+- [x] CHK010 - Are the read-only rule (FR-006) and "nothing applied before acceptance" (FR-007) consistent about who checks branch heads? [Consistency, Plan §Summary]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK011 - Is every success criterion measurable with a count or equality? [Measurability, Spec §SC-001..005]
-- [ ] CHK012 - Is the planted fault "MG-372 reverted" defined precisely enough to make the acceptance test fail? [Measurability, Spec §SC-005, Research §R6]
+- [x] CHK011 - Is every success criterion measurable with a count or equality? [Measurability, Spec §SC-001..005]
+- [x] CHK012 - Is the planted fault "MG-372 reverted" defined precisely enough to make the acceptance test fail? [Measurability, Spec §SC-005, Research §R6]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK013 - Are exhausted, budget-refused and paused chains covered? [Coverage, Spec §Edge Cases]
-- [ ] CHK014 - Are never-sent attempts covered with a zero count? [Coverage, Spec §Edge Cases]
-- [ ] CHK015 - Are damaged (cyclic or over-long) chains covered without looping? [Edge Case, Spec §Edge Cases]
-- [ ] CHK016 - Is the more-than-100-chains case covered with a visible truncation mark? [Edge Case, Spec §FR-012]
-- [ ] CHK017 - Is the two-candidates fault case covered with a defined report? [Exception Flow, Spec §FR-005]
+- [x] CHK013 - Are exhausted, budget-refused and paused chains covered? [Coverage, Spec §Edge Cases]
+- [x] CHK014 - Are never-sent attempts covered with a zero count? [Coverage, Spec §Edge Cases]
+- [x] CHK015 - Are damaged (cyclic or over-long) chains covered without looping? [Edge Case, Spec §Edge Cases]
+- [x] CHK016 - Is the more-than-100-chains case covered with a visible truncation mark? [Edge Case, Spec §FR-012]
+- [x] CHK017 - Is the two-candidates fault case covered with a defined report? [Exception Flow, Spec §FR-005]
 
 ## Non-Functional Requirements
 
-- [ ] CHK018 - Is the privacy rule explicit that no prompt, response, key, credential or path appears in output? [Security, Spec §FR-010]
-- [ ] CHK019 - Is a performance bound stated for the largest history? [Performance, Plan §Technical Context]
-- [ ] CHK020 - Are "no provider call, no spend, mocks not real models" stated for tests? [Constraint, Spec §FR-011]
+- [x] CHK018 - Is the privacy rule explicit that no prompt, response, key, credential or path appears in output? [Security, Spec §FR-010]
+- [x] CHK019 - Is a performance bound stated for the largest history? [Performance, Plan §Technical Context]
+- [x] CHK020 - Are "no provider call, no spend, mocks not real models" stated for tests? [Constraint, Spec §FR-011]
 
 ## Dependencies and Assumptions
 
-- [ ] CHK021 - Is the dependency on passed MG-372 (and MG-340/341) stated? [Dependency, Spec §Extends]
-- [ ] CHK022 - Is the studio panel marked as a split for the studio window slot? [Assumption, Spec §Notes]
-- [ ] CHK023 - Is back-compat for older projects defined (one take, "not recorded" for missing fields)? [Coverage, Spec §FR-008]
+- [x] CHK021 - Is the dependency on passed MG-372 (and MG-340/341) stated? [Dependency, Spec §Extends]
+- [x] CHK022 - Is the studio panel marked as a split for the studio window slot? [Assumption, Spec §Notes]
+- [x] CHK023 - Is back-compat for older projects defined (one take, "not recorded" for missing fields)? [Coverage, Spec §FR-008]
 
 ## Notes
 

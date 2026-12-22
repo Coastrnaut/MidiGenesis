@@ -93,8 +93,8 @@ accepts it, the take history marks it "approved".
 - A chain that ended in "retries exhausted", "budget refused" or a pause: the history shows every take and no candidate.
 - An attempt that was recorded but never sent (admission refused, cancellation): shown as "never sent", counting nothing.
 - A task with more than 100 chains: the first 100 are shown and the history is marked truncated with the count left out.
-- A task id that does not exist: a refusal naming the task, not an empty history.
-- A chain longer than the hard maximum or a cyclic link in a damaged project: reported as a damaged chain, never looped.
+- A task id that does not exist: a refusal `ws.take_history.not_found` naming the task, not an empty history.
+- A chain longer than the hard maximum or a cyclic link in a damaged project: reported inside the history as `ws.take_history.damaged_chain`, never looped.
 - A read-only or newer-schema project: the history is still read-only and never writes.
 
 ## Requirements *(mandatory)*
@@ -111,7 +111,7 @@ accepts it, the take history marks it "approved".
 - **FR-004**: The take history MUST show at most one candidate per chain, attached to the take that succeeded, with the
   proposal state (pending, approved, rejected, stale or superseded).
 - **FR-005**: When a chain has more than one candidate record, the take history MUST report the task as inconsistent with
-  a stable diagnostic code and MUST NOT present either candidate as the result.
+  the diagnostic code `ws.take_history.inconsistent` and MUST NOT present either candidate as the result.
 - **FR-006**: Reading the take history MUST NOT change the project: no row, event, branch head or file is written.
 - **FR-007**: A retried request MUST NOT apply anything to a branch before the person accepts its proposal; the feature's
   test MUST prove branch heads are unchanged after a retried run until acceptance.
@@ -120,6 +120,7 @@ accepts it, the take history marks it "approved".
 - **FR-009**: The take history MUST be available through the workspace command line as the read command
   `ws take-history <project> --task <task-id> [--json]`, with a plain text and a JSON form; the JSON form MUST carry the
   schema name `mg.take_history/1`.
+- **FR-013**: Reading the largest allowed history (100 chains of 10 takes) MUST finish within 1 second on a developer machine.
 - **FR-012**: A task with several independent requests MUST show one chain per request, oldest first, with take numbers
   restarting at 1 per chain, at most 100 chains, and a truncation mark with the count left out when there are more.
 - **FR-010**: The take history MUST never contain a prompt, a response, a key, a credential or a file path; only ids,
