@@ -15,7 +15,7 @@
 #include <string>
 #include <vector>
 
-#include "mcp_workspace_fixture.h"
+#include "../support/mcp_workspace_fixture.h"
 #include "midigenesis/arrange/part_proposals.h"
 #include "midigenesis/generators/edit.h"
 #include "midigenesis/orchestration/variant_jobs.h"
