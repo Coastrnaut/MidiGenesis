@@ -6,6 +6,14 @@
 **Input**: CAP-0023 AC-1: "warn project synced cloud folder: event lists sync_folder and studio shows warning". Test
 `backlog.cap_0023.ac01_warn_project_synced_cloud_folder`; planted fault: the durability event skips the sync-folder step.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Which path is checked: the path as typed or the full path the song is opened from? → A: The full (absolute) database path the open uses, every folder from the drive or share root down; a song under `C:\Users\me\OneDrive\Documents\Songs` counts.
+- Q: Does the studio show the warning at every open, or only once? → A: At every open whose report lists `sync_folder`; nothing is stored about having seen it, because the risk stays while the song stays there.
+- Q: Do other readers (CLI, MCP) show the warning in this feature? → A: No; they can read the record. Only the record (US1) and the studio warning (US2, split) are in scope.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The song's record says it sits in a synced folder (Priority: P1)
@@ -67,8 +75,8 @@ in the notification area; the song is editable; a song at a local path shows no 
 
 ### Functional Requirements
 
-- **FR-001**: The durability report of every song open MUST list the warning `sync_folder` when any folder in the song's
-  path is a synced cloud folder by the rule of FR-002, and MUST NOT list it otherwise.
+- **FR-001**: The durability report of every song open MUST list the warning `sync_folder` when any folder in the full
+  database path the open uses is a synced cloud folder by the rule of FR-002, and MUST NOT list it otherwise.
 - **FR-002**: A synced cloud folder is a whole path folder whose name, in any letter case, is `OneDrive`, starts with
   `OneDrive - `, or is `Dropbox`, `Google Drive`, `iCloud Drive`, `iCloudDrive` or `Box`. This one rule is shared with
   the new-song quick start, so both name the same folders.
@@ -78,7 +86,8 @@ in the notification area; the song is editable; a song at a local path shows no 
   writable open, as for any other change today. Songs and projects replay unchanged: no musical data is read or written.
 - **FR-005**: The warning MUST NOT block, slow or change the open, the save path or any later edit.
 - **FR-006** (GUI split MG-1309b): when the opened song's report lists `sync_folder`, the studio MUST show one warning
-  naming the risk and the advice (local folder plus archive export), and nothing when it does not.
+  naming the risk and the advice (local folder plus archive export) at every such open, with nothing stored about it
+  having been seen, and nothing when the report does not list it.
 - **FR-007**: Tests use temporary folders on the local disk only; no network, provider, or spend.
 
 ### Key Entities
