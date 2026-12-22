@@ -146,4 +146,33 @@ std::vector<ParameterRow> describeParameters(const DerivedParameters& p);
 // (Models API fields, the documented capability table or defaults, each with its ParameterSource), never measured.
 std::string capabilityProbeResult();
 
+// ---- MG-2577 (extends MG-588) ----
+// The plan's input per request: the full-song workflow's planned input estimate (FullSongOptions::inputTokenEstimate).
+inline constexpr std::int64_t kPlannedRequestInputTokens = 2000;
+
+// Whether one planned request (the plan's input plus the output limit per request) fits in the context window.
+// unknown: the context is 0 (not known); too_small: input + output limit > context; fits otherwise (equal fits).
+enum class ContextFitState { Fits, TooSmall, Unknown };
+std::string contextFitStateName(ContextFitState s);  // fits | too_small | unknown
+struct ContextFit {
+    ContextFitState state = ContextFitState::Unknown;
+    std::int64_t context = 0, plannedInput = 0, outputLimit = 0;
+    std::string message;  // set only when too_small: the context, the needed input, the output limit and what to do
+};
+ContextFit contextFit(const DerivedParameters& p, std::int64_t plannedInputTokens = kPlannedRequestInputTokens);
+
+// The model's limits as the provider or the person stated them, or "unknown" with the working assumption named apart:
+// a value from the documented model table or a default is never shown as the model's limit (being listed or matching a
+// table family says nothing about a limit). Two rows: context_tokens, model_max_output_tokens.
+enum class LimitAuthority { Provider, YourSetting, Unknown };
+std::string limitAuthorityName(LimitAuthority a);  // provider | your_setting | unknown
+struct LimitView {
+    std::string key, label;
+    LimitAuthority authority = LimitAuthority::Unknown;
+    std::string value;       // "1,000,000 tokens" (provider or your setting) or "unknown"
+    std::string source;      // parameterSourceLabel of the value, empty when unknown
+    std::string assumption;  // unknown only: "working assumption N tokens (<source label>)" or "none"
+};
+std::vector<LimitView> limitsView(const DerivedParameters& p);
+
 }  // namespace mg::ai

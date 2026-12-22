@@ -64,6 +64,7 @@ Json grantToJson(const ConsentGrant& g) {
         j["destination"] = g.destination;
         j["model"] = g.model;
         if (g.textVersion > kConsentTextVersion) j["text_version"] = Json(static_cast<std::int64_t>(g.textVersion));
+        if (!g.rights.empty()) j["rights"] = g.rights;  // MG-2530: only when set (a plain grant is written as before)
     }
     j["actor"] = g.actor;
     j["recorded_at"] = g.recordedAt;
@@ -92,6 +93,7 @@ std::optional<ConsentGrant> grantFromJson(const Json& j) {
         g.destination = j["destination"].asString();
         g.model = j["model"].asString();
         if (j["text_version"].isInt()) g.textVersion = static_cast<int>(j["text_version"].asInt());
+        if (j["rights"].isString()) g.rights = j["rights"].asString();
         if (g.provider.empty() || g.destination.empty()) return std::nullopt;
         return g;
     }
@@ -274,6 +276,10 @@ Status ConsentStoreFile::update(const std::function<Status(ConsentSnapshot&)>& c
     return okStatus();
 }
 
+bool consentCoversMaterial(const ConsentGrant& grant, bool importedMaterial) {
+    return !importedMaterial || grant.rights == kConsentRightsStatement;
+}
+
 Result<std::optional<ConsentGrant>> ConsentStoreFile::findProvider(std::string_view provider, std::string_view destination,
                                                                    std::string_view model, int textVersion) const {
     using R = Result<std::optional<ConsentGrant>>;
@@ -286,7 +292,7 @@ Result<std::optional<ConsentGrant>> ConsentStoreFile::findProvider(std::string_v
 
 Status ConsentStoreFile::recordProvider(std::string_view provider, std::string_view destination, std::string_view model,
                                         std::string_view actor, UtcTime at, std::string_view source, std::string_view importMarker,
-                                        int textVersion) {
+                                        int textVersion, std::string_view rights) {
     if (provider.empty() || destination.empty()) return err("ws.consent.provider", "a provider grant needs a provider and a destination");
     if (!validActor(actor) || !validSource(source)) return err("ws.consent.actor", "unknown actor or source");
     ConsentGrant g;
@@ -295,6 +301,7 @@ Status ConsentStoreFile::recordProvider(std::string_view provider, std::string_v
     g.destination = destination;
     g.model = model;
     g.textVersion = textVersion;
+    g.rights = rights;
     g.actor = actor;
     g.recordedAt = formatUtc(at);
     g.source = source;

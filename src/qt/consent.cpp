@@ -82,26 +82,43 @@ void ConsentStore::importLegacy() {
 
 ConsentScope ConsentStore::grantFor(const ConsentRequest& r) const {
     const QString key = consentKey(r);
-    if (auto it = session_.find(key); it != session_.end()) return it->second;
+    const bool imported = !r.importedOrigin.isEmpty();
+    if (auto it = session_.find(key); it != session_.end()) {
+        // MG-2530: imported material needs the rights confirmation given with the session grant.
+        mg::ws::ConsentGrant g;
+        if (auto rt = sessionRights_.find(key); rt != sessionRights_.end() && rt->second) g.rights = mg::ws::kConsentRightsStatement;
+        if (mg::ws::consentCoversMaterial(g, imported)) return it->second;
+    }
     const auto p = partsOf(r);
     auto g = shared_->findProvider(p.provider, p.destination, p.model, r.textVersion);
-    return g.ok() && g.value() ? ConsentScope::Persistent : ConsentScope::None;  // a damaged store is not consent
+    if (!g.ok() || !g.value()) return ConsentScope::None;  // a damaged store is not consent
+    return mg::ws::consentCoversMaterial(*g.value(), imported) ? ConsentScope::Persistent : ConsentScope::None;
 }
 
 void ConsentStore::grant(const ConsentRequest& r, ConsentScope scope) {
     const QString key = consentKey(r);
     if (scope == ConsentScope::None) { revoke(r); return; }
-    if (scope == ConsentScope::Session) { session_[key] = ConsentScope::Session; return; }
+    // MG-2530: the rights confirmation is recorded only for imported material the person confirmed; a grant without it
+    // replaces an earlier confirmed grant whole (fail closed).
+    const bool rights = !r.importedOrigin.isEmpty() && r.rightsConfirmed;
+    if (scope == ConsentScope::Session) {
+        session_[key] = ConsentScope::Session;
+        sessionRights_[key] = rights;
+        return;
+    }
     session_.erase(key);
+    sessionRights_.erase(key);
     const auto p = partsOf(r);
-    // only the destination/provider/model identity, never secrets
-    auto st = shared_->recordProvider(p.provider, p.destination, p.model, "studio", mg::ws::utcNow(), "recorded", {}, r.textVersion);
+    // only the destination/provider/model identity and the rights statement id, never secrets
+    auto st = shared_->recordProvider(p.provider, p.destination, p.model, "studio", mg::ws::utcNow(), "recorded", {}, r.textVersion,
+                                      rights ? mg::ws::kConsentRightsStatement : "");
     lastError_ = st.ok() ? QString() : QString::fromStdString(st.error().code);
 }
 
 void ConsentStore::revoke(const ConsentRequest& r) {
     const QString key = consentKey(r);
     session_.erase(key);
+    sessionRights_.erase(key);
     const auto p = partsOf(r);
     auto st = shared_->revokeProvider(p.provider, p.destination, p.model);
     lastError_ = st.ok() ? QString() : QString::fromStdString(st.error().code);
@@ -115,6 +132,7 @@ void ConsentStore::revokeAll() {
     std::vector<QString> keys;
     for (const auto& [k, v] : session_) keys.push_back(k);
     session_.clear();
+    sessionRights_.clear();
     if (auto pg = shared_->providerGrants(); pg.ok())
         for (const auto& g : pg.value())
             keys.push_back(QString::fromStdString(g.provider + "|" + g.destination + "|" + g.model));
@@ -170,9 +188,17 @@ mg::ai::StructuredResponse ConsentGatedProvider::send(const mg::ai::StructuredRe
     using namespace mg::ai;
     if (alwaysRequire_ || inner_.capabilities().requiresConsent) {
         if (revoked_) return failedResponse(inner_, makeFailure(FailureKind::ConsentRequired, "consent.revoked", "consent was revoked; nothing was sent"));
-        if (store_.grantFor(request_) == ConsentScope::None)
+        if (store_.grantFor(request_) == ConsentScope::None) {
+            // MG-2530: a grant exists but does not record the person's rights confirmation for this imported material.
+            ConsentRequest own = request_;
+            own.importedOrigin.clear();
+            if (!request_.importedOrigin.isEmpty() && store_.grantFor(own) != ConsentScope::None)
+                return failedResponse(inner_, makeFailure(FailureKind::ConsentRequired, "consent.rights_required",
+                                                          "you have not confirmed you may send this imported material to " +
+                                                              request_.destination.toStdString() + "; nothing was sent"));
             return failedResponse(inner_, makeFailure(FailureKind::ConsentRequired, "consent.required",
                                                       "allow network use for " + request_.destination.toStdString() + " first; nothing was sent"));
+        }
         if (request_.maxOutputTokensPerRequest > 0 && req.maxTokens > request_.maxOutputTokensPerRequest)
             return failedResponse(inner_, makeFailure(FailureKind::LimitExceeded, "consent.max_tokens", "the request exceeds the consented output-token limit"));
         if (request_.maxRequestsPerSession > 0 && sent_ >= request_.maxRequestsPerSession)

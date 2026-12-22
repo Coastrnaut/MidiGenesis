@@ -12,6 +12,8 @@
 // MIDI file signatures, NUL bytes); the shared privacy layer (PrivacyFilteredProvider) refuses such requests with
 // privacy.raw_media before anything is sent unless PrivacyPolicy::allowRawMedia is set.
 #include <cstddef>
+#include <cstdint>
+#include <string_view>
 #include <optional>
 #include <string>
 #include <vector>
@@ -66,5 +68,22 @@ Result<ScopedContext> buildScopedContext(const Composition& c, const ContextScop
 // "data_uri" | "file_uri" | "base64" | "signature" | "binary" for the first match in the system prompt, the turn texts
 // or tool-result contents; nullopt when clean. Tool definitions (product constants) are not checked.
 std::optional<std::string> rawMediaViolation(const StructuredRequest& req);
+
+// ---- MG-2480 (extends MG-388/MG-488): the consent preview's shared-field rows ----
+// Read from the request content itself, never from a fixed list or from the policy alone, so the preview cannot drift
+// from what is sent. Order is fixed: tempo, metre, key, title, note_events, chords, sections, locks, constraints,
+// song_sections, track_summaries, withheld; a row appears only when its part of the request is present and non-empty.
+// `covers` is plain text without note content; `count` is the number of items (1 for tempo, metre, key and title).
+struct SharedFieldRow {
+    std::string field;
+    std::string covers;
+    std::int64_t count = 0;
+};
+// The MG-488 scoped context (ScopedContext::context).
+std::vector<SharedFieldRow> scopedContextFields(const Json& context);
+// The MG-179 musical summary text (minimalScoreContext).
+std::vector<SharedFieldRow> summaryContextFields(std::string_view summary);
+// One line per row: "field: covers (count)".
+std::string sharedFieldsText(const std::vector<SharedFieldRow>& rows);
 
 }  // namespace mg::ai

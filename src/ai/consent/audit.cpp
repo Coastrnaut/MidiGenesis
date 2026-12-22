@@ -464,7 +464,20 @@ struct Totals {
     std::int64_t usdUnknown = 0;
     std::int64_t millisTotal = 0, millisKnown = 0;
     std::map<std::string, std::int64_t> stopReasons;
+    std::map<std::string, std::int64_t> effortSent;  // MG-2646: by sent effort; "none" for calls that sent none
+    std::int64_t servedMismatch = 0;                  // MG-2646: calls served another model than requested
 };
+
+// MG-2647: the capability fingerprint is copied only in its own form (mg.capfp/1:<lowercase hex>, none, unknown); it is
+// generated, 75 characters long, so it is not passed through the 64-character telemetry cut. Anything else: unknown.
+std::string exportFingerprint(const std::string& f) {
+    if (f == kCapabilityNone || f == kCapabilityUnknown) return f;
+    const std::string prefix = "mg.capfp/1:";
+    if (f.size() <= prefix.size() || f.size() > prefix.size() + 128 || f.compare(0, prefix.size(), prefix) != 0) return kCapabilityUnknown;
+    for (std::size_t i = prefix.size(); i < f.size(); ++i)
+        if (!((f[i] >= '0' && f[i] <= '9') || (f[i] >= 'a' && f[i] <= 'f'))) return kCapabilityUnknown;
+    return f;
+}
 }  // namespace
 
 AuditExport exportAudit(const SessionAudit& a, const PriceTable& prices) {
@@ -503,6 +516,30 @@ AuditExport exportAudit(const SessionAudit& a, const PriceTable& prices) {
         c["usd"] = usd ? Json(*usd) : Json();
         c["millis"] = r.latencyMs ? Json(*r.latencyMs) : Json();
         c["tool_count"] = Json(static_cast<std::int64_t>(r.tools.size()));
+        // MG-2646: the effort actually sent (null when none was sent or the audit predates it) and the served identity
+        // beside the requested one (the record keeps requestedModel only when the served id differs).
+        const std::string requested = r.requestedModel.empty() ? r.model : r.requestedModel;
+        const bool servedMatches = requested == r.model;
+        c["effort_sent"] = r.effortSent.empty() ? Json() : Json(redactTelemetryValue(r.effortSent));
+        c["requested_model"] = Json(redactTelemetryValue(requested));
+        c["served_matches_requested"] = Json(servedMatches);
+        // MG-2647 (AC-7, AC-1 per call): the recorded fingerprint, the build that wrote the audit, the model selection,
+        // and the names of every exported field whose value is unknown for this call, in a fixed order.
+        c["capability_fingerprint"] = Json(exportFingerprint(r.capabilityFingerprint));
+        c["app_version"] = Json(a.appVersion.empty() ? std::string(kTelemetryUnknown) : redactTelemetryValue(a.appVersion));
+        c["selection"] = Json(redactTelemetryValue(r.selection));
+        c["pin_held"] = Json(r.pinHeld);
+        Json unavailable = Json::array();
+        const auto unknown = [](const Json& v) { return v.isString() && v.asString() == kTelemetryUnknown; };
+        if (!r.modelReported) unavailable.push(Json("model"));
+        if (c["millis"].isNull()) unavailable.push(Json("millis"));
+        if (c["usd"].isNull()) unavailable.push(Json("usd"));
+        if (!r.usage.reported) unavailable.push(Json("tokens"));
+        if (r.stopReasonRaw.empty()) unavailable.push(Json("stop_reason_raw"));
+        if (c["effort_sent"].isNull()) unavailable.push(Json("effort_sent"));
+        for (const char* k : {"runtime", "weight_format", "quantisation", "capability_fingerprint", "app_version"})
+            if (unknown(c[k])) unavailable.push(Json(k));
+        c["unavailable"] = unavailable;
 
         Json cfg = Json::object();
         for (const char* k : {"provider", "class", "model", "pinned_model", "runtime", "weight_format", "quantisation"}) cfg[k] = c[k];
@@ -522,6 +559,8 @@ AuditExport exportAudit(const SessionAudit& a, const PriceTable& prices) {
             ++t.millisKnown;
         }
         ++t.stopReasons[c["stop_reason"].asString()];
+        ++t.effortSent[c["effort_sent"].isNull() ? std::string("none") : c["effort_sent"].asString()];
+        if (!servedMatches) ++t.servedMismatch;
 
         e.calls.push(c);
         Json line = c;
@@ -549,6 +588,10 @@ AuditExport exportAudit(const SessionAudit& a, const PriceTable& prices) {
         Json sr = Json::object();
         for (const auto& [name, n] : t.stopReasons) sr[name] = Json(n);
         s["stop_reasons"] = sr;
+        Json ef = Json::object();
+        for (const auto& [name, n] : t.effortSent) ef[name] = Json(n);
+        s["effort_sent"] = ef;
+        s["served_mismatch_calls"] = Json(t.servedMismatch);
         e.summary.push(s);
         Json line = s;
         line["line"] = Json("summary");
