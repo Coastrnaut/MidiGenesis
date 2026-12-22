@@ -18,3 +18,4 @@ Constitution alignment: no conflict (Qt-free, offline, read-only, honest absent 
 
 Metrics: 17 requirements, 4 success criteria, 27 tasks, coverage 100%, ambiguities 0, duplicates 0, critical 0.
 After the fixes: 0 open findings above LOW.
+- Amendment after MG-1337 planning (2026-12-22, same session, before any gate): the tariff and its fixed-point pricing moved from tools/evidence into mg_core (`include/midigenesis/ai/spend_tariff.h`, task T005a) so MG-1337's cost records share one price source.

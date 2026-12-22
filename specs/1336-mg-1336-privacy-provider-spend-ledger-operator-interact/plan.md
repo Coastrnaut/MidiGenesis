@@ -74,6 +74,9 @@ include/midigenesis/ai/budget_journal.h     # JournalRequestState, JournalReques
                                             # journalRequestDetails(std::string_view bytes)
 src/ai/budget_journal.cpp                   # replay split into a pure replayText() shared by replay(); Entry gains the
                                             # reserve and last-settle utc and last outcome; journalRequestDetails()
+include/midigenesis/ai/spend_tariff.h       # SpendTariff, parseSpendTariff() (mg.spend_tariff/1), classMicros(), billedMicros(),
+src/ai/keys/spend_tariff.cpp                # uncachedEquivalentMicros(): the one fixed-point pricing, also used by MG-1337
+src/CMakeLists.txt (MG_CORE_SOURCES)        # add ai/keys/spend_tariff.cpp
 tools/evidence/spend_reconcile.h            # SpendInputs, SpendReport, reconcileSpend() (pure), parse helpers
 tools/evidence/spend_reconcile.cpp          # parsing, reconcileSpend(), report JSON, spendReconcileCommand()
 tools/evidence/commands.h, commands.cpp     # register spendReconcileCommand() beside tokenBoundCommand()
@@ -91,7 +94,9 @@ tests/governance/gate_core_step/core-step-dropped-tests.tsv   # only if the core
 reconciliation is operator tooling in mg_evidence beside token-bound, which already reads the same usage columns. No
 studio, GUI, MCP or workspace change.
 
-**Shared with**: `include/midigenesis/ai/budget_journal.h` and `src/ai/budget_journal.cpp` are shared with MG-1338
+**Shared with**: `include/midigenesis/ai/spend_tariff.h` and `src/ai/keys/spend_tariff.cpp` (the tariff and its
+fixed-point pricing) are owned here and read by MG-1337's cost records, which must not add a second tariff parser.
+Also: `include/midigenesis/ai/budget_journal.h` and `src/ai/budget_journal.cpp` are shared with MG-1338
 (which reads `journalRequestDetails()` for its held-reservation listing and must not plan a second reader) and possibly
 MG-1334 (per-stream ledgers; not yet specced when this plan was written). tools/evidence/commands.{h,cpp},
 tools/evidence/CMakeLists.txt, tests/evidence/CMakeLists.txt and the interface index are shared append-only registration
