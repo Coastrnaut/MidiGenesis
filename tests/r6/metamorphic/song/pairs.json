@@ -1,0 +1,12 @@
+{
+  "schema": "midigenesis.r6.metamorphic_song_pairs.v1",
+  "note": "MG-2683 paired fixtures: one whole song per preset in two keys. Key A is a key chosen for the preset; key B moves its tonic by shift semitones, same scale. Synthetic requests only.",
+  "pairs": [
+    {"id": "progressive_rock_up3", "preset": "progressive_rock", "seed": 2683, "key_a": {"tonic": 9, "scale": "minor"}, "key_b": {"tonic": 0, "scale": "minor"}, "shift": 3},
+    {"id": "rock_down5", "preset": "rock", "seed": 2683, "key_a": {"tonic": 4, "scale": "minor"}, "key_b": {"tonic": 11, "scale": "minor"}, "shift": -5},
+    {"id": "bossa_nova_down2", "preset": "bossa_nova", "seed": 2683, "key_a": {"tonic": 2, "scale": "major"}, "key_b": {"tonic": 0, "scale": "major"}, "shift": -2},
+    {"id": "folk_waltz_up5", "preset": "folk_waltz", "seed": 2683, "key_a": {"tonic": 7, "scale": "major"}, "key_b": {"tonic": 0, "scale": "major"}, "shift": 5},
+    {"id": "jazz_up3", "preset": "jazz", "seed": 2683, "key_a": {"tonic": 5, "scale": "major"}, "key_b": {"tonic": 8, "scale": "major"}, "shift": 3},
+    {"id": "techno_down5", "preset": "techno", "seed": 2683, "key_a": {"tonic": 9, "scale": "minor"}, "key_b": {"tonic": 4, "scale": "minor"}, "shift": -5}
+  ]
+}

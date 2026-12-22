@@ -248,6 +248,9 @@ gen::ComposeRequest requestFromJson(const Json& j);
 // from the model that the song itself names, else not_recorded) and the plan (`plan`) as three separate entries.
 Json reproducibilityManifest(const Composition& c, const gen::ComposeRequest* request, const std::map<std::string, std::string>& environment = {},
                              const RecordedPlan* recorded = nullptr);
+// MG-2609: every file that the bundle's manifest.json in `folder` lists has the recorded hash. OK as well when there is no
+// manifest.json, or one of another kind. Code bundle.changed, with "<file>: <reason>" in the message.
+Status checkBundleFiles(const std::string& folder);
 struct ReproCheck { bool deterministic = false; bool identical = false; std::string reason; std::vector<std::string> missingAssets; };
 ReproCheck reproduce(const Json& manifest, const std::string& expectedMidiSha256);
 

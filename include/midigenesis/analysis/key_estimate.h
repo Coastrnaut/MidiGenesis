@@ -51,6 +51,7 @@ struct KeyEstimateResult {
     KeyOptions options;                    // as used
     std::string profileStatus;             // "agreed_implementations"
     bool finalRootBoostApplied = false;
+    std::vector<KeyScore> scores;          // MG-2696: all 24 keys, tonic ascending, major before minor; not in the JSON
 };
 
 // Errors: key.invalid_option (bassWeight or finalRootBoost not finite or <= 0; the message names the field).

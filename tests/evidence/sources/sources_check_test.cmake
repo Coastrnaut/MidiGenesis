@@ -6,6 +6,9 @@
 #                summary difference is reported; exit 2/3/4 on an output folder inside the paper, a missing input, bad JSON
 #      claims    AC03: missing-source and provenance-ungated rows named, a stated limitation kept, an absent one listed
 #      privacy   AC05: --public removes the 3 planted private strings from every output byte and counts 3; sha256 kept
+#      report    MG-1933 AC-2: a planted copy of fixtures/keys with a technical-report.md; a registered arXiv id only
+#                in the report is ok (no manuscript lines, its report_lines), an unknown one there is missing; without
+#                the report no row has report_lines
 # Ends with FATAL_ERROR (non-zero exit) when any check fails; prints "r8_sources_<case>: OK checks=N" otherwise.
 cmake_minimum_required(VERSION 3.21)
 foreach(v EVIDENCE FIXTURES WORK CASE)
@@ -192,6 +195,64 @@ elseif(CASE STREQUAL "privacy")
         check("default view path ${p} is not relative to the paper folder" NOT p MATCHES "^/|^[A-Za-z]:")
     endforeach()
     check("input records listed" ni GREATER 3)
+
+elseif(CASE STREQUAL "report")
+    # row_of(<out_var> <doc> <kind> <id>): index of the identifier row, or -1.
+    function(row_of out doc kind id)
+        set(r -1)
+        string(JSON n LENGTH "${doc}" result keys identifiers)
+        math(EXPR last "${n} - 1")
+        foreach(i RANGE ${last})
+            string(JSON k GET "${doc}" result keys identifiers ${i} kind)
+            string(JSON v GET "${doc}" result keys identifiers ${i} id)
+            if(k STREQUAL kind AND v STREQUAL id)
+                set(r ${i})
+            endif()
+        endforeach()
+        set(${out} ${r} PARENT_SCOPE)
+    endfunction()
+    ev(plain rc --paper-dir "${FIXTURES}/keys")
+    check("without a technical report no row has report_lines" NOT plain MATCHES "report_lines")
+    set(paper "${WORK}/paper")
+    file(COPY "${FIXTURES}/keys/" DESTINATION "${paper}")
+    # Line 6 of the copy names 2402.00002 (as a DOI and an arXiv id); keep the line count, drop the id.
+    file(READ "${paper}/manuscript.md" ms)
+    string(REPLACE "Preprint as DOI https://doi.org/10.48550/arXiv.2402.00002 and bare arXiv:2402.00002v3."
+                   "Preprint line kept, its identifiers moved to the technical report." ms2 "${ms}")
+    check("planted manuscript edit applied" NOT ms2 STREQUAL ms)
+    file(WRITE "${paper}/manuscript.md" "${ms2}")
+    file(WRITE "${paper}/technical-report.md"
+         "# Technical report (planted)\nThe preprint arXiv:2402.00002 is cited here only.\nAn unknown preprint arXiv:2501.99999.\n")
+    ev(out rc --paper-dir "${paper}")
+    expect_eq("${rc}" "0" "exit code")
+    json_get(status "${out}" result keys status)
+    expect_eq("${status}" "fail" "keys status with an unknown report id")
+    row_of(known "${out}" arxiv 2402.00002)
+    check("report-only registered arXiv id has a row" known GREATER -1)
+    if(known GREATER -1)
+        json_get(st "${out}" result keys identifiers ${known} status)
+        expect_eq("${st}" "ok" "status of the report-only registered id")
+        json_get(ln "${out}" result keys identifiers ${known} lines)
+        string(REGEX REPLACE "[ \n]" "" ln "${ln}")
+        expect_eq("${ln}" "[]" "manuscript lines of the report-only id")
+        json_get(rl "${out}" result keys identifiers ${known} report_lines)
+        string(REGEX REPLACE "[ \n]" "" rl "${rl}")
+        expect_eq("${rl}" "[2]" "report_lines of the registered id")
+    endif()
+    row_of(unknown "${out}" arxiv 2501.99999)
+    check("report-only unknown arXiv id has a row" unknown GREATER -1)
+    if(unknown GREATER -1)
+        json_get(st "${out}" result keys identifiers ${unknown} status)
+        expect_eq("${st}" "missing" "status of the unknown report id")
+        json_get(rl "${out}" result keys identifiers ${unknown} report_lines)
+        string(REGEX REPLACE "[ \n]" "" rl "${rl}")
+        expect_eq("${rl}" "[3]" "report_lines of the unknown id")
+    endif()
+    # A folder where the report should be is an input error, not a silent skip.
+    file(REMOVE "${paper}/technical-report.md")
+    file(MAKE_DIRECTORY "${paper}/technical-report.md")
+    ev(out rc --paper-dir "${paper}")
+    check("a folder named technical-report.md fails (exit ${rc})" NOT rc EQUAL 0)
 
 else()
     message(FATAL_ERROR "sources_check_test: unknown CASE ${CASE}")

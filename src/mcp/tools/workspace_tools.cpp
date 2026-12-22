@@ -229,7 +229,7 @@ Json songSummary(const SongState& st) {
 
 ToolOutcome createSong(const Json& a, ToolContext& ctx) {
     if (!ctx.workspace) return noWorkspace();
-    auto st = ctx.workspace->createSong(a["session_id"].asString(), a["title"].asString(), a["mgl"].asString());
+    auto st = ctx.workspace->createSong(a["session_id"].asString(), a["title"].asString(), a["mgl"].asString(), a["guard_pad_bass"].asBool(true));
     if (!st.ok()) return fail(st.error());
     Json r = Json::object();
     r["song_id"] = Json(st->songId);
@@ -374,7 +374,8 @@ void registerWorkspaceTools(ToolRegistry& r) {
         "Compiles an MGL plan into a new song held in this session (never on disk) and commits it as the song's first "
         "revision. Returns the song id, its revision and a summary (title, tracks with note counts, total notes).",
         inputSchema({{"session_id", kSessionId}, {"title", R"({"type":"string","minLength":1,"maxLength":200})"},
-                     {"mgl", R"({"type":"string","minLength":1,"maxLength":1048576,"description":"MGL plan text or MGL JSON"})"}},
+                     {"mgl", R"({"type":"string","minLength":1,"maxLength":1048576,"description":"MGL plan text or MGL JSON"})"},
+                     {"guard_pad_bass", R"({"type":"boolean","description":"Repair a pad or bass line that stays on one pitch or one held note. Stored with the song. Default true"})"}},
                     {"session_id", "title", "mgl"}),
         createOut.c_str(), {"workspace.session", "candidate.write"}, SideEffect::CandidateWrite, createSong);
     const std::string openOut = withSummary(R"({"type":"object","required":["song_id","revision","mgl","summary"],"properties":{"song_id":{"type":"string"},"mgl":{"type":"string"}}})", {"revision"});

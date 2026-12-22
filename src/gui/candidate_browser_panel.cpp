@@ -91,7 +91,7 @@ CandidateBrowserPanel::CandidateBrowserPanel(ws::WorkspaceService& song, orch::S
     buttons->addStretch(1);
     root->addLayout(buttons);
     // MG-1456: the empty state's generation action and the diverse archive view.
-    generate_ = new QPushButton(tr("Generate candidates for the selection (Alt+G)"), this);
+    generate_ = new QPushButton(tr("Generate candidates for the selection (Alt+D)"), this);
     generate_->setObjectName("candidateBrowserGenerate");
     generate_->setAccessibleName(tr("Generate candidates for the selection"));
     root->addWidget(generate_);
@@ -113,7 +113,7 @@ CandidateBrowserPanel::CandidateBrowserPanel(ws::WorkspaceService& song, orch::S
     audition_->setAccessibleName(tr("Audition the selected archive song"));
     audition_->setEnabled(false);
     root->addWidget(audition_);
-    for (const auto& [b, k] : std::initializer_list<std::pair<QPushButton*, QKeySequence>>{{generate_, QKeySequence(Qt::ALT | Qt::Key_G)},
+    for (const auto& [b, k] : std::initializer_list<std::pair<QPushButton*, QKeySequence>>{{generate_, QKeySequence(Qt::ALT | Qt::Key_D)},
                                                                                          {audition_, QKeySequence(Qt::ALT | Qt::Key_L)}}) {
         auto* sc = new QShortcut(k, this);
         sc->setContext(Qt::WidgetWithChildrenShortcut);

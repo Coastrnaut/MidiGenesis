@@ -636,8 +636,9 @@ Json keysCheck(Inputs& inp, const Json& sources) {
     static const std::regex groupRe(R"(\[([^\[\]]*@[^\[\]]*)\])");
     static const std::regex keyRe(R"((?:^|[\s;,])@([A-Za-z][A-Za-z0-9_:\-]*))");
     static const std::regex citeRe(R"(\\cite[tp]?\{([^}]*)\})");
-    std::map<Id, std::set<std::int64_t>> found;
-    const auto lines = splitLines(inp.text("manuscript.md"));
+    // MG-1933: the same patterns over the manuscript and, when the paper folder has one, the technical report.
+    auto scan = [&](const std::string& text, std::map<Id, std::set<std::int64_t>>& found) {
+    const auto lines = splitLines(text);
     for (std::size_t n = 0; n < lines.size(); ++n) {
         const std::string& line = lines[n];
         const auto lineNo = static_cast<std::int64_t>(n + 1);
@@ -663,6 +664,14 @@ Json keysCheck(Inputs& inp, const Json& sources) {
             }
         }
     }
+    };
+    std::map<Id, std::set<std::int64_t>> found, foundReport;
+    scan(inp.text("manuscript.md"), found);
+    {
+        std::error_code ec;  // present but not a readable file (a folder, say): an input error from text()
+        if (fs::exists(inp.path("technical-report.md"), ec)) scan(inp.text("technical-report.md"), foundReport);
+    }
+    for (const auto& [id, lineSet] : foundReport) found[id];  // report-only ids get a row with no manuscript lines
 
     std::map<std::string, std::int64_t> counts;
     bool fail = false;
@@ -675,6 +684,11 @@ Json keysCheck(Inputs& inp, const Json& sources) {
         Json ls = Json::array();
         for (auto l : lineSet) ls.push(Json(l));
         item["lines"] = ls;
+        if (auto rit = foundReport.find(id); rit != foundReport.end()) {
+            Json rl = Json::array();
+            for (auto l : rit->second) rl.push(Json(l));
+            item["report_lines"] = rl;
+        }
         std::string status;
         const auto wit = kind != "key" ? reg.find(id) : reg.end();
         const bool hasWorks = wit != reg.end() && !wit->second.empty();

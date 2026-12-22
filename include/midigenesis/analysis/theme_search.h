@@ -47,4 +47,9 @@ Result<ThemeSearchReport> searchTheme(const Composition& song, const std::vector
 
 Json themeSearchReportJson(const ThemeSearchReport& report, const DevelopmentOptions& options = {});
 
+// MG-3046: the returns of the theme in a report - every hit that restates the whole theme (any MG-680 type but fragmented,
+// directly or inverted), the source excluded, in report order. Fragment hits (type fragmented or inverted_fragmented,
+// fewer notes than the theme) are development, not returns; they stay in the report. The report itself is unchanged.
+std::vector<ThemeSearchHit> themeReturns(const ThemeSearchReport& report);
+
 }  // namespace mg::analysis

@@ -13,6 +13,14 @@ target_link_libraries(portable_math_check PRIVATE mg_core)
 mg_apply_flags(portable_math_check)
 add_test(NAME core.portable_math COMMAND mg_core_tests portable_math_check "${MG_FIXTURE_DIR}")
 set_tests_properties(core.portable_math PROPERTIES PASS_REGULAR_EXPRESSION "portable_math_check: OK")
+# MG-3786: the notes of every generator, editor and three songs equal one table on every system.
+mg_test_program(mg_core_tests note_table_check core_standalone/note_table_check.cpp)
+target_link_libraries(note_table_check PRIVATE mg_core)
+mg_apply_flags(note_table_check)
+add_test(NAME backlog.cap_0504.ac02_generator_output_identical_across_libm COMMAND mg_core_tests note_table_check
+         "${MG_FIXTURE_DIR}/portable_math/note_table_v1.tsv")
+set_tests_properties(backlog.cap_0504.ac02_generator_output_identical_across_libm PROPERTIES
+    PASS_REGULAR_EXPRESSION "note_table_check: OK" TIMEOUT 300)
 
 # MG-147+: Qt-free MGL check, built and run in every preset including the core-only one.
 mg_test_program(mg_core_tests mgl_core_check core_standalone/mgl_check.cpp)
@@ -252,6 +260,24 @@ mg_apply_flags(r6_theory_voice_consistency_check)
 add_test(NAME core.r6_theory_voice_consistency COMMAND mg_core_tests r6_theory_voice_consistency_check
          "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs" "${PROJECT_SOURCE_DIR}/tests/r6/theory/voice/voice_metrics_baseline.json")
 set_tests_properties(core.r6_theory_voice_consistency PROPERTIES PASS_REGULAR_EXPRESSION "r6_theory_voice_consistency_check: OK" TIMEOUT 300)
+# MG-2696: the key of a phrase, ties on the song card, every option combination and what may change an estimate.
+mg_test_program(mg_core_tests key_phrase_check ${PROJECT_SOURCE_DIR}/tests/r6/theory/key/key_phrase_check.cpp)
+target_link_libraries(key_phrase_check PRIVATE mg_core)
+mg_apply_flags(key_phrase_check)
+add_test(NAME core.key_phrase COMMAND mg_core_tests key_phrase_check phrase)
+add_test(NAME core.song_card_key_tie COMMAND mg_core_tests key_phrase_check card)
+add_test(NAME core.key_all_modes COMMAND mg_core_tests key_phrase_check allmodes "${PROJECT_SOURCE_DIR}/tests/r6/theory/key/key_all_modes.txt")
+add_test(NAME core.key_invariance COMMAND mg_core_tests key_phrase_check invariance)
+set_tests_properties(core.key_phrase core.song_card_key_tie core.key_all_modes core.key_invariance PROPERTIES TIMEOUT 120)
+# MG-2700: the voice-leading details, the joined no-change check on the 24 songs and the chord names.
+mg_test_program(mg_core_tests voice_details_check ${PROJECT_SOURCE_DIR}/tests/r6/theory/voice/voice_details_check.cpp)
+target_link_libraries(voice_details_check PRIVATE mg_core)
+mg_apply_flags(voice_details_check)
+add_test(NAME core.voice_details COMMAND mg_core_tests voice_details_check details)
+add_test(NAME core.voice_no_change COMMAND mg_core_tests voice_details_check nochange
+         "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs" "${PROJECT_SOURCE_DIR}/tests/r6/theory/voice/voice_metrics_baseline.json")
+add_test(NAME core.voice_chord_labels COMMAND mg_core_tests voice_details_check chords)
+set_tests_properties(core.voice_details core.voice_no_change core.voice_chord_labels PROPERTIES TIMEOUT 300)
 # core.r6_theory_voice_checkers: definitions reading on the worked examples, the development-split rule and cadence
 # passages, micro-cases, song adapter, refusals and scope; the MG-728 reference `check` command is the black-box oracle
 # (required: without Python the test prints oracle=skipped and fails).
@@ -588,6 +614,13 @@ target_compile_definitions(genre_presets_check PRIVATE MG_FIXTURE_DIR="${MG_FIXT
 mg_apply_flags(genre_presets_check)
 add_test(NAME core.genre_presets COMMAND mg_core_tests genre_presets_check)
 set_tests_properties(core.genre_presets PROPERTIES PASS_REGULAR_EXPRESSION "genre_presets_check: OK")
+# MG-2964: the genre catalogue is exactly four named blocks (10 + 42 + 5 + 2) and every role with a minimum energy rests
+# below it and enters at or above it in its profile's default song; planted lists and notes are rejected.
+mg_test_program(mg_core_tests genre_blocks_energy_check core_standalone/genre_blocks_energy_check.cpp)
+target_link_libraries(genre_blocks_energy_check PRIVATE mg_core)
+mg_apply_flags(genre_blocks_energy_check)
+add_test(NAME core.genre_profiles.blocks_and_energy_entry COMMAND mg_core_tests genre_blocks_energy_check)
+set_tests_properties(core.genre_profiles.blocks_and_energy_entry PROPERTIES PASS_REGULAR_EXPRESSION "genre_blocks_energy_check: OK" TIMEOUT 600)
 # MG-634: Qt-free prompt alias resolver and weights for every preset (acceptance words, announced fallback, negative
 # cases, table invariants, reachability and weight coverage; every preset incl. core-only).
 mg_test_program(mg_core_tests preset_aliases_check core_standalone/preset_aliases_check.cpp)
@@ -660,6 +693,10 @@ target_link_libraries(prompt_key_check PRIVATE mg_core)
 mg_apply_flags(prompt_key_check)
 add_test(NAME core.prompt_key COMMAND mg_core_tests prompt_key_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.prompt_key PROPERTIES PASS_REGULAR_EXPRESSION "prompt_key_check: OK")
+# MG-2207: the prompt compiler names each unsupported word in a notice beside the plan; the run also proves the planted
+# fault (words dropped with no notice) is caught.
+add_test(NAME backlog.cap_0566.ac01_name_unsupported_prompt_words COMMAND mg_core_tests prompt_key_check unsupported)
+set_tests_properties(backlog.cap_0566.ac01_name_unsupported_prompt_words PROPERTIES PASS_REGULAR_EXPRESSION "prompt_key_check: OK" TIMEOUT 300)
 # MG-064 tempo fix (research RP-164 X8): the prompt compiler reads stated tempi in every documented phrasing (units,
 # "tempo N", ranges -> midpoint), refuses years/"808"/track numbers, announces the default tempo, and keeps every tempo
 # the Round 1 grammar read from a whole number.
@@ -722,6 +759,21 @@ mg_apply_flags(r6_transform_suite_check)
 add_test(NAME core.r6_transform_suite COMMAND mg_core_tests r6_transform_suite_check "${MG_FIXTURE_DIR}"
          "${PROJECT_SOURCE_DIR}/tests/r6/transforms/labels-v2")
 set_tests_properties(core.r6_transform_suite PROPERTIES PASS_REGULAR_EXPRESSION "r6_transform_suite_check: OK")
+# MG-2644: recall and false-positive rates of the two motif detectors, labels against the changed events, findings judged from the
+# notes, and tempo, metre and key that move with a reordered section (Qt-free, offline).
+mg_test_program(mg_core_tests planted_rates_check r6/transforms/planted_rates_check.cpp)
+target_link_libraries(planted_rates_check PRIVATE mg_core)
+mg_apply_flags(planted_rates_check)
+add_test(NAME backlog.r8_371.ac01 COMMAND mg_core_tests planted_rates_check rates "${MG_FIXTURE_DIR}" "${PROJECT_SOURCE_DIR}/tests/r6/transforms")
+add_test(NAME backlog.r8_371.ac02 COMMAND mg_core_tests planted_rates_check labels "${MG_FIXTURE_DIR}" "${PROJECT_SOURCE_DIR}/tests/r6/transforms")
+add_test(NAME backlog.r8_371.ac03 COMMAND mg_core_tests planted_rates_check voices)
+add_test(NAME backlog.r8_371.ac04 COMMAND mg_core_tests planted_rates_check reorder)
+foreach(_t rates:ac01 labels:ac02 voices:ac03 reorder:ac04)
+    string(REPLACE ":" ";" _t "${_t}")
+    list(GET _t 0 _mode)
+    list(GET _t 1 _ac)
+    set_tests_properties(backlog.r8_371.${_ac} PROPERTIES PASS_REGULAR_EXPRESSION "planted_rates_check: OK ${_mode}" TIMEOUT 900)
+endforeach()
 # MG-681 (R6-036): seeded-fault set: regenerates the 24 x 5 fault set (classes frozen in tests/r6/faults/README.md),
 # compares answer-key.json and manifest.json byte for byte, verifies every label, round-trips every fault song as a
 # Standard MIDI File and runs the tampering cases (Qt-free; Release suite; governance.* is excluded from core presets).
@@ -1068,6 +1120,24 @@ if(TARGET mg_workspace_qt)
     set_tests_properties(core.archive_replace_existing core.archive_manifest_not_saved PROPERTIES
         PASS_REGULAR_EXPRESSION "archive_replace_check: OK" ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2645: midigenesis_ws check-archive: the whole song, on this computer.
+    mg_test_program(mg_qt_tests archive_check_check core/r6_archive/archive_check_check.cpp)
+    target_link_libraries(archive_check_check PRIVATE mg_workspace_qt mg_core Qt6::Core)
+    mg_apply_flags(archive_check_check)
+    set(_mg2645_env "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    foreach(_row "ac02|takes" "ac03|members" "ac04|losses" "ac05|versions")
+        string(REPLACE "|" ";" _row "${_row}")
+        list(GET _row 0 _ac)
+        list(GET _row 1 _mode)
+        add_test(NAME backlog.r8_372.${_ac} COMMAND mg_qt_tests archive_check_check ${_mode} "${CMAKE_CURRENT_BINARY_DIR}/r8_372_${_ac}")
+        set_tests_properties(backlog.r8_372.${_ac} PROPERTIES PASS_REGULAR_EXPRESSION "archive_check_check: OK" TIMEOUT 600 ENVIRONMENT "${_mg2645_env}")
+    endforeach()
+    if(TARGET midigenesis_ws)
+        add_test(NAME backlog.r8_372.ac01 COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DTESTS=$<TARGET_FILE:mg_qt_tests>"
+                 "-DFIXTURES=${_mg_r6_archive_fixture}" "-DDIR=${CMAKE_BINARY_DIR}/ac372"  # short: SQLite refuses paths over 260 characters
+                 -P "${CMAKE_CURRENT_SOURCE_DIR}/core/r6_archive/check_archive_cli.cmake")
+        set_tests_properties(backlog.r8_372.ac01 PROPERTIES TIMEOUT 600 ENVIRONMENT "${_mg2645_env}")
+    endif()
     set_tests_properties(core.r6_archive_data_only core.r6_archive_cross_version PROPERTIES ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 else()
@@ -1433,6 +1503,19 @@ target_link_libraries(r6_mt_export_check PRIVATE mg_core)
 mg_apply_flags(r6_mt_export_check)
 add_test(NAME core.r6_mt_export COMMAND mg_core_tests r6_mt_export_check "${MG_FIXTURE_DIR}/r6/main/songs" "${CMAKE_CURRENT_SOURCE_DIR}/r6/metamorphic/export/verdicts.json")
 set_tests_properties(core.r6_mt_export PROPERTIES PASS_REGULAR_EXPRESSION "r6_mt_export_check: OK" TIMEOUT 600)
+# MG-2683: a whole composed song in two keys (paired fixtures, guitar range in both keys, whole verdict matrix).
+mg_test_program(mg_core_tests r6_mt_song_check r6/metamorphic/song/song_check.cpp)
+target_link_libraries(r6_mt_song_check PRIVATE mg_core)
+mg_apply_flags(r6_mt_song_check)
+add_test(NAME core.r6_mt_song COMMAND mg_core_tests r6_mt_song_check "${CMAKE_CURRENT_SOURCE_DIR}/r6/metamorphic/song/pairs.json" "${CMAKE_CURRENT_SOURCE_DIR}/r6/metamorphic/song/verdicts.json")
+set_tests_properties(core.r6_mt_song PROPERTIES PASS_REGULAR_EXPRESSION "r6_mt_song_check: OK" TIMEOUT 600)
+# MG-2939: minor mode on unseen minor plans through the A2 plan-to-MGL realisation (raised degrees only under the chords
+# that ask for them, drones may read tonic-only, a reproducible seed-ranked pool, planted runs rejected).
+mg_test_program(mg_core_tests r6_minor_mode_unseen_check r6/minor_mode/minor_mode_check.cpp)
+target_link_libraries(r6_minor_mode_unseen_check PRIVATE mg_core)
+mg_apply_flags(r6_minor_mode_unseen_check)
+add_test(NAME core.r6_minor_mode_unseen COMMAND mg_core_tests r6_minor_mode_unseen_check "${CMAKE_CURRENT_SOURCE_DIR}/r6/minor_mode/plans.json")
+set_tests_properties(core.r6_minor_mode_unseen PROPERTIES PASS_REGULAR_EXPRESSION "r6_minor_mode_unseen_check: OK" TIMEOUT 600)
 # MG-717: graded construct planting classes of the one planting library (level set reproducible, level 0
 # byte-identical, regenerated manifest equals tests/r6/metamorphic/levels/manifest.json; labels equal an independent
 # recount; MG-287 degradation is the pitch_order level-5 preset).
@@ -1745,6 +1828,11 @@ add_test(NAME core.util_paths COMMAND mg_core_tests util_file_io_check paths "${
 add_test(NAME core.util_midi_export_digest COMMAND mg_core_tests util_file_io_check midi_digest "${MG_UTIL_FILE_IO_WORK}/midi_digest")  # MG-1025 FR-013
 set_tests_properties(core.util_save_atomic_faults core.util_save_atomic_kill core.util_save_atomic_race
                      core.util_replace_file core.util_place_new_file core.util_read_limited core.util_paths core.util_midi_export_digest PROPERTIES PASS_REGULAR_EXPRESSION "file_io_check: OK")
+# MG-3838: the macOS full flush (with the planted fsync-only save rejected) and a write stopped by a file size limit;
+# Windows prints that each is skipped, Linux checks plain fsync only. The macOS proof needs a Mac run.
+add_test(NAME core.util_save_full_flush COMMAND mg_core_tests util_file_io_check full_flush "${MG_UTIL_FILE_IO_WORK}/full_flush")
+add_test(NAME core.util_save_cut_off COMMAND mg_core_tests util_file_io_check cut_off "${MG_UTIL_FILE_IO_WORK}/cut_off")
+set_tests_properties(core.util_save_full_flush core.util_save_cut_off PROPERTIES PASS_REGULAR_EXPRESSION "file_io_check: OK")
 # Not RUN_SERIAL: each kill case works in its own folder (util_file_io/kill, util_file_io/replace) and its child blocks
 # forever before the replace until it is killed (pauseBeforeReplace), so load only delays it within the 30 s waits.
 set_tests_properties(core.util_save_atomic_kill core.util_replace_file PROPERTIES TIMEOUT 120)

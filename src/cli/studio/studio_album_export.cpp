@@ -44,6 +44,7 @@
 #include "midigenesis/workspace/archive.h"
 #include "midigenesis/workspace/commands.h"
 #include "midigenesis/workspace/content_hash.h"
+#include "midigenesis/workspace/history_replay.h"
 #include "midigenesis/workspace/legacy_import.h"
 #include "midigenesis/workspace/lineage_check.h"
 #include "midigenesis/workspace/merge_action.h"
@@ -565,6 +566,9 @@ Result<Analysed> analysed(Invocation& inv) {
             mgl::CompileOptions o;
             o.seed = seeds[static_cast<std::size_t>(index - 1)];
             o.engineMode = inv.engineMode;  // MG-891: every listed seed is realised in the given mode
+            const gen::PadBassGuard guard = gen::padBassGuardOf(a.snap.envelope.score);  // MG-1544: as the song was made
+            o.guardPadBass = guard.on;
+            o.oneNoteRiff = guard.oneNoteRiff;
             auto compiled = mgl::compile(plan, o);
             if (!compiled.ok()) {
                 std::string m;
@@ -1445,6 +1449,9 @@ CommandRow row(std::string name, std::string summary, std::function<bool(const J
 }
 
 }  // namespace
+
+// MG-2204: the export manifest schema id, shared with the album cue-sheet and transition commands.
+const char* exportManifestSchema() { return kExportManifestSchema; }
 
 void addAlbumExportCommands(Registry& r) {
     r.add(row("export", "the studio's export of one revision (--format mid|musicxml|mgproj|archive|package|production|wav --out DIR) plus a manifest",

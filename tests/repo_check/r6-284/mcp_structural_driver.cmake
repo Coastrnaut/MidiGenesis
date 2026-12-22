@@ -24,7 +24,7 @@ set(lines_session2 2)
 
 function(planted_header dir model_ref schema)
     file(WRITE "${dir}/midigenesis/mgl/examples.h"
-        "// planted\ninline constexpr const char* kModelReferenceSha256 = \"${model_ref}\";\n")
+        "// planted\ninline constexpr const char* kModelReferenceLintCleanSha256 = \"${model_ref}\";\n")
     file(WRITE "${dir}/midigenesis/mgl/schema.h"
         "// planted\ninline constexpr const char* kMglSchemaSha256 = \"${schema}\";\n")
 endfunction()

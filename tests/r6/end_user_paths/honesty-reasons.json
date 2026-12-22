@@ -3,6 +3,13 @@
   "note": "MG-835 (R6-259, RP-178 L7-04). CTest ignores the exit code of a test with PASS_REGULAR_EXPRESSION. Each such test of the configured suite is covered by exactly one entry here (by test-name pattern, tried first, or by program key: the script after -P for cmake, the first non-option argument for python, otherwise the executable). A new pass-pattern test of a new program needs a reviewed entry; an entry that covers no test is removed. Checked by governance.r6_test_honesty.",
   "reasons": [
     {
+      "id": "album-cues-mg2204",
+      "programs": [
+        "album_cues.cmake"
+      ],
+      "reason": "MG-2204 album cue sheet and transition preview through midigenesis_ws. Every unexpected exit code, missing or different field, changed rerun byte or wrong refusal ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when nothing failed, so the pattern adds nothing to the exit code."
+    },
+    {
       "id": "daw-sandbox-runner-mg1156",
       "programs": [
         "sandboxrunner.cmake"
@@ -227,6 +234,7 @@
         "av_package_test.cmake",
         "ci_signal_policy_test.cmake",
         "repro_manifest_test.cmake",
+        "repro_policy_test.cmake",
         "core_only_test.cmake",
         "oracle_warnings_test.cmake",
         "core_warnings_fatal_test.cmake",
@@ -425,6 +433,7 @@
         "input_builders.cmake",
         "mg965_wording_note.cmake",
         "open_notes.cmake",
+        "pad_bass_guard_new_songs.cmake",
         "pad_bass_guard_routes.cmake",
         "presets_search.cmake",
         "restyle.cmake",
@@ -708,6 +717,13 @@
         "quiet_test.cmake"
       ],
       "reason": "MG-3465 gate quiet-marker driver. It counts its failed checks and ends with message(FATAL_ERROR) (non-zero exit, no summary line) when any check failed; only a run where every check passed prints its summary line last (`gate_quiet: OK`), which is the pass pattern, and it also has the FAIL_REGULAR_EXPRESSION \"FAIL \"."
+    },
+    {
+      "id": "gate-pinned-script-mg1285",
+      "programs": [
+        "gate_pinned_script_test.cmake"
+      ],
+      "reason": "MG-1285 hand-over of the gate to the pinned commit's script, in planted miniature repositories. The driver counts its failed checks, prints each as \"FAIL <check>\" (the test's FAIL_REGULAR_EXPRESSION), prints the OK line only when none failed and otherwise ends with a fatal error. Two planted faults (no hand-over, ignored guard) must be caught by the same checks. Reviewed 2026-12-21."
     },
     {
       "id": "mg-3693-gate-build-manifest",

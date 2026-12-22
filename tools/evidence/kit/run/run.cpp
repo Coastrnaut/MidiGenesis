@@ -73,6 +73,7 @@ mg::Json line(const std::string& attempt, const std::string& status, const std::
 mg::Json actualEnvironment() {
     mg::Json e = mg::Json::object();
     e["build_id"] = sha256(mg::thisBuild().versionJsonLine());
+    e["toolchain"] = mg::toolchainReport(mg::thisToolchain());  // MG-2609: exact versions, not compared with a pin
     e["tool_version"] = toolVersion();
     e["platform"] = std::string(mg::platform::kPlatformName);
     mg::Json ops = mg::Json::object();

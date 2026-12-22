@@ -30,6 +30,8 @@ public:
     ~AlbumLoopPanel() override;
 
     void setBriefPath(const QString& path);
+    // MG-1544: read when a run starts; the tracks of a run are new songs (without it: on).
+    void setPadBassGuard(std::function<bool()> guard) { padBassGuard_ = std::move(guard); }
     // The refresh interval while a run is going (default 250 ms); tests use 0 to refresh on every event-loop pass.
     void setRefreshIntervalMs(int ms);
     // Starts a run of the brief at the brief path. False (with the reason in the status) when the brief cannot be read
@@ -50,6 +52,7 @@ signals:
     void finished(bool ok);
 
 private:
+    std::function<bool()> padBassGuard_;
     void refresh();
     QString albumIdText() const;  // MG-3038
     void onDone(bool ok, int run, const QString& outcome, const QString& error);

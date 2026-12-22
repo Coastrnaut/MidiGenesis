@@ -623,6 +623,17 @@
         }
       ]
     },
+    "critique rates": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_critique_check.cpp",
+          "calls": [
+            "orch::critiqueErrorRates("
+          ]
+        }
+      ]
+    },
     "critique counterfactual": {
       "kind": "cli_only",
       "cli": [
@@ -912,6 +923,28 @@
           "file": "src/cli/studio/studio_album_sequence.cpp",
           "calls": [
             "analysis::albumSequence("
+          ]
+        }
+      ]
+    },
+    "album cue-sheet": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_album_cues.cpp",
+          "calls": [
+            "album::cueSheet("
+          ]
+        }
+      ]
+    },
+    "album transition": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_album_cues.cpp",
+          "calls": [
+            "album::transitionPreview("
           ]
         }
       ]
@@ -2297,6 +2330,17 @@
           "file": "src/cli/studio/studio_song_reports.cpp",
           "calls": [
             "ws::phraseLineage("
+          ]
+        }
+      ]
+    },
+    "song replay": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_song_replay.cpp",
+          "calls": [
+            "ws::replayHistory("
           ]
         }
       ]

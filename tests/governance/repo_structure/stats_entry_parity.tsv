@@ -1,0 +1,34 @@
+# MG-2799 (extends MG-905): the validated statistics methods each C++ experiment entry names, and those of them with no
+# parity case in tests/oracles/stats_methods/parity/cases.json. Checked by backlog.r8_526.ac02 (mg_repo_check
+# stats-entry-parity). scripts/experiments/stats.py stays the parity oracle while any uncovered column is not "-",
+# any validated method lacks a parity case or stats_oracle_coverage.tsv has an uncovered row (CLAUDE.md).
+# Recorded 2026-12-21: 28 entries; kendall_tau_b, permutation_test and tost have no parity case.
+entry	methods	uncovered
+E02	hodges_lehmann;holm;percentile_bootstrap_ci;sign_test;tost;wilcoxon_signed_rank_exact	tost
+E03	percentile_bootstrap_ci;permutation_test;spearman;wilcoxon_signed_rank_exact	permutation_test
+E04	cluster_bootstrap_ci;cluster_mean_t;wilson_ci	-
+E05	exact_binomial;wilson_ci	-
+E06	exact_binomial;wilson_ci	-
+E08	exact_binomial;rule_of_three;wilson_ci	-
+E10	exact_mcnemar;hodges_lehmann;percentile_bootstrap_ci;wilcoxon_signed_rank_exact	-
+E11	kendall_tau_b	kendall_tau_b
+E17	hodges_lehmann;percentile_bootstrap_ci;sign_test;tost;wilcoxon_signed_rank_exact	tost
+E29	exact_mcnemar;hodges_lehmann;percentile_bootstrap_ci;sign_test;wilcoxon_signed_rank_exact	-
+E31	hodges_lehmann;percentile_bootstrap_ci;sign_test;wilcoxon_signed_rank_exact	-
+E32	cluster_mean_t;exact_mcnemar;hodges_lehmann;sign_test;wilcoxon_signed_rank_exact	-
+E35	rule_of_three;wilson_ci	-
+E39	cluster_bootstrap_ci;permutation_test;sign_test;wilcoxon_signed_rank_exact	permutation_test
+E41	rule_of_three	-
+E42	cluster_bootstrap_ci	-
+E43	cluster_bootstrap_ci;hodges_lehmann;percentile_bootstrap_ci;permutation_test;sign_test;spearman;wilcoxon_signed_rank_exact	permutation_test
+E44	cluster_bootstrap_ci;spearman	-
+E47	exact_binomial;hodges_lehmann;percentile_bootstrap_ci;sign_test;wilcoxon_signed_rank_exact;wilson_ci	-
+E49	rule_of_three	-
+E50	cluster_bootstrap_ci;cluster_mean_t;exact_mcnemar;sign_test	-
+E51	cluster_bootstrap_ci;cohen_kappa;wilson_ci	-
+E52	cluster_bootstrap_ci;cohen_kappa;wilson_ci	-
+E56	hodges_lehmann	-
+E57	wilson_ci	-
+E59	cluster_bootstrap_ci	-
+E63	hodges_lehmann;holm;percentile_bootstrap_ci;wilcoxon_signed_rank_exact;wilson_ci	-
+E64	spearman	-

@@ -243,6 +243,7 @@ void addBuiltinCommands(Registry& r) {
     addTheoryCommands(r);    // MG-757
     addSongMeasureCommands(r);  // MG-1647..1649
     addSongReportCommands(r);   // MG-3039, MG-2992, MG-3048
+    addSongReplayCommand(r);    // MG-2609
     addAlbumRecordCommand(r);   // MG-3038
     addAlbumStageCommand(r);    // MG-3823
     addAlbumBibleCommands(r);   // MG-3825
@@ -257,6 +258,7 @@ void addBuiltinCommands(Registry& r) {
     addAlbumLinksCommand(r);  // MG-1234
     addAlbumDuplicatesCommand(r);  // MG-746
     addAlbumSequenceCommand(r);  // MG-765
+    addAlbumCueCommands(r);  // MG-2204
     addAutoCommands(r);      // MG-767
     addAnalyzeFormScoreCommand(r);  // MG-920
     addLabAttributesCommand(r);  // MG-923

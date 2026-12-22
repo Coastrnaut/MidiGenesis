@@ -30,4 +30,5 @@ tools/repo_check/checks/portable_math_calls.cpp	src/generators/clean.cpp	planted
 tools/repo_check/checks/portable_math_calls.cpp	src/generators/bad.cpp	planted file of the portable-math-calls self-test (MG-1246)
 tools/repo_check/checks/portable_math_calls.cpp	src/orchestration/specialists/s.h	planted file of the portable-math-calls self-test (MG-1246)
 tools/repo_check/checks/portable_math_calls.cpp	src/generators/g.cpp	planted file of the portable-math-calls self-test (MG-1246)
+tools/repo_check/checks/portable_math_calls.cpp	src/generators/planted.cpp	planted file of the portable-math-calls self-test (MG-3786)
 tests/resources/generated/engineering/backlog/backlog.md	src/orchestration/role_tools.cpp	prose of the pending ledger item MG-2220, rendered by mg_ledger backlog --write; the ledger text names the file as it was when the item was written

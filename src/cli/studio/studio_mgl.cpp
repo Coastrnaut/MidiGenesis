@@ -15,6 +15,7 @@
 
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/mgl/counterexamples.h"
 #include "midigenesis/mgl/diagnostic_registry.h"
 #include "midigenesis/mgl/editor.h"
 #include "midigenesis/mgl/fixits.h"
@@ -298,7 +299,14 @@ Result<Json> cmdRepair(Invocation& inv) {
             break;
         }
     const mgl::Diagnostic reduced = mgl::reduceDiagnostic(*first, *level);
-    const Json sent = mgl::reducedDiagnosticJson(reduced, *level);
+    Json sent = mgl::reducedDiagnosticJson(reduced, *level);
+    // MG-2708: only on request, so that the output without the option keeps its bytes.
+    const bool withCounterexamples = flag(inv.params, "counterexamples");
+    mgl::PlanCounterexamples counterexamples;
+    if (withCounterexamples) {
+        counterexamples = mgl::planCounterexamples(text.value());
+        sent["counterexamples"] = mgl::counterexamplesJson(counterexamples);
+    }
     // The frozen repairer's output is the mock provider's scripted reply (R6-032); nothing leaves the process.
     ai::StructuredResponse reply;
     reply.ok = true;
@@ -318,6 +326,12 @@ Result<Json> cmdRepair(Invocation& inv) {
     j["errors_after"] = Json(static_cast<std::uint64_t>(errorsAfter));
     j["provider_calls"] = Json(mock.calls());
     j["outcome"] = mgl::scoreRepair(errorsBefore, errorsAfter);
+    if (withCounterexamples) {
+        j["counterexamples"] = mgl::counterexamplesJson(counterexamples);
+        Json changed = Json::array();
+        for (const std::string& name : mgl::changedKeptStatements(counterexamples, text.value(), got.text)) changed.push(Json(name));
+        j["changed_kept"] = std::move(changed);
+    }
     return j;
 }
 
@@ -409,10 +423,12 @@ void addMglCommands(Registry& r) {
     addRow(r, "mgl repair", "one offline repair turn on --mgl FILE at --info code|locator|hint|fix through the mock provider (--provider mock only)",
            {0, 1, 2, 3, 7}, cmdRepair,
            info(std::string(kMglParam) + R"js(, "provider": {"type": "string", "minLength": 1, "maxLength": 64, "description": "mock only; anything else exits 7"},
-                     "info": {"type": "string", "minLength": 1, "maxLength": 16, "description": "information level: code, locator, hint or fix (default fix)"})js",
+                     "info": {"type": "string", "minLength": 1, "maxLength": 16, "description": "information level: code, locator, hint or fix (default fix)"},
+                     "counterexamples": {"type": "boolean", "description": "also send every problem as a typed counterexample, hard or soft, and the statements to keep"})js",
                 R"js({"type": "object", "required": ["info", "provider_class", "cost_usd", "errors_before", "errors_after", "outcome"], "properties": {
                     "info": {"type": "string"}, "provider_class": {"type": "string", "enum": ["mock"]}, "cost_usd": {"type": "number"},
                     "errors_before": {"type": "integer"}, "errors_after": {"type": "integer"}, "sent": {"type": "object"},
+                    "counterexamples": {"type": "object"}, "changed_kept": {"type": "array", "items": {"type": "string"}},
                     "outcome": {"type": "string", "enum": ["repaired", "improved", "unchanged", "worse", "not_applicable"]}}})js",
                 {"repaired", "improved", "unchanged", "worse", "not_applicable"},
                 {{{"studio", "mgl", "repair", "--mgl", "{song}", "--provider", "mock", "--info", "fix", "--json"}, 0,

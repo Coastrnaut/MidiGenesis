@@ -120,6 +120,19 @@ struct SaveOptions {
 };
 mg::Status saveAtomic(const std::filesystem::path& target, std::string_view bytes, const SaveOptions& options = {});
 
+// MG-3838: on macOS each flush of a durable save (the temporary file, flushFileDurably, the folder) first asks the drive to
+// empty its write cache (fcntl F_FULLFSYNC) and falls back to fsync when that is refused; Linux uses fsync; Windows is
+// unchanged. Process-wide counts of those calls, for tests: fullAsked and fullRefused (macOS only), plain (POSIX fsync
+// calls of the durable save). Windows: all 0. Counting changes no behaviour.
+struct DurableFlushCounts {
+    std::uint64_t fullAsked = 0;
+    std::uint64_t fullRefused = 0;
+    std::uint64_t plain = 0;
+};
+DurableFlushCounts durableFlushCounts();
+// MG-3838 test switch only (no product caller): the durable save flushes as an fsync-only build would (no full flush).
+void setPlainFlushOnlyForTest(bool on);
+
 // MG-1282: puts the finished file `tmp` in place of `target` (same folder; the target may exist or not) in one step:
 // flushes `tmp` to the device, then replaces as saveAtomic does. Until the replace the old target is untouched, also
 // when the process is killed in between. Codes: io.flush (nothing replaced), io.rename (nothing replaced),

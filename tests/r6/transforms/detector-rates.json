@@ -1,0 +1,1162 @@
+{
+ "detectors": [
+  {
+   "findings": [
+    {
+     "half": "odd",
+     "holds": {
+      "high": 1.0,
+      "hits": 1580,
+      "low": 0.997575,
+      "n": 1580,
+      "rate": 1.0
+     },
+     "kind": "exact"
+    },
+    {
+     "half": "even",
+     "holds": {
+      "high": 1.0,
+      "hits": 1733,
+      "low": 0.997788,
+      "n": 1733,
+      "rate": 1.0
+     },
+     "kind": "exact"
+    },
+    {
+     "half": "odd",
+     "holds": {
+      "high": 1.0,
+      "hits": 369,
+      "low": 0.989697,
+      "n": 369,
+      "rate": 1.0
+     },
+     "kind": "reharmonised"
+    },
+    {
+     "half": "even",
+     "holds": {
+      "high": 1.0,
+      "hits": 1080,
+      "low": 0.996456,
+      "n": 1080,
+      "rate": 1.0
+     },
+     "kind": "reharmonised"
+    },
+    {
+     "half": "odd",
+     "holds": {
+      "high": 1.0,
+      "hits": 48,
+      "low": 0.9259,
+      "n": 48,
+      "rate": 1.0
+     },
+     "kind": "transposed"
+    },
+    {
+     "half": "even",
+     "holds": {
+      "high": 1.0,
+      "hits": 113,
+      "low": 0.967122,
+      "n": 113,
+      "rate": 1.0
+     },
+     "kind": "transposed"
+    },
+    {
+     "half": "odd",
+     "holds": {
+      "high": 1.0,
+      "hits": 48,
+      "low": 0.9259,
+      "n": 48,
+      "rate": 1.0
+     },
+     "kind": "augmented"
+    },
+    {
+     "half": "even",
+     "holds": {
+      "high": 1.0,
+      "hits": 48,
+      "low": 0.9259,
+      "n": 48,
+      "rate": 1.0
+     },
+     "kind": "augmented"
+    },
+    {
+     "half": "odd",
+     "holds": {
+      "high": 1.0,
+      "hits": 12,
+      "low": 0.757506,
+      "n": 12,
+      "rate": 1.0
+     },
+     "kind": "diminished"
+    },
+    {
+     "half": "even",
+     "holds": {
+      "high": null,
+      "hits": 0,
+      "low": null,
+      "n": 0,
+      "rate": null
+     },
+     "kind": "diminished"
+    },
+    {
+     "half": "odd",
+     "holds": {
+      "high": 1.0,
+      "hits": 47,
+      "low": 0.924442,
+      "n": 47,
+      "rate": 1.0
+     },
+     "kind": "varied"
+    },
+    {
+     "half": "even",
+     "holds": {
+      "high": 1.0,
+      "hits": 47,
+      "low": 0.924442,
+      "n": 47,
+      "rate": 1.0
+     },
+     "kind": "varied"
+    },
+    {
+     "half": "odd",
+     "holds": {
+      "high": 1.0,
+      "hits": 95,
+      "low": 0.961135,
+      "n": 95,
+      "rate": 1.0
+     },
+     "kind": "re_rhythmed"
+    },
+    {
+     "half": "even",
+     "holds": {
+      "high": 1.0,
+      "hits": 129,
+      "low": 0.971082,
+      "n": 129,
+      "rate": 1.0
+     },
+     "kind": "re_rhythmed"
+    },
+    {
+     "half": "odd",
+     "holds": {
+      "high": 1.0,
+      "hits": 1454,
+      "low": 0.997365,
+      "n": 1454,
+      "rate": 1.0
+     },
+     "kind": "fragmented"
+    },
+    {
+     "half": "even",
+     "holds": {
+      "high": 1.0,
+      "hits": 2907,
+      "low": 0.99868,
+      "n": 2907,
+      "rate": 1.0
+     },
+     "kind": "fragmented"
+    }
+   ],
+   "name": "top_voice",
+   "transforms": [
+    {
+     "coincident": 0,
+     "false_positive_other_passage": {
+      "high": 0.038476,
+      "hits": 0,
+      "low": 0.0,
+      "n": 96,
+      "rate": 0.0
+     },
+     "false_positive_untouched": {
+      "high": 0.038476,
+      "hits": 0,
+      "low": 0.0,
+      "n": 96,
+      "rate": 0.0
+     },
+     "planted": 96,
+     "recall": {
+      "high": 1.0,
+      "hits": 96,
+      "low": 0.961524,
+      "n": 96,
+      "rate": 1.0
+     },
+     "refused": 0,
+     "songs": {
+      "all_found": {
+       "high": 1.0,
+       "hits": 24,
+       "low": 0.862024,
+       "n": 24,
+       "rate": 1.0
+      },
+      "any_false_other": {
+       "high": 0.137976,
+       "hits": 0,
+       "low": 0.0,
+       "n": 24,
+       "rate": 0.0
+      },
+      "any_false_untouched": {
+       "high": 0.137976,
+       "hits": 0,
+       "low": 0.0,
+       "n": 24,
+       "rate": 0.0
+      }
+     },
+     "transform": "transpose"
+    },
+    {
+     "coincident": 0,
+     "false_positive_other_passage": {
+      "high": 0.102282,
+      "hits": 4,
+      "low": 0.016321,
+      "n": 96,
+      "rate": 0.041667
+     },
+     "false_positive_untouched": {
+      "high": 0.038476,
+      "hits": 0,
+      "low": 0.0,
+      "n": 96,
+      "rate": 0.0
+     },
+     "planted": 96,
+     "recall": {
+      "high": 1.0,
+      "hits": 96,
+      "low": 0.961524,
+      "n": 96,
+      "rate": 1.0
+     },
+     "refused": 0,
+     "songs": {
+      "all_found": {
+       "high": 1.0,
+       "hits": 24,
+       "low": 0.862024,
+       "n": 24,
+       "rate": 1.0
+      },
+      "any_false_other": {
+       "high": 0.202418,
+       "hits": 1,
+       "low": 0.007393,
+       "n": 24,
+       "rate": 0.041667
+      },
+      "any_false_untouched": {
+       "high": 0.137976,
+       "hits": 0,
+       "low": 0.0,
+       "n": 24,
+       "rate": 0.0
+      }
+     },
+     "transform": "re_rhythm"
+    },
+    {
+     "coincident": 0,
+     "false_positive_other_passage": {
+      "high": 0.039262,
+      "hits": 0,
+      "low": 0.0,
+      "n": 94,
+      "rate": 0.0
+     },
+     "false_positive_untouched": {
+      "high": 0.039262,
+      "hits": 0,
+      "low": 0.0,
+      "n": 94,
+      "rate": 0.0
+     },
+     "planted": 94,
+     "recall": {
+      "high": 1.0,
+      "hits": 94,
+      "low": 0.960738,
+      "n": 94,
+      "rate": 1.0
+     },
+     "refused": 2,
+     "songs": {
+      "all_found": {
+       "high": 1.0,
+       "hits": 24,
+       "low": 0.862024,
+       "n": 24,
+       "rate": 1.0
+      },
+      "any_false_other": {
+       "high": 0.137976,
+       "hits": 0,
+       "low": 0.0,
+       "n": 24,
+       "rate": 0.0
+      },
+      "any_false_untouched": {
+       "high": 0.137976,
+       "hits": 0,
+       "low": 0.0,
+       "n": 24,
+       "rate": 0.0
+      }
+     },
+     "transform": "ornament"
+    },
+    {
+     "coincident": 0,
+     "false_positive_other_passage": {
+      "high": 0.038476,
+      "hits": 0,
+      "low": 0.0,
+      "n": 96,
+      "rate": 0.0
+     },
+     "false_positive_untouched": {
+      "high": 0.038476,
+      "hits": 0,
+      "low": 0.0,
+      "n": 96,
+      "rate": 0.0
+     },
+     "planted": 96,
+     "recall": {
+      "high": 0.038476,
+      "hits": 0,
+      "low": 0.0,
+      "n": 96,
+      "rate": 0.0
+     },
+     "refused": 0,
+     "songs": {
+      "all_found": {
+       "high": 0.137976,
+       "hits": 0,
+       "low": 0.0,
+       "n": 24,
+       "rate": 0.0
+      },
+      "any_false_other": {
+       "high": 0.137976,
+       "hits": 0,
+       "low": 0.0,
+       "n": 24,
+       "rate": 0.0
+      },
+      "any_false_untouched": {
+       "high": 0.137976,
+       "hits": 0,
+       "low": 0.0,
+       "n": 24,
+       "rate": 0.0
+      }
+     },
+     "transform": "inner_voice"
+    },
+    {
+     "coincident": 2,
+     "false_positive_other_passage": {
+      "high": 0.038476,
+      "hits": 0,
+      "low": 0.0,
+      "n": 96,
+      "rate": 0.0
+     },
+     "false_positive_untouched": {
+      "high": 0.102282,
+      "hits": 4,
+      "low": 0.016321,
+      "n": 96,
+      "rate": 0.041667
+     },
+     "planted": 96,
+     "recall": {
+      "high": 0.994268,
+      "hits": 94,
+      "low": 0.927193,
+      "n": 96,
+      "rate": 0.979167
+     },
+     "refused": 0,
+     "songs": {
+      "all_found": {
+       "high": 0.976841,
+       "hits": 22,
+       "low": 0.741512,
+       "n": 24,
+       "rate": 0.916667
+      },
+      "any_false_other": {
+       "high": 0.137976,
+       "hits": 0,
+       "low": 0.0,
+       "n": 24,
+       "rate": 0.0
+      },
+      "any_false_untouched": {
+       "high": 0.202418,
+       "hits": 1,
+       "low": 0.007393,
+       "n": 24,
+       "rate": 0.041667
+      }
+     },
+     "transform": "reharmonise"
+    },
+    {
+     "coincident": 0,
+     "false_positive_other_passage": {
+      "high": 0.241915,
+      "hits": 15,
+      "low": 0.097037,
+      "n": 96,
+      "rate": 0.15625
+     },
+     "false_positive_untouched": {
+      "high": 0.51663,
+      "hits": 40,
+      "low": 0.323116,
+      "n": 96,
+      "rate": 0.416667
+     },
+     "planted": 96,
+     "recall": {
+      "high": 1.0,
+      "hits": 96,
+      "low": 0.961524,
+      "n": 96,
+      "rate": 1.0
+     },
+     "refused": 0,
+     "songs": {
+      "all_found": {
+       "high": 1.0,
+       "hits": 24,
+       "low": 0.862024,
+       "n": 24,
+       "rate": 1.0
+      },
+      "any_false_other": {
+       "high": 0.358531,
+       "hits": 4,
+       "low": 0.066787,
+       "n": 24,
+       "rate": 0.166667
+      },
+      "any_false_untouched": {
+       "high": 0.611653,
+       "hits": 10,
+       "low": 0.244676,
+       "n": 24,
+       "rate": 0.416667
+      }
+     },
+     "transform": "fragment"
+    },
+    {
+     "coincident": 0,
+     "false_positive_other_passage": {
+      "high": 0.038476,
+      "hits": 0,
+      "low": 0.0,
+      "n": 96,
+      "rate": 0.0
+     },
+     "false_positive_untouched": {
+      "high": 0.038476,
+      "hits": 0,
+      "low": 0.0,
+      "n": 96,
+      "rate": 0.0
+     },
+     "planted": 96,
+     "recall": {
+      "high": 1.0,
+      "hits": 96,
+      "low": 0.961524,
+      "n": 96,
+      "rate": 1.0
+     },
+     "refused": 0,
+     "songs": {
+      "all_found": {
+       "high": 1.0,
+       "hits": 24,
+       "low": 0.862024,
+       "n": 24,
+       "rate": 1.0
+      },
+      "any_false_other": {
+       "high": 0.137976,
+       "hits": 0,
+       "low": 0.0,
+       "n": 24,
+       "rate": 0.0
+      },
+      "any_false_untouched": {
+       "high": 0.137976,
+       "hits": 0,
+       "low": 0.0,
+       "n": 24,
+       "rate": 0.0
+      }
+     },
+     "transform": "augment"
+    }
+   ],
+   "voices": [
+    {
+     "recall": {
+      "high": null,
+      "hits": 0,
+      "low": null,
+      "n": 0,
+      "rate": null
+     },
+     "voice": "top"
+    },
+    {
+     "recall": {
+      "high": null,
+      "hits": 0,
+      "low": null,
+      "n": 0,
+      "rate": null
+     },
+     "voice": "middle"
+    },
+    {
+     "recall": {
+      "high": null,
+      "hits": 0,
+      "low": null,
+      "n": 0,
+      "rate": null
+     },
+     "voice": "lowest"
+    },
+    {
+     "recall": {
+      "high": 0.878472,
+      "hits": 572,
+      "low": 0.824957,
+      "n": 670,
+      "rate": 0.853731
+     },
+     "voice": "only"
+    }
+   ]
+  },
+  {
+   "findings": [
+    {
+     "half": "odd",
+     "holds": {
+      "high": 1.0,
+      "hits": 1584,
+      "low": 0.997581,
+      "n": 1584,
+      "rate": 1.0
+     },
+     "kind": "exact"
+    },
+    {
+     "half": "even",
+     "holds": {
+      "high": 1.0,
+      "hits": 1737,
+      "low": 0.997793,
+      "n": 1737,
+      "rate": 1.0
+     },
+     "kind": "exact"
+    },
+    {
+     "half": "odd",
+     "holds": {
+      "high": 1.0,
+      "hits": 381,
+      "low": 0.990018,
+      "n": 381,
+      "rate": 1.0
+     },
+     "kind": "reharmonised"
+    },
+    {
+     "half": "even",
+     "holds": {
+      "high": 1.0,
+      "hits": 1088,
+      "low": 0.996482,
+      "n": 1088,
+      "rate": 1.0
+     },
+     "kind": "reharmonised"
+    },
+    {
+     "half": "odd",
+     "holds": {
+      "high": 1.0,
+      "hits": 80,
+      "low": 0.954182,
+      "n": 80,
+      "rate": 1.0
+     },
+     "kind": "transposed"
+    },
+    {
+     "half": "even",
+     "holds": {
+      "high": 1.0,
+      "hits": 349,
+      "low": 0.989113,
+      "n": 349,
+      "rate": 1.0
+     },
+     "kind": "transposed"
+    },
+    {
+     "half": "odd",
+     "holds": {
+      "high": 1.0,
+      "hits": 48,
+      "low": 0.9259,
+      "n": 48,
+      "rate": 1.0
+     },
+     "kind": "augmented"
+    },
+    {
+     "half": "even",
+     "holds": {
+      "high": 1.0,
+      "hits": 48,
+      "low": 0.9259,
+      "n": 48,
+      "rate": 1.0
+     },
+     "kind": "augmented"
+    },
+    {
+     "half": "odd",
+     "holds": {
+      "high": 1.0,
+      "hits": 60,
+      "low": 0.939828,
+      "n": 60,
+      "rate": 1.0
+     },
+     "kind": "diminished"
+    },
+    {
+     "half": "even",
+     "holds": {
+      "high": null,
+      "hits": 0,
+      "low": null,
+      "n": 0,
+      "rate": null
+     },
+     "kind": "diminished"
+    },
+    {
+     "half": "odd",
+     "holds": {
+      "high": 1.0,
+      "hits": 113,
+      "low": 0.967122,
+      "n": 113,
+      "rate": 1.0
+     },
+     "kind": "varied"
+    },
+    {
+     "half": "even",
+     "holds": {
+      "high": 1.0,
+      "hits": 47,
+      "low": 0.924442,
+      "n": 47,
+      "rate": 1.0
+     },
+     "kind": "varied"
+    },
+    {
+     "half": "odd",
+     "holds": {
+      "high": 1.0,
+      "hits": 748,
+      "low": 0.994891,
+      "n": 748,
+      "rate": 1.0
+     },
+     "kind": "re_rhythmed"
+    },
+    {
+     "half": "even",
+     "holds": {
+      "high": 1.0,
+      "hits": 2031,
+      "low": 0.998112,
+      "n": 2031,
+      "rate": 1.0
+     },
+     "kind": "re_rhythmed"
+    },
+    {
+     "half": "odd",
+     "holds": {
+      "high": 1.0,
+      "hits": 2202,
+      "low": 0.998259,
+      "n": 2202,
+      "rate": 1.0
+     },
+     "kind": "fragmented"
+    },
+    {
+     "half": "even",
+     "holds": {
+      "high": 1.0,
+      "hits": 3696,
+      "low": 0.998962,
+      "n": 3696,
+      "rate": 1.0
+     },
+     "kind": "fragmented"
+    }
+   ],
+   "name": "all_voices",
+   "transforms": [
+    {
+     "coincident": 0,
+     "false_positive_other_passage": {
+      "high": 0.038476,
+      "hits": 0,
+      "low": 0.0,
+      "n": 96,
+      "rate": 0.0
+     },
+     "false_positive_untouched": {
+      "high": 0.038476,
+      "hits": 0,
+      "low": 0.0,
+      "n": 96,
+      "rate": 0.0
+     },
+     "planted": 96,
+     "recall": {
+      "high": 1.0,
+      "hits": 96,
+      "low": 0.961524,
+      "n": 96,
+      "rate": 1.0
+     },
+     "refused": 0,
+     "songs": {
+      "all_found": {
+       "high": 1.0,
+       "hits": 24,
+       "low": 0.862024,
+       "n": 24,
+       "rate": 1.0
+      },
+      "any_false_other": {
+       "high": 0.137976,
+       "hits": 0,
+       "low": 0.0,
+       "n": 24,
+       "rate": 0.0
+      },
+      "any_false_untouched": {
+       "high": 0.137976,
+       "hits": 0,
+       "low": 0.0,
+       "n": 24,
+       "rate": 0.0
+      }
+     },
+     "transform": "transpose"
+    },
+    {
+     "coincident": 0,
+     "false_positive_other_passage": {
+      "high": 0.102282,
+      "hits": 4,
+      "low": 0.016321,
+      "n": 96,
+      "rate": 0.041667
+     },
+     "false_positive_untouched": {
+      "high": 0.038476,
+      "hits": 0,
+      "low": 0.0,
+      "n": 96,
+      "rate": 0.0
+     },
+     "planted": 96,
+     "recall": {
+      "high": 1.0,
+      "hits": 96,
+      "low": 0.961524,
+      "n": 96,
+      "rate": 1.0
+     },
+     "refused": 0,
+     "songs": {
+      "all_found": {
+       "high": 1.0,
+       "hits": 24,
+       "low": 0.862024,
+       "n": 24,
+       "rate": 1.0
+      },
+      "any_false_other": {
+       "high": 0.202418,
+       "hits": 1,
+       "low": 0.007393,
+       "n": 24,
+       "rate": 0.041667
+      },
+      "any_false_untouched": {
+       "high": 0.137976,
+       "hits": 0,
+       "low": 0.0,
+       "n": 24,
+       "rate": 0.0
+      }
+     },
+     "transform": "re_rhythm"
+    },
+    {
+     "coincident": 0,
+     "false_positive_other_passage": {
+      "high": 0.039262,
+      "hits": 0,
+      "low": 0.0,
+      "n": 94,
+      "rate": 0.0
+     },
+     "false_positive_untouched": {
+      "high": 0.039262,
+      "hits": 0,
+      "low": 0.0,
+      "n": 94,
+      "rate": 0.0
+     },
+     "planted": 94,
+     "recall": {
+      "high": 1.0,
+      "hits": 94,
+      "low": 0.960738,
+      "n": 94,
+      "rate": 1.0
+     },
+     "refused": 2,
+     "songs": {
+      "all_found": {
+       "high": 1.0,
+       "hits": 24,
+       "low": 0.862024,
+       "n": 24,
+       "rate": 1.0
+      },
+      "any_false_other": {
+       "high": 0.137976,
+       "hits": 0,
+       "low": 0.0,
+       "n": 24,
+       "rate": 0.0
+      },
+      "any_false_untouched": {
+       "high": 0.137976,
+       "hits": 0,
+       "low": 0.0,
+       "n": 24,
+       "rate": 0.0
+      }
+     },
+     "transform": "ornament"
+    },
+    {
+     "coincident": 0,
+     "false_positive_other_passage": {
+      "high": 0.038476,
+      "hits": 0,
+      "low": 0.0,
+      "n": 96,
+      "rate": 0.0
+     },
+     "false_positive_untouched": {
+      "high": 0.038476,
+      "hits": 0,
+      "low": 0.0,
+      "n": 96,
+      "rate": 0.0
+     },
+     "planted": 96,
+     "recall": {
+      "high": 1.0,
+      "hits": 96,
+      "low": 0.961524,
+      "n": 96,
+      "rate": 1.0
+     },
+     "refused": 0,
+     "songs": {
+      "all_found": {
+       "high": 1.0,
+       "hits": 24,
+       "low": 0.862024,
+       "n": 24,
+       "rate": 1.0
+      },
+      "any_false_other": {
+       "high": 0.137976,
+       "hits": 0,
+       "low": 0.0,
+       "n": 24,
+       "rate": 0.0
+      },
+      "any_false_untouched": {
+       "high": 0.137976,
+       "hits": 0,
+       "low": 0.0,
+       "n": 24,
+       "rate": 0.0
+      }
+     },
+     "transform": "inner_voice"
+    },
+    {
+     "coincident": 2,
+     "false_positive_other_passage": {
+      "high": 0.038476,
+      "hits": 0,
+      "low": 0.0,
+      "n": 96,
+      "rate": 0.0
+     },
+     "false_positive_untouched": {
+      "high": 0.102282,
+      "hits": 4,
+      "low": 0.016321,
+      "n": 96,
+      "rate": 0.041667
+     },
+     "planted": 96,
+     "recall": {
+      "high": 0.994268,
+      "hits": 94,
+      "low": 0.927193,
+      "n": 96,
+      "rate": 0.979167
+     },
+     "refused": 0,
+     "songs": {
+      "all_found": {
+       "high": 0.976841,
+       "hits": 22,
+       "low": 0.741512,
+       "n": 24,
+       "rate": 0.916667
+      },
+      "any_false_other": {
+       "high": 0.137976,
+       "hits": 0,
+       "low": 0.0,
+       "n": 24,
+       "rate": 0.0
+      },
+      "any_false_untouched": {
+       "high": 0.202418,
+       "hits": 1,
+       "low": 0.007393,
+       "n": 24,
+       "rate": 0.041667
+      }
+     },
+     "transform": "reharmonise"
+    },
+    {
+     "coincident": 0,
+     "false_positive_other_passage": {
+      "high": 0.241915,
+      "hits": 15,
+      "low": 0.097037,
+      "n": 96,
+      "rate": 0.15625
+     },
+     "false_positive_untouched": {
+      "high": 0.51663,
+      "hits": 40,
+      "low": 0.323116,
+      "n": 96,
+      "rate": 0.416667
+     },
+     "planted": 96,
+     "recall": {
+      "high": 1.0,
+      "hits": 96,
+      "low": 0.961524,
+      "n": 96,
+      "rate": 1.0
+     },
+     "refused": 0,
+     "songs": {
+      "all_found": {
+       "high": 1.0,
+       "hits": 24,
+       "low": 0.862024,
+       "n": 24,
+       "rate": 1.0
+      },
+      "any_false_other": {
+       "high": 0.358531,
+       "hits": 4,
+       "low": 0.066787,
+       "n": 24,
+       "rate": 0.166667
+      },
+      "any_false_untouched": {
+       "high": 0.611653,
+       "hits": 10,
+       "low": 0.244676,
+       "n": 24,
+       "rate": 0.416667
+      }
+     },
+     "transform": "fragment"
+    },
+    {
+     "coincident": 0,
+     "false_positive_other_passage": {
+      "high": 0.038476,
+      "hits": 0,
+      "low": 0.0,
+      "n": 96,
+      "rate": 0.0
+     },
+     "false_positive_untouched": {
+      "high": 0.038476,
+      "hits": 0,
+      "low": 0.0,
+      "n": 96,
+      "rate": 0.0
+     },
+     "planted": 96,
+     "recall": {
+      "high": 1.0,
+      "hits": 96,
+      "low": 0.961524,
+      "n": 96,
+      "rate": 1.0
+     },
+     "refused": 0,
+     "songs": {
+      "all_found": {
+       "high": 1.0,
+       "hits": 24,
+       "low": 0.862024,
+       "n": 24,
+       "rate": 1.0
+      },
+      "any_false_other": {
+       "high": 0.137976,
+       "hits": 0,
+       "low": 0.0,
+       "n": 24,
+       "rate": 0.0
+      },
+      "any_false_untouched": {
+       "high": 0.137976,
+       "hits": 0,
+       "low": 0.0,
+       "n": 24,
+       "rate": 0.0
+      }
+     },
+     "transform": "augment"
+    }
+   ],
+   "voices": [
+    {
+     "recall": {
+      "high": null,
+      "hits": 0,
+      "low": null,
+      "n": 0,
+      "rate": null
+     },
+     "voice": "top"
+    },
+    {
+     "recall": {
+      "high": null,
+      "hits": 0,
+      "low": null,
+      "n": 0,
+      "rate": null
+     },
+     "voice": "middle"
+    },
+    {
+     "recall": {
+      "high": null,
+      "hits": 0,
+      "low": null,
+      "n": 0,
+      "rate": null
+     },
+     "voice": "lowest"
+    },
+    {
+     "recall": {
+      "high": 0.999181,
+      "hits": 668,
+      "low": 0.989182,
+      "n": 670,
+      "rate": 0.997015
+     },
+     "voice": "only"
+    }
+   ]
+  }
+ ],
+ "not_established": [
+  "other songs, other passages and music written by people: all songs here were generated from plans",
+  "the musical value of a finding",
+  "independence of the cases: four sizes of one song share a seed, so an interval over cases is too narrow; the counts under songs are independent",
+  "that a finding in the untouched song is an error: the passage may really stand there"
+ ],
+ "schema": "mg.planted_rates/1",
+ "songs": 24
+}

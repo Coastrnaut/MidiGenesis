@@ -527,6 +527,80 @@ Result<CaseResult<mgl::Document>> respellDocument(const mgl::Document& d, Respel
     return r;
 }
 
+namespace {
+
+// MG-2644: tempo and metre statements stand at bars of the whole song. Each one goes with the section that contains it; at the
+// first bar of a section the value it had there is written again where the section before it now leaves another one. Keys need
+// no move: a section's harmony, with its key changes, starts again with the section.
+bool onDownbeat(const mgl::TempoStmt& t) { return !t.at || t.at->beat == Rational{1, 1}; }
+bool onDownbeat(const mgl::MeterStmt&) { return true; }
+mgl::TempoStmt atDownbeat(mgl::TempoStmt t) {
+    if (t.at) t.at->beat = Rational{1, 1};
+    return t;
+}
+mgl::MeterStmt atDownbeat(mgl::MeterStmt m) { return m; }
+Rational beatOf(const mgl::TempoStmt& t) { return t.at ? t.at->beat : Rational{1, 1}; }
+Rational beatOf(const mgl::MeterStmt&) { return Rational{1, 1}; }
+
+template <class Statement, class Bar, class Move, class Same>
+std::vector<Statement> movedStatements(const std::vector<Statement>& all, const std::vector<mgl::SectionStmt>& sections, const std::vector<int>& perm,
+                                       const Statement& initial, Bar barOf, Move moveTo, Same same) {
+    std::vector<int> start(sections.size() + 1, 1);
+    for (std::size_t i = 0; i < sections.size(); ++i) start[i + 1] = start[i] + std::max(0, sections[i].bars);
+    std::vector<Statement> sorted = all;
+    std::stable_sort(sorted.begin(), sorted.end(), [&](const Statement& a, const Statement& b) { return barOf(a) != barOf(b) ? barOf(a) < barOf(b) : beatOf(a) < beatOf(b); });
+    // Nothing after the first section (which stays) or only after the end: nothing moves.
+    if (std::none_of(sorted.begin(), sorted.end(), [&](const Statement& t) { return barOf(t) >= start[1] && barOf(t) < start.back(); })) return all;
+    std::vector<Statement> out;
+    Statement inForce = initial;
+    const auto take = [&](const Statement& t, int bar) {
+        if (same(inForce, t)) return;
+        out.push_back(moveTo(t, bar));
+        inForce = t;
+    };
+    for (const Statement& t : sorted)
+        if (barOf(t) < start[1]) {  // before and in the first section: as written
+            out.push_back(t);
+            inForce = t;
+        }
+    int bar = start[1];
+    for (std::size_t i = 1; i < perm.size(); ++i) {
+        const auto from = static_cast<std::size_t>(perm[i]);
+        const int offset = bar - start[from];
+        const Statement* atStart = &initial;
+        for (const Statement& t : sorted)
+            if (barOf(t) < start[from] || (barOf(t) == start[from] && onDownbeat(t))) atStart = &t;
+        if (start[from + 1] > start[from]) take(atDownbeat(*atStart), bar);
+        for (const Statement& t : sorted)
+            if (barOf(t) >= start[from] && barOf(t) < start[from + 1] && !(barOf(t) == start[from] && onDownbeat(t))) take(t, barOf(t) + offset);
+        bar += start[from + 1] - start[from];
+    }
+    for (const Statement& t : sorted)
+        if (barOf(t) >= start.back()) out.push_back(t);  // after the last section: at the end of the song, as written
+    return out;
+}
+
+mgl::Document permutedSections(const mgl::Document& d, const std::vector<int>& perm) {
+    mgl::Document out = d;
+    for (std::size_t i = 0; i < perm.size(); ++i) out.sections[i] = d.sections[static_cast<std::size_t>(perm[i])];
+    if (perm.empty() || isIdentity(perm)) return out;
+    out.tempos = movedStatements(d.tempos, d.sections, perm, mgl::TempoStmt{},
+        [](const mgl::TempoStmt& t) { return t.at ? t.at->bar : 1; },
+        [](mgl::TempoStmt t, int bar) {
+            if (!t.at) t.at = mgl::BeatPosition{};
+            t.at->bar = bar;
+            return t;
+        },
+        [](const mgl::TempoStmt& a, const mgl::TempoStmt& b) { return a.bpm == b.bpm; });
+    out.meters = movedStatements(d.meters, d.sections, perm, mgl::MeterStmt{},
+        [](const mgl::MeterStmt& m) { return m.bar.value_or(1); },
+        [](mgl::MeterStmt m, int bar) { m.bar = bar; return m; },
+        [](const mgl::MeterStmt& a, const mgl::MeterStmt& b) { return a.numerator == b.numerator && a.denominator == b.denominator; });
+    return out;
+}
+
+}  // namespace
+
 Result<CaseResult<mgl::Document>> reorderSections(const mgl::Document& d, const std::vector<int>& perm) {
     if (!isPermutation(perm, d.sections.size()))
         return Result<CaseResult<mgl::Document>>::fail("mr.bad_parameter", "section_reorder.permutation: not a permutation of the " +
@@ -534,8 +608,7 @@ Result<CaseResult<mgl::Document>> reorderSections(const mgl::Document& d, const 
     if (!perm.empty() && perm[0] != 0)
         return Result<CaseResult<mgl::Document>>::fail("mr.bad_parameter", "section_reorder.first_fixed: the first section must stay first");
     CaseResult<mgl::Document> r;
-    mgl::Document out = d;
-    for (std::size_t i = 0; i < perm.size(); ++i) out.sections[i] = d.sections[static_cast<std::size_t>(perm[i])];
+    mgl::Document out = permutedSections(d, perm);
     for (std::size_t i = 0; i < perm.size(); ++i) r.changed += perm[i] != static_cast<int>(i);
     r.outcome = isIdentity(perm) ? CaseOutcome::Identity : CaseOutcome::Applied;
     r.value = std::move(out);
@@ -749,8 +822,7 @@ std::vector<Violation> checkDeclaredDocument(std::string_view relation, const Re
     if (relation == "section_reorder") {
         if (!isPermutation(p.permutation, before.sections.size()) || (!p.permutation.empty() && p.permutation[0] != 0))
             return {{"sections", "permutation must keep the first section first"}};
-        mgl::Document want = before;
-        for (std::size_t i = 0; i < p.permutation.size(); ++i) want.sections[i] = before.sections[static_cast<std::size_t>(p.permutation[i])];
+        const mgl::Document want = permutedSections(before, p.permutation);
         if (after.sections.size() != want.sections.size()) return {{"sections", "section count differs"}};
         // Sections permuted as declared, and every other statement identical.
         if (!mgl::sameAst(want, after)) {

@@ -12,15 +12,19 @@
 #include <QListWidget>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QRegularExpression>
 #include <QSpinBox>
 #include <QTemporaryDir>
 #include <QTextBlock>
+#include <QTextCursor>
+#include <QTextDocument>
 #include <QTextLayout>
 #include <QScrollArea>
 #include <QtTest>
 
 #include "mainwindow.h"
 #include "mgl_editor.h"
+#include "midigenesis/generators/song.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/editor.h"
 #include "midigenesis/mgl/fixits.h"
@@ -50,6 +54,11 @@ Composition compiled(const std::string& plan, std::uint64_t seed, const Composit
     mgl::CompileOptions o;
     o.seed = seed;
     o.base = base;
+    // MG-1544 amendment 005: an MGL plan applied into a song with no note is a new song, so the editor compiles it with the
+    // pad and bass guard on and stores the setting; the expected song is compiled the same way.
+    const gen::PadBassGuard guard = gen::padBassGuardFor(base, gen::newSongGuard(base, {}), {});
+    o.guardPadBass = guard.on;
+    o.oneNoteRiff = guard.oneNoteRiff;
     auto r = mgl::compile(*p.document, o);
     return r.composition.value_or(Composition{});
 }
@@ -92,6 +101,7 @@ private slots:
     void accessibleNamesAndDock();
     void jsonAndCommentOnlyPlans();
     void applyFixAndUndo();  // MG-1397
+    void previewFixChangesNothing();  // MG-2708
 };
 
 void TestMglEditor::jsonAndCommentOnlyPlans() {
@@ -454,6 +464,57 @@ void TestMglEditor::applyFixAndUndo() {
         QVERIFY(!p.applyFix(i));
         QCOMPARE(p.planText(), QString::fromUtf8(kPlan));
     }
+}
+
+// MG-2708: "Preview fix" shows the change, the metre, the locks and the notes in the preview area, limited to the section at the
+// caret, and changes neither the text nor the song. It is enabled exactly when "Apply fix" is.
+void TestMglEditor::previewFixChangesNothing() {
+    StudioDocument doc;
+    MglEditorPanel p(&doc);
+    QString plan = QString::fromUtf8(kPlan);
+    plan.replace(QStringLiteral("ENGINE bass_octave"), QStringLiteral("ENGINE bass_octav"));
+    p.setPlanText(plan);
+    QVERIFY(!p.check());
+    auto* button = p.previewFixButton();
+    auto* area = p.findChild<QPlainTextEdit*>(QStringLiteral("mglPreview"));
+    QVERIFY(button && area);
+    QCOMPARE(button->objectName(), QStringLiteral("mglPreviewFix"));
+    QVERIFY(!button->isEnabled());
+    QVERIFY(!p.previewFix(-1));
+    int row = -1;
+    for (int i = 0; i < static_cast<int>(p.diagnostics().size()); ++i)
+        if (p.diagnostics()[static_cast<std::size_t>(i)].code == "mgl.sem.unknown_engine") row = i;
+    QVERIFY(row >= 0);
+    p.diagnosticsList()->setCurrentRow(row);
+    QVERIFY(button->isEnabled() && p.fixButton()->isEnabled());
+    QVERIFY(!button->accessibleName().isEmpty() && !button->accessibleDescription().isEmpty());
+    QVERIFY(button->focusPolicy() != Qt::NoFocus);  // keyboard reachable
+    const std::string song = toJson(doc.comp()).dump();
+
+    // The caret is outside every section: the whole song.
+    QTextCursor caret(p.textEdit()->document()->firstBlock());
+    p.textEdit()->setTextCursor(caret);
+    button->setFocus();
+    QTest::keyClick(button, Qt::Key_Space);
+    const QString whole = area->toPlainText();
+    QVERIFY2(whole.contains(QStringLiteral("bass_octav")) && whole.contains(QStringLiteral("+ ")) && whole.contains(QStringLiteral("metre: unchanged")), qPrintable(whole));
+    QVERIFY2(whole.contains(QStringLiteral("notes after (whole song)")) && whole.contains(QStringLiteral("safe to apply")), qPrintable(whole));
+    QVERIFY(p.statusText().contains(QStringLiteral("safe to apply")));
+
+    // The caret on a section: its bars.
+    const QTextBlock section = p.textEdit()->document()->find(QRegularExpression(QStringLiteral("^\\s*SECTION "))).block();
+    QVERIFY(section.isValid());
+    p.textEdit()->setTextCursor(QTextCursor(section));
+    QVERIFY(p.previewFix(row));
+    QVERIFY2(area->toPlainText().contains(QStringLiteral("notes after (bars 1-")), qPrintable(area->toPlainText()));
+
+    QCOMPARE(p.planText(), plan);
+    QCOMPARE(toJson(doc.comp()).dump(), song);
+    QVERIFY(!doc.canUndo());
+
+    typeAtEnd(p, QStringLiteral(" "));
+    QVERIFY(!button->isEnabled());
+    QVERIFY(!p.previewFix(row));
 }
 
 MG_QTEST_MAIN(test_mgl_editor, TestMglEditor)

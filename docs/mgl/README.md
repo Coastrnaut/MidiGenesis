@@ -61,7 +61,7 @@ is in the [CLI reference](../cli/README.md).
 | [grammar.md](grammar.md) | Complete text grammar: every keyword (see the [keyword index](grammar.md#keyword-index)) and statement form, each with a validated example |
 | [mgl-1.schema.json](mgl-1.schema.json) | JSON Schema of the JSON form of MGL 1 (`midigenesis mgl schema`) |
 | [grammar/](grammar/mgl-1.ebnf) | Machine-readable grammar: [mgl-1.ebnf](grammar/mgl-1.ebnf), [mgl-1.grammar.json](grammar/mgl-1.grammar.json) and [mgl-1.grammar.schema.json](grammar/mgl-1.grammar.schema.json) (`midigenesis mgl grammar`) |
-| [model-reference.md](../../tests/resources/generated/reference/mgl/model-reference.md) | Rules and eight worked examples: the quick reference given to models (`midigenesis mgl examples`) |
+| [model-reference.md](../../tests/resources/generated/reference/mgl/model-reference.md) | Rules and eight worked examples, each clean under `midigenesis mgl validate --lint`: the quick reference for people, MCP clients and models (`midigenesis mgl examples`) |
 | [coverage-matrix.md](../../tests/resources/generated/reference/mgl/coverage-matrix.md) | Every construct with its realization: compiled, validated or recorded (`midigenesis mgl coverage`) |
 | [chart.md](chart.md) | MGChart, the song factory's chart format (not MGL): every directive of both dialects and CHART 1 to 3, with syntax, units, precedence and refusal codes |
 
@@ -82,10 +82,13 @@ midigenesis_ws studio mgl diagnostics --explain CODE --json       # one code's e
 midigenesis_ws studio mgl fuzz --mode grammar|uniform|bytes ...   # grammar campaign or the byte fuzzer
 midigenesis_ws studio mgl roundtrip --mgl FILE --json             # the five round-trip properties
 midigenesis_ws studio mgl validate --mgl FILE [--fixes] --json    # diagnostics, with machine-applicable fixes
-midigenesis_ws studio mgl repair --provider mock --info code|locator|hint|fix --mgl FILE --json
+midigenesis_ws studio mgl repair --provider mock --info code|locator|hint|fix [--counterexamples] --mgl FILE --json
 ```
 
-`mgl repair` runs one offline repair turn on the mock provider only; any other provider is refused. The MCP server
+`mgl repair` runs one offline repair turn on the mock provider only; any other provider is refused. With `--counterexamples` it also
+sends every problem with its type (the stage of the check), whether it is hard (an error) or soft (a warning or lint finding), its
+statement, what was found and what is required, and it lists the statements to keep. The result then names the kept statements that
+the repair changed. The song planner has the same block as an option that is off; whether it helps a model is not measured. The MCP server
 offers the read-only tool `mgl.grammar` (clients see `mgl_grammar`): the grammar JSON, or the registry entry of one code.
 
 ## Where MGL is used
@@ -104,15 +107,18 @@ models and the MCP tools exchange with MidiGenesis; they never contain URLs, pat
 | Page | Contents | Produced by |
 |---|---|---|
 | [grammar.md](grammar.md) | Complete text grammar: every keyword (including `BPM`, `CLEAR`, `LOCK`, `TENSION`) and statement form with a validated example | written by hand, checked by `docs.mgl_grammar_complete` |
-| [model-reference.md](../../tests/resources/generated/reference/mgl/model-reference.md) | Rules and eight worked examples (the quick reference given to models) | `midigenesis mgl examples` |
+| [model-reference.md](../../tests/resources/generated/reference/mgl/model-reference.md) | Rules and eight worked examples (the quick reference for people, MCP clients and models) | `midigenesis mgl examples` |
 | [coverage-matrix.md](../../tests/resources/generated/reference/mgl/coverage-matrix.md) | Every construct with its realization (compiled, validated or recorded) | `midigenesis mgl coverage` |
 | [mgl-1.schema.json](mgl-1.schema.json) | JSON Schema of the JSON form of MGL 1 | `midigenesis mgl schema` |
 
 The last three pages are generated; the documentation checker regenerates them with the built tool and fails when a
 committed copy is stale. MGL 1 has <!--count:mgl-constructs-->159 constructs (aliases not counted).
 
-model-reference.md is the short quick reference given to models and is regenerated from the product, so it is
-not edited by hand; it states the rules for `BPM`, `TENSION`, harmony `LOCK` and patch `CLEAR` in one line each.
+model-reference.md is the short quick reference. It is regenerated from the product, so it is not edited by hand; it states
+the rules for `BPM`, `TENSION`, harmony `LOCK` and patch `CLEAR` in one line each. The MCP guide
+`midigenesis://guide/mgl/v1` and plan prompt versions 4 and 7 carry the same text. Plan prompt versions 1 to 3, 5 and 6
+keep an older text with the same rules, whose examples have known lint warnings, so that old requests can be rebuilt byte
+for byte.
 [grammar.md](grammar.md#keyword-index) lists every keyword with its full grammar.
 
 ### Commands
@@ -130,7 +136,15 @@ midigenesis mgl schema|examples|coverage [--out FILE]
 midigenesis mgl fuzz [--seed N] [--iterations N] PLAN...
 midigenesis mgl registers PLAN [--seeds N[,N[,N]]] [--json] [--out FILE]
 midigenesis mgl grammar [--json | --schema] [--out FILE]
+midigenesis mgl fix-preview PLAN [--problem N] [--bars A..B] [--base FILE.mgproj] [--seed N] [--json]
 ```
+
+`mgl fix-preview` (MG-2708) shows what an offered fix would do and writes nothing: the changed lines, the metre, whether locked music
+stays, the notes before and after, and the problems that are left. `N` counts the problems as `mgl validate` lists them; without it
+the first problem with a fix is taken. The notes before come from the song given with `--base`, else from the plan when it can be
+played. `--bars 3..4` lists only the notes of these bars and counts the changes outside them. Exit 0 means safe to apply. Exit 5
+means that no fix is offered or that it is not safe: the problem stays, an error appears that was not reported before, the metre
+changes, or locked music changes. "Preview fix" in the plan editor shows the same text over the open song.
 
 `mgl grammar` (MG-724) prints the complete generated MGL 1 text grammar: ISO 14977 EBNF by default, the JSON grammar
 (`midigenesis.mgl.grammar.v1`) with `--json` and its JSON Schema with `--schema`. The committed copies are

@@ -17,7 +17,7 @@ namespace {
 constexpr double kPi = 3.14159265358979323846;
 }
 
-double noteFrequency(double note) { return 440.0 * std::exp2((note - 69.0) / 12.0); }
+double noteFrequency(double note) { return 440.0 * pmath::exp2((note - 69.0) / 12.0); }
 
 Quantized quantize(double hz) {
     double m = 69.0 + 12.0 * pmath::log2(hz / 440.0);
@@ -166,7 +166,7 @@ RV beatAccents(const Grid& g, RandomStream& rng) {
         int p = nearMiddle(g, rootPc(g, t));
         out.push_back(mk(t, g.h, p, 30 + static_cast<int>(std::lround(90.0 * std::abs(pmath::cos(kPi * phi))))));
         double f = noteFrequency(p);
-        double df = beatFrequency(f * std::exp2(c / 1200.0), f);
+        double df = beatFrequency(f * pmath::exp2(c / 1200.0), f);
         double secs = static_cast<double>(g.h) / g.in.ctx.timeMap.ppq() * 60.0 / g.in.ctx.timeMap.bpmAt(t);
         phi += df * secs;
     }

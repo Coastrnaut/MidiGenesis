@@ -269,7 +269,8 @@ void applyFresh() {
         EXPECT(r.env["result"]["plan_state"].asString() == "attached", "plan attached" + why(r));
         auto meta = WorkspaceService::open(*g_stores[proj])->revisionMetadata(after.revision.id.str());
         EXPECT(meta.ok() && meta->operation == "mgl_compile", "operation mgl_compile: " + (meta.ok() ? meta->operation : std::string("?")));
-        auto loaded = mg::orch::wb::loadPlan(slurp(g_songs / name), kSeed, nullptr);
+        // MG-1544 amendment 005: a plan applied to a song with no notes makes a new song, which has the pad and bass guard.
+        auto loaded = mg::orch::wb::loadPlan(slurp(g_songs / name), kSeed, nullptr, true);
         EXPECT(loaded.ok() && musicHashOf(*loaded.composition) == r.env["result"]["music_hash"].asString(),
                std::string("music hash equals the stand-alone compile ") + name);
         EXPECT(r.env["result"]["music_hash"].asString() == musicHashOf(after.envelope.score), "music hash of the stored score");

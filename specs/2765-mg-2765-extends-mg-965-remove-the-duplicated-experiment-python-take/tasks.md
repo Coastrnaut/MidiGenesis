@@ -18,7 +18,7 @@
 
 ## Phase 3: Polish
 
-- [ ] T005 Configure, run `^backlog\.r8_492\.ac01$` and `^(governance|docs)\.` through the test token; confirm 0 bytes changed under `specs/965-*`, `scripts/`, `src/` (SC-003)
+- [X] T005 Configure, run `^backlog\.r8_492\.ac01$` and `^(governance|docs)\.` through the test token; confirm 0 bytes changed under `specs/965-*`, `scripts/`, `src/` (SC-003)
   (Note 2026-12-12: run deferred to the final test run)
 
 ## Dependencies
@@ -28,3 +28,4 @@ T001 before T002 and T003; T003 before T004; T005 last.
 ## Phase 4: Convergence
 
 - [X] T006 The test also looks for the three statements of FR-001 that it left out: the date of the commit, that every existing call is unchanged and that no FR or SC id changes, each with a planted copy without it, tests/governance/repo_structure/mg965_wording_note.cmake per FR-001 (partial; written, not run)
+  (Done 2026-12-21, slot 2, after git merge main: backlog.r8_492.ac01 passed in the 53-test targeted run; no bytes changed under specs/965-*, scripts/ or src/ by MG-2765. The agent rule of decision 96 no longer runs ^(governance|docs)\.; governance.interface_index and r6_test_honesty ran and passed.)

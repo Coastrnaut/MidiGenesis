@@ -1,0 +1,20 @@
+#pragma once
+// MG-2870: records of `studio song create` and `studio song status`: the launch prerequisites a plan request needs (listed by a
+// dry run and by a consent or budget refusal), the plan refused after its one repair turn (re-opened at the located MGL error)
+// and the flow work kept on the draft branch. Qt-free; builds JSON only, sends nothing.
+#include <string>
+
+#include "midigenesis/core/json.h"
+#include "midigenesis/orchestration/llm_song_plan.h"
+
+namespace mg::studio {
+
+// [brief, provider, consent, budget], each {name, status ok | refused | not_checked, detail}. `refusedAt`: "" (all passed),
+// "consent" or "budget".
+Json launchPrerequisites(const std::string& providerName, const std::string& refusedAt);
+// {attempt, text_sha256, lines, located {code, where, message}, reasons, repair_turns_used, repair_limit}.
+Json refusedPlanJson(const orch::LlmPlanOutcome& outcome, int repairTurnsUsed);
+// {draft, steps (brief .. reached), revision}.
+Json retainedJson(const std::string& draft, const std::string& reached, const std::string& headRevision);
+
+}  // namespace mg::studio

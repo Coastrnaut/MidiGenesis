@@ -261,6 +261,12 @@ struct Preview {
     ws::RevisionEnvelope proposed;
 };
 
+// MG-1544: --guard-pad-bass true or false; without it a song that has no note yet gets the guard, any other song keeps its setting.
+std::optional<bool> guardOf(const Invocation& inv, const Composition& song) {
+    const Json& asked = inv.params["guard_pad_bass"];
+    return gen::newSongGuard(&song, asked.isBool() ? std::optional<bool>(asked.asBool()) : std::nullopt);
+}
+
 bool isLockDiagnostic(const std::string& code) { return code.find(".locked") != std::string::npos; }
 
 // Compiles the checked plan over `head` exactly as ws::compilePlan does, without committing. A compile that would
@@ -319,7 +325,7 @@ Result<Json> cmdPlanDiff(Invocation& inv) {
     auto head = inv.service.snapshot(inv.branch());
     if (!head.ok()) return Result<Json>(head.error());
     const std::uint64_t seed = seedOf(inv);
-    auto p = preview(inv, c.value(), head.value(), seed);
+    auto p = preview(inv, c.value(), head.value(), seed, guardOf(inv, head.value().envelope.score));
     if (!p.ok()) return Result<Json>(p.error());
     auto enc = ws::encodeEnvelope(p->proposed);
     if (!enc.ok()) return Result<Json>(enc.error());
@@ -358,8 +364,7 @@ Result<Json> cmdPlanApply(Invocation& inv) {
     if (decision.outcome != ws::CompileGuardOutcome::Allowed)
         return Result<Json>::fail("ws.plan.replace", decision.message + " Add --replace to replace the song's music with the plan's; nothing was written");
     const std::uint64_t seed = seedOf(inv);
-    std::optional<bool> guard;  // MG-1544: without the option the setting stored with the song holds
-    if (inv.params["guard_pad_bass"].isBool() && inv.params["guard_pad_bass"].asBool()) guard = true;
+    const std::optional<bool> guard = guardOf(inv, head.envelope.score);
     auto p = preview(inv, c.value(), head, seed, guard);
     if (!p.ok()) return Result<Json>(p.error());
     std::vector<gen::PadBassRepair> repairs;
@@ -500,7 +505,7 @@ void addPlanCommands(Registry& r) {
         "check, compile (--seed) and commit --mgl FILE as the next version (needs --base-revision unless --dry-run; --replace to replace music not "
         "from the current plan)",
         true, cmdPlanApply,
-        info(closed(branch + ", " + mgl + R"js(, "replace": {"type": "boolean", "description": "replace music that did not come from the current plan (--replace)"}, "plan_audit_id": {"type": "string", "pattern": "^[1-9][0-9]{0,17}$", "description": "MG-1236: the provider audit row of the exchange that wrote this plan; its model label and id are recorded with the version (--plan-audit-id)"}, "guard_pad_bass": {"type": "boolean", "description": "MG-1544: repair a stuck pad or bass line and list each repair; stored with the song, so later versions keep it (--guard-pad-bass)"})js",
+        info(closed(branch + ", " + mgl + R"js(, "replace": {"type": "boolean", "description": "replace music that did not come from the current plan (--replace)"}, "plan_audit_id": {"type": "string", "pattern": "^[1-9][0-9]{0,17}$", "description": "MG-1236: the provider audit row of the exchange that wrote this plan; its model label and id are recorded with the version (--plan-audit-id)"}, "guard_pad_bass": {"type": "boolean", "description": "MG-1544: repair a stuck pad or bass line and list each repair; stored with the song, so later versions keep it. On for a song that has no note yet, else the stored setting (--guard-pad-bass, or --guard-pad-bass false)"})js",
                     "\"mgl\""),
              applyOutput, "write",
              {{{"studio", "plan", "apply", "--mgl", "{song}", "--input", "{song}", "--replace", "--dry-run", "--json"}, 5,

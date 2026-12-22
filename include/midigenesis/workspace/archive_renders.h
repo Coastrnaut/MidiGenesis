@@ -13,6 +13,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
 
@@ -39,6 +40,7 @@ struct ArchiveRenderSet {
     std::size_t renderedHeads = 0;         // distinct head revisions rendered
     std::size_t headCount = 0;             // branches with a head
     bool truncated = false;
+    Json takes = Json::array();            // MG-2645: per rendered version, what its files carry, change or leave out
     std::uint64_t bytes() const;
 };
 

@@ -37,6 +37,7 @@
     "cli midigenesis_ws album check": "MG-630",
     "cli midigenesis_ws album history": "MG-629",
     "cli midigenesis_ws album set": "MG-640",
+    "cli midigenesis_ws check-archive": "MG-2645",
     "cli midigenesis_ws library forget": "MG-334",
     "cli midigenesis_ws library list": "MG-334",
     "cli midigenesis_ws library opened": "MG-334",

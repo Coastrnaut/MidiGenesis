@@ -206,6 +206,39 @@ MG_TEST_MAIN_ARGS(scoped_request_test, int argc, char** argv) {
     check(n1.value().firstRequestBytes == S.firstRequestBytes && n1.value().requestTemplateSha256 == S.requestTemplateSha256,
           "S_nolock builds the same first request and template as S");
 
+    // T025: the pre-send check against the registered digest (the committed .sha256 files stand in for the study
+    // profile's frozen values); a guarded spy counts the requests that reach a transport, and every refusal sends none.
+    {
+        const auto line = [](std::string s) { return s.substr(0, s.find_first_of("\r\n")); };
+        const std::string regS = line(readFile(gdir + "T_S" + kGoldenVersion + ".sha256")), regW = line(readFile(gdir + "T_W" + kGoldenVersion + ".sha256"));
+        int sent = 0;
+        const auto guardedSend = [&](const ScopedRequest& r, const std::string& reg, const ScopedRequest* stored) {
+            auto st = checkScopedBeforeSend(r, reg, stored);
+            if (st.ok()) ++sent;  // the only place a request would reach a transport
+            return st.ok() ? std::string("ok") : st.error().code;
+        };
+        check(guardedSend(S, regS, nullptr) == "ok" && guardedSend(n1.value(), regS, &S) == "ok" && guardedSend(W, regW, &S) == "ok",
+              "S, S_nolock and W pass the pre-send check against the registered digests");
+        check(sent == 3, "the three checked requests reach the transport");
+        sent = 0;
+        const std::string olderPin = line(readFile(gdir + "T_S.v6.sha256"));
+        check(guardedSend(S, olderPin, nullptr) == "template_mismatch", "a changed pin (an older registered T_S) fails template_mismatch");
+        check(guardedSend(S, "", nullptr) == "template_mismatch", "no registered digest fails template_mismatch");
+        check(guardedSend(W, regS, &S) == "template_mismatch", "W checked against T_S fails template_mismatch");
+        ScopedRequest tampered = S;
+        tampered.templateBytes += " ";
+        check(guardedSend(tampered, regS, nullptr) == "template_mismatch", "template bytes that do not hash to the recorded value fail template_mismatch");
+        ScopedRequest oneByte = n1.value();
+        oneByte.firstRequestBytes.back() = oneByte.firstRequestBytes.back() == '}' ? ']' : '}';
+        check(guardedSend(oneByte, regS, &S) == "request_differs", "an S_nolock request one byte off the stored S fails request_differs");
+        ScopedBrief ins = b1->brief;
+        ins.prompt += " Also change the drums.";
+        check(guardedSend(buildScopedRequest(ins, ScopedMode::W).value(), regW, &S) == "request_differs", "a W request with a planted instruction fails request_differs");
+        check(guardedSend(W, regW, nullptr) == "request_differs" && guardedSend(n1.value(), regS, nullptr) == "request_differs",
+              "W and S_nolock without a stored S fail request_differs");
+        check(sent == 0, "no refused request reaches the transport (spy count 0)");
+    }
+
     // repair text equality with the bench source (FR-009, FR-011: the bench file is read, never changed)
     {
         const std::string bench = readFile(root + "/src/evolution/comparative_benchmark.cpp");

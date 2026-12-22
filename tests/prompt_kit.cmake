@@ -36,6 +36,13 @@ mg_apply_flags(plan_rule_arms_check)
 add_test(NAME core.plan_rule_arms COMMAND mg_core_tests plan_rule_arms_check)
 set_tests_properties(core.plan_rule_arms PROPERTIES PASS_REGULAR_EXPRESSION "plan_rule_arms_check: OK" TIMEOUT 300)
 
+# MG-3836: another shared plan prompt version changes no request of the plan-rule arms and of a factory batch.
+mg_test_program(mg_core_tests plan_prompt_version_check core_standalone/plan_prompt_version_check.cpp)
+target_link_libraries(plan_prompt_version_check PRIVATE mg_core)
+mg_apply_flags(plan_prompt_version_check)
+add_test(NAME core.plan_prompt_version_pinned COMMAND mg_core_tests plan_prompt_version_check)
+set_tests_properties(core.plan_prompt_version_pinned PROPERTIES PASS_REGULAR_EXPRESSION "plan_prompt_version_check: OK" TIMEOUT 300)
+
 # MG-3829: core.prompt_voicing_text. The newest texts for the AI no longer say that VOICING changes nothing; older versions keep their hash.
 mg_test_program(mg_core_tests prompt_voicing_text_check core_standalone/prompt_voicing_text_check.cpp)
 target_link_libraries(prompt_voicing_text_check PRIVATE mg_core)

@@ -258,6 +258,7 @@ void addReproduceCommand(Registry& r);  // MG-670: reproduce (studio_reproduce.c
 void addLabCommand(Registry& r);
 void addTheoryCommands(Registry& r);  // MG-757: theory check|key|export-notes (studio_theory.cpp)
 void addSongMeasureCommands(Registry& r);  // MG-1647..1649: melody expectancy, melody motifs, song dead-sections (studio_song_measure.cpp)
+void addSongReplayCommand(Registry& r);   // MG-2609: song replay (studio_song_replay.cpp)
 void addSongReportCommands(Registry& r);  // MG-3039, MG-2992, MG-3048: song completeness|sections|lineage (studio_song_reports.cpp)
 void addAlbumRecordCommand(Registry& r);  // MG-3038: album record (studio_album_record.cpp)
 void addAlbumStageCommand(Registry& r);   // MG-3823: album stage (studio_album_stage.cpp)
@@ -271,6 +272,8 @@ void addAlbumMotifMapCommand(Registry& r);  // MG-703: album motif-map (studio_a
 void addAlbumLinksCommand(Registry& r);  // MG-1234: album links (studio_album_links.cpp)
 void addAlbumDuplicatesCommand(Registry& r);  // MG-746: album duplicates (studio_album_duplicates.cpp)
 void addAlbumSequenceCommand(Registry& r);  // MG-765: album sequence (studio_album_sequence.cpp)
+void addAlbumCueCommands(Registry& r);  // MG-2204: album cue-sheet, album transition (studio_album_cues.cpp)
+const char* exportManifestSchema();  // MG-2204: the album export manifest schema id (studio_album_export.cpp)
 void addKeysCommands(Registry& r);  // MG-872: keys list|add|remove|caps (studio_keys.cpp)
 void addRoleCommands(Registry& r);  // MG-688: role list|show|run (src/mcp/studio/studio_roles.cpp)
 void addProposalCommands(Registry& r);  // MG-688: proposals list|show|accept|reject (studio_proposals.cpp)

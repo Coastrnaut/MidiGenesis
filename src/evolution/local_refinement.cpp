@@ -2,6 +2,8 @@
 // MG-277 mutation catalog, restricted to one region.
 #include "midigenesis/evolution/local_refinement.h"
 
+#include "midigenesis/core/portable_math.h"  // MG-3786
+
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -203,8 +205,8 @@ Result<RefinementResult> refine(const Composition& start, const RefinementConfig
             double delta = p.step.score - s;
             bool acc = delta > 1e-12;
             if (!acc && anneal) {
-                double temp = cfg.initialTemperature * std::pow(cfg.cooling, k);
-                if (temp > 0) acc = rng.uniform() < std::exp(delta / temp);
+                double temp = cfg.initialTemperature * pmath::pow(cfg.cooling, k);
+                if (temp > 0) acc = rng.uniform() < pmath::exp(delta / temp);
             }
             if (acc) {
                 cur = p.c;

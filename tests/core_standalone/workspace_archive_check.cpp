@@ -180,7 +180,9 @@ int checkManifest() {
     CHECK(archiveManifestToJson(back.value()) == json);
     CHECK(json.find("\"transcripts\": \"excluded\"") != std::string::npos);
     CHECK(manifestRefused("{"));
-    CHECK(manifestRefused(replaced(json, "mg.archive/1", "mg.archive/9")));
+    const auto later = archiveManifestFromJson(replaced(json, "mg.archive/1", "mg.archive/9"));
+    CHECK(!later.ok() && later.error().code == "ws.archive.version");  // too new is not damage (MG-2645)
+    CHECK(manifestRefused(replaced(json, "mg.archive/1", "other/9")));
     CHECK(manifestRefused(replaced(json, std::string(64, 'a'), std::string(64, 'A'))));
     CHECK(manifestRefused(replaced(json, "\"transcripts\": \"excluded\"", "\"transcripts\": \"plaintext\"")));
     CHECK(manifestRefused(replaced(json, "Recorded by me; all rights held by the musician.", "")));

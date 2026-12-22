@@ -122,6 +122,7 @@ Result<KeyEstimateResult> estimateKeyWith(const Composition& c, const KeyOptions
         allEqual = allEqual && x == h[0];
     }
     // (Every correlation is 0 there, so the legacy argmax is already C major, 0.)
+    r.scores = scores;
     r.legacyKey = legacy.key;
     r.legacyScore = legacy.score;
     if (sum == 0.0 || allEqual) {

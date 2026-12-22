@@ -2,6 +2,8 @@
 // guarded ranking used by the evolution tools. See include/midigenesis/evolution/melody_guards.h.
 #include "midigenesis/evolution/melody_guards.h"
 
+#include "midigenesis/core/portable_math.h"  // MG-3786
+
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -122,9 +124,9 @@ MelodyMeasures measureMelodyLine(const std::vector<Note>& line) {
     for (const auto& [k, v] : hist)
         if (v > 0 && tot > 0) {
             const double p = v / tot;
-            e -= p * std::log2(p);
+            e -= p * pmath::log2(p);
         }
-    m.intervalEntropy = e / std::log2(13.0);
+    m.intervalEntropy = e / pmath::log2(13.0);
     m.known = m.intervals >= kMinGuardIntervals;
     return m;
 }

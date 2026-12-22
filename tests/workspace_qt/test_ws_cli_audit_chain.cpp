@@ -18,6 +18,7 @@
 #include <atomic>
 #include <sstream>
 
+#include "midigenesis/core/build_provenance.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/workspace/provider_audit.h"
 #include "midigenesis/workspace/service.h"
@@ -212,6 +213,26 @@ private slots:
         const Out text = runCli({"validate", u8(d)});
         QCOMPARE(text.code, 0);
         QVERIFY(text.out.find("audit chain: intact, 3 chained rows, 0 unchained rows") != std::string::npos);
+    }
+
+    // MG-2609: validate counts the rows per build; rows without a build are counted apart; a damaged build record is a problem.
+    void rowsNameTheirBuild() {
+        const QString d = freshCopy();
+        const std::string build = mg::thisToolchain().engineVersion + " " + mg::thisToolchain().sourceCommit;
+        Out r = runCli({"validate", u8(d), "--json"});
+        QCOMPARE(r.code, 0);
+        QCOMPARE(r.json()["auditChain"]["builds"].size(), std::size_t(1));
+        QCOMPARE(r.json()["auditChain"]["builds"].asArray()[0]["build"].asString(), build);
+        QCOMPARE(r.json()["auditChain"]["builds"].asArray()[0]["rows"].asInt(), std::int64_t(3));
+        QCOMPARE(r.json()["auditChain"]["withoutBuild"].asInt(), std::int64_t(0));
+        QVERIFY(sql(d, {QStringLiteral("DELETE FROM events WHERE kind = 'provider.audit.build' AND payload LIKE '%\"audit_id\":1,%'")}));
+        r = runCli({"validate", u8(d), "--json"});
+        QCOMPARE(r.code, 0);  // as in a song written before MG-2609
+        QCOMPARE(r.json()["auditChain"]["withoutBuild"].asInt(), std::int64_t(1));
+        QVERIFY(sql(d, {QStringLiteral("UPDATE events SET payload = replace(payload, 'python', 'pythom') WHERE kind = 'provider.audit.build'")}));
+        r = runCli({"validate", u8(d), "--json"});
+        QCOMPARE(r.code, 5);
+        QVERIFY(r.out.find("audit_build_damaged") != std::string::npos);
     }
 
     // AC-1 edited half (backlog.cap_0262.ac01_audit_chain_detects_edit): every append-time field of row 2 edited in

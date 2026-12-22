@@ -39,3 +39,13 @@
 - [X] T023 Switches: command line (`src/cli/`), MCP `generator.apply` (`src/mcp/tools/generator_tools.cpp`), window (`src/gui/mainwindow.cpp`)
 - [X] T024 Tests: `tests/core_standalone/pad_bass_routes_check.cpp`, `tests/cli/pad_bass_guard_routes.cmake`, `tests/unit/test_mcp_generators.cpp`, `tests/gui/test_pad_bass_guard_window.cpp`; planted failure on every route (R-001 to R-005)
 - [X] T025 Help, `docs/cli/README.md`, spec, plan and contract
+
+## Phase: On for new songs (amendment 005, 2026-12-21)
+
+- [X] T026 What a new song is, and the setting outside the revision id (`src/generators/song.cpp`, `src/mgl/transaction.cpp`)
+- [X] T027 Command line, workspace commands and loops (`src/cli/`, `src/cli_ws/ws_cli.cpp`, `src/orchestration/autonomy/`)
+- [X] T028 MCP `mgl.compile_candidate` and `workspace.create_song` (`src/mcp/`)
+- [X] T029 The window: menu switch, documents, brief, album and saved compose jobs (`src/gui/`)
+- [X] T030 Tests `backlog.cap_0182.ac02_new_songs_guarded`, `cli.pad_bass_guard_new_songs`, the changed routes, switches and window tests; planted failure per route
+- [X] T031 Old songs made by the build before the change replay with the same bytes; every changed golden listed with its reason
+- [X] T032 Help, `docs/cli/README.md`, spec and generated references

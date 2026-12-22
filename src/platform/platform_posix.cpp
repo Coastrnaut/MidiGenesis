@@ -274,6 +274,25 @@ bool NamedProcessLock::held() const {
 // ---- atomic save (MG-1025) ---------------------------------------------------------------------------------------
 namespace detail {
 
+// MG-3838 (platform.cpp): durable flush counts and the plant switch.
+void noteFlush(int kind);
+bool plainFlushOnly();
+
+// MG-3838: one durable flush of an open file or folder. macOS: fsync only hands the bytes to the drive, which may keep them
+// in its own cache; F_FULLFSYNC asks it to write that cache to the media. When F_FULLFSYNC is refused (some file systems
+// do not support it) fsync runs instead and its result counts. Linux: fsync, as before.
+int durableSync(int fd) {
+#if defined(__APPLE__)
+    if (!plainFlushOnly()) {
+        noteFlush(0);
+        if (::fcntl(fd, F_FULLFSYNC) == 0) return 0;
+        noteFlush(1);
+    }
+#endif
+    noteFlush(2);
+    return ::fsync(fd);
+}
+
 unsigned long currentProcessId() { return static_cast<unsigned long>(getpid()); }
 
 int writeNewFileDurably(const std::filesystem::path& tmp, std::string_view bytes, SaveStep failAt, std::string& sys) {
@@ -299,7 +318,7 @@ int writeNewFileDurably(const std::filesystem::path& tmp, std::string_view bytes
         ::close(fd);
         return 2;
     }
-    if (failAt == SaveStep::Flush || ::fsync(fd) != 0) {
+    if (failAt == SaveStep::Flush || durableSync(fd) != 0) {
         if (failAt != SaveStep::Flush) lastError();
         ::close(fd);
         return 3;
@@ -358,7 +377,7 @@ int appendFileDurably(const std::filesystem::path& path, std::string_view bytes,
 
 int flushFileDurably(const std::filesystem::path& path, std::string& sys) {
     const int fd = ::open(path.c_str(), O_RDONLY | O_CLOEXEC);
-    if (fd < 0 || ::fsync(fd) != 0) {
+    if (fd < 0 || durableSync(fd) != 0) {
         sys = std::generic_category().message(errno);
         if (fd >= 0) ::close(fd);
         return 3;
@@ -376,7 +395,7 @@ int flushNaming(const std::filesystem::path& target, std::string& sys) {
     const int fd = ::open(dir.c_str(), O_RDONLY | O_CLOEXEC);
     if (fd >= 0) {
         do {
-            rc = ::fsync(fd);
+            rc = durableSync(fd);
         } while (rc != 0 && errno == EINTR);
     }
     const int e = fd < 0 || rc != 0 ? errno : 0;

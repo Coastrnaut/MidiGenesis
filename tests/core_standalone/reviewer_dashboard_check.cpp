@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cstdio>
+#include <optional>
 #include <set>
 #include <string>
 
@@ -65,6 +66,87 @@ MG_TEST_MAIN(reviewer_dashboard_check) {
         auto d = buildReviewerDashboard(song, sessions, "main");
         CHECK(d.ok() && d.value().unresolvedCount() == 0 && !d.value().criticError.empty());
         CHECK(d.value().text().find("could not be measured") != std::string::npos || d.value().text().find("nothing") != std::string::npos);
+    }
+
+
+    // MG-3333: a no-longer-flagged finding counts as resolved only when its round changed the cited bars as requested.
+    // Versions on a draft branch: v1 changes the velocity of every note in bars 9-10 (Bass), v2 then changes one note of
+    // bar 3. Rounds (unregistered metrics, so nothing is measured now): a real repair of bars 9-10 (resolved); a second
+    // round of the same loop over bars 9-10 compared with v1 (only bar 3 changed: not resolved); bars 3-4 against v1
+    // (outside); a worse deviation; no stored version; a version that cannot be read; a track finding of another track.
+    {
+        ws::MemoryWorkspaceStore st;
+        ws::IdGenerator ids3;
+        auto sg = ws::WorkspaceService::create(st, "resolve", ids3).take();
+        auto p0 = ws::DocumentBridge::attach(sg).take();
+        CHECK(p0.edit(burstSong(), "seed").ok());
+        CHECK(sg.createBranch("loop", ws::BranchKind::Draft, "main", ws::Actor::user()).ok());
+        auto pl = ws::DocumentBridge::attach(sg, "loop").take();
+        Composition v1 = sg.snapshot("loop").take().envelope.score;
+        for (auto& n : v1.tracks[0].notes)
+            if (n.start >= 8 * mgtest::kModeBar && n.start < 10 * mgtest::kModeBar) n.velocity = 60;
+        const std::string rev1 = pl.edit(v1, "repair bars 9-10").take().revision.str();
+        Composition v2 = v1;
+        for (auto& n : v2.tracks[0].notes)
+            if (n.start >= 2 * mgtest::kModeBar && n.start < 3 * mgtest::kModeBar) {
+                n.velocity = n.velocity == 70 ? 71 : 70;
+                break;
+            }
+        const std::string rev2 = pl.edit(v2, "touch bar 3").take().revision.str();
+        SessionService ss(st, ids3, mgtest::StepClock{});
+        const auto sid = mgtest::createModeSession(ss, ws::SessionMode::Guided, "main").take();
+        const auto task = mgtest::taskId(ss, sid, "review@song");
+        auto round = [&](const std::string& loop, int n, const std::string& metric, const std::string& kind, const std::string& track, int bar,
+                         double before, double after, std::optional<std::string> cand) {
+            CritiqueRoundRecord r;
+            r.loop = loop;
+            r.round = n;
+            r.kept = true;
+            r.findingId = metric + "@" + kind;
+            r.citation = CritiqueCitation{"critic", metric, kind, track, bar, 2, 0.9, 0.5, before};
+            r.deviationBefore = before;
+            r.deviationAfter = after;
+            r.candidateRevision = cand;
+            return appendRound(st, task, r);
+        };
+        CHECK(round("a", 1, "planted.real", "bar", "", 9, 0.4, 0.1, rev1).ok());
+        CHECK(round("a", 2, "planted.second", "bar", "", 9, 0.4, 0.1, rev2).ok());
+        CHECK(round("b", 1, "planted.outside", "bar", "", 3, 0.4, 0.1, rev1).ok());
+        CHECK(round("c", 1, "planted.worse", "bar", "", 9, 0.4, -0.5, rev1).ok());
+        CHECK(round("d", 1, "planted.none", "bar", "", 9, 0.4, 0.1, std::nullopt).ok());
+        CHECK(round("e", 1, "planted.unreadable", "bar", "", 9, 0.4, 0.1, std::string("rev_00000000-0000-7000-8000-000000000000")).ok());
+        CHECK(round("f", 1, "planted.track", "track", "Other", 9, 0.4, 0.1, rev1).ok());
+        CHECK(round("g", 1, "planted.track_bass", "track", "Bass", 9, 0.4, 0.1, rev1).ok());
+        const std::size_t e0 = events(st);
+        auto built3 = buildReviewerDashboard(sg, ss, "main");
+        CHECK(built3.ok());
+        const auto& r3 = built3.value();
+        CHECK(events(st) == e0);
+        std::set<std::string> resolvedMetrics;
+        for (const auto& r : r3.resolved) resolvedMetrics.insert(r.citation.metric);
+        CHECK((resolvedMetrics == std::set<std::string>{"planted.real", "planted.track_bass"}));
+        auto reasonOf = [&](const std::string& metric) {
+            for (const auto& r : r3.notResolved)
+                if (r.citation.metric == metric) return r.reason;
+            return std::string("(absent)");
+        };
+        CHECK(reasonOf("planted.second") == "the round changed no note in bars 9-10");
+        CHECK(reasonOf("planted.outside") == "the round changed no note in bars 3-4");
+        CHECK(reasonOf("planted.worse") == "the deviation did not move toward the typical value (0.4 to -0.5)");
+        CHECK(reasonOf("planted.none") == kNoRoundVersion);
+        CHECK(reasonOf("planted.unreadable") == kRoundVersionUnreadable);
+        CHECK(reasonOf("planted.track") == "the round changed no note in bars 9-10 of track Other");
+        CHECK(r3.notResolvedCount() == 6 && r3.resolvedCount() + r3.notResolvedCount() == 8);
+        CHECK(r3.countsText().find("2 earlier finding(s) no longer flagged and resolved; 6 no longer flagged but not counted as resolved") != std::string::npos);
+        CHECK(r3.text().find("No longer flagged, not counted as resolved:") != std::string::npos);
+        // The pure rule on its own: no versions, and a planted pair with the cited bars unchanged.
+        const Composition base = sg.snapshot("main").take().envelope.score;
+        CHECK(roundResolution(nullptr, &base, CritiqueCitation{}, 0.4, 0.1).reason == kNoRoundVersion);
+        const auto same = roundResolution(&base, &base, CritiqueCitation{"critic", "m", "bar", "", 9, 2, 0, 0, 0.4}, 0.4, 0.1);
+        CHECK(!same.resolved && same.notesInBars == 0);
+        const auto real = roundResolution(&base, &v1, CritiqueCitation{"critic", "m", "bar", "", 9, 2, 0, 0, 0.4}, 0.4, 0.1);
+        CHECK(real.resolved && real.notesInBars > 0 && real.reason.empty());
+        std::printf("reviewer_dashboard_check: MG-3333 round resolution, 2 resolved and 6 planted rounds not resolved\n");
     }
 
     ws::MemoryWorkspaceStore store;
@@ -164,8 +246,10 @@ MG_TEST_MAIN(reviewer_dashboard_check) {
     // Not measured equals the critic's unknowns.
     CHECK(d.notMeasuredCount() == report.unknowns.size());
     // Critique rounds: the measured citation is targeted; the absent one is no longer flagged; rolled back ignored.
-    CHECK(d.resolvedCount() == 1 && d.resolved.front().citation.metric == "no_such_metric_now");
-    CHECK(d.resolved.front().text().find("no longer flagged") != std::string::npos);
+    // MG-3333: the synthetic round stored no version, so its finding is no longer flagged but not counted as resolved.
+    CHECK(d.resolvedCount() == 0 && d.notResolvedCount() == 1 && d.notResolved.front().citation.metric == "no_such_metric_now");
+    CHECK(d.notResolved.front().reason == kNoRoundVersion && d.notResolved.front().text().find("no longer flagged") != std::string::npos &&
+          d.notResolved.front().text().find("not counted as resolved") != std::string::npos);
     CHECK(!d.findings.front().targetedBy.empty());
 
     // Coverage oracle: whole-song review succeeded at this version covers every section; chorus also has a pending one.
@@ -230,7 +314,7 @@ MG_TEST_MAIN(reviewer_dashboard_check) {
         CHECK(tx->commit().ok());
         auto dd = buildReviewerDashboard(song, sessions, "main").take();
         CHECK(!dd.notes.empty() && dd.notes.front().find("ignored") != std::string::npos);
-        CHECK(dd.resolvedCount() == 1);
+        CHECK(dd.resolvedCount() == 0 && dd.notResolvedCount() == 1);
     }
     // T013: a song without sections has one whole-song row.
     {

@@ -155,6 +155,12 @@ private slots:
         QCOMPARE(hist[0].record.parents.front(), hist[1].record.id);
         for (const auto& h : hist)  // research mismatch item 8: the engine version of every revision survives the reopen
             QVERIFY(h.record.engineVersion && *h.record.engineVersion == std::string(kEngineVersion));
+        for (const auto& h : hist) {  // MG-2609: author, model and the whole toolchain survive the reopen
+            const auto m = svc->revisionMetadata(h.record.id.str());
+            QVERIFY2(m.ok(), m.ok() ? "" : m.error().message.c_str());
+            QVERIFY(m->build == mg::thisToolchain());
+            QCOMPARE(m->author, h.record.author);
+        }
         auto branches = svc->branches().value();
         QCOMPARE(branches.size(), std::size_t(2));
         QCOMPARE(branches[1].name, std::string("idea"));

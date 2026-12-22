@@ -18,8 +18,8 @@ tests; tests written and compiled, not run.
 
 ## Amendment 2026-12-12 (lead 21:23 EST: the 20:48 default is taken back)
 
-- **Off by default** for `midigenesis generate` (`--guard-pad-bass` switches it on) and MCP `generator.run` and its run
-  tools (`guard_pad_bass`, default false). No stored song, package or golden changes.
+- **On for new songs, off for saved ones** since [amendment 005](amendments/005-on-for-new-songs.md) (owner decision of 2026-12-21).
+  MCP `generator.run` and its run tools write into a song and keep `guard_pad_bass`, default false. No stored song or package changes.
 - **Sustained engines** are marked in the registry (`StrategyInfo::sustained`: `ambient_texture`, `drone_fifths`,
   `bass_pedal`, `hp_pedal_point`, `bi_pedal_to_walking`), and the guard checks the engine that really played the
   section (after a fallback, or the coordinated bass), not the requested id.
@@ -31,8 +31,7 @@ tests; tests written and compiled, not run.
   MCP returns `pad_bass_repairs` ([{bar, pitch, reason}]).
 - **Every route has the guard** since [amendment 004](amendments/004-every-route.md) (2026-12-21): the window's compose, engine
   tracks in MGL plans (so MCP `generator.apply`), the AI song path, `song-from-source`, pipeline, regenerate and recipes. Each can
-  switch it on, stores the setting with the song and names every repair. It stays off by default; whether it should be on is a
-  decision for the lead.
+  switch it on, stores the setting with the song and names every repair. Amendment 005 says for which songs it is on.
 - AC-1 (cancelled preview) belongs to the window lane; the lead gives it to a Windows agent.
 
 ## Clarifications
@@ -44,7 +43,7 @@ Autonomous run: each answer is the recommended reversible default (no blocking q
 - Q: What counts as "one pitch repeated for more than 4 bars"? → A: A run of consecutive notes (in start order) with the same pitch, or one note, whose span from the first start to the last end is longer than 4 bars.
 - Q: What counts as "fewer than 2 distinct pitches over 8 bars"? → A: An 8-bar window (starting at any bar of the section) holding at least two note starts, all with the same pitch.
 - Q: What is a pedal request? → A: The role's engine is a pedal or drone engine (its id contains "pedal" or "drone"); such lines are left alone.
-- Q: Does the guard change songs by default? → A: No. It is a detector plus a repair, applied by the song engine only when `ComposeRequest::guardPadBass` is on (default off), so every existing song and fixture stays byte-identical. Turning it on by default is a lead decision (posted).
+- Q: Does the guard change songs by default? → A: No. It is a detector plus a repair, applied by the song engine only when `ComposeRequest::guardPadBass` is on (default off), so every existing song and fixture stays byte-identical. Turning it on by default is a lead decision (posted). Answered by the owner on 2026-12-21: on for new songs only (amendment 005); the library default stays off.
 - Q: How is a degenerate line repaired? → A: Notes longer than 2 bars are split at 2-bar steps into notes of the same pitch; then, in start order, a note that would continue a same-pitch run already 2 bars long takes another tone of the chord at its start (nearest, inside the register), or a scale step when the chord offers none. Starts, durations, velocities and the note count after splitting are kept.
 
 ## User Scenarios & Testing *(mandatory)*

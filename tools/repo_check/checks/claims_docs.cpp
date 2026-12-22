@@ -645,7 +645,13 @@ std::vector<Planted> plantedLoopback(const fs::path& root, const fs::path& tmp) 
 
 std::vector<Planted> plantedEngines(const fs::path& root, const fs::path& tmp) {
     const std::string guide = readFile(root / pathFromUtf8(kGuide));
-    const std::string gens = utf8(root / pathFromUtf8(kGenerators));
+    // MG-3786 removed the last direct libm call from the generators, so the real folder no longer arms the ED rules. The
+    // planted cases use a copy of the rule's precondition instead: a generator folder with one direct std::exp call.
+    const fs::path libmGens = tmp / "ed_generators";
+    std::error_code dirEc;
+    fs::create_directories(libmGens, dirEc);
+    putFile(libmGens / "libm_call.cpp", "double f(double x) { return std::exp(x); }\n");
+    const std::string gens = utf8(libmGens);
     const std::string head = std::string("## ") + kDeterminismHeading + "\n\n";
     auto put = [&](const std::string& name, const std::string& text) {
         putFile(tmp / name, text);

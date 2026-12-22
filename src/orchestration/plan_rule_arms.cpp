@@ -25,14 +25,33 @@ std::string planRuleText() {
     return s;
 }
 
+namespace {
+// MG-3836: the arms name their prompt versions, so another shared default cannot change a comparison. The first requests
+// have always carried the version 1 text, the repair turn the version 2 text.
+PlanPromptOptions firstRequestPrompt() {
+    PlanPromptOptions o;
+    o.version = kPlanPromptVersionMg593;
+    o.reasoning.clear();
+    return o;
+}
+PlanPromptOptions repairTurnPrompt() {
+    PlanPromptOptions o;
+    o.version = kPlanPromptVersionKit;
+    return o;
+}
+ai::StructuredRequest baselineRequest(const PlanDraft& base) {
+    return llmPlanRequest(base, {}, kDefaultLlmPlanMaxTokens, {}, firstRequestPrompt());
+}
+}  // namespace
+
 ai::StructuredRequest ruleArmFirstRequest(const PlanDraft& base, const std::string& arm) {
-    ai::StructuredRequest req = llmPlanRequest(base);
+    ai::StructuredRequest req = baselineRequest(base);
     if (arm == kRuleArmUpfront) appendRules(req);
     return req;
 }
 
 ai::StructuredRequest ruleArmRepairRequest(const PlanDraft& base, const std::vector<PlanReason>& reasons, const std::string& lintText) {
-    ai::StructuredRequest req = llmPlanRequest(base, {}, kDefaultLlmPlanMaxTokens, reasons, PlanPromptOptions{}, lintText);
+    ai::StructuredRequest req = llmPlanRequest(base, {}, kDefaultLlmPlanMaxTokens, reasons, repairTurnPrompt(), lintText);
     appendRules(req);
     return req;
 }
@@ -48,7 +67,7 @@ std::string extractRuleText(const ai::StructuredRequest& req) {
 
 Json planRuleArms(const PlanDraft& base) {
     const std::string rules = planRuleText();
-    const auto baseline = llmPlanRequest(base);
+    const auto baseline = baselineRequest(base);
     const auto repairFirst = ruleArmFirstRequest(base, kRuleArmRepair);
     const auto upfrontFirst = ruleArmFirstRequest(base, kRuleArmUpfront);
     const auto repairTurn = ruleArmRepairRequest(base, {PlanReason{"plan.llm.empty", "", "placeholder reason for the plan"}}, "");

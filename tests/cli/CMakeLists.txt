@@ -670,6 +670,30 @@ add_test(NAME cli.prompt_tempo_range COMMAND midigenesis generate --prompt "hous
 set_tests_properties(cli.prompt_tempo_range PROPERTIES PASS_REGULAR_EXPRESSION "prompt tempo: 124 BPM [(]stated \"120-128 bpm\", midpoint of the range[)]")
 add_test(NAME cli.prompt_tempo_default COMMAND midigenesis generate --prompt "a song in a dark mood" --seed 1 --out "${MG_CLI_OUT}/prompt_tempo_default.mid")
 set_tests_properties(cli.prompt_tempo_default PROPERTIES PASS_REGULAR_EXPRESSION "notice: tempo not stated; using [0-9]+ BPM [(]default of preset progressive_trance[)]")
+# MG-2603: every prompt field is honoured or announced: tempo words read the chosen preset's band, the metre and the length
+# get a line (stated or default), lowercase keys with a joined accidental are read, and an unknown genre is named.
+add_test(NAME cli.prompt_fields.tempo_slow COMMAND midigenesis generate --prompt "a slow lofi hip hop beat" --seed 1 --out "${MG_CLI_OUT}/prompt_fields_slow.mid")
+set_tests_properties(cli.prompt_fields.tempo_slow PROPERTIES PASS_REGULAR_EXPRESSION "prompt tempo: 60 BPM [(]tempo word \"slow\": the low end of preset lofi_hiphop, 60-84 BPM[)]")
+add_test(NAME cli.prompt_fields.tempo_fast COMMAND midigenesis generate --prompt "fast techno, quick and slow" --seed 1 --out "${MG_CLI_OUT}/prompt_fields_fast.mid")
+set_tests_properties(cli.prompt_fields.tempo_fast PROPERTIES PASS_REGULAR_EXPRESSION "prompt tempo: [0-9]+ BPM [(]tempo word \"fast\": the high end of preset techno, [0-9]+-[0-9]+ BPM[)]; also read and not used: \"quick\" \"slow\"")
+add_test(NAME cli.prompt_fields.tempo_moderate COMMAND midigenesis generate --prompt "a mid-tempo pop song" --seed 1 --out "${MG_CLI_OUT}/prompt_fields_moderate.mid")
+set_tests_properties(cli.prompt_fields.tempo_moderate PROPERTIES PASS_REGULAR_EXPRESSION "prompt tempo: 112 BPM [(]tempo word \"mid-tempo\": the default of preset pop")
+add_test(NAME cli.prompt_fields.tempo_stated_wins COMMAND midigenesis generate --prompt "slow house at 124 bpm" --seed 1 --out "${MG_CLI_OUT}/prompt_fields_stated.mid")
+set_tests_properties(cli.prompt_fields.tempo_stated_wins PROPERTIES PASS_REGULAR_EXPRESSION "prompt tempo: 124 BPM [(]stated \"124 bpm\"[)]\nnotice: tempo word \"slow\" not used: the stated tempo wins")
+add_test(NAME cli.prompt_fields.tempo_flag_wins COMMAND midigenesis generate --prompt "a slow pop song" --tempo 100 --seed 1 --out "${MG_CLI_OUT}/prompt_fields_flag.mid")
+set_tests_properties(cli.prompt_fields.tempo_flag_wins PROPERTIES PASS_REGULAR_EXPRESSION "prompt tempo: [0-9]+ BPM overridden by --tempo 100")
+add_test(NAME cli.prompt_fields.tempo_whole_words COMMAND midigenesis generate --prompt "a slowcore breakfast song" --seed 1 --out "${MG_CLI_OUT}/prompt_fields_whole.mid")
+set_tests_properties(cli.prompt_fields.tempo_whole_words PROPERTIES PASS_REGULAR_EXPRESSION "notice: tempo not stated; using [0-9]+ BPM")
+add_test(NAME cli.prompt_fields.all_fields COMMAND midigenesis generate --prompt "upbeat pop song in D minor at 3/4, 100 seconds" --seed 1 --out "${MG_CLI_OUT}/prompt_fields_all.mid")
+set_tests_properties(cli.prompt_fields.all_fields PROPERTIES PASS_REGULAR_EXPRESSION "prompt key: D minor [(]stated \"in D minor\"[)]\nprompt tempo: [0-9]+ BPM [(]tempo word \"upbeat\": the high end of preset pop, [0-9]+-[0-9]+ BPM[)]\nprompt meter: 3/4 [(]stated \"3/4\"[)]\nprompt length: 100 seconds [(]stated \"100 seconds\"[)]; made [0-9]+ bars, [0-9.]+ seconds\nprompt preset: pop [(]matched \"pop\"[)]\nwrote ")
+add_test(NAME cli.prompt_fields.defaults_announced COMMAND midigenesis generate --prompt "a song about the sea" --seed 1 --out "${MG_CLI_OUT}/prompt_fields_defaults.mid")
+set_tests_properties(cli.prompt_fields.defaults_announced PROPERTIES PASS_REGULAR_EXPRESSION "notice: key not stated; using [^\n]+\nnotice: tempo not stated; using [^\n]+\nnotice: meter not stated; using 4/4\nnotice: length not stated; using the form of preset progressive_trance [(][0-9]+ bars, [0-9.]+ seconds[)]\nnotice: no genre word")
+add_test(NAME cli.prompt_fields.lowercase_key COMMAND midigenesis generate --prompt "lofi hip hop in e-flat, 2 minutes" --seed 1 --out "${MG_CLI_OUT}/prompt_fields_key.mid")
+set_tests_properties(cli.prompt_fields.lowercase_key PROPERTIES PASS_REGULAR_EXPRESSION "prompt key: Eb major [(]stated \"in e-flat\"[)].*prompt length: 120 seconds [(]stated \"2 minutes\"[)]")
+add_test(NAME cli.prompt_fields.unknown_genre_named COMMAND midigenesis generate --prompt "a shoegaze song in E" --seed 1 --out "${MG_CLI_OUT}/prompt_fields_genre.mid")
+set_tests_properties(cli.prompt_fields.unknown_genre_named PROPERTIES PASS_REGULAR_EXPRESSION "notice: no genre word in the prompt matched a preset; using the default preset progressive_trance [^\n]*\"shoegaze\" names no preset [(]did you mean rock[?][)]")
+add_test(NAME cli.prompt_fields.meter_flag_wins COMMAND midigenesis generate --prompt "a waltz" --meter 4/4 --bars 8 --seed 1 --out "${MG_CLI_OUT}/prompt_fields_flags.mid")
+set_tests_properties(cli.prompt_fields.meter_flag_wins PROPERTIES PASS_REGULAR_EXPRESSION "prompt meter: \"waltz\" overridden by --meter 4/4\nprompt length: not stated; overridden by --bars 8")
 add_test(NAME cli.prompt_tempo_override COMMAND midigenesis generate --prompt "house groove at 124 bpm" --tempo 100 --seed 1 --out "${MG_CLI_OUT}/prompt_tempo_override.mid")
 set_tests_properties(cli.prompt_tempo_override PROPERTIES PASS_REGULAR_EXPRESSION "prompt tempo: 124 BPM overridden by --tempo 100")
 add_test(NAME cli.analyze_profile_setup COMMAND midigenesis generate --preset house --seed 1 --out "${MG_CLI_OUT}/house.mid" --project "${MG_CLI_OUT}/house.mgproj")
@@ -1017,6 +1041,13 @@ if(TARGET midigenesis_ws)
                 -P "${PROJECT_SOURCE_DIR}/tests/r6/critique/check/r6_critique_check.cmake")
     set_tests_properties(cli.r6_critique_check PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_critique_check: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2705: the sources, citations and rates of the critique check through midigenesis_ws; the exit code is the result.
+    add_test(NAME cli.studio_critique_sources
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DREPO=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/critique_sources"
+                -P "${PROJECT_SOURCE_DIR}/tests/r6/critique/check/critique_sources.cmake")
+    set_tests_properties(cli.studio_critique_sources PROPERTIES TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-748: `studio critique counterfactual` (cmake -P, offline): scored and incomplete outcomes, frozen
     # mapping hash, byte-identical stdout, usage exits 2, changed mapping exit 5, missing mapping file exit 3.
     add_test(NAME cli.r6_critique_counterfactual
@@ -1081,6 +1112,14 @@ if(TARGET midigenesis_ws)
                     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_theory_${_mg757}"
                     -P "${PROJECT_SOURCE_DIR}/tests/r6/theory/cli/theory_${_mg757}_cli.cmake")
         set_tests_properties(${_mg757_name} PROPERTIES PASS_REGULAR_EXPRESSION "${_mg757_pass}" TIMEOUT 900
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-2700: the details view, and one good and one refused call per theory command. MG-2696: the key of bars and sections.
+    foreach(_mg2700 details commands key_phrase)
+        add_test(NAME cli.studio_theory_${_mg2700}
+            COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DSONG=${MG_FIXTURE_DIR}/r6/main/songs/main-01.mgl"
+                    -P "${PROJECT_SOURCE_DIR}/tests/r6/theory/cli/theory_${_mg2700}_cli.cmake")
+        set_tests_properties(cli.studio_theory_${_mg2700} PROPERTIES TIMEOUT 300
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
 endif()
@@ -1260,7 +1299,11 @@ if(TARGET midigenesis_ws AND TARGET midigenesis)
         COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}"
                 "-DFIXITS=${PROJECT_SOURCE_DIR}/tests/r6/mgl/fixits" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_mgl_repair_offline"
                 -P "${_mgl751}/mgl_repair.cmake")
+    add_test(NAME cli.studio_mgl_repair_counterexamples  # MG-2708
+        COMMAND ${CMAKE_COMMAND} "-DMG=$<TARGET_FILE:midigenesis_ws>" "-DPLAN=${MG_FIXTURE_DIR}/mgl/cli/fix_preview.mgl"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mgl_repair_counterexamples" -P "${PROJECT_SOURCE_DIR}/tests/mgl/repair_counterexamples_cli.cmake")
     set_tests_properties(cli.r6_mgl_grammar cli.r6_mgl_diagnostics_explain cli.r6_mgl_fuzz_modes cli.r6_mgl_repair_offline
+                         cli.studio_mgl_repair_counterexamples
         PROPERTIES TIMEOUT 600 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 if(TARGET midigenesis_mcp)
@@ -1515,6 +1558,12 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli)
     mg_apply_flags(r6_studio_song_cli)
     add_test(NAME cli.r6_studio_song COMMAND mg_qt_tests r6_studio_song_cli "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_song")
     set_tests_properties(cli.r6_studio_song PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_song_cli: OK" TIMEOUT 600 ENVIRONMENT "${_mg_script_env}")
+    # MG-2870 cli.studio_song_launch: dry-run launch prerequisites, a refused plan re-opened at its located error, retained work.
+    mg_test_program(mg_qt_tests studio_song_launch cli/studio/song/song_launch_check.cpp)
+    target_link_libraries(studio_song_launch PRIVATE mg_core mg_ws_cli Qt6::Core)
+    mg_apply_flags(studio_song_launch)
+    add_test(NAME cli.studio_song_launch COMMAND mg_qt_tests studio_song_launch "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/studio_song_launch")
+    set_tests_properties(cli.studio_song_launch PROPERTIES PASS_REGULAR_EXPRESSION "studio_song_launch: OK" TIMEOUT 600 ENVIRONMENT "${_mg_script_env}")
     mg_test_program(mg_qt_tests r6_studio_script_kill_census cli/studio/script/kill_census.cpp)
     target_link_libraries(r6_studio_script_kill_census PRIVATE mg_core mg_ws_cli Qt6::Core)
     mg_apply_flags(r6_studio_script_kill_census)
@@ -1587,6 +1636,14 @@ target_link_libraries(r6_critique_check_mcp_check PRIVATE mg_mcp)
 mg_apply_flags(r6_critique_check_mcp_check)
 add_test(NAME mcp.r6_critique_check COMMAND mg_core_tests r6_critique_check_mcp_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(mcp.r6_critique_check PROPERTIES PASS_REGULAR_EXPRESSION "r6_critique_check_mcp_check: OK" TIMEOUT 300)
+# MG-2705: what stands behind a critique check: source facts, cited results, error rates; the exit code is the result.
+mg_test_program(mg_core_tests critique_evidence_check r6/critique/check/critique_evidence_check.cpp)
+target_link_libraries(critique_evidence_check PRIVATE mg_mcp)
+mg_apply_flags(critique_evidence_check)
+add_test(NAME core.critique_evidence COMMAND mg_core_tests critique_evidence_check evidence "${PROJECT_SOURCE_DIR}")
+add_test(NAME core.critique_rates COMMAND mg_core_tests critique_evidence_check rates "${PROJECT_SOURCE_DIR}")
+add_test(NAME mcp.critique_sources COMMAND mg_core_tests critique_evidence_check mcp "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.critique_evidence core.critique_rates mcp.critique_sources PROPERTIES TIMEOUT 300)
 
 # MG-670 (R6-009) mcp.r6_plan_replay: Qt-free check (mg_mcp, mg_core) of the read-only MCP tool plan.replay against the
 # core replay for the plan item 004 songs, with compareTracks and buildMatch units; runs in every preset including core-only.
@@ -1806,6 +1863,17 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio_album_links.cmake")
     set_tests_properties(cli.studio_album_links PROPERTIES PASS_REGULAR_EXPRESSION "studio_album_links: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+# MG-2204: `studio album cue-sheet` and `studio album transition` (cue rows and gaps, CSV, transition window and files,
+# byte-identical reruns, refusals, the album unchanged); midigenesis_ws only, like the other album commands.
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    add_test(NAME backlog.cap_0563.ac01_album_cue_sheet_and_transition_preview
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                "-DALBUM=${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_motif/fixtures/album-empty-bible.json"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/album_cues"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/album_cues/album_cues.cmake")
+    set_tests_properties(backlog.cap_0563.ac01_album_cue_sheet_and_transition_preview PROPERTIES PASS_REGULAR_EXPRESSION "album_cues: OK"
+        TIMEOUT 600 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 # MG-746: `studio album duplicates` (flagged copy pair, clear with masked motif uses, too_few_songs, refusals,
 # byte-identical rerun, source check of the guard files); midigenesis_ws only.

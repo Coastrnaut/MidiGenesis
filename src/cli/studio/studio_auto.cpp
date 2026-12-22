@@ -372,6 +372,10 @@ R cmdAutoRun(Invocation& inv) {
     }
     if (brief) o.brief = brief;
     o.seed = seed;
+    // MG-1544: a new run makes a new song with the pad and bass guard; a continued run keeps the setting of its song.
+    if (p["guard_pad_bass"].isBool()) o.guardPadBass = p["guard_pad_bass"].asBool();
+    else if (!continueRun) o.guardPadBass = true;
+    else if (auto head = inv.service.snapshot(branch); head.ok()) o.guardPadBass = gen::padBassGuardOf(head->envelope.score).on;
     o.maxIterations = rules.value().maxIterations;
     o.log = S.log.get();
     orch::TaxonomyLocator locator;
@@ -404,6 +408,7 @@ R cmdAutoRun(Invocation& inv) {
             for (std::int64_t i = 0; i < nParam.value(); ++i) {
                 mgl::CompileOptions co;
                 co.seed = seed + static_cast<std::uint64_t>(i);
+                co.guardPadBass = o.guardPadBass;  // MG-1544: as the kept song is made
                 auto c = mgl::compile(*parsed.document, co);
                 Json rec = Json(JsonObject{{"seed", Json(static_cast<std::int64_t>(co.seed))}});
                 if (!c.ok()) {
@@ -733,6 +738,7 @@ R cmdAutoAlbum(Invocation& inv) {
         if (g != "on" && g != "off") return R::fail("studio.usage.guard", "--guard must be on or off");
         o.duplicateGuard = g == "on";
     }
+    o.guardPadBass = p["guard_pad_bass"].asBool(true);  // MG-1544: every track is a new song
     if (auto v = composer::validateAlbumRunOptions(o); !v.ok()) return R(v.error());
 
     auto sv = services(inv);
@@ -758,6 +764,7 @@ const char* kAlbumParams = R"js({"type": "object", "additionalProperties": false
     "budget": {"type": "string", "minLength": 2, "maxLength": 4096, "description": "inline JSON {evaluations, requests, seconds, cost_micros} for the whole album; cost_micros must be 0"},
     "stop": {"type": "string", "minLength": 2, "maxLength": 4096, "description": "inline JSON {patience, margin, max_iterations} of each track loop"},
     "passes": {"type": "integer", "description": "album repair passes 1..10 (default 3)"},
+    "guard_pad_bass": {"type": "boolean", "description": "MG-1544: repair a stuck pad or bass line of each track; stored with it (default true, --guard-pad-bass false turns it off)"},
     "album_patience": {"type": "integer", "description": "passes without album improvement before stopping, 1..10 (default 1)"},
     "guard": {"type": "string", "enum": ["off", "on"], "description": "the MG-746 near-duplicate guard in the album loop: on checks and repairs duplicates, off skips it; absent = on (recorded only when given)"}}})js";
 
@@ -785,6 +792,7 @@ const char* kRunParams = R"js({"type": "object", "additionalProperties": false, 
     "stop": {"type": "string", "minLength": 2, "maxLength": 4096, "description": "inline JSON {patience, margin, max_iterations}"},
     "arm": {"type": "string", "enum": ["loop", "best-of-n", "single", "resample", "greedy"]},
     "n": {"type": "integer", "description": "best-of-n size 1..64 (default 8)"},
+    "guard_pad_bass": {"type": "boolean", "description": "MG-1544: repair a stuck pad or bass line of the song; stored with it (default true for a new run, --guard-pad-bass false turns it off; a continued run keeps the setting of its song)"},
     "continue_run": {"type": "integer", "description": "run again on the session of run N (refused after the person's stop)"},
     "novelty_guard": {"type": "string", "description": "MG-1256: on or off (else exit 2 studio.usage.novelty_guard); on breaks ties between equally satisfying candidates by development.novelty_ratio; when given the result adds novelty_guard, archive and selection_decided_by_novelty"}}})js";
 
