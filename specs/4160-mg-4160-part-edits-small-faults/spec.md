@@ -124,7 +124,7 @@ will be drawn again and names the stable mode; compiled with the stable mode, re
 - **SC-001**: The fill on the planted plan succeeds and names `energy`; on the plan without PARAM its output is unchanged.
 - **SC-002**: `R` and `r` patches give byte-identical projects.
 - **SC-003**: The rename warning appears exactly once for the renamed part and not without a rename; position-keyed
-  compiles of the two plans have equal notes.
+  compiles of the two plans give the same MIDI apart from the part's name (same-length names in the test).
 - **SC-004**: The 24 committed main plans compile to the same bytes with `--seed-keys name` as with no option.
 
 ## Assumptions
