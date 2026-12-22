@@ -69,6 +69,8 @@ struct MergeConflict {
 // MG-3563: a song-wide part of the other version that the merge does not bring: `part` is tempo, metre, key, motif:<name>,
 // region_lock:<id> or engine_record:<track>; `reason` is both_changed, outside_scope, locked, metre_not_merged, lock_not_merged or
 // engine_record_lost. Contract: specs/3563-mg-3563-merge-brings-other-version-parts/contracts/merge-song-parts.md.
+// MG-4155: also lock:<kind>:<identity> (kind track, note, chord or section; identity its number, start tick or start bar) with
+// lock_not_merged: a merge never sets or clears a lock. Contract: specs/4155-mg-4155-draft-lock-can-be-merged/contracts/lock-left-out.md.
 struct MergeLeftOut {
     std::string part, reason;
     bool operator==(const MergeLeftOut&) const = default;
