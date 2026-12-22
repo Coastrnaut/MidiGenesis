@@ -7,6 +7,14 @@
 studio's guided export and writes the same files for the same answers. Test
 `backlog.cap_0173.ac07_cli_guided_export_matches_studio`; fail case: the command line skips a question the studio asks.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: When the person answers yes to audio previews, which instruments play them? → A: the built-in instruments (the studio's route when no SoundFont is chosen); no audio device is opened, and a render failure is reported while the MIDI files are still written.
+- Q: Does the command also take its answers from a file or flags, without questions? → A: No; answers come only from standard input (a script pipes them in), so the questions cannot be skipped.
+- Q: How does each question appear, so a transcript can be compared with the studio? → A: one line per question, `<question text>? [Y/n]` or `[y/N]` showing the default, in the shared list's order, then `Name [<default name>]:`.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Export a song by answering the studio's questions in a terminal (Priority: P1)
@@ -56,9 +64,8 @@ dialog's choices, and a planted run of the command that skips one question is re
 - Standard input ends before every question is answered: the remaining questions take their defaults, the replace
   question takes no.
 - Nothing selected: the command says "Nothing is selected to export." (the studio's text) and writes nothing.
-- Audio previews: the command has no audio device; when the person answers yes, the previews are rendered with the
-  built-in instruments as in the studio's offline route, or the command reports that audio failed while the MIDI files
-  are still written (the studio's rule).
+- Audio previews: the command opens no audio device; when the person answers yes, the previews are rendered with the
+  built-in instruments; a render failure is reported while the MIDI files are still written (the studio's rule).
 
 ## Requirements *(mandatory)*
 
@@ -67,8 +74,9 @@ dialog's choices, and a planted run of the command that skips one question is re
 - **FR-001**: The project MUST hold one list of the guided export questions (a key, the question text and the default
   answer per question), used by the command line and checked against the studio dialog.
 - **FR-002**: A new command `midigenesis export-guided FILE --dir DIR` MUST ask every question of that list on standard
-  output in order, read each answer from standard input (y/yes, n/no, empty for the default), then ask for the name
-  (empty for the song title, as in the studio).
+  output in order, one line each (`<question text>? [Y/n]` or `[y/N]`, showing the default), read each answer from
+  standard input only (y/yes, n/no, empty for the default; no flag or answer file skips a question), then ask
+  `Name [<default name>]:` (empty for the song title, as in the studio).
 - **FR-003**: The command MUST list every file it will write, mark the ones that already exist, and ask before replacing
   existing files, with no as the default.
 - **FR-004**: The command MUST write through the same assistant export the studio uses, so that for the same song,
