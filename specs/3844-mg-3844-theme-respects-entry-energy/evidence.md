@@ -13,7 +13,10 @@ The owner rule of MG-1544 holds: a request built in code (a new song) gets the n
 stored request without that key was written before MG-3844, so it reads back with `themeBelowEntryEnergy = true` and
 replays the old notes. `reproduce` has no fallback. `core.mg3844_theme_entry_energy` proves it on progressive_trance:
 a request with the key removed regenerates the old hash, a new request regenerates the new hash, and a package
-manifest with the key removed reproduces as "identical canonical MIDI".
+manifest with the key removed reproduces as "identical canonical MIDI". Campaign files follow the same rule: a shorthand job
+without the key is a stored request, so the MG-986 campaign pins stay unchanged. The guard check
+`core.r6_campaign_guards` builds its request in code. Its short form is all below the Lead entry energy, so it keeps
+the earlier route. The targeted rerun (1011 tests) changed no golden beyond those listed below.
 
 ## Default songs changed (17 of 59)
 
