@@ -1,0 +1,45 @@
+#pragma once
+// MG-3482 (part 1 of 2): one part of one section as a named MIDI clip with an audition sound file. Contract:
+// specs/3482-mg-3482-part-clip-and-bounce/contracts/part-clip.md. The clip holds the part's notes that start in the
+// section, moved to start at tick 0, and is named "<song> - <part> - <section>". The audition is the original offline
+// synthesizer (audio::render) playing that part alone at the song's own timing: lead-in silence, the section's length,
+// then the tail. The song is only read. Part of mg_core: no Qt, no network, no audio device. MG-1040 section clips and
+// MG-1427 loop auditions are unchanged.
+#include <optional>
+#include <string>
+
+#include "midigenesis/core/result.h"
+#include "midigenesis/core/score.h"
+#include "midigenesis/export/audio.h"
+
+namespace mg::exporter {
+
+struct PartClipRequest {
+    std::string part;              // track name, or its stable id written as a number
+    std::string section;           // section label (the first in song order)
+    std::optional<int> startBar;   // 1-based start bar of the section; when given, it picks the section instead of the label
+    double leadInSeconds = 1.0;    // >= 0
+    double tailSeconds = 1.0;      // >= 0
+};
+
+struct PartClip {
+    std::string name;              // "<title or untitled> - <track name> - <section label>"
+    Composition clip;              // one track; notes moved earlier by sectionStart
+    Tick sectionStart = 0, sectionEnd = 0;
+    double sectionSeconds = 0;     // song time from the section start to its end
+    std::size_t leadInFrames = 0;
+    audio::Buffer audio;           // leadIn + section + tail frames; the lead-in is all zero
+};
+
+// Errors (nothing made): export.part_clip.part (no part, or two parts with that name), export.part_clip.section,
+// export.part_clip.bad_time (a negative or non-finite lead-in or tail), and the errors of audio::render.
+Result<PartClip> makePartClip(const Composition& song, const PartClipRequest& request, const audio::RenderOptions& options = {});
+
+struct PartClipFiles {
+    std::string midi, wav;  // full paths
+};
+// Writes "<safe name>.mid" (the clip, sequence name = clip name) and "<safe name>.wav" (16-bit PCM) into `folder`, which
+// must exist. Errors: export.part_clip.write.
+Result<PartClipFiles> writePartClip(const PartClip& clip, const std::string& folder);
+
+}  // namespace mg::exporter
