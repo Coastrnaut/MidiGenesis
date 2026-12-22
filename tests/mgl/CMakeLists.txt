@@ -115,6 +115,10 @@ add_test(NAME cli.mgl_import COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midig
 add_test(NAME cli.mgl_import_abc_text_after_tune COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
          "-DDIR=${MG_MGL_OUT}/import_abc_end" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_import_abc_end.cmake")
 set_tests_properties(cli.mgl_import_abc_text_after_tune PROPERTIES PASS_REGULAR_EXPRESSION "mgl_import_abc_end: OK" TIMEOUT 120)
+# MG-4064: ABC octave clefs refused in both spellings, header refusals with their place, the size checked before reading.
+add_test(NAME cli.mgl_import_abc_clef_octave COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+         "-DDIR=${MG_MGL_OUT}/import_abc_clef" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_import_abc_clef.cmake")
+set_tests_properties(cli.mgl_import_abc_clef_octave PROPERTIES PASS_REGULAR_EXPRESSION "mgl_import_abc_clef: OK" TIMEOUT 120)
 # MG-3764: `mgl decompile` keeps one track per song track; --overlap-lanes gives the MG-665 lanes, named (specs/3764-*).
 add_test(NAME cli.mgl_decompile_overlap COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DDIR=${MG_MGL_OUT}/decompile_overlap"
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_decompile_overlap.cmake")
