@@ -46,8 +46,8 @@ save failing at each step, then once with no failure.
 
 1. **Given** an existing song.mid and song.musicxml, **When** the export's save fails at create, write, flush or replace, **Then**
    the export reports the failure, each file keeps its old bytes, and the folder holds no temporary file.
-2. **Given** the same files, **When** the save fails after the replace (the folder flush), **Then** the target is the complete new
-   file and no temporary file is left.
+2. **Given** the same files, **When** the save fails after the replace (the folder flush), **Then** the export reports the failure,
+   the target is the complete new file and no temporary file is left.
 3. **Given** no failure, **When** the export runs, **Then** the new file is complete: song.mid equals the same version exported to an
    empty folder, and song.musicxml likewise.
 4. **Given** a copy of song.mid cut to half its bytes (planted fault `partial-write`), **When** the check compares it with the old and
@@ -84,7 +84,7 @@ save failing at each step, then once with no failure.
 
 - **SC-001**: At 5 of 5 fault points, for both formats, the old file is intact (create, write, flush, replace) or the new one is
   complete (folder flush).
-- **SC-002**: 0 temporary files are left after any of the 10 failed exports.
+- **SC-002**: 0 temporary files are left after any of the 10 failed exports (5 fault points x 2 formats).
 - **SC-003**: The planted fault `partial-write` is refused (1 of 1).
 
 ## Assumptions
