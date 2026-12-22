@@ -21,8 +21,9 @@
   "Compose offline" is Alt+O: no clash.
 
 ## R5. Action count
-- Decision: count per R2 parts: start (Alt+O) 1, palette (Ctrl+K, text, Enter) 3, Escape back 1, new song (Alt+F, W) 2,
-  wizard finish (Enter) 1, play (Space) 1, save (Ctrl+S) 1, export (Alt+F, P, file name, Enter) 4 = 14 <= 16.
+- Decision: count per R2 parts: start (Alt+O) 1, palette (Ctrl+K, text, Enter) 3, reading the status 0 (focus lands on the studio),
+  new song (Alt+F, W) 2, wizard finish (Enter) 1, play (Space) 1, save (Ctrl+S) 1, export (Alt+F, P, file name, Enter)
+  4 = 13 <= 16.
 
 ## R6. Offline words
 - Decision: `connectionStateText(OfferMode::Offline, "", false, "")` must say the studio is offline in words and contain
