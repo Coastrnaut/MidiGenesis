@@ -31,6 +31,20 @@ The draft's four rows map as follows:
 - an invalid level is `unavailable`, not zero: US1 scenario 3;
 - a no-note preview is `silent`, distinct from soft notes: US2 scenario 1.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented, reversible defaults (autonomous spec-ahead run).
+
+- Q: Is a plan input compiled against a workspace song? → A: no. Each plan is compiled on its own, at the given seed, with no
+  project or head revision, so the command needs no workspace and changes none.
+- Q: How are MIDI files with different resolutions compared? → A: every start and length is rescaled exactly to the least
+  common multiple of the inputs' resolutions, so no rounding can make two different files look identical.
+- Q: Is a preview labelled only against the reference, or grouped with all the others? → A: both. The label compares it with
+  the reference, and `group` numbers the distinct note lists in input order, so two non-reference previews that match each
+  other share a group.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Label each preview against the first one (Priority: P1)
@@ -103,7 +117,7 @@ misleads the person choosing.
 
   The reference is the first available, non-silent preview, and is labelled `reference`.
 - **FR-003**: Notes MUST be compared as a sorted list of (track index, start tick, length, pitch, velocity, channel), with the
-  ticks at one common resolution. Track names, text, markers and key or time signature text are metadata, reported as
+  ticks rescaled exactly to the least common multiple of the inputs' resolutions. Track names, text, markers and key or time signature text are metadata, reported as
   `metadata_differs`. Programs, controllers and tempo are reported as `other_sounding_differs`.
 - **FR-004**: For plan inputs, the report MUST list per track the declared engine and the engine that played (after any
   fallback).
