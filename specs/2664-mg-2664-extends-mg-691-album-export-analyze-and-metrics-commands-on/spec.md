@@ -83,8 +83,9 @@ reordering) computed in the test from the stated keys by the documented distance
 
 1. **Given** an album of songs with known keys, **When** the person runs `studio album check`, **Then** `key_flow` equals
    the independently computed sum and each track row has its position (1..N) and energy.
-2. **Given** the same album reordered with `studio album order`, **When** check runs again, **Then** `key_flow` equals
-   the independently computed sum of the new order.
+2. **Given** an album of the same songs added in the order t2, t1, t3 (`studio album order` only proposes an order by
+   its arc template, so the person's own order is made by adding the tracks in that order), **When** check runs,
+   **Then** `key_flow` equals the independently computed sum of that order.
 3. **Given** a planted report with key_flow off by one, **When** the comparison runs, **Then** it is rejected.
 
 ---
