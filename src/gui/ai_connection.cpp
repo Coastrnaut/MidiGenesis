@@ -257,16 +257,20 @@ StudioAiConnection::Route StudioAiConnection::build(const qt::ProviderSettings& 
         r.unavailable = tr("no model is selected for %1").arg(kindLabel(r.kind));
         return r;
     }
+    // MG-4071: the stored network settings are part of the key; the adapters judge every request against the copy they were
+    // built with, so a chain built with other settings (another mode, a removed host or LAN server) is never reused.
+    auto s = openSettings(settingsFile_);
+    const qt::NetworkSettings net = qt::loadNetworkSettings(*s);
+    const QString netKey = networkSettingsKey(net);
     const QString key = QStringLiteral("%1|%2|%3|%4|%5")
                             .arg(int(r.kind))
                             .arg(r.model, r.kind == mg::ai::ProviderKind::Claude ? ps.claudeEndpoint : ps.localEndpoint)
                             .arg(int(entry))
                             .arg(ps.limits.maxOutputTokens) +
-                        QStringLiteral("|") + w->spendSafetyKey();  // MG-833: a changed limit, price or song rebuilds the chain
+                        QStringLiteral("|") + w->spendSafetyKey() +  // MG-833: a changed limit, price or song rebuilds the chain
+                        QStringLiteral("|") + netKey;
     const bool verb = entry == qt::ProviderEntryPoint::StudioVerbApi;  // MG-3655: its own cache beside the compose chain
     if (verb ? (verbChain_ && key == verbChainKey_) : (chain_ && key == chainKey_)) return verb ? verbChainRoute_ : chainRoute_;
-    auto s = openSettings(settingsFile_);
-    const qt::NetworkSettings net = qt::loadNetworkSettings(*s);
     qt::ProviderChainOptions o;
     o.entry = entry;
     if (r.kind == mg::ai::ProviderKind::Claude) {
@@ -307,11 +311,13 @@ StudioAiConnection::Route StudioAiConnection::build(const qt::ProviderSettings& 
     if (verb) {
         verbChain_ = c;
         verbChainKey_ = key;
+        verbChainNetKey_ = netKey;
         verbChainRoute_ = r;
         return r;
     }
     chain_ = c;
     chainKey_ = key;
+    chainNetKey_ = netKey;
     chainRoute_ = r;
     return r;
 }
@@ -506,6 +512,31 @@ qt::KeyTester StudioAiConnection::keyTester() const {
         r.message = QString::fromStdString(mg::ai::redactKey(v.error.message, k));
         return r;
     };
+}
+
+QString StudioAiConnection::storedNetworkKey() const {
+    auto s = openSettings(settingsFile_);
+    return networkSettingsKey(qt::loadNetworkSettings(*s));
+}
+
+void StudioAiConnection::networkSettingsChanged() {
+    const QString now = storedNetworkKey();
+    bool stale = false;
+    // A request still running on a provider built with other network settings is cancelled: what arrived is kept by its
+    // caller, and nothing is resent (MG-585).
+    if (chain_ && chainNetKey_ != now) {
+        chain_->cancel();
+        stale = true;
+    }
+    if (verbChain_ && verbChainNetKey_ != now) {
+        verbChain_->cancel();
+        stale = true;
+    }
+    if (verbApiRoute_ && verbApiNetKey_ != now) {
+        verbApiRoute_->cancel();
+        stale = true;
+    }
+    if (stale) configurationChanged();
 }
 
 void StudioAiConnection::configurationChanged() {
@@ -778,6 +809,13 @@ std::unique_ptr<AiConnectionFlow> makeStudioConnectionFlow(StudioAiConnection* c
     return std::make_unique<StudioConnectionFlow>(connection);
 }
 
+QString networkSettingsKey(const qt::NetworkSettings& n) {
+    QStringList parts{qt::networkModeName(n.mode)};
+    for (const auto& e : n.allowlist) parts << QStringLiteral("a:%1:%2").arg(e.host).arg(e.port);
+    for (const auto& p : n.localProfiles) parts << QStringLiteral("l:%1:%2").arg(p.host).arg(p.port);
+    return parts.join(QLatin1Char(','));
+}
+
 StudioAiConnection* findStudioAiConnection(QObject* window) {
     return window ? window->findChild<StudioAiConnection*>(QStringLiteral("studioAiConnection"), Qt::FindDirectChildrenOnly) : nullptr;
 }
@@ -795,6 +833,8 @@ StudioAiConnection* installStudioAiConnection(MainWindow* window, mg::ai::Online
         wiring->setCredentialStore(c->credentialStore());
         QObject::connect(wiring, &AiConnectionWiring::providerSettingsChanged, c, &StudioAiConnection::configurationChanged);
     }
+    // MG-4071: the Models panel's network mode, hosts and LAN servers reach the kept providers.
+    if (ModelManager* m = window->models()) QObject::connect(m, &ModelManager::providerChanged, c, &StudioAiConnection::networkSettingsChanged);
     // MG-594: the contextual AI actions route through this connection (installed before or after the shell).
     if (auto* acts = window->findChild<ContextAiActions*>(QStringLiteral("contextAiActions"))) c->bindContextActions(acts);
     return c;
@@ -808,11 +848,18 @@ namespace mg::gui {
 
 bool StudioAiConnection::claudeApiChosen() const { return providerSettings().provider == qt::ProviderChoice::Claude; }
 
-std::shared_ptr<mg::ai::apiroute::ApiVerbRoute> StudioAiConnection::verbApiRoute() const { return claudeApiChosen() ? verbApiRoute_ : nullptr; }
+std::shared_ptr<mg::ai::apiroute::ApiVerbRoute> StudioAiConnection::verbApiRoute() const {
+    // MG-4071: a session built with other network settings is not handed out (the next click builds a new one).
+    return claudeApiChosen() && verbApiRoute_ && verbApiNetKey_ == storedNetworkKey() ? verbApiRoute_ : nullptr;
+}
 
 QString StudioAiConnection::buildVerbApiRoute() {
     if (!claudeApiChosen()) return verbApiProblem_ = tr("the Claude API is not the chosen AI");
-    if (verbApiRoute_) return QString();
+    if (verbApiRoute_) {
+        if (verbApiNetKey_ == storedNetworkKey()) return QString();
+        verbApiRoute_->cancel();  // MG-4071: built with other network settings; replaced below
+        verbApiRoute_.reset();
+    }
     MainWindow* w = window_.data();
     if (!w) return verbApiProblem_ = tr("the studio window is closing");
     Route r = route(qt::ProviderEntryPoint::StudioVerbApi);
@@ -832,6 +879,7 @@ QString StudioAiConnection::buildVerbApiRoute() {
     auto made = mg::ai::apiroute::ApiVerbRoute::create(r.provider, std::move(o));
     if (!made.ok()) return verbApiProblem_ = QString::fromStdString(made.error().message);
     verbApiRoute_ = made.value();
+    verbApiNetKey_ = storedNetworkKey();
     verbApiProblem_.clear();
     return QString();
 }
