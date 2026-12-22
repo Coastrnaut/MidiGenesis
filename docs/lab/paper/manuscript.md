@@ -3,7 +3,7 @@
 # MidiGenesis RC1: an internal exploratory report on a plan-to-MIDI system
 
 Earlier title: "MidiGenesis: A Deterministic Symbolic-Composition System and an Offline Audit, with a Replay of 183
-Recorded LLM-Written Plans". Repository: MidiGenesis (internal). Licence: MIT.
+Recorded LLM-Written Plans". Repository: MidiGenesis (public on GitHub, no release). Licence: MIT.
 
 **Status.** Internal report. It will not be submitted. It is not peer reviewed: every review of it was a simulated,
 AI-assisted pass. One team, one Windows host and no human participants. No listening result is reported here; no listening session was held, and none is planned before the 400 USD study (Section 6.4, Slot L). Everything from runs is
@@ -220,7 +220,7 @@ from the novelty matrix (GitHub API and paper reads, 2026-12-03) and were not re
 
 | System | Level of the LLM output | Who writes the notes | Seeded; replay tested | Validation and repair | Persistent edit state | Evaluation | Code |
 |---|---|---|---|---|---|---|---|
-| MidiGenesis | Plan in a schema- and range-validated language (MGL) | Non-neural seeded engines | Seeded; replay tested on 20 plans written by an LLM coding agent (X1) and on 183 recorded plans from the product's benchmark harness (X8) | Syntax, names and ranges; one repair turn with codes and locations, then refusal | Revisioned workspace; stale-revision and lock refusal at commit (X4: one command-line principal) | Own metrics and checks only; no listening | Internal repository for this report, MIT licence; release tag on hold |
+| MidiGenesis | Plan in a schema- and range-validated language (MGL) | Non-neural seeded engines | Seeded; replay tested on 20 plans written by an LLM coding agent (X1) and on 183 recorded plans from the product's benchmark harness (X8) | Syntax, names and ranges; one repair turn with codes and locations, then refusal | Revisioned workspace; stale-revision and lock refusal at commit (X4: one command-line principal) | Own metrics and checks only; no listening | Project repository, public on GitHub, without a release, MIT licence; release tag on hold |
 | ComposerX, CoComposer, ChatMusician | Notation (ABC) | The LLM | n/a | No validator described; CoComposer's revision agent fixes ABC timing and format | None | Objective and listening (ComposerX, ChatMusician); an audio-aesthetics predictor, no listening (CoComposer) | Released |
 | Libretto | Notation (note grammar) | The LLM (direct encoding) | n/a | Generate-measure-revise loop with calibrated gates; keeps the best candidate | None | 29 structural axes and gates; no listening | Released |
 | ByteComposer | Attributes + notation | The LLM, or a trained sampler | Sampling; no replay test | Evaluation tools (music21, an ABC parser) and a voter module | A state memory tree; no transactions | Objective error rates; ratings by 15 professionals | No code link found |
@@ -2242,7 +2242,7 @@ they inform feasibility and mechanics only, and the study uses fresh briefs and 
 
 ## Reproducibility statement and artifact availability
 
-The product source is in the repository (internal; no public URL for this report) at pinned commit `f30c9b8d`, under the MIT licence.
+The product source is in the project repository (public on GitHub, read on 2026-12-22; there is no release, and this report has no public URL of its own) at pinned commit `f30c9b8d`, under the MIT licence.
 The scripts, briefs, both analysis plans, the deviations file and the manifest were added later; at commit `8bd57d25e5` all 12 scripts match the manifest. The
 run logs are in the private results repository; executables are identified
 in Section 4.2, and run outputs, stored outside version control, by the hashes in `artifact-manifest.json`. Commit ids in this paper were re-pointed on 2026-12-05 after a rewrite of the
