@@ -19,6 +19,14 @@ set_tests_properties(backlog.r8_306.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2
 add_test(NAME backlog.r8_306.ac02 COMMAND mg_core_tests mg2579_run_record_check returned)
 set_tests_properties(backlog.r8_306.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "mg2579_run_record_check returned: OK" TIMEOUT 300)
 
+# MG-2443 (extends MG-331) backlog.r8_170.ac01: an assistant merge or promotion through the MCP song tools, then a reopen,
+# leaves the person's recorded song consent unchanged (grants, anchor, store bytes); no consent tool. Links mg_mcp.
+mg_test_program(mg_core_tests mg2443_consent_merge_check mcp/mg2443_consent_merge_check.cpp)
+target_link_libraries(mg2443_consent_merge_check PRIVATE mg_mcp)
+mg_apply_flags(mg2443_consent_merge_check)
+add_test(NAME backlog.r8_170.ac01 COMMAND mg_core_tests mg2443_consent_merge_check)
+set_tests_properties(backlog.r8_170.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2443_consent_merge_check: OK" TIMEOUT 300)
+
 # MG-2300 (extends MG-062) backlog.r8_027.ac01: the Play status names the sound source and the FluidSynth fallback cause.
 if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
     mg_test_program(mg_studio_tests mg2300_play_fallback_reason "${CMAKE_CURRENT_SOURCE_DIR}/gui/mg2300_play_fallback_reason_test.cpp")
