@@ -2167,8 +2167,13 @@ Result<CloseCompaction> SqliteWorkspaceStore::closeCompacted() {
     { impl_->db().close(); }
     QSqlDatabase::removeDatabase(impl_->conn);
     impl_->closed = true;
-    if (c.outcome == CloseCompactionOutcome::Done)
+    if (c.outcome == CloseCompactionOutcome::Done) {
+        // Apple's system SQLite (the one Qt's driver links on macOS) keeps the -shm index after the switch to DELETE and
+        // the last close; with no -wal left it indexes nothing, and every later WAL open rebuilds it. Other builds
+        // already removed it, so this changes nothing there.
+        if (!QFileInfo::exists(path + QStringLiteral("-wal"))) QFile::remove(path + QStringLiteral("-shm"));
         c.sidecarsRemoved = !QFileInfo::exists(path + QStringLiteral("-wal")) && !QFileInfo::exists(path + QStringLiteral("-shm"));
+    }
     return c;
 }
 
