@@ -16,6 +16,22 @@ What is missing is a named acceptance proof that a free-text request can never r
 this behaviour against regressions. This feature adds that proof and changes no behaviour, unless the proof uncovers a
 path that breaks the rule.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous spec-ahead run: documented reversible defaults under the owner's standing authorization (decisions 311 and 323), not owner approvals.
+
+- Q: Which free-text requests does the rule cover? → A: The song description (brief prompt) sent by the AI song flow
+  after the start-screen journey, the one path that sends the person's typed text today; role tasks routed by the role
+  routing table follow the person's per-role choices and are out of scope (FR-002).
+- Q: Does "found" mean a model that is loaded, or any running server? → A: What the existing local detection reports as
+  found (a loaded language model, embedding models excluded, MG-589); "not ready" is the none-found path (scenario 3).
+- Q: Must the proof contact a real loopback server? → A: A scripted stand-in on the loopback address that records every
+  request; the Claude stand-in records contacts, so "0 contacts" is counted, not inferred (SC-001).
+- Q: What if the proof finds a path that breaks the rule? → A: Fix that path in the same feature; the fix lives in the
+  studio window code (a studio-window change), reported as such.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Local first, cloud only by choice (Priority: P1)
