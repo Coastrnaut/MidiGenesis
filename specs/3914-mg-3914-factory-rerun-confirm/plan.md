@@ -23,4 +23,6 @@ synchronous page), offscreen. No new files in src/; no CLI, MCP or core change.
 
 - src/gui/factory_run_page.h / .cpp: decider, question, liveness in refresh.
 - src/gui/factory_ask_view.cpp: liveness in refreshSongs and openDelivered.
+- src/gui/factory_ask_view.h: public `refreshSongList()` (re-reads the song list), so a test can refresh it.
 - tests/gui/test_factory_panel.cpp: steps appended to the runPlanApproveStartRerun slot (it holds the planted run).
+- tests/gui/test_factory_ask.cpp: new slot `liveCellReadsSending` for the ask view song list (US2 scenario 3).
