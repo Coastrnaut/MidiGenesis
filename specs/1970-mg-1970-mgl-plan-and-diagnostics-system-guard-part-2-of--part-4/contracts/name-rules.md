@@ -14,3 +14,7 @@ Reserved names: every MGL keyword exactly as written (upper case, `mgl::keywords
 Refusal message: "the plan was not stored: title has U+200B ZERO WIDTH SPACE at column 6" / "track name SECTION is a
 reserved MGL word". A refused commit writes nothing. Parse and compile are unchanged; no grammar or schema revision.
 Test: `mgl.name_validation`; migration proof: `core.r6_mgl_version_corpus`, `core.r6_mgl_migration_registry`.
+
+Names of code points in messages: the Unicode character name for single code points in the list (e.g. "ZERO WIDTH
+SPACE", "LEFT-TO-RIGHT MARK"); within ranges: "CONTROL", "VARIATION SELECTOR-n" (n = 1..16) and "TAG" followed by
+the tagged ASCII character, from a fixed table in the code (no Unicode database).

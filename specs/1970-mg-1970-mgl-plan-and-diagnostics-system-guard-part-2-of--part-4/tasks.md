@@ -5,7 +5,7 @@
 **Tests**: requested by the ledger acceptance (`mgl.name_validation`).
 
 **Feature CTest regex**: `^(mgl\.name_validation|core\.r6_mgl_(version_corpus|migration_registry))$`, plus the touched areas
-`^(cli\.mgl_|mcp\.|ws\.)` and `^governance\.(interface_index|r6_test_honesty)$`.
+`^(cli\.mgl_|mcp\.|workspace\.)` and `^governance\.(interface_index|r6_test_honesty)$`.
 
 **Planted faults** (each must fail `mgl.name_validation`; run once by hand, record in research.md, revert):
 - F1: check names only, not the title → the U+200B title is stored.
