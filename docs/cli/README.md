@@ -695,7 +695,13 @@ midigenesis factory status|pause|resume|stop --run DIR [--json]
 `ARM.json` (`mg.factory.arm/1`) is the factory arm label: `route` (`mock` here; `cli` runs in `midigenesis_ws factory
 ...`, the same commands; `api` comes with MG-3655), `sheet` (`create-v1`), `model`, `effort`, `max_tokens`,
 `pause_limit` (1-95, default 95), `cli_version` (cli) and `mock` (a `mg.factory.mock/1` script). Its sha256 is the label;
-a run folder holds one label and one pool, and anything else is refused `factory.mixed`. `POOL.json`
+a run folder holds one label and one pool, and anything else is refused `factory.mixed`. On the `cli` route an arm
+that names an `effort` (MG-3915) is passed as `--effort LEVEL` only when Claude Code's own `--help` lists `--effort` and
+that level; otherwise `factory run`, `rerun` and `interleave` refuse with `factory.cli_effort_unavailable` (the help could
+not be read, does not list `--effort`, or does not list that level), before consent and before any send. An interleave
+checks the arm of every run that still has a cell to send before its first position, so a refusal means no cell of any
+run was sent. Each cell record holds `effort_control` (`passed`, `not_controlled_by_cli` or `not_requested`) and
+`effort` (the level passed, or empty). `POOL.json`
 is either a cell list (`mg.factory.cells/1`: `number` 1-9999, `title`, `brief` (the Create sentence) and `seed`) or an
 MG-3653 brief pool (`mg.factory.pool/1`, checked first): each brief becomes a cell with its number, title and seed and,
 as the Create sentence, MG-3654's brief block. `run.json` pins the file's sha256 and schema; any other schema is refused
