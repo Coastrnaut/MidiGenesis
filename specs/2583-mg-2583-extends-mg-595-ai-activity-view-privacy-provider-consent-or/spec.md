@@ -13,6 +13,18 @@ status-bar button stays visible and reachable by keyboard during a long status m
 (codex-wave-010:192). AC-3: after a restart with partial records, counts that were never recorded are named unknown, never zero
 (codex-wave-010:193).
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run: each answer is the recommended, reversible default.
+
+- Q: Which cancelled sessions are "recent"? → A: The 5 newest by cancel time, with no time window; older ones are counted in one line.
+- Q: Which provider requests count as billed after the cancel? → A: Attempts by one of the session's task roles created after the
+  cancel time that were sent (dispatched); a reservation that was never sent is not a request.
+- Q: Does the status-bar summary change when only cancelled sessions exist? → A: No new word: it says "nothing running" (the
+  existing wording for a non-empty view with nothing working), and "No AI work is recorded" is no longer shown in that case.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A cancelled song says it is cancelled and that nothing was billed after (Priority: P1)
@@ -74,6 +86,8 @@ the unknown cost and the unknown token use of that attempt.
 - Many cancelled sessions: only the 5 newest by cancel time are listed; the rest are counted in one line.
 - A cancelled session whose records cannot be read: a note names it, as for other sessions.
 - A completed (not cancelled) session is not listed as cancelled.
+- Only cancelled sessions recorded: the button reads "AI: nothing running" and the view lists them.
+- An attempt reserved after the cancel but never sent is not counted as a request after the cancel.
 
 ## Requirements *(mandatory)*
 
