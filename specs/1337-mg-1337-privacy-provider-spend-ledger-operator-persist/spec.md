@@ -164,6 +164,22 @@ both bookings equal an independent formula; a planted shared wrong estimator is 
 - A mock provider: every record carries `mock: true` and 0 billed micro-USD; mock records never count as a real model's.
 - Records written before this feature do not exist; ledgers and audits of earlier runs are read as before.
 
+### Changed bookings (lead ruling 2026-12-22)
+
+Lead ruling of 2026-12-22: the stricter shared charge rule is right (when the cost is uncertain, the worst case is
+booked). The bookings that change, old beside new:
+
+| Case (no usage reported) | Key ring before (MG-871 amendment 001 table) | Validation budget before | Both after (shared rule) |
+|---|---|---|---|
+| Answer cut at its output limit (`response.truncated`) | held: worst case reserved until resolved | 0 (HTTP >= 400 or failure without usage assumed not billed) | charged at the worst case, final |
+| Server error or overload after sending (HTTP >= 400, not a credit or provider refusal) | held at the worst case | 0 (assumed not billed) | held at the worst case until resolved |
+| Credit refusal or provider refusal | released (0) | 0 | released (0), unchanged |
+| Refused before sending | 0 | 0 | 0, unchanged |
+
+Records, ledgers and cost tables already written are never recalculated: the new rule applies to requests settled after
+the change, and the MG-871 cost table is updated openly by its amendment with these rows (the old values kept beside the
+new ones). The change is part 2 of this id (AC-5, plan.md Splits).
+
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
