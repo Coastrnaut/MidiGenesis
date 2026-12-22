@@ -1770,7 +1770,10 @@ Beyond the threats above (full list of the earlier limitations in technical repo
    link count is therefore not a measure of support. Every proposed link now has a review for the reason it sits
    under (2026-12-22); 109 links stay uncounted, five of them only because no archived copy was recorded. The literature audit read every counted link at its cited source and
    checked all 535 contrary entries (58 of them have no copy in the archive); it did not read the other archive PDFs in
-   full, so unread works may hold contrary evidence. `search-design.md` lists, per claim, the main relevant works that
+   full, so unread works may hold contrary evidence. A second screening of a 10% sample (1,815 titles,
+   2026-12-22) by the same kind of model agreed with the first on include or exclude in 94.2% of rows, but only weakly beyond
+   chance (kappa 0.34). It kept 12 works that the first had marked irrelevant, six of which could bear on a claim, so the
+   first screening probably missed relevant works in the other 90% too. It is not independent human screening. `search-design.md` lists, per claim, the main relevant works that
    were found but not read, and whether reading them could narrow the claim. One entry, a thesis of which only the abstract could be read, was left out
    afterwards (owner, 2026-12-12), and one entry that was our own experiment, not literature, was moved to a separate list
    (2026-12-22), so the register now holds 533.
