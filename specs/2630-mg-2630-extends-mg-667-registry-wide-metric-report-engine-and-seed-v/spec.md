@@ -120,9 +120,11 @@ the share; the share equals the registered metric's value.
    unknown registered metrics.
 2. **Given** a melody with a leap answered by a step back at once, a leap filled only at the third following interval,
    and a leap that is the last move of the melody, **When** the report is computed, **Then** the first leap is answered
-   at step 1 under both rules, the second is not answered under immediate recovery and answered late (step 3) under gap
-   fill, and the last leap qualifies for immediate recovery (counted unanswered, as the metric counts it) but not for gap
-   fill (no following interval).
+   at step 1 under immediate recovery and at step 2 under gap fill (a step of at most 2 semitones never fills half of a
+   leap of a fourth or more, so no leap is answered at step 1 under both rules; implementation note 2026-12-22), the
+   second is not answered under immediate recovery and answered late (step 3) under gap fill, and the last leap
+   qualifies for immediate recovery (counted unanswered, as the metric counts it) but not for gap fill (no following
+   interval).
 3. **Given** any fixture song, **When** the report is computed, **Then** each rule's answered-of-qualified share equals
    that rule's registered metric value exactly, and the late count per rule is shown separately from the at-once count.
 4. **Given** a melody with four notes (three intervals), **When** the report is computed, **Then** the immediate-recovery
