@@ -8,5 +8,5 @@
   (`| <phrase> | \`<preset>\` | <origin> |`), blank, `Total: <n> aliases.`, blank, profile table
   (`| Preset | Basis |`, one row per preset), blank, `Profiles: <a> authored, <d> derived, <n> neutral.`, blank, end
   marker.
-- **Check result**: exit 0 `alias page current: <file>`; exit 6 `[aliases.page_stale] line <k>: page "<old>", generated
-  "<new>"` (or a missing/extra line named); exit 6 `[aliases.page_markers] ...`; exit 3 when the file cannot be read.
+- **Check result**: exit 0 `alias page current: <file>`; exit 6 `error: [aliases.page_stale] line <k>: page "<old>", generated
+  "<new>"`, where k counts from 1 at the begin marker; when the page block is shorter the page text is `(no line)`, when longer the generated text is `(no line)`; exit 6 `[aliases.page_markers] ...`; exit 3 when the file cannot be read.

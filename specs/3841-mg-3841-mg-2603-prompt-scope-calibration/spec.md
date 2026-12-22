@@ -116,8 +116,8 @@ compares with hand-computed values.
 - A preset whose derived base is missing from the authored set falls back to neutral as today; the profile list shows
   `neutral` for it.
 - The page check reads the file as bytes and treats CRLF and LF line ends the same, so a Windows checkout is not stale.
-- An unknown option or a positional argument still prints usage (as `aliases extra` does today).
-- Options are exclusive: two of `--resolve`, `--scope`, `--profiles`, `--page`, `--check-page` together print usage.
+- An unknown option or a positional argument still prints usage and exits 2 (as `aliases extra` does today).
+- Options are exclusive: two of `--resolve`, `--scope`, `--profiles`, `--page`, `--check-page` together print usage and exit 2.
 
 ## Requirements *(mandatory)*
 
