@@ -45,7 +45,7 @@ II PASS (deterministic, fixed order); V PASS (planted reversal); VI PASS (discla
 
 - `backlog.r8_142.ac01` (mode `ac01`): four batch songs (two near copies, similarity >= 0.8) and four distinct references built in the check from original synthetic lines; expected batch duplicate rate 0.25 vs reference 0 (`duplicateRateDelta` +0.25), a lower batch mean nearest distance (`meanNearestDelta` < 0, exact value computed by hand in the check), all to 1e-12; fewer than two references -> every reference figure and delta unknown.
 - `backlog.r8_142.ac01_planted` (mode `planted`): the checker run on a copy of the report with `referenceComparison` reset to its default (what MG-270 at its passed state yields) must fail; PASS `diversity_reference_check planted: OK [(]reverted report rejected[)]`.
-- `backlog.r8_142.unchanged` (mode `unchanged`): every MG-270 field equals the value computed with the comparison block skipped, on lines built like those of `tests/unit/test_diversity.cpp`.
+- `backlog.r8_142.unchanged` (mode `unchanged`): every MG-270 field equals literal values recorded in the check from a branch-base run (and the existing MG-270 golden in `core.r6_simrepr_deterministic` stays green), on lines built like those of `tests/unit/test_diversity.cpp`.
 - Regression: `^(backlog\.r8_142\..*|core\.diversity_descriptor_rule|core\.r6_all_voices_fingerprint|core\.r6_simrepr_deterministic|test_diversity)$` (`test_diversity` is the Qt unit test from `tests/qt/CMakeLists.txt` line 17; `core.r6_simrepr_deterministic` holds the MG-270 batch diversity golden).
 
 ## Complexity Tracking
