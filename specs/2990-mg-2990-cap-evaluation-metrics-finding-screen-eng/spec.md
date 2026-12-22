@@ -8,6 +8,17 @@
 
 **Input**: User description: "MG-2990: on the findings screen each finding is anchored to its bar, and when a later edit removes the fact the finding cites, the screen shows that the fix removed it; a planted run where it does not must be rejected."
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is a documented, reversible default chosen by the agent, not an owner approval.
+
+- Q: How is the "revision of removal" found? → A: Walk the branch history from the recorded revision towards the head and take the first revision in which a cited note is absent; the walk is capped at 500 revisions, beyond which the status names the head and says "removed by or before".
+- Q: Does a note count as present when it was moved or changed? → A: Presence is by note id only (as MG-472 and MG-2526 resolve cited notes); a changed note with the same id counts as present.
+- Q: Is the status built for every view? → A: Only when asked (an opt-in call or flag on the view); the default view and its text stay byte-identical.
+- Q: How is the anchor worded? → A: "TRACK, bar N" (or "bars N-M") followed by "(recorded at revision R)", R being the short revision id; whole-song findings keep "whole song".
+
 ## User Scenarios & Testing *(mandatory)*
 
 The MG-472 agent findings view lists stored findings with a navigation target, and MG-2526 resolves a finding on the
