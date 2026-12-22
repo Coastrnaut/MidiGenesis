@@ -46,7 +46,25 @@ MVP: T002 + T005 (classic songs refuse). Then the song-folder and planted checks
 
 ## Phase 7: Convergence
 
-- [ ] T010 Add slot regionLockRefusedByStudioEdit to tests/cli/studio/edit/test_r6_studio_edit.cpp: import a song, `studio lock add --kind region --start-bar 0 --end-bar 1 --reason ...`, then `studio edit apply` transposing a note of bar 1 exits 7 with ws.service.locked, the message names pianoroll.region_locked, rl1 and the reason, and the database bytes are unchanged; register it as backlog.mg_3928.ac04_cli per FR-005 (partial)
-- [ ] T011 In tests/gui/test_roll_region_lock.cpp require for every refused case region:rl1, the reason "groove approved" and, for the time and edit locks, the kind ("time lock" / "edit lock") per FR-002, US1/AC2, US1/AC3 (partial)
-- [ ] T012 In tests/gui/test_roll_region_lock.cpp check that a refused classic edit adds no undo step (undo state the same before and after) per FR-003 (partial)
+- [x] T010 Add slot regionLockRefusedByStudioEdit to tests/cli/studio/edit/test_r6_studio_edit.cpp: import a song, `studio lock add --kind region --start-bar 0 --end-bar 1 --reason ...`, then `studio edit apply` transposing a note of bar 1 exits 7 with ws.service.locked, the message names pianoroll.region_locked, rl1 and the reason, and the database bytes are unchanged; register it as backlog.mg_3928.ac04_cli per FR-005 (partial). Done; the lock covers the bar of track 0's earliest note (the imported song starts with a rest, so bar 1 held no note) and the edit exits 7 with "region:rl1 (reason: approved opening)"
+- [x] T011 In tests/gui/test_roll_region_lock.cpp require for every refused case region:rl1, the reason "groove approved" and, for the time and edit locks, the kind ("time lock" / "edit lock") per FR-002, US1/AC2, US1/AC3 (partial). Done: lockNamed in test_roll_region_lock.cpp:199
+- [x] T012 In tests/gui/test_roll_region_lock.cpp check that a refused classic edit adds no undo step (undo state the same before and after) per FR-003 (partial). Done: undoReachesLock, test_roll_region_lock.cpp:201-204 and :222
 - [x] T013 Correct SC-001's counts to 18 refused and 6 allowed (3 locks x 8 edits as contracts/refusal.md) in amendments/001.md, named in the spec, per SC-001 (partial). Done in spec.md SC-001 itself: the feature has no gate yet, so no amendment file is needed
+
+### Convergence table (2026-12-22, after T010-T013)
+
+| Item | Evidence |
+|------|----------|
+| FR-001 | src/pianoroll/edit.cpp:226-233 (applyEdit refuses on regionLockViolations); backlog.mg_3928.ac01 (classic), ac02 (song folder), ac04_cli |
+| FR-002 | edit.cpp:231 message with describeLockViolations; test_roll_region_lock.cpp:199 (id, reason, kind); ac04_cli (region:rl1, reason) |
+| FR-003 | test_roll_region_lock.cpp:201-204, :221-222 (nothing stored or shown, no undo step) |
+| FR-004 | test_roll_region_lock.cpp matrix: the 6 allowed cases saved; SC-004 suites below |
+| FR-005 | backlog.mg_3928.ac02 (song folder unchanged); src/cli/studio/studio_edit.cpp:122 mapRollError to ws.service.locked; ac04_cli exit 7 |
+| FR-006 | backlog.mg_3928.ac03_planted, test_roll_region_lock.cpp:241-276 |
+| FR-007 | no menu, shortcut or format change in the diff; cli.r6_studio_edit and the roll suites replay unchanged |
+| SC-001 | ac01: 24 of 24 classic cases (18 refused, 6 allowed) |
+| SC-002 | ac02: 24 of 24 song-folder cases |
+| SC-003 | ac03_planted: the planted variant fails 1 of 1 |
+| SC-004 | targeted run: pianoroll, layered_roll, region_lock, studio_edit and cli.studio suites pass |
+
+No gap left.

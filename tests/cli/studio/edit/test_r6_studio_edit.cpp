@@ -207,9 +207,12 @@ private slots:
         const mg::Note* first = &s.tracks[0].notes[0];
         for (const auto& n : s.tracks[0].notes)
             if (n.start < first->start) first = &n;
-        auto lk = ws({"studio", "lock", "add", "--kind", "region", "--start-bar", "0", "--end-bar", "1", "--reason", "approved opening",
+        // The lock covers the bar of track 0's earliest note (the song need not start with a note in bar 1).
+        const int bar = s.timeMap.tickToBar(first->start).bar;
+        const std::string from = std::to_string(bar), to = std::to_string(bar + 1);
+        auto lk = ws({"studio", "lock", "add", "--kind", "region", "--start-bar", from, "--end-bar", to, "--reason", "approved opening",
                       "--base-revision", head.revision.id.str(), "--project", a, "--json"},
-                     "studio lock add --kind region --start-bar 0 --end-bar 1 --reason 'approved opening' --base-revision <head>");
+                     "studio lock add --kind region --start-bar <bar of the note> --end-bar <next bar> --reason 'approved opening' --base-revision <head>");
         QVERIFY2(lk.code == 0, lk.out.c_str());
         const std::string opsFile = path("region-ops.json");
         {
