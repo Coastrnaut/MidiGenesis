@@ -473,8 +473,8 @@ itself) never run as roles in the AI song flow. Each role gets a curated subset 
 registry that the stdio MCP server also serves (`kMaxRoleTools`); the role tool loop runs in process, not over MCP. A provider request carries at most 20 strict tools. The tools only read, analyze or
 propose. Tool changes are staged as proposals. No role gets shell, network, file or code tools. In the baseline
 inventory (unpinned binary) the MCP server listed 70 tool contracts (65 distinct operations and 5 variants). The README
-states 69. The paper build tree has no MCP server executable. So this count was not re-taken on the pinned build, and
-the discrepancy is unresolved. In exploratory logs, tool use ranged from 0 to 520 calls, depending on settings
+states 69. The paper build tree has no MCP server executable. So this count was not re-taken on the pinned build. The
+catalogue committed at the pin lists 70 tools and the pinned source defines all 70, so the README's 69 was wrong. In exploratory logs, tool use ranged from 0 to 520 calls, depending on settings
 (manuscript Section 5.11). A role answer refused by the provider path, for example one truncated at the token limit,
 is discarded and the role keeps only its offline result; the provenance label records it, but the run records do not
 count it (Section 9.2a, limitation 14).
@@ -659,7 +659,7 @@ layer was merged after the pin rather than fixed.
 | 9, 21: tool-result redaction | Tool results were not redacted; withheld track names reached the provider through `song.summary` and `song.notes` (manuscript Section 3.4) | 6a3fe843: `sanitizeRequest` redacts and caps tool results and replaces withheld track names with "<role> <n>" aliases in system text, turns, tool results and earlier tool inputs; the real names are restored in the reply. The loopback-bind check is still absent | None: no experiment used a provider |
 | 18 (and 4): per-call records | The product audit held no latency; only the developer wire log recorded wall time and the provider's stop reason (manuscript Section 3.4) | 791e516d: audit format 2 records `latency_ms` and `stop_reason_raw`; the default and opt-in transcript fields are listed in code and in `docs/guides/privacy-security.md`, checked by `docs.audit_fields` | None: no result uses latency |
 | 7, 20: section locks | Section locks guarded only section metadata at commit; a whole-score edit to a locked section's notes passed (manuscript Section 3.6) | 027ec269: a commit that changes notes, controller events or chords inside a locked section's bars on any track is refused (`ws.service.locked`, exit 7) | None: X4 did not test section locks |
-| 23 (in part): written grammar | The MG-149 grammar contract named 32 of 53 lexer keywords (manuscript Section 3.2) | a68a277c: `docs/mgl/grammar.md` documents all 53 keywords, checked by `docs.mgl_grammar_complete`; the generated model reference still omits four | None: documentation only |
+| 23 (in part): written grammar | The MG-149 grammar contract named 32 of 53 lexer keywords (manuscript Section 3.2) | a68a277c: `docs/mgl/grammar.md` documents all 53 keywords, checked by `docs.mgl_grammar_complete`; the generated model reference omitted four until c68c9b4d | None: documentation only |
 | 6: ranking order | Score-first order inside a front, crowding only for ties (manuscript Section 3.7) | 6bb94756 (merged 872a6615): the order and the product caps are documented and exposed as `kRankingOrder`; no behaviour change | None |
 | 12: revision loop | Seeded regeneration against the piece's own median; the multi-round loop runs only in tests (Section 6.9) | 184cb886 (merged 872a6615): documentation states this; no behaviour change. The product entry point came later (c6c4fc05, last part of this table) | None |
 | 5: genre tempo ranges | Soft in generation; the genre specialist checked tempo with a 0.01 BPM tolerance; the AI layer warned beyond ±10% (manuscript Section 3.3) | 4f7b94c6 (merged 872a6615): soft everywhere through a shared penalty; the tempo clamp stays an approval-gated proposal | None |
@@ -1903,7 +1903,7 @@ First-revision text (X1-X7), except Section 9.2a, which was added after the RC1 
    re-taken from the pinned Release binary and match the earlier inventory. Metrics (110), mutation operators (66),
    crossover kinds (5), arrangement templates (108) and MCP tool contracts (70) have no listing command in the pinned
    build. Its tree has no MCP server executable. These counts come from a main-checkout binary with uncommitted edits.
-   The MCP count (70 there vs 69 in the README) is unresolved.
+   The MCP count is 70: the catalogue and source at the pin agree, and the README's 69 was wrong.
 10. **Single model versions.** All provider observations used one Claude version and one Qwen version.
     Model versions were recorded, not pinned, at the pin: pinned snapshots were on offer but not used, and no check
     compared the requested with the served model (Section 2.4).
@@ -2729,9 +2729,9 @@ No product behaviour that the 20 claims depend on changed between c1506e00 and t
 
 **MCP discrepancy.** README and `docs/guides/api-mcp-setup.md` say 69; the generated `docs/mcp/tool-catalog.md` and the
 live server say 70 (`guide.read`, present in source since MG-197, 2026-11-30). The gate's `docs.check` passed at
-`8e738030`, so either the gate binary reported 69 or the difference comes from the dirty main-checkout build. Unresolved;
-re-check on the clean pinned build before citing any MCP count. Cite 70 contracts / 65 distinct operations only after
-that.
+`8e738030`, so either the gate binary reported 69 or the difference comes from the dirty main-checkout build. Resolved by reading
+on 2026-12-22: the catalogue and source at the pin both have 70, so 70 may be cited. The pinned build itself has no MCP
+server to query.
 
 Ledger `real_validation` states: 15 pass, 24 pending, 572 not_applicable. "Pass" in the ledger means the feature's
 gate passed; it is not an experimental result.
@@ -2781,7 +2781,7 @@ was produced under a paper preregistration.
 |---|---|---|
 | P0 EP pilot (`docs/lab/ep-pilot/REPORT.md`) | 4 hand-written MGL plans (the session itself as planner), 3 seeds, guards + album checks | All 4 tracks pass all guards after <=3 revision rounds (11 plan edits); half the failures were deterministic (role gate ranges, engine register minimums); guard values identical across seeds 1-3 (seeds give no selection signal). Plans written by Claude Code, not an in-app provider: not a matched LLM arm |
 | P1a (`docs/lab/p1/RESULTS.md`) | Product `real_validation aisong` with local Qwen on the 4 P0 briefs, 0 USD | 2 of 4 plans refused after one repair (`mgl.sem.duplicate_name` x7; `mgl.arr.too_many_tracks`); both accepted songs at 120 BPM instead of 92/84 (brief tempo overridden); no bass; 94% of output tokens were reasoning; 0 role tool calls. Claude arm (C1, C2) ran 2026-12-03 after the EP-25 fix (08892d1e): 1.211896 USD of the approved 1.50 (main commits b5474266 and 4fd52255) |
-| Parameter sweep (`docs/lab/params/REPORT.md`) | 2,592 + 96 offline runs of 7 lead engines in 4 songs | Only `search_cadence_target` (phrase_bars 4, density 0.55-0.6) meets the target; 5 engines are chord-blind (strong-beat chord tones 0.50-0.60); fractional integer params silently truncated; `phrase_bars=3` in 3/4 fails deterministically |
+| Parameter sweep (`docs/lab/params/REPORT.md`) | 2,592 + 96 offline runs in 4 songs: 7 lead engines (2,268 + 96 runs) and one reference engine (324 runs) | Only `search_cadence_target` (phrase_bars 4, density 0.55-0.6) meets the target; 5 engines are chord-blind (strong-beat chord tones 0.50-0.60); fractional integer params silently truncated; `phrase_bars=3` in 3/4 fails deterministically |
 | Song trial 1 (`docs/lab/songs/TRIAL.md`) | 4 songs x (AI-written THEME vs engine lead), seeds 1-3 | AI-written themes: strong-beat chord tones 0.99-1.00 vs engine 0.44-0.77; analyzer reads only first lead track; `theme_recurrence` reads 0 for MGL songs. **Contains a mention of owner ratings: excluded (4.4)** |
 | MCP trial (`docs/lab/mcp-trial.md`) | One agent session improving 4 corpus songs via MCP only | 7-9 calls suffice when primed (16-30 cold); a gamed candidate scored "in band" on every objective (A4/G4 oscillation); `evolve_refine` results cannot be kept; 12 tool defects listed |
 | Pipeline map (`docs/lab/pipeline-map.md`) | Source reading at a52136ad | 9 of 20 roles run in the AI song flow; no album layer; unrealized constructs |
@@ -2907,7 +2907,7 @@ no album layer in the product).
 
 #### 6. Open items for later RP tasks
 
-1. Build the pinned SHA cleanly in an isolated directory; record executable hashes; re-check the MCP count (69 vs 70)
+1. Build the pinned SHA cleanly in an isolated directory; record executable hashes; re-check the MCP count (70 by catalogue and source)
    and the three sample hashes.
 2. Decide a paper-specific holdout (new briefs) instead of the sealed round-2 holdout.
 3. Confirm an entry point for MG-085 originality screening (RQ19).

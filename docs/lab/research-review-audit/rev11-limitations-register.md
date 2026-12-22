@@ -258,7 +258,7 @@ Quotes are short. Each names its line.
   contrary. By-construction ties are counted and labelled. The McNemar secondary is descriptive below 5 discordant
   pairs.
 - Other: seam ids read by the arms leave the guard report (V2:26). Tie count written by `mg_evidence` (V2:52). Recorded
-  stratum on the regenerated corpus (DEV 23). The new runner is about 2.5x slower (E29 2574 s) (MAT:34).
+  stratum on the regenerated corpus (DEV 23). The new runner is about 2.7x slower (E29 2574 s against 943 s) (MAT:34).
 
 ### E31 (MG-788), contrast, family C18-R2
 
@@ -456,7 +456,7 @@ Quotes are short. Each names its line.
 | X1 | Exploratory status: the first freeze and the paid runs before Dec 13 are an exploratory study for an internal paper; no result is confirmatory. | BRN:4, BRN:9 | All 42 entries, RP-031, paid supplement | |
 | X2 | One host: one authorized Windows operator on one machine; E01 arms on "same machine, same installed toolchain"; E46 on "one stated host". No second toolchain or machine arm. | MAT:8, REG:84, REG:834 | All entries | |
 | X3 | The MSVC build is not byte-reproducible: 7 of 8 rebuilt binaries differ. The frozen bin-root bytes are the only exact identity of what ran (46-file release manifest). Reproducible builds are the byte-reproducible build item (F27 notes; no MG id yet). | BRN:142-161 | All entries; E26 arm B; later reproduction | |
-| X4 | The new runner (runner_slim) is about 2.5x slower; run folders were identical in the serial comparison. Round 8 item. | MAT:23, MAT:34, BRN:45 | E06, E29 named; all runner entries | |
+| X4 | The new runner (runner_slim) is 2.45x (E06) and 2.73x (E29) slower; run folders were identical in the serial comparison. Round 8 item. | MAT:23, MAT:34, BRN:45 | E06, E29 named; all runner entries | |
 | X5 | Arm C admitted on measured cost, not the per-cell worst case. Stage 2's n follows measured cost; results exploratory. | DEV 34 (origin/main:233) | RP-031 stage 1, paid supplement | |
 | X6 | Per-request timeout 600 s and a 1.00 USD margin that can only lower stage 2's n. | DEV 32, DEV 33 | RP-031, paid supplement | |
 | X7 | Quiet windows: E46 (process snapshots), E41 and E49 (3600 s per-call analysis TIMEOUT; see X7 corrected). Every other entry records the active agent count, since Round 8 runs in parallel (OD-R8-16). Throttle signal above about 1.5x gate time. | MAT:80-86 | E41, E46, E49; all others for load | |
@@ -528,7 +528,7 @@ Columns:
 | X1 | No RC1 result is confirmatory. | X1 above (BRN:4, BRN:9) | Stated: MS:9-10, MS:824-826, MS:1141-1142 | none |
 | X2 | One host, one operator, one installed toolchain. | X2 above | Stated: MS:9, MS:1050, MS:1065-1066 | none |
 | X3 | The build is not byte-reproducible (7 of 8 rebuilt binaries differ); the frozen bin-root bytes are the only identity. | X3 above; RP13:93, RP13:333 | Proposed: P19 | none |
-| X4 | runner_slim is about 2.5x slower; run folders were identical in the serial comparison. | X4 above | Proposed: P10 (E06, E29 sentences) | E06, E29: "runner wall time ___" |
+| X4 | runner_slim is 2.45x (E06) and 2.73x (E29) slower; run folders were identical in the serial comparison. | X4 above | Proposed: P10 (E06, E29 sentences) | E06, E29: "runner wall time ___" |
 | X5 | Arm C admitted on measured cost, not the per-cell worst case. | DEV:233 (item 34) | Stated: MS:876 | RP-031: "cost per cell ___"; paid supplement: "arm D median USD per brief vs C ___" |
 | X6 | 600 s timeout with no resend; a 1.00 USD margin can only lower stage 2's n. | DEV:227, DEV:230 (items 32, 33) | Stated: MS:874-875 | paid sheets: "failed / uncertain / refused cells ___" |
 | X7 (corrected) | E06, E29, E41, E46 and E49 run together in one quiet window after the other 35 entries; E46 has process snapshots. Correction: there is no `--max-seconds` at 3190b5597. E41 and E49 bound each call with the analysis TIMEOUT (3600 s) and turn a slow call into an exclusion. | X7 above; DREG:310-324; TAC:450-453; 3190b5597:tools/evidence/entries/e41.cpp:62, e49.cpp:84 | Proposed: P15 | E41, E49: "calls excluded by the analysis TIMEOUT ___"; section 6.1: "quiet window intact ___" |

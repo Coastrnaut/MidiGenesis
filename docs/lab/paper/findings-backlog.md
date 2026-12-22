@@ -277,7 +277,7 @@ Block the 400 USD study: **12 Yes** (FB-001..012), **1 Cond.** (FB-031), **4 Rel
 - **Blocks 400 USD study.** No (the study arms use no tool loop).
 
 ### FB-019 New runner speed and the runner_slim flake
-- **Finding.** The new runner is about 2.5x slower than the old one, and `research.r7_runner_slim` failed once on its
+- **Finding.** The new runner is about 2.5x to 2.7x slower than the old one, and `research.r7_runner_slim` failed once on its
   2x rule under -j 24.
 - **Evidence.** baseline:45-46; e07760e56 (RUN_SERIAL; 677 s against 337 s, rerun passed).
 - **Change.** Bring `mg_evidence run` within 2x of the old runner without RUN_SERIAL.
@@ -383,7 +383,7 @@ Block the 400 USD study: **12 Yes** (FB-001..012), **1 Cond.** (FB-031), **4 Rel
 - **Change.** The realisation keeps the declared mode; the raised degree only where the plan asks for it.
 - **Acceptance.** `cli.r6_lab_arm_minor_mode`: A1 and A2 for P001 seed 2026 have F# below 1% of duration, and stored
   and notes-only keys read D minor.
-- **Status.** H-NR. Traced by MG-889 (pass); deferred by the PM to the platform and tooling work (queue:158-159); no row there and no backlog row.
+- **Status.** H-NR. Traced by MG-889 (pass); deferred by the PM to the platform and tooling work (queue:158-159); MG-1108, recorded pass.
 - **Placement.** A new backlog id after X06.
 - **Blocks 400 USD study.** No.
 
