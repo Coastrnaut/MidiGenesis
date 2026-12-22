@@ -840,6 +840,13 @@ endforeach()
 # MG-1034: one family declaration, each case its own test and TEMP folder (tests/cmake/MidiGenesisParamTests.cmake).
 mg_param_tests(FAMILY album_checks NAME core.r6_album_@CASE@ CASES palette arc_shuffle dup_screen
     COMMAND mg_core_tests album_@CASE@_check "${MG_FIXTURE_DIR}" PASS_REGULAR_EXPRESSION "album_@CASE@_check: OK")
+# MG-2667: graded timbre consistency against the palette and the false positive rate on unrelated in-palette tracks
+# (planted compositions); every preset incl. core-only.
+mg_test_program(mg_core_tests album_timbre_check "${PROJECT_SOURCE_DIR}/tests/album/checks/album_timbre_check.cpp")
+target_link_libraries(album_timbre_check PRIVATE mg_core)
+mg_apply_flags(album_timbre_check)
+add_test(NAME core.album_timbre_consistency COMMAND mg_core_tests album_timbre_check)
+set_tests_properties(core.album_timbre_consistency PROPERTIES PASS_REGULAR_EXPRESSION "album_timbre_check: OK")
 # MG-759: song-to-song key, tempo and seam relations of an album (declared relations checked against the notes-only
 # key and the realised tempo; album seams on the joined 4-bar windows equal the frozen MG-756 section-seam values).
 foreach(_albumrel album_relations_check album_seams_check)
