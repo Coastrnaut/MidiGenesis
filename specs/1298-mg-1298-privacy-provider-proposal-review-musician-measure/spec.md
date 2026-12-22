@@ -19,6 +19,26 @@ acceptance text. Test name from the ledger source CAP-0012: `backlog.cap_0012.ac
 presents a length-stop failure with Retry). This feature touches only the prompt history, not revision requests.
 MG-1328 owns the shared letter-case folding helper this feature uses.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: Does the wider letter-case rule replace the existing history search everywhere, or only the erase preview? → A: It
+  replaces the MG-450 search rule everywhere (the history panel's search, the preview and reuse lookups); every former
+  match still matches, so nothing found before is lost.
+- Q: What does the preview show of each entry? → A: Its time, source, branch, duplicate mark and the first 80
+  characters of its description (the person's own words, shown on their screen only, never logged or stored again).
+- Q: How is "the history changed since the preview" detected? → A: The preview carries a fingerprint of the matched
+  sequence numbers; the erase recomputes the matches inside its own write step and refuses with
+  `composer.history.stale` when the fingerprint differs.
+- Q: Is the erase all or nothing? → A: Yes; every previewed entry is erased in one write step, or none is (a storage
+  failure erases nothing).
+- Q: Are entries recorded by reuse treated differently? → A: No; an entry made by reusing an earlier request is its own
+  entry and is matched and erased like any other.
+
 ## Background
 
 The musician's requests are kept in the song's prompt history (MG-450). A musician who typed a person's name, a place or
@@ -126,12 +146,14 @@ workspace record other than the history entries before and after the erase; the 
 - **FR-001**: History search MUST ignore letter case by one-to-one letter-case folding for Latin, Greek, Cyrillic and
   Armenian letters, in the description and the structured fields; every match of the MG-450 ASCII rule MUST still match.
 - **FR-002**: The person MUST be able to ask for an erase preview of a search: every readable matching entry with its
-  time, source and branch, the count, duplicate marks and the unreadable entries not searched; the preview MUST change
-  nothing.
+  time, source, branch and the first 80 characters of its description, the count, duplicate marks and the unreadable
+  entries not searched; the preview MUST change nothing.
+- **FR-008**: The wider letter-case rule MUST apply to every history search (panel search, preview), not only the
+  erase preview.
 - **FR-003**: The person MUST be able to erase exactly the entries of a preview in one step; each erased entry keeps a
   dated marker, its text and fields are removed from the workspace, and a notice names the copies that may remain.
-- **FR-004**: The erase MUST be refused, erasing nothing, when the current matches of the search differ from the
-  previewed entries, when the preview is empty, when the search has no letter or digit, for an agent, and for a
+- **FR-004**: The erase MUST be all or nothing and MUST be refused, erasing nothing, when the current matches of the
+  search differ from the previewed entries (`composer.history.stale`), when the preview is empty, when the search has no letter or digit, for an agent, and for a
   read-only workspace.
 - **FR-005**: The erase MUST leave every version, branch head, note, candidate, proposal, decision, audit row and
   transcript unchanged.
@@ -160,7 +182,7 @@ workspace record other than the history entries before and after the erase; the 
 
 - Acceptance "case variants beyond ASCII" → User Story 1, FR-001, SC-001. "duplicate history entries, preview matches,
   erase" → User Story 2, FR-002..FR-004, SC-002, SC-005. "compare workspace note events" → User Story 3, FR-005,
-  SC-003. Plant → User Story 4, FR-007, SC-004. Offline → FR-006.
+  SC-003. Plant → User Story 4, FR-007, SC-004. Offline → FR-006. FR-008 → User Story 1, SC-001.
 
 ## Assumptions
 
