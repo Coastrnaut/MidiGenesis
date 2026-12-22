@@ -19,7 +19,7 @@ All mg_core, Qt-free, except one Qt test name alias for AC-6.
   = all of them (today's behaviour). `declaredPayloadFor(role)` returns the default unless a table entry for that
   `RoleProfile::id` (`orchestration/role.h:24`) narrows it. `auditPayload(req, decl)` returns the set fields missing from
   the declaration. `PrivacyFilteredProvider::send` (`privacy.h:82`, `src/ai/consent/privacy.cpp`) runs it after
-  `sanitizeRequest` and refuses with `privacy.payload_undeclared` naming the fields, before `inner_.send`.
+  `sanitizeRequest` and refuses with `privacy.payload_undeclared` naming the fields, before `inner_.send`. This covers every chain the provider factory builds (`src/qt/provider_factory.cpp:418`); a route that is handed a provider without that layer is a follow-up.
 - **AC-3**: tool results are already redacted and capped by `sanitizeRequest` (`privacy.h:72-77`); a new test case plants a
   path, an e-mail and a key-like string in a tool result. Loopback guard: a Qt-free source scan test lists every
   `listen(` call under src/ (there are none today) and fails on any that does not pass a loopback address.

@@ -35,8 +35,8 @@ Test names (ledger): `backlog.cap_0078.ac01_allow_keyed_resend_only_idempotency`
 
 ## Phase 4: User Story 2 - payload audit, tool results, loopback (P1) [split MG-1364b]
 
-- [ ] T007 [US2] Create `tests/ai/privacy/payload_guard_check.cpp` with modes `payload` (PF-2; declared-only request passes; every builtin role with its default passes), `tool_result` (path, e-mail, key-like string replaced, length within `maxToolResultChars`; PF-3) and `loopback` (scan src/ file list given as argument for `listen(`, holdout paths dropped by the caller; planted fixture flagged).
-- [ ] T008 [US2] Call `auditPayload(req, declaredPayloadFor(req.role))` in `PrivacyFilteredProvider::send` (`src/ai/consent/privacy.cpp`) after `sanitizeRequest`; refuse `privacy.payload_undeclared` before `inner_.send`.
+- [ ] T007 [US2] Create `tests/ai/privacy/payload_guard_check.cpp` with modes `payload` (PF-2; declared-only request passes; every builtin role with its default passes), `tool_result` (path, e-mail, key-like string replaced, length within `PrivacyPolicy::maxTurnChars` (privacy.h:23); PF-3) and `loopback` (walks `${PROJECT_SOURCE_DIR}/src`, which holds no holdout data, for `listen(` calls; a planted fixture file passed as the second argument must be flagged).
+- [ ] T008 [US2] Call `auditPayload(req, declaredPayloadFor(req.role))` in `PrivacyFilteredProvider::send` (`src/ai/consent/privacy.cpp`) after `sanitizeRequest`; refuse `privacy.payload_undeclared` before `inner_.send`. Scope: every chain built by the provider factory (`src/qt/provider_factory.cpp:418`); routes that build their own chain without it (for example `ApiVerbRoute`, which takes a ready provider) are covered only when given a factory chain, and are listed as a follow-up otherwise.
 - [ ] T009 [US2] Register `backlog.cap_0078.ac02_check_provider_payload_against_paylo` and `backlog.cap_0078.ac03_redact_cap_tool_result_sent_provider` (both `mg_core_tests payload_guard_check ...`) in `tests/core/CMakeLists.txt`.
 
 ## Phase 5: User Story 3 - brief words, account, relay (P2) [split MG-1364c]
