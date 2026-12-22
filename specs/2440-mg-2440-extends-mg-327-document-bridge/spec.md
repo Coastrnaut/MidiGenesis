@@ -101,7 +101,7 @@ be opened by its id, it is in the branch history and the revision graph verifies
 
 ### Edge Cases
 
-- The base token is empty or malformed: refused (`ws.bridge.token`), never treated as the current head.
+- The base is a version of another branch or workspace: refused (`ws.reapply.base`), never treated as the current head.
 - The head moves again while a reapply is prepared: the commit is refused as stale like any edit; nothing is half stored.
 - A plan attached to the song: the reapplied version follows the manual-edit plan rules of MG-328 (detached, never
   recompiled); a plan change in the intervening change is never merged into the person's change.
