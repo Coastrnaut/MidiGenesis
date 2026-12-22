@@ -360,7 +360,11 @@ void TestSongNotReplaced::composedSongIsKept() {
 
     // Still locked: refused in the same words, and still kept.
     const QString said = w.statusText();
-    w.studioShell()->notifications()->runAction("useComposedSong");
+    auto* banner = w.findChild<NotificationBanner*>("notificationBanner");
+    QVERIFY(banner && banner->isVisible());
+    QCOMPARE(banner->actionButtons().size(), 1);
+    QCOMPARE(banner->actionButtons().front()->accessibleName(), QString("Use the composed song"));
+    QTest::keyClick(banner->actionButtons().front(), Qt::Key_Space);
     QCOMPARE(w.statusText(), said);
     QCOMPARE(w.keptSongJob(), std::optional<int>(job));
 
