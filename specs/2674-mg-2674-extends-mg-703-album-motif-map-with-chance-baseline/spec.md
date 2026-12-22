@@ -17,6 +17,18 @@ bar, form, type, transposition) beside a chance baseline; a **whole use** is an 
 **band upper count** is the upper end of the 95% chance band over those rates; the **artifact** is the map's whole JSON
 output.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Which voice must each planted site report? → A: The planted track holds one melodic line only, so all three
+  sites must name the same voice, the top voice line of that track (the one the detector names first); the test
+  asserts the voice is identical for the three sites and is the track's first voice.
+- Q: How many chance draws does the test use? → A: MG-703's default 1,000 draws and default seed, so the asserted
+  expected count is the one the product reports by default.
+- Q: How are the planted sites kept apart so that one site cannot run into the next? → A: Each use starts at its bar
+  and is followed by at least one empty bar before the next site (bars 2, 6, 10 with a five-note motif lasting 1.25 bars).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every planted site found exactly, and nothing else (Priority: P1)
@@ -113,5 +125,4 @@ compares the whole JSON artifact byte for byte.
 - Proposed split (not built here, other album features own them): transition audition behind an album coherence
   outlier, locked-order shuffles, song-to-song relations, permutation sequencing, the near-duplicate guard and the album
   loop named in AC-1.
-- The test uses the default chance options of MG-703 except fewer draws if runtime requires (the expected-count rule
-  holds for any draw count).
+- The test uses the default chance options of MG-703 (1,000 draws, default seed).
