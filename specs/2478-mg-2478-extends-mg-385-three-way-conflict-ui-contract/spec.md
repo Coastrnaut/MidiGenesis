@@ -40,7 +40,7 @@ A musician merges an alternative line into the main line. Two notes conflict. Th
 2. **Given** that audition, **When** the person switches sides, plays and the loop repeats, **Then** every side ever loaded holds that one note and nothing else.
 3. **Given** the audition, **When** the person chooses "Compare with base", **Then** the sides are "base" and "incoming", still that note only (Clarifications Q2).
 4. **Given** a side where the note does not exist (it was deleted there), **When** that side is heard, **Then** that side is silent and says "(absent in <side>)". The other side still plays.
-5. **Given** a row with no notes to hear (chord symbol, section, constraint, plan or lock row), **When** "Hear this conflict" is chosen, **Then** the dialog says "This conflict has no notes to hear." and nothing is loaded.
+5. **Given** a row with no notes to hear (chord symbol, section, constraint or plan row), **When** "Hear this conflict" is chosen, **Then** the dialog says "This conflict has no notes to hear." and nothing is loaded.
 
 ### User Story 2 - Decide and merge note by note (Priority: P1)
 
@@ -58,6 +58,7 @@ The musician hears row 1 and takes incoming. They then hear row 2 and keep curre
 
 ### Edge Cases
 
+- A locked note row can be heard like any note row; its choices stay "keep current" only (MG-385).
 - A part (track) row: the audition holds that part's notes on that side, and only those.
 - Choosing another row while one is playing stops the audition. Nothing of the old row sounds once the new row is chosen.
 - A note whose part does not exist on one side: that side is silent, as in scenario 4.
