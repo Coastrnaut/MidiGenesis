@@ -40,8 +40,10 @@ struct PrivacySummaryInput {
     // "send_rights" statement after score_context (default false: no statement, the summary is unchanged).
     bool importedMaterial = false;
 };
+// Only the AI action transports (MG-3449 sendrights::checkSend) ask for the rights today; the line says no more than that.
 inline constexpr const char* kSendRightsStatement =
-    "Imported material (from a MIDI file or a song text) is sent only after you confirm you may send it, each time.";
+    "Before an AI action sends imported material (from a MIDI file or a song text), it asks you to confirm you may send it. "
+    "Other AI requests do not ask this yet.";
 inline constexpr const char* kStatisticsOnlyStatement =
     "Role tools share statistics only: note events (song.notes), the plan text (song.plan), motifs (song.motifs) and the full score are not "
     "offered to the model.";
