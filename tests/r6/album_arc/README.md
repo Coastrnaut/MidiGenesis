@@ -8,6 +8,7 @@ How to run it: build the Release preset and run `ctest --preset windows-msvc-rel
   refusals). Registered only when `midigenesis_ws` is built.
 - `album_arc_recorded_rerun.cmake` - CTest `cli.album_arc_recorded_rerun` (MG-2673): `--suggest-order` (advisory
   best order, never applied) and a recorded execution compared with a clean rerun in a fresh project.
+- `album_timbre.cmake` - CTest `cli.album_timbre` (MG-2667): `studio album timbre` statuses, refusals, rerun identity.
 - `order_profiles_frozen.cmake` - CTest `governance.r6_order_profiles_frozen`: the frozen catalogue
   `docs/lab/engineering/rounds/round6/contracts/order-profiles.md` (sha256 in `order-profiles.frozen.json`).
 - `fixtures/*.json` - `mg.album/1` albums without song versions (planned energies only, margin 0.05), so the best and
