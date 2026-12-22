@@ -773,3 +773,19 @@ if(TARGET midigenesis)
                      -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_usage_readme_mg1719.cmake")
     set_tests_properties(backlog.cap_0262.ac02_mgl_usage_equals_readme PROPERTIES PASS_REGULAR_EXPRESSION "backlog.cap_0262.ac02: OK" TIMEOUT 120)
 endif()
+# MG-1717 (CAP-0261): a lex failure exits 4 on every PLAN-reading mgl command; the offline prompt reader uses the
+# requested genre or names it with the preset used; one section's PARAM changes only that section.
+if(TARGET midigenesis)
+    foreach(_mg1717 ac01_lex_failure_exits_4 ac02_genre_used_or_named_fallback)
+        string(SUBSTRING "${_mg1717}" 0 4 _mg1717_case)
+        add_test(NAME backlog.cap_0261.${_mg1717}
+                 COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFX=${MG_MGL_FX}" "-DCASE=${_mg1717_case}"
+                         "-DDIR=${MG_MGL_OUT}/lex_exit_mg1717_${_mg1717_case}" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_lex_exit_mg1717.cmake")
+        set_tests_properties(backlog.cap_0261.${_mg1717} PROPERTIES PASS_REGULAR_EXPRESSION "backlog.cap_0261.${_mg1717_case}: OK" TIMEOUT 900)
+    endforeach()
+endif()
+mg_test_program(mg_core_tests mgl_section_param_mg1717_check core_standalone/mgl_section_param_mg1717_check.cpp)
+target_link_libraries(mgl_section_param_mg1717_check PRIVATE mg_core)
+mg_apply_flags(mgl_section_param_mg1717_check)
+add_test(NAME backlog.cap_0261.ac03_section_parameter_local COMMAND mg_core_tests mgl_section_param_mg1717_check)
+set_tests_properties(backlog.cap_0261.ac03_section_parameter_local PROPERTIES PASS_REGULAR_EXPRESSION "mgl_section_param_mg1717_check: OK" TIMEOUT 300)

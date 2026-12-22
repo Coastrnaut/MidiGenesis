@@ -197,6 +197,19 @@ bool looksLikeJson(const std::string& s) {
     return i < s.size() && s[i] == '{';
 }
 
+// MG-1717: a text PLAN that fails to lex (an mgl.lex.* error) is refused with the parse exit code 4 and its
+// diagnostics, as loadPlan does, by the commands that pass raw plan text on (fix-preview, spec --plan, fuzz). 0 otherwise.
+int refuseLexFailure(const std::string& path, const std::string& text) {
+    if (looksLikeJson(text)) return 0;
+    const auto r = mgl::parseText(text);
+    std::vector<mgl::Diagnostic> lex;
+    for (const auto& d : r.diagnostics)
+        if (d.severity == mgl::Severity::Error && d.code.rfind("mgl.lex.", 0) == 0) lex.push_back(d);
+    if (lex.empty()) return 0;
+    printDiagnostics(path, lex);
+    return code(CliExit::Parse);
+}
+
 // MGL text, or JSON migrated to the current version (MG-156).
 std::optional<mgl::Document> loadPlan(const std::string& path, int& exitCode) {
     auto text = readInput(path, exitCode);
@@ -854,6 +867,7 @@ int cmdSpec(const Args& a) {
     if (a.has("plan") && read.spec) {
         const auto plan = readInput(a.get("plan"), ec);
         if (!plan) return ec;
+        if (const int lexExit = refuseLexFailure(a.get("plan"), *plan)) return lexExit;
         const auto more = orch::checkPlanAgainstSpec(*read.spec, *plan);
         findings.insert(findings.end(), more.begin(), more.end());
     }
@@ -905,6 +919,7 @@ int cmdFixPreview(const Args& a) {
     int ec = 0;
     const auto plan = readInput(a.positional[0], ec);
     if (!plan) return ec;
+    if (const int lexExit = refuseLexFailure(a.positional[0], *plan)) return lexExit;
     std::optional<Composition> base;
     if (a.has("base")) {
         base = loadComposition(a.get("base"), ec);
@@ -1099,6 +1114,7 @@ int cmdFuzz(const Args& a) {
         int ec = 0;
         auto text = readInput(path, ec);
         if (!text) return ec;
+        if (const int lexExit = refuseLexFailure(path, *text)) return lexExit;
         seeds.push_back(std::move(*text));
     }
     const auto r = mgl::fuzzInputs(seeds, o);
