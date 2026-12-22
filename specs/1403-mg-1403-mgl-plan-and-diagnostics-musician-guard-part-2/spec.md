@@ -16,7 +16,7 @@ corpus diagnostics and the diagnostic census unchanged (see Scope).
 ### Session 2026-12-22
 
 - Q: Are AC-3 (form and recurrence lint) and AC-4 (infeasible phrase, strong-beat thinning warning) built here? → A: No (recommended default, autonomous run): both need a new lint code or turn an existing note into a warning, which changes the diagnostic census and corpus diagnostics; they are recorded for a follow-up id and the feature delivers AC-5 in full.
-- Q: Does a PATCH note inside a section count as something that sounds there for the ENERGY rule? → A: Yes; a section with any PATCH note starting in its bars is not silent, so its ENERGY is not warned (conservative: no false warning).
+- Q: Does a PATCH note inside a section count as something that sounds there for the ENERGY rule? → A: Yes; a section that any PATCH range overlaps is not silent, so its ENERGY is not warned (conservative: no false warning).
 - Q: When every ENGINE section of a track overrides DENSITY with an IN block, is the track-level DENSITY warned? → A: Yes; the track value then reaches no note, and the warning says every ENGINE section of the track sets its own DENSITY.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -84,7 +84,7 @@ before, and every compiled song is byte-identical.
 
 - A track DENSITY acts when at least one unmuted ENGINE section of the track has no IN DENSITY of its own; when every
   such section sets its own DENSITY, the track value reaches no note and is warned (FR-001).
-- A section that only a muted track plays counts as silent for ENERGY unless a PATCH note falls in it.
+- A section that only a muted track plays counts as silent for ENERGY unless a PATCH range overlaps its bars.
 - A drum track's `IN` DENSITY on a section the drums do not play is story 1, scenario 2.
 - `DENSITY 1` (keep every note) is not warned by this feature: it is a common way to restore the full part in an `IN`
   block and is left as is.
@@ -101,7 +101,7 @@ before, and every compiled song is byte-identical.
   that section, mutes it, or plays a theme there. The message MUST name the track, the section and DENSITY and say
   which of the three applies.
 - **FR-003**: They MUST warn that a section's `ENERGY` has no effect when the section's energy is not neutral (a value
-  other than 0.5, or an `ENERGY a TO b` ramp) and no unmuted track plays the section and no PATCH note starts inside it.
+  other than 0.5, or an `ENERGY a TO b` ramp) and no unmuted track plays the section and no PATCH range overlaps its bars.
   The message MUST name the section and ENERGY.
 - **FR-004**: The warnings MUST use the existing codes: `lint.directive.no_effect` in `mgl validate` and
   `mgl.compile.no_effect` in compile and preview, with the plan location (path and source line) of the directive. No
@@ -132,7 +132,7 @@ before, and every compiled song is byte-identical.
 
 ### Measurable Outcomes
 
-- **SC-001**: For each of the 5 planted cases (track DENSITY, IN DENSITY not played, muted, theme on a drum track or
+- **SC-001**: For each of the 6 planted cases (track DENSITY on a theme-only track, track DENSITY with every ENGINE section overridden, IN DENSITY not played, muted, theme on a drum track or
   other track, silent-section ENERGY), validate gives exactly 1 matching warning naming directive and section.
 - **SC-002**: The plan with acting directives gives 0 new warnings, and the compiled notes of every planted plan equal
   those of the same plan without the directive.
