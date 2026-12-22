@@ -5,6 +5,19 @@
 **Status**: Draft
 **Input**: MG-3045, capability evaluation-metrics, density metric. AC-1: note count and sounding duration both reported; a planted run where only one is reported must be rejected.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: Is sounding duration the sum of note lengths or the time in which some note sounds? → A: The time in which at least one note sounds (overlaps counted once); the sum is not reported.
+- Q: Where does the report appear? → A: In the normal `analyze` output as `density`, like the playing report; not with `--all`, and not in the metrics batch table.
+- Q: Which unit is time given in? → A: Beats (quarter notes), with the share of the song or section length beside it; seconds are not reported.
+- Q: Are part entries also split by section? → A: No; parts are given over the whole song and sections over all parts, which is enough to tell a few long notes from many short ones.
+- Q: How are numbers rounded? → A: To 4 decimals in the output; the test compares to 1e-4.
+
 ## Background
 
 The song's density metrics (rhythm.density_consistency, arrangement.density_balance, arrangement.section_contrast and texture.density_arc) count note starts only, so two held pad notes and sixty-four short hi-hat notes over the same eight bars are told apart only by count, and a part that sounds all the time can read as sparse. Those metrics are read by the CHART, so their meaning stays as it is; a changed meaning would be a new metric version with a registry row, which needs a research or owner ruling. This feature adds a separate, read-only density report next to the song analysis that gives, for each part and for each section, both the number of notes and the time in which notes sound. Numbers only; no judgement and no score.
@@ -43,10 +56,10 @@ A person reads the density report of an 8-bar song in 4/4 with a pad part of two
 
 ### Functional Requirements
 
-- **FR-001**: The normal analysis output MUST gain a density report when the song has at least one part (none for a song without parts); its about text says it is not one of the song's density metrics; it is not shown with the full listing; the song-wide metric values, the CHART, ranges and stored scores do not change.
+- **FR-001**: The normal analysis output MUST gain a density report (named `density`) when the song has at least one part (none for a song without parts); its about text says it is not one of the song's density metrics; it is not shown with the full listing; the song-wide metric values, the CHART, ranges and stored scores do not change.
 - **FR-002**: For each part, in score order, the report MUST give its note count (notes starting before the song's end), notes per bar (note count / the song's bar count), its sounding time in beats (the length of the time, up to the song's end, in which at least one of its notes of length above zero sounds) and its sounding share (sounding time / the song's length in beats).
 - **FR-003**: For each section, in section order, the report MUST give the same four values over all parts: notes starting in the section, notes per bar of the section, sounding time within the section (time in which any note of any part sounds) and its share of the section's length.
-- **FR-004**: The song's bar count and length MUST be those of the song analysis (the end of its last section, or of the bar of its last note when it has no sections); values are rounded to 4 decimals.
+- **FR-004**: The song's bar count and length MUST be those of the song analysis (the end of its last section, or of the bar of its last note when it has no sections); time is in beats (quarter notes); values are rounded to 4 decimals and the test compares them to within 0.0001.
 - **FR-005**: The feature's test MUST reject two planted wrong reports made from the real report of User Story 1 scenario 2: the sounding time and share removed from the hi-hat's entry (only the count reported), and the note count and notes per bar removed from the first section's entry (only the time reported).
 
 ### Key Entities
