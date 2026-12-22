@@ -109,3 +109,4 @@ panel still shows the reply with the reason, offers no Apply, and nothing is sen
 - MG-3939 (keeping the text of a reply that cannot be saved) is not built yet; FR-005 covers the panel's own case of a
   store refusal and leaves the rest to MG-3939.
 - The change kinds and their words are those of MG-4132 FR-002 (one list for both features).
+- Every test uses stand-in replies through the mock transport; no real model, provider or command-line AI is called.
