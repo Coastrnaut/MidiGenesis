@@ -180,6 +180,16 @@ mg_apply_flags(mg2589_theme_recurrence_split_check)
 add_test(NAME backlog.r8_316.ac01 COMMAND mg_core_tests mg2589_theme_recurrence_split_check)
 set_tests_properties(backlog.r8_316.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2589_theme_recurrence_split_check: OK" TIMEOUT 300)
 
+# MG-2651 (backlog.r8_378.ac01..ac05, extends MG-680): development checks report (label check, album trace with false hits
+# within and across albums, detection error beside a seeded chance baseline, static claim, inversion class; Qt-free).
+mg_test_program(mg_core_tests mg2651_development_checks_check core_standalone/mg2651_development_checks_check.cpp)
+target_link_libraries(mg2651_development_checks_check PRIVATE mg_core)
+mg_apply_flags(mg2651_development_checks_check)
+foreach(_mg2651_ac ac01 ac02 ac03 ac04 ac05)
+    add_test(NAME backlog.r8_378.${_mg2651_ac} COMMAND mg_core_tests mg2651_development_checks_check ${_mg2651_ac})
+    set_tests_properties(backlog.r8_378.${_mg2651_ac} PROPERTIES PASS_REGULAR_EXPRESSION "mg2651_development_checks_check ${_mg2651_ac}: OK" TIMEOUT 600)
+endforeach()
+
 # MG-2472 (backlog.r8_199.ac01/ac02/ac07/ac10/ac11, extends MG-374): read-only critique loop review (missing context,
 # superseded constraints, rejected history and reopen, kept/unheard statuses, false edits on intentional chromatic notes).
 mg_test_program(mg_core_tests mg2472_critique_review_check core_standalone/mg2472_critique_review_check.cpp)
