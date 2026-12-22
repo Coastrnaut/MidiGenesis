@@ -102,11 +102,13 @@ access key equal to Alt+F) are each rejected with the step and the reason.
 
 ### Functional Requirements
 
-- **FR-001**: The product MUST hold one journey table for the offline journey: start screen, compose offline, provider
-  studio, new song, generate, play, save, export MIDI, in this order, each with the surface, the control, its keyboard
-  path, its spoken name and the words announced when the step finishes.
+- **FR-001**: The product MUST hold one journey table for the offline journey with 8 steps in this order: compose
+  offline on the start screen, open the provider studio, read its offline status, new song, generate offline, play, save,
+  export MIDI; each with the surface, the control, its keyboard path, its spoken name and the words announced when the
+  step finishes.
 - **FR-002**: Every step's keyboard path MUST be a key sequence taken from the studio's command and key catalogue; a
-  path that needs a pointer (for example "click") MUST be rejected with `journey.no_keyboard_path`.
+  path with any part that needs a pointer (the words click, drag, hover or mouse) or no path ("none") MUST be rejected
+  with `journey.no_keyboard_path`, and a path naming a command the catalogue does not have with `journey.unknown_path`.
 - **FR-003**: Every step MUST have a non-empty spoken name (`journey.unnamed`) and a non-empty announcement in words
   (`journey.silent`).
 - **FR-004**: No step's access key may equal a menu-bar access key (`journey.key_clash`).
