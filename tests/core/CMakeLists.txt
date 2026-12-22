@@ -1659,6 +1659,13 @@ add_test(NAME core.r6_album_motif_map COMMAND mg_core_tests album_motif_map_chec
 add_test(NAME core.r6_album_motif_chance COMMAND mg_core_tests album_motif_chance_check "${MG_FIXTURE_DIR}")
 set_tests_properties(core.r6_album_motif_map PROPERTIES PASS_REGULAR_EXPRESSION "album_motif_map_check: OK" TIMEOUT 600)
 set_tests_properties(core.r6_album_motif_chance PROPERTIES PASS_REGULAR_EXPRESSION "album_motif_chance_check: OK" TIMEOUT 600)
+# MG-2674 (extends MG-703): exact planted sites, exact/transposed/no recurrence, expected count and band from the per-song
+# rates, whole artifact identical on repeat. Synthetic songs; every preset incl. core-only.
+mg_test_program(mg_core_tests album_motif_exact_check "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_motif/album_motif_exact_check.cpp")
+target_link_libraries(album_motif_exact_check PRIVATE mg_core)
+mg_apply_flags(album_motif_exact_check)
+add_test(NAME core.album_motif_map_exact_sites COMMAND mg_core_tests album_motif_exact_check)
+set_tests_properties(core.album_motif_map_exact_sites PROPERTIES PASS_REGULAR_EXPRESSION "album_motif_exact_check: OK" TIMEOUT 600)
 # MG-746: album near-duplicate guard with intended-reuse exemption (planted transposed, re-rhythmed,
 # re-voiced and transplanted copies flagged on the right pair and span; unplanted frozen songs clear; declared bible
 # motif uses masked). Frozen plan item 004 songs; every preset incl. core-only.
