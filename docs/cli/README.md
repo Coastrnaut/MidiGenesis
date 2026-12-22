@@ -844,7 +844,8 @@ Without it a run ends when weekly usage is at 100% (`cli.usage.weekly_stop`) or 
 - An answer that looks like a model reply, or a set API-key variable, ends the wait at once: `factory.usage_unknown`, exit 4.
   The run does not ask again.
 - The wait also begins when Claude Code ends a reply with the session or the weekly limit and the reading after it shows a
-  reached limit or no figures. A session limit's own reset time (`resets_at`) is waited for before the next reading. In an
+  reached limit or no figures. A session limit's own reset time (`resets_at`) is waited for before the next reading; a new
+  command that finds such a time in the records waits with `factory.session_limit`. In an
   interleave such a reply still ends the command; start it again with the same options, and it waits.
 - When a reading says that the login uses extra usage, the run stops (`cli.usage.extra_usage`, exit 5).
 - When both figures are under their limits, the plan and the consent are checked again. A changed plan ends the run with
