@@ -12,6 +12,28 @@ operator payload report measures surplus personal fields in the cloud payload (o
 send-preview screen)". Test `backlog.cap_0042.ac01_measure_unneeded_personal_data_cloud`; failing plant: a payload with
 one surplus personal field reported as minimal.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: How does the operator run the report? → A: Through one new read-only studio command, `studio privacy
+  payload-report`, given the song (`--input`) and a session audit file (`--audit`); it prints the report as JSON
+  (`--json`) or as plain lines. There is no studio window part.
+- Q: Does a report that is not minimal end with an error exit code? → A: No; like `budget check`, the verdict is in
+  `result.outcome` (`minimal`, `not_minimal`, `minimal_for_measured`) and the command exits 0; usage and file errors keep
+  the existing codes.
+- Q: How does the operator give an account e-mail or user name without putting it in the shell history? → A: In an
+  optional context file (`--context-file`, JSON with `account_email` and `user_name`, each at most 320 bytes); values
+  are used in memory only and never echoed, stored or logged.
+- Q: Which sharing does the report assume for the recorded requests? → A: "Nothing shared" by default (MG-179 default);
+  the operator may pass `--shared title`, `--shared track_names` or both for the whole file, and the report states it.
+- Q: Which letter-case rule is used beyond ASCII? → A: Unicode simple case folding (one code point to one code point)
+  for the Latin, Greek, Cyrillic and Armenian blocks (U+0000..U+058F), no normalization; other scripts compare exactly.
+  The same folding rule is shared with MG-1298's history search.
+
 ## Who runs what
 
 - **Operator-run, never done by an agent**: running the report on the audit files of real (paid or live) provider
@@ -79,8 +101,10 @@ surplus track name it says "minimal", and the check must detect the mismatch and
   the report lists it under "not measured" with its kind and position.
 - A track name that equals its role alias or a role name ("Bass", "Drums 1") is not personal and is not measured,
   following the MG-179 alias rule.
-- Matching is whole-word and ignores letter case, including letters beyond ASCII (for example "Ångström" and
-  "ÅNGSTRÖM").
+- Matching is whole-word and ignores letter case by Unicode simple case folding (U+0000..U+058F, no normalization),
+  so "Ångström" matches "ÅNGSTRÖM"; a precomposed and a decomposed spelling of the same letter do not match.
+- A context file that is missing, not JSON, or has a value over 320 bytes is refused before anything is read; nothing
+  is printed from it.
 - Replacement markers already in the text ("[personal]", "[email]", "[path]", "[secret]", "<role> <n>" aliases) are
   never counted as surplus.
 - Records from local (loopback) servers and the Claude Code CLI are listed but marked "not cloud"; mock and replay
@@ -112,7 +136,10 @@ surplus track name it says "minimal", and the check must detect the mismatch and
 - **FR-007**: The report MUST be read-only: it contacts no provider, writes nothing to the song or the audit file and
   decrypts nothing.
 - **FR-008**: The sharing assumed for each request MUST default to "nothing shared" (the MG-179 default) and MAY be set
-  by the operator for the whole file; the report states the sharing it assumed.
+  by the operator for the whole file (`--shared title`, `--shared track_names`); the report states the sharing it assumed.
+- **FR-010**: The report MUST be available as the read-only command `studio privacy payload-report` (`--input`,
+  `--audit`, optional `--shared`, `--context-file`, `--json`); its verdict is in `result.outcome` (`minimal`,
+  `not_minimal`, `minimal_for_measured`) with exit code 0, and operator context values are never echoed or stored.
 - **FR-009**: The check MUST include the planted measuring rule that misses one surplus field and MUST fail if that
   plant is not detected.
 
@@ -137,7 +164,7 @@ surplus track name it says "minimal", and the check must detect the mismatch and
 
 ## Traceability
 
-- AC-1 → User Story 1, FR-001..FR-008, SC-001, SC-003, SC-004. Plant → User Story 2, FR-009, SC-002.
+- AC-1 → User Story 1, FR-001..FR-008, FR-010, SC-001, SC-003, SC-004. Plant → User Story 2, FR-009, SC-002.
 
 ## Assumptions
 
