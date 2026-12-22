@@ -100,6 +100,56 @@ private slots:
         QVERIFY(QFileInfo(folder).isDir());
         QVERIFY(QDir(tmp_.path()).entryList({"folder.json.damaged-*"}, QDir::AllEntries).isEmpty());
     }
+    // MG-2214 (T010): `library list` shows each copy's own facts when the library kept them; an older ambiguous entry
+    // without them prints as before.
+    void libraryListShowsLocations() {
+        using namespace mg::ws;
+        const QString file = tmp_.filePath("locations.library.json");
+        const WorkspaceId song(processIdGenerator().nextUuid().value()), old(processIdGenerator().nextUuid().value());
+        auto sight = [](const std::string& path, const WorkspaceId& id, std::uint64_t seq, std::size_t b, bool intr) {
+            WorkspaceSighting s;
+            s.path = path;
+            s.id = id;
+            s.title = "Night Drive";
+            s.headSequence = seq;
+            s.versions = seq;
+            s.branches = b;
+            s.lastCommit = UtcTime{1000};
+            s.interrupted = intr;
+            s.interruptedReason = intr ? "agent task left running" : "";
+            return s;
+        };
+        LibraryIndex idx = rebuildLibrary({sight("D:/songs/night", song, 12, 2, false), sight("E:/backup/night", song, 7, 1, true)}, {},
+                                          std::nullopt, UtcTime{10});
+        LibraryEntry legacy;
+        legacy.id = old;
+        legacy.title = "Old Copies";
+        legacy.state = EntryState::Ambiguous;
+        legacy.otherPaths = {"D:/old", "E:/old"};
+        idx.entries.push_back(legacy);
+        QVERIFY(saveLibrary(u8(file), idx).ok());
+
+        const Out text = runCli({"library", "list", "--index", u8(file)});
+        QCOMPARE(text.code, 0);
+        QVERIFY2(text.out.find("    copy: D:/songs/night  versions 12, branches 2\n") != std::string::npos, text.out.c_str());
+        QVERIFY2(text.out.find("    copy: E:/backup/night  versions 7, branches 1, interrupted: agent task left running\n") !=
+                     std::string::npos, text.out.c_str());
+        QVERIFY2(text.out.find("    copy: D:/old\n    copy: E:/old\n") != std::string::npos, text.out.c_str());
+
+        const Out json = runCli({"library", "list", "--index", u8(file), "--json"});
+        QCOMPARE(json.code, 0);
+        bool sawLocations = false, sawLegacyWithout = false;
+        for (const auto& e : json.json()["entries"].asArray()) {
+            if (e["title"].asString() == "Night Drive") {
+                QCOMPARE(e["locations"].size(), std::size_t(2));
+                QCOMPARE(e["locations"].asArray()[1]["interruptedReason"].asString(), std::string("agent task left running"));
+                sawLocations = true;
+            } else if (e["title"].asString() == "Old Copies") {
+                sawLegacyWithout = !e.contains("locations");
+            }
+        }
+        QVERIFY(sawLocations && sawLegacyWithout);
+    }
 };
 
 MG_QTEST_GUILESS_MAIN(test_ws_cli_library, TestWsCliLibrary)
