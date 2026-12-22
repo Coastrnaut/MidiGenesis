@@ -57,8 +57,9 @@ Re-import the file: all five come back equal.
 
 ### Functional Requirements
 
-- **FR-001**: With song marks on, the MIDI export MUST carry each section (label, type, start, length in bars, energy, tension) and
-  each motif (id, degrees, durations, provenance) as marked text events, beside the chord and role marks.
+- **FR-001**: With song marks on (`studio export --song-marks`, for `--format mid` and for the package's full_composition.mid), the
+  MIDI export MUST carry each section (label, type, start, length in bars, energy, tension) and each motif (id, degrees, durations,
+  provenance) as marked text events, beside the chord and role marks.
 - **FR-002**: The import MUST restore the sections and motifs from those marks; the restored values MUST equal the exported ones
   exactly, and each section starts at the bar of its mark's tick. Readable section marks replace the sections from the plain markers;
   when none is readable, the plain markers give them as today.
@@ -82,5 +83,9 @@ Re-import the file: all five come back equal.
 ## Assumptions
 
 - Song marks stay opt-in (MG-1527/1532); "energy curve" means the per-section energy targets.
+- The plan marks and their reader already exist (MG-2723: `mg:section`, `mg:motif`, `mg:motif_note`, the warning
+  `import.plan_mark_ignored`), written today only by `mg export` / `mg midi-export --plan-marks`; this feature reuses them.
+- Contract change: the `song_marks` option of `studio export` now also writes sections and motifs; its description and the
+  generated command catalogue are updated with it.
 - Section locks are not plan fields; an imported song has no locks.
 - MG-2119 part 1 (MG-2118 parts) and the other MG-2119 parts are separate ids.
