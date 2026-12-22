@@ -8,6 +8,17 @@
 
 **Input**: Ledger MG-3025: "New capability workspace-locks: promotion-preview. Preview lists changed notes, timing and conflicting edits; planted run where it does not hold (test must reject)." One acceptance sentence (AC-1, source row CX012-0070). Extends the MG-2481 promotion preview.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Decided with documented defaults under the standing rule for autonomous work (no owner question).
+
+- Q: Which version's meter places each side of a note? → A: The "before" side uses the base version's time map, the "after" side the candidate's, so a candidate that changes the meter shows each side in its own bars (FR-002).
+- Q: Is tempo part of "timing"? → A: No: timing is position and length in bars, beats and ticks; seconds are not shown, so a tempo change alone changes no note timing (FR-002).
+- Q: Which target-side changes count? → A: Only note changes from the base to the target head (by note id); track, chord and control changes of the target are not conflicts (FR-003).
+- Q: Where does the extra text appear? → A: In a new detail text beside the existing text(); text() stays byte-identical (FR-004).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See where each changed note sits before promoting (Priority: P1)
@@ -57,7 +68,7 @@ or lists note 9 is rejected.
 ### Functional Requirements
 
 - **FR-001** (AC-1): The preview MUST list every changed note (base to candidate) once, in ascending note id order, with its kind and changed fields (as now).
-- **FR-002** (AC-1): Each listed note MUST carry its timing before and after: bar and beat (1-based) and the ticks within the beat, from the song's own meter and tempo map, and its length in ticks; the side where the note is absent has no timing.
+- **FR-002** (AC-1): Each listed note MUST carry its timing before and after: bar and beat (1-based) and the ticks within the beat, from that version's own meter (the base for before, the candidate for after), and its length in ticks; the side where the note is absent has no timing.
 - **FR-003** (AC-1): When a target branch is given, the preview MUST list the conflicting edits: the notes changed both from the base to the target head and from the base to the candidate, in ascending note id order, each with the kind and changed fields of each side.
 - **FR-004**: The existing preview fields, its states, its errors and its text MUST stay exactly as they are; the new lists and their text are additive.
 - **FR-005**: The preview MUST stay read-only: it never promotes, never merges and stores nothing. The studio promotion dialog showing the new lists is a split for the studio window slot.
@@ -77,5 +88,5 @@ or lists note 9 is rejected.
 
 ## Assumptions
 
-- Bars and beats follow the score's meter events; a beat is the meter's denominator note.
+- Bars and beats follow each version's meter events; a beat is the meter's denominator note; tempo does not enter timing.
 - The target head is compared with the candidate's base (its first parent), the same base the preview already uses.
