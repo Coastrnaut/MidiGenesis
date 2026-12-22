@@ -43,8 +43,12 @@ CHART reads changes (token counts are not CHART metrics)
 (askProvider, LoopBudgetGuard). This plan adds different fields (`unreportedCalls`, `unreportedOutputBound`) and keys
 (`unreported_calls`, `output_tokens_bound` inside the provenance `usage` object); no function, field or test name is
 planned twice. When both land, the bound of a role equals the sum of the `output_limits` entries of its unreported calls,
-which the build agent may add as one extra assertion. tests/privacy_provider.cmake is shared append-only by every
-privacy/provider id. No other committed sibling (MG-1314, 1336, 1375, 1377, 1378) touches these files.
+which the build agent may add as one extra assertion. MG-1375 (committed) adds `ProviderBudget::maxLoopInputMultiple`
+and passes it as `opts.maxInputMultiple` in the same tool-loop branch of `askProvider` (role.cpp:458-465); this plan
+touches the lines after `tools->run` (role.cpp:469-478) and names nothing MG-1375 names, so the later of the two merges
+resolves a nearby-lines conflict only. tests/privacy_provider.cmake is shared append-only by every privacy/provider id.
+MG-1378 reads factory attempt usage (src/ai/factory) and MG-1314, 1334, 1336, 1337 and 1377 plan no change to the
+coordinator or role files; none of them names a field, key, function or test planned here.
 
 ## Constitution Check
 

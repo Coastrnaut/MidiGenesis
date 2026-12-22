@@ -19,6 +19,9 @@ Facts read from the worktree head (feat/spec-ahead-1, merged with origin/main 39
   role.cpp:438 and :443; in the loop the clamped `r.maxTokens` of each turn (role.cpp:75). When a request was sent with 0,
   the role's `budget.maxOutputTokens` (never 0 there: role.cpp:437 refuses a zero budget).
 - **Rationale**: it is the most the provider was allowed to produce for that call, so the bound is conservative and exact.
+- **Replayed loop turns**: `ToolLoopResult::replayedTurns` (include/midigenesis/ai/toolloop.h:119) with `r.usage.reported`
+  false add `replayedTurns x req.maxTokens` (the request's clamped limit) and count as unreported (role.cpp:463-474 is
+  where replayed usage is folded in today).
 - **Alternatives**: the role budget for every call (rejected: overstates after clamps); the provider capability maximum
   (rejected: larger than what was asked).
 

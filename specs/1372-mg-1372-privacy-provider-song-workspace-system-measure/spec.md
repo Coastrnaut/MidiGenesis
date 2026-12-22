@@ -29,7 +29,7 @@ Autonomous run (spec-ahead agent): documented reversible defaults under the owne
 - Q: How is "explicitly unknown" stored in the session record? → A: A new observed-total field that is null when any sent
   call was unreported and the number otherwise; the existing `output_tokens` field keeps the reported sum unchanged.
 - Q: Does the bound also cover input tokens? → A: No; this id measures output tokens only (the ledger text and finding
-  F5-12). An input-token bound belongs to MG-1374 (its AC-3) and is not planned here.
+  F5-12). Input-token accounting is MG-1374's (its AC-3 compares estimated and reported input) and is not planned here.
 - Q: Where do independent figures come from in the tests? → A: Planted figures with a source label (at most 64 bytes of
   letters, digits, spaces and `.-_`); no provider or ledger is contacted to obtain them.
 
@@ -125,8 +125,10 @@ no problem.
 
 - A call without a maximum output limit cannot occur in the role path (every request carries one); if a request reaches
   the provider with a maximum of 0, the bound uses the role's output-token budget for that call.
-- Tool-loop turns: each sent turn without reported usage adds its own maximum to the bound; replayed turns from durable
-  records count as they were counted when sent.
+- Tool-loop turns: each sent turn without reported usage adds its own sent limit to the bound. Turns replayed from a
+  durable loop record were sent by an earlier run: when the replayed loop reports no usage, each replayed turn adds the
+  loop's per-turn limit of the current request (the role's output limit) to the bound and counts as unreported; when it
+  reports usage, they add nothing beyond that usage.
 - A failed-after-send call without usage (for example a timeout after the request) is counted as unreported at its
   maximum; a failure before sending is not.
 - Mock providers: their calls are measured the same way and labelled mock in the session record; a mock measure is never
@@ -144,16 +146,18 @@ no problem.
 - **FR-002**: The session's usage summary MUST keep observed output tokens (sum of reported values), the bound (observed
   plus the unreported calls' maximums) and the unreported call count as three separate figures.
 - **FR-003**: When the unreported count is above 0, the observed output tokens MUST be presented as unknown (the stored
-  record's observed-total field is null), and the hint "including N call(s) without reported usage" MUST stay shown even
-  if other calls reported usage.
+  record's observed-total field is null) and the record MUST keep the unreported count even if other calls reported
+  usage, so every reader can say "including N call(s) without reported usage"; the studio window's budget line that shows
+  it is a GUI split (Assumptions).
 - **FR-004**: Calls refused or failed before anything was sent MUST add nothing to the bound and MUST NOT be counted as
   unreported.
 - **FR-005**: The system MUST compare a session measure with an independent usage figure when one is supplied (its value
   and its source label) and return `agrees` (reported part <= figure <= bound), `above_bound`, `below_reported`, or
   `not_available` when no figure is supplied; the comparison sends nothing and reads stored figures only.
-- **FR-006**: A record check MUST name `bound_as_actual` when a usage block has unreported calls but presents an observed
-  figure equal to the bound with usage marked reported, and `bound_below_observed` when the bound is lower than the
-  observed figure.
+- **FR-006**: A record check MUST name `bound_as_actual` when a usage block has unreported calls (count above 0) but
+  presents a number as its observed total, or a reported output figure that reaches the bound (with at least one
+  unreported call of limit 1 or more, a correct record's reported figure is always below its bound), and
+  `bound_below_observed` when the bound is lower than the reported output figure.
 - **FR-007**: The existing session record fields (`tokens_reported`, `input_tokens`, `output_tokens`) MUST keep their
   meaning and values; the new fields are additions, and a record without them takes the old route (no bound known,
   treated as before).
@@ -179,8 +183,8 @@ no problem.
 - **SC-001**: Two unreported calls with a maximum of 1024 each give a bound of exactly 2048, an unreported count of 2 and
   an unknown observed figure in 100% of runs.
 - **SC-002**: For the six cases of User Story 2 (independent figures 300, 900, 1324, 1500, 200 and none) the comparison verdicts are exactly as listed (6 of 6).
-- **SC-003**: The planted "bound reported as actual" record is caught every time, and 0 correct or older records are
-  flagged.
+- **SC-003**: The planted "bound reported as actual" record is caught every time, and 0 of these records are flagged:
+  the three session records of User Story 1 (scenarios 1-3) and one record written before this feature.
 - **SC-004**: Stored session records written before this feature read back with identical values for every existing
   usage field.
 
