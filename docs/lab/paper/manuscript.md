@@ -1980,7 +1980,7 @@ symbolic metric used in RC1. Limits already listed in Section 8.2 (items 16, 17,
 
 19. **Deviations.** The deviation log grew during and after the runs (items 36-75, Table 11; items 32-35 were fixed before any paid call). Owner-approved changes include the
     pinned model id instead of a live selection, arm C admitted on measured cost, extra exploratory paid cells, MIDI
-    lines on an unfrozen build, the release of held corpus entries and the E32 re-analysis. Items 43-72 were written during or after the runs. Those that touch RC1 entries are 46, 49, 52, 54, 65, 67, 69
+    lines on an unfrozen build, the release of held corpus entries and the E32 re-analysis. Items 43-75 were written during or after the runs. Those that touch RC1 entries are 46, 49, 52, 54, 65, 67, 69
     and 71 (E15, E26, E32, E39, E44, E52), 66 (the early end), 68 (arm R), 70 (reproduction order) and 72 (secondary results). The others concern the later studies.
 20. **Drivers changed after protocols froze.** T2's pinned driver was replaced twice (a spend read, then a rerun
     option) and T1b's once, and the key-switch matcher was widened mid-lane. Research diffed each change; none

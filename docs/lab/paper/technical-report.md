@@ -706,10 +706,10 @@ paired tests. X3 uses the strategy as its unit, a deviation from the brief unit 
 - **Missing data:** a failed generation, refused input or unknown metric value counts as a failure in the primary
   analysis and is excluded in a sensitivity analysis. All counts are reported.
 
-### 5.2 Deviations (entries 1-22 of 72)
+### 5.2 Deviations (entries 1-22 of 75)
 
 This section copies the first 22 entries of the deviations file (`docs/lab/paper/deviations.md`). As of 2026-12-12 the
-file on the main branch has 72 entries. Entries 23-72 were added from 2026-12-07 to 2026-12-12. They concern the regenerated X38 corpus,
+file on the main branch has 75 entries. Entries 23-75 were added from 2026-12-07 to 2026-12-12. They concern the regenerated X38 corpus,
 the RC1 runs, their reproduction and the later exploratory studies, not X1-X7. They are not copied here; Section 6.8
 cites deviation 23, Table T16 lists the items that concern each RC1 entry, and Section 11 cites items 38-40 and 70, among others. Entries 1-7 were written during the runs. Entries 8-16 were added after the
 adversarial review; they disclose departures the first draft had missed. Entries 17-21 were added later the same day
@@ -1368,7 +1368,8 @@ tuning report. No human data was used. The study recorded **11 failures**:
   accent alignment (+0.159) were gameable, while other metrics moved slightly down. Phrase development and gap fill
   were inflatable (+0.222, +0.150). Both gameable metrics are part of the MG-286 critique fitness.
 - Rank stability of the MG-286 arm rankings, after a re-run: bootstrap agreement O1 0.55, O2 1.00, O3 0.51, O4 0.81,
-  O5 0.49. Only O4 gave a stable full ranking.
+  O5 0.49. After a later re-run on the MG-894 build: O3 0.36, O4 0.88, O5 0.41, with O1 and O2 unchanged. In both,
+  only O4 gave a stable full ranking. O2 covers two arms that tie, so its 1.00 shows no stable order.
 
 Its conclusion was that every studied metric remains a diagnostic and none is a quality proxy. Under strong
 optimization pressure, a proxy can rise while the target falls (Gao, Schulman and Hilton 2023a; Jaques et al. 2017).
