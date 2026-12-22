@@ -39,9 +39,9 @@ II PASS (deterministic join, refusal on mismatch, never guessed); V PASS (plante
 | `src/mgl/occurrences.cpp` / `include/midigenesis/mgl/occurrences.h` | `Result<std::map<std::string,std::string>> rootEventsByMidiId(const Json& sidecar)`: `occurrence` key text up to `@` (written and derived keys), untraced rows give "" ; refusal `occurrences.schema` |
 | `src/cli/studio/studio_album_export.cpp` (analyze, lines 640-666 and the catalog at 1432) | `--trace FILE`: read the sidecar, refuse `studio.usage.trace` unless `--all`, unless `midi_sha256` equals the input SMF's sha256, or unless every input note matches one row (`positionNotes` of the input bytes -> midi_id -> (lane, onset, pitch) -> Composition note); then call the overload |
 | `tests/cli/studio_analyze_trace.cmake` (new) | builds two chart songs with `chart` compile and export sidecars (pattern A written x4 as passes; the same riff written out 4 times) and the loop/developed pair; checks findings and counts; same input without `--trace` equals the committed behaviour |
-| `tests/core_standalone/lead_repetition_trace_check.cpp` (new) + `tests/arrangement.cmake` or the analysis test file that registers `cli.studio_analyze_reports`'s core peers | planted: marked copies counted toward looping; developed variant flagged; loop-filled not flagged; each rejected |
+| `tests/core_standalone/lead_repetition_trace_check.cpp` (new), registered in `tests/core/CMakeLists.txt` beside `lead_repetition_check` | planted: marked copies counted toward looping; developed variant flagged; loop-filled not flagged; each rejected |
 | `tests/cli/CMakeLists.txt` after line 1972 | `backlog.mg_2996.ac01_marked_repeat_not_penalised`, `backlog.mg_2996.ac03_loop_filled_flagged` (cmake -P), `backlog.mg_2996.ac01_planted` (check program) |
-| `tests/resources/generated/reference/cli/command-catalog.md`, interface index | regenerated for the new option |
+| `tests/resources/generated/reference/cli/command-catalog.md`, `cli-reference.md`, `parity-report.md`, `tests/cli/studio/parity/parity-map.json` (if the option needs a parity row), interface index | regenerated for the new option |
 
 ## Proposed split (feature over about 3 h)
 
