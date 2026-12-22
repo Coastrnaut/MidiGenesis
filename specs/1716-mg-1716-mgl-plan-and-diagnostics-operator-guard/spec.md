@@ -7,6 +7,17 @@
 AC-1 refuse `mgl format` overwriting its source; AC-2 refuse a patch beyond the last section at validate; AC-3 refuse
 a patch on an unknown track at validate and in MCP `mgl.validate`.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Which other spellings of the same file must the format refusal catch? → A: The test uses two: the plan's path
+  with a `./` segment inserted and its absolute path; the file-system same-file check covers others (letter case on
+  Windows, links).
+- Q: Does `--check` or printing to standard output change? → A: No; only `--out` is guarded (they never write).
+- Q: Which error text does the format refusal print? → A: `error: --out names the input file '<PLAN>'; format never
+  overwrites the plan it reads`, matching the wording of the other `--out` refusals.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Formatting never destroys the plan it reads (Priority: P1)
