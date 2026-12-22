@@ -214,6 +214,13 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.r8_172.ac01 COMMAND mg_qt_tests mg2445_large_import ac01)
     set_tests_properties(backlog.r8_172.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2445_large_import ac01: OK" RUN_SERIAL TRUE
         TIMEOUT 600 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2446 (extends MG-334): a song folder outside the recent list opens by folder; wrong picks get one sentence.
+    mg_test_program(mg_qt_tests mg2446_open_outside_recent workspace_qt/mg2446_open_outside_recent.cpp)
+    target_link_libraries(mg2446_open_outside_recent PRIVATE mg_core mg_workspace_qt mg_ws_cli Qt6::Core)
+    mg_apply_flags(mg2446_open_outside_recent)
+    add_test(NAME backlog.r8_173.ac01 COMMAND mg_qt_tests mg2446_open_outside_recent ac01)
+    set_tests_properties(backlog.r8_173.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2446_open_outside_recent ac01: OK" RUN_SERIAL TRUE
+        TIMEOUT 300 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2968 (additions to MG-382): a view switch writes nothing across sessions; undo, merge staging, restore, history
     # search, promotion and the cleanup preview land on the right branch around switches.
     mg_test_program(mg_qt_tests mg2968_switch_journey workspace_qt/mg2968_switch_journey.cpp)

@@ -4169,6 +4169,11 @@ midigenesis_ws library forget  ID --index FILE [--json]
   never chosen); otherwise at its single new location (the library is updated); with several copies and no
   remembered location it reports "ambiguous" and lets you choose; a different song now living at the remembered
   location is never returned.
+- `opened DIR` records a song folder picked by hand, also one that is not in the recent list or was moved (its entry
+  moves with it; one entry per identity). MG-2446: a picked folder that is not a song folder is refused with one
+  sentence naming folders by name only, and the library file is not touched: `ws.library.inside_song` (names the song
+  folder above it), `ws.library.importable` (holds files that `import` reads), `ws.library.not_song`,
+  `ws.library.not_folder` (a file), all exit 7, and `ws.library.folder_missing` (exit 3).
 - "Interrupted" means the last session ended without closing the workspace, or the composer session has tasks not
   finished or proposals waiting for a decision. Nothing is resumed or sent automatically.
 - `library rebuild` never loses a damaged library file: it copies it to `FILE.damaged-DATE-TIME` beside it, prints that
