@@ -108,6 +108,8 @@ the lead but with a different program gives none.
 - A class whose planting is skipped (too_short, no_bass, ...) has no magnitude, preservation or control rows; it is listed
   as skipped with the MG-748 reason.
 - A metric that cannot be computed on a song (returns no value) gives `observed_change: null` and `met: false`.
+- A song that does not meet its own brief (tempo, key, metre) before mutation gives mutation status `baseline_not_met`
+  and no rows, since a flip could not be read.
 - Drum and percussion tracks never count as same-timbre parts for the melody check.
 - A song with several melody tracks: each is checked against the same-program non-melody tracks.
 - The MG-748 harness output (`studio critique counterfactual`) and its frozen mapping table stay byte-identical; the new
@@ -121,7 +123,8 @@ the lead but with a different program gives none.
   and the frozen MG-748 mapping table, beside the MG-748 report, which is unchanged.
 - **FR-002**: A new frozen expectation table (version 1) gives, for each class and each of its mapped metrics, the expected
   direction (+1 or -1) and the minimum absolute change; it is embedded with its sha256 and a changed table is refused
-  (`counterfactual_checks.expectation_changed`) before anything is scored.
+  (`counterfactual_checks.expectation_changed`) before anything is scored; a row for an unmapped metric or a mapped
+  metric without a row is refused (`counterfactual_checks.expectation_invalid`).
 - **FR-003**: For each scored class and size, one magnitude row per mapped metric: expected direction, minimum change,
   observed change (faulted minus original, rounded to 6 decimals) and met (sign matches and size reached).
 - **FR-004**: `overlaps` lists each pair of classes whose families share metrics, with the shared metric ids; a mention
