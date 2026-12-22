@@ -22,7 +22,8 @@ history comparison that AC-1 reuses.
 
 Smallest testable readings: "beside its original" means a song folder next to the original's folder (same parent
 folder) holding the same song id; "the later work that is missing" means the versions of the original that the copy
-lacks; the "replaced region" is the MGL patch region replacement (retile, regenerate, adjust).
+lacks; the "last verified version" is the newest version on main that still reads completely and matches its
+recorded fingerprints; the "replaced region" is the MGL patch region replacement (retile, regenerate, adjust).
 
 ## Clarifications
 
@@ -142,8 +143,9 @@ lists exactly that note.
 - **FR-001**: Recovery MUST list the last verified version of the original, each restored copy beside it (backup id,
   openable or not with its error code) as a separate entry, and the versions of the original the copy lacks.
 - **FR-002**: Recovery MUST never replace, move or change the original or the copy.
-- **FR-003**: Reopening a workspace song MUST report the last viewed branch explicitly; when it is missing or archived,
-  main is opened and the message says why.
+- **FR-003**: Reopening a workspace song MUST report the last viewed branch explicitly ("Opened on <name> (last
+  viewed)."); when it is archived, main is opened with "<name> is archived; main is open."; when none is recorded or it
+  no longer exists, main is opened with "No branch was recorded; main is open."
 - **FR-004**: Reopening MUST NOT change any branch head and MUST NOT apply, accept or reject a pending candidate.
 - **FR-005**: A version made by moving a section MUST appear in history as one move per moved section (label, old start
   bar, new start bar, notes moved), with other changes of that version listed as usual.
