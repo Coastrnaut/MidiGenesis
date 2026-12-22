@@ -115,6 +115,7 @@ private slots:
     void nonChatModelsAreLabeled();
     void reasoningContentIsNeverParsed();
     void truncatedBeforeAnswerIsTyped();
+    void cutToolArgumentsAreTruncated();  // MG-1954
 };
 
 // Synthetic reasoning-model reply in the shape the lead observed from a local server (content + hidden
@@ -190,6 +191,33 @@ void TestLocalCompatible::truncatedBeforeAnswerIsTyped() {
     const auto p = OpenAiCompatibleProvider(localFor(partial)).send(req());
     QVERIFY(p.ok);
     QCOMPARE(p.stopReason, StopReason::MaxTokens);
+}
+
+// MG-1954: tool-call arguments cut off at the output limit ("length") get tool.arguments_truncated; the same bytes with
+// a normal finish keep response.malformed. Loopback mock server only.
+void TestLocalCompatible::cutToolArgumentsAreTruncated() {
+    auto reply = [](const QString& finish) {
+        QJsonObject fn{{"name", "suggest_chord"}, {"arguments", R"({"bar":)"}};
+        QJsonObject call{{"id", "call_1"}, {"type", "function"}, {"function", fn}};
+        QJsonObject msg{{"role", "assistant"}, {"content", ""}, {"tool_calls", QJsonArray{call}}};
+        return QJsonDocument(QJsonObject{{"id", "c3"}, {"model", "test-model-b"},
+                                         {"choices", QJsonArray{QJsonObject{{"index", 0}, {"message", msg}, {"finish_reason", finish}}}},
+                                         {"usage", QJsonObject{{"prompt_tokens", 5}, {"completion_tokens", 64}}}})
+            .toJson(QJsonDocument::Compact);
+    };
+    MockHttpServer cut;
+    cut.body = reply("length");
+    const auto r = OpenAiCompatibleProvider(localFor(cut)).send(req());
+    QVERIFY(!r.ok);
+    QCOMPARE(r.failure.code, std::string("tool.arguments_truncated"));
+    QCOMPARE(r.failure.kind, FailureKind::LimitExceeded);
+    QVERIFY(QString::fromStdString(r.failure.message).contains("output limit"));
+    MockHttpServer bad;
+    bad.body = reply("tool_calls");
+    const auto m = OpenAiCompatibleProvider(localFor(bad)).send(req());
+    QVERIFY(!m.ok);
+    QCOMPARE(m.failure.code, std::string("response.malformed"));
+    QCOMPARE(m.failure.message, std::string("tool call arguments are not valid JSON"));
 }
 
 void TestLocalCompatible::lmStudioPresetHasNoModel() {

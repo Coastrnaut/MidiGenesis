@@ -240,3 +240,5 @@ resources/target/* text eol=lf
 scripts/experiments/review/accept.py text eol=lf
 # MG-3708 groove reference statistics: LF everywhere (MANIFEST sha256)
 resources/analysis/statistics/groove-* text eol=lf
+# MG-1122: byte-unchanged copies of research map files read by tests (reader-table.tsv records the sha256 of the LF bytes)
+tests/fixtures/lab/research-map/** text eol=lf

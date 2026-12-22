@@ -26,6 +26,13 @@ double endSeconds(const Composition& c) {
 
 const char* abSideName(AbSide s) { return s == AbSide::A ? "A" : "B"; }
 
+std::vector<std::string> abRenderLabels(const AbPair& pair) {
+    const std::size_t n = pair.aligned.size();
+    std::string b = "B (candidate): aligned render, ";
+    b += n == 0 ? std::string("no setting changed") : std::to_string(n) + (n == 1 ? " setting" : " settings") + " changed to A's";
+    return {"A (original): raw render, its own settings", b};
+}
+
 AbPair prepareAbPair(const Composition& original, const Composition& candidate, const PreviewMix& mix, const std::string& idA,
                      const std::string& idB) {
     AbPair p;
