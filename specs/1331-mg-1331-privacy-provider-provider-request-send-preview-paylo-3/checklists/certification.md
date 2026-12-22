@@ -9,7 +9,7 @@ Ownership: `[x]` means the reviewer judged the requirement-quality criterion met
 ## Requirement Completeness
 
 - [x] CHK001 - Is the rule for "pin held" stated for every reply kind (the pin, another model, no model)? [Completeness, Spec §FR-002] (met: FR-002 covers the pin, another model (pin not held) and no model; FR-003 the stops)
-- [x] CHK002 - Is the treatment of failed calls (no answer) stated? [Completeness, Gap] (met: FR-002 sentence added at checklist review: failed calls keep today's record)
+- [x] CHK002 - Is the treatment of failed calls (no answer) stated? [Completeness, Gap] (met: FR-002: a failed call keeps today's record and reads "not reported", never "held")
 - [x] CHK003 - Are both stop reasons named with their codes? [Completeness, Spec §FR-003] (met: FR-003 names connect.served_model_mismatch and connect.served_model_not_reported)
 
 ## Requirement Clarity
@@ -21,7 +21,7 @@ Ownership: `[x]` means the reviewer judged the requirement-quality criterion met
 ## Requirement Consistency
 
 - [x] CHK007 - Does FR-001 (the list check certifies nothing) agree with the connect's existing "Connected" text? [Consistency, Spec §FR-001, §Clarifications Q2] (met: FR-001 and Clarifications Q2 (Connected text is the list check; certification only on records))
-- [x] CHK008 - Do the two stop codes agree with MG-1329's single code, with the conflict stated? [Consistency, Spec §Assumptions, Plan §Summary B] (met: Assumptions (refines MG-1329's single code) and plan Summary B with the lead ruling)
+- [x] CHK008 - Do the two stop codes agree with MG-1329's single code, with the conflict stated? [Consistency, Spec §Assumptions, Plan §Summary B] (met: MG-1329 has the same two codes since the lead's ruling; Clarifications on part B)
 - [x] CHK009 - Is "already on main" for AC-2 consistent with FR-007 (no new product behaviour for the grant and one-call proof)? [Consistency, Spec §Already on main, §FR-007] (met: Already-on-main note and FR-007 (proof only; the bypass plant is the new part))
 
 ## Acceptance Criteria Quality

@@ -32,6 +32,7 @@ name with `ctest -N` and adds it). The change touches tests/ and CMake files, so
 
 - [ ] T002 [US1] Add mode `cap0045_ac01` to tests/core_standalone/r6_pin_model_check.cpp: a fresh `SessionAudit` with a pinned `ModelSelectionRecord` (pin `model-a`, list `model-a`, `model-b`) and a scripted mock through `RecordingProvider`: before any send 0 records (P1); reply `model-a` -> `pin_held` true; reply `model-b` -> `pin_held` false with `model` "model-b" (P2); ok reply with empty model -> `pin_held` false and `model_reported` false (P3); a failed call keeps today's values; a second fresh audit starts with 0 records; an old audit JSON with `pin_held` true and no `model_reported` reads back unchanged (FR-006)
 - [ ] T003 [US1] In src/ai/consent/audit.cpp (RecordingProvider::send, `if (pinned)` at about line 357) set `rec.pinHeld = rec.modelReported && req.model == sel.pinnedModel && rec.model == sel.pinnedModel;` and update the MG-657 comment in include/midigenesis/ai/audit.h:119-121 ("false when a pin exists and the requested or served id differs, or the answer named no model")
+- [ ] T012 [US1] `pinStatus(const AuditRecord&)` in include/midigenesis/ai/audit.h and `pin_status` on every pinned call of the audit export (FR-010); the schema row in src/cli/studio/studio_audit.cpp; the words held, not held and not proven in tests/ai/audit/audit_export_identity_check.cpp
 - [ ] T004 [US1] Register `backlog.cap_0045.ac01_pin_certified_only_by_matching_reply` in tests/core/CMakeLists.txt with an MG-1331 comment naming this spec folder
 
 ## Phase 3: User Story 1, part B - two stop reasons (after MG-1329)
@@ -46,17 +47,17 @@ name with `ctest -N` and adds it). The change touches tests/ and CMake files, so
 **Independent test**: `ctest -R "^backlog\.cap_0045\.ac02_"`
 
 - [ ] T007 [US2] Add a third argument `bypass` to tests/cli/studio/critique/critique_local_ws_check.cpp: after the existing fresh-project import and cases (1) no consent exit 8 with zero connections and (4) one POST with `provenance.endpoint` equal to the stand-in origin, run case (7): for each form `localhost.`, `127.1`, `2130706433`, `0.0.0.0`, `[::ffff:127.0.0.1]`, `127.0.0.1.example.test` with the stand-in's port, grant that origin in the scratch consent store and run `critique run --provider local:qwen --endpoint http://<form>:<port>`; expect exit 7 with `studio.provider.not_loopback` (every form parses; a usage refusal, exit 2, would mean the form list is wrong and fails the case) and `server.connections` unchanged
-- [ ] T008 [US2] In the same mode, the L1 sensitivity proof: open a plain `QTcpSocket` to each form and port (no rule) and count the connections the stand-in accepts; require at least 1, else fail with "no bypass form reaches this machine on <platform>"; print `planted L1: refused` when the host refused every form while at least one form was reachable
+- [ ] T008 [US2] In the same mode, the L1 sensitivity proof: open a plain `QTcpSocket` to each address form and port (no rule; never to a name, which would be looked up outside this computer) and count the connections the stand-in accepts; require at least 1, else fail with "no bypass form reaches this machine on <platform>"; print `planted L1: refused` when the host refused every form while at least one form was reachable
 - [ ] T009 [US2] Register `backlog.cap_0045.ac02_local_plan_call_loopback_bypass` in tests/cli/studio/critique/critique.cmake (Qt block) with an MG-1331 comment
 
 ## Phase 5: Polish
 
-- [ ] T010 No interface-index change is expected (no public signature changes; audit.h changes only a comment); confirm with `governance.interface_index` in the product guards
+- [ ] T010 Regenerate the interface index for `pinStatus` and the two codes in audit.h; confirm with `governance.interface_index` in the product guards
 - [ ] T011 Run the CTest regex and `ctest --preset agent-ninja-product` through the test token; report per test, with part B marked "waits on MG-1329" if it is not built
 
 ## Dependencies
 
-T001 -> T002 -> T003 -> T004 (US1 part A). T005-T006 after MG-1329. T007-T009 (US2) are independent of US1 and may run
+T001 -> T002 -> T003 -> T012 -> T004 (US1 part A). T005-T006 after MG-1329. T007-T009 (US2) are independent of US1 and may run
 beside it. T010-T011 last.
 
 ## Implementation strategy
