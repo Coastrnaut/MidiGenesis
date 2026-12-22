@@ -18,6 +18,7 @@
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/mgl/ast.h"
+#include "midigenesis/mgl/transaction.h"
 
 namespace mg::orch {
 
@@ -71,6 +72,9 @@ struct ArmRecord {
     std::string refused;        // arm-level: not_located:<code> (no round run)
     std::vector<ArmRound> rounds;
     std::vector<int> curve;     // best distance after each round
+    // MG-2720: the best accepted project (the initial realisation when no round was accepted); set whenever the arm
+    // realised the plan. Not serialised: json() is unchanged.
+    std::optional<mgl::Project> best;
     Json json() const;
 };
 
@@ -78,6 +82,11 @@ struct ArmRecord {
 // seed 1), revision.timeline.
 Result<ArmRecord> runArm(RevisionArm arm, const std::string& caseId, const mgl::Document& plan, const LocatedConstraint& c,
                          const ArmOptions& options = {});
+
+// MG-2720: the JSON form of a located constraint: {"track", "from_bar", "to_bar", "kind", "bound"} for the pitch kinds,
+// {"track", "from_bar", "to_bar", "kind", "lo", "hi"} for note_count. Shape only (an object, the named fields with the
+// right types, no other field); the values are checked by constraintDistance. Errors: revision.constraint_json.
+Result<LocatedConstraint> locatedConstraintFromJson(const Json& j);
 
 // Errors: revision.budget_mismatch (budgets or evaluations differ), revision.case_mismatch.
 Result<Json> compareArms(const ArmRecord& a, const ArmRecord& b);

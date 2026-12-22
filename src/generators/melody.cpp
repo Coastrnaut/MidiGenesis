@@ -620,7 +620,7 @@ MelodyConflict minimalMelodyConflict(const SearchConstraints& c, const Context& 
         return out;
     }
     std::vector<int> set = quickXplain(c, ctx, {}, false, all);
-    std::sort(set.begin(), set.end());
+    std::stable_sort(set.begin(), set.end());  // distinct constraint indices: the order is total either way (unspecified-order guard)
     out.kind = MelodyConflict::Kind::Conflict;
     for (int i : set) out.names.emplace_back(kConstraintNames[i]);
     return out;

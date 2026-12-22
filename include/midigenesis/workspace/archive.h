@@ -101,6 +101,9 @@ struct ArchiveRequest {
     // MG-1282: other files the caller writes beside the archive by an atomic save (for example the studio export
     // manifest); counted in the up-front path-length check with the save's temporary-name margin.
     std::vector<std::string> siblings;
+    // MG-3851: the compact form: entries compressed with the in-house DEFLATE writer where that makes them smaller
+    // (ContainerWriteOptions::deflate). Off by default: the stored form keeps its bytes.
+    bool compact = false;
 };
 struct ArchiveReport {
     std::string path;

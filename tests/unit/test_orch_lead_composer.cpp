@@ -6,6 +6,7 @@
 #include <QtTest>
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <map>
 #include <set>
@@ -14,6 +15,7 @@
 
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/orchestration/lead_composer.h"
@@ -115,6 +117,8 @@ private slots:
     void requestMinimized();
     void minimizationGuard();
     void budgetExhausted();
+    void harmonyTemplatesByRole();
+    void ensembleProfileMinusExclusions();
 };
 
 void TestOrchLeadComposer::roleProfiles() {
@@ -578,6 +582,181 @@ void TestOrchLeadComposer::budgetExhausted() {
     QCOMPARE(q.provenance.source, orch::ProvenanceSource::Mock);
     QVERIFY(q.provenance.fallbackReason.empty());
     QVERIFY(q.provenance.lateMillis >= 0);
+}
+
+// MG-3074: independent table of the MG-203 harmony templates (chords and cadence goal per narrative role).
+namespace {
+struct OracleTemplate {
+    std::vector<std::string> romans;
+    std::string cadence;
+};
+OracleTemplate oracleTemplate(const std::string& role, bool minor, bool eight) {
+    using V = std::vector<std::string>;
+    static const std::map<std::string, std::pair<OracleTemplate, OracleTemplate>> major4 = {
+        {"establish", {{V{"I", "vi", "IV", "V"}, "half"}, {V{"i", "VI", "iv", "V"}, "half"}}},
+        {"develop", {{V{"I", "IV", "vi", "V"}, "half"}, {V{"i", "iv", "VI", "V"}, "half"}}},
+        {"statement", {{V{"I", "IV", "V", "I"}, "authentic"}, {V{"i", "iv", "V", "i"}, "authentic"}}},
+        {"contrast", {{V{"vi", "IV", "I", "V"}, "half"}, {V{"VI", "III", "VII", "V"}, "half"}}},
+        {"rise", {{V{"IV", "V", "vi", "V"}, "half"}, {V{"iv", "VI", "VII", "V"}, "half"}}},
+        {"climax", {{V{"vi", "ii", "V", "I"}, "authentic"}, {V{"VI", "iv", "V", "i"}, "authentic"}}},
+        {"release", {{V{"I", "vi", "IV", "I"}, "plagal"}, {V{"i", "VI", "iv", "i"}, "plagal"}}},
+        {"resolve", {{V{"I", "IV", "V", "I"}, "authentic"}, {V{"i", "iv", "V", "i"}, "authentic"}}}};
+    static const std::map<std::string, std::pair<OracleTemplate, OracleTemplate>> long8 = {
+        {"statement", {{V{"I", "V", "vi", "IV", "ii", "IV", "V", "I"}, "authentic"}, {V{"i", "VI", "III", "VII", "iv", "VI", "V", "i"}, "authentic"}}},
+        {"climax", {{V{"IV", "V", "I", "vi", "ii", "IV", "V", "I"}, "authentic"}, {V{"VI", "VII", "i", "iv", "VI", "iv", "V", "i"}, "authentic"}}}};
+    if (eight) {
+        auto it = long8.find(role);
+        if (it != long8.end()) return minor ? it->second.second : it->second.first;
+    }
+    auto it = major4.find(role);
+    if (it == major4.end()) return {};
+    return minor ? it->second.second : it->second.first;
+}
+std::string upperName(std::string s) {
+    std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
+    return s;
+}
+std::string oracleRoleOf(const std::string& type) {
+    static const std::map<std::string, std::string> m = {{"intro", "establish"}, {"verse", "develop"},  {"chorus", "statement"},
+                                                         {"theme", "statement"}, {"bridge", "contrast"}, {"build", "rise"},
+                                                         {"breakdown", "release"}, {"climax", "climax"}, {"outro", "resolve"}};
+    auto it = m.find(type);
+    return it == m.end() ? std::string() : it->second;
+}
+const mgl::HarmonyStmt* harmonyNamed(const mgl::Document& d, const std::string& name) {
+    for (const auto& h : d.harmonies)
+        if (h.name == name) return &h;
+    return nullptr;
+}
+orch::CompositionBrief allTypes(KeySignature key, double seconds) {
+    orch::CompositionBrief b;
+    b.genre = "progressive_trance";
+    b.tempo = 128;
+    b.key = key;
+    b.meter = std::make_pair(4, 4);
+    b.durationSeconds = seconds;
+    b.form = {"intro", "verse", "chorus", "bridge", "build", "breakdown", "climax", "outro"};
+    return b;
+}
+}  // namespace
+
+void TestOrchLeadComposer::harmonyTemplatesByRole() {
+    std::set<std::string> covered;  // "<role>/<major|minor>/<4|8>"
+    for (const bool minor : {false, true}) {
+        for (const double seconds : {60.0, 240.0}) {
+            const auto p = planOk(allTypes(KeySignature{minor ? 9 : 0, minor ? "minor" : "major"}, seconds));
+            QCOMPARE(p.sections.size(), std::size_t(8));
+            for (std::size_t i = 0; i < p.sections.size(); ++i) {
+                const auto& s = p.sections[i];
+                const std::string want = i == p.climaxSection ? std::string("climax") : oracleRoleOf(s.type);
+                QVERIFY2(s.narrativeRole == want, (s.name + ": " + s.narrativeRole + " != " + want).c_str());
+                const bool eight = s.bars >= 8;
+                const OracleTemplate t = oracleTemplate(s.narrativeRole, minor, eight);
+                QVERIFY2(!t.romans.empty(), s.narrativeRole.c_str());
+                QCOMPARE(s.cadence, t.cadence);
+                const auto* h = harmonyNamed(p.plan, s.harmony);
+                QVERIFY2(h, s.harmony.c_str());
+                QCOMPARE(h->bars.size(), t.romans.size());
+                for (std::size_t k = 0; k < t.romans.size(); ++k) {
+                    QCOMPARE(h->bars[k].chords.size(), std::size_t(1));
+                    QCOMPARE(h->bars[k].chords[0], t.romans[k]);
+                }
+                QCOMPARE(h->cadences.size(), std::size_t(1));
+                QCOMPARE(h->cadences[0].type, t.cadence);
+                QVERIFY(!h->cadences[0].bar.has_value());  // at the last bar of the harmony
+                QVERIFY2(s.narrative.find("ending in a " + t.cadence + " cadence") != std::string::npos, s.narrative.c_str());
+                covered.insert(s.narrativeRole + (minor ? "/minor/" : "/major/") + (eight ? "8" : "4"));
+            }
+        }
+    }
+    std::string seen;
+    for (const auto& c : covered) seen += c + " ";
+    for (const char* role : {"establish", "develop", "statement", "contrast", "rise", "climax", "release", "resolve"})
+        for (const char* q : {"major", "minor"})
+            QVERIFY2(covered.count(std::string(role) + "/" + q + "/4") || covered.count(std::string(role) + "/" + q + "/8"), seen.c_str());
+    for (const char* q : {"major", "minor"}) {
+        QVERIFY2(covered.count(std::string("statement/") + q + "/4"), seen.c_str());
+        QVERIFY2(covered.count(std::string("statement/") + q + "/8"), seen.c_str());
+    }
+
+    // modal key: no cadence goal anywhere, absolute chord names instead of roman numerals
+    std::set<std::string> romans;
+    for (const char* role : {"establish", "develop", "statement", "contrast", "rise", "climax", "release", "resolve"})
+        for (const bool m : {false, true})
+            for (const bool e : {false, true})
+                for (const auto& r : oracleTemplate(role, m, e).romans) romans.insert(r);
+    const auto modal = planOk(allTypes(KeySignature{2, "dorian"}, 60.0));
+    for (const auto& s : modal.sections) QVERIFY2(s.cadence.empty(), s.name.c_str());
+    QVERIFY(!modal.plan.harmonies.empty());
+    for (const auto& h : modal.plan.harmonies) {
+        QVERIFY2(h.cadences.empty(), h.name.c_str());
+        for (const auto& bar : h.bars)
+            for (const auto& c : bar.chords) QVERIFY2(!romans.count(c), c.c_str());
+    }
+}
+
+void TestOrchLeadComposer::ensembleProfileMinusExclusions() {
+    const gen::GenrePreset* preset = nullptr;
+    for (const auto& g : gen::genreProfiles())
+        if (g.preset.id == "progressive_trance") preset = &g.preset;
+    QVERIFY(preset);
+    QVERIFY(preset->roles.size() >= 3);
+    auto trackRoles = [](const orch::LeadPlan& p) {
+        std::vector<std::string> v;
+        for (const auto& t : p.plan.tracks) v.push_back(t.role ? *t.role : std::string());
+        return v;
+    };
+    auto omitted = [](const orch::LeadPlan& p, const std::string& role) {
+        for (const auto& n : p.notes)
+            if (n.rfind("track " + upperName(role), 0) == 0 && n.find(" omitted:") != std::string::npos) return true;
+        return false;
+    };
+    auto expectedRoles = [&](const orch::LeadPlan& p, const std::vector<TrackRole>& ex) {
+        std::vector<std::string> v;
+        for (const auto& r : preset->roles) {
+            if (std::find(ex.begin(), ex.end(), r.role) != ex.end()) continue;
+            if (omitted(p, roleName(r.role))) continue;
+            v.push_back(roleName(r.role));
+        }
+        return v;
+    };
+    const auto base = planOk(trance5());
+    QCOMPARE(trackRoles(base), expectedRoles(base, {}));
+    QCOMPARE(base.ensemble.size(), base.plan.tracks.size());
+    for (std::size_t i = 0; i < base.plan.tracks.size(); ++i) QCOMPARE(base.ensemble[i], base.plan.tracks[i].name);
+
+    // exclude two distinct roles of the profile, one listed twice
+    const TrackRole first = preset->roles[0].role;
+    TrackRole second = first;
+    for (const auto& r : preset->roles)
+        if (r.role != first) { second = r.role; break; }
+    QVERIFY(second != first);
+    auto b = trance5();
+    b.exclude = {first, second, first};
+    const auto ex = planOk(b);
+    QCOMPARE(trackRoles(ex), expectedRoles(ex, {first, second}));
+    for (const auto& role : trackRoles(ex)) {
+        QVERIFY(role != roleName(first));
+        QVERIFY(role != roleName(second));
+    }
+    for (const TrackRole r : {first, second}) {
+        int n = 0;
+        for (const auto& c : ex.userConstraints)
+            if (c.id == "exclude_" + roleName(r)) {
+                ++n;
+                QVERIFY(c.hard);
+                QCOMPARE(c.owner, std::string("user"));
+                QCOMPARE(c.kind, orch::ConstraintKind::Exclude);
+            }
+        QCOMPARE(n, 1);
+    }
+
+    // every role excluded: refused
+    auto all3 = trance5();
+    for (const auto& r : preset->roles) all3.exclude.push_back(r.role);
+    const auto refused = orch::planComposition(all3);
+    QVERIFY(!refused.ok());
+    QCOMPARE(refused.error.code, std::string("orch.lead.no_roles"));
 }
 
 MG_QTEST_GUILESS_MAIN(test_orch_lead_composer, TestOrchLeadComposer)

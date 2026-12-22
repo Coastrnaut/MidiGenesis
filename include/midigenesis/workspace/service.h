@@ -135,6 +135,9 @@ struct ChangeRequest {
     std::optional<DeclaredScope> declaredScope;
     // MG-1236: kind mgl_compile only: which model's plan was compiled (ws.service.plan_origin otherwise).
     std::optional<PlanOrigin> planOrigin;
+    // MG-2887: kind approval only: the draft version the approved content came from (ws.service.draft_source
+    // otherwise, or when that version does not exist). Recorded with its content hash; absent: unchanged behaviour.
+    std::optional<RevisionId> draftSource;
 };
 
 struct StagedChange {
@@ -169,6 +172,12 @@ struct RevisionSummary {
 
 // MG-378: attribution of one version, recorded in the same transaction as the version (the revision.committed event) and
 // cross-checked against the version record when read. Never contains transcripts, prompts or credentials.
+// MG-2887: the draft version an approval came from, with that version's content hash at approval.
+struct DraftSource {
+    RevisionId revision;
+    std::string hash;
+};
+
 struct RevisionMetadata {
     RevisionId revision;
     std::uint64_t sequence = 0;
@@ -185,6 +194,8 @@ struct RevisionMetadata {
     std::string scope, rationale;
     std::optional<ProviderRef> provider;
     std::optional<PlanOrigin> planOrigin;  // MG-1236: compiled versions whose plan a provider wrote
+    std::optional<DraftSource> draftSource;  // MG-2887: approvals that name their draft
+    bool editedBeforeApproval = false;       // MG-2887: the approved content differs from the named draft
     Toolchain build;  // MG-2609: of the build that saved the version; "unknown" where not recorded
     UtcTime createdAt;
     bool recorded = false;  // false: derived from the version record (initial version, or saved before MG-378)

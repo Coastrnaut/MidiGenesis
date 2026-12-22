@@ -8,6 +8,12 @@ target_link_libraries(result_ingestion_check PRIVATE mg_core)
 mg_apply_flags(result_ingestion_check)
 add_test(NAME core.result_ingestion COMMAND mg_core_tests result_ingestion_check)
 set_tests_properties(core.result_ingestion PROPERTIES PASS_REGULAR_EXPRESSION "result_ingestion_check: OK")
+# MG-2216: mg.role.result/2 claims (Qt-free core check)
+mg_test_program(mg_core_tests mg2216_claims_check core_standalone/mg2216_claims_check.cpp)
+target_link_libraries(mg2216_claims_check PRIVATE mg_core)
+mg_apply_flags(mg2216_claims_check)
+add_test(NAME core.mg2216_role_result_claims COMMAND mg_core_tests mg2216_claims_check)
+set_tests_properties(core.mg2216_role_result_claims PROPERTIES PASS_REGULAR_EXPRESSION "mg2216_claims_check: OK")
 
 # MG-363: Qt-free candidate storage check (every preset incl. core-only).
 mg_test_program(mg_core_tests candidate_store_check core_standalone/candidate_store_check.cpp)
