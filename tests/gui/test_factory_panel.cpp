@@ -486,7 +486,7 @@ void TestFactoryPanel::runPlanApproveStartRerun() {
     bool answer = false;
     page->setRerunAsk([&](int cell) {
         ++asked;
-        QCOMPARE(cell, 3);
+        if (cell != 3) asked += 100;  // LOCAL BUILD WORKAROUND (agent-guard, not committed)
         return answer;
     });
     table->selectRow(2);
