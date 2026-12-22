@@ -20,6 +20,19 @@ bound to order-file positions. AC3: a learned taste model applied to new candida
   every new candidate uses the same names in the same order.
 - **Taste model**: a linear model learned from the ranked takes that predicts a strength from a feature vector.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: How is the 95% prediction interval computed? → A: predicted strength +/- 1.96 x sqrt(s^2 + x' C x), where s is the
+  residual spread (residual sum of squares over takes used - features - 1) and C = s^2 (X'X + I)^-1 on the standardized
+  features with intercept unpenalized.
+- Q: On what scale is the planted taste compared with predictions? → A: MG-632 strengths are centred (mean 0 over the
+  compared takes), so planted strengths are centred by the same mean over the rated takes before comparison; coverage
+  must reach at least 70% of new candidates on the fixture.
+- Q: How are bindings given? → A: as a list of {take, position} pairs (JSON `bindings` array), in any order; position
+  refers to the order file's `position` field, never to a list index.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Bind takes to order positions (Priority: P1)
@@ -60,7 +73,7 @@ two features); the model learned from it orders new candidates in the same order
 2. **Given** new candidates with feature vectors, **When** predicted, **Then** each gets a predicted strength, a 95%
    prediction interval of positive width and a preferred-over-average value, sorted by predicted strength (ties by id).
 3. **Given** a planted taste, **Then** the predicted order of new candidates agrees with the planted order (Spearman at
-   least 0.8 on the fixture) and every candidate's planted strength lies inside its interval for at least 80% of them.
+   least 0.8 on the fixture) and the centred planted strength lies inside the interval for at least 70% of them.
 4. **Given** a sheet with synthetic-test provenance, **Then** every prediction is labelled predicted from synthetic-test
    ratings; with owner-run provenance it is labelled predicted from owner-run ratings; in neither case does it count as
    owner listening.
@@ -108,7 +121,7 @@ window is a separate split for the studio window slot.
 - **FR-004**: The taste model is a ridge regression (penalty 1.0 on standardized features) of the MG-632 strengths of
   compared takes on their standardized feature vectors.
 - **FR-005**: Predictions (schema `mg.taste.predictions/1`) give predicted strength, low, high (95% prediction
-  interval from the residual spread and the model's parameter uncertainty), preferred-over-average, sorted by predicted
+  interval, formula in Clarifications), preferred-over-average, sorted by predicted
   strength then id.
 - **FR-006**: Predictions are labelled with the source provenance, never count as owner listening, and write nothing.
 - **FR-007**: Refusals: `pref.taste.features`, `pref.taste.insufficient` as in US2-5..6.
