@@ -25,6 +25,26 @@ s5a` through the released host (MG-1459, MG-1196), refused with exit 8 `studio.c
 when no consent is recorded (tests `cli.studio_critique.local_qwen`, `cli.studio_critique_s5a_loopback`). This feature
 adds no new route for AC-2; it binds the acceptance test name to that behaviour.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous spec-ahead run: documented reversible defaults under the owner's standing authorization (decisions 311 and 323), not owner approvals.
+
+- Q: How is the served model compared with the pin? → A: Exact match of the model id the reply reports against the
+  pinned id; the pin is always a listed id (the connect already refuses an unlisted pin), so no alias or prefix matching.
+  A reply with an empty model id counts as "none" and is refused (FR-003).
+- Q: What does "until the operator acts" mean after a served-model refusal? → A: The session stays stopped with the code
+  `connect.served_model_mismatch` until the operator connects again (a fresh validation against the list) or changes the
+  pin; nothing is resent automatically and no other model or provider is tried (FR-004).
+- Q: Is an "incomplete" sweep a failing result? → A: Yes. The sweep has three results with distinct exit codes: clean (0),
+  found (a secret was found) and incomplete (something was skipped); found and incomplete both fail the release check,
+  and found wins when both apply (FR-009).
+- Q: How is a binary-named file scanned? → A: Byte for byte with the same key rules as a text file (no decoding, no
+  skipping by extension or by a NUL byte); a hit is reported by path and byte offset (FR-009, FR-010).
+- Q: Which surfaces get the key-ring connect in this feature? → A: The connect core and the studio CLI; the studio window's
+  connect button is a studio-window split (MG-1329-gui) that reuses the same core path.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Connect from the key ring, held to the pinned model (Priority: P1)
@@ -117,11 +137,11 @@ would fail the sweep if read.
   read the plain-text key file, even when one exists.
 - **FR-002**: A missing key under the chosen label MUST refuse the connect before any request, with no fallback to the
   key file, another label or another provider.
-- **FR-003**: With a pin set, every reply MUST carry a served model equal to the pin; a different or missing served model
-  MUST be refused with a typed reason naming the pin and the served id (or "none"), and nothing from the reply is kept as
-  a result.
-- **FR-004**: After such a refusal the session MUST send no further request until the operator acts (no automatic resend,
-  no switch to another model or provider).
+- **FR-003**: With a pin set, every reply MUST carry a served model exactly equal to the pinned id (no alias or prefix match); a different or missing served model
+  MUST be refused with `connect.served_model_mismatch` naming the pin and the served id (or "none"), and nothing from the
+  reply is kept as a result.
+- **FR-004**: After such a refusal the session MUST send no further request until the operator connects again or changes
+  the pin (no automatic resend, no switch to another model or provider).
 - **FR-005**: The connect and refusal records MUST name the key-ring label and model ids only; key text never appears in
   any record, message or log.
 - **FR-006**: The AC-2 acceptance test MUST bind to the existing loopback local-model route: no consent means exit 8 and
@@ -131,7 +151,8 @@ would fail the sweep if read.
 - **FR-008**: The listing MUST drop every path containing "holdout" in any letter case before any file is opened, and MUST
   never enter an excluded folder or follow a link.
 - **FR-009**: Files MUST NOT be skipped by name or extension; only unscannable files (size limit, unreadable) are skipped,
-  each counted and named; any skip makes the result "incomplete".
+  each counted and named; any skip makes the result "incomplete". Every file, binary-named or not, is scanned byte for
+  byte with the same key rules. Results: clean (exit 0), found, incomplete (distinct non-zero exits; found wins).
 - **FR-010**: A found secret MUST be reported by path and position only, never by its value; planted test keys are marked
   fake and generated at run time.
 - **FR-011**: Stored projects, songs, key-ring ledgers and settings MUST load and replay unchanged; a session with no pin
@@ -164,4 +185,5 @@ would fail the sweep if read.
   folders are out of scope.
 - The size limit for a scanned file stays 8 MiB, as today; over it the file is a counted skip.
 - Mocks never count as real models; no test reaches Claude or LM Studio.
-- Proposed split (about 5-6 h total): MG-1329 keeps AC-1 and AC-2; MG-1329a takes the sweep (AC-3, AC-4).
+- Proposed split (about 5-6 h total): MG-1329 keeps AC-1 and AC-2; MG-1329a takes the sweep (AC-3, AC-4); MG-1329-gui
+  (studio-window split) wires the window's connect button to the key-ring path.
