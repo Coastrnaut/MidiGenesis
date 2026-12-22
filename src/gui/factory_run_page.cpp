@@ -383,6 +383,16 @@ void FactoryRunPage::showReading() {
 
 bool FactoryRunPage::start() { return launch(std::nullopt); }
 
+std::unique_ptr<QMessageBox> FactoryRunPage::makeRerunQuestion(QWidget* parent, int cell) {
+    auto box = std::make_unique<QMessageBox>(QMessageBox::Question, tr("Rerun an uncertain cell?"),
+                                             tr("Cell %1 started a send and has no outcome. The first try may already have been sent "
+                                                "and used allowance; check the account before you rerun. Rerun cell %1 now?")
+                                                 .arg(cell),
+                                             QMessageBox::Yes | QMessageBox::No, parent);
+    box->setDefaultButton(QMessageBox::No);
+    return box;
+}
+
 bool FactoryRunPage::rerunSelected() {
     const int r = selectedRow(cells_);
     if (r < 0 || !cells_->item(r, 0)) return refuse("factory.rerun", "choose a held, failed, refused or uncertain cell first");
@@ -391,13 +401,7 @@ bool FactoryRunPage::rerunSelected() {
         return refuse("factory.rerun", "only a held, failed, refused or uncertain cell is rerun");
     const int cell = cells_->item(r, 0)->text().toInt();
     if (st == QLatin1String("uncertain")) {  // MG-3914: the first try may already have been sent; ask, nothing sent before
-        const bool yes = rerunAsk_ ? rerunAsk_(cell)
-                                   : QMessageBox::question(this, tr("Rerun an uncertain cell?"),
-                                                           tr("Cell %1 started a send and has no outcome. The first try may already "
-                                                              "have been sent and used allowance; check the account before you rerun. "
-                                                              "Rerun cell %1 now?")
-                                                               .arg(cell),
-                                                           QMessageBox::Yes | QMessageBox::No, QMessageBox::No) == QMessageBox::Yes;
+        const bool yes = rerunAsk_ ? rerunAsk_(cell) : makeRerunQuestion(this, cell)->exec() == QMessageBox::Yes;
         if (!yes) return refuse("factory.rerun_cancelled", "the uncertain cell was not rerun; nothing was sent");
     }
     return launch(cell);

@@ -9,6 +9,7 @@
 // Contract: specs/3661-mg-3661-factory-panel/contracts/panel.md.
 #include <QString>
 #include <QWidget>
+#include <QMessageBox>
 #include <atomic>
 #include <functional>
 #include <memory>
@@ -47,6 +48,9 @@ public:
     // MG-3914: asked before an uncertain cell (a send with no outcome) is rerun; true = rerun it. Default: a question
     // box saying the first try may already have used allowance, No the default. Held, failed and refused cells are not asked.
     void setRerunAsk(std::function<bool(int cell)> ask) { rerunAsk_ = std::move(ask); }
+    // MG-3914 (contracts/rerun-question.md): the question asked before an uncertain cell is rerun; Yes and No, No the
+    // default. Tests read its title, text and default button.
+    static std::unique_ptr<QMessageBox> makeRerunQuestion(QWidget* parent, int cell);
     // Tests: the clock the runner and the readings use (seconds since the epoch).
     void setClock(std::function<std::int64_t()> clock) { clock_ = std::move(clock); }
 
