@@ -11,6 +11,17 @@ reader limits since MG-3525, the bass found by register), others are not, or are
 "cannot tell the source format"; dropped events are summed per code; some limit messages say "exceeds limit" with no values; the key, meter and
 spelling the song is read with are never shown. This feature makes each of these explicit and holds each with a named test.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Is the notation note shown on every import? → A: No; only when the estimate is asked for (`--estimate`, the studio's "Develop an idea"), so an import without it gives the same report as before
+- Q: Where does the musician read the report by kind? → A: In `midigenesis_ws import` output, as text lines and as the `import_report` field of `--json`; the studio display is a split for the studio window slot
+- Q: Which limit refusals does FR-006 cover? → A: Those that today lack a number: `audio.too_long` (both renderers), `io.too_large` of a project file, `score.too_many_events`, and the three `musicxml.too_large` refusals; the MIDI reader limits already carry both numbers and are held by the test
+- Q: What is a duplicate controller event? → A: A controller event with the same channel, tick, controller number and value as the previous controller event of that channel; it is kept (folded 0)
+
 ## User Scenarios & Testing
 
 ### User Story 1 - A zip file says what to do (Priority: P1)
@@ -92,12 +103,13 @@ fixture's.
 - **FR-001**: A file starting with the zip signature MUST be refused by `midigenesis_ws import` with `ws.import.zip` and the actionable message of
   US1, before any folder is created; existing songs MUST be untouched.
 - **FR-002**: The import report MUST give, per event kind present, kept, folded and dropped counts, and for each dropped item its file track
-  (1-based) and tick (at most 20 per kind, then "and N more"); kinds MUST NOT be summed into one number.
+  (1-based) and tick (at most 20 per kind, then "and N more"); kinds MUST NOT be summed into one number. It MUST appear in `midigenesis_ws import` text output and as `import_report` in `--json`.
 - **FR-003**: Reading the report MUST NOT change the song; the song made by an import is the same as before this feature.
 - **FR-004**: An implausible tempo MUST be reported with its value and tick and kept as written.
-- **FR-005**: With the estimate asked for, the import MUST show the key, meter and spelling the song is read with, each with its source (the file,
+- **FR-005**: Only with the estimate asked for, the import MUST show the key, meter and spelling the song is read with, each with its source (the file,
   estimated, default); the shown values MUST NOT be written into the song.
-- **FR-006**: Every import and render limit refusal MUST give the actual value and the limit, with units.
+- **FR-006**: The limit refusals `audio.too_long`, `io.too_large` (project file), `score.too_many_events` and `musicxml.too_large` (3 cases) MUST
+  give the actual value and the limit, with units; the MIDI reader limit refusals keep their values.
 - **FR-007**: The lowest-register single-line track MUST be set as bass with a note when no track has a bass program, and the weighted key
   estimate MUST count it with the bass weight.
 - **FR-008**: Stored projects MUST open and replay unchanged; nothing new is stored.
