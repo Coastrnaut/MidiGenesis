@@ -49,7 +49,7 @@ The notice is off by default. With it off, every request, request hash, journal 
 ### Edge Cases
 
 - The first request has no notice: the model has not used anything yet and the person's request stays as written.
-- The MG-1101 final turn (whole conversation, no tools, "nothing added") gets no new notice. The last follow-up request already said "1 of N" or "0 calls left after this one".
+- The MG-1101 final turn (whole conversation, no tools, "nothing added") gets no new notice. The last follow-up request already said "1 of N calls left".
 - The notice is added to the newest user turn, after the tool results. It never goes into the system prompt or the stable song context, so the MG-1368 cache marks and the cached prefix are untouched.
 - The notice gives counts only: no times, dates, durations or money. It uses the single word "left", never "remaining", "elapsed" or "allowance", so it also passes MG-1367's timing-term check.
 - A replayed run with the notice on rebuilds the same notice from the saved replies' usage, so the request hashes match.
@@ -58,7 +58,7 @@ The notice is off by default. With it off, every request, request hash, journal 
 
 ### Functional Requirements
 
-- **FR-001**: With the budget notice on, every follow-up request of a tool conversation MUST state the provider calls left after the request now being built, counted within the conversation's call limit (the final no-tools turn is not counted).
+- **FR-001**: With the budget notice on, every follow-up request of a tool conversation MUST state the provider calls left, counting the request that carries the notice, counted within the conversation's call limit (the final no-tools turn is not counted).
 - **FR-002**: When an output budget is set, the notice MUST also state the output tokens left, computed from the reported usage so far. When usage was not reported, it says the number is unknown.
 - **FR-003**: The numbers MUST count down from turn to turn; a fixed starting figure is a failure.
 - **FR-004**: The notice MUST be added only to the newest user turn, after the tool results. It is never added to the first request, the final no-tools turn, the system prompt or the declared song-context turn.
