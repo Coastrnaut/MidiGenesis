@@ -42,7 +42,9 @@ Autonomous run: documented reversible defaults (lead brief), not owner approvals
   refresh (the roll's history update, one export); a candidate list that cannot be opened reads every old approval
   without a provider as author unknown, never as the person's, and the export then adds no mark for it.
 - Q: Which tests go the person's way? → A: The studio AI panel offscreen with a mock transport (Apply, Create), the kept
-  candidates panel offscreen (Apply), the MCP `chart.patch` tool, and `studio export --ai-provenance` on the command line.
+  candidates panel offscreen (Apply), the MCP `chart.patch` tool over the MCP server, `studio chart repair` with captured
+  replies, and `studio export --ai-provenance` and `studio revision show` on the command line (in process); the roll's
+  marks are read from the studio's piano roll view on an attached document.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -79,8 +81,8 @@ MCP and a chart repair candidate, each applied in the candidate list, name `unkn
 **Acceptance Scenarios**:
 
 1. **Given** Create in the AI panel, **When** the person applies it, **Then** the version is an approval naming the model.
-2. **Given** a chart patch staged over MCP `chart.patch`, **When** it is applied, **Then** the version names
-   `unknown-model`.
+2. **Given** a chart patch staged over MCP `chart.patch`, **When** the person applies it in the candidate list, **Then**
+   the version names `unknown-model`.
 3. **Given** a chart repair candidate made by `studio chart repair`, **When** it is applied in the candidate list,
    **Then** the version names `unknown-model`.
 
@@ -129,8 +131,8 @@ byte-identical before and after reading.
   `candidate.<source>` and the candidate's model label reduced to the label rules, or `unknown-model`. The person stays the
   author of the version; the decision and the candidate event are unchanged.
 - **FR-002** (AC-1): The piano roll marks notes added or changed by such a version as written by a model.
-- **FR-003** (AC-2): Create in the AI panel stores an approval that names the panel backend's model label instead of a
-  manual edit; the stored song is otherwise the same.
+- **FR-003** (AC-2): Create in the AI panel stores an approval of the person with the provider profile `ai_verb.create`
+  and the panel backend's model label (or `unknown-model`) instead of a manual edit; the stored song is otherwise the same.
 - **FR-004** (AC-2): Chart repair and chart patch candidates staged from the AI side (source `ai_verb`: `studio chart
   repair` and MCP `chart.patch`) name no model today; applied, they are stored with `unknown-model`.
 - **FR-005** (AC-3): An export with the AI provenance mark on carries the mark for a song with such a version; the
@@ -161,6 +163,9 @@ byte-identical before and after reading.
 - Chart repair over the command line replays captured replies and names no model; its candidates store `unknown-model`.
   Naming the repair's model is a later change (no new option or flag here).
 - A chart patch the person writes on the command line (`studio chart patch`, source `tool`) is the person's work.
+- `studio revision show`, the history and the Approvals list print the stored fields as stored (the person as the
+  approver, and the provider when one is stored); the derived reading of old approvals (FR-007) applies to the two
+  readers that say who wrote the notes: the piano roll and the export mark.
 - Old Create versions (manual edits whose song names a writer) are not re-read; AC-5 covers candidate records only.
 - Undo and the candidate store's own records belong to another slot (MG-4132, MG-4133) and are not changed.
 - Offline; no provider call; no new dependency.
