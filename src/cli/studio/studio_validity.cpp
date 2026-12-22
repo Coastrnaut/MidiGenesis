@@ -6,10 +6,14 @@
 //  - levels: the R6-145 construct planting levels of the song head with metric values per piece (label consistency
 //    checked: output hash, level-0 identity, the level rule).
 //  - matrix: the registered metric values of the song head (per piece and per song).
+// MG-3066: metamorphic --max-seconds N skips pairs not started within N seconds (reason time_budget, outcome
+// incomplete) and adds result.time_budget; without the option the output is unchanged.
 // Outcomes in result.outcome (pass | violations | incomplete) with exit 0; usage errors studio.usage.* (2); input and
 // output errors keep their R6-061 codes. No clock, path or machine data in the result: every run with the same seed on
 // the same binary gives the same bytes. Qt-free, offline: no provider, no network, no process launch.
 #include <algorithm>
+#include <chrono>
+#include <functional>
 #include <cmath>
 #include <map>
 #include <set>
@@ -36,6 +40,13 @@ constexpr const char* kMatrixSchema = "midigenesis.r6.validity_matrix.v1";
 constexpr const char* kManifestSchema = "midigenesis.r6.validity_manifest.v1";
 constexpr int kMaxCases = 10000;
 constexpr int kDefaultCases = 100;
+constexpr int kMaxBudgetSeconds = 86400;  // MG-3066: --max-seconds 0..86400
+
+// MG-3066: test-only elapsed-time source (setValidityElapsedForTest); empty means the steady clock.
+std::function<double()>& elapsedForTest() {
+    static std::function<double()> f;
+    return f;
+}
 
 Result<Json> usage(const std::string& code, const std::string& message) { return Result<Json>::fail("studio.usage." + code, message); }
 
@@ -164,6 +175,23 @@ Result<Json> cmdMetamorphic(Invocation& inv) {
     const bool hasOut = inv.params["out"].isString();
     const std::string outDir = hasOut ? inv.params["out"].asString() : std::string();
 
+    // MG-3066: --max-seconds N; checked before each pair starts. Absent: no budget and no time_budget key.
+    std::optional<int> budget;
+    if (inv.params["max_seconds"].isString()) {
+        auto b = parseCount(inv.params["max_seconds"], 0, 0, kMaxBudgetSeconds, "max_seconds", "--max-seconds");
+        if (!b.ok()) return Result<Json>(b.error());
+        budget = b.value();
+    } else if (inv.params.contains("max_seconds") && !inv.params["max_seconds"].isNull()) {
+        return usage("max_seconds", "--max-seconds must be a whole number from 0 to " + std::to_string(kMaxBudgetSeconds));
+    }
+    const auto started = std::chrono::steady_clock::now();
+    auto elapsed = [&]() -> double {
+        if (elapsedForTest()) return elapsedForTest()();
+        return std::chrono::duration<double>(std::chrono::steady_clock::now() - started).count();
+    };
+    bool budgetSpent = false;
+    int pairsNotRun = 0;
+
     pbt::RunConfig cfg;
     cfg.seed = seed;
     cfg.cases = cases.value();
@@ -189,6 +217,16 @@ Result<Json> cmdMetamorphic(Invocation& inv) {
                 s["relation"] = rel;
                 s["reason"] = isAudio(id) ? "audio_family" : "no_declaration";
                 skipped.push(s);
+                continue;
+            }
+            if (budget && !budgetSpent && elapsed() >= static_cast<double>(*budget)) budgetSpent = true;
+            if (budgetSpent) {
+                Json s = Json::object();
+                s["metric"] = id;
+                s["relation"] = rel;
+                s["reason"] = "time_budget";
+                skipped.push(s);
+                ++pairsNotRun;
                 continue;
             }
             ++pairs;
@@ -245,6 +283,13 @@ Result<Json> cmdMetamorphic(Invocation& inv) {
     totals["not_checkable_pairs"] = notCheckablePairs;
     totals["unchecked_pairs"] = uncheckedPairs;
     j["totals"] = totals;
+    if (budget) {
+        Json tb = Json::object();
+        tb["max_seconds"] = *budget;
+        tb["stopped"] = pairsNotRun > 0;
+        tb["pairs_not_run"] = pairsNotRun;
+        j["time_budget"] = tb;
+    }
     j["outcome"] = violationPairs > 0 ? "violations" : (uncheckedPairs > 0 || skipped.size() > 0) ? "incomplete" : "pass";
     j["manifest"] = manifest("validity metamorphic", seed, cases.value());
     return j;
@@ -471,7 +516,8 @@ CatalogInfo metamorphicCatalog() {
         "component": {"type": "string", "enum": ["metric", "canary"], "description": "metric (registered metrics, default) or canary (the harness self-check)"},
         "cases": {"type": "string", "minLength": 1, "maxLength": 6, "description": "generated cases per metric and relation, 1..10000, default 100"},
         "out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "existing folder for counterexample files"},
-        "overwrite": {"type": "boolean", "description": "replace existing counterexample files"}}})json")
+        "overwrite": {"type": "boolean", "description": "replace existing counterexample files"},
+        "max_seconds": {"type": "string", "minLength": 1, "maxLength": 6, "description": "MG-3066: time budget in whole seconds, 0..86400; checked before each metric and relation pair, pairs not started in time are skipped with reason time_budget and the outcome is incomplete"}}})json")
                             .c_str());
     c.output = schemaOf((std::string(R"json({"type": "object", "required": ["schema", "component", "outcome", "seed", "cases", "metrics", "relations", "runs",
         "skipped", "totals", "manifest"], "properties": {
@@ -481,7 +527,8 @@ CatalogInfo metamorphicCatalog() {
         "outcome": {"type": "string", "enum": ["pass", "violations", "incomplete"]},
         "runs": {"type": "array", "items": {"type": "object", "required": ["schema", "metric", "relation", "cases", "violations", "counterexample_files"], "properties": {"schema": {"type": "string"}, "metric": {"type": "string"}, "relation": {"type": "string"}, "cases": {"type": "integer", "minimum": 0}, "violations": {"type": "integer", "minimum": 0}, "counterexample_files": {"type": "array", "items": {"type": "string"}}}}},
         "skipped": {"type": "array", "items": {"type": "object", "required": ["metric", "relation", "reason"], "properties": {"metric": {"type": "string"}, "relation": {"type": "string"}, "reason": {"type": "string"}}}},
-        "totals": {"type": "object"}, )json") + kManifestOut + "}}")
+        "totals": {"type": "object"},
+        "time_budget": {"type": "object", "required": ["max_seconds", "stopped", "pairs_not_run"], "description": "MG-3066: only with --max-seconds", "properties": {"max_seconds": {"type": "integer", "minimum": 0}, "stopped": {"type": "boolean"}, "pairs_not_run": {"type": "integer", "minimum": 0}}}, )json") + kManifestOut + "}}")
                             .c_str());
     c.outcomes = {"pass", "violations", "incomplete"};
     c.sideEffect = "read";  // generated songs only; --out writes copies outside the project
@@ -490,7 +537,9 @@ CatalogInfo metamorphicCatalog() {
                    "harness self-check: the planted bug is found (outcome violations) and its counterexample written"},
                   {{"studio", "validity", "metamorphic", "--metrics", "harmony.scale_alignment", "--relation", "transpose", "--cases", "20", "--json"}, 0,
                    "one registered metric under transposition, 20 generated cases"},
-                  {{"studio", "validity", "metamorphic", "--relation", "rotate", "--json"}, 2, "an unknown relation is refused with studio.usage.relation"}};
+                  {{"studio", "validity", "metamorphic", "--relation", "rotate", "--json"}, 2, "an unknown relation is refused with studio.usage.relation"},
+                  {{"studio", "validity", "metamorphic", "--metrics", "harmony.scale_alignment", "--max-seconds", "0", "--json"}, 0,
+                   "MG-3066: a zero time budget runs no pair; every pair is skipped with reason time_budget and the outcome is incomplete"}};
     return c;
 }
 
@@ -550,6 +599,8 @@ CatalogInfo matrixCatalog() {
 }
 
 }  // namespace
+
+void setValidityElapsedForTest(std::function<double()> elapsedSeconds) { elapsedForTest() = std::move(elapsedSeconds); }
 
 void addValidityCommands(Registry& r) {
     CommandRow m{"validity metamorphic", "metamorphic relation census of registered metrics (or --component canary, the harness self-check); no song needed",

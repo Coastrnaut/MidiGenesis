@@ -1,0 +1,7 @@
+{
+ "why": "MG-1120 (F43-D6): drift and tables results on the manuscript before research's rewrite (MG-1121); the drift verdicts and caught/benign counts are compared inside governance.r6_drift_planted with tests/r6/paper/drift/report-golden.json, the rendered tables inside governance.r6_tables_render with tests/r6/paper/tables/golden/",
+ "base": "b8bbfb978820f5610ca37b907ddc3f61fa52891f",
+ "manuscript": {"path": "docs/lab/paper/manuscript.md", "sha256": "3a710deddf8d28ff6899a77373154b2e5b6cd7fd2d506bf92b6a9f54f6b1ffb8", "appendix_headings": 0, "markers": 0},
+ "drift": {"clean": "OK checks=10", "planted": "OK checks=24", "unmarked": "OK checks=14"},
+ "tables": {"render": "OK checks=33", "deterministic": "OK checks=15", "all_outcomes": "OK checks=13"}
+}

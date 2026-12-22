@@ -302,6 +302,7 @@ struct WrittenNote {
     std::string voice;
     bool tieStart = false, tieStop = false;
     Articulation articulation = Articulation::Normal;
+    Tick attack = 0;  // MG-2319: the performed onset, in divisions after the written one (the note's attack attribute)
 };
 
 class ScoreReader {
@@ -507,6 +508,7 @@ private:
         percussion_ = false;
         written_.clear();
         dynamics_.clear();
+        legato_.clear();
         unread_.clear();
         spelling_.clear();
         int bar = 0;
@@ -649,6 +651,8 @@ private:
                     if (level) continue;
                     level = dynamicsLevel(mark);
                     if (!level) countUnread("dynamics" + (mark.children.empty() ? std::string() : " " + shown(mark.children.front().name)), bar);
+                } else if (mark.name == "words" && (mark.text == "legato" || mark.text == "ord.")) {
+                    legato_[at] = mark.text == "legato";  // MG-2991: a legato run, ended by "ord." (the export writes both)
                 } else {
                     countUnread(mark.name, bar);
                 }
@@ -756,6 +760,11 @@ private:
         }
         for (const auto& t : e.children)
             if (t.name == "tie") (t.attribute("type") == "stop" ? n.tieStop : n.tieStart) = true;
+        if (e.attributes.count("attack")) {  // MG-2319: performed timing kept beside the notation
+            const auto a = number(e.attribute("attack"));
+            if (a && std::abs(*a) < 1e9) n.attack = static_cast<Tick>(std::lround(*a));
+            else find(out_.notRead, "attack", bar + 1, "the attack '" + shown(e.attribute("attack")) + "' is not read");
+        }
         if (const Element* notations = e.child("notations")) readNotations(*notations, n);
         if (e.child("lyric")) countUnread("lyric", bar);
         written_.push_back(std::move(n));
@@ -797,6 +806,7 @@ private:
             int bar;
         };
         std::multimap<int, Open> open;  // pitch -> a note whose tie waits for its next note
+        std::vector<Tick> attacks;      // MG-2319: per note of t, applied once the ties are joined (they meet at written places)
         const auto broken = [&](int bar, int pitch, const std::string& what) { find(out_.notation, "broken_tie", bar + 1, "the tie of " + pitchName(pitch, fifths_ < 0) + " " + what); };
         for (const auto& w : written_) {
             auto found = open.end();
@@ -820,10 +830,17 @@ private:
             n.pitch = w.pitch;
             n.velocity = velocityAt(w.start);
             n.articulation = w.articulation;
+            if (n.articulation == Articulation::Normal && (w.voice.empty() || w.voice == "1") && legatoAt(w.start)) n.articulation = Articulation::Legato;
             t.notes.push_back(n);
+            attacks.push_back(w.attack);
             if (w.tieStart) open.emplace(w.pitch, Open{t.notes.size() - 1, w.voice, w.bar});
         }
         for (const auto& [pitch, o] : open) broken(o.bar, pitch, "does not reach a note of the same pitch");
+        for (std::size_t i = 0; i < t.notes.size(); ++i) t.notes[i].start = std::max<Tick>(0, t.notes[i].start + attacks[i]);
+    }
+    bool legatoAt(Tick tick) const {  // MG-2991: inside a "legato" ... "ord." run of this part
+        const auto after = legato_.upper_bound(tick);
+        return after != legato_.begin() && std::prev(after)->second;
     }
     int velocityAt(Tick tick) const {
         const auto after = dynamics_.upper_bound(tick);
@@ -843,6 +860,7 @@ private:
     bool percussion_ = false;
     std::vector<WrittenNote> written_;
     std::map<Tick, int> dynamics_;                         // tick -> velocity
+    std::map<Tick, bool> legato_;                          // MG-2991: tick -> a legato run starts (true) or ends ("ord.", false)
     std::map<std::string, std::pair<int, int>> unread_;    // marking -> how many, first bar
     std::map<std::pair<int, std::string>, int> spelling_;  // bar and spelling -> how many notes
 };

@@ -9,7 +9,8 @@
 //           every transcript record has its hashes and exit code; replay reports identical.
 //   refs    a reference to an earlier line resolves; same line, later line, line 0, missing path, a failed line and a
 //           malformed reference fail with studio.usage.script_ref (exit 2); an array index resolves.
-// Usage: r6_studio_script_check <atomic|refs> <song.mgl> <work dir>. Prints "r6_studio_script_check: OK".
+//   pinned  MG-2669: the transaction rule again and studio replay --require-build (see pinnedChecks).
+// Usage: r6_studio_script_check <atomic|refs|pinned> <song.mgl> <work dir>. Prints "r6_studio_script_check: OK".
 #include "mg_test_main.h"
 
 #include <cstdio>
@@ -204,6 +205,64 @@ void checkTranscript(const std::string& path, const std::string& what) {
     }
 }
 
+// ---------------- pinned (MG-2669) ----------------
+// backlog.mg2669.ac01_pinned_build_replay: the AC-1 transaction rule (one version for a passing atomic batch, head and
+// version count unchanged for a failing one) and `studio replay --require-build`: identical on the recording build,
+// refused with studio.replay.build (exit 7) before any line runs when the header build differs, the MG-697 warning
+// without the flag. Planted fault: the flag ignored (MG-697 behaviour) accepts the altered transcript.
+void pinnedChecks() {
+    const std::string p = newProject("p1");
+    const Json before = head(p);
+    const std::size_t n0 = versions(p);
+    std::string t;
+    auto r = runScript(p, script("pinned-pass.jsonl", censusLines()), {"--atomic"}, &t);
+    EXPECT(r.code == 0 && r.env["result"]["outcome"].asString() == "committed", "P1 passing atomic batch commits");
+    EXPECT(versions(p) == n0 + 1 && !(head(p)["content_hash"] == before["content_hash"]), "P1 exactly one version, head moved");
+    {
+        const std::string f = newProject("p1-fail");
+        const Json fb = head(f);
+        const std::size_t fn0 = versions(f);
+        auto lines = censusLines();
+        lines.insert(lines.begin() + 2, kFailLine);
+        auto rf = runScript(f, script("pinned-fail.jsonl", lines), {"--atomic"});
+        EXPECT(rf.code != 0 && head(f) == fb && versions(f) == fn0, "P2 failing batch: head and version count unchanged");
+    }
+    const std::string seed = readLines(t).front()["seed"].asString();
+    auto replay = [&](const std::string& transcript, bool pin, const std::string& project) {
+        std::vector<std::string> args = {"replay", "--transcript", transcript, "--dry-run", "--seed", seed, "--clock", "2026-01-01T00:00:00Z"};
+        if (pin) args.push_back("--require-build");
+        return studio(args, project);
+    };
+    // Same build: equal results with and without the flag.
+    auto plain = replay(t, false, newProject("p3a"));
+    auto pinned = replay(t, true, newProject("p3b"));
+    EXPECT(plain.code == 0 && pinned.code == 0 && pinned.env["result"]["outcome"].asString() == "identical" &&
+               pinned.env["result"]["build_match"].asBool(),
+           "P3 same-build replay identical with --require-build (exit " + std::to_string(pinned.code) + ")");
+    EXPECT(plain.env["result"].dump() == pinned.env["result"].dump(), "P3 the flag changes nothing on the recording build");
+    // Altered header build.
+    auto recs = readLines(t);
+    std::string text;
+    for (std::size_t i = 0; i < recs.size(); ++i) {
+        Json rec = recs[i];
+        if (i == 0) rec["build"]["compiler"] = Json("OtherCompiler 0.0");
+        text += rec.dump() + "\n";
+    }
+    const std::string altered = writeFile("pinned-altered.jsonl", text);
+    const std::string q = newProject("p4");
+    const Json qb = head(q);
+    const std::size_t qn = versions(q);
+    const std::size_t qbranches = studio({"info"}, q).env["result"]["branches"].size();
+    auto refused = replay(altered, true, q);
+    EXPECT(refused.code == 7 && refused.env["error"]["code"].asString() == "studio.replay.build",
+           "P4 other build refused with --require-build (exit " + std::to_string(refused.code) + ")");
+    EXPECT(refused.env["error"]["message"].asString().find("OtherCompiler 0.0") != std::string::npos, "P4 message names the recorded build");
+    EXPECT(head(q) == qb && versions(q) == qn && studio({"info"}, q).env["result"]["branches"].size() == qbranches, "P4 nothing replayed");
+    auto warned = replay(altered, false, newProject("p5"));
+    EXPECT(warned.code == 0 && !warned.env["result"]["build_match"].asBool(true) && warned.env["warnings"].size() > 0,
+           "P5 without the flag: the MG-697 warning and build_match false");
+}
+
 // ---------------- atomic ----------------
 void atomicChecks() {
     // A1 passing atomic script: exactly one version on main; content equals the draft head.
@@ -374,7 +433,7 @@ void refChecks() {
 
 MG_TEST_MAIN_ARGS(r6_studio_script_check, int argc, char** argv) {
     if (argc < 4) {
-        std::printf("usage: r6_studio_script_check <atomic|refs> <song.mgl> <work dir>\n");
+        std::printf("usage: r6_studio_script_check <atomic|refs|pinned> <song.mgl> <work dir>\n");
         return 2;
     }
     const std::string mode = argv[1];
@@ -393,6 +452,8 @@ MG_TEST_MAIN_ARGS(r6_studio_script_check, int argc, char** argv) {
         atomicChecks();
     } else if (mode == "refs") {
         refChecks();
+    } else if (mode == "pinned") {
+        pinnedChecks();
     } else {
         std::printf("unknown mode %s\n", mode.c_str());
         return 2;

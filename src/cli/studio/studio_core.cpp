@@ -1,6 +1,7 @@
 // Studio command family core (MG-662, R6-061): exit-code table, registry, envelope and run(). See studio_core.h.
 // Qt-free and network-free: links only mg_core and mg_mcp.
 #include "studio_core.h"
+#include "studio_request_read.h"
 
 #include "studio_catalog.h"
 #include "../option_table.h"
@@ -102,6 +103,7 @@ const std::vector<ErrorCodeRow>& studioErrorCodes() {
         {"studio.output.inside_project", kExitRefused},
         {"studio.host.no_persistent_store", kExitRefused},
         {"studio.replay.start", kExitRefused},  // MG-697: the song does not start where the transcript started
+        {"studio.replay.build", kExitRefused},  // MG-2669: --require-build and the transcript was recorded by another build
         {"studio.host.no_key_store", kExitRefused},           // MG-872
         {"studio.keys.combined_cap_fixed", kExitRefused},     // MG-872
         {"studio.keys.key_on_command_line", kExitUsage},      // MG-872
@@ -159,7 +161,7 @@ int exitCodeFor(std::string_view codeView) {
     if (startsWith(code, "studio.")) {
         if (code == "studio.internal" || startsWith(code, "studio.registry.")) return kExitInternal;
         if (code == "studio.output.exists" || code == "studio.output.inside_project" || code == "studio.host.no_persistent_store" ||
-            code == "studio.replay.start" || code == "studio.provider.unavailable_in_cli" || code == "studio.song.uncertain" ||
+            code == "studio.replay.start" || code == "studio.replay.build" || code == "studio.provider.unavailable_in_cli" || code == "studio.song.uncertain" ||
             code == "studio.song.exists" || code == "studio.host.no_key_store" || code == "studio.keys.combined_cap_fixed" ||
             code == "studio.role.provider_required" || code == "studio.role.tool_refused" || code == "studio.proposals.not_staged" ||
             code == "studio.theory.realisation_unknown" ||  // MG-757 red-team M1
@@ -182,6 +184,8 @@ int exitCodeFor(std::string_view codeView) {
         if (startsWith(code, "studio.provider.")) return kExitProvider;
         return kExitInternal;  // an undocumented studio code is a bug
     }
+    // MG-3852: region regeneration context refusals keep their library code (part alternatives --context-section).
+    if (code == "regen.context_section" || code == "regen.context_required") return kExitValidation;
     // MG-1140: studio listen packet|unblind (contracts/studio-listen.md).
     if (startsWith(code, "listen.")) {
         if (code == "listen.usage") return kExitUsage;
@@ -431,7 +435,8 @@ const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "a
                                        "composite",       // MG-895: studio analyze --composite
                                        "no-regenerate", "self-test",  // MG-926: theory fixtures check
                                        "trace",                 // MG-922: auto log --trace
-                                       "findings"};             // MG-1055: adherence --findings
+                                       "findings",              // MG-1055: adherence --findings
+                                       "context"};              // MG-3852: part alternatives --context
 
 struct Parsed {
     std::vector<std::string> words;
@@ -661,7 +666,12 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             std::string text;
             const std::string src = p.get("request");
             if (src == "-") {
-                text.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+                // MG-2215: bounded in size and time; nothing is opened before the request is read and checked.
+                auto got = readBoundedRequest(in, kMaxRequestBytes);
+                if (got.outcome == RequestReadOutcome::timeout) return fail(kRequestTimeoutCode, kRequestTimeoutMessage);
+                if (got.outcome == RequestReadOutcome::oversize)
+                    return fail("ws.command.size", "the request is larger than 1 MiB; nothing was executed");
+                text = std::move(got.text);
             } else {
                 auto t = readText(src, kMaxRequestBytes + 1);
                 if (!t.ok()) return fail("studio.io.request", "cannot read the request file: " + t.error().message);
@@ -754,6 +764,8 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("start-bar")) params["start_bar"] = p.get("start-bar");
             if (p.has("end-bar")) params["end_bar"] = p.get("end-bar");
+            if (p.has("context")) params["context"] = true;                                // MG-3852: part alternatives
+            if (p.has("context-section")) params["context_section"] = p.get("context-section");
             if (p.has("recorded")) params["recorded"] = p.get("recorded");  // MG-670: reproduce
             if (row->name == "reproduce" && p.has("archive")) params["archive"] = p.get("archive");  // MG-3832
             if (row->name == "reproduce" && p.has("other-plan")) {                                    // MG-3832: repeatable
@@ -944,8 +956,12 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (row->name.rfind("audibility ", 0) == 0)  // MG-3608
                 for (const char* k : {"parent", "setup", "receipts", "cells", "rule", "template", "kit", "mix", "permit", "root"})
                     if (p.has(k)) params[k] = p.get(k);
-            for (const auto& f : row->flags)
-                if (p.has(f)) params[f] = true;
+            for (const auto& f : row->flags)  // MG-2673: a hyphenated flag maps to its underscore key (--suggest-order)
+                if (p.has(f)) {
+                    std::string name(f);
+                    std::replace(name.begin(), name.end(), '-', '_');
+                    params[name] = true;
+                }
             for (const auto& v : row->valueOptions)  // MG-3703: after the generic mapping (--list is a flag elsewhere)
                 if (p.has(v)) {
                     std::string name(v);

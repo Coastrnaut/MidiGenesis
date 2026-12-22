@@ -129,6 +129,19 @@ private slots:
         const Out restored = runCli({"restore", u8(file), "--into", u8(at("from-archive"))});
         QVERIFY2(restored.code == 0, restored.err.c_str());
         QCOMPARE(versionsOf(at("from-archive")), versionsOf(song_));
+        // MG-2535: lost music and unavailable transcripts are two separate lines, both always present.
+        QVERIFY2(restored.out.find("\nmusic lost: none\n") != std::string::npos, restored.out.c_str());
+        QVERIFY2(restored.out.find("\ntranscripts unavailable: ") != std::string::npos, restored.out.c_str());
+        QVERIFY2(restored.out.find("\nno candidate or approval followed: ") != std::string::npos, restored.out.c_str());
+        {
+            const Out again = runCli({"restore", u8(file), "--into", u8(at("from-archive-json")), "--json"});
+            QVERIFY2(again.code == 0, again.err.c_str());
+            const mg::Json rep = again.json()["archive_open_report"];
+            QVERIFY(rep.isObject());
+            QCOMPARE(rep["transcript_policy"].asString(), std::string("excluded"));
+            QCOMPARE(rep["music_lost"]["count"].asInt(), std::int64_t(0));
+            QVERIFY(rep["transcripts_unavailable"].isObject() && rep["no_candidate_or_approval"].isObject());
+        }
 
         const QByteArray before = bytesOf(file);
         QCOMPARE(runCli({"export", u8(song_), "--out", u8(file)}).code, mg::wscli::kExitRefused);

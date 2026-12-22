@@ -118,6 +118,39 @@ CritiqueCitation citationOf(const CriticFinding& f) {
     return CritiqueCitation{"critic", f.metric, f.kind, f.track, f.bar, f.bars, f.value, f.typical, f.deviation};
 }
 
+// MG-2301: the notes starting in an exception's bars, per track id, in a canonical order.
+std::vector<std::pair<StableId, std::vector<Note>>> notesInBars(const Composition& c, const CritiqueException& e) {
+    const Tick from = c.timeMap.barToTick(e.bar - 1), to = c.timeMap.barToTick(e.bar - 1 + e.bars);
+    std::vector<std::pair<StableId, std::vector<Note>>> out;
+    for (const auto& t : c.tracks) {
+        std::vector<Note> in;
+        for (const auto& n : t.notes)
+            if (n.start >= from && n.start < to) in.push_back(n);
+        std::sort(in.begin(), in.end(), [](const Note& a, const Note& b) { return a.id < b.id; });
+        if (!in.empty()) out.emplace_back(t.id, std::move(in));
+    }
+    std::sort(out.begin(), out.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+    return out;
+}
+
+// The first exception whose bars differ between `base` and `after`, or nullptr.
+const CritiqueException* changedException(const Composition& base, const Composition& after, const std::vector<CritiqueException>& ex) {
+    for (const auto& e : ex)
+        if (notesInBars(base, e) != notesInBars(after, e)) return &e;
+    return nullptr;
+}
+
+std::optional<std::string> validateExceptions(const std::vector<CritiqueException>& ex, int totalBars) {
+    if (ex.size() > kMaxCritiqueExceptions) return "at most 16 intentional exceptions";
+    for (const auto& e : ex) {
+        if (e.bar < 1 || e.bars < 1) return "an intentional exception needs a first bar >= 1 and at least 1 bar";
+        if (e.bar - 1 + e.bars > totalBars) return "intentional exception bars " + std::to_string(e.bar) + "-" + std::to_string(e.bar + e.bars - 1) +
+                                                   " lie past the song's " + std::to_string(totalBars) + " bars";
+        if (e.reason.empty() || e.reason.size() > 200) return "an intentional exception needs a reason of 1..200 bytes";
+    }
+    return std::nullopt;
+}
+
 }  // namespace
 
 Json critiqueRoundToJson(const CritiqueRoundRecord& r) {
@@ -165,6 +198,17 @@ Json critiqueRoundToJson(const CritiqueRoundRecord& r) {
         j["reclassified"] = list;
         j["reclassified_total"] = static_cast<std::int64_t>(r.reclassifiedTotal);
     }
+    if (!r.exceptions.empty()) {  // MG-2301: only when there are any, so older records stay byte-identical
+        Json ex = Json::array();
+        for (const auto& e : r.exceptions) {
+            Json o = Json::object();
+            o["bar"] = e.bar;
+            o["bars"] = e.bars;
+            o["reason"] = e.reason;
+            ex.push(o);
+        }
+        j["exceptions"] = ex;
+    }
     j["basis"] = kMeasurementBasis;
     j["aesthetic_judgement"] = false;
     return j;
@@ -204,6 +248,9 @@ Result<CritiqueRoundRecord> critiqueRoundFromJson(const Json& j) {
                                       e["reference_after"].asDouble(), e["flagged_before"].asBool(), e["flagged_after"].asBool(),
                                       e["explanation"].asString()});
     r.reclassifiedTotal = static_cast<std::size_t>(j["reclassified_total"].asInt(0));
+    if (j["exceptions"].isArray())
+        for (const auto& e : j["exceptions"].asArray())
+            r.exceptions.push_back(CritiqueException{static_cast<int>(e["bar"].asInt()), static_cast<int>(e["bars"].asInt()), e["reason"].asString()});
     return r;
 }
 
@@ -248,8 +295,11 @@ Result<CritiqueLoopState> DurableCritiqueLoop::run(const CritiqueLoopConfig& con
     if (auto bad = validateIterationOptions(config.options)) return R::fail("orch.critique.options", *bad);
     if (config.options.provider) return R::fail("orch.critique.options", "the durable loop runs offline; provider commentary is not part of it");
     if (service_->store().readOnly()) return R::fail("ws.service.read_only", "workspace is open read-only");
+    if (auto bad = validateExceptions(config.exceptions, config.base.envelope.score.totalBars())) return R::fail("orch.critique.options", *bad);
     auto st = readState(*service_, config.task, config.loop);
     if (!st.ok()) return st.error();
+    if (!st.value().rounds.empty() && st.value().rounds.front().exceptions != config.exceptions)
+        return R::fail("orch.critique.options", "loop " + config.loop + " was recorded with other intentional exceptions");
     const std::string baseToken = config.base.token.str();
     for (const auto& r : st.value().rounds)
         if (r.baseToken != baseToken) return R::fail("orch.critique.base", "loop " + config.loop + " was recorded on another base version");
@@ -352,14 +402,25 @@ Result<CritiqueLoopState> DurableCritiqueLoop::run(const CritiqueLoopConfig& con
                 rec.reclassified = std::move(bars);
             }
         }
+        rec.exceptions = config.exceptions;
+        std::optional<mgl::Project> next;
         if (ir.accepted) {
-            mgl::Project next = current;
+            next = current;
             auto tx = ir.transaction;
-            tx.baseRevision = mgl::revisionOf(next);
-            if (!mgl::applyTransaction(next, tx).ok || mgl::revisionOf(next) != ir.after.revision)
+            tx.baseRevision = mgl::revisionOf(*next);
+            if (!mgl::applyTransaction(*next, tx).ok || mgl::revisionOf(*next) != ir.after.revision)
                 return R::fail("orch.critique.replay", "round " + std::to_string(r) + " does not reproduce its measured version");
+            // MG-2301: a revision that touches an intentional exception bar is not kept.
+            if (const CritiqueException* e = changedException(config.base.envelope.score, next->score, config.exceptions)) {
+                rec.kept = false;
+                rec.reason = "keeps intentional exception bars " + std::to_string(e->bar) + "-" + std::to_string(e->bar + e->bars - 1) + " (" +
+                             e->reason + "); " + rec.reason;
+                next.reset();
+            }
+        }
+        if (next) {
             // The kept version as a candidate on its own draft branch, found again when already stored (no duplicate).
-            auto env = ws::envelopeWithScore(config.base.envelope, next.score, "critique round " + std::to_string(r));
+            auto env = ws::envelopeWithScore(config.base.envelope, next->score, "critique round " + std::to_string(r));
             if (!env.ok()) return env.error();
             const std::string hash = ws::envelopeHash(env.value());
             const std::string stem = "critique/" + config.loop + "/r" + std::to_string(r);
@@ -377,7 +438,7 @@ Result<CritiqueLoopState> DurableCritiqueLoop::run(const CritiqueLoopConfig& con
                 rec.candidateRevision = saved.value().revision.str();
                 rec.candidateHash = saved.value().hash;
             }
-            current = std::move(next);
+            current = std::move(*next);
             ++kept;
             stagnant = 0;
         } else {

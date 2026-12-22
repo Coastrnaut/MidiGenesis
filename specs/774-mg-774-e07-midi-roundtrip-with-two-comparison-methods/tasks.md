@@ -24,8 +24,16 @@
 - [X] T007 Add the E07 row to scripts/experiments/README.md
 - [X] T008 Test-count check `ctest -N -R "^(research\.r6_e07)$"` gives 1; full Release ctest after merging main (count check done: 1 test; full Release ctest 1561/1561 after merging main)
 - [X] T009 Evidence of the dev test run under .autonomy/evidence/MG-774/ (command, exit code, log sha256, revision; local only)
-- [ ] T010 RUN OF RECORD (open until MG-769): `python -I scripts/experiments/run_experiment.py E07 --bin-root <main>/out/r6-evidence/<commit>` from a clean tree; result.md, units.json, roundtrip-paths.json, deviations.md, manifest under docs/lab/engineering/rounds/round6/results/E-07/
+- [X] T010 RUN OF RECORD (open until MG-769): `python -I scripts/experiments/run_experiment.py E07 --bin-root <main>/out/r6-evidence/<commit>` from a clean tree; result.md, units.json, roundtrip-paths.json, deviations.md, manifest under docs/lab/engineering/rounds/round6/results/E-07/ (done: the registered run of record exists, recorded by 4a638e5a2a on 2026-12-12 after MG-769 passed: of_record true, mock false, mode registered, exit 0, driving commit 3b30d4a9b2 clean, evidence source 3190b5597e, fixture set e274c2e7; outcome support, estimate 1; the frozen `mg_evidence results write` stores result.md, result.json, manifest.json and deviations.md there, units and roundtrip paths inside result.json coverage/secondary; not rerun, no holdout or sealed input touched)
 
 ## Dependencies
 
 T001 first; T002 before T003; T005 before T006; T003 before T006 (same file); T010 waits on MG-769. MVP: Phase 2.
+
+## Phase 5: Convergence
+
+- [X] T011 Resolve the evidence layout of the recorded E07 run per FR-009 (partial): the committed registry record (4a638e5a2a, frozen `mg_evidence results write`) holds result.md, result.json (coverage per unit, secondary paths and drop report), manifest.json and deviations.md, but no separate units.json (per-unit counts of both methods) or roundtrip-paths.json; the frozen record is not rewritten by an agent, so the lead either records a wording note that FR-009's files are the registry's result.json sections, or copies the two files from the run folder of record if it still holds them (lead or owner decision) -- Lead decision 2026-12-22 (reversible, owner decision 322): the frozen record is never rewritten or split; FR-009 now names the result.json fields that hold the data and states that per-unit counts per method are not recorded (Clarifications, Session 2026-12-22).
+
+## Phase 6: Convergence
+
+- [X] T012 Name the exact result.json path of the method 2 counts (`secondary.paths.export.r6_songs`) in FR-009 of spec.md per FR-009 (partial)

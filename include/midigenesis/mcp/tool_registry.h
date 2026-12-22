@@ -30,6 +30,10 @@ bool isValidToolName(std::string_view name);
 // path, fs, dir, net, http, url, socket, download and (MG-196) credential, credentials, secret, secrets, password, passwd, token,
 // tokens, apikey, keychain, keyring, vault, network, web, fetch, upload, curl, wget, browser.
 bool containsForbiddenToken(std::string_view text);
+// MG-2961: true when a segment (same splitting) names code execution: eval, script, scripts, code, python, lua,
+// javascript, js, powershell, pwsh, bash, sh, interpreter, repl, wasm. Applied to tool names and capabilities at
+// registration only (input property names such as a diagnostic "code" field are not tool names).
+bool containsCodeExecutionToken(std::string_view text);
 
 class WorkspaceSessions;  // MG-185
 class PermissionPolicy;   // MG-196
@@ -83,6 +87,8 @@ class ToolRegistry {
 public:
     // Refusal codes: mcp.registry.{duplicate_name, bad_name, forbidden_name, bad_text, bad_version, bad_capability,
     // forbidden_capability, side_effect_mismatch, bad_input_schema, bad_output_schema, no_handler}. Unchanged on error.
+    // MG-2961: a name or capability naming code execution (containsCodeExecutionToken) is refused as forbidden_name or
+    // forbidden_capability, like shell, process, file and network words.
     Status add(ToolSpec spec);
     // find() and tools() return pointers into this registry, so they are refused on a temporary (builtinRegistry()
     // returns by value; `builtinRegistry().find(...)` would dangle at the end of the full expression).

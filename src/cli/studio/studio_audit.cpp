@@ -3,12 +3,15 @@
 // file; a DPAPI-encrypted audit is refused (decrypting it is a per-user act of the Qt layer, never done here). Needs no
 // song. Exit codes from the one R6-061 table: 0 ok (result.outcome "exported"), 2 usage, 3 I/O, 4 parse, 7 existing
 // output. Qt-free, offline: no provider, no network.
+#include <algorithm>
+#include <map>
 #include <string>
 
 #include "studio_audit_file.h"
 #include "studio_core.h"
 
 #include "midigenesis/ai/audit.h"
+#include "midigenesis/ai/audit_cost.h"
 #include "midigenesis/core/project.h"
 
 namespace mg::studio {
@@ -67,6 +70,25 @@ Result<ai::PriceTable> readPrices(const Json& p) {
     return t;
 }
 
+// MG-3080: the person's reservation ceilings per call seq. Unknown seq, repeated seq, a negative or non-number ceiling,
+// or more than 4096 entries: studio.usage.reservations.
+Result<std::map<int, double>> readReservations(const Json& p, const ai::SessionAudit& audit) {
+    using R = Result<std::map<int, double>>;
+    std::map<int, double> out;
+    if (p.isNull()) return out;
+    if (!p.isArray() || p.size() > 4096) return R::fail("studio.usage.reservations", "params.reservations must be an array of at most 4096 {seq, usd_ceiling}");
+    for (const auto& e : p.asArray()) {
+        if (!e.isObject() || !e["seq"].isInt() || !e["usd_ceiling"].isNumber() || e["usd_ceiling"].asDouble() < 0 || e["seq"].asInt() < 0)
+            return R::fail("studio.usage.reservations", "every reservation needs an integer seq and a usd_ceiling of at least 0");
+        const int seq = static_cast<int>(e["seq"].asInt());
+        const bool inAudit = std::any_of(audit.records.begin(), audit.records.end(), [&](const ai::AuditRecord& r) { return r.seq == seq; });
+        if (!inAudit) return R::fail("studio.usage.reservations", "reservation for call " + std::to_string(seq) + ", which is not in the audit");
+        if (!out.emplace(seq, e["usd_ceiling"].asDouble()).second)
+            return R::fail("studio.usage.reservations", "reservation for call " + std::to_string(seq) + " given twice");
+    }
+    return out;
+}
+
 Result<Json> cmdAuditExport(Invocation& inv) {
     std::string auditPath;
     const Json& args = inv.params["args"];
@@ -80,6 +102,8 @@ Result<Json> cmdAuditExport(Invocation& inv) {
     if (!prices.ok()) return Result<Json>(prices.error());
     auto audit = readAuditFile(auditPath);
     if (!audit.ok()) return Result<Json>(audit.error());
+    auto ceilings = readReservations(inv.params["reservations"], audit.value());
+    if (!ceilings.ok()) return Result<Json>(ceilings.error());
     const ai::AuditExport e = ai::exportAudit(audit.value(), prices.value());
     auto written = inv.writeOutput(out.asString(), e.jsonl, "jsonl");
     if (!written.ok()) return written;
@@ -92,6 +116,7 @@ Result<Json> cmdAuditExport(Invocation& inv) {
     j["overflow"] = Json(static_cast<std::int64_t>(audit->overflow));
     j["calls"] = e.calls;
     j["summary"] = e.summary;
+    j["cost"] = ai::auditCostReview(audit.value(), prices.value(), ceilings.value()).toJson();  // MG-3080
     j["output"] = written.value();
     return j;
 }
@@ -115,12 +140,26 @@ CatalogInfo auditExportCatalog() {
         "audit": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the audit file, request form"},
         "out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "output JSON-lines file"},
         "overwrite": {"type": "boolean", "description": "replace an existing output file"},
+        "reservations": {"type": "array", "maxItems": 4096, "description": "MG-3080: the person's budget reservation per call, the only ceiling an unknown cost may have",
+                 "items": {"type": "object", "additionalProperties": false, "required": ["seq", "usd_ceiling"], "properties": {
+                     "seq": {"type": "integer", "minimum": 0}, "usd_ceiling": {"type": "number", "minimum": 0}}}},
         "prices": {"type": "array", "maxItems": 256, "description": "user prices per million tokens; without one a non-mock call's usd is null",
                    "items": {"type": "object", "additionalProperties": false, "required": ["model"], "properties": {
                        "model": {"type": "string", "minLength": 1, "maxLength": 256},
                        "input_per_mtok": {"type": "number", "minimum": 0}, "output_per_mtok": {"type": "number", "minimum": 0},
                        "cache_write_per_mtok": {"type": "number", "minimum": 0}, "cache_read_per_mtok": {"type": "number", "minimum": 0}}}}}})json");
-    c.output = schemaOf(R"json({"type": "object", "required": ["outcome", "records", "overflow", "calls", "summary", "output"], "properties": {
+    c.output = schemaOf(R"json({"type": "object", "required": ["outcome", "records", "overflow", "calls", "summary", "cost", "output"], "properties": {
+        "cost": {"type": "object", "description": "MG-3080: known total, upper bound only from reservations, cost per approval; also usd_upper_bound, usd_per_approval and usd_per_approval_upper_bound (number, or null when undefined)",
+            "required": ["usd_known", "calls_known", "calls_upper_bound", "calls_unbounded", "ceilings_used", "ceilings_unused",
+                         "approvals", "usd_per_approval_reason", "calls"],
+            "properties": {"usd_known": {"type": "number"}, "calls_known": {"type": "integer", "minimum": 0},
+                "calls_upper_bound": {"type": "integer", "minimum": 0}, "calls_unbounded": {"type": "integer", "minimum": 0},
+                "ceilings_used": {"type": "integer", "minimum": 0}, "ceilings_unused": {"type": "integer", "minimum": 0},
+                "approvals": {"type": "integer", "minimum": 0},
+                "usd_per_approval_reason": {"type": "string", "enum": ["", "no approvals", "cost unknown"]},
+                "calls": {"type": "array", "items": {"type": "object", "description": "one call; also usd and usd_upper_bound (number, or null)",
+                    "required": ["seq", "basis"], "properties": {
+                    "seq": {"type": "integer"}, "basis": {"type": "string", "enum": ["known", "upper_bound", "unbounded"]}}}}}},
         "outcome": {"type": "string", "enum": ["exported"]},
         "records": {"type": "integer", "minimum": 0}, "overflow": {"type": "integer", "minimum": 0},
         "calls": {"type": "array", "items": {"type": "object",

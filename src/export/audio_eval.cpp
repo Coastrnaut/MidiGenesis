@@ -1,6 +1,7 @@
 // MG-2313: per-track render report and labelled loudness-matched A/B (see audio_eval.h).
 #include "midigenesis/export/audio_eval.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 

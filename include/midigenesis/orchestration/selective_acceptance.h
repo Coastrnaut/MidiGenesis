@@ -20,6 +20,7 @@
 #include "midigenesis/workspace/candidate_promotion.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/version_diff.h"
+#include "midigenesis/workspace/workbench_bridge.h"
 
 namespace mg::orch {
 
@@ -72,5 +73,16 @@ Result<SelectivePreview> previewSelection(ws::WorkspaceService& service, std::st
 // read_only}. Writes one version and one decision in one transaction.
 Result<ws::CommitResult> acceptSelection(ws::DocumentBridge& person, const SelectivePreview& preview, std::string_view confirmedHash,
                                          std::string label);
+
+// MG-2882: an assistant PROPOSES the previewed part instead of accepting it. The exact previewed result is stored as one
+// candidate version by agent:<agentRole> on a new draft branch "partial-<target head sequence>" forked at the target head
+// (ws::saveCandidate; never the target or main); its content hash equals previewHash and its reason names the candidate,
+// its content hash, the selection and the preview hash. The target and the candidate are unchanged. Only the person
+// approves it, with ws::acceptStoredCandidate on the target (MG-382 origin), which writes exactly one version equal to the
+// preview. Refused with nothing written: cand.partial.unsafe (problems remain), cand.partial.preview (the result no longer
+// has the preview hash), ws.service.stale (the target head moved since the preview), and the save's ws.service.* /
+// ws.store.* errors (read-only, locks). Contract: specs/2882-mg-2882-additions-mg-508-pcps/contracts/propose-selection.md.
+Result<ws::SavedCandidate> proposeSelection(ws::WorkspaceService& service, const SelectivePreview& preview, std::string agentRole,
+                                            std::string reason, std::optional<ws::ProviderRef> provider = std::nullopt);
 
 }  // namespace mg::orch

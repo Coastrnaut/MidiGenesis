@@ -745,6 +745,8 @@ ToolOutcome adherence(const Json& a, ToolContext& ctx) {
         auto inst = analysis::adherenceInstrumentJson(targets ? &*targets : nullptr, plan.value(), c);
         if (!inst.ok()) return fail(inst.error());
         r["instrument"] = std::move(inst).take();
+        // MG-2632: baseline adds the omitted-target baseline to the instrument report; absent, nothing changes.
+        if (a["baseline"].isBool() && a["baseline"].asBool()) r["instrument"]["baseline"] = analysis::adherenceBaselineJson(r["instrument"]);
     }
     r["assessment"] = assessment();
     return ok(std::move(r));
@@ -969,6 +971,7 @@ void registerEvaluationTools(ToolRegistry& r) {
     ain["properties"]["plan"] = stringSchema(1, analysis::kMaxBriefMglBytes,
                                              "MG-668: the song's MGL plan; adds `instrument`, the per-field report (plan vs brief, score vs plan, "
                                              "notes-only realised key, shipped estimate, chord fit per track)");
+    ain["properties"]["baseline"] = parse(R"js({"type":"boolean","description":"MG-2632: with plan, add instrument.baseline, the omitted-target baseline (defaults 120 BPM, 4/4, C major counted apart)"})js");
     addTool(r, "evaluate.adherence", "Check adherence to a brief",
             std::string("Compares an opened project or candidate with a brief, item by item: the MG-084 prompt items (tempo, key against "
                         "the key estimated from the notes with the declared key shown and not used, meter, duration, genre, instruments) and the MG-271 "
@@ -983,7 +986,7 @@ void registerEvaluationTools(ToolRegistry& r) {
               "instrument":{"type":"object","required":["schema","outcome","failed_fields","score_vs_plan","realised_key","shipped","chord_fit"],"properties":{
                 "schema":{"type":"string"},"outcome":{"type":"string","enum":["pass","fail"]},"failed_fields":{"type":"array","items":{"type":"string"}},
                 "plan_vs_brief":{"type":"object"},"score_vs_plan":{"type":"object"},"realised_key":{"type":"object"},"shipped":{"type":"object"},
-                "chord_fit":{"type":"object"}}},
+                "chord_fit":{"type":"object"},"baseline":{"type":"object"}}},
               "adherence":{"type":"object","required":["schema","source","note"],"properties":{
                 "schema":{"type":"string"},"source":{"type":"string","enum":["json","mgl"]},"note":{"type":"string"},
                 "prompt":{"type":"object"},"structure":{"type":"object"}}},

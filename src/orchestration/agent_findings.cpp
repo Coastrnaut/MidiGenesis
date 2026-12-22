@@ -305,6 +305,8 @@ Result<FindingsView> buildFindingsView(ws::WorkspaceService& song, SessionServic
     FindingsView out;
     out.session = session;
     out.branch = head.value().branch.name;
+    out.revision = head.value().revision.id.str();  // MG-2526
+    out.token = head.value().token.str();
     auto rd = song.store().read();
     if (!rd.ok()) return rd.error();
     auto& r = *rd.value();
@@ -421,6 +423,7 @@ Result<FindingsView> buildFindingsView(ws::WorkspaceService& song, SessionServic
         f.level = severityLevelOf(f.severity);
         f.caveats = f.metric.empty() ? std::vector<std::string>{kStatedFindingCaveat} : metricCaveats(f.metric);
         f.target = resolveTarget(score, f.track, f.bar, f.bars, f.noteIds);
+        f.target.revision = out.revision;
     }
     std::stable_sort(out.findings.begin(), out.findings.end(), [](const AgentFinding& a, const AgentFinding& b) {
         if (a.severity.has_value() != b.severity.has_value()) return a.severity.has_value();
@@ -430,6 +433,20 @@ Result<FindingsView> buildFindingsView(ws::WorkspaceService& song, SessionServic
         return sourceOrder(a.source) < sourceOrder(b.source);
     });
     return out;
+}
+
+Result<NavigationTarget> resolveFindingAt(ws::WorkspaceService& song, std::string_view revision, const AgentFinding& finding) {
+    auto snap = song.snapshotAt(revision);
+    if (!snap.ok()) return snap.error();
+    NavigationTarget t = resolveTarget(snap.value().envelope.score, finding.track, finding.bar, finding.bars, finding.noteIds);
+    t.revision = snap.value().revision.id.str();
+    return t;
+}
+
+Result<bool> findingsViewStale(ws::WorkspaceService& song, const FindingsView& view) {
+    auto head = song.snapshot(view.branch);
+    if (!head.ok()) return head.error();
+    return head.value().token.str() != view.token;
 }
 
 }  // namespace mg::orch
