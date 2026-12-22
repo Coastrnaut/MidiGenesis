@@ -108,6 +108,15 @@ std::string label(const ConnectionStatus& s) { return s.providerLabel.empty() ? 
 
 }  // namespace
 
+std::string uncertainRequestsNote(std::size_t n) {
+    if (n == 0) return {};
+    return "; " + std::to_string(n) + (n == 1 ? " request" : " requests") + " with no known outcome, not resent";
+}
+
+std::string connectionStatusText(const ConnectionStatus& s, std::size_t uncertainRequests) {
+    return connectionStatusText(s) + uncertainRequestsNote(uncertainRequests);
+}
+
 std::string connectionStatusText(const ConnectionStatus& s) {
     switch (s.state) {
         case ConnectionState::Offline:

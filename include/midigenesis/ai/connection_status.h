@@ -7,6 +7,7 @@
 // never switches accounts. Paused requests stay pending in the MG-493 pause log until the person resolves them
 // (wait and retry reserves a new MG-485 attempt; MG-494 decides who retries). Part of mg_core: no Qt, no network, no
 // prompt or key text (failure messages are not copied; only kinds, codes and HTTP status).
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -78,6 +79,12 @@ std::optional<FailureConsequence> connectionConsequence(const ProviderFailure& f
 // Accessible status text: "AI: offline", "AI: connecting to Claude", "AI: connected, claude-opus-...",
 // "AI: paused (rate limit), working offline", "AI: error (invalid key), working offline". Never colour-only.
 std::string connectionStatusText(const ConnectionStatus& s);
+// MG-2451: "" for 0; "; 1 request with no known outcome, not resent"; "; N requests with no known outcome, not resent".
+// The count is the song's unknown and response-incomplete requests (RequestJournal::pendingDecisions); never-sent ones
+// are not counted. A restored connection keeps showing them: they stay uncertain until the person decides.
+std::string uncertainRequestsNote(std::size_t uncertainRequests);
+// MG-2451: connectionStatusText(s) followed by uncertainRequestsNote(n); with 0 exactly connectionStatusText(s).
+std::string connectionStatusText(const ConnectionStatus& s, std::size_t uncertainRequests);
 
 class ConnectionStatusMachine {
 public:

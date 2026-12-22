@@ -11103,3 +11103,51 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3915 — The CLI route reads --effort support from the program's help; factory refuses an arm effort the CLI cannot take; cells record the effort passed
 
 **Dependency:** MG-3588, MG-3656. **Spec slug:** mg-3915-cli-effort-probe. **Scope:** CliStudioRoute::findProgram also runs a local --help listing (same live-call refusal, time limits and process rules as --version) and fills CliProgram support for effort only, with the levels the CLI lists; max-turns behaviour unchanged. Factory run, rerun, interleave and --dry-run refuse before any send with their own code when the arm names an effort and the CLI has no --effort, does not list the level, or its help cannot be read; the studio keeps not_controlled_by_cli. Each cell records the effort passed (value, effort_control passed); plan and hash unchanged. **Acceptance:** AC-1: through the real factory path the full argument list for high, xhigh and max has exactly one --effort LEVEL. AC-2: planted help without the flag, without the level, empty or failing: refusal, zero sends. AC-3: an arm without effort passes none. AC-4: request and system bytes unchanged; the fake's --help shows the flag as the real 2.1.355 does.
+
+#### MG-3916 — MIDI export keeps the tuning gaps in its named drop list (key tuning)
+
+**Dependency:** MG-2118. **Spec slug:** mg-3916-mg2118a-tuning-gaps. **Scope:** Part a of MG-2118 (CAP-0501, plan specs/2118-mg-2118-exported-midi-or-package-system-persist-part-1-of-2): tuning gaps in the named MIDI export drop list are kept by key tuning (src/midi/tuning_table.cpp) and the drop report (src/export/package.cpp) stops listing them; default exports keep their bytes. **Acceptance:** AC-1: each drop in the named list of MIDI export drops is kept in the export; test backlog.cap_0501.ac01_fix_remaining_midi_export_drop.
+
+#### MG-3917 — Score export writes hairpins, pedal marks and tempo words
+
+**Dependency:** MG-2118. **Spec slug:** mg-3917-mg2118b-score-dynamics. **Scope:** Part b of MG-2118: the MusicXML export (toMusicXml, src/export/package.cpp) writes dynamics, hairpins, pedal marks and expression or tempo text; MIDI bytes unchanged. **Acceptance:** AC-2: dynamics and expression text are present in the MusicXML export; test backlog.cap_0501.ac02_keep_dynamics_musicxml_export.
+
+#### MG-3918 — Swell breakpoints, sustain, note order and imported CC curves survive an SMF round trip
+
+**Dependency:** MG-2118. **Spec slug:** mg-3918-mg2118c-controller-round-trip. **Scope:** Part c of MG-2118: tests first; src/midi/smf.cpp changes only where a test finds a gap; untouched controller points kept. **Acceptance:** AC-3: editable swell breakpoints, sustain and note order survive an SMF round trip; test backlog.cap_0501.ac03_keep_editable_swell_breakpoint_throu | AC-4: an imported CC curve exports unchanged, and untouched points are kept; test backlog.cap_0501.ac04_keep_imported_cc_curve_export.
+
+#### MG-3919 — Applying a template keeps a bridge's tempo change relative to its start (named test)
+
+**Dependency:** MG-2118. **Spec slug:** mg-3919-mg2118d-bridge-tempo. **Scope:** Part d of MG-2118: already met by MG-1585; adds the named test in tests/core_standalone/template_tempo_check.cpp. **Acceptance:** AC-5: applying a template keeps a bridge's tempo change relative to its start; test backlog.cap_0501.ac05_keep_relative_tempo_change_when_appl.
+
+#### MG-3920 — Score export reports a key change it cannot write (second change in a bar, same signature)
+
+**Dependency:** MG-2119. **Spec slug:** mg-3920-mg2119a-score-key-report. **Scope:** Part a of MG-2119 (CAP-0502, plan specs/2119-mg-2119-exported-midi-or-package-system-persist-part-2-of-2): toMusicXml (src/export/package.cpp) adds key_change report items for a change replaced by a later one in the same bar (dropped) and a change with the same signature as the bar before (changed); score bytes unchanged. **Acceptance:** AC-1: the MusicXML export keeps every tempo change, key change, duplicate note and duration, or lists each one it drops in the export report; test backlog.cap_0502.ac01_musicxml_keeps_tempo_key_or_reports.
+
+#### MG-3921 — MIDI export writes bank MSB, LSB, then program, and a round trip keeps order and role
+
+**Dependency:** MG-2119. **Spec slug:** mg-3921-mg2119b-bank-order. **Scope:** Part b of MG-2119: test first; src/midi/smf.cpp only on a gap. **Acceptance:** AC-3: the MIDI export writes bank select MSB, then LSB, then the program change, and a round trip keeps that order and the detected role; test backlog.cap_0502.ac03_bank_select_before_program.
+
+#### MG-3922 — An interrupted export leaves the old file or the complete new one
+
+**Dependency:** MG-2119. **Spec slug:** mg-3922-mg2119c-atomic-export. **Scope:** Part c of MG-2119: test only, through the studio fault switches; code only on a gap. **Acceptance:** AC-4: an interrupted export leaves either the old file or the complete new file, never a partial one; test backlog.cap_0502.ac04_atomic_export.
+
+#### MG-3923 — Opt-in song marks store the plan fields in the MIDI file and import restores them
+
+**Dependency:** MG-2119. **Spec slug:** mg-3923-mg2119d-plan-fields. **Scope:** Part d of MG-2119: src/midi/song_marks.cpp and include/midigenesis/midi/song_marks.h; opt-in --song-marks / song_marks; default exports keep their bytes. **Acceptance:** AC-5: the MIDI export stores the plan fields (chord map, energy curve, tension, motifs and roles), and re-importing the file restores all of them; test backlog.cap_0502.ac05_plan_fields_round_trip_midi.
+
+#### MG-3924 — A replace fault leaves a similarly named folder untouched; colliding section folder names are refused or kept apart
+
+**Dependency:** MG-2119. **Spec slug:** mg-3924-mg2119e-replace-neighbours. **Scope:** Part e of MG-2119: test first; src/export/bundle_recovery.cpp only on a gap. **Acceptance:** AC-6: a write fault during a replace, beside a folder with a similar name, leaves the bytes of that folder unchanged, and two section names that become the same safe folder name are refused or kept apart; provisional test backlog.cap_0502.ac06_replace_keeps_similar_folder (lead to confirm).
+
+#### MG-3925 — mg_evidence reproduce never reports reproduced when nothing was compared
+
+**Dependency:** MG-954, MG-3811. **Spec slug:** mg-3925-reproduce-nothing-compared. **Scope:** tools/evidence/reproduce.cpp sets the outcome from the list of differences alone (line 393), so a run whose entries were all skipped, or that compared 0 entries, reports reproduced with exit 0; the outcome now needs at least one compared entry: with 0 compared entries the outcome is nothing_compared, the exit code is not 0, and the report states the number of compared entries; recorded reproductions are not changed. **Acceptance:** AC-1: every entry skipped: outcome is not reproduced, exit code is not 0 | AC-2: 0 entries compared: the same, and the report states compared entries 0 | AC-3: one entry with equal files still gives reproduced, exit 0 | AC-4: no recorded reproduction file changes.
+
+#### MG-3926 — The studio's factory views refuse an arm effort the CLI does not list, as the factory does
+
+**Dependency:** MG-3915, MG-3914. **Spec slug:** mg-3926-studio-factory-effort-refusal. **Scope:** src/gui/factory_ask_view.cpp and src/gui/studio_shell.cpp build the factory CLI route without checking the arm's effort against the CLI's --help; they now refuse before any send with factory.cli_effort_unavailable and the factory's wording when the arm names an effort and the help could not be read, does not list --effort or does not list the level; one shared function serves the factory host and both views (no copy); an arm without effort and a listed level behave as before. **Acceptance:** AC-1: planted help without --effort, without the level, empty or failing: the ask view and the run page refuse with factory.cli_effort_unavailable and the factory's wording, zero sends | AC-2: a listed level is sent with --effort once | AC-3: an arm without effort is never refused | AC-4: the factory host and the views call the same function.
+
+#### MG-3927 — The evidence bundle record schema's lineage_query shape names its real fields, so each record matches exactly one shape
+
+**Dependency:** MG-910. **Spec slug:** mg-3927-bundle-schema-lineage-query. **Scope:** tools/evidence/record-schemas.json evidence-bundle.schema.json is a oneOf of six shapes; lineage_query is only {"type":"object"}, so it matches every object: real write, verify and lineage check records match two shapes and are refused, and {"hello":1} is accepted; lineage_query now requires id (string), complete (boolean), missing (string or null) and chain (array of objects) with no other properties, as tools/evidence/lineage.cpp lineageQuery writes them. **Acceptance:** AC-1: one real output each of bundle write, verify, compare and lineage write, query, check matches exactly one shape | AC-2: {"hello":1} matches none | AC-3: a bundle write record without content_root matches none.

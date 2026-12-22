@@ -937,6 +937,38 @@ private slots:
     }
 
     // MG-1384: request, recorded seeds in words, the loaded pair, an unfair pair and a refusal.
+    // MG-1389: the judge line (a disagreeing two-order reading reads tie with both picks; another pair clears it) and the
+    // raw/aligned render labels first in the settings text. String content only: no sizes or elision (offscreen fonts).
+    void judgeAndRenderLabels() {
+        qt::TransportService t(false);
+        AbAuditionController ab(&t);
+        AbAuditionPanel panel(&ab);
+        auto* judge = panel.findChild<QLabel*>("abAuditionJudge");
+        QVERIFY(judge);
+        QCOMPARE(judge->accessibleDescription(), QString("Judge reading of this pair"));
+        QCOMPARE(panel.judgeText(), QString("Judge: no reading loaded for this pair."));
+        const Composition a = song(), b = candidateOf(a);
+        QVERIFY(ab.load(a, b, {}, "tokA", "candB").ok());
+        panel.refresh();
+        QVERIFY(panel.alignedText().startsWith("A (original): raw render, its own settings\nB (candidate): aligned render, "));
+        QVERIFY(panel.alignedText().contains("changed to A's"));
+        QVERIFY(panel.alignedText().contains("Bass: program 34 -> 33 (A's)"));
+        orch::OrderVerdict first, second;
+        first.order = orch::JudgeOrder::AFirst;
+        first.pick = orch::JudgePick::A;
+        second.order = orch::JudgeOrder::BFirst;
+        second.pick = orch::JudgePick::B;
+        panel.setJudgeDecision(orch::decidePair("pair-01", first, second, orch::JudgePolicy{}), "pair-01");
+        QVERIFY(panel.judgeText().startsWith("Judge: tie. The two orders disagree"));
+        QVERIFY(panel.judgeText().contains("A shown first: picked A; B shown first: picked B"));
+        // Another pair loaded: the reading no longer applies.
+        Composition c = candidateOf(a);
+        c.tracks[0].program = 40;
+        QVERIFY(ab.load(a, c, {}, "tokA", "candC").ok());
+        panel.refresh();
+        QCOMPARE(panel.judgeText(), QString("Judge: no reading loaded for this pair."));
+    }
+
     void fairPairInPanel() {
         ws::MemoryWorkspaceStore store;
         auto s = ws::WorkspaceService::create(store, "fair").take();

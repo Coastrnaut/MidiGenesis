@@ -90,6 +90,9 @@ and is empty after a restart. It covers requests of the studio, not of the comma
 | Anthropic (Claude) | Whatever Anthropic's terms say | Anthropic and your agreement with it |
 | An approved server on another computer | Unknown to MidiGenesis | That server's operator |
 
+The in-app "What is sent and to whom" notice repeats the last column for the recipient you chose, in a line that starts
+"Who controls what it keeps" (MG-2355).
+
 ## What providers say they keep
 
 - **Claude.** Requests go to Anthropic at `api.anthropic.com` under your own key and agreement. Anthropic states that

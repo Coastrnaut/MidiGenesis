@@ -74,7 +74,7 @@ bool containsRawPath(std::string_view text) {
         if (isLetter(text[i]) && text[i + 1] == ':' && (text[i + 2] == '\\' || text[i + 2] == '/') &&
             (i == 0 || !isLetter(text[i - 1])))
             return true;  // a drive letter
-    // Word by word: a word with two or more separators ("/home/someone", "\\server\\share") or one separator with at
+    // Word by word: a word with two or more separators ("/home/<user>", "\\server\\share") or one separator with at
     // least two characters on each side ("song/workspace") is a path; "I/O" is not. Words naming a storage or
     // project file count too (trailing punctuation is ignored).
     std::size_t start = 0;

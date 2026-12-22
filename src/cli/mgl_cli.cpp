@@ -160,6 +160,26 @@ Json diagnosticsJson(const std::vector<mgl::Diagnostic>& ds) {
     return a;
 }
 
+// MG-2369: `mgl validate --json` writes the MCP mgl.validate shape: path, line and column always (empty / 0 when unknown),
+// hint and fixes when present, and at most 100 diagnostics (the cap MCP uses). Other commands keep diagnosticsJson.
+Json validateDiagnosticsJson(std::vector<mgl::Diagnostic> ds) {
+    mgl::boundDiagnostics(ds, 100);
+    Json a = Json::array();
+    for (const auto& d : ds) {
+        Json e = Json::object();
+        e["severity"] = mgl::severityName(d.severity);
+        e["code"] = d.code;
+        e["message"] = d.message;
+        e["path"] = d.path;
+        e["line"] = d.location.line;
+        e["column"] = d.location.column;
+        if (!d.hint.empty()) e["hint"] = d.hint;
+        if (!d.fixes.empty()) e["fixes"] = mgl::fixesToJson(d);
+        a.push(e);
+    }
+    return a;
+}
+
 std::optional<std::string> readInput(const std::string& path, int& exitCode) {
     std::error_code ec;
     if (!std::filesystem::is_regular_file(pathFromUtf8(path), ec)) {
@@ -332,7 +352,7 @@ int cmdValidate(const Args& a) {
         // stdout; the stderr text and the exit code are unchanged. Before MG-750 --json was ignored here.
         Json out = Json::object();
         out["ok"] = Json(check.ok());
-        out["diagnostics"] = diagnosticsJson(check.diagnostics);
+        out["diagnostics"] = validateDiagnosticsJson(check.diagnostics);  // MG-2369
         if (!check.flags.empty()) out["flags"] = mgl::songFlagsJson(check.flags);  // MG-1982
         std::cout << out.dump(2) << "\n";
         if (!check.document) {
