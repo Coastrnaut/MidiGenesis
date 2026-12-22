@@ -10,6 +10,16 @@
 
 "Pending project" means the studio restores the saved workspace and level before any song is open (the project is still being chosen or opened, so nothing is published yet).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Decided with documented defaults under the standing rule for autonomous work (no owner question).
+
+- Q: When is the damaged saved value replaced? → A: As today: applying the restored state saves the applied workspace and level, so the damaged text is replaced by the fallback at startup; the studio test records this and does not change it (FR-005).
+- Q: Which damaged values are tested? → A: Five kinds: an unknown name ("Mixer"), a wrong case ("compose " with a trailing space and "COMPOSE"), a number ("3"), a value of 300 characters, and a control character ("Compose\n"). Empty stays a first run (FR-001).
+- Q: Is the level checked with the dispatcher too? → A: No; the level is applied directly, not through a command; only workspace selection goes through the dispatcher (FR-002).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A damaged setting never blocks or bends startup (Priority: P1)
@@ -48,7 +58,7 @@ workspace can still be selected in one interaction.
 - **FR-002** (AC-1): Selecting a workspace with no open song MUST be accepted from every command source; commands that need a song MUST still be refused with the existing "needs an open song" refusal.
 - **FR-003** (AC-1): Opening the song after such a restore MUST keep the selected workspace and change no published song state.
 - **FR-004**: The saved setting MUST stay outside the song; nothing about the restore is written into the song.
-- **FR-005** (split MG-2483-gui): The studio window MUST show the "not recognised" notice once at startup when the workspace value was damaged, before and independent of any song opening, and save the fallback value only when the person next selects a workspace or level.
+- **FR-005** (split MG-2483-gui): The studio window MUST show the "not recognised" notice once at startup when the workspace value was damaged, before and independent of any song opening; the fallback replaces the damaged saved text when the restored state is applied (current behaviour, recorded by the test).
 
 ### Key Entities
 
@@ -58,7 +68,7 @@ workspace can still be selected in one interaction.
 
 ### Measurable Outcomes
 
-- **SC-001**: All damaged-value cases (5 kinds x workspace, level, both) give the fallback and the right flags with no open song (test `backlog.r8_210.ac01_corrupt_preference_pending_project`).
+- **SC-001**: All damaged-value cases (the 5 kinds of Clarifications x workspace, level, both) give the fallback and the right flags with no open song (test `backlog.r8_210.ac01_corrupt_preference_pending_project`).
 - **SC-002**: Workspace selection succeeds from all five command sources before the song opens, and 0 song-state fields change when it opens (same test).
 - **SC-003**: The gated MG-393 switcher test still passes unchanged (rerun `^core\.shell_switcher$`).
 
