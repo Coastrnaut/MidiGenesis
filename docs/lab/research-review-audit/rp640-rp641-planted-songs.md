@@ -1,0 +1,60 @@
+# Planted songs: transition devices, groove measures (RP-640) and song structure (RP-641)
+
+Group R6, 2026-12-22, times in EST. Exploratory: no registered entry, and no song is called better than another. Nothing
+was listened to. All songs were written by hand for these checks; no music was copied.
+
+**Program.** Drop `build-proto-49b6103a98` (a build that has not passed a gate), copied to
+`C:/GIT/MidiGenesis-tmp/research-r/runs-6/bin/`. Each program used is compared with the drop's SHA256SUMS before a batch.
+`midigenesis.exe` 691a9f0c..., `midigenesis_ws.exe` 1a3d326e... Scripts, songs and outputs stay in that work folder.
+
+## Part A: the four planted cases of the MG-3373b ruling
+
+**Question.** Do the devices and `longform.transition_smoothness` behave as the ruling in `rp-loop-handoff.md` says?
+
+**A fact found before the run: no command reports the devices.** At 49b6103a98 and at `origin/main` the functions
+`transitions`, `transitionsWith` and `albumTransitions` are called only by two test files under `tests/album/checks/`.
+There is no command and no MCP tool. So the four cases cannot be run fully through the product. Changes made for that:
+
+1. Smoothness comes from the product: `midigenesis.exe analyze a/CASE.mid --all` (it reports 153 metrics).
+2. The devices come from `devices.py`, a copy of the three rules of `src/analysis/transition_detectors.cpp` in Python. It
+   must first give the right answer on 12 fixtures taken from `tests/album/checks/transition_detectors_check.cpp`.
+3. The compiled rules run once in the drop's own test program: `mg_core_tests.exe transition_detectors_check` and
+   `mg1549_transition_window_check`. That tests the compiled code on its own fixtures, not on the songs below.
+
+**Songs.** Three sections of 8 bars in 4/4 at 110 bpm, set by MIDI markers: lead (eighths), bass (quarters) and kit. All
+velocities are 80. Section A has fewer hi-hats, so the base is not perfectly even. Usage = boundaries with a device over boundaries.
+
+| File | Change against its base | Stated: smoothness | Stated: devices |
+|---|---|---|---|
+| case1 | the same file again | same | same |
+| case2 | section B: every second onset of each lane removed | changes | same |
+| case3 | last bar of A: velocities 80, 88, 96, 104 by beat, all tracks | same | ramp appears at bar 9 |
+| case4 | one lead note in bar 12 moved by a sixteenth | same | same |
+| fail4 | planted failure: that note deleted. The check must say NOT AS STATED | same | same |
+
+**Limits, expected from reading the code.** The ruling's short wording should fail in these seven cases. Each has its own base.
+
+| File | Change against its base | Expected: smoothness | Expected: devices |
+|---|---|---|---|
+| lim2s | B thinned evenly, but the notes that stay form a rising line | changes | a sweep appears |
+| lim2o | B thinned evenly, 7 lead notes in a bar, so 4 and 3 stay in turn | changes | thinning appears |
+| lim2m | B lies between A and C in density (4, 8, 12 a bar) and is thinned to 6 | **same** | same |
+| lim3a | only the lead rises; the kit keeps an accent on beat 1 | same | **same, no ramp** |
+| lim3d | as case3, but the last bar already has a density ramp | same | the kind changes, usage does not |
+| lim3b | as case3, but the last bar has notes on beats 1 and 3 only | same | **same, no ramp** |
+| lim4b | sections of 4 bars; one note moved from bar 6 to bar 7, count kept | same | thinning appears at bar 9 |
+
+**Count.** 20 songs, one command each, plus two test programs; all of it twice. **Pass rule.** The ruling holds if case1 to
+case4 are as stated. fail4 must be reported as not as stated, otherwise the check is void. A limit that behaves as
+expected means that the ruling needs that condition in its text. "Same" is exact equality of the printed value.
+
+**sha256 (first 16 digits), scripts:** common.py e7e97292f5a5162a, devices.py f23a825bdfad27ad, a_songs.py
+2c80a9b5a1a7211b, a_run.py 7a4e5be0df650b83.
+
+**Songs:** base acf97cdc5ed231e8, case1 acf97cdc5ed231e8, case2 7455754394edc582, case3 c8113e0e0a0dc283, case4
+97509fe007514ff3, fail4 6c0ac81800358491, lim2m-base 9a1a00b66a3c03e1, lim2m 6217bfc88b70b5ce, lim2o-base
+8d99f4ec418cbbed, lim2o bf198b0a955b0369, lim2s-base df3a001441591060, lim2s fb8e9f819a077566, lim3a-base
+afd8d60d3452c98e, lim3a b40e77c9a55ec7ca, lim3b-base 726462912f48a9af, lim3b 25f5d20d3892b392, lim3d-base
+c71f71ca4ab5b9bf, lim3d 44afa00e0b8b89ef, lim4b-base bfb509989482bd1c, lim4b fa48a158f3e2d1ea.
+
+Parts B (RP-640) and C (RP-641) get their protocol here before their own first run.
