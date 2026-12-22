@@ -20,7 +20,7 @@ The state gets the read-only question as a function that its own `approve` uses 
 **Storage**: the stored session record keeps its format
 
 **Testing**: CTest `test_composer_session` (offscreen; classic song, song folder, failed save by the store's statement
-hook) and the Qt-free state check that already covers `approve`
+hook) and `test_orch_state`, which already covers `approve`
 
 **Target Platform**: Windows x64 (of record), Linux, macOS
 
@@ -65,7 +65,7 @@ include/midigenesis/orchestration/state.h   CompositionState::checkApproval
 src/orchestration/state.cpp                 its definition, used by approve
 src/gui/composer_session.cpp                approveRow: the new order
 tests/gui/test_composer_session.cpp         refusals, next change, plan, failed save, both song forms
-tests/core_standalone/…state check          checkApproval gives the answer of approve and changes nothing
+tests/unit/test_orch_state.cpp              checkApproval gives the answer of approve and changes nothing
 ```
 
 **Structure Decision**: no new file in the product.
