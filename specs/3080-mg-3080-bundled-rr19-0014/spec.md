@@ -70,13 +70,15 @@ The export is a review of what was recorded. It sends nothing, spends nothing an
 - Q: What makes a reservation ceiling defensible? → A: Only a ceiling the person states for a call by its sequence number, taken from the reservation their budget booked for it (the worst case the budget held before the send). The preflight character estimate of input tokens is not a ceiling, because recorded calls exceeded it by up to about 20 %.
 - Q: How are approvals counted? → A: An approval is an accepted output recorded in the audit: 1 when the audit holds an accepted score, else 0.
 - Q: Does the new block change the exported file? → A: No. It is added only to the command's result; the JSON-lines file keeps its bytes.
+- Q: How exact are the USD numbers? → A: Plain sums of the per-call figures with no rounding; the check compares them within 1e-9 USD.
+- Q: Is a failed call that reported no usage counted as known at 0? → A: No. A failed cloud or local call with no reported usage is unknown like any other; only mock and replay calls are known at 0 without usage.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
 - **FR-001**: The `studio audit export` result MUST hold a cost block with: the known total (sum of the costs that are known), the number of unknown calls, one entry per call with its sequence number, basis (known, upper_bound or unbounded) and its cost or bound, the session upper bound, approvals, cost per approval with its reason when null, and the per-approval upper bound.
-- **FR-002**: A call's cost is known when it is a mock or replay call (0 USD) or when the person's price for its model and its reported usage give a cost.
+- **FR-002**: A call's cost is known when it is a mock or replay call (0 USD) or when the person's price for its model and its reported usage give a cost; any other call (failed calls included) is unknown. Totals are plain sums with no rounding.
 - **FR-003**: An unknown call MUST have an upper bound only when the person gave a reservation ceiling for that call; otherwise its basis is unbounded and its bound is null. No other source (preflight estimate, declared output limit, other calls) may make a bound.
 - **FR-004**: The session upper bound MUST be the known total plus every unknown call's ceiling, and null when any unknown call is unbounded; when it is null the block names the unbounded calls' count.
 - **FR-005**: With zero approvals the cost per approval and the per-approval upper bound MUST be null, with reason "no approvals".
