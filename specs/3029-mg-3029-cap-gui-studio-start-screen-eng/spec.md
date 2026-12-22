@@ -9,6 +9,16 @@
 
 The start screen (MG-586) offers Compose with AI, Compose offline and Open recent. Opening a recent song enters the Compose workspace, where Create makes a new song over the open one; there is no way to say "revise this song" from the start. The composer's helper panels (AI verbs, region instructions, kept candidates) always read the song's main line, while the editors' AI actions read the draft the person has selected (the song's current branch). A person working on a draft therefore gets helpers that read a different version of the song from the one on screen.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Where is a song's last selected draft recorded? → A: In the person's studio settings, keyed by the song's location, written at each draft switch; never in the song's files (a switch writes no version or record today, and that stays so).
+- Q: Are the existing Compose with AI and Compose offline buttons renamed? → A: No; they are grouped under a "New song from a brief" heading, so their names, keys and tests stay.
+- Q: Can a person leave revise mode on the Compose page? → A: Yes; a "New song instead" button leaves revise mode and starts an empty new song after the usual unsaved-changes question.
+- Q: What happens for a song file without drafts (a single .mgproj file, not a project folder)? → A: Revise opens it as today; the page says "main line"; the helper panels need a song folder and show their existing placeholder.
+- Q: Which key does Revise use? → A: Alt+R ("&Revise this song"); the start screen's other keys are Alt+D and Alt+T, so it is free.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Choose new brief or revise at the start (Priority: P1)
@@ -47,19 +57,20 @@ A person on a draft (not the main line) opens the AI verbs, region instructions 
 
 - A recent song whose last selected draft no longer exists opens on main and says so.
 - A song stored before drafts were recorded (no last-selected draft): main, as today (old route).
+- A single song file without drafts: Revise opens it as today and the page says "main line"; the helper panels show their existing need-a-song-folder placeholder.
 - A recent entry that is missing on disk: Revise is disabled for it with the existing reason.
-- Keyboard: Alt+R is free on the start screen (it has no menu bar; existing mnemonics are checked); Tab order: New song, Revise, recent list, Open, Close.
+- Keyboard: Alt+R is free on the start screen (it has no menu bar; its other keys are Alt+D and Alt+T); Tab order: New song, Revise, recent list, Open, Close.
 - A running AI send when the draft changes: the send continues to its end on its own draft (one attempt, never resent); its result is kept as a candidate on that draft and nothing is applied to the newly selected one.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: The start screen MUST offer two named choices: "New song from a brief" (Compose with AI, Compose offline, unchanged) and "Revise this song" (enabled only with an existing recent song selected).
-- **FR-002**: Revise MUST open the selected song on its last selected draft (main when none is recorded or it no longer exists, stated) and enter the Compose workspace in revise mode: the page names the song and the draft, and the description field has the keyboard.
+- **FR-001**: The start screen MUST offer two named choices: "New song from a brief" (a heading over the existing Compose with AI and Compose offline buttons, unchanged) and "Revise this song" (enabled only with an existing recent song selected).
+- **FR-002**: Revise MUST open the selected song on its last selected draft, read from the studio settings keyed by the song's location (main when none is recorded or it no longer exists, stated; the song's files are never written to record it), and enter the Compose workspace in revise mode: the page names the song and the draft, and the description field has the keyboard.
 - **FR-003**: In revise mode, Revise song MUST hand the description to the AI verbs' Global change on that song and draft, prepared for its preview; consent before the first call, the outbound text before each send and the person's Apply stay as they are; no silent fallback to the offline composer and no switch of provider.
 - **FR-004**: With no AI chosen, Revise song MUST show the reason, change nothing and offer Open in Edit.
-- **FR-005**: New song from a brief MUST NOT open or change the selected song.
+- **FR-005**: New song from a brief MUST NOT open or change the selected song. In revise mode, "New song instead" MUST leave revise mode and start an empty song after the usual unsaved-changes question.
 - **FR-006**: The AI verbs, region instructions and kept candidates panels MUST read and write the draft the person has selected, name it in their headers, and re-read when the selection changes; a prepared, unsent request on the old draft is dropped with the stated reason.
 - **FR-007**: Stored songs MUST replay unchanged; a song without a recorded selected draft MUST use main (the old route).
 - **FR-008**: A checker MUST reject a planted run in which the start screen lacks the revise choice for a selected song, or a helper panel reads a draft other than the selected one.
