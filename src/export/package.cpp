@@ -1232,10 +1232,11 @@ Result<Composition> withoutMutedTracks(const Composition& song) {
 
 // ---------------- MG-103 ----------------
 namespace {
-std::vector<std::uint8_t> trackFile(const Composition& c, std::size_t ti, const AiProvenanceMark* mark, const std::string& licence) {
+std::vector<std::uint8_t> trackFile(const Composition& c, std::size_t ti, const AiProvenanceMark* mark, const std::string& licence,
+                                    midi::SmfExportReport* report = nullptr) {
     Composition one = c;
     one.tracks = {c.tracks[ti]};
-    auto f = midi::compositionToSmf(one);
+    auto f = midi::compositionToSmf(one, midi::SmfExportVersion::V3, report);  // V3 is the default version
     midi::namePartFile(f);  // SMF export version 2: the part name is the first track name a DAW sees
     if (mark) addToSmf(*mark, f);  // MG-1225
     addLicenceToSmf(licence, f);   // MG-2120: before the mark
@@ -1342,12 +1343,19 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     Json chordDoc = Json::object(); chordDoc["key"] = theory::spellPitchClass(c.key.tonic, false) + " " + c.key.scale; chordDoc["ppq"] = c.timeMap.ppq(); chordDoc["chords"] = chords;
     MG_TRY(writeText("chord_progression.json", chordDoc.dump(1) + "\n"));
     MG_TRY(writeText("composition.json", toJson(c).dump(1) + "\n"));
+    std::vector<std::pair<std::size_t, std::vector<std::uint8_t>>> trackBytes;
+    std::vector<std::pair<std::string, midi::SmfExportReport>> trackReports;  // MG-2614: the per-track files' rewrites too
     for (std::size_t i = 0; i < c.tracks.size(); ++i) {
         if (opt.excludeMuted && c.tracks[i].muted) continue;  // the other files keep their numbers
         char idx[24]; std::snprintf(idx, sizeof idx, "%02zu", i + 1);
-        MG_TRY(writeBytes("tracks/" + std::string(idx) + "_" + safeFileName(c.tracks[i].name.empty() ? roleName(c.tracks[i].role) : c.tracks[i].name) + ".mid", trackFile(c, i, mark, opt.licence)));
+        const std::string rel = "tracks/" + std::string(idx) + "_" + safeFileName(c.tracks[i].name.empty() ? roleName(c.tracks[i].role) : c.tracks[i].name) + ".mid";
+        midi::SmfExportReport tr;
+        trackBytes.emplace_back(i, trackFile(c, i, mark, opt.licence, &tr));  // MG-2614: also read back for the fidelity block
+        trackReports.emplace_back(rel, std::move(tr));
+        MG_TRY(writeBytes(rel, trackBytes.back().second));
     }
     std::vector<std::pair<std::string, midi::SmfExportReport>> midiReports{{"full_composition.mid", midiReport}};  // MG-648
+    for (auto& tr : trackReports) midiReports.push_back(std::move(tr));  // MG-2614: complete drop report
     if (opt.includeVariations)
         for (const auto& v : defaultVariations()) {
             auto var = makeVariation(heard, v, opt.variationSeed);
@@ -1420,6 +1428,8 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
         Json rj = dropReport.toJson();
         if (mark) rj["aiProvenance"] = mark->text();  // MG-1225: listed only when a mark was written
         if (!opt.revision.isNull()) rj["revision"] = opt.revision;  // MG-1532
+        // MG-2614: every written format read back and counted (full MIDI file, per-track files, score).
+        rj["fidelity"] = fidelityJson(exportFidelity(heard, fullBytes, trackBytes, musicXml ? &musicXml->xml : nullptr, dropReport, &c));
         MG_TRY(writeText("export_report.json", rj.dump(1) + "\n"));
     }
     // MG-2991: opt-in round-trip report: the written score and full MIDI file read back and compared with the song.

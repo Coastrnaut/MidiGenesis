@@ -145,6 +145,60 @@ RoundTripFile notRead(const std::string& target, const Error& e) {
     return f;
 }
 
+// MG-2614: the counts of one read-back song against the song it was written from (parts paired in order).
+void countFormat(const Composition& song, const Composition& back, bool articulationCarried, FormatFidelity& f) {
+    const auto parts = withNotes(song), backParts = withNotes(back);
+    const Tick scale = song.timeMap.ppq() > 0 && back.timeMap.ppq() % song.timeMap.ppq() == 0 ? back.timeMap.ppq() / song.timeMap.ppq() : 1;
+    const Tick reach = std::max<Tick>(1, back.timeMap.ppq() / 8);
+    for (const auto* t : backParts) {
+        f.read += static_cast<int>(t->notes.size());
+        std::vector<const Note*> sorted;
+        for (const auto& n : t->notes) sorted.push_back(&n);
+        std::stable_sort(sorted.begin(), sorted.end(), [](const Note* a, const Note* b) { return a->start < b->start; });
+        std::map<int, Tick> lastEnd;  // pitch -> the end of the latest note of that pitch
+        for (const Note* n : sorted) {
+            const auto it = lastEnd.find(n->pitch);
+            if (it != lastEnd.end() && n->start < it->second) ++f.overlaps;
+            lastEnd[n->pitch] = std::max(it == lastEnd.end() ? Tick{0} : it->second, n->start + n->duration);
+        }
+    }
+    for (std::size_t p = 0; p < parts.size(); ++p) {
+        const std::vector<Note> none;
+        const std::vector<Note>& written = p < backParts.size() ? backParts[p]->notes : none;
+        const auto partner = matchNotes(parts[p]->notes, written, scale, reach);
+        f.notes += static_cast<int>(parts[p]->notes.size());
+        std::vector<bool> taken(written.size(), false);
+        for (std::size_t i = 0; i < partner.size(); ++i) {
+            const Note& n = parts[p]->notes[i];
+            if (partner[i] < 0) { ++f.losses["note_missing"]; continue; }
+            const Note& w = written[static_cast<std::size_t>(partner[i])];
+            taken[static_cast<std::size_t>(partner[i])] = true;
+            const bool sameStart = w.start == n.start * scale, sameLength = w.duration == n.duration * scale;
+            if (sameStart && sameLength) ++f.matchedIntervals;
+            if (!sameStart) ++f.losses["note_start"];
+            if (!sameLength) ++f.losses["note_length"];
+            if (w.velocity != n.velocity) ++f.losses["velocity"];
+            if (articulationCarried ? w.articulation != n.articulation : n.articulation != Articulation::Normal) ++f.losses["articulation"];
+        }
+        for (bool t : taken) f.losses["note_added"] += t ? 0 : 1;
+    }
+    for (std::size_t p = parts.size(); p < backParts.size(); ++p) f.losses["note_added"] += static_cast<int>(backParts[p]->notes.size());
+}
+
+FormatFidelity emptyFidelity(const std::string& target) {
+    FormatFidelity f;
+    f.target = target;
+    for (const char* k : {"note_missing", "note_added", "note_start", "note_length", "velocity", "articulation"}) f.losses[k] = 0;
+    return f;
+}
+
+Result<Composition> readMidiBack(const std::vector<std::uint8_t>& bytes) {
+    auto smf = midi::readSmf(bytes);
+    if (!smf.ok()) return smf.error();
+    midi::ImportReport report;
+    return midi::smfToComposition(smf.value(), report);
+}
+
 }  // namespace
 
 Json RoundTripCheck::toJson() const {
@@ -243,6 +297,81 @@ Result<RoundTripReport> roundTripReport(const Composition& song, const ScoreOpti
     auto score = toMusicXml(song, nullptr, options);
     if (!score.ok()) return score.error();
     return roundTripReport(song, score.value().xml, midi::writeSmf(midi::compositionToSmf(song, midi::SmfExportVersion::V3)));
+}
+
+}  // namespace mg::exporter
+
+namespace mg::exporter {
+
+Json FormatFidelity::toJson() const {
+    Json j = Json::object();
+    j["target"] = target;
+    Json rb = Json::object();
+    rb["ok"] = readBackOk;
+    rb["error"] = readBackError;
+    j["read_back"] = rb;
+    j["files"] = files;
+    j["notes"] = notes;
+    j["read"] = read;
+    j["matched_intervals"] = matchedIntervals;
+    j["overlaps"] = overlaps;
+    j["drop_items"] = dropItems;
+    Json l = Json::object();
+    for (const auto& [k, v] : losses) l[k] = v;
+    j["losses"] = l;
+    return j;
+}
+
+std::vector<FormatFidelity> exportFidelity(const Composition& song, const std::vector<std::uint8_t>& fullMidi,
+                                           const std::vector<std::pair<std::size_t, std::vector<std::uint8_t>>>& trackFiles,
+                                           const std::string* scoreXml, const ExportDropReport& drops, const Composition* trackSong) {
+    std::vector<FormatFidelity> out;
+    const auto fail = [](FormatFidelity& f, const Error& e) { f.readBackOk = false; f.readBackError = "[" + e.code + "] " + e.message; };
+    {
+        FormatFidelity f = emptyFidelity("full_composition.mid");
+        f.files = 1;
+        if (auto back = readMidiBack(fullMidi); back.ok()) { f.readBackOk = true; countFormat(song, back.value(), false, f); }
+        else fail(f, back.error());
+        out.push_back(std::move(f));
+    }
+    {
+        FormatFidelity f = emptyFidelity("tracks");
+        f.files = static_cast<int>(trackFiles.size());
+        f.readBackOk = true;
+        for (const auto& [index, bytes] : trackFiles) {
+            const Composition& whole = trackSong ? *trackSong : song;
+            if (index >= whole.tracks.size()) continue;
+            Composition one = whole;
+            one.tracks = {whole.tracks[index]};
+            auto back = readMidiBack(bytes);
+            if (!back.ok()) { fail(f, back.error()); continue; }
+            countFormat(one, back.value(), false, f);
+        }
+        out.push_back(std::move(f));
+    }
+    {
+        FormatFidelity f = emptyFidelity("score.musicxml");
+        if (!scoreXml) {
+            f.readBackError = "not written";
+        } else {
+            f.files = 1;
+            if (auto back = readMusicXml(*scoreXml); back.ok()) { f.readBackOk = true; countFormat(song, back.value().song, true, f); }
+            else fail(f, back.error());
+        }
+        out.push_back(std::move(f));
+    }
+    for (const auto& d : drops.items)
+        for (auto& f : out)
+            if (d.target == f.target || (f.target == "tracks" && d.target.rfind("tracks/", 0) == 0)) ++f.dropItems;
+    return out;
+}
+
+Json fidelityJson(const std::vector<FormatFidelity>& formats) {
+    Json list = Json::array();
+    for (const auto& f : formats) list.push(f.toJson());
+    Json j = Json::object();
+    j["formats"] = list;
+    return j;
 }
 
 }  // namespace mg::exporter

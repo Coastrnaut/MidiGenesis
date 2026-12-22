@@ -5,6 +5,8 @@
 #pragma once
 
 #include <cstdint>
+#include <map>
+#include <utility>
 #include <string>
 #include <vector>
 
@@ -53,5 +55,23 @@ struct RoundTripReport {
 RoundTripReport roundTripReport(const Composition& song, const std::string& scoreXml, const std::vector<std::uint8_t>& midiBytes);
 // The same for the score and the full MIDI file this exporter writes of `song` (no mark, no song marks).
 Result<RoundTripReport> roundTripReport(const Composition& song, const ScoreOptions& options = {});
+
+// MG-2614: one written format read back and counted with the same note matching (export_report.json "fidelity").
+// `losses` always holds note_missing, note_added, note_start, note_length, velocity and articulation.
+struct FormatFidelity {
+    std::string target;  // full_composition.mid | tracks | score.musicxml
+    bool readBackOk = false;
+    std::string readBackError;
+    int files = 0, notes = 0, read = 0, matchedIntervals = 0, overlaps = 0, dropItems = 0;
+    std::map<std::string, int> losses;
+    Json toJson() const;
+};
+// The three formats of a bundle: the full MIDI file, the per-track files (index of the song track, bytes) and the score
+// (nullptr: not written). `drops` gives drop_items per format.
+std::vector<FormatFidelity> exportFidelity(const Composition& song, const std::vector<std::uint8_t>& fullMidi,
+                                           const std::vector<std::pair<std::size_t, std::vector<std::uint8_t>>>& trackFiles,
+                                           const std::string* scoreXml, const ExportDropReport& drops,
+                                           const Composition* trackSong = nullptr);  // whose tracks the per-track files hold (default: song)
+Json fidelityJson(const std::vector<FormatFidelity>& formats);  // {"formats": [...]}
 
 }  // namespace mg::exporter

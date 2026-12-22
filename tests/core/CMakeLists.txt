@@ -2243,3 +2243,13 @@ mg_apply_flags(mg2991_roundtrip_report_check)
 add_test(NAME backlog.cap_export_roundtrip_report.ac01 COMMAND mg_core_tests mg2991_roundtrip_report_check ac1)
 set_tests_properties(backlog.cap_export_roundtrip_report.ac01 PROPERTIES TIMEOUT 300
     PASS_REGULAR_EXPRESSION "mg2991_roundtrip_report_check ac1: OK")
+# MG-2614 (extends MG-648, backlog.r8_341.ac01..ac05): the export fidelity report, part 2: every written format read back and
+# counted, dynamics in the score, a complete drop report, the diagnosis in the bundle, overlaps and integer loss counts.
+mg_test_program(mg_core_tests mg2614_fidelity_check core_standalone/mg2614_fidelity_check.cpp)
+target_link_libraries(mg2614_fidelity_check PRIVATE mg_core)
+mg_apply_flags(mg2614_fidelity_check)
+foreach(_mg2614_ac 1 2 3 4 5)
+  add_test(NAME backlog.r8_341.ac0${_mg2614_ac} COMMAND mg_core_tests mg2614_fidelity_check ac${_mg2614_ac})
+  set_tests_properties(backlog.r8_341.ac0${_mg2614_ac} PROPERTIES TIMEOUT 300
+      PASS_REGULAR_EXPRESSION "mg2614_fidelity_check ac${_mg2614_ac}: OK")
+endforeach()
