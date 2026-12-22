@@ -73,7 +73,7 @@ server; for each path the result is the `net.redirect` refusal and the second se
 
 ### User Story 3 - A relay host is refused on every path (Priority: P2)
 
-A public relay or tunnel host placed in the allowlist is refused before any connection on every path (GET and POST,
+A public relay or tunnel host (a host on the network policy's relay list, MG-1358) placed in the allowlist is refused before any connection on every path (GET and POST,
 plain and streaming).
 
 **Independent Test**: for each path, a request to a relay host name (never resolved) is refused before any connection
@@ -98,7 +98,7 @@ and no fake server counts a connection.
   redirects.
 - **FR-003**: The census MUST fail on two planted copies: a network object in another file, and a manager without the
   never-follow setting.
-- **FR-004**: For each transport path (plain local GET, POST, streaming POST), a 3xx answer MUST end the request with
+- **FR-004**: For each transport path (plain local GET, POST, streaming POST), a 301, 302, 307 or 308 answer MUST end the request with
   the `net.redirect` refusal and the redirect target MUST receive 0 connections; the body is never sent a second time.
 - **FR-005**: For each transport path, a relay host MUST be refused before any connection.
 - **FR-006**: Every test uses loopback fake servers and never resolves or contacts a real host.
@@ -111,7 +111,8 @@ and no fake server counts a connection.
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: The census lists exactly the guarded transport (and its policy's name lookup); 2 of 2 planted copies fail.
-- **SC-002**: 3 of 3 transport paths refuse a redirect with 0 connections to the target.
+- **SC-002**: 3 of 3 transport paths refuse each of the 4 redirect statuses with 0 connections to the target and exactly
+  1 request at the first server per send.
 - **SC-003**: 3 of 3 transport paths refuse a relay host with 0 connections.
 - **SC-004**: 0 real hosts resolved or contacted by the tests.
 
