@@ -10,6 +10,20 @@
 connection readiness step in the connection diagnostics (test backlog.r8_094.ac01, which fails when MG-198 behaviour is reverted).
 AC-2: installing a copy outside the build tree is a documented user step; no test runs it."
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: documented reversible defaults (lead decision under owner decisions 311 and 323), no owner question.
+
+- Q: Where does the readiness section go, stdout or stderr? → A: stdout, after the tool-name list, as `//` comment lines like
+  the rest of the MG-198 text, so pasted JSON blocks between the begin and end markers are untouched.
+- Q: What is the exact line form of a step? → A: a heading line `// Connection readiness (4 steps; this generator cannot see
+  the host, so the handshake is never marked ready):` then one line per step `// N. <step name> [<state>]: <action>`; states are
+  written exactly `ready`, `action needed`, `to do by you`, `not observed`.
+- Q: Does the host choice change which steps are printed? → A: no, always 4 steps; only the action text of steps 2 and 3 follows
+  the host (`claude-code`, `mcp-json`, `claude-desktop`, or both families for `all`).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See what is left before the host can connect (Priority: P1)
@@ -64,7 +78,7 @@ section; reading it is enough (no test installs anything).
 ### Functional Requirements
 
 - **FR-001**: The printed host configuration MUST end with a section headed `connection readiness` listing exactly four
-  numbered steps in this order: install, register, restart, handshake.
+  numbered steps in this order: install, register, restart, handshake, in the line form given in Clarifications.
 - **FR-002**: Each step MUST carry one state from the fixed set `ready`, `action needed`, `to do by you`, `not observed`.
 - **FR-003**: The install step MUST be `action needed` when the executable lies in a build tree (the MG-198 build-tree rule) and
   `ready` otherwise, and MUST point to the install step of the MCP guide.
