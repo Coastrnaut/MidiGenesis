@@ -32,6 +32,22 @@ count, the pairs left out and why, and a rank-agreement status that is never 0 f
 | AC-5 | codex-wave-009:101 | All-tied input gives tau-b undefined with a reason, different from a systematic disagreement. | US2 scenarios 1 and 2 |
 | AC-6 | CX015-0133 | When two rendered modes give identical paired measures, show "no observed change" and an undefined interval. | US1 scenario 4. The transition-usage part goes to split MG-3373b (see Assumptions). |
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is the recommended default, recorded as a reversible lead decision.
+
+- Q: When the changed pairs are too few for the test ever to reach the threshold, what does the verdict say? → A:
+  `not_supported` with the reason `threshold_unreachable` (the smallest p the test can give is above the threshold).
+  Otherwise the reason is `above_threshold`.
+- Q: How does the verdict know that a pair is missing rather than never planned? → A: The input may list the expected pair
+  ids. An expected id with no row is `missing`. Without that list, missing is 0 and the output says `expected: not_given`.
+- Q: Which way does a difference point? → A: The difference is B minus A. `b_higher` when the median difference of the
+  changed pairs is above 0, and `a_higher` when it is below.
+- Q: When is an unavailable side reported as lost or gained? → A: Only in before/after mode (A is before, B is after). In
+  the default arms mode the same pairs are `a_unavailable` or `b_unavailable`.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A paired comparison says changed, not changed or undecided, with its count (Priority: P1)
@@ -51,8 +67,8 @@ never a "tie" made out of missing data.
 2. **Given** pairs where every pair has at least one unavailable value, **When** the verdict is made, **Then** it is
    `undefined` with the reason `no_comparable_pairs`, and each pair is listed with its own reason.
 3. **Given** ten pairs with equal values and two pairs with different values, **When** the verdict is made, **Then** it
-   shows 12 comparable pairs, 10 tied and an effective count of 2. Its status comes from the 2 changed pairs (`not_supported`
-   when the test cannot reach the threshold), and it never reports an effective count of 12.
+   shows 12 comparable pairs, 10 tied and an effective count of 2. Its status is `not_supported` with the reason
+   `threshold_unreachable`, because 2 changed pairs cannot reach p 0.05. It never reports an effective count of 12.
 4. **Given** pairs that are all equal, **When** the verdict is made, **Then** it is `no_observed_change` with the reason
    `all_differences_zero`, an effective count of 0 and an interval that is `undefined`. The p value of 1 is not shown as
    evidence.
@@ -105,6 +121,8 @@ After an edit, a metric can stop applying (the bass track was removed) or start 
 - A non-finite number (NaN, infinity) is refused as unusable input, with the pair named.
 - Duplicate pair ids are refused.
 - The threshold for `supported` defaults to 0.05 two-sided, and can be set.
+- Changed pairs that do not reach the threshold give `not_supported` with `above_threshold`, or `threshold_unreachable` when
+  no result could have reached it.
 
 ## Requirements *(mandatory)*
 
@@ -117,7 +135,8 @@ After an edit, a metric can stop applying (the bass track was removed) or start 
   (`no_comparable_pairs`). It MUST be `no_observed_change` only when there is at least one comparable pair and every
   comparable pair is tied. In that case the interval is `undefined` with the reason `all_differences_zero`.
 - **FR-003**: Each pair that is not comparable MUST be listed with its id and reason: `missing`, `a_unavailable`,
-  `b_unavailable` (shown as `applicability_lost` or `applicability_gained` in before/after mode) or `both_unavailable`.
+  `b_unavailable` or `both_unavailable`. In before/after mode, `b_unavailable` is shown as `applicability_lost` and
+  `a_unavailable` as `applicability_gained`. A pair is `missing` only when the input lists the expected ids.
 - **FR-004**: A rank-agreement result MUST give `defined` with tau-b and the count, or `undefined` with the reason
   `too_few` or `constant` and tau-b null.
 - **FR-005**: The verdict MUST use the existing statistics unchanged. Their outputs MUST NOT change, so the statistics
