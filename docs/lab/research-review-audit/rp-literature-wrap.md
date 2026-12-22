@@ -89,4 +89,5 @@ copy on research/paper is older and follows at the next merge.
    but have no archived copy".
 3. `manuscript.md:1795` and `technical-report.md:2140`: "693 works" is right for 2026-12-12. Optional: add "(692 since X7 was moved out)".
 4. `mgchart-manuscript.md:181`: "(MG-3649, pending)" is out of date; the engineering ledger records MG-3649 as pass.
-   The sentence before it says that the trace does "not exist yet" and needs the same change.
+   It delivers a trace for chart edits. The author must check that this is the trace the paper means before changing
+   "do not exist yet" in the sentence before.
