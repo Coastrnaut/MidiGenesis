@@ -182,7 +182,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (52 items): a 3, b 21, c 27, d 1; no answer_type 0
 - Review-response answers (28 items): a 1, b 11, c 16, d 0; no answer_type 0
 - Claim-level CL- items (0): a 0, b 0, c 0, d 0; no answer_type 0
-- wording_log entries: 190
+- wording_log entries: 191
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
