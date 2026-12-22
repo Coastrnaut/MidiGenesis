@@ -200,9 +200,10 @@ int checkRefusals() {
     const Json unknown = h.call("evaluate.gate", gateArgs("no-such-branch"));
     CHECK(isError(unknown));
     Json both = gateArgs(d.branch);
-    both["session_id"] = Json(std::string("ses_1"));
-    both["project_id"] = Json(std::string("prj_1"));
+    both["session_id"] = Json("s_" + std::string(32, 'a'));
+    both["project_id"] = Json("p_" + std::string(32, 'b'));
     const Json bothRes = h.call("evaluate.gate", both);
+    if (!isError(bothRes) || text(bothRes).find("mcp.evaluate.target") == std::string::npos) std::fprintf(stderr, "both: %s\n", text(bothRes).c_str());
     CHECK(isError(bothRes) && text(bothRes).find("mcp.evaluate.target") != std::string::npos);
     const Json none = h.call("evaluate.gate", Json::object());
     CHECK(isError(none) && text(none).find("mcp.evaluate.target") != std::string::npos);
