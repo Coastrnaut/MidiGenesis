@@ -343,10 +343,10 @@ void TestComposerAccessibilityExt::refusalAnnounced() {
 void TestComposerAccessibilityExt::refusalAnnouncedPlanted() {
     // MG-465's passed state (MG-2161): the roll's refusal is written in the status bar only.
     LockSong s;
+    StudioDocument doc;  // declared before the window, so the roll that shows it goes first (macOS crash 2026-12-22)
+    doc.setComposition(s.c, QStringLiteral("locks"));
     QMainWindow host;
     auto* statusOnly = new AlertCenter(host.statusBar(), [&](const QString& t) { host.statusBar()->showMessage(t); }, &host);
-    StudioDocument doc;
-    doc.setComposition(s.c, QStringLiteral("locks"));
     auto* roll = new LayeredRollWidget(&host);
     host.setCentralWidget(roll);
     LayeredRollEditor editor(&doc, roll);
@@ -493,8 +493,8 @@ void TestComposerAccessibilityExt::approvalAndNarrowTabs() {
     }
     // Part 2: a refused approval, with focus kept in the inbox.
     InboxRig rig;
+    QMainWindow host;  // before the panels: a panel goes first and leaves the window, also when a check returns early
     ApprovalInboxPanel panel(*rig.song, *rig.sessions), elsewhere(*rig.song, *rig.sessions);
-    QMainWindow host;
     host.setCentralWidget(&panel);
     AlertCenter alerts(host.statusBar(), [&](const QString& t) { host.statusBar()->showMessage(t); });
     QObject::connect(&panel, &ApprovalInboxPanel::refused, &alerts, [&](const QString& t) { alerts.post(AlertKind::Approval, AlertLevel::Assertive, t); });
@@ -513,8 +513,8 @@ void TestComposerAccessibilityExt::approvalAndNarrowTabs() {
 void TestComposerAccessibilityExt::approvalAndNarrowTabsPlanted() {
     // MG-465's passed state: the refusal stays in the inbox's status line; nothing is announced.
     InboxRig rig;
+    QMainWindow host;  // before the panels: a panel goes first and leaves the window, also when a check returns early
     ApprovalInboxPanel panel(*rig.song, *rig.sessions), elsewhere(*rig.song, *rig.sessions);
-    QMainWindow host;
     host.setCentralWidget(&panel);
     AlertCenter alerts(host.statusBar(), [&](const QString& t) { host.statusBar()->showMessage(t); });
     host.show();
