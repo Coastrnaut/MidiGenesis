@@ -17,7 +17,7 @@
 Decided with documented defaults under the standing rule for autonomous work (no owner question).
 
 - Q: When is the damaged saved value replaced? → A: As today: applying the restored state saves the applied workspace and level, so the damaged text is replaced by the fallback at startup; the studio test records this and does not change it (FR-005).
-- Q: Which damaged values are tested? → A: Five kinds: an unknown name ("Mixer"), a wrong case ("compose " with a trailing space and "COMPOSE"), a number ("3"), a value of 300 characters, and a control character ("Compose\n"). Empty stays a first run (FR-001).
+- Q: Which damaged values are tested? → A: Five kinds: an unknown name ("mixer"), a wrong case ("Arrange"), a number ("3"), a value of 300 characters, and a control character ("arrange\n"); saved ids are the exact lower-case ids (compose, edit, arrange, analyze, history; levels simple, professional). Empty stays a first run (FR-001).
 - Q: Is the level checked with the dispatcher too? → A: No; the level is applied directly, not through a command; only workspace selection goes through the dispatcher (FR-002).
 
 ## User Scenarios & Testing *(mandatory)*
@@ -30,8 +30,7 @@ song opens unchanged.
 
 **Why this priority**: AC-1, the only acceptance item.
 
-**Independent Test**: With nothing published, restore each damaged value (empty is not damaged; an unknown name, a wrong case,
-a number, an over-long value, a control character) for the workspace, the level, and both: the result is Compose and Simple, flagged
+**Independent Test**: With nothing published, restore each damaged value (empty is not damaged; the five kinds listed in Clarifications) for the workspace, the level, and both: the result is Compose and Simple, flagged
 as not recognised for each damaged value only. Selecting a workspace then works with no song open; then the song is published, and
 the workspace stays as selected, the song's revision, serial and read-only flag are those the publish gave, and every
 workspace can still be selected in one interaction.
