@@ -6,13 +6,13 @@
 
 **Regression regex**: `^(backlog\.r8_316\.|cli\.studio_hook_recurrence|core\.theme_recurrence_known_answers|core\.r6_development_detector)`
 
-**Planted faults** (`backlog.mg_3047.ac01_planted`, PASS `hook_recurrence_check: OK recall_planted [(]4 rejected[)]`): an exact place labelled transformed; a transposed place labelled exact; `half_speed` dropped from a half-speed place; `recall_counts.exact` off by one. Each is refused by `validateRecallLabels` with `recurrence.recall_mismatch`.
+**Planted faults** (`backlog.mg_3047.ac01_planted`, PASS `hook_recurrence_check recall_planted: OK [(]4 rejected[)]`): an exact place labelled transformed; a transposed place labelled exact; `half_speed` dropped from a half-speed place; `recall_counts.exact` off by one. Each is refused by `validateRecallLabels` with `recurrence.recall_mismatch`.
 
 **Split**: none (about 2 h). GUI exact/transformed marker: studio window slot.
 
 ## Phase 1: Setup
 
-- [ ] T001 Register `backlog.mg_3047.ac01_exact_and_transformed_apart` (case `recall`) and `backlog.mg_3047.ac01_planted` (case `recall_planted`) after the `backlog.r8_316` loop in `tests/core/CMakeLists.txt` (line 286), both running `mg_core_tests hook_recurrence_check <case>`
+- [ ] T001 Register `backlog.mg_3047.ac01_exact_and_transformed_apart` (case `recall`) and `backlog.mg_3047.ac01_planted` (case `recall_planted`) after the `backlog.r8_316` loop in `tests/core/CMakeLists.txt` (line 286), both running `mg_core_tests hook_recurrence_check <case>` with PASS_REGULAR_EXPRESSION `hook_recurrence_check <case>: OK` and TIMEOUT 300, as the loop does
 
 ## Phase 2: Foundational
 

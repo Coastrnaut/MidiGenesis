@@ -48,7 +48,7 @@ II PASS (deterministic); V PASS (planted faults); offline, read-only PASS; no me
 ## Tests and planted faults
 
 - `backlog.mg_3047.ac01_exact_and_transformed_apart` (case `recall`): fixture built in the check (theme as written bar 1, unchanged bar 9, +7 bar 17, half speed bar 25, +7 and double speed bar 33, one onset 20 ticks late bar 41).
-- `backlog.mg_3047.ac01_planted` (case `recall_planted`, PASS `hook_recurrence_check: OK recall_planted [(]4 rejected[)]`): exact labelled transformed; transposed labelled exact; `half_speed` dropped; a wrong `recall_counts.exact`.
+- `backlog.mg_3047.ac01_planted` (case `recall_planted`, PASS `hook_recurrence_check recall_planted: OK [(]4 rejected[)]`): exact labelled transformed; transposed labelled exact; `half_speed` dropped; a wrong `recall_counts.exact`.
 - Regression: `^(backlog\.r8_316\.|cli\.studio_hook_recurrence|core\.theme_recurrence_known_answers|core\.r6_development_detector)`.
 
 ## Complexity Tracking
