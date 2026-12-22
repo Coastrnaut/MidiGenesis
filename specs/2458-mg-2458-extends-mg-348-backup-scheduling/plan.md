@@ -51,8 +51,9 @@ tests/qt/CMakeLists.txt                       # registration beside the MG-2457 
   - Restore the newest backup as a new workspace. The "idea" head id and content hash must equal live.
   - Call `planRotation` with keep count 2 over `listBackups`:
     - Planted control: the live versions include every version, so the oldest backup is in `remove`.
-    - Guarded case: the live versions minus the first "idea" version, so the oldest backup is not in `remove` and
-      `keptUnique` is at least 1.
+    - Guarded case: the first "idea" version is removed from the live versions and from the newer backups' listed
+      versions, so only the oldest backup holds it. The oldest backup is then not in `remove`, and `keptUnique` is at
+      least 1.
   - The guarded case and the control each use their own copy of the planner input.
 - **ac02**:
   - Live song with main and "idea". Take a manual backup (snapshot S, main head hS), then make edit E on main.

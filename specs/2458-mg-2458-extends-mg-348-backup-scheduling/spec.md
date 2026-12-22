@@ -116,7 +116,8 @@ version with the snapshot's content. The newer edit stays in the history, and on
 
 ## Assumptions
 
-- "As if the version were no longer in the live song" is expressed through the rotation planner's list of live versions.
+- "Only the oldest backup holds it" is expressed through the rotation planner's input: the version is left out of the
+  live versions and out of the newer backups' version lists. Every later backup also holds earlier versions.
   The live song is not edited to remove a version, because this feature does not cover discarding branches.
 - Scheduler times are given by the test (the scheduler has no timer).
 - The tests run offline with no provider.

@@ -1,7 +1,8 @@
 # Research: MG-2458
 
-- **R1 Rotation guard input**. Decision: express "a version no longer in the live song" through
-  `RotationInput.liveRevisions`. Rationale: discarding a branch is not in scope, and the planner is pure. Alternative: delete
+- **R1 Rotation guard input**. Decision: express "only the oldest backup still holds the version" through the
+  planner's input. The version is removed from `RotationInput.liveRevisions` and from the newer listings'
+  `manifest.snapshot.revisions`, because every later backup also holds the earlier versions. Rationale: discarding a branch is not in scope, and the planner is pure. Alternative: delete
   the branch through cleanup. Rejected because cleanup only removes rejected candidates.
 - **R2 Keep count during ticks**. Decision: ticks use the default keep count (7). The guard check plans with keep count 2.
   Rationale: with keep count 2 during ticks, the third tick would rotate the oldest backup out before the guard could be
