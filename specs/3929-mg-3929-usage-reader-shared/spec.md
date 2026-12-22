@@ -144,7 +144,7 @@ take a fresh reading the moment it is written.
   keeps the shared reading's source time.
 - **FR-003**: Only a successful read of the report or a finished reply's rate-limit event writes the shared reading,
   replacing it whole in one step; it holds the figures, the source time and source, a one-way fingerprint of the
-  login's settings folder, and the last report without figures (time and reason only); no key, token, path or account
+  login's settings folder, and the last failed read that started (time and reason only, FR-010); no key, token, path or account
   name. The newest figure by source time counts, also when lower; an older one never replaces a newer one; at the same
   time the higher counts.
 - **FR-004**: Each use of a shared reading MUST be one usage-log line marked shared, with the source read time.
