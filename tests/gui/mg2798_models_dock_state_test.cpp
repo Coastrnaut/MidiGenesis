@@ -40,7 +40,7 @@ public:
         m_[t] = s;
         return true;
     }
-    Result<bool> remove(const QString& t) override { return m_.remove(t) > 0; }
+    Result<bool> remove(const QString& t) override { return bool(m_.remove(t)); }
     QString backendName() const override { return "memory"; }
 
 private:
