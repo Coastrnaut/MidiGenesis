@@ -26,8 +26,9 @@ Autonomous run: documented reversible defaults under the owner's standing instru
 - Q: How are tools switched off for the second arm? → A: Through the session's tool-use switch (the MG-1593 "tools off"
   arm: no tool definitions, one turn per role); the first arm leaves it on (the default). Both arms run offline from the
   same MGL plan.
-- Q: Which change is "accepted" in each arm? → A: The first staged proposal in table order, approved through the panel;
-  the compared result is the score after that one approval.
+- Q: Which change is "accepted" in each arm? → A: The first staged proposal in table order that changes notes (a staged
+  change of another kind, such as a lock or a label, leaves no event to compare), approved through the panel; the
+  compared result is the score after that one approval.
 - Q: When are two accepted changes event-identical? → A: When the sorted lists of notes (track name, pitch, start,
   length, velocity) inside the union bar range are equal in both results; notes outside the range are ignored.
 - Q: How are the checks registered? → A: backlog.r8_109.ac01..ac03 with ac01_planted, ac02_planted and ac03_planted, slots

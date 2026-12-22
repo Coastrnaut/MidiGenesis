@@ -15,6 +15,7 @@
 
 #include "composer_session.h"
 #include "midigenesis/orchestration/tool_arm_compare.h"
+#include "midigenesis/workspace/stale_edit.h"
 
 using namespace mg;
 using namespace mg::gui;
@@ -42,6 +43,7 @@ int firstRow(const ComposerSessionPanel& p, orch::ProposalStatus s) {
 struct ArmRun {
     Composition base, accepted;
     QString log;
+    QStringList roles;  // staged proposals: role=notes|other
     bool ok = false;
 };
 // One arm: the plan run offline with the tool switch set, the first staged change approved through the panel.
@@ -54,9 +56,19 @@ ArmRun runArm(bool tools) {
     if (!p.startFromPlan()) return a;
     if (!QTest::qWaitFor([&] { return !p.isRunning(); }, 60000)) return a;
     QCoreApplication::processEvents();
-    const int row = firstRow(p, orch::ProposalStatus::Staged);
-    if (row < 0 || !p.state()->current()) return a;
+    if (!p.state()->current()) return a;
     a.base = p.state()->current()->project.score;
+    // the first staged change (table order) that changes notes; changes of other kinds leave nothing to compare
+    int row = -1;
+    const auto& ps = p.coordinator()->proposals();
+    for (int i = 0; i < static_cast<int>(ps.size()) && row < 0; ++i) {
+        const auto& pr = ps[static_cast<std::size_t>(i)];
+        if (pr.status != orch::ProposalStatus::Staged) continue;
+        const auto prepared = p.state()->pendingResult(pr.pendingId);
+        if (prepared && ws::changedRange(a.base, prepared->project.score)) row = i;
+        a.roles << QString::fromStdString(pr.role) + "=" + (prepared && ws::changedRange(a.base, prepared->project.score) ? "notes" : "other");
+    }
+    if (row < 0) return a;
     if (!p.approveRow(row)) return a;
     if (!QTest::qWaitFor([&] { return !p.isRunning(); }, 60000)) return a;
     QCoreApplication::processEvents();
@@ -157,7 +169,8 @@ private slots:
 
 void TestComposerSessionExt::toolArmsCompared() {
     const auto on = runArm(true), off = runArm(false);
-    QVERIFY2(on.ok && off.ok, "an arm staged no change");
+    qInfo().noquote() << "staged, tools on:" << on.roles.join(", ") << "| tools off:" << off.roles.join(", ");
+    QVERIFY2(on.ok && off.ok, "an arm staged no note change");
     const auto baseBytes = mg::toJson(on.base).dump();
     const auto c = orch::compareToolArms(on.base, on.accepted, off.accepted);
     qInfo("%s", c.report.c_str());
