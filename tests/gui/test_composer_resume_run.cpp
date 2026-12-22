@@ -188,12 +188,15 @@ private slots:
 
 void TestComposerResumeRun::interruptedRunResumesAtTheNextTurn_data() {
     QTest::addColumn<bool>("locked");  // MG-3947: a run over a song with a locked track is resumed over that lock too
-    QTest::newRow("empty song") << false;
-    QTest::newRow("locked track") << true;
+    QTest::addColumn<bool>("lockedAfterwards");
+    QTest::newRow("empty song") << false << false;
+    QTest::newRow("locked track") << true << false;
+    QTest::newRow("lock set after the interruption") << true << true;
 }
 
 void TestComposerResumeRun::interruptedRunResumesAtTheNextTurn() {
     QFETCH(bool, locked);
+    QFETCH(bool, lockedAfterwards);
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     DurableTask dt;
@@ -258,6 +261,19 @@ void TestComposerResumeRun::interruptedRunResumesAtTheNextTurn() {
     {
         ComposerSessionPanel view(&svc2);
         QVERIFY(view.resumeButton()->isEnabled());
+    }
+
+    if (lockedAfterwards) {  // MG-3947: another version of the song: not resumed, nothing sent, the run stays recorded
+        QVERIFY(doc2.apply("lock", [](Composition& c) { c.tracks[1].locked = true; return okStatus(); }));
+        const std::string song = toJson(doc2.comp()).dump();
+        QVERIFY(!svc2.resumeRun(second));
+        QVERIFY2(svc2.statusText().contains("the song changed since the run started"), qPrintable(svc2.statusText()));
+        QCOMPARE(second->calls(), 0);
+        QVERIFY(!svc2.coordinator());
+        QCOMPARE(svc2.resumeInfo().runId, run);
+        QCOMPARE(svc2.resumeInfo().state, QStringLiteral("interrupted"));
+        QCOMPARE(toJson(doc2.comp()).dump(), song);
+        return;
     }
 
     // The person resumes the run.

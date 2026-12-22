@@ -180,10 +180,17 @@ void TestComposerSession::staleApprovalAndUndo() {
     QVERIFY(staged.ok());
     QVERIFY(st->approve({staged.pending->id, staged.pending->baseRevision, "user"}).ok());
     const auto seq = st->current()->sequence;
+    const std::string song = mg::toJson(doc.comp()).dump();
+    const QString token = doc.revisionToken();
+    const bool undo = doc.canUndo();
     QVERIFY(!p.approveRow(row));
     QVERIFY2(p.statusText().contains("orch.state.stale") || p.statusText().contains("Not applied"), qPrintable(p.statusText()));
     WAIT_IDLE(p);
     QCOMPARE(st->current()->sequence, seq);  // nothing applied
+    // MG-3932: what the session refuses never reaches the song
+    QCOMPARE(mg::toJson(doc.comp()).dump(), song);
+    QCOMPARE(doc.revisionToken(), token);
+    QCOMPARE(doc.canUndo(), undo);
     const auto status = p.coordinator()->proposals()[static_cast<std::size_t>(row)].status;
     QVERIFY(status == orch::ProposalStatus::Restaged || status == orch::ProposalStatus::Withdrawn);
     // a panel approval adds exactly one undo step
@@ -321,8 +328,9 @@ void TestComposerSession::refusedChangeStaysWaiting() {
         const std::string song = toJson(doc->comp()).dump();
         const QString token = doc->revisionToken();
         const bool undo = doc->canUndo(), dirty = doc->dirty();
+        const auto refused = p.state()->pendingResult(p.coordinator()->proposals()[rows[0]].pendingId);
         const auto other = p.state()->pendingResult(p.coordinator()->proposals()[rows[1]].pendingId);
-        QVERIFY(other);
+        QVERIFY(refused && other);
         for (int attempt = 0; attempt < 2; ++attempt) {
             QVERIFY(!p.approveRow(static_cast<int>(rows[0])));
             WAIT_IDLE(p);
@@ -330,6 +338,7 @@ void TestComposerSession::refusedChangeStaysWaiting() {
             QVERIFY2(p.statusText().contains("LEAD"), qPrintable(p.statusText()));
             QCOMPARE(stagedRows(p), rows);
             QCOMPARE(p.state()->current()->sequence, std::uint64_t(1));
+            QCOMPARE(p.state()->pendingResult(p.coordinator()->proposals()[rows[0]].pendingId), refused);
             // The other change is still the one that was prepared: nothing of the refused change was carried into it.
             QCOMPARE(p.state()->pendingResult(p.coordinator()->proposals()[rows[1]].pendingId), other);
             QCOMPARE(toJson(doc->comp()).dump(), song);
@@ -350,8 +359,11 @@ void TestComposerSession::refusedChangeStaysWaiting() {
         WAIT_IDLE(p);
         QVERIFY2(p.statusText().contains("ws.service.stale") && p.statusText().contains("review again"), qPrintable(p.statusText()));
         QCOMPARE(stagedRows(p), rows);
-        QVERIFY(p.rejectRow(static_cast<int>(rows[0])));
-        QCOMPARE(p.coordinator()->proposals()[rows[0]].status, orch::ProposalStatus::Rejected);
+        for (const std::size_t row : rows) {
+            QVERIFY(p.rejectRow(static_cast<int>(row)));
+            WAIT_IDLE(p);
+            QCOMPARE(p.coordinator()->proposals()[row].status, orch::ProposalStatus::Rejected);
+        }
     }
 }
 

@@ -22,6 +22,8 @@
 #include <QScrollArea>
 #include <QtTest>
 
+#include <algorithm>
+
 #include "mainwindow.h"
 #include "mgl_editor.h"
 #include "midigenesis/core/region_locks.h"

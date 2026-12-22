@@ -163,9 +163,10 @@ Composition withSectionB(Composition c) {
     return c;
 }
 Note& noteAt(Composition& c, const std::string& name, Tick from) {
-    for (Note& n : track(c, name)->notes)
-        if (n.start >= from) return n;
-    qFatal("no note there");
+    auto& notes = track(c, name)->notes;
+    const auto it = std::find_if(notes.begin(), notes.end(), [&](const Note& n) { return n.start >= from; });
+    if (it == notes.end()) qFatal("no note there");
+    return *it;
 }
 }  // namespace
 

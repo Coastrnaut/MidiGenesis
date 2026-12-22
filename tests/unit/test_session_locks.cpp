@@ -6,6 +6,7 @@
 
 #include <functional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/core/region_locks.h"
@@ -127,6 +128,22 @@ void TestSessionLocks::compilesOverTheSong() {
     Composition made = *kept.made.composition;
     QVERIFY(track(made, "LEAD") == track(locked, "LEAD"));
     QVERIFY(!(track(made, "BASS").notes == track(locked, "BASS").notes));
+
+    // Every kind of lock is in the starting score, with the music that it protects.
+    const std::vector<std::pair<const char*, std::function<void(Composition&)>>> kinds{
+        {"track", [](Composition& s) { track(s, "BASS").locked = true; }},
+        {"note", [](Composition& s) { track(s, "BASS").notes[1].locked = true; }},
+        {"chord", [](Composition& s) { s.chords[2].locked = true; }},
+        {"section", [](Composition& s) { s.sections[1].locked = true; }},
+        {"region", [](Composition& s) { lockBars(s, 2, 3, {track(s, "BASS").id}); }},
+    };
+    for (const auto& [what, lock] : kinds) {
+        const Composition from = with(lock);
+        const auto start = orch::compileOverSong(plan(kHead + kTime + kLead + kBass), {}, from);
+        QVERIFY2(start.made.ok() && start.lockReason.empty(), (std::string(what) + ": " + start.lockReason).c_str());
+        QVERIFY2(orch::brokenLocks(from, *start.made.composition).empty(), what);
+        QCOMPARE(orch::lockedMusicText(*start.made.composition, 1000), orch::lockedMusicText(from, 1000));
+    }
 
     // A plan with an error of its own: no word on locks.
     const auto wrong = orch::compileOverSong(plan(kHead + kTime + kLead + "TRACK BASS { ENGINE no_such_engine; ROLE bass }\n"), {}, locked);
