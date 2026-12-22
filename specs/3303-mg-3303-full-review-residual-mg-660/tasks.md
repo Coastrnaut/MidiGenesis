@@ -4,7 +4,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm the census baseline: product files under src/ and include/ naming a network token (research R1) are only src/qt/llm.cpp and src/qt/netpolicy.cpp; record the counts in plan.md Results
+- [X] T001 Confirm the census baseline: product files under src/ and include/ naming a network token (research R1) are only src/qt/llm.cpp and src/qt/netpolicy.cpp; record the counts in plan.md Results
 
 ## Phase 2: Foundational
 
@@ -14,9 +14,9 @@
 
 **Independent test**: `governance.network_census` passes on the tree; both planted runs report "planted caught".
 
-- [ ] T002 [US1] Write tests/governance/network_census/network_census.cmake (starts with `cmake_minimum_required(VERSION 3.25)`): MODE=check scans src/ and include/ (*.cpp, *.h), skips comment lines, allows src/qt/llm.cpp (any token) and src/qt/netpolicy.cpp (`QHostInfo` only), checks managers = manual policy settings (n >= 1) in src/qt/llm.cpp and no other redirect policy name anywhere (contracts/census.md)
-- [ ] T003 [US1] Add MODE=plant_file and MODE=plant_policy to the same script: copy src/qt and include/midigenesis/qt into WORK, plant the defect, run the check and pass only when it reports the defect (FR-003)
-- [ ] T004 [US1] Register governance.network_census, governance.network_census_plant_file and governance.network_census_plant_policy in tests/CMakeLists.txt next to governance.temp_leak, each with PASS_REGULAR_EXPRESSION and TIMEOUT 120, WORK under the build tree
+- [X] T002 [US1] Write tests/governance/network_census/network_census.cmake (starts with `cmake_minimum_required(VERSION 3.25)`): MODE=check scans src/ and include/ (*.cpp, *.h), skips comment lines, allows src/qt/llm.cpp (any token) and src/qt/netpolicy.cpp (`QHostInfo` only), checks managers = manual policy settings (n >= 1) in src/qt/llm.cpp and no other redirect policy name anywhere (contracts/census.md)
+- [X] T003 [US1] Add MODE=plant_file and MODE=plant_policy to the same script: copy src/qt and include/midigenesis/qt into WORK, plant the defect, run the check and pass only when it reports the defect (FR-003)
+- [X] T004 [US1] Register governance.network_census, governance.network_census_plant_file and governance.network_census_plant_policy in tests/governance/CMakeLists.txt next to governance.temp_leak_selftest, each with PASS_REGULAR_EXPRESSION and TIMEOUT 120, WORK under the build tree
 
 ## Phase 4: User Story 2 - Every transport path refuses a redirect (P1)
 
