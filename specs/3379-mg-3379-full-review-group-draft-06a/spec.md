@@ -157,7 +157,8 @@ A musician, or an agent, asks for the detailed metric view of a song. Every metr
   the source and counts, and the value is unchanged.
 - Changing `max_overlap` from 0 to null without a reference changes the screen output and `originality_screen.json` in packages
   made with `--originality-screen`. The screen's tests, the export originality test and the originality panel test may
-  read the field; the plan lists them. No MIDI bytes change. This is a reversible lead default, following MG-667's "unknown never zero".
+  read the field; the plan lists them. The `studio screen` output schema in the command catalog and the MCP screen
+  tool's schema each gain the `overlap` property, and the studio schema allows a null `max_overlap`. No MIDI bytes change. This is a reversible lead default, following MG-667's "unknown never zero".
 - Estimate: over 3 h. Proposed splits:
   - MG-3379 (detail view for the baseline and interval families, key evidence, defaulted inputs, screen overlap);
   - MG-3379b (eligible counts for the other families);
