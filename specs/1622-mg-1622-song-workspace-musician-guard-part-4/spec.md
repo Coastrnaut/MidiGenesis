@@ -10,6 +10,19 @@ an agent session (MG-1226, include/midigenesis/workspace/cli_driver.h) but still
 clear commits (recorded with the agent-session author), and it may set new locks with no flag at all. Test of today's behaviour:
 `core.workspace_lock_override_actor` (tests/core_standalone/workspace_lock_override_actor_check.cpp).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Which error code does the refusal use? â†’ A: `ws.service.not_permitted`, the code agents already get through the musical tools, so every
+  caller sees one rule
+- Q: Does "the person's confirmation" mean a prompt inside the agent's session? â†’ A: No: the agent's own shell cannot prove a person; the
+  person confirms by making the change themselves (studio or their own terminal). A stronger in-session confirmation needs an owner ruling
+- Q: Do branch create, chart close or other command-line actions change locks? â†’ A: Only commits that change the lock summary are checked;
+  every command-line path reaches the same service check, so one rule covers all of them
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Locks stay the person's, whoever holds the shell (Priority: P1)
