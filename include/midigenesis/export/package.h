@@ -73,7 +73,8 @@ std::string safeFileName(const std::string& raw);  // no path separators, reserv
 struct ExportDrop {
     std::string target;       // "full_composition.mid", "variations/<name>.mid" or "score.musicxml"
     std::string kind;         // tempo_change, key_change, same_pitch_overlap, overlap_truncated, percussion_track,
-                              // microtiming, controllers, velocities, legato, chord_symbol, muted_track (chord_duration and duplicate_pitch are no
+                              // microtiming, controllers, velocities, chord_symbol, muted_track (legato is written as text since
+                              // MG-2319; chord_duration and duplicate_pitch are no
                               // longer produced: MG-1267/MG-1268 write such notes in further voices)
     std::string disposition;  // dropped, changed, fixed
     int track = -1;
@@ -84,10 +85,25 @@ struct ExportDrop {
 };
 // The export report sidecar (export_report.json, schema midigenesis.export_report version 1): every difference as an
 // item in a fixed order, counts per kind and the score structure check. No paths, no time stamps.
+// MG-2319 (AC-1): how far the written score was checked for interchange. level is the last check passed, in the order
+// structure, then read-back: "none" (no score), "structure" (no structure issue) or "read_back" (also read back by the
+// product's own score reader; its losses are counted, not failed). The product runs no schema validation and says so.
+struct InterchangeCheck {
+    std::string level = "none";
+    bool structureRun = false;
+    int structureIssues = 0;
+    bool readBackRun = false;  // needs the song as well as the score
+    bool readBackOk = false;
+    int readBackNotes = 0, readBackKept = 0, readBackLosses = 0;
+    std::string readBackError;  // reader error code when the read-back failed
+    Json toJson() const;        // {"level", "schema", "structure": {...}, "read_back": {...}}
+};
 struct ExportDropReport {
     std::vector<ExportDrop> items;  // sorted by (target, track, tick, pitch, kind, detail)
     bool musicxmlStructureChecked = false;
     std::vector<std::string> musicxmlStructureIssues;
+    InterchangeCheck interchange;  // MG-2319: written as "interchange" after "musicxmlStructure"
+    Json fidelity;  // MG-2614: exportFidelity of the written files, as "fidelity" (null: not computed, not written)
     std::map<std::string, int> counts() const;
     Json toJson() const;
 };
@@ -186,6 +202,9 @@ struct BundleOptions { bool renderAudio = true; bool includeVariations = true; b
                        // MG-1524: also write score.abc and score.ly (toTextNotation of the song that is read as notes). Codes
                        // notation.empty and notation.meter (nothing written). Default off: bundles keep their bytes.
                        bool textNotation = false;
+                       // MG-2991: also write roundtrip_report.json (roundTripReport of the written score and full MIDI file).
+                       // Needs the score (includeMusicXml). Default off: bundles keep their bytes.
+                       bool roundTripReport = false;
                        Json revision; };  // MG-1532: the version of the song, written as "revision" to export_report.json; null = not
 // musicXmlUnsupported: the MusicXML fidelity report (MusicXmlReport::unsupported) of score.musicxml, also written to
 // quality_report.json as musicxmlUnsupported; empty when no MusicXML was written. midiRewritten: SmfExportReport::describe()
@@ -199,10 +218,13 @@ struct BundleResult { std::string directory; std::vector<std::string> files; std
                       // Empty for a normal export; callers show them.
                       std::vector<std::string> notes;
                       std::vector<ScoreFinding> notation;  // MG-1529: ScoreImport::notation of score.musicxml
-                      std::optional<TextNotation> textNotation; };  // MG-1524: set when score.abc and score.ly were written
+                      std::optional<TextNotation> textNotation;  // MG-1524: set when score.abc and score.ly were written
+                      std::string roundTrip; };  // MG-2991: RoundTripReport::summary() when roundtrip_report.json was written
 // MG-648: merges the score items, the MIDI rewrites and key approximations of each written MIDI file (target name, report)
 // and the structure check of the score (when `score` is given) into one sorted report.
-ExportDropReport makeExportDropReport(const MusicXmlReport* score, const std::vector<std::pair<std::string, midi::SmfExportReport>>& midiFiles);
+// MG-2319: with `song` (the song the score was written from) the score is also read back for the interchange level.
+ExportDropReport makeExportDropReport(const MusicXmlReport* score, const std::vector<std::pair<std::string, midi::SmfExportReport>>& midiFiles,
+                                      const Composition* song = nullptr);
 Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeRequest* request, const std::string& parentDir, const std::string& name, const BundleOptions& opt);
 // MG-1041 amendment 001: a replace that was stopped between its two folder moves leaves no bundle `name` in parentDir and
 // the old one in "<name>.previous-<token>". Puts that old bundle back, unchanged, and says so in `note`. Does nothing when

@@ -30,6 +30,7 @@ endif()
 add_test(NAME export.musicxml_xsd
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DXSD=${MG_FIXTURE_DIR}/musicxml/xsd-4.0"
             "${_mg860_validator_arg}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/musicxml_xsd"
+            "-DMG2319_RUNNER=$<TARGET_FILE:mg_core_tests>"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/musicxml_xsd_test.cmake")
 set_tests_properties(export.musicxml_xsd PROPERTIES PASS_REGULAR_EXPRESSION "musicxml_xsd: OK" SKIP_RETURN_CODE 77 TIMEOUT 300)
 # MG-2246: chord symbols in the score; with the schema check when the validator is built.
@@ -609,6 +610,10 @@ set_tests_properties(cli.analyze_all_metrics PROPERTIES FIXTURES_REQUIRED cli_so
 # Version note (MG-1266..MG-1268, 2026-12-12): the planted chord of mixed lengths and the doubled pitch are written as
 # further voices (no chord_duration or duplicate_pitch items) and the velocities item is changed ("written as N dynamics
 # marks"), so the golden has 8 items (was 11); regenerated with --write-golden.
+# Version note (MG-2319, MG-2614, 2026-12-21): the report gains the "interchange" block (MG-2319) and the "fidelity" block
+# (MG-2614), and the per-track file's overlap rewrites are items too (2 more items: 10, was 8; the key approximation is
+# reported once, for the full file); sha256
+# d61f68bbaae6aa2fe96f289c65d0e73e4430e70c5c02b9c4ab4e27b3343f8b20 -> b47726f82f432d55e126b789d71f5001c2274e6cf591f626b236ac20d0d4cd2e.
 mg_r7_converted_test(
     NAME cli.r6_export_report
     PROGRAM r6_export_report_check RUNNER mg_core_tests
@@ -619,6 +624,10 @@ mg_r7_converted_test(
     ALLOW_LINKS
     FIXTURES "${MG_FIXTURE_DIR}/r6_export"
     OLD_HARNESS tests/scripts/r6_export_report_check.py)
+# MG-2991 FR-008: `midigenesis export --roundtrip-report` writes roundtrip_report.json and prints its summary.
+add_test(NAME cli.export_roundtrip_report COMMAND mg_core_tests mg2991_roundtrip_report_check cli $<TARGET_FILE:midigenesis>
+         "${MG_FIXTURE_DIR}/r6_export/planted.mgproj" "${CMAKE_CURRENT_BINARY_DIR}/export_roundtrip_report")
+set_tests_properties(cli.export_roundtrip_report PROPERTIES PASS_REGULAR_EXPRESSION "mg2991_roundtrip_report_check cli: OK" TIMEOUT 300)
 add_test(NAME cli.r6_export_report COMMAND mg_core_tests r6_export_report_check
          $<TARGET_FILE:midigenesis> "${MG_FIXTURE_DIR}/r6_export/planted.mgproj" "${MG_FIXTURE_DIR}/r6_export/planted.export_report.json"
          "${CMAKE_CURRENT_BINARY_DIR}/r6_export_report")
@@ -1409,6 +1418,10 @@ if(TARGET midigenesis_studio_core)
     add_test(NAME cli.r6_audit_export COMMAND mg_core_tests r6_audit_export_check $<TARGET_FILE:midigenesis_studio_core>
              "${PROJECT_SOURCE_DIR}/tests/ai/audit/export.golden.jsonl" "${CMAKE_CURRENT_BINARY_DIR}/r6_audit_export")
     set_tests_properties(cli.r6_audit_export PROPERTIES PASS_REGULAR_EXPRESSION "r6_audit_export_check: OK" TIMEOUT 300)
+    # MG-3080: the shipped host's cost block equals the answer key; bad reservations exit 2 and write nothing.
+    add_test(NAME backlog.rr19_0014.ac01_host COMMAND mg_core_tests mg3080_audit_cost_check host $<TARGET_FILE:midigenesis_studio_core>
+             "${CMAKE_CURRENT_BINARY_DIR}/rr19_0014_host")
+    set_tests_properties(backlog.rr19_0014.ac01_host PROPERTIES PASS_REGULAR_EXPRESSION "mg3080_audit_cost_check host: OK" TIMEOUT 300)
 endif()
 
 # MG-834 (R6-258, RP-178 F5-09): `midigenesis_ws compose --rounds N` runs its rounds on the default song and reports

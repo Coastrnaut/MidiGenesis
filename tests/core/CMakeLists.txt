@@ -2254,6 +2254,52 @@ target_link_libraries(infill_controls_check PRIVATE mg_core)
 mg_apply_flags(infill_controls_check)
 add_test(NAME backlog.cap_0162.ac02_infill_honours_controls COMMAND mg_core_tests infill_controls_check)
 set_tests_properties(backlog.cap_0162.ac02_infill_honours_controls PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "infill_controls_check: OK")
+# MG-2319 (extends MG-102, backlog.r8_046.ac01..ac05): MusicXML export part 1: interchange level in the export report,
+# performed onsets as note attack offsets, legato as expression text, `ws reimport` of an edited score, and the proof of
+# percussion, later tempo and key, doubled pitches and per-member chord lengths (Qt-free).
+mg_test_program(mg_core_tests mg2319_musicxml_part1_check core_standalone/mg2319_musicxml_part1_check.cpp)
+target_link_libraries(mg2319_musicxml_part1_check PRIVATE mg_core)
+mg_apply_flags(mg2319_musicxml_part1_check)
+foreach(_mg2319_ac 1 2 3 4 5)
+  add_test(NAME backlog.r8_046.ac0${_mg2319_ac} COMMAND mg_core_tests mg2319_musicxml_part1_check ac${_mg2319_ac})
+  set_tests_properties(backlog.r8_046.ac0${_mg2319_ac} PROPERTIES TIMEOUT 300
+      PASS_REGULAR_EXPRESSION "mg2319_musicxml_part1_check ac${_mg2319_ac}: OK")
+endforeach()
+# MG-2320 (extends MG-102, backlog.r8_047.ac01..ac04): proof of the MusicXML export part 2: the AI provenance mark in the
+# identification block (score and package, read back), dynamics from velocities, stored chords as chord symbols (Qt-free).
+mg_test_program(mg_core_tests mg2320_musicxml_part2_check core_standalone/mg2320_musicxml_part2_check.cpp)
+target_link_libraries(mg2320_musicxml_part2_check PRIVATE mg_core)
+mg_apply_flags(mg2320_musicxml_part2_check)
+foreach(_mg2320_ac 1 2 3 4)
+  add_test(NAME backlog.r8_047.ac0${_mg2320_ac} COMMAND mg_core_tests mg2320_musicxml_part2_check ac${_mg2320_ac})
+  set_tests_properties(backlog.r8_047.ac0${_mg2320_ac} PROPERTIES TIMEOUT 300
+      PASS_REGULAR_EXPRESSION "mg2320_musicxml_part2_check ac${_mg2320_ac}: OK")
+endforeach()
+# MG-2991 (backlog.cap_export_roundtrip_report.ac01): the round-trip report of an export: losses listed, the intent kept in the
+# score and the MIDI file, a score without performed onsets or dynamics rejected, legato read back (Qt-free).
+mg_test_program(mg_core_tests mg2991_roundtrip_report_check core_standalone/mg2991_roundtrip_report_check.cpp)
+target_link_libraries(mg2991_roundtrip_report_check PRIVATE mg_core)
+mg_apply_flags(mg2991_roundtrip_report_check)
+add_test(NAME backlog.cap_export_roundtrip_report.ac01 COMMAND mg_core_tests mg2991_roundtrip_report_check ac1)
+set_tests_properties(backlog.cap_export_roundtrip_report.ac01 PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "mg2991_roundtrip_report_check ac1: OK")
+# MG-2614 (extends MG-648, backlog.r8_341.ac01..ac05): the export fidelity report, part 2: every written format read back and
+# counted, dynamics in the score, a complete drop report, the diagnosis in the bundle, overlaps and integer loss counts.
+mg_test_program(mg_core_tests mg2614_fidelity_check core_standalone/mg2614_fidelity_check.cpp)
+target_link_libraries(mg2614_fidelity_check PRIVATE mg_core)
+mg_apply_flags(mg2614_fidelity_check)
+foreach(_mg2614_ac 1 2 3 4 5)
+  add_test(NAME backlog.r8_341.ac0${_mg2614_ac} COMMAND mg_core_tests mg2614_fidelity_check ac${_mg2614_ac})
+  set_tests_properties(backlog.r8_341.ac0${_mg2614_ac} PROPERTIES TIMEOUT 300
+      PASS_REGULAR_EXPRESSION "mg2614_fidelity_check ac${_mg2614_ac}: OK")
+endforeach()
+# MG-3080 (review RR19-0014, backlog.rr19_0014.ac01): the cost block of `studio audit export` against a hand-written
+# answer key; unpriced calls bounded only by a reservation ceiling, no cost per approval at zero approvals, no saving.
+mg_test_program(mg_core_tests mg3080_audit_cost_check core_standalone/mg3080_audit_cost_check.cpp)
+target_link_libraries(mg3080_audit_cost_check PRIVATE mg_core)
+mg_apply_flags(mg3080_audit_cost_check)
+add_test(NAME backlog.rr19_0014.ac01 COMMAND mg_core_tests mg3080_audit_cost_check ac1)
+set_tests_properties(backlog.rr19_0014.ac01 PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "mg3080_audit_cost_check ac1: OK")
 # MG-1412 (CAP-0112 AC-7): a conflict names its token and gives one repair that validates in place; the later place
 # changes, the first stays (seven conflict kinds, seed variants of the four new kinds).
 mg_test_program(mg_core_tests mgl_conflict_repair_check "${PROJECT_SOURCE_DIR}/tests/core_standalone/mgl_conflict_repair_check.cpp")
