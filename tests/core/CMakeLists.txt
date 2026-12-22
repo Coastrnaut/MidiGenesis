@@ -180,6 +180,16 @@ mg_apply_flags(mg2589_theme_recurrence_split_check)
 add_test(NAME backlog.r8_316.ac01 COMMAND mg_core_tests mg2589_theme_recurrence_split_check)
 set_tests_properties(backlog.r8_316.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2589_theme_recurrence_split_check: OK" TIMEOUT 300)
 
+# MG-2472 (backlog.r8_199.ac01/ac02/ac07/ac10/ac11, extends MG-374): read-only critique loop review (missing context,
+# superseded constraints, rejected history and reopen, kept/unheard statuses, false edits on intentional chromatic notes).
+mg_test_program(mg_core_tests mg2472_critique_review_check core_standalone/mg2472_critique_review_check.cpp)
+target_link_libraries(mg2472_critique_review_check PRIVATE mg_core)
+mg_apply_flags(mg2472_critique_review_check)
+foreach(_mg2472_ac ac01 ac02 ac07 ac10 ac11)
+    add_test(NAME backlog.r8_199.${_mg2472_ac} COMMAND mg_core_tests mg2472_critique_review_check ${_mg2472_ac})
+    set_tests_properties(backlog.r8_199.${_mg2472_ac} PROPERTIES PASS_REGULAR_EXPRESSION "mg2472_critique_review_check ${_mg2472_ac}: OK" TIMEOUT 600)
+endforeach()
+
 # MG-2379 (backlog.r8_106.ac01/ac02/ac03/ac05, extends MG-219): opt-in critique iteration policies (collateral bound and
 # minimal candidate, new-finding severity, prior obligations and model-text independence, Pareto record; Qt-free).
 mg_test_program(mg_core_tests mg2379_iteration_policies_check core_standalone/mg2379_iteration_policies_check.cpp)
