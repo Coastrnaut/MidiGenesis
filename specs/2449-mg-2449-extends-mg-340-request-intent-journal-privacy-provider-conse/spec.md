@@ -157,6 +157,7 @@ as tie-break), each retry directly after the attempt it retries in its chain, wi
   refused with `ws.journal.state`; nothing is written.
 - Records written before this feature (no origin field): the history derives `retry` from the retry link and `first`
   otherwise and marks the origin `not_recorded`; it never claims `recovered` for them (old route).
+- Two equal remainders: the role binds, reason `none` (a session or journal clamp is named only when strictly smaller).
 - Unknown cost in a remainder: the allowance is shown as an upper bound, the reason still named.
 - Unlimited budgets (limit 0): an unlimited bound never clamps; all unlimited gives allowance `unlimited`, reason `none`.
 - Mock or replay attempts: labelled mock in the history and never counted as a real model's answer.
@@ -169,7 +170,7 @@ as tie-break), each retry directly after the attempt it retries in its chain, wi
 - **FR-001**: A read-only role allowance query MUST return, for a session budget and a role, the role remainder, the
   session remainder, the optional journal limit remainder, the effective allowance (their minimum over limited bounds)
   and the reason: `none`, `session`, `journal_limit` or `no_role_budget`, per money and token dimension that binds.
-- **FR-002**: A refused intent (journal budget refusal or linked ledger refusal) MUST carry the same reason code and the
+- **FR-002**: A refused intent (journal budget refusal, MG-341 retry budget refusal or linked ledger refusal) MUST carry the same reason code and the
   numbers of every bound in its error message (and a `reason` field in CLI JSON); codes stay as in MG-340/485;
   nothing is reserved or sent.
 - **FR-003**: The role budget read-out (the cost and token view's role rows and the CLI budget view) MUST show the
@@ -179,7 +180,9 @@ as tie-break), each retry directly after the attempt it retries in its chain, wi
   recovery (refused otherwise with `ws.journal.state`), moves it to completed and its task through the system reconcile
   move. The answer's origin is `first` or `retry` (chain number and predecessor, from the retry link) plus the
   `recovered` mark when the route is `recovered`. The recovered route never fetches or sends; its bytes come from the
-  caller.
+  caller. A recovered answer's proposal stays pending for the person, like every MG-339 receipt; the person still
+  decides. Its charge follows the MG-340 counted rule for a completed attempt (known cost, else the reservation); an
+  attempt linked to a provider ledger row keeps the ledger row's own charge, which stays at its reservation.
 - **FR-005**: A read-only per-task request history MUST list every attempt with its origin labels, its outcome (MG-341
   name), its charge, a mock flag, and four separate facts: request (digest, billable, dispatched time), response state,
   candidate (id or none) and edit (decision and resulting version, or none / pending).
