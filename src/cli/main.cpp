@@ -367,7 +367,7 @@ void printByKind(std::ostream& out, const std::string& what, const std::vector<e
 }
 
 // MG-3703: the loader lives in core so `studio metrics batch` loads every file exactly as analyze does.
-Result<Composition> loadAny(const std::string& path) { return analysis::openSongForAnalysis(path, std::cerr); }
+Result<Composition> loadAny(const std::string& path) { return analysis::openSongForAnalysis(path, std::cerr, &std::cerr); }  // MG-2742: import warnings too
 
 // "3/4" -> {3, 4}; nullopt when the text is not N/D with whole numbers of 1 to 4 digits.
 std::optional<std::pair<int, int>> parseMeter(const std::string& text) {

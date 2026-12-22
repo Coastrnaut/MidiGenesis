@@ -185,7 +185,8 @@ Result<SmfFile> readSmf(const std::vector<std::uint8_t>& b, const ReadLimits& li
         if (!isTrack) { pos = end; continue; }  // unknown chunk: skip per SMF spec
         TrackRead t;
         if (Status st = readTrack(b, lim, pos, end, totalEvents, t); !st) return st.error();
-        if (!t.sawEnd) return R::fail("midi.missing_eot", atOffset("track " + std::to_string(f.tracks.size()) + " lacks End Of Track", end));
+        if (!t.sawEnd && lim.acceptMissingEot && t.next == end) f.tracksWithoutEot.push_back(static_cast<int>(f.tracks.size()));  // MG-2742
+        else if (!t.sawEnd) return R::fail("midi.missing_eot", atOffset("track " + std::to_string(f.tracks.size()) + " lacks End Of Track", end));
         if (lim.refuseDataAfterEot && t.next != end)
             return R::fail("midi.data_after_eot", atOffset("data after End Of Track in track " + std::to_string(f.tracks.size()), t.next));
         f.bytesLeftOut += end - t.next;
@@ -1025,6 +1026,13 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
         }
     }
     c.metadata["source"] = "smf-import";
+    for (const int t : smf.tracksWithoutEot) {  // MG-2742: tracks kept without End Of Track
+        if (t < 0 || t >= static_cast<int>(smf.tracks.size())) continue;
+        const auto& ev = smf.tracks[static_cast<std::size_t>(t)].events;
+        const Tick last = ev.empty() ? 0 : ev.back().tick;
+        rep.warnings.push_back({"import.missing_eot", "track " + std::to_string(t + 1) + " has no End Of Track; its chunk was read to its end at tick " +
+                                                          std::to_string(last), t, last, {}});
+    }
     // MG-879: bars from the start to the last event tick (a tick on a bar line ends the bar before it).
     if (fileEnd > 0) {
         const auto pos = c.timeMap.tickToBar(fileEnd);
