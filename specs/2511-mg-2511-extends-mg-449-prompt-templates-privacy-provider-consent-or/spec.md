@@ -11,6 +11,14 @@
 **Dependency**: MG-449 (prompt templates and their text screening: hidden characters, instructions addressed to a model,
 artist or work references).
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: What does "position" count? → A: Unicode characters (code points) from 1, not bytes, so Persian and Hindi positions match what a person counts.
+- Q: Is a phrase hit explained per occurrence or once? → A: Once per check, like the refusal: the first override phrase and the first artist reference, each with the position of its first occurrence.
+- Q: Does the explanation also cover a whole template (all fields)? → A: Yes: explanations for each scanned field in the order the screening scans them, each carrying its field name.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Understand and fix a refused word in my own language (Priority: P1)
@@ -60,8 +68,8 @@ explanation naming the character, its position and a fix; the original refusal c
   refused, and how to fix it.
 - **FR-003**: For U+200C, U+200D, U+200E, U+200F, U+00AD, U+2060 and U+061C the explanation MUST name the writing systems that
   use the character legitimately; for others it MUST carry none.
-- **FR-004**: The system MUST render all explanations as plain text lines in text order, at most 8 character explanations
-  plus a count line.
+- **FR-004**: The system MUST render all explanations as plain text lines in text order (fields in screening order), at most
+  8 character explanations per field plus a count line.
 - **FR-005**: CTest `backlog.r8_238.ac01` MUST prove US1 on Persian, Hindi and Hebrew fixtures (no provider, no network) and
   reject a planted fault (the MG-449 behaviour reverted: only the generic message, no character, position or fix),
   printing `planted fault (...): caught`.
