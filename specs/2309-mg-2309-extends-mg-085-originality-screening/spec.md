@@ -65,7 +65,8 @@ difference is positive; the counts of pairs are exact.
 ### Edge Cases
 
 - One seed: there are no between-seed pairs; the between-seed group says count 0 and mean unknown, and the difference is unknown.
-- The same plan named twice: refused, so a plan is never compared with itself as between-plan.
+- The same plan named twice (or a compared plan equal to the first plan): refused, so a plan is never compared with itself as between-plan.
+- More than 7 other plans, or a compared file that is not a plan: refused before any song is made, with a usage error.
 - Too many songs in all (plans times seeds over the stated limit): refused before any song is made.
 - A plan that cannot be read: refused with the existing input error, nothing reported.
 
@@ -76,7 +77,7 @@ difference is positive; the counts of pairs are exact.
 - **FR-001**: On request, the seed variation report MUST add a distance comparison over every plan named (the first plan and up to 7 others), each realised with the same seeds 1..N.
 - **FR-002**: The comparison MUST list every pair with its distance or unknown, and give a between-seed group per plan and pooled (pairs of songs of the same plan) and a between-plan group per pair of plans and pooled (one song of each plan), each with count of pairs, count of unknown pairs, mean, smallest and largest distance.
 - **FR-003**: The distance MUST be the transposition-tolerant melodic fingerprint distance already used for near-duplicates (1 minus the shared share of fingerprint units), between 0 (same material) and 1 (none shared); the report names it and its version.
-- **FR-004**: The comparison MUST report the difference between the pooled between-plan mean and the pooled between-seed mean, unknown when either is unknown, and a fixed sentence that it compares melodic material only and judges neither quality nor originality against other music.
+- **FR-004**: The comparison MUST report the difference, the pooled between-plan mean minus the pooled between-seed mean (positive when plans differ more than seeds), unknown when either is unknown, and a fixed sentence that it compares melodic material only and judges neither quality nor originality against other music.
 - **FR-005**: Without the request the report, its schema and its exit codes MUST be byte-identical to today's; the seed variance of the first plan is unchanged with the request.
 - **FR-006**: The comparison MUST be offline and deterministic, read only the plan files and write nothing; no provider is called.
 
@@ -90,8 +91,9 @@ difference is positive; the counts of pairs are exact.
 ### Measurable Outcomes
 
 - **SC-001**: On the planted songs, the pair counts are exact (3 per plan between-seed, 9 between-plan for 2 plans and 3 seeds), every mean equals the mean of its pairs to 1e-12, and the difference is positive (backlog.r8_036.ac01).
-- **SC-002**: With the feature reverted (no comparison in the report), backlog.r8_036.ac01 fails (the planted check of the ledger).
-- **SC-003**: Without the request, the existing seed report test passes unchanged against its golden.
+- **SC-002**: Five planted faults are each rejected (backlog.r8_036.ac01_planted): the report without the comparison (the passed state the ledger names), a same-plan pair counted as between-plan, an unknown pair counted as 0, a pooled mean that is not the mean of its pairs, and the difference with its sign flipped.
+- **SC-003**: Without the request, the existing seed report test `cli.r6_studio_analyze_seeds` passes unchanged against its golden.
+- **SC-004**: On two real genre plans with 3 seeds, the command reports 3, 3 and 9 pairs, means equal to the mean of the listed pairs to 1e-9, the rest of the result equal to the run without the request, and every refusal of the edge cases with its exit code (backlog.r8_036.ac01_cli).
 
 ## Assumptions
 
