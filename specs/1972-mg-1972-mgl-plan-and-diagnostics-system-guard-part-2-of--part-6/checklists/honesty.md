@@ -10,26 +10,30 @@
 
 ## Compatibility
 
-- [ ] CHK001 Is it stated that the warning never refuses a plan and leaves compile output and song hashes unchanged? [Completeness, Spec §FR-004]
-- [ ] CHK002 Is the treatment of existing goldens that may gain the warning stated? [Gap, Plan §Design notes]
-- [ ] CHK003 Is the lint rule's code and severity kept, with only its hint text aligned? [Consistency, Spec §FR-005]
+- [x] CHK001 Is it stated that the warning never refuses a plan and leaves compile output and song hashes unchanged? [Completeness, Spec §FR-004]
+- [x] CHK002 Is the treatment of existing goldens that may gain the warning stated? [Gap, Plan §Design notes]
+- [x] CHK003 Is the lint rule's code and severity kept, with only its hint text aligned? [Consistency, Spec §FR-005]
 
 ## Warning content
 
-- [ ] CHK004 Are all fields the warning must name listed (track, engine, written range and span, needed span with example, fit or none)? [Completeness, Spec §FR-002]
-- [ ] CHK005 Are the stable code, name and severity given, and its registration required? [Clarity, Spec §FR-001, §FR-007]
+- [x] CHK004 Are all fields the warning must name listed (track, engine, written range and span, needed span with example, fit or none)? [Completeness, Spec §FR-002]
+- [x] CHK005 Are the stable code, name and severity given, and its registration required? [Clarity, Spec §FR-001, §FR-007]
 
 ## Fit choice
 
-- [ ] CHK006 Is the order of candidate engines defined so the choice is the same on every run? [Measurability, Spec §FR-003]
-- [ ] CHK007 Is the "no engine fits" case specified? [Edge Case, Spec §User Story 1]
+- [x] CHK006 Is the order of candidate engines defined so the choice is the same on every run? [Measurability, Spec §FR-003]
+- [x] CHK007 Is the "no engine fits" case specified? [Edge Case, Spec §User Story 1]
 
 ## No silent clamping
 
-- [ ] CHK008 Is the compile outcome for such a plan defined as announce or refuse, with the failure condition stated? [Clarity, Spec §FR-006, §SC-003]
+- [x] CHK008 Is the compile outcome for such a plan defined as announce or refuse, with the failure condition stated? [Clarity, Spec §FR-006, §SC-003]
 
 ## Scope and time
 
-- [ ] CHK009 Are skipped cases (drums, no engine, no REGISTER, unknown engine, several engines per track) addressed? [Coverage, Spec §Edge Cases]
-- [ ] CHK010 Is the added validation time quantified? [Non-Functional, Spec §FR-008]
-- [ ] CHK011 Does each story name its test and give Given/When/Then scenarios? [Traceability, Spec §User Scenarios]
+- [x] CHK009 Are skipped cases (drums, no engine, no REGISTER, unknown engine, several engines per track) addressed? [Coverage, Spec §Edge Cases]
+- [x] CHK010 Is the added validation time quantified? [Non-Functional, Spec §FR-008]
+- [x] CHK011 Does each story name its test and give Given/When/Then scenarios? [Traceability, Spec §User Scenarios]
+
+## Notes
+
+- Reviewed 2026-12-22 against spec.md and plan.md: all 11 met (goldens covered in plan design notes; edge cases in spec).
