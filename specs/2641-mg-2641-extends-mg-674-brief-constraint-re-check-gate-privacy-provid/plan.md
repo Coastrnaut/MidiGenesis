@@ -42,3 +42,5 @@ tests/governance/gate_core_step/core-step-dropped-tests.tsv      # two rows
 ## Results
 
 (filled at implement)
+
+Targeted run 2026-12-22: backlog.r8_368.ac01, backlog.r8_368.ac05 (alias of core.studio_song_accept_plan_value), core.r6_recheck_gate passed. Planted trusts-declared-key rule refused. No golden changed. Split: AC-2, AC-3, AC-4.
