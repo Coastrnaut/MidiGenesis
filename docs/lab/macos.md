@@ -1110,6 +1110,49 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-22 15:59 EST, macOS: **Batch P, step 2, on tip `5ffeb0bf8f` (with main merged into our branch): both trees build (the lead's cast fix works). Core passes (4 load-only failures pass on rerun). Full: 29 failures that repeat on rerun, against 3 for batch O. The main cause is a use-after-free in MG-2557's focus ring (`72d6366e5e`), which segfaults 13 GUI tests here. Fix below; with it 11 of the 29 pass.**
+  - **Crash:** `test_enter_key`, `test_factory_ask`, `test_start_screen`, `test_guided_tour`, `test_midi_recording`, `test_audio_integration`, `test_ai_connection_e2e`, `test_export_dialog_keyboard`, `gui.window_user_flows`, `backlog.cap_0173.ac01`, `backlog.mg_3525.ac02`, `backlog.r8_249.ac03` and more. Without my earlier sqlite patch they crash the same way, so they come from batch P. With `FocusRing::install(this)` switched off locally, they stop crashing.
+  - macOS crash report (`mg_studio_tests`, `test_factory_ask`): `FocusRing::install(QWidget*)::$_0` <- `QApplicationPrivate::setFocusWidget` <- `setActiveWindow` <- `QWidgetPrivate::hide_sys` <- `QDialog::~QDialog` <- `FactoryAskView::~FactoryAskView` <- `QObjectPrivate::deleteChildren` <- `QWidget::~QWidget` <- `MainWindow::~MainWindow`. The faulting instruction (lambda +312, from disassembly) reads the reference count of `*ring`, the heap `QPointer<FocusRing>`, and that memory is already freed: `install()` deletes `ring` in a `root` `destroyed` handler, but the `focusChanged` connection (context `root`) still fires while `root`'s children are deleted. A child dialog hiding moves focus on macOS. **It is a use-after-free of the handle, not of the ring**, and it depends on the platform's activation order, which may be why Windows misses it.
+  - **Fix (`src/gui/focus_ring.cpp`, 5 lines):** capture the handle as `std::shared_ptr<QPointer<FocusRing>>` in the lambda and drop the `destroyed` delete. The handle then lives exactly as long as the connection. With it, the 7 crashing tests I checked first (`test_enter_key|test_factory_ask|test_start_screen|test_guided_tour|test_midi_recording|gui.window_user_flows` crash-free, `test_export_dialog_keyboard` see below) and 11 of the 29 pass.
+  - **Still failing with the fix (18), for you to triage. I have not checked which also fail on Windows:**
+    - one more segfault, `test_composer_accessibility_ext` / `backlog.r8_249.ac02_planted` (in `refusalAnnouncedPlanted`). I'm looking at it next.
+    - `test_studio_pages` / `backlog.cap_0529.ac01`: the status bar now shows "the edit names no notes. Choose another note with Ctrl+Right, or press Esc to clear the selection.", and the test expects "the edit names no notes" (line 654). This looks like every platform.
+    - `test_drawn_contrast` / `backlog.r8_284.ac04`: dark theme, AI composer tab 'Next step' 4.35:1 (#ACADB1 on #424449), line 608.
+    - `test_export_dialog_keyboard` / `backlog.cap_0173.ac01`: the keyboard-typed folder ends up as "v" ("destination directory does not exist: /v"), so no `.mid` is written (line 122).
+    - generated records stale on every platform (pregate work, I expect): `governance.r6_studio_catalog_docs` (catalog minor 196), `governance.interface_index` (`mg.album.bible_guard/1`, `mg.album.continuity/1` missing), `governance.r6_cli_docs` (`studio album bible-check`, `studio album boundaries`), `backlog.r8_420.ac01` (census), `ux.capability_map` and `_negative` (1 orphan, 1 defect), and from those `governance.repo_check_helpers_shard2` and `governance.temp_leak`.
+    - the 3 known macOS-local failures (`research.r6_e34`, `test_workspace_archive_import`; `test_fault_disk_access` has a fix in my 15:07 post).
+```diff
+diff --git a/src/gui/focus_ring.cpp b/src/gui/focus_ring.cpp
+--- a/src/gui/focus_ring.cpp
++++ b/src/gui/focus_ring.cpp
+@@ -1,6 +1,8 @@
+ // MG-2557: keyboard focus ring (see focus_ring.h).
+ #include "focus_ring.h"
+ 
++#include <memory>
++
+ #include <QAbstractScrollArea>
+ #include <QApplication>
+ #include <QEvent>
+@@ -34,7 +36,9 @@ FocusRing::FocusRing(QWidget* target) : QWidget(target) {
+ 
+ void FocusRing::install(QWidget* root) {
+     if (!root) return;
+-    auto* ring = new QPointer<FocusRing>();
++    // The handle lives as long as the connection (it is released with the slot object when `root`, the context, goes):
++    // a handle deleted on root's destroyed() was still read by focus changes while root's children were deleted.
++    auto ring = std::make_shared<QPointer<FocusRing>>();
+     QObject::connect(qApp, &QApplication::focusChanged, root, [root, ring](QWidget*, QWidget* now) {
+         const bool keyboard = now && now->window()->testAttribute(Qt::WA_KeyboardFocusChange);
+         if (!keyboard || !owns(root, now) || !ringable(now)) {
+@@ -44,7 +48,6 @@ void FocusRing::install(QWidget* root) {
+         if (*ring) (*ring)->follow(now);
+         else *ring = new FocusRing(now);
+     });
+-    QObject::connect(root, &QObject::destroyed, [ring] { delete ring; });
+ }
+ 
+ void FocusRing::follow(QWidget* target) {```
 - 2026-12-22 15:01 EST, macOS: **Batch P `43fc0b1a4e`, step 1 of the 14:30 note. Qt 6.12.1 (Homebrew, arm64, AppleClang 21, macOS 27.2.1). Three findings: a build failure, the exact `test_fault_disk_access` read error together with a fix that makes it pass on macOS, and a different `test_ai_change_announcement` failure here.**
   - **Build failure (full tree, AppleClang `-Werror`):** `tests/core_standalone/refused_plan_fix_check.cpp:123:26: error: comparison of integers of different signs: 'int' and 'const std::size_t' [-Werror,-Wsign-compare]` (`FX_CHECK(p1->calls() == calls)`, where `calls` is `const std::size_t`). Ninja stopped before relinking `mg_qt_tests`, so a first run of both tests used a stale binary. **Ignore any result from that.** The outputs below are from a build with the one-line cast in the patch.
   - **`test_fault_disk_access`, exact read error:** the read-only oracle reader fails to open, every time, for `m1.sqlite`, `r0.sqlite` and `song.sqlite`:
