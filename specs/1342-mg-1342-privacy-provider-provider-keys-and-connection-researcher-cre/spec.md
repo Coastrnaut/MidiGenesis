@@ -108,7 +108,8 @@ ignores it is detected.
 - **FR-006**: With the setting on and no accepted check, the attempt MUST end as today; a rejected draft is never taken.
 - **FR-007**: The run record MUST carry `accept_on_check: true` when the setting is on (absent = off, so older and off
   records keep their bytes), so runs with and without it are never pooled unnoticed. The setting applies to the tool arm
-  only; asking for it on another arm is refused with a usage error.
+  only, and only where the run can stop between tool turns; asking for it on another arm, or with the backend that runs
+  the whole tool loop as one Claude Code process, is refused with a usage error before anything is sent.
 - **FR-008**: No provider calls or spend in tests: scripted mocks only, and mocks never count as real models.
 - **FR-009** (held, AC-1): The arm D planner route is not built under this specification until a research or owner
   ruling releases it.
