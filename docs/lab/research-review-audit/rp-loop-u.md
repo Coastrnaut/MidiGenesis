@@ -80,7 +80,7 @@ After the status paragraph (line 6) add: "**2026-12-22:** the current study desi
 (`../research-review-audit/agents-1210b/b105/part-1-design-v7.1.md`) with its Q3/Q6 ruling. It asks the CS-12 question. The
 owner put the study on hold on 2026-12-11, and nothing was registered or run. The designs below are kept as history."
 
-**W3. `docs/lab/paper/README.md:9`.**
+**W3. `docs/lab/paper/README.md:6`.**
 Old: "A later study, designed in [candidate-studies.md](candidate-studies.md), is the only route"
 New: "A later study, now on hold (current design: v7.1, see manuscript section 10.3; earlier candidates:
 [candidate-studies.md](candidate-studies.md)), is the only route"
