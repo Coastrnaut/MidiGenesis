@@ -45,10 +45,9 @@ Post-design re-check: unchanged, pass.
    `std::vector<std::string> plannedExportRewriteLines(const PlannedExport& e)` that concatenates
    `midiExportReportText(<file name of f.name>, f.midiReport)` for each `PlannedFile f` in `e.files`, in file order.
    (`midiExportReportText` already exists in src/export/package.cpp:1208 and is what `printMidiExportReport` prints.)
-2. `src/cli/main.cpp` `cmdExportPlanned` (line ~1337): keep the per-file write loop, but print the rewrite lines with the new
-   function after all writes succeed? No: keep the order the CLI prints today (lines after each file's write) to keep stderr
-   identical; the function is called per file through a one-file helper `plannedFileRewriteLines(const PlannedFile&)`, and
-   `plannedExportRewriteLines` is defined as their concatenation. CLI stderr is byte-identical to today.
+2. `src/cli/main.cpp` `cmdExportPlanned` (line ~1337): keep printing after each file's write, as today, but through a one-file
+   helper `plannedFileRewriteLines(const PlannedFile&)`; `plannedExportRewriteLines` is the concatenation of that helper over
+   the files. CLI stderr stays byte-identical.
 3. Production MIDI: `cmdMidiExport` (main.cpp:3115) already prints `midiExportReportText(v.files.front(), v.midiReport)`;
    add `productionRewriteLines(const ProductionResult&)` in `src/export/production_midi.cpp` returning the same text, and use it
    at main.cpp:3115 (same bytes).
