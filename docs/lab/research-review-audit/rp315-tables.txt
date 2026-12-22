@@ -1,0 +1,57 @@
+## 1. E41 counterexample of expression.dynamic_arc_fit, replayed by hand formula
+original             0.168576
+x0.82, rounded       0.309377
+x0.82, not rounded   0.168576
+recorded before/after 0.16857550982006686 0.3093767870842442
+
+## 2. Bounds: 124 metrics; 118 with a bound; 5 with no spread; 1 not measured
+bound below 0.05: 71  below 0.02: 22  bounds run from 0.00046 to 88.2
+the 95% interval of an SD from 24 songs is 0.78 to 1.40 times the estimate (chi-square, 23 df)
+
+## 3. TOST, paired by song (mean over the seeds). Rewrite equal to the product value, of 120 files:
+  rhythm.accent_alignment                    120
+  rhythm.metric_accent_alignment             120
+  expression.dynamic_arc_fit                 120
+  groove.accent_agreement                    120
+  expressive.velocity_contour_correlation    120
+  expressive.accent_consistency              120
+  melody.phrase_development                  120
+  seam.density_step                          120
+metric | change | songs | mean change | 90% interval | bound 0.2 SD | inside | largest single file | files over the bound
+rhythm.accent_alignment | velocity x0.82 | 24 | -0.02539 | [-0.03482, -0.01597] | 0.03062 | False | 0.07249 | 71 of 120
+rhythm.metric_accent_alignment | velocity x0.82 | 24 | +0.00011 | [-0.00004, +0.00025] | 0.02640 | True | 0.00109 | 0 of 120
+expression.dynamic_arc_fit | velocity x0.82 | 24 | +0.00102 | [+0.00021, +0.00183] | 0.00416 | True | 0.00776 | 10 of 120
+groove.accent_agreement | velocity x0.82 | 19 | +0.01564 | [-0.00120, +0.03247] | 0.07780 | True | 0.11320 | 16 of 95
+expressive.velocity_contour_correlation | velocity x0.82 | 18 | +0.00103 | [-0.00151, +0.00357] | 0.08291 | True | 0.01799 | 0 of 90
+expressive.accent_consistency | velocity x0.82 | 24 | +0.00049 | [-0.00060, +0.00158] | 0.02621 | True | 0.00918 | 0 of 120
+melody.phrase_development | +1 bars | 24 | -0.05676 | [-0.10874, -0.00478] | 0.07729 | False | 0.63492 | 52 of 120
+melody.phrase_development | +2 bars | 24 | +0.00000 | [+0.00000, +0.00000] | 0.07729 | True | 0.00000 | 0 of 120
+melody.phrase_development | +3 bars | 24 | -0.05676 | [-0.10874, -0.00478] | 0.07729 | False | 0.63492 | 52 of 120
+seam.density_step | +1 bars | 24 | +0.16684 | [+0.14588, +0.18780] | 0.03349 | False | 0.30303 | 120 of 120
+seam.density_step | +2 bars | 24 | +0.16684 | [+0.14588, +0.18780] | 0.03349 | False | 0.30303 | 120 of 120
+seam.density_step | +3 bars | 24 | +0.16684 | [+0.14588, +0.18780] | 0.03349 | False | 0.30303 | 120 of 120
+
+## 4. E51 test labels: rule, positive, hard_negative; permissive precision if hard negatives are counted
+  cad.type                       240 240  480 / 720 = 0.667   recorded hard_negatives 0
+  vl.hidden_outer                240 240  240 / 480 = 0.500   recorded hard_negatives 0
+  vl.parallel_fifths             240 240  240 / 480 = 0.500   recorded hard_negatives 0
+  vl.parallel_octaves_unisons    240 240  240 / 480 = 0.500   recorded hard_negatives 0
+  vl.range                       240 240  240 / 480 = 0.500   recorded hard_negatives 0
+  vl.spacing_upper               240 240  240 / 480 = 0.500   recorded hard_negatives 0
+  vl.unresolved_leading_tone     240 240  240 / 480 = 0.500   recorded hard_negatives 0
+  vl.unresolved_seventh          240 240  240 / 480 = 0.500   recorded hard_negatives 0
+  vl.voice_crossing              240 240  240 / 480 = 0.500   recorded hard_negatives 0
+labels with polarity 'negative': 0
+song calls refused: {'invalid or missing field: voices[].notes (unsorted or overlapping)': 30, 'invalid or missing field: meter': 27}  song calls answered: 15
+song rows called product_error, by what the product said for that rule: {'input_out_of_scope/off_grid': 419}
+note exports 72 with --humanize off: 0
+
+## Files read (sha256)
+2fdd77b169e705ea3835ba5beec0ff871cdc473ac2cbf3ffda568f7306e1609d E17-r2/E-17/steps.json
+a767b12a95cb6ba54924f359b22c3b1417e9062b4f7beedb4eb5929a075283a7 E17-r2/E-17/manifest.json
+62abb5a0f9b391b3cbe4715af80051f746891ced244d25546bd89ce786435d6e E41-r2/E-41/pairs.json
+bc006166b2b1f7578fdd95fae4c6ab9283f5269fb71845c5adca4f063a5eeaa1 E41-r2/E-41/result.json
+11c76f3a2759d7dabea3a484ae655419283b51ed55f9bc5f294193d995d2b417 E51-r2/E-51/result.json
+4a697fa513bfaad876e3f26e5cc739eff978ccd3e5c5a909693e368ae3783112 E51-r2/E-51/disagreements.json
+dd4fb6d3704cc4632d044266ffb57df84589e45458db18428a2dc1103442ddfa E51-r2/E-51/steps.json
+54fdb82db41db80d718901b0a0850ee0b876ab156acfd02b9ecf2c51eb05da61 E49-r2/E-49/counterexamples.json
