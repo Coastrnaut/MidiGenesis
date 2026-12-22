@@ -120,6 +120,8 @@ refused calls; the view lists each in exactly one group.
 - Breaker reset by anyone other than a person: refused with `ws.budget.not_permitted`.
 - Eligibility for a plan of 0 calls or more than 10,000 calls: refused with `ws.budget.plan`.
 - Uncertain attempts later reconciled by a person move to their settled group; the view reads stored state only.
+- Crash recovery: attempts marked uncertain by `recoverInterrupted` count as failures for the breaker and appear in
+  the view's uncertain group; recovery itself never sends or reserves.
 - Mock providers: their attempts are labelled mock in the view and never counted as a real model's results.
 
 ## Requirements *(mandatory)*
@@ -138,6 +140,7 @@ refused calls; the view lists each in exactly one group.
 - **FR-005**: The ledger MUST offer a read-only multi-call eligibility check for a plan of N worst-case calls that
   stores nothing, reserves nothing and reports eligible or not, the binding limit, and how many calls fit.
 - **FR-006**: Eligibility MUST never imply a later admission; single-call reservation stays the only admission step.
+  For N = 1 on an unchanged ledger, eligibility MUST give the same verdict and refusal reason as `reserve` would.
 - **FR-007**: Every concurrent reservation MUST return admitted or refused within a bounded time (no unbounded wait on
   the store: after at most 5 seconds of waiting it is refused with `ws.store.busy`); the ledger MUST NOT retry, resend
   or queue a refused call.
@@ -173,6 +176,11 @@ refused calls; the view lists each in exactly one group.
 - **SC-003**: With 64 racing reservers, every caller gets an answer within 5 seconds.
 - **SC-004**: The uncertainty view puts every attempt of a planted session in exactly one group (0 missing, 0 duplicated).
 - **SC-005**: All existing MG-485 tests pass unchanged, and an MG-485-era workspace gives identical admissions.
+
+## Traceability
+
+- AC-1 → User Story 1, FR-001..FR-004, FR-012, SC-001. AC-2 → User Story 2, FR-005..FR-007, SC-002, SC-003.
+  AC-3 → User Story 3, FR-008, FR-011, SC-004. Old route → FR-009, SC-005.
 
 ## Assumptions
 
