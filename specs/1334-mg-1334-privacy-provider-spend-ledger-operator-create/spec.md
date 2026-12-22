@@ -142,9 +142,11 @@ refused while B's lock is free; two lock names never coincide.
 - **FR-001**: The operator MUST be able to create a spend stream for one lane with one key label and one approved cap
   (with the approval words); creation writes the stream record, the cap file and an empty ledger whose cap equals the
   approved cap, all in a new folder named after the lane.
-- **FR-002**: Creation MUST refuse, writing nothing, when the stream already exists, the lane name is invalid, the key
-  label looks like a secret, the cap is missing or not positive, or the key label is already fenced by another stream in
-  the same streams folder (`key_fenced`).
+- **FR-002**: Creation MUST refuse, writing nothing, when the stream already exists (`exists`), the lane name is invalid
+  (`lane_invalid`), the key label or the approval words look like a secret (`key_secret_like`, `approval_secret_like`),
+  the cap is missing or not positive (`cap_invalid`), the approval words are missing or blank (`approval_missing`), the
+  streams folder lies in a sealed folder (`sealed_boundary`), or the key label is already fenced by another stream in the
+  same streams folder (`key_fenced`).
 - **FR-003**: Each stream MUST have its own ledger file, cap file, run lock name and key label; no two streams in one
   streams folder share any of the four.
 - **FR-004**: The operator MUST be able to show every stream of a streams folder (lane, key label, cap, ledger file, lock
@@ -157,7 +159,7 @@ refused while B's lock is free; two lock names never coincide.
   (`key_fenced`), the profile's cap exceeds the stream's cap file (`over_stream_cap`), or the stream cannot be read
   (`stream_unreadable`).
 - **FR-007**: A paid run (single entry or run-all) whose profile names a stream MUST hold that stream's run lock from
-  before its first step to its end, and MUST be refused with `stream_busy` when the lock is held by another run, or
+  before it writes anything or runs its first step until it ends, and MUST be refused with `stream_busy` when the lock is held by another run, or
   `stream_lock_unavailable` when it cannot be created.
 - **FR-008**: A profile that names no stream MUST take the old route: the existing spend checks unchanged, plus the
   note `stream_unregistered` in the preflight report (never silent, never a refusal).
@@ -171,6 +173,8 @@ refused while B's lock is free; two lock names never coincide.
 
 ### Key Entities
 
+- **Streams folder**: the folder the operator keeps (one per machine) whose sub-folders are the streams; keys are fenced
+  across its streams only.
 - **Spend stream**: one lane's folder with its stream record, cap file and ledger.
 - **Stream record**: lane, key label, run lock name, ledger file name, created time.
 - **Cap file**: the approved cap and the approval words, written once at creation; the ledger's own cap equals it.
