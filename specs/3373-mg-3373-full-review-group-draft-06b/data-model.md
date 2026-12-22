@@ -1,0 +1,18 @@
+# Data Model: MG-3373
+
+- **Pair**: id (non-empty, unique); a and b (finite numbers, or null for unavailable).
+- **ComparisonVerdict**:
+  - status: `supported`, `not_supported`, `no_observed_change` or `undefined`;
+  - reason: `no_pairs`, `no_comparable_pairs`, `all_differences_zero`, `above_threshold`, `threshold_unreachable`, or null
+    when `supported`;
+  - direction: `a_higher`, `b_higher` or null;
+  - counts: pairs (rows), comparable, tied, effective (comparable minus tied), missing;
+  - excluded: [{id, reason}], where reason is `missing`, `a_unavailable`, `b_unavailable`, `both_unavailable`,
+    `applicability_lost` or `applicability_gained`;
+  - applicability: {lost, gained} in before/after mode;
+  - expected: `given` or `not_given`;
+  - test: the signed-rank result or null; interval: {status, low, high} or {status: undefined, reason}.
+- **RankAgreement**: status `defined` or `undefined`; tau_b (number or null); n; reason (`too_few`, `constant` or null).
+
+Rules: effective is never more than comparable. `no_observed_change` needs comparable of at least 1. An excluded pair is
+never counted as tied.
