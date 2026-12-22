@@ -11,6 +11,15 @@ for the guitar is refused after it was paid for, because the range check knows s
 such notes and every other song check allows them. The answer is not kept, and the person sees only a code. The same
 check judges revisions and the parts of a full song. The synth bass of a song opened from a file is hit too, below E1.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: When a low tuning is chosen, may the check become stricter for a sound that already goes lower (picked bass, B0)? → A: No. A paid answer that was accepted before is never refused because of this feature; inside either range is enough (FR-002).
+- Q: Where does the person find a refused answer: in Approvals or elsewhere? → A: In AI activity, as "Refused AI answers". Approvals holds only what can be approved, and a refused answer must not look like it can (FR-008).
+- Q: What of the answer is stored? → A: Its notes and the program's reasons, not the model's words. Conversation text has its own encrypted store, which the person switches on (FR-014).
+- Q: Does an answer that was refused stop the remaining requests of the action? → A: No, as decided in MG-4048: it was received and judged. Only an answer that cannot be stored stops them (FR-010).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The song's own low notes are welcome in an answer (Priority: P1)
