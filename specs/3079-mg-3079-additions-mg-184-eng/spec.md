@@ -77,9 +77,10 @@ is clean.
 - **FR-002**: With the listener rule on and loopback allowed, a loopback client connection MUST NOT be a violation.
 - **FR-003**: The watch mode MUST accept a `--deny-listeners` option; reports MUST record whether the rule was on.
 - **FR-004**: The release offline smoke MUST run its MCP step with the listener rule on.
-- **FR-005**: A new probe mode MUST run the MCP end-to-end exchange under the rule and a planted loopback-listener child under the
-  same rule, and pass only when the exchange is clean and the planted child is flagged; it is registered as test
-  `backlog.r_idea_23204.ac01`.
+- **FR-005**: A new probe mode MUST run four cases and pass only when all hold: (1) exchange: the MCP end-to-end exchange under
+  the rule is clean; (2) planted: a child that listens on loopback, under the rule, has a listener violation; (3) contrast: the
+  same child without the rule (loopback allowed) is clean; (4) client: a child that only connects to a loopback port opened
+  outside the watched tree is clean under the rule. It is registered as test `backlog.r_idea_23204.ac01`.
 - **FR-006**: The probe's self-test MUST include planted cases: a loopback listener is a violation only with the rule; a loopback
   client connection is never one when loopback is allowed.
 - **FR-007**: Without the rule, every existing probe mode MUST behave and report as before.
@@ -94,11 +95,13 @@ is clean.
 
 - **SC-001**: The MCP exchange under the rule shows 0 listeners and 0 violations (1 of 1 run).
 - **SC-002**: The planted loopback listener is flagged under the rule (1 of 1) and is not flagged without it (1 of 1).
-- **SC-003**: The existing probe tests keep passing unchanged.
+- **SC-003**: The existing probe tests `governance.offline_probe_selftest` and `governance.offline_probe_negative` keep passing
+  unchanged, and `release.offline_smoke` passes with the rule on its MCP step.
 
 ## Assumptions
 
-- Loopback test sockets only; nothing reaches the network.
+- Loopback test sockets only; nothing reaches the network. No real provider, key or model is involved; the MCP exchange uses
+  the existing offline end-to-end harness.
 - The observer reads the connection tables on Windows (and Linux /proc); the new test is registered where the observer works on
   the platform of record, Windows.
 - The probe watches the MCP end-to-end harness and the server it starts as one process tree, as the smoke does today.
