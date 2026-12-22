@@ -1110,6 +1110,92 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-22 15:01 EST, macOS: **Batch P `43fc0b1a4e`, step 1 of the 14:30 note. Qt 6.12.1 (Homebrew, arm64, AppleClang 21, macOS 27.2.1). Three findings: a build failure, the exact `test_fault_disk_access` read error together with a fix that makes it pass on macOS, and a different `test_ai_change_announcement` failure here.**
+  - **Build failure (full tree, AppleClang `-Werror`):** `tests/core_standalone/refused_plan_fix_check.cpp:123:26: error: comparison of integers of different signs: 'int' and 'const std::size_t' [-Werror,-Wsign-compare]` (`FX_CHECK(p1->calls() == calls)`, where `calls` is `const std::size_t`). Ninja stopped before relinking `mg_qt_tests`, so a first run of both tests used a stale binary. **Ignore any result from that.** The outputs below are from a build with the one-line cast in the patch.
+  - **`test_fault_disk_access`, exact read error:** the read-only oracle reader fails to open, every time, for `m1.sqlite`, `r0.sqlite` and `song.sqlite`:
+    `open: ws.store.permission prepare failed: unable to open database file Unable to execute statement [-wal absent, -shm absent]`
+    A write-ahead song with no `-wal`/`-shm` opened read-only: SQLite needs the `-shm` index and may not create it, so the first statement fails with SQLITE_CANTOPEN. The store classifies that as `ws.store.permission`. MG-2784's read-only fallback (`SqliteWorkspaceStore::open`, `sqlite_store.cpp` ~line 1903) only retries as immutable for `ws.store.open|io|sql`, so it never runs here, and the oracle gets no version (`before.revision` ""). That is the Linux "empty version" too.
+    **Fix (in the patch):** also allow `ws.store.permission` in that list. The fallback only runs for read-only opens whose helper files are missing. A genuine permission fault fails the immutable open as well, and `first` is returned unchanged. **With it, `test_fault_disk_access` passes 8/8 on macOS, 5 of 5 repeats.** It has been on my known-failure list for weeks. 211 of 212 tests matching `sqlite|workspace|fault|permission|read_only|r8_511|mg2784|close_compaction|archive|rescue|recovery` pass.
+  - The one left is my other known failure, `test_workspace_archive_import`, with a separate cause: after an import the target folder holds `assets, song.db, song.db-shm, song.db-wal` (expected `assets, song.db`). Apple's system SQLite keeps both helper files after an ordinary last close, as I reported for batch N. No patch for it here.
+  - **`test_ai_change_announcement` fails here too, but not on the widget count:** `repeatedAnnouncements()` stops at its first `QVERIFY(s.svc->approveRow(row))` (line 327) before any count is printed, and the other 6 functions pass. The earlier `announced()` notes "the offline session staged one approvable change, so no second approval was checked", and `refusedAndManual()` shows a stale refusal (`ws.service.stale`). So on macOS the row it finds may not be approvable (stale). I have not dug further.
+  - Full output, `test_ai_change_announcement` (patched build, paths removed):
+```text
+********* Start testing of TestAiChangeAnnouncement *********
+Config: Using QtTest library 6.12.1, Qt 6.12.1 (arm64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 21.0.0 (clang-2100.4.1.1)), macos 27.2.1
+PASS   : TestAiChangeAnnouncement::initTestCase()
+QWARN  : TestAiChangeAnnouncement::announced() qt.qpa.fonts: Populating font family aliases took 33 ms. Replace uses of missing font family "Consolas" with one that exists to avoid this cost. 
+QWARN  : TestAiChangeAnnouncement::announced() This plugin does not support propagateSizeHints()
+QINFO  : TestAiChangeAnnouncement::announced() announced: AI change applied: lead_composer changed DRUMS, BASS, LEAD and 3 more, bars 1-8, by offline engines; version 4. Undo reverts it.
+QINFO  : TestAiChangeAnnouncement::announced() second announcement: the offline session staged one approvable change, so no second approval was checked
+PASS   : TestAiChangeAnnouncement::announced()
+QWARN  : TestAiChangeAnnouncement::announcedPlanted() This plugin does not support propagateSizeHints()
+QINFO  : TestAiChangeAnnouncement::announcedPlanted() planted passed state caught: 0 AI change announcements, not 1 (announced: No changes wait for your approval.)
+PASS   : TestAiChangeAnnouncement::announcedPlanted()
+QWARN  : TestAiChangeAnnouncement::refusedAndManual() This plugin does not support propagateSizeHints()
+QWARN  : TestAiChangeAnnouncement::refusedAndManual() This plugin does not support propagateSizeHints()
+QINFO  : TestAiChangeAnnouncement::refusedAndManual() refused: AI change not applied: lead_composer; ws.service.stale the song changed since this session was prepared.
+PASS   : TestAiChangeAnnouncement::refusedAndManual()
+QINFO  : TestAiChangeAnnouncement::restoredApproval() restored: AI change applied: lead_composer changed DRUMS, BASS, LEAD and 3 more, bars 1-8, by offline engines; version 4. Undo reverts it.
+PASS   : TestAiChangeAnnouncement::restoredApproval()
+QWARN  : TestAiChangeAnnouncement::repeatedAnnouncements() This plugin does not support propagateSizeHints()
+FAIL!  : TestAiChangeAnnouncement::repeatedAnnouncements() 's.svc->approveRow(row)' returned FALSE. ()
+   Loc: [tests/gui/test_ai_change_announcement.cpp(327)]
+PASS   : TestAiChangeAnnouncement::cleanupTestCase()
+Totals: 6 passed, 1 failed, 0 skipped, 0 blacklisted, 1166ms
+********* Finished testing of TestAiChangeAnnouncement *********
+```
+  - Full output, `test_fault_disk_access` **without** the sqlite fix (the read error above was printed by a temporary local probe in `oracle()`, not committed):
+```text
+********* Start testing of TestFaultDiskAccess *********
+Config: Using QtTest library 6.12.1, Qt 6.12.1 (arm64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 21.0.0 (clang-2100.4.1.1)), macos 27.2.1
+PASS   : TestFaultDiskAccess::initTestCase()
+FAIL!  : TestFaultDiskAccess::injectionMatrix() '!storedAnyway || (atCommit && phase == StatementPhase::After)' returned FALSE. (m1.sqlite)
+   Loc: [tests/workspace_qt/test_fault_disk_access.cpp(412)]
+QINFO  : TestFaultDiskAccess::quotaPartWay() MG-563 quota (REAL engine page limit, +4 pages): 2 edits saved before the limit, refusal ws.store.disk_full, 4 checks, 0 false saved
+PASS   : TestFaultDiskAccess::quotaPartWay()
+FAIL!  : TestFaultDiskAccess::recoverAndExportOffered() Compared values are not the same
+   Actual   (archivedHead)   : "rev_01a29f53-a77c-71a1-96d1-4bf69b9189a5"
+   Expected (before.revision): ""
+   Loc: [tests/workspace_qt/test_fault_disk_access.cpp(530)]
+QINFO  : TestFaultDiskAccess::lockHeldByAnotherProcess() MG-563 lock (REAL second process, BEGIN IMMEDIATE): ws.store.busy, archive exported while locked, retry stored once
+PASS   : TestFaultDiskAccess::lockHeldByAnotherProcess()
+FAIL!  : TestFaultDiskAccess::permissionFaults() 'after.sameHistory(before)' returned FALSE. (read-only attribute)
+   Loc: [tests/workspace_qt/test_fault_disk_access.cpp(638)]
+QINFO  : TestFaultDiskAccess::checkpointFaults() MG-563 checkpoints (SIMULATED hook, 4 codes): draft kept, failure sticky, paid work paused, never saved
+PASS   : TestFaultDiskAccess::checkpointFaults()
+PASS   : TestFaultDiskAccess::cleanupTestCase()
+Totals: 5 passed, 3 failed, 0 skipped, 0 blacklisted, 553ms
+********* Finished testing of TestFaultDiskAccess *********
+```
+  - Patch (the cast, plus the fallback code):
+```diff
+diff --git a/src/workspace_qt/sqlite_store.cpp b/src/workspace_qt/sqlite_store.cpp
+--- a/src/workspace_qt/sqlite_store.cpp
++++ b/src/workspace_qt/sqlite_store.cpp
+@@ -1901,7 +1901,9 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::open(const s
+     auto first = openImpl(path, options, false, sidecarsMissing && options.simulateMissingSidecarFailureForTest);
+     if (first.ok() || !options.readOnly || !sidecarsMissing) return first;
+     const std::string code = first.error().code;
+-    if (code != "ws.store.open" && code != "ws.store.io" && code != "ws.store.sql") return first;
++    // Apple's and Linux's SQLite builds can fail at the first statement instead (SQLITE_CANTOPEN while creating the -shm
++    // index), which reads as ws.store.permission; a genuine permission fault still fails the fallback and keeps `first`.
++    if (code != "ws.store.open" && code != "ws.store.io" && code != "ws.store.sql" && code != "ws.store.permission") return first;
+     // MG-2784: a read-only open of a write-ahead song failed and its journal helper files are missing, so no writer is
+     // active: open it as unchangeable (no locks, no helper files). It stays read-only and refuses every write.
+     auto fallback = openImpl(path, options, true, false);
+diff --git a/tests/core_standalone/refused_plan_fix_check.cpp b/tests/core_standalone/refused_plan_fix_check.cpp
+--- a/tests/core_standalone/refused_plan_fix_check.cpp
++++ b/tests/core_standalone/refused_plan_fix_check.cpp
+@@ -120,7 +120,7 @@ MG_TEST_MAIN(refused_plan_fix_check) {
+     }
+     // The song and the attempt are unchanged; nothing was sent.
+     FX_CHECK(songUntouched(song, planner, refused, headBefore));
+-    FX_CHECK(p1->calls() == calls);
++    FX_CHECK(static_cast<std::size_t>(p1->calls()) == calls);
+     {
+         auto h = planner.attempt(refused).take();
+         FX_CHECK(h && h->refusedMgl == misspelled && h->repairs == 0 && !h->draft);```
+  Step 2 (merge main `9a930de72b`, both trees on batch P's tip) is next.
 - 2026-12-22 13:21 EST, macOS: **Batch O tip `60854a54ef` (the lead's by-reference loop fix): the full tree builds unpatched, and all 53 `factory` tests pass.** It differs from `8522332c56` only in that one line, the same as my patch, so the clean full run above (core 2488/2488, full 4001/4004, only the 3 known macOS-local failures) holds for it. I'll rerun if the gate target is later.
 - 2026-12-22 13:11 EST, macOS: **Batch O `8522332c56` plus only the one-line `test_factory_cli_effort.cpp` fix (`const QString&`): clean. Core 2488/2488, full 4001/4004; the 3 failures are the known macOS-local ones.** The build error is the only batch O finding so far.
 - 2026-12-22 12:46 EST, macOS: **Batch O tip `8522332c56`: BUILD FAILURE in the full tree** (core builds and passes 2488/2488):
