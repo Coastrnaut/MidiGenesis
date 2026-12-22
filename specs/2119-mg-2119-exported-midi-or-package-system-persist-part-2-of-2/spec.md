@@ -59,7 +59,7 @@ then read the score back. Every item is there, or it is listed in the export rep
 **Acceptance Scenarios**:
 
 1. **Given** a song with two key changes inside the song, **When** exported to MusicXML, **Then** both key signatures are in the
-   score at their measures.
+   score at their measures; a second change in the same bar is listed in the report, never lost silently.
 2. **Given** a tempo change in the middle of a bar, **When** exported, **Then** the score has a metronome mark at that position.
 3. **Given** two notes of one pitch starting together on one track, **When** exported, **Then** the score has both (in separate voices), or the
    report lists a `duplicate_note` item.
@@ -113,7 +113,9 @@ Re-import the file: all five come back equal.
 
 ### Edge Cases
 
-- A key change that falls inside a measure: written at the next measure start and reported as `changed`.
+- Key changes are bar-based, so they always fall on a measure start. Two changes in one bar: the last one is written, and the
+  earlier one is reported `key_change` / `dropped`. A change whose signature equals the previous bar's is reported `key_change` /
+  `changed`.
 - A song with no plan fields and song marks on: no plan mark is written.
 - A neighbour folder that is a link: it is not followed and not changed.
 
