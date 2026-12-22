@@ -650,6 +650,21 @@ add_test(NAME cli.aliases_resolve_mixed COMMAND midigenesis aliases --resolve "j
 set_tests_properties(cli.aliases_resolve_mixed PROPERTIES PASS_REGULAR_EXPRESSION "\"matched\": \"jazz\".*\"preset\": \"jazz\"")
 add_test(NAME cli.aliases_resolve_mixed_announced COMMAND midigenesis aliases --resolve "jazz and rock fusion")
 set_tests_properties(cli.aliases_resolve_mixed_announced PROPERTIES PASS_REGULAR_EXPRESSION "also matched: rock [(]not used[)]")
+# MG-3841: the cultural-scope statement, the weight profiles shown, the generated alias page and its stale check.
+add_test(NAME cli.aliases_scope COMMAND midigenesis aliases --scope)
+set_tests_properties(cli.aliases_scope PROPERTIES PASS_REGULAR_EXPRESSION "English genre, style and form names.*Western popular, dance, jazz and art-music.*fallback is announced.*No word is translated or guessed.*not a judgement of any music")
+add_test(NAME cli.aliases_options_exclusive COMMAND midigenesis aliases --scope --profiles)
+set_tests_properties(cli.aliases_options_exclusive PROPERTIES WILL_FAIL TRUE)
+add_test(NAME cli.aliases_profiles COMMAND midigenesis aliases --profiles)
+set_tests_properties(cli.aliases_profiles PROPERTIES PASS_REGULAR_EXPRESSION "\nfolk_waltz\tneutral\tharmony\\.chord_tone_ratio=0\\.133,harmony\\.scale_alignment=0\\.133,.*\nboom_bap\tderived:lofi_hiphop\texpression\\.microtiming=0\\.100,.*\n[0-9]+ profiles\n$")
+add_test(NAME cli.aliases_page COMMAND midigenesis aliases --page)
+set_tests_properties(cli.aliases_page PROPERTIES PASS_REGULAR_EXPRESSION "^<!-- mg:aliases-page begin [^\n]*-->\n\n[*][*]Scope of the prompt words[.][*][*] .*\n[|] lofi [|] `lofi_hiphop` [|] synonym [|]\n.*\nTotal: [0-9]+ aliases[.]\n.*\n[|] `boom_bap` [|] `derived:lofi_hiphop` [|]\n.*\nProfiles: [0-9]+ authored, [0-9]+ derived, [0-9]+ neutral[.]\n\n<!-- mg:aliases-page end -->\n$")
+add_test(NAME cli.aliases_page_current COMMAND midigenesis aliases --check-page "${PROJECT_SOURCE_DIR}/docs/guides/engines.md")
+set_tests_properties(cli.aliases_page_current PROPERTIES PASS_REGULAR_EXPRESSION "^alias page current: ")
+add_test(NAME cli.aliases_page_stale_planted COMMAND midigenesis aliases --check-page "${CMAKE_CURRENT_SOURCE_DIR}/cli/aliases_page/stale_row.md")
+set_tests_properties(cli.aliases_page_stale_planted PROPERTIES PASS_REGULAR_EXPRESSION "error: \\[aliases\\.page_stale\\] .* line [0-9]+ of the alias block: page \"")
+add_test(NAME cli.aliases_page_markers_planted COMMAND midigenesis aliases --check-page "${CMAKE_CURRENT_SOURCE_DIR}/cli/aliases_page/no_markers.md")
+set_tests_properties(cli.aliases_page_markers_planted PROPERTIES PASS_REGULAR_EXPRESSION "error: \\[aliases\\.page_markers\\] .* has no begin marker line")
 add_test(NAME cli.prompt_preset_lofi COMMAND midigenesis generate --prompt "lofi hip hop" --seed 1 --out "${MG_CLI_OUT}/prompt_lofi.mid")
 set_tests_properties(cli.prompt_preset_lofi PROPERTIES PASS_REGULAR_EXPRESSION "prompt preset: lofi_hiphop [(]matched \"lofi hip hop\"[)][^a-z]+wrote ")
 add_test(NAME cli.prompt_preset_fallback COMMAND midigenesis generate --prompt "a song about the sea" --seed 1 --out "${MG_CLI_OUT}/prompt_sea.mid")
@@ -970,6 +985,15 @@ if(TARGET midigenesis_ws)
         COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DSONG=${MG_FIXTURE_DIR}/r6/main/songs/main-01.mgl"
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/adp" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/archive_deep_path.cmake")
     set_tests_properties(cli.archive_deep_path PROPERTIES PASS_REGULAR_EXPRESSION "archive_deep_path: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+endif()
+# MG-3851: `midigenesis_ws export --compact` writes DEFLATE entries that an independent reader (CMake's) extracts with
+# the manifest's SHA-256; the archive restores; --compact with another format is a usage error.
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.ws_export_compact
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/wsec"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/ws_export_compact.cmake")
+    set_tests_properties(cli.ws_export_compact PROPERTIES PASS_REGULAR_EXPRESSION "ws_export_compact: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
 # MG-720: `studio lab` research commands through the real executables (cmake -P, offline): arms, replay,

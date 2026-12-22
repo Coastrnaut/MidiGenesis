@@ -3,6 +3,13 @@
   "note": "MG-835 (R6-259, RP-178 L7-04). CTest ignores the exit code of a test with PASS_REGULAR_EXPRESSION. Each such test of the configured suite is covered by exactly one entry here (by test-name pattern, tried first, or by program key: the script after -P for cmake, the first non-option argument for python, otherwise the executable). A new pass-pattern test of a new program needs a reviewed entry; an entry that covers no test is removed. Checked by governance.r6_test_honesty.",
   "reasons": [
     {
+      "id": "ws-export-compact-mg3851",
+      "programs": [
+        "ws_export_compact.cmake"
+      ],
+      "reason": "MG-3851 compact archive export through midigenesis_ws. Every unexpected exit code, missing field, wrong compression method, entry that an independent reader cannot extract or whose SHA-256 differs from the manifest, failed restore or wrong refusal is counted and ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only when nothing failed, so the pattern adds nothing to the exit code."
+    },
+    {
       "id": "album-cues-mg2204",
       "programs": [
         "album_cues.cmake"

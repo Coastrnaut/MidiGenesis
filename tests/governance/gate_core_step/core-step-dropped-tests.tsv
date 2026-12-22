@@ -481,6 +481,12 @@ cli.additive_compare	same test, same sources, runs in test-release	yes
 cli.adherence	same test, same sources, runs in test-release	yes
 cli.adherence.unmeasured_listed	same test, same sources, runs in test-release	yes
 cli.aliases	same test, same sources, runs in test-release	yes
+cli.aliases_options_exclusive	same test, same sources, runs in test-release	yes
+cli.aliases_page	same test, same sources, runs in test-release	yes
+cli.aliases_page_current	same test, same sources, runs in test-release	yes
+cli.aliases_page_markers_planted	same test, same sources, runs in test-release	yes
+cli.aliases_page_stale_planted	same test, same sources, runs in test-release	yes
+cli.aliases_profiles	same test, same sources, runs in test-release	yes
 cli.aliases_rejects_arguments	same test, same sources, runs in test-release	yes
 cli.aliases_resolve_boom_bap	same test, same sources, runs in test-release	yes
 cli.aliases_resolve_fallback	same test, same sources, runs in test-release	yes
@@ -488,6 +494,7 @@ cli.aliases_resolve_lofi	same test, same sources, runs in test-release	yes
 cli.aliases_resolve_mixed	same test, same sources, runs in test-release	yes
 cli.aliases_resolve_mixed_announced	same test, same sources, runs in test-release	yes
 cli.aliases_resolve_pop	same test, same sources, runs in test-release	yes
+cli.aliases_scope	same test, same sources, runs in test-release	yes
 cli.analyze	same test, same sources, runs in test-release	yes
 cli.analyze_all_metrics	same test, same sources, runs in test-release	yes
 cli.analyze_melody_source	same test, same sources, runs in test-release	yes

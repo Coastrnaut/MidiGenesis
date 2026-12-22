@@ -5,6 +5,7 @@
 #include <array>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <map>
 #include <system_error>
 
@@ -13,6 +14,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/workspace/archive.h"
 #include "midigenesis/workspace/archive_renders.h"
+#include "midigenesis/workspace/deflate.h"
 
 namespace mg::ws {
 
@@ -72,13 +74,33 @@ bool zip64Values(const unsigned char* extra, std::size_t len, bool needU, bool n
     return false;
 }
 
+// MG-3850: the data length of the ZIP64 extra field, or -1 when the entry has none (or the extra block is malformed,
+// which zip64Values reports where a value is needed).
+int zip64ExtraLength(const unsigned char* extra, std::size_t len) {
+    std::size_t at = 0;
+    while (at + 4 <= len) {
+        const std::uint16_t id = get16(extra + at), size = get16(extra + at + 2);
+        if (at + 4 + size > len) return -1;
+        if (id == kZip64ExtraId) return size;
+        at += 4 + size;
+    }
+    return -1;
+}
+
 struct Prepared {
     std::string name;
     std::uint32_t crc = 0;
     std::uint64_t size = 0;
     std::uint64_t offset = 0;
     bool zip64 = false;  // MG-1616: written in the ZIP64 form
+    // MG-3851: a compressed entry (method 8) keeps its DEFLATE bytes here; csize is the size written.
+    bool deflated = false;
+    std::string packed;
+    std::uint64_t csize = 0;
 };
+
+constexpr std::uint64_t kMaxDeflateEntry = 256ull << 20;  // MG-3851: larger entries stay stored (bounded memory)
+constexpr std::uint64_t kMaxDeflateRatio = 100;           // the import ratio limit (archive_import.h)
 
 Status failStatus(const char* code, const std::string& message) { return Status::fail(code, message); }
 
@@ -126,11 +148,31 @@ Status writeContainer(const std::string& target, const std::vector<ContainerSour
             }
             if (in.bad()) return failStatus("ws.archive.io", "an archive source file could not be read completely");
         }
-        total += 30 + 46 + 2 * static_cast<std::uint64_t>(p.name.size()) + p.size;
+        p.csize = p.size;
+        if (options.deflate && p.size > 0 && p.size <= kMaxDeflateEntry) {  // MG-3851
+            std::string raw;
+            if (e.filePath.empty()) {
+                raw = e.bytes;
+            } else {
+                std::ifstream in(pathFromUtf8(e.filePath), std::ios::binary);
+                raw.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+            }
+            if (raw.size() != p.size || crc32Update(0, reinterpret_cast<const unsigned char*>(raw.data()), raw.size()) != p.crc)
+                return failStatus("ws.archive.io", "an archive source file changed while it was written");
+            std::string packed = deflateBytes(raw);
+            if (!packed.empty() && packed.size() < p.size && p.size / packed.size() < kMaxDeflateRatio) {
+                p.deflated = true;
+                p.csize = packed.size();
+                p.packed = std::move(packed);
+            }
+        }
+        total += 30 + 46 + 2 * static_cast<std::uint64_t>(p.name.size()) + p.csize;
         prepared.push_back(std::move(p));
     }
     if (total > options.maxBytes)
-        return failStatus("ws.archive.too_large", options.maxBytes == kFull32 ? "the archive would exceed 4 GiB" : "the archive would exceed the size limit");
+        return failStatus("ws.archive.too_large", options.maxBytes == kPortableArchiveMaxBytes ? "the archive would exceed 64 GiB"
+                                                  : options.maxBytes == kFull32                 ? "the archive would exceed 4 GiB"
+                                                                                                : "the archive would exceed the size limit");
     std::ofstream o(out, std::ios::binary | std::ios::trunc);
     if (!o) return failStatus("ws.archive.io", "the archive file cannot be created");
     std::uint64_t pos = 0;
@@ -140,13 +182,13 @@ Status writeContainer(const std::string& target, const std::vector<ContainerSour
         p.zip64 = p.size >= threshold || p.offset >= threshold;
         std::string h;
         put32(h, kLocalSig);
-        put16(h, p.zip64 ? 45 : 10);
+        put16(h, p.zip64 ? 45 : p.deflated ? 20 : 10);
         put16(h, kUtf8Flag);
-        put16(h, 0);
+        put16(h, p.deflated ? 8 : 0);
         put16(h, 0);
         put16(h, kDosDate);
         put32(h, p.crc);
-        put32(h, p.zip64 ? kFull32 : static_cast<std::uint32_t>(p.size));
+        put32(h, p.zip64 ? kFull32 : static_cast<std::uint32_t>(p.csize));
         put32(h, p.zip64 ? kFull32 : static_cast<std::uint32_t>(p.size));
         put16(h, static_cast<std::uint16_t>(p.name.size()));
         put16(h, p.zip64 ? 20 : 0);
@@ -155,14 +197,19 @@ Status writeContainer(const std::string& target, const std::vector<ContainerSour
             put16(h, kZip64ExtraId);
             put16(h, 16);
             put64(h, p.size);
-            put64(h, p.size);
+            put64(h, p.csize);
         }
         o.write(h.data(), static_cast<std::streamsize>(h.size()));
         pos += h.size();
         // Pass 2: the data, re-checked against pass 1 (a source changing in between is refused).
         std::uint32_t crc = 0;
         std::uint64_t n = 0;
-        if (entries[i].filePath.empty()) {
+        if (p.deflated) {  // MG-3851: compressed in pass 1 from bytes checked against its CRC-32
+            o.write(p.packed.data(), static_cast<std::streamsize>(p.packed.size()));
+            crc = p.crc;
+            n = p.size;
+            std::string().swap(p.packed);
+        } else if (entries[i].filePath.empty()) {
             o.write(entries[i].bytes.data(), static_cast<std::streamsize>(entries[i].bytes.size()));
             crc = p.crc;
             n = p.size;
@@ -181,20 +228,20 @@ Status writeContainer(const std::string& target, const std::vector<ContainerSour
             fs::remove(out, ec);
             return failStatus("ws.archive.io", "an archive source file changed while it was written");
         }
-        pos += n;
+        pos += p.csize;
     }
     const std::uint64_t cdOffset = pos;
     std::string cd;
     for (const auto& p : prepared) {
         put32(cd, kCentralSig);
         put16(cd, 20);  // made by: MS-DOS host, version 2.0
-        put16(cd, p.zip64 ? 45 : 10);
+        put16(cd, p.zip64 ? 45 : p.deflated ? 20 : 10);
         put16(cd, kUtf8Flag);
-        put16(cd, 0);
+        put16(cd, p.deflated ? 8 : 0);
         put16(cd, 0);
         put16(cd, kDosDate);
         put32(cd, p.crc);
-        put32(cd, p.zip64 ? kFull32 : static_cast<std::uint32_t>(p.size));
+        put32(cd, p.zip64 ? kFull32 : static_cast<std::uint32_t>(p.csize));
         put32(cd, p.zip64 ? kFull32 : static_cast<std::uint32_t>(p.size));
         put16(cd, static_cast<std::uint16_t>(p.name.size()));
         put16(cd, p.zip64 ? 28 : 0);
@@ -208,7 +255,7 @@ Status writeContainer(const std::string& target, const std::vector<ContainerSour
             put16(cd, kZip64ExtraId);
             put16(cd, 24);
             put64(cd, p.size);
-            put64(cd, p.size);
+            put64(cd, p.csize);
             put64(cd, p.offset);
         }
     }
@@ -322,9 +369,13 @@ Result<std::vector<ContainerEntry>> readContainerDirectory(const std::string& pa
         en.externalAttributes = get32(c + 38);
         en.localHeaderOffset = get32(c + 42);
         if (at + 46 + nameLen + extraLen + commentLen > cd.size()) return bad("the archive directory is malformed");
+        const int marked = (en.uncompressedSize == kFull32 ? 1 : 0) + (en.compressedSize == kFull32 ? 1 : 0) + (en.localHeaderOffset == kFull32 ? 1 : 0);
         if (!zip64Values(c + 46 + nameLen, extraLen, en.uncompressedSize == kFull32, en.compressedSize == kFull32,
                          en.localHeaderOffset == kFull32, en.uncompressedSize, en.compressedSize, en.localHeaderOffset))
             return bad("an entry's ZIP64 sizes are missing");
+        // MG-3850: a ZIP64 record holds exactly the fields its 32-bit counterparts mark (APPNOTE 4.5.3).
+        if (const int z = zip64ExtraLength(c + 46 + nameLen, extraLen); z >= 0 && z != 8 * marked)
+            return bad("an entry's 32-bit fields do not match its ZIP64 record");
         if (nameLen > limits.maxNameBytes) return R::fail("ws.archive.limit", "an entry name is too long");
         en.name.assign(reinterpret_cast<const char*>(c + 46), nameLen);
         at += 46 + nameLen + extraLen + commentLen;
@@ -338,11 +389,14 @@ Result<std::vector<ContainerEntry>> readContainerDirectory(const std::string& pa
             return bad("an entry's local header is truncated");
         en.dataOffset = en.localHeaderOffset + 30 + lName + lExtra;
         std::uint64_t localComp = get32(lh + 18), localUncomp = get32(lh + 22), unusedOffset = 0;
-        if (localComp == kFull32 || localUncomp == kFull32) {  // MG-1616: sizes in the local ZIP64 extra field
+        if (lExtra || localComp == kFull32 || localUncomp == kFull32) {  // MG-1616: sizes in the local ZIP64 extra field
             std::vector<unsigned char> lx(lExtra);
+            const int localMarked = (localComp == kFull32 ? 1 : 0) + (localUncomp == kFull32 ? 1 : 0);
             if (en.dataOffset > cdOffset || (lExtra && !readAt(in, en.localHeaderOffset + 30 + lName, lx.data(), lExtra)) ||
                 !zip64Values(lx.data(), lx.size(), localUncomp == kFull32, localComp == kFull32, false, localUncomp, localComp, unusedOffset))
                 return bad("an entry's local ZIP64 sizes are missing");
+            if (const int z = zip64ExtraLength(lx.data(), lx.size()); z >= 0 && z != 8 * localMarked)  // MG-3850
+                return bad("an entry's 32-bit fields do not match its ZIP64 record");
         }
         en.localMatchesCentral = localName == en.name && get16(lh + 6) == en.flags && get16(lh + 8) == en.method &&
                                  get32(lh + 14) == en.crc32 && localComp == en.compressedSize && localUncomp == en.uncompressedSize;
@@ -360,8 +414,50 @@ Result<std::vector<ContainerEntry>> readContainerDirectory(const std::string& pa
     return out;
 }
 
+namespace {
+// MG-3851: one compressed (method 8) entry, inflated in memory: bounded by the declared size and checked against its CRC-32.
+Result<std::string> inflateEntry(const std::string& path, const ContainerEntry& entry, std::uint64_t limit) {
+    using R = Result<std::string>;
+    if (entry.uncompressedSize > std::min(limit, kMaxDeflateEntry) || entry.compressedSize > entry.uncompressedSize + 1024)
+        return R::fail("ws.archive.limit", "a compressed archive entry is larger than allowed");
+    std::ifstream in(pathFromUtf8(path), std::ios::binary);
+    std::string packed(static_cast<std::size_t>(entry.compressedSize), '\0');
+    if (!in || !readAt(in, entry.dataOffset, reinterpret_cast<unsigned char*>(packed.data()), packed.size()))
+        return R::fail("ws.archive.io", "an archive entry is truncated");
+    auto data = inflateBytes(packed, entry.uncompressedSize);
+    if (!data) return R::fail(data.error().code, "entry " + entry.name + ": " + data.error().message);
+    if (crc32Update(0, reinterpret_cast<const unsigned char*>(data.value().data()), data.value().size()) != entry.crc32)
+        return R::fail("ws.archive.crc", "an archive entry does not match its checksum");
+    return std::move(data).take();
+}
+}  // namespace
+
 Status extractContainerEntry(const std::string& path, const ContainerEntry& entry, const std::string& target,
                              const std::function<Status(std::uint64_t)>& onBytes) {
+    if (entry.method == 8) {  // MG-3851
+        const fs::path t = pathFromUtf8(target);
+        std::error_code ec;
+        if (fs::exists(t, ec) || fs::is_symlink(t, ec)) return failStatus("ws.archive.exists", "an extracted file already exists; nothing is overwritten");
+        auto data = inflateEntry(path, entry, kMaxDeflateEntry);
+        if (!data) return Status::fail(data.error().code, data.error().message);
+        std::ofstream o(t, std::ios::binary | std::ios::trunc);
+        if (!o) return failStatus("ws.archive.io", "an extracted file cannot be created");
+        o.write(data.value().data(), static_cast<std::streamsize>(data.value().size()));
+        o.flush();
+        const bool written = static_cast<bool>(o);
+        o.close();
+        if (!written) {
+            fs::remove(t, ec);
+            return failStatus("ws.archive.io", "an extracted file could not be written");
+        }
+        if (onBytes) {
+            if (auto s = onBytes(entry.uncompressedSize); !s.ok()) {
+                fs::remove(t, ec);
+                return s;
+            }
+        }
+        return okStatus();
+    }
     if (entry.method != 0 || entry.compressedSize != entry.uncompressedSize)
         return failStatus("ws.archive.method", "only stored archive entries are supported");
     const fs::path t = pathFromUtf8(target);
@@ -407,6 +503,7 @@ Status extractContainerEntry(const std::string& path, const ContainerEntry& entr
 
 Result<std::string> readContainerEntry(const std::string& path, const ContainerEntry& entry, std::size_t limit) {
     using R = Result<std::string>;
+    if (entry.method == 8) return inflateEntry(path, entry, limit);  // MG-3851
     if (entry.method != 0 || entry.compressedSize != entry.uncompressedSize) return R::fail("ws.archive.method", "only stored archive entries are supported");
     if (entry.uncompressedSize > limit) return R::fail("ws.archive.limit", "an archive entry is larger than allowed");
     std::ifstream in(pathFromUtf8(path), std::ios::binary);
