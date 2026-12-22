@@ -8,6 +8,20 @@ audit verdict produced by the core (include/midigenesis/ai/audit.h; MG-2596 spli
 AC-1: the verdict and its reasons are shown for the open song | AC-2: no verdict shows 'not audited', never a pass |
 AC-3: the text matches the core verdict; offscreen test."
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (lead's standing rule: recommended option taken, recorded here, reversible).
+
+- Q: How does the "unknown" line read when thinking was off and the server gave no breakdown? → A: "Reasoning setting:
+  unknown. Thinking was off, and the local server did not report how many reasoning tokens it used." ("Thinking was
+  off" replaces "Reasoning was off" in every line.)
+- Q: Which call does the line describe when the window made several calls? → A: The last call made from the window
+  (its last audit record); earlier calls stay in the audit file.
+- Q: Where is the line placed? → A: Directly under the provider studio's "Last status check" line, so the call and its
+  verdict are read together.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See whether the local model followed the reasoning setting (Priority: P1)
@@ -33,7 +47,7 @@ against a planted local stand-in that reports reasoning tokens and read the line
    reads "Reasoning setting: honoured. Reasoning was high and the local server reported 512 reasoning tokens."
 4. **Given** a call with a reasoning setting whose reply gave no reasoning breakdown, **When** the line is shown, **Then**
    it reads "Reasoning setting: unknown. Reasoning was <setting>, and the local server did not report how many reasoning
-   tokens it used."
+   tokens it used." (with thinking off: "Thinking was off, and ...").
 
 ---
 
@@ -80,7 +94,7 @@ shown verdict word equals the core verdict.
 ### Functional Requirements
 
 - **FR-001**: The provider studio of the studio window MUST show a line "Reasoning setting: <verdict>. <reasons>" for the
-  last call made from it, read from that call's audit record.
+  last call made from it, read from that call's audit record, directly under the "Last status check" line.
 - **FR-002**: The verdict word MUST be the record's core verdict (honoured, ignored, unknown); an empty verdict MUST read
   "not audited".
 - **FR-003**: The reasons MUST follow the wording of the acceptance scenarios: the setting handed over ("Thinking was off"
