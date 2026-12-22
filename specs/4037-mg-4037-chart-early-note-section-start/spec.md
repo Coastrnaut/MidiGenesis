@@ -86,6 +86,9 @@ that names lane, bar and pattern.
   shift, and is treated like its parent; a copy that lands earlier than that is refused.
 - TAKE lanes: literal notes are not affected; a TAKE whose kept edge notes meet an early note keeps today's checks.
 - Pitch bends of a lane and section markers are written at the same ticks as today; the early note does not move them.
+- A mute (`MUTE`) from bar 1 of the section silences an early note of that section, found by its written time.
+- Locks (protected lanes, sections and channels of chart-write) are unchanged: the writer is not changed, and it sees the
+  early note in the section it belongs to.
 - Lane humanising (`loose`) can already move a note a few ticks before its section; that path is unchanged.
 - The grid view (`grid_`) plays no `late`, so no note is early there.
 - chart-extract and write: an extracted chart written back gives the same notes (the early note stays in its section).
@@ -103,12 +106,15 @@ that names lane, bar and pattern.
 - **FR-004**: A note outside its section's bars for any other reason MUST still be refused; the message MUST name the
   section, the lane, the pattern and the bar or tick ("a note of lane L (pattern P) in section \"S\" starts at tick T,
   outside its bars 1..N").
-- **FR-005**: A chart that builds today MUST give byte-identical output (MIDI bytes, section table, remarks) after this
-  change; this is proved over every existing chart fixture.
+- **FR-005**: A chart that builds today MUST give byte-identical output after this change: the same exit code, MIDI
+  bytes and standard error (its diagnostics and remarks) of `midigenesis midi-export`, in both dialects, with and without
+  `--sound-programs`. This is proved over every existing chart fixture against a table written by the binary of main
+  9a930de72b.
 - **FR-006**: The writer's same-pitch rule MUST keep an early note and a same-pitch note of the previous section on the
   same lane from overlapping, and no zero-length note is written.
 - **FR-007**: Lane bends, TAKE notes, section markers, locks and the chart-extract and write round trip MUST behave as
-  today for every chart, and the round trip MUST keep an early note in its own section.
+  today for every chart. Extracting the early section's lane and writing it back unchanged MUST give the same MIDI bytes,
+  with the early note still in its own section.
 
 ### Key Entities
 
