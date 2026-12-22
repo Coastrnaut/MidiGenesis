@@ -6,28 +6,28 @@
 
 ## Content Quality
 
-- [ ] No implementation details (languages, frameworks, APIs)
-- [ ] Focused on user value and business needs
-- [ ] Written for non-technical stakeholders
-- [ ] All mandatory sections completed
+- [x] No implementation details (languages, frameworks, APIs) -- Spec names only product surfaces (studio smf diff --what layers, schema id, outcome words); no code structure.
+- [x] Focused on user value and business needs -- User Stories 1-4 state what the musician sees and why.
+- [x] Written for non-technical stakeholders -- Background and the source-ask table explain heard versus seen in plain words.
+- [x] All mandatory sections completed -- User Scenarios, Requirements, Success Criteria, Assumptions present.
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
-- [ ] Requirements are testable and unambiguous
-- [ ] Success criteria are measurable
-- [ ] Success criteria are technology-agnostic (no implementation details)
-- [ ] All acceptance scenarios are defined
-- [ ] Edge cases are identified
-- [ ] Scope is clearly bounded
-- [ ] Dependencies and assumptions identified
+- [x] No [NEEDS CLARIFICATION] markers remain -- None in spec.md.
+- [x] Requirements are testable and unambiguous -- FR-001..007 each name a layer, outcome or byte rule that a fixture pair can check.
+- [x] Success criteria are measurable -- SC-001..003 give counts (10 of 10, 2 of 2, 100%).
+- [x] Success criteria are technology-agnostic (no implementation details) -- SC words are outcomes and counts, no code names.
+- [x] All acceptance scenarios are defined -- US1-US4 have Given/When/Then; each source ask maps to a scenario in the AC table.
+- [x] Edge cases are identified -- Edge Cases: PPQ, song marks, SysEx, unreadable file.
+- [x] Scope is clearly bounded -- Assumptions: MusicXML out of scope, located events stay with MG-3334.
+- [x] Dependencies and assumptions identified -- Assumptions and Input name MG-3334/917 and siblings.
 
 ## Feature Readiness
 
-- [ ] All functional requirements have clear acceptance criteria
-- [ ] User scenarios cover primary flows
-- [ ] Feature meets measurable outcomes defined in Success Criteria
-- [ ] No implementation details leak into specification
+- [x] All functional requirements have clear acceptance criteria -- FR-001..006 map to US1-US4 scenarios; FR-007 to the constitution.
+- [x] User scenarios cover primary flows -- US1 (metadata/structure only) and US2 (sounding) are the primary flows.
+- [x] Feature meets measurable outcomes defined in Success Criteria -- SC-001 is one fixture pair per source ask.
+- [x] No implementation details leak into specification -- Checked again: no function or class names in spec.md.
 
 ## Notes
 
