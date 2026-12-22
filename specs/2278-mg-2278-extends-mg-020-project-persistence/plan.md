@@ -33,7 +33,7 @@ Post-design: PASS.
 
 ```text
 tests/gui/test_recovery_decline_keeps.cpp   # new: classic No/Escape/close, workspace read-only/Escape/close, planted
-tests/workspace_saving.cmake                # mg_add_studio test registration + add_test(NAME backlog.r8_005.ac01 ...)
+tests/workspace_saving.cmake                # add_test(NAME backlog.r8_005.ac01 ...); the program itself is picked up by the tests/gui/test_*.cpp glob in tests/qt/CMakeLists.txt:440
 src/gui/mainwindow.cpp                      # only if a decline path is found writing (expected: no change)
 ```
 
