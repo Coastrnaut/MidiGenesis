@@ -1,0 +1,40 @@
+# Tasks: A plan that ends exactly on a cue time (MG-2339)
+
+**Feature CTest regex**: `^backlog\.r8_066\.ac01$` (targeted with `^mgl\.` and `^cli\.mgl`)
+**Planted faults** (each must make the test fail, then be reverted):
+- PF-1: the timeline ignores `cueSeconds` (MG-152 behaviour) -> the end is 40 s, not 42.5 s.
+- PF-2: the fit tempo is placed at bar 1 instead of the last section -> earlier sections' times change.
+- PF-3: the 15% bound check is removed -> the unreachable fixture compiles.
+
+## Phase 1: Setup
+
+- [ ] T001 Create tests/core_standalone/mg2339_cue_check.cpp (prints `mg2339_cue_check: OK`) with inline plans: intro 4 / verse 8 / chorus 8 at 120 BPM 4/4 with `CUE 42.5 SECONDS`; the same without CUE; an unreachable cue (60 SECONDS); a cue before the last section's start; a last section with an inner TEMPO change. Register `backlog.r8_066.ac01` in tests/core/CMakeLists.txt (PASS_REGULAR_EXPRESSION, TIMEOUT 300); add core-step and honesty entries if required.
+
+## Phase 2: Foundational
+
+- [ ] T002 Add `std::optional<double> cueSeconds; SourceLocation cueLoc;` to `Document` in include/midigenesis/mgl/ast.h ("0 < x <= 3600, at most 3 decimals, once per plan").
+- [ ] T003 Parse `CUE <number> SECONDS` (once, before the first SECTION) in src/mgl/parser.cpp (and the keyword in src/mgl/lexer.cpp if keywords are listed there); a second CUE or a CUE after a SECTION is a parse error with a hint.
+- [ ] T004 [P] Read/write `"cue_seconds"` in src/mgl/ast_json.cpp (written only when set) and format `CUE 42.5 SECONDS` after the TEMPO lines in src/mgl/format.cpp.
+- [ ] T005 [P] Range check in src/mgl/semantic.cpp with the existing `range(...)` helper (`mgl.sem.range`, path `/cue_seconds`).
+
+## Phase 3: User Story 1 - end on the cue (P1)
+
+- [ ] T006 [US1] In src/mgl/timeline.cpp (the "Tempos." block) compute the fit per plan.md "Fit rule" and insert one tempo at the last section's first bar, rounded to whole microseconds per quarter; refuse with `mgl.cue.unreachable` (path `/cue_seconds`, message and hint per contracts/mgl-cue.md) when cue <= S, T outside 20..400 BPM or |T/T0 - 1| > 0.15.
+- [ ] T007 [US1] In src/mgl/preview.cpp add, for cue plans only, `start_seconds`/`end_seconds` (3 decimals) per section and the `cue` object {seconds, end_seconds, tempo_bpm, bar}.
+- [ ] T008 [US1] Add `/cue_seconds` to src/mgl/direction_effects.cpp like the `/arrange` entry.
+- [ ] T009 [US1] Register `mgl.cue.unreachable` in resources/mgl/diagnostics.json (stage time, severity error, rule cue) and the statement in docs/mgl/mgl-1.schema.json and docs/mgl/grammar/mgl-1.grammar.json (and docs/mgl/grammar/mgl-1.ebnf, see T011).
+- [ ] T010 [US1] Write the check: compile the cue plan, export SMF with the existing writer, rebuild the tempo map from the file and assert the last section's end is within 1 ms of 42.5 s, bar counts unchanged, earlier sections' start/end times unchanged, one added tempo at bar 13; the no-cue plan's text, JSON, format, compiled SMF and inspect JSON equal the pre-feature goldens; the unreachable and before-start plans are refused with `mgl.cue.unreachable` naming the tempo and a bar count; the inner-tempo plan fits by rescaling only up to that change, and a variant whose later tempo makes the fit
+  impossible is refused with `mgl.cue.unreachable`. Plant PF-1..PF-3, see each fail, revert.
+
+## Phase 4: Polish
+
+- [ ] T011 Document CUE in docs/mgl/grammar/mgl-1.ebnf and docs/mgl/grammar/versioning.md (beside ARRANGE ENERGY) and regenerate the interface index if the governance check requires it.
+- [ ] T012 Run `ctest --preset agent-ninja-release -R "^backlog\.r8_066\.ac01$|^mgl\.|^cli\.mgl|^governance\.(interface_index|r6_test_honesty)$" -j 8 --timeout 900` through the test token.
+
+## Dependencies
+
+T001-T005 first (T004, T005 parallel), then T006-T009 (T007, T008, T009 parallel after T006), T010, T011-T012.
+
+## Implementation strategy
+
+Single story; MVP is the whole feature (about 2.5 h).
