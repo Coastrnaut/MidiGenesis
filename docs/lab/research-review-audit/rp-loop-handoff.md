@@ -44,7 +44,9 @@ and the hard/soft rule report have no caller, or only a test, outside their own 
   locked or stated fact breaks; a drop in any other metric is reported and does not refuse it.
 - **Guides.** Exact old and new text for the out-of-date guide sentences is in `rp-guides-limits.tsv`.
 - **Track roles in MIDI (E64).** All 39 metrics that E64 marked invalid moved only on the first export of a plan, mostly
-  because the file loses track roles. `--song-marks` keeps them but is off by default. Research will test the cause on a
-  new entry before asking for a changed default; the marking stands until then.
+  because the file loses track roles. `--song-marks` keeps them but is off by default. Research tested this on 2026-12-22
+  (`e64-cause-check.md`): with marks, none of the 39 moved in 22 of 24 songs. Request: when a song goes back into
+  MidiGenesis, keep the roles by default, or say on import that roles were guessed. The other two songs have overlapping
+  notes of one pitch on a track; the export should report how many note lengths that changes.
 - **Ledger lag.** These ids have code and tests on main but are still pending: MG-1233, 1263, 1270, 1400, 1409, 2072,
   3436 and 3496. The agents did not check every clause.
