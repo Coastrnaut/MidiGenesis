@@ -84,7 +84,8 @@ C#: the song-key in-scale share for section B is below 0.7, the section-key shar
 
 ### User Story 3 - A harmony-relative theme (Priority: P2)
 
-A composer writes `FOLLOW HARMONY RELATIVE` on a theme track. The theme is read once against the chord it is written
+A composer writes `FOLLOW HARMONY <name> RELATIVE` on a theme track (the mode word follows an explicit harmony
+name, as SNAP and TRANSPOSE do). The theme is read once against the chord it is written
 over (the tonic chord of the plan's start key) as chord-tone roles (root, third, fifth, seventh) and scale steps
 between them, and is realised against every sounding chord: a role lands on the same role of that chord, a step note
 moves by the same number of scale steps from its preceding role note.
@@ -122,7 +123,7 @@ A-C#-E-F#); on a G7 chord both give G-B-D-E.
   in force, with the key name and its source.
 - **FR-003**: Existing per-track fields (chord_tone_time, strong_beat_chord_tones, in_scale_time, span fields) and every
   registry metric value MUST stay byte-identical.
-- **FR-004**: MGL MUST accept `FOLLOW HARMONY [name] RELATIVE` and realise it as in US3; SNAP and TRANSPOSE are unchanged.
+- **FR-004**: MGL MUST accept `FOLLOW HARMONY <name> RELATIVE` and realise it as in US3; SNAP and TRANSPOSE are unchanged.
 - **FR-005**: Plans without RELATIVE compile byte-identically; the grammar, JSON form and formatter carry the new mode.
 - **FR-006**: No registry row, no CHART input change; the new fields are descriptive with no pass line.
 - **FR-007**: Offline and deterministic; tests use planted songs only.
