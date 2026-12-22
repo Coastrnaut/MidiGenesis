@@ -2182,6 +2182,13 @@ mg_apply_flags(candidate_flow_check)
 add_test(NAME core.candidate_flow COMMAND mg_core_tests candidate_flow_check)
 set_tests_properties(core.candidate_flow PROPERTIES PASS_REGULAR_EXPRESSION "candidate_flow_check: OK" TIMEOUT 300)
 
+# MG-3012: the proposal screen's apply answer (reason shown, nothing applied; Apply's codes, read-only).
+mg_test_program(mg_core_tests mg3012_apply_answer core/test_mg3012_apply_answer.cpp)
+target_link_libraries(mg3012_apply_answer PRIVATE mg_core)
+mg_apply_flags(mg3012_apply_answer)
+add_test(NAME backlog.mg3012.ac01_reason_shown_nothing_applied COMMAND mg_core_tests mg3012_apply_answer)
+set_tests_properties(backlog.mg3012.ac01_reason_shown_nothing_applied PROPERTIES PASS_REGULAR_EXPRESSION "mg3012_apply_answer ac01: OK")
+
 # MG-3589: the studio AI verbs' Qt-free layer (request bytes, chart staleness, one question at a time, every reply contract
 # row on stored replies, siblings and the whole-score event diff, undo through the MG-3590 flow). Synthetic fixtures only.
 mg_test_program(mg_core_tests ai_verbs_check core/test_ai_verbs.cpp)
