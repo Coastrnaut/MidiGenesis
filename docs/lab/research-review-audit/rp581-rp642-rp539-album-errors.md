@@ -96,8 +96,8 @@ The program refused the first album: "the key set holds 1..6 keys". My album fil
 
 ## Results (first pass 18:08 to 18:36, second pass 18:36 to @END@)
 
-**Answer.** (1) `album duplicates` flags 45 of the 276 unrelated pairs. In 8 pairs both spans really hold a shared passage; the other **37 are false flags**. All 37 come from
-the up-and-down pattern (`contour`); the interval figures flag 7 pairs, and each of the 7 holds a shared passage. (2) It finds every whole-song copy, 17 of 20 copies of 8 bars, half of the
+**Answer.** (1) `album duplicates` flags 45 of the 276 unrelated pairs. In 8 pairs both spans really hold a shared passage; the other **37 are false flags**. All 37 have a flag from
+the up-and-down pattern (`contour`), and 36 have no other flag. The interval figures flag 7 pairs, and each of the 7 holds a shared passage. (2) It finds every whole-song copy, 17 of 20 copies of 8 bars, half of the
 copies of 4 bars and almost none of 2 bars. (3) A declared reprise is still flagged in 6 of 15 cases. (4) The `links` verdict is no test of "unrelated": 12 of 50 albums are above
 chance and 22 below. (5) The palette part is right in 18 of 18 albums; the order part fails all 18.
 
@@ -116,11 +116,10 @@ chance and 22 below. (5) The palette part is right in 18 of 18 albums; the order
 
 - By song, of its 23 pairs at seed 1: false flags 0 (main-04, 20, 23) to 8 (main-18), middle value 3. The other seed changes the verdict of 10 pairs.
 - The 8 shared passages: one is written (main-02 with main-03, the known tune). **Seven are engine parts** that play the same line over the same chord pattern: `bass_root_fifth` in 12-22,
-  12-24, 22-24 and 19-21, `bass_syncopated` in 16-18 and 05-17, `bass_walking` in 07-09 (up to 16 bars in a row). The notes are the same up to a shift in pitch,
-  so these flags are right.
+  12-24, 22-24 and 19-21, `bass_syncopated` in 16-18 and 05-17, `bass_walking` in 07-09 (up to 16 bars in a row). The notes are the same up to a shift in pitch, so these flags are right.
 - What false flags look like: main-08's written melody and main-18's written run share no run of more than 3 notes, yet the value is 1.00. One melody's 6-step
   up-and-down shapes are all in the other's. The smaller set has 8 to 30 shapes (middle 10), so a few common shapes are enough.
-- The flag of the old screen (`reference`) is raised for 27 pairs, among them 7 of the 8 with a passage. It has no vote.
+- The old screen (`reference`, no vote) hits 27 pairs, among them 7 of the 8 with a passage. main-13 with main-14 is also flagged for its whole-song rhythm.
 
 Pairs of the 276 at or above a value (span; no threshold was changed). The lines with "found" are planted copies, of 20:
 
@@ -147,14 +146,12 @@ on these songs. (The two "found" lines count the highest span value of the pair 
 | slower | - | - | - | 20 | - |
 
 - No place was flagged before planting. The three 8-bar misses are main-13, 14 and 15, whose melodies have 12, 12 and 24 notes in the section: 3, 3 and 6 different figures (counted
-  again from the notes), under the 8 that a comparison needs.
-  The report counts such spans (`spans_too_small`) but the pair reads `clear` (MG-4006 covers pairs only when nothing at all could be compared).
+  again from the notes), under the 8 that a comparison needs. The report counts such spans (`spans_too_small`) but the pair reads `clear` (MG-4006 covers pairs only when nothing at all could be compared).
 - Only the contour part finds a passage in the other mode. So the part that causes the false flags also does work that nothing else does.
 - `same` and `transposed` gave equal values in all 20 whole songs and all 20 copies of 8 bars, but not in 7 shorter copies: there the step from the host's note into the copy changes.
 - `links` on two songs: above chance for 6 of 20 plain pairs, 19 with the 8-bar `same` or `transposed` copy, 18 `rhythm`, 11 `mode`. The number of shared figures rises in 20, 20, 18 and 6 of 20.
 
 ### C. Declared reprise and D. Decoy motif
-
 - 18 sources; in 3 (main-13, 14, 15) the copy is not flagged without the declaration either, so they say nothing. **Of the other 15, 9 are left alone and 6 are still flagged** (main-08, 10, 16, 17, 18, 21).
   In 5 of the 6 the program finds no use of the theme in the copied bars, although the plan states it there, and masks nothing. In main-16 it masks 20 of 40 notes. With main-17's
   four-note theme it masks 24 notes elsewhere instead: in main-18's own melody, after the copy.
@@ -170,26 +167,23 @@ on these songs. (The two "found" lines count the highest span value of the pair 
 | block design, seed 1 (seed 2) | 50 | 12 (12) | 16 (15) | 22 (23) |
 | six in file order, no song in common | 6 | 3 (exact 0.12 to 0.88) | 2 | 1 |
 
-I expected most albums to be above; that was wrong. But only 16 of 50 lie inside a band meant to hold 95 of 100. Of 554 places that the albums share, 444 are the same engine in both songs and 16 are
+I expected most albums to be above; that was wrong. But only 16 of 50 lie inside a band meant to hold 95 of 100. Of 554 pairs of places with the same figure, 444 are the same engine in both songs and 16 are
 written in both. So the verdict mostly tells which engines the songs use. The shuffled lines are no fair model of unrelated songs, in either direction.
 
 ### E. `studio album check`, the two parts apart
-
 - **Palette: right in 18 of 18.** No complaint with all programs; without one program it names exactly the songs that use it.
 - **Order (advice, MG-2270): fails 18 of 18**, and so the whole check fails. In 4 of the 6 albums none of the 24 possible orders passes `classic-v1`; in the others 3 and 1 of 24 do.
   Under `rise-v1` 4 to 24 of 24 orders have no fault, under `arch-v1` 10 to 12. For unrelated songs there is no right order, so this only shows how strict each rule is.
 - Shuffled order: flags and link rate stay the same in all 12.
 
 ## Not planned, done after the first pass
-
 - `extra.py` (`f52bfb5139b9559b`) counted the up-and-down shapes again from the notes for the 309 flagged spans with one note at a time: all 309 values equal the program's. It also ignored rhythm:
   the longest run of equal pitch steps in the 37 false pairs is 1 to 10 onsets; 8 or more only in 03-10, 03-24 and 10-24 (all `comp_broken`, one to one and a half bars). So 34 of the 37 hold no such run.
 - The split of part B by interval and contour, and the curve of pairs without a shared passage.
 
 ## Product findings (files unchanged on main at e3683f3b42)
-
 1. **False flags from contour spans**: `src/analysis/album/album_duplicates.cpp:135`. Command: `midigenesis_ws studio album duplicates --project P --json` with main-08 and main-18. Proposal: do not let a contour span alone flag a pair;
-   show it as "same up-and-down shape" beside the verdict. On these songs 7 pairs would stay flagged, all right.
+   show it as "same up-and-down shape" beside the verdict. On these songs 8 pairs would stay flagged, 7 of them right (13-14 has a whole-song rhythm flag).
    The price: 05-17 and all passages in the other mode would only be shown, and 4 instead of 10 of the 4-bar copies flagged. Test: the 276 pairs. MG-2704 is near ("unrelated chance-band"); no id names this.
 2. **A declared theme that follows the harmony is not recognised or masked**: `album_duplicates.cpp:146` with `src/analysis/album/album_motif_map.cpp`. Command: the same, with main-18's RUN as motif. Proposal: also accept a use where only notes moved by
    `FOLLOW HARMONY` differ, or say "declared but not found in its own song". No open id found (searched: motif map, follow harmony, mask, reprise).
@@ -197,13 +191,11 @@ written in both. So the verdict mostly tells which engines the songs use. The sh
    lie outside. Proposal: count written and engine parts apart, or compare with unrelated songs instead of shuffled lines.
 
 ## Papers
-
-Nothing in `manuscript.md` or `technical-report.md` is contradicted; both say the album layer is not evaluated. The false-flag bound of E32 (`manuscript.md:1214`) used fitted thresholds and other songs, so it cannot be set beside these numbers.
+Nothing in `manuscript.md` or `technical-report.md` is contradicted; both say the album layer is not evaluated. The false-flag bound of E32 (`manuscript.md:1214`) used fitted thresholds; I did not check its pairs, so I do not set it beside these numbers.
 - `technical-report.md:1518`, after "Duplicate flags per album: A 3.61, B 3.42, C 3.42": add "(a later exploratory check on 276 pairs of separately written plans found 37 of 45 flagged pairs without a shared passage, so these counts are no measure of copying)".
 - `technical-report.md:668`, last cell, add: "The near-duplicate screen flags 45 of 276 unrelated pairs, 37 of them without a shared passage, and finds 17 of 20 copied 8-bar passages (rp581-rp642-rp539-album-errors.md)."
 
 ## Not checked
-
 - `--controls` (MG-2704), the two-font case, a palette baseline from one artist, songs from other authors, albums made by the album loop, more than two seeds.
 - Copies in another part than the lead, with added or left-out notes, or with new chords. Passages that start inside a section of the source.
 - Whether a listener would call any flagged pair alike. My limits for a shared passage (8 onsets, 2 bars, 3 pitch classes) are a choice.
