@@ -31,5 +31,5 @@
 
 ## Notes
 
-- Product-facing names (the `midigenesis batch` command, the `av` item field, the `av.alignment` code) are contract
+- Product-facing names (the the midigenesis batch command command, the `av` item field, the `av.alignment` code) are contract
   names, not implementation details.

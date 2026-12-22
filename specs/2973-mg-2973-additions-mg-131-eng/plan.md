@@ -4,7 +4,7 @@
 
 ## Summary
 
-`midigenesis batch` items may carry `"av": true`: after the item's bundle is written, the MG-131 audiovisual package
+the midigenesis batch command items may carry `"av": true`: after the item's bundle is written, the MG-131 audiovisual package
 `<safe name>_av` is exported next to it with the synthetic renderer. The audiovisual options gain a test-only frame
 delay so the one-sample alignment refusal and the atomicity of every refusal can be tested.
 
@@ -17,7 +17,7 @@ delay so the one-sample alignment refusal and the atomicity of every refusal can
 **Storage**: files in the batch or test folder
 
 **Testing**: QtTest `test_mg2973_av_alignment` (tests/qt, globbed into mg_qt_tests); CTest `cli.mg2973_batch_av`
-(cmake -P on `midigenesis batch`)
+(cmake -P on the midigenesis batch command)
 
 **Target Platform**: Windows x64 of record; Linux/macOS dev
 

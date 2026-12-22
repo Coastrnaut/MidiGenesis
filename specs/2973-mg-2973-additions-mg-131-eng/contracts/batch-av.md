@@ -1,6 +1,6 @@
 # Contract: batch audiovisual packages
 
-`midigenesis batch CONFIG.json --dir DIR`
+midigenesis batch CONFIG.json --dir DIR (the batch command of MG-105)
 
 - Item with `"av": true` and a written bundle: `DIR/<safe name>_av/` with composition.mid, preview.wav,
   visual_events.json, av_manifest.json (MG-131 schema and version unchanged).

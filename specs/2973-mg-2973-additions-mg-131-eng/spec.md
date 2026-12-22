@@ -18,7 +18,7 @@ Autonomous run; each answer is a reversible lead decision with the conservative 
 
 - Q: When is the audiovisual package written relative to the item's bundle? → A: After the bundle succeeds; if the bundle is refused, no package is attempted and the item fails as today.
 - Q: What happens if `"av"` holds something other than true or false? → A: Only the JSON value true asks for the package; any other value is treated as absent, so an old config never starts rendering audio by accident.
-- Q: Does the audiovisual package also get the visual feed of `midigenesis av`? → A: No. The batch writes the MG-131 package only; the feed stays with the `av` command.
+- Q: Does the audiovisual package also get the visual feed of the midigenesis av command? → A: No. The batch writes the MG-131 package only; the feed stays with the `av` command.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -29,7 +29,7 @@ some of them, without exporting each song by hand.
 
 **Why this priority**: it is the open acceptance AC-1 and the visible change.
 
-**Independent Test**: run `midigenesis batch` on a config whose items mix `"av": true` and no field; read the output
+**Independent Test**: run the midigenesis batch command on a config whose items mix `"av": true` and no field; read the output
 folder.
 
 **Acceptance Scenarios**:
@@ -109,7 +109,7 @@ option, and with a planted failure after each written file; list the parent fold
 
 ## Assumptions
 
-- "Batch generation from a JSON config" means the existing `midigenesis batch` config, extended per item; the studio
+- "Batch generation from a JSON config" means the existing the midigenesis batch command config, extended per item; the studio
   command family's batch mode (another slot) is not touched.
 - The synthetic renderer is the only audio source; no renderer or SoundFont is downloaded.
 - MG-131's package layout, manifest schema and version are unchanged.

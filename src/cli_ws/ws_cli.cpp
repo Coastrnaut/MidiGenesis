@@ -106,7 +106,7 @@ const OptionTable* optionTableFor(const std::string& sub, const std::string& ver
         {"reference", {{"branch", "base", "reference", "licence", "declared-by", "url", "date", "min-free-mb"}, {"add", "json"}}},
         {"health", {{"min-free-mb"}, {"json"}}},
         {"compose", {{"brief", "preset", "seed", "tempo", "key", "form", "title", "rounds", "time-limit", "min-free-mb"}, {"json", "progress"}}},
-        {"merge", {{"from", "into", "base", "min-free-mb", "track", "bars", "answers"}, {"apply", "json"}}},
+        {"merge", {{"from", "into", "base", "min-free-mb", "track", "bars", "answers"}, {"apply", "json", "accept-semantic"}}},  // MG-2974: accept-semantic as in studio branch merge (MG-745)
         {"promote", {{"candidate", "hash", "into", "base", "min-free-mb"}, {"apply", "json"}}},
     };
     static const std::map<std::string, OptionTable> library = {
@@ -196,7 +196,7 @@ int usage(std::ostream& o) {
          "  midigenesis_ws compose DIR [--brief TEXT|BRIEF.json] [--preset ID] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--title TEXT] [--rounds 0..3]\n"
          "                 [--time-limit SECONDS] [--progress] [--min-free-mb N] [--json]   (full song + critique/revision rounds offline, as draft branches; main unchanged)\n"
          "  midigenesis_ws merge DIR --from SOURCE --into BRANCH [--track ID | --bars FROM-TO] [--answers KEY=CHOICE,...]\n"
-         "                       [--base TOKEN --apply] [--min-free-mb N] [--json]\n"
+         "                       [--base TOKEN --apply [--accept-semantic]] [--min-free-mb N] [--json]\n"
          "  midigenesis_ws promote DIR --candidate REV --hash HASH --into BRANCH [--base TOKEN --apply] [--min-free-mb N] [--json]\n"
          "                 (MG-654: preview without --apply; --apply commits as you against the reviewed target token)\n"
          "  midigenesis_ws studio <command> (--project DIR | --input FILE) [--json] [--dry-run] [--clock UTC] [--seed N] ...\n"
@@ -2146,6 +2146,7 @@ int cmdMergeOrPromote(Ctx& c, const Args& a, bool promote) {
     req.apply = apply;
     req.baseToken = a.get("base");
     req.label = promote ? std::string("promote candidate") : "Merge from " + a.get("from");
+    req.acceptSemantic = !promote && a.has("accept-semantic");  // MG-2974 fix: the explicit MG-745 approval, as `studio branch merge --accept-semantic`
     if (!promote) {  // MG-3564: the window's questions: --track, --bars, --answers
         if (!a.get("track").empty()) {
             const std::string t = a.get("track");

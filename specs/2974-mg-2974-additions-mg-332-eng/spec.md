@@ -18,6 +18,7 @@ Autonomous run; each answer is a reversible lead decision with the conservative 
 
 - Q: Should compose in the chain use the default reference song or a small form to keep the test short? → A: A small form (`--form intro:2,verse:4`, fixed `--seed`, `--rounds 0`) so the chain stays well under the 600-second test limit; the verb is the same.
 - Q: Does the chain also apply the promotion, or only preview it? → A: Preview only. The merge apply already proves an explicit write against a reviewed token; a promote apply would change main a second time and is covered by cli.r6_ws_promote_merge.
+- Q: What if the chain finds a defect? → A: Found on 2026-12-22: the top-level merge could not apply a merge that has MG-745 semantic findings, because only the studio family's branch merge took the explicit approval. Named fix: the top-level merge takes `--accept-semantic` (merge only, never defaulted); without it such an apply is still refused with `ws.merge.semantic` (exit 7) and writes nothing. The promote preview runs before the merge apply, since afterwards the candidate is already part of main (`ws.merge.nothing`). The stale-token misuse uses a second offline proposal whose token was taken before main moved (`ws.service.stale`).
 - Q: Does the test belong with the studio command family tests? → A: No. It drives the top-level workspace verbs only and is registered next to the other `midigenesis_ws` tests as `cli.ws.mg2974_offline_chain`.
 
 ## User Scenarios & Testing *(mandatory)*

@@ -4,7 +4,7 @@ cmake_minimum_required(VERSION 3.25)  # script mode: string(JSON) and NEW polici
 # promote preview of the composed candidate, export --format mid twice (same bytes, export_report present), validate,
 # and command (mg.workspace.command/1 workspace.info). main stays unchanged until the explicit merge apply.
 # Planted misuses: an unknown option exits 2 and writes nothing; merge --apply with a stale token exits 7 and leaves
-# main as it was.
+# main as it was; an apply of a merge with semantic findings without --accept-semantic (MG-745) exits 7 and writes nothing.
 #   cmake -DWS=<midigenesis_ws> -DWORK=<dir> -P ws_mg2974_offline_chain.cmake
 foreach(v WS WORK)
     if(NOT DEFINED ${v} OR "${${v}}" STREQUAL "")
@@ -46,7 +46,10 @@ endfunction()
 # The head revision of a branch, by name, from `info --json`.
 function(branch_head var branch)
     step("info (${branch} head)" 0 info "${DIR}" --json)
-    need(n "info" branches LENGTH)
+    string(JSON n ERROR_VARIABLE e LENGTH "${OUT}" branches)
+    if(e)
+        message(FATAL_ERROR "mg2974: info has no branches list (${e})")
+    endif()
     math(EXPR last "${n} - 1")
     foreach(i RANGE 0 ${last})
         need(bn "info" branches ${i} name)
@@ -69,8 +72,8 @@ math(EXPR steps "${steps} + 1")
 # 2 info
 step(info 0 info "${DIR}" --json)
 need_equal(info ON ok)
-need(_ info id)
-need_equal(info "MG-2974 chain" title)
+need(_ info workspace id)
+need_equal(info "MG-2974 chain" workspace title)
 need(_ info branches)
 math(EXPR steps "${steps} + 1")
 branch_head(main0 main)
@@ -87,6 +90,12 @@ branch_head(main1 main)
 if(NOT main1 STREQUAL main0)
     message(FATAL_ERROR "mg2974: compose moved main (${main0} -> ${main1})")
 endif()
+# A second offline proposal (not a counted step): its merge token, taken now, goes stale once main moves.
+step("compose second" 0 compose "${DIR}" --form "A:4,B:4" --seed 2975 --rounds 0 --json)
+need_equal("compose second" 0 provider_calls)
+need(proposal2 "compose second" proposal branch)
+step("merge preview second" 0 merge "${DIR}" --from "${proposal2}" --into main --json)
+need(token2 "merge preview second" target token)
 
 # 4 history (main and the proposal)
 step(history 0 history "${DIR}" --json)
@@ -103,28 +112,43 @@ step("merge preview" 0 merge "${DIR}" --from "${proposal}" --into main --json)
 need_equal("merge preview" ON ok)
 need_equal("merge preview" "mg.ws.merge/1" schema)
 need(token "merge preview" target token)
+string(JSON nsem ERROR_VARIABLE e LENGTH "${OUT}" semantic)
+if(e)
+    set(nsem 0)
+endif()
 math(EXPR steps "${steps} + 1")
 branch_head(main2 main)
 if(NOT main2 STREQUAL main0)
     message(FATAL_ERROR "mg2974: the merge preview moved main (${main0} -> ${main2})")
 endif()
 
-# 6 merge apply against the reviewed token
-step("merge apply" 0 merge "${DIR}" --from "${proposal}" --into main --base "${token}" --apply --json)
+# 6 promote preview of the composed candidate (before the merge: afterwards it is already part of main)
+step("promote preview" 0 promote "${DIR}" --candidate "${candidate}" --hash "${proposal_hash}" --into main --json)
+need_equal("promote preview" ON ok)
+math(EXPR steps "${steps} + 1")
+branch_head(main2p main)
+if(NOT main2p STREQUAL main0)
+    message(FATAL_ERROR "mg2974: the promote preview moved main (${main0} -> ${main2p})")
+endif()
+
+# 7 merge apply against the reviewed token. When the preview lists semantic findings (MG-745), an apply without the
+# explicit approval is refused (exit 7) and writes nothing; the approval is --accept-semantic, as in studio branch merge.
+set(accept "")
+if(nsem GREATER 0)
+    step("merge apply unapproved" 7 merge "${DIR}" --from "${proposal}" --into main --base "${token}" --apply --json)
+    need_equal("merge apply unapproved" "ws.merge.semantic" error code)
+    branch_head(main2b main)
+    if(NOT main2b STREQUAL main0)
+        message(FATAL_ERROR "mg2974: the refused unapproved apply moved main (${main0} -> ${main2b})")
+    endif()
+    set(accept --accept-semantic)
+endif()
+step("merge apply" 0 merge "${DIR}" --from "${proposal}" --into main --base "${token}" --apply ${accept} --json)
 need_equal("merge apply" ON ok)
 math(EXPR steps "${steps} + 1")
 branch_head(main3 main)
 if(main3 STREQUAL main0)
     message(FATAL_ERROR "mg2974: the merge apply left main at ${main0}")
-endif()
-
-# 7 promote preview of the composed candidate
-step("promote preview" 0 promote "${DIR}" --candidate "${candidate}" --hash "${proposal_hash}" --into main --json)
-need_equal("promote preview" ON ok)
-math(EXPR steps "${steps} + 1")
-branch_head(main4 main)
-if(NOT main4 STREQUAL main3)
-    message(FATAL_ERROR "mg2974: the promote preview moved main (${main3} -> ${main4})")
 endif()
 
 # 8, 9 export main twice
@@ -168,11 +192,16 @@ if(EXISTS "${DIR2}")
     endif()
 endif()
 
-# Planted misuse 2: applying with the token from before the first apply is refused and main stays.
-step("planted stale token" 7 merge "${DIR}" --from "${proposal}" --into main --base "${token}" --apply --json)
+# Planted misuse 2: applying the second proposal with its token from before the first apply (main has moved since) is
+# refused as stale (exit 7) and main stays.
+step("planted stale token" 7 merge "${DIR}" --from "${proposal2}" --into main --base "${token2}" --apply --accept-semantic --json)
+need(stale_code "planted stale token" error code)
+if(NOT stale_code MATCHES "stale")
+    message(FATAL_ERROR "mg2974: the old token was refused with ${stale_code}, not as stale")
+endif()
 branch_head(main5 main)
 if(NOT main5 STREQUAL main3)
     message(FATAL_ERROR "mg2974: the refused stale apply moved main (${main3} -> ${main5})")
 endif()
 
-message(STATUS "mg2974 offline chain: OK ${steps} steps, 2 refusals")
+message(STATUS "mg2974 offline chain: OK ${steps} steps, 2 refusals (stale: ${stale_code}), ${nsem} semantic findings approved")
