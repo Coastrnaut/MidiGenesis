@@ -59,7 +59,7 @@ A person on a draft (not the main line) opens the AI verbs, region instructions 
 - A song stored before drafts were recorded (no last-selected draft): main, as today (old route).
 - A single song file without drafts: Revise opens it as today and the page says "main line"; the helper panels show their existing need-a-song-folder placeholder.
 - A recent entry that is missing on disk: Revise is disabled for it with the existing reason.
-- Keyboard: Alt+R is free on the start screen (it has no menu bar; its other keys are Alt+D and Alt+T); Tab order: New song, Revise, recent list, Open, Close.
+- Keyboard: Alt+R is free on the start screen (it has no menu bar; its other keys are Alt+D and Alt+T); Tab order: Compose with AI, Compose offline, Revise this song, recent list, Open, Close; the tour button, when shown, keeps its place.
 - A running AI send when the draft changes: the send continues to its end on its own draft (one attempt, never resent); its result is kept as a candidate on that draft and nothing is applied to the newly selected one.
 
 ## Requirements *(mandatory)*
