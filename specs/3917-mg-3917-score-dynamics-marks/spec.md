@@ -90,6 +90,10 @@ scores are byte-identical to their bytes before this change.
   "rit." at the first change (110).
 - Tempo points that fall and then rise: "rit." at the first falling point and "accel." at the first rising point.
 - Controllers 11 and 7 both swell in the same part: each run gives its own hairpin.
+- Controller events at or after the end of the score (after the last measure): not written as marks and still counted as not
+  written in the `controllers` item.
+- Several marks at one tick: stop marks come before start marks (a hairpin stop and a pedal stop before a hairpin start and a pedal
+  start), so a rise then a fall reads as one hairpin ending where the next begins.
 
 ## Requirements *(mandatory)*
 
@@ -108,8 +112,9 @@ scores are byte-identical to their bytes before this change.
   melodic part. The part's `controllers` drop item MUST read "<n> of <m> controller events not written", where m is the part's
   controller events and n the ones not written. When n is 0 the item MUST be left out. When no event was written, the text stays
   "<m> controller events not written", as today.
-- **FR-005**: Every new mark MUST be placed at its own position in the measure, by the same rule as the tempo marks today, and the
-  score MUST still pass the existing structure check and read back without errors.
+- **FR-005**: Every new mark MUST be placed at its own position in the measure, by the same rule as the tempo marks today (inside
+  a note, with an offset from the note's start). At one tick, stop marks MUST come before start marks. The score MUST still pass the
+  existing structure check and read back without errors.
 - **FR-006**: A song without hairpin runs, melodic sustain events or tempo runs MUST export a score that is byte-identical to its
   score before this change. Stored songs replay unchanged, and the MIDI export does not change.
 
