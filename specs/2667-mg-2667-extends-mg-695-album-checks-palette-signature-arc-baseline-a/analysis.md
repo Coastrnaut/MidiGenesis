@@ -30,3 +30,9 @@
 ## Next Actions
 
 Only LOW findings; proceed to `/speckit-implement`, applying C1 and U1 there.
+
+## Implementation note (2026-12-22)
+
+core.r6_studio_catalog_schema showed that the schema subset needs every required name declared, with a single type.
+The nullable numbers (the means and each track's exact, family and distance) are therefore described but not listed as
+required; the command still emits them as numbers or null (wording only; FR/SC ids unchanged).
