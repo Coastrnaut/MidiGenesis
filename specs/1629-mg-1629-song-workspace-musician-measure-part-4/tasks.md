@@ -5,7 +5,7 @@
 
 **Planted faults** (local, reverted before any commit; each must make the test fail):
 - `planted-no-breakdown`: `parts` left empty -> "breakdown sums to the estimate" fails.
-- `planted-drafts-counted`: kind "draft" kept with local drafts excluded -> the drafts fixture's estimate exceeds the bound.
+- `planted-drafts-counted`: kind "draft" kept with local drafts excluded -> fixture (c) shows a "draft" part.
 - `planted-asset-ignored`: attached files not counted -> the 2 MiB fixture misses the 25% bound and names no asset.
 - `planted-dominant-any`: every part named dominant -> "at most three, each at least a fifth" fails.
 - `planted-dry-run-writes`: the dry run calls `exportArchive` -> "0 files written" fails.
@@ -38,11 +38,13 @@ same request: within 25%, parts sum to the estimate, the asset is dominant first
   backlog.cap_0227.ac04_archive_size_estimate"): with `sqliteStoreOpener()` in a QTemporaryDir: (a) empty song:
   estimate within 25% of the written archive; (b) 6 versions plus a 2 MiB asset file: within 25%, `sum(parts) ==
   bytes`, `dominant[0] == "asset:cover-art.png"`, dominant size 1..3 and each `bytes*5 >= total` (or one part when
-  none); (c) the same song with a local-only draft and default request: no "draft" part; (d) renders off: no
-  "renders" part; (e) a missing asset file: `ws.archive.asset`; (f) through `mg::ws::run({"studio", "export",
+  none); (c) the same song with a checkpoint draft (`WorkspaceService::checkpoint(branch, reason, draft, ...)`, service.h:316,
+  stored as kind "draft") and the default request: no "draft" part; (d) renders off: no
+  "renders" part; (e) a missing asset file: `ws.archive.asset`; (g) `request.compact = true`: `compact_may_be_smaller == true`, and the
+  compact archive written right after is at most 1.25 times the estimate; (f) through `mg::ws::run({"studio", "export",
   "--project", dir, "--format", "archive", "--out", out, "--dry-run", "--json"})`: `archive_estimate.bytes > 0`, parts
   present, `out` holds 0 files, version count unchanged; then the real export's `archive_estimate.bytes` within 25% of
-  its `files[0].bytes`
+  its `files[0].bytes`, and the written export manifest has no `archive_estimate` key (FR-005)
 - [ ] T006 [US1] tests/workspace_cli.cmake after line 22: `mg_test_program(mg_qt_tests archive_estimate_check
   workspace_qt/archive_estimate_check.cpp)`, link `mg_ws_cli mg_core mg_workspace_qt Qt6::Core`, `mg_apply_flags`,
   `add_test(NAME backlog.cap_0227.ac04_archive_size_estimate ...)`, PASS_REGULAR_EXPRESSION "archive_estimate_check: OK",
