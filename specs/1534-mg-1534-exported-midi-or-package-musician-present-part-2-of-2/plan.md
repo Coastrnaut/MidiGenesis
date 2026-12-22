@@ -19,7 +19,7 @@ MIDI bytes and goldens stay unchanged.
 **Testing**: CTest; `mg_core_tests export_owner_check` modes (tests/export), one CMake script driving `midigenesis`
 **Target Platform**: Windows x64 of record; Linux and macOS CI
 **Project Type**: desktop app + CLI over a Qt-free core
-**Performance Goals**: the read-back parses files the export already holds in memory; under 5% of export time for a 10-track song
+**Performance Goals**: not a target; the read-back parses bytes the export already holds in memory, linear in their size
 **Constraints**: MIDI, stems.json, score and audio bytes unchanged; mg_core never links Qt; offline; no provider calls
 **Scale/Scope**: about 150 lines of core code, two CLI call sites, one GUI call site pair (split b)
 

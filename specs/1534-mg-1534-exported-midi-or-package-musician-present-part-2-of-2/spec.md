@@ -80,7 +80,7 @@ for those tracks while the song says otherwise, and a test that compares the rep
 - A written file that cannot be read back: the report holds a `readback_error` entry for that file and the export still succeeds
   (the report never invents values).
 - A track with no program change (drums, or production MIDI with no program changes): `program` is null, never the song's value.
-- A file with no tempo event: tempo is null and the report names the default of 120 beats per minute that readers assume.
+- A file with no tempo event: tempo is null; the report never invents a value (readers then assume 120 beats per minute).
 - A track with no notes is still listed.
 - Exports with no rewrites keep their current studio messages.
 
