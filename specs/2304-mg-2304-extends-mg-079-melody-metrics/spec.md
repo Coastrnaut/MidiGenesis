@@ -11,6 +11,21 @@
 fixed motif to a transposed progression @ the melody track. AC-3: restrict similarity to a chosen instrument and feature
 @ `originality_screen.json`.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+Autonomous run: answers are documented reversible defaults chosen under the owner's standing instruction, not owner approvals.
+
+- Q: Which metrics does the plan diff block list? → A: Every registered metric whose category is melody, in registry order, read from the existing symbolic metric engine; values are copied, never recomputed differently, so no stored value or CHART input changes.
+- Q: Does the plan diff seed apply to both sides? → A: The "before" side is the current head score as stored (no recompile); the "after" side is the preview compile with `--seed` (default 1, as today). An unchanged plan compiled with the same seed as the stored song gives deltas 0; the test compiles the base plan with seed 7 first, then diffs.
+- Q: How are screen track names matched? → A: Exactly, case-sensitive, against track names; duplicates in the list are refused with `screen.tracks` (as is an empty list).
+- Q: Is the restriction recorded when not given? → A: No: `restricted_to` appears only when a restriction is set, so unrestricted reports stay byte-identical.
+- Q: Where do the new tests live? → A: AC-1 and AC-3 as CLI script tests `backlog.r8_031.ac01` and `backlog.r8_031.ac03` on midigenesis_ws; AC-2 as a core test `backlog.r8_031.ac02` that compiles both plans in code and calls the same analysis the analyze command uses.
+
 ## Background
 
 MG-079 measures contour, motif recurrence (transposition-invariant interval 4-grams), interval distribution, stepwise
