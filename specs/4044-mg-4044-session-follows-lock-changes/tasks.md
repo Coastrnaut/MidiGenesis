@@ -19,7 +19,7 @@
 
 **Goal**: request, copy and record tell the locks as they are. **Independent test**: a stand-in for the AI locks a track while it answers.
 
-- [ ] T004 [US1] Test `followsTheLocksOfTheOpenSong` in `tests/unit/test_orch_coordination.cpp`: five kinds of lock set and then removed while a role works; next request, copy and record; no reason of a region lock; a session without a change of locks sends the same bytes and writes the same record
+- [ ] T004 [US1] Test `followsTheLocksOfTheOpenSong` in `tests/unit/test_orch_coordination.cpp`: five kinds of lock set and then removed while a role works; next request, copy and record; no reason of a region lock; a session without a change of locks sends the same bytes and writes the same record; parallel analysis roles get the locks once, together; steps and calls are those of a session without a change of locks (FR-010)
 - [ ] T005 [US1] `SessionConfig::openSong` and `Coordinator::followLocks` before each role, before the parallel roles and before the review, in `src/orchestration/coordinator.cpp` and `include/midigenesis/orchestration/coordinator.h` (FR-001 to FR-004)
 - [ ] T006 [US1] The open song for the run in `src/gui/composer_session.cpp` and `src/gui/composer_session.h`: copy behind a mutex, renewed on `changed()`, dropped when another song or branch is shown (D2)
 - [ ] T007 [US1] Test `locksDuringTheRunReachTheNextRole` in `tests/gui/test_composer_session.cpp`: classic song and song folder with the studio's delay of 500 ms; a lock before the approval of a plan reaches the roles after it; another song drops the following
@@ -28,7 +28,7 @@
 
 **Goal**: refused in the review, other changes stay. **Independent test**: the stand-in locks what its own answer changes.
 
-- [ ] T008 [US2] Test `lockDuringTheWorkRefusesItsChange` in `tests/unit/test_orch_coordination.cpp`: a role in the middle and the last role; another change stays and is staged; a lock that comes and goes refuses nothing
+- [ ] T008 [US2] Test `lockDuringTheWorkRefusesItsChange` in `tests/unit/test_orch_coordination.cpp`: a role in the middle and the last role; another change stays and is staged; a lock that comes and goes refuses nothing; region locks that become unreadable refuse every change and the record says so
 - [ ] T009 [US2] Queued proposals move to the version with the new locks in `Coordinator::followLocks`, `src/orchestration/coordinator.cpp` (FR-005)
 
 ## Phase 5: User Story 3 - A lock that came and went leaves the session usable (Priority: P2)
