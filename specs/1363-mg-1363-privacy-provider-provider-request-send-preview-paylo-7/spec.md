@@ -13,6 +13,15 @@
 
 This feature adds the independent checks the acceptance asks for and records the wait an arm takes after a 429. It does not change the defaults.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Where is the independent call count taken? → A: a counting loopback provider under the budget layer (test only); the verdict compares it with the loop's providerCalls and the ledger's sent attempts.
+- Q: What is the "arm wait" when the arm does not resend? → A: the retry-after value of the 429, recorded on the attempt; the arm's next send on that provider is held until it has passed, measured on an injected clock.
+- Q: What does "no automatic resend" mean in settings terms? → A: a retry policy with maxRetries 0 (an existing valid setting); the default policy is unchanged.
+- Q: What does the reservation bound cover at the ceiling? → A: limit requests without the final turn, limit + 1 with it; a plan larger than the role's share is refused before sending.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The ceiling ends with one authorized answer and nothing more (Priority: P1)
@@ -63,7 +72,7 @@ An arm that runs with "no automatic resend" sends a request and gets 429 with a 
 - **FR-001**: A ceiling verdict MUST compare the loop's reported calls, an independent count of calls that reached the transport, the final-turn outcome and the role's reserved requests, and fail when they disagree or the final turn is not text-only or the declared stop.
 - **FR-002**: The final turn MUST be sent only when the caller authorized it beforehand; otherwise the run ends with the declared stop.
 - **FR-003**: Each attempt MUST record the wait the arm took after a 429, taken from the provider's retry-after value, as a separate field from the pacing wait.
-- **FR-004**: An arm policy with no automatic resend MUST send nothing more after a 429 and keep the attempt as sent.
+- **FR-004**: An arm policy with no automatic resend (maxRetries 0) MUST send nothing more after a 429, keep the attempt as sent, and hold its next send on that provider until the recorded wait has passed on the injected clock.
 - **FR-005**: A 429 MUST never cause a key rollover.
 - **FR-006**: Defaults are unchanged; tests use loopback or scripted providers only.
 
