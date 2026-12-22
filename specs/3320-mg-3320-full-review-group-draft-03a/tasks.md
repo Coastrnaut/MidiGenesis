@@ -15,7 +15,7 @@
 
 - [X] T004 [US2] Implement non-chord tones (pitched notes outside the heard chord of their start bar; track, index, bar, beat from 1, offset, pitch; ordered by start, track index, pitch) in src/analysis/harmony_notes.cpp
 - [X] T005 [US2] Test the planted B at lead bar 2 beat 3 is the only one, drums never listed, none in a bar without a heard chord, in tests/unit/test_harmony_notes.cpp
-- [ ] T010 [US2] Test a bar whose only pitched note is one lead note (no heard chord: one pitch class fits no chord) lists no non-chord tone and is marked unknown (clarification 2026-12-21) in tests/unit/test_harmony_notes.cpp
+- [X] T010 [US2] Test a bar whose only pitched note is one lead note (no heard chord: one pitch class fits no chord) lists no non-chord tone and is marked unknown (clarification 2026-12-21) in tests/unit/test_harmony_notes.cpp
 
 ## Phase 4: User Story 3 - the studio command (P2)
 
@@ -26,7 +26,7 @@
 
 - [X] T008 Re-run `cmake --preset windows-msvc-ninja`, build mg_qt_tests, mg_core_tests, mg_repo_check and the studio hosts, run `^(test_harmony_notes|governance\.interface_index|governance\.r6_test_honesty)$` and the studio catalog tests
 - [X] T009 Regenerate tests/resources/generated/reference/interfaces/interface-index.json (MODE=write, then MODE=check: 0 defects)
-- [ ] T011 Rebuild mg_qt_tests and rerun `^test_harmony_notes$` after T010
+- [X] T011 Rebuild mg_qt_tests and rerun `^test_harmony_notes$` after T010
 
 ## Dependencies
 
