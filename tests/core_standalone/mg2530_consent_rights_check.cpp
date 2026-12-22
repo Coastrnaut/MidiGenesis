@@ -58,6 +58,7 @@ MG_TEST_MAIN_ARGS(mg2530_consent_rights_check, int argc, char** argv) {
     // The rule, and the planted MG-486 rule refused by the same checks.
     CHECK(ruleChecks(&consentCoversMaterial) == 0);
     const Rule planted = [](const ConsentGrant&, bool) { return true; };
+    std::fprintf(stderr, "planted MG-486 rule (the next CHECK line is expected):\n");
     CHECK(ruleChecks(planted) != 0);
 
     const UtcTime at{1766361600000};  // 2025-12-22T00:00:00.000Z
@@ -87,10 +88,11 @@ MG_TEST_MAIN_ARGS(mg2530_consent_rights_check, int argc, char** argv) {
         CHECK(j.ok());
         const mg::Json& grants = j.value()["grants"];
         CHECK(grants.isArray() && grants.size() == 1);
+        const mg::Json& first = grants.asArray()[0];
         std::string keys;
-        for (const auto& [k, v] : grants[0].asObject()) keys += k + ",";
+        for (const auto& [k, v] : first.asObject()) keys += k + ",";
         CHECK(keys == "actor,destination,kind,model,provider,recorded_at,rights,source,");  // no notes, prompt, path or key
-        CHECK(grants[0]["rights"].asString() == "send-rights-v1");
+        CHECK(first["rights"].asString() == "send-rights-v1");
         // A later plain grant for the same destination replaces it whole (fail closed).
         CHECK(store.recordProvider("claude@api.anthropic.com", "https://api.anthropic.com:443", "m1", "studio", at).ok());
         auto p = store.findProvider("claude@api.anthropic.com", "https://api.anthropic.com:443", "m1");
