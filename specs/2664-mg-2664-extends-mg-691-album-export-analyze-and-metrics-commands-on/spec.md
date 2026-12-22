@@ -54,13 +54,13 @@ package), and any other audio format is refused before anything is written.
 
 **Why this priority**: the product promises offline work and no hidden sound path.
 
-**Independent Test**: `studio export --format mp3|flac|ogg|aiff` exits 2 with `studio.usage.format` and leaves the out
+**Independent Test**: `studio export --format mp3|flac|ogg|aiff` exits 2 with `studio.usage.params` (message naming `params/format`) and leaves the out
 folder empty; `--format wav` reports how the sound was made with the built-in instruments.
 
 **Acceptance Scenarios**:
 
 1. **Given** a project, **When** the person runs `studio export --format mp3 --out DIR`, **Then** the exit code is 2, the
-   error code is `studio.usage.format` and DIR holds no file; the same for flac, ogg and aiff.
+   error code is `studio.usage.params` (message naming `params/format`) and DIR holds no file; the same for flac, ogg and aiff.
 2. **Given** a project, **When** the person runs `studio export --format wav --out DIR`, **Then** the result and the
    manifest carry a `render` record naming the built-in instrument set, and `song.wav` exists.
 3. **Given** a project, **When** the person runs `studio export --format package --out DIR`, **Then** the package's
@@ -120,7 +120,7 @@ compare.
 - **FR-001**: The proof of AC-1 MUST name the passed MG-691 test `cli.r6_studio_analyze` (every registered metric listed).
 - **FR-002**: The contract test MUST compare the ids of `studio analyze --all` with the ids of the generated metric
   catalogue (`tests/resources/generated/reference/metrics/metric-catalog.md`) id by id and in order, each once.
-- **FR-003**: `studio export` MUST refuse mp3, flac, ogg and aiff with `studio.usage.format`, exit 2 and no file written.
+- **FR-003**: `studio export` MUST refuse mp3, flac, ogg and aiff with `studio.usage.params` (message naming `params/format`), exit 2 and no file written.
 - **FR-004**: The wav export MUST report its `render` record (built-in instrument set) in result and manifest; the package
   preview audio MUST come from the built-in render with no SoundFont record when no SoundFont backend is chosen.
 - **FR-005**: The contract test MUST compute the expected key flow from the songs' stated keys with the documented

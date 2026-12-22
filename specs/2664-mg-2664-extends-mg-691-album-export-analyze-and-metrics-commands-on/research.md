@@ -6,7 +6,7 @@
 - Alternatives: `registry_size` count (the gap this feature closes); the MCP metrics catalogue (another runtime path of the same code).
 
 ## R2 Refused audio formats
-- Decision: mp3, flac, ogg, aiff; check exit 2, error code `studio.usage.format` and an empty out folder.
+- Decision: mp3, flac, ogg, aiff; check exit 2, error code `studio.usage.params` (message naming `params/format`) and an empty out folder.
 - Rationale: the common audio containers a person may try; wav is the only offline render.
 
 ## R3 Key-flow expectation

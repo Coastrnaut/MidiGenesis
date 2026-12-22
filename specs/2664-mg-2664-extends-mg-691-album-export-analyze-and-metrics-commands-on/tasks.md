@@ -22,7 +22,7 @@ description: "Tasks for MG-2664 album, export, analyze and metrics contracts"
 
 ## Phase 4: User Story 2 - audio confinement (P1)
 
-- [ ] T004 [US2] For mp3, flac, ogg, aiff: `studio export --format F --out DIR` exits 2 with `studio.usage.format` and DIR holds no file; `--format wav`: `render` in result and manifest, `song.wav` exists; `--format package`: `preview.wav` present and no SoundFont record file beside it, in album_export_contracts.cmake
+- [ ] T004 [US2] For mp3, flac, ogg, aiff: `studio export --format F --out DIR` exits 2 with `studio.usage.params` (message naming `params/format`) and DIR holds no file; `--format wav`: `render` in result and manifest, `song.wav` exists; `--format package`: `preview.wav` present and no SoundFont record file beside it, in album_export_contracts.cmake
 
 ## Phase 5: User Story 3 - key flow and energy (P2)
 

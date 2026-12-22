@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.25)
 # offline, 0 USD). AC-1 (every registered metric reachable) stays proven by MG-691's cli.r6_studio_analyze.
 #  - AC-2: `studio analyze --all` lists exactly the ids of the generated metric catalogue, in order, each once;
 #    planted: the list with one id dropped is rejected;
-#  - AC-3: `studio export --format mp3|flac|ogg|aiff` exits 2 with studio.usage.format and writes nothing; wav carries
+#  - AC-3: `studio export --format mp3|flac|ogg|aiff` exits 2 with studio.usage.params naming params/format and writes nothing; wav carries
 #    its render record in result and manifest; the package holds preview.wav and no SoundFont record;
 #  - AC-4: `studio album check` key_flow equals the sum of relative-major circle-of-fifths distances computed here from
 #    the songs' KEY lines: 4 for main-01, main-02, main-05 (C major, D major, A minor) and 2 for main-02, main-01,
@@ -66,10 +66,12 @@ endfunction()
 set(_songs "${FIXTURES}/r6/main/songs")
 
 # ---- AC-2: exact metric ids ----
-file(STRINGS "${ROOT}/tests/resources/generated/reference/metrics/metric-catalog.md" _rows REGEX "^\\| [0-9]+ \\| `")
+# Only the id cells are taken (the formula cells hold `[` and `;`, which a CMake list of whole rows would split or join).
+file(READ "${ROOT}/tests/resources/generated/reference/metrics/metric-catalog.md" _md)
+string(REGEX MATCHALL "\n\\| [0-9]+ \\| `[^`\n]+`" _cells "${_md}")
 set(_catalogue "")
-foreach(_row IN LISTS _rows)
-    string(REGEX REPLACE "^\\| [0-9]+ \\| `([^`]+)`.*$" "\\1" _id "${_row}")
+foreach(_cell IN LISTS _cells)
+    string(REGEX REPLACE "^\n\\| [0-9]+ \\| `([^`]+)`$" "\\1" _id "${_cell}")
     list(APPEND _catalogue "${_id}")
 endforeach()
 set(_proj "${WORK}/song")
@@ -301,9 +303,10 @@ foreach(_f mp3 flac ogg aiff)
     file(MAKE_DIRECTORY "${_out}")
     run(ex rc studio export --project "${_p}" --format ${_f} --out "${_out}" --json)
     file(GLOB _written "${_out}/*")
-    string(FIND "${ex}" "studio.usage.format" _code)
-    if(NOT rc EQUAL 2 OR _code LESS 0 OR _written)
-        fail("format ${_f}: exit ${rc}, code found ${_code}, written '${_written}'")
+    string(FIND "${ex}" "\"code\": \"studio.usage.params\"" _code)
+    string(FIND "${ex}" "params/format: value \\\"${_f}\\\" is not one of the allowed values" _msg)
+    if(NOT rc EQUAL 2 OR _code LESS 0 OR _msg LESS 0 OR _written)
+        fail("format ${_f}: exit ${rc}, code at ${_code}, message at ${_msg}, written '${_written}'")
     endif()
 endforeach()
 message(STATUS "AC-3: mp3, flac, ogg and aiff refused; wav and package preview from the built-in render")
