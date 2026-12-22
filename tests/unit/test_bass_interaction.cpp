@@ -249,6 +249,55 @@ std::vector<Note> leadFromPitches(const StrategyInput& in, const std::vector<int
     return v;
 }
 
+// MG-2390: the other families whose coverage is independent of MG-234 (accompaniment patterns, pads, arpeggio order).
+struct Family {
+    const char* name;
+    std::vector<std::string> ids;
+};
+const std::vector<Family>& otherFamilies() {
+    static const std::vector<Family> f = {
+        {"accompaniment", {"at_stride", "at_ragtime_alternating", "at_waltz", "at_ostinato_development", "at_broken_contrary",
+                           "at_sparse_comping_response", "comp_block", "comp_broken", "comp_ostinato", "comp_comping", "comp_alberti"}},
+        {"pads", {"pad_bass_repairs", "pad_evolving_sparse", "pad_voice_led"}},
+        {"arpeggio", {"ax_pendulum_skip", "ax_alternating_inversion", "ax_rhythmic_mask", "ax_register_exchange", "ax_interleaved_sets",
+                      "ax_phase_shift", "arp_up", "arp_down", "arp_updown", "arp_downup", "arp_converge", "arp_diverge", "arp_random",
+                      "arp_evolving"}}};
+    return f;
+}
+// One separation pass over the MG-234 inputs and seeds 1..5: the (property, strategy) pairs that hold for every run
+// with notes, and per strategy the refused and empty runs. A refused or empty run never counts as the property holding.
+struct Separation {
+    std::vector<std::string> holding;  // "property on strategy"
+    std::vector<std::string> silent;   // strategies with no run that produced notes
+    int strategies = 0, runs = 0, refused = 0, empty = 0;
+};
+Separation separate(const std::map<std::string, Prop>& props) {
+    Separation out;
+    std::map<std::string, std::vector<std::pair<StrategyInput, std::vector<Note>>>> outputs;
+    for (const Family& fam : otherFamilies())
+        for (const std::string& id : fam.ids) {
+            ++out.strategies;
+            auto& v = outputs[id];
+            for (const auto& ni : validInputs())
+                for (std::uint64_t seed = 1; seed <= 5; ++seed) {
+                    ++out.runs;
+                    auto r = GeneratorRegistry::builtin().run(id, ni.in, RandomStream(seed));
+                    if (!r) { ++out.refused; continue; }
+                    if (r.value().empty()) { ++out.empty; continue; }
+                    v.emplace_back(ni.in, r.value());
+                }
+            if (v.empty()) out.silent.push_back(id);
+        }
+    for (const auto& [pid, prop] : props)
+        for (const auto& [id, runs] : outputs) {
+            if (runs.empty()) continue;
+            bool all = true;
+            for (const auto& [in, notes] : runs)
+                if (!prop(in, notes)) { all = false; break; }
+            if (all) out.holding.push_back(pid + " on " + id);
+        }
+    return out;
+}
 }  // namespace
 
 class TestBassInteraction : public QObject {
@@ -264,6 +313,8 @@ private slots:
     void contextChordsAreOnlyRead();
     void twoFourBars();
     void baselineFingerprintsUnchanged();
+    void crossFamilyIndependence();  // MG-2390, backlog.r8_117.ac01
+    void crossFamilyPlanted();       // MG-2390, backlog.r8_117.ac01_planted
 };
 
 // 2/4 (two beats): the walk uses one approach tone and the response has the two available off-downbeat slots.
@@ -401,4 +452,30 @@ void TestBassInteraction::contextChordsAreOnlyRead() {
 }
 
 MG_QTEST_GUILESS_MAIN(test_bass_interaction, TestBassInteraction)
+
+// MG-2390 (specs/2390-mg-2390-extends-mg-234-bass-interaction): no MG-234 property holds for every run of an
+// accompaniment pattern, pad or arpeggio strategy, and every such strategy is exercised (never passed by a refusal).
+void TestBassInteraction::crossFamilyIndependence() {
+    const auto props = properties();
+    QCOMPARE(int(props.size()), 6);
+    const Separation s = separate(props);
+    QCOMPARE(s.strategies, 28);
+    for (const auto& id : s.silent) qWarning("no notes on any MG-234 input: %s", id.c_str());
+    for (const auto& h : s.holding) qWarning("MG-234 property also holds for every run: %s", h.c_str());
+    QVERIFY2(s.silent.empty(), "a strategy of another family produced no notes on the MG-234 inputs");
+    QVERIFY2(s.holding.empty(), "an MG-234 property is not independent of another family");
+    qInfo("cross-family: %d properties x %d strategies (accompaniment 11, pads 3, arpeggio 14) x 25 runs separated; refused %d, empty %d",
+          int(props.size()), s.strategies, s.refused, s.empty);
+}
+
+// Planted: a vacuous property (true for any output) must be reported by the same separation for all 28 strategies.
+void TestBassInteraction::crossFamilyPlanted() {
+    std::map<std::string, Prop> vacuous;
+    vacuous["planted_vacuous"] = [](const StrategyInput&, const std::vector<Note>&) { return true; };
+    const Separation s = separate(vacuous);
+    QVERIFY(s.silent.empty());
+    QCOMPARE(int(s.holding.size()), 28);
+    qInfo("planted: vacuous property caught on %d of %d strategies", int(s.holding.size()), s.strategies);
+}
+
 #include "test_bass_interaction.moc"

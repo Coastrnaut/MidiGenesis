@@ -604,6 +604,15 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.r8_276.ac01 COMMAND mg_qt_tests test_transport_release_tail tailCutAtPlayerPosition)
     set_tests_properties(backlog.r8_276.ac01 PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2390 (specs/2390-mg-2390-extends-mg-234-bass-interaction): no MG-234 bass-interaction property holds for every run
+    # of an accompaniment pattern, pad or arpeggio strategy, each exercised on the MG-234 inputs; planted: a vacuous property.
+    foreach(_r8_117 "ac01;crossFamilyIndependence" "ac01_planted;crossFamilyPlanted")
+        list(GET _r8_117 0 _r8_117_name)
+        list(GET _r8_117 1 _r8_117_slot)
+        add_test(NAME backlog.r8_117.${_r8_117_name} COMMAND mg_qt_tests test_bass_interaction ${_r8_117_slot})
+        set_tests_properties(backlog.r8_117.${_r8_117_name} PROPERTIES TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-2550: a deliberate accelerando range gives one rising tempo per bar; a steady range stays one midpoint tempo.
     add_test(NAME backlog.r8_277.ac01 COMMAND mg_qt_tests test_plan_accelerando accelerandoRisesPerBar)
     set_tests_properties(backlog.r8_277.ac01 PROPERTIES TIMEOUT 300 ENVIRONMENT
