@@ -18,9 +18,9 @@
 
 **Goal**: FR-001, FR-002. **Independent test**: `backlog.r8_201.ac01`.
 
-- [ ] T003 [US1] Mode `ac01`, sync path: `EditAutosave` with a debounce > 0; `completed()` N gestures (N = 1, 3, 10; one of them a lock change), `flush()`; restart; `undoState().undoDepth` grows by N; undo N times, after each the song equals the oracle's state before that gesture (notes, locks, plan state) and the kind of the lock step is lock_change; redo N times back to the last state
+- [ ] T003 [US1] Mode `ac01`, sync path: `EditAutosave` with a debounce > 0; `completed()` N gestures (N = 1, 3, 10; in the 3 and 10 flushes one gesture is a lock change), `flush()`; restart; `undoState().undoDepth` grows by N; undo N times, after each the song equals the oracle's state before that gesture (notes, locks, plan state) and the kind of the lock step is lock_change; redo N times back to the last state; then undo once and make a new gesture: redo depth is 0 (MG-379 rule kept)
 - [ ] T004 [US1] Mode `ac01`, async path: `setAsyncStore(true)`, `takeDue(now, true)`, answer the job with the bridge's commit, then the same restart and undo/redo assertions as T003
-- [ ] T005 [US1] Mode `ac01`, stale refusal: a second service commits to main between `completed()` and `flush()`; the flush is refused; after restart no gesture of that flush is an undo step
+- [ ] T005 [US1] Mode `ac01`, stale refusal: a second service commits to main between `completed()` and `flush()`; the flush is refused; after restart no gesture of that flush is an undo step; also a flush whose store transaction fails (the in-memory store's planted write failure) leaves no step of that flush after restart
 - [ ] T006 [US1] Mode `ac01` planted `merged-boundaries`: the same three gestures through one `edit()`; the step-count assertion must fail on it; print OK only when T003-T005 pass and this is rejected
 
 ## Phase 4: User Story 2 - playable identity across turns (P1)

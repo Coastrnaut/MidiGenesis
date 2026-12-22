@@ -12,3 +12,7 @@ Run: speckit-analyze, 2026-12-22 (read-only pass; remediation in the next commit
 FR-008 T010. SC-001..003 covered. 100%.
 
 **Constitution**: no issues. **Metrics**: 8 FR, 3 SC, 10 tasks, CRITICAL 0, HIGH 0, MEDIUM 1, LOW 2.
+
+## Remediation (applied)
+
+- C1: T005 adds the failed-transaction flush. A1: T003 wording. C2: T003 redo-cleared assertion.
