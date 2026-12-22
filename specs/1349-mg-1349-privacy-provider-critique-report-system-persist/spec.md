@@ -26,6 +26,27 @@ through the provider-limit check, failing with the schema's name and the path of
 schema with an unsupported keyword proves the test fails when it should, and a planted run with the check step skipped
 proves that skipping it is detected. No provider is contacted.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: How does the test know the list matches the schemas the send paths really use? → A: The list is built from the real
+  builders (the critic diff request's reply schema and the input schema of each tool the critique tool set offers); the
+  test compares the critique tool names with the list's tool entries, so a new tool or reply schema without an entry fails.
+- Q: Should the published critique report format get a provider-safe version now? → A: No; it is listed as
+  validation-only. A projection is a separate feature if a send path ever needs it.
+- Q: What exactly is the "step skipped" planted case? → A: The test runs the planted schema once through a run with the
+  provider-limit step replaced by a step that accepts everything, requires 0 findings there, and requires the finding
+  with the real step; it prints its pass line only when both hold.
+- Q: Is it one test or several? → A: One CTest test with the ledger's exact name,
+  `backlog.cap_0063.ac01_keep_critic_schema_within_provider_l`, running the real list, the planted defects and the
+  step-skipped case in one program run.
+- Q: Where does the list live? → A: In the Qt-free orchestration library as one read-only list function next to the
+  critic builders, so tests and any future caller read the same list; no send path calls it or changes.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every critic schema sent to a provider is inside the limits (Priority: P1)
