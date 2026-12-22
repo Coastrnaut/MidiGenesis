@@ -34,6 +34,12 @@ target_link_libraries(plan_roles_migration_check PRIVATE mg_core)
 mg_apply_flags(plan_roles_migration_check)
 add_test(NAME mgl.plan_roles_migration COMMAND mg_core_tests plan_roles_migration_check)
 set_tests_properties(mgl.plan_roles_migration PROPERTIES PASS_REGULAR_EXPRESSION "plan_roles_migration_check: OK" TIMEOUT 300)
+# MG-3055: each role checks its declared cross-track dependencies (role commitment record; oracle plus three planted checks).
+mg_test_program(mg_core_tests role_commitments_check core_standalone/role_commitments_check.cpp)
+target_link_libraries(role_commitments_check PRIVATE mg_core)
+mg_apply_flags(role_commitments_check)
+add_test(NAME orchestration.role_commitments COMMAND mg_core_tests role_commitments_check)
+set_tests_properties(orchestration.role_commitments PROPERTIES PASS_REGULAR_EXPRESSION "role_commitments_check: OK" TIMEOUT 120)
 # MG-619: Qt-free MGL plan lint (rule fixtures, pilot P0/P1a classes, clean lab plans, corpus baseline; every preset).
 mg_test_program(mg_core_tests mgl_lint_check core_standalone/mgl_lint_check.cpp)
 target_link_libraries(mgl_lint_check PRIVATE mg_core)
