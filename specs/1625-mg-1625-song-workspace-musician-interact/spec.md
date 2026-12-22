@@ -96,7 +96,8 @@ onset in the song stays where it was.
 ### Functional Requirements
 
 - **FR-001**: For every conflict of a staged merge that has sound (note, chord, section, track), the person MUST be
-  able to hear the current side, the incoming side and, when present, the base side over the same bars.
+  able to hear the current side, the incoming side and, when the base exists and taking it is an allowed choice for
+  that conflict, the base side, all over the same bars.
 - **FR-002**: The bars MUST be those spanning the conflicting item on every side, with one bar before and one after,
   clamped to the song; a track conflict uses the first 8 bars that hold notes of that track on any side.
 - **FR-003**: Each side MUST be the merged candidate with only this conflict's choice set to that side; other conflicts
