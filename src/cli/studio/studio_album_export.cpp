@@ -1348,7 +1348,7 @@ CatalogInfo exportCatalog() {
         "articulations": {"type": "string", "enum": ["none", "keyswitch-basic", "cc-basic"], "description": "production only: the articulation map (default none)"},
         "exclude_muted": {"type": "boolean", "description": "mid, musicxml, package and production: leave muted tracks out (off by default)"},
         "song_marks": {"type": "boolean", "description": "mid and package: write the chords and the role of each part as text events that a later import reads back (off by default)"},
-        "export_report": {"type": "boolean", "description": "mid and musicxml: also write song.<format>.export_report.json, which lists what the file says differently and names the version; package: name the version in export_report.json"},
+        "export_report": {"type": "boolean", "description": "mid and musicxml: also write song.<format>.export_report.json, which lists what the file says differently and names the version (mid: also the take, the sha256 of song.mid, checked by studio export verify); package: name the version in export_report.json"},
         "no_program_changes": {"type": "boolean", "description": "production only: no program changes and no bank selects; the sounds are chosen in the DAW"},
         "clips": {"type": "string", "description": "production only: also write sections as clips, one MIDI file per track: all, or a comma-separated list of section names and NAME=FIRST-LAST bars"},
         "out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "existing output folder outside the project"},
