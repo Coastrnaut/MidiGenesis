@@ -19,6 +19,14 @@ set_tests_properties(backlog.r8_306.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2
 add_test(NAME backlog.r8_306.ac02 COMMAND mg_core_tests mg2579_run_record_check returned)
 set_tests_properties(backlog.r8_306.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "mg2579_run_record_check returned: OK" TIMEOUT 300)
 
+# MG-2421 (extends MG-288) backlog.r8_148.ac01: the declarations behind the MG-288 intentional exceptions survive a song.mid
+# round trip with song marks, so the exception verdicts are unchanged; dropping them is caught.
+mg_test_program(mg_core_tests mg2421_declared_exception_roundtrip_check core_standalone/mg2421_declared_exception_roundtrip_check.cpp)
+target_link_libraries(mg2421_declared_exception_roundtrip_check PRIVATE mg_core)
+mg_apply_flags(mg2421_declared_exception_roundtrip_check)
+add_test(NAME backlog.r8_148.ac01 COMMAND mg_core_tests mg2421_declared_exception_roundtrip_check)
+set_tests_properties(backlog.r8_148.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2421_declared_exception_roundtrip_check: OK" TIMEOUT 300)
+
 # MG-2302 (extends MG-071) backlog.r8_029.ac01: the phrase outcome record says mock, model or fallback; only a model's notes
 # count as model validation; a mock result is marked "mock result: not model validation". Scripted providers only.
 mg_test_program(mg_core_tests mg2302_mock_phrase_record_check ai/privacy/mg2302_mock_phrase_record_check.cpp)
