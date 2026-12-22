@@ -63,6 +63,7 @@ add_library(mg_evidence_lib STATIC
     bundle.cpp
     lineage.cpp
     bundle_commands.cpp
+    brief_grammar.cpp
     claims.cpp
     tables.cpp
     claims_commands.cpp
