@@ -8,6 +8,13 @@ file, and an accessibility scan of the dialog finds no unnamed control. Test
 `backlog.cap_0173.ac01_export_dialog_keyboard_only`; fail case: a control in the dialog has no accessible name, or a
 step needs the mouse.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Which status text proves the keyboard-only export finished? → A: the dialog's existing completion line, starting "Exported " (no new text).
+- Q: How are the planted contrasts made without changing the product? → A: in the test, on the open dialog: one control's accessible name and text are cleared, and one control's focus policy is set to no focus; each must be reported naming its object name.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Export a song without a mouse (Priority: P1)
@@ -26,8 +33,7 @@ file exists in the typed folder.
    of its controls: the seven check boxes, the folder field, Browse, the name field, the two file lists, Export and
    Close, and comes back to where it started.
 2. **Given** focus is on the folder field, **When** the person types an existing folder with the keyboard and presses
-   the Export shortcut (Alt+E), **Then** `<folder>/<name>/<name>.mid` is written and the status line says the export
-   finished.
+   the Export shortcut (Alt+E), **Then** `<folder>/<name>/<name>.mid` is written and the status line starts with "Exported ".
 
 ### User Story 2 - Every control has a name (Priority: P1)
 
@@ -59,8 +65,8 @@ A screen-reader user hears a name for every control of the dialog.
 - **FR-002**: The dialog MUST be completable with key events only: typing the folder and pressing Alt+E writes the
   song's .mid file.
 - **FR-003**: The studio's naming scan MUST report no unnamed control in the dialog.
-- **FR-004**: The test MUST include two planted contrasts (a control with no name; a control out of the Tab order) that
-  fail with the control named.
+- **FR-004**: The test MUST include two planted contrasts made on the open dialog (one control's name and text cleared;
+  one control set to take no focus) that are reported with the control's object name.
 - **FR-005**: The dialog changes only if the test finds a defect; exported bytes do not change.
 
 ## Success Criteria *(mandatory)*
