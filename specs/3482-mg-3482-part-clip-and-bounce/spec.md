@@ -12,6 +12,15 @@ with a chosen lead-in and tail is written beside it; its length equals lead-in, 
 the generator request and the later edits; a part changed too much says unclear. AC-4: the time to the first playable result
 is measured while an edit is saved."
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Which sample rate and channels does the sound file use? → A: the synthesizer's defaults (44100 Hz, stereo, 16-bit), or the rate given in the render options.
+- Q: When two sections have the same label, which one is used? → A: the first in song order; the request may give a start bar instead.
+- Q: Which clip name is used when the song has no title? → A: "untitled".
+- Q: Is the part matched by name or id? → A: by track name first, else by stable id written as a number; an unmatched or ambiguous name (two parts with that name) is refused.
+
 ## Scope and split
 
 The item is size L. This feature builds AC-1 and AC-2 as one offline export of one part in one section. Proposed split
@@ -76,7 +85,7 @@ silence, the part as it sounds in the song for the section's length, then a chos
   carry its name as the sequence name; tempo and metre are the song's at the section start.
 - **FR-003**: The sound file MUST be made by the existing original offline synthesizer, with only the chosen part playing,
   and MUST last lead-in + section length (song time) + tail, rounded to whole samples; the lead-in MUST be silent.
-- **FR-004**: An unknown part or section, or a negative lead-in or tail, MUST be refused with nothing written.
+- **FR-004**: An unknown or ambiguous part, an unknown section, or a negative lead-in or tail, MUST be refused with nothing written.
 - **FR-005**: The song is only read; existing exports and their bytes are unchanged; no provider, no network; the core
   stays Qt-free; tests write only into their temporary folder and no audio is committed.
 
