@@ -20391,7 +20391,7 @@ autonomous loop run on a new draft branch auto/run-N (offline or mock only; verd
 - Side effect: write
 - Needs: consent no, budget no, base revision optional, persistent project yes
 - Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused) 9 (budget)
-- Outcomes (`result.outcome`): `satisfied`, `patience`, `max_iterations`, `budget_requests`, `budget_seconds`, `budget_cost`, `budget_evaluations`, `cancelled`, `plan_faults_only`, `plan_refused`, `plan_malformed`, `no_candidate`, `not_admitted`
+- Outcomes (`result.outcome`): `satisfied`, `patience`, `max_iterations`, `budget_requests`, `budget_seconds`, `budget_cost`, `budget_evaluations`, `cancelled`, `plan_faults_only`, `plan_refused`, `plan_malformed`, `no_candidate`, `not_admitted`, `repeat_fail`
 
 Examples:
 
@@ -20461,7 +20461,7 @@ Parameter schema:
       "type": "string"
     },
     "stop": {
-      "description": "inline JSON {patience, margin, max_iterations}",
+      "description": "inline JSON {patience, margin, max_iterations, repeat_fail (MG-1958: 2..64, off unless set)}",
       "maxLength": 4096,
       "minLength": 2,
       "type": "string"
@@ -20500,6 +20500,10 @@ Output schema (`result`):
       "maximum": 0,
       "minimum": 0,
       "type": "integer"
+    },
+    "counts": {
+      "description": "MG-1958: brief (SHA-256 of the brief, plan or mock-script file), refused, limit_stop, repeat_fail_stop, repeat_fail (null when off)",
+      "type": "object"
     },
     "evaluations": {
       "minimum": 0,
@@ -20787,7 +20791,7 @@ outcome, counters, branch and state check of autonomous run N
 - Side effect: read
 - Needs: consent no, budget no, base revision optional, persistent project yes
 - Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
-- Outcomes (`result.outcome`): `satisfied`, `patience`, `max_iterations`, `budget_requests`, `budget_seconds`, `budget_cost`, `budget_evaluations`, `cancelled`, `plan_faults_only`, `plan_refused`, `plan_malformed`, `no_candidate`, `not_admitted`
+- Outcomes (`result.outcome`): `satisfied`, `patience`, `max_iterations`, `budget_requests`, `budget_seconds`, `budget_cost`, `budget_evaluations`, `cancelled`, `plan_faults_only`, `plan_refused`, `plan_malformed`, `no_candidate`, `not_admitted`, `repeat_fail`
 
 Examples:
 
@@ -20840,6 +20844,10 @@ Output schema (`result`):
       "maximum": 0,
       "minimum": 0,
       "type": "integer"
+    },
+    "counts": {
+      "description": "MG-1958: brief (SHA-256 of the brief, plan or mock-script file), refused, limit_stop, repeat_fail_stop, repeat_fail (null when off)",
+      "type": "object"
     },
     "evaluations": {
       "minimum": 0,

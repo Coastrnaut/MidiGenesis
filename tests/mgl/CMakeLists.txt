@@ -789,3 +789,16 @@ target_link_libraries(mgl_section_param_mg1717_check PRIVATE mg_core)
 mg_apply_flags(mgl_section_param_mg1717_check)
 add_test(NAME backlog.cap_0261.ac03_section_parameter_local COMMAND mg_core_tests mgl_section_param_mg1717_check)
 set_tests_properties(backlog.cap_0261.ac03_section_parameter_local PROPERTIES PASS_REGULAR_EXPRESSION "mgl_section_param_mg1717_check: OK" TIMEOUT 300)
+# MG-1962: a theme with an upbeat is counted in bars after the upbeat (no bar_sum or barline finding). In-memory plans only.
+mg_test_program(mg_core_tests lint_pickup_check "${CMAKE_CURRENT_LIST_DIR}/lint_pickup_check.cpp")
+target_link_libraries(lint_pickup_check PRIVATE mg_core)
+mg_apply_flags(lint_pickup_check)
+add_test(NAME mgl.lint_pickup COMMAND mg_core_tests lint_pickup_check)
+set_tests_properties(mgl.lint_pickup PROPERTIES PASS_REGULAR_EXPRESSION "lint_pickup_check: OK" TIMEOUT 300)
+# MG-1960: mgl.chord_tone_fit_alarm. A GENRE plan above its calibrated chord-tone band gets one advisory note
+# mgl.compile.chord_tone_fit (specs/1960-mg-1960-mgl-plan-and-diagnostics-system-create-part-1-of-part-3).
+mg_test_program(mg_core_tests chord_tone_fit_check "${CMAKE_CURRENT_LIST_DIR}/chord_tone_fit_check.cpp")
+target_link_libraries(chord_tone_fit_check PRIVATE mg_core)
+mg_apply_flags(chord_tone_fit_check)
+add_test(NAME mgl.chord_tone_fit_alarm COMMAND mg_core_tests chord_tone_fit_check)
+set_tests_properties(mgl.chord_tone_fit_alarm PROPERTIES PASS_REGULAR_EXPRESSION "chord_tone_fit_check: OK" TIMEOUT 300)
