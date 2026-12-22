@@ -21,6 +21,18 @@ adds run codes to `specs/3656-mg-3656-factory-batch/contracts/factory.md`. Those
 `factory.session_limit` is also the code of a start or a rerun before the known reset time; then nothing is sent.
 A run or an interleave that has a refused cell and no other cell to send ends as `incomplete`, exit 3 (before: `done`, exit 0).
 
+## Kind from a rejected rate-limit event
+
+The event counts only in a reply that ended with Claude Code's own error result.
+
+| `rateLimitType` | Kind |
+|---|---|
+| `five_hour` | session |
+| `seven_day` | weekly |
+| `seven_day_opus`, `seven_day_sonnet` | model (`opus`, `sonnet`) |
+| `overage` | credit |
+| any other, or none | the kind of the words, else unknown |
+
 ## Readers of `factory.spend_refusal`
 
 Searched on 2026-12-22 in src, include, tools, scripts and tests of the repository:

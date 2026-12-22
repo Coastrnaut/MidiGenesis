@@ -30,7 +30,7 @@ from one run to the next.
 
 **Constraints**: request bytes, consent and plan hashes do not change; records without a limit or an unknown error keep their bytes
 
-**Scale/Scope**: six source and header files, four test files, eight planted fixtures, one docs section
+**Scale/Scope**: six source and header files, four test files, nine planted fixtures, one docs section
 
 ## Constitution Check
 
@@ -73,7 +73,7 @@ src/ai/factory/factory_interleave.cpp      arms of a limited model, hold and las
 src/qt/factory_cli_route.cpp               hands the parser's facts to the factory
 tests/qt/test_claude_cli_stream.cpp, tests/core_standalone/factory_run_check.cpp,
 tests/core_standalone/factory_interleave_check.cpp, tests/cli/factory/test_factory_cli_route.cpp
-tests/fixtures/claude_cli/                 limit_wordings.jsonl and seven streams
+tests/fixtures/claude_cli/                 limit_wordings.jsonl and eight streams
 docs/cli/README.md                         the kinds, the codes, how a cell is sent again
 ```
 
