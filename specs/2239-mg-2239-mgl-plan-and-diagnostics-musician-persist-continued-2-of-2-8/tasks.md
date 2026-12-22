@@ -21,7 +21,7 @@
 ## Phase 4: Polish
 
 - [X] T007 Build mg_core_tests; run `backlog.cap_0598.ac01_minimal_conflict_set`, `test_generators`, `test_melody_search` and the MCP melody tests through the test token
-- [ ] T008 Record AC-3 and AC-4 as the proposed split in the final report (no code)
+- [X] T008 Record AC-3 and AC-4 as the proposed split in the final report (no code)
 
 ## Dependencies
 
@@ -33,4 +33,4 @@ AC-1 only; it is the MVP and the whole of this build.
 
 ## Phase 5: Convergence
 
-- [ ] T009 Add a beam-only step to tests/core_standalone/melody_conflict_check.cpp: a request the beam search refuses at beam width 1 while `melodyFeasible` finds a melody gives `MelodyConflict::Kind::Feasible` with no names, per FR-006 (partial)
+- [X] T009 Add a beam-only step to tests/core_standalone/melody_conflict_check.cpp: a request the beam search refuses at beam width 1 while `melodyFeasible` finds a melody gives `MelodyConflict::Kind::Feasible` with no names, per FR-006 (partial)

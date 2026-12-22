@@ -25,7 +25,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T009 Build mg_core_tests and run `core.export.request_keeps_fields` plus the existing reproduction and package checks touching `requestToJson` (label material, lyric prosody, compound metre, drums follow bass, verse theme reuse, export owner) through the tokens
+- [X] T009 Build mg_core_tests and run `core.export.request_keeps_fields` plus the existing reproduction and package checks touching `requestToJson` (label material, lyric prosody, compound metre, drums follow bass, verse theme reuse, export owner) through the tokens
 - [X] T010 Interface-index check (no new schema literal, command or tool: 0 defects)
 
 ## Dependencies
