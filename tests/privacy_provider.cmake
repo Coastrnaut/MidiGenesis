@@ -123,3 +123,11 @@ add_test(NAME backlog.r8_373.ac03 COMMAND mg_core_tests audit_export_identity_ch
 add_test(NAME backlog.r8_374.ac07 COMMAND mg_core_tests audit_export_identity_check ac07)
 set_tests_properties(backlog.r8_373.ac01 backlog.r8_373.ac03 backlog.r8_374.ac07 PROPERTIES
     PASS_REGULAR_EXPRESSION "audit_export_identity_check: OK" TIMEOUT 300)
+
+# MG-2530 (R8-257, extends MG-486): a consent grant records the rights confirmation for imported material; only such a
+# grant covers it (planted MG-486 rule refused).
+mg_test_program(mg_core_tests mg2530_consent_rights_check core_standalone/mg2530_consent_rights_check.cpp)
+target_link_libraries(mg2530_consent_rights_check PRIVATE mg_core)
+mg_apply_flags(mg2530_consent_rights_check)
+add_test(NAME backlog.r8_257.ac01 COMMAND mg_core_tests mg2530_consent_rights_check "${CMAKE_CURRENT_BINARY_DIR}/mg2530_consent_rights_work")
+set_tests_properties(backlog.r8_257.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2530_consent_rights_check: OK" TIMEOUT 300)

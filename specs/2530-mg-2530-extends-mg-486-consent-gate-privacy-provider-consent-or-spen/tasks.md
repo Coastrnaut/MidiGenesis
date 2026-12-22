@@ -4,7 +4,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Write RESUME.md in specs/2530-mg-2530-extends-mg-486-consent-gate-privacy-provider-consent-or-spen/RESUME.md
+- [X] T001 Write RESUME.md in specs/2530-mg-2530-extends-mg-486-consent-gate-privacy-provider-consent-or-spen/RESUME.md
 
 ## Phase 2: Foundational
 
