@@ -2017,6 +2017,13 @@ target_link_libraries(factory_ask_check PRIVATE mg_core)
 mg_apply_flags(factory_ask_check)
 add_test(NAME core.factory_ask COMMAND mg_core_tests factory_ask_check all)
 set_tests_properties(core.factory_ask PROPERTIES PASS_REGULAR_EXPRESSION "factory_ask_check: OK" TIMEOUT 120)
+# MG-1954: a tool argument cut off by the output limit gets its own code; tools withheld when the output budget is too
+# small (scripted providers and fixed stream bytes; planted classifier revert must be caught).
+mg_test_program(mg_core_tests toolloop_truncated_code_check ai/toolloop_truncated_code_check.cpp)
+target_link_libraries(toolloop_truncated_code_check PRIVATE mg_core)
+mg_apply_flags(toolloop_truncated_code_check)
+add_test(NAME ai.toolloop_truncated_code COMMAND mg_core_tests toolloop_truncated_code_check)
+set_tests_properties(ai.toolloop_truncated_code PROPERTIES PASS_REGULAR_EXPRESSION "toolloop_truncated_code_check: OK" TIMEOUT 120)
 # MG-1293: a no-answer length stop states the reasoning share only when reported; no cause asserted otherwise (mocks only).
 mg_test_program(mg_core_tests length_stop_reason_check ai/length_stop_reason_check.cpp)
 target_link_libraries(length_stop_reason_check PRIVATE mg_core)

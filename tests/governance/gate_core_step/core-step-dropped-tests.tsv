@@ -17,6 +17,7 @@ ai.repair_turn_payload	same test, same sources, runs in test-release	yes
 ai.song_layers	same test, same sources, runs in test-release	yes
 ai.song_specialists_said	same test, same sources, runs in test-release	yes
 ai.subtranslation_fidelity	same test, same sources, runs in test-release	yes
+ai.toolloop_truncated_code	same test, same sources, runs in test-release	yes
 ai.untrusted_text_boundary	same test, same sources, runs in test-release	yes
 album.cadence_across_key_change	same test, same sources, runs in test-release	yes
 album.hook_links	same test, same sources, runs in test-release	yes
