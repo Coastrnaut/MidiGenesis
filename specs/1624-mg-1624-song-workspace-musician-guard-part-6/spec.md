@@ -9,6 +9,19 @@
 earlier versions, the drafts and other branches, and pending proposals stay only in the workspace. The whole-song archive (`.mgarchive`)
 keeps everything and is not affected.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Where does the note go on the command line? â†’ A: The text goes to the error stream (as the MIDI export report does), so standard output
+  stays the same; with --json the counts are a `not_kept` object in the result
+- Q: Should the export ask for confirmation first? â†’ A: No: the export only reads and writes a copy; a warning is enough and keeps scripts
+  working. The studio dialog shows the note before the file is chosen (split)
+- Q: What counts as "other versions"? â†’ A: Every stored version except the exported one, across all branches; branches are counted apart from
+  main (drafts and others), and pending proposals are those waiting for review
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The person knows what a one-file rescue leaves behind (Priority: P1)
