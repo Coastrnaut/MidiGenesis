@@ -140,7 +140,8 @@ The API-key refusal, the auth-mode record, the no-live-calls switch and the no-n
 - **FR-007**: The command-line help, `docs/cli/README.md` and the generated catalogues that describe the reader's
   arguments MUST show plain `claude -p /usage` and name the new code.
 - **FR-008**: The reader's tests MUST use a planted fake Claude Code only (never the real program, never a live send),
-  covering a week-only report, a session-and-week report, model prose, empty output and a non-zero exit.
+  covering a week-only report, a session-and-week report, model prose, empty output, a non-zero exit and a set
+  API-key variable (zero starts).
 
 - **FR-009** (research, relayed by the lead 2026-12-22): a usage read MUST never count as a song cell or a send: no cell
   record, no attempt, no start-order entry. Each read is its own usage-log line with its time in UTC (`at_utc`,
@@ -164,6 +165,8 @@ The API-key refusal, the auth-mode record, the no-live-calls switch and the no-n
 - **SC-004**: Planted week-only and session-and-week reports read ok; planted empty output and a non-zero exit fail with
   `cli.usage.reader_failed` and are retried three times in the factory.
 - **SC-005**: No reader test opens a network connection or starts anything but the planted fake.
+- **SC-006**: A planted one-cell factory run with two usage reads leaves one cell record, one attempt and no start-order
+  entry for either read, and each read's usage-log line has `at_utc` and `exit_code` (FR-009).
 
 ## Assumptions
 
