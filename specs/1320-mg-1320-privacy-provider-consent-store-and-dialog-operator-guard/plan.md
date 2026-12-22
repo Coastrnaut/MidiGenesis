@@ -28,7 +28,7 @@ for `kConsentTextVersion` = 1 and `kLocalConsentTextVersion` = 2); no Qt, no net
 with the repository root as argument: `backlog.cap_0034.ac01_enumerate_consent_flows` (register complete, call-site scan,
 listing mode), `backlog.cap_0034.ac02_plant_preselected_consent` (planted preselected entry point plus order, prominence,
 wording, CLI flag, damaged register), `backlog.cap_0034.ac03_independent_review_recorded` (review states); existing
-`gui.consent_dialog` tests (tests/gui/test_consent_dialog.cpp) and `core.online_offer_consent_declined` unchanged
+`test_consent_dialog` (tests/gui/test_consent_dialog.cpp) and `core.online_offer_consent_declined` unchanged
 **Target Platform**: Windows x64 of record; Linux/macOS dev builds (the scan uses std::filesystem, '/' paths in output)
 **Project Type**: desktop app with a Qt-free core, CLI and MCP
 **Performance Goals**: the scan of src/ finishes within the 300 s test timeout (it reads about 2,000 files once)
