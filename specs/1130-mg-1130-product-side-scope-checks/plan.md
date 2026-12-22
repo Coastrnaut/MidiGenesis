@@ -32,7 +32,8 @@ leg), `evidence.r8_kit_ctl_*`, `governance.oracle_independence`
 **Constraints**: mg_evidence stays Qt-free; the oracle (tests/oracles/lock) is unchanged and links no product code;
 exact integer arithmetic for notes per bar
 
-**Scale/Scope**: one source file (check.cpp), ~20 fixture JSON files rewritten, two CMake test drivers, PROTOCOL.md
+**Scale/Scope**: one source file (check.cpp); 17 lock files, the G base and 17 output/fault hex listings with their 18
+hash pins (research R5); three CMake test drivers (verify, controls, product leg); PROTOCOL.md
 
 ## Constitution Check
 
@@ -47,6 +48,7 @@ exact integer arithmetic for notes per bar
 tools/evidence/kit/verify/check.cpp          # computes N_base, N_scope, verdicts; refuses the old inputs
 tests/evidence/kit/verify/g/*/locks.json     # scope track + checks (S-2 rows)
 tests/evidence/kit/verify/t/locks-*.json     # S-1 tables (no scope or scope track)
+tests/evidence/kit/verify/g/base.hex, */output.hex, faults/*.hex, midi.sha256  # the base realizes N_base 40, N_scope 10
 tests/evidence/kit/verify/invalid/expected.json  # if it names N_base/N_scope inputs
 tests/evidence/kit/verify.cmake              # new check rows: refusals, per-kind pass/fail, key
 tests/evidence/kit/controls.cmake            # writer copies the case scope verbatim

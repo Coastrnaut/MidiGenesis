@@ -17,6 +17,11 @@ Usage unchanged: `kit check --base FILE [--output FILE] --locks FILE --out FILE 
   - `bar_count`: B equals `value`.
   - `key`: KK key of the notes' pitch-class counts is defined, untied and equals (tonic, mode).
 
+## Reported
+
+`N_base`, `N_scope`, `E_max`, `scope_bars`, `scope_track_present`, `scope_checks_failed`, `scope_checks[{id, kind,
+pass}]` (key: `pc_counts`, `key {tonic_pc, mode}` or null, `tied`) and `checks {id: pass|fail}`.
+
 ## Refusals (exit 5, `evidence.kit.locks_invalid`)
 
 `N_base` or `N_scope` given; a check with `pass`; unknown kind (chord-at-bar included); missing or wrong-typed target;

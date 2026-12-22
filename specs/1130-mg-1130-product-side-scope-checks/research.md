@@ -27,5 +27,12 @@
 
 ## R5. Kit fixtures
 
-- Decision: the S-2 fixtures get the scope track and three checks whose targets the hand table's outputs meet (the
-  table says all three pass); the S-1 T-tables have no scope. Values typed from the tables stay.
+- Decision: the S-2 hand table states a base of N_base 40 and N_scope 10, but the planted `g/base.hex` held 12 tuples
+  (lead 8, pad 4) and the old lock files supplied 40 and 10 as inputs. The base's pad track now holds 32 notes (22 before
+  the scope region, 10 in it), so the file itself gives 40 and 10; the outputs and fault files that copied the old pad
+  carry the same new pad (the scope fault files keep their one planted note). Every typed expected value stays; the
+  pinned fixture hashes in `verify/midi.sha256` change for the 18 rebuilt files. The lock files state the scope track
+  `pad` and three checks the outputs meet (program 48, pitch range 48-60, 2 bars); G19's planted failing check is now a
+  real one (pitch range 48-59 against the output's key 60), not a typed `pass: false`.
+- Alternatives: retyping G17/G19/G20 E and the invalid row from the 12-tuple file (rejected: it changes research's
+  table values).
