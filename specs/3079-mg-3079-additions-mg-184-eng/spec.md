@@ -11,6 +11,19 @@ the server serves MCP over standard input and output only, with no listener or s
 offline probe flags only non-loopback listeners and connections, so a loopback-only listener in the MCP server would not fail
 any test.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run: each answer is the recommended, reversible default.
+
+- Q: Does the listener rule apply to the other smoke steps (command line, studio)? → A: Not in this feature: only the MCP step,
+  which MG-184 promises is stdio only; the studio may use loopback for the local model server. Other steps can adopt the option later.
+- Q: How does the test show that the rule, and not chance, catches the listener? → A: The same planted child runs twice: flagged
+  with the rule, clean without it; the mode fails unless both hold.
+- Q: Is a listener of the end-to-end harness (not the server) also a violation? → A: Yes; the whole watched process tree counts,
+  as for every probe rule; the harness talks to the server through pipes only.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A listener in the MCP server fails a test, even on loopback (Priority: P1)
@@ -29,8 +42,8 @@ that opens a loopback listener under the same rule (flagged).
    listener and no bound UDP socket is seen and the check passes.
 2. **Given** a planted child that listens on 127.0.0.1, **When** it runs under the same rule, **Then** the listener is a violation
    and the check reports it.
-3. **Given** the old rule (only non-loopback listeners flagged) planted, **When** the planted child runs, **Then** it would pass, so
-   the test's own planted case fails and says so.
+3. **Given** the old rule (only non-loopback listeners flagged), **When** the planted child runs, **Then** it passes; the mode
+   requires this contrast and fails, naming the case, when the planted child is clean under the rule.
 
 ### User Story 2 - The rule is available to every probe run (Priority: P2)
 
