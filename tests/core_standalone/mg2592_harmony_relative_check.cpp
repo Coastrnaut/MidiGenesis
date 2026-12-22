@@ -4,6 +4,7 @@
 //   ac02 / ac04 (US3): FOLLOW HARMONY ... RELATIVE (added with US3).
 #include "mg_test_main.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <string>
