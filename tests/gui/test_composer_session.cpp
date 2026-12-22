@@ -710,6 +710,14 @@ void TestComposerSession::anotherSongIsNotFollowed() {
         QVERIFY2(s.panel.startFromPlan(), qPrintable(s.panel.statusText()));
         WAIT_IDLE(s.panel);
         QVERIFY(done);
+        // The run may look at any moment, so the other song must be known as one when changed() tells of it, not only afterwards.
+        std::vector<bool> coming;
+        connect(&doc, &StudioDocument::changed, this, [&] { coming.push_back(doc.otherSongComing()); });
+        QVERIFY(lockFirstTrack(doc, false));
+        QVERIFY(doc.loadSong(planSong(), "load").ok());
+        disconnect(&doc, nullptr, this, nullptr);
+        QCOMPARE(coming, (std::vector<bool>{false, true}));
+        QVERIFY(!doc.otherSongComing());
         QVERIFY(s.mock->told.size() >= 3);
         QCOMPARE(std::count(s.mock->told.begin(), s.mock->told.end(), true), 0);
         QVERIFY(!mgl::compositionHasLocks(s.panel.state()->current()->project.score));
