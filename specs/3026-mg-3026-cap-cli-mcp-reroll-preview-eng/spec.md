@@ -45,7 +45,7 @@ An AI agent (Claude Code over MCP, or the in-app model) or a person at the comma
 
 A person scripting at the command line uses the MCP stdio server the command line starts and calls the same preview tool; the reply is the same JSON. No separate command-line flag is added.
 
-**Independent Test**: the stdio flow test calls the preview through the server and gets the same reply bytes as a direct tool call.
+**Independent Test**: tools/list over the MCP stdio server lists `generator.preview` with its catalog line (the existing stdio catalog check); the tool call itself is the same registry call that US1 tests.
 
 ### Edge Cases
 
@@ -60,8 +60,8 @@ A person scripting at the command line uses the MCP stdio server the command lin
 ### Functional Requirements
 
 - **FR-001**: The MCP tool registry MUST offer the read-only tool `generator.preview` that takes the same arguments as `generator.apply` (including session_id, project_id, base_revision and an optional candidate_id) and writes nothing (no candidate, no file, no revision).
-- **FR-002**: The preview MUST list each active parameter with its value and origin (given | recorded | default); a parameter is active when it is given, or when its stored or default value changes the result.
-- **FR-003**: The preview MUST list one entry per note family (track role) in the region with removed, added and left-out counts (left out for locks, collisions and register), and list families that stay unchanged.
+- **FR-002**: The preview MUST list each active parameter with its value and origin (given | recorded | default; the strategy uses the existing words explicit | recorded | role_default); a parameter is active when it is given, or when its stored or default value changes the result.
+- **FR-003**: The preview MUST list one entry per note family (track role) in the region with removed, added and left-out-for-locks counts, and list families that stay unchanged; the region-wide left-out counts (collisions, register, protected, clipped at the end) are listed once beside the totals.
 - **FR-004**: The preview's totals MUST equal the counts the apply call with the same arguments reports (after the pad and bass guard, whose repairs the preview also lists).
 - **FR-005**: Refusals MUST use the same error codes as apply.
 - **FR-006**: The reply MUST be deterministic for the same arguments and revision.
