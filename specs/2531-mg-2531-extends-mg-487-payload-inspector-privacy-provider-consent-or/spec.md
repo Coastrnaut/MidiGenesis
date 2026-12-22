@@ -10,6 +10,22 @@
 
 **Dependency**: MG-487 (payload inspector, passed), MG-488 (context minimisation: the scoped context), MG-2480 (shared-field rows of the consent preview).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Each answer is a reversible default resolved without input (autonomous agent rule); none is an owner approval.
+
+- Q: What does the cross-check read, given that the context bytes state the selected range but not the song length? → A: The
+  listing, the context and the song's bar count (the same count the context builder clips to); outside-selection rows must
+  equal exactly the bars of the song outside the context's stated range, and no listed bar may hold a note of the listed track
+  (any track for outside-selection rows) in the context.
+- Q: In which bar does a note count? → A: The bar where it starts, as the scoped context already decides what to share.
+- Q: How is a private region that applies to every track (track 0) listed? → A: As one row per selected, non-private track,
+  merged with that track's own regions.
+- Q: Is the listing added to the MG-2480 shared-field rows? → A: No; it is a separate listing, so the existing shared-field
+  rows, their text and every golden stay unchanged.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The musician sees which bars are not sent (Priority: P1)
@@ -60,7 +76,8 @@ rejects both.
 - A private region on a track that is not selected is not listed (that track is not sent at all; the existing withheld count
   covers private tracks).
 - A private region with bars 0 ("to the end of the song") lists its bars up to the song's last bar, clipped to the selection.
-- Overlapping or adjacent private regions on one track are merged into one row.
+- Overlapping or adjacent private regions on one track are merged into one row; a region for every track (track 0) is listed
+  once per selected, non-private track.
 - Private tracks of the selection are listed as a whole-track row (all their bars withheld).
 - Bars are shown 1-based to the musician; the listing never contains note content, names beyond the track reference the
   context already uses, or any text of the song's metadata.
@@ -78,7 +95,7 @@ rejects both.
   private-region rows by track order in the song and first bar.
 - **FR-004**: The system MUST give one plain text line for the preview, e.g. "Not sent: bars 1-4, 13-20 (outside the
   selection); Bass bars 7-8 (private)", or "Every bar of the selected tracks in bars 1-20 is sent." when nothing is excluded.
-- **FR-005**: The system MUST cross-check a listing against the context bytes and refuse it when an outside-selection range is
+- **FR-005**: The system MUST cross-check a listing against the context bytes and the song's bar count and refuse it when an outside-selection range is
   missing or wrong, or when a listed bar carries a note of the listed track (any track for outside-selection rows) in the
   context.
 - **FR-006**: Building the listing MUST NOT change the context bytes, the payload digest or any stored output; it sends nothing.
