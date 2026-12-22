@@ -20,7 +20,7 @@
 
 - [ ] T003 [US1] Write the row wording in src/gui/payload_inspector.cpp: "bar N" when first == last else "bars N-M"; outside_selection "<bars>: outside the selection", private_track "<track>, <bars>: private track", private_region "<track>, <bars>: private region" (FR-002)
 - [ ] T004 [US1] In `rerender()` of src/gui/payload_inspector.cpp call the source with the current sharing choices, run `mg::ai::checkExcludedBars(listing, context, songBars)`, and on success fill the list in the core order and set the text label to the core `listing.text` unchanged; the list's accessible description is the section text (FR-001, FR-003, FR-005, FR-011)
-- [ ] T005 [P] [US1] Test slot `rowsMatchTheCore` in tests/gui/test_payload_inspector_excluded.cpp: three planted scopes, rows equal the core rows one for one (count, order, reason, track, bars) rendered with the contract wording, text equal to the core text; the payload text `previewText()` is the same with and without the source (SC-001, FR-012)
+- [ ] T005 [P] [US1] Test slot `rowsMatchTheCore` in tests/gui/test_payload_inspector_excluded.cpp: three planted scopes, rows equal the core rows one for one (count, order, reason, track, bars) rendered with the contract wording, text equal to the core text; the payload text `previewText()` is the same with and without the source; the list's accessible name is "Bars left out of this request" (SC-001, FR-011, FR-012)
 - [ ] T006 [P] [US1] Test slot `sharingToggleReReads` in tests/gui/test_payload_inspector_excluded.cpp: toggling "Share track names" calls the source again with the new choice (FR-005)
 
 ## Phase 4: User Story 2 - Told plainly when nothing is left out (P1)
@@ -35,7 +35,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T011 [P] Test slots `withoutSourceUnchanged` (no section shown, Send as before) and `fortyRows` (40 private regions: 40 rows, section ready in under 100 ms) in tests/gui/test_payload_inspector_excluded.cpp; no server or socket is created in the file (SC-004, SC-005, SC-006)
+- [ ] T011 [P] Test slots `withoutSourceUnchanged` (no section shown, Send as before) and `fortyRows` (40 private regions: 40 rows, section ready in under 100 ms) in tests/gui/test_payload_inspector_excluded.cpp; no server or socket is created in the file, the payload body is byte-identical with and without the source, and no row or text holds the song's track name "Lead Synth" (track names not shared) (SC-004, SC-005, SC-006, FR-009, FR-010)
 - [ ] T012 Combined build of MG-3940..3946 (targets test_payload_inspector_excluded, test_payload_inspector_dialog) and offscreen run through the test token: `ctest -R "^(test_payload_inspector_excluded|test_payload_inspector_dialog)$"`; both pass (quickstart.md)
 
 ## Dependencies
