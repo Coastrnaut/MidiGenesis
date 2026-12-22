@@ -365,7 +365,7 @@ Command reproduceLabelCommand() {
         Outcome o = Outcome::ok(rec);
         o.text = "reproduce label: " + legId + " origin=" + d.origin + " outcome=" + d.outcome +
                  " conflict=" + (allowed ? "no" : "yes") + "\n";
-        if (v2) o.text += "reproduce label: explanation: " + explanation + "\n";
+        if (v2) *o.text += "reproduce label: explanation: " + explanation + "\n";
         return o;
     };
     return c;
