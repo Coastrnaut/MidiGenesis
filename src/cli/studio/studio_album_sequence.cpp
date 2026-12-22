@@ -22,6 +22,7 @@
 #include "midigenesis/analysis/album_sequence.h"
 #include "midigenesis/composer/album.h"
 #include "midigenesis/composer/album_low_energy.h"
+#include "midigenesis/analysis/album_continuity.h"
 #include "midigenesis/composer/autonomous_album_plan.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/workspace/album_store.h"
@@ -139,6 +140,8 @@ Result<Json> cmdAlbumSequence(Invocation& inv) {
         u["chosen_meets_bands"] = breaks.empty();
         j["user_profile"] = u;
     }
+    if (inv.params["continuity"].isBool() && inv.params["continuity"].asBool())  // MG-1880: album order among the controls
+        j["continuity"] = analysis::albumContinuityJson(analysis::albumContinuity(tracks, o));
     if (lowEnergy && !report->nothingToOrder)  // MG-1423
         j["low_energy"] = album::lowEnergyJson(lowPlan, measuredReadings, report->chosen.indices);
     j["note"] = albumcmd::kAlbumNote;
@@ -152,7 +155,8 @@ CatalogInfo sequenceCatalog() {
             "description": "order profile of the frozen catalogue (classic-v1, rise-v1, arch-v1), the advisory low-energy-v1 (MG-1423: keeps the lowest-energy songs out of the opening positions) or none (default: none)"},
         "album": {"type": "string", "minLength": 1, "maxLength": 128, "description": "album revision token, default the head"},
         "profile_file": {"type": "string", "minLength": 1, "maxLength": 4096,
-            "description": "user order profile file, mg.album.order_profile/1 (seam bands per adjacent pair; not with order_profile)"}}})js");
+            "description": "user order profile file, mg.album.order_profile/1 (seam bands per adjacent pair; not with order_profile)"},
+        "continuity": {"type": "boolean", "description": "MG-1880: also report each join measure of the album order and its percentile among the same control orders (descriptive, not quality)"}}})js");
     c.output = schemaOf(R"js({"type": "object", "required": ["outcome", "album", "sequence", "note"], "properties": {
         "outcome": {"type": "string", "enum": ["sequenced", "nothing_to_order"]},
         "album": {"type": "object"},
@@ -169,6 +173,7 @@ CatalogInfo sequenceCatalog() {
             "not_measured": {"type": "array", "items": {"type": "string"}},
             "statement": {"type": "string"}}},
         "low_energy": {"type": "object", "description": "MG-1423, only with --order-profile low-energy-v1 and two or more measured tracks: profile, low_set [{id, energy}], opener_zone, positions [{id, position}], breaks, keeps_away, statement"},
+        "continuity": {"type": "object", "description": "MG-1880, only with --continuity: mg.album.continuity/1 (method, orders, seed, order, metrics [{metric, value, joins, percentile, controls}], not_measured, statement)"},
         "note": {"type": "string"}}})js");
     c.outcomes = {"sequenced", "nothing_to_order"};
     c.sideEffect = "read";

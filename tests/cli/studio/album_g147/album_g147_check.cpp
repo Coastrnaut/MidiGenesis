@@ -3,6 +3,7 @@
 // Modes:
 //   album_g147_check boundaries <scratch>   cli.studio.album_boundaries (MG-1422 part 2; the excerpt only in <scratch>)
 //   album_g147_check lowenergy <scratch>    cli.studio.album_low_energy_profile (MG-1423 AC-3)
+//   album_g147_check continuity <scratch>   cli.studio.album_continuity_percentile (MG-1880 AC-1)
 // Each prints "album_g147_check: OK <mode>".
 #include "mg_test_main.h"
 
@@ -14,10 +15,12 @@
 #include <map>
 #include <memory>
 #include <numeric>
+#include <optional>
 #include <sstream>
 #include <string>
 #include <vector>
 
+#include "midigenesis/analysis/album_relations.h"
 #include "midigenesis/composer/album.h"
 #include "midigenesis/composer/album_metrics.h"
 #include "midigenesis/core/json.h"
@@ -319,11 +322,197 @@ int modeLowEnergy(const fs::path& work) {
     return 0;
 }
 
+// ---------------- continuity (MG-1880 AC-1) ----------------
+// Varied songs so the join measures differ between pairs.
+std::vector<std::pair<std::string, fs::path>> writeContinuitySongs(const fs::path& work, int count) {
+    const char* keys[] = {"C_MAJOR", "G_MAJOR", "F_MAJOR", "D_MINOR"};
+    const char* motifs[] = {"C5 E5 G5 A5 G5", "D5 F5 A5 C6 A5", "E5 G5 B5 C6 B5", "G4 B4 D5 E5 D5"};
+    const char* harmonies[] = {"C | F | G | C", "G | C | D | G", "F | Bb | C | F", "Dm | Gm | A | Dm"};
+    std::vector<std::pair<std::string, fs::path>> v;
+    for (int i = 0; i < count; ++i) {
+        const fs::path f = work / ("c" + std::to_string(i) + ".mgl");
+        writeSong(f, "Song " + std::to_string(i), keys[i % 4], 80 + 13 * i, 0, repeat(motifs[(i * 3 + 1) % 4], 4),
+                  repeat(kMotifRhythm, 4), harmonies[i % 4]);
+        v.push_back({"c" + std::to_string(i), f});
+    }
+    return v;
+}
+
+// Independent pair values of every join measure, read from the album's songs (measured tracks, album order).
+struct PairTable {
+    std::size_t n = 0;
+    std::map<std::string, std::vector<std::optional<double>>> values;
+};
+
+PairTable pairTable(TestProject& p) {
+    PairTable t;
+    auto svc = ws::WorkspaceService::open(*p.store);
+    ws::AlbumService albums(svc.value());
+    auto h = albums.head();
+    auto in = albums.exportInputs(h.value()->album);
+    std::vector<const mg::Composition*> songs;
+    for (const auto& x : in.value())
+        if (x.score) songs.push_back(&*x.score);
+    t.n = songs.size();
+    const mg::album::PairRelation free;
+    for (const auto& id : mg::album::albumSeamFieldIds()) t.values[id].assign(t.n * t.n, std::nullopt);
+    for (std::size_t i = 0; i < t.n; ++i)
+        for (std::size_t j = 0; j < t.n; ++j) {
+            if (i == j) continue;
+            const auto s = mg::analysis::measureSeam(free, *songs[i], *songs[j]);
+            for (const auto& [id, m] : s.metrics) t.values[id][i * t.n + j] = m.value;
+        }
+    return t;
+}
+
+std::optional<double> meanOf(const std::vector<std::optional<double>>& v, std::size_t n, const std::vector<std::size_t>& order) {
+    double sum = 0;
+    int c = 0;
+    for (std::size_t k = 0; k + 1 < order.size(); ++k)
+        if (const auto& x = v[order[k] * n + order[k + 1]]) sum += *x, ++c;
+    if (!c) return std::nullopt;
+    return sum / c;
+}
+
+struct Expected {
+    std::optional<double> value, percentile;
+    std::size_t controls = 0;
+};
+
+// The rule of FR-004 over a given control set (the album order is the identity; ties exclude it once when it is a control).
+std::map<std::string, Expected> expectedOver(const PairTable& t, const std::vector<std::vector<std::size_t>>& controls, bool selfIn) {
+    std::map<std::string, Expected> e;
+    std::vector<std::size_t> id(t.n);
+    std::iota(id.begin(), id.end(), std::size_t{0});
+    for (const auto& [metric, v] : t.values) {
+        Expected x;
+        x.value = meanOf(v, t.n, id);
+        std::vector<double> vals;
+        for (const auto& o : controls)
+            if (auto m = meanOf(v, t.n, o)) vals.push_back(*m);
+        x.controls = vals.size();
+        if (x.value && vals.size() >= 2) {
+            double lower = 0, equal = 0;
+            for (double y : vals) {
+                if (std::fabs(y - *x.value) <= 1e-9) ++equal;
+                else if (y < *x.value) ++lower;
+            }
+            if (selfIn && equal > 0) equal -= 1;
+            x.percentile = 100.0 * (lower + equal / 2) / static_cast<double>(vals.size());
+        }
+        e[metric] = x;
+    }
+    return e;
+}
+
+std::vector<std::vector<std::size_t>> allOrders(std::size_t n) {
+    std::vector<std::vector<std::size_t>> v;
+    std::vector<std::size_t> o(n);
+    std::iota(o.begin(), o.end(), std::size_t{0});
+    do v.push_back(o);
+    while (std::next_permutation(o.begin(), o.end()));
+    return v;
+}
+
+bool near(const Json& j, const std::optional<double>& x) {
+    if (!x) return j.isNull();
+    return !j.isNull() && std::fabs(j.asDouble() - *x) <= 2e-6;
+}
+
+std::vector<std::string> continuityDefects(const Json& c, const std::map<std::string, Expected>& e) {
+    std::vector<std::string> d;
+    if (!c.isObject() || c["schema"].asString() != "mg.album.continuity/1") return {"no continuity report"};
+    const auto& rows = c["metrics"].asArray();
+    if (rows.size() != e.size()) d.push_back("row count");
+    for (const auto& r : rows) {
+        const auto it = e.find(r["metric"].asString());
+        if (it == e.end()) { d.push_back("unknown metric " + r["metric"].asString()); continue; }
+        if (!near(r["value"], it->second.value)) d.push_back(it->first + " value");
+        if (!near(r["percentile"], it->second.percentile)) d.push_back(it->first + " percentile");
+        if (static_cast<std::size_t>(r["controls"].asInt()) != it->second.controls) d.push_back(it->first + " controls");
+    }
+    return d;
+}
+
+int modeContinuity(const fs::path& work) {
+    const fs::path albumFile = work / "album.json";
+    writeAlbum(albumFile, false);
+    int percentiles = 0;
+    for (int count : {3, 4}) {
+        TestProject p;
+        p.dir = work / ("p" + std::to_string(count));
+        if (!makeAlbum(p, albumFile, writeContinuitySongs(work, count))) return 1;
+        const std::string before = albumHead(p);
+        auto r = p.run({"album", "sequence", "--continuity"});
+        EXPECT(r.code == 0, "sequence --continuity: " + r.err + r.out);
+        const Json c = r.env["result"]["continuity"];
+        const PairTable t = pairTable(p);
+        const auto all = allOrders(t.n);
+        const auto exp = expectedOver(t, all, true);
+        for (const auto& x : continuityDefects(c, exp)) EXPECT(false, std::to_string(count) + " tracks: " + x + " in " + c.dump());
+        EXPECT(c["method"].asString() == "exhaustive" && static_cast<std::size_t>(c["orders"].asInt()) == all.size(),
+               "exhaustive over every order: " + c.dump());
+        for (const auto& [m, x] : exp) percentiles += x.percentile ? 1 : 0;
+
+        // Planted: the album order ranked against one order only, and against a different control set (rotations).
+        std::vector<std::vector<std::size_t>> rot;
+        for (std::size_t k = 0; k < t.n; ++k) {
+            std::vector<std::size_t> o(t.n);
+            for (std::size_t i = 0; i < t.n; ++i) o[i] = (i + k) % t.n;
+            rot.push_back(o);
+        }
+        EXPECT(!continuityDefects(c, expectedOver(t, {all.front()}, true)).empty(), "planted one-order report rejected");
+        EXPECT(!continuityDefects(c, expectedOver(t, rot, true)).empty(), "planted rotation control set rejected");
+
+        // Without the flag: no member, the result otherwise unchanged.
+        auto plain = p.run({"album", "sequence"});
+        Json stripped = r.env["result"];
+        stripped.mutObject().erase("continuity");
+        EXPECT(!plain.env["result"].contains("continuity") && plain.env["result"].dump() == stripped.dump(), "byte-identical without the flag");
+        EXPECT(p.run({"album", "sequence", "--continuity"}).out == r.out, "byte-identical rerun");
+        EXPECT(albumHead(p) == before, "the album is unchanged");
+    }
+    EXPECT(percentiles > 0, "some percentile is defined");
+
+    // One measured song: nothing to place.
+    {
+        TestProject p;
+        p.dir = work / "one";
+        if (!makeAlbum(p, albumFile, writeContinuitySongs(work, 1))) return 1;
+        auto r = p.run({"album", "sequence", "--continuity"});
+        const Json c = r.env["result"]["continuity"];
+        bool allNull = c["metrics"].asArray().size() == 9;
+        for (const auto& row : c["metrics"].asArray()) allNull = allNull && row["percentile"].isNull() && row["value"].isNull();
+        EXPECT(r.code == 0 && c["method"].asString() == "none" && allNull, "one song: method none, null values: " + c.dump());
+    }
+
+    // Above 8 tracks: sampled, reproducible for the seed.
+    {
+        TestProject p;
+        p.dir = work / "nine";
+        if (!makeAlbum(p, albumFile, writeContinuitySongs(work, 9))) return 1;
+        auto a = p.run({"album", "sequence", "--continuity", "--seed", "7"});
+        auto b = p.run({"album", "sequence", "--continuity", "--seed", "7"});
+        const Json c = a.env["result"]["continuity"];
+        EXPECT(a.code == 0 && c["method"].asString() == "sampled" && c["orders"].asInt() == 100000 && c["seed"].asInt() == 7,
+               "sampled with the seed: " + a.err + c.dump());
+        EXPECT(a.out == b.out, "sampled run reproducible for the seed");
+        bool inRange = true;
+        for (const auto& row : c["metrics"].asArray())
+            if (!row["percentile"].isNull()) inRange = inRange && row["percentile"].asDouble() >= 0 && row["percentile"].asDouble() <= 100;
+        EXPECT(inRange, "percentiles within 0..100");
+    }
+
+    if (g_failures) return std::fprintf(stderr, "%d failure(s)\n", g_failures), 1;
+    std::printf("album_g147_check: OK continuity\n");
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(album_g147_check, int argc, char** argv) {
     if (argc != 3) {
-        std::fprintf(stderr, "usage: album_g147_check boundaries|lowenergy SCRATCH\n");
+        std::fprintf(stderr, "usage: album_g147_check boundaries|lowenergy|continuity SCRATCH\n");
         return 2;
     }
     const std::string mode = argv[1];
@@ -333,6 +522,7 @@ MG_TEST_MAIN_ARGS(album_g147_check, int argc, char** argv) {
         fs::create_directories(argv[2]);
         if (mode == "boundaries") return modeBoundaries(argv[2]);
         if (mode == "lowenergy") return modeLowEnergy(argv[2]);
+        if (mode == "continuity") return modeContinuity(argv[2]);
     } catch (const std::exception& e) {
         std::fprintf(stderr, "exception: %s\n", e.what());
         return 1;
