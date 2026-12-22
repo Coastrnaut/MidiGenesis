@@ -73,6 +73,12 @@ Result<Chord> romanToChord(const RomanChord& r, const KeySignature& key);
 Result<Chord> romanToChord(const std::string& text, const KeySignature& key);
 enum class Cadence { None, Authentic, Plagal, Half, Deceptive };
 Cadence classifyCadence(const std::string& penultimate, const std::string& final);
+// MG-4137: the same rule on parsed numerals; the string form parses and calls this one.
+Cadence classifyCadence(const RomanChord& penultimate, const RomanChord& final);
+// MG-4137: a chord read as a degree of the key (the inverse of romanToChord): the root placed on the key's scale, chosen
+// as romanToChord chooses it; in a minor key a diminished chord on the raised leading tone is degree 7. A root off the
+// scale gives no reading.
+std::optional<RomanChord> romanOfChord(const Chord& chord, const KeySignature& key);
 std::string cadenceName(Cadence c);
 
 // ---------------- MG-024 harmonic grammar ----------------
