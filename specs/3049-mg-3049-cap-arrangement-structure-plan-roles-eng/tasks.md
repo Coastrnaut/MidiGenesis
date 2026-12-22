@@ -25,8 +25,8 @@
 
 ## Phase 6: Polish
 
-- [ ] T007 Reconfigure, build mg_core_tests through the token, run `^mgl\.plan_roles_migration$` and the MGL migration tests; fix src/mgl/format.cpp migration step only if a real loss is found
-- [ ] T008 Converge; remove RESUME.md in the last commit
+- [x] T007 Reconfigure, build mg_core_tests through the token, run `^mgl\.plan_roles_migration$` and the MGL migration tests; fix src/mgl/format.cpp migration step only if a real loss is found
+- [x] T008 Converge; remove RESUME.md in the last commit
 
 ## Dependencies
 
