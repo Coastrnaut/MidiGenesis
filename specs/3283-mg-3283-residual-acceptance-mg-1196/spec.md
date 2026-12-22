@@ -30,6 +30,7 @@ and is not changed; the check is done by MidiGenesis on the reply.
 - Q: Where does facts_text appear? → A: in every result object the run returns after the facts are measured: the dry run, a success, a provider failure and a reply that is not JSON; a refusal before sending returns only its error.
 - Q: What counts as a cited bar in free text? → A: the word "bar" or "bars" (any letter case) followed by optional spaces and a number of at least 1, in the problem or change text.
 - Q: Does an AC-1 real LM Studio run belong to this id? → A: No; the loopback request path is proved by cli.studio_critique_s5a_loopback against a loopback stand-in server; a run on the owner's LM Studio is reported as an owner step, not done here.
+- Q: What does the check report when the reply object has no `findings` array? → A: nothing to check: accepted_findings 0 and rejected_findings empty; the reply is kept as it is and no warning is added.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -69,6 +70,8 @@ fact; no uncertainty) gives exactly one accepted finding and four rejected ones 
 - A finding that is not a JSON object is rejected with "not an object".
 - A finding may fail several rules; every reason is listed, in the order location, fact, uncertainty.
 - A reply that is not one JSON object keeps the existing studio.critique.reply_not_json refusal; no check is made.
+- A reply object without a `findings` array (missing, or another type) gives accepted_findings 0 and an empty
+  rejected_findings list, with no warning.
 - The frozen S5a prompt does not ask for a bar or an uncertainty, so a reply that follows it exactly has its findings
   rejected; the result says so rather than presenting them (a warning names the count; recorded as an open point for research).
 
