@@ -187,3 +187,12 @@ Each was run twice by the agent and once more by the research lead, build 49b610
 |---|---|---|
 | `studio melody recurrence` contradicts itself for a theme moved along the scale: the place is found and marked "moved in scale", but `return_match` is 0.571 | `src/analysis/hook_recurrence.cpp:251` compares semitones only | a `DIATONIC 2` return gives a match of 1.0 in scale steps |
 | `groove.complementary_coverage` gives a bass that plays every note with the kick, 60 ticks late, the same 0.333 as a true interlock; 59 ticks late gives 0 | rounding to the sixteenth grid, `src/analysis/metric_rhythm.cpp:73` | say so in the measure's description; change no value (a changed result needs a new metric version) |
+
+## Added 2026-12-22, 14:46 (repair and fresh start, `rp629-repair-vs-fresh-2.md`)
+
+Build 49b6103a98 (not gated); the code is the same on `origin/main` for both.
+
+| Finding | Where | Test |
+|---|---|---|
+| `regenerate_phrase` loses a note that a compile at the same seed plays: when a pitch starts again while it still sounds, the second note is dropped. The compile keeps it, and the MIDI export shortens the first note instead | `src/mgl/transaction.cpp`, `replaceRegion` (`clash`); engine `pad_evolving_sparse` | plan main-15, track PAD, bars 1-8, seed 9001: the repaired bars have 33 notes, the compiled ones 34 (missing: pitch 87 at tick 960). Both should be equal |
+| `studio auto revise` returns a song without the pad and bass guard, although the project it started from has it on | `src/orchestration/revision_arms.cpp:125` and `:182` compile with default options, which leave the guard off | import a plan (`pad_bass_guard` is "on"), run `auto revise`, export: the setting should still be "on" |

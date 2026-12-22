@@ -187,3 +187,22 @@ No sentence in `manuscript.md` or `technical-report.md` is contradicted. Two cou
 Scripts written after step 1: `again.py` `11a34f59d3d877a1abc3ec6ff309a52d6a50da24606fa9cc03964d0b50f12261` (second run and
 table), `look.py` `02c6db53d688617f5f3643a82e195ea339e021c51f40a9c41528e4cd9ffb03e5` (whole songs). No rule or limit was
 changed after a result.
+
+## Checked afterwards by the research lead (2026-12-22, 14:37 to 14:45 EST, not planned)
+
+The page above says that the "same bars" claim was not checked on the 9 songs. It was then checked: `repair2.py same`
+(repair at base 9000, 8 tries) and `lead_check.py` (sha256 f56bad2889991f02..., the fresh arm at the same base). The seeds
+9001 to 9008 also helped to choose the limits, so these runs answer no question about which arm is better.
+
+- **In 8 of 9 songs both arms had equal distances in all 8 tries, and kept the same 8 bars, note for note.**
+- **In main-15 they differ, so "the same bars" is not true without exception.** The pad engine `pad_evolving_sparse` can start
+  a note while the same pitch still sounds. A fresh compile keeps both notes, and the MIDI export shortens the first one.
+  `regenerate_phrase` drops the second one (`src/mgl/transaction.cpp`, `replaceRegion`). Repair therefore had 1, 2, 1, 1, 0, 1, 2
+  and 1 notes fewer in the 8 tries, which explains every difference in distance.
+- Notes outside the 8 bars: repair changed 0 in 9 of 9 songs; the fresh start replaced between about 130 and 1,270 per song.
+- main-04 and main-06, and main-07 and main-09, have the same limit and the same distances in every try. Their plans differ
+  in title and key, among other lines. For this question the 9 songs count as about 7 different ones.
+
+**Conclusion.** Offline, a repair at a seed is a fresh draw at that seed for the located bars, except for dropped repeated
+notes. More songs would not show whether repair fixes faults better. RP-629 is closed with that answer; whether a model
+that reads the fault repairs better is RP-511.
