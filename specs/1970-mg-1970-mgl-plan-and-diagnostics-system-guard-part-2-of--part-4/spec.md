@@ -134,5 +134,6 @@ unchanged.
 ## Assumptions
 
 - Every store of a plan goes through the one workspace commit path (single compile path `ws::compilePlan`).
+- Out of scope: track names edited directly on the song's notes view (not plan entries) and project file names.
 - No corpus document uses a reserved name or an invisible code point; the corpus check confirms this, and if one does, it
   stays readable (warnings only) and the finding is recorded in research.md.

@@ -10,26 +10,30 @@
 
 ## Compatibility
 
-- [ ] CHK001 Is it specified that parsing and compiling accept and produce exactly what they did before? [Completeness, Spec §FR-004, FR-007]
-- [ ] CHK002 Is the rule for names and titles already stored in the parent revision defined? [Clarity, Spec §FR-001, FR-002]
-- [ ] CHK003 Is the migration proof named (which corpus, which outcomes and hashes)? [Measurability, Spec §SC-003]
-- [ ] CHK004 Is the decision against a grammar revision justified by the versioning contract? [Consistency, Spec §Clarifications]
+- [x] CHK001 Is it specified that parsing and compiling accept and produce exactly what they did before? [Completeness, Spec §FR-004, FR-007]
+- [x] CHK002 Is the rule for names and titles already stored in the parent revision defined? [Clarity, Spec §FR-001, FR-002]
+- [x] CHK003 Is the migration proof named (which corpus, which outcomes and hashes)? [Measurability, Spec §SC-003]
+- [x] CHK004 Is the decision against a grammar revision justified by the versioning contract? [Consistency, Spec §Clarifications]
 
 ## Refusals
 
-- [ ] CHK005 Is "song left intact" defined in observable terms (revision, plan, notes)? [Clarity, Spec §FR-003]
-- [ ] CHK006 Are all store paths that the refusal must cover named, and out-of-scope paths stated? [Coverage, Plan §Structure Decision]
-- [ ] CHK007 Is the refusal message content defined (code point as U+XXXX and name, position; name and entry kind)? [Completeness, Spec §FR-001, FR-002]
+- [x] CHK005 Is "song left intact" defined in observable terms (revision, plan, notes)? [Clarity, Spec §FR-003]
+- [x] CHK006 Are all store paths that the refusal must cover named, and out-of-scope paths stated? [Coverage, Plan §Structure Decision]
+- [x] CHK007 Is the refusal message content defined (code point as U+XXXX and name, position; name and entry kind)? [Completeness, Spec §FR-001, FR-002]
 
 ## Codes and lists
 
-- [ ] CHK008 Do both diagnostics have a stable code and a plain name, registered in the code registry? [Completeness, Spec §FR-006]
-- [ ] CHK009 Is the invisible code point list fixed and complete in the contract, with tab and line feed stated as excluded? [Clarity, Contract name-rules]
-- [ ] CHK010 Is the reserved list fixed, with letter case stated? [Clarity, Spec §Clarifications]
-- [ ] CHK011 Are fix offers defined for each code? [Completeness, Spec §FR-005]
+- [x] CHK008 Do both diagnostics have a stable code and a plain name, registered in the code registry? [Completeness, Spec §FR-006]
+- [x] CHK009 Is the invisible code point list fixed and complete in the contract, with tab and line feed stated as excluded? [Clarity, Contract name-rules]
+- [x] CHK010 Is the reserved list fixed, with letter case stated? [Clarity, Spec §Clarifications]
+- [x] CHK011 Are fix offers defined for each code? [Completeness, Spec §FR-005]
 
 ## Scenarios and edge cases
 
-- [ ] CHK012 Are titles made only of invisible code points and titles with several kinds addressed? [Edge Case, Spec §Edge Cases]
-- [ ] CHK013 Is the JSON form covered by the same rules? [Coverage, Spec §Edge Cases]
-- [ ] CHK014 Does each story have Given/When/Then scenarios naming the test? [Traceability, Spec §User Scenarios]
+- [x] CHK012 Are titles made only of invisible code points and titles with several kinds addressed? [Edge Case, Spec §Edge Cases]
+- [x] CHK013 Is the JSON form covered by the same rules? [Coverage, Spec §Edge Cases]
+- [x] CHK014 Does each story have Given/When/Then scenarios naming the test? [Traceability, Spec §User Scenarios]
+
+## Notes
+
+- Reviewed 2026-12-22: CHK006 failed at first (out-of-scope store paths not stated); the spec's Assumptions now name them. All 14 met.
