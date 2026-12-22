@@ -8,6 +8,14 @@
 
 **Input**: Rule-8 addition to the passed MG-697 (batch and script mode with transactional execution and transcript). Ledger AC-1 (residual after MG-697): "Failed batch leaves head and version count unchanged; successful batch commits once and replay compares per-line output on pinned build."
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: When does the build check run relative to the pin (seed/clock) and start-content checks? → A: Right after the transcript is read and parsed, before both (recommended: the build is the first thing a pinned replay depends on).
+- Q: Is the whole build object compared, or only some fields? → A: The whole object, as MG-697 already compares it for `build_match` (recommended: one rule).
+- Q: Does a matching build with the flag add anything to the result? → A: No; the result equals the unflagged one (recommended: byte identity is easier to prove).
+
 ## Scope of this feature
 
 | Part of AC-1 | Status | Proof |
@@ -58,8 +66,8 @@ recorded it.
 ### Edge Cases
 
 - A header with no build object counts as a different build (refused with the flag).
-- The pin check runs after the transcript is read and before the start-content and seed/clock checks run any line; a
-  transcript that does not parse still gives its parse error first.
+- The build check runs right after the transcript is read and parsed, before the seed/clock and start-content checks;
+  a transcript that does not parse still gives its parse error first.
 - `--require-build` with `--dry-run` refuses the same way (the check needs no project write).
 
 ## Requirements *(mandatory)*
