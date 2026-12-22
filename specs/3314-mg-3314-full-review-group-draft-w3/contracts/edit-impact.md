@@ -10,3 +10,11 @@
 const EditImpact& r)`: "" when `r` is right; else the first wrong rule: `counts`, `outside_target`, `locks`, `doublings`.
 
 Read-only and deterministic; no file, network or provider.
+
+Change labels: "added", "removed", "changed: <fields>" with fields from onset, length, pitch, velocity, articulation,
+lock; "changed: other" when a note differs only outside those six (motif id, release velocity). Such a note counts as
+changed and in no field.
+
+Reject keeps the selection (FR-007, `test_composer_workbench` slot `rejectKeepsTheSharedSelection`): the tracks, active
+track, notes and range held when Reject is pressed are identical afterwards. The focus is checked only when the window
+is active; an offscreen test window may have no focus widget.
