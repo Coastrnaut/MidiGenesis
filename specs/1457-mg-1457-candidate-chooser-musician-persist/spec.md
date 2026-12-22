@@ -46,7 +46,7 @@ A musician runs the full-song compose. The plan step makes a valid song plan (th
 - The failure happens in the second stage (rhythm section): the plan and the foundation drafts are named; nothing later.
 - The time limit is reached: unchanged (the existing time-stop report already keeps merged windows).
 - A mock provider run: labelled mock as today; never counts as a real model.
-- The failure is a budget refusal: reported with its code; no resend happens (no automatic resend of uncertain requests).
+- A window refused by the budget is not a stage failure: it keeps today's counts (and the time-stop report); no resend happens (no automatic resend of uncertain requests).
 
 ## Requirements *(mandatory)*
 
