@@ -7,8 +7,8 @@
 ## Summary
 
 Four detail functions, each next to its metric in the family file so they reuse the family's own private helpers, behind
-one public call `metricDetails(song, id, track)`. A parity guard compares the details' raw value with the registry's
-computed value and refuses on any difference, so the details can never drift from the metric. A studio command
+one public call `metricDetails(song, id, track)`. A parity guard compares the details' raw, value and unknown flag with the
+registry's computed MetricValue and refuses on any difference, so the details can never drift from the metric. A studio command
 `metrics details <id> [--track NAME]` prints them.
 
 ## Technical Context
@@ -39,7 +39,7 @@ II PASS (deterministic, parity guard); V PASS (planted mode); VI PASS (details d
 | `src/analysis/metric_form.cpp` | `formDetails`: from `build(c)` (line 54) the maximal runs counted at lines 160-177 (statement start, repeat start, length, lag), per run the tracks with an onset in each statement; `cap_reached` when the song's bars exceed `kFormMaxBars` (256, `metric_registry.h:282`) with `compared: [1, 256]` |
 | `src/analysis/metric_coordination.cpp` | `alignmentDetails`: the per-pair values that `onsetAlignment` (line 85) averages, signed, with `span: [1, n]` from `songBars` (line 58); with a track, pairs where A is that track and their mean |
 | `src/analysis/metric_groove.cpp` | `gridDetails`: the grid of `groove.complementary_coverage` (`U = all slots of bars 0..last onset bar`): sampled bars and slots, full bars to the last note end, coverage share |
-| `src/analysis/metric_details.cpp` (new) | dispatch, role names, parity guard against `computeAllMetrics`/`computeExtendedMetrics` (registry order lookup by id) |
+| `src/analysis/metric_details.cpp` (new) | dispatch, role names, parity guard (raw, value and unknown equal) against `computeAllMetrics`/`computeExtendedMetrics` (registry order lookup by id) |
 | `src/cli/studio/studio_metric_details.cpp` (new), `src/cli/studio/studio_core.h` (declare `addMetricDetailsCommand`, beside line 243), `src/cli/studio/studio_commands.cpp` (call it after line 233) | command `metrics details` with positional id, value option `track`, catalog params/output |
 | `tests/core_standalone/metric_details_check.cpp` (new), registered in `tests/core/CMakeLists.txt` after the loop at line 168-174 | the tests below |
 | `tests/resources/generated/reference/cli/command-catalog.md`, `cli-reference.md`, `parity-report.md`, `tests/cli/studio/parity/parity-map.json`, interface index | regenerated for the new command |

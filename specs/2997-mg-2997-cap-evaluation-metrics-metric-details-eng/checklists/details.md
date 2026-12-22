@@ -10,32 +10,32 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Is the set of metrics that get details named exactly, one per review ask? [Completeness, Spec §FR-001]
-- [ ] CHK002 - Are the fields of each family's details section defined, including the chord source shape when there are no chord events? [Completeness, Spec §FR-003, data-model]
-- [ ] CHK003 - Is the behaviour defined when the metric is unknown for the song (no invented numbers)? [Completeness, Spec §Edge Cases]
-- [ ] CHK004 - Are refusals defined for an unsupported id, an unknown track and a track given for another metric, with their codes? [Completeness, Spec §Edge Cases, contract]
+- [x] CHK001 - Is the set of metrics that get details named exactly, one per review ask? [Completeness, Spec §FR-001]
+- [x] CHK002 - Are the fields of each family's details section defined, including the chord source shape when there are no chord events? [Completeness, Spec §FR-003, data-model]
+- [x] CHK003 - Is the behaviour defined when the metric is unknown for the song (no invented numbers)? [Completeness, Spec §Edge Cases]
+- [x] CHK004 - Are refusals defined for an unsupported id, an unknown track and a track given for another metric, with their codes? [Completeness, Spec §Edge Cases, contract]
 
 ## Requirement Clarity
 
-- [ ] CHK005 - Is "a track sounds in a statement" defined (at least one onset in those bars)? [Clarity, Spec §Clarifications]
-- [ ] CHK006 - Is the cap stated with its number and the compared range? [Clarity, Spec §FR-004]
-- [ ] CHK007 - Is the alignment span defined as the metric defines it (bars 1 to n, n = bars to the last note end)? [Clarity, Spec §Clarifications]
-- [ ] CHK008 - Are sampled span and full span defined so their share is computable without judgement? [Clarity, Spec §US4, data-model]
-- [ ] CHK009 - Is a track's role defined by its stored role, not inferred? [Clarity, Spec §Clarifications]
+- [x] CHK005 - Is "a track sounds in a statement" defined (at least one onset in those bars)? [Clarity, Spec §Clarifications]
+- [x] CHK006 - Is the cap stated with its number and the compared range? [Clarity, Spec §FR-004]
+- [x] CHK007 - Is the alignment span defined as the metric defines it (bars 1 to n, n = bars to the last note end)? [Clarity, Spec §Clarifications]
+- [x] CHK008 - Are sampled span and full span defined so their share is computable without judgement? [Clarity, Spec §US4, data-model]
+- [x] CHK009 - Is a track's role defined by its stored role, not inferred? [Clarity, Spec §Clarifications]
 
 ## Requirement Consistency
 
-- [ ] CHK010 - Is parity with the registry stated the same way in FR-002, the plan's guard and the contract? [Consistency]
-- [ ] CHK011 - Does the repeated-block definition match the runs the metric counts, so covered bars / bars equals the raw value? [Consistency, Spec §US2]
+- [x] CHK010 - Is parity with the registry stated the same way in FR-002, the plan's guard and the contract? [Consistency]
+- [x] CHK011 - Does the repeated-block definition match the runs the metric counts, so covered bars / bars equals the raw value? [Consistency, Spec §US2]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK012 - Does each AC have a named test with a fixture and expected outcome? [Measurability, Spec §SC-001]
-- [ ] CHK013 - Are the planted faults listed, one per family plus the parity guard? [Measurability, Spec §SC-002, plan]
-- [ ] CHK014 - Is the performance bound quantified with song size? [Measurability, Spec §SC-003]
+- [x] CHK012 - Does each AC have a named test with a fixture and expected outcome? [Measurability, Spec §SC-001]
+- [x] CHK013 - Are the planted faults listed, one per family plus the parity guard? [Measurability, Spec §SC-002, plan]
+- [x] CHK014 - Is the performance bound quantified with song size? [Measurability, Spec §SC-003]
 
 ## Non-Functional and Boundaries
 
-- [ ] CHK015 - Is it stated that no metric value, registry row, CHART input, analyze output or stored song changes, and that the view is offline and read-only? [Coverage, Spec §FR-007]
-- [ ] CHK016 - Is the GUI part named as a separate split for the studio window slot? [Scope, Spec §Notes]
+- [x] CHK015 - Is it stated that no metric value, registry row, CHART input, analyze output or stored song changes, and that the view is offline and read-only? [Coverage, Spec §FR-007]
+- [x] CHK016 - Is the GUI part named as a separate split for the studio window slot? [Scope, Spec §Notes]
 \n## Notes\n\n- Mark items `[x]` only after review confirms the requirement-quality criterion is satisfied\n- Leave items unchecked when they still require clarification, correction, or reviewer evaluation\n
