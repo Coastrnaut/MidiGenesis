@@ -15,6 +15,27 @@ near-duplicate.] AC-3: Under each order profile all orders are ranked, and two i
 tie that is reported as a tie. Test `cli.studio.album_arc_identical_tie` [fail: Swapping identical tracks changes the
 rank because of input order.]
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is the recommended reversible default (owner rule 2026-12-04), recorded as a lead-reviewable
+decision.
+
+- Q: In what order are the findings listed? → A: By track position in album order, then kind (palette, reprise,
+  near_duplicate), then bar, then part name; the order never depends on anything but the album and its songs.
+- Q: Which track does a near-duplicate finding belong to? → A: The later track of the flagged pair in album order; the
+  finding names both tracks and both spans, and its seam is the seam of that later track.
+- Q: How is a seam written? → A: As the two adjacent track ids and the 1-based join position (join k is between
+  positions k and k+1); a one-track album gives seam null with the note "no seam (one track)".
+- Q: How are rank and ties counted when the orders are sampled (more than 8 tracks)? → A: Over the compared orders
+  only: rank = 1 + compared orders with a strictly lower score; tie count = compared orders with the same score, minus
+  one for the album order itself when the comparison is exhaustive (the album order is always one of them); the report
+  names the method, so a sampled rank is never read as exhaustive.
+- Q: Are the rank and tie fields always present on a scored arc report or only behind an option? → A: Always on a
+  scored report with at least one compared order (they are added fields; existing fields keep their values); the
+  no-profile report and stored captures are unchanged.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The user is a musician who assembles an album from songs in one workspace and wants to know, track by track, what the
@@ -100,10 +121,12 @@ stated.
   are masked, naming both tracks and their matching spans; a restated bible motif MUST therefore never produce a
   near-duplicate finding.
 - **FR-006**: The report MUST give counts per kind beside the list, never instead of it, and list the tracks not
-  measured.
+  measured. Findings are listed by track position, then kind (palette, reprise, near_duplicate), then bar, then part.
+- **FR-006a**: A near-duplicate finding belongs to the later track of the flagged pair; a seam is written as the two
+  adjacent track ids and the 1-based join position; a one-track album gives seam null with the note "no seam (one track)".
 - **FR-007**: `studio album arc` MUST add to a scored report the album order's rank (competition ranking: 1 + orders with
   a strictly lower score) and the tie count (compared orders with exactly the album order's score, the album order
-  itself excluded), with a statement naming the tie when the tie count is above 0; rank and tie count depend only on
+  itself excluded when the comparison is exhaustive; over the sampled orders otherwise, with the method named), with a statement naming the tie when the tie count is above 0; rank and tie count depend only on
   scores, never on input order.
 - **FR-008**: All existing fields and outcomes of `studio album arc` MUST stay as they are; the no-profile report is
   unchanged.
