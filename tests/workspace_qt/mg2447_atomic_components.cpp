@@ -43,6 +43,7 @@ using namespace mg::ws;
 namespace {
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
+#define CHECK_OK(r) do { if (!(r).ok()) { std::fprintf(stderr, "CHECK failed: %s.ok(): %s %s (%s:%d)\n", #r, (r).error().code.c_str(), (r).error().message.c_str(), __FILE__, __LINE__); return 1; } } while (0)
 
 const char* kPlan = "MGL 1\nCOMPOSITION \"Fault matrix\"\nPPQ 96\nTEMPO 100\nKEY C_MAJOR\nMETER 4/4\n"
                     "SECTION A 2 BARS\nHARMONY { C | G | F | C }\nTHEME T { MOTIF C5 E5 G5 R; RHYTHM 1/4 1/4 1/4 1/4 }\n"
@@ -325,7 +326,7 @@ int caseAc01(const QString& root) {
     {
         Deterministic det;
         auto p = prepare(freshPath(root, QStringLiteral("lost")), det);
-        CHECK(p.ok());
+        CHECK_OK(p);
         auto req = approval(p.value());
         CHECK(req.ok());
         const std::string intended = envelopeHash(req->proposed);
@@ -356,7 +357,7 @@ int caseAc01(const QString& root) {
         std::string base, intended;
         {
             auto p = prepare(path, det);
-            CHECK(p.ok());
+            CHECK_OK(p);
             auto req = approval(p.value());
             CHECK(req.ok());
             intended = envelopeHash(req->proposed);
@@ -368,7 +369,7 @@ int caseAc01(const QString& root) {
             CHECK(!p->service->commit(req.value(), Actor::user()).ok());
         }
         auto w = reopen(path);
-        CHECK(w.ok());
+        CHECK_OK(w);
         SaveTracker tracker;
         tracker.failed(mg::Error{"ws.store.io", "acknowledgement lost"});
         auto res = resolveLostSave(*w->service, LostSaveQuery{"main", RevisionToken::parse(base).value(), intended}, tracker);
@@ -379,7 +380,7 @@ int caseAc01(const QString& root) {
     {
         Deterministic det;
         auto p = prepare(freshPath(root, QStringLiteral("before")), det);
-        CHECK(p.ok());
+        CHECK_OK(p);
         auto req = approval(p.value());
         CHECK(req.ok());
         SaveTracker tracker;
@@ -398,7 +399,7 @@ int caseAc01(const QString& root) {
     {
         Deterministic det;
         auto p = prepare(freshPath(root, QStringLiteral("diverged")), det);
-        CHECK(p.ok());
+        CHECK_OK(p);
         auto req = approval(p.value());
         CHECK(req.ok());
         SaveTracker tracker;
@@ -451,7 +452,7 @@ ProposalId proposalOf(const std::string& path) {
 
 int caseAc02(const QString& root) {
     auto m = matrix(root);
-    CHECK(m.ok());
+    CHECK_OK(m);
     CHECK(m->clean.ok && m->sql.size() >= 5);
     const ProposalId proposal = proposalOf(m->clean.path);
     int moved = 0, rolledBack = 0;
@@ -459,7 +460,7 @@ int caseAc02(const QString& root) {
     all.push_back(m->clean);
     for (const auto& r : all) {
         auto w = reopen(r.path);
-        CHECK(w.ok());
+        CHECK_OK(w);
         bool headMoved = false;
         const std::string v = invariants(w.value(), r.baseToken, proposal, headMoved);
         if (!v.empty()) {
@@ -484,20 +485,20 @@ int caseAc03(const QString& root) {
         const std::string path = freshPath(root, QStringLiteral("baseline"));
         {
             auto p = prepare(path, det);
-            CHECK(p.ok());
+            CHECK_OK(p);
         }
         auto w = reopen(path);
-        CHECK(w.ok());
+        CHECK_OK(w);
         auto c = components(w.value());
         CHECK(c.ok());
         before = c.value();
     }
     auto m = matrix(root);
-    CHECK(m.ok());
+    CHECK_OK(m);
     std::vector<std::string> after;
     {
         auto w = reopen(m->clean.path);
-        CHECK(w.ok());
+        CHECK_OK(w);
         auto c = components(w.value());
         CHECK(c.ok());
         after = c.value();
@@ -507,7 +508,7 @@ int caseAc03(const QString& root) {
     const int last = static_cast<int>(m->sql.size());
     for (const auto& r : m->runs) {
         auto w = reopen(r.path);
-        CHECK(w.ok());
+        CHECK_OK(w);
         auto c = components(w.value());
         CHECK(c.ok());
         const bool commitAfter = r.k == last && r.phase == StatementPhase::After;
