@@ -25,6 +25,8 @@ exit codes unchanged; offline | **Scale/Scope**: 2 source files, 1 test file
 - src/cli_ws/ws_cli.cpp:991-1041 `cmdImport`: usage (992), seed (995-1002), format (1003-1008: unknown extension -> `ws.import.format`,
   exit 2), MIDI-only options (1011), inside-target (1014-1017), target state (1018-1021), min free (1023), reads (1028-1039, a missing file
   gives `ws.import.read`, exit 3 by default). Existing not-found refusals: ws_cli.cpp:744 and 803 (`ws.cli.not_found`, kExitIo).
+- Studio commands keep their own missing-file answer (`ws.import.read`, exit 3: tests/cli/studio/analyze_seeds/r6_studio_analyze_seeds.cmake:119);
+  the new check is in `cmdImport` only.
 - Tests pin only the code `ws.import.plan` and exit 5 (tests/core_standalone/workspace_legacy_import_check.cpp:227,
   tests/cli/studio/validity/r6_validity_outcomes.cmake:36, tests/cli/studio/analyze_seeds/r6_studio_analyze_seeds.cmake:121), not the text.
 

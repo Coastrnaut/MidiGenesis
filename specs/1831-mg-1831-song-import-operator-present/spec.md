@@ -15,8 +15,8 @@ Answered with documented, reversible defaults (no owner question needed).
 - Q: Do studio commands that read a plan through the same reader also get the place form? → A: Yes; the plan reader is shared, so every
   caller's `ws.import.plan` message gains line, column and hint; only codes and exit codes are pinned by existing tests, not the text
 - Q: How are several errors joined on stderr? → A: With "; " on one line, the first 5 errors, as today
-- Q: Is a missing source checked before `--format` and the other options? → A: After the usage checks of the options (seed, minimum free
-  space) and before the format is chosen, so a mistyped path never reads as a format problem
+- Q: Is a missing source checked before `--format` and the other options? → A: After the argument-count and seed checks and before the format
+  is chosen (so before the MIDI-only, inside-target, target-state and minimum-free-space checks), so a mistyped path never reads as a format problem
 
 ## User Scenarios & Testing *(mandatory)*
 

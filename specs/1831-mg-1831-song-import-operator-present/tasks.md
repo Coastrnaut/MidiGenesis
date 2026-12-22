@@ -26,8 +26,9 @@
   `mgl::formatDiagnostic(d)`; keep the 5-error limit, the "; " join, the prefix and the code `ws.import.plan`
 - [ ] T003 [US1] Create tests/workspace_qt/test_ws_cli_import_messages.cpp (Qt test, `runCli` as tests/workspace_qt/test_ws_cli.cpp:39),
   slot `mglErrorPlace`: write a plan whose line 3 is `KEY Z_MINOR` (from T001); `import p.mgl --into A`: exit 5, stderr matches
-  `3:[0-9]+: error mgl.parse.` and contains `(hint: `; a second plan with a compile-step error (copy the header of
-  examples/morning_canon.mgl and add an error that parses but fails compile, chosen in T001) also shows `[0-9]+:[0-9]+: error`; a plan line
+  `3:[0-9]+: error mgl.parse.` and contains `(hint: `; a second plan with a compile-step error (copy examples/morning_canon.mgl and add
+  an error that parses but fails compile, chosen in T001) shows `[0-9]+:[0-9]+: error` when the diagnostic has a location, else the plan-path
+  form `/<path>: error` (spec Edge Cases); a plan line
   with a control character (`\x1b`) shows it escaped, not raw
 - [ ] T004 [US1] Register in tests/workspace_cli.cmake: `mg_add_qtest(mg_qt_tests test_ws_cli_import_messages
   workspace_qt/test_ws_cli_import_messages.cpp)`, link `mg_ws_cli`, `add_test(NAME backlog.cap_0327.ac01_show_mgl_import_error_line_column
