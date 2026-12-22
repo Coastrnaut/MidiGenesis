@@ -80,7 +80,7 @@ The person sees each metre run of the song: its metre, its first bar and its num
 - A song with no notes: no roles, every key stretch unknown ("no notes"), the metre map still listed; no division by zero (coverage shares are 0, and the song length is 0 bars when there is no note and no section).
 - Drums and percussion are listed with their accents (loudness accents are meaningful for them) but never read for the key.
 - Several tracks with the same role are read together as that role; the report also names the tracks of each role.
-- A metre change after the last note: the run is listed, and the song length counts up to the end of the last note or section, whichever is later.
+- A metre change after the last note: the run is listed with 0 bars, and the song length counts up to the end of the last note or section, whichever is later (FR-010).
 - A stored song or project made before this feature replays and analyses exactly as before, apart from the added report; the existing parts of the analysis output and every metric value are unchanged.
 - `analyze --all` output stays byte for byte as it is (it is compared by other readers) and does not get the report.
 
@@ -90,7 +90,7 @@ The person sees each metre run of the song: its metre, its first bar and its num
 
 - **FR-001**: For every role that has at least one note, the report MUST give the role's tracks, its note count, its accented-note count and share, and its coverage: the bars in which the role starts at least one note (a note held into a bar does not cover it), as a count and as a share of the song's bars.
 - **FR-002**: A note MUST count as accented when its loudness (velocity) is at least 10 above the median loudness of its own track (the mean of the two middle values for an even count); a track whose notes all have the same loudness has no accented notes. The rule is stated in the report as a convention.
-- **FR-003**: The report MUST list the local key of each section, or of each 8-bar stretch from the first bar when the song has no sections (the last stretch may be shorter), read from the notes that start in that stretch only, with drums and percussion left out. A stretch whose key cannot be told MUST be listed as unknown with the reason "no notes" or "tied"; bars in no section are listed as unknown with the reason "no section", and bars where sections overlap are counted once.
+- **FR-003**: The report MUST list the local key of each section, or of each 8-bar stretch from the first bar when the song has no sections (the last stretch may be shorter), read from the notes that start in that stretch only, with drums and percussion left out. A stretch whose key cannot be told MUST be listed as unknown with the reason "no notes", "tied" (two keys fit equally) or "no clear key" (the notes fit no key better than the others); bars in no section are listed as unknown with the reason "no section", and bars where sections overlap are counted once.
 - **FR-004**: The key coverage MUST be the share of the song's bars that lie in a stretch with a known key.
 - **FR-005**: The report MUST list each metre run (numerator, denominator, first bar, bar count) and the metre coverage: the share of the song's bars the runs cover.
 - **FR-006**: The report MUST appear in the song analysis (`midigenesis analyze`) as its own part, and MUST NOT appear in `analyze --all`.
