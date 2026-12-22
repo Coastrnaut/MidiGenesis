@@ -70,6 +70,7 @@ RunOut run(const std::shared_ptr<Songs>& songs, std::vector<std::string> args) {
     };
     std::ostringstream out, err;
     std::istringstream in;
+    args.insert(args.begin(), "studio");
     args.push_back("--json");
     RunOut r;
     r.code = st::run(args, host, out, err, in);

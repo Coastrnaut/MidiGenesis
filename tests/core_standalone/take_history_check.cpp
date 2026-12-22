@@ -155,6 +155,10 @@ struct Raw {
             a.reservedBudgetMicros = 5;
             a.createdAt = a.updatedAt = t;
             if (!tx->insertAttempt(a).ok()) return false;
+        }
+        clock -= static_cast<std::int64_t>(rows.size());
+        for (const auto& [attempt, of] : rows) {  // after the attempts: a link names an attempt that is stored
+            const UtcTime t{++clock};
             if (!journal) continue;
             JournalEntry e;
             e.attempt = attempt;
@@ -211,8 +215,9 @@ int details() {
         check(fork.add({{f, std::nullopt}, {fork.id(), f}, {fork.id(), f}}), "fork planted");
         const auto forked = readTakeHistory(store, fork.task.task).take();
         check(forked.chains.size() == 1 && forked.chains[0].takes.size() == 3 && forked.chains[0].problem == "ws.take_history.damaged_chain", "a fork is reported");
-        Raw gone(store);
-        check(gone.add({{gone.id(), gone.id()}}), "gone predecessor planted");
+        Raw gone(store), other(store);  // the link names an attempt of another request
+        const auto elsewhere = other.id();
+        check(other.add({{elsewhere, std::nullopt}}) && gone.add({{gone.id(), elsewhere}}), "gone predecessor planted");
         check(readTakeHistory(store, gone.task.task).value().chains.at(0).problem == "ws.take_history.damaged_chain", "a missing predecessor is reported");
     }
     // ---- an older project: attempts without a journal entry or decision; 103 separate requests

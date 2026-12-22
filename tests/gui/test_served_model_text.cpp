@@ -71,8 +71,8 @@ private slots:
         QTest::addColumn<bool>("pinned");
         QTest::addColumn<QString>("wanted");
         QTest::newRow("the pinned model answered") << QByteArray("model-a") << true << "served model 'model-a', pinned model 'model-a',";
-        QTest::newRow("another model answered") << QByteArray("model-b") << true << "served model 'model-b', pinned model 'model-a': they differ,";
-        QTest::newRow("no name in the answer") << QByteArray() << true << "served model not reported, pinned model 'model-a',";
+        QTest::newRow("another model answered") << QByteArray("model-b") << true << "pinned to model-a; the answer came from model-b and was not kept";  // MG-1329
+        QTest::newRow("no name in the answer") << QByteArray() << true << "pinned to model-a; the answer did not name its model and was not kept";
         QTest::newRow("nothing pinned") << QByteArray("model-b") << false << "served model 'model-b', requested model 'model-a': they differ,";
     }
     void text() {

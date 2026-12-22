@@ -602,6 +602,7 @@ struct TwoRecipients {
     struct Local : Forwarder {
         TwoRecipients* t;
         explicit Local(TwoRecipients* owner) : Forwarder(owner->local), t(owner) {}
+        ai::ProviderCapabilities capabilities() const override { return ai::localCompatibleCapabilities(false); }
         ai::StructuredResponse send(const ai::StructuredRequest& r) override {
             if (t->localDown) return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::Network, "mock.down", "not reachable (mock)"));
             return Forwarder::send(r);

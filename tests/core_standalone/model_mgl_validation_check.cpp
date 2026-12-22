@@ -288,7 +288,7 @@ void warningsAndStoredSongs() {
     EXPECT(sem.ok() && warning, "the control plan has a warning and no error");
     Mcp m;
     const Json r = m.call("mgl.compile_candidate", obj({{"session_id", m.session()}, {"source", warned}}));
-    EXPECT(!isError(r) && sc(r)["warnings"].dump().find("mgl.sem.") != std::string::npos, "a warning travels with the candidate " + r.dump().substr(0, 600));
+    EXPECT(!isError(r) && sc(r)["warnings"].asInt() >= 1, "a warning travels with the candidate " + r.dump().substr(0, 600));
 
     // A song accepted earlier with a plan today's checks would refuse opens and stays as it is.
     ws::MemoryWorkspaceStore store;
@@ -299,6 +299,7 @@ void warningsAndStoredSongs() {
         auto p = project(kValid);
         ws::RevisionEnvelope env = ws::envelopeFromScore(p.score).value();
         env.plan = *mgl::parseText(badPlans()[0].text).document;
+        env.planState = ws::PlanState::Attached;
         ws::ChangeRequest req{"main", head.token.str(), env, ws::ChangeKind::ManualEdit, "accepted earlier", "song", {}};
         const auto done = svc.commit(req, ws::Actor::user());
         EXPECT(done.ok(), "store the earlier song" + (done.ok() ? std::string() : ": " + done.error().message));

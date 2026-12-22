@@ -54,6 +54,12 @@ StructuredResponse answer(bool ok, FailureKind kind = FailureKind::Timeout) {
     return r;
 }
 
+ProviderCapabilities withTools(bool remote) {
+    auto c = localCompatibleCapabilities(remote);
+    c.toolUse = true;
+    return c;
+}
+
 struct Bench {
     ProviderProfile local = makeProviderProfile(ProviderKind::LocalCompatible, "http://127.0.0.1:1234/v1", "qwen-test", {}).value();
     ProviderProfile hosted = makeProviderProfile(ProviderKind::LocalCompatible, "https://models.example.org/v1", "hosted-test", {}).value();
@@ -64,8 +70,8 @@ struct Bench {
     ScriptedModelProvider localMock, remoteMock;
 
     Bench(std::vector<StructuredResponse> localAnswers, std::vector<StructuredResponse> remoteAnswers, bool withRemote = true)
-        : localMock("mock-local", localCompatibleCapabilities(false), std::move(localAnswers)),
-          remoteMock("mock-remote", localCompatibleCapabilities(true), std::move(remoteAnswers)) {
+        : localMock("mock-local", withTools(false), std::move(localAnswers)),
+          remoteMock("mock-remote", withTools(true), std::move(remoteAnswers)) {
         (void)reg.add(local);
         if (withRemote) (void)reg.add(claude), (void)reg.add(hosted);
     }

@@ -942,7 +942,7 @@ void TestFsdSameCall::acceptOnCheck() {
     QCOMPARE(on.requests.size(), std::size_t(2));  // the rejected draft, the accepted draft, no answer turn
     QVERIFY(on.result["accept_on_check"].asBool());
     const auto rowsOn = answers(outOn);
-    QCOMPARE(rowsOn.size(), std::size_t(1));
+    QVERIFY2(rowsOn.size() == 1, readBytes(outOn + "/records/answers.jsonl").constData());
     QCOMPARE(QString::fromStdString(rowsOn[0]["answer_source"].asString()), QString("check"));
     QCOMPARE(rowsOn[0]["from_check"].asInt(), std::int64_t(2));
     QVERIFY(rowsOn[0]["accepted"].asBool());

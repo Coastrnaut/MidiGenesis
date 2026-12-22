@@ -120,7 +120,7 @@ struct Desk {
         auto key = connect(p.keyRingLabel, vault, [this] { return oldRoute(); });
         if (!key.ok()) return key.error().code;
         ProviderChainOptions o;
-        o.claude = claudeConfigFrom(p, NetworkSettings{}, key.value(), {});
+        o.claude = claudeConfigFrom(p, NetworkSettings{}, key.value(), [] { return true; });
         auto chain = factory.build(std::move(o));
         if (!chain.ok()) return chain.error().code;
         StructuredRequest q;

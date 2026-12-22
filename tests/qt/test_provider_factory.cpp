@@ -123,6 +123,7 @@ private slots:
         o.budget = BudgetLimits{};
         o.budget->maxRequests = 7;
         o.budget->maxCost = 0.25;
+        QVERIFY(o.prices.set(ModelPrice{"mock-model", 1.0, 1.0, 1.0, 1.0, "USD"}).ok());  // a cost cap needs a price
         auto chain = f.build(std::move(o));
         QVERIFY2(chain.ok(), chain.ok() ? "" : chain.error().message.c_str());
         QVERIFY(!chain.value()->audit().runSetup);
