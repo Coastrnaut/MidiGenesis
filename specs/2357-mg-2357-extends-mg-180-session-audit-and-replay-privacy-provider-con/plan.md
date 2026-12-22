@@ -14,7 +14,7 @@ and budget caps (`BudgetLimits`, include/midigenesis/ai/budget.h:96). Add a pure
 **Language/Version**: C++20. **Primary Dependencies**: mg_core ai (audit, budget, provider request types), studio CLI
 registry. **Storage**: the audit JSON file (format version stays 2; `run_setup` optional). **Testing**: new Qt-free
 standalone check `run_setup_compare_check` in `mg_core_tests` (`backlog.r8_084.ac01`), the existing `core.provider_ops`
-(auditToJson writes exactly the listed fields) and `docs.audit_fields`, plus a CLI test `cli.studio.audit_compare`.
+(auditToJson writes exactly the listed fields) and `docs.audit_fields`, plus a host test `backlog.r8_084.ac01_host` through midigenesis_studio_core.
 **Target Platform**: Windows of record; Linux/macOS dev. **Performance Goals**: none. **Constraints**: no prompt text in
 the setup (hashes only); mocks only; old audits read unchanged; mg_core Qt-free. **Scale/Scope**: pairwise comparison.
 
@@ -34,8 +34,9 @@ src/ai/consent/audit.cpp                  # stamp on first send; contract_change
 src/cli/studio/studio_audit.cpp           # "audit compare" row + catalog
 tests/core_standalone/run_setup_compare_check.cpp   # new
 tests/workspace/CMakeLists.txt            # register backlog.r8_084.ac01
-tests/cli/ (studio audit tests file)      # cli.studio.audit_compare
+tests/cli/CMakeLists.txt                  # backlog.r8_084.ac01_host (studio_core block)
 docs/guides/privacy-security.md           # "Recorded fields": run_setup fields (kRunSetupFields list, docs.audit_fields)
+tools/repo_check/checks/audit_fields.cpp  # register kRunSetupFields in the list table
 docs/architecture/interface-index.json    # regenerated
 ```
 

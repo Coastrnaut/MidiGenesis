@@ -22,7 +22,7 @@ Tests are requested (FR-008). Mocks and replays only; no provider call; 0 USD.
 
 - [ ] T003 [US1] In `RecordingProvider::send` (src/ai/consent/audit.cpp:282) stamp `runSetup` on the first send from the request (sha256 of system, of the first user turn after redaction, `requestSchemaHash`, output schema hash, model, reasoning as effort, maxTokens; temperature null) plus `promptFormat` ("unknown" when undeclared) and `declaredBudget` (null when undeclared); identity values through `redactTelemetryValue`; set `contract_changed` on a later send whose system or tool schema hash differs
 - [ ] T004 [US1] Write `run_setup` in `auditToJson` and read it in `auditFromJson` (absent = setup unknown; format version stays 2; never rewrite an old audit) in src/ai/consent/audit.cpp
-- [ ] T005 [US1] Add a `run_setup` row block to "## Recorded fields" in docs/guides/privacy-security.md listing `kRunSetupFields`, and teach tools/repo_check/checks/audit_fields.cpp the new list name if it matches lists by name
+- [ ] T005 [US1] Add a `run_setup` row block to "## Recorded fields" in docs/guides/privacy-security.md listing `kRunSetupFields`, and add `{"kRunSetupFields", "include/midigenesis/ai/audit.h"}` to the list table in tools/repo_check/checks/audit_fields.cpp (beside lines 28-30) so S5 is caught
 
 ## Phase 3: User Story 2 - Compare only under one contract (P1)
 

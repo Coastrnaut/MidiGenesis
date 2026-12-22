@@ -102,9 +102,9 @@ tool, gives "not comparable" naming that field; an audit with setup unknown give
   output; it sends nothing.
 - **FR-008**: The acceptance test `backlog.r8_084.ac01` MUST fail when the setup is not recorded or when two runs with
   different contracts are reported comparable.
+- **FR-009**: Tests MUST use mock and replay providers only; no provider call or spend; mocks MUST NOT count as real
 - **FR-010**: The run setup MUST be stamped from what was actually sent on the run's first request plus the declared budget caps; a later request with a different system-prompt or tool-schema hash MUST set `contract_changed`, and such a run MUST be reported not comparable.
 - **FR-011**: The comparison MUST NOT print transcript text or rank providers.
-- **FR-009**: Tests MUST use mock and replay providers only; no provider call or spend; mocks MUST NOT count as real
   models (a comparison of mock runs is labelled mock).
 
 ### Key Entities
