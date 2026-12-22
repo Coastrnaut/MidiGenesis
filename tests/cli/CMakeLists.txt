@@ -2119,6 +2119,17 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
 endif()
+# MG-4159 backlog.mg4159.ac01..ac04: a merge brings or names a changed chord, section energy and setting (whole song,
+# --bars, --track), both-side changes are conflicts or named, and a merge that takes nothing is refused; planted faults inside.
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    foreach(_mg4159_mode ac01 ac02 ac03 ac04)
+        add_test(NAME backlog.mg4159.${_mg4159_mode}
+            COMMAND ${CMAKE_COMMAND} "-DMODE=${_mg4159_mode}" "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}"
+                    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg4159_${_mg4159_mode}" -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/branch/merge_drops.cmake")
+        set_tests_properties(backlog.mg4159.${_mg4159_mode} PROPERTIES PASS_REGULAR_EXPRESSION "merge_drops_${_mg4159_mode}: OK" TIMEOUT 900
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+endif()
 # MG-1256 / MG-1257: `studio auto run --novelty-guard on|off` (archive rows with novelty, absent = result unchanged, bad
 # value exit 2) and `studio auto curve` points with regressions_refused, on the MG-758 mock scripts.
 if(TARGET midigenesis_ws)

@@ -4,8 +4,10 @@
 // choices; repeated preparation gives identical rows; a source without a shared ancestor is refused before any row; every
 // control has an accessible name. No provider exists in these tests.
 #include "mg_test_main.h"
+#include <algorithm>
 #include <QComboBox>
 #include <QPushButton>
+#include <QSpinBox>
 #include <QTableWidget>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -47,6 +49,7 @@ private slots:
     void prepareResolveAndMerge();
     void stalePartsShown();
     void noAncestorRefused();
+    void wholeSongBringsAndNames();
 };
 
 void TestStudioMerge::prepareResolveAndMerge() {
@@ -135,6 +138,90 @@ void TestStudioMerge::noAncestorRefused() {
     QString why;
     QVERIFY(!doc.stageMerge("no such branch", {}, &why));
     QCOMPARE(doc.lastErrorCode(), QStringLiteral("ws.merge.unknown"));
+}
+
+// MG-4159: a draft that adds a chord at bar 2 and a section and changes a setting. The whole song takes all three; the active track
+// takes none of them and names each outside the scope, and says that nothing will be taken; a bar range takes the chord and the
+// section and names the setting. Planted: a scope that is not the whole song (both tracks named) leaves the chord out.
+namespace {
+bool hasItem(const std::vector<std::string>& v, const std::string& x) { return std::find(v.begin(), v.end(), x) != v.end(); }
+bool leftOut(const ws::StagedMerge& s, const std::string& part, const std::string& reason) {
+    for (const auto& l : s.leftOut)
+        if (l.part == part && l.reason == reason) return true;
+    return false;
+}
+}  // namespace
+
+void TestStudioMerge::wholeSongBringsAndNames() {
+    QTemporaryDir dir;
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(dir.filePath("ws")).ok());
+    doc.setComposition(seed(), "seed");
+    auto* svc = doc.workspaceService();
+    QVERIFY(svc->createBranch("alt", ws::BranchKind::Alternative, "main", ws::Actor::user()).ok());
+    Tick chordAt = 0;
+    {
+        auto alt = ws::DocumentBridge::attach(*svc, "alt").take();
+        Composition a = alt.score();
+        ChordEvent e;
+        e.start = chordAt = a.timeMap.barToTick(1);
+        e.duration = a.timeMap.ticksPerBar(1);
+        e.root = 9;
+        e.pitchClasses = {9, 0, 4};
+        a.chords.push_back(e);
+        Section x;
+        x.label = "verse";
+        x.type = "verse";
+        x.startBar = 0;
+        x.bars = 4;
+        x.energy = 0.11;
+        a.sections.push_back(x);
+        a.metadata["mood"] = "dark";
+        QVERIFY(alt.edit(a, "alt").ok());
+    }
+    const std::string chord = "chord:" + std::to_string(chordAt), section = "section:0", setting = "setting:mood";
+    const StableId bass = doc.comp().tracks[0].id, lead = doc.comp().tracks[1].id;
+    {  // the active track: nothing comes, each is named, and the window says so
+        MergeDialog dlg(&doc, bass);
+        dlg.sourceBox()->setCurrentText("alt");
+        dlg.scopeBox()->setCurrentIndex(1);
+        QVERIFY(dlg.prepare());
+        QVERIFY(dlg.staged()->applied.empty());
+        for (const auto& part : {chord, section, setting}) QVERIFY2(leftOut(*dlg.staged(), part, "outside_scope"), part.c_str());
+        QVERIFY2(dlg.statusText().contains("Nothing will be taken from alt."), qPrintable(dlg.statusText()));
+        QVERIFY2(dlg.statusText().contains(QString::fromStdString(setting + " (outside_scope)")), qPrintable(dlg.statusText()));
+    }
+    {  // bars 1-2: the chord and the section come, the setting is named
+        MergeDialog dlg(&doc, 0);
+        dlg.sourceBox()->setCurrentText("alt");
+        dlg.scopeBox()->setCurrentIndex(2);
+        auto spins = dlg.findChildren<QSpinBox*>();
+        QCOMPARE(spins.size(), 2);
+        spins[0]->setValue(1);
+        spins[1]->setValue(2);
+        QVERIFY(dlg.prepare());
+        QVERIFY(hasItem(dlg.staged()->applied, chord));
+        QVERIFY(hasItem(dlg.staged()->applied, section));
+        QVERIFY(leftOut(*dlg.staged(), setting, "outside_scope"));
+    }
+    {  // planted: a scope that names both tracks is not the whole song, and does not bring the chord
+        QString why;
+        ws::MergeScope both;
+        both.tracks = {bass, lead};
+        auto staged = doc.stageMerge("alt", both, &why);
+        QVERIFY2(staged, qPrintable(why));
+        QVERIFY(!hasItem(staged->applied, chord));
+        QVERIFY(leftOut(*staged, chord, "outside_scope"));
+    }
+    MergeDialog dlg(&doc, 0);
+    dlg.sourceBox()->setCurrentText("alt");
+    QVERIFY(dlg.scopeBox()->itemText(0).contains("chords, sections and settings"));
+    QVERIFY(dlg.prepare());
+    for (const auto& part : {chord, section, setting}) QVERIFY2(hasItem(dlg.staged()->applied, part), part.c_str());
+    QVERIFY2(dlg.mergeNow(), qPrintable(dlg.statusText()));
+    QCOMPARE(doc.comp().chords.size(), std::size_t(1));
+    QCOMPARE(doc.comp().sections.size(), std::size_t(1));
+    QCOMPARE(QString::fromStdString(doc.comp().metadata.at("mood")), QStringLiteral("dark"));
 }
 
 MG_QTEST_MAIN(test_studio_merge, TestStudioMerge)
