@@ -17,9 +17,8 @@ unlisted code to 5, so `chart.replace.field` exits 5 with no CLI change. Accepte
 **Primary Dependencies**: mg_core (`src/mgl/chart_writer.cpp`, Qt-free), CLI `src/cli/main.cpp` (unchanged)
 **Storage**: none
 **Testing**: CMake script test `cli.replace_errors` (tests/cli/replace_errors.cmake, registered tests/cli/CMakeLists.txt:332)
-gains cases (e)-(m); new ledger-named row `backlog.mg4142.ac01_entry_field_named` running the same script with
-`-DPART=fields` is not needed: the existing row keeps one script; regression `cli.chart_replace`, `cli.exit_codes`,
-`cli.chart_legacy_reader`
+gains cases (e)-(m) in the same script and row; regression `cli.chart_replace`, `cli.exit_codes`,
+`cli.chart_legacy_reader`; branch byte proof `cli.cli_faults_bytes` (see Byte rule)
 **Target Platform**: Windows x64 of record; Linux/macOS dev
 **Project Type**: CLI over a Qt-free core
 **Performance Goals**: none (refusal path only)
@@ -47,10 +46,14 @@ replace entry loops and replace_errors.cmake.
 
 ## Byte rule (FR-006)
 
-Shown three ways: (1) the diff touches only statements that `return R::fail(...)`; (2) the accepted cases of
-`cli.replace_errors` ((example) from `--help`) and `cli.chart_replace` keep passing, and their written charts' SHA-256
-are compared with the same requests run by the read-only drop binary of the base line (recorded in converge); (3) no
-golden file changes in the diff.
+One branch-wide test, shared by MG-4141..4144 and MG-4115: `cli.cli_faults_bytes`
+(tests/cli/cli_faults_bytes.cmake, expected file tests/cli/expected/cli_faults_bytes.tsv). It runs a fixed corpus
+(midi-export of every chart under tests/fixtures/chart, with and without `--sound-programs`; the accepted chart-replace
+example of `--help`; chart-write and chart-morph with `--transpose 0` and `--transpose 2` on funk-002) and compares the
+SHA-256 of every written file and the exit status with the expected file. Like MG-3527 (cli.chart_bytes_mg3527) the
+expected file is recorded once with `-DRECORD=ON` by the base binary: the `midigenesis` of the batch-P gate on
+fb5dd0b012, copied out of the gate worktree after the gate ends and run from the copy; it is never re-recorded to make
+the test pass. Also: the diff of this id changes only statements that return a refusal, and no golden file changes.
 
 ## Complexity Tracking
 

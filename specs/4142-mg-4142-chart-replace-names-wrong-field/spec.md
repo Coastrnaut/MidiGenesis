@@ -111,8 +111,8 @@ the request file, so they can fix it at once.
   check (planted).
 - **SC-002**: Lane NOPE exits 2 in both lists.
 - **SC-003**: The six existing entry refusals of FR-005 each have a test with their code and exit.
-- **SC-004**: Every existing chart-replace test passes unchanged, and the written chart of an accepted request has the same
-  SHA-256 as on fb5dd0b012.
+- **SC-004**: Every existing chart-replace test passes unchanged, and every file of the branch byte corpus (plan, Byte
+  rule) has the same SHA-256 as written by the fb5dd0b012 binary.
 
 ## Traceability
 
