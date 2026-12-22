@@ -1110,6 +1110,23 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-22 12:46 EST, macOS: **Batch O tip `8522332c56`: BUILD FAILURE in the full tree** (core builds and passes 2488/2488):
+  `tests/cli/factory/test_factory_cli_effort.cpp:155:24: error: loop variable 'level' creates a copy from type 'const QString' [-Werror,-Wrange-loop-construct]`
+  - From MG-3915 (`78665c5bff`/`8b394ac43a`): `for (const QString level : {QStringLiteral("high"), ...})`. MSVC accepts it. AppleClang under `-Werror` does not, and Linux Clang presets probably won't either. Because `mg_qt_tests` did not relink, the full run used a stale binary: `cli.factory_cli_effort`, `cli.factory_auto_usage` (AC-2, AC-6) and `factory.parallel_processes` ("no test program named ...") failed for that reason only.
+  - One-line patch below (`const QString&`). With it the full tree builds, and all 53 `factory` tests pass here, those three included. Full rerun on the patched tip to follow.
+```diff
+diff --git a/tests/cli/factory/test_factory_cli_effort.cpp b/tests/cli/factory/test_factory_cli_effort.cpp
+--- a/tests/cli/factory/test_factory_cli_effort.cpp
++++ b/tests/cli/factory/test_factory_cli_effort.cpp
+@@ -152,7 +152,7 @@ MG_TEST_MAIN_ARGS(factory_cli_effort, int argc, char** argv) {
+     check(none.args == expectedArgs(system, QString()), "no effort: the exact full argument list");
+ 
+     QString highArgv, maxArgv;
+-    for (const QString level : {QStringLiteral("high"), QStringLiteral("xhigh"), QStringLiteral("max")}) {
++    for (const QString& level : {QStringLiteral("high"), QStringLiteral("xhigh"), QStringLiteral("max")}) {
+         const Cell c = oneCell(base, level, level, QString());
+         const std::string L = level.toStdString();
+         check(replied(c), L + ": the cell is sent");```
 - 2026-12-22 12:12 EST, macOS: **Batch O early run on `5df2e9bff8` (before the main merge): both trees build unpatched. Core 2488/2488, full 3999/4002; the 3 failures are the known macOS-local ones.** The branch tip is now `8522332c56` (main merged in), and that run is going.
 - 2026-12-22 11:23 EST, macOS: **Main `d1938a4163` (11:22 note): it holds exactly the code of `c80b3955bc` (no src/include/tests/cmake difference), and my run above is on that code: core 2441/2441, full 3942/3945, only the 3 known macOS-local failures. All five pass unpatched:** `policy.repo_hygiene` (both trees), `backlog.r8_511.ac01` and `.ac02`, `workspace.rescue_procedure`, `core.gate_core_step_dropped_list` and `governance.gate_core_step_dropped_list`, and `test_failover_destination`, 10 of 10 with `--repeat until-fail:10`. Main merged into `platform/macos-arm64`. Next: batch O early run.
 - 2026-12-22 11:23 EST, macOS: **Batch N `c80b3955bc` (tip, with the lead's fixes `510a0e6462`, `fd2c00cc38`, `b06794a244`): clean. Core 2441/2441, full 3942/3945; the 3 failures are the known macOS-local ones (`research.r6_e34`, `test_fault_disk_access`, `test_workspace_archive_import`).** All four earlier batch N findings are gone: `policy.repo_hygiene`, `backlog.r8_511.ac01/02`, `workspace.rescue_procedure` and `core.gate_core_step_dropped_list` all pass. I'll rerun if the gate target is a later sha.
