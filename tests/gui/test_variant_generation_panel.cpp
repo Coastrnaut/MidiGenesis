@@ -17,6 +17,7 @@
 #include <QListWidget>
 #include <QMutex>
 #include <QPushButton>
+#include <QShortcut>
 #include <QSpinBox>
 #include <QHeaderView>
 #include <QSemaphore>
@@ -302,13 +303,17 @@ private slots:
         QVERIFY(!arm->accessibleDescription().isEmpty() && !section->accessibleDescription().isEmpty());
         QVERIFY((arm->focusPolicy() & Qt::TabFocus) && (section->focusPolicy() & Qt::TabFocus));
         QCOMPARE(section->specialValueText(), QString("none"));
-        // Mnemonics: unique in the panel and not Alt+D, Alt+V or Alt+U.
+        // Keys: mnemonics and panel shortcuts unique in the panel; Alt+X and Alt+T are shortcuts; not Alt+D, Alt+V or Alt+U.
         QStringList letters;
         for (auto* l : panel.findChildren<QLabel*>())
             if (const int at = l->text().indexOf('&'); at >= 0 && at + 1 < l->text().size()) letters << l->text().mid(at + 1, 1).toLower();
         for (auto* b : panel.findChildren<QAbstractButton*>())
             if (const int at = b->text().indexOf('&'); at >= 0 && at + 1 < b->text().size()) letters << b->text().mid(at + 1, 1).toLower();
         for (const QString& x : letters) QVERIFY2(letters.count(x) == 1, qPrintable("mnemonic used twice: " + x));
+        for (auto* sc : panel.findChildren<QShortcut*>())
+            if (sc->key().count() == 1 && sc->key()[0].keyboardModifiers() == Qt::AltModifier)
+                letters << QKeySequence(sc->key()[0].key()).toString().toLower();
+        for (const QString& x : letters) QVERIFY2(letters.count(x) == 1, qPrintable("key used twice: " + x));
         QVERIFY(letters.contains("x") && letters.contains("t") && !letters.contains("d") && !letters.contains("v"));
         // Keyboard: Alt+X ticks Read context, Alt+T moves to the section box, typing sets it.
         panel.findChild<QSpinBox*>("variantCount")->setFocus();

@@ -94,14 +94,14 @@ equal the library's result; a bad section shows the refused variant with `regen.
 **Acceptance Scenarios**:
 
 1. **Given** the panel with a task, **When** the musician reaches "Read context" and "Context section" with their
-   mnemonics and the keyboard, sets them and presses Generate, **Then** the variants are made with the context arm and
+   keys (Alt+X, Alt+T) and the keyboard, sets them and presses Generate, **Then** the variants are made with the context arm and
    that section.
 2. **Given** a section outside the list, **When** variants are generated, **Then** each variant row shows the refusal with
    the code `regen.context_section`; **given** a section without "Read context", **then** `regen.context_required`.
 3. **Given** both controls at their defaults (off, none), **When** variants are generated, **Then** the result is the same
    as before this feature.
-4. Each control has an accessible name and description, a label buddy, a mnemonic that no other control of the panel
-   uses (Alt+D, Alt+V and Alt+U are taken elsewhere), and a place in the tab order.
+4. Each control has an accessible name and description, a key named in its label (a panel shortcut, as the panel's other
+   keys) that no other key of the panel uses (Alt+D, Alt+V and Alt+U are taken elsewhere), and a place in the tab order.
 
 ### Edge Cases
 
@@ -128,8 +128,9 @@ equal the library's result; a bad section shows the refused variant with `regen.
 - **FR-005**: Every route MUST refuse exactly where the library refuses, showing the library's code
   (`regen.context_section`, `regen.context_required`) with its message; a refused route writes nothing.
 - **FR-006**: Without the new options every route MUST behave byte for byte as before (existing goldens unchanged).
-- **FR-007**: The studio controls MUST have an accessible name and description, a buddy label with a mnemonic that
-  clashes with no other mnemonic of the panel, and a tab-order place.
+- **FR-007**: The studio controls MUST have an accessible name and description, a key named in the label (a panel
+  shortcut: Alt+X ticks Read context, Alt+T moves to the section) that clashes with no other key of the panel, and a
+  tab-order place.
 - **FR-009**: The studio controls MUST be disabled while a provider engine is set or a job runs, and the engine line MUST
   name the context choice.
 - **FR-010**: Locks MUST be kept by the library on every route: a locked track is refused (`regen.locked`; the command

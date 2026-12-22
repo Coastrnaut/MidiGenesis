@@ -18,7 +18,7 @@
 
 **Independent test**: the GUI slot lists 7 rows (4 kept, 3 left out) with their codes after Choose unlike candidates.
 
-- [X] T006 [US1] In src/gui/candidate_browser_panel.{h,cpp} add "Choose unl&ike candidates" (candidateBrowserChooseUnlike), "Similarit&y limit:" spin box (candidateBrowserUnlikeLimit, 0.00-1.00 step 0.05, default 0.80) and the table candidateBrowserUnlike (Place, Candidate, Branch, Similarity, Reason) filled from describeDiverseArchive over the shown rows' record hashes; status texts as the contract; refusal shows message and code and keeps the table; the status names how many shown rows were read (the list it was chosen from); a test entry `chooseUnlike(double limit)` and row accessors
+- [X] T006 [US1] In src/gui/candidate_browser_panel.{h,cpp} add "Choose unlike candidates (Alt+I)" (candidateBrowserChooseUnlike), "Similarity limit (Alt+Y):" spin box (candidateBrowserUnlikeLimit, 0.00-1.00 step 0.05, default 0.80) and the table candidateBrowserUnlike (Place, Candidate, Branch, Similarity, Reason) filled from describeDiverseArchive over the shown rows' record hashes; status texts as the contract; refusal shows message and code and keeps the table; the status names how many shown rows were read (the list it was chosen from); a test entry `chooseUnlike(double limit)` and row accessors
 
 ## Phase 4: User Story 2 - Open a member as its own draft (P1)
 

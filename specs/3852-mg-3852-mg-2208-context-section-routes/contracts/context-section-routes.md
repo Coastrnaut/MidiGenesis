@@ -16,7 +16,7 @@
 - Errors: `regen.context_required`, `regen.context_section`, other `regen.*` with their code; no candidate stored.
 
 ## Studio: variant generation panel
-- `variantContextArm` check box "Read conte&xt (one bar each side)", accessible name "Read context".
-- `variantContextSection` spin box 0..999, 0 shown as "none", label "Con&text section:", accessible name "Context section".
+- `variantContextArm` check box "Read context, one bar each side (Alt+X)", accessible name "Read context".
+- `variantContextSection` spin box 0..999, 0 shown as "none", label "Context section (Alt+T):", accessible name "Context section".
 - Both disabled for a provider engine, while busy or read-only. The engine line names the choice.
 - A refused variant row: "failed: <message> (<code>)".

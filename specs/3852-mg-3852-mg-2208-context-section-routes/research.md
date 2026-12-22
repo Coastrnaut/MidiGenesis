@@ -22,9 +22,9 @@
 - Decision: the variant generation panel (MG-457); its offline engine is `nativeVariantGenerator(options)`.
 - Rationale: it regenerates the task's bars of chosen tracks with the native engine; the context options belong there.
 - Mnemonics in the panel today: A (Variants), S (Seed), K (Tracks), R (Request limit), O (Token limit), M (Time limit),
-  I (Continue), C (Cancel), U (Use offline), Y (Try another seed); Alt+D and Alt+V are taken in the window. New: X for
-  "Read conte&xt", T for "Con&text section". Neither is used by the panel or the window's menu bar letters checked by the
-  shortcut tests.
+  I (Continue), C (Cancel), U (Use offline), Y (Try another seed); Alt+D and Alt+V are taken in the window. New: Alt+X for
+  "Read context" and Alt+T for "Context section", as panel shortcuts named in the labels (mnemonics do not fire under the
+  offscreen test platform; the other panels use shortcuts for the same reason). Neither is used by the panel.
 
 ## R4 How refusals keep their code
 - CLI: `refusal()` in studio_part maps core errors to `studio.validation.part`; `regen.context_section` and

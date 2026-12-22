@@ -9,8 +9,8 @@
 ## Studio (candidate browser panel)
 | Control | objectName | Accessible name | Key |
 |---|---|---|---|
-| Choose unlike candidates | candidateBrowserChooseUnlike | Choose unlike candidates | Alt+I (mnemonic) |
-| Similarity limit (spin box, 0.00-1.00 step 0.05, default 0.80) | candidateBrowserUnlikeLimit | Similarity limit | Alt+Y (label) |
+| Choose unlike candidates | candidateBrowserChooseUnlike | Choose unlike candidates | Alt+I (panel shortcut) |
+| Similarity limit (spin box, 0.00-1.00 step 0.05, default 0.80) | candidateBrowserUnlikeLimit | Similarity limit | Alt+Y (panel shortcut to the box) |
 | Unlike candidates table (Place, Candidate, Branch, Similarity, Reason) | candidateBrowserUnlike | Unlike candidates | Tab |
 | Open as draft | candidateBrowserOpenDraft | Open the selected member as its own draft | Alt+W (panel shortcut) |
 

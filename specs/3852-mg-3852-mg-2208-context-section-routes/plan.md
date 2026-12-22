@@ -58,7 +58,7 @@ src/orchestration/variants/variant_jobs.cpp          passes it to RegenSpec
 src/cli/studio/studio_part.cpp                       --context, --context-section; keeps regen.context_* codes
 src/cli/studio/studio_core.cpp                       flag parsing; exit code of regen.context_* (validation, 5)
 src/mcp/tools/generator_tools.cpp                    generator.apply context, context_section
-src/gui/variant_generation_panel.{h,cpp}             "Read conte&xt" check box, "Con&text section" spin box
+src/gui/variant_generation_panel.{h,cpp}             "Read context" check box (Alt+X), "Context section" spin box (Alt+T)
 tests/core_standalone/context_section_routes_check.cpp   library = alternatives = variant engine = generator.apply
 tests/cli/studio/part/context_section_cli.cmake          CLI flags, refusal codes and exit
 tests/gui/test_variant_generation_panel.cpp              offscreen slot contextSectionControls

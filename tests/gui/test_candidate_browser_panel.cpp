@@ -8,6 +8,7 @@
 #include <QDoubleSpinBox>
 #include <QLabel>
 #include <QPushButton>
+#include <QShortcut>
 #include <QSignalSpy>
 #include <QTableWidget>
 #include <QtTest>
@@ -245,8 +246,12 @@ private slots:
         for (auto* b : panel.findChildren<QAbstractButton*>())
             if (const int i = b->text().indexOf('&'); i >= 0 && i + 1 < b->text().size()) letters << b->text().mid(i + 1, 1).toLower();
         for (const QString& x : letters) QVERIFY2(letters.count(x) == 1, qPrintable("mnemonic used twice: " + x));
-        QVERIFY(letters.contains("i") && letters.contains("y"));
-        for (const char* menu : {"f", "e", "g", "n", "v", "h", "w"}) QVERIFY2(!letters.contains(menu), menu);
+        for (auto* sc : panel.findChildren<QShortcut*>())
+            if (sc->key().count() == 1 && sc->key()[0].keyboardModifiers() == Qt::AltModifier)
+                letters << QKeySequence(sc->key()[0].key()).toString().toLower();
+        for (const QString& x : letters) QVERIFY2(letters.count(x) == 1, qPrintable("key used twice: " + x));
+        QVERIFY(letters.contains("i") && letters.contains("y") && letters.contains("w"));
+        for (const char* menu : {"f", "e", "g", "n", "v", "h", "u"}) QVERIFY2(!letters.contains(menu), menu);
 
         // Keyboard: Alt+I chooses.
         panel.findChild<QTableWidget*>("candidateBrowserTable")->setFocus();

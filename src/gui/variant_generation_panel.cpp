@@ -9,10 +9,13 @@
 #include <QLabel>
 #include <QListWidget>
 #include <QPushButton>
+#include <QShortcut>
 #include <QSpinBox>
 #include <QTableWidget>
 #include <QVBoxLayout>
 #include <QtConcurrent/QtConcurrentRun>
+#include <initializer_list>
+#include <utility>
 #include <algorithm>
 #include <set>
 
@@ -132,7 +135,7 @@ VariantGenerationPanel::VariantGenerationPanel(mg::orch::VariantJobService& jobs
     maxSeconds_->setObjectName(QStringLiteral("variantMaxSeconds"));
     name(maxSeconds_, tr("Time limit"), tr("Most elapsed seconds for this job, summed over every run"));
     // MG-3852: the context arm and the chosen context section of the offline engine.
-    contextArm_ = new QCheckBox(tr("Read conte&xt (one bar each side)"), this);
+    contextArm_ = new QCheckBox(tr("Read context, one bar each side (Alt+X)"), this);
     contextArm_->setObjectName(QStringLiteral("variantContextArm"));
     name(contextArm_, tr("Read context"),
          tr("The offline engine reads the music around the bars (one bar each side, or the chosen section on its side)"));
@@ -156,7 +159,18 @@ VariantGenerationPanel::VariantGenerationPanel(mg::orch::VariantJobService& jobs
     addRow(tr("T&oken limit:"), maxTokens_);
     addRow(tr("Ti&me limit:"), maxSeconds_);
     form->addRow(QString(), contextArm_);
-    addRow(tr("Con&text section:"), contextSection_);
+    addRow(tr("Context section (Alt+T):"), contextSection_);
+    // MG-3852: panel shortcuts (as the other panels' keys), not mnemonics: Alt+X ticks Read context, Alt+T goes to the section.
+    for (const auto& [key, w] : std::initializer_list<std::pair<Qt::Key, QWidget*>>{{Qt::Key_X, contextArm_}, {Qt::Key_T, contextSection_}}) {
+        auto* sc = new QShortcut(QKeySequence(Qt::ALT | key), this);
+        sc->setContext(Qt::WidgetWithChildrenShortcut);
+        QWidget* target = w;
+        connect(sc, &QShortcut::activated, this, [this, target] {
+            if (!target->isEnabled()) return;
+            if (target == contextArm_) contextArm_->toggle();
+            else target->setFocus(Qt::ShortcutFocusReason);
+        });
+    }
     layout->addLayout(form);
 
     limits_ = new QLabel(this);

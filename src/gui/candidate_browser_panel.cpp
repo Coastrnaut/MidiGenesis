@@ -124,13 +124,13 @@ CandidateBrowserPanel::CandidateBrowserPanel(ws::WorkspaceService& song, orch::S
     }
     // MG-3853: the unlike-candidates view over the shown rows.
     auto* unlikeRow = new QHBoxLayout();
-    chooseUnlike_ = new QPushButton(tr("Choose unl&ike candidates"), this);
+    chooseUnlike_ = new QPushButton(tr("Choose unlike candidates (Alt+I)"), this);
     chooseUnlike_->setObjectName("candidateBrowserChooseUnlike");
     chooseUnlike_->setAccessibleName(tr("Choose unlike candidates"));
     chooseUnlike_->setAccessibleDescription(
         tr("Keep, in the shown order, each shown candidate whose note lines are less alike than the limit to every kept one; "
            "nothing is changed"));
-    auto* limitLabel = new QLabel(tr("Similarit&y limit:"), this);
+    auto* limitLabel = new QLabel(tr("Similarity limit (Alt+Y):"), this);
     unlikeLimit_ = new QDoubleSpinBox(this);
     unlikeLimit_->setObjectName("candidateBrowserUnlikeLimit");
     unlikeLimit_->setRange(0.0, 1.0);
@@ -161,6 +161,17 @@ CandidateBrowserPanel::CandidateBrowserPanel(ws::WorkspaceService& song, orch::S
     openDraft_->setAccessibleName(tr("Open the selected member as its own draft"));
     openDraft_->setEnabled(false);
     root->addWidget(openDraft_);
+    for (const auto& [key, w] : std::initializer_list<std::pair<Qt::Key, QWidget*>>{{Qt::Key_I, chooseUnlike_}, {Qt::Key_Y, unlikeLimit_}}) {
+        auto* sc = new QShortcut(QKeySequence(Qt::ALT | key), this);
+        sc->setContext(Qt::WidgetWithChildrenShortcut);
+        QWidget* target = w;
+        connect(sc, &QShortcut::activated, this, [this, target] {
+            if (!target->isEnabled()) return;
+            if (target == chooseUnlike_) chooseUnlike_->click();
+            else target->setFocus(Qt::ShortcutFocusReason);
+        });
+    }
+    chooseUnlike_->setAccessibleDescription(chooseUnlike_->accessibleDescription() + tr(" (shortcut Alt+I)"));
     {
         auto* sc = new QShortcut(QKeySequence(Qt::ALT | Qt::Key_W), this);
         sc->setContext(Qt::WidgetWithChildrenShortcut);
