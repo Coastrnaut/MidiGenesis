@@ -153,6 +153,9 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/agent_insight.cmake")
 # playback and loop region audition (Qt-free checks in every preset).
 include("${CMAKE_CURRENT_SOURCE_DIR}/candidate_comparison.cmake")
 
+# MG-2787: the accessibility gate extended to canvas text contrast, panel reading order and tree rules (Qt-free part).
+include("${CMAKE_CURRENT_SOURCE_DIR}/accessibility_gate_ext.cmake")
+
 # Studio 2.0 agent visualization controls (MG-477..MG-481): filters, queue controls, per-role configuration, reviewer
 # dashboard and the visualization integration (Qt-free checks in every preset).
 include("${CMAKE_CURRENT_SOURCE_DIR}/agent_controls.cmake")
