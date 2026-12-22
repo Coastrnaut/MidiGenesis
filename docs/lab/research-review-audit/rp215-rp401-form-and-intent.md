@@ -137,3 +137,61 @@ are named with their id. It uses `studio analyze` only; I added the checks above
 What an edit does outside its section (also in the ledger text) belongs to group R8.
 
 **Script:** `intent.py` `ad5c4fdc95d59cde...`, tried on another made-up song. The made-up lists and the quantise step came out as intended.
+
+## RP-401: results
+
+Run on 2026-12-22, 16:37 to 16:44 EST. The second run is equal value by value (`576e6dba2793be46...`). Scripts unchanged. "Objects" means that a check
+raised something; it should do so for the defect only.
+
+| Pair | Check meant for it: defect / on purpose | General finders: defect / on purpose | Pass | Known id |
+| --- | --- | --- | --- | --- |
+| 1 open section end | silent / silent | silent / silent | no, defect missed | MG-2036 AC-1 |
+| 2a plagal ending | silent / silent | silent / silent | no, defect missed | MG-2036 AC-1 |
+| 2b suspension or clash | objects / silent | silent / objects | no (partly my slip, see below) | MG-3380, MG-2049 AC-1 |
+| 3 dense bar | objects / silent | objects / objects | no, dense bar flagged | MG-2076 AC-1 |
+| 4 tense but quiet | objects / silent | objects / objects | no, bars 9-16 flagged | MG-2019 AC-2 |
+| 5 late pickup | no check | silent / silent | no, late first beat missed | none found |
+| 6 delayed cadence | silent / silent | objects / silent | yes | none found |
+| 7a late bass | objects / silent | silent / silent | yes | MG-3496 AC-6 (built) |
+| 7b late lead | objects / objects | silent / silent | no, even delay not recognised | MG-2079 AC-3 |
+| 8a cadence bar | objects / silent | objects / silent | yes | MG-3833 (pass) |
+| 8b chorus at 17 | objects / silent | objects / silent | yes | |
+
+All ids without a note are pending. In no pair was a version done on purpose refused by `mgl validate`.
+
+- **1 and 2a.** A cadence goal is compared with the chords only when both chords are roman numerals (`src/mgl/harmony.cpp:245`). My plans, like all 28 committed ones,
+  use chord names, so `CADENCE AUTHENTIC` on Dm-F passes without a word on the mismatch. `docs/mgl/grammar.md:181` says that the goal "is checked against
+  the chords". The plagal ending itself is treated well: read as plagal, `longform.final_resolution` 1 (0 for the broken ending).
+- **2b.** `harmony-notes` lists the clash, but also the harmless passing tone, with no word on which is which. The objection to the good version is
+  an unresolved leading tone, and that is a slip of mine: B5 moves to C5, not C6. See the extra look.
+- **3.** `rhythm.lhl_syncopation` tells the two apart (0.000 and 0.012). The critique marks both bars for `rhythm.accent_alignment`.
+- **4.** `tension.curve_correlation` tells them apart (1 and 0). The critique compares each bar with the song's own middle value and does not read the declared
+  TENSION (`src/orchestration/independent_critic.cpp:156`). It marks the eight tense bars although the plan asks for them; in the defect
+  it marks the same bars for being cleaner than the rest.
+- **5.** The late first beat only moves the whole-song timing values (`groove.timing_deviation` 0.027, late pickup 0.009, base 0). No finding names a bar.
+  Quantise passes: without the pickup in its list the pickup kept its 60 ticks and the mistake was put right; with it the pickup moved.
+- **6.** The heard chord of bar 16 takes in the lead's B, so `harmony-notes` does not list it. The critique marks bar 16, because the plan declares the G.
+- **7.** `bass-lag` prints "constant lag: 30 ticks" for the even bass and "none" for the uneven one. For the lead that is late on beat 1 only it prints "none", as for
+  the uneven lead. The timing metrics hardly tell the bass versions apart (0.70 and 0.75).
+
+**Extra looks, not planned** (after the first result; `extra.py` `4d317feb44e9469c...`, output equal in two runs):
+- The plans of 1 and 2a with roman numerals: the defects are refused (`mgl.harm.cadence_mismatch`, exit 5), the versions on purpose are accepted.
+- With an engine lead and chord names, `mgl validate` prints nothing at all for the authentic cadence on Dm-F.
+- **A wrong sentence in the product:** `midigenesis mgl effects 1-defect.mgl --seed 1` prints "cadence bar 8 authentic (h0): heard Dm, F: as planned".
+  It compares the heard chords with the written ones and never asks whether they make the named cadence (`src/mgl/direction_effects.cpp:370-373`). The same for "plagal ... heard F, Dm". Seen
+  in three plans and at seeds 1 and 2. I found no id for it; MG-2036 AC-1 is the nearest.
+- 2b with bar 3 leading to C6: no objection to the good version any more; the clash is still seen by `harmony-notes` only.
+- The made-up song used for the trial has a plagal close at a section boundary. `seam.cadence_at_boundary` is 0 there, as for no cadence (MG-2043 AC-1).
+
+**Answer to RP-401.** Not yet. Four of the eleven pairs pass. The checks meant for one thing mostly separate style from defect when they look at it. The
+general critique does not: it marks a dense bar and a tense section that the plan declares. Two kinds of defect pass unseen.
+
+**Not checked:** the critique by a model; a critique that is told which bars are on purpose (MG-2301); the studio's windows; swing; other keys,
+metres and styles; more than one example of each kind. No style profile that makes a cadence optional exists yet (MG-2282 AC-2), so pair 1 could not use one.
+
+## Sentences in the papers
+
+I searched manuscript.md and technical-report.md for sections, repeats, cadences, syncopation and intended style. I found no sentence that these
+results contradict. `manuscript.md:325` and `technical-report.md:386` say that cadence goals are only validated; they speak of the pinned build, and
+the later change is stated at `manuscript.md:257`. One addition would help at `technical-report.md:387`, after "against a harmony's last two chords":
+"when both are written as roman numerals; with chord names the goal is not compared". I read this in a9fe87a1e0 and have not checked it in the pinned build.
