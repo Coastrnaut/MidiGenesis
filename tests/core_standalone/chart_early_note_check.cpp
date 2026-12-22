@@ -186,6 +186,17 @@ void neighbours() {
         const BuiltLane* b = laneOf(early.value().song, "BASS");
         check(a && b && a->events.size() == b->events.size(), "neighbours: the lane's controller and bend events are kept");
     }
+    // A mute from bar 1 of section 2 silences the early note too (found by its written time).
+    {
+        const std::string muted = replaceAll(laterChart(-20), "1-2 push\n", "1-2 push\n1 mute BASS\n");
+        auto m = compileChart(muted, Dialect::Funk);
+        check(m.ok(), std::string("neighbours: the muted chart builds") + (m.ok() ? "" : ": " + m.error().message));
+        if (m.ok()) {
+            const BuiltLane* b = laneOf(m.value().song, "BASS");
+            check(b && std::none_of(b->notes.begin(), b->notes.end(), [](const BuiltNote& n) { return n.start >= 2 * kBar - 60 && n.start < 3 * kBar - 60; }),
+                  "neighbours: a mute of bar 1 silences the early note");
+        }
+    }
     // Extract and write the early section unchanged: the same MIDI.
     if (early.ok()) {
         const std::string source = laterChart(-20);
