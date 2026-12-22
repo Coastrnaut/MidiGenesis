@@ -119,7 +119,14 @@ std::optional<mg::Composition> givePlan(TestProject& proj) {
         s.tension = tension[i];
         edited.sections.push_back(s);
     }
-    edited.motifs = {{"hook", {0, 2, 4, 2}, {240, 240, 480, 960}, "test motif a"}, {"answer", {4, 3, 1}, {480, 480, 960}, "test motif b"}};
+    // The song's own motifs stay; two test motifs are added. A note that names a motif the song does not define (the
+    // fixture's notes carry their THEME names) is cleared, so the read back has no plan mark to ignore.
+    edited.motifs.push_back({"hook", {0, 2, 4, 2}, {240, 240, 480, 960}, "test motif a"});
+    edited.motifs.push_back({"answer", {4, 3, 1}, {480, 480, 960}, "test motif b"});
+    for (auto& t : edited.tracks)
+        for (auto& n : t.notes)
+            if (!n.motifId.empty() && std::none_of(edited.motifs.begin(), edited.motifs.end(), [&n](const mg::MotifDef& m) { return m.id == n.motifId; }))
+                n.motifId.clear();
     const mg::Tick bar = edited.timeMap.barToTick(1);
     mg::ChordEvent c1;
     c1.start = 0;
@@ -209,6 +216,9 @@ int run(const std::string& songPath, const fs::path& work) {
     EXPECT(back.ok, "the marked file reads back");
     const std::string miss = planMiss(*score, back.song);
     EXPECT(miss.empty(), "round trip: " + miss);
+    int ignoredClean = 0;
+    for (const auto& w : back.report.warnings) ignoredClean += w.code == "import.plan_mark_ignored";
+    EXPECT(ignoredClean == 0, "the marked file reads back with no ignored plan mark (got " + std::to_string(ignoredClean) + ")");
 
     // (2) without song marks: the plain export, byte for byte
     fs::create_directories(work / "plain");
