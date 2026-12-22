@@ -151392,19 +151392,53 @@
       "slug": "mg-2313-extends-mg-092-audio-evaluation",
       "spec_path": "specs/2313-mg-2313-extends-mg-092-audio-evaluation",
       "scope": "Rule-8 addition to the passed MG-092 (a change to a passed feature gets a new id). Class rule-8. Source R8-040; source units: RR17-0002; codex-wave-010:127. Start: owner-start",
-      "acceptance": "AC-1: per-track silent naming; loudness-matched labelled A/B mode (residual after MG-092)",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "acceptance": "AC-1: per-track silent naming (backlog.r8_040.ac01) and a loudness-matched labelled A/B comparison (backlog.r8_040.ac02) in the measured core | Not built here: the track report and the labelled A/B in a CLI command, the studio render report and the A/B player, moved to MG-3869 (split under owner decision 322, 2026-12-22)",
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "c10e875075314a03fd1bd4a1cc2734c00599f591",
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-22T12:20:58+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/configure.log",
+          "log_sha256": "32b9e94937298c8031544cdcd6e13fce6090714222ce3a34a55c343278eb37fe",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^backlog\\.r8_040\\."
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/build-release.log",
+          "log_sha256": "a46e394fb450d551cc851919c3f123d5bc070f717ba59cc0ee56bacd443a3c50",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^backlog\\.r8_040\\."
+        },
+        {
+          "name": "test-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/test-release.log",
+          "log_sha256": "47ebc35fa53f04036a7fa253386798b36c85e5c5b83f2a7897c3969ddf5fca2b",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^backlog\\.r8_040\\."
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261222T112233Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-040 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-092 (pass). Full review: partial (r8-full-review-1:41); acceptance narrowed to the residual; drafted: AC-1: show silent clipped track render @ render-report [extension]. Test backlog.r8_040.ac01 [fail: planted: MG-092 behaviour reverted to its passed state, so this ask fails] | AC-2: suggest loudness matched a/b @ a/b-player [extension]. Test backlog.r8_040.ac02 [fail: planted: MG-092 behaviour reverted to its passed state, so this ask fails]",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G057 (evaluation) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G057 (evaluation) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: acceptance narrowed to what was built in batch M; the track report and the labelled A/B in a CLI command, the studio render report and the A/B player moved to MG-3869"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -151897,20 +151931,54 @@
       "slug": "mg-2327-extends-mg-121-command-line",
       "spec_path": "specs/2327-mg-2327-extends-mg-121-command-line",
       "scope": "Rule-8 addition to the passed MG-121 (a change to a passed feature gets a new id). Class rule-8. Source R8-054; source units: CX015-0402; CX016-0068; CX017-0008; CX017-0009; CX017-0010. Start: owner-start",
-      "acceptance": "AC-1: attribute diagnostic producing layer @ diagnostic [extension]. Test backlog.r8_054.ac01 [fail: planted: MG-121 behaviour reverted to its passed state, so this ask fails] | AC-2: show studio action missing headless route @ parity-map [test-addition]. Test backlog.r8_054.ac02 [fail: planted: MG-121 behaviour reverted to its passed state, so this ask fails] | AC-3: hard-gate reasons incl. instrument range and REGISTER, --weights, --all, studio FluidSynth sampled preview [r8_covered R-IDEA-6316] | AC-4: documented example triggers for code 4 (validate song.wav, bad batch schema) and code 6 (generation/export or batch failure) are not asserted as exit codes [research_a R-IDEA-6305]",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "acceptance": "AC-3: hard-gate reasons incl. instrument range and REGISTER, --weights, --all, studio FluidSynth sampled preview [r8_covered R-IDEA-6316] | AC-4: documented example triggers for code 4 (validate song.wav, bad batch schema) and code 6 (generation/export or batch failure) are not asserted as exit codes [research_a R-IDEA-6305] | Not built here: AC-1 diagnostic producing layer (MG-3877) and AC-2 parity map (MG-3878), moved to MG-3877 and MG-3878 (split under owner decision 322, 2026-12-22)",
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "c10e875075314a03fd1bd4a1cc2734c00599f591",
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:07+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-22T12:22:57+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/configure.log",
+          "log_sha256": "32b9e94937298c8031544cdcd6e13fce6090714222ce3a34a55c343278eb37fe",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^backlog\\.r8_054\\.ac04"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/build-release.log",
+          "log_sha256": "a46e394fb450d551cc851919c3f123d5bc070f717ba59cc0ee56bacd443a3c50",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^backlog\\.r8_054\\.ac04"
+        },
+        {
+          "name": "test-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/test-release.log",
+          "log_sha256": "47ebc35fa53f04036a7fa253386798b36c85e5c5b83f2a7897c3969ddf5fca2b",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^backlog\\.r8_054\\.ac04"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261222T112233Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-054 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-121 (pass). Full review: not_covered (r8-full-review-1:55). Full review adds AC-3 from r8_covered R-IDEA-6316. Full review adds AC-4 from research_a R-IDEA-6305",
         "[on MG-121] full review 2026-12-12: full review r8_covered R-IDEA-6316 (r8-full-review-2:313): partial; residual allocated as a new id: hard-gate reasons incl. instrument range and REGISTER, --weights, --all, studio FluidSynth sampled preview || full review research_a R-IDEA-6305 (research-a-review-10:56): partial; residual allocated as a new id: documented example triggers for code 4 (validate song.wav, bad batch schema) and code 6 (generation/export or batch failure) are not asserted as exit codes",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G095 (studio CLI) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G095 (studio CLI) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: acceptance narrowed to what was built in batch M; AC-1 diagnostic producing layer (MG-3877) and AC-2 parity map (MG-3878) moved to MG-3877 and MG-3878"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -152685,20 +152753,54 @@
       "slug": "mg-2353-extends-mg-176-cost-and-rate-budget-privacy-provider-consent",
       "spec_path": "specs/2353-mg-2353-extends-mg-176-cost-and-rate-budget-privacy-provider-consent",
       "scope": "Rule-8 addition to the passed MG-176 (a change to a passed feature gets a new id). Class rule-8. Source R8-080; source units: R-IDEA-21960:child. Start: owner-start",
-      "acceptance": "AC-1: refuse cost capped provider call without max_token @ provider-request [extension]. Test backlog.r8_080.ac01 [fail: planted: MG-176 behaviour reverted to its passed state, so this ask fails] | AC-2: Missing-price refusal directly checked; restart and reporting scope broader. [r8_covered R-IDEA-6134]",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "acceptance": "AC-1: refuse cost capped provider call without max_token @ provider-request [extension]. Test backlog.r8_080.ac01 [fail: planted: MG-176 behaviour reverted to its passed state, so this ask fails] | AC-2 (missing-price refusal): already checked by the MG-176/RP-179 tests (tests/unit/test_budget.cpp) | Not built here: the restart and reporting scope of AC-2, moved to MG-3871 (split under owner decision 322, 2026-12-22)",
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "c10e875075314a03fd1bd4a1cc2734c00599f591",
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:07+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-22T12:21:36+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/configure.log",
+          "log_sha256": "32b9e94937298c8031544cdcd6e13fce6090714222ce3a34a55c343278eb37fe",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^backlog\\.r8_080\\."
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/build-release.log",
+          "log_sha256": "a46e394fb450d551cc851919c3f123d5bc070f717ba59cc0ee56bacd443a3c50",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^backlog\\.r8_080\\."
+        },
+        {
+          "name": "test-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/test-release.log",
+          "log_sha256": "47ebc35fa53f04036a7fa253386798b36c85e5c5b83f2a7897c3969ddf5fca2b",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^backlog\\.r8_080\\."
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261222T112233Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-080 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-176 (pass). Full review: AC-1 not_covered. Full review adds AC-2 from r8_covered R-IDEA-6134",
         "[on MG-176] full review 2026-12-12: full review covered CX008-0231 (full-review-a2:72): delivered; covered by MG-176 tests/gui/test_cost_token_panel.cpp:94 QCOMPARE(attemptTable()->item(1,7)->text(), 'unknown') || full review r8_covered R-IDEA-6134 (codex-handoff-2-review:50): partial; residual allocated as a new id: Missing-price refusal directly checked; restart and reporting scope broader. || full review research_a R-IDEA-6256 (research-a-review-10:37): delivered; covered by MG-176 tests/unit/test_budget.cpp:73-95 (worstCaseOutputIsCheckedBeforeSending, unknownPriceIsLabeledNeverZero, rateLimitRetriesAreBoundedAndRecorded, ...); tests/r6/spend_safety/budget_estimate_vs_recorded_check.cpp:7",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G003 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G003 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: acceptance narrowed to what was built in batch M; the restart and reporting scope of AC-2 moved to MG-3871"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -153553,20 +153655,54 @@
       "slug": "mg-2380-extends-mg-220-context-compression-privacy-provider-consent",
       "spec_path": "specs/2380-mg-2380-extends-mg-220-context-compression-privacy-provider-consent",
       "scope": "Rule-8 addition to the passed MG-220 (a change to a passed feature gets a new id). Class rule-8. Source R8-107; source units: CX015-0100. Start: owner-start",
-      "acceptance": "AC-1: show output headroom before long request @ request-preview [extension]. Test backlog.r8_107.ac01 [fail: planted: MG-220 behaviour reverted to its passed state, so this ask fails] | AC-2: The schema name/version field \"midigenesis.context\" v1 (context_compression.cpp:174) is not asserted by any test [research_a R-IDEA-6560]",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "acceptance": "AC-1: show output headroom before long request @ request-preview [extension]. Test backlog.r8_107.ac01 [fail: planted: MG-220 behaviour reverted to its passed state, so this ask fails] | AC-2: The schema name/version field \"midigenesis.context\" v1 (context_compression.cpp:174) is not asserted by any test [research_a R-IDEA-6560] | Not built here: showing the headroom line in the studio request preview window, moved to MG-3872 (split under owner decision 322, 2026-12-22)",
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "c10e875075314a03fd1bd4a1cc2734c00599f591",
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:07+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-22T12:21:57+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/configure.log",
+          "log_sha256": "32b9e94937298c8031544cdcd6e13fce6090714222ce3a34a55c343278eb37fe",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^backlog\\.r8_107\\."
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/build-release.log",
+          "log_sha256": "a46e394fb450d551cc851919c3f123d5bc070f717ba59cc0ee56bacd443a3c50",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^backlog\\.r8_107\\."
+        },
+        {
+          "name": "test-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/test-release.log",
+          "log_sha256": "47ebc35fa53f04036a7fa253386798b36c85e5c5b83f2a7897c3969ddf5fca2b",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^backlog\\.r8_107\\."
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261222T112233Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-107 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-220 (pass). Full review: AC-1 not_covered. Full review adds AC-2 from research_a R-IDEA-6560",
         "[on MG-220] full review 2026-12-12: full review research_a R-IDEA-6560 (research-a-review-11:11): partial; residual allocated as a new id: The schema name/version field \"midigenesis.context\" v1 (context_compression.cpp:174) is not asserted by any test || full review research_a R-IDEA-6561 (research-a-review-11:12): delivered; covered by MG-220 tests/unit/test_orch_context.cpp:337-386 retrieval",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G003 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G003 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: acceptance narrowed to what was built in batch M; showing the headroom line in the studio request preview window moved to MG-3872"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -156586,20 +156722,54 @@
       "slug": "mg-2480-extends-mg-388-candidate-promotion-privacy-provider-consent",
       "spec_path": "specs/2480-mg-2480-extends-mg-388-candidate-promotion-privacy-provider-consent",
       "scope": "Rule-8 addition to the passed MG-388 (a change to a passed feature gets a new id). Class rule-8. Source R8-207; source units: CX017-0005; CX017-0013. Start: owner-start",
-      "acceptance": "AC-1: preview shared field type scoped action @ consent-preview [test-addition]. Test backlog.r8_207.ac01 [fail: planted: MG-388 behaviour reverted to its passed state, so this ask fails] | AC-2: Conflict reasons retained alongside source/base and decision lineage after refusal or merge. [covered codex-wave-010:120]",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "acceptance": "AC-1: preview shared field type scoped action @ consent-preview [test-addition]. Test backlog.r8_207.ac01 [fail: planted: MG-388 behaviour reverted to its passed state, so this ask fails] | AC-2: Conflict reasons retained alongside source/base and decision lineage after refusal or merge. [covered codex-wave-010:120] | Not built here: showing the consent-preview rows inside the studio payload inspector, moved to MG-3863 (split under owner decision 322, 2026-12-22)",
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "c10e875075314a03fd1bd4a1cc2734c00599f591",
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:07+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-22T12:19:28+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/configure.log",
+          "log_sha256": "32b9e94937298c8031544cdcd6e13fce6090714222ce3a34a55c343278eb37fe",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^(backlog\\.r8_207\\.|core\\.privacy_summary$)"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/build-release.log",
+          "log_sha256": "a46e394fb450d551cc851919c3f123d5bc070f717ba59cc0ee56bacd443a3c50",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^(backlog\\.r8_207\\.|core\\.privacy_summary$)"
+        },
+        {
+          "name": "test-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/test-release.log",
+          "log_sha256": "47ebc35fa53f04036a7fa253386798b36c85e5c5b83f2a7897c3969ddf5fca2b",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^(backlog\\.r8_207\\.|core\\.privacy_summary$)"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261222T112233Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-207 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-388 (pass). Full review: AC-1 not_covered. Full review adds AC-2 from covered codex-wave-010:120",
         "[on MG-388] full review 2026-12-12: full review covered codex-wave-010:120 (codex-handoff-2-review:441): partial; residual allocated as a new id: Conflict reasons retained alongside source/base and decision lineage after refusal or merge",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G002 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G002 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: acceptance narrowed to what was built in batch M; showing the consent-preview rows inside the studio payload inspector moved to MG-3863"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -157828,20 +157998,54 @@
       "slug": "mg-2520-extends-mg-463-cost-and-token-view-privacy-provider-consent",
       "spec_path": "specs/2520-mg-2520-extends-mg-463-cost-and-token-view-privacy-provider-consent",
       "scope": "Rule-8 addition to the passed MG-463 (a change to a passed feature gets a new id). Class rule-8. Source R8-247; source units: CX014-0043; R-IDEA-41651:res1. Start: owner-start",
-      "acceptance": "AC-1: Cost panel covers reported and unknown price, not three-way attribution. (residual after MG-463) | AC-2: Per-attempt table exists; quality alignment and denominator remain. (residual after MG-463)",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "acceptance": "AC-1: Cost panel covers reported and unknown price, not three-way attribution. (residual after MG-463) | AC-2 (built part): the per-attempt cost attribution with its denominator (completed attempts with no failure, released attempts excluded) in core | Not built here: quality alignment of AC-2 and the cost panel line, moved to MG-3873 (split under owner decision 322, 2026-12-22)",
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "c10e875075314a03fd1bd4a1cc2734c00599f591",
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:07+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-22T12:22:18+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/configure.log",
+          "log_sha256": "32b9e94937298c8031544cdcd6e13fce6090714222ce3a34a55c343278eb37fe",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^backlog\\.r8_247\\."
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/build-release.log",
+          "log_sha256": "a46e394fb450d551cc851919c3f123d5bc070f717ba59cc0ee56bacd443a3c50",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^backlog\\.r8_247\\."
+        },
+        {
+          "name": "test-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/test-release.log",
+          "log_sha256": "47ebc35fa53f04036a7fa253386798b36c85e5c5b83f2a7897c3969ddf5fca2b",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^backlog\\.r8_247\\."
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261222T112233Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-247 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-463 (pass). Full review: AC-1 partial; AC-2 partial",
         "[on MG-463] full review 2026-12-12: full review covered RR03-0029 (full-review-a:69): delivered; covered by MG-463 tests/core_standalone/cost_token_view_check.cpp:157-178; tests/composer_controls.cmake:56 || full review covered codex-wave-010:97 (codex-handoff-2-review:437): delivered; covered by MG-463 \"tests/core_standalone/cost_token_view_check.cpp:97 [CT_CHECK(tokenSourceName(TokenSource::ReservedEstimate) == \"\"reserved_estimate\"\" && costSourceName(CostSource::Unknown) == \"\"unknown\"\");]; tests/core_standalone/cost_token_view_check.cpp:162 [CT_CHECK(r.tokenSource == (o.released ? TokenSource::None : o.reported ? TokenSource::Reported : TokenSource::ReservedEstimate));]\" || full review covered CX013-0095 (a-review-l2:31): delivered; covered by MG-463 tests/core_standalone/cost_token_view_check.cpp:194; tests/gui/test_cost_token_panel.cpp:149",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G003 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G003 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: acceptance narrowed to what was built in batch M; quality alignment of AC-2 and the cost panel line moved to MG-3873"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -158189,20 +158393,54 @@
       "slug": "mg-2530-extends-mg-486-consent-gate-privacy-provider-consent-or-spen",
       "spec_path": "specs/2530-mg-2530-extends-mg-486-consent-gate-privacy-provider-consent-or-spen",
       "scope": "Rule-8 addition to the passed MG-486 (a change to a passed feature gets a new id). Class rule-8. Source R8-257; source units: R-IDEA-41357:res1. Start: owner-start",
-      "acceptance": "AC-1: Consent records that the person confirmed rights to send imported or third-party tracks. Test backlog.r8_257.ac01 [fail: planted: MG-486 behaviour reverted to its passed state, so this ask fails] | AC-2: offline continuation after decline [covered codex-wave-009:198] | AC-3: project reopen with queued background tasks after revocation (tasks shown waiting for explicit start, none auto-started) unasserted; needs new id [covered codex-wave-009:218] | AC-4: Consent failure and named action tests do not establish all grant paths or byte identity. [r8_covered R-IDEA-6133]",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "acceptance": "AC-1: Consent records that the person confirmed rights to send imported or third-party tracks. Test backlog.r8_257.ac01 [fail: planted: MG-486 behaviour reverted to its passed state, so this ask fails] | Not built here: AC-2, AC-3, AC-4 and the consent dialog's confirmation control, moved to MG-3870 (split under owner decision 322, 2026-12-22)",
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "c10e875075314a03fd1bd4a1cc2734c00599f591",
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:07+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-22T12:21:17+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/configure.log",
+          "log_sha256": "32b9e94937298c8031544cdcd6e13fce6090714222ce3a34a55c343278eb37fe",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^(backlog\\.r8_257\\.|test_consent_gate$)"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/build-release.log",
+          "log_sha256": "a46e394fb450d551cc851919c3f123d5bc070f717ba59cc0ee56bacd443a3c50",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^(backlog\\.r8_257\\.|test_consent_gate$)"
+        },
+        {
+          "name": "test-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/test-release.log",
+          "log_sha256": "47ebc35fa53f04036a7fa253386798b36c85e5c5b83f2a7897c3969ddf5fca2b",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^(backlog\\.r8_257\\.|test_consent_gate$)"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261222T112233Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-257 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-486 (pass). Full review: AC-1 not_covered. Full review adds AC-2 from covered codex-wave-009:198. Full review adds AC-3 from covered codex-wave-009:218. Full review adds AC-4 from r8_covered R-IDEA-6133",
         "[on MG-486] full review 2026-12-12: full review covered codex-wave-009:198 (full-review-a2:99): partial; residual allocated as a new id: offline continuation after decline || full review covered codex-wave-009:218 (full-review-a2:112): partial; residual allocated as a new id: project reopen with queued background tasks after revocation (tasks shown waiting for explicit start, none auto-started) unasserted; needs new id || full review r8_covered R-IDEA-6133 (codex-handoff-2-review:49): partial; residual allocated as a new id: Consent failure and named action tests do not establish all grant paths or byte identity. || full review research_a R-IDEA-6252 (research-a-review-10:34): delivered; covered by MG-486 tests/qt/test_consent_gate.cpp:83-285 (everyEntryPointSendsNothingWithoutConsent, defaultPolicyKeepsLoopbackExemption, modelListingNeedsConsentUnderRequire, revocationIsFinalEvenAfterRegrant, resumeNeverReauthorizes); tests/qt/test_consent.cpp:195 (revokeCancelsInFlightAndQueuedWork); tools/repo_check/checks/architecture.cpp:363",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G003 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G003 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: acceptance narrowed to what was built in batch M; AC-2, AC-3, AC-4 and the consent dialog's confirmation control moved to MG-3870"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -158337,20 +158575,54 @@
       "slug": "mg-2535-extends-mg-490-audit-persistence-privacy-provider-consent-or",
       "spec_path": "specs/2535-mg-2535-extends-mg-490-audit-persistence-privacy-provider-consent-or",
       "scope": "Rule-8 addition to the passed MG-490 (a change to a passed feature gets a new id). Class rule-8. Source R8-262; source units: CX008-0238; CX016-0219. Start: owner-start",
-      "acceptance": "AC-1: separate lost music unavailable transcript @ archive-open-report [extension]. Test backlog.r8_262.ac01 [fail: planted: MG-490 behaviour reverted to its passed state, so this ask fails] | AC-2: separate generation reasoning token count @ usage-record [extension]. Test backlog.r8_262.ac02 [fail: planted: MG-490 behaviour reverted to its passed state, so this ask fails] | AC-3: Keep content-free request/attempt/revision linkage without private text, verify from actual accepted revision. [covered codex-wave-009:284] | AC-4: explicit none statement; explicit \"no candidate / no approval followed\" view not covered; explicit display for exchanges with no candidate/approval [covered CX013-0240] | AC-5: documented recorded-field list checked by mg_repo_check audit-fields [r8_covered R-IDEA-6217] | AC-6: encrypted workspace transcripts and Tools > Transcripts controls (MG-491/MG-492); encrypted transcripts and Tools > Transcripts controls belong to MG-492 [r8_covered R-IDEA-6266]",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "acceptance": "AC-1: separate lost music unavailable transcript @ archive-open-report [extension]. Test backlog.r8_262.ac01 [fail: planted: MG-490 behaviour reverted to its passed state, so this ask fails] | AC-3: Keep content-free request/attempt/revision linkage without private text, verify from actual accepted revision. [covered codex-wave-009:284] | AC-4: explicit none statement; explicit \"no candidate / no approval followed\" view not covered; explicit display for exchanges with no candidate/approval [covered CX013-0240] | AC-5: documented recorded-field list checked by mg_repo_check audit-fields [r8_covered R-IDEA-6217] | AC-6: encrypted workspace transcripts and Tools > Transcripts controls (MG-491/MG-492); encrypted transcripts and Tools > Transcripts controls belong to MG-492 [r8_covered R-IDEA-6266] | Not built here: AC-2 (a separate reasoning token count in the usage record, store migration 0012), moved to MG-3867 (split under owner decision 322, 2026-12-22)",
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "c10e875075314a03fd1bd4a1cc2734c00599f591",
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:07+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-22T12:20:28+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/configure.log",
+          "log_sha256": "32b9e94937298c8031544cdcd6e13fce6090714222ce3a34a55c343278eb37fe",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^(backlog\\.r8_262\\.ac0[13]|docs\\.audit_fields(_selftest)?|core\\.transcript_vault_standalone|test_transcript_dpapi|test_transcript_controls|test_ws_cli_backup)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/build-release.log",
+          "log_sha256": "a46e394fb450d551cc851919c3f123d5bc070f717ba59cc0ee56bacd443a3c50",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^(backlog\\.r8_262\\.ac0[13]|docs\\.audit_fields(_selftest)?|core\\.transcript_vault_standalone|test_transcript_dpapi|test_transcript_controls|test_ws_cli_backup)$"
+        },
+        {
+          "name": "test-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/test-release.log",
+          "log_sha256": "47ebc35fa53f04036a7fa253386798b36c85e5c5b83f2a7897c3969ddf5fca2b",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^(backlog\\.r8_262\\.ac0[13]|docs\\.audit_fields(_selftest)?|core\\.transcript_vault_standalone|test_transcript_dpapi|test_transcript_controls|test_ws_cli_backup)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261222T112233Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-262 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-490 (pass). Full review: AC-1 not_covered; AC-2 not_covered. Full review adds AC-3 from covered codex-wave-009:284. Full review adds AC-4 from covered CX013-0240. Full review adds AC-5 from r8_covered R-IDEA-6217. Full review adds AC-6 from r8_covered R-IDEA-6266",
         "[on MG-490] full review 2026-12-12: full review covered codex-wave-009:284 (codex-handoff-2-review:384): partial; residual allocated as a new id: Keep content-free request/attempt/revision linkage without private text, verify from actual accepted revision. || full review covered CX013-0240 (a-review-l2:81): partial; residual allocated as a new id: explicit none statement; explicit \"no candidate / no approval followed\" view not covered; explicit display for exchanges with no candidate/approval || full review r8_covered R-IDEA-6217 (r8-full-review-2:281): partial; residual allocated as a new id: documented recorded-field list checked by mg_repo_check audit-fields || full review r8_covered R-IDEA-6266 (r8-full-review-2:298): partial; residual allocated as a new id: encrypted workspace transcripts and Tools > Transcripts controls (MG-491/MG-492); encrypted transcripts and Tools > Transcripts controls belong to MG-492",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G001 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G001 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: acceptance narrowed to what was built in batch M; AC-2 (a separate reasoning token count in the usage record, store migration 0012) moved to MG-3867"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -160002,20 +160274,54 @@
       "slug": "mg-2580-extends-mg-590-connection-status-and-fallback-privacy-provid",
       "spec_path": "specs/2580-mg-2580-extends-mg-590-connection-status-and-fallback-privacy-provid",
       "scope": "Rule-8 addition to the passed MG-590 (a change to a passed feature gets a new id). Class rule-8. Source R8-307; source units: P-E-0077. Start: owner-start",
-      "acceptance": "AC-1: separate timeout connection failure @ studio-screen [extension]. Test backlog.r8_307.ac01 [fail: planted: MG-590 behaviour reverted to its passed state, so this ask fails] | AC-2: task kept recoverable naming original destination; oracle: task record destination unchanged and retry offered [covered codex-wave-009:238] | AC-3: Visible fallback explicitly labels generated content offline and actual provider provenance agrees. [covered codex-wave-010:173] | AC-4: offline compose from start screen or after declining (MG-585/586); Continue offline control not named or tested [r8_covered R-IDEA-6282] | AC-5: Indicator retry affordance is not a transport send-count assertion. [r8_covered NA-0494] | AC-6: Indicator retry affordance is not a transport send-count assertion. [r8_covered NA-0553]",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "acceptance": "AC-1: separate timeout connection failure @ studio-screen [extension]. Test backlog.r8_307.ac01 [fail: planted: MG-590 behaviour reverted to its passed state, so this ask fails] | AC-5: Indicator retry affordance is not a transport send-count assertion. [r8_covered NA-0494] | AC-6: Indicator retry affordance is not a transport send-count assertion. [r8_covered NA-0553] | Not built here: AC-2, AC-3 and AC-4, moved to MG-3864 (split under owner decision 322, 2026-12-22)",
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "c10e875075314a03fd1bd4a1cc2734c00599f591",
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:07+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-22T12:19:42+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/configure.log",
+          "log_sha256": "32b9e94937298c8031544cdcd6e13fce6090714222ce3a34a55c343278eb37fe",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^(backlog\\.r8_307\\.|test_connection_timeout_status$|test_ai_connection_wiring$|test_local_request_status$|core\\.connection_status$|backlog\\.r8_026\\.)"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/build-release.log",
+          "log_sha256": "a46e394fb450d551cc851919c3f123d5bc070f717ba59cc0ee56bacd443a3c50",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^(backlog\\.r8_307\\.|test_connection_timeout_status$|test_ai_connection_wiring$|test_local_request_status$|core\\.connection_status$|backlog\\.r8_026\\.)"
+        },
+        {
+          "name": "test-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/test-release.log",
+          "log_sha256": "47ebc35fa53f04036a7fa253386798b36c85e5c5b83f2a7897c3969ddf5fca2b",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^(backlog\\.r8_307\\.|test_connection_timeout_status$|test_ai_connection_wiring$|test_local_request_status$|core\\.connection_status$|backlog\\.r8_026\\.)"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261222T112233Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-307 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-590 (pass). Full review: not_covered (r8-full-review-2:44). Full review adds AC-2 from covered codex-wave-009:238. Full review adds AC-3 from covered codex-wave-010:173. Full review adds AC-4 from r8_covered R-IDEA-6282. Full review adds AC-5 from r8_covered NA-0494. Full review adds AC-6 from r8_covered NA-0553",
         "[on MG-590] full review 2026-12-12: full review covered R-B-0038 (full-review-a:14): delivered; covered by MG-590 core.connection_status via tests/orchestration/CMakeLists.txt:79 || full review covered codex-wave-010:173 (codex-handoff-2-review:457): partial; residual allocated as a new id: Visible fallback explicitly labels generated content offline and actual provider provenance agrees. || full review r8_covered R-IDEA-6282 (r8-full-review-2:301): partial; residual allocated as a new id: offline compose from start screen or after declining (MG-585/586); Continue offline control not named or tested || full review r8_covered NA-0494 (codex-handoff-2-review:105): partial; residual allocated as a new id: Indicator retry affordance is not a transport send-count assertion. || full review r8_covered NA-0553 (codex-handoff-2-review:112): partial; residual allocated as a new id: Indicator retry affordance is not a transport send-count assertion. || full review research_a R-IDEA-6269 (research-a-review-10:42): delivered; covered by MG-590 tests/gui/test_connection_status_indicator.cpp:20-39 (startsOfflineWithoutRetry, everyFailureFallsBackAnnouncedWithRetry, retryChecksSameProviderOnce); tests/core_standalone/connection_status_check.cpp",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G002 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G002 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: acceptance narrowed to what was built in batch M; AC-2, AC-3 and AC-4 moved to MG-3864"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -161919,20 +162225,54 @@
       "slug": "mg-2632-extends-mg-668-adherence-instrument-in-the-studio-cli-and-mc",
       "spec_path": "specs/2632-mg-2632-extends-mg-668-adherence-instrument-in-the-studio-cli-and-mc",
       "scope": "Rule-8 addition to the passed MG-668 (a change to a passed feature gets a new id). Class rule-8. Source R8-359; source units: CX007-0007; R-IDEA-30768; R-IDEA-30769; R-IDEA-30835; R-IDEA-30936; RR12-0023; NA-0331. Start: owner-start",
-      "acceptance": "AC-1: Show notes-only key confidence and evaluable coverage independently of declared key. (residual after MG-668) | AC-2: Use an omitted-target baseline when scoring attainment of common defaults such as 4/4. Test backlog.r8_359.ac02 [fail: planted: MG-668 behaviour reverted to its passed state, so this ask fails] | AC-3: Independent event timeline and bar-length aggregate reveal construction error; mismatch checker alone narrower. (residual after MG-668) | AC-4: Reveal declared-plan disagreement and notes-only realization independently. (residual after MG-668) | AC-5: Independent notes-only checks cover every named attribute; key-only evidence cannot certify form. (residual after MG-668) | AC-6: compare planned heard section form @ form-strip-screen [extension]. Test backlog.r8_359.ac06 [fail: planted: MG-668 behaviour reverted to its passed state, so this ask fails] | AC-7: Realization scores insensitive to metadata and report labels for inferred versus imported evidence. (residual after MG-668) | AC-8: Realized key, declared fidelity and individual targets must remain separate.; AC-3 ranker unknown-policy and missingness rate not owned by MG-668 [covered codex-wave-027:20] | AC-9: new_r8_needed (uncovered part): the report is an on-demand command, not run after each compile; bar durations are not a field; per-field pass rates across songs are not specified or tested. [r8_covered R-IDEA-40704] | AC-10: sections and length are judged against the score's section records, not a notes-only segmentation (that is MG-920); brief attributes beyond tempo/metre/key/length/sections/chords not covered [research_a R-IDEA-31114] | AC-11: The report is an on-demand command (studio adherence, evaluate.adherence); no test shows it produced automatically after each compile [research_a R-IDEA-7747]",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "acceptance": "AC-1: Show notes-only key confidence and evaluable coverage independently of declared key. (residual after MG-668) | AC-2: Use an omitted-target baseline when scoring attainment of common defaults such as 4/4. Test backlog.r8_359.ac02 [fail: planted: MG-668 behaviour reverted to its passed state, so this ask fails] | AC-8: Realized key, declared fidelity and individual targets must remain separate.; AC-3 ranker unknown-policy and missingness rate not owned by MG-668 [covered codex-wave-027:20] | Not built here: AC-3, AC-4, AC-5, AC-7 and AC-10 (MG-3874), AC-6 form strip screen (MG-3875), AC-9 and AC-11 (MG-3876), moved to MG-3874, MG-3875 and MG-3876 (split under owner decision 322, 2026-12-22)",
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "c10e875075314a03fd1bd4a1cc2734c00599f591",
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:07+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-22T12:22:39+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/configure.log",
+          "log_sha256": "32b9e94937298c8031544cdcd6e13fce6090714222ce3a34a55c343278eb37fe",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^backlog\\.r8_359\\.ac02$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/build-release.log",
+          "log_sha256": "a46e394fb450d551cc851919c3f123d5bc070f717ba59cc0ee56bacd443a3c50",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^backlog\\.r8_359\\.ac02$"
+        },
+        {
+          "name": "test-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/test-release.log",
+          "log_sha256": "47ebc35fa53f04036a7fa253386798b36c85e5c5b83f2a7897c3969ddf5fca2b",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^backlog\\.r8_359\\.ac02$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261222T112233Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-359 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-668 (pass). Full review: AC-1 partial; AC-2 not_covered; AC-3 partial; AC-4 partial; AC-5 partial; AC-6 not_covered; AC-7 partial. Full review adds AC-8 from covered codex-wave-027:20. Full review adds AC-9 from r8_covered R-IDEA-40704. Full review adds AC-10 from research_a R-IDEA-31114. Full review adds AC-11 from research_a R-IDEA-7747",
         "[on MG-668] full review 2026-12-12: full review covered codex-wave-027:20 (codex-handoff-2-review:500): partial; residual allocated as a new id: Realized key, declared fidelity and individual targets must remain separate.; AC-3 ranker unknown-policy and missingness rate not owned by MG-668 || full review r8_covered R-IDEA-40704 (r8-full-review-1:303): partial; residual allocated as a new id: new_r8_needed (uncovered part): the report is an on-demand command, not run after each compile; bar durations are not a field; per-field pass rates across songs are not specified or tested. || full review research_a R-IDEA-1006 (research-a-review-01:15): delivered; covered by MG-668 tests/core_standalone/r6_adherence_planted_check.cpp:99-121 core.r6_adherence_planted; tests/adherence.cmake:15 mcp.r6_evaluate_adherence; tests/cli/CMakeLists.txt:456 cli.r6_studio_adherence || full review research_a R-IDEA-3006 (research-a-review-03:104): delivered; covered by MG-668 tests/cli/studio/adherence/r6_studio_adherence.cmake cli.r6_studio_adherence (tests/cli/CMakeLists.txt:456); tests/core_standalone/r6_evaluate_adherence_check.cpp:1; r6_adherence_planted_check.cpp:1 || full review research_a R-IDEA-4114 (research-a-review-04:91): delivered; covered by MG-668 tests/core_standalone/r6_adherence_planted_check.cpp:3-74 (core.r6_adherence_planted); tests/adherence.cmake:15 (mcp.r6_evaluate_adherence); tests/ai_song_flow.cmake:43 (core.llm_song_plan_divergence, MG-593) || full review research_a R-IDEA-5024 (research-a-review-05:140): delivered; covered by MG-668 tests/adherence.cmake:4-12 (core.r6_adherence_planted: each planted mismatch fails only its field); tests/cli/CMakeLists.txt:453 (cli.r6_studio_adherence) || full review research_a R-IDEA-30301 (research-a-review-07:80): delivered; covered by MG-668 tests/core_standalone/r6_adherence_planted_check.cpp:93-96 core.r6_adherence_planted (planted field fails only its own field); cli.r6_studio_adherence; mcp.r6_evaluate_adherence || full review research_a R-IDEA-31114 (research-a-review-08:12): partial; residual allocated as a new id: sections and length are judged against the score's section records, not a notes-only segmentation (that is MG-920); brief attributes beyond tempo/metre/key/length/sections/chords not covered || full review research_a R-IDEA-31906 (research-a-review-08:86): delivered; covered by MG-668 tests/core_standalone/r6_adherence_planted_check.cpp:98 (core.r6_adherence_planted) || full review research_a R-IDEA-32225 (research-a-review-09:88): delivered; covered by MG-668 tests/cli/studio/adherence/r6_studio_adherence.cmake:2,101-103 (cli.r6_studio_adherence); tests/adherence.cmake:1 || full review research_a R-IDEA-6317 (research-a-review-10:59): delivered; covered by MG-668 tests/core_standalone/brief_adherence_check.cpp:61-83 (core.brief_adherence); tests/core_standalone/r6_adherence_planted_check.cpp (core.r6_adherence_planted); tests/adherence.cmake:15 (mcp.r6_evaluate_adherence) || full review research_a R-IDEA-6370 (research-a-review-10:82): delivered; covered by MG-668 tests/cli/studio/adherence/r6_studio_adherence.cmake:1-12 (cli.r6_studio_adherence); tests/core_standalone/r6_adherence_planted_check.cpp || full review research_a R-IDEA-7747 (research-a-review-11:135): partial; residual allocated as a new id: The report is an on-demand command (studio adherence, evaluate.adherence); no test shows it produced automatically after each compile || full review research_a R-IDEA-13101 (research-a-review-12:7): delivered; covered by MG-668 tests/core_standalone/r6_adherence_planted_check.cpp:107-114 (core.r6_adherence_planted, planted plan tempo fails plan_vs_brief.tempo)",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G095 (studio CLI) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G095 (studio CLI) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: acceptance narrowed to what was built in batch M; AC-3, AC-4, AC-5, AC-7 and AC-10 (MG-3874), AC-6 form strip screen (MG-3875), AC-9 and AC-11 (MG-3876) moved to MG-3874, MG-3875 and MG-3876"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -162282,20 +162622,54 @@
       "slug": "mg-2641-extends-mg-674-brief-constraint-re-check-gate-privacy-provid",
       "spec_path": "specs/2641-mg-2641-extends-mg-674-brief-constraint-re-check-gate-privacy-provid",
       "scope": "Rule-8 addition to the passed MG-674 (a change to a passed feature gets a new id). Class rule-8. Source R8-368; source units: P-E-0159; RR19-0010; R-IDEA-40205. Start: owner-start",
-      "acceptance": "AC-1: Independent deterministic check on delivered notes refuses/flags violation, no credit for model assertion. (residual after MG-674) | AC-2: Verify independent answer-key and preservation check; brief re-check alone cannot establish arm comparison. (residual after MG-674) | AC-3: score-vs-plan per field and re-check on every accept/commit path [r8_covered R-IDEA-31662] | AC-4: Constraint recheck is established as a component; all repair strategies and end-to-end applied-edit audit remain. [r8_covered R-IDEA-32004] | AC-5: the CLI flag --accept-plan-value is not exercised by any test (only the core acceptPlanValue call) [research_a R-IDEA-1016]",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "acceptance": "AC-1: Independent deterministic check on delivered notes refuses/flags violation, no credit for model assertion. (residual after MG-674) | AC-5: the CLI flag --accept-plan-value is not exercised by any test (only the core acceptPlanValue call) [research_a R-IDEA-1016] | Not built here: AC-2, AC-3 and AC-4, moved to MG-3862 (split under owner decision 322, 2026-12-22)",
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "c10e875075314a03fd1bd4a1cc2734c00599f591",
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:07+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-22T12:19:02+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/configure.log",
+          "log_sha256": "32b9e94937298c8031544cdcd6e13fce6090714222ce3a34a55c343278eb37fe",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^(backlog\\.r8_368\\.|core\\.(studio_song_accept_plan_value|r6_recheck_gate)$)"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/build-release.log",
+          "log_sha256": "a46e394fb450d551cc851919c3f123d5bc070f717ba59cc0ee56bacd443a3c50",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^(backlog\\.r8_368\\.|core\\.(studio_song_accept_plan_value|r6_recheck_gate)$)"
+        },
+        {
+          "name": "test-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/test-release.log",
+          "log_sha256": "47ebc35fa53f04036a7fa253386798b36c85e5c5b83f2a7897c3969ddf5fca2b",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^(backlog\\.r8_368\\.|core\\.(studio_song_accept_plan_value|r6_recheck_gate)$)"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261222T112233Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-368 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-674 (pass). Full review: AC-1 partial; AC-2 partial. Full review adds AC-3 from r8_covered R-IDEA-31662. Full review adds AC-4 from r8_covered R-IDEA-32004. Full review adds AC-5 from research_a R-IDEA-1016",
         "[on MG-674] full review 2026-12-12: full review covered RR10-0011 (codex-handoff-2-review:167): delivered; covered by MG-674 tests/orchestration/recheck/plan_brief_scripted_approval_check.cpp:56,36,24,39; tests/orchestration/recheck/plan_brief_conflict_check.cpp:25,29,20,32; tests/orchestration/recheck/plan_brief_scripted_approval_check.cpp:39,40,35; tests/orchestration/recheck/plan_brief_conflict_check.cpp:21,25,42; [historical gate] Historical local gate MG-685 at 019eaf3f706672df5c0443b523f230ad06858b1a, SHA-256 checked against manifest: core.r6_recheck_gate .autonomy/evidence/MG-685/20261206T055038Z/test-release.log:413, core.r6_plan_brief_conflict .autonomy/evidence/MG-685/20261206T055038Z/test-release.log:2474, core.r6_plan_brief_scripted_approval .autonomy/evidence/MG-685/20261206T055038Z/test-release.log:2576 || full review r8_covered R-IDEA-31662 (r8-full-review-1:324): partial; residual allocated as a new id: score-vs-plan per field and re-check on every accept/commit path || full review r8_covered R-IDEA-32004 (codex-handoff-2-review:18): partial; residual allocated as a new id: Constraint recheck is established as a component; all repair strategies and end-to-end applied-edit audit remain. || full review research_a R-IDEA-1016 (research-a-review-01:25): partial; residual allocated as a new id: the CLI flag --accept-plan-value is not exercised by any test (only the core acceptPlanValue call) || full review research_a R-IDEA-3016 (research-a-review-03:114): delivered; covered by MG-674 tests/orchestration/recheck/recheck_gate_check.cpp:1 core.r6_recheck_gate; plan_brief_conflict_check.cpp:1; plan_brief_scripted_approval_check.cpp:1 || full review research_a R-IDEA-5030 (research-a-review-06:6): delivered; covered by MG-674 tests/orchestration/recheck/recheck_gate_check.cpp:117-123 (core.r6_recheck_gate); plan_brief_conflict_check.cpp:20-33 (core.r6_plan_brief_conflict); plan_brief_scripted_approval_check.cpp:24-56 (core.r6_plan_brief_scripted_approval) || full review research_a R-IDEA-31915 (research-a-review-08:90): delivered; covered by MG-674 tests/orchestration/recheck/recheck_gate_check.cpp:119 (core.r6_recheck_gate, core.r6_plan_brief_conflict) || full review research_a R-IDEA-32235 (research-a-review-09:98): delivered; covered by MG-674 tests/orchestration/recheck/plan_brief_conflict_check.cpp:1 (core.r6_plan_brief_conflict); plan_brief_scripted_approval_check.cpp:1; tests/core/CMakeLists.txt:552 (re-check gate refusal naming field) || full review research_a R-IDEA-13106 (research-a-review-12:8): delivered; covered by MG-674 tests/orchestration/recheck/recheck_gate_check.cpp:117-123 (core.r6_recheck_gate)",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G002 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G002 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: acceptance narrowed to what was built in batch M; AC-2, AC-3 and AC-4 moved to MG-3862"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -162493,20 +162867,54 @@
       "slug": "mg-2646-extends-mg-677-audit-telemetry-fields-and-audit-export-priva",
       "spec_path": "specs/2646-mg-2646-extends-mg-677-audit-telemetry-fields-and-audit-export-priva",
       "scope": "Rule-8 addition to the passed MG-677 (a change to a passed feature gets a new id). Class rule-8. Source R8-373; source units: R-IDEA-30323; R-IDEA-7531:res1. Start: owner-start",
-      "acceptance": "AC-1: Per-call audit contains actual sent effort and served identity, not just model/profile label. (residual after MG-677) | AC-2: Report per-task aggregates, provider-reported source and unknown values distinctly. (residual after MG-677) | AC-3: new_r8_needed (uncovered part): served vs requested model is not in MG-677 spec or its tests (requested_model exists in include/midigenesis/ai/audit.h:49 from another feature, not exported or checked here). [r8_covered R-IDEA-4153]",
+      "acceptance": "AC-1: Per-call audit contains actual sent effort and served identity, not just model/profile label. (residual after MG-677) | AC-2 (per-configuration part): Report provider-reported source and unknown values distinctly in each configuration of the audit export | AC-3: new_r8_needed (uncovered part): served vs requested model is not in MG-677 spec or its tests (requested_model exists in include/midigenesis/ai/audit.h:49 from another feature, not exported or checked here). [r8_covered R-IDEA-4153] | Not built here: the per-task aggregates of AC-2, moved to MG-3865 (split under owner decision 322, 2026-12-22)",
       "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "attempts": 1,
+      "source_revision": "c10e875075314a03fd1bd4a1cc2734c00599f591",
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:07+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-22T12:19:55+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/configure.log",
+          "log_sha256": "32b9e94937298c8031544cdcd6e13fce6090714222ce3a34a55c343278eb37fe",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^(backlog\\.r8_37[34]\\.|core\\.r6_audit_fields$|cli\\.r6_audit_export$|backlog\\.r8_347\\.)"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/build-release.log",
+          "log_sha256": "a46e394fb450d551cc851919c3f123d5bc070f717ba59cc0ee56bacd443a3c50",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^(backlog\\.r8_37[34]\\.|core\\.r6_audit_fields$|cli\\.r6_audit_export$|backlog\\.r8_347\\.)"
+        },
+        {
+          "name": "test-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/test-release.log",
+          "log_sha256": "47ebc35fa53f04036a7fa253386798b36c85e5c5b83f2a7897c3969ddf5fca2b",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^(backlog\\.r8_37[34]\\.|core\\.r6_audit_fields$|cli\\.r6_audit_export$|backlog\\.r8_347\\.)"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261222T112233Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-373 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-677 (pass). Full review: AC-1 partial; AC-2 partial. Full review adds AC-3 from r8_covered R-IDEA-4153",
         "[on MG-677] full review 2026-12-12: full review r8_covered R-IDEA-4153 (r8-full-review-1:275): partial; residual allocated as a new id: new_r8_needed (uncovered part): served vs requested model is not in MG-677 spec or its tests (requested_model exists in include/midigenesis/ai/audit.h:49 from another feature, not exported or checked here). || full review research_a R-IDEA-1034 (research-a-review-01:43): delivered; covered by MG-677 tests/ai/audit/r6_audit_fields_check.cpp:141,148 core.r6_audit_fields; tests/ai/audit/r6_audit_export_check.cpp:249 cli.r6_audit_export || full review research_a R-IDEA-3034 (research-a-review-03:132): delivered; covered by MG-677 tests/ai/audit/r6_audit_fields_check.cpp:1 core.r6_audit_fields; tests/ai/audit/r6_audit_export_check.cpp:1 cli.r6_audit_export || full review research_a R-IDEA-5033 (research-a-review-06:9): delivered; covered by MG-677 tests/ai/audit/r6_audit_fields_check.cpp:137-154 (core.r6_audit_fields); tests/ai/audit/r6_audit_export_check.cpp:203-226 (cli.r6_audit_export, golden + no planted content) || full review research_a R-IDEA-30553 (research-a-review-07:104): delivered; covered by MG-677 tests/ai/audit/r6_audit_fields_check.cpp:137-145 core.r6_audit_fields (latency_ms, cache-creation/read tokens per record); cli.r6_audit_export || full review research_a R-IDEA-32245 (research-a-review-09:107): delivered; covered by MG-677 tests/ai/audit/r6_audit_fields_check.cpp:2,141-148 (core.r6_audit_fields); r6_audit_export_check.cpp:1 (cli.r6_audit_export) || full review research_a R-IDEA-6372 (research-a-review-10:84): delivered; covered by MG-677 tests/cli/CMakeLists.txt:569-571 (studio audit export golden); tests/core/CMakeLists.txt:112-114 (core.r6_audit_fields) || full review research_a R-IDEA-22627:child (research-a-review-12:129): delivered; covered by MG-677 tests/ai/audit/r6_audit_export_check.cpp:1-8 (cli.r6_audit_export); tests/ai/audit/r6_audit_fields_check.cpp:1 (core.r6_audit_fields) || [on MG-677] full review traces: covered eng-e1-remainder-receipts:57 (covered claim, plant proof missing)",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G002 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G002 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: acceptance narrowed to what was built in batch M; the per-task aggregates of AC-2 moved to MG-3865"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -162523,19 +162931,53 @@
       "slug": "mg-2647-extends-mg-677-audit-telemetry-fields-and-audit-export",
       "spec_path": "specs/2647-mg-2647-extends-mg-677-audit-telemetry-fields-and-audit-export",
       "scope": "Rule-8 addition to the passed MG-677 (a change to a passed feature gets a new id). Class rule-8. Source R8-374; source units: R-IDEA-13126; R-IDEA-30381; R-IDEA-30551; R-IDEA-30729; R-IDEA-32009; R-IDEA-7366; R-IDEA-7444:res1. Start: owner-start",
-      "acceptance": "AC-1: Record each field per call and compare arms at equivalent measured budgets separately. (residual after MG-677) | AC-2: Detect actual file checksum and runtime version per call, separately from descriptive metadata. (residual after MG-677) | AC-3: Record both serving layers, weights digest and sampling configuration when observable; mark unknown otherwise. (residual after MG-677) | AC-4: Record actual hardware, settings and measured request capabilities, not just capability metadata. (residual after MG-677) | AC-5: Join audit fields, pin status, requested-form verdict and cap-hit by call class. (residual after MG-677) | AC-6: Retain raw stop reason, duration, pending reservation and no unauthorized retry; audit fields alone insufficient. (residual after MG-677) | AC-7: Per-call values or explicit unavailability, including hash/build, survive export. (residual after MG-677)",
+      "acceptance": "AC-1 (per-call part): Record each field per call | AC-7: Per-call values or explicit unavailability, including hash/build, survive export. (residual after MG-677) | Not built here: the rest of AC-1 (arms compared at equal measured budgets) and AC-2..AC-6, moved to MG-3866 (split under owner decision 322, 2026-12-22)",
       "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "attempts": 1,
+      "source_revision": "c10e875075314a03fd1bd4a1cc2734c00599f591",
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-22T12:20:09+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/configure.log",
+          "log_sha256": "32b9e94937298c8031544cdcd6e13fce6090714222ce3a34a55c343278eb37fe",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^(backlog\\.r8_37[34]\\.|core\\.r6_audit_fields$|cli\\.r6_audit_export$|backlog\\.r8_347\\.)"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/build-release.log",
+          "log_sha256": "a46e394fb450d551cc851919c3f123d5bc070f717ba59cc0ee56bacd443a3c50",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^(backlog\\.r8_37[34]\\.|core\\.r6_audit_fields$|cli\\.r6_audit_export$|backlog\\.r8_347\\.)"
+        },
+        {
+          "name": "test-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/test-release.log",
+          "log_sha256": "47ebc35fa53f04036a7fa253386798b36c85e5c5b83f2a7897c3969ddf5fca2b",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^(backlog\\.r8_37[34]\\.|core\\.r6_audit_fields$|cli\\.r6_audit_export$|backlog\\.r8_347\\.)"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261222T112233Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-374 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-677 (pass). Full review: AC-1 partial; AC-2 partial; AC-3 partial; AC-4 partial; AC-5 partial; AC-6 partial; AC-7 partial",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G002 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G002 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: acceptance narrowed to what was built in batch M; the rest of AC-1 (arms compared at equal measured budgets) and AC-2..AC-6 moved to MG-3866"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -163175,20 +163617,54 @@
       "slug": "mg-2667-extends-mg-695-album-checks-palette-signature-arc-baseline-a",
       "spec_path": "specs/2667-mg-2667-extends-mg-695-album-checks-palette-signature-arc-baseline-a",
       "scope": "Rule-8 addition to the passed MG-695 (a change to a passed feature gets a new id). Class rule-8. Source R8-394; source units: R-IDEA-13142; R-IDEA-31922; R-IDEA-41008. Start: owner-start",
-      "acceptance": "AC-1: Report palette/distance, order baseline and false positive rate on unrelated tracks; threshold alone insufficient. (residual after MG-695) | AC-2: Compare note-based signatures and explicitly declared inter-song relationships separately. (residual after MG-695) | AC-3: Return within/cross distributions, matched project-family denominator and defined interpretation. (residual after MG-695) | AC-4: Existing best>worst assertion does not establish exact 90th percentile. [covered RR10-0019] | AC-5: Album checks cover specific order/constraint comparisons; all three named suites and thresholds cannot be inferred from one order assertion. [covered eng-e1-remainder-receipts:70] | AC-6: new_r8_needed (uncovered part): the studio album arc command is not MG-695 scope (spec.md:146-147 assigns it to MG-702; its test is tests/r6/album_arc/r6_studio_album_arc.cmake), so a rebind to MG-702 may suffice. [r8_covered R-IDEA-40222] | AC-7: No-profile assertion covers one decision, leaving combination with realized constraints and duplicate screen unverified. [r8_covered R-IDEA-32250] | AC-8: no graded timbre-consistency metric: only a declared-palette violation check on realised programs [research_a R-IDEA-30333] | AC-9: timbre consistency is only a declared-palette program check (out-of-palette program flagged); no continuous timbre-consistency metric is computed or asserted [research_a R-IDEA-7779]",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "acceptance": "AC-1 (built part): Report palette distance and the false positive rate on unrelated tracks; threshold alone insufficient | AC-8: no graded timbre-consistency metric: only a declared-palette violation check on realised programs [research_a R-IDEA-30333] | AC-9: timbre consistency is only a declared-palette program check (out-of-palette program flagged); no continuous timbre-consistency metric is computed or asserted [research_a R-IDEA-7779] | Not built here: the order baseline of AC-1 and AC-2..AC-7, moved to MG-3880 (split under owner decision 322, 2026-12-22)",
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "c10e875075314a03fd1bd4a1cc2734c00599f591",
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:07+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-22T12:23:29+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/configure.log",
+          "log_sha256": "32b9e94937298c8031544cdcd6e13fce6090714222ce3a34a55c343278eb37fe",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^(core\\.album_timbre_consistency|cli\\.album_timbre)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/build-release.log",
+          "log_sha256": "a46e394fb450d551cc851919c3f123d5bc070f717ba59cc0ee56bacd443a3c50",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^(core\\.album_timbre_consistency|cli\\.album_timbre)$"
+        },
+        {
+          "name": "test-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/test-release.log",
+          "log_sha256": "47ebc35fa53f04036a7fa253386798b36c85e5c5b83f2a7897c3969ddf5fca2b",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^(core\\.album_timbre_consistency|cli\\.album_timbre)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261222T112233Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-394 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-695 (pass). Full review: AC-1 partial; AC-2 partial; AC-3 partial. Full review adds AC-4 from covered RR10-0019. Full review adds AC-5 from covered eng-e1-remainder-receipts:70. Full review adds AC-6 from r8_covered R-IDEA-40222. Full review adds AC-7 from r8_covered R-IDEA-32250. Full review adds AC-8 from research_a R-IDEA-30333. Full review adds AC-9 from research_a R-IDEA-7779",
         "[on MG-695] full review 2026-12-12: full review covered RR10-0019 (codex-handoff-2-review:175): partial; residual allocated as a new id: Existing best>worst assertion does not establish exact 90th percentile. || full review covered eng-e1-remainder-receipts:70 (codex-handoff-3-review:101): partial; residual allocated as a new id: Album checks cover specific order/constraint comparisons; all three named suites and thresholds cannot be inferred from one order assertion. || full review r8_covered R-IDEA-40222 (r8-full-review-1:287): partial; residual allocated as a new id: new_r8_needed (uncovered part): the studio album arc command is not MG-695 scope (spec.md:146-147 assigns it to MG-702; its test is tests/r6/album_arc/r6_studio_album_arc.cmake), so a rebind to MG-702 may suffice. || full review r8_covered R-IDEA-32250 (codex-handoff-2-review:37): partial; residual allocated as a new id: No-profile assertion covers one decision, leaving combination with realized constraints and duplicate screen unverified. || full review research_a R-IDEA-1047 (research-a-review-01:56): delivered; covered by MG-695 tests/core/CMakeLists.txt:509 core.r6_album_palette/album_arc_shuffle/album_dup_screen; tests/album/checks/album_palette_check.cpp:1-3 || full review research_a R-IDEA-3047 (research-a-review-02:5): delivered; covered by MG-695 tests/album/checks/album_palette_check.cpp:120 core.r6_album_palette; tests/album/checks/album_arc_shuffle_check.cpp:166 core.r6_album_arc_shuffle || full review research_a R-IDEA-4129 (research-a-review-04:97): delivered; covered by MG-695 tests/core/CMakeLists.txt:509-516 (core.r6_album_palette, _arc_shuffle, _dup_screen); tests/governance/CMakeLists.txt:748 (governance.r6_order_profiles_frozen) || full review research_a R-IDEA-5051 (research-a-review-06:27): delivered; covered by MG-695 tests/album/checks/album_palette_check.cpp:96-139 (core.r6_album_palette: planted out-of-palette program reported, signature found); album_arc_shuffle_check.cpp:117-130 (order profiles, shuffle baseline); album_dup_screen_check.cpp:82-92 || full review research_a R-IDEA-30333 (research-a-review-07:88): partial; residual allocated as a new id: no graded timbre-consistency metric: only a declared-palette violation check on realised programs || full review research_a R-IDEA-31675 (research-a-review-08:79): delivered; covered by MG-695 tests/album/checks/album_palette_check.cpp:148 (core.r6_album_palette); tests/album/checks/album_arc_shuffle_check.cpp:117 (core.r6_album_arc_shuffle) || full review research_a R-IDEA-7359:res1 (research-a-review-11:113): delivered; covered by MG-695 tests/album/checks/album_palette_check.cpp:1-8 core.r6_album_palette (planted out-of-palette program reported; signature found; copy without chords fails) || full review research_a R-IDEA-7359:res2 (research-a-review-11:114): delivered; covered by MG-695 tests/album/checks/album_arc_shuffle_check.cpp:117-130 (classic-v1, rise-v1, arch-v1 profiles scored; bogus refused; no profile -> no arc test) || full review research_a R-IDEA-7779 (research-a-review-12:2): partial; residual allocated as a new id: timbre consistency is only a declared-palette program check (out-of-palette program flagged); no continuous timbre-consistency metric is computed or asserted",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G144 (album) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G144 (album) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: acceptance narrowed to what was built in batch M; the order baseline of AC-1 and AC-2..AC-7 moved to MG-3880"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -163386,20 +163862,54 @@
       "slug": "mg-2673-extends-mg-702-album-arc-check-command-and-order-profile-cat",
       "spec_path": "specs/2673-mg-2673-extends-mg-702-album-arc-check-command-and-order-profile-cat",
       "scope": "Rule-8 addition to the passed MG-702 (a change to a passed feature gets a new id). Class rule-8. Source R8-400; source units: CX007-0012; CX016-0003; R-IDEA-41038; R-IDEA-6605; NA-0653. Start: owner-start",
-      "acceptance": "AC-1: AC1 replay of a failed draft naming sections; AC2 interrupted-script rollback and distinct checks; AC4 classic arc template with offline re-order before repair (residual after MG-702) | AC-2: Frozen and no-profile tests are present; requested recorded execution and clean byte-identical rerun are separate. [covered eng-e1-remainder-receipts:71] | AC-3: Observed/permuted 720 orders, absent-profile exit and registered frozen catalog must each be asserted. [covered codex-wave-027:25]",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "acceptance": "AC-1 (AC4 part): classic arc template with offline re-order before repair (studio album arc --suggest-order) | AC-2: Frozen and no-profile tests are present; requested recorded execution and clean byte-identical rerun are separate. [covered eng-e1-remainder-receipts:71] | AC-3: Observed/permuted 720 orders, absent-profile exit and registered frozen catalog must each be asserted. [covered codex-wave-027:25] | Not built here: the failed-draft replay and interrupted-script rollback parts of AC-1, moved to MG-3879 (split under owner decision 322, 2026-12-22)",
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "c10e875075314a03fd1bd4a1cc2734c00599f591",
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:07+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-22T12:23:12+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/configure.log",
+          "log_sha256": "32b9e94937298c8031544cdcd6e13fce6090714222ce3a34a55c343278eb37fe",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^cli\\.(album_arc_recorded_rerun|r6_studio_album_arc)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/build-release.log",
+          "log_sha256": "a46e394fb450d551cc851919c3f123d5bc070f717ba59cc0ee56bacd443a3c50",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^cli\\.(album_arc_recorded_rerun|r6_studio_album_arc)$"
+        },
+        {
+          "name": "test-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/test-release.log",
+          "log_sha256": "47ebc35fa53f04036a7fa253386798b36c85e5c5b83f2a7897c3969ddf5fca2b",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^cli\\.(album_arc_recorded_rerun|r6_studio_album_arc)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261222T112233Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-400 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-702 (pass). Full review: partial (r8-full-review-2:137); acceptance narrowed to the residual; drafted: AC-1: replay failed draft affected section named @ run.stage-status [extension]. Test backlog.r8_400.ac01 [fail: planted: MG-702 behaviour reverted to its passed state, so this ask fails] | AC-2: roll back interrupted script without partial edit @ revision-history [extension]. Test backlog.r8_400.ac02 [fail: planted: MG-702 behaviour reverted to its passed state, so this ask fails] | AC-3: The album arc check should be advisory and let the user choose or turn off the order profile, rather than imposing one f. Test backlog.r8_400.ac03 [fail: planted: MG-702 behaviour reverted to its passed state, so this ask fails] | AC-4: K2 track list and arc: explicit arc template (alternating energy, tempo peak in the middle third, calmer closer, distinc. Test backlog.r8_400.ac04 [fail: planted: MG-702 behaviour reverted to its passed state, so this ask fails] | AC-5: Let the user turn off or choose another album order profile {source docs/lab/paper/archive/review-wave1/hci.json:38}. Test backlog.r8_400.ac05 [fail: planted: MG-702 behaviour reverted to its passed state, so this ask fails] Full review adds AC-2 from covered eng-e1-remainder-receipts:71. Full review adds AC-3 from covered codex-wave-027:25",
         "[on MG-702] full review 2026-12-12: full review covered eng-e1-remainder-receipts:71 (codex-handoff-3-review:102): partial; residual allocated as a new id: Frozen and no-profile tests are present; requested recorded execution and clean byte-identical rerun are separate. || full review covered codex-wave-027:25 (codex-handoff-2-review:505): partial; residual allocated as a new id: Observed/permuted 720 orders, absent-profile exit and registered frozen catalog must each be asserted. || full review research_a R-IDEA-1048 (research-a-review-01:57): delivered; covered by MG-702 tests/r6/album_arc/r6_studio_album_arc.cmake:92 cli.r6_studio_album_arc; tests/r6/album_arc/order_profiles_frozen.cmake:2-8 governance.r6_order_profiles_frozen || full review research_a R-IDEA-3048 (research-a-review-02:6): delivered; covered by MG-702 tests/r6/album_arc/r6_studio_album_arc.cmake:92 cli.r6_studio_album_arc; tests/r6/album_arc/order_profiles_frozen.cmake governance.r6_order_profiles_frozen || full review research_a R-IDEA-5058 (research-a-review-06:34): delivered; covered by MG-702 tests/r6/album_arc/r6_studio_album_arc.cmake:1-187 (cli.r6_studio_album_arc: rising6 percentile>=99, falling6 worst, sampled orders seeded, no-profile path); order_profiles_frozen.cmake (governance.r6_order_profiles_frozen) || full review research_a R-IDEA-30354 (research-a-review-07:91): delivered; covered by MG-702 tests/album/checks/album_arc_shuffle_check.cpp:117-118 (profiles listed, unknown refused, stored in album); tests/r6/album_arc/order_profiles_frozen.cmake governance.r6_order_profiles_frozen; r6_studio_album_arc.cmake || full review research_a R-IDEA-11608 (research-a-review-12:86): delivered; covered by MG-702 tests/album/checks/album_arc_shuffle_check.cpp:117-145 (core.r6_album_arc_shuffle: three profiles, unknown refused, no profile chosen) || full review research_a R-IDEA-23702 (research-a-review-12:141): delivered; covered by MG-702 tests/album/checks/album_arc_shuffle_check.cpp:117-169 (core.r6_album_arc_shuffle)",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G144 (album) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G144 (album) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: acceptance narrowed to what was built in batch M; the failed-draft replay and interrupted-script rollback parts of AC-1 moved to MG-3879"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -163416,20 +163926,54 @@
       "slug": "mg-2674-extends-mg-703-album-motif-map-with-chance-baseline",
       "spec_path": "specs/2674-mg-2674-extends-mg-703-album-motif-map-with-chance-baseline",
       "scope": "Rule-8 addition to the passed MG-703 (a change to a passed feature gets a new id). Class rule-8. Source R8-401; source units: CX014-0171; CX014-0246; R-IDEA-40230; R-IDEA-41044. Start: owner-start",
-      "acceptance": "AC-1: AC1 transition audition and locked-order shuffles; AC2 exact/transposed/no-op recurrence; AC3 song relations, permutation sequencing, near-duplicate guard, album loop (residual after MG-703) | AC-2: Verdict checked, exact reported expected count in ask unverified. [covered RR10-0021] | AC-3: Chance-band oracle exists; exact per-site and full artifact repeat coverage not verified here. [covered eng-e1-remainder-receipts:106]",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "acceptance": "AC-1 (AC2 part): exact, transposed and no-op recurrence | AC-2: Verdict checked, exact reported expected count in ask unverified. [covered RR10-0021] | AC-3: Chance-band oracle exists; exact per-site and full artifact repeat coverage not verified here. [covered eng-e1-remainder-receipts:106] | Not built here: the transition audition, locked-order shuffles, song relations, permutation sequencing, near-duplicate guard and album loop of AC-1, moved to MG-3881 (split under owner decision 322, 2026-12-22)",
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "c10e875075314a03fd1bd4a1cc2734c00599f591",
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:07+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-22T12:23:48+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/configure.log",
+          "log_sha256": "32b9e94937298c8031544cdcd6e13fce6090714222ce3a34a55c343278eb37fe",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^core\\.(album_motif_map_exact_sites|r6_album_motif_(map|chance))"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/build-release.log",
+          "log_sha256": "a46e394fb450d551cc851919c3f123d5bc070f717ba59cc0ee56bacd443a3c50",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^core\\.(album_motif_map_exact_sites|r6_album_motif_(map|chance))"
+        },
+        {
+          "name": "test-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/test-release.log",
+          "log_sha256": "47ebc35fa53f04036a7fa253386798b36c85e5c5b83f2a7897c3969ddf5fca2b",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^core\\.(album_motif_map_exact_sites|r6_album_motif_(map|chance))"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261222T112233Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-401 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-703 (pass). Full review: partial (r8-full-review-2:138); acceptance narrowed to the residual; drafted: AC-1: audition transition behind album coherence outlier @ album-order-plan [extension]. Test backlog.r8_401.ac01 [fail: planted: MG-703 behaviour reverted to its passed state, so this ask fails] | AC-2: classify recurrence exact transposed no op @ recurrence-report [test-addition]. Test backlog.r8_401.ac02 [fail: planted: MG-703 behaviour reverted to its passed state, so this ask fails] | AC-3: Album coherence instruments: motif map with a chance baseline, song-to-song relations, sequencing with a permutation bas. Test backlog.r8_401.ac03 [fail: planted: MG-703 behaviour reverted to its passed state, so this ask fails] | AC-4: Report how often a planned motif's interval pattern turns up by chance in unplanned output from the same engines, so mot. Test backlog.r8_401.ac04 [fail: planted: MG-703 behaviour reverted to its passed state, so this ask fails] Full review adds AC-2 from covered RR10-0021. Full review adds AC-3 from covered eng-e1-remainder-receipts:106",
         "[on MG-703] full review 2026-12-12: full review covered RR10-0021 (codex-handoff-2-review:177): partial; residual allocated as a new id: Verdict checked, exact reported expected count in ask unverified. || full review covered eng-e1-remainder-receipts:106 (codex-handoff-2-review:268): partial; residual allocated as a new id: Chance-band oracle exists; exact per-site and full artifact repeat coverage not verified here. || full review research_a R-IDEA-1082 (research-a-review-01:91): delivered; covered by MG-703 tests/r6/autonomy/album_motif/album_motif_chance_check.cpp:65-66 (album motif map core check) || full review research_a R-IDEA-3082 (research-a-review-02:40): delivered; covered by MG-703 tests/r6/autonomy/album_motif/album_motif_map_check.cpp:91 core.r6_album_motif_map; album_motif_chance_check.cpp:36 core.r6_album_motif_chance || full review research_a R-IDEA-40109 (research-a-review-04:141): delivered; covered by MG-703 tests/r6/autonomy/album_motif/album_motif_map_check.cpp:1-4 (core.r6_album_motif_map); album_motif_chance_check.cpp (core.r6_album_motif_chance) || full review research_a R-IDEA-5059 (research-a-review-06:35): delivered; covered by MG-703 tests/r6/autonomy/album_motif/album_motif_chance_check.cpp:34-38 + cases (2)-(3) (core.r6_album_motif_chance: within_chance vs planted above_chance); album_motif_map_check.cpp (core.r6_album_motif_map); r6_album_motif_map.cmake (cli.r6_album_motif_map) || full review research_a R-IDEA-6613 (research-a-review-11:45): delivered; covered by MG-703 tests/r6/autonomy/album_motif/album_motif_map_check.cpp:74-118 (core.r6_album_motif_map planted uses located by form, type, transposition, voice); tests/core_standalone/album_metrics_check.cpp:112-171 four-form search",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G144 (album) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G144 (album) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: acceptance narrowed to what was built in batch M; the transition audition, locked-order shuffles, song relations, permutation sequencing, near-duplicate guard and album loop of AC-1 moved to MG-3881"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -165014,20 +165558,54 @@
       "slug": "mg-2719-extends-mg-766-boundary-aware-transition-engine",
       "spec_path": "specs/2719-mg-2719-extends-mg-766-boundary-aware-transition-engine",
       "scope": "Rule-8 addition to the passed MG-766 (a change to a passed feature gets a new id). Class rule-8. Source R8-446; source units: R-IDEA-30707. Start: owner-start",
-      "acceptance": "AC-1: AC1 regenerated (infilled) spans and general content generators given structural context (residual after MG-766) | AC-2: Direct fill and untouched body assertions exist; actual named section alignment remains. [covered RR10-0041] | AC-3: Static governance guard is adjacent; no restricted data observed or needed. [covered eng-e1-remainder-receipts:180]",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "acceptance": "AC-1: AC1 regenerated (infilled) spans and general content generators given structural context (residual after MG-766) | AC-2: Direct fill and untouched body assertions exist; actual named section alignment remains. [covered RR10-0041] | AC-3: Static governance guard is adjacent; no restricted data observed or needed. [covered eng-e1-remainder-receipts:180] | Not built here: exposing the opt-in form-aware flag through the CLI, MCP and studio, moved to MG-3868 (split under owner decision 322, 2026-12-22)",
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "c10e875075314a03fd1bd4a1cc2734c00599f591",
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:07+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-22T12:20:41+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/configure.log",
+          "log_sha256": "32b9e94937298c8031544cdcd6e13fce6090714222ce3a34a55c343278eb37fe",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^backlog\\.r8_446\\."
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/build-release.log",
+          "log_sha256": "a46e394fb450d551cc851919c3f123d5bc070f717ba59cc0ee56bacd443a3c50",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^backlog\\.r8_446\\."
+        },
+        {
+          "name": "test-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261222T112233Z/test-release.log",
+          "log_sha256": "47ebc35fa53f04036a7fa253386798b36c85e5c5b83f2a7897c3969ddf5fca2b",
+          "kind": "native-windows",
+          "run_id": "20261222T112233Z",
+          "tests": "^backlog\\.r8_446\\."
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261222T112233Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-446 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-766 (pass). Full review: partial (r8-full-review-2:183); acceptance narrowed to the residual; drafted: AC-1: Regenerated spans and content generators must respond to their position and the song's structure (infilling with structu. Test backlog.r8_446.ac01 [fail: planted: MG-766 behaviour reverted to its passed state, so this ask fails] Full review adds AC-2 from covered RR10-0041. Full review adds AC-3 from covered eng-e1-remainder-receipts:180",
         "[on MG-766] full review 2026-12-12: full review covered RR10-0041 (codex-handoff-2-review:196): partial; residual allocated as a new id: Direct fill and untouched body assertions exist; actual named section alignment remains. || full review covered eng-e1-remainder-receipts:180 (codex-handoff-2-review:342): partial; residual allocated as a new id: Static governance guard is adjacent; no restricted data observed or needed. || full review research_a R-IDEA-2044 (research-a-review-03:26): delivered; covered by MG-766 tests/r6/boundary_transitions/boundary_transitions_check.cpp:138 core.r6_boundary_transitions; tests/r6/boundary_transitions/engine_mode_transition.cmake:1 cli.r6_engine_mode_transition || full review research_a R-IDEA-3154 (research-a-review-02:112): delivered; covered by MG-766 tests/r6/boundary_transitions/boundary_transitions_check.cpp:141 core.r6_boundary_transitions || full review research_a R-IDEA-5122 (research-a-review-06:98): delivered; covered by MG-766 tests/r6/boundary_transitions/boundary_transitions_check.cpp (core.r6_boundary_transitions: last note is an approach tone of the arrival root and ends at the boundary); heldout_check.cmake (governance.r6_boundary_transition_heldout); engine_mode_transition.cmake",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G057 (evaluation) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G057 (evaluation) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: acceptance narrowed to what was built in batch M; exposing the opt-in form-aware flag through the CLI, MCP and studio moved to MG-3868"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -209753,9 +210331,570 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3862",
+      "name": "MG-2641 part 2: answer key, re-check on every accept path and the repair audit",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2641"
+      ],
+      "slug": "mg-3862-answer-key-recheck-paths-repair-audit",
+      "spec_path": "specs/3862-mg-3862-answer-key-recheck-paths-repair-audit",
+      "scope": "AC-2, AC-3 and AC-4 of MG-2641, later parts of its split (its spec, Assumptions): an independent answer-key and preservation check for arm comparison; the re-check on every accept and commit path with score-vs-plan per field; all repair strategies and an end-to-end applied-edit audit",
+      "acceptance": "AC-1: an independent answer-key and preservation check runs on delivered notes, and an arm comparison resting on the brief re-check alone is refused | AC-2: score-vs-plan is reported per field and the re-check runs on every accept and commit path, each path named by a test | AC-3: every repair strategy is exercised and an end-to-end audit lists each applied edit; a planted fault on each is caught",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:16:51+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-2641 under owner decision 322 (lead standing authority), 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3863",
+      "name": "MG-2480 part 2: the studio payload inspector shows the consent-preview rows",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2480"
+      ],
+      "slug": "mg-3863-payload-inspector-preview-rows",
+      "spec_path": "specs/3863-mg-3863-payload-inspector-preview-rows",
+      "scope": "MG-2480 built the consent-preview rows (shared field, type and scoped action) and proved them in core; its spec (Assumptions) leaves showing the rows inside the studio's payload inspector as a later step",
+      "acceptance": "AC-1: the studio payload inspector shows the consent-preview rows of the request about to be sent, equal to the core rows for the MG-2480 fixtures; the inspector has a keyboard route and an accessible name; a planted missing row is caught",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:16:51+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-2480 under owner decision 322 (lead standing authority), 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3864",
+      "name": "MG-2580 part 2: recoverable task destination, offline label provenance and a named Continue offline control",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2580"
+      ],
+      "slug": "mg-3864-connection-fallback-task-label-continue-offline",
+      "spec_path": "specs/3864-mg-3864-connection-fallback-task-label-continue-offline",
+      "scope": "AC-2, AC-3 and AC-4 of MG-2580, later parts of its split (its spec, Assumptions): a task kept recoverable naming its original destination; the offline label and the recorded provider provenance agree; a named, tested Continue offline control",
+      "acceptance": "AC-1: after a connection failure the task record keeps its original destination unchanged and a retry is offered, with no automatic resend | AC-2: content made by the visible offline fallback is labelled offline and its recorded provenance agrees | AC-3: the Continue offline control on the start screen and after a decline is named and a test presses it and checks the offline compose; planted faults on each are caught",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:16:51+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-2580 under owner decision 322 (lead standing authority), 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3865",
+      "name": "MG-2646 part 2: per-task audit aggregates",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2646"
+      ],
+      "slug": "mg-3865-audit-per-task-aggregates",
+      "spec_path": "specs/3865-mg-3865-audit-per-task-aggregates",
+      "scope": "The per-task part of AC-2 of MG-2646 (its spec, Assumptions: a split, because the audit record carries no task id): report per-task aggregates of the audit fields, with provider-reported source and unknown values kept distinct",
+      "acceptance": "AC-1: each audit record carries its task id and the audit export reports per-task aggregates with provider-reported and unknown values counted separately; records written before the change read as before; a planted aggregate that merges unknown into reported is caught",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:16:51+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-2646 under owner decision 322 (lead standing authority), 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3866",
+      "name": "MG-2647 part 2: audit fields beyond per-call values",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2647"
+      ],
+      "slug": "mg-3866-audit-fields-budgets-runtime-serving",
+      "spec_path": "specs/3866-mg-3866-audit-fields-budgets-runtime-serving",
+      "scope": "The parts of MG-2647 its spec (Assumptions) names as a split, not delivered: comparing arms at equal measured budgets (rest of AC-1); file checksum and runtime version per call (AC-2); serving layers, weights digest and sampling (AC-3); hardware and measured capabilities (AC-4); the join with pin status, requested-form verdict and cap hits by call class (AC-5); pending reservation and retry evidence (AC-6)",
+      "acceptance": "AC-1: arms are compared at equal measured budgets | AC-2: the actual file checksum and runtime version are recorded per call, apart from descriptive metadata | AC-3: both serving layers, the weights digest and the sampling configuration are recorded when observable and marked unknown otherwise | AC-4: actual hardware, settings and measured request capabilities are recorded | AC-5: audit fields join pin status, the requested-form verdict and cap hits by call class | AC-6: the raw stop reason, duration, pending reservation and the absence of an unauthorized retry are recorded; each item has a test with a planted fault",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:16:51+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-2647 under owner decision 322 (lead standing authority), 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3867",
+      "name": "MG-2535 part 2: a separate reasoning token count in the usage record",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2535"
+      ],
+      "slug": "mg-3867-usage-record-reasoning-tokens",
+      "spec_path": "specs/3867-mg-3867-usage-record-reasoning-tokens",
+      "scope": "AC-2 of MG-2535, left to a split (its spec, Input and SC-005): a separate generation reasoning token count in the usage record, which needs a new store migration (0012)",
+      "acceptance": "AC-1: the usage record keeps the generation reasoning token count apart from the output count, through a new store migration; records written before it read as before with the count unknown; test backlog.r8_262.ac02 with a planted merge of the two counts",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:16:51+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-2535 under owner decision 322 (lead standing authority), 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3868",
+      "name": "MG-2719 part 2: the form-aware regeneration flag through the CLI, MCP and studio",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2719"
+      ],
+      "slug": "mg-3868-form-aware-regeneration-routes",
+      "spec_path": "specs/3868-mg-3868-form-aware-regeneration-routes",
+      "scope": "MG-2719 built the opt-in form-aware flag in the selective regeneration seam (a regenerated span learns its section and declared tension); its spec (Assumptions) leaves exposing the flag on the callers (CLI, MCP, studio) as later work",
+      "acceptance": "AC-1: the CLI, an MCP argument and a studio control each pass the form-aware flag to the regeneration seam and get the library's result; without the flag every output is unchanged; the studio control has a keyboard route and an accessible name; a planted ignored flag is caught on each route",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:16:51+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-2719 under owner decision 322 (lead standing authority), 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3869",
+      "name": "MG-2313 part 2: track audio report and labelled A/B in the CLI, studio and A/B player",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2313"
+      ],
+      "slug": "mg-3869-track-audio-report-labelled-ab-routes",
+      "spec_path": "specs/3869-mg-3869-track-audio-report-labelled-ab-routes",
+      "scope": "MG-2313 built the measured core (per-track silent and distorted naming, loudness-matched labelled A/B); its spec (Assumptions) leaves surfacing it in a CLI command, the studio's render report and the A/B player as a later split",
+      "acceptance": "AC-1: a CLI command prints the per-track report naming silent and distorted parts; the studio's render report shows the same rows; the A/B player offers the loudness-matched labelled mode with the label and gain shown; each matches the core result on the MG-2313 fixtures and a planted fault is caught on each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:16:51+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-2313 under owner decision 322 (lead standing authority), 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3870",
+      "name": "MG-2530 part 2: consent after decline, revocation and every grant path, and the dialog confirmation control",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2530"
+      ],
+      "slug": "mg-3870-consent-decline-revocation-grant-paths",
+      "spec_path": "specs/3870-mg-3870-consent-decline-revocation-grant-paths",
+      "scope": "The parts of MG-2530 its spec (Assumptions) leaves as a proposed split: AC-2 offline continuation after a decline; AC-3 reopening a project with queued background tasks after a revocation (shown waiting, none started); AC-4 every grant path and byte identity; and a confirmation control in the consent dialog for the rights to send imported or third-party tracks (until it exists such a request is refused)",
+      "acceptance": "AC-1: after a decline the person continues offline with no send | AC-2: a project reopened after a revocation shows its queued background tasks waiting for an explicit start and starts none | AC-3: every grant path is tested and the sent bytes are identical to the previewed ones | AC-4: the consent dialog has a confirmation control for the rights to send imported or third-party tracks, with a keyboard route and an accessible name, and a confirmed request is sent while an unconfirmed one is still refused; planted faults on each are caught",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:16:51+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-2530 under owner decision 322 (lead standing authority), 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3871",
+      "name": "MG-2353 part 2: missing-price refusal across restart and in reports",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2353"
+      ],
+      "slug": "mg-3871-missing-price-restart-reporting",
+      "spec_path": "specs/3871-mg-3871-missing-price-restart-reporting",
+      "scope": "The rest of AC-2 of MG-2353 (its spec, Assumptions: a proposed split part): the missing-price refusal is already checked by the MG-176/RP-179 tests; its restart and reporting scope is not",
+      "acceptance": "AC-1: a missing-price refusal survives a restart (the refused call is not sent after reopening) and appears in the cost report with its reason; a planted restart that forgets the refusal is caught",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:16:51+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-2353 under owner decision 322 (lead standing authority), 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3872",
+      "name": "MG-2380 part 2: the output headroom line in the studio's request preview",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2380"
+      ],
+      "slug": "mg-3872-request-preview-headroom-line",
+      "spec_path": "specs/3872-mg-3872-request-preview-headroom-line",
+      "scope": "MG-2380 built the output headroom line in core; its spec (Assumptions) leaves showing it in the studio's request preview window as a proposed split part (a GUI change with its ia-catalogue entries)",
+      "acceptance": "AC-1: the studio's request preview window shows the output headroom line before a long request, equal to the core line; the ia catalogue lists it; a planted missing line is caught",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:16:51+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-2380 under owner decision 322 (lead standing authority), 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3873",
+      "name": "MG-2520 part 2: quality alignment and the cost line in the cost panel",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2520"
+      ],
+      "slug": "mg-3873-cost-quality-alignment-panel-line",
+      "spec_path": "specs/3873-mg-3873-cost-quality-alignment-panel-line",
+      "scope": "MG-2520 built the three-way cost attribution line in core; its spec (Assumptions) leaves quality alignment (pairing each attempt's cost with the musical result it produced) and showing the line in the cost panel as a proposed split part",
+      "acceptance": "AC-1: each attempt's cost is paired with the musical result it produced, unknown costs never shown as zero | AC-2: the cost panel shows the attribution line equal to the core line; planted faults on each are caught",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:16:51+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-2520 under owner decision 322 (lead standing authority), 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3874",
+      "name": "MG-2632 part 2: notes-only adherence checks independent of metadata",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2632"
+      ],
+      "slug": "mg-3874-adherence-notes-only-checks",
+      "spec_path": "specs/3874-mg-3874-adherence-notes-only-checks",
+      "scope": "Split A of MG-2632 (its spec, Proposed split): AC-3, AC-4, AC-5, AC-7 and AC-10: an independent notes-only event timeline and bar-length aggregate, notes-only checks for every named attribute (form included), realisation scores insensitive to metadata with labels for inferred versus imported evidence, and sections judged against a notes-only segmentation (the MG-920 route)",
+      "acceptance": "AC-1: an independent notes-only event timeline and bar-length aggregate reveal a planted construction error | AC-2: declared-plan disagreement and notes-only realisation are reported separately | AC-3: notes-only checks cover every named attribute, form included | AC-4: realisation scores do not change when only metadata changes, and inferred and imported evidence are labelled | AC-5: sections are judged against a notes-only segmentation",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:16:51+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-2632 under owner decision 322 (lead standing authority), 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3875",
+      "name": "MG-2632 part 3: planned and heard form on the studio form strip",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2632"
+      ],
+      "slug": "mg-3875-adherence-form-strip-screen",
+      "spec_path": "specs/3875-mg-3875-adherence-form-strip-screen",
+      "scope": "Split B of MG-2632 (its spec, Proposed split): AC-6, comparing the planned and the heard section form on the studio form strip screen",
+      "acceptance": "AC-1: the studio form strip shows the planned and the heard section form side by side with each disagreement marked; it has a keyboard route and an accessible name; test backlog.r8_359.ac06 with a planted fault",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:16:51+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-2632 under owner decision 322 (lead standing authority), 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3876",
+      "name": "MG-2632 part 4: adherence report after each compile with bar durations and pass rates",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2632"
+      ],
+      "slug": "mg-3876-adherence-report-after-compile",
+      "spec_path": "specs/3876-mg-3876-adherence-report-after-compile",
+      "scope": "Split C of MG-2632 (its spec, Proposed split): AC-9 and AC-11: the adherence report produced after each compile, bar durations as a field, and per-field pass rates across songs",
+      "acceptance": "AC-1: the adherence report is produced after each compile without a separate command | AC-2: bar durations are a report field | AC-3: per-field pass rates across a set of songs are reported; planted faults on each are caught",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:16:51+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-2632 under owner decision 322 (lead standing authority), 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3877",
+      "name": "MG-2327 part 2: the producing layer of each diagnostic",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2327"
+      ],
+      "slug": "mg-3877-diagnostic-producing-layer",
+      "spec_path": "specs/3877-mg-3877-diagnostic-producing-layer",
+      "scope": "AC-1 of MG-2327 (its spec, Scope of this feature: a proposed split): every diagnostic code gains a layer (parser, validator, lint, analysis) and the CLI prints it",
+      "acceptance": "AC-1: every diagnostic record carries its producing layer (parser, validator, lint or analysis) and the CLI prints it. Test backlog.r8_054.ac01 [fail: planted: the layer dropped or wrong]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:16:51+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-2327 under owner decision 322 (lead standing authority), 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3878",
+      "name": "MG-2327 part 3: the parity map names studio actions without a headless route",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2327"
+      ],
+      "slug": "mg-3878-parity-map-no-headless-route",
+      "spec_path": "specs/3878-mg-3878-parity-map-no-headless-route",
+      "scope": "AC-2 of MG-2327 (its spec, Scope of this feature: a proposed split): the parity map lists each studio action with its CLI or MCP route or \"no headless route\"",
+      "acceptance": "AC-1: the parity map lists every studio action with its CLI or MCP route, or \"no headless route\". Test backlog.r8_054.ac02 [fail: planted: a studio action left out of the map]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:16:51+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-2327 under owner decision 322 (lead standing authority), 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3879",
+      "name": "MG-2673 part 2: failed-draft replay and interrupted-script rollback",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2673"
+      ],
+      "slug": "mg-3879-failed-draft-replay-script-rollback",
+      "spec_path": "specs/3879-mg-3879-failed-draft-replay-script-rollback",
+      "scope": "The AC-1 parts of MG-2673 that are not album-arc scope (its spec, Assumptions: a proposed split): replay of a failed draft naming its sections, and an interrupted-script rollback with distinct checks",
+      "acceptance": "AC-1: a failed draft can be replayed and the replay names its sections | AC-2: an interrupted script rolls back to the head it started from, and each check reports on its own; planted faults on each are caught",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:16:51+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-2673 under owner decision 322 (lead standing authority), 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3880",
+      "name": "MG-2667 part 2: album signatures, distributions and suite re-assertions",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2667"
+      ],
+      "slug": "mg-3880-album-signatures-distributions-suites",
+      "spec_path": "specs/3880-mg-3880-album-signatures-distributions-suites",
+      "scope": "The parts of MG-2667 its spec (Assumptions) names as a proposed split: AC-2 note-based signatures compared separately from declared inter-song relations; AC-3 within and cross distributions with a matched project-family denominator and a defined interpretation; AC-4..AC-7 re-assertions of the MG-695 suites (exact 90th percentile, the named suites and thresholds, no-profile combinations with realised constraints and the duplicate screen)",
+      "acceptance": "AC-1: note-based signatures and declared inter-song relations are compared and reported separately | AC-2: within and cross distributions are returned with a matched project-family denominator and a defined interpretation | AC-3: the exact 90th percentile is asserted | AC-4: each named album suite and threshold is asserted | AC-5: the no-profile decision combined with realised constraints and the duplicate screen is asserted; planted faults on each are caught | AC-6: the album order baseline is reported beside the palette distance (the order-baseline part of MG-2667 AC-1, not built there)",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:16:51+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-2667 under owner decision 322 (lead standing authority), 2026-12-22",
+        "Lead decision under owner decision 322, 2026-12-22: the order-baseline part of MG-2667 AC-1 moves here too"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3881",
+      "name": "MG-2674 part 2: album transition audition, shuffles, song relations and the album loop",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2674"
+      ],
+      "slug": "mg-3881-album-motif-audition-shuffles-loop",
+      "spec_path": "specs/3881-mg-3881-album-motif-audition-shuffles-loop",
+      "scope": "The AC-1 parts of MG-2674 its spec (Assumptions) names as a proposed split, owned by other album features: transition audition behind an album coherence outlier, locked-order shuffles, song-to-song relations, permutation sequencing, the near-duplicate guard and the album loop",
+      "acceptance": "AC-1: an album coherence outlier offers a transition audition | AC-2: shuffles keep locked positions | AC-3: song-to-song relations are reported | AC-4: permutation sequencing is offered | AC-5: a near-duplicate song is flagged by the guard | AC-6: the album plays as a loop; planted faults on each are caught",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:16:51+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-2674 under owner decision 322 (lead standing authority), 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-22T12:14:22+00:00",
+  "updated_utc": "2026-12-22T12:24:00+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -210001,7 +211140,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2575,
+    "count": 2595,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
