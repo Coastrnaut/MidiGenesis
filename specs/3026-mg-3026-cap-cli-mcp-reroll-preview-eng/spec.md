@@ -10,6 +10,18 @@
 
 **Dependency**: the MCP tool `generator.apply` (regenerate a track region with a strategy and a seed as a candidate) and the library's region regeneration with its per-track report (MG-1059, MG-3472, MG-1061, MG-3852). No unpassed predecessor.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead brief): documented reversible defaults, not owner approvals.
+
+- Q: What is the tool's name? → A: `generator.preview` (beside `generator.apply` in the same registry group), with the side effect "none".
+- Q: Does the preview need the candidate or session arguments that apply needs? → A: It takes the same arguments, including session_id, project_id, base_revision and an optional candidate_id; the base revision is checked the same way, so a stale preview is refused as apply would refuse it.
+- Q: How is a parameter's origin decided? → A: given = present in the call; recorded = read from the song (the track's recorded engine, the song's stored pad and bass guard); default = the role default or the documented default; the strategy origin reuses the existing explicit | recorded | role_default words.
+- Q: How do counts compare with apply when apply runs the pad and bass guard repairs? → A: Totals are compared after the guard, as apply reports them; the guard's repairs are listed in the preview too.
+- Q: Does the in-app model's role tool subset get the new tool now? → A: No change to any role subset in this feature; it stays available to MCP clients; adding it to a role is a later choice under the 20-tool cap.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See what a reroll would do before making a candidate (Priority: P1)
@@ -47,13 +59,13 @@ A person scripting at the command line uses the MCP stdio server the command lin
 
 ### Functional Requirements
 
-- **FR-001**: The MCP tool registry MUST offer a read-only reroll preview that takes the same arguments as `generator.apply` and writes nothing (no candidate, no file, no revision).
+- **FR-001**: The MCP tool registry MUST offer the read-only tool `generator.preview` that takes the same arguments as `generator.apply` (including session_id, project_id, base_revision and an optional candidate_id) and writes nothing (no candidate, no file, no revision).
 - **FR-002**: The preview MUST list each active parameter with its value and origin (given | recorded | default); a parameter is active when it is given, or when its stored or default value changes the result.
 - **FR-003**: The preview MUST list one entry per note family (track role) in the region with removed, added and left-out counts (left out for locks, collisions and register), and list families that stay unchanged.
-- **FR-004**: The preview's totals MUST equal the counts the apply call with the same arguments reports.
+- **FR-004**: The preview's totals MUST equal the counts the apply call with the same arguments reports (after the pad and bass guard, whose repairs the preview also lists).
 - **FR-005**: Refusals MUST use the same error codes as apply.
 - **FR-006**: The reply MUST be deterministic for the same arguments and revision.
-- **FR-007**: The new tool MUST be read-only in the tool registry (capability score.read only, no candidate write) and MAY be offered to role tool subsets under the existing read/analyze/propose rule; the 20-tool cap per role still holds.
+- **FR-007**: The new tool MUST be read-only in the tool registry (capability score.read only, no candidate write) ; no role tool subset changes in this feature (the 20-tool cap per role is untouched).
 - **FR-008**: `generator.apply`'s arguments, reply and stored candidates stay byte-identical.
 - **FR-009**: Tests use fixture projects only; no provider calls.
 
