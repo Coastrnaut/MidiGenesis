@@ -8,6 +8,19 @@
 
 **Input**: Ledger MG-3004 (capability evaluation-metrics, motif details), three review asks: AC-1 "paired bars playable; transposed and rhythm-changed pairs labelled" (CX012-0205); AC-2 "composer-selected start used; pickup handled" (CX012-0188); AC-3 "occurrences annotated; static pitches flagged" (CX013-0018). Each with a planted run that must be rejected.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: How does the person give the chosen start? → A: With the existing `track` parameter plus `start` ("BAR:BEAT", bars and beats from 1, for example "1:4.5") and `start_notes` ("4" to "8"), all strings like the existing parameters; `start` without `track` is refused (studio.usage.params).
+- Q: When exactly is a place a pickup? → A: When its first note does not start on a bar line and a later note of the same figure starts at or after the next bar line; the downbeat bar is the bar that begins at that bar line.
+- Q: Is the number of relatives limited? → A: Yes: at most 32 per motif in order of start, with `relatives_truncated` true when more were found, as the shared list is capped.
+- Q: Do ostinatos get relatives or a chosen-start reading? → A: No; ostinatos only get the static flag and bar ranges. Relatives are searched for motifs and the chosen motif.
+- Q: Which notes of a part are compared? → A: The part's melody line as motif discovery reads it (the highest note at each start), so relatives and places speak about the same notes.
+
 ## Background
 
 `studio melody motifs` lists the motifs found on the notes alone: a figure of 4 to 8 notes that returns literally (same pitches, onsets and durations) in two or more places, with ostinatos listed apart. Reviewers asked for more detail from it:
@@ -83,9 +96,9 @@ Every listed occurrence (place or relative) carries its bar, its bar:beat positi
 ### Functional Requirements
 
 - **FR-001**: Every place and relative MUST carry its first and last bar (1-based, the bars of its first note start and last note end) and a bar range in the form accepted by the loop player (`render --loop-bars A-B`).
-- **FR-002**: For every motif the report MUST list relatives: other spans of the same part with the same number of notes that either (a) have the same rhythm (onset offsets and durations) and the same intervals but another first pitch, labelled `transposed` with the semitones, or (b) have the same pitches but another rhythm, labelled `rhythm_changed`. Relatives MUST NOT be counted as places and MUST NOT change which figures are motifs.
-- **FR-003**: The person MAY name a start (part, bar, beat) and a figure length of 4 to 8 notes; the report MUST then add a chosen motif read from the first note that starts exactly at that point, with its literal places and its relatives as in FR-001 and FR-002, even when it returns only once or not at all.
-- **FR-004**: A place whose first note starts before a bar line that one of its later notes starts on or after (within the figure) MUST be labelled pickup with its downbeat bar (the bar of the first note at or after the next bar line); its bar range runs from the pickup bar.
+- **FR-002**: For every motif the report MUST list relatives: other spans of the same part with the same number of notes that either (a) have the same rhythm (onset offsets and durations) and the same intervals but another first pitch, labelled `transposed` with the semitones, or (b) have the same pitches but another rhythm, labelled `rhythm_changed`. Relatives MUST NOT be counted as places and MUST NOT change which figures are motifs. At most 32 relatives are listed per motif, in order of start, with a truncation flag; ostinatos get no relatives. All comparisons use the part's melody line as motif discovery reads it.
+- **FR-003**: The person MAY name a start (the `track` parameter, `start` as "BAR:BEAT" and `start_notes` from 4 to 8); the report MUST then add a chosen motif read from the first note that starts exactly at that point, with its literal places and its relatives as in FR-001 and FR-002, even when it returns only once or not at all.
+- **FR-004**: A place whose first note does not start on a bar line, and one of whose later notes starts at or after the next bar line, MUST be labelled pickup with its downbeat bar (the bar that begins at that bar line); its bar range runs from the bar of its first note.
 - **FR-005**: A chosen start that hits no note start, a figure length out of range or longer than the notes left, or a part that is not a pitched part MUST be refused with an error that names the cause; no partial result is given.
 - **FR-006**: Every occurrence MUST carry its bar, its bar:beat position and the label of the section that holds its first note (none without sections); a relative MUST also say what differs (semitones, or the counts of changed onsets and changed lengths).
 - **FR-007**: A motif, chosen motif or ostinato all of whose notes share one pitch MUST be flagged static.
