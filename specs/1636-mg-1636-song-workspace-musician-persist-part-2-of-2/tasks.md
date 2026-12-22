@@ -6,6 +6,8 @@
 **Planted faults** (each must make the check fail): (a) `compensate` returns the take unchanged → notes late by 40 ms;
 (b) replace removes notes outside the span → an outside note differs; (c) replace written as two commits (remove, then
 add) → undo depth rises by 2; (d) region-lock check skipped → a classic-song keep over a region lock is accepted.
+**Undo-entry note**: the core check proves one mutation and, for the workspace kind, one version and one undo. The
+no-workspace kind's single undo entry (StudioDocument's own stack) is proven in the GUI split.
 **Split**: MG-1636-gui (studio window slot): `src/gui/midi_recorder.cpp/.h`, transport record settings, and
 `tests/gui/test_midi_recording.cpp`.
 
@@ -30,7 +32,8 @@ add) → undo depth rises by 2; (d) region-lock check skipped → a classic-song
 - [ ] T004 [US1] Write `tests/core_standalone/overdub_latency_check.cpp` part 1: song 120 BPM 4/4, track with existing
   notes; four captured notes at 40, 540, 1040, 1540 ms; with `compensate(…, 40)` + `takeToNotes(…, map, 1920)` the starts
   are 1920, 2400, 2880, 3360 (±1 tick); with offset 0 each is late by 40 ms (±1 tick) and equals the pre-feature
-  placement; offsets -1 and 501 give `record.offset_range`; a note at 10 ms with offset 40 starts at the origin.
+  placement; offsets -1 and 501 give `record.offset_range`; a note at 10 ms with offset 40 starts at the origin. Count-in case: a take captured with `BeforeOrigin::Drop` (MG-1573) keeps its drop result and the offset
+  then moves the kept notes by 40 ms exactly as without a count-in.
 
 ## Phase 4: User Story 2 - overdub or replace is one undo step (P1)
 
@@ -45,7 +48,8 @@ add) → undo depth rises by 2; (d) region-lock check skipped → a classic-song
 - [ ] T006 [US2] Extend `overdub_latency_check.cpp` part 2: replace over bar 2 removes exactly the notes starting in
   bar 2, keeps a note starting in bar 1 and sounding into bar 2, leaves other tracks byte-identical, and reports added
   and removed; overdub keeps all; a locked note in the span, a locked track and a region lock over bar 2 (song with no
-  workspace: the classic kind) are refused with `edit.locked` and the song unchanged.
+  workspace: the classic kind) are refused with `edit.locked` and the song unchanged. A replace whose span holds no existing note
+  gives removed 0 and is still one mutation.
 - [ ] T007 [US2] Extend part 3 (workspace kind): `WorkspaceService::create` on a temporary store, commit the replace
   keep as one `ChangeKind::ManualEdit` request; `undoState` depth rises by exactly 1; `restore(branch, token,
   undoTarget, ChangeKind::Undo, …)` gives a snapshot whose song equals the pre-take song byte for byte; print
