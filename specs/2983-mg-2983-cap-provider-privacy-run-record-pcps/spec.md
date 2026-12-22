@@ -10,6 +10,22 @@
 per role; offline fallback reported (CX007-0259). AC-2: repair turn gets reason, path and message; outcomes counted
 separately (codex-wave-009:6). Oracle for each: pass when it holds; a planted run where it does not must be rejected."
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is the recommended option, recorded as a reversible lead-agent default.
+
+- Q: Which roles get a row, and in what order? → A: The coordinator's run order, limited to the session's roles (an empty list
+  means the default session roles), plus the review step that always runs; the same rule as the MG-2826 work record.
+- Q: How does the record know which per-task override applies to a role? → A: The caller passes the task id each role ran
+  under (none means no task override applies); the record never guesses a task.
+- Q: What is a repair turn's input, and how are the outcomes decided? → A: The caller passes each role's answer attempts in
+  order (accepted, or rejected with reason code, path and message). Every attempt after the first is a repair turn and carries
+  the reason, path and message of the rejection before it. Outcome by the last attempt: one attempt accepted = first answer
+  accepted; more than one, last accepted = repaired and accepted; more than one, last rejected = repair rejected again; one
+  attempt, rejected = not repaired.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The run record shows, for every role, where its work was routed and with what settings (Priority: P1)
@@ -87,8 +103,9 @@ four counts are 1 each; a turn with a missing path is refused and named.
   shown in its place.
 - **FR-003**: Each role row MUST say whether its part fell back to offline, with the fallback reason code (`fallback` when none
   was recorded); the record MUST have one announcement line per fallback and the fallback count.
-- **FR-004**: Each repair turn MUST carry the role, the attempt number, the reason code, the JSON path and the message; a turn
-  missing any of the three MUST be refused with a problem naming the role and the field.
+- **FR-004**: Each repair turn (every answer attempt after a role's first) MUST carry the role, the attempt number, and the
+  reason code, JSON path and message of the rejection before it; a rejected attempt missing any of the three MUST be refused
+  with a problem naming the role, the attempt and the field, and its role is not counted.
 - **FR-005**: The record MUST count separately: first answer accepted, repaired and accepted, repair rejected again, not
   repaired; a role counts once, by the outcome of its last turn.
 - **FR-006**: Building the record MUST not change the plan request, its repair prompt or any existing record.
@@ -99,7 +116,8 @@ four counts are 1 each; a turn with a missing path is refused and named.
 ### Key Entities
 
 - **Role route row**: role, stage, route (offline or profile id), source, kind, origin, model, label, fallback, fallback code.
-- **Repair turn**: role, attempt, reason code, path, message, outcome (`accepted`, `rejected`, `not_repaired`).
+- **Answer attempt**: role, attempt number, accepted, and for a rejection its reason code, path and message.
+- **Repair turn**: role, attempt (2 or more), the reason code, path and message it was given, outcome (`accepted` or `rejected`).
 - **Provider run record**: role rows, announcements, fallback count, repair turns, the four outcome counts, problems.
 
 ## Success Criteria *(mandatory)*
