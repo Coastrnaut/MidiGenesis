@@ -11,6 +11,19 @@ required-window completeness passes. Allow recovering one damaged part and ident
 attempted. These are synthetic fixtures, not evidence. Oracle: pass when this holds; a planted run where it does not must be
 rejected."
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is the recommended option, recorded as a reversible lead-agent default.
+
+- Q: What is the test called, since the ledger row names none? → A: `backlog.mg2922.ac01`, after the feature id, beside the
+  MG-2826 check `core.role_run_report`.
+- Q: Where does the view appear? → A: As a new Qt-free record built from the session roles and the role outcomes, next to
+  the MG-2826 work record; wiring it into a CLI or run record output is a later id (no output format changes now).
+- Q: What counts as a damaged part? → A: A role outcome with the MG-1141 fallback flag set; its reason code is the recorded
+  fallback reason code, or `fallback` when none was recorded.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A complete run still shows what was skipped (Priority: P1)
@@ -73,7 +86,7 @@ the damaged role followed by those two, in run order.
 - **FR-003**: The view MUST list the requested roles after the damaged part that have no outcome ("never attempted").
 - **FR-004**: The view MUST give the recovery list: the damaged role (when there is one), then every requested role without an
   outcome, in run order, without duplicates.
-- **FR-005**: CTest `backlog.r8_2922.ac01`... see Clarifications for the test name. The test MUST use synthetic run fixtures,
+- **FR-005**: CTest `backlog.mg2922.ac01` MUST use synthetic run fixtures,
   pass on the fixtures above, and reject a planted view that hides the skipped roles when complete or leaves a never-attempted
   role out of the recovery list.
 
