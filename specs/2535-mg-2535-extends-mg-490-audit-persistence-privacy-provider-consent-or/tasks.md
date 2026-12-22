@@ -22,6 +22,7 @@ description: "Tasks for MG-2535 part 1: archive-open report"
 
 - [ ] T004 [US1] Write tests/core_standalone/archive_open_report_check.cpp mode `ac01`: in-memory workspace with audited mock exchanges (one linked to a stored result and revision, one linked to a candidate-free result whose blob is then deleted, one refused and unlinked, one with a test-only transcript); report under policy excluded, carried with no cipher, carried with the test cipher; asserts each line and JSON field, "none" when empty, the 20-number cap, and a planted combined one-line formatter rejected by the separation check
 - [ ] T005 [US1] In src/cli_ws/ws_cli.cpp `cmdRestore`, after the restore, open the new song read-only, build the report with `archiveTranscriptPolicy(report.manifest)` and print the three lines after the existing ones; add `"archive_open_report"` to the JSON; on a store error print `archive-open report: not available (<code>)` with the exit code unchanged
+- [ ] T005a [US1] Add mode `cli` to tests/core_standalone/archive_open_report_check.cpp that checks the exact restore lines through the same `archiveOpenReportLines` the command prints, and `archiveTranscriptPolicy` from a planted BackupManifest (default exclusions -> excluded, none -> carried)
 - [ ] T006 [US1] Register `backlog.r8_262.ac01` in tests/privacy_provider.cmake (PASS_REGULAR_EXPRESSION "archive_open_report_check: OK", TIMEOUT 300)
 
 ## Phase 4: User Story 2 - no candidate or approval followed (P2)

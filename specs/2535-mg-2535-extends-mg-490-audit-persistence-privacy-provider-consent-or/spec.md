@@ -136,7 +136,7 @@ Transcripts controls are covered (AC-6), by named existing tests listed in this 
 - **FR-003a**: Each statement lists at most 20 sequence numbers followed by "and N more"; counts are always complete.
 - **FR-004**: The report MUST list audited exchanges with no linked candidate and no accepted version under an explicit "no
   candidate or approval followed" statement, by sequence number.
-- **FR-005**: The `midigenesis_ws restore` command MUST print the two statements on separate lines and, with `--json`, as
+- **FR-005**: The `midigenesis_ws restore` command MUST print the three statements on separate lines and, with `--json`, as
   separate fields; existing output lines stay as they are, the new lines come after them, in the order music lost,
   transcripts unavailable, no candidate or approval followed (texts as in Clarifications). Part 1 adds no studio window
   view. If the report cannot be built after a successful restore, the command still succeeds and prints
