@@ -34,8 +34,8 @@ and a new script tests/cli/mgl_import_abc_clef.cmake registered as `cli.mgl_impo
 
 ```text
 src/mgl/abc_reader.cpp        voice(): octave-word check before the clef and layout checks; header fields keep their place
-src/mgl/note_table.h          NoteTable: meterPlace, tempoPlace, keyPlace (SourcePlace)
-src/mgl/note_import.cpp       readNoteList: places "/meter", "/tempo", "/key"; placeOf(): "/meters", "/tempos", "/key" paths
+src/mgl/note_table.h          NoteTable: meterPlace, tempoPlace, keyPlace, ppqPlace (SourcePlace)
+src/mgl/note_import.cpp       readNoteList: places "/meter", "/tempo", "/key", "/ppq"; placeOf(): "/meters", "/tempos", "/key", "/ppq" paths
 src/cli/mgl_cli.cpp           cmdImport: size check before readInput
 tests/core_standalone/note_import_check.cpp   checkOctaveClefAndHeaderPlace()
 tests/cli/mgl_import_abc_clef.cmake            command-line test (user's way)

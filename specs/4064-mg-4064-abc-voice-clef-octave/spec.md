@@ -98,16 +98,17 @@ before its text is read.
   written.
 - **FR-002**: Clef and layout words without an octave (`treble`, `bass`, `alto`, `tenor`, `perc`, `none`, `middle=`,
   `stafflines=`, `stem=`) MUST import as today.
-- **FR-003**: A refusal caused by an ABC header value (`M:`, `Q:`, `K:`, `L:`) MUST name the line of that field; a refusal
-  caused by a note list's `meter` or `ppq` MUST name its JSON place.
+- **FR-003**: A refusal that the plan's header checks give for an ABC header value (`M:`, `Q:`, `K:`) MUST name the line of
+  that field; one given for a note list's `meter`, `tempo`, `key` or `ppq` MUST name its JSON place (`/meter`, `/tempo`,
+  `/key`, `/ppq`). (`L:` is checked by the reader itself, whose refusals already name the line.)
 - **FR-004**: `mgl import` MUST refuse a file larger than the import limit (1 MiB, 1048576 bytes) from its size, before its
   text is read, with the import's size message ("the input is <n> bytes; limit is 1048576", mgl.schema.too_large) and the
   validation exit code (4); nothing is written.
 - **FR-005**: Imports that are accepted today MUST give the same plan text after the change.
 - **FR-006**: The rules MUST be stated in the import's user reference (docs/mgl/README.md) and this feature's contract.
 - **FR-007**: The checks run offline with no provider call and no spend, and include one test through the real
-  `midigenesis mgl import` command with the planted fault `bare-octave-ignored` (the result the old rule gives for
-  `V:1 treble-8`: an accepted import) refused by the check.
+  `midigenesis mgl import` command with the planted fault `bare-octave-ignored` refused by the check: the check is given
+  the result the old rule gives for `V:1 treble-8` (exit 0 and a plan written) and must fail on it.
 
 ### Key Entities
 
