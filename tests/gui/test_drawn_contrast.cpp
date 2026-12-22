@@ -235,20 +235,22 @@ struct Indicator {
     QString row;
     bool pass = false;
 };
-// Keyboard focus as a person moves it: one real Tab key press first (the window then draws keyboard focus cues).
+// Keyboard focus as a person moves it from the keyboard. Qt draws keyboard focus cues only in a window that has seen
+// keyboard navigation; a keyboard-shortcut focus change marks it so on every platform (the offscreen platform's
+// synthetic Tab does not), and the window keeps the mark for both renders.
 Indicator focusIndicator(QWidget* c, QWidget* away, const QString& theme, const QString& label, const QRect& region = QRect()) {
-    away->setFocus(Qt::TabFocusReason);
-    settle();
-    QTest::keyClick(away, Qt::Key_Tab);
-    away->setFocus(Qt::TabFocusReason);
+    away->setFocus(Qt::ShortcutFocusReason);
     settle();
     const roll::PixelGrid before = grabGrid(c, region);
-    c->setFocus(Qt::TabFocusReason);
+    c->setFocus(Qt::ShortcutFocusReason);
     settle();
     const roll::PixelGrid after = grabGrid(c, region);
     const roll::IndicatorMeasure m = roll::indicatorContrast(before, after);
     Indicator out;
     out.pass = m.pass && c->hasFocus();
+    if (!out.pass)
+        qInfo().noquote() << label << "focus" << c->hasFocus() << "focusWidget" << (QApplication::focusWidget() ? QApplication::focusWidget()->metaObject()->className() : "none")
+                          << "kbdcue" << c->window()->testAttribute(Qt::WA_KeyboardFocusChange) << "active" << c->window()->isActiveWindow() << "style" << c->style()->name();
     out.row = QStringLiteral("%1\t%2\tfocus\t%3\t3.0\t%4 of %5 changed pixels at target\t%6")
                   .arg(theme, label).arg(m.medianRatio, 0, 'f', 2).arg(m.atTarget).arg(m.changed).arg(out.pass ? "pass" : "FAIL");
     return out;
@@ -442,25 +444,45 @@ void TestDrawnContrast::focusSelectionPlanted() {
     MainWindow w(opts(d));
     QVERIFY(showWindow(w));
     w.applyTheme(QStringLiteral("light"));
-    auto* dock = new QDockWidget(QStringLiteral("Planted probe"), &w);
-    auto* body = new QWidget(dock);
-    auto* lay = new QVBoxLayout(body);
-    auto* away = new QPushButton(QStringLiteral("Start"), body);
-    auto* silent = new QLabel(QStringLiteral("Takes focus, shows nothing"), body);  // focusable, draws no indicator
+    // Planted, the passed state: a focusable control that draws no focus cue of its own, in a window the studio's focus
+    // ring does not follow (a stand-alone window).
+    QWidget plain;
+    plain.setPalette(w.palette());
+    auto* lay = new QVBoxLayout(&plain);
+    auto* away = new QPushButton(QStringLiteral("Start"), &plain);
+    auto* silent = new QLabel(QStringLiteral("Takes focus, shows nothing"), &plain);
     silent->setFocusPolicy(Qt::StrongFocus);
     silent->setMinimumSize(160, 30);
     lay->addWidget(away);
     lay->addWidget(silent);
+    plain.show();
+    plain.activateWindow();
+    QVERIFY(QTest::qWaitForWindowActive(&plain, 5000));
+    const Indicator planted = focusIndicator(silent, away, QStringLiteral("light"), QStringLiteral("planted label"));
+    qInfo().noquote() << planted.row;
+    QVERIFY2(silent->hasFocus(), "the planted control did not take the focus");
+    QVERIFY2(!planted.pass, "a focus change that draws nothing was not reported");
+    QVERIFY2(mg533Passes(w, QStringLiteral("light")), "MG-533's palette audit failed on the planted window");
+    plain.hide();
+    // The fix: the same kind of control inside the studio window carries the focus ring.
+    auto* dock = new QDockWidget(QStringLiteral("Ring probe"), &w);
+    auto* body = new QWidget(dock);
+    auto* lay2 = new QVBoxLayout(body);
+    auto* away2 = new QPushButton(QStringLiteral("Start"), body);
+    auto* silent2 = new QLabel(QStringLiteral("Takes focus"), body);
+    silent2->setFocusPolicy(Qt::StrongFocus);
+    silent2->setMinimumSize(160, 30);
+    lay2->addWidget(away2);
+    lay2->addWidget(silent2);
     dock->setWidget(body);
     w.addDockWidget(Qt::RightDockWidgetArea, dock);
     dock->show();
-    dock->raise();
+    w.activateWindow();
+    QVERIFY(QTest::qWaitForWindowActive(&w, 5000));
     settle();
-    const Indicator ind = focusIndicator(silent, away, QStringLiteral("light"), QStringLiteral("planted label"));
-    qInfo().noquote() << ind.row;
-    QVERIFY2(silent->hasFocus(), "the planted control did not take the focus");
-    QVERIFY2(!ind.pass, "a focus change that draws nothing was not reported");
-    QVERIFY2(mg533Passes(w, QStringLiteral("light")), "MG-533's palette audit failed on the planted window");
+    const Indicator product = focusIndicator(silent2, away2, QStringLiteral("light"), QStringLiteral("studio label"));
+    qInfo().noquote() << product.row;
+    QVERIFY2(product.pass, "the studio's focus ring did not mark the focused control");
 }
 
 void TestDrawnContrast::tabBarLabels() {

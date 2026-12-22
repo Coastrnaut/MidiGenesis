@@ -58,7 +58,7 @@ include/midigenesis/pianoroll/drawn_contrast.h   # Qt-free measure (new)
 src/pianoroll/drawn_contrast.cpp                 # (new)
 tests/gui/test_drawn_contrast.cpp                # Qt test, slots per AC and planted (new)
 tests/qt/CMakeLists.txt                          # backlog.r8_284.* registration (shared, one block)
-src/gui/theme_palette.cpp, src/gui/studio_shell.cpp  # only if a scan finds a product fault
+src/gui/marked_tabs.h/.cpp, src/gui/focus_ring.h/.cpp (new), src/gui/studio_shell.cpp, src/gui/mainwindow.cpp  # the faults the scans found
 ```
 
 **Structure Decision**: single project; the measure sits beside MG-2787's `canvas_contrast` in the piano-roll

@@ -3,6 +3,7 @@
 #include "import_preview_dialog.h"
 #include "midigenesis/analysis/import_preview.h"
 #include "dock_reach.h"  // MG-1660
+#include "focus_ring.h"  // MG-2557
 #include "lock_warning_box.h"  // MG-2213
 #include "storage_status.h"    // MG-2808
 
@@ -1194,6 +1195,7 @@ void MainWindow::buildMenus() {
     act(view, tr("Save la&yout"), "actionSaveLayout", QKeySequence(), [this] { saveLayout(); });
     // MG-528: F6 / Shift+F6 move between the window's regions (Windows pane convention); Tab order follows regions.
     nav_ = new FocusNavigator(this);
+    FocusRing::install(this);  // MG-2557: a 3:1 keyboard focus cue in every theme
     // Application scope so F6 also works from a floating (undocked) panel window.
     act(view, tr("Ne&xt panel"), "actionNextPanel", QKeySequence(Qt::Key_F6), [this] { nav_->focusRegion(1); })->setShortcutContext(Qt::ApplicationShortcut);
     act(view, tr("Pre&vious panel"), "actionPreviousPanel", QKeySequence(Qt::SHIFT | Qt::Key_F6), [this] { nav_->focusRegion(-1); })

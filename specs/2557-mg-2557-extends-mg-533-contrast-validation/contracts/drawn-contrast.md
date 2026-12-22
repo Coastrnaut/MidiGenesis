@@ -23,10 +23,17 @@ Rules: ratios unrounded (`contrastRatio`); grids of different size give an Indic
 | backlog.r8_284.ac01 | paintedPages | 0 rows below 4.5 over every page and theme, rows > 0 per page |
 | backlog.r8_284.ac01_planted | paintedPagesPlanted | planted faint label caught; MG-533 audit passes |
 | backlog.r8_284.ac02 | focusSelectionReport | 0 indicator rows below 3:1; report file written |
-| backlog.r8_284.ac02_planted | focusSelectionPlanted | planted focus-less control caught; MG-533 audit passes |
+| backlog.r8_284.ac02_planted | focusSelectionPlanted | a cue-less control in a window without the ring caught; MG-533 audit passes; the same control in the studio is ringed |
 | backlog.r8_284.ac03 | tabBarLabels | 0 tab labels below 4.5, every tab bar, 3 themes, 2 schemes |
 | backlog.r8_284.ac03_planted | tabBarLabelsPlanted | planted faint tab bar caught; MG-533 audit passes |
-| backlog.r8_284.ac04 | composerTabsApprovals | labels >= 4.5, current tab marked, Approvals current |
-| backlog.r8_284.ac04_planted | composerTabsUnmarkedPlanted | planted unmarked current tab caught; MG-533 audit passes |
+| backlog.r8_284.ac04 | composerTabsApprovals | labels >= 4.5, current tab marked: AI composer at Professional (Run controls current) and the Review hub's Approvals views |
+| backlog.r8_284.ac04_planted | composerTabsUnmarkedPlanted | a plain (passed-state) bar with the composer labels, every tab drawn alike, caught; MG-533 audit passes; the product bar is marked |
 | backlog.r8_284.ac05 | composerTabsBrief | unselected labels >= 4.5, Brief current |
 | backlog.r8_284.ac05_planted | composerTabsFaintPlanted | planted faint unselected tabs caught; MG-533 audit passes |
+
+# Product additions (presentation only)
+
+- `src/gui/marked_tabs.h/.cpp`: `MarkedTabWidget` / `MarkedTabBar` draw a 3 px line in the palette's highlight role at the
+  current tab's page edge; used by the AI composer and AI providers docks.
+- `src/gui/focus_ring.h/.cpp`: `FocusRing::install(root)` draws a 2 px frame in the focused control's highlight role
+  while the window has seen keyboard navigation (`Qt::WA_KeyboardFocusChange`); installed by the main window.
