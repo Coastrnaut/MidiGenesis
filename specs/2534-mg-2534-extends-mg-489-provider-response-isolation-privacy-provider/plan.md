@@ -104,6 +104,11 @@ the interface index is unchanged (re-check with `governance.interface_index`).
   (src/gui). Not planned here.
 - Size: if the build agent's estimate exceeds 3 h, split AC-1 (route table plus Qt redirect test) into its own id; the
   rest (AC-2..AC-6) stays in MG-2534.
+- Taken at implement (slot 2, 2026-12-22): only the Qt half of AC-1 is split. The per-adapter loopback 302 test (T013,
+  T014) moves to a proposed new id ("http-redirect-per-adapter", one-row TSV handed to the lead); MG-2534 keeps the
+  Qt-free route table and both unoffered-tool layers (T011, T012). Reason: five Qt adapters with their own
+  configuration seams, and slot 1 owns the network policy and transport files in this wave. Until that id passes, the
+  redirect refusal per route rests on the shared guardedPostJson and the existing backlog.cap_0072.ac01 test.
 
 ## Complexity Tracking
 
