@@ -9,6 +9,19 @@ folders unchanged; section clips with colliding names get different folders. Tes
 T014-T015) are in
 [specs/2119-mg-2119-exported-midi-or-package-system-persist-part-2-of-2](../2119-mg-2119-exported-midi-or-package-system-persist-part-2-of-2/spec.md).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented, reversible defaults (autonomous run, no owner question).
+
+- Q: Which files does a failed replace stop after? → A: After each file the bundle writes, as listed by a first successful export
+  of the same song, plus the failure at the swap; every point is one replace attempt.
+- Q: What counts as a neighbour being unchanged? → A: The same relative file names and the same bytes of every file in it, compared
+  before and after each attempt.
+- Q: What does the test name provisional mean for this work? → A: The test is registered under the provisional name now; if the lead
+  renames it at allocation, only the registration changes.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Replacing never touches a neighbour (Priority: P1)
@@ -49,7 +62,8 @@ list and bytes.
 
 ### Functional Requirements
 
-- **FR-001**: A failed bundle replace MUST leave every other folder in the parent unchanged (file list and bytes), at every fault point.
+- **FR-001**: A failed bundle replace MUST leave every other folder in the parent unchanged (the same relative file names and
+  bytes), at every fault point: after each file the bundle writes, and at the swap.
 - **FR-002**: A successful replace MUST leave every other folder unchanged.
 - **FR-003**: Section names that map to the same folder MUST be kept apart by the section clips; an explicit clip list with two such
   names MUST be refused as `duplicate name`.
