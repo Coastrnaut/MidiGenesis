@@ -5,6 +5,16 @@
 Test `backlog.cap_0326.ac01_refuse_header_only_plan` [fail: planted: cli-ws-import-output where the refuse header only plan step is skipped].
 **Source**: ledger MG-1830. Related: MG-1829, MG-1831 and MG-1607 change the same import command; merge note, different lines.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Which commands refuse a header-only plan? → A: `midigenesis_ws import` only; studio commands that take a plan as `--input` (they work in memory and may use a plan without sections for analysis) keep today's behaviour
+- Q: When is the refusal made, before or after the song folder is created? → A: Before: the plan is read and checked before the target folder is touched, as every other read refusal
+- Q: What does the message say besides the code? → A: "the plan has no sections and was not imported (mgl.compile.no_sections): add at least one SECTION line"
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A plan with no sections is refused (Priority: P1)
@@ -26,7 +36,8 @@ note `mgl.compile.no_sections` and the import makes an empty song without saying
 
 - A plan whose only problem is the missing sections and that also has other notes: the refusal names `mgl.compile.no_sections`.
 - A plan with a real compile error: refused as today with that error (MG-1831 adds line and column).
-- Studio commands that compile plans for other purposes (analysis, reports) are not changed; only the import of a song is guarded.
+- Studio commands that compile plans for other purposes (analysis, reports, `--input` runs in memory) are not changed; only
+  `midigenesis_ws import` is guarded.
 
 ## Requirements *(mandatory)*
 
@@ -34,7 +45,8 @@ note `mgl.compile.no_sections` and the import makes an empty song without saying
 
 - **FR-001**: Importing an MGL plan whose compile reports `mgl.compile.no_sections` MUST be refused with the plan refusal code `ws.import.plan`
   and exit 5.
-- **FR-002**: The refusal message MUST contain `mgl.compile.no_sections` and say that the plan has no sections.
+- **FR-002**: The refusal message MUST read "the plan has no sections and was not imported (mgl.compile.no_sections): add at least one
+  SECTION line".
 - **FR-003**: A refused import MUST NOT create the target folder or a song.
 - **FR-004**: A plan with at least one section MUST import unchanged.
 - **FR-005**: Stored projects and existing songs MUST be unaffected; no stored field is added.
