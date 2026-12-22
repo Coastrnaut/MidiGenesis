@@ -22,6 +22,17 @@ harmony in score.musicxml. Tests backlog.r8_047.ac01..ac04; each fails when the 
 So all four acceptance items are met by existing behaviour. This feature holds each with a named test and planted fault;
 it changes no product behaviour unless a test finds a gap.
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: If a proof test finds that an acceptance item is not met, does this feature fix it or record it? → A: Fix it here in the
+  smallest change, name the change in the report, and drop FR-006's "no change" for that part only.
+- Q: How is the read-back mark compared with the written one? → A: Byte for byte, the mark text against the song's
+  `ai_provenance` metadata after reading the score.
+- Q: Which planted fault shows each test is real? → A: Reverting the behaviour it holds: the mark not written (ac01,
+  ac02), the dynamics marks not written (ac03), the chord symbols not written (ac04).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The score says AI was involved (Priority: P1)
@@ -94,7 +105,8 @@ score back gives the same symbols at the same places.
   with the same root and start; without the option none MUST be written.
 - **FR-005**: Tests `backlog.r8_047.ac01` .. `backlog.r8_047.ac04` MUST hold FR-001..FR-004, each failing when the behaviour
   is reverted (planted fault).
-- **FR-006**: No product file, golden or output byte changes in this feature.
+- **FR-006**: No product file, golden or output byte changes in this feature, unless a test finds an unmet item (then the
+  smallest fix, named in the report).
 
 ### Key Entities
 
