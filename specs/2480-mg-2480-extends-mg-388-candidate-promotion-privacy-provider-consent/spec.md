@@ -33,7 +33,7 @@ region's notes stay out.
 1. **Given** a song with a selected track in bars 1-4, **When** the selected-bars request is previewed, **Then** each
    kind of data in the request appears once in the preview with its count, and nothing absent from the request appears.
 2. **Given** the same brief, **When** the summary-only request is previewed, **Then** it lists no note events; the
-   difference between the two previews is exactly the note events and the chords and sections of the selection.
+   difference between the two previews is exactly what FR-005 names.
 3. **Given** a private region over bars 1-2 of the selected track and the title shared song-wide, **When** the
    request is previewed, **Then** the title is listed, the region's notes are not in the request, and the preview shows
    only their count as withheld.
@@ -76,8 +76,10 @@ promotion, reopen the song and read its decision.
 - **FR-002**: The preview MUST name nothing the request does not carry, and MUST name everything it carries.
 - **FR-003**: Withheld private material MUST appear in the preview only as counts.
 - **FR-004**: A song-wide sharing setting MUST NOT bring a private region's notes into the request.
-- **FR-005**: The summary-only and selected-bars previews of the same brief MUST differ exactly in the note events and
-  the selection's chords and sections.
+- **FR-005**: The summary-only and selected-bars previews of the same brief MUST differ exactly in what the two requests
+  carry: the selected-bars request adds the note events, locks, constraints and withheld counts and covers only the
+  selection's chords and sections; the summary-only request carries every section and chord and a summary of every
+  track, never note events.
 - **FR-006**: A refused promotion or merge MUST report each conflict's kind, identity and reason beside the incoming,
   ancestor and target revisions (and the candidate for a promotion) and MUST write nothing.
 - **FR-007**: A committed promotion MUST keep its decision lineage across reopening.
