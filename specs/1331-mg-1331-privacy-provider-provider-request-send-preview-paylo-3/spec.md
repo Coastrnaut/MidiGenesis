@@ -14,6 +14,17 @@ grant typed refusal/exit 8 and no call, with grant exactly one and recorded dest
 origin and `calls` 1) and `studio critique s5a` (MG-1196, `cli.studio_critique_s5a_loopback`). Only the loopback-bypass
 plant is missing; this feature adds it and names the proof.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous spec-ahead run: documented reversible defaults under the owner's standing authorization (decisions 311 and 323), not owner approvals.
+
+- Q: Where is the certification recorded? → A: In the existing per-call record: `pin_held` (MG-657) is the certification and `model_reported` (MG-3798) marks a reply with no model. No new status field. Code fact: today a reply with no model gets the pin as its model and `pin_held` true, a false certification this feature fixes.
+- Q: What does "unconfirmed" after the connect mean in records? → A: The connect writes no call record; the run is certified only by records with `pin_held` true, so before the first reply nothing is certified. The connect's "Connected" text describes the list check only and stays as it is.
+- Q: What are the two stop reasons? → A: `connect.served_model_mismatch` for another model (MG-1329) and a new `connect.served_model_not_reported` for none; MG-1329 used one code for both, so this feature splits it.
+- Q: Which bypass-form endpoints are tried? → A: `localhost.` (trailing dot), `127.1`, `2130706433`, `0.0.0.0`, `[::ffff:127.0.0.1]`, `127.0.0.1.example.test`, each with the stand-in's port: at least 6.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The pin is certified only by a reply that names it (Priority: P1)
@@ -79,14 +90,16 @@ which proves the cases would catch a bypass.
 
 ### Functional Requirements
 
-- **FR-001**: A pinned connect MUST record a pin status of "unconfirmed" when it finishes; the list check alone MUST NOT
-  set "confirmed".
-- **FR-002**: The pin status MUST become "confirmed" only on a reply whose served model equals the pin exactly.
-- **FR-003**: A reply naming another model MUST stop the session with the mismatch reason and status "mismatch"; a reply
-  naming no model MUST stop it with a separate not-reported reason and status "not reported".
+- **FR-001**: The connect's list check MUST NOT certify the pin: no call record and no "pin held" exists before a reply.
+- **FR-002**: A call record MUST say "pin held" only when the reply names a served model equal to the pin exactly; a reply
+  naming no model MUST record "pin not held" and "model not reported" (today it records "pin held", a false certification).
+- **FR-003**: A reply naming another model MUST stop the session with `connect.served_model_mismatch`; a reply naming no
+  model MUST stop it with `connect.served_model_not_reported`.
 - **FR-004**: After a stop, nothing MUST be resent or sent to another model or provider; the operator reconnects.
-- **FR-005**: A fresh process MUST start with status "unconfirmed" whatever an earlier process recorded.
-- **FR-006**: Unpinned connects and stored records without a pin status MUST read as today (no status shown; the old route).
+- **FR-005**: A fresh process MUST start with nothing certified whatever an earlier process recorded; earlier records are
+  never read back as certification.
+- **FR-006**: Unpinned runs MUST record as today. Stored records replay unchanged: an old record with a missing "model
+  reported" field reads as reported, as today.
 - **FR-007**: The local plan call proof MUST cover: no grant (exit 8, zero connections), a grant (one call, recorded
   destination equal to the granted origin), and bypass-form endpoints (exit 7, zero connections).
 - **FR-008**: The bypass proof MUST include a planted always-accept rule showing the cases are sensitive to a bypass.
@@ -95,7 +108,8 @@ which proves the cases would catch a bypass.
 
 ### Key Entities
 
-- **Pin status**: unconfirmed | confirmed | mismatch | not reported; recorded with the session when a pin is set.
+- **Certification**: the call record's "pin held" (true only for an exact, reported served id) with "model reported" and
+  the served id; "unconfirmed" means no such record yet, "mismatch" a served id other than the pin, "not reported" none.
 - **Bypass-form endpoint**: an address that may look local but is not one of the three loopback names the rule accepts.
 
 ## Success Criteria *(mandatory)*
