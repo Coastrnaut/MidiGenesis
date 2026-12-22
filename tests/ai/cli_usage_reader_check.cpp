@@ -261,15 +261,38 @@ void folderCases() {
     auto ar = parseSharedUsage(sharedUsageText(a, key), key, t);
     EXPECT(ar && ar->startSeq == 9 && ar->nextReadDue == t + 1800 && ar->openStart && ar->openStart->n == 10 &&
            ar->openStart->pid == 4242 && ar->modelReplyStop && ar->modelReplyStop->lane == 2);
-    // The stop never expires (also 24 h later); a due time far ahead counts as one wait from now; a future start
-    // record is not trusted.
+    // The stop never expires (also 24 h later); a due time far ahead counts as one wait from now; a start record dated
+    // ahead of this clock is waited on from now (research check of 9cf024f13f: a stop is never dropped as "future").
     auto late = parseSharedUsage(sharedUsageText(a, key), key, t + 86400);
     EXPECT(late && late->modelReplyStop);
     SharedUsage far;
     far.nextReadDue = t + 99999;
     far.openStart = SharedUsage::Start{1, t + 120, 1, 1};
     auto fr = parseSharedUsage(sharedUsageText(far, key), key, t);
-    EXPECT(fr && fr->nextReadDue == t + kUsageFolderLimitWaitSeconds && !fr->openStart);
+    EXPECT(fr && fr->nextReadDue == t + kUsageFolderLimitWaitSeconds && fr->openStart && fr->openStart->at == t &&
+           fr->clamped == std::vector<std::string>({"next_read_due", "open_start"}));
+    EXPECT(sharedUsageText(*fr, key).find("clamped") == std::string::npos);  // in memory only
+    // Notes that say stop, dated far ahead, are kept from now; an allowed reading there is dropped; within 60 s nothing
+    // is changed.
+    SharedUsage stops;
+    stops.extraUsageAt = t + 5000;
+    stops.failedAt = t + 5000;
+    stops.failureReason = "planted";
+    UsageReading rej = reading(10, t + 5000);
+    rej.fiveHourRejected = true;
+    stops.reading = rej;
+    auto ahead = parseSharedUsage(sharedUsageText(stops, key), key, t, 60);
+    EXPECT(ahead && ahead->extraUsageAt == t && ahead->failedAt == t && ahead->reading && ahead->reading->fiveHourRejected &&
+           ahead->reading->readAt == t && ahead->clamped.size() == 3);
+    SharedUsage allowFuture;
+    allowFuture.reading = reading(10, t + 5000);
+    auto af = parseSharedUsage(sharedUsageText(allowFuture, key), key, t);
+    EXPECT(af && !af->reading && af->clamped.empty());
+    SharedUsage near;
+    near.extraUsageAt = t + 50;
+    near.failedAt = t + 50;
+    auto nr = parseSharedUsage(sharedUsageText(near, key), key, t, 60);
+    EXPECT(nr && nr->extraUsageAt == t + 50 && nr->failedAt == t + 50 && nr->clamped.empty());
     // No reading older than an open start record is used.
     SharedUsage older;
     older.reading = reading(10, t - 20);

@@ -15,6 +15,8 @@
 #include <memory>
 #include <optional>
 #include <set>
+#include <atomic>
+#include <chrono>
 #include <thread>
 #include <vector>
 
@@ -160,7 +162,154 @@ class TestClaudeCliUsageReader : public QObject {
         f.write(t.data(), static_cast<qint64>(t.size()));
     }
 
+    // MG-4108 (research check of 9cf024f13f): another lane's note, written straight into the shared file while this
+    // lane's read runs (no QVERIFY: it runs on a second thread). extra: extra usage; otherwise a five-hour rejection.
+    static bool noteMeanwhile(const QString& path, std::int64_t at, bool extra) {
+        QFile in(path);
+        if (!in.open(QIODevice::ReadOnly)) return false;
+        auto s = parseSharedUsage(in.readAll().toStdString(), usageLoginKey(std::string()), at, 60).value_or(SharedUsage{});
+        in.close();
+        if (extra) {
+            s.extraUsageAt = at;
+        } else {
+            UsageReading u;
+            u.readAt = at;
+            u.source = kUsageStreamSource;
+            u.fiveHourReported = false;
+            u.fiveHourRejected = true;
+            s.reading = u;
+        }
+        const std::string t = sharedUsageText(s, usageLoginKey(std::string()));
+        QFile out(path);
+        return out.open(QIODevice::WriteOnly | QIODevice::Truncate) && out.write(t.data(), static_cast<qint64>(t.size())) ==
+                                                                          static_cast<qint64>(t.size());
+    }
+    // A read that takes 66 s on the route's clock; 63 s in, another lane writes its note.
+    static void longReadWithNote(bool extra, const char* expectedCode) {
+        std::atomic<std::int64_t> clock{1'800'000'000};  // declared first: it outlives the route that reads it
+        Rig a;
+        a.open("usage_ok.txt");
+        a.route->setUsageShareFolder(a.tmp.path());
+        auto p = a.program("usage_ok.txt");
+        p.extraEnv["FAKE_CLAUDE_USAGE_DELAY_MS"] = "2500";
+        a.route->setProgram(p);
+        const std::int64_t start = clock.load();
+        a.route->setClock([&clock] { return clock.load(); });
+        const QString path = a.tmp.filePath(kUsageSharedFileName);
+        std::atomic<bool> wrote{false};
+        std::thread other([&] {
+            std::this_thread::sleep_for(std::chrono::milliseconds(800));
+            clock = start + 63;
+            wrote = noteMeanwhile(path, start + 63, extra);
+            clock = start + 66;
+        });
+        auto mine = a.route->readUsage();
+        other.join();
+        QVERIFY(wrote.load());
+        QCOMPARE(a.starts().size(), 1);
+        QVERIFY(mine.ok());
+        // This lane sends only on what the file now says.
+        QCOMPARE(QString::fromStdString(a.route->check(a.prepare(), mine.value()).code), QString(expectedCode));
+        // A later lane reads the note from the file and starts nothing.
+        Rig c;
+        c.open("usage_ok.txt");
+        c.route->setUsageShareFolder(a.tmp.path());
+        c.t = start + 70;
+        auto later = c.route->readUsage();
+        QVERIFY(later.ok() && later.value().shared);
+        QCOMPARE(QString::fromStdString(c.route->check(c.prepare(), later.value()).code), QString(expectedCode));
+        QCOMPARE(c.starts().size(), 0);
+    }
+
 private slots:
+    // MG-4108 (research check of 9cf024f13f, MUST): a usage read that takes longer than 60 s must not lose an
+    // extra-usage note or a five-hour rejection that another lane wrote meanwhile; no lane may send after it.
+    void extraUsageDuringALongReadStopsEveryLane() { longReadWithNote(true, "cli.usage.extra_usage"); }
+    void fiveHourRejectionDuringALongReadStopsEveryLane() { longReadWithNote(false, "cli.usage.five_hour_pause"); }
+
+    // MG-4108: a note that says stop, dated far ahead of this clock, is kept from now (and written back once); only an
+    // allowed reading there, a permission, is dropped.
+    void futureStopNotesAreKept() {
+        {
+            Rig r;
+            r.open("usage_ok.txt");
+            r.route->setUsageShareFolder(r.tmp.path());
+            SharedUsage s;
+            s.extraUsageAt = r.t + 3600;
+            plant(r.tmp.filePath(kUsageSharedFileName), s);
+            auto u = r.route->readUsage();
+            QVERIFY(u.ok() && u.value().usingOverage);
+            QCOMPARE(QString::fromStdString(r.route->check(r.prepare(), u.value()).code), QString("cli.usage.extra_usage"));
+            QCOMPARE(r.starts().size(), 0);
+            QFile f(r.tmp.filePath(kUsageSharedFileName));
+            QVERIFY(f.open(QIODevice::ReadOnly));
+            const auto back = parseSharedUsage(f.readAll().toStdString(), usageLoginKey(std::string()), r.t, 60);
+            QVERIFY(back && back->extraUsageAt == r.t && back->clamped.empty());  // written back once, at this clock
+            QFile log(r.tmp.filePath("midigenesis-claude-usage-starts.jsonl"));
+            QVERIFY(log.open(QIODevice::ReadOnly));
+            QVERIFY(log.readAll().contains("times ahead of this clock set to now and written back: extra_usage_at"));
+        }
+        {
+            Rig r;
+            r.open("usage_ok.txt");
+            r.route->setUsageShareFolder(r.tmp.path());
+            SharedUsage s;
+            UsageReading u;
+            u.readAt = r.t + 3600;
+            u.source = kUsageStreamSource;
+            u.fiveHourReported = false;
+            u.fiveHourRejected = true;
+            s.reading = u;
+            plant(r.tmp.filePath(kUsageSharedFileName), s);
+            auto got = r.route->readUsage();
+            QVERIFY(got.ok() && got.value().fiveHourRejected);
+            QCOMPARE(QString::fromStdString(r.route->check(r.prepare(), got.value()).code), QString("cli.usage.five_hour_pause"));
+            QCOMPARE(r.starts().size(), 0);
+        }
+        {
+            Rig r;
+            r.open("usage_ok.txt");
+            r.route->setUsageShareFolder(r.tmp.path());
+            SharedUsage s;
+            UsageReading u;
+            u.readAt = r.t + 3600;
+            u.source = kUsageReaderSource;
+            u.weeklyPercent = 20;
+            u.fiveHourReported = false;
+            s.reading = u;
+            plant(r.tmp.filePath(kUsageSharedFileName), s);
+            auto got = r.route->readUsage();  // the allowed 20% from the future is dropped: a fresh read
+            QVERIFY(got.ok() && !got.value().shared && got.value().weeklyPercent == 50.0);
+            QCOMPARE(r.starts().size(), 1);
+        }
+    }
+
+    // MG-4108 (research check, small): a next_read_due far ahead (a wrong clock) is shortened to one wait and written
+    // back once, so it runs out after 30 minutes instead of moving with every look.
+    void farDueTimeRunsOut() {
+        Rig r;
+        r.open("usage_ok.txt");
+        r.route->setUsageShareFolder(r.tmp.path());
+        SharedUsage s;
+        s.failedReads = 8;
+        s.failedAt = r.t - 100;
+        s.failureReason = "planted";
+        s.nextReadDue = r.t + 10 * 86400;
+        plant(r.tmp.filePath(kUsageSharedFileName), s);
+        const std::int64_t t0 = r.t;
+        auto first = r.route->readUsage();
+        QVERIFY(!first.ok());
+        QCOMPARE(QString::fromStdString(first.error().code), QString(kUsageFolderLimitCode));
+        r.t = t0 + 900;
+        auto mid = r.route->readUsage();
+        QVERIFY(!mid.ok() && mid.error().code == kUsageFolderLimitCode);
+        QCOMPARE(r.starts().size(), 0);
+        r.t = t0 + kUsageFolderLimitWaitSeconds + 1;
+        auto after = r.route->readUsage();  // the one single read after the 30 minutes
+        QVERIFY2(after.ok(), after.ok() ? "" : after.error().message.c_str());
+        QCOMPARE(r.starts().size(), 1);
+    }
+
     // MG-4108 US1/SC-001: lanes arrive all the time and every read fails: 8 starts, then none for 30 minutes, then one;
     // its failure begins the next 30 minutes at once; a good read sets the count to zero.
     void folderLimitEightThenThirtyMinutes() {

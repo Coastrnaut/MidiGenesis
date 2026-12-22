@@ -106,6 +106,10 @@ struct SharedUsage {
         std::int64_t at = 0, lane = 0;
     };
     std::optional<Stop> modelReplyStop;  // the first suspected model reply; no expiry, cleared only by a person
+    // MG-4108 (research check of 9cf024f13f): in memory only, never written. The fields whose time lay more than 60 s
+    // ahead of the reader's clock and were set to that clock (a stop is never dropped for being "in the future"; only a
+    // permission, an allowed reading, may be). The route writes such a file back once, so a clamped time runs out.
+    std::vector<std::string> clamped;
 };
 
 // ---- MG-4108: the usage-read limit of the whole share folder ----

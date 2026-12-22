@@ -902,10 +902,26 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                 if (e.empty()) logReadStart(m, "start record " + std::to_string(dead.n) + " counted as a failure (no end after the read limit)");
                 return e;
             };
+            // MG-4108 (research check of 9cf024f13f): times further ahead than this clock were set to it when read; write
+            // the file back once under the write lock, so a shortened due time really runs out, and log it.
+            const auto writeBackClamped = [&]() {
+                QLockFile write(writeLockPath);
+                write.setStaleLockTime(0);
+                (void)write.tryLock(10 * 1000);
+                auto cur = readShared(sharePath, key, now(), holdSeconds_);
+                if (!cur || cur->clamped.empty()) return;
+                std::string names;
+                for (const auto& n : cur->clamped) names += (names.empty() ? "" : ", ") + n;
+                if (const std::string e = writeShared(sharePath, ai::sharedUsageText(*cur, key), false); e.empty())
+                    logReadStart(cur, "times ahead of this clock set to now and written back: " + names);
+                else
+                    logShareWriteFailure(e, now());
+            };
             const auto look = [&]() {
                 for (int recount = 0;; ++recount) {
                     at = now();
                     shared = sharing ? readShared(sharePath, key, at, holdSeconds_) : std::nullopt;
+                    if (shared && !shared->clamped.empty()) writeBackClamped();
                     if (chargedFailures_ < 0) chargedFailures_ = shared ? shared->failedReads : 0;  // this run's start
                     // Every failed read since this run's start (or its last reading, or the login's last good read) costs
                     // it one try, whether or not it looked during that failure's hold (MG-3929).
@@ -1071,7 +1087,9 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
             // failure, and no lane uses a reading older than it).
             if (!sharing) {
             } else if (r.ok()) {
-                const std::optional<ai::SharedUsage> cur = readShared(sharePath, key, at, holdSeconds_);
+                // MG-4108 (research check of 9cf024f13f): the file as it is now (now(), never the time the read began: a
+                // read may take minutes, and a note written meanwhile must not look "in the future" and be dropped).
+                const std::optional<ai::SharedUsage> cur = readShared(sharePath, key, now(), holdSeconds_);
                 ai::SharedUsage m = ai::mergeSharedReading(cur, r.value(), std::string());
                 m.failedAt = 0;
                 m.failureReason.clear();
@@ -1080,6 +1098,18 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                 m.openStart.reset();
                 chargedFailures_ = m.failedReads;
                 if (const std::string e = writeShared(sharePath, ai::sharedUsageText(m, key), true); !e.empty()) logShareWriteFailure(e, at);
+                // A newer reading written by another lane during this read (a rejection, say) and extra usage recorded
+                // meanwhile bind this lane too: it sends only on what the file now says.
+                if (m.reading && m.reading->readAt > r.value().readAt) {
+                    UsageReading newer = *m.reading;
+                    newer.shared = true;
+                    r = newer;
+                }
+                if (m.extraUsageAt > 0) {
+                    UsageReading u = r.value();
+                    u.usingOverage = true;
+                    r = u;
+                }
             } else {
                 // Every failed read that started (no answer in time, an exit code, no figures, a suspected model
                 // reply) holds the login; it is this run's own try, so it is not returned to this run a second time.

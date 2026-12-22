@@ -266,29 +266,54 @@ std::optional<SharedUsage> parseSharedUsage(std::string_view text, const std::st
         u.shared = true;
         s.status = r["status"].asString();
         const bool okSource = u.source == kUsageReaderSource || u.source == kUsageStreamSource;
-        if (okSource && r["read_at"].isInt() && u.readAt > 0 && u.readAt - now <= 60 && now - u.readAt <= kUsageShareMaxAgeSeconds &&
-            percentOk(u.weeklyPercent) && (!u.fiveHourReported || percentOk(u.fiveHourPercent)))
+        const bool valid = okSource && r["read_at"].isInt() && u.readAt > 0 && percentOk(u.weeklyPercent) &&
+                           (!u.fiveHourReported || percentOk(u.fiveHourPercent));
+        if (valid && u.readAt - now <= 60 && now - u.readAt <= kUsageShareMaxAgeSeconds) {
             s.reading = u;
+        } else if (valid && u.readAt - now > 60 && (u.weeklyRejected || u.fiveHourRejected)) {
+            u.readAt = now;  // a rejection dated ahead of this clock still stops; an allowed reading there is dropped
+            s.reading = u;
+            s.clamped.push_back("reading");
+        }
     }
     s.failedReads = std::max<std::int64_t>(0, j["failed_reads"].asInt(0));
     s.failedReadsAtSuccess = std::min(s.failedReads, std::max<std::int64_t>(0, j["failed_reads_at_success"].asInt(0)));
     // FR-014: extra usage holds every run of the login for 24 h; no reading clears it.
     const std::int64_t x = j["extra_usage_at"].asInt(0);
     if (x > 0 && x - now <= 60 && now - x <= kUsageExtraUsageHoldSeconds) s.extraUsageAt = x;
+    if (x > 0 && x - now > 60) {
+        s.extraUsageAt = now;  // extra usage dated ahead of this clock: held from now, never dropped
+        s.clamped.push_back("extra_usage_at");
+    }
     const std::int64_t f = j["failed_at"].asInt(0);
-    if (f > 0 && f - now <= 0 && now - f <= holdSeconds) {
-        s.failedAt = f;
+    if (f > 0 && f - now <= 60 && now - f <= holdSeconds) {
+        s.failedAt = f;  // a failure a little ahead of this clock (another lane's clock) still holds
         s.failureReason = j["failure_reason"].asString();
+    } else if (f > 0 && f - now > 60) {
+        s.failedAt = now;
+        s.failureReason = j["failure_reason"].asString();
+        s.clamped.push_back("failed_at");
     }
     // MG-4108 (absent in a /2 file). A due time further ahead than one wait (a broken clock) counts as one wait from now,
-    // so a damaged file never blocks the login for ever; a start record dated in the future is not trusted.
+    // so a damaged file never blocks the login for ever; the route writes it back once so it runs out. A stop dated ahead of this clock is kept from now.
     s.startSeq = std::max<std::int64_t>(0, j["start_seq"].asInt(0));
     const std::int64_t due = j["next_read_due"].asInt(0);
-    if (due > 0) s.nextReadDue = due - now > kUsageFolderLimitWaitSeconds + 60 ? now + kUsageFolderLimitWaitSeconds : due;
+    if (due > 0 && due - now > kUsageFolderLimitWaitSeconds + 60) {
+        s.nextReadDue = now + kUsageFolderLimitWaitSeconds;
+        s.clamped.push_back("next_read_due");
+    } else if (due > 0) {
+        s.nextReadDue = due;
+    }
     if (j["open_start"].isObject()) {
         const Json& o = j["open_start"];
         SharedUsage::Start st{o["n"].asInt(0), o["at"].asInt(0), o["lane"].asInt(0), o["pid"].asInt(0)};
-        if (st.at > 0 && st.at - now <= 60) s.openStart = st;
+        if (st.at > 0 && st.at - now <= 60) {
+            s.openStart = st;
+        } else if (st.at > 0) {
+            st.at = now;  // a start record dated ahead of this clock is waited on from now, then counted
+            s.openStart = st;
+            s.clamped.push_back("open_start");
+        }
     }
     if (j["model_reply_stop"].isObject()) {
         const Json& o = j["model_reply_stop"];
