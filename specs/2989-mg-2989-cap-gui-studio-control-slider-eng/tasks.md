@@ -39,7 +39,7 @@ Tests:
 
 **Independent test**: `backlog.cap_2989.ac01_dial_steps` (complexity part)
 
-- [ ] T006 [US2] Extend wizard_dial_steps_check.cpp: three fixed requests (energies 0.85..0.9 -> 0..75; 0.4..0.9 -> 0..100; 0.0..0.1 -> low 0 high 100? computed per FR-004: low = max(0, 50 - 0.1/0.6 x 100) = 35 rounded up to 35, high 100); every stop inside the range changes at least one section energy against its neighbour; snapComplexity clamps to the range; no sections -> hasSections false; PF-2, PF-3 rejected; the 50/50 request is byte-identical to the request before the dials
+- [ ] T006 [US2] Extend wizard_dial_steps_check.cpp: three fixed requests (energies 0.85..0.9 -> 0..75; 0.4..0.9 -> 0..100; 0.0..0.1 -> 35..100, since low = 50 - (0.1 / 0.6) x 100 = 33.3, rounded up to 35); every stop inside the range changes at least one section energy against its neighbour; snapComplexity clamps to the range; no sections -> hasSections false; PF-2, PF-3 rejected; the 50/50 request is byte-identical to the request before the dials
 - [ ] T007 [US2] Implement wizardDialSteps, snapComplexity and the range part of checkWizardDialState in src/ai/ai.cpp (FR-004: low = max(0, 50 - (highest / 0.6) x 100) rounded up to 5; high = min(100, 50 + ((1 - lowest) / 0.6) x 100) rounded down to 5)
 
 ## Phase 5: GUI (US1 and US2)

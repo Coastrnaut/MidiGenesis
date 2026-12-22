@@ -80,7 +80,7 @@ A person moving Complexity sees it move in steps of 5 and sees, beside it, the r
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: All 101 raw Creativity values end on the stop with their outcome (101 of 101).
-- **SC-002**: For three genres, the shown Complexity range equals FR-004, every stop inside it changes the energies, and values outside are refused.
+- **SC-002**: For three sets of section energies (0.85..0.9, 0.4..0.9, 0.0..0.1), the shown Complexity range equals FR-004, every stop inside it changes the energies, and values outside are refused.
 - **SC-003**: The 50 / 50 request is byte-identical to today; for every Complexity stop, the request equals today's for that value.
 - **SC-004**: Three planted slider states (off a stop, a wrong range, a value outside the range) are each rejected.
 
