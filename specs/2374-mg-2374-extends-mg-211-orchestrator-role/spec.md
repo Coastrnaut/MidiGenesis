@@ -20,6 +20,14 @@
   the range, clamped to 0..1.
 - **Score**: half separation plus half centrality, rounded to 4 decimals.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Is the chosen texture style itself stored in the plan? → A: No; the plan records the chosen strategy as the track's engine (the existing change), and the style lives only in the request and the candidate rationale, so stored plans replay unchanged.
+- Q: Do both notes of a pair count for the candidate's median, separation and centrality? → A: Yes; the score uses every note of the section part, as before.
+- Q: When does an onset count as two notes? → A: Notes are grouped by exact start tick; a group must have exactly two notes 3..12 semitones apart, and the sounding count at every onset must not exceed two.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Ask for a voiced-pair texture (Priority: P1)
