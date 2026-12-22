@@ -15,6 +15,15 @@ backup drive, a duplicated project folder), the entry is marked "in several plac
 count, branch count and interrupted state come from the newest copy only. The musician cannot tell that the other copy
 has fewer versions, another branch or an interrupted session, and so cannot choose which copy to open or keep.
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: Which copy's facts does the entry summary keep? → A: The newest copy's, exactly as today (FR-005); per-location records are added beside it, never replacing it.
+- Q: Is the last-opened time kept per location? → A: No; it stays per identity (the musician opens the song, the library resolves which copy), so nothing else changes.
+- Q: How is a location with a broken per-location record in a file treated? → A: The whole file is refused as damaged (`ws.library.corrupt`), the same rule as every other field; the rebuild replaces it.
+- Q: What does the text list show for each location? → A: The existing `copy: <path>` line followed by `  versions N, branches M` and, when interrupted, `, interrupted: <reason>`; entries without per-location records print exactly as before.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Each copy's facts are kept and shown (Priority: P1)
