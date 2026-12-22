@@ -17,6 +17,17 @@ CHART reads. **That part of AC-1/AC-2 needs a research or owner ruling and is no
 only the advisory evaluation output that is not a metric and not a CHART input: the lead repetition block of
 `studio analyze --all` (MG-1264, finding `melody.looping`).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is a documented, reversible default chosen by the agent, not an owner approval.
+
+- Q: What is the trace and how is it given? → A: The export occurrence sidecar of a chart song (`mg.export.occurrences/1`, MG-3677) passed as `studio analyze --all --trace FILE`; notes join by their MG-3676 note id (`midi_id`). Songs without a sidecar (plain MIDI, MGL plans) take the old route.
+- Q: When does a bar copy count as marked? → A: When every note of the copying bar is traced to a written note whose event (`<pattern>#<n>`) equals that of the matching note in the copied bar, with a later pass (`repeat`) of the same placement or the same pattern placed again; a derived note counts by its root event. Any untraced or differently traced note makes the copy unmarked.
+- Q: Does the trace change anything outside the lead repetition block? → A: No. Every other field of the analyze output, all metric values and the composite are unchanged with or without `--trace`.
+- Q: Where does the loop-filled flag go? → A: A `loop_filled` object on each lead entry (`distinct_bars`, `sounding_bars`), present only when flagged, plus one advisory finding `melody.loop_filled` per flagged lead after the `melody.looping` findings; both appear only with `--trace`, so plain outputs stay byte-identical.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Written repeats are not called looping (Priority: P1)
@@ -46,7 +57,7 @@ is not flagged.
 
 **Why this priority**: AC-3.
 
-**Independent Test**: a 64-bar lead built from one 8-bar block played 8 times is flagged; the same song with each return
+**Independent Test**: with its trace (no repeat marked, each block written out), a 64-bar lead built from one 8-bar block played 8 times is flagged; the same song with each return
 transposed or varied by at least one note per bar is not flagged.
 
 **Acceptance Scenarios**:
@@ -60,7 +71,8 @@ transposed or varied by at least one note per bar is not flagged.
 - A lead with fewer than 16 sounding bars: never flagged.
 - Marked copies (with a trace) are not counted as loop filling.
 - A melody line taken from several tracks: assessed like a lead, as MG-1264 does.
-- A trace that does not match the song (different note count or ids): refused with a usage error, never guessed.
+- A trace that does not match the song (a note of the song without a sidecar row, or a row naming no note): refused with `studio.usage.trace`, never guessed.
+- A song that is loop-filled only by marked repeats: not flagged (marked copies are not loop filling).
 
 ## Requirements *(mandatory)*
 
@@ -68,7 +80,7 @@ transposed or varied by at least one note per bar is not flagged.
 
 - **FR-001**: With a trace, bar copies whose notes are all later passes of the same written pattern MUST be reported as marked copies and MUST NOT count toward the `melody.looping` run.
 - **FR-002**: Without a trace the lead repetition output MUST be byte-identical to today.
-- **FR-003**: Each lead MUST carry a loop-filled flag with distinct bars and sounding bars when distinct bars < half of sounding bars and sounding bars >= 16, counting only unmarked copies; otherwise no flag. Exact bar copy is as MG-1264 defines it (onset in bar, duration, pitch; loudness ignored).
+- **FR-003**: With a trace, each lead MUST carry a loop-filled flag with distinct bars and sounding bars when distinct bars < half of sounding bars and sounding bars >= 16, counting only unmarked copies; otherwise no flag. Exact bar copy is as MG-1264 defines it (onset in bar, duration, pitch; loudness ignored).
 - **FR-004**: The flag and marked counts are advisory descriptions, not metrics: no metric value, registry row, CHART input or score changes.
 - **FR-005**: Metric-level non-penalisation of marked repeats is out of scope pending a research or owner ruling (see Scope boundary).
 - **FR-006**: Read-only, offline, no provider.
