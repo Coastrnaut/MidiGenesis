@@ -40,7 +40,7 @@ report has one row per load with the right counts.
 2. **Given** two songs with the same load, **When** the report is made, **Then** they share one row and its counts are
    their sums.
 3. **Given** a report that states no brief part, **When** the report is made, **Then** its load is counted from the
-   song-versus-plan part, and the row says which part it came from.
+   song-versus-plan part, and the song's entry in the per-song listing says which part it came from.
 4. **Given** a report with no given field, **When** the report is made, **Then** it is listed at load 0 with rate
    unknown, never counted as met.
 
