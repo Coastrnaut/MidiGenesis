@@ -77,6 +77,7 @@ void focusInto(QWidget* panel) {
                 break;
             }
     if (!target) target = panel;
+    if (!target->isVisible()) return;  // a hidden panel takes no focus; the main window keeps it
     target->window()->activateWindow();
     target->setFocus(Qt::OtherFocusReason);
 }
@@ -325,6 +326,7 @@ void CommandPalette::recordRun(const std::string& id) {
 
 void CommandPalette::closePalette(bool restoreFocus) {
     hide();
+    w_->activateWindow();  // MG-2789: the hidden palette never stays the active window
     if (restoreFocus && returnFocus_) {
         returnFocus_->window()->activateWindow();
         returnFocus_->setFocus(Qt::PopupFocusReason);

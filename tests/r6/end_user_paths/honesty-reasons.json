@@ -420,6 +420,7 @@
         "regenimportoracle.cmake",
         "motifimportoracle.cmake",
         "additive_compare.cmake",
+        "brief_read_back.cmake",
         "archive_deep_path.cmake",
         "beat_feel.cmake",
         "catalog_control_response.cmake",
