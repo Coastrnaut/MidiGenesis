@@ -79,7 +79,8 @@ unchanged" was answered for TENSION in the page above and is not repeated.
 `661d9f7e3366dd53c0133a5f54a286d88afd6e47464f9a22c105476efc3c08ca`.
 
 ## Results
-Run 2026-12-22, 17:14 to @END@ EST. No plan was refused. @SAME@
+Run 2026-12-22, 17:14 to 18:59 EST. No plan was refused. **Second run:** all 3,102 repeated rows of 7,056 are the same as in the first run,
+and so are the 39 message checks of part 3. The other 3,954 rows ran once.
 **Change to the protocol (18:46 EST): the second run was shortened.** The machine was fully loaded and a compile took 1 to 5 s instead of 0.1 s. Until then
 2,537 of 7,056 rows had been repeated: all of part 1 and the first four pairs in full, and 45 rows of TENSION x REGISTER. The first 2,165 had been compared and were
 the same. Of the 4,519 rows left, every 8th is repeated (565 rows, list `r2-rest.txt` `b5c888bd4058b2f5...`, fixed before it ran). No rule was changed after a result.
@@ -89,7 +90,8 @@ the same. Of the 4,519 rows left, every 8th is repeated (565 rows, list `r2-rest
   This holds for 1, 2, 3, 5, 7, 11, 13 and 17 bars, for mixed lengths, for the reversed order and for twice the sections, in 4/4, 3/4 and 6/8.
 - No bar without a new note, no note held over a section end. More bars give more engine-part notes at every step, song and seed.
 - At 1 bar, compile replaced an engine in 2 songs (album-2, album-4) and said so (`mgl.compile.engine_fallback`).
-- Limits on main-01: @LIMITS@
+- Limits on main-01: 0, 1025 and -3 bars are refused (`mgl.sem.range`, "allowed: 1..1024 bars"), 2.5 bars too (`mgl.parse.expected`). 1024 bars works, and the file has the
+  1,060 bars of the plan.
 
 ### 2. Most settings still act in steps when combined. TENSION on mean pitch does not
 Songs in which every step is clear at every value of the other setting:
@@ -107,7 +109,7 @@ Songs in which every step is clear at every value of the other setting:
 | | TENSION, mean velocity | 28/28 [0.88, 1.00] | holds | - |
 | | TENSION, mean pitch | 10/28 [0.19, 0.56] | unclear | 56 of 112 rows have a step down |
 | ENERGY curve x length | curve, rise in a section | 28/28 [0.88, 1.00] | holds | - |
-| TENSION x REGISTER | TENSION, mean pitch (3 values only) | 19/27 [0.50, 0.86] | @TXR@ | 15 of 81 rows have a step down |
+| TENSION x REGISTER | TENSION, mean pitch (3 values only) | 19/27 [0.50, 0.86] | unclear | 15 of 81 rows have a step down |
 | | REGISTER, mean pitch | 25/27 [0.76, 0.99] | holds | main-13, main-14 |
 | DENSITY x length | DENSITY, notes per bar | 28/28 [0.88, 1.00] | holds | - |
 
@@ -158,14 +160,18 @@ Controls: with shuffled labels 0 songs were in steps in every line. The planted 
 - So a value can collapse onto another without a word from compile or plain validate. `--value-ranges` tries tenths and the plan's own value only, and it does not try
   REGISTER at all (`src/mgl/value_ranges.cpp:55-79` lists what it tries). It then says "0 of N numbers have neighbours with the same notes", which a reader can take for "none".
   `effects` answers another question: with or without the setting.
-- @ZERO@
+- **A silent part without a word (not planned).** In the 6 songs where DENSITY 0 and 0.05 give equal notes, the first engine part (bass or cello) has 0 notes in the whole song at both
+  values. At 0 neither compile nor `validate --lint` says anything about it. At 0.05 compile only says that the part "leaves no note on a strong beat"
+  (`mgl.compile.density_strong_beats`), although it has no note at all.
 
 ## For the engineering side (nothing was changed)
 1. **Manual gap.** `docs/mgl/grammar.md:147-156` (and `docs/mgl/README.md:389-393`) says that TENSION changes loudness and moves notes by one or two semitones. It also removes or splits notes and
    moves notes by an octave (`src/generators/tension.cpp`, `applyTensionShape`). Seen in the runs: notes per bar changes in 28 of 28 songs. See with
    `mgl compile main-01.mgl --seed 1` at TENSION 0.1 and 0.5.
 2. **`--value-ranges` leaves REGISTER out** without saying so. Command: `mgl validate PLAN --value-ranges` on main-13 with REGISTER `Eb2..Eb3`. Wish: try REGISTER moves, or say that it was not tried.
-3. TENSION above about 0.7 no longer raises the mean pitch in about half of the songs. This is a limit to write down, not clearly a fault.
+3. **DENSITY can silence a whole part, and the message is missing or too weak** (`src/mgl/compiler.cpp:783`: no message at 0, and no check for "no note left"). Command: `mgl compile main-22.mgl
+   --out F.mid --seed 1` with `DENSITY 0` or `DENSITY 0.05` in track CELLO. I found no open ledger item for this in a word search.
+4. TENSION above about 0.7 no longer raises the mean pitch in about half of the songs. This is a limit to write down, not clearly a fault.
 
 ## Papers
 I searched `manuscript.md` and `technical-report.md` for these settings; I did not read them in full. No sentence is contradicted: the statements on TENSION, `density`
@@ -178,4 +184,5 @@ not for REGISTER."
   metre or engine parameters, and all combinations of three.
 - Values between those listed, the width of a REGISTER, settings that differ between sections, `--sound-rules 1` and `3`, parts with a written theme, drums.
 - Whether anyone hears a step. The last request of RP-502, velocity as its own setting, was only read: MGL has `VELOCITY a TO b` for a section (`docs/mgl/grammar.md:133-137`).
-- Scripts written after the first results: `more.py`, `pitch.py`, `regrun.py`, `probe.py`, `part.py`, `part2.py` (they only read or show; `probe.py` runs the limits).
+- 3,954 rows were not run a second time: most of part 3, DENSITY x length and TENSION x REGISTER.
+- Scripts written after the first results: `more.py`, `pitch.py`, `regrun.py`, `part.py`, `part2.py` (they only read), `probe.py` (limits), `zero.py` (silent parts), `second.py` (short second run).
