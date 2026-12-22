@@ -11,5 +11,4 @@
 - **Decision**: keep the last request per session in memory only. **Rationale**: FR-006 and the Round 3 rule that raw
   transcripts are opt-in. **Alternatives**: store it in the song (forbidden; requests can carry personal text before
   redaction).
-- **Decision**: put the new source file for the categories beside `RedactionReport`. Locate it at implement time with
-  `git grep -n "RedactionReport& RedactionReport::operator+="`; the plan names src/ai/privacy/privacy.cpp as the likely home.
+- **Decision**: put the new source file for the categories beside `RedactionReport`. It is src/ai/consent/privacy.cpp (holds `RedactionReport::operator+=`).

@@ -39,7 +39,7 @@
 
 MG-1305 (categories):
 1. Qt-free `std::vector<FieldCategory> payloadFieldCategories(const PrivacyPolicy&, const RedactionReport&, bool hasSongFacts, bool hasTitle, bool hasTrackNames)`
-   in include/midigenesis/ai/privacy.h / src/ai/privacy/privacy.cpp (the file that holds `RedactionReport`): one entry
+   in include/midigenesis/ai/privacy.h / src/ai/consent/privacy.cpp (the file that holds `RedactionReport`): one entry
    per category of contracts/field-categories.md, with `where` = sent | local and `present` = this request carries a value.
    Title and track names are `sent` only when the policy shares them; user name, computer name, paths, e-mails and keys
    are always `local` (they are redacted before sending).
@@ -71,7 +71,7 @@ MG-1305-gui (handoff):
 ## Project Structure
 
 ```text
-include/midigenesis/ai/privacy.h, src/ai/privacy/privacy.cpp   # FieldCategory, payloadFieldCategories
+include/midigenesis/ai/privacy.h, src/ai/consent/privacy.cpp   # FieldCategory, payloadFieldCategories
 include/midigenesis/qt/payload.h, src/qt/payload.cpp           # PayloadPreview::categories, rendering
 src/gui/provider_studio.{h,cpp}                                # last request per session, payloadFailed (gui part)
 src/gui/notification_area.cpp, src/gui/shell_presentation.cpp  # notice action, command (gui part)
