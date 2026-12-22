@@ -348,6 +348,9 @@ backlog.cap_0579.ac01	same test, same sources, runs in test-release	yes
 backlog.cap_0579.ac01_planted	same test, same sources, runs in test-release	yes
 backlog.cap_0581.ac01	same test, same sources, runs in test-release	yes
 backlog.cap_0593.ac01_infer_bass_role_from_register	same test, same sources, runs in test-release	yes
+backlog.cap_0597.ac01_recognise_mgl_plan_by_content	same test, same sources, runs in test-release	yes
+backlog.cap_0597.ac02_diagnostics_quote_offending_text	same test, same sources, runs in test-release	yes
+backlog.cap_0597.ac04_apply_fix_in_range_and_undo	same test, same sources, runs in test-release	yes
 backlog.cap_0598.ac01_minimal_conflict_set	same test, same sources, runs in test-release	yes
 backlog.cap_export_roundtrip_report.ac01	same test, same sources, runs in test-release	yes
 backlog.cx016_0216.ac01_stage_progress_and_time	same test, same sources, runs in test-release	yes
