@@ -7,6 +7,23 @@
 few ticks before the section, and the whole chart is refused with "a note of section ... starts outside its bars". Two
 finished songs of the Music lane are lost to it.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Resolved with documented defaults (lead brief, no owner questions):
+
+- Q: Does a derived note (LAYER or derive line) copied from an early note count as early? → A: Yes, by its parent's push
+  minus its own `later` shift; whatever reaches before the section beyond that is not its own `late` and is refused.
+- Q: How often is the first-section remark given? → A: Once per section and lane, only when a pushed start lies before
+  tick 0.
+- Q: Which bar does an early note use when its written step is a later bar's first step inside the same section? → A: The
+  bar that holds its pushed start, as today (that note never reached the refusal, so its output stays byte-identical).
+- Q: Does lane humanising (`loose`) change the decision? → A: No; the bar check uses the pattern time before humanising,
+  as today, and the existing clamp at tick 0 stays.
+- Q: What does the refusal name when the bar is unknown? → A: The tick and the section's bar range ("starts at tick T,
+  outside its bars 1..N"), plus lane, pattern and section.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - an early note in a later section (Priority: P1)
@@ -66,7 +83,7 @@ that names lane, bar and pattern.
   bar of that section and is counted there, as today (unchanged, byte-identical).
 - A note pushed early by more than its own `late` (its written step is itself outside the section) is refused.
 - A derived lane (LAYER, derive lines) copies an early note: the copy is early by the same amount, minus any `later`
-  shift, and is treated like its parent.
+  shift, and is treated like its parent; a copy that lands earlier than that is refused.
 - TAKE lanes: literal notes are not affected; a TAKE whose kept edge notes meet an early note keeps today's checks.
 - Pitch bends of a lane and section markers are written at the same ticks as today; the early note does not move them.
 - Lane humanising (`loose`) can already move a note a few ticks before its section; that path is unchanged.
