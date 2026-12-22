@@ -23,7 +23,7 @@
 ## Phase 5: Polish
 
 - [X] T007 Run the cmake-script-policy and test-honesty checks and cli.auto_album_persisted_handoff through the test token
-- [ ] T008 Delete RESUME.md in the last commit of this id
+- [X] T008 Delete RESUME.md in the last commit of this id
 
 ## Dependencies
 
