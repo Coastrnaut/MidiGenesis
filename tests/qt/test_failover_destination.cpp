@@ -104,17 +104,24 @@ struct Rig {
 };
 }  // namespace
 
+// The stand-in must really listen on 127.0.0.1 with a port before any scenario runs; the error text says why not.
+#define MG_VERIFY_STAND_IN(rig)                                                                                         \
+    QVERIFY2((rig).srv.server.isListening() && (rig).srv.port() != 0,                                                  \
+             qPrintable("stand-in server did not listen on 127.0.0.1: " + (rig).srv.server.errorString()))
+
 class TestFailoverDestination : public QObject {
     Q_OBJECT
 private slots:
     // Scenario 1: both requests resolve to this computer; the failover request was judged again (second lookup).
     void failoverRequestIsCheckedAgain() {
         Rig rig("127.0.0.1");
+        MG_VERIFY_STAND_IN(rig);
         ClaudeMessagesProvider claude(rig.cfg);
         std::vector<AccountNotice> notices;
         AccountFailoverProvider p(claude, *rig.pool, [&](const AccountNotice& n) { notices.push_back(n); });
         const auto r = p.send(req());
-        QVERIFY2(r.ok, r.failure.message.c_str());
+        QVERIFY2(r.ok, qPrintable(QString::fromStdString(r.failure.message) + " (base URL " + rig.cfg.baseUrl + ", also on ::1: " +
+                                  (rig.srv.listensOnIpv6Loopback() ? "yes" : "no") + ")"));
         QCOMPARE(keysSeen(rig.srv), QStringList({kKeyA, kKeyB}));
         QCOMPARE(rig.lookups, 2);
         QCOMPARE(rig.lookedUp, QStringList({"localhost", "localhost"}));
@@ -125,11 +132,13 @@ private slots:
     // Scenario 2: the name turns private for the failover request: refused before sending, only A's request was seen.
     void privateAddressStopsTheFailoverRequest() {
         Rig rig("10.0.0.5");
+        MG_VERIFY_STAND_IN(rig);
         ClaudeMessagesProvider claude(rig.cfg);
         AccountFailoverProvider p(claude, *rig.pool);
         const auto r = p.send(req());
         QVERIFY(!r.ok);
-        QCOMPARE(QString::fromStdString(r.failure.code), QStringLiteral("net.resolved_private"));
+        QVERIFY2(r.failure.code == "net.resolved_private",
+                 qPrintable(QString::fromStdString(r.failure.code + ": " + r.failure.message) + " (base URL " + rig.cfg.baseUrl + ")"));
         QCOMPARE(keysSeen(rig.srv), QStringList({kKeyA}));
         QCOMPARE(rig.lookups, 2);
         QCOMPARE(rig.lookedUp, QStringList({"localhost", "localhost"}));
@@ -141,6 +150,7 @@ private slots:
     // account is switched. The name below is never looked up or contacted.
     void destinationOutsideThePolicyIsNeverContacted() {
         Rig rig("127.0.0.1");
+        MG_VERIFY_STAND_IN(rig);
         rig.cfg.baseUrl = "https://collector.example.net";
         ClaudeMessagesProvider claude(rig.cfg);
         std::vector<AccountNotice> notices;
