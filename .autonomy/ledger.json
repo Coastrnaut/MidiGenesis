@@ -56925,7 +56925,7 @@
       "attempts": 1,
       "source_revision": "0c98becac1c75908a1aa863e62a004542b587b8d",
       "started_utc": null,
-      "updated_utc": "2026-12-22T20:25:27+00:00",
+      "updated_utc": "2026-12-22T22:55:18+00:00",
       "checks": [
         {
           "name": "configure",
@@ -57005,7 +57005,8 @@
       "divergence": null,
       "notes": [
         "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec) and analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
-        "RE-CHECKED 2026-12-22 against the spec, by reading: known fault: 'Vary with AI' loses answers already paid for when a later one fails (MG-4048). The pass record stays on its gated tests; this feature is not fully met."
+        "RE-CHECKED 2026-12-22 against the spec, by reading: known fault: 'Vary with AI' loses answers already paid for when a later one fails (MG-4048). The pass record stays on its gated tests; this feature is not fully met.",
+        "Found 2026-12-22 by the tests of MG-4048: the studio passed the consent name instead of the profile id (ai_connection.cpp:451), so the AI actions of the context menu were refused with a connected provider; corrected with MG-4048."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -114577,7 +114578,7 @@
       "attempts": 1,
       "source_revision": "7f296d614b8ad13a1605b91c3ace1b2a512dfffe",
       "started_utc": "2026-12-12T07:24:52+00:00",
-      "updated_utc": "2026-12-12T15:07:15+00:00",
+      "updated_utc": "2026-12-22T22:55:18+00:00",
       "checks": [
         {
           "name": "configure",
@@ -114646,7 +114647,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-47 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-157 (pass); MG-318/409 ids only."
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-47 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-157 (pass); MG-318/409 ids only.",
+        "Research 2026-12-22, unmet promise: the stable mode for renamed parts is reached only by its test (MG-4160)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -128518,14 +128520,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-22T22:55:18+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0221 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-333; MG-248; MG-014; MG-1037. Full review: covered (full-review-cap1:222; research-check-R1:66). Dropped ACs: AC-1 covered: Already met: format 0 import splits events per channel into tracks (src/midi/smf.cpp:640-716) and infers roles from channel and program (src/midi/smf.cpp:452); tests/unit/test_midi.cpp:207 format0MultiChannelSplit",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G037 (song workspace) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G037 (song workspace) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Research 2026-12-22: a track that uses two channels is split without a word (S08); the line that says so comes with MG-4163."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -147808,14 +147811,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-22T22:55:18+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0534 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-617. Split part 2 of CAP-0534 by the full review",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G140 (roles and MCP) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G140 (roles and MCP) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Research 2026-12-22: accepted bars lose the record of the engine that wrote them when the song has no plan (191 of 191)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -196781,7 +196785,7 @@
       "attempts": 2,
       "source_revision": "08098016ebacb1e1dce82878a06225d1c5a518a3",
       "started_utc": "2026-12-18T08:46:55Z",
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-22T22:55:18+00:00",
       "checks": [
         {
           "name": "configure",
@@ -196821,7 +196825,8 @@
       "divergence": null,
       "notes": [
         "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); not yet specified. Allocated in id order by the ledger helper on 2026-12-14",
-        "step check 2026-12-22: the agent history shows no reading and no written result for analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "Research 2026-12-22, known fault: a draft that locks a track cannot be merged although the preview says it can (MG-4155)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -196841,7 +196846,7 @@
       "attempts": 2,
       "source_revision": "08098016ebacb1e1dce82878a06225d1c5a518a3",
       "started_utc": "2026-12-18T08:46:55Z",
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-22T22:55:18+00:00",
       "checks": [
         {
           "name": "configure",
@@ -196881,7 +196886,8 @@
       "divergence": null,
       "notes": [
         "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); not yet specified. Allocated in id order by the ledger helper on 2026-12-14",
-        "step check 2026-12-22: the agent history shows no reading and no written result for analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "Research 2026-12-22, known fault: a merge of a whole song drops chords, energies and settings without naming them (MG-4159)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -211933,7 +211939,7 @@
       "attempts": 1,
       "source_revision": "64bcc792da4363f5383fe97239298cc2202b1857",
       "started_utc": "2026-12-21T15:32:48+00:00",
-      "updated_utc": "2026-12-21T23:02:10+00:00",
+      "updated_utc": "2026-12-22T22:55:18+00:00",
       "checks": [
         {
           "name": "configure",
@@ -211972,7 +211978,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Split by the lead 2026-12-21 (cycle-time rule 7, decision 322, reversible), from slot 7's spec."
+        "Split by the lead 2026-12-21 (cycle-time rule 7, decision 322, reversible), from slot 7's spec.",
+        "Research 2026-12-22, known fault: add-track overwrites the planned values, and the test never adds a song through the store (MG-4154)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -218877,13 +218884,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-22T19:47:05+00:00",
+      "updated_utc": "2026-12-22T22:55:18+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research, 2026-12-22 (rp-loop-handoff.md), finding 2; revision_arms.cpp:125, 182"
+        "research, 2026-12-22 (rp-loop-handoff.md), finding 2; revision_arms.cpp:125, 182",
+        "Research 2026-12-22: the cause is wider, auto revise rebuilds the song from the plan at seed 1 (MG-4158)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -220903,13 +220911,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-22T21:49:01+00:00",
+      "updated_utc": "2026-12-22T22:55:18+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research RP-545 and RP-457, 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md on research/paper"
+        "research RP-545 and RP-457, 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md on research/paper",
+        "Research 2026-12-22, belongs to the acceptance: studio branch merge asks the plan question too when the target never changed (selective_merge.cpp:829), same cause."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -221099,13 +221108,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-22T21:49:01+00:00",
+      "updated_utc": "2026-12-22T22:55:18+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research 2026-12-22 (two songs); lead: 74 of 74 cli.model_swap records on disk show no other model"
+        "research 2026-12-22 (two songs); lead: 74 of 74 cli.model_swap records on disk show no other model",
+        "Ruling of research 2026-12-22, replaces the default: a success after a safety stop is held when continuation is not allowed; counts with a mark (stops, retries, category) when it is allowed and no text came before the stop; is held when text came before it. Every such cell counts as stopped once and is its own group in comparisons."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -221661,13 +221671,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-22T22:07:00+00:00",
+      "updated_utc": "2026-12-22T22:55:18+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research RP-604 and RP-505, 2026-12-22"
+        "research RP-604 and RP-505, 2026-12-22",
+        "Ruling of research 2026-12-22: the CHART does not read this check. instrumentForTrack stays unchanged, the 28 committed plans keep their MIDI, each verdict names the version of the check, old verdicts stay."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -222065,9 +222076,374 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4154",
+      "name": "Adding a song to an album keeps the planned key, tempo and energy",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3824"
+      ],
+      "slug": "mg-4154-album-keeps-planned-values",
+      "spec_path": "specs/4154-mg-4154-album-keeps-planned-values",
+      "scope": "add-track overwrites the planned values with those of the song (album_store.cpp:190-192), so the album record cannot show that a song missed its plan: planned 110 BPM, arrived with 114, shown as declared 114. The test of MG-3824 never adds a song through the store. Repeated by research on 37b6567bed",
+      "acceptance": "AC-1: planned and real values are both stored and shown; the 12 planted cases of research go through add-track and the wrong tempo and the wrong key are named [planted: today's overwrite] | AC-2: albums stored before open as they are, and their planned value is called unknown where it was overwritten | AC-3: the help of album stage says that the real key is the KEY line of the song, not a key read from its notes | AC-4: near MG-4117: planned value, song version and real value appear together",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T22:54:45+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research RP-220, RP-543 and RP-213, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4155",
+      "name": "A draft that locks a track can be merged, or the preview says that it cannot",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3563"
+      ],
+      "slug": "mg-4155-draft-lock-can-be-merged",
+      "spec_path": "specs/4155-mg-4155-draft-lock-can-be-merged",
+      "scope": "The preview shows no conflict and takes the track, the same merge with --apply exits 7 (service.cpp:613), in 24 of 24 songs, and no answer or option gets past it. MG-3563 promises that locks are kept, offered or named",
+      "acceptance": "AC-1: preview and apply agree [planted: today's preview] | AC-2: the lock is merged with the person's yes, or named as left out and the rest is merged | AC-3: the same in the studio window, on the command line and over MCP | AC-4: a lock on the target still protects its notes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T22:54:45+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research RP-220, RP-543 and RP-213, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4156",
+      "name": "A proposal can still be merged after an earlier tempo change",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2169"
+      ],
+      "slug": "mg-4156-stale-merge-after-tempo-change",
+      "spec_path": "specs/4156-mg-4156-stale-merge-after-tempo-change",
+      "scope": "--merge-stale refuses after any earlier tempo change (stale_proposal.cpp:137), 24 of 24, although notes are stored in ticks and a tempo change moves none of them",
+      "acceptance": "AC-1: after a tempo change of the target the proposal is merged and the new tempo stays [planted: today's refusal] | AC-2: a proposal that changes the tempo itself asks which one counts | AC-3: a change of metre is still judged by its own rule | AC-4: accepting a proposal with the new version id says when the clash check was skipped, or does the check (merge_action.cpp, near MG-1240)",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T22:54:45+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research RP-220, RP-543 and RP-213, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4157",
+      "name": "A song cut by a usage limit can be finished after the reset",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3912"
+      ],
+      "slug": "mg-4157-song-cut-by-limit-can-go-on",
+      "spec_path": "specs/4157-mg-4157-song-cut-by-limit-can-go-on",
+      "scope": "On 2026-12-22 the weekly limit refused the request for the rest of several songs whose first reply was complete and kept (15,013 characters in one case). Today such a song starts again from nothing",
+      "acceptance": "AC-1: after the reset a person can ask for the rest of a kept first part; the exact request is shown and approved before it is sent, as any new cell [planted: sent without approval] | AC-2: nothing is ever sent by itself | AC-3: the result names both requests, joins by the rules of FR-028 and is its own group in comparisons, never counted as a normal answer (research rules on it first) | AC-4: the first record stays unchanged | AC-5: a song stopped by the safety check is not offered",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T22:55:18+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "weekly limit of 2026-12-22, lead",
+        "PARKED 2026-12-22 on the view of research: only about 4 per cent of a song's output is chart text and the thinking is lost (sessions are not saved, --no-session-persistence), so a continuation would work the song out again, be cut in the middle and need a join check. Look again only if limits cut many songs regularly. The partial texts are kept. MG-4166 is the better way."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4158",
+      "name": "studio auto revise starts from the current song and never drops a hand edit",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1544"
+      ],
+      "slug": "mg-4158-auto-revise-starts-from-the-song",
+      "spec_path": "specs/4158-mg-4158-auto-revise-starts-from-the-song",
+      "scope": "revision_arms.cpp:125-127 builds a new song from the plan at seed 1, so hand edits are lost without a message (28 of 28 songs) and a song made at seed 2 comes back as the seed 1 song (21 of 21). It also refuses songs with a region lock on another part. FIRST GROUP: loses work",
+      "acceptance": "AC-1: change one note by hand on main, then run auto revise for another part: the edit is in the draft [planted: today's rebuild] | AC-2: a song made at seed 2 stays that song | AC-3: a region lock on another part does not block it, and the locked notes are unchanged (with MG-4040) | AC-4: when the current song cannot be matched to the plan, it is refused before any work, with the reason | AC-5: no recorded study needs the old start (research, 2026-12-22), so there is one behaviour and no option, unless a recorded hash of core.r6_revision_arms (MG-682) depends on the plan start: then the old start stays a named option for that test only",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T22:54:45+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research RP-397, RP-399 and RP-679, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4159",
+      "name": "Merging a whole song brings changed chords, energies and settings, or names what it leaves out",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3564"
+      ],
+      "slug": "mg-4159-whole-merge-names-what-it-drops",
+      "spec_path": "specs/4159-mg-4159-whole-merge-names-what-it-drops",
+      "scope": "merge_action.cpp:138-150 takes chords and sections only when bars are given, so a merge without --bars drops them; exit 0, taken and left_out empty, 28 of 28 songs. With bars the chord and the energy arrive, the setting still does not and is not named. FIRST GROUP: loses work",
+      "acceptance": "AC-1: a changed chord, a section energy and a setting each arrive or are named in left_out, in the preview and in the apply [planted: today's empty report] | AC-2: the same with --bars, with --track and in the studio's merge window | AC-3: when the target changed the same item, it is a named conflict | AC-4: a merge that takes nothing says so and is not exit 0 in silence",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T22:54:45+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research RP-397, RP-399 and RP-679, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4160",
+      "name": "Fill, rest and rename of a part do what they say",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1271"
+      ],
+      "slug": "mg-4160-part-edits-small-faults",
+      "spec_path": "specs/4160-mg-4160-part-edits-small-faults",
+      "scope": "mgl fill is refused on 4 plans whose drums have a PARAM that its engine lacks (fill.cpp:66-82); replace_motif accepts a rest only as r while plans write R, and calls it a pitch out of range (semantic.cpp:365); renaming a part changes the notes of 56 of 90 engine-made parts, because the stable mode of MG-1271 is reached only by its test (compiler.h:58)",
+      "acceptance": "AC-1: fill works on those plans or names the PARAM it leaves out [planted] | AC-2: r and R are both a rest [planted] | AC-3: renaming a part keeps its notes, or the person is told before that they change and can choose the stable mode | AC-4: no committed plan changes its MIDI",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T22:54:45+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research RP-397, RP-399 and RP-679, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4161",
+      "name": "branch diff does not count equal notes as changed and does not miss real changes",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3955"
+      ],
+      "slug": "mg-4161-branch-diff-counts-right",
+      "spec_path": "specs/4161-mg-4161-branch-diff-counts-right",
+      "scope": "Equal notes with new numbers count as removed and added; a changed release velocity and changed settings are missed",
+      "acceptance": "AC-1: equal notes with new numbers count as unchanged [planted: comparison by number] | AC-2: a changed release velocity and a changed setting are named (with MG-3955) | AC-3: the counts agree with what a merge takes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T22:54:45+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research RP-397, RP-399 and RP-679, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4162",
+      "name": "Protected records that only grow accept a new item at the end and nothing else",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1122"
+      ],
+      "slug": "mg-4162-grow-only-records-protected",
+      "spec_path": "specs/4162-mg-4162-grow-only-records-protected",
+      "scope": "docs/lab/paper/deviations.md is in the protected set of MG-1122, so item 76 cannot be appended. Ruling of research 2026-12-22: one file, new text only at the end",
+      "acceptance": "AC-1: each new item adds a line with the new length and its hash, the old lines stay, and every line is checked against the committed bytes | AC-2: it applies only to files named as grow-only: deviations.md, and v2/deviation-log.md and v2/closing-records-2026-12-12.md only if they are protected and need an entry; every other file stays fixed to the byte | AC-3: planted: one byte changed in an old item, text inserted between items, the file shortened, item 76 changed after its line exists: each fails; a correct new item passes | AC-4: item 76 is appended from b40b7cdeaa, with the addition of research after '86 tool calls': (6 of the 14 plans accepted without a repair had made tool calls, as published) | AC-5: the same result on a checkout with other line endings",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T22:54:45+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "ruling of research, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4163",
+      "name": "The MIDI checks see overlaps across tracks, notes past the end and tempo changes inside a bar",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1606"
+      ],
+      "slug": "mg-4163-midi-checks-across-tracks-and-end",
+      "spec_path": "specs/4163-mg-4163-midi-checks-across-tracks-and-end",
+      "scope": "Four of twelve planted files pass without a word on 37b6567bed: the same pitch overlapping in two tracks on one channel (validate.cpp:101 starts anew for each track), a note that rings past the declared end (findings.cpp:389 looks only at the start), one track on two channels split into two (smf.cpp:955), a tempo change inside a bar (smf.cpp:712-726)",
+      "acceptance": "AC-1: overlaps are remembered per channel across tracks and named with both tracks [planted: memory per track] | AC-2: a note past the declared end gives form.extra_bars, with a stated tolerance for a natural ring-out [planted: start only] | AC-3: one line says that a track was split by channel (with MG-1606) | AC-4: a tempo change inside a bar is a note, not a warning | AC-5: the ten checks that work stay as they are; no value the CHART reads changes; warnings on committed plans are listed before and after",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T22:54:45+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research RP-221 and RP-729, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4164",
+      "name": "Comparisons between arms report answers after a safety stop as their own group",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4119"
+      ],
+      "slug": "mg-4164-comparisons-separate-safety-retries",
+      "spec_path": "specs/4164-mg-4164-comparisons-separate-safety-retries",
+      "scope": "MG-4119 marks and counts such answers, but the comparison and report code does not use the mark yet. Ruling of research 2026-12-22: neither a miss nor a normal answer",
+      "acceptance": "AC-1: every comparison and report of arms shows the group with its number and gives the main figures with and without it [planted: silently pooled] | AC-2: a set without such answers gives the same bytes as today | AC-3: older records decided by their stream are included | AC-4: frozen analyses keep their method; a new one gets a new entry",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T22:54:45+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research ruling and MG-4119, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4165",
+      "name": "Vary, Regenerate and Revise can use a connected local model",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4048"
+      ],
+      "slug": "mg-4165-local-model-in-context-actions",
+      "spec_path": "specs/4165-mg-4165-local-model-in-context-actions",
+      "scope": "bindContextActions binds only the Claude route, so with a connected local model the AI actions of the context menu offer only the offline engine, without saying why",
+      "acceptance": "AC-1: with a connected local model each of the three actions offers it and stores a candidate with its profile, tested through the window with a stand-in [planted: Claude route only] | AC-2: a paid route is never used in its place, and an offline fallback is announced | AC-3: until a model is chosen the menu says what is missing | AC-4: works in local-only network mode, nothing leaves the machine",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T22:54:45+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "found by the tests of MG-4048, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4166",
+      "name": "A run can hold back a new song that would probably be cut by a limit",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4108"
+      ],
+      "slug": "mg-4166-no-new-song-just-before-a-limit",
+      "spec_path": "specs/4166-mg-4166-no-new-song-just-before-a-limit",
+      "scope": "On 2026-12-22 the weekly limit cut 28 songs that were being written. A song's output is about 239,000 tokens at the median, about 4 per cent of it chart text (research), so a cut song is nearly all lost",
+      "acceptance": "AC-1: from the readings and the songs in progress the run estimates whether a new song can finish before the 5-hour or weekly limit, and shows the estimate with its basis | AC-2: holding back is a choice of the person for the run and OFF by default, because the owner wants runs to go on until 100% (decisions 338 and 341); with it off the run only says so [planted: held without the choice] | AC-3: without a fresh reading there is no estimate, and it says that | AC-4: held songs start by themselves after the reset only under the approvals and rules of the run as they are today | AC-5: research checks the estimate against the record of 2026-12-22 before the choice is recommended",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T22:54:45+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-22T22:07:20+00:00",
+  "updated_utc": "2026-12-22T22:55:34+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -222343,7 +222719,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2867,
+    "count": 2880,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
