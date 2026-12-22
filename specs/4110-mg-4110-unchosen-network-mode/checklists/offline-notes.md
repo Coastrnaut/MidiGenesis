@@ -25,6 +25,10 @@
 - [x] CHK009 Is each planted fault named with the AC it must break? [Measurability, Spec §FR-006, plan §Planted faults] Note: FR-006 lists the three faults; plan.md names each with its AC.
 - [x] CHK010 Is "nothing started" for the refused send measurable (a program-start count)? [Measurability, Spec §SC-002] Note: SC-002: 0 programs started.
 
+## Added after the wording comparison with MG-4104
+
+- [x] CHK011 Do the notes and MG-4104's refusal use the same names, with no clause that this feature makes untrue? [Consistency, Spec §FR-007] Note: failed at first (the refusal still said host and LAN changes store the mode shown); FR-007 and contracts/notes.md now hold all three texts.
+
 ## Notes
 
-- Reviewed item by item: 10/10 after three spec edits (notes contract link, never unstored, traceability).
+- Reviewed item by item: 10/10 after three spec edits; 11/11 after FR-007 (notes contract link, never unstored, traceability).
