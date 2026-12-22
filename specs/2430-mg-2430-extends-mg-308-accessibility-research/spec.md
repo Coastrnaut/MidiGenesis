@@ -76,12 +76,13 @@ staged AI change, and record the announcements raised on the accessibility tree.
 - **FR-001**: When an AI-authored change is approved and stored as a new version, the studio MUST raise exactly one
   polite announcement on the accessibility tree and show the same text as status text.
 - **FR-002**: The announcement MUST start with "AI change applied" and MUST name the role, what it changed (tracks and
-  bar range, or the changed property in words), the author (provider and model, or "offline engines"), the new version
-  number, and "Undo reverts it".
+  bar range, or "song settings" when no note changed), the author (provider and model, or "offline engines"), the new version
+  number, and "Undo reverts it". When the version is not known, the version part is left out. A scripted mock provider
+  is named with "(mock)" after its label, never as a real model.
 - **FR-003**: The announcement MUST NOT move keyboard focus or open a window.
 - **FR-004**: A refused approval of an AI change MUST be announced once as "AI change not applied" with the reason
   code and short reason, and MUST NOT raise an "applied" announcement.
-- **FR-005**: Edits made by the person (not authored by an AI role) MUST NOT raise an AI-change announcement.
+- **FR-005**: Edits made by the person, including composer proposals whose recorded author is the person, MUST NOT raise an AI-change announcement.
 - **FR-006**: The announcement text MUST be built by a Qt-free text rule so the wording is checked without the window,
   and MUST contain no prompt or response text, keys, tokens or paths.
 - **FR-007**: Track lists longer than three MUST be shortened to three names plus "and N more"; the bar range is that
