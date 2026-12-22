@@ -158,8 +158,8 @@ The seed does not change much in these plans. The table counts the tracks that a
 
 - **Another run of this kind would not answer it.** Offline, located repair at a seed writes the same bars as a fresh
   start at that seed. This was read from the source, and seen in main-20 in the first run, in main-13 and main-15 by MG-682
-  (`docs/lab/eng-support/redteam-verification.md:464`), and in all 8 tries on the made-up plan here. It was not checked
-  on the 9 songs above, because the run stopped. Different seeds only add chance. More songs would measure that chance.
+  (`docs/lab/eng-support/redteam-verification.md:464`), and on the made-up plan here (equal distances in 8 of 8 tries, equal
+  notes in the kept song). It was not checked on the 9 songs above, because the run stopped. Different seeds only add chance. More songs would measure that chance.
 - What located repair does give follows from the same source: the rest of the song stays as it is. On the made-up plan
   repair changed 0 notes outside the 8 bars, and the two fresh starts changed 122 and 119 (as many lost as new). That is
   one made-up plan, not a result.
