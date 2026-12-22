@@ -112,6 +112,8 @@ failures in a row; a no-outage verdict never sits beside a counted failure attri
 ### Edge Cases
 
 - A feed saved at the same second as a failure covers it; saved strictly earlier: the failure is ambiguous (feed older).
+- A confirmed incident without an end covers failures after the feed's saved time (the feed said it was ongoing), so
+  such a failure is `incident`, not `feed_older`.
 - No feed given: every provider-side failure is attributed ambiguous (no feed); unrelated kinds stay unrelated.
 - A request failed before sending: listed as not sent, attributed unrelated (nothing reached the provider), never
   counted.
@@ -142,6 +144,12 @@ failures in a row; a no-outage verdict never sits beside a counted failure attri
 - **FR-008**: The view MUST be a separate command taking the same inputs as the shared rule's command, MUST exit 0
   whether or not there is an outage, 2 on wrong usage, 3 on an unreadable file, 7 on the shared rule's refusals and 5 on
   a disagreement, and MUST list every feed incident with the failures it covers (possibly none).
+- **FR-009**: Each failure MUST get its attribution by the first rule that matches, in this order: failed before
+  sending (`unrelated`, `not_sent`); kind not provider-side (`unrelated`, `kind:<kind>`); covered by a confirmed
+  incident (`incident`, its id); covered by an unconfirmed incident (`ambiguous`, `unconfirmed:<id>`); no feed
+  (`ambiguous`, `no_feed`); feed saved strictly before the failure (`ambiguous`, `feed_older`); otherwise
+  (`unrelated`, `no_incident`). A row is `counted` exactly when its kind is provider-side and it reached the provider,
+  the same set the shared rule counts.
 - **FR-007**: The view MUST be read-only: it never pauses, switches keys, resends, fetches a page, starts a program or
   reads credentials; tests use planted wire logs and feeds only (zero outbound connections).
 
