@@ -9,6 +9,14 @@
 
 MG-2211 built the piano roll's view history: View > Go > Previous view (Alt+Left) and Next view (Alt+Right), up to 50 places, view state only, never saved with the song. Its test, backlog.cap_0570.ac01_back_forward_view_history (tests/gui/test_view_history.cpp), shows three views that differ in track, zoom and bars, goes back and forward through them exactly, and checks that the song, selection and revision stay as they are. That covers the behaviour RR05-0014 asks for. What it does not check is the exact sequence in the source (bar 12, then bar 40), or the row height and vertical scroll, which are part of "zoom and scroll".
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Which command is "View Back"? → A: View > Go > Previous view (Alt+Left), the window's view history; the roll's own "Back one zoom step" (U) is a different command and is not changed here.
+- Q: Is this a new test or a change to the existing one? → A: A new test slot in the same test file, registered as backlog.rr05_0014.ac01_view_back_bar12; the existing test is unchanged.
+- Q: Does the stored place already hold row height and vertical scroll? → A: Yes, the view history's place holds active track, zoom, row height, horizontal and vertical scroll; this id checks that all of them come back.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Back to the bar the person zoomed into (Priority: P1)
@@ -39,7 +47,7 @@ A musician zooms into bar 12, looks there, then zooms to bar 40. They press Prev
 - **FR-001**: After the bar 12, bar 40, Previous view sequence, the roll MUST show bar 12 with the horizontal zoom, row height, horizontal scroll and vertical scroll it had there.
 - **FR-002**: Previous view MUST NOT change the song, its revision or its undo history.
 - **FR-003**: A planted restore that drops the stored horizontal scroll or zoom MUST fail the test.
-- **FR-004**: The existing test backlog.cap_0570.ac01_back_forward_view_history MUST keep its name and behaviour.
+- **FR-004**: The sequence is checked by a new test, backlog.rr05_0014.ac01_view_back_bar12. The existing test backlog.cap_0570.ac01_back_forward_view_history MUST keep its name and behaviour.
 - **FR-005**: No provider calls; the test runs offscreen.
 
 ## Success Criteria *(mandatory)*
