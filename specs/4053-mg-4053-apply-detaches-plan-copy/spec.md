@@ -66,7 +66,8 @@ Approvals; the workbench's status and plan view are read; the newest version's p
 - A candidate that changes no notes (same music): the plan stays attached and its text stays, as for a studio edit of the
   same music (today such an apply detaches the plan; this changes to the studio's rule).
 - A song without a plan: nothing changes; no plan text is added or removed.
-- A song whose plan is already detached: any plan text still in the music is removed at the next new version.
+- A song whose plan is already detached: any plan text still in the music is removed at the next new version, and the
+  version keeps its first detach reason.
 - A plan carried in by imported material but never compiled in this workspace: handled as the studio edit already does
   (kept as a detached reference, the text removed).
 - Locked material and a stale base version are still refused, before anything is stored.
@@ -86,16 +87,21 @@ Approvals; the workbench's status and plan view are read; the newest version's p
 - **FR-004**: Only an explicit attach (loading the plan again) MUST make the song attached again.
 - **FR-005**: Undo of the apply MUST bring back the whole version before it (music, plan, attached state and plan text) as a
   new version; Redo MUST bring the detached version back.
-- **FR-006**: Stored versions of older songs MUST stay unchanged; replay and reproduce of them MUST give the same notes; the
-  only difference (new versions no longer carry the plan text) MUST be named in this feature's notes.
+- **FR-006**: Stored versions of older songs MUST stay unchanged; replay and reproduce of them MUST give the same notes. The
+  differences MUST be named in this feature's notes: (a) new detached versions no longer carry the plan text, so an older
+  detached version keeps it only until its next version, and an exported package of a new detached version names no plan;
+  (b) applying a candidate with the same music now keeps the plan attached, as a studio edit does.
 - **FR-007**: Locks and stale base versions MUST still be refused as today.
-- **FR-008**: The acceptance test MUST go the person's way: the studio window offscreen with no provider, a song with an
-  attached plan, a candidate applied from Approvals, the workbench read; a planted fault (the plan text kept) MUST make it fail.
+- **FR-008**: The acceptance test MUST go the person's way: the studio's own panels (the composer workbench and the kept
+  candidates list) on a song workspace, offscreen, with no provider and no network; a plan loaded, a kept candidate applied,
+  the workbench read; a planted fault (the plan text kept) MUST make it fail.
 
 ### Key Entities
 
 - **Plan state** of a version: none, attached (the plan describes the notes) or detached (kept as a reference, with a reason).
 - **Plan text in the music**: the copy of the plan that the workbench and plan-driven paths read; present only while attached.
+- **The same music**: two versions whose songs are equal in every part (tracks, notes, sections, tempo, metadata) apart
+  from their locks; the same comparison a studio edit uses.
 
 ## Success Criteria *(mandatory)*
 
