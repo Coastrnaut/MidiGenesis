@@ -24,9 +24,10 @@ that existing check.
 ### Session 2026-12-22
 
 - Q: Which preview outputs gain the list? → A: `midigenesis mgl inspect` JSON (key `phrase_expansion`, present only when a
-  plan has phrase cells) and its text summary line per list; the MCP tool output and the studio editor are unchanged.
-- Q: Is a nested phrase listed as its own entry or unrolled? → A: Unrolled into its items, each with depth; the nested
-  phrase's name is kept as the item's `via`.
+  plan has phrase cells; inspect prints only JSON on stdout); the MCP tool output and the studio editor are unchanged.
+- Q: Is a nested phrase listed as its own entry or unrolled? → A: Unrolled into its items, each with depth and the nested
+  phrase's name as `via`, when it is referenced without transforms; a transformed nested phrase is one item with its
+  transforms (its items' positions change under the transform, as the phrase resolver already treats them).
 - Q: How is an item's start given? → A: In whole notes from the phrase start, written as a fraction ("3/4"), the plan
   language's own unit.
 - Q: What does `backlog.r8_072.ac02` run? → A: The existing `fix_preview_check` program in a mode that runs only the
