@@ -45,3 +45,7 @@ T006 and T010 extend the same new test file; none of the tasks run in parallel.
 ## Implementation strategy
 
 MVP is US1; US2 follows in the same unit; one build at the end.
+
+## Phase 6: Convergence
+
+- [X] T013 Cover the damaged-annotation note in tests/core_standalone/result_summary_context_check.cpp (bars mode: an unreadable annotation record yields the summary note "an annotation could not be read (orch.annotation.record)" and the summary still builds) per FR-007 (partial)

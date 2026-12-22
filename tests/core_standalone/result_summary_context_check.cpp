@@ -117,6 +117,20 @@ int build(Fixture& f, ResultSummary& out) {
     CHECK(events(f.store) == e0);  // summarizing stores nothing
     out = std::move(rs).take();
     CHECK(out.notes.empty());
+    // FR-007: a damaged annotation record (its text blob missing) is reported as a summary note; the summary still builds.
+    {
+        auto tx = f.store.write().take();
+        CHECK(tx->appendEvent(ws::EventRecord{f.ids.next<ws::IdKind::Event>().take(), kAnnotationEvent, c1.record.task.str(),
+                                                 "{\"candidate\":\"" + c1.recordHash + "\",\"annotation\":\"" + std::string(64, '0') + "\",\"version\":9}",
+                                                 ws::UtcTime{1700000900000}}).ok());
+        CHECK(tx->commit().ok());
+        auto damaged = buildResultSummary(song, sessions, sid);
+        if (!damaged.ok()) std::fprintf(stderr, "damaged: %s %s\n", damaged.error().code.c_str(), damaged.error().message.c_str());
+        CHECK(damaged.ok());
+        bool noted = false;
+        for (const auto& n : damaged.value().notes) noted = noted || n.find("an annotation could not be read (orch.annotation.record)") != std::string::npos;
+        CHECK(noted);
+    }
     return 0;
 }
 
