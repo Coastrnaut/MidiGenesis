@@ -1,4 +1,4 @@
-# Specification Quality Checklist: Plan roles kept through the plan-to-MGL migration
+# Specification Quality Checklist: Role commitment record with declared cross-track dependencies
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-12-22
