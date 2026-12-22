@@ -72,9 +72,9 @@ A clean reopen also yields a report, so the statement is always available: the w
 
 - **FR-001** (AC-1): The report MUST state whether the recovered workspace equals the last committed version: the scan's head names the branch's current head version, and the fingerprint of the head content read back equals that version's stored fingerprint.
 - **FR-002** (AC-1): The report MUST name the branch, the head version id and number, and its save time.
-- **FR-003**: The report MUST list what is not part of the recovered workspace: the latest checkpoint's drafts and the interrupted or uncertain tasks, with counts, and the pending decisions count.
+- **FR-003**: The report MUST list what is not part of the recovered workspace: the latest checkpoint's draft (0 or 1), the interrupted or uncertain tasks and the still-running tasks (the latter remain only on a read-only open, since Recover marks them interrupted), each with count and task ids, and the pending decisions count.
 - **FR-004**: The report MUST be read-only: it sends, resumes and deletes nothing, takes no provider or network object, and stores nothing; building it twice gives the same report.
-- **FR-005** (AC-1): When the recovered workspace does not match, the report MUST say which check failed (head is not the branch head; content differs from the stored fingerprint).
+- **FR-005** (AC-1): When the recovered workspace does not match, the report MUST say which checks failed, named `head_not_branch_head` and `content_differs`, listed in that order and only when failed.
 - **FR-006**: The report MUST be available as plain text for the person and as a versioned JSON record for tests and tools; the studio's display of it is a separate GUI feature.
 
 ### Key Entities
