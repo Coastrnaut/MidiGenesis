@@ -157,6 +157,7 @@ backlog.cap_0172.ac02_voicing_change_announced	same test, same sources, runs in 
 backlog.cap_0172.ac03_mgl_velocity_curve_realised	same test, same sources, runs in test-release	yes
 backlog.cap_0172.ac05_chord_notes_keep_own_durations	same test, same sources, runs in test-release	yes
 backlog.cap_0173.ac03_export_lilypond_and_abc	same test, same sources, runs in test-release	yes
+backlog.cap_0173.ac04_drop_report_per_file	same test, same sources, runs in test-release	yes
 backlog.cap_0173.ac05_export_import_reexport_identical	same test, same sources, runs in test-release	yes
 backlog.cap_0173.ac06_chord_symbols_round_trip	same test, same sources, runs in test-release	yes
 backlog.cap_0174.ac01_full_song_export_excludes_muted	same test, same sources, runs in test-release	yes

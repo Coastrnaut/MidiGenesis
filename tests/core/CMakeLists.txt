@@ -2417,6 +2417,12 @@ foreach(_mg_case ac01 ac02)
     add_test(NAME backlog.mg3485.${_mg_case} COMMAND mg_core_tests mg3485_three_list_check ${_mg_case})
     set_tests_properties(backlog.mg3485.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg3485_three_list_check ${_mg_case}: OK" TIMEOUT 300)
 endforeach()
+# MG-1525 (CAP-0173 part 4): every item of the export drop report names only its own file and events.
+mg_test_program(mg_core_tests mg1525_drop_report_check core_standalone/mg1525_drop_report_check.cpp)
+target_link_libraries(mg1525_drop_report_check PRIVATE mg_core)
+mg_apply_flags(mg1525_drop_report_check)
+add_test(NAME backlog.cap_0173.ac04_drop_report_per_file COMMAND mg_core_tests mg1525_drop_report_check)
+set_tests_properties(backlog.cap_0173.ac04_drop_report_per_file PROPERTIES PASS_REGULAR_EXPRESSION "mg1525_drop_report_check: OK" TIMEOUT 300)
 # MG-2742 (extends MG-879): the planted files and core rules of backlog.r8_469.ac01..ac03 (tests in tests/cli/CMakeLists.txt).
 mg_test_program(mg_core_tests mg2742_import_warnings_check core_standalone/mg2742_import_warnings_check.cpp)
 target_link_libraries(mg2742_import_warnings_check PRIVATE mg_core)
