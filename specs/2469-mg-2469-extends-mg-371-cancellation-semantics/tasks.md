@@ -26,7 +26,7 @@
 **Independent test**: backlog.r8_196.ac03.
 
 - [ ] T006 [US3] Add `LateCandidate{task, candidateRevision, candidateHash, createdAt}` and `Result<std::vector<LateCandidate>> SessionCanceller::lateCandidates(const ws::SessionId&)` to include/midigenesis/orchestration/cancellation.h; implement in src/orchestration/cancellation.cpp: empty without a cancel record; for each task in record.cancelled (record order), listCandidates order, keep those with createdAt >= record.at; read-only
-- [ ] T007 [US3] Mode ac03: never-cancelled session gives an empty list; a candidate stored before the cancel (succeeded task) is not listed; after the cancel a late candidate for a cancelled task (stored at a time after the record) is listed with its task and revision; two late results for one task are both listed in store order
+- [ ] T007 [US3] Mode ac03: never-cancelled session gives an empty list; a candidate stored before the cancel (succeeded task) is not listed; after the cancel a late candidate for a cancelled task (stored at a time after the record) is listed with its task and revision; two late results for one task are both listed in store order; storing an identical late result again lists it once; reading the list leaves the attempt count and every branch head unchanged
 
 ## Phase 5: Polish
 
