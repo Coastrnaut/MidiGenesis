@@ -109,21 +109,18 @@ A made-up difference between two runs (one score size changed by 1) was reported
 2026-12-22, 14:43 to 14:56 EST. The numbers below are the same in the second run, which built all folders anew.
 
 - **Versions.** 377 of 377 versions in 25 song folders passed every check (12 songs with 29, 12 with 2, the album with 5).
-  25 of them are the empty first version. The 377 versions hold 281 different scores. Going back to an older version
-  stores no new score.
+  25 are the empty first version, so 352 hold music. There are 281 different scores; a restore stores no new one.
 - **Exact 95% interval for the share that fails:** 0% to 0.97% over versions; 0% to 13.7% over the 25 songs, the fairer figure
   because versions of one song are related. This describes our fixtures, not songs in use.
 - **Edits behind them:** 72 transpositions, 36 new parts, 36 velocity edits, 72 tempo changes and 72 restores, on two
   branches. The scores are 325 to 170,279 bytes long.
-- **Lists.** `history` over all branches named exactly the stored versions in 25 of 25 folders. The restored song had the
-  same version ids in 25 of 25. `health` found no problem.
-- **All stored objects.** Our own hash was right for 760 of 760 objects (scores, plans, locks, constraints, envelopes).
+- **Lists and objects.** In 25 of 25 folders `history` named exactly the stored versions, the restored song had the same ids and
+  `health` found no problem. Our own hash was right for 760 of 760 stored objects of all kinds.
 - **Planted faults.** `backup`, `health` and `export` of the damaged version each refused in 25 of 25 songs (exit code 5) and
   gave the hash of the damaged object. `restore` refused the damaged backup in 25 of 25, saying only that the copy does not
   match its recorded hash. No refused command left a backup, song or export behind. Our own hash saw the change in 25 of 25.
 
-**What a person gets to see** is a 64-character hash, not which version, branch or date is damaged. By our rule that is a name,
-so this is a pass, but it is little help for choosing a version that is still good.
+A person sees a 64-character hash, not which version, branch or date is damaged. By our rule that is a name, so this passes.
 
 ### B. RP-457
 
@@ -196,7 +193,6 @@ By word search (backup, stored version, full copy, storage, integrity, SQLite, E
 - Songs that a person or a model worked on over days; the histories here are scripted. Nothing was listened to.
 - Damage other than one changed digit in a stored score, and a power cut or full disk while saving.
 - Whether the studio window also runs the full check before each save, and how long it takes to open a song.
-- Version 1 of each folder is empty. It counts in part A, so 352 of the 377 versions hold music.
 
 **Script change after the start.** At 15:03 EST a counter in `grow.py` was corrected; it could have ended the largest song too early
 but had not. New sha256 `f0ccf8398d0243c50ebdd09df0cf4df26499d2ba459745675e40907757bf093b`. No rule changed. Compression estimate:
