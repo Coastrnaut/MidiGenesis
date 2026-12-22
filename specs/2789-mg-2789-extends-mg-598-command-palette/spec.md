@@ -8,6 +8,14 @@
 
 **Input**: User description: "MG-2789 extends the passed MG-598 command palette (rule-8 addition). AC-1 the palette remembers recent commands and ranks by use (test backlog.r8_516.ac01; planted fault: palette reverted to MG-598 behaviour must fail). AC-2 the requested editor gets focus and the current song remains intact. AC-3 F1 keyboard reference and user-editable shortcuts with conflict and reserved-key refusal (delivered by MG-538/MG-527, prove with named tests). AC-4/AC-5 catalogue size assertions cannot detect inability to open the actual panels: open every available panel entry and check it is visible."
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: Is the history kept separately per shell (studio2, classic) or shared? → A: Shared, one history per user; an id the current shell does not list is ignored (recommended default, autonomous run).
+- Q: Which entry kinds are recorded in the history? → A: Every entry kind that actually runs from the palette (commands, panels and settings), recorded by entry id (recommended default).
+- Q: How does the panel-opening test decide that a panel "really opened"? → A: The opened panel's widget (its dock, the current tab page of its tab widget, the Review hub view, or the placed widget of its class) is visible after the route returns; an entry whose route returns false or whose widget is hidden is a named failure (recommended default).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Recent and frequent commands come first (Priority: P1)
@@ -77,14 +85,14 @@ F1 opens the keyboard reference, and the person can change shortcuts, with confl
 
 ### Functional Requirements
 
-- **FR-001**: The palette MUST keep a per-user history of the entries it ran: an ordered recent list (most recent first, at most 10 ids) and a use count per id.
+- **FR-001**: The palette MUST keep a per-user history of the entries it ran (commands, panels and settings, by entry id, one history shared by both shells): an ordered recent list (most recent first, at most 10 ids) and a use count per id. Ids the current shell does not list are ignored.
 - **FR-002**: With an empty query the palette MUST order entries: available before unavailable; then recent entries in recent order; then by use count descending; then menu order.
 - **FR-003**: With a non-empty query the palette MUST order matches: available before unavailable; then text score descending; then use count descending; then menu order. Use counts never lift an entry above a better text score.
 - **FR-004**: The history MUST be recorded and stored only when an entry actually runs from the palette (opening, typing, moving the selection or Escape store nothing).
 - **FR-005**: The history MUST be stored as one text value in the studio's per-user settings under the palette group; an unreadable or corrupt value MUST be treated as an empty history.
 - **FR-006**: After a panel entry opens its panel, keyboard focus MUST move into the opened panel; command and settings entries keep the MG-598 focus behaviour.
 - **FR-007**: Opening a panel from the palette MUST NOT change the song's content or revision.
-- **FR-008**: A test MUST open every available "Open panel" entry through the default route in both shells and fail naming each panel that is not visible afterwards.
+- **FR-008**: A test MUST open every available "Open panel" entry through the default route in both shells and fail naming each panel whose route returns false or whose panel widget (dock, current tab page, Review hub view or placed widget of its class) is not visible afterwards.
 - **FR-009**: AC-3 MUST be proven by named tests over the existing keyboard reference and shortcut editor (no behaviour change).
 - **FR-010**: Nothing is sent over the network; no new dialog, window or action is added.
 
