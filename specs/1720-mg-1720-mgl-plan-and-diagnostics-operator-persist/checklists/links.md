@@ -8,21 +8,21 @@ Ownership: `[x]` means the reviewer judged the requirement-quality item satisfie
 
 ## Completeness
 
-- [ ] CHK001 Is the documentation set the guard covers listed explicitly? [Completeness, Spec §Scope, Assumptions]
-- [ ] CHK002 Are both planted defect kinds (moved file, missing anchor) specified? [Completeness, Spec §FR-002]
-- [ ] CHK003 Is the action on a real broken link found by the run stated? [Completeness, Spec §FR-004]
+- [x] CHK001 Is the documentation set the guard covers listed explicitly? [Completeness, Spec §Scope, Assumptions]
+- [x] CHK002 Are both planted defect kinds (moved file, missing anchor) specified? [Completeness, Spec §FR-002]
+- [x] CHK003 Is the action on a real broken link found by the run stated? [Completeness, Spec §FR-004]
 
 ## Clarity
 
-- [ ] CHK004 Is "the pinned revision" defined? [Clarity, Assumptions]
-- [ ] CHK005 Is the pass condition (0 defects) stated as a count? [Clarity, Spec §FR-001, §SC-001]
+- [x] CHK004 Is "the pinned revision" defined? [Clarity, Assumptions]
+- [x] CHK005 Is the pass condition (0 defects) stated as a count? [Clarity, Spec §FR-001, §SC-001]
 
 ## Consistency and Coverage
 
-- [ ] CHK006 Is the exclusion of docs/lab consistent with the existing links section? [Consistency, Edge Cases]
-- [ ] CHK007 Are external links explicitly excluded and the offline rule stated? [Coverage, Spec §FR-003, §SC-003]
-- [ ] CHK008 Is where the planted root is written stated, so the repository is never written? [Coverage, Clarifications]
-- [ ] CHK009 Is the test's placement (product guards, not only CI) stated? [Coverage, Clarifications]
+- [x] CHK006 Is the exclusion of docs/lab consistent with the existing links section? [Consistency, Edge Cases]
+- [x] CHK007 Are external links explicitly excluded and the offline rule stated? [Coverage, Spec §FR-003, §SC-003]
+- [x] CHK008 Is where the planted root is written stated, so the repository is never written? [Coverage, Clarifications]
+- [x] CHK009 Is the test's placement (product guards, not only CI) stated? [Coverage, Clarifications]
 
 ## Notes
 
