@@ -10,40 +10,42 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all things that must not move listed (note start, length, pitch, velocity; tempo changes; later meter changes, key changes, section bounds, chord labels)? [Completeness, Spec §FR-003]
-- [ ] CHK002 Is what may change (bar numbers of later events) stated? [Completeness, Spec §Clarifications Q3]
-- [ ] CHK003 Are all refusal reasons named with a stable code? [Completeness, Spec §FR-004, §FR-005]
-- [ ] CHK004 Is the content of the change report specified? [Completeness, Spec §FR-006]
+- [x] CHK001 Are all things that must not move listed (note start, length, pitch, velocity; tempo changes; later meter changes, key changes, section bounds, chord labels)? [Completeness, Spec §FR-003]
+- [x] CHK002 Is what may change (bar numbers of later events) stated? [Completeness, Spec §Clarifications Q3]
+- [x] CHK003 Are all refusal reasons named with a stable code? [Completeness, Spec §FR-004, §FR-005]
+- [x] CHK004 Is the content of the change report specified? [Completeness, Spec §FR-006]
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "re-anchored" defined (the bar that starts at the unchanged time position)? [Clarity, Spec §FR-004]
-- [ ] CHK006 Is the valid meter range stated in numbers? [Clarity, Spec §FR-009]
-- [ ] CHK007 Is the difference between an assumed and a declared key defined? [Clarity, Spec §FR-010]
+- [x] CHK005 Is "re-anchored" defined (the bar that starts at the unchanged time position)? [Clarity, Spec §FR-004]
+- [x] CHK006 Is the valid meter range stated in numbers? [Clarity, Spec §FR-009]
+- [x] CHK007 Is the difference between an assumed and a declared key defined? [Clarity, Spec §FR-010]
 
 ## Requirement Consistency
 
-- [ ] CHK008 Do the edge case "chord labels keep their times" and FR-003 agree? [Consistency, Spec §Edge Cases, §FR-003]
-- [ ] CHK009 Does FR-007 (nothing runs by itself) agree with the "new songs only" scope? [Consistency, Spec §FR-007, §Edge Cases]
+- [x] CHK008 Do the edge case "chord labels keep their times" and FR-003 agree? [Consistency, Spec §Edge Cases, §FR-003]
+- [x] CHK009 Does FR-007 (nothing runs by itself) agree with the "new songs only" scope? [Consistency, Spec §FR-007, §Edge Cases]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK010 Are SC-001 and SC-002 measurable by comparing the song before and after? [Measurability, Spec §SC-001, §SC-002]
-- [ ] CHK011 Is the planted importer revert for the acceptance test stated? [Acceptance, Spec §FR-008, §SC-004]
+- [x] CHK010 Are SC-001 and SC-002 measurable by comparing the song before and after? [Measurability, Spec §SC-001, §SC-002]
+- [x] CHK011 Is the planted importer revert for the acceptance test stated? [Acceptance, Spec §FR-008, §SC-004]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK012 Is a key-only and a meter-only correction covered? [Coverage, Spec §Edge Cases]
-- [ ] CHK013 Is the "same notation" case defined? [Coverage, Spec §User Story 1 scenario 5]
-- [ ] CHK014 Is atomicity of a refused correction (no partial change) required? [Coverage, Spec §SC-002, §FR-004]
+- [x] CHK012 Is a key-only and a meter-only correction covered? [Coverage, Spec §Edge Cases]
+- [x] CHK013 Is the "same notation" case defined? [Coverage, Spec §User Story 1 scenario 5]
+- [x] CHK014 Is atomicity of a refused correction (no partial change) required? [Coverage, Spec §SC-002, §FR-004]
 
 ## Dependencies, Assumptions and Scope
 
-- [ ] CHK015 Is the split of the preview window wiring to another slot stated as an assumption? [Assumption, Spec §Assumptions]
-- [ ] CHK016 Is it stated that only the opening key and opening meter are corrected? [Scope, Spec §Assumptions]
-- [ ] CHK017 Is the offline / no provider property stated? [Non-Functional, Spec §Assumptions]
+- [x] CHK015 Is the split of the preview window wiring to another slot stated as an assumption? [Assumption, Spec §Assumptions]
+- [x] CHK016 Is it stated that only the opening key and opening meter are corrected? [Scope, Spec §Assumptions]
+- [x] CHK017 Is the offline / no provider property stated? [Non-Functional, Spec §Assumptions]
 
 ## Notes
+
+- Review 2026-12-22: 17/17 met against spec.md (with the 2026-12-22 clarifications) and plan.md; no spec edits needed.
 
 - Mark items `[x]` only after review confirms the requirement-quality criterion is satisfied
 - `/speckit-implement` reads checklist checkbox state as a gate and must not modify markers
