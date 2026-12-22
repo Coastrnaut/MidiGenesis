@@ -27,6 +27,21 @@ alone, in a fresh folder tree, with the source song removed), (b) compares the s
 the source's, and (c) shows that a manifest with no schema version is refused with nothing created. This is a
 test-only feature: no product change is expected unless the check finds a fault.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Decided with documented defaults under the standing rule for autonomous work (no owner question).
+
+- Q: How is the manifest without a schema version built so only that defect is tested? → A: The same way as the
+  existing newer-schema case: rebuild the archive from its entries with the schema version field removed from the
+  top manifest (and set to 0 for the second case), everything else consistent, so the import reaches the manifest
+  check and nothing earlier refuses it.
+- Q: Which score hash is compared? → A: The content hash each branch head records (the same value the version diff
+  reports as the head's fingerprint), read from the source before export and from the imported song after.
+- Q: Where does the test live? → A: As two new slots of the existing archive import QtTest, run under the ledger name;
+  no new test program.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Move a song to another computer (Priority: P1)
