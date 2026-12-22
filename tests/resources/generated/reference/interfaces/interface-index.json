@@ -8,7 +8,7 @@
     "mcp-route": 3,
     "schema": 398,
     "sidecar": 1,
-    "studio": 194,
+    "studio": 195,
     "trace": 2
   },
   "generated_by": "mg_repo_check interface-index --write (MG-3694); do not edit",
@@ -7575,6 +7575,15 @@
       "owner_source": "map",
       "registry": "parity-map",
       "spec_path": "specs/3823-mg-3823-album-stage-command",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
+      "name": "album timbre",
+      "owner": "MG-2667",
+      "owner_source": "spec",
+      "registry": "parity-map",
+      "spec_path": "specs/2667-mg-2667-extends-mg-695-album-checks-palette-signature-arc-baseline-a",
       "support": "supported"
     },
     {

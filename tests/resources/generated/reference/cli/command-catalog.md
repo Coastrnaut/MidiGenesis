@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 194
+Catalog version: mg.studio.catalog/1 minor 195
 
-Commands: 194. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 195. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -19221,6 +19221,10 @@ Parameter schema:
       "maxLength": 64,
       "minLength": 1,
       "type": "string"
+    },
+    "suggest_order": {
+      "description": "MG-2673: also report an advisory order reaching the best score (never applied)",
+      "type": "boolean"
     }
   },
   "type": "object"
@@ -19302,6 +19306,41 @@ Output schema (`result`):
       ],
       "type": "string"
     },
+    "suggestion": {
+      "description": "MG-2673, only with --suggest-order on a scored report with orders compared",
+      "properties": {
+        "applied": {
+          "enum": [
+            false
+          ],
+          "type": "boolean"
+        },
+        "order": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "same_as_album": {
+          "type": "boolean"
+        },
+        "score": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "statement": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "order",
+        "score",
+        "applied",
+        "same_as_album",
+        "statement"
+      ],
+      "type": "object"
+    },
     "tracks": {
       "items": {
         "properties": {
@@ -19327,6 +19366,148 @@ Output schema (`result`):
     "order",
     "tracks",
     "arc",
+    "note"
+  ],
+  "type": "object"
+}
+```
+
+## studio album timbre
+
+graded timbre consistency of the album's songs against the declared palette (exact, family, distance; a descriptor)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `measured`, `not_measured`, `not_applicable`
+
+Examples:
+
+- `studio album timbre --project {project} --json` -> exit 7: without an album there is no palette to read
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "album": {
+      "description": "album revision token, default the head",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "album": {
+      "type": "object"
+    },
+    "note": {
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "measured",
+        "not_measured",
+        "not_applicable"
+      ],
+      "type": "string"
+    },
+    "timbre": {
+      "description": "mean_exact, mean_family, min_exact, max_exact and each track's exact, family and distance are always present: numbers 0..1, or null when there is no pitched part or nothing was measured (not listed as required because the schema subset has no nullable type)",
+      "properties": {
+        "measured": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "not_measured": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "palette_families": {
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "palette_programs": {
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "statement": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "measured",
+            "not_measured",
+            "not_applicable"
+          ],
+          "type": "string"
+        },
+        "tracks": {
+          "items": {
+            "properties": {
+              "measured": {
+                "type": "boolean"
+              },
+              "parts": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "programs": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "track": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "track",
+              "measured",
+              "parts",
+              "programs"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "status",
+        "reason",
+        "palette_programs",
+        "palette_families",
+        "tracks",
+        "measured",
+        "not_measured",
+        "statement"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "outcome",
+    "album",
+    "timbre",
     "note"
   ],
   "type": "object"
