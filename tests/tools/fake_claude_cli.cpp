@@ -81,7 +81,13 @@ std::string currentDir() {
     return buf;
 }
 
+// MG-3915: FAKE_CLAUDE_HELP plants a help listing: unset = as Claude Code 2.1.355 ("--effort <level>" and, on the next
+// line, "(low, medium, high, xhigh, max)"); "no_effort" leaves the flag out; "no_level" lists (low, medium, high);
+// "empty" prints nothing; "fail" prints nothing and exits 3.
 std::string helpText() {
+    const char* planted = std::getenv("FAKE_CLAUDE_HELP");
+    const std::string mode = planted ? planted : "";
+    if (mode == "empty" || mode == "fail") return {};
     std::string out =
         "Usage: claude [options] [command] [prompt]\n\n"
         "Fake Claude Code for MidiGenesis tests (not a model)\n\n"
@@ -89,6 +95,13 @@ std::string helpText() {
         "  -p, --print                           Print response and exit\n";
     for (const auto& f : mg::ai::cliBackendFlags()) {
         if (f.name == "--print") continue;
+        if (f.name == "--effort") {
+            if (mode == "no_effort") continue;
+            out += "  --effort <level>                      Effort level for the current session\n"
+                   "                                        (" +
+                   std::string(mode == "no_level" ? "low, medium, high" : "low, medium, high, xhigh, max") + ")\n";
+            continue;
+        }
         out += "  " + f.name + " <value>    " + f.purpose + "\n";
     }
     out += "  -h, --help                            Display help for command\n"
@@ -212,7 +225,8 @@ MG_TEST_MAIN_ARGS(fake_claude_cli, int argc, char** argv) {
     for (int i = 1; i < argc; ++i) args.emplace_back(argv[i]);
     if (args.size() == 1 && (args[0] == "--help" || args[0] == "-h")) {
         std::cout << helpText() << std::flush;
-        return 0;
+        const char* planted = std::getenv("FAKE_CLAUDE_HELP");
+        return planted && std::string(planted) == "fail" ? 3 : 0;
     }
     if (args.size() == 1 && (args[0] == "--version" || args[0] == "-v")) {
         std::cout << "0.0.0-fake (Claude Code fake)\n" << std::flush;

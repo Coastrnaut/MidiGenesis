@@ -2287,6 +2287,18 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli AND TARGE
     add_test(NAME factory.parallel_processes COMMAND mg_qt_tests factory_parallel_processes)
     set_tests_properties(factory.parallel_processes PROPERTIES PASS_REGULAR_EXPRESSION "factory_parallel_processes: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3915 cli.factory_cli_effort: the arm's effort reaches Claude Code as `--effort <level>` once its --help lists the
+    # flag and level (the fake's help reads as 2.1.355); planted help without either, empty or failing refuses before any
+    # send; the exact full argument lists are printed. Synthetic only; never the real claude or the network.
+    mg_test_program(mg_qt_tests factory_cli_effort cli/factory/test_factory_cli_effort.cpp)
+    target_link_libraries(factory_cli_effort PRIVATE Qt6::Core)
+    target_compile_definitions(factory_cli_effort PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>"
+        MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
+    mg_apply_flags(factory_cli_effort)
+    add_dependencies(factory_cli_effort midigenesis_ws)
+    add_test(NAME cli.factory_cli_effort COMMAND mg_qt_tests factory_cli_effort)
+    set_tests_properties(cli.factory_cli_effort PROPERTIES PASS_REGULAR_EXPRESSION "factory_cli_effort: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 # MG-3684: `studio chart analyze --lead-title` with the pinned industrial lead-lane map (fixture chart, no private data).
 if(TARGET midigenesis_studio_core)
