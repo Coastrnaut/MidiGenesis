@@ -53,9 +53,10 @@ and compares each tempo change's offset from its placed section's start with its
 
 ### Edge Cases
 
-- The bridge is placed twice: each placed bridge carries its tempo change at the same offset.
+- The bridge is placed twice: each placed bridge carries its tempo change at the same offset. Covered by the existing MG-1585 test
+  (`backlog.cap_0211.ac02_template_keeps_tempo_ramp`, the outro placed twice), not repeated in the new case.
 - The template makes the bridge shorter than the change's offset: the change is not placed and the tempo stays as before (the
-  existing MG-1585 rule for a cut section).
+  existing MG-1585 rule for a cut section, covered by the same test's 6-bar outro).
 - The original song's tempo map is unchanged after adaptation.
 
 ## Requirements *(mandatory)*
