@@ -288,9 +288,14 @@ int ac04() {
     CHECK(f.ok() && !f.value().tracks.empty());
     const auto& ev = f.value().tracks.front().events;
     CHECK(ev.size() >= 2);
-    // The licence is the copyright event (0x02) at the very front, the mark a text event (0x01) right after, both at tick 0.
-    CHECK(ev[0].isMeta() && ev[0].metaType == 0x02 && ev[0].tick == 0 && std::string(ev[0].data.begin(), ev[0].data.end()) == "CC BY 4.0");
-    CHECK(ev[1].isMeta() && ev[1].metaType == 0x01 && ev[1].tick == 0 && std::string(ev[1].data.begin(), ev[1].data.end()) == mark().text());
+    // The licence is the copyright event (0x02) and the mark a text event (0x01) right after it, both at tick 0 of the first
+    // track (after the sequence name the writer puts first).
+    std::size_t at = 0;
+    while (at < ev.size() && !(ev[at].isMeta() && ev[at].metaType == 0x02)) ++at;
+    CHECK(at + 1 < ev.size() && ev[at].tick == 0 && std::string(ev[at].data.begin(), ev[at].data.end()) == "CC BY 4.0");
+    CHECK(ev[at + 1].isMeta() && ev[at + 1].metaType == 0x01 && ev[at + 1].tick == 0 &&
+          std::string(ev[at + 1].data.begin(), ev[at + 1].data.end()) == mark().text());
+    for (std::size_t i = 0; i < at; ++i) CHECK(ev[i].tick == 0 && ev[i].isMeta() && ev[i].metaType == 0x03);
     // Planted failure: without the mark the first track holds no copyright or mark text at all.
     CHECK(exporter::exportBundle(c, nullptr, w.string(), "plain", quiet()).ok());
     auto p = midi::readSmf(readBytes(w / "plain" / "full_composition.mid"));
@@ -325,6 +330,7 @@ int ac05() {
 
     // Damaged plan marks are left out, one warning each; the good ones still come back.
     midi::SmfFile d = midi::compositionToSmf(c);
+    midi::addSongMarks(c, d);
     midi::addPlanMarks(c, d);
     auto& conductor = d.tracks.front().events;
     auto& keys = d.tracks[2].events;
