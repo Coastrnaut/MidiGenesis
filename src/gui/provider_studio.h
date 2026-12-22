@@ -99,6 +99,8 @@ public:
     QString offerBatch();
     QString sendBatch();
     QString collectBatches();
+    // MG-3847: asks the provider once to cancel each open batch and closes it; never sends again. Returns the note.
+    QString stopBatches();
     // MG-3802: the folder of the open song ("" = none). Its batch records are read without contacting anything: a batch that
     // was sent is open again, one whose answer never came is uncertain. New records are kept there; without a writable
     // folder nothing is sent.
@@ -181,6 +183,7 @@ private:
     QPushButton* batchOffer_ = nullptr;
     QPushButton* batchSend_ = nullptr;     // MG-3801
     QPushButton* batchCollect_ = nullptr;
+    QPushButton* batchStop_ = nullptr;     // MG-3847
     QLabel* batchNote_ = nullptr;
     QPushButton* deleteTranscripts_ = nullptr;
     QLabel* transcriptNote_ = nullptr;

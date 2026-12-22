@@ -27,12 +27,18 @@ struct ContainerSource {
 // Writes a new container file `target` (refused when it exists: ws.archive.exists). Streams file sources in 1 MiB
 // chunks. Errors: ws.archive.exists, ws.archive.io, ws.archive.too_large.
 Status writeContainer(const std::string& target, const std::vector<ContainerSource>& entries);
-// MG-1616: `maxBytes` is the largest archive written (ws.archive.too_large before anything is written). Its default is the
-// import limit (4 GiB - 1), so the product never writes an archive it would refuse to import; a larger value allows the
-// ZIP64 form. `zip64Threshold` is for tests: an entry or directory whose size or position reaches it gets that form.
+// MG-3850: the largest portable archive written or read by default (64 GiB). It replaces the 4 GiB - 1 default of
+// MG-1616 slice 1 (FR-005 there), so archives over 4 GiB use the ZIP64 form by default; writer and reader share it, so
+// the product never writes an archive it would refuse to import.
+inline constexpr std::uint64_t kPortableArchiveMaxBytes = 64ull << 30;
+// MG-1616: `maxBytes` is the largest archive written (ws.archive.too_large before anything is written). `zip64Threshold` is for tests: an entry or directory whose size or position reaches it gets that form.
 struct ContainerWriteOptions {
-    std::uint64_t maxBytes = 0xFFFFFFFFull;
+    std::uint64_t maxBytes = kPortableArchiveMaxBytes;
     std::uint64_t zip64Threshold = 0xFFFFFFFFull;
+    // MG-3851: compress each entry with the in-house DEFLATE writer (method 8) when the result is smaller, the entry is
+    // at most 256 MiB and uncompressed / compressed stays within 100 (the import ratio limit); any other entry is stored.
+    // Off by default, so archives written without it keep their bytes.
+    bool deflate = false;
 };
 Status writeContainer(const std::string& target, const std::vector<ContainerSource>& entries, const ContainerWriteOptions& options);
 
@@ -47,20 +53,21 @@ struct ContainerEntry {
     bool localMatchesCentral = false;  // local header name, sizes, crc, method and flags equal the central record
 };
 struct ContainerLimits {
-    std::uint64_t maxArchiveBytes = 0xFFFFFFFFull;
+    std::uint64_t maxArchiveBytes = kPortableArchiveMaxBytes;  // MG-3850
     std::size_t maxEntries = 256;
     std::size_t maxNameBytes = 240;
 };
 // Parses the directory without extracting. Errors: ws.archive.format (not a container / truncated / inconsistent
 // offsets), ws.archive.limit.
 Result<std::vector<ContainerEntry>> readContainerDirectory(const std::string& path, const ContainerLimits& limits = {});
-// Copies one stored entry to the new file `target` (refused when it exists), checking CRC-32 and size while copying.
+// MG-3851: a compressed (method 8) entry of at most 256 MiB is inflated in memory (ws.archive.deflate on a damaged
+// stream, ws.archive.limit when larger). Copies one stored entry to the new file `target` (refused when it exists), checking CRC-32 and size while copying.
 // `onBytes` (MG-3814, optional) hears the bytes of this entry written so far after each block of at most 1 MiB; an error
 // it returns stops the copy, removes the unfinished file and is returned.
 // Errors: ws.archive.exists, ws.archive.io, ws.archive.crc, ws.archive.method.
 Status extractContainerEntry(const std::string& path, const ContainerEntry& entry, const std::string& target,
                              const std::function<Status(std::uint64_t)>& onBytes = {});
-// Reads one small stored entry into memory (at most `limit` bytes), checking CRC-32.
+// Reads one small stored or compressed entry into memory (at most `limit` bytes), checking CRC-32.
 Result<std::string> readContainerEntry(const std::string& path, const ContainerEntry& entry, std::size_t limit);
 
 // MG-676: the data-only renders of a portable archive (archive_renders.h), read from the archive file alone: no

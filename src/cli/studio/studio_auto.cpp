@@ -35,9 +35,11 @@
 #include "midigenesis/orchestration/autonomy_loop.h"
 #include "midigenesis/orchestration/autonomy_select.h"
 #include "midigenesis/orchestration/autonomy_stop.h"
+#include "midigenesis/orchestration/revision_arms.h"
 #include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/orchestration/task_dag.h"
 #include "midigenesis/workspace/album_record.h"
+#include "midigenesis/workspace/envelope.h"
 #include "midigenesis/workspace/request_journal.h"
 
 namespace mg::studio {
@@ -686,6 +688,122 @@ R cmdAutoStop(Invocation& inv) {
     return j;
 }
 
+// ---------------- auto revise (MG-2720) ----------------
+// The product entry point of the MG-682 bounded revision loop: one arm (located repair or resample) at a fixed number of
+// evaluation rounds against one located constraint, offline, on a new draft branch auto/revise-N with one version.
+// Every check runs before anything is written; nothing promotes and no provider is contacted.
+constexpr const char* kRevisePrefix = "auto/revise-";
+
+Result<int> lastReviseNumber(Invocation& inv) {
+    auto b = inv.service.branches();
+    if (!b.ok()) return Result<int>(b.error());
+    int last = 0;
+    for (const auto& r : b.value())
+        if (r.name.rfind(kRevisePrefix, 0) == 0) {
+            const std::string tail = r.name.substr(std::string(kRevisePrefix).size());
+            if (!tail.empty() && tail.size() < 7 && std::all_of(tail.begin(), tail.end(), [](char c) { return c >= '0' && c <= '9'; }))
+                last = std::max(last, std::stoi(tail));
+        }
+    return last;
+}
+
+// revision.* codes of the core arm, passed through as validation refusals (exit 5).
+Error reviseValidation(const Error& e) {
+    std::string tail = e.code.rfind("revision.", 0) == 0 ? e.code.substr(9) : e.code;
+    return Error{"studio.validation.revision_" + tail, e.message};
+}
+
+R cmdAutoRevise(Invocation& inv) {
+    const Json& p = inv.params;
+    // ---- flags (exit 2) ----
+    const std::string armName = strParam(p, "arm");
+    if (armName != "located-repair" && armName != "resample")
+        return R::fail("studio.usage.arm", "--arm must be located-repair or resample");
+    const orch::RevisionArm arm = armName == "resample" ? orch::RevisionArm::Resample : orch::RevisionArm::LocatedRepair;
+    if (!p.contains("plan") || !p.contains("constraint"))
+        return R::fail("studio.usage.constraint", "give the plan (--plan FILE) and the located constraint (--constraint FILE)");
+    auto rounds = intParam(p, "rounds", 4, 1, orch::kMaxArmRounds, "--rounds must be a whole number from 1 to 8 (default 4)");
+    if (!rounds.ok()) return R(rounds.error());
+    auto seedBase = intParam(p, "seed_base", 1000, 0, 1000000000, "--seed-base must be a whole number from 0 to 1000000000 (default 1000)");
+    if (!seedBase.ok()) return R(seedBase.error());
+    // ---- files (exit 3) ----
+    auto planText = readInput(strParam(p, "plan"), "plan");
+    if (!planText.ok()) return R(planText.error());
+    auto constraintText = readInput(strParam(p, "constraint"), "constraint");
+    if (!constraintText.ok()) return R(constraintText.error());
+    std::optional<std::string> briefText;
+    if (p.contains("brief")) {
+        auto t = readInput(strParam(p, "brief"), "brief");
+        if (!t.ok()) return R(t.error());
+        briefText = t.value();
+    }
+    // ---- parse (exit 4) ----
+    const mgl::ParseResult parsed = mgl::parseText(planText.value());
+    if (!parsed.ok()) {
+        std::string first = parsed.diagnostics.empty() ? std::string("unknown") : parsed.diagnostics.front().code;
+        return R::fail("studio.parse.plan", "the plan is not valid MGL: " + first);
+    }
+    auto cj = Json::parse(constraintText.value());
+    if (!cj.ok()) return R::fail("studio.parse.constraint", "the constraint is not valid JSON: " + cj.error().message);
+    auto constraint = orch::locatedConstraintFromJson(cj.value());
+    if (!constraint.ok()) return R::fail("studio.parse.constraint", constraint.error().message);
+    orch::ArmOptions options;
+    options.rounds = static_cast<int>(rounds.value());
+    options.seedBase = static_cast<std::uint64_t>(seedBase.value());
+    if (briefText) {
+        auto b = analysis::adherenceTargetsFromText(*briefText);
+        if (!b.ok()) return R::fail("studio.parse.brief", "the brief is not a brief targets file: " + b.error().code + " " + b.error().message);
+        options.brief = b.value();
+    }
+    // ---- the host's store (exit 7) before the run ----
+    if (!inv.store || !inv.ids) return R::fail("studio.host.no_persistent_store", "the auto commands need a persistent project");
+    // ---- the arm (exit 5 for a constraint that does not fit, a plan that does not realise) ----
+    auto last = lastReviseNumber(inv);
+    if (!last.ok()) return R(last.error());
+    const int n = last.value() + 1;
+    auto rec = orch::runArm(arm, "auto revise " + std::to_string(n), *parsed.document, constraint.value(), options);
+    if (!rec.ok()) return R(reviseValidation(rec.error()));
+    if (!rec.value().best) return R::fail("studio.internal", "the arm returned no song");
+    const Json recordJson = rec.value().json();
+    const std::string recordSha = sha256Hex(recordJson.dump());
+    auto env = ws::envelopeFromProject(*rec.value().best);
+    if (!env.ok()) return R(env.error());
+    // ---- writes: the draft branch and its one version ----
+    const std::string branch = kRevisePrefix + std::to_string(n);
+    auto b = inv.service.createBranch(branch, ws::BranchKind::Draft, "main", ws::Actor::user());
+    if (!b.ok()) return R(b.error());
+    auto head = inv.service.snapshot(branch);
+    if (!head.ok()) return R(head.error());
+    ws::ChangeRequest req;
+    req.branch = branch;
+    req.baseToken = head.value().token.str();
+    req.proposed = std::move(env).take();
+    req.kind = ws::ChangeKind::AgentPatch;
+    req.reason = "auto revise " + std::to_string(n) + " " + rec.value().arm + " record sha256 " + recordSha;
+    std::string revision;
+    auto committed = inv.service.commit(req, ws::Actor::agent("auto_revise"));
+    if (committed.ok()) revision = committed.value().revision.str();
+    else if (committed.error().code == "ws.service.noop") revision = head.value().revision.id.str();
+    else return R(committed.error());
+
+    const orch::ArmRecord& r = rec.value();
+    Json out = Json::object();
+    out["run"] = Json(n);
+    out["arm"] = Json(r.arm);
+    out["branch"] = Json(branch);
+    out["revision"] = Json(revision);
+    out["budget"] = Json(r.budget);
+    out["evaluations"] = Json(r.evaluations);
+    out["initial_distance"] = Json(r.initialDistance);
+    out["final_distance"] = Json(r.finalDistance);
+    out["satisfied"] = Json(r.satisfied);
+    out["improved"] = Json(r.finalDistance < r.initialDistance);
+    out["cost_micros"] = Json(0);
+    out["record"] = recordJson;
+    out["record_sha256"] = Json(recordSha);
+    return out;
+}
+
 // ---------------- auto album (MG-768) ----------------
 
 R cmdAutoAlbum(Invocation& inv) {
@@ -807,6 +925,22 @@ const char* kRunOutput = R"js({"type": "object", "description": "final_revision 
     "novelty_guard": {"type": "string", "enum": ["off", "on"]}, "selection_decided_by_novelty": {"type": "boolean"},
     "archive": {"type": "array", "description": "MG-1256 rows: revision, satisfied, hard_total, chebyshev, novelty (development.novelty_ratio, null when unknown), novelty_decided", "items": {"type": "object"}}}})js";
 
+const char* kReviseParams = R"js({"type": "object", "additionalProperties": false, "required": ["arm", "plan", "constraint"], "properties": {
+    "arm": {"type": "string", "enum": ["located-repair", "resample"], "description": "MG-682 arm: located repair re-realises the located track in the located bars, resample the whole plan"},
+    "plan": {"type": "string", "description": "MGL plan file"},
+    "constraint": {"type": "string", "description": "located constraint JSON file: track, from_bar, to_bar, kind (max_pitch, min_pitch, note_count), bound or lo and hi"},
+    "rounds": {"type": "integer", "minimum": 1, "maximum": 8, "description": "evaluation rounds, the matched budget (default 4)"},
+    "seed_base": {"type": "integer", "minimum": 0, "description": "round r uses seed_base + r (default 1000; the initial realisation uses seed 1)"},
+    "brief": {"type": "string", "description": "brief targets file; every round is re-checked against it and a round that breaks it is refused"}}})js";
+const char* kReviseOutput = R"js({"type": "object", "required": ["run", "arm", "branch", "revision", "budget", "evaluations", "initial_distance", "final_distance", "satisfied", "improved", "cost_micros", "record", "record_sha256"], "properties": {
+    "run": {"type": "integer", "minimum": 1, "description": "the N of the draft branch auto/revise-N"},
+    "arm": {"type": "string", "enum": ["located_repair", "resample"]},
+    "branch": {"type": "string"}, "revision": {"type": "string", "description": "the one version on the branch: the best accepted song, or the initial realisation"},
+    "budget": {"type": "integer"}, "evaluations": {"type": "integer"},
+    "initial_distance": {"type": "integer"}, "final_distance": {"type": "integer"}, "satisfied": {"type": "boolean"},
+    "improved": {"type": "boolean"}, "cost_micros": {"type": "integer", "enum": [0]},
+    "record": {"type": "object", "description": "the midigenesis.r6.revision_arm.v1 record (rounds, seeds, distances, refusals, span hashes, curve)"},
+    "record_sha256": {"type": "string", "description": "sha256 of the record JSON, also named in the version's reason"}}})js";
 const char* kRunOnlyParams = R"js({"type": "object", "additionalProperties": false, "required": ["run"], "properties": {
     "run": {"type": "integer", "description": "run number (branch auto/run-N)"}}})js";
 
@@ -893,6 +1027,12 @@ void addAutoCommands(Registry& r) {
                   "faults": {"type": "object"}, "outcome": {"type": "string"},
                   "album_id": {"type": "string", "description": "MG-3038: the id of the workspace's album, when it has one"}}})js",
               {}, "read", {{{"studio", "auto", "album-status", "--project", "{project}", "--album-run", "1", "--json"}, 5, "an unknown album run number is refused"}}));
+    r.add(row("auto revise", "MG-2720: the MG-682 bounded revision loop (located repair or resample, matched rounds) against one located constraint on a new draft branch auto/revise-N (offline only; never promotes)", true,
+              {0, 1, 2, 3, 4, 5, 7}, cmdAutoRevise, kReviseParams, kReviseOutput, {}, "write",
+              {{{"studio", "auto", "revise", "--project", "{project}", "--plan", "{song}", "--constraint", "{song}", "--arm", "located-repair", "--json"}, 4,
+                "the constraint must be a located constraint JSON file (a song file is refused before anything is written)"},
+               {{"studio", "auto", "revise", "--project", "{project}", "--plan", "{song}", "--arm", "best", "--json"}, 2,
+                "--arm takes located-repair or resample only"}}));
     r.add(row("auto stop", "record the person's stop on autonomous run N (later runs on it are refused)", true, {0, 1, 2, 3, 4, 5, 7}, cmdAutoStop,
               kRunOnlyParams,
               R"js({"type": "object", "required": ["run", "stopped", "outcome"], "properties": {"run": {"type": "integer"},

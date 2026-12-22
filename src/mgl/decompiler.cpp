@@ -537,7 +537,10 @@ RoundtripProjection roundtripProjection(const Composition& c, const RoundtripOpt
     p.keyTonic = c.key.tonic;
     p.keyScale = c.key.scale;
     for (const auto& s : c.sections) p.sections.push_back({s.startBar, s.bars, s.type.empty() ? std::string("custom") : s.type, s.energy, s.tension});
-    std::sort(p.sections.begin(), p.sections.end(), [](const auto& a, const auto& b) { return a.startBar < b.startBar; });
+    // MG-3466: every field, so two equal projections compare equal whatever order their sections were stored in.
+    std::sort(p.sections.begin(), p.sections.end(), [](const auto& a, const auto& b) {
+        return std::tie(a.startBar, a.bars, a.type, a.energy, a.tension) < std::tie(b.startBar, b.bars, b.type, b.energy, b.tension);
+    });
     for (const auto& ch : c.chords) {
         const Tick end = ch.start + ch.duration;
         std::vector<int> pcs = ch.pitchClasses;
@@ -547,7 +550,10 @@ RoundtripProjection roundtripProjection(const Composition& c, const RoundtripOpt
             if (e > s) p.chords.push_back({s, e - s, ch.symbol, ch.root, pcs, ch.bass});
         }
     }
-    std::sort(p.chords.begin(), p.chords.end(), [](const auto& a, const auto& b) { return a.start < b.start; });
+    // MG-3466: every field, so chord pieces that share a start (overlapping chords split at a bar line) have one order.
+    std::sort(p.chords.begin(), p.chords.end(), [](const auto& a, const auto& b) {
+        return std::tie(a.start, a.duration, a.symbol, a.root, a.pcs, a.bass) < std::tie(b.start, b.duration, b.symbol, b.root, b.pcs, b.bass);
+    });
     // MG-1963: adjacent pieces of the same chord within one bar are one piece, so a decompiled `C C C G` bar equals the
     // original C (3 beats) + G (1 beat). Both sides of every comparison go through this projection.
     {

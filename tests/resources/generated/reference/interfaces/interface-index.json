@@ -6,9 +6,9 @@
     "matcher": 3,
     "mcp": 108,
     "mcp-route": 3,
-    "schema": 397,
+    "schema": 398,
     "sidecar": 1,
-    "studio": 192,
+    "studio": 194,
     "trace": 2
   },
   "generated_by": "mg_repo_check interface-index --write (MG-3694); do not edit",
@@ -4275,6 +4275,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.bar_diff/1",
+      "owner": "MG-2206",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/2206-mg-2206-rs-003-residual-base-revision-and-stale-refusal-exist-a-mg-1",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.bench_cell/1",
       "owner": "MG-3656",
       "owner_source": "source-header",
@@ -4316,6 +4325,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/084-mg-084-prompt-adherence",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.brief_readback/1",
+      "owner": "MG-3329",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3329-mg-3329-full-review-group-draft-02a",
       "support": "supported"
     },
     {
@@ -4887,15 +4905,6 @@
     },
     {
       "kind": "schema",
-      "name": "mg.critique.counterfactual_checks/1",
-      "owner": "MG-2706",
-      "owner_source": "source-header",
-      "registry": "source",
-      "spec_path": "specs/2706-mg-2706-extends-mg-748-counterfactual-planted-fault-critique-harness",
-      "support": "supported"
-    },
-    {
-      "kind": "schema",
       "name": "mg.critique.match/1",
       "owner": "MG-741",
       "owner_source": "source-header",
@@ -4955,15 +4964,6 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/3754-mg-3754-delivery-folder-audit",
-      "support": "supported"
-    },
-    {
-      "kind": "schema",
-      "name": "mg.development.checks/1",
-      "owner": "MG-2651",
-      "owner_source": "source-header",
-      "registry": "source",
-      "spec_path": "specs/2651-mg-2651-extends-mg-680-development-detector",
       "support": "supported"
     },
     {
@@ -6373,6 +6373,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.role.result/2",
+      "owner": "MG-362",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/362-mg-362-structured-result-ingestion",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.role.tools/1",
       "owner": "MG-361",
       "owner_source": "source-header",
@@ -7696,6 +7705,15 @@
     },
     {
       "kind": "studio",
+      "name": "auto revise",
+      "owner": "MG-2720",
+      "owner_source": "spec",
+      "registry": "parity-map",
+      "spec_path": "specs/2720-mg-2720-extends-mg-767-studio-cli-for-autonomous-runs",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
       "name": "auto run",
       "owner": "MG-767",
       "owner_source": "spec",
@@ -8106,6 +8124,15 @@
       "owner_source": "spec",
       "registry": "parity-map",
       "spec_path": "specs/691-mg-691-album-export-analyze-and-metrics-commands-on-wor",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
+      "name": "export verify",
+      "owner": "MG-3524",
+      "owner_source": "spec",
+      "registry": "parity-map",
+      "spec_path": "specs/3524-mg-3524-export-same-take",
       "support": "supported"
     },
     {

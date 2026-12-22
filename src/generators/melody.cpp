@@ -661,6 +661,92 @@ Result<std::vector<Note>> constrainedMelody(const SearchConstraints& c, const Co
     return out;
 }
 
+// ---------------- MG-2239 AC-1 ----------------
+bool melodyFeasible(const SearchConstraints& c, const Context& ctx) {
+    if (c.bars <= 0 || c.notesPerBeat < 1) return false;
+    const auto cand = scalePitchesInRange(ctx, c.low, c.high);
+    const int endPc = c.endPitchClass < 0 ? ctx.key.tonic : pc(c.endPitchClass);
+    const Tick step = ctx.beatTicks(c.startBar) / c.notesPerBeat;
+    if (step <= 0) return false;
+    const Tick t0 = ctx.barTick(c.startBar), t1 = ctx.barTick(c.startBar + c.bars);
+    const int positions = static_cast<int>((t1 - t0) / step);
+    if (positions <= 0) return false;
+    std::vector<char> reach(cand.size(), 1);  // before position 0 every pitch may start
+    for (int k = 0; k < positions; ++k) {
+        const Tick t = t0 + k * step;
+        const bool strong = (t - t0) % ctx.timeMap.ticksPerBar(c.startBar) == 0;
+        const ChordEvent* ch = ctx.chordAt(t);
+        std::vector<char> next(cand.size(), 0);
+        bool any = false;
+        for (std::size_t i = 0; i < cand.size(); ++i) {
+            const int p = cand[i];
+            if (c.chordTonesOnStrongBeats && strong && ch && !isChordTone(ch, p)) continue;
+            if (k == positions - 1 && pc(p) != endPc) continue;
+            bool from = k == 0;
+            for (std::size_t j = 0; !from && j < cand.size(); ++j) from = reach[j] && std::abs(p - cand[j]) <= c.maxLeap;
+            if (from) next[i] = any = 1;
+        }
+        if (!any) return false;
+        reach = std::move(next);
+    }
+    return true;
+}
+
+namespace {
+constexpr const char* kConstraintNames[] = {"range", "max_leap", "end_pitch_class", "chord_tones_on_strong_beats"};
+// The request with only the constraints in `kept` (indices into kConstraintNames); the others take their loosest form.
+SearchConstraints withOnly(const SearchConstraints& c, const std::vector<int>& kept, const Context& ctx) {
+    SearchConstraints r = c;
+    auto has = [&kept](int i) { return std::find(kept.begin(), kept.end(), i) != kept.end(); };
+    if (!has(0)) { r.low = 21; r.high = 108; }
+    if (!has(1)) r.maxLeap = 127;
+    if (!has(2)) r.endPitchClass = -2;  // marker: any final pitch class
+    if (!has(3)) r.chordTonesOnStrongBeats = false;
+    (void)ctx;
+    return r;
+}
+bool feasibleWith(const SearchConstraints& c, const std::vector<int>& kept, const Context& ctx) {
+    SearchConstraints r = withOnly(c, kept, ctx);
+    if (r.endPitchClass != -2) return melodyFeasible(r, ctx);
+    for (int p = 0; p < 12; ++p) {  // any final pitch class: feasible when some pitch class works
+        r.endPitchClass = p;
+        if (melodyFeasible(r, ctx)) return true;
+    }
+    return false;
+}
+// QuickXplain (Junker 2004): background `b` (kept constraints), `delta` the last addition, `cs` the candidates.
+std::vector<int> quickXplain(const SearchConstraints& c, const Context& ctx, const std::vector<int>& b, bool deltaNonEmpty, const std::vector<int>& cs) {
+    if (deltaNonEmpty && !feasibleWith(c, b, ctx)) return {};
+    if (cs.size() == 1) return cs;
+    const std::size_t half = cs.size() / 2;
+    const std::vector<int> c1(cs.begin(), cs.begin() + static_cast<std::ptrdiff_t>(half)), c2(cs.begin() + static_cast<std::ptrdiff_t>(half), cs.end());
+    std::vector<int> b1 = b;
+    b1.insert(b1.end(), c1.begin(), c1.end());
+    const std::vector<int> d2 = quickXplain(c, ctx, b1, !c1.empty(), c2);
+    std::vector<int> b2 = b;
+    b2.insert(b2.end(), d2.begin(), d2.end());
+    const std::vector<int> d1 = quickXplain(c, ctx, b2, !d2.empty(), c1);
+    std::vector<int> out = d1;
+    out.insert(out.end(), d2.begin(), d2.end());
+    return out;
+}
+}  // namespace
+
+MelodyConflict minimalMelodyConflict(const SearchConstraints& c, const Context& ctx) {
+    MelodyConflict out;
+    const std::vector<int> all = {0, 1, 2, 3};
+    if (feasibleWith(c, all, ctx)) return out;
+    if (!feasibleWith(c, {}, ctx)) {
+        out.kind = MelodyConflict::Kind::BackgroundOnly;
+        return out;
+    }
+    std::vector<int> set = quickXplain(c, ctx, {}, false, all);
+    std::stable_sort(set.begin(), set.end());  // distinct constraint indices: the order is total either way (unspecified-order guard)
+    out.kind = MelodyConflict::Kind::Conflict;
+    for (int i : set) out.names.emplace_back(kConstraintNames[i]);
+    return out;
+}
+
 // ---------------- MG-037 ----------------
 Result<MarkovModel> trainMarkov(const std::vector<TrainingSequence>& corpus, int order) {
     if (order < 1 || order > 4) return Result<MarkovModel>::fail("markov.bad_order", "order must be 1..4");

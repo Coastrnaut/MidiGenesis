@@ -3,18 +3,21 @@
 // with the same modes, options, report keys, lines and exit codes. Proves a program and its child processes open no
 // network connection.
 //   mg_repo_check offline-probe selftest
-//   mg_repo_check offline-probe watch [--allow-loopback|--deny-loopback] [--expect-exit N] [--timeout S] -- CMD...
+//   mg_repo_check offline-probe watch [--allow-loopback|--deny-loopback] [--deny-listeners] [--expect-exit N] [--timeout S] -- CMD...
+//   mg_repo_check offline-probe mcp-listeners --core-tests EXE --mcp EXE [--timeout S]   (MG-3079, see below)
 //   mg_repo_check offline-probe smoke [--origin build-tree|package] [--mcp-origin build-tree|package] --cli EXE
 //                                     --mcp EXE --studio EXE --core-tests EXE [--qt-bin DIR] [--timeout S] [--out JSON]
 //                                     (the MCP step runs `mg_core_tests mcp_end_to_end`, converted from the Python
 //                                     harness by MG-968; --python is still accepted and ignored)
 //   mg_repo_check offline-probe pre-acceptance --studio EXE [--qt-bin DIR] [--timeout S] [--out JSON]
 //   mg_repo_check offline-probe --self-test           (classification, scrub and verdict planted cases)
-//   mg_repo_check offline-probe child seeded|quiet|exit N   /   sink-check N   (helper programs for the tests)
+//   mg_repo_check offline-probe child seeded|quiet|exit N|connect PORT   /   sink-check N   (helper programs for the tests)
 // Observer: while the command runs, the connection tables (TCP IPv4/IPv6 with owner pid, UDP IPv4/IPv6) are sampled
 // every 5 ms and every row owned by the process or one of its descendants is recorded. A non-loopback remote endpoint, a
 // listener on a non-loopback address or a UDP socket bound to a non-loopback address is a violation (every endpoint is
-// one with --deny-loopback). Blocking: the standard proxy variables point at a local sink that counts and refuses every
+// one with --deny-loopback). MG-3079 listener rule (--deny-listeners; on for the smoke's MCP step): every listening TCP
+// socket and every bound UDP socket is a violation on any address, loopback included, because MG-184 promises the MCP
+// server uses standard input and output only; a loopback client connection stays allowed. Blocking: the standard proxy variables point at a local sink that counts and refuses every
 // connection; provider-key, token, secret and proxy variables are stripped from child environments (only their count
 // is reported; values are never read out). Limit: a connection opened and closed entirely between two samples outside
 // the proxy path can be missed. The operating-system calls live in offline_probe_os_windows.cpp / _posix.cpp (plan A1).
@@ -158,6 +161,13 @@ std::string classify(const std::string& proto, const std::string& state, const s
     return isLoopback(remote) ? "loopback" : "external";
 }
 
+// MG-3079: a row that accepts traffic: a TCP listener or any bound UDP socket.
+bool isListener(const std::string& proto, const std::string& state) { return state == "LISTEN" || proto.rfind("udp", 0) == 0; }
+
+bool isViolation(const std::string& cls, bool listener, bool allowLoopback, bool denyListeners) {
+    return cls != "loopback" || !allowLoopback || (denyListeners && listener);
+}
+
 // ---- environment ---------------------------------------------------------------------------------------------------
 std::string upper(std::string s) {
     for (char& c : s)
@@ -257,7 +267,7 @@ std::vector<std::string> pySplitlines(const std::string& s) { return splitLines(
 
 // ---- watcher -------------------------------------------------------------------------------------------------------
 Value watch(const std::vector<std::string>& argv, bool allowLoopback, long long expectExit, double timeout,
-            const std::optional<off::Env>& env = std::nullopt, const fs::path& cwd = {}) {
+            const std::optional<off::Env>& env = std::nullopt, const fs::path& cwd = {}, bool denyListeners = false) {
     off::Observer tables;
     tables.rows();  // fail early (Unavailable) before starting the program
     const auto t0 = std::chrono::steady_clock::now();
@@ -324,7 +334,8 @@ Value watch(const std::vector<std::string>& argv, bool allowLoopback, long long 
     Value endpoints = Value::array(), violations = Value::array();
     for (const auto& e : seen) {
         endpoints.push(e);
-        if (e["class"].str() != "loopback" || !allowLoopback) violations.push(e);
+        if (isViolation(e["class"].str(), isListener(e["proto"].str(), e["state"].str()), allowLoopback, denyListeners))
+            violations.push(e);
     }
     const bool ok = !timedOut && !error && samples > 0 && exitCode == expectExit && violations.items().empty();
     Value argvOut = Value::array();
@@ -341,6 +352,7 @@ Value watch(const std::vector<std::string>& argv, bool allowLoopback, long long 
     rec.set("endpoints", endpoints);
     rec.set("violations", violations);
     rec.set("allow_loopback", Value::boolean(allowLoopback));
+    if (denyListeners) rec.set("deny_listeners", Value::boolean(true));  // MG-3079: absent when off (reports unchanged)
     rec.set("duration_s", Value::real(py::round(dur, 3)));
     rec.set("ok", Value::boolean(ok));
     rec.set("stdout_tail", Value::string(lastCodepoints(decodeReplace(out), 400)));
@@ -496,6 +508,7 @@ int smoke(const Context& /*ctx*/, const Opts& o) {
             std::string label, origin;
             std::vector<std::string> argv;
             const off::Env* env;
+            bool denyListeners = false;  // MG-3079: on for the MCP step (MG-184: stdio only, no listener)
         };
         const std::vector<Step> plan = {
             {"cli.version", origin, {c, "--version"}, &base},
@@ -504,11 +517,11 @@ int smoke(const Context& /*ctx*/, const Opts& o) {
                                       "2026", "--out", nativeUtf8(w / "smoke.mid"), "--project", nativeUtf8(w / "smoke.mgproj")}, &base},
             {"cli.validate", origin, {c, "validate", nativeUtf8(w / "smoke.mid")}, &base},
             {"cli.export", origin, {c, "export", nativeUtf8(w / "smoke.mgproj"), "--dir", nativeUtf8(w), "--name", "Smoke"}, &base},
-            {"mcp.end_to_end", mcpOrigin, {nativeUtf8(coreTests), "mcp_end_to_end", nativeUtf8(mcp)}, &base},
+            {"mcp.end_to_end", mcpOrigin, {nativeUtf8(coreTests), "mcp_end_to_end", nativeUtf8(mcp)}, &base, true},
             {"studio.smoke_offscreen", origin, {nativeUtf8(studio), "--smoke-test"}, &studioEnv},
         };
         for (const auto& s : plan) {
-            Value rec = watch(s.argv, true, 0, timeout, *s.env, w);
+            Value rec = watch(s.argv, true, 0, timeout, *s.env, w, s.denyListeners);
             Value full = Value::object();
             full.set("label", Value::string(s.label));
             full.set("origin", Value::string(s.origin));
@@ -645,6 +658,73 @@ int preAcceptance(const Opts& o) {
     return kExitDefects;
 }
 
+// ---- MG-3079 mcp-listeners ---------------------------------------------------------------------------------------
+// The MCP end-to-end exchange runs under the listener rule (loopback client use allowed, any listener a violation);
+// the planted child (`child seeded`, a loopback listener plus a loopback connection) must be flagged under the rule and
+// clean without it; a client-only child connecting to a sink the probe opens (outside the watched tree) must be clean
+// under the rule. Loopback test sockets only.
+bool hasListenerViolation(const Value& rec) {
+    for (const auto& v : rec["violations"].items())
+        if (isListener(v["proto"].str(), v["state"].str())) return true;
+    return false;
+}
+
+int mcpListeners(const Context& ctx, const Opts& o) {
+    const auto opt = [&](const char* k) {
+        auto it = o.values.find(k);
+        return it == o.values.end() ? std::string() : it->second;
+    };
+    if (opt("--core-tests").empty() || opt("--mcp").empty()) throw UsageError("mcp-listeners needs --core-tests EXE and --mcp EXE");
+    const double timeout = o.values.count("--timeout") ? toSeconds("--timeout", opt("--timeout")) : 120.0;
+    std::error_code ec;
+    const fs::path core = fs::absolute(pathFromUtf8(opt("--core-tests")), ec).lexically_normal();
+    const fs::path mcp = fs::absolute(pathFromUtf8(opt("--mcp")), ec).lexically_normal();
+    for (const auto& p : {core, mcp})
+        if (!fs::is_regular_file(p, ec)) {
+            std::cout << "mcp listeners: FAILED (missing " << utf8(p.filename()) << ")\n";
+            return kExitDefects;
+        }
+    struct Result {
+        std::string name;
+        bool ok;
+        std::string why;
+        Value rec;
+    };
+    std::vector<Result> results;
+    {
+        const Value r = watch({nativeUtf8(core), "mcp_end_to_end", nativeUtf8(mcp)}, true, 0, timeout, std::nullopt, {}, true);
+        results.push_back({"mcp", r["ok"].boolean(), "the MCP exchange under the listener rule was not clean", r});
+    }
+    {
+        const Value r = watch(childArgs(ctx, {"child", "seeded"}), true, 0, 30, std::nullopt, {}, true);
+        results.push_back({"planted", !r["ok"].boolean() && hasListenerViolation(r),
+                           "a loopback listener under the listener rule was not flagged", r});
+    }
+    {
+        const Value r = watch(childArgs(ctx, {"child", "seeded"}), true, 0, 30);
+        results.push_back({"contrast", r["ok"].boolean(), "the planted child without the rule was not clean", r});
+    }
+    {
+        off::ProxySink sink;
+        const Value r = watch(childArgs(ctx, {"child", "connect", std::to_string(sink.port())}), true, 0, 30, std::nullopt, {}, true);
+        results.push_back({"client", r["ok"].boolean(), "a loopback client connection under the listener rule was flagged", r});
+    }
+    std::string failed;
+    for (const auto& r : results) {
+        std::cout << "[" << (r.ok ? "ok" : "FAIL") << "] " << r.name << " exit=" << py::str(r.rec["exit_code"])
+                  << " samples=" << py::str(r.rec["samples"]) << " endpoints=" << r.rec["endpoints"].items().size()
+                  << " violations=" << r.rec["violations"].items().size() << "\n";
+        if (!r.ok && failed.empty()) failed = r.name + ": " + r.why;
+        if (r.rec["observer_error"].isStr()) throw off::Unavailable(r.rec["observer_error"].str());
+    }
+    if (!failed.empty()) {
+        std::cout << "mcp listeners: FAILED (" << failed << ")\n";
+        return kExitDefects;
+    }
+    std::cout << "mcp listeners: NONE (" << results.size() << " cases)\n";
+    return kExitOk;
+}
+
 // ---- selftest ------------------------------------------------------------------------------------------------------
 int selftest(const Context& ctx) {
     std::vector<std::string> problems;
@@ -692,7 +772,8 @@ int run(const Context& ctx) {
                 return 0;
             }
             if (kind == "exit" && a.size() > 2) return static_cast<int>(toInt("exit", a[2]));
-            throw UsageError("child needs seeded, quiet or exit N");
+            if (kind == "connect" && a.size() > 2) return off::connectOnce(static_cast<int>(toInt("connect", a[2])), 5) ? 0 : 1;
+            throw UsageError("child needs seeded, quiet, exit N or connect PORT");
         }
         if (cmd == "sink-check") {
             const long long n = a.size() > 1 ? toInt("sink-check", a[1]) : 1;
@@ -706,18 +787,20 @@ int run(const Context& ctx) {
             if (a.size() > 1) throw UsageError("unrecognized arguments: " + a[1]);
             return selftest(ctx);
         }
+        if (cmd == "mcp-listeners") return mcpListeners(ctx, parseOpts(a, 1, {"--core-tests", "--mcp", "--timeout"}));
         if (cmd == "pre-acceptance") return preAcceptance(parseOpts(a, 1, {"--studio", "--qt-bin", "--timeout", "--out"}));
         if (cmd == "smoke")
             return smoke(ctx, parseOpts(a, 1, {"--origin", "--mcp-origin", "--cli", "--mcp", "--studio", "--core-tests", "--qt-bin",
                                                "--timeout", "--out", "--python"}));
         if (cmd == "watch") {
-            bool allow = true;
+            bool allow = true, denyListeners = false;
             long long expect = 0;
             double timeout = 120.0;
             std::size_t i = 1;
             for (; i < a.size(); ++i) {
                 if (a[i] == "--allow-loopback") allow = true;
                 else if (a[i] == "--deny-loopback") allow = false;
+                else if (a[i] == "--deny-listeners") denyListeners = true;
                 else if ((a[i] == "--expect-exit" || a[i] == "--timeout") && i + 1 < a.size()) {
                     if (a[i] == "--expect-exit") expect = toInt(a[i], a[i + 1]);
                     else timeout = toSeconds(a[i], a[i + 1]);
@@ -727,7 +810,7 @@ int run(const Context& ctx) {
             if (i < a.size() && a[i] == "--") ++i;
             std::vector<std::string> command(a.begin() + static_cast<std::ptrdiff_t>(i), a.end());
             if (command.empty()) throw UsageError("watch needs a command after --");
-            const Value rec = watch(command, allow, expect, timeout);
+            const Value rec = watch(command, allow, expect, timeout, std::nullopt, {}, denyListeners);
             std::cout << py::dumps(rec, 2) << "\n";
             return rec["ok"].boolean() ? kExitOk : kExitDefects;
         }
@@ -763,6 +846,24 @@ void selfTest(Cases& c, const Context&) {
         const std::string got = classify(k[0], k[1], k[2], k[3]);
         c.expect(std::string("classify/") + k[0] + "/" + k[1] + "/" + k[2] + "/" + k[3], got == k[4],
                  "got " + got + ", want " + k[4]);
+    }
+    // MG-3079 listener rule (planted): a loopback listener or bound UDP socket is a violation only with the rule; a
+    // loopback client connection never is while loopback is allowed; an external connection always is.
+    struct LR {
+        const char *name, *proto, *state, *local, *remote;
+        bool withRule, withoutRule;
+    };
+    for (const LR& k : {LR{"tcp-listen-loopback", "tcp4", "LISTEN", "127.0.0.1", "0.0.0.0", true, false},
+                        LR{"tcp6-listen-loopback", "tcp6", "LISTEN", "::1", "::", true, false},
+                        LR{"udp-bound-loopback", "udp4", "", "127.0.0.1", "", true, false},
+                        LR{"loopback-client", "tcp4", "ESTABLISHED", "127.0.0.1", "127.0.0.1", false, false},
+                        LR{"external-client", "tcp4", "ESTABLISHED", "10.0.0.5", "93.184.216.34", true, true},
+                        LR{"listen-any", "tcp4", "LISTEN", "0.0.0.0", "0.0.0.0", true, true}}) {
+        const std::string cls = classify(k.proto, k.state, k.local, k.remote);
+        const bool l = isListener(k.proto, k.state);
+        c.expect(std::string("listener-rule/") + k.name + "/with-rule", isViolation(cls, l, true, true) == k.withRule, "wrong verdict with the rule");
+        c.expect(std::string("listener-rule/") + k.name + "/without-rule", isViolation(cls, l, true, false) == k.withoutRule,
+                 "wrong verdict without the rule");
     }
     c.expect("classify/mapped-text-of-python-3.12", classify("tcp6", "ESTABLISHED", "::ffff:7f00:1", "::ffff:7f00:1") == "loopback",
              "::ffff:7f00:1 not loopback");

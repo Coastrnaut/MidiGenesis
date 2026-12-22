@@ -40,6 +40,9 @@ set(registered "")
 foreach(_line IN LISTS _found)
     string(REGEX REPLACE "^Test +#[0-9]+: " "" _name "${_line}")
     string(STRIP "${_name}" _name)
+    # A test registered but switched off on this platform (for example a Windows-only one) is listed by ctest -N as
+    # "<name> (Disabled)"; it is still registered under <name> (as in tests/governance/gate_core_step/dropped_list.cmake).
+    string(REGEX REPLACE " \\(Disabled\\)$" "" _name "${_name}")
     list(APPEND registered "${_name}")
 endforeach()
 list(LENGTH registered _count)

@@ -39,6 +39,16 @@
 
 namespace mg::labcmd {
 
+// MG-3466: highest note per onset (the top voice) of a note list, onset order; zero-length notes dropped. A stable sort
+// keeps notes of one onset and pitch in the track's stored order, so the first written of them is the one kept.
+std::vector<Note> labTopVoice(std::vector<Note> notes) {
+    std::stable_sort(notes.begin(), notes.end(), [](const Note& a, const Note& b) { return a.start != b.start ? a.start < b.start : a.pitch > b.pitch; });
+    std::vector<Note> out;
+    for (const auto& n : notes)
+        if (n.duration > 0 && (out.empty() || out.back().start != n.start)) out.push_back(n);
+    return out;
+}
+
 namespace {
 
 template <class T>
@@ -86,14 +96,6 @@ std::uint64_t noteCount(const Composition& c) {
     return n;
 }
 
-// Highest note per onset (the top voice) of a note list, onset order; zero-length notes dropped.
-std::vector<Note> topVoice(std::vector<Note> notes) {
-    std::sort(notes.begin(), notes.end(), [](const Note& a, const Note& b) { return a.start != b.start ? a.start < b.start : a.pitch > b.pitch; });
-    std::vector<Note> out;
-    for (const auto& n : notes)
-        if (n.duration > 0 && (out.empty() || out.back().start != n.start)) out.push_back(n);
-    return out;
-}
 
 double round6(double v) { return std::round(v * 1e6) / 1e6; }
 
@@ -167,13 +169,35 @@ Json keyReportJson(const ai::ConstraintSet& cs, const Composition& c) {
     r["notes_only"] = est ? analysis::toJson(est.value()) : Json();
     std::array<double, 12> pc{};
     double total = 0.0;
+    // MG-2830: the same loop also keeps integer ticks, so the report names its denominator and every pitched track.
+    std::int64_t totalTicks = 0;
+    Json excluded = Json::array();
+    Json tracks = Json::array();
     for (const auto& t : c.tracks) {
-        if (t.role == TrackRole::Drums || t.role == TrackRole::Percussion) continue;
+        if (t.role == TrackRole::Drums || t.role == TrackRole::Percussion) {
+            excluded.push(Json(t.name));
+            continue;
+        }
+        std::array<std::int64_t, 12> trackPc{};
+        std::int64_t trackTicks = 0;
         for (const auto& n : t.notes) {
             const double d = static_cast<double>(n.duration);
-            pc[static_cast<std::size_t>(((n.pitch % 12) + 12) % 12)] += d;
+            const auto cls = static_cast<std::size_t>(((n.pitch % 12) + 12) % 12);
+            pc[cls] += d;
             total += d;
+            trackPc[cls] += static_cast<std::int64_t>(n.duration);
+            trackTicks += static_cast<std::int64_t>(n.duration);
         }
+        totalTicks += trackTicks;
+        Json tj = Json::object();
+        tj["name"] = t.name;
+        tj["role"] = roleName(t.role);
+        tj["program"] = static_cast<std::int64_t>(t.program);
+        tj["ticks"] = trackTicks;
+        Json pcj = Json::array();
+        for (const auto v : trackPc) pcj.push(Json(v));
+        tj["pc_ticks"] = pcj;
+        tracks.push(tj);
     }
     Json h = Json::array();
     for (double v : pc) h.push(total > 0.0 ? std::round(v / total * 1e6) / 1e6 : 0.0);
@@ -181,6 +205,12 @@ Json keyReportJson(const ai::ConstraintSet& cs, const Composition& c) {
     const bool have = cs.key && est && est.value().defined && est.value().key;
     r["mode_agrees"] = have ? Json(cs.key->scale == est.value().key->scale) : Json();
     r["tonic_agrees"] = have ? Json(cs.key->tonic == est.value().key->tonic) : Json();
+    Json den = Json::object();
+    den["basis"] = "note duration in ticks of the pitched tracks (drums and percussion excluded)";
+    den["total_ticks"] = totalTicks;
+    den["excluded_tracks"] = excluded;
+    r["denominator"] = den;
+    r["tracks"] = tracks;
     return r;
 }
 }  // namespace
@@ -372,7 +402,7 @@ Result<Json> detect(const Composition& song, const std::string& detector, const 
         std::vector<Note> in;
         for (const auto& n : t->notes)
             if (n.start >= a && n.start < b) in.push_back(n);
-        motif = topVoice(in);
+        motif = labTopVoice(in);
         source["kind"] = "window";
         source["track"] = src.track;
         source["bar"] = src.bar;

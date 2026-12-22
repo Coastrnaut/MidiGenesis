@@ -1271,7 +1271,7 @@
    ],
    "class": "read_only",
    "closed": true,
-   "description_sha256": "f1d9c1603389b05a33ac4023f6f4ec9be8fab119b02ddddcd5b4e5a607ab656e",
+   "description_sha256": "d75bc6ca65b35c816ee6737cc4377c66320df364c0f85433697ae09cf46896b4",
    "grant": "",
    "hosts": [
     "midigenesis_mcp",
@@ -1281,7 +1281,7 @@
    "name": "evaluate.gate",
    "required_ok": true,
    "roles": [],
-   "schema_sha256": "f4294a348f32950655535af23d5f05e3ab95e83adf39cd0c2a3550c710fedfae",
+   "schema_sha256": "32c52c89b0a61aab9fa0ad1bffbf29889091b1252e4535258cea338018dde82d",
    "source": "registry",
    "strict": false,
    "unbounded_numbers": 0,
