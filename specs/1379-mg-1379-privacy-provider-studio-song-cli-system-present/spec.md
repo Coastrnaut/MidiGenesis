@@ -87,8 +87,9 @@ on planted projects and reads the error results.
 
 - A consent store that cannot be read: the consent item is `refused` with the store's own code (the code the
   command's error already carries), never a made-up one.
-- A budget refusal raised while reserving (after admission) or while marking the request dispatched: the budget item
-  carries that error's code (the same as the command's error).
+- A budget refusal raised while reserving (after admission) or while marking the request dispatched (only without
+  `--dry-run`): the budget item carries that error's code (the same as the command's error); it takes the same single
+  path as the planted refusals and is not planted separately.
 - An offline flow (no provider): no prerequisites list, unchanged (MG-2870 Clarifications).
 - Refusals before the prerequisites are listed (unknown option, unknown provider, `--lane offline` with a provider):
   unchanged; the command's error already carries its code and there is no list.
