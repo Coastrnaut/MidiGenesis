@@ -42,9 +42,12 @@ Autonomous defaults (reversible decisions under the owner's standing rule; nobod
 - Q: Which brief values are pre-checked? → A: The values a brief states and a plan also states: key (tonic and mode),
   tempo (within 0.5 BPM, the MG-3602 tolerance) and metre (the first metre). Genre and style stay as MG-1959 defines them.
   A value the brief does not state is not compared and gives a note.
-- Q: Where does the pre-check run? → A: In `midigenesis mgl validate --brief` (beside MG-1959's genre check) and in the
-  AI song flow's review step, before generate. A contradiction is an error: the flow does not move to generate, and the
-  person sees the contradicting values. The person may change the plan or the brief; nothing is resent automatically.
+- Q: Where does the pre-check run? → A: In two places, each following the rule already in force there. (1)
+  `midigenesis mgl validate --brief` (beside MG-1959's genre check): a contradiction is an error and exits 5. (2) The AI
+  song flow's plan review, before generate: a plan key that differs from the key the person stated becomes a third
+  divergence beside tempo and metre (research mismatch item 11b, MG-674). It is announced at review, the brief's key is
+  kept in the draft that generates, and the plan's key is used only when the person accepts it (`--accept-plan-value key`
+  or the review's choice). So a contradicting key never reaches realisation unchosen. Nothing is resent automatically.
 - Q: What is a "planned phrase end"? → A: The end of each PHRASE statement's placement in a section, and, for sections
   with no PHRASE, the end of each section. For each, two flags: `long_note` (on the track carrying the phrase, the last note
   starting before the boundary lasts at least 1.25 beats and the note after it, if any, is shorter) and `arrival` (the chord
@@ -118,8 +121,9 @@ contradicts the brief.
 
 **Acceptance Scenarios**:
 
-1. **Given** a brief that states D minor and a plan with KEY C major, **When** the plan is checked, **Then** the error
-   `mgl.sem.brief_key_mismatch` names both keys and the flow stays at review with no notes made.
+1. **Given** a brief that states D minor and a planted planner reply with KEY C major, **When** the flow reaches review,
+   **Then** a key divergence names both keys, the draft keeps D minor, and the song generated with the default decision is
+   in D minor; it is in C major only after the person accepts the plan's key.
 2. **Given** a brief that states no key, **When** the plan is checked, **Then** the note `mgl.sem.brief_no_key` is given
    and the flow may continue.
 3. **Given** `midigenesis mgl validate PLAN --brief BRIEF` with a tempo 30 BPM away from the brief's, **When** it runs,
@@ -170,8 +174,10 @@ and read the report.
   them, with the stable errors `mgl.sem.brief_key_mismatch`, `mgl.sem.brief_tempo_mismatch` and
   `mgl.sem.brief_metre_mismatch`, and notes `mgl.sem.brief_no_key`, `mgl.sem.brief_no_tempo` and
   `mgl.sem.brief_no_metre` when the brief states none.
-- **FR-006**: The AI song flow MUST run the check at review, before generate; an error MUST keep the flow at review with
-  no notes made and show the contradicting values. Nothing is sent again by itself.
+- **FR-006**: The AI song flow MUST treat a plan key that differs from the person's stated key as a divergence (field
+  `key`) at review, before generate: announced, the brief's key kept, the plan's key adopted only on the person's explicit
+  choice, and the decision recorded with the adoption like tempo and metre. Nothing is sent again by itself. A key that
+  nobody stated stays the plan's to decide (MG-1280 amendment 001).
 - **FR-007**: The phrase-end report MUST list, per planned phrase end, the section, bar and beat, the track, and the two
   flags `long_note` and `arrival` with a short reason each, through `midigenesis mgl phrase-ends PLAN [--json]`
   (schema `mg.phrase_ends/1`), exiting 0 whenever the plan compiles.
@@ -194,8 +200,8 @@ and read the report.
 
 - **SC-001**: A planted silent 8-bar span is flagged in 100% of runs; a span with one onset is never flagged.
 - **SC-002**: 0 plans of the parity corpus pass validation with lint and then fail compile on an engine precondition.
-- **SC-003**: A plan contradicting the brief's key, tempo or metre never reaches generate in the AI flow (0 of the planted
-  cases).
+- **SC-003**: In 0 of the planted cases does a plan key that contradicts the stated key reach the generated song without
+  the person's choice; `mgl validate --brief` exits 5 on every planted key, tempo or metre contradiction.
 - **SC-004**: The phrase-end report gives the expected two flags on every planted phrase end and never changes an exit
   code or a count.
 - **SC-005**: All existing MGL, CLI and MCP golden outputs for songs without a silent span stay byte-identical.
