@@ -52,6 +52,6 @@ T002, T003 → US1 (T004-T006), US2 (T007) → T008 → US3 (T009-T011) → T012
 
 MVP is US1 (command line). US2 next, then the shared core check, then the studio.
 
-## Phase 7: Convergence
+## Phase 8: Convergence
 
 - [ ] T015 Rebuild midigenesis_mcp, regenerate tests/fixtures/mcp/interop/tools.catalog.txt and tests/resources/generated/mcp/tool-catalog.md with their tools (generator.apply context, context_section) and rerun the mcp. suite per T012 / SC-003 (partial)
