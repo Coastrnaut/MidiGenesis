@@ -1,0 +1,62 @@
+# Three offline protocols: P-582, P-768 and P-M1 (2026-12-22)
+
+Protocols: `rp-loop-l.md` (P-582, P-768) and `rp-loop-m.md` (P-M1). No model call, no network, 0 USD. Nobody listened to
+anything. The questions, inputs, commands and pass rules below were committed before the first result; results follow in
+later commits.
+
+**Programs.** The research copies built from commit d68d11025a, which is older than main. SHA-256:
+
+| program | sha256 |
+|---|---|
+| `midigenesis.exe` | `0f8e3df438520f925c9fe6f2fc73085c753ea1778f3575a26f543f59935c8deb` |
+| `midigenesis_ws.exe` | `33bab5a161840a323804ceea76719aad73cb709b2dfa1a226562e965a08c5327` |
+| `mg_core_tests.exe` | `488a97c30aa3c34a336acac6ea13c2a370592d3f37f3d8c2eed03e4dd01f4a48` |
+
+**Can this build run them?** Commands and flags were checked before anything was measured.
+
+| protocol | state | reason |
+|---|---|---|
+| P-582 | not run on this build | `mg_core_tests --list` has no `originality_error_rates_check`; calling it gives "no test program named", exit 2 |
+| P-768 | can run | all commands, both engines and both parameters exist |
+| P-M1 | not run on this build | `studio album duplicates` refuses `--controls` ("unknown option", exit 2); `studio album links` exists |
+
+The two missing pieces are on main. Nothing was put in their place.
+
+## P-582 (RP-582, RP-643): not run on this build
+
+- Question: how often does the overlap screen miss a planted copy, or report one that is not there, per kind of copy and mode?
+- Input: none; the test program makes its own songs (13 kinds, 20 pairs each, 3 modes).
+- Command: `mg_core_tests originality_error_rates_check measure`, once.
+- Pass rule: none. Valid when the totals equal the table in `rp-loop-l.md`.
+
+## P-768 (RP-768)
+
+- Question: do the two sentence engines reuse their material without copying bars when a unit is 1, 2, 3 or 4 bars long?
+- Input: copies of the four `docs/lab/songs/*_E.mgl`, SHA-256: folk_hill_road
+  `f3f6d5e47ce0d7460cec4516a3fca685f1773be4b28710c561129c6a83a5712c`, lofi_window_seat
+  `4634cd2ee3c808700a43ed1d7dd08b77089c0b5e36741ba48524e57604708c0e`, pop_paper_planes
+  `762509eb3c2a8658ec23143d2128684cc12ea1d658189b136f04c115bd022240`, synthwave_night_drive
+  `2eb242168ebdacb50c649deb3fbed1405194792d4aca0a301236359deec2bba6`.
+- Change to each copy: on the one lead track, `ENGINE x` becomes `ENGINE phrase_sentence` or `ENGINE phrase_compound_period`,
+  with `PARAM chord_snap = 1; PARAM unit_bars = N` for N = 1, 2, 3, 4. All 32 plans pass `mgl validate`.
+- Commands, for seeds 1, 2 and 3 (96 results): `midigenesis mgl compile PLAN --seed N --out S.mid --project S.mgproj`, then
+  `midigenesis_ws studio analyze --all --input S.mgproj --json`.
+- Figures: `song.melody_strong_beat_chord_tones` (share of strong-beat lead notes that are chord tones),
+  `melody.motif_recurrence`, and from `lead_repetition` the bar copies in a row, the share of copied bars and the longest repeat.
+- Pass rule, per engine and size over its 12 results, on unrounded values: mean chord tones at least 0.85, mean recurrence at
+  least 0.75, no result with recurrence under 0.70, and at most 1 bar copy in a row in any result. A result that is missing
+  makes the row fail. The share of copied bars and the longest repeat have no limit. Sizes 1 and 3 have no earlier numbers, so a
+  miss there is a finding, not a regression.
+- Script: `C:/GIT/MidiGenesis-tmp/research-r/runs-2/p768.py`, SHA-256
+  `3d950433f2729a39edb7d4a9fa8136eacbe8426437002f503670f3cb105f9628`. Eight batches of 12, one program at a time.
+
+## P-M1 (RP-539, RP-581, RP-642): not run on this build
+
+- Question: how often do the album checks report shared or copied material in songs that are unrelated?
+- Input: `tests/fixtures/r6/main/songs/main-05` to `main-24`, five albums of four songs in file order, 30 pairs. The list of
+  their SHA-256 sums (`sha256sum` format, 20 lines) has SHA-256 `53be9ca3ce74972a49fe8df883eab8111916a4c72fa5cc312b34511331405691`.
+- Commands per album: `studio album create --file` with `album-empty-bible.json`, four times
+  `studio album add-track --mgl FILE --id ID`, then `studio album links --json` and
+  `studio album duplicates --controls --json`.
+- Pass rule: every transposed and time-scaled copy is caught, and at most 1 of 30 pairs is flagged. Every flagged pair is read by
+  hand. The miss rate for changed mode has no pass rule.
