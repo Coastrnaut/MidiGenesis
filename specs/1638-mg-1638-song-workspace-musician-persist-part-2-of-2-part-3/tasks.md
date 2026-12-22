@@ -40,7 +40,7 @@ label at `src/gui/mainwindow.cpp:203`, a `tests/gui` check.
 - [ ] T005 [US2] Extend the check part 2: for each of the four cases, record `history(main, 1000).size()` and the head's
   `scoreHash`, run `draftReopenReport`, then `DocumentBridge::attach(service, "main")`; the bridge `score()` equals the
   accepted head's score (canonical hash equal), the history size is unchanged and the latest checkpoint id is
-  unchanged; repeat case Broken on a read-only service over the same store (same report, nothing written); print
+  unchanged; repeat case Broken after `MemoryWorkspaceStore::setReadOnly(true)` (store.h:608) on a service over the same store (same report, nothing written); print
   `broken_draft_reopen_check: OK`.
 - [ ] T006 [US2] Register in `tests/workspace/CMakeLists.txt` beside `core.workspace_service_standalone`:
   `mg_test_program(mg_core_tests broken_draft_reopen_check core_standalone/broken_draft_reopen_check.cpp)`, link

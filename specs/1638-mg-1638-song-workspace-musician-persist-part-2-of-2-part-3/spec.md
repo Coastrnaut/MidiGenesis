@@ -85,7 +85,7 @@ version history has the same length as before.
 
 ### Functional Requirements
 
-- **FR-001**: On reopen, the studio MUST report the restored draft's state: `none`, `compiles`, `broken` or `unreadable`.
+- **FR-001**: On reopen, a report (shown by the studio, GUI split) MUST give the restored draft's state: `none`, `compiles`, `broken` or `unreadable`.
 - **FR-002**: For `broken`, the report MUST name the first error (lowest line, then column; errors only) by line and
   message. `compiles` means no error diagnostic from parsing and compiling the draft text alone with default options.
 - **FR-003**: The report MUST name the accepted version that is the song heard (its sequence number).
