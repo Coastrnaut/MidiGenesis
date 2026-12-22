@@ -8,6 +8,15 @@
 
 **Input**: User description: "MG-2723 (extends passed MG-830 MIDI fidelity, part 2 of 2; source R8-450). AC-1 plan fields (chord map, motifs, energy/tension, track roles) survive MIDI export and re-import without defaulting; AC-2 exported MIDI and MusicXML carry provenance, AI involvement and licence marks; AC-3 MIDI export carries an AI-involvement mark; AC-4 in text or copyright meta events; AC-5 machine-readably (EU AI Act Art. 50). Tests backlog.r8_450.ac01..ac05."
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Which written files carry plan marks? → A: the whole-song file of each route: full_composition.mid of the export package and song.mid of the production MIDI export; per-track files and stems do not.
+- Q: Which imports read plan marks? → A: every MIDI import (the same reader that reads song marks), so a file without plan marks reads as before everywhere.
+- Q: How many warnings does a bad plan mark give? → A: one import.plan_mark_ignored per mark left out, with its track and tick.
+- Q: Are song marks needed for plan marks? → A: no; they are separate options; the round-trip test turns both on because chords and roles come from song marks.
+
 ## Scope split with MG-2722
 
 MG-2722 (part 1) and MG-2723 (part 2) both extend MG-830 and stay apart. MG-2723 owns the plan fields in a MIDI file and
@@ -78,7 +87,7 @@ licence.
 
 - **FR-001**: Export MUST offer opt-in plan marks (off by default): on `midigenesis export` and `midigenesis midi-export`
   as `--plan-marks`. Without them every written file keeps its bytes.
-- **FR-002**: With plan marks the song file MUST carry: one "mg:section" text event per section at its start (type,
+- **FR-002**: With plan marks the whole-song file (full_composition.mid, song.mid) MUST carry: one "mg:section" text event per section at its start (type,
   label, bars, energy, tension), one "mg:motif" text event per motif at tick 0 of the first track (id, degrees,
   durations, provenance) and one "mg:motif_note" text event per note with a motif id, at its start on its part track
   (pitch, motif id).
