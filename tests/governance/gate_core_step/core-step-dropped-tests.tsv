@@ -375,6 +375,10 @@ backlog.mg2922.ac01	same test, same sources, runs in test-release	yes
 backlog.mg2983.ac01	same test, same sources, runs in test-release	yes
 backlog.mg2983.ac02	same test, same sources, runs in test-release	yes
 backlog.mg2984.ac01	same test, same sources, runs in test-release	yes
+backlog.mg2986.ac01_provider_alternate_kept	same test, same sources, runs in test-release	yes
+backlog.mg3012.ac01_reason_shown_nothing_applied	same test, same sources, runs in test-release	yes
+backlog.mg3031.ac01_attempt_take_links	same test, same sources, runs in test-release	yes
+backlog.mg3053.ac01_compile_recall_stored	same test, same sources, runs in test-release	yes
 backlog.mg3066.ac01_max_seconds_incomplete	same test, same sources, runs in test-release	yes
 backlog.mg3316.ac01_parse_stage	same test, same sources, runs in test-release	yes
 backlog.mg3316.ac02_realisation_stage	same test, same sources, runs in test-release	yes
@@ -518,6 +522,8 @@ backlog.r8_106.ac05	same test, same sources, runs in test-release	yes
 backlog.r8_107.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_107.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_110.ac01	same test, same sources, runs in test-release	yes
+backlog.r8_111.ac01	same test, same sources, runs in test-release	yes
+backlog.r8_111.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_121.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_148.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_157.wording	same test, same sources, runs in test-release	yes

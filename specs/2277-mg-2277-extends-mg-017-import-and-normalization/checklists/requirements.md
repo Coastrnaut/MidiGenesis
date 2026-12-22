@@ -1,4 +1,4 @@
-# Specification Quality Checklist: Correct an imported song's notation without changing its timing
+# Specification Quality Checklist: Correct imported notation without changing timing (MG-2277)
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-12-22
@@ -31,4 +31,4 @@
 
 ## Notes
 
-- None.
+- The test id and reason codes are product-facing names (CLAUDE.md), not implementation details.

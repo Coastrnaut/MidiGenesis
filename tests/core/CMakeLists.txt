@@ -2422,6 +2422,12 @@ target_link_libraries(factory_reprove_check PRIVATE mg_core)
 mg_apply_flags(factory_reprove_check)
 add_test(NAME core.factory_reprove COMMAND mg_core_tests factory_reprove_check "${MG_FIXTURE_DIR}/chart/funk-002.mgchart")
 set_tests_properties(core.factory_reprove PROPERTIES PASS_REGULAR_EXPRESSION "factory_reprove_check: OK" TIMEOUT 300)
+# MG-3031: the take history of a factory song folder: each attempt's take link or its no-output reason (planted data).
+mg_test_program(mg_core_tests mg3031_take_history core_standalone/mg3031_take_history.cpp)
+target_link_libraries(mg3031_take_history PRIVATE mg_core)
+mg_apply_flags(mg3031_take_history)
+add_test(NAME backlog.mg3031.ac01_attempt_take_links COMMAND mg_core_tests mg3031_take_history)
+set_tests_properties(backlog.mg3031.ac01_attempt_take_links PROPERTIES PASS_REGULAR_EXPRESSION "mg3031_take_history ac01: OK")
 # MG-3686: forward and historical provenance records, the step chain and the check codes (planted data only).
 mg_test_program(mg_core_tests factory_provenance_check core_standalone/factory_provenance_check.cpp)
 target_link_libraries(factory_provenance_check PRIVATE mg_core)
@@ -2448,6 +2454,13 @@ target_link_libraries(candidate_flow_check PRIVATE mg_core)
 mg_apply_flags(candidate_flow_check)
 add_test(NAME core.candidate_flow COMMAND mg_core_tests candidate_flow_check)
 set_tests_properties(core.candidate_flow PROPERTIES PASS_REGULAR_EXPRESSION "candidate_flow_check: OK" TIMEOUT 300)
+
+# MG-3012: the proposal screen's apply answer (reason shown, nothing applied; Apply's codes, read-only).
+mg_test_program(mg_core_tests mg3012_apply_answer core/test_mg3012_apply_answer.cpp)
+target_link_libraries(mg3012_apply_answer PRIVATE mg_core)
+mg_apply_flags(mg3012_apply_answer)
+add_test(NAME backlog.mg3012.ac01_reason_shown_nothing_applied COMMAND mg_core_tests mg3012_apply_answer)
+set_tests_properties(backlog.mg3012.ac01_reason_shown_nothing_applied PROPERTIES PASS_REGULAR_EXPRESSION "mg3012_apply_answer ac01: OK")
 
 # MG-3589: the studio AI verbs' Qt-free layer (request bytes, chart staleness, one question at a time, every reply contract
 # row on stored replies, siblings and the whole-score event diff, undo through the MG-3590 flow). Synthetic fixtures only.

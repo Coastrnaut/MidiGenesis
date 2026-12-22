@@ -266,6 +266,35 @@ RF reinterpretMeter(const Figure& f, const std::vector<int>& groups, Tick unit) 
     return out;
 }
 
+// ---------------- MG-2384: masking, inversion, retrograde ----------------
+RF maskFigure(const Figure& f, const std::vector<bool>& keep) {
+    if (auto st = validate(f); !st) return st.error();
+    if (keep.size() != f.notes.size()) return badParam("mask needs one flag per note");
+    Figure out;
+    out.span = f.span;
+    for (std::size_t i = 0; i < f.notes.size(); ++i)
+        if (keep[i]) out.notes.push_back(f.notes[i]);
+    if (out.notes.empty()) return RF::fail("motif.invalid", "the mask drops every note");
+    return guarded({&f}, out);
+}
+
+RF invertFigure(const Figure& f, int axisDegree) {
+    if (auto st = validate(f); !st) return st.error();
+    if (axisDegree < -64 || axisDegree > 64) return badParam("inversion axis outside -64..64");
+    Figure out = f;
+    for (auto& n : out.notes)
+        if (!n.locked) n.degree = 2 * axisDegree - n.degree;
+    return out;
+}
+
+RF retrogradeFigure(const Figure& f) {
+    if (auto st = validate(f); !st) return st.error();
+    Figure out = f;
+    for (auto& n : out.notes) n.onset = f.span - n.onset - n.duration;
+    std::sort(out.notes.begin(), out.notes.end(), [](const FigureNote& a, const FigureNote& b) { return a.onset < b.onset; });
+    return guarded({&f}, out);
+}
+
 const std::vector<TransformInfo>& transformCatalog() {
     static const std::vector<TransformInfo> c = {
         {"interval_expansion", "Interval expansion", "pitch", "factor 1 is the identity; interval directions are preserved"},

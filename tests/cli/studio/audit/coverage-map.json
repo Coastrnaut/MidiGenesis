@@ -223,6 +223,7 @@
     "midigenesis target check": "legacy:legacy_file",
     "midigenesis factory post": "legacy:legacy_file",
     "midigenesis factory state": "legacy:legacy_file",
+    "midigenesis factory takes": "legacy:legacy_file",
     "midigenesis experiment cancel": "legacy:legacy_experiment",
     "midigenesis experiment resume": "legacy:legacy_experiment",
     "midigenesis experiment status": "legacy:legacy_experiment",
