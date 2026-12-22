@@ -77,8 +77,9 @@ rejects it. A planted pair where a pad note in bar 3 also changed: outside 1, na
 - **FR-001** (AC-1..AC-4): The comparison of two versions MUST list every track locked in the older version with "identical" or "changed"; identical means every note (all fields, by stable id) and every controller event (all fields; counted as a multiset difference, as controller events carry no id) are equal.
 - **FR-002** (AC-1..AC-4): A changed locked track MUST give the number of differing notes and of differing controller events, and "removed" when the track is absent from the newer version.
 - **FR-003**: Locked notes on unlocked tracks, locked chords and locked sections of the older version MUST be reported identical or changed in the same way (notes by id, chords by start, sections by start bar; a locked section is changed when its own fields or any note sounding in its bars changed).
-- **FR-004** (AC-1..AC-4): When the person names a request (tracks, a bar range or both), the comparison MUST report the number of changed events inside it (a moved note is inside when either of its versions is), whether the request took effect (at least one), and the number of changed events outside it with up to 20 named by track and bar.
+- **FR-004** (AC-1..AC-4): When the person names a request (tracks, a bar range or both), the comparison MUST report the number of changed events inside it (a moved note is inside when either of its versions is; a request with only tracks covers the whole song on those tracks, one with only bars covers every track in those bars), whether the request took effect (at least one), and the number of changed events outside it with up to 20 named by track and bar.
 - **FR-005**: The lock and request sections MUST be offered by `studio branch diff` (request options `--request-tracks` and `--request-bars FROM-TO`) and keep every existing field and exit code of its report unchanged; without a request there is no request section.
+- **FR-007**: Every list of the report MUST be in a fixed order: lock entries by kind (track, note, chord, section) then identity ascending; named outside events by track then bar ascending.
 - **FR-006**: The comparison MUST be read-only: no version, record or event is stored; old songs and their versions are read exactly as before.
 
 ### Key Entities
@@ -98,5 +99,5 @@ rejects it. A planted pair where a pad note in bar 3 also changed: outside 1, na
 ## Assumptions
 
 - "Events" are notes and controller events (program, controller, pitch bend, pressure) of a track; chords and sections are checked only where they are locked.
-- The bar range is 1-based and inclusive, as in the other studio commands; a note is inside when its start lies in the range.
+- The bar range is 1-based and inclusive, as in the other studio commands, and is turned into positions with the older version's bar grid; a note is inside when its start lies in the range.
 - The lock state is read from the older version: what was locked when the change was asked for.
