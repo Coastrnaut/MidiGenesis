@@ -11,6 +11,14 @@ strong-beat thinning warned) and AC-5 (density, drum and energy directives that 
 having no effect). This feature delivers AC-5 in full; AC-3 and AC-4 are delivered only where they leave the existing
 corpus diagnostics and the diagnostic census unchanged (see Scope).
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Are AC-3 (form and recurrence lint) and AC-4 (infeasible phrase, strong-beat thinning warning) built here? → A: No (recommended default, autonomous run): both need a new lint code or turn an existing note into a warning, which changes the diagnostic census and corpus diagnostics; they are recorded for a follow-up id and the feature delivers AC-5 in full.
+- Q: Does a PATCH note inside a section count as something that sounds there for the ENERGY rule? → A: Yes; a section with any PATCH note starting in its bars is not silent, so its ENERGY is not warned (conservative: no false warning).
+- Q: When every ENGINE section of a track overrides DENSITY with an IN block, is the track-level DENSITY warned? → A: Yes; the track value then reaches no note, and the warning says every ENGINE section of the track sets its own DENSITY.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A density setting that thins nothing is flagged (Priority: P1)
@@ -74,9 +82,8 @@ before, and every compiled song is byte-identical.
 
 ### Edge Cases
 
-- A track DENSITY that acts in one section but is overridden by `IN` DENSITY in all its other sections still acts
-  (at least one ENGINE section uses the track value) only if one ENGINE section has no override; if every ENGINE
-  section overrides DENSITY, the track value has no effect and is warned.
+- A track DENSITY acts when at least one unmuted ENGINE section of the track has no IN DENSITY of its own; when every
+  such section sets its own DENSITY, the track value reaches no note and is warned (FR-001).
 - A section that only a muted track plays counts as silent for ENERGY unless a PATCH note falls in it.
 - A drum track's `IN` DENSITY on a section the drums do not play is story 1, scenario 2.
 - `DENSITY 1` (keep every note) is not warned by this feature: it is a common way to restore the full part in an `IN`
@@ -89,8 +96,7 @@ before, and every compiled song is byte-identical.
 ### Functional Requirements
 
 - **FR-001**: Validate, compile and preview MUST warn that a track's `DENSITY` has no effect when no section of the
-  track plays unmuted ENGINE material that uses the track value (every such section is a theme, muted, not played, or
-  has its own `IN` DENSITY). The message MUST name the track and DENSITY and say why.
+  track plays unmuted ENGINE material that uses the track value (every section of the track is a theme, muted, or has its own `IN` DENSITY). The message MUST name the track and DENSITY and say why.
 - **FR-002**: They MUST warn that an `IN <section> { DENSITY x }` override has no effect when the track does not play
   that section, mutes it, or plays a theme there. The message MUST name the track, the section and DENSITY and say
   which of the three applies.
