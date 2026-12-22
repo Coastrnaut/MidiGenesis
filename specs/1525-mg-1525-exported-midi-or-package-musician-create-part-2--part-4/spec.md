@@ -55,7 +55,9 @@ they import into the DAW, where there is none.
 
 ### Functional Requirements
 
-- **FR-001**: Every item of the export drop report MUST name exactly one target file, the file the difference was made in.
+- **FR-001**: Every item of the export drop report MUST name exactly one target file, the file the difference was made in. The same
+  difference made in two files (for example an overlap fixed in the full file and in the part's file) is two items, one
+  per file.
 - **FR-002**: Items of a MIDI file MUST NOT be of a score-only kind and items of `score.musicxml` MUST NOT be of a
   MIDI-only kind (lists in the Clarifications); `key_change` may be listed under each file that wrote it.
 - **FR-003**: A `same_pitch_overlap` item MUST refer to a note of that pitch at that tick in that file, and a `key_change`
