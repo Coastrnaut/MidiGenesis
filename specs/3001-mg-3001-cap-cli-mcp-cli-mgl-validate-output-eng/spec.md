@@ -14,8 +14,7 @@ gets two errors for the same mistake in `midigenesis mgl validate --lint` text o
 summary line counts both. When the plan has any validation error, the lint also prints one "skipped <rule>: the plan
 has validation errors (fix them first)" line per skipped rule, five lines with the same reason in a typical plan.
 Observed on a read-only build drop of main, a plan with three duplicates and two unknown instruments printed 8 errors
-and 5 skipped lines for 5 mistakes. The harmony case also reads "duplicate harmonie name": the kind word is made by
-cutting the last letter off "harmonies".
+and 5 skipped lines for 5 mistakes. The harmony case also reads "duplicate harmonie name", a misspelt kind word.
 
 MG-1723 already prints "each problem once": a validation diagnostic that a paired lint rule repeats on the same line is
 left to the lint line, because the lint line carries the fix. Duplicate names are not in its pairs.
@@ -71,10 +70,16 @@ one line per rule.
    `<file>: skipped <rule>: <reason>`.
 3. **Given** rules skipped for two different reasons, **When** printed, **Then** one line per reason, in the order each
    reason first appears.
+4. **Given** a planted output that prints one skipped line per rule for a shared reason, **When** the test reads it,
+   **Then** the test rejects it.
 
 ---
 
 ### User Story 3 - The harmony kind word reads right (Priority: P3)
+
+A person reading a duplicate-harmony error sees the right word.
+
+**Why this priority**: a small wording fault in the same message; it does not change which errors are shown.
 
 **Independent Test**: a duplicate HARMONY gives "duplicate harmony name 'H'".
 
