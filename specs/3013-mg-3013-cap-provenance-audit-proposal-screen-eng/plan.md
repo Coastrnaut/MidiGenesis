@@ -4,7 +4,7 @@
 
 ## Summary
 
-A Qt-free helper in the orchestration specialists module, `orch::roleCompletions(roleOrder, usage, outcomes, status)`, returns each role of the run order with finished / unfinished and a reason code (step_budget, not_started, answer_cut_off), plus `orch::roleCompletionText(...)` ("All roles finished." or "Not finished: bass_specialist (skipped: the step budget ran out), ..."). It sits beside `songSpecialists` in src/orchestration/specialists/specialist_stage.cpp (declared in include/midigenesis/orchestration/specialist_stage.h). `orch::roleCellText(role, kind)` gives "role not recorded" (or "person" for a milestone) for an empty role. The studio uses them in: `ComposerSessionService::finishRefresh` (composer_session.cpp:632, song line then roles line), `proposalRows` (659, empty role text), `buildRecord` (690-703, skipped + reason instead of "done"), `AiSongFlow::composerUpdated` (ai_song_flow.cpp:545, separate sentences), `ApprovalInboxPanel::refresh` (approval_inbox_panel.cpp:153 and 168, role cell), `ProposalDetailPanel` header (proposal_detail_panel.cpp:89). `ws::SessionTask` gains an optional `reason` (session_record.h:31) read and written by src/workspace/session_record.cpp only when non-empty.
+A Qt-free helper in the orchestration specialists module, `orch::roleCompletions(roleOrder, usage, outcomes, status)`, returns each role of the run order with finished / unfinished and a reason code (step_budget, not_started, answer_cut_off), plus `orch::roleCompletionText(...)` ("All roles finished." or "Not finished: bass_specialist (skipped: the step budget ran out), ..."). It is declared in include/midigenesis/orchestration/coordinator.h next to `roleOutcomeOf` (line 182) and implemented in src/orchestration/coordinator.cpp, because it reads `SessionUsage`, `RoleOutcome` and `SessionStatus`, which specialist_stage.h does not include (it includes only role.h and state.h). `orch::roleCellText(role, kind)` gives "role not recorded" (or "person" for a milestone) for an empty role. The studio uses them in: `ComposerSessionService::finishRefresh` (composer_session.cpp:632, song line then roles line), `proposalRows` (659, empty role text), `buildRecord` (690-703, skipped + reason instead of "done"), `AiSongFlow::composerUpdated` (ai_song_flow.cpp:545, separate sentences), `ApprovalInboxPanel::refresh` (approval_inbox_panel.cpp:153 and 168, role cell), `ProposalDetailPanel` header (proposal_detail_panel.cpp:89). `ws::SessionTask` gains an optional `reason` (session_record.h:31) read and written by src/workspace/session_record.cpp only when non-empty.
 
 ## Technical Context
 
@@ -25,8 +25,8 @@ Re-check after design: PASS.
 ## Project Structure
 
 ```text
-include/midigenesis/orchestration/specialist_stage.h      # RoleCompletion, roleCompletions, roleCompletionText, roleCellText
-src/orchestration/specialists/specialist_stage.cpp
+include/midigenesis/orchestration/coordinator.h           # RoleCompletion, roleCompletions, roleCompletionText, roleCellText
+src/orchestration/coordinator.cpp
 include/midigenesis/workspace/session_record.h            # SessionTask::reason
 src/workspace/session_record.cpp
 src/gui/composer_session.cpp, src/gui/ai_song_flow.cpp, src/gui/approval_inbox_panel.cpp, src/gui/proposal_detail_panel.cpp
@@ -34,7 +34,7 @@ tests/core_standalone/role_completion_check.cpp (new), tests/core_standalone/wor
 tests/gui/test_composer_session.cpp, test_approval_inbox_panel.cpp, test_proposal_detail_panel.cpp, test_ai_song_flow.cpp
 ```
 
-**Structure Decision**: the helper next to songSpecialists (same inputs, same module); no new GUI class.
+**Structure Decision**: the helper next to roleOutcomeOf in the coordinator (its inputs are coordinator types; no new include cycle); no new GUI class.
 
 ## Complexity Tracking
 
