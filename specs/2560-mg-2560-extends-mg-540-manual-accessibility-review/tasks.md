@@ -11,7 +11,7 @@ description: "Task list for MG-2560 Extends MG-540 Manual accessibility review"
 
 **Planted faults** (each must make its test fail):
 - PF-1 (`backlog.r8_287.ac01`, slot `plantedLowContrastFails`): a QLabel `color:#777; background:#888` on the Edit page; the walk must name it. With the palette-only audit (the MG-540 state) the label is missed and the slot fails.
-- PF-2 (`backlog.r8_287.ac01`): a theme that yields no rows (walk scoped to a hidden page); the walk must fail as empty.
+- PF-2 (`backlog.r8_287.ac01`, slot `emptyWalkFails`): the walk is run over a widget tree with no visible text widgets (an empty hidden QWidget); the helper must report an empty walk as a failure.
 - PF-3 (`governance.accessibility_review_negative`): self-test case "Surfaces section removed" (the MG-540 document) must be refused.
 - PF-4 (same): self-test cases "catalogue dock missing from Surfaces", "unknown id", "duplicate id", "new surface without AX script", "empty reason", "script name with no heading", "AX script with a URL" must each be refused.
 
@@ -32,7 +32,7 @@ description: "Task list for MG-2560 Extends MG-540 Manual accessibility review"
 
 - [ ] T004 [US1] Write tests/gui/test_edit_contrast_walk.cpp: build the studio shell (Professional level, temporary settings, two-track fixture song written to a QTemporaryDir), switch to Edit (Ctrl+2); slot `editTextContrast` loops themes light, dark, high-contrast (`MainWindow::applyTheme`) and text scales default and largest, collects WalkRows and fails on any failing row or an empty theme; slot `plantedLowContrastFails` adds PF-1 and expects exactly that object in the failures; slot `emptyWalkFails` (PF-2)
 - [ ] T005 [US1] Implement the walk helper in the same file: widgets per research.md R2 (QLabel, QAbstractButton, QTabBar tabs, QHeaderView sections, QLineEdit, QComboBox, item views one sample), `isVisibleTo(window)` only, disabled exempt; colours per research.md R1 (`ensurePolished`, foregroundRole vs background of the nearest filling ancestor, `roll::blendOver` then `roll::contrastRatio`); large = "at least 18 pt, or at least 14 pt and bold" with target 3.0, else 4.5; failure line `theme scale object fg bg ratio target`
-- [ ] T006 [US1] Fix each real failing pair the walk finds in the theme tokens (resources/design/tokens.json) or the widget's style sheet in src/gui; record each fix in quickstart.md; if a fix changes a token, rerun `test_theme_tokens`
+- [ ] T006 [US1] Fix each real failing pair the walk finds, preferring the widget's own style sheet in src/gui; change a token in resources/design/tokens.json only when the token itself fails, and then state the token change and any changed fixture hash explicitly in the commit and quickstart.md and rerun `test_theme_tokens` (`backlog.cap_0192.ac03_roll_uses_system_contrast_palette`)
 
 ## Phase 4: User Story 2 - Review covers surfaces added since MG-540 (P1, 2560b)
 

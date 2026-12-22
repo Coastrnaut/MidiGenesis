@@ -46,7 +46,7 @@ The owner walks through the studio with Narrator, a Windows contrast theme and t
 
 **Why this priority**: AC-2 (backlog.r8_287.ac02).
 
-**Independent Test**: The review document's surface list matches the studio's current list of top-level surfaces (docks, Review sections, dialogs from the IA catalogue) with every surface added since MG-540 covered by a Narrator script, a high-contrast script and an Axe.Windows script. The expected-announcement table has rows for each control those scripts reach, and the automated comparison with the live studio passes. A planted new surface without scripts fails the check. Every result is "pending".
+**Independent Test**: The review document's surface list matches the IA catalogue's top-level surfaces (kinds page, dock, panel and dialog) with every surface added since MG-540 covered by a Narrator script, a high-contrast script and an Axe.Windows script. The expected-announcement table has rows for each control those scripts reach, and the automated comparison with the live studio passes. A planted new surface without scripts fails the check. Every result is "pending".
 
 **Acceptance Scenarios**:
 
