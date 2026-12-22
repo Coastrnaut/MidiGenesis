@@ -3,8 +3,14 @@
 
 namespace mg::orch {
 
+bool sameModelSide(const ModelSide& a, const ModelSide& b) {
+    if (a.profile == "offline" && b.profile == "offline" && !a.mock && !b.mock) return true;
+    return a == b;
+}
+
 std::string modelSideText(const ModelSide& s) {
     if (s.profile == "offline" && !s.mock) return "offline";
+    if (s.profile == "provider" && s.model == "provider" && !s.mock) return "a provider whose profile and model were not recorded";
     std::string out = (s.profile.empty() ? std::string("no profile recorded") : s.profile) + " (" +
                       (s.model.empty() ? std::string("no model recorded") : s.model);
     if (s.mock) out += ", scripted mock";
@@ -12,7 +18,7 @@ std::string modelSideText(const ModelSide& s) {
 }
 
 std::optional<RoleModelChange> roleModelChange(std::string_view role, const ModelSide& madeBy, const ModelSide& goesTo) {
-    if (madeBy == goesTo) return std::nullopt;
+    if (sameModelSide(madeBy, goesTo)) return std::nullopt;
     RoleModelChange c;
     c.role = std::string(role);
     c.from = madeBy;
@@ -48,7 +54,7 @@ std::vector<RoleModelChange> announceRoleModelChanges(const std::vector<std::str
             if (c.role == role) config = &c;
         if (!latest || !config) continue;
         // RoleConfiguration has no mock flag: compare profile and model only, and show the proposal's side as recorded.
-        if (latest->providerProfile == config->providerProfile && latest->model == config->model) continue;
+        if (sameModelSide({latest->providerProfile, latest->model, false}, {config->providerProfile, config->model, false})) continue;
         RoleModelChange c;
         c.role = role;
         c.from = {latest->providerProfile, latest->model, latest->mock};

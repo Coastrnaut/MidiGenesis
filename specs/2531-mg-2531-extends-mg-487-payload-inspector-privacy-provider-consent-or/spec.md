@@ -72,6 +72,8 @@ rejects both.
 ### Edge Cases
 
 - A selection that starts at bar 1 or ends at the last bar gives one outside-selection row, not two.
+- A context cut at its note limit (for example 2,400 notes over a limit of 2,000) never reads as "every bar is sent": the
+  `note_limit` row names the bar from which notes were cut and the counts.
 - A selection running past the song's end is clipped to the song (as the scoped context already does).
 - A private region on a track that is not selected is not listed (that track is not sent at all; the existing withheld count
   covers private tracks).
@@ -90,25 +92,32 @@ rejects both.
   1-based first and last bar and the reason `outside_selection`.
 - **FR-002**: The system MUST list every private region of a selected, non-private track that overlaps the selection, clipped
   to the selection and merged per track, as rows with the track reference used in the context and the reason `private_region`;
-  a selected private track is one row with the reason `private_track` covering the selection.
+  a selected private track is one row with the reason `private_track` covering the selection. When the context was cut
+  at its note limit (`truncated`), the listing MUST also carry one row with the reason `note_limit`, from the bar of the
+  first note that was cut to the end of the selection, with the number of notes sent and the number there were
+  (amendment after review, 2026-12-22).
 - **FR-003**: The rows MUST be in a fixed order: outside-selection rows by first bar, then private-track rows, then
-  private-region rows by track order in the song and first bar.
-- **FR-004**: The system MUST give one plain text line for the preview, e.g. "Not sent: bars 1-4, 13-20 (outside the
-  selection); bass 1 bars 7-8 (private)." (track references as the context writes them, FR-002; a private track reads
-  "<reference> (private track, bars 5-12)"), or "Every bar of the selected tracks in bars 1-20 is sent." when nothing is
-  excluded.
+  private-region rows by track order in the song and first bar, then the `note_limit` row.
+- **FR-004**: The system MUST give one plain text line for the preview about notes, since chord symbols and sections can
+  still be sent: e.g. "Notes not sent: bars 1-4, 13-20 (outside the selection); bass 1 bars 7-8 (private)." (track
+  references as the context writes them, FR-002; a private track reads "<reference> (private track, bars 5-12)"; a cut
+  context adds "from bar 15, notes over the limit of 2000 (2000 of 2400 notes sent)"), or "The notes of every bar of the
+  selected tracks in bars 1-20 are sent." when nothing is excluded.
 - **FR-005**: The system MUST cross-check a listing against the context bytes and the song's bar count and refuse it when an outside-selection range is
   missing or wrong, or when a listed bar carries a note of the listed track (any track for outside-selection rows) in the
-  context, or when a row is out of the song's bounds or has an unknown reason.
+  context, or when a row is out of the song's bounds or has an unknown reason, or when the context is cut at its note limit
+  and the listing has no `note_limit` row (or has one for a context that was not cut, or a sent note lies after its first
+  bar).
 - **FR-006**: Building the listing MUST NOT change the context bytes, the payload digest or any stored output; it sends nothing.
 - **FR-007**: CTest `backlog.mg2531.ac01` MUST prove FR-001..FR-005 on synthetic songs with no provider, no key and no network,
-  and MUST reject two planted listings (an omitted excluded range; a sent bar named as excluded), printing
+  and MUST reject three planted listings (an omitted excluded range; a sent bar named as excluded; a cut context listed
+  without its `note_limit` row, the behaviour before the review), printing
   `planted fault (...): caught` for each.
 
 ### Key Entities
 
-- **Excluded-bar row**: reason (`outside_selection`, `private_track`, `private_region`), track reference (empty for
-  outside-selection rows), first bar and last bar (1-based, inclusive).
+- **Excluded-bar row**: reason (`outside_selection`, `private_track`, `private_region`, `note_limit`), track reference
+  (empty for outside-selection and note-limit rows), first bar and last bar (1-based, inclusive).
 - **Excluded-bar listing**: the ordered rows plus the plain text line.
 
 ## Success Criteria *(mandatory)*

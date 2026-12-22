@@ -1,6 +1,7 @@
 // MG-2531 (extends MG-487) Qt-free check, backlog.mg2531.ac01: the excluded-bar listing of a scoped payload names every bar
 // the MG-488 context does not carry (outside the selection, private tracks, private regions), its text line says so, the
-// context bytes are unchanged, and the cross-check against the context rejects two planted listings. Synthetic songs only:
+// context bytes are unchanged, and the cross-check against the context rejects three planted listings (one: a context cut at its note limit
+// listed as fully sent, the behaviour before the 2026-12-22 review). Synthetic songs only:
 // no provider, no key, no network; not evidence of any real run.
 #include "mg_test_main.h"
 #include <cstdio>
@@ -24,6 +25,29 @@ void check(bool ok, const std::string& what) {
 }
 
 constexpr Tick kBar = 1920;  // 4/4 at 480 ppq
+
+// perBar notes per bar on each of three tracks (song(bars) has one).
+Composition denseSong(int bars, int perBar) {
+    Composition c;
+    c.title = "Dense";
+    for (auto role : {TrackRole::Bass, TrackRole::Pad, TrackRole::Drums}) {
+        Track t;
+        t.id = c.allocateId();
+        t.name = "t";
+        t.role = role;
+        for (int b = 0; b < bars; ++b)
+            for (int i = 0; i < perBar; ++i) {
+                Note n;
+                n.id = c.allocateId();
+                n.start = b * kBar + i * (kBar / perBar);
+                n.duration = kBar / perBar / 2;
+                n.pitch = 40 + i % 12;
+                t.notes.push_back(n);
+            }
+        c.tracks.push_back(t);
+    }
+    return c;
+}
 
 Composition song(int bars) {
     Composition c;
@@ -80,7 +104,7 @@ Expect expand(const ExcludedBarListing& l) {
     for (const auto& r : l.rows)
         for (int b = r.firstBar - 1; b < r.lastBar; ++b) {
             if (r.reason == "outside_selection") e.outside.insert(b);
-            else e.privateBars[r.track].insert(b);
+            else if (r.reason != "note_limit") e.privateBars[r.track].insert(b);
         }
     return e;
 }
@@ -99,7 +123,7 @@ MG_TEST_MAIN(mg2531_excluded_bars_check) {
     const StableId bass = c.tracks[0].id, pads = c.tracks[1].id, kit = c.tracks[2].id;
     std::vector<Case> cases;
     {
-        Case k{"middle with a private region", {}, {}, "Not sent: bars 1-4, 13-20 (outside the selection); bass 1 bars 7-8 (private)."};
+        Case k{"middle with a private region", {}, {}, "Notes not sent: bars 1-4, 13-20 (outside the selection); bass 1 bars 7-8 (private)."};
         k.scope.tracks = {bass};
         k.scope.startBar = 4;
         k.scope.bars = 8;
@@ -107,18 +131,18 @@ MG_TEST_MAIN(mg2531_excluded_bars_check) {
         cases.push_back(k);
     }
     {
-        Case k{"whole song", {}, {}, "Every bar of the selected tracks in bars 1-20 is sent."};
+        Case k{"whole song", {}, {}, "The notes of every bar of the selected tracks in bars 1-20 are sent."};
         k.scope.tracks = {bass, pads};
         cases.push_back(k);
     }
     {
-        Case k{"start of the song", {}, {}, "Not sent: bars 9-20 (outside the selection)."};
+        Case k{"start of the song", {}, {}, "Notes not sent: bars 9-20 (outside the selection)."};
         k.scope.tracks = {bass};
         k.scope.bars = 8;
         cases.push_back(k);
     }
     {
-        Case k{"end of the song, past its end", {}, {}, "Not sent: bars 1-16 (outside the selection)."};
+        Case k{"end of the song, past its end", {}, {}, "Notes not sent: bars 1-16 (outside the selection)."};
         k.scope.tracks = {pads};
         k.scope.startBar = 16;
         k.scope.bars = 10;
@@ -137,7 +161,7 @@ MG_TEST_MAIN(mg2531_excluded_bars_check) {
         cases.push_back(k);
     }
     {
-        Case k{"region on an unselected track", {}, {}, "Not sent: bars 1-2, 11-20 (outside the selection)."};
+        Case k{"region on an unselected track", {}, {}, "Notes not sent: bars 1-2, 11-20 (outside the selection)."};
         k.scope.tracks = {bass};
         k.scope.startBar = 2;
         k.scope.bars = 8;
@@ -200,6 +224,42 @@ MG_TEST_MAIN(mg2531_excluded_bars_check) {
         badRow.rows.push_back({"hidden", "", 1, 1});
         auto r3 = checkExcludedBars(badRow, kept[0].second, contextSongBars(c));
         check(!r3.ok() && r3.error().code == "excluded.row", "unknown reason rejected");
+    }
+    // A context cut at its note limit: 40 bars x 20 notes x 3 tracks = 2,400 notes over the default limit of 2,000. The
+    // earliest 2,000 notes are kept (bars 1-33 complete, part of bar 34), so the listing names bar 34 on and the counts.
+    {
+        const Composition d = denseSong(40, 20);
+        ContextScope all;
+        for (const auto& t : d.tracks) all.tracks.push_back(t.id);
+        auto ctx = buildScopedContext(d, all, {});
+        auto l = excludedBars(d, all, {});
+        check(ctx.ok() && ctx.value().truncated && l.ok(), "cut context: built and marked truncated");
+        if (ctx.ok() && l.ok()) {
+            const auto& rows = l.value().rows;
+            check(rows.size() == 1 && rows[0].reason == "note_limit" && rows[0].firstBar == 34 && rows[0].lastBar == 40,
+                  "cut context: one note_limit row from bar 34 to 40");
+            check(l.value().notesSent == 2000 && l.value().notesTotal == 2400, "cut context: 2000 of 2400 notes sent");
+            check(l.value().text == "Notes not sent: from bar 34, notes over the limit of 2000 (2000 of 2400 notes sent).",
+                  "cut context text: '" + l.value().text + "'");
+            check(l.value().text.find("every bar") == std::string::npos, "cut context never reads as every bar sent");
+            auto cross = checkExcludedBars(l.value(), ctx.value().context, contextSongBars(d));
+            check(cross.ok(), "cut context: cross-check accepts the listing" + (cross.ok() ? "" : " (" + cross.error().code + ")"));
+            std::printf("cut context: %s\n", l.value().text.c_str());
+            // Planted fault: the listing before the review (no note_limit row) for the cut context.
+            ExcludedBarListing old = l.value();
+            old.rows.clear();
+            auto r = checkExcludedBars(old, ctx.value().context, contextSongBars(d));
+            const bool caught = !r.ok() && r.error().code == "excluded.truncated";
+            check(caught, "planted listing without the note limit rejected");
+            std::printf("planted fault (a context cut at its note limit listed as fully sent): %s\n", caught ? "caught" : "MISSED");
+            // A note_limit row for a context that was not cut is refused too.
+            if (!kept.empty()) {
+                ExcludedBarListing extra = kept[0].first;
+                extra.rows.push_back({"note_limit", "", 12, 12});
+                auto r2 = checkExcludedBars(extra, kept[0].second, contextSongBars(c));
+                check(!r2.ok() && r2.error().code == "excluded.truncated", "note_limit row on an uncut context rejected");
+            }
+        }
     }
     if (failures) return 1;
     std::printf("mg2531_excluded_bars_check: OK\n");

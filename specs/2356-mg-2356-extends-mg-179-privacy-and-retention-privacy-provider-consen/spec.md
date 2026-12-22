@@ -44,8 +44,9 @@ is not, and exactly the lines for that setting are named. With no change, the no
 
 ### User Story 2 - The notice states the rights condition for imported material (Priority: P1)
 
-When the song came from a MIDI file or a song text (imported material), the notice says that such material is sent only after
-the musician confirms they may send it, each time. For the musician's own songs, the notice is unchanged.
+When the song came from a MIDI file or a song text (imported material), the notice says what is enforced today: an AI
+action (MG-3449) asks the musician to confirm they may send it before it sends it, and other AI requests do not ask this
+yet (a later id covers every route, with a grant tied to the song). For the musician's own songs, the notice is unchanged.
 
 **Why this priority**: the training wording is generic; the musician also needs to see the condition that protects other
 creators' work before anything is sent.
@@ -56,7 +57,7 @@ notice for an imported song without that line is flagged.
 **Acceptance Scenarios**:
 
 1. **Given** imported material and a provider that sends, **When** the notice is built, **Then** it has a `send_rights` line
-   saying the material is sent only after the musician confirms, each time.
+   saying an AI action asks the musician to confirm before it sends the material and other AI requests do not ask yet.
 2. **Given** the musician's own song, **When** the notice is built, **Then** it is identical to the notice before this feature.
 3. **Given** offline mode, **When** the notice is built for imported material, **Then** it carries no rights line (nothing is sent).
 
@@ -97,8 +98,9 @@ is named in the composition line; a notice whose composition line leaves a sent 
   source or date differ and `recipient_header` when the recipient or the leaves-this-computer flag differs; an empty result
   means current.
 - **FR-002**: The notice MUST carry a `send_rights` line when, and only when, the material is imported and the provider sends;
-  its text says imported material (from a MIDI file or song text) is sent only after the musician confirms they may send it,
-  each time; it follows the `score_context` line and its sent flag is false.
+  its text says that an AI action asks the musician to confirm they may send imported material (from a MIDI file or a
+  song text) before it sends it, and that other AI requests do not ask this yet; it never promises more than the send
+  paths enforce; it follows the `score_context` line and its sent flag is false.
 - **FR-003**: Without the imported-material flag (its default), the notice MUST be byte-identical to the notice before this
   feature.
 - **FR-004**: The system MUST certify a notice against a musical summary text and return every summary part (MG-2480 row
