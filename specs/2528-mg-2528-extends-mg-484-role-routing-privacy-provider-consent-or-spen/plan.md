@@ -20,8 +20,7 @@ Four residual asks on the MG-484 `RoutedDispatcher` (`src/orchestration/routing.
 `src/qt/consent.cpp` and the local body check. **Storage**: none new; `DispatchRecord` JSON gains optional keys written
 only when set (`dispatchRecordToJson`). **Testing**: CTest; a Qt-free standalone check in `mg_core_tests` for ac01, ac02,
 ac04 and the dispatcher half of ac03; the local body half of ac03 in the existing Qt provider tests (mock transport, no
-network). **Target Platform**: Windows of record, Linux/macOS dev. **Performance Goals**: summary build under 1 ms per
-request. **Constraints**: mg_core Qt-free; no outbound connections; no switch, no automatic resend. **Scale/Scope**:
+network). **Target Platform**: Windows of record, Linux/macOS dev. **Performance Goals**: none beyond MG-484. **Constraints**: mg_core Qt-free; no outbound connections; no switch, no automatic resend. **Scale/Scope**:
 at most 20 tools per role (MG-375 cap).
 
 ## Constitution Check

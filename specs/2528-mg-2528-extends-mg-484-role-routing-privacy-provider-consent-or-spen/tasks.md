@@ -28,7 +28,7 @@ Tests are requested (FR-011).
 - [ ] T003 [US1] Implement `src/orchestration/outbound_summary.cpp`: fixed field list system, turns (count), tools (names), tool results (count), output limit, reasoning, response format; no content; "no tools" when empty
 - [ ] T004 [US1] In `RoutedDispatcher::dispatch` (`src/orchestration/routing.cpp`) set `rec.outbound` before `provider->send` for non-local kinds
 - [ ] T005 [US1] Add `QStringList outboundFields` to `ConsentRequest` in `include/midigenesis/qt/consent.h` (not part of `consentKey`) and list it in `describeConsentRequest` in `src/qt/consent.cpp`
-- [ ] T006 [US1] Write case ac01 in `tests/core_standalone/routing_privacy_check.cpp` (mock providers; planted secret in system text must not appear; declined availability -> zero sends; P1)
+- [ ] T006 [US1] Write case ac01 in `tests/core_standalone/routing_privacy_check.cpp` (mock providers; planted secret in system text must not appear; declined availability -> zero sends and one `routing.profile_unavailable` record with next step `consent_declined`; P1)
 
 ## Phase 4: User Story 2 - Remote suggested only after local failure (P1)
 

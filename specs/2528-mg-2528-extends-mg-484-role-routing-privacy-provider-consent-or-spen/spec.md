@@ -138,7 +138,7 @@ failure code stays `routing.profile_unavailable`, and the hint text matches the 
 - **FR-001**: Before the first remote send of a routed job, the system MUST produce an outbound summary listing the
   request field names present and the tool names offered, with counts, and no content.
 - **FR-002**: The consent prompt MUST show that summary; declining MUST result in zero sends and a "declined before send"
-  call-log entry.
+  call-log entry: the `routing.profile_unavailable` record whose next step has the class `consent_declined`.
 - **FR-003**: The summary MUST contain no prompt text, response text, key, credential or file path.
 - **FR-004**: A remote-profile suggestion MUST appear in the provider call log only after a failed (not cancelled) local dispatch of
   the same role, at most once per role per session, and only when a remote profile is configured.
