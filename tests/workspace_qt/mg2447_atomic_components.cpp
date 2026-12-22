@@ -515,7 +515,7 @@ int caseAc03(const QString& root) {
         const auto& expected = commitAfter ? after : before;
         if (c.value() != expected) {
             for (std::size_t i = 0; i < std::max(expected.size(), c->size()); ++i) {
-                const std::string a = i < expected.size() ? expected[i] : "<none>", b = i < c->size() ? (*c)[i] : "<none>";
+                const std::string a = i < expected.size() ? expected[i] : "<none>", b = i < c->size() ? c.value()[i] : "<none>";
                 if (a != b) {
                     std::fprintf(stderr, "FAIL k=%d %s: expected '%s' got '%s'\n", r.k, r.phase == StatementPhase::Before ? "before" : "after",
                                  a.c_str(), b.c_str());
