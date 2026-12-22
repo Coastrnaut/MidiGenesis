@@ -15,6 +15,21 @@ independent code; head id or manifest existence alone is not enough."
 **Builds on**: MG-356 (persistence end-to-end, pass), MG-363 (candidate storage), MG-340/MG-341 (request journal and
 retry decisions), MG-345 (graceful shutdown), MG-346 (startup recovery). Rule 8: MG-356 is not reopened.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous spec-ahead run: recommended documented defaults under the owner's standing instruction (decisions 311 and
+323). No owner blocker.
+
+- Q: Should a second delivery of the same request be refused when it is stored, or stored and folded in the list? →
+  A: Stored and folded: every validated result is persisted before display (Studio 2.0 rule), the list folds it.
+- Q: Can the person approve a folded delivery? → A: Not from the candidate list (it offers only the listed entry); a
+  folded delivery stays loadable by its record hash for audit.
+- Q: Which delivery is listed for a key? → A: The first stored (oldest); later ones are folded into it.
+- Q: Where do the AC-2 and AC-3 comparisons run? → A: In the MG-356 end-to-end setting on a real workspace file with a
+  killed child process, as new tests `backlog.r8_189.ac02` and `backlog.r8_189.ac03`; the MG-356 test stays as it is.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A retried request shows one candidate, not two (Priority: P1)
@@ -96,7 +111,8 @@ song with the head id unchanged must be detected.
   retry chain in the request journal.
 - **FR-002**: The candidate list of a task MUST show one entry per idempotency key (the first stored), and report how
   many later deliveries of the same key were folded into it.
-- **FR-003**: Folded deliveries MUST stay stored and loadable; nothing is deleted.
+- **FR-003**: Folded deliveries MUST stay stored and loadable by record hash; nothing is deleted; the candidate list
+  offers only the listed (first stored) entry for review and approval.
 - **FR-004**: Candidates without a recorded key (stored before this feature or not from a request) MUST be listed one
   entry each, as before; stored candidate records keep their exact bytes and hashes.
 - **FR-005**: The end-to-end check MUST run every MG-356 stage in both endings (graceful close; process death followed by
