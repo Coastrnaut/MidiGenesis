@@ -10,39 +10,39 @@
 
 ## Role cells
 
-- [ ] CHK001 Are all three views that show staged changes named? [Completeness, Spec §FR-001]
-- [ ] CHK002 Is the text for an empty role defined, including the milestone case? [Clarity, Spec §FR-001, US1 scenarios 2-3]
-- [ ] CHK003 Is the accessible-text requirement stated? [Accessibility, Spec §FR-002]
+- [x] CHK001 Are all three views that show staged changes named? [Completeness, Spec §FR-001]
+- [x] CHK002 Is the text for an empty role defined, including the milestone case? [Clarity, Spec §FR-001, US1 scenarios 2-3]
+- [x] CHK003 Is the accessible-text requirement stated? [Accessibility, Spec §FR-002]
 
 ## Unfinished roles
 
-- [ ] CHK004 Is "unfinished" defined by a closed list of reasons? [Clarity, Spec §FR-003, Clarifications]
-- [ ] CHK005 Are proposed-nothing and fallback roles explicitly finished? [Edge Case, Spec Edge Cases]
-- [ ] CHK006 Is the rule for a cut-off answer exact (which turn counts)? [Clarity, Clarifications]
+- [x] CHK004 Is "unfinished" defined by a closed list of reasons? [Clarity, Spec §FR-003, Clarifications]
+- [x] CHK005 Are proposed-nothing and fallback roles explicitly finished? [Edge Case, Spec Edge Cases]
+- [x] CHK006 Is the rule for a cut-off answer exact (which turn counts)? [Clarity, Clarifications]
 
 ## Status lines
 
-- [ ] CHK007 Are the song line and the roles line defined as separate sentences, with exact wording? [Clarity, Spec §FR-004, contracts/role-lines.md]
-- [ ] CHK008 Is the no-roles session case defined? [Edge Case, Spec Edge Cases]
-- [ ] CHK009 Is the AI song flow's final status covered? [Coverage, Spec §FR-007, US2 scenario 5]
+- [x] CHK007 Are the song line and the roles line defined as separate sentences, with exact wording? [Clarity, Spec §FR-004, contracts/role-lines.md]
+- [x] CHK008 Is the no-roles session case defined? [Edge Case, Spec Edge Cases]
+- [x] CHK009 Is the AI song flow's final status covered? [Coverage, Spec §FR-007, US2 scenario 5]
 
 ## Stored record
 
-- [ ] CHK010 Are the stored statuses and reason codes for each unfinished case defined? [Completeness, Spec §FR-005, Clarifications]
-- [ ] CHK011 Is old-record behaviour (missing reason) defined? [Spec §FR-006, US2 scenario 6]
-- [ ] CHK012 Is byte identity for fully finished sessions measurable? [Measurability, Spec §SC-003]
+- [x] CHK010 Are the stored statuses and reason codes for each unfinished case defined? [Completeness, Spec §FR-005, Clarifications]
+- [x] CHK011 Is old-record behaviour (missing reason) defined? [Spec §FR-006, US2 scenario 6]
+- [x] CHK012 Is byte identity for fully finished sessions measurable? [Measurability, Spec §SC-003]
 
 ## Planted runs and acceptance
 
-- [ ] CHK013 Are planted runs listed with the faults each must reject? [Measurability, Spec §FR-008, §SC-004]
-- [ ] CHK014 Are the counts in SC-001 and SC-002 objective? [Measurability, Spec §SC-001, §SC-002]
+- [x] CHK013 Are planted runs listed with the faults each must reject? [Measurability, Spec §FR-008, §SC-004]
+- [x] CHK014 Are the counts in SC-001 and SC-002 objective? [Measurability, Spec §SC-001, §SC-002]
 
 ## Offline and privacy
 
-- [ ] CHK015 Are no-provider, no-spend and mock-not-real rules stated for tests? [Spec §FR-009]
-- [ ] CHK016 Is it stated that nothing sent, consent or fallback changes? [Spec §FR-009]
+- [x] CHK015 Are no-provider, no-spend and mock-not-real rules stated for tests? [Spec §FR-009]
+- [x] CHK016 Is it stated that nothing sent, consent or fallback changes? [Spec §FR-009]
 
 ## Assumptions
 
-- [ ] CHK017 Is the reading of "song complete" and its separation from the song completeness report recorded? [Assumption, Spec Assumptions]
-- [ ] CHK018 Is the absence of metric registry or CHART effects stated? [Assumption, Spec Assumptions]
+- [x] CHK017 Is the reading of "song complete" and its separation from the song completeness report recorded? [Assumption, Spec Assumptions]
+- [x] CHK018 Is the absence of metric registry or CHART effects stated? [Assumption, Spec Assumptions]
