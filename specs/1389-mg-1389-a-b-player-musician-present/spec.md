@@ -17,6 +17,20 @@ and MG-631 (the two-order pairwise judge: each pair is read with A shown first a
 notes record that the judge flip rule (MG-631, command line) and the list of replaced settings (MG-500) already exist on
 main. This feature is the residual: the A/B player itself says it in words. No open predecessor.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (group agent rules): documented reversible defaults, not owner approvals.
+
+- Q: Do the judge's picks name the shown labels or the true sides? → A: The true sides (A = original, B = candidate);
+  the shown labels are anonymous and stay hidden, so the line never confuses "shown first" with "picked first".
+- Q: Which host hands the A/B player its judge decision in this feature? → A: The panel takes a decision through a
+  setter; the Compare dock clears it whenever a new pair is loaded. Feeding recorded decisions from a file is not in
+  scope (no new storage); tests hand the decision directly.
+- Q: Where does the comparison text go? → A: The labels are the first two lines of the existing "settings replaced"
+  text area, so its accessible name and Tab order stay; the judge line is a new read-only label below the state line.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A disagreeing judge reads as a tie in the A/B player (Priority: P1)
