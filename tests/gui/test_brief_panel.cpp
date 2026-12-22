@@ -11,6 +11,7 @@
 #include <QPushButton>
 #include <QSpinBox>
 #include <QTemporaryDir>
+#include <QTextCursor>
 #include <QtTest>
 
 #include "accessible_naming.h"
@@ -168,6 +169,35 @@ private slots:
         QVERIFY(!panel.planSong());
         QCOMPARE(emitted, 0);
         QVERIFY(panel.statusText().contains("not saved"));
+    }
+
+    // MG-3948 FR-006: a newly typed text whose readings differ is marked; an opened stored brief keeps its bytes until
+    // its text is changed (compared as the widget shows it, with Windows line ends in the stored text).
+    void readingMark() {
+        StudioDocument doc;
+        {
+            BriefPanel panel(&doc);
+            QTest::keyClicks(child<QPlainTextEdit>(panel, "briefPrompt"), "jazz in C sharp minor");
+            QVERIFY(panel.brief().reading == 2);
+        }
+        {
+            BriefPanel panel(&doc);
+            QTest::keyClicks(child<QPlainTextEdit>(panel, "briefPrompt"), "jazz in D minor");
+            QVERIFY(!panel.brief().reading);  // both readings agree: no mark, the bytes of today
+        }
+        composer::SongBrief stored;
+        stored.prompt = "jazz in C sharp minor\r\nwith a long intro";
+        BriefPanel panel(&doc);
+        panel.setBrief(stored);
+        QVERIFY(!panel.brief().reading);  // opened, not changed: still the earlier reading
+        auto* prompt = child<QPlainTextEdit>(panel, "briefPrompt");
+        prompt->moveCursor(QTextCursor::End);
+        QTest::keyClicks(prompt, " and an outro");
+        QVERIFY(panel.brief().reading == 2);  // changed: read as a new request
+        composer::SongBrief marked = stored;
+        marked.reading = 2;
+        panel.setBrief(marked);
+        QVERIFY(panel.brief().reading == 2);  // a marked brief keeps its mark
     }
 
     void reopenRestores() {

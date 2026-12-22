@@ -4298,6 +4298,14 @@ the options above win over it. What to expect:
   so ("the brief asks for 220 BPM, the composer's limit is 200; ..."); `--tempo` outside these limits is refused.
 - Words of the brief that had no effect are named in a note ("note: no effect on this song: bagpipes, dark"; `unused_words`
   with `--json`). Mood words are among them: the offline composer writes no other notes for them.
+- Instrument, mood, creativity and complexity words count as whole words: "C sharp minor" no longer asks for an arpeggio
+  ("arp"). A plural counts ("guitars"), and so do bassline, subbass, synthbass, basses, arpeggiated, arpeggiator, drumbeat,
+  drumkit, drummer, drumming and guitarist. A typed `--brief TEXT` is always read this way. A brief file is read the way
+  it was stored: without the field `"reading": 2` words inside other words still count, and when that changes the song a
+  note says so ("note: this brief file has no "reading" field, so words inside other words count, as when it was stored:
+  "arp" in "sharp"; add "reading": 2 to read whole words"; `reading_note` with `--json`). The studio writes the field
+  only when it reads a new or changed text differently. Any other value of `reading` is refused
+  (`composer.brief.reading`).
 
 Without `--title` the song is named after the brief, else after its preset. `compose`
 needs an existing workspace: create it first (on a folder without a workspace it stops with `ws.service.no_workspace` and
