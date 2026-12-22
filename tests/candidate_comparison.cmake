@@ -115,3 +115,15 @@ set_tests_properties(backlog.cap_0099.ac02_show_raw_aligned_render_comparison PR
     PASS_REGULAR_EXPRESSION "ab_player_text_check: OK ac02 \\(")
 set_tests_properties(backlog.cap_0099.ac02_show_raw_aligned_render_comparison_planted PROPERTIES TIMEOUT 300
     PASS_REGULAR_EXPRESSION "ab_player_text_check: OK planted ac02 \\(skipped raw/aligned labels caught")
+
+# MG-2517 (specs/2517-mg-2517-extends-mg-457-candidate-generation-ui): critique rounds grouped by their shared fact,
+# one label per group. The planted variant runs the same oracle on the passed MG-457 state (one unlabelled row per round).
+mg_test_program(mg_core_tests critique_groups_check core_standalone/critique_groups_check.cpp)
+target_link_libraries(critique_groups_check PRIVATE mg_core)
+mg_apply_flags(critique_groups_check)
+add_test(NAME backlog.r8_244.ac01 COMMAND mg_core_tests critique_groups_check ac01)
+add_test(NAME backlog.r8_244.ac01_planted COMMAND mg_core_tests critique_groups_check ac01-planted)
+set_tests_properties(backlog.r8_244.ac01 PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "critique_groups_check: OK ac01 \\(")
+set_tests_properties(backlog.r8_244.ac01_planted PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "critique_groups_check: OK planted ac01 \\(passed state caught")
