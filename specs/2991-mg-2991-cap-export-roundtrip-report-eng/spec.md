@@ -82,7 +82,7 @@ notes of the song again.
 
 - A song without notes: the report lists no loss and says intent kept (nothing to keep).
 - Drum parts: articulation and loudness checks apply; onsets too.
-- Loudness order compares consecutive onsets of a part by their loudest note; equal velocities never count as reversed.
+- Loudness order compares consecutive onsets of a part by their loudest note; pairs within one dynamics level are not compared.
 - Notes the read-back cannot match (missing) are losses; the intent checks use only matched notes, and a missing note
   is reported as a loss, not as an intent failure.
 - A muted track left out with exclude-muted is compared as the export saw it (the heard song).
@@ -93,10 +93,13 @@ notes of the song again.
 
 - **FR-001**: With the round-trip option, the export MUST write `roundtrip_report.json` holding, for `score.musicxml` and
   `full_composition.mid`, the read-back result, the diagnostics (kind, part, bar, detail) and the intent block.
-- **FR-002**: The intent block MUST hold three checks, `onsets`, `loudness_order` and `articulations`, each with `kept` and,
-  when not kept, the count of differing notes and the first place (part, bar); `kept` overall is true only when all three are.
-- **FR-003**: `onsets` is kept when every matched note starts at the song's tick; `loudness_order` when no pair of
-  consecutive onsets of a part swaps louder and softer; `articulations` when every matched note has the song's articulation.
+- **FR-002**: The intent block MUST hold three checks, `onsets`, `loudness_order` and `articulations`, each with `carried`,
+  `kept` and, when not kept, the count of differing notes and the first place (part, bar). A check is `carried: false` when the
+  format cannot hold that content at all (a MIDI file holds no articulation); it is then listed as a loss and does not count.
+  `kept` overall is true only when every carried check is kept.
+- **FR-003**: `onsets` is kept when every matched note starts at the song's tick; `loudness_order` when every pair of
+  consecutive onsets of a part whose loudest song velocities fall in different dynamics levels (the eight levels ppp..fff of
+  MG-1266) is read back louder or softer in the same direction (equal read-back velocities count as not kept); `articulations` when every matched note has the song's articulation.
 - **FR-004**: Notes are matched by part, pitch and nearest start within a 1/32 note; unmatched notes are listed as losses.
 - **FR-005**: The score MUST write the text "ord." at the first non-legato voice-1 onset after a legato run; the score
   reader MUST give voice-1 notes from a "legato" text up to the next "ord." text the legato articulation.
