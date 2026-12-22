@@ -10,43 +10,43 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are every field of an attempt outcome record and its never-overwrite rule specified? [Completeness, Spec §FR-001]
-- [ ] CHK002 Is the full set of outcome classes defined, with the rule that picks one when several signals appear? [Completeness, Spec §FR-002]
-- [ ] CHK003 Are the resume actions defined for every last outcome class, including rate limit and uncertain? [Completeness, Spec §FR-005]
-- [ ] CHK004 Is the write order of outcome record, attempt ledger and lane log, and the behaviour after a partial write, specified? [Gap]
-- [ ] CHK005 Is how the zero-token streak is cleared, and by whom, specified? [Completeness, Spec §FR-007]
+- [x] CHK001 Are every field of an attempt outcome record and its never-overwrite rule specified? [Completeness, Spec §FR-001]
+- [x] CHK002 Is the full set of outcome classes defined, with the rule that picks one when several signals appear? [Completeness, Spec §FR-002]
+- [x] CHK003 Are the resume actions defined for every last outcome class, including rate limit and uncertain? [Completeness, Spec §FR-005]
+- [x] CHK004 Is the write order of outcome record, attempt ledger and lane log, and the behaviour after a partial write, specified? [Gap]
+- [x] CHK005 Is how the zero-token streak is cleared, and by whom, specified? [Completeness, Spec §FR-007]
 
 ## Requirement Clarity
 
-- [ ] CHK006 Is "spend refusal" defined by observable record fields rather than by intent? [Clarity, Spec §Clarifications]
-- [ ] CHK007 Is "the same cell" defined as the exact fields that must not change on a rerun? [Clarity, Spec §FR-006]
-- [ ] CHK008 Is "live" in a key-ring ledger defined? [Clarity, Spec §Clarifications]
-- [ ] CHK009 Is "wrong model" defined, including when no pinned model is known? [Clarity, Spec §FR-003]
+- [x] CHK006 Is "spend refusal" defined by observable record fields rather than by intent? [Clarity, Spec §Clarifications]
+- [x] CHK007 Is "the same cell" defined as the exact fields that must not change on a rerun? [Clarity, Spec §FR-006]
+- [x] CHK008 Is "live" in a key-ring ledger defined? [Clarity, Spec §Clarifications]
+- [x] CHK009 Is "wrong model" defined, including when no pinned model is known? [Clarity, Spec §FR-003]
 
 ## Requirement Consistency
 
-- [ ] CHK010 Is the 429 rule consistent across record, resume and rerun (never a key switch)? [Consistency, Spec §US3, §FR-005]
-- [ ] CHK011 Are the exit codes consistent between the Clarifications, the stories and the contract? [Consistency]
-- [ ] CHK012 Is the rerun file layout consistent with the existing backend-switch rerun of MG-1220 (no clash on attempt 2)? [Consistency, Plan §Shared with]
+- [x] CHK010 Is the 429 rule consistent across record, resume and rerun (never a key switch)? [Consistency, Spec §US3, §FR-005]
+- [x] CHK011 Are the exit codes consistent between the Clarifications, the stories and the contract? [Consistency]
+- [x] CHK012 Is the rerun file layout consistent with the existing backend-switch rerun of MG-1220 (no clash on attempt 2)? [Consistency, Plan §Shared with]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK013 Does every AC-1..AC-6 map to a story, a requirement and a measurable success criterion? [Traceability, Spec §Traceability]
-- [ ] CHK014 Is each ledger fail case (overwrite, marked done, new seed / row 4, skipped fence, no streak stop) a planted case in the tests? [Measurability, Spec §SC-001..SC-006]
+- [x] CHK013 Does every AC-1..AC-6 map to a story, a requirement and a measurable success criterion? [Traceability, Spec §Traceability]
+- [x] CHK014 Is each ledger fail case (overwrite, marked done, new seed / row 4, skipped fence, no streak stop) a planted case in the tests? [Measurability, Spec §SC-001..SC-006]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK015 Are spend refusals on the lane's last key covered (lane stops, refused cell kept)? [Coverage, Spec §US3]
-- [ ] CHK016 Are older cells without key labels or pinned models covered by an old-route rule? [Edge Case, Spec §Edge Cases]
-- [ ] CHK017 Are local cap refusals kept apart from provider spend refusals? [Edge Case, Spec §FR-002]
-- [ ] CHK018 Are damaged or torn records covered with a refuse-and-write-nothing rule? [Edge Case, Spec §Edge Cases]
+- [x] CHK015 Are spend refusals on the lane's last key covered (lane stops, refused cell kept)? [Coverage, Spec §US3]
+- [x] CHK016 Are older cells without key labels or pinned models covered by an old-route rule? [Edge Case, Spec §Edge Cases]
+- [x] CHK017 Are local cap refusals kept apart from provider spend refusals? [Edge Case, Spec §FR-002]
+- [x] CHK018 Are damaged or torn records covered with a refuse-and-write-nothing rule? [Edge Case, Spec §Edge Cases]
 
 ## Non-Functional (privacy, offline, honesty)
 
-- [ ] CHK019 Is it stated which content may never be written (messages, request ids, credentials, paths)? [Security, Spec §FR-010]
-- [ ] CHK020 Is it stated that the key ring's spend ledger and credentials are never read for secrets or changed? [Security, Spec §FR-009]
-- [ ] CHK021 Are zero outbound connections and mock labelling required of the tests? [Non-Functional, Spec §FR-011]
-- [ ] CHK022 Is the operator-only part (paid lanes, keys) stated plainly with no agent-run live call planned? [Assumption, Spec §Background]
+- [x] CHK019 Is it stated which content may never be written (messages, request ids, credentials, paths)? [Security, Spec §FR-010]
+- [x] CHK020 Is it stated that the key ring's spend ledger and credentials are never read for secrets or changed? [Security, Spec §FR-009]
+- [x] CHK021 Are zero outbound connections and mock labelling required of the tests? [Non-Functional, Spec §FR-011]
+- [x] CHK022 Is the operator-only part (paid lanes, keys) stated plainly with no agent-run live call planned? [Assumption, Spec §Background]
 
 ## Notes
 

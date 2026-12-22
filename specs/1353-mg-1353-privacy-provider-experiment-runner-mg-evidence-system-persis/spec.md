@@ -224,10 +224,14 @@ attempt is recorded ok; the attempt-1 record is unchanged at the end.
 - **FR-002**: The outcome class MUST be one of `ok`, `failed`, `spend_refusal`, `rate_limit`, `uncertain`, taken from the
   attempt's exit code and its request records; a spend refusal is a provider refusal whose message names a usage, credit
   or spending limit on an HTTP 400, 402 or 403, never a 429 and never the client's own local cap refusal (`failed`,
-  note `local_cap`).
-- **FR-003**: `wrong_model` MUST be true when any answered request names a model other than the lane's pinned model.
+  note `local_cap`). When several signals appear, the first rule that holds wins: spend refusal, then rate limit, then
+  exit code 0 → `ok`, then a request dispatched without a result → `uncertain`, else `failed`.
+- **FR-003**: `wrong_model` MUST be true when any answered request names a model other than the lane's pinned model,
+  false when all match, and unknown (empty) when no pinned model is given (older lanes).
 - **FR-004**: Each recorded outcome MUST also be appended to the stage's existing append-only attempt ledger with the
-  matching status.
+  matching status. The attempt ledger's rules are checked before any write; the writes go outcome record, then ledger
+  line, then lane-log line; a write that fails part-way exits as unreadable/failed-write and is never repaired silently
+  (a second record of the same attempt refuses, and the operator inspects).
 - **FR-005**: Resume MUST list cells not started (`run`), cells whose last attempt is a spend refusal (`rerun`, next
   attempt), cells whose last attempt is a rate limit (`retry_same_key`, never a key switch), cells that halted twice
   (`double_halt`, never retried) and skip cells whose last attempt is `ok`, `failed` or `uncertain` (an uncertain
@@ -237,7 +241,7 @@ attempt is recorded ok; the attempt-1 record is unchanged at the end.
   limit, for no next key, for a key fenced to another lane and while a zero-token streak stop holds.
 - **FR-007**: Recording MUST count consecutive attempts of a lane with exit code 3 and zero tokens; when the count
   reaches the limit (default 3, operator option 1..20) the command MUST exit with the stop code; resume and rerun MUST
-  refuse until a logged streak clear with a reason.
+  refuse until the operator logs a streak clear with a reason.
 - **FR-008**: One fence command MUST record that a key label belongs to one lane and one ledger, and log it in the lane
   log; the fence check MUST refuse a fenced key that is live in another ledger and a ledger named by two lanes.
 - **FR-009**: Every command MUST read and write only the files named or the lane's run folder, start no program, read
