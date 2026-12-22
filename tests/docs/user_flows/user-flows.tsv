@@ -5,22 +5,22 @@
 # (the note says why and what comes next). tests = comma-separated test names or -. note = what the test drives, or the
 # reason and the follow-up.
 id	flow	state	tests	note
-W7-01	First start: the start screen through the real studio program, then a first song	open	-	studio.startup starts the program but not the start screen, follow-up F1 of MG-3531
+W7-01	First start: the start screen through the real studio program, then a first song	open	-	the start screen and first song are driven in process by test_start_screen and test_first_song_task_path, the real program cannot run it in a test because its start screen writes the person's real settings store and the program cannot point that store at a test folder, a product change proposed as a split of MG-3840
 W7-20	Approve an AI proposal, then Edit > Undo in the window	covered	gui.r6_end_user_failure_paths	approveThenUndoInWindow: approval through the window, one Undo restores the song before it
 W7-29	Real providers (Claude API, LM Studio) answer a role step	open	-	open by policy: no provider is contacted by CTest, owner-run real_validation only
 W7-36	Undo after a refused edit of a locked note	covered	test_layered_roll_move	lockedRefusalAddsNoUndoStep: the refusal adds no undo step and one Undo restores the song before the last real edit, classic and workspace
-W7-43	View > Panels actions open their panels	open	-	follow-up F2 of MG-3531
+W7-43	View > Panels actions open their panels	covered	gui.window_user_flows	MG-3840 viewPanelsOpenPanels: each of the 12 View > Panels commands shows its hidden panel and the song is unchanged, a panel hidden again after its command is caught
 W7-44	AI Regenerate, Vary and Revise from the window	covered	gui.r6_end_user_failure_paths	aiActionsFromWindowPreviewOnly: each action from the window gives a preview and changes nothing until accepted
-W7-47	Register planner action from the window	open	-	follow-up F3 of MG-3531
-W7-54	Preview falls back when FluidSynth or the SoundFont is missing	open	-	follow-up F4 of MG-3531
+W7-47	Register planner action from the window	covered	gui.window_user_flows	MG-3840 registerPlannerFromWindow: Tools > Register planner on a crowded song, opening changes nothing, Apply is one undo step with the shown after collisions, Edit > Undo restores it, a song with every track locked is caught
+W7-54	Preview falls back when FluidSynth or the SoundFont is missing	covered	gui.window_user_flows	MG-3840 previewFallsBackWhenFluidSynthMissing: missing library and SoundFont with FluidSynth chosen, Transport > Play plays with the oscillator synth named in the status bar and the fallback banner shown, a run with no fallback announced is caught
 W7-57	File > New on a file song with unsaved changes	open	-	product gap: the song is replaced without asking (Undo brings it back), backlog MG-1672 AC-1, follow-up F9 of MG-3531 once the window asks
 W7-58	File > New on an open song workspace	covered	test_document_workspace	newOnAttachedSongDoesNotEmptyMain: the window asks, Cancel keeps main, emptying the song is one undoable version
 W7-60	Open an existing song workspace folder with the studio program	covered	studio.startup_workspace	the real program shows the window on the song, exits normally, releases the workspace and the command line writes to it afterwards
-W7-67	Candidate decisions action from the window	open	-	follow-up F5 of MG-3531
+W7-67	Candidate decisions action from the window	covered	gui.window_user_flows	MG-3840 candidateDecisionsFromWindow: Edit > Candidate decisions on a song workspace, preview a part of the assistant candidate and accept it, main has a new version and the window shows it, an accept of a stale preview is caught
 W7-73	Close the studio when the final save fails	covered	test_studio_shutdown	failureDialogNamesRetryAndCloseAnyway: the close dialog names the reason, retry, a recovery copy and close anyway, and Cancel keeps the window and the edits
 W7-91	Command line exit codes	covered	cli.r6_exit_codes_exact	each documented error path returns its exact code and message
 W7-101	An album in the studio	open	-	the studio has no album view, the album commands exist only on the command line
-W7-106	Song workspace tool server over stdio end to end	open	-	follow-up F6 of MG-3531
+W7-106	Song workspace tool server over stdio end to end	covered	mcp.ws_stdio_flow	MG-3839: the real midigenesis_ws_mcp with the propose grant, one request at a time with input open, initialize, tools/list, song.read, song.propose, exit 0 with only the replies, main unchanged and the candidate a draft after reopening, planted wrong reply, error, buffering, hang and stray line are caught
 W7-116	An extension generates into the selected track	covered	test_studio	the enabled sample extension proposes notes beside the selected track and nothing is written until accepted
-W7-117	Visuals render through projectM	open	-	follow-up F7 of MG-3531
-W7-118	The studio does not start: a DLL or the Qt platform plugin is missing	open	-	same path as failure-paths S-19, follow-up F8 of MG-3531
+W7-117	Visuals render through projectM	open	-	the render needs an OpenGL 3.3 context and a user-installed libprojectM, offscreen has no OpenGL (midigenesis_visualhost render ends with exit 5 cannot create an OpenGL context, measured 2026-12-21), owner-run on a desktop session, proposed as a split of MG-3840
+W7-118	The studio does not start: a DLL or the Qt platform plugin is missing	covered	gui.studio_missing_runtime	MG-3840, same path as failure-paths S-19, Windows: the real program without the Qt folder on PATH and a copy with an empty platform plugin folder end non-zero within 30 s, the second naming the plugin, the guide names both, the complete program is reported as started

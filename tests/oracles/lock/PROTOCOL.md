@@ -67,7 +67,7 @@ algorithm in `lock.cpp` was changed and no expected value was taken from product
   acceptable for the dev controls and RC1 use, and needs the R14 section 2 alignment (a MG-1102 follow-up under a new
   id: an empty RANGE window fails, BARS from the output's T_end, KEY over every non-DRUMS scope track with a tie,
   empty or flat result as fail, D3 open window after P04/P06; research writes the goldens first) and the product-side
-  scope checks (Product leg, Not compared) before P06.
+  scope checks (MG-1130, Product leg) before P06.
 - Product divergences PL-01..PL-05: ruled by research as product-side defects (PL-01 a product spec defect) and fixed
   in MG-1045's `kit check`; see Product leg.
 
@@ -76,8 +76,8 @@ algorithm in `lock.cpp` was changed and no expected value was taken from product
 - R14 alignment of the scope-check layer (follow-up id, above), and research's definition of "not enough notes" for
   KEY (proposal: empty or flat distribution only).
 - P06: the rulings become binding only when the P06 protocol is committed with them.
-- Product-side N_base, N_scope and scope-check verdicts (S11-8): a MG-1045 amendment under a new id (Product leg,
-  Not compared).
+- Product-side N_base, N_scope and scope-check verdicts (S11-8): built by MG-1130 (Product leg, below). No study
+  claim cites S11-8 before MG-1130 is recorded pass.
 
 ## Product leg (S-3, MG-1102 T018-T022, 2026-12-10)
 
@@ -86,22 +86,21 @@ Run with `-DPRODUCT=<mg_evidence>` (registered whenever `mg_evidence` is built).
 data-model.md, plan.md divergence notes and its test fixtures, not its C++ code. `mg_oracle_lock` is unchanged and links
 no product code; the product is only run as a separate process by `ProductLeg.cmake`.
 
-- Per case (G21 excluded: the product has no key check), the driver writes an `mg.kit.locks/1` file from the case: the
-  lock entries (a track-less range entry, G15, is given once per base track holding notes, names from
-  `mg_oracle_smf --tuples`), the scope range, and the brief inputs `N_base`, `N_scope` and the scope-check verdicts.
-  `kit check` takes those three as inputs and does not compute them, so they are taken from the oracle's result and
-  `N_base`, `N_scope`, `E_max` and the verdicts are not compared.
+- Per case, the driver writes an `mg.kit.locks/1` file from the case: the lock entries (a track-less range entry, G15,
+  is given once per base track holding notes, names from `mg_oracle_smf --tuples`) and the case's scope (track, range)
+  with its checks and their targets, verbatim. A key check has no target in the case, so the driver gives it the
+  case's research golden `expect.key`. Since MG-1130 `kit check` computes `N_base`, `N_scope`, `E_max` and every
+  verdict on its own tuples and refuses a file that gives them.
 - Compared (oracle -> product): `P_num`, `P_den`, `P_defined` -> `p_defined`, `D_lock`, `L` -> `L_size`, `O` -> `O_size`,
-  `R_scope`, `E`, `acceptable`, `round_trip_ok`; a field the oracle does not score (null) is skipped. Each planted
-  value of a compared field must not be what the product gives; `flag_count`, `O_list` and `key` plants are not in the
-  product.
+  `R_scope`, `N_base`, `N_scope`, `E`, `E_max`, `acceptable`, `round_trip_ok`, and each scope check `checks.<id>`
+  (pass/fail); G21: the product's pitch-class counts against the oracle's `pc_counts` and its key label against the
+  label `mg_oracle_theory check --profile kk` gives. A field the oracle does not score (null) is skipped. Each planted
+  value of a compared field, and each planted key label of G21, must not be what the product gives; `flag_count` and
+  `O_list` plants are not in the product.
 - `kit compare` runs over the same pairs as a cross-check; every mismatch it reports must be one the driver found.
-- Not compared (coverage gap, S11-8): N_base, N_scope, E_max and every scope-check verdict, because `kit check` takes
-  them as inputs from the oracle's result; and the product's O4 re-import check (`reimport_equal`), which has no oracle
-  counterpart. S11-8 requires per-cell agreement on N_scope, N_base, every scope-check verdict and the round-trip
-  verdict, so the product leg cannot meet S11-8 until a product component computes them (research a6 section 1,
-  "Second finding"; a MG-1045 amendment under a new id, allotted by the lead). Until then the product's R_scope and E
-  agreement rests on oracle inputs.
+- Not compared: the product's O4 re-import check (`reimport_equal`), which has no oracle counterpart. Until MG-1130
+  (2026-12-21) N_base, N_scope, E_max and the verdicts were inputs taken from the oracle's result and were not compared
+  (the S11-8 coverage gap, research a6 section 1, "Second finding"); MG-1130 closes it.
 - First run (2026-12-10): 341 fields over 35 cases, 55 disagreements, all listed in `product-divergences.json` as
   PL-01 (`R_scope` meaning: count of failing checks against S-6's all-or-nothing N_scope; E agrees), PL-02
   (`ppq_not_integral` output scored instead of invalid, G10b/G10c; the product gives G10c's planted E = 4), PL-03

@@ -28,7 +28,7 @@
    "piano"
   ]
  },
- "metricCount": 152,
+ "metricCount": 153,
  "metrics": {
   "arrangement.density_balance": {
    "confidence": 0.16666666666666666,
@@ -285,6 +285,12 @@
   "groove.kick_bass_alignment": {
    "confidence": 0.0,
    "explanation": "unknown: no kick (GM 35/36) onset on a drum track",
+   "unknown": true,
+   "value": 0.0
+  },
+  "groove.kick_bass_alignment_v2": {
+   "confidence": 0.0,
+   "explanation": "unknown: no kick onset on a drum track (kicks: GM 35/36)",
    "unknown": true,
    "value": 0.0
   },

@@ -63,6 +63,10 @@ void fillSide(const Composition& c, const Track* own, StableId track, ContextSid
 }  // namespace
 
 RegionContext buildRegionContext(const Composition& c, const RegenScope& scope, StableId track) {
+    return buildRegionContext(c, scope, track, ContextWindows{});
+}
+
+RegionContext buildRegionContext(const Composition& c, const RegenScope& scope, StableId track, const ContextWindows& windows) {
     RegionContext ctx;
     ctx.scope = scope;
     ctx.track = track;
@@ -74,12 +78,13 @@ RegionContext buildRegionContext(const Composition& c, const RegenScope& scope, 
     if (a <= 0) {
         ctx.before.reason = "song_start";
     } else {
-        const Tick wb = tm.barToTick(tm.tickToBar(a - 1).bar);
-        fillSide(c, own, track, ctx.before, wb, a);
+        const Tick wb = windows.before ? windows.before->first : tm.barToTick(tm.tickToBar(a - 1).bar);
+        const Tick wbEnd = windows.before ? windows.before->second : a;  // MG-2208: the chosen section
+        fillSide(c, own, track, ctx.before, wb, wbEnd);
         if (const ChordEvent* ch = chordAt(c.chords, a)) ctx.before.chord = *ch;
         if (own)
             for (const auto& n : own->notes)
-                if (n.start >= wb && n.start < a && (!ctx.before.nearestNote || n.start >= ctx.before.nearestNote->start))
+                if (n.start >= wb && n.start < wbEnd && (!ctx.before.nearestNote || n.start >= ctx.before.nearestNote->start))
                     ctx.before.nearestNote = n;
     }
     // After: from b to the end of the bar starting at or holding b, clamped to the song end.
@@ -87,12 +92,13 @@ RegionContext buildRegionContext(const Composition& c, const RegenScope& scope, 
         ctx.after.reason = "song_end";
     } else {
         const auto bp = tm.tickToBar(b);
-        const Tick we = std::min(end, tm.barToTick(bp.bar + 1));
-        fillSide(c, own, track, ctx.after, b, we);
+        const Tick ab = windows.after ? windows.after->first : b;  // MG-2208: the chosen section
+        const Tick we = std::min(end, windows.after ? windows.after->second : tm.barToTick(bp.bar + 1));
+        fillSide(c, own, track, ctx.after, ab, we);
         if (const ChordEvent* ch = chordAt(c.chords, b)) ctx.after.chord = *ch;
         if (own)
             for (const auto& n : own->notes)
-                if (n.start >= b && n.start < we && (!ctx.after.nearestNote || n.start < ctx.after.nearestNote->start))
+                if (n.start >= ab && n.start < we && (!ctx.after.nearestNote || n.start < ctx.after.nearestNote->start))
                     ctx.after.nearestNote = n;
     }
     if (b > a) {

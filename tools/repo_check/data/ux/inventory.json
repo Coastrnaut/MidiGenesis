@@ -155,6 +155,7 @@
         "action:actionThemeHighContrast",
         "action:actionReducedMotion",
         "action:actionFollowPlayhead",
+        "action:actionRollSoundCues",
         "action:actionInstrumentPreview",
         "action:actionInstrumentBrowser",
         "action:actionTrackMixer",
@@ -908,6 +909,18 @@
       "shows_dock": ""
     },
     {
+      "id": "action:actionRollSoundCues",
+      "menu": "menu:View",
+      "text": "Piano roll sound cues",
+      "objectName": "actionRollSoundCues",
+      "mnemonic": "E",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": true,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
       "id": "action:actionTextSizeFollowSystem",
       "menu": "menu:View/Text size",
       "text": "Follow Windows text size (100 %)",
@@ -1594,7 +1607,6 @@
         "control:dockProviderStudio/studioBatchOffer",
         "control:dockProviderStudio/studioBatchSend",
         "control:dockProviderStudio/studioBatchCollect",
-        "control:dockProviderStudio/studioBatchStop",
         "control:dockProviderStudio/studioRetention",
         "control:dockProviderStudio/studioShareTitle",
         "control:dockProviderStudio/studioShareTracks",
@@ -2411,6 +2423,20 @@
       "controls": []
     },
     {
+      "id": "dialog:QInputDialog:Restore backup",
+      "kind": "source-scan",
+      "class": "QInputDialog",
+      "title": "Restore backup",
+      "modal": true,
+      "entries": [
+        "function:MainWindow::chooseUpgradeCopy"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QInputDialog:Restore version",
       "kind": "source-scan",
       "class": "QInputDialog",
@@ -2474,6 +2500,7 @@
       "modal": true,
       "entries": [
         "dock:dockComposerSession",
+        "function:AiVerbPanel::confirmSend",
         "function:CliSendPreviewDialog::pressSend",
         "function:ExportAssistantDialog::askReplace",
         "function:MainWindow::MainWindow",
@@ -2488,6 +2515,7 @@
         "function:confirmJournalDiscard"
       ],
       "files": [
+        "src/gui/ai_verb_panel.cpp",
         "src/gui/brief_editor.cpp",
         "src/gui/cli_send_preview.cpp",
         "src/gui/composer_session.cpp",
@@ -4914,21 +4942,6 @@
       "focusable": true
     },
     {
-      "id": "control:dockProviderStudio/studioBatchStop",
-      "owner": "dock:dockProviderStudio",
-      "type": "QPushButton",
-      "kind": "button",
-      "text": "Stop the batch (Alt+W)",
-      "tool_tip": "",
-      "accessible_name": "Stop the open batch; nothing is sent again",
-      "spoken_name": "Stop the open batch; nothing is sent again",
-      "has_object_name": true,
-      "has_accessible_name": true,
-      "enabled": false,
-      "hidden": false,
-      "focusable": true
-    },
-    {
       "id": "control:dockProviderStudio/studioRetention",
       "owner": "dock:dockProviderStudio",
       "type": "QSpinBox",
@@ -6239,7 +6252,7 @@
       "type": "QSlider",
       "kind": "slider",
       "text": "",
-      "tool_tip": "",
+      "tool_tip": "How busy the sections are: higher brings in more parts and denser figures. 50 changes nothing.",
       "accessible_name": "Complexity",
       "spoken_name": "Complexity",
       "has_object_name": false,
@@ -6254,7 +6267,7 @@
       "type": "QSlider",
       "kind": "slider",
       "text": "",
-      "tool_tip": "",
+      "tool_tip": "30 or less: later sections of the same kind restate earlier material. 70 or more: the lead may leave the chord tones.",
       "accessible_name": "Creativity",
       "spoken_name": "Creativity",
       "has_object_name": false,
@@ -6757,14 +6770,6 @@
       "context": "widget-with-children"
     },
     {
-      "id": "shortcut:dock:dockProviderStudio/Alt+W",
-      "owner": "dock:dockProviderStudio",
-      "kind": "QShortcut",
-      "sequence": "Alt+W",
-      "sequence_native": "Alt+W",
-      "context": "widget-with-children"
-    },
-    {
       "id": "shortcut:window/Ctrl+F",
       "owner": "window",
       "kind": "QShortcut",
@@ -6832,12 +6837,6 @@
       "sequence": "Alt+R",
       "ids": [
         "shortcut:dock:dockGenerators/Alt+R"
-      ]
-    },
-    {
-      "sequence": "Alt+W",
-      "ids": [
-        "shortcut:dock:dockProviderStudio/Alt+W"
       ]
     },
     {
@@ -7048,6 +7047,7 @@
       "action:actionThemeHighContrast",
       "action:actionReducedMotion",
       "action:actionFollowPlayhead",
+      "action:actionRollSoundCues",
       "action:actionTextSizeFollowSystem",
       "action:actionTextSize100",
       "action:actionTextSize125",
@@ -7143,6 +7143,7 @@
       "dialog:QInputDialog:Add a drum row",
       "dialog:QInputDialog:Generate with extension",
       "dialog:QInputDialog:Promote candidate",
+      "dialog:QInputDialog:Restore backup",
       "dialog:QInputDialog:Restore version",
       "dialog:QInputDialog:Set velocity",
       "dialog:QInputDialog:Switch branch",
@@ -7171,9 +7172,9 @@
   },
   "counts": {
     "menus": 10,
-    "actions": 89,
+    "actions": 90,
     "docks": 16,
-    "controls": 257,
-    "dialogs": 68
+    "controls": 256,
+    "dialogs": 69
   }
 }

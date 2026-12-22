@@ -47,6 +47,10 @@
 #   0978296bb374de5e1e95abcc03bec40962858f8e09434e3d223c80acae2f5631
 # Re-pinned for MG-3815: Edit > Restore version has the key Ctrl+Alt+R. Earlier value of resources/ux/ia-catalogue.json:
 #   a40cdf6e20b3f0931e3d3ae49323c1ab381309b151b8e8b5f81e7b16f0362db5
+# Re-pinned for batch K, feat/g-musician-tools. Earlier value of resources/ux/ia-catalogue.json:
+#   e0181d823dd49e5a0c7a05017388a482e4a9c2c3640359379d864d33e8fe7497
+# Re-pinned for Batch K: View-menu access keys (sound cues E, Reset layout T). Earlier value of resources/ux/ia-catalogue.json:
+#   f28946ee7736213aa6e3c9a830040954667a5cde510c26ca8ae4b70720ae9723
 # Then the sources the product configure generated (GEN) must embed exactly the working-copy bytes of each file, with the icons in file-name
 # order. Reads files only.
 cmake_minimum_required(VERSION 3.25)
@@ -73,7 +77,7 @@ set(want
     "resources/design/icons/stop.svg=b301da4651f8b0ed0d089343e2fc74ef9ff9d5ee17d3ad9cbbce224a3598f0eb"
     "resources/design/icons/task.svg=13e81e20dc747eb31378a55d35ee3432b9fe4eb0f4ac5730293b2e7dcb9a8b53"
     "resources/design/icons/uncertain.svg=2a8415d7621f8716ef0437d65b7100acdc2987e43f3b2b6fe0a2ff0690b5a98e"
-    "resources/ux/ia-catalogue.json=e0181d823dd49e5a0c7a05017388a482e4a9c2c3640359379d864d33e8fe7497")
+    "resources/ux/ia-catalogue.json=d7db354aa6f18ca22bc7d7759dd9117ad12b4da75eaabb2ece4e69b82538087c")
 set(bad "")
 set(equal 0)
 foreach(pair IN LISTS want)

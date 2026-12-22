@@ -101,6 +101,12 @@ target_link_libraries(export_planned_check PRIVATE mg_core)
 mg_apply_flags(export_planned_check)
 add_test(NAME core.export_planned COMMAND mg_core_tests export_planned_check "${MG_FIXTURE_DIR}")
 set_tests_properties(core.export_planned PROPERTIES PASS_REGULAR_EXPRESSION "export_planned_check: OK" TIMEOUT 300)
+# MG-2205: the role-to-instrument routing dictionary (made, read, applied, refused); Qt-free.
+mg_test_program(mg_core_tests routing_dictionary_check core_standalone/routing_dictionary_check.cpp)
+target_link_libraries(routing_dictionary_check PRIVATE mg_core)
+mg_apply_flags(routing_dictionary_check)
+add_test(NAME core.routing_dictionary COMMAND mg_core_tests routing_dictionary_check)
+set_tests_properties(core.routing_dictionary PROPERTIES PASS_REGULAR_EXPRESSION "routing_dictionary_check: OK" TIMEOUT 300)
 
 # MG-444: agent overlay - per-cell counts and items from real stored candidates and a session record, ids resolve,
 # task coverage by role, stale/missing/unreadable states, no percentages, reading writes nothing.
@@ -149,3 +155,26 @@ target_link_libraries(section_fill_check PRIVATE mg_core)
 mg_apply_flags(section_fill_check)
 add_test(NAME core.section_fill COMMAND mg_core_tests section_fill_check)
 set_tests_properties(core.section_fill PROPERTIES PASS_REGULAR_EXPRESSION "section_fill_check: OK" TIMEOUT 300)
+
+# MG-3021: seam edit preview - untouched, tension-only, texture-only and combined takes of one seam, each changing only
+# its own dimension in the window, all with one audition window; five planted faults refused; with the CLI, the
+# `midigenesis seam-preview` files, refusals and no overwrite.
+mg_test_program(mg_core_tests seam_preview_check core_standalone/seam_preview_check.cpp)
+target_link_libraries(seam_preview_check PRIVATE mg_core)
+mg_apply_flags(seam_preview_check)
+if(TARGET midigenesis)
+    add_test(NAME core.seam_edit_preview
+             COMMAND ${CMAKE_COMMAND} "-DCORE_TESTS=$<TARGET_FILE:mg_core_tests>" "-DCLI=$<TARGET_FILE:midigenesis>"
+                     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/seam_preview" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/seam_preview.cmake")
+    set_tests_properties(core.seam_edit_preview PROPERTIES PASS_REGULAR_EXPRESSION "seam_preview: OK" TIMEOUT 300)
+else()
+    add_test(NAME core.seam_edit_preview COMMAND mg_core_tests seam_preview_check)
+    set_tests_properties(core.seam_edit_preview PROPERTIES PASS_REGULAR_EXPRESSION "seam_preview_check: OK" TIMEOUT 300)
+endif()
+
+# MG-1687: the kick rule, groove.kick_bass_alignment_v2 and the version 2 kick/bass check on the pitch-24 kit; Qt-free.
+mg_test_program(mg_core_tests kick_rule_check core_standalone/kick_rule_check.cpp)
+target_link_libraries(kick_rule_check PRIVATE mg_core)
+mg_apply_flags(kick_rule_check)
+add_test(NAME core.kick_rule_v2 COMMAND mg_core_tests kick_rule_check)
+set_tests_properties(core.kick_rule_v2 PROPERTIES PASS_REGULAR_EXPRESSION "kick_rule_check: OK" TIMEOUT 300)

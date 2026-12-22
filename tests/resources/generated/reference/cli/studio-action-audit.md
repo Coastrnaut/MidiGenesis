@@ -8,8 +8,8 @@ Coverage: `studio` (a studio command does it headless), `planned` (the feature t
 
 | Section | Rows | Coverage |
 |---|---|---|
-| ia | 153 | none 105, studio 48 |
-| legacy | 125 | legacy 100, planned 5, studio 20 |
+| ia | 155 | none 107, studio 48 |
+| legacy | 126 | legacy 101, planned 5, studio 20 |
 | mcp | 102 | mcp 79, planned 3, studio 20 |
 | experiments | 18 | planned 1, studio 17 |
 
@@ -81,6 +81,7 @@ None.
 | action:actionRestoreVersion | action | Restore version | studio | revision restore |
 | action:actionRetrySave | action | Retry save | none | every studio command commits atomically to the song workspace; there is nothing to save, retry or recover |
 | action:actionReturnToStart | action | Return to start | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
+| action:actionRollSoundCues | action | Piano roll sound cues | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
 | action:actionSave | action | Save | none | every studio command commits atomically to the song workspace; there is nothing to save, retry or recover |
 | action:actionSaveLayout | action | Save layout | none | visual, layout, theme or navigation action of the window; no musical state to script |
 | action:actionSaveRecoveryCopy | action | Save recovery copy | none | every studio command commits atomically to the song workspace; there is nothing to save, retry or recover |
@@ -144,6 +145,7 @@ None.
 | dialog:QInputDialog:Generate with extension | dialog | Generate with extension | none | extensions run inside the studio host only |
 | dialog:QInputDialog:Named backup | dialog | Named backup | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
 | dialog:QInputDialog:Promote candidate | dialog | Promote candidate (choose) | studio | branch promote |
+| dialog:QInputDialog:Restore backup | dialog | Restore backup (choose the copy) | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
 | dialog:QInputDialog:Restore version | dialog | Restore version (choose) | studio | revision restore |
 | dialog:QInputDialog:Set velocity | dialog | Set velocity | studio | edit apply |
 | dialog:QInputDialog:Switch branch | dialog | Switch branch (choose) | studio | branch switch |
@@ -270,6 +272,7 @@ None.
 | midigenesis | review-stdio tools | legacy | research or listening tool of the legacy CLI; stays available, not for the experiment runs |
 | midigenesis | revisions | legacy | experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records |
 | midigenesis | score-check | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
+| midigenesis | seam-preview | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | shape | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | song-from-source | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | strategies | legacy | read-only listing of engines, presets, prompt aliases or strategies; stays available |

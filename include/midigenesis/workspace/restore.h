@@ -39,4 +39,13 @@ Result<RestoreReport> restoreBackupAsNewWorkspace(const std::string& backupDirec
                                                   const StoreOpener& open, std::optional<UtcTime> now = std::nullopt,
                                                   const ImportObserver& observer = {});
 
+// MG-1394: restores a folder of either kind. A copy made before a file upgrade (MG-352, manifest mg.migration-backup/1) is
+// checked like a backup (parts, size, hash, integrity, every version decoded) and becomes a new workspace the same way; its
+// workspace.restored event also carries fromFileVersion. Any other folder goes to restoreBackupAsNewWorkspace. The copy is
+// only read; a target inside it is refused. Errors: also ws.migration.*.
+Result<RestoreReport> restoreCopyAsNewWorkspace(const std::string& copyDirectory, const std::string& targetDirectory,
+                                                const std::string& databaseFileName,
+                                                const StoreOpener& open, std::optional<UtcTime> now = std::nullopt,
+                                                const ImportObserver& observer = {});
+
 }  // namespace mg::ws

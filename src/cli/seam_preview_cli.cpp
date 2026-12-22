@@ -1,0 +1,131 @@
+// midigenesis seam-preview (MG-3021): the four takes of one section seam (untouched, tension, texture, combined) as
+// whole-song and audition MIDI files plus midigenesis.seam_preview/1 JSON, written into a new or empty folder. Offline
+// and read-only on the song; nothing is overwritten and nothing contacts a model.
+// Exit codes: 0 written, 2 usage or refused preview, 3 I/O, 4 the song cannot be read. Contract:
+// specs/3021-mg-3021-cap-arrangement-structure-seam-edit-preview-eng/contracts/seam-preview.md.
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <string>
+#include <vector>
+
+#include "midigenesis/arrange/seam_preview.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/midi/smf.h"
+
+using namespace mg;
+namespace fs = std::filesystem;
+
+namespace {
+
+int seamPreviewUsage(const std::string& why) {
+    if (!why.empty()) std::cerr << "error: " << why << "\n";
+    std::cerr << "usage: midigenesis seam-preview --seam N [--bars B] --out DIR FILE.mid|FILE.mgproj\n"
+                 "  Seam N is the start of section N+1 (1 <= N < sections); B bars before it (1..4, default 1) are edited.\n"
+                 "  Writes untouched, tension, texture and combined takes (whole song and audition window) and\n"
+                 "  seam-preview.json into DIR, which must be new or empty. Offline and read-only on FILE.\n";
+    return 2;
+}
+
+Result<Composition> loadSong(const std::string& path) {
+    if (path.size() > 7 && path.substr(path.size() - 7) == ".mgproj") return loadProject(path);
+    auto bytes = midi::readFileBytes(path);
+    if (!bytes) return bytes.error();
+    auto smf = midi::readSmf(bytes.value());
+    if (!smf) return smf.error();
+    midi::ImportReport rep;
+    return midi::smfToComposition(smf.value(), rep);
+}
+
+bool writeBytes(const fs::path& p, const std::string& bytes) {
+    std::ofstream out(p, std::ios::binary);
+    out.write(bytes.data(), static_cast<std::streamsize>(bytes.size()));
+    return static_cast<bool>(out);
+}
+
+std::string midiBytes(const Composition& c) {
+    const std::vector<std::uint8_t> b = midi::writeSmf(midi::compositionToSmf(c));
+    return std::string(b.begin(), b.end());
+}
+
+}  // namespace
+
+int runSeamPreviewCommand(int argc, char** argv) {
+    arrange::SeamPreviewOptions opt;
+    std::string out, file;
+    bool haveSeam = false;
+    for (int i = 2; i < argc; ++i) {
+        const std::string a = argv[i];
+        if ((a == "--seam" || a == "--bars" || a == "--out") && i + 1 < argc) {
+            const std::string v = argv[++i];
+            if (a == "--out") {
+                out = v;
+                continue;
+            }
+            std::size_t used = 0;
+            int n = 0;
+            try {
+                n = std::stoi(v, &used);
+            } catch (const std::exception&) {
+                used = 0;
+            }
+            if (used != v.size()) return seamPreviewUsage(a + " needs a whole number");
+            (a == "--seam" ? opt.seam : opt.windowBars) = n;
+            haveSeam = haveSeam || a == "--seam";
+        } else if (!a.empty() && a[0] != '-' && file.empty()) {
+            file = a;
+        } else {
+            return seamPreviewUsage("unexpected argument " + a);
+        }
+    }
+    if (!haveSeam || out.empty() || file.empty()) return seamPreviewUsage("--seam, --out and a song file are required");
+    auto song = loadSong(file);
+    if (!song) {
+        std::cerr << "error: " << song.error().code << ": " << song.error().message << "\n";
+        return 4;
+    }
+    auto p = arrange::seamEditPreview(song.value(), opt);
+    if (!p) {
+        std::cerr << "error: " << p.error().code << ": " << p.error().message << "\n";
+        return 2;
+    }
+    if (const std::string bad = arrange::checkSeamPreview(song.value(), p.value()); !bad.empty()) {
+        std::cerr << "error: seam.check: " << bad << "\n";
+        return 2;
+    }
+    std::error_code ec;
+    const fs::path dir = fs::path(std::u8string(out.begin(), out.end()));
+    if (fs::exists(dir, ec) && (!fs::is_directory(dir, ec) || !fs::is_empty(dir, ec))) {
+        std::cerr << "error: " << out << " exists and is not an empty folder; nothing was written\n";
+        return 3;
+    }
+    fs::create_directories(dir, ec);
+    if (ec) {
+        std::cerr << "error: cannot create " << out << ": " << ec.message() << "\n";
+        return 3;
+    }
+    Json report = arrange::seamPreviewToJson(p.value());
+    JsonArray takes = report["takes"].asArray();
+    for (std::size_t i = 0; i < p.value().takes.size(); ++i) {
+        const arrange::Take& t = p.value().takes[i];
+        const std::string name = arrange::takeKindName(t.kind);
+        const std::string whole = midiBytes(t.song);
+        const std::string cut = midiBytes(arrange::auditionCopy(t.song, t.auditionStart, t.auditionEnd));
+        if (!writeBytes(dir / (name + ".mid"), whole) || !writeBytes(dir / ("audition-" + name + ".mid"), cut)) {
+            std::cerr << "error: cannot write the " << name << " take into " << out << "\n";
+            return 3;
+        }
+        takes[i]["file"] = name + ".mid";
+        takes[i]["audition_file"] = "audition-" + name + ".mid";
+        takes[i]["sha256"] = sha256Hex(whole);
+        takes[i]["audition_sha256"] = sha256Hex(cut);
+    }
+    report["takes"] = Json(takes);
+    const std::string text = report.dump(1) + "\n";
+    if (!writeBytes(dir / "seam-preview.json", text)) {
+        std::cerr << "error: cannot write seam-preview.json into " << out << "\n";
+        return 3;
+    }
+    std::cout << text;
+    return 0;
+}

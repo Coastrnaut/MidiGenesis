@@ -57,6 +57,12 @@ public:
     QString label() const override { return label_; }
     bool isMock() const override { return provider_->isMock(); }
     VerbSendResult send(const ai::verbs::VerbRequest& request) override {
+        if (auto rights = ai::sendrights::checkSend(request.material, request.rights, request.textSha256); !rights.ok()) {
+            VerbSendResult refused;  // MG-3449: imported material without the person's confirmation: no provider call
+            refused.failureCode = rights.error().code;
+            refused.failureText = rights.error().message;
+            return refused;
+        }
         cancelled_ = false;
         provider_->resetCancel();
         ai::StructuredRequest req;

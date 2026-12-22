@@ -1,5 +1,5 @@
 {
-  "count" : 152,
+  "count" : 153,
   "interpretation" : "diagnostic, not quality",
   "metrics" : 
   [
@@ -1674,8 +1674,19 @@
       "units" : "velocity balance (0.5 = none)",
       "unknown" : false,
       "value" : 0.85333320957901915
+    },
+    {
+      "confidence" : 1.0,
+      "explanation" : "244 of 244 kicks and 244 of 512 bass onsets coincide within 60 ticks (kicks: GM 35/36)",
+      "family" : "versioned",
+      "id" : "groove.kick_bass_alignment_v2",
+      "kind" : "descriptor",
+      "raw" : 0.64550264550264547,
+      "units" : "share of kick and bass onsets",
+      "unknown" : false,
+      "value" : 0.64550264550264547
     }
   ],
-  "registry_size" : 152,
+  "registry_size" : 153,
   "schema" : "mg.registry_report.v1"
 }
