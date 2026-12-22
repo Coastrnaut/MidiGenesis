@@ -38,6 +38,25 @@ mg_apply_flags(result_summaries_check)
 add_test(NAME core.result_summaries COMMAND mg_core_tests result_summaries_check)
 set_tests_properties(core.result_summaries PROPERTIES PASS_REGULAR_EXPRESSION "result_summaries_check: OK" TIMEOUT 300)
 
+# MG-2527: the result summary keeps the person's bar comment markers and the earlier decisions on a take
+# (specs/2527-mg-2527-extends-mg-475-agent-result-summaries); each _planted test runs the same assertions against the
+# MG-475 behaviour and passes only when they fail.
+mg_test_program(mg_core_tests result_summary_context_check core_standalone/result_summary_context_check.cpp)
+target_link_libraries(result_summary_context_check PRIVATE mg_core)
+mg_apply_flags(result_summary_context_check)
+add_test(NAME backlog.r8_254.ac01 COMMAND mg_core_tests result_summary_context_check bars)
+set_tests_properties(backlog.r8_254.ac01 PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "result_summary_context_check: OK bars \\(note verbatim, 6 bars listed, cleared and missing show nothing\\)")
+add_test(NAME backlog.r8_254.ac01_planted COMMAND mg_core_tests result_summary_context_check bars-planted)
+set_tests_properties(backlog.r8_254.ac01_planted PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "result_summary_context_check: OK planted \\(bars-planted caught\\)")
+add_test(NAME backlog.r8_254.ac02 COMMAND mg_core_tests result_summary_context_check decisions)
+set_tests_properties(backlog.r8_254.ac02 PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "result_summary_context_check: OK decisions \\(1 earlier decision, successor names its rejected original, outcomes unchanged\\)")
+add_test(NAME backlog.r8_254.ac02_planted COMMAND mg_core_tests result_summary_context_check decisions-planted)
+set_tests_properties(backlog.r8_254.ac02_planted PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "result_summary_context_check: OK planted \\(decisions-planted caught\\)")
+
 # MG-476: stage history - entries equal the stored session events and branch checkpoints in order, stage rows from
 # recorded stage changes only (completed, skipped, current, not reached), no completion from task states, malformed
 # records as notes, reopen byte-identical, read-only, 1000-entry timing smoke.
