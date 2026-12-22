@@ -134,6 +134,7 @@ CatalogInfo recurrenceCatalog() {
         "sections": {"type": "integer", "minimum": 0},
         "themes": {"type": "array", "items": {"type": "object", "description": "every recorded theme: theme, theme_notes, checkable, reason, places [{track, track_name, bar, position, start, end, section, semitones or moved_in_scale, tagged, note_ids}], sections_with_theme, realised_interval_recurrence (share of sections that play it, tagged or not)"}},
         "declared_hook": {"type": "object", "description": "source (marked, theme_named_hook, first_theme, none), state (measured, not_declared, mark_empty, not_played), theme or mark, places, sections_with_hook, recurrence, return_match, distinctiveness (null when it cannot be measured)"},
+        "returns": {"type": "array", "items": {"type": "object", "description": "MG-3323: per recorded theme, then the measured hook: name, kind (theme, hook), found (a later place in the notes), bars (1-based, of the later places), searched (section types), summary"}},
         "outcome": {"type": "string", "enum": ["repeated", "not_repeated", "unknown"]},
         "reason": {"type": "string"},
         "figures": {"type": "array", "items": {"type": "object", "description": "track, track_name, notes (5 to 16), places (two or more); at most 32"}},

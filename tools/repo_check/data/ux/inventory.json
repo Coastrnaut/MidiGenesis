@@ -2512,6 +2512,7 @@
         "function:MainWindow::importMidiFile",
         "function:MainWindow::newSongCommand",
         "function:ProofEPanel::confirmSend",
+        "function:ProofEPanel::reviewPersonal",
         "function:TrackManagerPanel::confirmRemoval",
         "function:confirmJournalDiscard"
       ],
