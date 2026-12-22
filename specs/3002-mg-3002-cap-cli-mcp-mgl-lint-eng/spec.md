@@ -16,7 +16,7 @@ accepted. Observed on a read-only build drop of main:
 |--------------|-------|---------|
 | `CADENCE AUTENTIC` | `error mgl.parse.bad_enum: unknown cadence 'autentic' (hint: use AUTHENTIC, HALF, PLAGAL or DECEPTIVE)` | the word as written (shown lowercased) |
 | `VOICING WIDE` | `unknown voicing 'wide' (hint: use CLOSE, OPEN, DROP2, DROP3 or SPREAD)` | the word as written |
-| `ROLE LEADD` | `error mgl.sem.unknown_role: unknown track role 'leadd' (hint: roles: drums, bass, ...)` | nothing beyond the case of the word (roles are stored in lower case; see Assumptions) |
+| `ROLE LEADD` | `error mgl.sem.unknown_role: unknown track role 'leadd' (hint: roles: drums, bass, ...)` | nothing beyond the case of the word (see Assumptions) |
 | `INSTRUMENT PIANO` | `error mgl.arr.unknown_instrument: unknown instrument 'PIANO' (hint: use an instrument from the built-in catalog, e.g. electric_bass, synth_pad, strings)` | the valid values (three examples only; no command lists instruments) |
 
 The same enum check covers voicing, cadence, articulation, CLEAR target, transform and development words.
@@ -68,6 +68,8 @@ A planner writes `CADENCE AUTENTIC` and sees `'AUTENTIC'`, the spelling they can
 
 ### User Story 3 - A line without the accepted values is caught (Priority: P1)
 
+A maintainer who later shortens a hint learns at once that the accepted values went missing.
+
 **Why this priority**: the ledger asks for a planted run that the test rejects.
 
 **Independent Test**: the test's checker reads a planted output line for an unknown instrument whose hint names only
@@ -85,8 +87,8 @@ examples and rejects it.
 - A JSON plan already quotes its string value as given; no change.
 - A token that is not a word at all (`invalid value '...'`, "use a lowercase or uppercase identifier") is not a refused
   value of a set; unchanged.
-- The track role stays quoted in lower case: roles are stored that way, the hint lists every role, and the line still
-  shows word, rule, hint and values (see Assumptions).
+- The track role stays quoted in lower case; the hint lists every role, so the line still shows word, rule, hint and
+  values (see Assumptions).
 - The instrument list is the built-in catalog in its own order; names not offered for generation are not listed.
 - `mgl.arr.unknown_instrument` raised again during compile ("validate the plan first") is an internal safety line,
   unchanged.
@@ -96,14 +98,15 @@ examples and rejects it.
 ### Functional Requirements
 
 - **FR-001**: The `mgl.arr.unknown_instrument` hint MUST list every built-in instrument name, after
-  `did you mean <name>?` when a near name exists.
+  `did you mean <name>?` when the check's existing nearest-name rule finds one.
 - **FR-002**: Every `mgl.parse.bad_enum` message for a word outside its set (voicing, cadence, articulation, CLEAR
   target, transform, development) MUST quote the word exactly as written; the hints stay as they are.
 - **FR-003**: The valid values shown MUST be exactly the values the check accepts, taken from the same list.
 - **FR-004**: The codes, severities, paths, locations, exit codes and output shapes MUST stay as they are; only the
   message word and the instrument hint text change.
-- **FR-005**: A test MUST check, for a planted plan with one refused word of each kind, that each line shows the word as
-  written, the code, a hint and the accepted values, and MUST reject the two planted lines of US3.
+- **FR-005**: A test MUST check, over planted plans with one refused word of each kind (enum words in plans that fail to
+  parse; the role and the instrument in plans that parse, because a parse error stops the later checks), that each line
+  shows the word as written, the code, a hint and the accepted values, and MUST reject the two planted lines of US3.
 
 ### Key Entities
 
@@ -114,8 +117,8 @@ examples and rejects it.
 
 ### Measurable Outcomes
 
-- **SC-001**: For a planted plan with 8 refused words (one per enum kind, a role, an instrument), 8 of 8 lines show the
-  word as written (role in lower case), the code, a hint and the full accepted values.
+- **SC-001**: Over the planted plans with 8 refused words (one per enum kind, a role, an instrument), 8 of 8 lines show
+  the word as written (role in lower case), the code, a hint and the full accepted values.
 - **SC-002**: Both planted lines of US3 are rejected.
 - **SC-003**: No diagnostic code, severity or exit code changes for any committed fixture (the registry and quality
   tests pass unchanged).
@@ -123,8 +126,8 @@ examples and rejects it.
 ## Assumptions
 
 - "Invalid phrase" means the refused word as written; a longer phrase (a whole statement) is out of scope.
-- The role keeps its lower-case quote: plans store roles lower case, and recovering the written case needs the source
-  text in the semantic check; the line already meets the other three parts.
+- The role keeps its lower-case quote (the check's canonical spelling of roles); the line already shows the rule, the
+  hint and every role, so the word is still recognisable. Changing it is left to a later id if asked.
 - The new wording reaches repair turns as diagnostic content only; no prompt template changes, so no research ruling.
 - No MGL grammar change, no metric row, no CHART change. Offline; no provider call.
 
