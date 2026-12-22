@@ -10,6 +10,27 @@ reverted. AC-2: reproducible Release rebuilds (binary-level) were not specified 
 CLI command over generation_settings.json is not asserted there. Zero outbound connections in tests; mocks never count
 as real models; never read or log credentials; older records take the old route.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: Are the adapter's built-in capability values (for example the Claude adapter's tool use) declared or assumed? →
+  A: Assumed: they are the same for every model of that provider kind. Only facts that the model's own metadata reports
+  (the model list or the documented capability table, MG-588) are declared.
+- Q: Which recorded calls count as observations for a song's manifest? → A: The workspace audit row the plan's origin
+  names (its audit id) and the earlier completed rows of the same session with the same provider and model; nothing
+  outside that workspace.
+- Q: Can an observation make a fact false? → A: No; one call cannot prove a capability is missing. Observations are
+  positive only, so `conflict` means declared or assumed false but observed true.
+- Q: Which capabilities can be observed? → A: Only tool use, structured output and served model. System prompt,
+  streaming, limits, reasoning and effort levels are declared, assumed or unknown, never observed.
+- Q: What are the record's names in the outputs? → A: `model_support` (array) in the run record next to
+  `capability_fingerprints`, and `support` (one record) in the manifest's `modelRequest` entry; schema literal
+  `mg.model_support/1`.
+
 ## Background
 
 MG-106 writes a reproducibility manifest (`generation_settings.json` in every export bundle) naming the engine, version,
@@ -114,10 +135,13 @@ two-clean-builds job), so nobody reads a song-level "identical" as a binary-leve
   structured output, system prompt, streaming, maximum output tokens, context tokens, reasoning, effort levels, served
   model), its value and its basis: `declared`, `assumed`, `observed`, `conflict` or `unknown`.
 - **FR-002**: `declared` MUST mean stated by the model's metadata (with the source named); `assumed` MUST mean taken
-  from the provider kind's default with no statement about this model; `unknown` MUST mean neither exists.
+  from the provider kind's built-in adapter values with no statement about this model; `unknown` MUST mean neither
+  exists. The offline provider's facts are declared "none".
 - **FR-003**: `observed` MUST come only from completed calls of a real (non-mock) provider in the run's own records:
   tool use when a call that offered tools ended with a tool call; structured output when a call with a requested
   structure completed; served model from the reported answer model. Each observed fact carries its count of calls.
+  Observations are positive only; no other capability is ever observed. For a manifest the observations are the audit
+  row the plan's origin names and the earlier completed rows of the same session with the same provider and model.
 - **FR-004**: Mock or replayed calls MUST never make a fact observed; the record MUST count them separately as mock.
 - **FR-005**: When an observation contradicts the declared or assumed value, the record MUST show both and mark the
   fact `conflict`; it MUST change no setting and send nothing.
