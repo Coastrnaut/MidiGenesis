@@ -117,6 +117,12 @@ mismatch.
   validation adds no refusal for it.
 - **FR-005**: The compiler's notes MUST NOT change; only the plan check and the effects report change.
 - **FR-006**: Numeral plans MUST keep their findings and wording exactly.
+- **FR-007**: Effects text for a goal not checked MUST read `: goal not checked (<reason>)` with the reason
+  `<chord> cannot be read in <key>`, `there is no key` or `no chord before it in its section`; the structured output MUST
+  carry `goal` (`met`, `missed` or `not_checked`) and `goal_reason` for every cadence.
+- **FR-008**: A cadence whose arrival has no chord before it in its section MUST be named as goal not checked
+  (`no chord before it in its section`), never "as planned"; this is a visible change from today, where such a cadence
+  was "as planned" from the arrival alone.
 
 ### Key Entities
 
@@ -131,7 +137,8 @@ mismatch.
 - **SC-002**: 5 of 5 right named cadences (four in C major, one in D minor) pass, and 1 of 1 plan with a key change is
   read in the new key.
 - **SC-003**: 2 of 2 unreadable cases (borrowed chord, no key) are named as not checked; 0 say "as planned".
-- **SC-004**: Every committed plan with a cadence goal still compiles with no cadence mismatch (all of them, counted).
+- **SC-004**: All 21 tracked plans with a cadence goal (listed in research R5) still compile with no cadence mismatch and
+  give the same notes as the compiler before this change.
 
 ## Assumptions
 
