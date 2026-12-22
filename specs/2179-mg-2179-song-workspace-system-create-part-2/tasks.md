@@ -45,4 +45,5 @@ Parallel: T006 and T007 (different files) after T005; T008 and T009 [P] after T0
 
 ## Strategy
 
-MVP is US1 (the AC). US2 adds bypass detection. No splits; T005-T007 are studio window slot files (shared-file note).
+MVP is US1 (the AC). US2 adds bypass detection. Split: T005, T006, T007, T010, T012 and the alias registration in T013 are the
+GUI part for the studio window slot (new id, plan.md Splits); the rest is this id.

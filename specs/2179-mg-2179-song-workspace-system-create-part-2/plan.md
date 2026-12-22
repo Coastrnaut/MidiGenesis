@@ -63,8 +63,11 @@ the three routes change.
 
 ## Splits
 
-None. The GUI edits are two call-site lines in src/gui (wizard, AI window) plus one StudioDocument method, inside the
-studio window slot's files; the lead may hand them to that slot (shared-file note below).
+One split for the studio window slot (the standing rule: GUI parts in src/gui are splits): the GUI part, tasks T005,
+T006, T007, T010 and T012 (StudioDocument::createNewSong, the wizard and AI window call sites, tests/gui/test_new_song_routes.cpp
+and its alias `backlog.cap_0542b.ac01_one_new_song_creation_path`). It needs a new id; the AC passes only when both parts
+have landed. This id keeps the Qt-free step, the summary, the two CLI routes and `core.composer_new_song` (T002-T004,
+T008, T009, T011, T013 core half, T014).
 
 ## Shared files
 
