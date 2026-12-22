@@ -10,6 +10,18 @@
 
 **Dependency**: MG-437 section editing (pass) and its panel in the Section inspector; MG-1160 section delete with its pickup notices; MG-500/501/1073 A/B audition. No unpassed predecessor.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead brief): documented reversible defaults, not owner approvals.
+
+- Q: Do the command line and the MCP tools gain the new pickup choice? → A: No, not in this feature; they keep sending requests without it and get today's behaviour; only the Section inspector sets it (a later id may expose it).
+- Q: How is Audition refrain reached from the keyboard? → A: A panel button "Audition &refrain" (Alt+R inside the panel; R is free among the panel's mnemonics S, O, D, B, N, H, P, C, T, K, A, M and is not a menu-bar letter); no menu item or global shortcut is added.
+- Q: What happens when a move puts the section at bar 1 and its pickup cannot go in front? → A: The pickup notes are dropped from the moved copy and the preview says so in words with their count; the person can cancel; nothing is dropped silently.
+- Q: For duplicate, which section's pickup is the return point? → A: The section that follows the inserted copy keeps its own pickup in front of it; the original section and its pickup are unchanged.
+- Q: What does B-equal-A mean for the planted audition run? → A: The test compares the two loaded sides; if B's song fingerprint equals A's while the preview changed the song, the run is rejected.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A moved or duplicated section keeps its pickup and the song keeps its way back (Priority: P1)
@@ -48,7 +60,7 @@ Before committing a structure edit, the person presses "Audition refrain" in the
 ### Edge Cases
 
 - Pickup detection uses the MG-1160 rule: a note starts in the last beat before the section, none earlier in that bar, and one on the bar line; drums are ignored.
-- A move to the very start of the song (bar 1): the pickup cannot precede bar 1; the preview says the pickup is dropped and the person can cancel.
+- A move to the very start of the song (bar 1): the pickup cannot precede bar 1; its notes are dropped from the moved copy, the preview says so with their count, and the person can cancel.
 - A pickup that overlaps another note at the destination is kept and the overlap is listed, as other moved notes are.
 - Duplicate copies the pickup in front of the copy; the original keeps its own.
 - Resize, split and delete are unchanged by this feature.
@@ -62,8 +74,8 @@ Before committing a structure edit, the person presses "Audition refrain" in the
 - **FR-002**: The pickup into the section that followed the moved section MUST stay in front of that section (the return point).
 - **FR-003**: The preview text MUST name each pickup handled and where it went, and the case where a pickup is dropped at bar 1.
 - **FR-004**: Locked tracks MUST refuse the edit when one of their pickups would move, with the existing locked-change message.
-- **FR-005**: A section edit request without the new pickup choice (stored before this feature, or sent by a tool or command that does not set it) MUST behave exactly as before; the Section inspector sets the new choice by default.
-- **FR-006**: The Section inspector MUST offer "Audition refrain" (keyboard reachable, with a spoken name) that loads the A/B audition with A = the current song ("now") and B = the preview result ("after the edit") at the first chorus of the result, one bar of lead-in, looping the chorus bars.
+- **FR-005**: A section edit request without the new pickup choice (stored before this feature, or sent by the command line or an MCP tool, which do not set it in this feature) MUST behave exactly as before; only the Section inspector sets the new choice, by default.
+- **FR-006**: The Section inspector MUST offer the button "Audition &refrain" (Alt+R in the panel, Tab reachable, spoken name "Audition refrain"; no menu item or global shortcut) that loads the A/B audition with A = the current song ("now") and B = the preview result ("after the edit") at the first chorus of the result, one bar of lead-in, looping the chorus bars.
 - **FR-007**: Auditioning MUST NOT change the song, its revision or the preview; a song change marks the loaded audition out of date.
 - **FR-008**: The button MUST be disabled with a stated reason when there is no valid preview or no refrain.
 - **FR-009**: Tests run offscreen with a fixture song and no audio device dependence beyond the existing transport stand-in; no provider calls.
