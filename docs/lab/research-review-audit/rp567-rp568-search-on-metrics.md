@@ -97,3 +97,11 @@ The machine is slow today: one pass of the searches takes about an hour. To stay
 seed-1 cells in full (all arms, the pool and the trace) and leaves out the seed-2 cells. For these there is a weaker check: the
 first 20 generations of every N = 836 search must give the same best scores as its own N = 260 search, run by another program
 start. r_search.py takes the base seed as a second argument for this (new sha256 `5fe0c87a`; nothing else changed).
+
+## Change 2 (16:54 EST; only the flag counts and hashes of the first cell had been read, no scores)
+
+The machine is fully loaded and one N = 836 search takes about 90 s. By the source, the switch changes a search only when a candidate is
+rejected. In the first cell none was, and Eon and Eoff gave the same file and the same best score in every generation, at both
+sizes. So from the second cell on, Eoff is run only when Eon rejected at least one candidate. Otherwise its result is
+copied and marked `COPIED`. r_search.py is now `628b6210`. I stopped my own driver once to change this; the program that was running
+ended by itself.
