@@ -103,6 +103,9 @@ version with the snapshot's content. The newer edit stays in the history, and on
 
 - **Unpromoted edit branch**: a branch other than main that holds the person's versions and was not promoted.
 - **Scheduled backup**: a backup made by the scheduler when its interval has passed, subject to rotation.
+- **Versions of a branch**: every version in the branch's history at that moment, including the versions it shares
+  with main from before it was created.
+- **Content identity**: the content hash of a version. Two versions have the same content when their hashes are equal.
 
 ## Success Criteria *(mandatory)*
 
