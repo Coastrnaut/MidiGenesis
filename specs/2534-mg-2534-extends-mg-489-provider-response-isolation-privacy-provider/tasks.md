@@ -10,7 +10,7 @@
 
 ## Phase 2: Foundational
 
-- [ ] T002 Add `songFingerprint(const ws::WorkspaceService&)` returning canonical JSON bytes ("head, sorted branches with heads, per track the notes sorted by stable id with pitch, start, duration, velocity, locked; track, chord, section and region locks"; never stored) in include/midigenesis/workspace/song_fingerprint.h and src/workspace/song_fingerprint.cpp; add the source to the mg_core source list in src/CMakeLists.txt (or the workspace sources file that lists service.cpp)
+- [X] T002 Add `songFingerprint(const ws::WorkspaceService&)` returning canonical JSON bytes ("head, sorted branches with heads, per track the notes sorted by stable id with pitch, start, duration, velocity, locked; track, chord, section and region locks"; never stored) in include/midigenesis/workspace/song_fingerprint.h and src/workspace/song_fingerprint.cpp; add the source to the mg_core source list in src/CMakeLists.txt (or the workspace sources file that lists service.cpp)
 - [ ] T003 Create tests/core_standalone/response_containment_check.cpp with a case dispatcher (`ac01`..`ac06`), a planted workspace helper (song with a locked track, a locked note, a locked section and a region lock) and a scripted mock provider labelled mock; prints "response_containment_check: OK" per case; no network object, no credential
 
 ## Phase 3: User Story 1 - a rejected answer changes nothing (P1)
