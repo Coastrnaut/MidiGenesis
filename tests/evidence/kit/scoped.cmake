@@ -278,7 +278,9 @@ elseif(MODE STREQUAL "nolock")
     check_eq("${slt}" "${L}" "nolock: S applies with L")
     file(SHA256 "${WORK}/run/requests/sb1/base.mid" bh)
     check_eq("${bh}" "${baseSha}" "nolock: the stored base is unchanged after the run")
-    file(WRITE "${WORK}/locks.json" "{\"schema\": \"mg.kit.locks/1\", \"N_scope\": 0, \"N_base\": 0, \"locks\": [{\"track\": \"LOW\"}]}\n")
+    # MG-1130: kit check computes N_base and N_scope from the base and refuses them as lock-file inputs, so the lock file
+    # holds only the locks (no scope: this leg scores D_lock against L).
+    file(WRITE "${WORK}/locks.json" "{\"schema\": \"mg.kit.locks/1\", \"locks\": [{\"track\": \"LOW\"}]}\n")
     file(WRITE "${WORK}/cases.json" "{\"schema\": \"mg.oracle.lock.cases/1\", \"cases\": [{\"id\": \"N1\", \"lock\": [{\"track\": \"LOW\"}]}]}\n")
     foreach(pair "s-nolock=2" "s=0")
         string(REPLACE "=" ";" kv "${pair}")
