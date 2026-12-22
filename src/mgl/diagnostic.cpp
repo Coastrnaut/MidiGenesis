@@ -3,7 +3,9 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <optional>
 
+#include "midigenesis/core/json.h"
 #include "midigenesis/mgl/ast.h"  // isValidUtf8
 
 namespace mg::mgl {
@@ -73,6 +75,87 @@ std::string formatDiagnostic(const Diagnostic& d) {
     out += severityName(d.severity) + " " + sanitizeText(d.code, 128) + ": " + sanitizeText(d.message);  // MG-166: terminal-safe
     if (!d.hint.empty()) out += " (hint: " + sanitizeText(d.hint) + ")";
     return out;
+}
+
+namespace {
+bool wordByte(char c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_'; }
+
+// The byte offset of 1-based line and column (columns count bytes; a line break is CRLF, LF or a lone CR).
+std::size_t offsetOf(std::string_view t, int line, int column) {
+    std::size_t i = 0;
+    for (int l = 1; l < line && i < t.size(); ++i) {
+        if (t[i] == '\r' && i + 1 < t.size() && t[i + 1] == '\n') ++i;
+        if (t[i] == '\n' || t[i] == '\r') ++l;
+    }
+    return std::min(t.size(), i + static_cast<std::size_t>(column > 0 ? column - 1 : 0));
+}
+
+std::optional<std::string> pointerValue(std::string_view text, const std::string& pointer) {
+    auto j = Json::parse(text);
+    if (!j.ok()) return std::nullopt;
+    const Json* at = &j.value();
+    if (pointer.empty()) return at->dump();
+    if (pointer[0] != '/') return std::nullopt;
+    for (std::size_t i = 1;;) {
+        const std::size_t e = std::min(pointer.find('/', i), pointer.size());
+        std::string key;
+        for (std::size_t k = i; k < e; ++k) {
+            if (pointer[k] == '~' && k + 1 < e) {
+                key += pointer[k + 1] == '1' ? '/' : '~';
+                ++k;
+            } else {
+                key += pointer[k];
+            }
+        }
+        if (at->isObject()) {
+            if (!at->contains(key)) return std::nullopt;
+            at = &(*at)[std::string_view(key)];
+        } else if (at->isArray()) {
+            if (key.empty() || key.find_first_not_of("0123456789") != std::string::npos) return std::nullopt;
+            const std::size_t n = std::stoul(key);
+            if (n >= at->asArray().size()) return std::nullopt;
+            at = &at->asArray()[n];
+        } else {
+            return std::nullopt;
+        }
+        if (e >= pointer.size()) break;
+        i = e + 1;
+    }
+    return at->dump();
+}
+}  // namespace
+
+std::string diagnosticQuote(const Diagnostic& d, std::string_view text) {
+    std::string q;
+    if (d.location.known()) {
+        const std::size_t off = d.location.offset > 0 || (d.location.line == 1 && d.location.column == 1)
+                                    ? std::min(d.location.offset, text.size())
+                                    : offsetOf(text, d.location.line, d.location.column);
+        if (off >= text.size()) return "end of file";
+        std::size_t e = off;
+        if (wordByte(text[off])) {
+            while (e < text.size() && (wordByte(text[e]) || (text[e] == '.' && e + 1 < text.size() && text[e + 1] >= '0' && text[e + 1] <= '9' &&
+                                                             e > off && text[e - 1] >= '0' && text[e - 1] <= '9')))
+                ++e;
+        } else if (text[off] == '"') {
+            e = off + 1;
+            while (e < text.size() && text[e] != '"' && text[e] != '\n' && text[e] != '\r') e += text[e] == '\\' && e + 1 < text.size() ? 2 : 1;
+            if (e < text.size() && text[e] == '"') ++e;
+        } else {
+            const auto c = static_cast<unsigned char>(text[off]);
+            const std::size_t n = c < 0x80 ? 1 : c >= 0xF0 ? 4 : c >= 0xE0 ? 3 : c >= 0xC0 ? 2 : 1;
+            e = std::min(text.size(), off + n);
+        }
+        q = std::string(text.substr(off, e - off));
+    } else if (!d.path.empty()) {
+        std::size_t s = 0;
+        while (s < text.size() && (text[s] == ' ' || text[s] == '\t' || text[s] == '\r' || text[s] == '\n')) ++s;
+        if (s >= text.size() || text[s] != '{') return {};
+        auto v = pointerValue(text, d.path);
+        if (!v) return {};
+        q = *v;
+    }
+    return q.empty() ? std::string() : sanitizeText(q, 40);
 }
 
 bool hasErrors(const std::vector<Diagnostic>& ds) {
