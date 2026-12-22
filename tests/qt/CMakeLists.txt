@@ -582,6 +582,10 @@ if(MIDIGENESIS_BUILD_QT)
         if(n STREQUAL "test_candidate_flow_gui")  # MG-3590 T001
             set_tests_properties(${n} PROPERTIES TIMEOUT 300)
         endif()
+        if(n STREQUAL "test_mg4147_approval_draft")  # MG-4147: the studio document, the decisions panel and the studio CLI
+            target_link_libraries(${n} PRIVATE mg_studio_cli)
+            set_tests_properties(${n} PROPERTIES TIMEOUT 300)
+        endif()
         if(n STREQUAL "test_mg4146_ai_authorship")  # MG-4146: the AI panel, the candidate list, MCP chart.patch and the studio CLI
             target_link_libraries(${n} PRIVATE mg_mcp mg_studio_cli)
             set_tests_properties(${n} PROPERTIES TIMEOUT 300)
@@ -889,6 +893,17 @@ if(MIDIGENESIS_BUILD_QT)
         separate_arguments(_mg4146_slots)
         add_test(NAME backlog.mg_4146.${_mg4146_ac} COMMAND mg_studio_tests test_mg4146_ai_authorship ${_mg4146_slots})
         set_tests_properties(backlog.mg_4146.${_mg4146_ac} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-4147: approvals name the draft they came from, and the version shows it (offscreen, offline).
+    foreach(_mg4147 IN ITEMS "ac01:approveNamesDraft partialNamesDraftEdited" "ac02:commandsShowDraft" "ac03:reopenShowsSame")
+        string(FIND "${_mg4147}" ":" _mg4147_at)
+        string(SUBSTRING "${_mg4147}" 0 ${_mg4147_at} _mg4147_ac)
+        math(EXPR _mg4147_at "${_mg4147_at} + 1")
+        string(SUBSTRING "${_mg4147}" ${_mg4147_at} -1 _mg4147_slots)
+        separate_arguments(_mg4147_slots)
+        add_test(NAME backlog.mg_4147.${_mg4147_ac} COMMAND mg_studio_tests test_mg4147_approval_draft ${_mg4147_slots})
+        set_tests_properties(backlog.mg_4147.${_mg4147_ac} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     # MG-3795 (CAP-0247 AC-5): the summary before Apply lists changes outside the part the sentence names (mock provider).
