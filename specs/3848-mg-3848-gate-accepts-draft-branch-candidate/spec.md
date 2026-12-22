@@ -8,6 +8,14 @@
 
 **Input**: User description: "MG-3848. The MCP tool evaluate.gate only reaches workspace-session projects and candidates; a candidate stored on a draft branch of the bound song workspace (song.propose, song.compose_draft, autonomous runs) cannot be gated, so autonomous runs on draft branches cannot gate their own candidates. Accept a draft-branch target, gate it like a candidate with the main branch as the lock reference, stay read-only, and keep main-branch promotion explicit. AC-1: a candidate targeting a draft branch is gated like one on main; promotion to main still needs the person; a planted silent promotion is refused."
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: Which main version is the reference for locked material: the head of main now, or the version the draft was prepared on? → A: The head of main now: the locks the person holds today are the ones a later approval must respect (autonomous default; matches the studio's approval check).
+- Q: Does passing the gate on a draft branch record anything (a note, a flag) in the song? → A: No: the gate stays strictly read-only; the run keeps the answer in its own log.
+- Q: Is the gate's answer shape for a session target extended? → A: Only with optional fields present for a branch target (`branch`, `promoted` false, `promotion`); the lock reference gains the value `main`; a session-target answer is unchanged.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An assistant gates its own draft-branch candidate (Priority: P1)
@@ -75,7 +83,7 @@ candidate's score to main) is refused, and main keeps its revision; export of th
 - **FR-005**: The answer for a branch target MUST state that the candidate was not promoted and that only the person can
   approve it in the studio.
 - **FR-006**: A write of the candidate's score onto main by the assistant MUST remain refused (planted silent promotion).
-- **FR-007**: The session target MUST behave exactly as before (same answers for the same calls).
+- **FR-007**: The session target MUST behave exactly as before (same answers for the same calls); a session-target answer carries no branch fields.
 - **FR-008**: A call with both target kinds, or with neither, MUST be refused with a clear error naming the two forms.
 
 ### Key Entities
