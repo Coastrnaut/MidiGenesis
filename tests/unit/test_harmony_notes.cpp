@@ -156,6 +156,19 @@ private slots:
         QVERIFY(m.nonChordTones.empty());
     }
 
+    // Clarification 2026-12-21: a bar whose only pitched notes are one pitch class has no heard chord, and its notes are not
+    // listed as non-chord tones (there are no chord tones to compare with).
+    void noChordBarListsNone() {
+        Composition s = planted(false);
+        const Tick bar = s.timeMap.ticksPerBar(0);
+        std::erase_if(s.tracks[0].notes, [&](const Note& n) { return n.start >= 2 * bar && n.start < 3 * bar; });
+        const HarmonyMap m = mapOf(s);
+        QVERIFY(!m.bars[2].heard.has_value());
+        QCOMPARE(m.bars[2].agreement, std::string("unknown"));
+        QCOMPARE(m.bars[2].sounding, std::vector<int>{9});
+        QVERIFY(m.nonChordTones.empty());
+    }
+
     // Edge cases: an empty song gives an empty map; an over-long song is refused.
     void emptyAndTooLong() {
         Composition e;
