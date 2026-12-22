@@ -146,7 +146,7 @@ std::string pinMode() {
 }
 
 // One steered preview of five seeds (Vary): nothing is refused, every new note lies in low..high; `fresh` gets the notes.
-std::string checkPlayable(const Desk& desk, const edit::Steering& s, int low, int high, std::vector<Note>* fresh = nullptr, int* reached = nullptr) {
+std::string checkPlayable(Desk& desk, const edit::Steering& s, int low, int high, std::vector<Note>* fresh = nullptr, int* reached = nullptr) {
     auto req = desk.request(s, 1, ContextActionKind::Vary);
     req.count = 5;
     auto p = desk.actions->preview("main", req, false);
