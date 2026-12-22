@@ -6,6 +6,16 @@
 **Input**: RP-283 failure and recovery map: the studio factory page reruns an uncertain cell without warning, and shows a
 cell that a live runner is sending as uncertain with rerun advice (the command line was fixed in MG-3772).
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: What exact words does the question use? → A: Title "Rerun an uncertain cell?"; text "Cell N started a send and has
+  no outcome. The first try may already have been sent and used allowance; check the account before you rerun. Rerun
+  cell N now?" with Yes and No, No the default.
+- Q: How does a live cell show in the cell table? → A: state column "live", next action "the live runner is sending this
+  cell; wait for its outcome (do not rerun)", the same words as the command line (MG-3772).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An uncertain cell is rerun only after the person confirms (Priority: P1)
@@ -48,7 +58,7 @@ Rerun off; only once the runner is gone does an unfinished send show as uncertai
 ## Requirements *(mandatory)*
 
 - **FR-001**: Rerunning an uncertain cell MUST ask the person first; nothing is sent before a yes.
-- **FR-002**: The question MUST say that the first try may already have been sent and used allowance, and to check the
+- **FR-002**: The question (default answer No) MUST say that the first try may already have been sent and used allowance, and to check the
   account before rerunning.
 - **FR-003**: A yes MUST send the cell exactly once as its next attempt; a cancel MUST send nothing and add no attempt.
 - **FR-004**: Held, failed and refused cells MUST rerun without a question, as today.
