@@ -155,6 +155,7 @@ finished task still finished, and no task's runs-started count grew; choose Not 
   N = 0, 2 and 12).
 - **SC-002**: For available widths 800, 1366 and 2560 px, the thumbnails are 96 x 54, 160 x 90 and 240 x 135 px.
 - **SC-003**: For every planted state mix, the legend's entries equal the set of marks drawn (no missing, no extra entry).
+- **SC-005**: With 50 resumable tasks the choice is ready to read within 200 ms of pressing Resume.
 - **SC-004**: After choosing Resume, 0 tasks have a larger runs-started count and every uncertain task is still uncertain; after Not now,
   the saved session is unchanged.
 
@@ -166,3 +167,5 @@ finished task still finished, and no task's runs-started count grew; choose Not 
   plant it through a test seam.
 - The pixel thresholds and sizes above are documented defaults chosen for 16:9 thumbnails; they are not user settings.
 - No provider, network or credential is touched; tests run offscreen.
+- The studio window always gives the bar its list of resumable items. A bar built without that list (older callers and
+  tests that predate this feature) keeps resuming directly, as before; FR-001 applies to the studio window.

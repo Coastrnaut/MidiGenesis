@@ -11,7 +11,7 @@ Shown by the session controls bar's Resume when the bar has an items source.
 | Legend | one row per mark drawn: `<short text> - <meaning>` |
 | Buttons | `Resume` and `Not now` (default) |
 
-Marks: NotStarted `not started` - "has not run yet"; WaitingApproval `waiting` - "waits for your approval";
+Marks: NotStarted `not started` - "has not run yet"; WaitingApproval `waiting for approval` - "waits for your approval";
 Interrupted `interrupted` - "stopped before it finished; it runs again from its saved records";
 Uncertain `uncertain` - "its answer may be lost; it is never sent again without your decision".
 
