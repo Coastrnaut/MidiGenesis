@@ -93,7 +93,8 @@ song with 6 readable versions whose music equals the source's, and lists the 2 d
 - **FR-004**: A branch whose fork point is damaged MUST fork from the nearest intact version on its parent's line, and
   the report MUST say so.
 - **FR-005**: Salvage MUST report every damaged version (sequence number, branch, creation time, damage code), counts
-  of saved and lost versions that add up to the source total, and the parts it does not carry.
+  of saved and lost versions that add up to the source total, the parts it does not carry, and whether
+  the source's recorded backup fingerprint no longer matched.
 - **FR-006**: Salvage MUST refuse, creating nothing, when no version is intact, the source cannot be opened, or the
   target exists.
 - **FR-007**: The report MUST contain no file paths; neither action MAY make a network or provider call.
@@ -103,7 +104,7 @@ song with 6 readable versions whose music equals the source's, and lists the 2 d
 ### Key Entities
 
 - **Salvage report**: source workspace id, saved count, lost count, list of lost versions (sequence, branch, time,
-  code), list of re-forked branches, list of parts not carried, the new song's id.
+  code), list of re-forked branches, list of parts not carried, fingerprint-mismatch flag, the new song's id.
 
 ## Success Criteria *(mandatory)*
 

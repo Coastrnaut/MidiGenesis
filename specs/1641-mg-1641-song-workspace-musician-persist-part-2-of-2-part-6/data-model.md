@@ -3,7 +3,7 @@
 - `struct LostVersion { std::string sourceId; std::uint64_t sequence; std::string branch; UtcTime createdAt; std::string code; }`.
 - `struct Refork { std::string branch; std::string sourceFork; std::string usedInstead; }`.
 - `struct SalvageReport { std::string sourceWorkspace, newWorkspace, targetDirectory; std::size_t total, saved, lost;
-  std::vector<LostVersion> lostVersions; std::vector<Refork> reforks; std::vector<std::string> notCarried; }`;
+  std::vector<LostVersion> lostVersions; std::vector<Refork> reforks; std::vector<std::string> notCarried; bool fingerprintMismatch = false; }`;
   `saved + lost == total` always; `notCarried` = {"sessions", "proposals", "named versions", "checkpoints"}.
 - `Result<SalvageReport> salvageAsNewWorkspace(const std::string& sourceDatabase, const std::string& targetDirectory,
   const std::string& databaseFileName, const StoreOpener& open, std::optional<UtcTime> now = std::nullopt)`.
