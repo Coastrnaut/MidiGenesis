@@ -353,6 +353,19 @@ static bool importedSeveralReplies(const fs::path& song) {
     return false;
 }
 
+// MG-3912: the seam warnings that the import wrote in the song record's header; only for the imported text itself.
+static std::vector<std::string> importedSeamWarnings(const fs::path& song, const std::string& textSha) {
+    std::vector<std::string> out;
+    auto h = readFile(pathToUtf8(song / frec::kRecordFile));
+    if (!h.ok()) return out;
+    const auto j = Json::parse(h.value());
+    if (!j.ok()) return out;
+    const Json& text = j.value()["from_cell"]["text"];
+    if (text["sha256"].asString() != textSha || !text["warnings"].isArray()) return out;
+    for (const auto& w : text["warnings"].asArray()) out.push_back(w.asString());
+    return out;
+}
+
 Result<ComputedAttempt> computeAttempt(const PostOptions& o, const std::string& replyBytes, int attempt, std::optional<int> parent,
                                         const std::string& number) {
     using R = Result<ComputedAttempt>;
@@ -734,6 +747,7 @@ Result<PostResult> postReply(const PostOptions& o) {
     }
     PostOptions made = o;
     if (o.kind == "first" && !o.joinedReply && importedSeveralReplies(dir)) made.joinedReply = true;  // MG-3912
+    if (seamWarnings.empty()) seamWarnings = importedSeamWarnings(dir, sha256Hex(reply.value()));
     auto computed = computeAttempt(made, reply.value(), attempt, parent, number);
     if (!computed.ok()) return computed.error();
     const Json& record = computed.value().record;

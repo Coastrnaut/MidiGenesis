@@ -42,7 +42,7 @@ Song record of a joined or continued cell (other songs have none of these fields
 |---|---|
 | `reply.txt`, `reply-last.txt` | the text that the runner chose; the raw last reply when it is another text |
 | header `from_cell.text` | `file` (`joined.txt` or `reply.txt`), `sha256`, `last_reply_sha256`, `rule` |
-| header `from_cell.text.warnings` | one text per seam inside a line, with its line number; absent without such a seam |
+| header `from_cell.text.warnings` | one text per seam inside a line or at a line end, with its line number; absent without such a seam |
 | header `from_cell.joined_reply` | true |
 | result event `reply_sha256` | the sha256 of the text that the runner chose |
 | result event `joined_reply`, `last_reply_sha256` | true; the sha256 of the raw last reply |

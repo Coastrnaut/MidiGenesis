@@ -153,6 +153,8 @@ complete second reply. It notes in a file when it starts the second reply.
    is kept and not built, and the next action names a lower effort and no rerun.
 5. **Given** a reply text that cannot be stored, **When** the cell is recorded, **Then** it is held with
    `factory.reply_unsaved`, never replied.
+6. **Given** a song that was joined at a line end, **When** it is imported, posted or opened in the studio, **Then** a warning says
+   "joined at a line end after line N of joined.txt, not yet accepted by a person"; a song in one reply gives no warning.
 
 ### Edge Cases
 
@@ -225,7 +227,11 @@ complete second reply. It notes in a file when it starts the second reply.
 - **FR-018**: A song that was joined or continued MUST NOT be marked as a first pass, also when it was imported first. The
   song record's header and result event MUST name this; those of other songs MUST NOT get new fields.
 - **FR-021**: A song whose record says that it was joined inside a line MUST be imported with a visible warning that names the
-  line and says "not yet accepted by a person"; the song record MUST keep the warning.
+  line and says "not yet accepted by a person"; the song record MUST keep the warning. A song that was joined at a line end MUST get the
+  same kind of warning, because a line that is lost there shows in no count: it names the line after which the texts were joined. When
+  that line cannot be found for certain, the warning quotes the text of the line and gives no number. `factory post` on the attempt's
+  reply or on the imported text and the studio's "open" MUST show the same words. A repeat at the seam gives no warning, because the
+  repeated lines show that nothing is missing. A song in one reply gets no warning.
 - **FR-019**: An error result whose text says that the output token maximum was exceeded MUST get class `limit_reached`, state `failed`
   and code `factory.reply_limit_reached`. The record MUST name the number of replies, the output tokens when given and whether text
   came. Claude Code's own error message MUST NOT count as a reply or a turn and MUST NOT be saved as one; its words stay in the record

@@ -539,6 +539,31 @@ MG_TEST_MAIN(factory_run_check) {
         check(rec["mock"].asBool() && rec["turns"].asInt() == 2 && rec["joined"]["seams"].asArray()[0]["kind"].asString() == "line_end",
               "two-turn mock reply flagged and joined at a line end");
         check(readFile(o.runDir / "cells" / "001" / "attempt-1" / "joined.txt") == "SONG \"a\"\nTEMPO 100\nSECTION A\nEND OF SONG\n", "joined text");
+        // MG-3912: the reader of the song (import, post, studio) warns about a join that no person has accepted
+        const std::string notYet = " of joined.txt, not yet accepted by a person";
+        const auto atEnd = songText(o.runDir / "cells" / "001" / "attempt-1", rec);
+        check(atEnd.ok() && atEnd.value().warnings == std::vector<std::string>{"joined at a line end after line 2" + notYet}, "a join at a line end warns");
+        auto planted = [&](const char* folder, const std::string& text, const std::string& last, const char* kind, const std::string& note) {
+            const fs::path at = root / folder;
+            writeFile(at / "joined.txt", text);
+            writeFile(at / "reply.txt", last);
+            Json r(JsonObject{{"turns", Json(2)}, {"reply_sha256", Json(sha256Hex(last))}});
+            r["joined"] = Json(JsonObject{{"resolved", Json(true)}, {"sha256", Json(sha256Hex(text))},
+                                          {"seams", Json(JsonArray{Json(JsonObject{{"kind", Json(kind)}, {"note", Json(note)}})})}});
+            const auto t = songText(at, r);
+            return t.ok() ? t.value().warnings : std::vector<std::string>{t.error().code};
+        };
+        const std::string twice = "SONG \"a\"\nBAR 1\nBAR 1\nEND OF SONG\n", endNote = "joined at a line end; last line before it: BAR 1";
+        check(planted("seam1", twice, "END OF SONG\n", "line_end", endNote) == std::vector<std::string>{"joined at a line end after line 3" + notYet},
+              "a line that stands there twice: the last reply shows which one");
+        check(planted("seam2", twice, "another text\n", "line_end", endNote) == std::vector<std::string>{"joined at a line end after the line \"BAR 1\"" + notYet},
+              "a line that stands there twice and no last reply to tell: quoted, no number is guessed");
+        check(planted("seam3", twice, "SONG\n", "cut_line", "a line cut in two was joined: END OF SONG") == std::vector<std::string>{"joined inside line 4" + notYet},
+              "a join inside a line warns");
+        check(planted("seam4", twice, "SONG\n", "repeat", "1 repeated lines taken out").empty(), "a repeat at the seam gives no warning");
+        writeFile(root / "one" / "reply.txt", twice);
+        const auto one = songText(root / "one", Json(JsonObject{{"turns", Json(1)}, {"reply_sha256", Json(sha256Hex(twice))}}));
+        check(one.ok() && one.value().warnings.empty() && !one.value().severalReplies, "a song in one reply gives no warning");
         // eng-r8-assessment §3: mg.factory.attempt/1 field names
         check(rec["schema"].asString() == "mg.factory.attempt/1" && rec["purpose"].asString() == "dev" &&
                   rec["route_assigned"].asString() == "mock" && rec["route_actual"].asString() == "mock" && rec["route_match"].asBool() &&

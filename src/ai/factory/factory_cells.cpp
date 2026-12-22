@@ -51,6 +51,29 @@ std::string benchProblem(const Json& b) {
     return "";
 }
 
+// The line of the joined text after which the texts were joined, from 1; 0 when it is not certain. `quoted` is the start of that line
+// (at most 60 bytes, from the seam's note). The raw last reply ends the joined text when it came after this seam; else only a line
+// that stands in the text once is certain.
+int lineEndSeam(const std::string& text, const std::string& quoted, std::string lastReply) {
+    lastReply.erase(0, std::min(lastReply.find_first_not_of("\r\n"), lastReply.size()));
+    const std::size_t split = !lastReply.empty() && text.size() > lastReply.size() && text.compare(text.size() - lastReply.size(), std::string::npos, lastReply) == 0
+                                  ? text.size() - lastReply.size() : 0;
+    int found = 0, times = 0, number = 0;
+    for (std::size_t start = 0; start < text.size();) {
+        std::size_t end = std::min(text.find('\n', start), text.size());
+        std::string line = text.substr(start, end - start);
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        ++number;
+        if (line.substr(0, 60) == quoted) {
+            if (end + 1 == split && !quoted.empty()) return number;
+            found = number;
+            ++times;
+        }
+        start = end + 1;
+    }
+    return times == 1 && !quoted.empty() ? found : 0;
+}
+
 }  // namespace
 
 bool severalReplies(const Json& r) {
@@ -78,8 +101,17 @@ Result<SongText> songText(const fs::path& dir, const Json& r) {
                                  : R::fail("factory.reply_mismatch", "reply.txt does not hash to the attempt's reply_sha256");
     if (joined.isObject())
         for (const auto& seam : joined["seams"].asArray()) {
-            if (seam["kind"].asString() != "cut_line") continue;
             const std::string note = seam["note"].asString();
+            if (seam["kind"].asString() == "line_end") {  // a line that is lost here shows in no count
+                std::string quoted = note.substr(std::min(note.find(": "), note.size()));
+                quoted.erase(0, 2);
+                if (!quoted.empty() && quoted.back() == '\r') quoted.pop_back();
+                const auto raw = platform::readLimited(dir / "reply.txt", std::size_t{16} << 20);
+                const int line = lineEndSeam(s.text, quoted, raw.ok() && sha256Hex(raw.value()) == s.lastReplySha256 ? raw.value() : std::string());
+                s.warnings.push_back("joined at a line end after " + (line > 0 ? "line " + std::to_string(line) : "the line \"" + quoted + "\"") +
+                                     " of joined.txt, not yet accepted by a person");
+            }
+            if (seam["kind"].asString() != "cut_line") continue;
             const auto colon = note.find(": ");  // the note ends with the text around the seam
             const auto at = colon == std::string::npos ? std::string::npos : s.text.find(note.substr(colon + 2));
             const std::string where = at == std::string::npos ? "" : " " + std::to_string(1 + std::count(s.text.begin(), s.text.begin() + static_cast<std::ptrdiff_t>(at), '\n'));

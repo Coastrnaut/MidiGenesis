@@ -52,6 +52,7 @@
 - [x] CHK026 Is it stated what the record of a limit error holds and what the person is told? [Completeness, Spec §FR-019] — FR-019 and the data model: replies, tokens, text; lower effort, no rerun offer
 - [x] CHK027 Is it stated what counts as a reply when Claude Code writes a message of its own? [Clarity, Spec §FR-019] — FR-019: no reply, no turn, no file; its words only as the reason. The edge case on `<synthetic>` says the same
 - [x] CHK028 Is the warning bounded so that a plan with it and one without it can be compared? [Measurability, Spec §FR-027] — FR-027 names what stays the same: requests, run.json, plan hash, defaults; Story 4, scenario 7 compares them
+- [x] CHK032 Is it stated for every kind of seam whether the person is warned, and what happens when the line number is not certain? [Coverage, Spec §FR-021] — FR-021: inside a line and at a line end warn, a repeat does not and why; without a certain number the line is quoted
 
 ## Notes
 

@@ -45,6 +45,7 @@
 - [ ] T024 [US5] `<synthetic>` is no model in src/ai/provider/claude_cli_stream.cpp; the class `limit_reached`; `factory post` refuses unfinished texts; planted faults in tests/qt/test_claude_cli_stream.cpp (FR-019, FR-025, FR-026)
 - [ ] T025 [US5] Claude Code's own error message is no reply and no turn, its words are the reason in src/ai/factory/factory_join.cpp and factory_run.cpp; tests in tests/core_standalone/factory_run_check.cpp and tests/cli/factory/test_factory_cli_route.cpp (FR-019)
 - [ ] T026 [US4] The warning for effort `max` without the setting in src/ai/factory/factory_spec.cpp and src/cli/factory_batch_cli.cpp; tests of the words, of the unchanged `run.json`, request and plan hash in the same two test files; docs/cli/README.md (FR-027)
+- [ ] T028 [US5] The warning for a join at a line end in src/ai/factory/factory_cells.cpp, and for a post of the imported text in src/orchestration/factory_post.cpp; tests of a line-end join, a join inside a line and a one-reply song in tests/core_standalone/factory_run_check.cpp and tests/cli/factory_from_cell.cmake (FR-021)
 - [ ] T017 [US5] Tests: import and post of a planted two-part song, three refusals, unchanged plain import in tests/cli/factory_from_cell.cmake; limit error with its own code and failed save in tests/core_standalone/factory_run_check.cpp and tests/cli/factory/test_factory_cli_route.cpp; run them once against a planted build that reads reply.txt (SC-006)
 - [ ] T018 [US5] docs/cli/README.md: what an import and a post read, and the new codes (FR-006)
 
