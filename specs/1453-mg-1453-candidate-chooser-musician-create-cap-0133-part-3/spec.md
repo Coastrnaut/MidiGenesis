@@ -10,6 +10,17 @@
 
 **Dependency**: none unpassed. Part 3 of CAP-0133 (parts 2 and 4, MG-1452 and MG-1454, passed; part 1 is MG-1451). Uses the existing section move edit (MG-437) with material following its section, and draft-branch candidates.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is a reversible lead default, not an owner approval.
+
+- Q: How does the plan follow the new order? → A: The plan's sections are permuted by the same permutation, matched one to one with the song's sections in order. When the plan's section list does not match the song's sections one to one, the reorder is refused (nothing created) rather than detaching the plan.
+- Q: May the first section move? → A: Yes; any permutation of all sections is allowed (the metamorphic test rule that keeps the first section fixed does not apply to a musician's request).
+- Q: Is the inverse a separate candidate? → A: Yes; requesting the inverse on a reorder candidate creates a new candidate on its own draft branch from that candidate's version, so both stay listed and main is never touched.
+- Q: What is "the SMF" compared byte for byte? → A: The deterministic standard MIDI file export of the version, with the same export options for both sides.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Try a new section order as a candidate (Priority: P1)
@@ -45,6 +56,7 @@ The musician gives a new order of the song's sections (for example intro, chorus
 - **FR-004**: Applying the inverse permutation to the candidate MUST produce a plan and an exported SMF byte-identical to the original's.
 - **FR-005**: Locks and metre rules of the existing section move MUST apply; any refusal creates nothing.
 - **FR-006**: The candidate MUST record the permutation and its inverse, so the inverse can be requested from it.
+- **FR-006a**: When the stored plan's sections do not match the song's sections one to one, the request MUST be refused with nothing created.
 - **FR-007**: No provider is called; stored songs replay unchanged.
 
 ### Key Entities
@@ -63,7 +75,7 @@ The musician gives a new order of the song's sections (for example intro, chorus
 ## Assumptions
 
 - The SMF compared is the existing deterministic export of a version.
-- "The plan" is the stored plan text of the version; when the plan cannot follow the order it is refused rather than silently detached.
+- "The plan" is the stored plan of the version; when it cannot follow the order the request is refused rather than the plan silently detached (see Clarifications).
 - The reorder screen in the studio is a split for the studio window slot; this id covers the Qt-free candidate service.
 
 ## Notes
