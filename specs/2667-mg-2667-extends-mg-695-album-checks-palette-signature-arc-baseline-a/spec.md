@@ -16,6 +16,18 @@ a **pitched part** is a song track that is not drums or percussion and holds not
 16 General MIDI groups of eight programs (program number divided by 8); a **song version** is the stored song an album
 track points to.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: What status does the reading carry when the palette is declared but no track has a song version? → A:
+  `not_measured`, with every track listed under not measured and the summary values null; `measured` only when at
+  least one track has a pitched part to read.
+- Q: Should the false positive rate be part of the command output? → A: No; the command has no ground truth for
+  "unrelated" tracks, so the rate is computed and asserted on planted inputs in the core test only.
+- Q: Which song version of a track is read? → A: The one the album revision points to (the same versions `album check`
+  reads), never a newer branch head.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A graded timbre reading per track and album (Priority: P1)
@@ -76,8 +88,8 @@ is computed.
 **Acceptance Scenarios**:
 
 1. **Given** a project without an album, **When** the command runs, **Then** exit 7 `ws.album.none`.
-2. **Given** an album with a palette but no song versions, **When** the command runs, **Then** status `measured` is not
-   claimed: every track is listed not measured, the summary values are null and the exit is 0.
+2. **Given** an album with a palette but no song versions, **When** the command runs, **Then** status `not_measured`,
+   every track is listed not measured, the summary values are null and the exit is 0.
 3. **Given** an album with an empty palette, **When** the command runs, **Then** status `not_applicable` with a reason.
 4. **Given** the same project, **When** the command runs twice, **Then** the outputs are byte-identical.
 
@@ -97,7 +109,8 @@ is computed.
   more than 6 decimals in output.
 - **FR-002**: The system MUST compute the album summary: mean exact, mean family, min and max track exact over tracks
   with at least one pitched part, the number measured and the list of tracks not measured.
-- **FR-003**: With an empty palette the reading MUST be `not_applicable` with a reason and no shares.
+- **FR-003**: With an empty palette the reading MUST be `not_applicable` with a reason and no shares; with a palette
+  and no track read it MUST be `not_measured`; otherwise `measured`.
 - **FR-004**: The reading MUST be labelled a descriptor, never a quality judgement, and MUST NOT change the outcome or
   bytes of `studio album check`, the MG-695 checks or the autonomous album records.
 - **FR-005**: `midigenesis_ws studio album timbre [--album TOKEN] --json` MUST be read-only, offline, deterministic and
