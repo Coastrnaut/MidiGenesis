@@ -332,6 +332,7 @@ Result<CliSendPreview> CliStudioRoute::prepare(const std::string& projectId, con
     if (p.proofRun != ProofRun::None)
         if (auto r = readProofBudget(toPath(proofBudgetFile()), false); r) rows = std::move(r).take();
     p.callsLeft = callsLeft(state_.settings, state_.personalCallsStarted, rows);
+    p.networkModeChosen = !modeChosen_ || modeChosen_();  // MG-4110
     return p;
 }
 
