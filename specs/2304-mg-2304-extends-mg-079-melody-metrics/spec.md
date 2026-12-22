@@ -45,7 +45,7 @@ seed 7, so the difference comes from the plan edit alone.
 **Why this priority**: AC-1.
 
 **Independent Test**: a plan whose lead motif changes from steps to leaps: with the same seed, `melody.stepwise_ratio`
-falls and `melody.motif_recurrence` is reported before and after; an unchanged plan gives every delta 0.
+falls and `melody.motif_recurrence` is reported before and after; the unchanged plan, on a song compiled from it with the same seed, gives every delta 0.
 
 **Acceptance Scenarios**:
 
@@ -100,6 +100,8 @@ gives a hit; `--tracks Lead` gives clear; `--tracks Bass --features contour` giv
 
 - A restriction that leaves no pitched track (only drums named) is refused with `screen.no_pitched_track`.
 - References are never restricted; only the candidate side is.
+- An empty track list, a duplicate name or a name over 128 bytes is refused with `screen.tracks`; an unknown or duplicate
+  feature with `screen.features`.
 - `--melody-metrics` on a plan that fails to compile: the existing compile diagnostics, no metric block.
 
 ## Requirements *(mandatory)*
