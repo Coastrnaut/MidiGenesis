@@ -14,6 +14,7 @@
 #include "midigenesis/orchestration/candidate_store.h"
 #include "midigenesis/orchestration/guided_mode.h"
 #include "midigenesis/orchestration/parallel_roles.h"
+#include "midigenesis/orchestration/refused_answer.h"
 #include "midigenesis/orchestration/task_assignment.h"
 
 namespace mg::orch {
