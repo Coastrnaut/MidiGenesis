@@ -142,9 +142,9 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 |---|---|---|---|---|---|
 | reason | C04-R1 | CoComposer: LLM Multi-agent Collaborative Music Composition (arxiv:2509.00132) | - | - | review-round5-C04.json, review-round6-C04.json |
 | reason | C04-R1 | Single-Agent LLMs Outperform Multi-Agent Systems on Multi-Hop Reasoning Under Equal Thinking Token Budgets (arxiv:2604.02460) | - | - | none |
-| reason | C04-R1 | Towards a Science of Scaling Agent Systems (arxiv:2512.08296) | - | - | review-round3-C04.json |
-| reason | C04-R1 | Single-agent or Multi-agent Systems? Why Not Both? (arxiv:2505.18286) | - | - | review-round3-C04.json |
-| reason | C04-R1 | When ”A Helpful Assistant” Is Not Really Helpful: Personas in System Prompts Do Not Improve Performances of Large Language Models (doi:10.18653/v1/2024.findings-emnlp.888) | - | - | review-round3-C04.json |
+| reason | C04-R1 | Towards a Science of Scaling Agent Systems (arxiv:2512.08296) | - | - | review-round20-wrap.json, review-round3-C04.json |
+| reason | C04-R1 | Single-agent or Multi-agent Systems? Why Not Both? (arxiv:2505.18286) | - | - | review-round20-wrap.json, review-round3-C04.json |
+| reason | C04-R1 | When ”A Helpful Assistant” Is Not Really Helpful: Personas in System Prompts Do Not Improve Performances of Large Language Models (doi:10.18653/v1/2024.findings-emnlp.888) | - | - | review-round20-wrap.json, review-round3-C04.json |
 | reason | C04-R1 | CooperBench: Why Coding Agents Cannot be Your Teammates Yet (arxiv:2601.13295) | - | - | review-round4-C04.json, review-round5-C04.json, review-round6-C04.json |
 | reason | C04-R1 | Rethinking the Value of Multi-Agent Workflow: A Strong Single Agent Baseline (arxiv:2601.12307) | - | - | review-round4-C04.json, review-round5-C04.json, review-round6-C04.json |
 | reason | C04-R1 | When Single Agent Is Enough: Rethinking Multi-Agent Systems for Automated Code Review (arxiv:2611.23283) | - | - | review-round4-C04.json, review-round5-C04.json |

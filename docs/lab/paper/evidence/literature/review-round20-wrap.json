@@ -750,6 +750,39 @@
    "accurate": "yes",
    "directness": "direct (not judged again)",
    "notes": "325 of 400 papers, 20-30% and that no paper documents all variables are printed."
+  },
+  {
+   "reason": "C04-R1",
+   "work_key": "arxiv:2512.08296",
+   "reviewer": "independent-review-round20-wrap",
+   "identity": "ok (same bytes as the recorded copy; identity as in the earlier record)",
+   "sha256": "match (028f3290...)",
+   "locator_checked": "yes (PDF pp. 1, 13-14, 21)",
+   "accurate": "yes",
+   "directness": "as recorded (not judged again)",
+   "notes": "-0.3% (-58.7% to +77.2%), the PlanCraft losses, -1.2% to +5.6% on Workbench, +80.8% and the mean budget of 4,800 tokens are printed."
+  },
+  {
+   "reason": "C04-R1",
+   "work_key": "arxiv:2505.18286",
+   "reviewer": "independent-review-round20-wrap",
+   "identity": "ok (same bytes as the recorded copy; identity as in the earlier record)",
+   "sha256": "match (fed3e435...)",
+   "locator_checked": "yes (PDF pp. 4-5)",
+   "accurate": "yes",
+   "directness": "as recorded (not judged again)",
+   "notes": "10% to 3% and 4-220 times more input tokens are printed. One row of Table 3 (Hover) is only 1.2 times, so the range is the authors' summary and does not cover every row."
+  },
+  {
+   "reason": "C04-R1",
+   "work_key": "doi:10.18653/v1/2024.findings-emnlp.888",
+   "reviewer": "independent-review-round20-wrap",
+   "identity": "ok (same bytes as the recorded copy; identity as in the earlier record)",
+   "sha256": "match (ede79cf0...)",
+   "locator_checked": "yes (PDF pp. 1, 3-5)",
+   "accurate": "yes",
+   "directness": "as recorded (not judged again)",
+   "notes": "162 personas, 2,410 questions and no significant effect for most personas are printed. The paper says automatic choice was often, not always, no better than random."
   }
  ]
 }

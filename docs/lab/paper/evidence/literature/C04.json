@@ -327,7 +327,7 @@
       "date": "2026-12-03",
       "by": "RP-050"
      },
-     "status": "merged, awaiting re-review",
+     "status": "merged, reviewed (review-round20-wrap: cited passages)",
      "round3_review": {
       "source": "review-round3-C04.json",
       "verdict": "contrary accepted; bearing fixed",
@@ -382,7 +382,7 @@
       "date": "2026-12-03",
       "by": "RP-050"
      },
-     "status": "merged, awaiting re-review",
+     "status": "merged, reviewed (review-round20-wrap: cited passages)",
      "round3_review": {
       "source": "review-round3-C04.json",
       "verdict": "contrary accepted",
@@ -432,7 +432,7 @@
       "date": "2026-12-03",
       "by": "RP-050"
      },
-     "status": "merged, awaiting re-review",
+     "status": "merged, reviewed (review-round20-wrap: cited passages)",
      "round3_review": {
       "source": "review-round3-C04.json",
       "verdict": "contrary accepted",
