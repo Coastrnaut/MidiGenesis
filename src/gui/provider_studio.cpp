@@ -303,6 +303,8 @@ void ProviderStudio::build() {
     {
         auto* stopKey = new QShortcut(QKeySequence(Qt::ALT | Qt::Key_W), this);  // MG-3847
         stopKey->setContext(Qt::WidgetWithChildrenShortcut);
+        stopKey->setProperty("mgKeyId", QStringLiteral("providerStudio.stopBatch"));  // one id in both shells (keyboard.md)
+        stopKey->setProperty("mgKeyLabel", tr("Provider studio: Stop the batch"));
         connect(stopKey, &QShortcut::activated, batchStop_, [this] { if (batchStop_->isEnabled()) batchStop_->click(); });
         setTabOrder(batchCollect_, batchStop_);
     }
