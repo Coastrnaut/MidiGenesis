@@ -32,6 +32,27 @@ Terms:
 - **Stored plan**: any plan proposal or adopted plan already kept in the song, and the plan shown in Plan review.
 - **Send**: a request handed to the provider (counted at the provider).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: Is the retry a new plan attempt or another turn of the failed one? → A: A new attempt with its own id, recorded with a
+  link to the failed attempt (`retryOf`); the failed attempt keeps its stored "rate limited" result unchanged, because a
+  finished attempt is never reopened.
+- Q: Which request does Retry repeat when the rate limit hit a repair or continuation turn? → A: The attempt's first
+  request (its turn 1 bytes, brief hash and base plan); the new attempt then runs its own repair turn if needed, as any
+  attempt does.
+- Q: Where is Retry offered? → A: As a button "Retry this step" (accessible name "Retry the rate-limited plan request")
+  in the AI song flow panel beside "Continue offline", shown only while FR-002 holds.
+- Q: Does Retry ask for consent again? → A: No extra dialog of its own; the request goes through the same consent,
+  budget and privacy chain as any plan request, which asks when its own rules say so (FR-007).
+- Q: Does a retry count as an automatic resend in the request records? → A: No; it is recorded as the person's action
+  (the new attempt names the person's retry), so the "never resent automatically" rule and the uncertain-request rule
+  stay as they are.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Retry only the rate-limited plan request (Priority: P1)
@@ -85,10 +106,11 @@ limited once, then a valid plan; counted sends; no network).
   step" (no timer, no reopen, no refresh sends).
 - **FR-002**: "Retry this step" MUST be offered only when the newest plan attempt in the song ended rate limited and
   nothing is in flight.
-- **FR-003**: One press MUST send exactly one plan request, recorded before it is sent as a new request in the song's
-  plan records (the same write-ahead rule as every plan request), linked to the failed attempt.
-- **FR-004**: The retried request MUST carry the failed request's brief hash and base plan, and its bytes MUST equal the
-  failed request's recorded bytes (same digest).
+- **FR-003**: One press MUST send exactly one plan request, recorded before it is sent as a new plan attempt in the
+  song's plan records (the same write-ahead rule as every plan request), linked to the failed attempt (`retryOf`) and
+  marked as the person's retry; the failed attempt's stored result is not changed.
+- **FR-004**: The retried request MUST carry the failed attempt's brief hash and base plan, and its bytes MUST equal the
+  failed attempt's first recorded request (same digest), also when the rate limit hit a later turn.
 - **FR-005**: The retry MUST NOT save the brief, MUST NOT read the Brief tab, and MUST NOT change any stored plan
   proposal or adopted plan.
 - **FR-006**: The retry MUST go to the same provider label and model as the failed request; if the current connection
@@ -103,7 +125,8 @@ limited once, then a valid plan; counted sends; no network).
 
 - **Rate-limited attempt**: the newest plan attempt whose result is a provider failure of kind `rate_limited`; holds the
   brief hash, base plan, provider label and request digest.
-- **Retry request**: a new recorded plan request with the same digest, linked to the rate-limited attempt.
+- **Retry request**: a new plan attempt whose first request has the same digest, linked to the rate-limited attempt
+  (`retryOf`) and marked as the person's retry.
 
 ## Success Criteria *(mandatory)*
 
