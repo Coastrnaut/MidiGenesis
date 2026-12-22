@@ -9,6 +9,16 @@ mg_apply_flags(mg2355_retention_role_check)
 add_test(NAME backlog.r8_082.ac01 COMMAND mg_core_tests mg2355_retention_role_check)
 set_tests_properties(backlog.r8_082.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2355_retention_role_check: OK" TIMEOUT 300)
 
+# MG-2579 (extends MG-589) backlog.r8_306.ac01/ac02: the routed run record names the server that received the brief beside the
+# requested instance id (instance) and keeps the model id the answer returned as reported (returned).
+mg_test_program(mg_core_tests mg2579_run_record_check ai/privacy/mg2579_run_record_check.cpp)
+target_link_libraries(mg2579_run_record_check PRIVATE mg_core)
+mg_apply_flags(mg2579_run_record_check)
+add_test(NAME backlog.r8_306.ac01 COMMAND mg_core_tests mg2579_run_record_check instance)
+set_tests_properties(backlog.r8_306.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2579_run_record_check instance: OK" TIMEOUT 300)
+add_test(NAME backlog.r8_306.ac02 COMMAND mg_core_tests mg2579_run_record_check returned)
+set_tests_properties(backlog.r8_306.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "mg2579_run_record_check returned: OK" TIMEOUT 300)
+
 # MG-2300 (extends MG-062) backlog.r8_027.ac01: the Play status names the sound source and the FluidSynth fallback cause.
 if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
     mg_test_program(mg_studio_tests mg2300_play_fallback_reason "${CMAKE_CURRENT_SOURCE_DIR}/gui/mg2300_play_fallback_reason_test.cpp")
