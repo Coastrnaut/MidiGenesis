@@ -398,6 +398,35 @@ QString StudioAiConnection::planLimitsText(int layers) const {
            tr("Cost of one request at most: %1. One repair request may follow.").arg(qt::worstCaseCostText(qt::loadStudioProviderPrefs(*s), model, limit));
 }
 
+namespace {
+// MG-4048: why one reply of a contextual action ends the action, or nullopt when it can be read.
+std::optional<orch::ContextProviderFailure> contextReplyFailure(const mg::ai::StructuredResponse& resp) {
+    if (!resp.ok) {
+        // The MG-590 status has seen this outcome through the factory observer.
+        return orch::ContextProviderFailure{resp.failure.code.empty() ? std::string("provider.failed") : resp.failure.code,
+                                            resp.failure.message.empty() ? std::string("the AI request failed") : resp.failure.message};
+    }
+    if (resp.stopReason == mg::ai::StopReason::MaxTokens)
+        return orch::ContextProviderFailure{"ctx.reply_cut_off", "the AI answer was cut off at the output limit"};
+    return std::nullopt;
+}
+// MG-4048: hands one good answer to the service (stored before the next request), or keeps it for the service when the
+// caller set no onAnswer. False when storing failed (the failure is set).
+bool handOverContextAnswer(const orch::ContextProviderCall& call, orch::ContextProviderReply& reply, const Json& answer, const std::string& model) {
+    if (!call.onAnswer) {
+        reply.roleResults.push_back(answer);
+        reply.servedModels.push_back(model);  // MG-3798
+        return true;
+    }
+    if (auto st = call.onAnswer(answer, model); !st.ok()) {
+        reply.failure = orch::ContextProviderFailure{st.error().code, st.error().message};
+        return false;
+    }
+    ++reply.delivered;
+    return true;
+}
+}  // namespace
+
 Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::ContextProviderCall& call) {
     const Route r = route(qt::ProviderEntryPoint::StudioComposeClaude);
     if (!r.provider) return Error{"ctx.provider_unavailable", r.unavailable.toStdString()};
@@ -420,15 +449,18 @@ Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::
         ++reply.requests;
         if (resp.usage.reported) tokens += resp.usage.inputTokens + resp.usage.outputTokens;
         else tokensKnown = false;
-        if (!resp.ok) {
-            // The MG-590 status has seen this outcome through the factory observer; the dialog offers the offline engine.
-            const std::string code = resp.failure.code.empty() ? std::string("provider.failed") : resp.failure.code;
-            return Error{code, resp.failure.message.empty() ? std::string("the AI request failed") : resp.failure.message};
+        // MG-4048: a failed, cut-off or malformed reply ends the action; the answers handed over before it stay stored,
+        // and nothing is sent again.
+        if (auto f = contextReplyFailure(resp)) {
+            reply.failure = std::move(f);
+            break;
         }
         auto j = Json::parse(resp.text);
-        if (!j.ok() || !j.value().isObject()) return Error{"ctx.reply_malformed", "the AI answer was not one role result object"};
-        reply.roleResults.push_back(j.value());
-        reply.servedModels.push_back(resp.model);  // MG-3798
+        if (!j.ok() || !j.value().isObject()) {
+            reply.failure = orch::ContextProviderFailure{"ctx.reply_malformed", "the AI answer was not one role result object"};
+            break;
+        }
+        if (!handOverContextAnswer(call, reply, j.value(), resp.model)) break;  // the song could not be written: send nothing more
     }
     if (tokensKnown) reply.tokens = tokens;
     return reply;
