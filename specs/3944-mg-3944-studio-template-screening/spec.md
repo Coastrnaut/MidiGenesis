@@ -77,8 +77,9 @@ choices, too long, braces) shows only the core's refusal message and no explanat
 - **FR-001**: Every row of the template list (built from the template's own texts, never from typed values) MUST end with " - screening: nothing found" when the core explanation list of
   that template is empty, otherwise " - screening: N finding(s)" with N the length of that list ("1 finding", "N findings").
 - **FR-002**: The panel MUST show, under the template description, an explanation area for the selected template:
-  "Screening found nothing in this template." or "Screening found N finding(s) in this template:" followed by the core's
-  notice text for that template's explanation list, unchanged.
+  "Screening found nothing in this template." or "Screening found 1 finding in this template:" / "Screening found N
+  findings in this template:" followed by the core's notice text for that template's explanation list, unchanged. With
+  no template listed (a filter that matches none), the area is empty.
 - **FR-003**: When rendering the preview is refused with a screening code (hidden character, phrase addressed to a model,
   artist reference) for a typed value, the explanation area MUST add "In the value typed for <parameter label>:" and the
   core's notice text for that value's explanations, for each typed value that has explanations, in the template's

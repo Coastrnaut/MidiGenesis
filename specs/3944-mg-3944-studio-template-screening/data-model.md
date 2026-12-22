@@ -10,7 +10,9 @@ Row suffix (N = list size):
 
 Area text (selected template):
 - N = 0: "Screening found nothing in this template."
-- N > 0: "Screening found N finding(s) in this template:\n" + notice text (trailing newline removed)
+- N = 1: "Screening found 1 finding in this template:\n" + notice text (trailing newline removed)
+- N > 1: "Screening found N findings in this template:\n" + notice text (trailing newline removed)
+- no template listed: "" (empty)
 - then, on a screening refusal, for each typed value with explanations: "\nIn the value typed for <label>:\n" + its notice
   text (trailing newline removed)
 
