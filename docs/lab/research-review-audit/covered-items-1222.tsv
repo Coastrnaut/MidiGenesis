@@ -1,0 +1,190 @@
+id	group	answer	target	open ids named in the table row (state at e3683f3b42; pass+note = pass with a fault or narrowing note)	reason or missing part
+RP-190	covered	keep	owner	none	Parked by the owner with the next study; the design was never locked.
+RP-194	covered	keep		MG-1125 (pending); MG-1123 (pending); MG-1124 (pending); MG-1126 (pending); MG-3896 (pending)	Most of the cut is done on main; 39 listed files remain and each still needs the owner's yes.
+RP-195	duplicate	own acceptance met	RP-235	RP-235 (pending)	Own acceptance met: 7 lines changed in 4 files, the last planning line (docs/lab/README.md:10) was changed in 5e09cc21e2, and a new search of 47 pages finds no plan that is named after a numbered cycle outside dated records.
+RP-196	covered	keep	owner	none	Parked by the owner with the next study.
+RP-197	covered	keep	owner	MG-1145 (pending)	Parked by the owner with the next study.
+RP-198	covered	keep	owner	MG-1134 (pending); MG-1149 (pending)	Parked by the owner with the next study.
+RP-199	covered	keep	owner	MG-1134 (pending)	Parked by the owner with the next study.
+RP-200	covered	keep	owner	MG-2134 (pass+note); MG-1096 (pending); MG-1134 (pending); MG-1145 (pending); MG-1146 (pending); MG-1147 (pending); MG-1148 (pending); MG-1149 (pending); MG-1150 (pending); MG-1152 (pending); MG-1153 (pending)	Parked by the owner with the next study.
+RP-201	covered	keep	owner	MG-1147 (pending); MG-1152 (pending)	Parked by the owner with the next study.
+RP-202	covered	keep	owner	none	Parked by the owner with the next study; all named ids pass, but its own text asks for more than they do.
+RP-203	covered	keep	owner	none	Parked by the owner with the next study.
+RP-206	not-worth-it	give up or keep		MG-1731 (pending); MG-1824 (pending)	The quiet window was not quiet for one entry; the manuscript says so, and it cannot be repeated for these runs.
+RP-219	duplicate	part would be lost		RP-336 (pending); MG-1254 (pending)	The list of formats and their comparison.
+RP-222	covered	keep		MG-1162 (pass+note); MG-3859 (pending)	The label tool exists and the Linux leg is reviewed; the Windows and macOS legs are still owed.
+RP-223	covered	keep		MG-1121 (pending); MG-1122 (pending)	Two merge waves are done and reviewed; the rest waits for engineering to change files that code still names.
+RP-228	covered	keep	owner	MG-1174 (pending)	Parked by the owner with the documentation system.
+RP-229	covered	keep	owner	MG-1174 (pending)	Parked by the owner with the documentation system.
+RP-230	covered	keep	owner	MG-1176 (pending); MG-1177 (pending)	Parked by the owner with the documentation system.
+RP-231	covered	keep	owner	MG-1175 (pending); MG-1182 (pending)	Parked by the owner with the documentation system.
+RP-232	covered	keep	owner	RP-327 (pending); MG-1180 (pending); MG-1181 (pending)	Parked by the owner with the documentation system.
+RP-234	covered	keep		MG-1195 (pending)	No rename is safe alone, because code and tests read these paths; engineering must change names and readers together.
+RP-235	covered	keep		MG-1193 (pending); MG-1194 (pending); MG-3254 (pending); MG-3893 (pending)	The last research line is now changed. The engineering pages still have open lines and no check runs.
+RP-237	not-worth-it	give up or keep	owner	MG-1195 (pending); MG-3265 (pending)	The owner should confirm; MG-1195 and MG-3265 hold the same answer.
+RP-266	not-worth-it	give up or keep		none	The rehearsal was not done; the paper now says so.
+RP-297	covered	keep	owner	none	Parked by the owner with the next study.
+RP-298	covered	keep	owner	none	Parked by the owner with the next study; no arm was registered.
+RP-299	duplicate	part would be lost	RP-203	RP-203 (pending); RP-190 (pending); MG-1097 (pending)	Both ways of counting drop-outs, and the limit on main questions.
+RP-306	covered	keep	owner	none	Parked by the owner with the next study.
+RP-312	covered	keep	owner	MG-1812 (pending)	The T2 run has 24 of its 96 planned cells and has ended, so the text cannot be met as written. A change needs the owner.
+RP-322	duplicate	part would be lost		RP-222 (pending)	The promise that a finished result is never graded again.
+RP-327	covered	keep		RP-232 (pending); MG-1181 (pending)	Allowed by the owner after the closeout, but the list of research files that read spec folders must come first.
+RP-328	duplicate	own acceptance met	RP-235	RP-235 (pending)	Own acceptance met: four waves have a record each, every edited page kept its number of lines, and skipped files are listed with reasons. The engineering pages stay with RP-235.
+RP-330	duplicate	can be merged	RP-237	RP-237 (pending); MG-3458 (pending)	The other item asks for every part.
+RP-343	not-worth-it	give up or keep		RP-528 (pending); RP-344 (pending)	RP-528 and RP-554 point here; keep it if either is merged.
+RP-348	duplicate	part would be lost		RP-526 (pending); RP-525 (pending)	The default log setting of LM Studio, and the cost of local-only use.
+RP-349	not-worth-it	give up or keep		MG-3361 (pending); MG-3330 (pending)	A matched study would only refine the ended programme; the useful labels for fresh, replayed and identical songs already have open ids.
+RP-356	covered	keep		MG-2030 (pending); MG-2047 (pending); RP-535 (pending); RP-571 (pending)	Long-range structure is measured and has open ids; without a lawful human reference no claim of human-like structure is made.
+RP-358	covered	keep		MG-1891 (pending); MG-2068 (pending); MG-1233 (pending)	Shuffled-part baselines have two open ids, and the register-limit question already has a run protocol.
+RP-359	duplicate	part would be lost	RP-568	RP-568 (pending); MG-1230 (pass+note); MG-2611 (pending); MG-2612 (pending); MG-3885 (pending); MG-3886 (pending)	Counts of unknown values, order stability, and the curve of quality against variety.
+RP-362	covered	keep		MG-1869 (pending); MG-1890 (pending); MG-2625 (pending)	Bands without spread are now flagged; scope labels and real reference material wait in open features.
+RP-363	duplicate	part would be lost	RP-215	none	Adherence split by the number of constraints, and how well a stated idea is realised.
+RP-365	duplicate	part would be lost	RP-655	RP-655 (pending); MG-1886 (pending); MG-1891 (pending); MG-2068 (pending)	The metrics that a control should not move.
+RP-367	not-worth-it	give up or keep		RP-333 (pending); RP-331 (pending)	A full factorial study belongs to the ended programme; its useful parts are in E02 and two other open items.
+RP-369	not-worth-it	give up or keep		none	The old studies are over; the rule now lives in each new run protocol, so no separate work is needed.
+RP-394	duplicate	part would be lost	RP-646	RP-646 (pending)	The comparison of each lead with the present product.
+RP-398	covered	keep		MG-3934 (pending); MG-1237 (pending); MG-1240 (pending); MG-2182 (pending)	The fixtures of this item have not been run as one recorded test; that run, not an engineering id, is the missing part.
+RP-400	covered	keep		MG-3920 (pending); MG-2273 (pending)	The fixtures of this item have not been run as one recorded test; that run, not an engineering id, is the missing part.
+RP-404	not-worth-it	give up or keep		MG-2093 (pending); MG-770 (pending); MG-782 (pending); MG-783 (pending); MG-785 (pending); MG-803 (pending)	These experiments will not be reused as they are, and the paper already states each design fault.
+RP-405	not-worth-it	give up or keep	RP-541	RP-541 (pending)	The useful part is in RP-541.
+RP-408	not-worth-it	give up or keep		none	Low effort was clearly worse, high was not clearly better than medium, and a larger token limit removed the plan stops.
+RP-410	not-worth-it	give up or keep		none	It prepares studies that will not run, so no reader or user would notice.
+RP-420	covered	keep		MG-2103 (pending); MG-2110 (pending); MG-1784 (pending); MG-1353 (pending); MG-1352 (pending); MG-1351 (pending); MG-2109 (pending); MG-2108 (pending); MG-1379 (pending); MG-1729 (pending); MG-1839 (pending)	Every rule of the item has an engineering id; the attempt list is already built and the rest is waiting.
+RP-421	covered	keep		MG-2174 (pending); MG-1329 (pending)	Both parts have an engineering id, but the text should also say that a sweep of zero files fails.
+RP-426	covered	keep	owner	MG-1351 (pending); MG-1352 (pending); MG-1369 (pending); MG-1370 (pending); MG-1769 (pending); MG-1905 (pending)	Parked by the owner with the next study.
+RP-429	covered	keep		MG-2091 (pending); MG-2680 (pending); MG-1083 (pending); MG-1085 (pending)	Moving the remaining analysis rules to C++ is planned with planted checks; the evidence register has no work counted twice.
+RP-441	covered	keep		MG-1164 (pending)	Ten places still ask a person to type a pattern; new text is ready, but seven need engineering's named group first.
+RP-443	duplicate	part would be lost	RP-315	RP-315 (pending)	Random and shuffled baselines for rankings. The effect sizes are now answered in rp601-rp606-rp214-seed-spread.md.
+RP-447	covered	keep		MG-3920 (pending)	Dropped tempi, duplicate pitches and rewritten overlaps are listed with counts; one kind of lost key change is not listed yet.
+RP-455	duplicate	can be merged	RP-511	RP-511 (pending); MG-761 (pass+note)	The other item asks for every part.
+RP-456	covered	keep		MG-2642 (pending)	Presets are no longer silently replaced, but most still fail adherence, and MG-2642 is the open work for plan fidelity.
+RP-458	duplicate	part would be lost		RP-525 (pending); MG-1343 (pending); MG-1367 (pending); MG-3866 (pending)	The failure rate for each retry policy.
+RP-463	covered	keep		MG-1794 (pending); MG-2093 (pending)	Most checks use process id or full path; two open engineering items cover the remaining name-only check.
+RP-464	covered	keep		MG-1113 (pending); MG-1114 (pending); MG-3459 (pending)	One product command, many tests and many tools still read lab pages; engineering has open items for moving them.
+RP-465	not-worth-it	give up or keep	MG-1873	none	The useful part, a base plan that compiles before it is sealed, is MG-1873, which has passed since.
+RP-469	covered	wrong	MG-3516	MG-3516 (pending)	The tested final turn is off in the comparison command, which is the only one with --tool-iterations; MG-3516 asks for a real provider call, not for this. No id asks to switch it on there.
+RP-475	covered	keep		MG-1107 (pending); MG-2625 (pending)	Some metrics still follow a different melody track from others; an open engineering item already covers it.
+RP-479	covered	keep		MG-1329 (pending); MG-1331 (pending); MG-1364 (pending); MG-2539 (pending)	Three of five safety gaps are closed or recorded; model mismatch, server binding and retention wording wait on pending tasks.
+RP-480	covered	keep		MG-567 (pass+note); MG-3931 (pending); MG-3933 (pending); MG-3934 (pending); MG-2272 (pending); MG-2823 (pending); MG-2834 (pending)	Scoped, atomic and portable edits are mostly built and tested; six open ids still allow locked music to change or a valid edit to be lost.
+RP-482	covered	keep		MG-1140 (pending)	The packet tool is built, but it matches levels by RMS while this item asks for BS.1770-5 loudness matching.
+RP-483	duplicate	can be merged	RP-511, 333, 539, 581, 613	RP-511 (pending); RP-333 (pending); RP-503 (pending); RP-539 (pending); RP-581 (pending); RP-613 (pending)	Each named design has its own item.
+RP-503	duplicate	part would be lost		RP-333 (pending)	Arms without a plan, with a weaker planner, and with parts of the plan removed.
+RP-504	covered	wrong	MG-1405 -> MG-4022	MG-2642 (pending); MG-1405 (pass+note)	MG-1405 passed with one clause about tempo words. Showing two readings of a field is now MG-4022 (pending); the status of every field is MG-2642 (pending).
+RP-506	duplicate	part would be lost		RP-331 (pending); MG-2017 (pending); MG-2016 (pending)	Critic against the metric registry, the same-family warning, and the prompt audit.
+RP-507	covered	keep		MG-1240 (pending); MG-2703 (pending)	MG-3055 has passed since the table was written. Still missing: the planted wrong fact, the rate of clashes between branches, MG-1240 and MG-2703.
+RP-508	duplicate	part would be lost		RP-341 (pending)	Repeated success over k tries, cells with a wrong fact, and stated confidence.
+RP-509	covered	keep		MG-2506 (pending); MG-2619 (pending); MG-3022 (pending); RP-564 (pending)	The save step can refuse changes outside a declared target, but no agent or automatic path declares one.
+RP-510	covered	keep		MG-2020 (pending); MG-1966 (pending)	The repair request now carries everything asked for; trying automatic fixes first is still open under MG-2020.
+RP-517	covered	keep		MG-3885 (pending); MG-2069 (pending); RP-459 (pending)	Guards exist; novelty and selection pressure per selection are still to be built under an open engineering id.
+RP-518	duplicate	part would be lost	RP-543	RP-543 (pending); MG-1622 (pending); MG-1610 (pending)	How much paid output is thrown away.
+RP-519	covered	keep		MG-350 (pass+note); MG-2459 (pass+note); MG-2460 (pending)	Kills, full disks and competing writers are tested; a failed flush, a lost drive cache and a real power cut are not.
+RP-520	covered	keep		MG-2273 (pending); MG-2728 (pending); MG-2237 (pending); MG-2525 (pending); MG-2004 (pending)	Versions restore exactly and can be compared note by note, but model, sampling settings and a tamper-evident author mark are still missing.
+RP-521	covered	keep		MG-2461 (pending)	Archives from older Windows builds open on Linux with the same music, but no plain description of the tables ships inside them.
+RP-523	covered	keep		MG-1229 (pending); MG-1916 (pending); MG-1090 (pending); MG-1392 (pending); MG-3480 (pending); RP-218 (pending)	One old REAPER import agreed; the current MIDI version and the scores have not been read by any outside program.
+RP-525	covered	keep		MG-1343 (pending); MG-1367 (pending); MG-1361 (pending); MG-779 (pending); MG-1364 (pending); MG-2624 (pending)	Offline proof is still by polling every 5 ms, and the warning for an open local server is written but never shown.
+RP-527	covered	keep		MG-1361 (pending); MG-1354 (pending); MG-1228 (pending); MG-2237 (pending); MG-1366 (pending); RP-594 (pending)	All parts have an engineering id or an earlier task; support for tools and structured replies is still declared, not tested.
+RP-528	duplicate	can be merged	RP-343	RP-343 (pending); RP-344 (pending)	The other item asks for every part (it is itself marked not worth it).
+RP-531	duplicate	part would be lost	RP-315	RP-315 (pending)	Power analysis, a matched corpus, and seed spread.
+RP-532	duplicate	can be merged	RP-568, 569	RP-568 (pending); RP-569 (pending)	The two items together ask for every part.
+RP-537	covered	keep		MG-2023 (pending); MG-2031 (pending); MG-2746 (pending)	No id and no code reports when the lead or the first chorus enters; the named ids do not ask for it.
+RP-538	covered	keep		MG-2290 (pending); MG-2157 (pending); MG-2625 (pending); MG-1881 (pending)	Tempo ranges are soft, but swing ignores tempo and humanising is still small random jitter; open ids hold both.
+RP-540	covered	keep		MG-1242 (pass+note); MG-3807 (pass+note); MG-1721 (pending); MG-2155 (pending); MG-2634 (pending); MG-2154 (pending); RP-611 (pending)	Most of this is built; the honest name, labelled error rates and motif screening wait in open engineering features.
+RP-544	duplicate	part would be lost		RP-509 (pending); RP-630 (pending); MG-2183 (pending); MG-3928 (pending)	Anchors in the wrong place, and locks on every path (MG-3928).
+RP-546	duplicate	can be merged	RP-521	RP-521 (pending)	The other item asks for every part.
+RP-547	duplicate	part would be lost	RP-523	RP-523 (pending)	The tempo level, and both a DAW and a notation editor.
+RP-548	covered	keep		MG-2113 (pending); MG-3920 (pending); RP-522 (pending)	Scores now keep the changes they used to drop and are checked on every export path; two checks are still open.
+RP-549	duplicate	part would be lost		RP-525 (pending); MG-1367 (pending)	The long idle run.
+RP-550	duplicate	can be merged	RP-526	RP-526 (pending); MG-1364 (pending)	The other item asks for every part.
+RP-551	covered	keep		RP-594 (pending); MG-1228 (pending); MG-2237 (pending); MG-1782 (pending); MG-2109 (pending); MG-1329 (pending)	The record format holds the main call facts; runtime, weights and quantisation of a local model are still always unknown, and an id covers that.
+RP-552	duplicate	part would be lost	RP-529	RP-529 (pending); MG-2520 (pass+note); MG-1376 (pending); MG-3867 (pending)	Cost per song and hidden reasoning tokens.
+RP-554	duplicate	can be merged	RP-344, 343	RP-344 (pending); RP-343 (pending); RP-528 (pending)	The two items together ask for every part.
+RP-555	duplicate	part would be lost	RP-530	MG-2570 (pass+note)	The rate of incomplete work in short outages. RP-530 closed without it.
+RP-556	not-worth-it	give up or keep		MG-1360 (pending)	A new paid study of output limits would add little; the existing record already shows that 8,192 tokens is short for some plans.
+RP-557	not-worth-it	give up or keep		none	No user would notice this comparison today; first show which roles fell back.
+RP-558	covered	keep		RP-514 (pending); RP-636 (pending); RP-678 (pending); MG-3866 (pending)	Checking completion against the song itself is already a proposed task in loop e.
+RP-560	duplicate	can be merged	RP-331, 507	RP-331 (pending); RP-507 (pending)	The two items together ask for every part.
+RP-561	duplicate	can be merged	RP-511	RP-511 (pending)	The other item asks for every part.
+RP-562	duplicate	part would be lost		RP-512 (pending); RP-511 (pending)	The comparison with the output of the final cycle.
+RP-563	covered	keep		MG-2016 (pending); MG-2015 (pending); MG-2017 (pending); MG-2019 (pending)	Open ids cover it, but the reviser still aims by default at three measures our own audit found unsound.
+RP-565	duplicate	part would be lost	RP-313	MG-2625 (pending); MG-615 (pass+note); MG-3831 (pass+note); MG-1105 (pending)	How well the compiler realises each attribute, measured by independent tools, and a named corpus per metric.
+RP-566	duplicate	part would be lost		RP-413 (pending); RP-315 (pending)	The spread between seeds.
+RP-569	covered	keep		MG-2612 (pending); MG-2701 (pending)	The best candidate is always kept; one shared missing-value rule and a tested similarity measure are open engineering work.
+RP-570	duplicate	part would be lost		RP-535 (pending)	A baseline without a brief.
+RP-572	duplicate	part would be lost		RP-333 (pending); RP-343 (pending)	Arms with a random schema, no plan, and links to reused material.
+RP-573	covered	wrong	MG-2711	MG-2711 (pending); MG-3027 (pending); MG-2640 (pending)	MG-2711 asks for snapped onsets and does not ask for a stated tolerance, which this item needs. No id asks for it.
+RP-574	covered	keep		MG-2031 (pending); MG-2640 (pending); MG-2028 (pending)	Length checks and a user-drawn tension curve exist; comparing planned with realised tension is MG-2031, still open.
+RP-575	covered	keep		MG-1263 (pending); MG-2616 (pending); MG-2617 (pending); MG-2746 (pending); RP-605 (pending)	Energy, tension and density set together have not been tested: MG-2746 (pending) and RP-502.
+RP-576	covered	keep		MG-1890 (pending); MG-2694 (pending); MG-2297 (pending); MG-1869 (pending)	Keys, genre words, fallback notices and tuning are done; scope labels on individual measures remain open.
+RP-578	duplicate	part would be lost	RP-505	none	The baseline from real music, which rp604-rp505-real-song-baseline.md leaves open.
+RP-579	duplicate	part would be lost	RP-533, 538	RP-533 (pending); RP-538 (pending); MG-1994 (pending); MG-2625 (pending)	The statement about the renderer (MG-1994).
+RP-580	covered	keep		MG-1880 (pending); MG-2270 (pending); MG-3880 (pending)	Order is compared with shuffled orders, but the album check still fails albums on a default arc nobody chose.
+RP-584	duplicate	can be merged	RP-372	RP-372 (pending); RP-245 (superseded); MG-2154 (pending)	The other item asks for every part; the inputs are lost for both.
+RP-585	duplicate	part would be lost	RP-742, 524	RP-524 (pending); RP-742 (pending); MG-2525 (pending); MG-2273 (pending); MG-2184 (pending)	The outside check of the records, which only the owner can arrange.
+RP-586	duplicate	can be merged	RP-541	RP-541 (pending); MG-1920 (pending)	The other item asks for every part.
+RP-595	duplicate	part would be lost		RP-525 (pending); MG-1367 (pending); MG-1228 (pending); MG-3866 (pending)	Idle and start-up runs, and the identity of the local model.
+RP-599	covered	keep		MG-2140 (pending); MG-1231 (pass+note); MG-2127 (pending)	Conflict and front size are reported; the warning about redundant objectives and an all-equal front is open engineering work.
+RP-600	covered	keep		MG-2612 (pending)	The rankers share one missing-value rule, while two composite scores still use opposite rules.
+RP-607	duplicate	part would be lost	RP-504	RP-504 (pending); MG-1982 (pending)	The test with a relative-minor plan, and the joint pass.
+RP-612	covered	keep		MG-3048 (pass+note); MG-3031 (pending); MG-3059 (pending); MG-2525 (pending)	A phrase's origin, references and SoundFont licence travel with an export; the link from a take or file to its plan is still open.
+RP-614	duplicate	part would be lost	RP-629	RP-511 (pending); MG-2020 (pending)	The comparison of the arms; RP-511 is open.
+RP-615	duplicate	part would be lost	RP-509	RP-509 (pending); MG-2506 (pending); MG-2619 (pending); MG-3022 (pending); MG-3472 (pending)	Later notes that are pinned, and tests with several voices.
+RP-616	covered	keep		MG-3051 (pending); MG-2168 (pending); MG-2183 (pending); MG-2803 (pending)	Renaming a track in a plan still changes its generated notes; open features cover this and edits after inserted bars.
+RP-617	covered	keep		MG-2661 (pending); MG-2595 (pending)	Re-applying stale edits and warning about changed harmony work on paper; keeping refused proposals playable is still open.
+RP-619	duplicate	part would be lost		RP-331 (pending); RP-333 (pending); RP-511 (pending); MG-2019 (pending); MG-2017 (pending)	A critic that reads the brief (MG-2019), and critics of mixed families (MG-2017).
+RP-620	covered	keep		MG-2792 (pending); MG-3889 (pending); MG-2717 (pending); MG-3492 (pending); MG-1254 (pending)	Findings already show bar, track, notes and value; checking quotes on every critique route is open under MG-3889 and MG-2792.
+RP-621	covered	keep		MG-2042 (pending); MG-2049 (pending); MG-3380 (pending); MG-2165 (pending); MG-2710 (pending)	Ambiguous chords are left unlabelled today; showing both readings and typing suspensions are open ids.
+RP-623	covered	keep		MG-2113 (pending); MG-1229 (pending); MG-1916 (pending); MG-3917 (pending); MG-3918 (pending)	Bars and ties are checked and losses are listed by bar, but a bar that is too short is missed and no outside reader has been used.
+RP-624	covered	keep		RP-521 (pending); MG-2461 (pending); MG-1639 (pending); MG-3011 (pending); MG-2572 (pending); MG-380 (pass+note)	Archives open on another system with the same music; naming missing linked files and labelling differences are still open.
+RP-625	duplicate	part would be lost	RP-519	RP-519 (pending); MG-2460 (pending)	Writes that arrive in another order.
+RP-626	covered	keep		MG-3832 (pass+note); MG-1979 (pending); MG-1920 (pending); RP-541 (pending)	Replay without a provider works; line-ending and second-machine checks are open engineering items.
+RP-630	duplicate	can be merged	RP-397, 543, 616	RP-616 (pending); RP-543 (pending)	RP-397 is done; the other two ask for the rest.
+RP-632	covered	keep		MG-1949 (pending); MG-1229 (pending); MG-1916 (pending); RP-522 (pending)	Several tempi are now exported, but tuplets are not written as tuplets and no outside reader has compared the files.
+RP-633	covered	keep		MG-2551 (pending); MG-2572 (pending); MG-2456 (pending); MG-2273 (pending); MG-2460 (pending)	Recovery and restore are tested on one machine; a second machine, a missing SoundFont, an interrupted merge and a failed flush remain open.
+RP-634	duplicate	part would be lost		RP-526 (pending); MG-1364 (pending)	Capturing a passage that the person marks.
+RP-635	covered	wrong	MG-2229	MG-2984 (pending); MG-1366 (pending); MG-2871 (pending); MG-1779 (pending); MG-2237 (pending); MG-2229 (pending)	MG-2229 is about a metric that cuts a long song, not about a provider that cuts a long request. The other named ids fit and are pending.
+RP-636	duplicate	part would be lost		RP-514 (pending); MG-1445 (pass+note); MG-2001 (pending); MG-1882 (pending)	The four states, and the joint pass.
+RP-637	covered	keep		MG-2625 (pending); MG-1902 (pending); MG-1105 (pending); RP-713 (pending)	Open engineering items cover the reference labels; the leftover fake values are handled under RP-713.
+RP-643	duplicate	can be merged	RP-582, 611	RP-611 (pending); MG-2156 (pending); MG-1553 (pending)	RP-582 is done; RP-611 asks for the three missing kinds of pair.
+RP-644	covered	keep		MG-3832 (pass+note); MG-1920 (pending)	The replay report shows the first difference and separate verdicts; only the two-machine run is open.
+RP-646	not-worth-it	give up or keep		MG-500 (pass+note)	RP-394 points here; keep one of the two.
+RP-652	covered	keep		MG-1966 (pending); MG-3862 (pending)	Four of five repair-loop checks have tests; a validated plan can still fail to compile, which MG-1966 covers.
+RP-654	covered	keep		MG-3912 (pending); MG-3930 (pending); MG-3866 (pending); MG-2649 (pending); MG-1352 (pending); MG-1370 (pending); MG-1134 (pending); MG-772 (pending)	Stop reasons, failure counts and repeatability each have an open engineering item.
+RP-656	covered	keep		MG-2733 (pending)	Three of the four fixtures exist; the independent note checker is open as MG-2733.
+RP-657	covered	keep		MG-1254 (pending); MG-2719 (pass+note); MG-3868 (pending); MG-1883 (pending)	One design has neither an id nor a rejection: a local model that writes freely first and encodes after. One line from the lead would close this item. Seams of regenerated bars are now MG-3972 (pending).
+RP-670	covered	keep		MG-2290 (pending); MG-3496 (pending); MG-2078 (pending); MG-2041 (pending)	The delay option is built; tempo-dependent swing and swing-tolerant grid tests are still open ids.
+RP-677	not-worth-it	give up or keep		none	The old test census is a snapshot that nobody uses; a live test now guards the claim that matters.
+RP-680	covered	keep		MG-1533 (pass+note); MG-3296 (pending); MG-3096 (pending); MG-3097 (pending)	Export and restore survive their planted faults; a rebuild cannot yet say that a metric definition changed.
+RP-682	covered	keep		MG-1270 (pending); MG-1886 (pending)	Four of the five failure tests have code or tests on main; the chance rate of a theme match is still open.
+RP-694	covered	close	this page	MG-1205 (pass+note); MG-1206 (pass+note); MG-1207 (pass+note); MG-1208 (pass+note); MG-1224 (pass+note); MG-1062 (pending); MG-1158 (pending); MG-1159 (pending); MG-1160 (pending)	Every request in the item has an engineering id, a backlog row or a line in the open list of the page; "70 of 73" was counted again from the raw run files (73 replies ended at the limit, 70 of them cut a tool call).
+RP-697	covered	keep		MG-2759 (pending)	The run that caused this is now refused before it starts; the general rule is planned.
+RP-699	not-worth-it	give up or keep		none	One rule already exists as an album check; the others would forbid normal arrangements and nobody proposes them as defaults.
+RP-704	duplicate	part would be lost	RP-354	RP-354 (pending)	The ruling on the voice that holds degree 5.
+RP-705	not-worth-it	give up or keep		none	The useful measurements are cited with counts; three small interface figures were not found and nobody uses them.
+RP-707	duplicate	can be merged	RP-336	RP-336 (pending); MG-1254 (pending)	The other item asks for every part.
+RP-710	covered	keep		MG-3136 (pending)	One counting command with a pattern is left, docs/lab/research-review-audit/lanes/exploratory-closeouts.md:27. New text is on the page.
+RP-714	covered	keep		MG-2043 (pending); MG-2052 (pending); MG-2078 (pending); MG-2061 (pending); MG-2039 (pass+note)	New versions read local keys and note lengths; the older harmony metrics are covered by four open items.
+RP-715	covered	keep		MG-2110 (pending); MG-1798 (pending); MG-2108 (pending); MG-2093 (pending); MG-1782 (pending); MG-1769 (pending); MG-2103 (pending); MG-1335 (pending)	The attempt list is built and nearly all other log rules have ids; two small rules matter only if paid lanes return.
+RP-716	covered	keep		MG-2103 (pending); MG-2093 (pending); MG-2110 (pending); MG-1905 (pending); MG-2099 (pending); MG-1782 (pending)	Benchmark cells still lack their build and effort, and a missing number is read as zero; open ids cover nearly all of it.
+RP-718	covered	keep		MG-2141 (pending); MG-2101 (pending)	Of four defects, only the bundle size limit is still open, and it has an engineering id.
+RP-721	covered	wrong	MG-2148	MG-2148 (pending)	MG-2148 ranks strategies against the bands of their style; it does not ask that a strategy carries a style tag. No id asks for the tag.
+RP-722	covered	keep		MG-1890 (pending); MG-1869 (pending); MG-2625 (pending); MG-2047 (pending); MG-2604 (pending); MG-2290 (pending); MG-2270 (pending); MG-2694 (pending)	Every part has an open engineering feature; none is finished, so metrics still do not state their tuning or repertoire.
+RP-724	covered	keep		MG-1588 (pending)	The ruling is recorded, but it is neither of the two endings in the text (merged with tests, or retired). MG-1588 (pending) builds it.
+RP-726	covered	wrong	MG-3242	MG-1759 (pending); MG-3242 (pending)	MG-3242 is about one counting tool, not about a list of scripts kept outside the repository. MG-1759 fits, but its AC-1 forbids the command that its AC-2 asks for.
+RP-728	covered	keep		MG-1884 (pending); MG-1885 (pending); MG-2637 (pending); MG-1234 (pending); MG-2024 (pass+note); MG-1409 (pending); MG-1400 (pending)	The transforms are built; the measures and the guard against counting loops as development have open ids.
+RP-730	covered	keep		MG-2711 (pending); MG-2027 (pending)	Fallback engines are announced and limits listed; only the timing tolerance and one report row remain, under open ids.
+RP-731	covered	keep		MG-1980 (pending); MG-1961 (pending); MG-2111 (pending); MG-2105 (pending)	The remaining parts all have open ids; the main one is MG-1980, which saves the first rejected plan and its reasons.
+RP-732	duplicate	part would be lost		RP-336 (pending); MG-2979 (pending); MG-3867 (pending); MG-1254 (pending)	Cut-off replies, and syntax counted apart from meaning.
+RP-734	covered	keep		MG-1528 (pending); MG-1751 (pending); MG-2179 (pending); MG-1301 (pending); MG-1661 (pending); MG-1750 (pending); MG-1786 (pending); MG-2246 (pending); MG-1520 (pending); MG-1642 (pending); MG-1703 (pending); MG-2446 (pending)	Command line and studio still differ in places, nearly all named in open features.
+RP-736	covered	keep		MG-2015 (pending); MG-2016 (pending); MG-3889 (pending); MG-2182 (pending)	Tool limits work; revision still accepts on four metrics known to be gameable, which MG-2016 will remove.
+RP-737	duplicate	part would be lost	RP-529	RP-529 (pending); MG-1374 (pending); MG-1153 (pending); MG-3515 (pending)	The check that the ratio never goes above 1.0, and reservations logged per request.
+RP-738	duplicate	can be merged	RP-551	RP-551 (pending); MG-2237 (pending)	RP-551 asks for the rest; the terms of each key are recorded (MG-3528 pass).
+RP-744	covered	keep		MG-1721 (pending); MG-2155 (pending); MG-2634 (pending)	No revision or search loop can aim at the overlap today; renaming and labelled cases wait in open features.
+RP-745	duplicate	part would be lost		RP-567 (pending); MG-3885 (pending); MG-2126 (pending)	Novelty and variety over the generations.
+RP-746	covered	keep		MG-2460 (pending); MG-2461 (pending); MG-1838 (pending)	Crash, restore and merge tests exist; a failed disk flush is not tested yet and the archive lacks a schema description.
+RP-748	covered	keep		MG-3711 (pending); MG-3923 (pending); RP-522 (pending)	Note changes are counted, but MIDI files lose the song plan unless marks are asked for, and six engines still overlap notes by design.
+RP-750	covered	keep		MG-2068 (pending); MG-1880 (pending); MG-1994 (pending)	The reference and renderer statements all have open ids; the built-in audio metrics already name their renderer.
+RP-752	covered	keep	owner	MG-1351 (pending); MG-1769 (pending); MG-2677 (pending)	Parked by the owner with the next study.
+RP-759	covered	keep		MG-3840 (pass+note); MG-3531 (pass+note); MG-3860 (pending); MG-3861 (blocked); MG-2199 (pending); MG-1355 (pending)	Most documented user flows are linked to tests; the open ones are listed, most with an id.
+RP-765	covered	keep		MG-2094 (pending)	The fixtures are labelled synthetic yet also marked real, and the old checkers accept them; an open feature will refuse them.
+RP-769	covered	keep		MG-2061 (pending); MG-3041 (pending); MG-2401 (pending)	The lab warns when a whole-song range is used on one part; true per-part ranges are an open item.
