@@ -5,6 +5,19 @@
 **Status**: Draft
 **Input**: MG-3042, capability evaluation-metrics, dynamics metric. AC-1: a swell is not marked absent when controller data carries it. AC-2: an accent change is measured on the same instrument only. AC-3: within-role and cross-role levels are shown apart. Each needs a planted run the test must reject.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: Which controllers count as carrying dynamics? → A: Volume (controller 7) and expression (controller 11) on the part's own events; the readings are their values per bar (the last value in force at the end of each bar from the part's first note to its last), one series per controller.
+- Q: What is a "steady" rise or fall? → A: Consecutive readings that never move against the direction; equal neighbours are allowed; the run counts when its first and last readings differ by at least 16 and it spans at least 3 readings.
+- Q: Which bars give a part's velocity readings? → A: Each bar (bar of the onset) with at least one note of the part; its reading is the mean velocity of those notes; bars without notes break the run.
+- Q: How is a role's level computed? → A: The mean velocity of all notes of the role's parts (note-weighted); a spread is the highest level minus the lowest.
+- Q: When is the report shown? → A: In the normal analysis output (not with `--all`), only when the song has at least one part with notes; drum and percussion parts are included.
+
 ## Background
 
 Today the song-wide dynamics numbers read note velocities only: the bar-to-bar dynamic range takes the mean velocity of all pitched notes in each bar, and accent consistency pools the notes of every part. A part whose swell is written as volume or expression controller moves (with flat note velocities) looks as if it had no swell, and a loud drum hit next to a soft piano note can read as an accent. Those two song-wide metrics are read by the CHART, so their meaning stays as it is; a changed meaning would be a new metric version with a registry row, which needs a research or owner ruling. This feature adds a separate, read-only dynamics report next to the song analysis that shows, per part and per role, where swells come from, the accent steps within each part, and the levels within and across roles. Numbers only; no judgement and no score.
@@ -70,11 +83,11 @@ A person sees, for each role with two or more parts, the spread of levels betwee
 
 ### Functional Requirements
 
-- **FR-001**: The analysis output MUST gain a dynamics report, shown outside the full listing; the song-wide metric values, the full listing, the CHART, ranges and stored scores do not change.
+- **FR-001**: The normal analysis output MUST gain a dynamics report when the song has a part with notes; it is not shown with the full listing (`--all`); the song-wide metric values, the full listing, the CHART, ranges and stored scores do not change.
 - **FR-002**: For each part with notes, the report MUST say whether it has a swell and what carries it: "velocity", "controller", "both" or "none".
-- **FR-003**: A velocity swell MUST be read from the part's per-bar mean velocity; a controller swell from the part's volume and expression controller values; either needs a steady rise or fall of at least 16 steps (of 127) over at least 3 consecutive readings.
+- **FR-003**: A velocity swell MUST be read from the part's per-bar mean velocity; a controller swell from the part's volume (7) or expression (11) controller value in force at the end of each bar; either needs a run of at least 3 consecutive readings that never moves against its direction and whose first and last readings differ by at least 16 steps (of 127). Bars without notes break a velocity run.
 - **FR-004**: For each part, the report MUST count accent steps: notes at least 12 velocity steps louder than the previous note of the same part; notes of other parts never take part.
-- **FR-005**: The report MUST show within-role levels (for each role with two or more parts: each part's mean velocity and the spread between them) and cross-role levels (each role's mean velocity and the spread between roles) as two separate parts.
+- **FR-005**: The report MUST show within-role levels (for each role with two or more parts: each part's mean velocity and the spread between them) and cross-role levels (each role's note-weighted mean velocity and the spread between roles) as two separate parts; a spread is the highest level minus the lowest.
 - **FR-006**: The feature's test MUST reject three planted wrong reports: the controller-carried swell of User Story 1 reported as "none"; an accent step counted across parts in User Story 2; within-role and cross-role levels merged into one list.
 
 ### Key Entities
