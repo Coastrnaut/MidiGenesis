@@ -38,7 +38,8 @@ holds one warning line for the jazz candidate and a count line; the ranking itse
 
 ### Edge Cases
 
-- GENRE written "Techno" or "tech no" vs profile "techno": case is ignored; spaces and hyphens count as underscores.
+- GENRE written "Techno" vs profile "techno", or "lofi hiphop" / "Lofi-HipHop" vs profile "lofi_hiphop": no warning; case
+  is ignored and spaces and hyphens count as underscores.
 - A versioned profile ("industrial-v2") or a range profile ("range-techno") is compared by its genre part.
 - A candidate without GENRE is never warned.
 

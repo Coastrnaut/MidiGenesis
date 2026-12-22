@@ -62,17 +62,23 @@ int ac01() {
     for (const char* key : {"ranking", "objectives", "weight_profile", "candidates", "missing_objectives", "ranker"})
         EXPECT(mixed.value()[key].dump() == bare.value()[key].dump(), (std::string("field unchanged: ") + key).c_str());
     // Matching (case, spaces, hyphens) or absent GENREs: no warning.
-    auto same = labcmd::rank(pool("TECHNO", "tech-no", ""), "composite", "", techno);
+    auto same = labcmd::rank(pool("TECHNO", "Techno", ""), "composite", "", techno);
     EXPECT(same.ok() && summary(same.value()) == b, "matching or absent GENREs give no warning");
+    labcmd::RankPresentation lofi;
+    lofi.weightProfile = "lofi_hiphop";
+    auto spaced = labcmd::rank(pool("lofi hiphop", "Lofi-HipHop", ""), "composite", "", lofi);
+    EXPECT(spaced.ok(), "lofi ranking runs");
+    if (spaced.ok())
+        for (const auto& l : summary(spaced.value())) EXPECT(l.rfind("warning:", 0) != 0, "spaces and hyphens count as underscores");
     // A previous profile alone is not compared; without a weight profile there is no summary at all.
     labcmd::RankPresentation prev;
     prev.previousProfile = "techno";
-    auto p = labcmd::rank(pool("jazz", "", ""), "composite", "rhythm.groove_consistency=1", prev);
+    auto p = labcmd::rank(pool("jazz", "", ""), "composite", "", prev);
     EXPECT(p.ok() && summary(p.value()).size() > 0, "previous-profile run has its summary");
     if (p.ok())
         for (const auto& l : summary(p.value())) EXPECT(l.rfind("warning:", 0) != 0, "no warning without --weight-profile");
-    auto plain = labcmd::rank(pool("jazz", "", ""), "composite", "rhythm.groove_consistency=1", {});
-    auto plain0 = labcmd::rank(pool("", "", ""), "composite", "rhythm.groove_consistency=1", {});
+    auto plain = labcmd::rank(pool("jazz", "", ""), "composite", "", {});
+    auto plain0 = labcmd::rank(pool("", "", ""), "composite", "", {});
     EXPECT(plain.ok() && plain0.ok() && !plain.value().contains("summary") && plain.value().dump() == plain0.value().dump(),
            "without a profile the report has no summary and ignores GENRE");
     if (g_failures) return 1;
