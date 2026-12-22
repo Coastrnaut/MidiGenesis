@@ -11,6 +11,15 @@ re-check report MG-333 G1). `midigenesis_ws import song.mgproj --into new --jour
 only a torn record, ends with exit 5 and imports nothing. MG-333 promised: "the report says so and only the project is
 imported; alone, it is refused and nothing is created".
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: How does the warning name the journal: by the path typed or by the file name? → A: By the file name (as the import
+  report names the project, "old.mgproj"), so the report does not depend on the folder (recommended).
+- Q: Does a project import with an empty journal end with a special exit code? → A: No; it ends 0 like any import with
+  warnings, and the warning is the signal (recommended: exit codes stay those of MG-333).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The project is imported and the report names the empty journal (Priority: P1)
@@ -62,8 +71,8 @@ ends 0, the workspace holds the project, there is no `recovered-journal` branch,
 ### Functional Requirements
 
 - **FR-001**: When a project (or other primary source) is given and the journal holds no complete snapshot, the import
-  MUST go on with the project alone and add one warning: "<journal file name>: the journal holds no complete snapshot;
-  only the project was imported".
+  MUST go on with the project alone, end 0, and add one warning: "<journal file name>: the journal holds no complete
+  snapshot; only the project was imported" (the file name without its folder, for example "recovery.mgj").
 - **FR-002**: In that case no `recovered-journal` branch is made; the report's recovered entry is empty.
 - **FR-003**: A journal given without a primary source that holds no complete snapshot MUST still be refused with exit 5
   (`ws.import.journal`), and the target folder MUST not be left behind.
