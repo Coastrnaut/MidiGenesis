@@ -166,6 +166,7 @@ public:
     // unless set (test seam).
     std::optional<mg::ai::UsageReading> shareReplyReading(const std::string& rawStream);
     void setUsageShareFolder(const QString& dir) { shareDir_ = dir; }
+    void setUsageFailureHoldSeconds(int s) { holdSeconds_ = s; }  // test seam (default kUsageFailureHoldSeconds)
     QString usageShareFolder() const;
 
     bool sessionStopped() const { return sessionStopped_; }
@@ -198,7 +199,10 @@ private:
     int programStarts_ = 0;
     int usageTimeoutMs_ = static_cast<int>(mg::ai::kUsageReadTimeoutSeconds) * 1000;  // MG-3929
     QString shareDir_;                   // MG-3929 (empty: the temporary folder)
+    int holdSeconds_ = static_cast<int>(mg::ai::kUsageFailureHoldSeconds);  // MG-3929
+    std::int64_t chargedFailureAt_ = 0;  // MG-3929: the shared failure this route already returned once
     std::string usageLoginKeyNow() const;
+    std::optional<Error> testFolderRefusal() const;
     bool usageSharing() const;
     bool keepRawUsage_ = false;          // MG-3773
     std::string lastUsageRawFile_;       // MG-3773

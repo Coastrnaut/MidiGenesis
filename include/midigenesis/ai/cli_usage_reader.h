@@ -19,9 +19,10 @@ namespace mg::ai {
 inline constexpr const char* kUsageReaderSource = "claude /usage";
 inline constexpr const char* kUsageLogSchema = "mg.cli_usage_reading/1";
 // MG-3929: the report scans all local session history and often needs more than 90 s; a run waiting for another run's
-// read waits the limit plus 30 s, so it outlasts a full read.
+// read waits the limit plus the failure hold plus 30 s, so it outlasts a full read and its hold.
 inline constexpr std::int64_t kUsageReadTimeoutSeconds = 300;
-inline constexpr std::int64_t kUsageLockWaitSeconds = kUsageReadTimeoutSeconds + 30;
+inline constexpr std::int64_t kUsageFailureHoldSeconds = 60;    // no new read of the login after a failed read
+inline constexpr std::int64_t kUsageLockWaitSeconds = kUsageReadTimeoutSeconds + kUsageFailureHoldSeconds + 30;  // 390 s
 inline constexpr std::int64_t kUsageReadIntervalSeconds = 300;  // during a run (the runner, MG-3656)
 
 // MG-3908: exactly `-p /usage` (Claude Code's local usage report, not a model send, so the send path's isolation flags
@@ -74,7 +75,6 @@ inline constexpr const char* kUsageSharedSchema = "mg.cli_usage_shared/1";
 inline constexpr const char* kUsageSharedFileName = "midigenesis-claude-usage-shared.json";
 inline constexpr const char* kUsageStreamSource = "claude stream rate_limit_event";
 inline constexpr std::int64_t kUsageShareMaxAgeSeconds = 300;   // from the source time, also after a send
-inline constexpr std::int64_t kUsageFailureHoldSeconds = 60;    // no new read of the login after a report without figures
 struct SharedUsage {
     std::optional<UsageReading> reading;  // readAt = source time; source kUsageReaderSource or kUsageStreamSource
     std::string status;                   // the stream event's status ("allowed", ...); empty for a /usage reading
@@ -87,7 +87,9 @@ std::string usageLoginKey(const std::string& configDir);
 // nullopt for damaged text, another schema or another login. The reading is dropped when its source time is in the
 // future (more than 60 s), older than kUsageShareMaxAgeSeconds at `now`, or its figures are outside 0..100; the failure
 // is kept only while it is at most kUsageFailureHoldSeconds old and not in the future.
-std::optional<SharedUsage> parseSharedUsage(std::string_view text, const std::string& loginKey, std::int64_t now);
+// holdSeconds: how long a recorded failure holds the login (kUsageFailureHoldSeconds; a test may shorten it).
+std::optional<SharedUsage> parseSharedUsage(std::string_view text, const std::string& loginKey, std::int64_t now,
+                                            std::int64_t holdSeconds = kUsageFailureHoldSeconds);
 std::string sharedUsageText(const SharedUsage& s, const std::string& loginKey);
 // The newest figure by source time counts, also when it is lower (a manual reset keeps the same reset time); an older
 // one never replaces a newer one; at the same time the higher counts. The failure part of `old` is kept.

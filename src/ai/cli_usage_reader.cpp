@@ -241,7 +241,8 @@ std::optional<std::int64_t> utcSeconds(const std::string& t) {
 }
 }  // namespace
 
-std::optional<SharedUsage> parseSharedUsage(std::string_view text, const std::string& loginKey, std::int64_t now) {
+std::optional<SharedUsage> parseSharedUsage(std::string_view text, const std::string& loginKey, std::int64_t now,
+                                            std::int64_t holdSeconds) {
     auto pj = Json::parse(text);
     if (!pj.ok()) return std::nullopt;
     const Json j = pj.value();
@@ -264,7 +265,7 @@ std::optional<SharedUsage> parseSharedUsage(std::string_view text, const std::st
             s.reading = u;
     }
     const std::int64_t f = j["failed_at"].asInt(0);
-    if (f > 0 && f - now <= 0 && now - f <= kUsageFailureHoldSeconds) {
+    if (f > 0 && f - now <= 0 && now - f <= holdSeconds) {
         s.failedAt = f;
         s.failureReason = j["failure_reason"].asString();
     }
