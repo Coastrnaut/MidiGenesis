@@ -1,16 +1,26 @@
 // MG-4106: the studio's kept Claude API verb route session is current only while the cost cap, prices, output-token limit
 // and Claude model it was built from equal the stored ones (and the network settings, MG-4071); an unrelated change keeps
-// it. A session rebuilt after a price change previews the new price; the route's own cap refusal (journal.over*, 0 provider
-// calls) is checked in core.api_verb_route. Scripted MOCK provider only: no key, no network, not a real model.
+// it. The person's way in the window: a Claude connection whose key store is a double in memory (an invented key built at
+// run time) and whose adapter is a scripted MOCK behind the real factory chain (no network); the price or the cap is
+// changed in the settings, then the next session previews the new figures, refuses over the cap with 0 provider calls,
+// and the old session refuses route.api.retired. Not a real model.
 #include "mg_test_main.h"
+#include <QSettings>
 #include <QTemporaryDir>
 #include <QtTest>
 #include <filesystem>
 #include <functional>
+#include <map>
 #include <memory>
+#include <mutex>
 #include <vector>
 
 #include "ai_connection.h"
+#include "mainwindow.h"
+#include "midigenesis/qt/consent.h"
+#include "midigenesis/qt/credentials.h"
+#include "midigenesis/qt/netpolicy.h"
+#include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/ai/api_verb_route.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/qt/providersettings.h"
@@ -70,6 +80,71 @@ std::shared_ptr<ar::ApiVerbRoute> build(const std::shared_ptr<SilentMock>& m, co
     return r.ok() ? r.value() : nullptr;
 }
 
+class MemoryStore : public qt::CredentialStore {  // the key store double: memory only
+public:
+    std::map<QString, QString> items;
+    std::optional<QString> read(const QString& t) const override {
+        auto it = items.find(t);
+        return it == items.end() ? std::nullopt : std::optional<QString>(it->second);
+    }
+    Result<bool> write(const QString& t, const QString& v) override {
+        items[t] = v;
+        return true;
+    }
+    Result<bool> remove(const QString& t) override { return items.erase(t) > 0; }
+    QString backendName() const override { return "memory (test)"; }
+};
+
+class CountingClaude : public ai::ModelProvider {  // scripted MOCK adapter behind the real chain
+public:
+    std::string name() const override { return "scripted-claude-mock"; }
+    bool isMock() const override { return true; }
+    ai::ProviderCapabilities capabilities() const override { return ai::claudeCapabilities(); }
+    ai::StructuredResponse send(const ai::StructuredRequest& r) override {
+        std::lock_guard<std::mutex> l(m_);
+        ++calls_;
+        ai::StructuredResponse out;
+        out.ok = true;
+        out.isMock = true;
+        out.model = r.model;
+        out.text = "CHART (mock)";
+        out.stopReason = ai::StopReason::EndTurn;
+        out.usage.reported = true;
+        out.usage.inputTokens = 100;
+        out.usage.outputTokens = 100;
+        return out;
+    }
+    int calls() const {
+        std::lock_guard<std::mutex> l(m_);
+        return calls_;
+    }
+
+private:
+    mutable std::mutex m_;
+    int calls_ = 0;
+};
+class Forwarder : public ai::ModelProvider {
+public:
+    explicit Forwarder(std::shared_ptr<ai::ModelProvider> p) : p_(std::move(p)) {}
+    std::string name() const override { return p_->name(); }
+    bool isMock() const override { return true; }
+    ai::ProviderCapabilities capabilities() const override { return p_->capabilities(); }
+    ai::StructuredResponse send(const ai::StructuredRequest& r) override { return p_->send(r); }
+    void cancel() override { p_->cancel(); }
+
+private:
+    std::shared_ptr<ai::ModelProvider> p_;
+};
+
+void storePrefs(const QString& ini, const qt::StudioProviderPrefs& p) {
+    QSettings s(ini, QSettings::IniFormat);
+    qt::saveStudioProviderPrefs(s, p);
+    s.sync();
+}
+
+const std::string kProject = "project-limits";
+const std::string kText = "Create a funk song at 100 BPM.";
+
 }  // namespace
 
 class TestVerbApiRouteFollowsLimits : public QObject {
@@ -79,6 +154,7 @@ private slots:
     void unrelatedChangeKeepsIt();
     void networkStillCounts();
     void priceShowsInNextPreview();
+    void windowPriceAndCapFollow();
 };
 
 // US1, SC-001: the cap, each price, the output limit and the model (4 kinds, 8 values).
@@ -141,6 +217,76 @@ void TestVerbApiRouteFollowsLimits::priceShowsInNextPreview() {
     QVERIFY(a.ok() && b.ok());
     QVERIFY2(b.value().worstMicros > a.value().worstMicros, "the new output price is in the new preview");
     QCOMPARE(m->calls, 0);
+}
+
+// AC-1, AC-2 on the person's way: the window's Claude connection, the settings changed between two clicks.
+void TestVerbApiRouteFollowsLimits::windowPriceAndCapFollow() {
+    QTemporaryDir d;
+    const QString ini = d.filePath("settings.ini");
+    {
+        QSettings s(ini, QSettings::IniFormat);
+        qt::saveProviderSettings(s, settings());
+        qt::NetworkSettings n;
+        n.mode = qt::NetworkMode::ApprovedRemote;
+        n.allowlist.push_back({QStringLiteral("api.anthropic.com"), 443, QStringLiteral("Anthropic API"), true});
+        qt::saveNetworkSettings(s, n);
+        s.sync();
+    }
+    storePrefs(ini, prefs());
+    auto store = std::make_shared<MemoryStore>();
+    store->items[QString::fromLatin1(qt::kClaudeCredentialTarget)] =
+        QStringLiteral("sk-ant-api03-") + QStringLiteral("invented").repeated(5);  // built at run time, never real
+    MainWindow::Options o;
+    o.settingsFile = ini;
+    o.journalPath = d.filePath("recovery.mgj");
+    o.libraryPath = d.filePath("library.sqlite");
+    o.extensionDir = d.filePath("extensions");
+    o.autosaveMs = 0;
+    o.audioDevice = false;
+    o.credentialStore = store;
+    MainWindow w(o);
+    StudioAiConnection* conn = findStudioAiConnection(&w);
+    QVERIFY(conn);
+    auto adapter = std::make_shared<CountingClaude>();
+    w.providerFactory().setAdapterBuilder(
+        [adapter](const qt::AdapterSpec&) -> std::unique_ptr<ai::ModelProvider> { return std::make_unique<Forwarder>(adapter); });
+    w.consentStore().grant(qt::consentRequestFor(conn->providerSettings()), qt::ConsentScope::Session);
+
+    QVERIFY2(conn->buildVerbApiRoute().isEmpty(), qPrintable(conn->verbApiUnavailable()));
+    const auto old = conn->verbApiRoute();
+    QVERIFY(old);
+    const auto before = old->preview(kText);
+    QVERIFY(before.ok());
+    QCOMPARE(before.value().capMicros, std::int64_t{5'000'000});
+
+    // The output price changes: the kept session is not handed out; the next click previews the new price.
+    auto pricier = prefs();
+    pricier.outputPerMTok = 75.0;
+    storePrefs(ini, pricier);
+    QVERIFY(!conn->verbApiRoute());
+    QVERIFY2(conn->buildVerbApiRoute().isEmpty(), qPrintable(conn->verbApiUnavailable()));
+    const auto next = conn->verbApiRoute();
+    QVERIFY(next && next != old);
+    const auto after = next->preview(kText);
+    QVERIFY(after.ok() && after.value().worstMicros > before.value().worstMicros);
+    // A preview made before still holds the old session: its send is refused, nothing sent.
+    const ar::SendOutcome stale = old->send(kProject, kText);
+    QCOMPARE(QString::fromStdString(stale.failureCode), QString("route.api.retired"));
+    QVERIFY(!stale.providerCalled);
+
+    // The cap is lowered below the next request's worst case (1000 output tokens at 75/MTok > 0.01): refused, 0 calls.
+    auto capped = pricier;
+    capped.budgetMaxCost = 0.01;
+    storePrefs(ini, capped);
+    QVERIFY2(conn->buildVerbApiRoute().isEmpty(), qPrintable(conn->verbApiUnavailable()));
+    const auto low = conn->verbApiRoute();
+    QVERIFY(low && low != next);
+    QCOMPARE(low->preview(kText).value().capMicros, std::int64_t{10'000});
+    QVERIFY(low->grantConsent(kProject).ok());
+    const ar::SendOutcome refused = low->send(kProject, kText);
+    QVERIFY2(!refused.ok && refused.failureCode.rfind("journal.over", 0) == 0, refused.failureCode.c_str());
+    QVERIFY(!refused.providerCalled);
+    QCOMPARE(adapter->calls(), 0);
 }
 
 MG_QTEST_MAIN(test_verb_api_route_follows_limits, TestVerbApiRouteFollowsLimits)
