@@ -12,6 +12,24 @@ after durable dispatch before result, and separate crash after valid output befo
 bound, validate output/hash/identity, recover without replay. Plant stale prior-run output." Test name from the ledger
 source: `backlog.cap_0087.ac01_reconcile_dispatched_request_crash_r`.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization (decisions
+311 and 323), not owner approvals.
+
+- Q: Which run identity must the receipt match? → A: The record's run id; when the folder has a run id file, the
+  receipt must match it too. A record without a run id (a folder from before run ids) matches only a receipt without one.
+- Q: When does recovery run? → A: Where it runs today: when a runner opens the folder (the start of `factory run` and its
+  resume); no new command is added, and a live runner's folder is never recovered.
+- Q: How does a recovered song count when the run reports its end? → A: As finished (replied, or held for a person when
+  the receipt says held), never as open or uncertain, so `factory rerun` is not suggested for it.
+- Q: Is the receipt removed after the record is rewritten? → A: No. It stays in the attempt folder; once the record is
+  rewritten the record is the outcome and the receipt is only evidence (MG-1333's end check compares the two).
+- Q: What happens when the receipt cannot be saved? → A: The runner goes on and rewrites the record as today, and logs a
+  `receipt_unsaved` event; if it then also dies before the record, the song is uncertain (the old route, FR-007).
+
 ## Background
 
 A paid song batch (a factory run folder) keeps one attempt folder per song request. Before sending, the runner writes
@@ -115,8 +133,8 @@ other route) each end uncertain with the named reason and no send.
   names the run, song, attempt, request hash, reply hash, joined-text hash when there is one, the outcome it would record
   (replied or held), the route actually used and whether it was a mock, the served model and the reported usage.
 - **FR-002**: When a folder is opened and an attempt's record still says "sending" with no recovery note, the system MUST
-  adopt the saved reply only when all of these hold: the receipt is readable with its schema; its run matches the record's
-  run (and the folder's run id); its song and attempt match the folder; its request hash matches the record's; the saved
+  adopt the saved reply only when all of these hold: the receipt is readable with its schema; its run id equals the
+  record's run id (both absent counts as equal) and, when the folder has a run id file, that id too; its song and attempt match the folder; its request hash matches the record's; the saved
   reply's hash matches the receipt; the joined text's hash matches when the receipt names one; its route and mock flag
   match the record's.
 - **FR-003**: An adopted reply MUST be recorded in a new recovery note (state replied or held, code
@@ -131,6 +149,10 @@ other route) each end uncertain with the named reason and no send.
   `factory rerun`.
 - **FR-007**: Attempt folders without a receipt (written before this feature, or a crash between the reply and the
   receipt) MUST take today's route unchanged.
+- **FR-009**: Recovery MUST run where it runs today (when a runner opens the folder) and never while a live runner holds
+  it; a recovered song MUST count as finished in the run's end report (replied, or held for a person), not as open.
+- **FR-010**: The receipt MUST stay in the attempt folder after the record is rewritten; when it cannot be saved the
+  runner MUST continue as today and log a `receipt_unsaved` event.
 - **FR-008**: Tests use planted routes and planted folders only: zero outbound connections, no program started, no
   credential read; consent and caps behave as today.
 
