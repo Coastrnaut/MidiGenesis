@@ -18,6 +18,23 @@ open song. Every change the session prepares is a whole song without those locks
 when the person approves it. With an AI connection the person has paid for all of them by then. This is so in song folders
 today, and MG-3931 brings the same rule to classic songs. Both must reach main in one batch.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented defaults in an autonomous run; each answer is reversible.
+
+- Q: Which locks does a session know, those at its start or also those set later? → A: Those at its start. A later lock counts
+  when a change is approved.
+- Q: What happens to a waiting change when a lock was added and also a note was changed? → A: It is out of date, as today. Only
+  a song that differs by added locks and nothing else is accepted.
+- Q: What does the message say when the plan has an error that has nothing to do with a lock? → A: What it says today. The
+  sentence on locks is only for a lock that is in the way.
+- Q: What happens when an interrupted run is resumed and the song has a lock that the plan cannot keep? → A: The run does not
+  start and stays available to resume, so the person can unlock and try again.
+- Q: Does the lock text name the reason that the person wrote for a region lock? → A: No. The reason is the person's own note
+  and the role does not need it. The refusal message on screen does show it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A session over a song with locks gives changes that can be used (Priority: P1)
@@ -111,6 +128,7 @@ A person without locks notices nothing of this feature. Recorded sessions can st
 - A track name is withheld from the provider by the privacy setting: the lock text uses the same stand-in name as the rest of
   the request.
 - The song has very many locks: the lock text has a fixed greatest length and ends by saying how many more there are.
+- An interrupted run is resumed over a lock that its plan cannot keep: it does not start, and it stays available to resume.
 - A song folder that stores the waiting changes: after a lock was set during the session and another change was approved, the
   waiting changes that keep the lock are stored as before.
 
@@ -125,10 +143,11 @@ A person without locks notices nothing of this feature. Recorded sessions can st
   request and MUST NOT ask for consent to use a provider.
 - **FR-003**: The message of FR-002 MUST name the lock or locks in the way and both ways on: unlock it, or start from a plan of
   the open song.
-- **FR-004**: A refusal of FR-002 MUST leave the open song, a session already listed and its stored record unchanged.
+- **FR-004**: A refusal of FR-002 MUST leave the open song, a session already listed, its stored record and an interrupted run
+  that can be resumed unchanged.
 - **FR-005**: Every request that a role of the session sends MUST say what is locked in the score the role works on: tracks,
   sections, regions with their bars, chords and single notes, and that locked music may not be changed. The text MUST NOT be
-  longer than 1500 characters.
+  longer than 1500 characters, and MUST NOT give the reason that the person wrote for a region lock.
 - **FR-006**: The text of FR-005 MUST pass the same privacy step as the rest of the request.
 - **FR-007**: A session over a song without locks MUST send the same request bytes as before.
 - **FR-008**: When the open song differs from the version the session was prepared on only by locks that were added, an approval

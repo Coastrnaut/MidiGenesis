@@ -18,7 +18,7 @@
 - [x] Success criteria are measurable. SC-001 to SC-004 count cases, requests and bytes; SC-005 is a planted fault.
 - [x] Success criteria are technology-agnostic (no implementation details). They speak of songs, changes and requests.
 - [x] All acceptance scenarios are defined. Each of the four stories has Given, When and Then.
-- [x] Edge cases are identified. Seven, with the timeline that does not fit and the locks that cannot be read.
+- [x] Edge cases are identified. Eight, with the timeline that does not fit and the locks that cannot be read.
 - [x] Scope is clearly bounded. Out of Scope names three places.
 - [x] Dependencies and assumptions identified. MG-3931, MG-3932, MG-3558 and MG-3933 are named.
 
