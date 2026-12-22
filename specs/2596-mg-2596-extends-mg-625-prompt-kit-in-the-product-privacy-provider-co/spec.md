@@ -84,4 +84,4 @@ carries the expected verdict, and calls without a setting carry none.
   rejection and diagnostics) are covered by R-IDEA-31343, R-IDEA-6614 and R-IDEA-7797 and need no new work here.
 - The local adapter already reports the breakdown (MG-1293) and the effort sent (MG-2620); it is not changed (MG-3906 owns
   its address handling).
-- Showing the verdict in the studio window is a proposed split for the slot that owns src/gui.
+- Showing the verdict in the studio window is a proposed split for the slot that owns the studio window.
