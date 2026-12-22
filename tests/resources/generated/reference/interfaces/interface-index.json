@@ -6,7 +6,7 @@
     "matcher": 3,
     "mcp": 108,
     "mcp-route": 3,
-    "schema": 398,
+    "schema": 400,
     "sidecar": 1,
     "studio": 195,
     "trace": 2
@@ -4905,6 +4905,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.critique.counterfactual_checks/1",
+      "owner": "MG-2706",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/2706-mg-2706-extends-mg-748-counterfactual-planted-fault-critique-harness",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.critique.match/1",
       "owner": "MG-741",
       "owner_source": "source-header",
@@ -4964,6 +4973,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/3754-mg-3754-delivery-folder-audit",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.development.checks/1",
+      "owner": "MG-2651",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/2651-mg-2651-extends-mg-680-development-detector",
       "support": "supported"
     },
     {
