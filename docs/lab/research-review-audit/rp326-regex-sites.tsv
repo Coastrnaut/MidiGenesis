@@ -1,0 +1,1082 @@
+path	line	call_or_kind	disposition	reason
+docs/lab/eng-support/tools/check_opportunities.py	36	re.compile	keep	engineering-owned dated script
+docs/lab/eng-support/tools/check_opportunities.py	37	re.compile	keep	engineering-owned dated script
+docs/lab/eng-support/tools/check_opportunities.py	38	re.compile	keep	engineering-owned dated script
+docs/lab/eng-support/tools/check_opportunities.py	39	re.compile	keep	engineering-owned dated script
+docs/lab/eng-support/tools/check_opportunities.py	40	re.compile	keep	engineering-owned dated script
+docs/lab/eng-support/tools/check_opportunities.py	41	re.compile	keep	engineering-owned dated script
+docs/lab/eng-support/tools/check_opportunities.py	42	re.compile	keep	engineering-owned dated script
+docs/lab/eng-support/tools/check_opportunities.py	43	re.compile	keep	engineering-owned dated script
+docs/lab/eng-support/tools/check_opportunities.py	44	re.compile	keep	engineering-owned dated script
+docs/lab/eng-support/tools/check_opportunities.py	45	re.compile	keep	engineering-owned dated script
+docs/lab/eng-support/tools/check_opportunities.py	46	re.compile	keep	engineering-owned dated script
+docs/lab/eng-support/tools/check_opportunities.py	47	re.compile	keep	engineering-owned dated script
+docs/lab/eng-support/tools/check_opportunities.py	75	saved pattern .match	keep	engineering-owned dated script
+docs/lab/eng-support/tools/check_opportunities.py	82	saved pattern .match	keep	engineering-owned dated script
+docs/lab/eng-support/tools/check_opportunities.py	103	saved pattern .fullmatch	keep	engineering-owned dated script
+docs/lab/eng-support/tools/check_opportunities.py	106	saved pattern .findall	keep	engineering-owned dated script
+docs/lab/eng-support/tools/check_opportunities.py	152	saved pattern .search	keep	engineering-owned dated script
+docs/lab/eng-support/tools/check_opportunities.py	157	saved pattern .match	keep	engineering-owned dated script
+docs/lab/eng-support/tools/check_opportunities.py	160	saved pattern .search	keep	engineering-owned dated script
+docs/lab/eng-support/tools/check_opportunities.py	165	saved pattern .findall	keep	engineering-owned dated script
+docs/lab/eng-support/tools/check_opportunities.py	173	saved pattern .search	keep	engineering-owned dated script
+docs/lab/eng-support/tools/check_opportunities.py	201	re.search	keep	engineering-owned dated script
+docs/lab/eng-support/tools/check_opportunities.py	209	saved pattern .finditer	keep	engineering-owned dated script
+docs/lab/eng-support/tools/check_opportunities.py	209	saved pattern .sub	keep	engineering-owned dated script
+docs/lab/eng-support/tools/check_opportunities.py	222	saved pattern .finditer	keep	engineering-owned dated script
+docs/lab/eng-support/tools/check_opportunities.py	230	saved pattern .finditer	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp166_gate_profile.py	23	re.compile	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp166_gate_profile.py	24	re.compile	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp166_gate_profile.py	35	re.sub	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp166_gate_profile.py	56	re.sub	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp166_gate_profile.py	65	saved pattern .match	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp166_gate_profile.py	72	saved pattern .search	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp166_gate_profile.py	132	re.sub	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp166_gate_profile.py	161	re.sub	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp166_gate_profile.py	225	re.finditer	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp166_gate_profile.py	226	re.finditer	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp166_gate_profile.py	230	re.fullmatch	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp166_gate_profile.py	235	re.compile	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp166_gate_profile.py	235	re.sub	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp166_gate_profile.py	235	re.escape	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp166_gate_profile.py	250	saved pattern .match	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp166_gate_profile.py	429	re.findall	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp166_gate_profile.py	430	re.search	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp166_gate_profile.py	434	re.search	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp166_gate_profile.py	435	re.search	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp167_check.py	19	re.compile	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp167_check.py	36	re.match	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp167_check.py	38	re.match	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp167_check.py	40	re.match	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp167_check.py	44	re.search	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp167_check.py	44	saved pattern .search	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp167_check.py	53	re.search	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp167_check.py	73	re.search	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp167_check.py	78	re.split	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp167_mine.py	22	re.compile	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp167_mine.py	23	re.compile	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp167_mine.py	24	re.compile	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp167_mine.py	25	re.compile	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp167_mine.py	26	re.compile	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp167_mine.py	27	re.compile	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp167_mine.py	41	re.findall	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp167_mine.py	45	re.findall	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp167_mine.py	185	saved pattern .search	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp167_mine.py	189	saved pattern .search	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp167_mine.py	301	re.search	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp167_mine.py	320	re.search	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp167_mine.py	322	re.search	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp167_mine.py	323	re.search	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp167_mine.py	324	re.match	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp167_mine.py	325	re.search	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp167_mine.py	326	re.match	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp167_mine.py	327	re.match	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp167_mine.py	328	re.search	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp167_mine.py	336	re.match	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp169_report.py	212	re.split	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp169_report.py	215	re.findall	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp169_report.py	223	re.findall	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp170_golden_churn.py	21	re.compile	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp170_golden_churn.py	22	re.compile	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp170_golden_churn.py	23	re.compile	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp170_golden_churn.py	29	re.compile	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp170_golden_churn.py	32	re.compile	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp170_golden_churn.py	51	re.search	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp170_golden_churn.py	111	re.sub	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp170_golden_churn.py	125	re.compile	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp170_golden_churn.py	144	saved pattern .sub	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp170_golden_churn.py	144	saved pattern .search	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp170_golden_churn.py	147	saved pattern .search	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp170_golden_churn.py	148	saved pattern .sub	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp170_golden_churn.py	153	saved pattern .search	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp170_golden_churn.py	154	saved pattern .search	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp170_golden_churn.py	197	saved pattern .findall	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp170_golden_churn.py	288	saved pattern .search	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp170_golden_churn.py	292	saved pattern .sub	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp170_golden_churn.py	293	saved pattern .search	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp173_trace.py	26	re.compile	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp173_trace.py	31	re.compile	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp173_trace.py	32	re.compile	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp173_trace.py	35	re.compile	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp173_trace.py	36	re.compile	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp173_trace.py	140	re.findall	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp173_trace.py	146	re.findall	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp173_trace.py	148	re.findall	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp173_trace.py	149	re.search	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp173_trace.py	151	re.findall	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp173_trace.py	154	re.findall	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp173_trace.py	171	re.findall	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp173_trace.py	182	re.search	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp173_trace.py	186	re.search	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp173_trace.py	189	re.search	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp173_trace.py	205	re.match	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp173_trace.py	215	saved pattern .search	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp173_trace.py	232	re.findall	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp173_trace.py	238	re.findall	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp173_trace.py	245	saved pattern .finditer	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp173_trace.py	254	saved pattern .finditer	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp173_trace.py	266	re.findall	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp173_trace.py	270	saved pattern .finditer	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp173_trace.py	302	saved pattern .finditer	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp173_trace.py	312	saved pattern .match	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp173_trace.py	404	re.compile	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp173_trace.py	422	saved pattern .findall	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp173_trace.py	437	saved pattern .findall	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp173_trace.py	463	re.findall	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp173_trace.py	469	re.finditer	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp173_trace.py	475	re.findall	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp173_trace.py	480	re.compile	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp173_trace.py	485	saved pattern .findall	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp173_trace.py	500	re.compile	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp173_trace.py	500	re.escape	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp173_trace.py	503	saved pattern .search	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp173_trace.py	509	re.compile	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp173_trace.py	510	re.escape	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp173_trace.py	513	saved pattern .search	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp174_layout.py	31	re.search	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp174_replay.py	173	re.search	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp174_replay.py	185	re.sub	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp174_validate.py	25	re.compile	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp174_validate.py	26	re.compile	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp174_validate.py	27	re.compile	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp174_validate.py	28	re.compile	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp174_validate.py	29	re.compile	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp174_validate.py	30	re.compile	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp174_validate.py	48	saved pattern .search	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp174_validate.py	48	saved pattern .search	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp174_validate.py	54	re.sub	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp174_validate.py	83	saved pattern .match	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp174_validate.py	110	re.match	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp174_validate.py	138	re.compile	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp174_validate.py	139	re.compile	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp174_validate.py	147	saved pattern .fullmatch	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp174_validate.py	147	saved pattern .fullmatch	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp174_validate.py	188	re.fullmatch	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp174_validate.py	258	saved pattern .match	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp174_validate.py	261	saved pattern .match	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp174_validate.py	269	saved pattern .match	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp174_validate.py	277	saved pattern .match	keep	engineering-owned dated script
+docs/lab/eng-support/tools/rp174_validate.py	290	re.fullmatch	keep	engineering-owned dated script
+docs/lab/ep-pilot/build.py	31	re.fullmatch	keep	dated record, not run again
+docs/lab/ep-pilot/build.py	36	re.fullmatch	keep	dated record, not run again
+docs/lab/idea-inventory/rp-split/full/assemble.py	14	re.fullmatch	keep	one-off script, not run again
+docs/lab/idea-inventory/rp-split/full/assemble.py	30	re.fullmatch	keep	one-off script, not run again
+docs/lab/idea-inventory/rp-split/full/assemble.py	79	re.search	keep	one-off script, not run again
+docs/lab/idea-inventory/rp-split/full/assemble.py	123	re.compile	keep	one-off script, not run again
+docs/lab/idea-inventory/rp-split/full/assemble.py	124	saved pattern .search	keep	one-off script, not run again
+docs/lab/idea-inventory/rp-split/full/build_ledger.py	11	re.fullmatch	keep	one-off script, not run again
+docs/lab/idea-inventory/rp-split/full/build_ledger.py	19	re.search	keep	one-off script, not run again
+docs/lab/idea-inventory/rp-split/full/build_ledger.py	32	re.compile	keep	one-off script, not run again
+docs/lab/idea-inventory/rp-split/full/build_ledger.py	34	re.compile	keep	one-off script, not run again
+docs/lab/idea-inventory/rp-split/full/build_ledger.py	37	saved pattern .sub	keep	one-off script, not run again
+docs/lab/idea-inventory/rp-split/full/build_ledger.py	38	saved pattern .sub	keep	one-off script, not run again
+docs/lab/idea-inventory/rp-split/full/build_ledger.py	42	saved pattern .finditer	keep	one-off script, not run again
+docs/lab/idea-inventory/rp-split/full/wording.py	24	re.finditer	keep	dated record, not run again
+docs/lab/idea-inventory/rp-split/full/wording.py	24	re.escape	keep	dated record, not run again
+docs/lab/idea-inventory/rp-split/pilot/work/assemble.py	13	re.fullmatch	keep	one-off script, not run again
+docs/lab/idea-inventory/rp-split/pilot/work/rows.py	7	re.fullmatch	keep	one-off script, not run again
+docs/lab/idea-inventory/rp-split/pilot/work/rows.py	9	re.fullmatch	keep	one-off script, not run again
+docs/lab/idea-inventory/rp-split/pilot/work/rows.py	11	re.fullmatch	keep	one-off script, not run again
+docs/lab/idea-inventory/rp-split/pilot/work/rows.py	13	re.fullmatch	keep	one-off script, not run again
+docs/lab/idea-inventory/rp-split/pilot/work/rows.py	15	re.fullmatch	keep	one-off script, not run again
+docs/lab/idea-inventory/rp-split/pilot/work/rows.py	17	re.fullmatch	keep	one-off script, not run again
+docs/lab/keep_songs.py	60	re.sub	replaced	plain string code; same output shown (RP-326)
+docs/lab/keep_songs.py	81	re.sub	replaced	plain string code; same output shown (RP-326)
+docs/lab/mg621-sentence/sentence_lab.py	57	re.sub	keep	dated record, not run again
+docs/lab/mg621-sentence/sentence_lab.py	58	re.sub	keep	dated record, not run again
+docs/lab/mg621-sentence/sentence_lab.py	59	re.sub	keep	dated record, not run again
+docs/lab/mg621-sentence/sentence_lab.py	66	re.search	keep	dated record, not run again
+docs/lab/paper/exp/posthoc_x5_losses.py	97	re.search	keep	frozen: its bytes are cited or protected
+docs/lab/paper/exp/x3_run.py	90	re.finditer	keep	frozen: its bytes are cited or protected
+docs/lab/paper/exp/x8_analyze.py	28	re.compile	keep	frozen: its bytes are cited or protected
+docs/lab/paper/exp/x8_analyze.py	29	re.compile	keep	frozen: its bytes are cited or protected
+docs/lab/paper/exp/x8_analyze.py	174	saved pattern .search	keep	frozen: its bytes are cited or protected
+docs/lab/paper/exp/x8_analyze.py	179	saved pattern .search	keep	frozen: its bytes are cited or protected
+docs/lab/paper/exp/x8_analyze.py	198	re.search	keep	frozen: its bytes are cited or protected
+docs/lab/paper/exp/x8_analyze.py	199	re.findall	keep	frozen: its bytes are cited or protected
+docs/lab/paper/exp/x8_analyze.py	200	re.findall	keep	frozen: its bytes are cited or protected
+docs/lab/paper/exp/x8_analyze.py	201	re.findall	keep	frozen: its bytes are cited or protected
+docs/lab/paper/exp/x8_analyze.py	202	re.search	keep	frozen: its bytes are cited or protected
+docs/lab/paper/exp/x8_analyze.py	203	re.search	keep	frozen: its bytes are cited or protected
+docs/lab/paper/exp/x8_analyze.py	204	re.findall	keep	frozen: its bytes are cited or protected
+docs/lab/paper/exp/x8_analyze.py	205	re.search	keep	frozen: its bytes are cited or protected
+docs/lab/paper/exp/x8_analyze.py	206	re.search	keep	frozen: its bytes are cited or protected
+docs/lab/paper/exp/x8_analyze.py	209	re.search	keep	frozen: its bytes are cited or protected
+docs/lab/paper/exp/x8_analyze.py	210	re.search	keep	frozen: its bytes are cited or protected
+docs/lab/paper/exp/x8_analyze.py	211	re.search	keep	frozen: its bytes are cited or protected
+docs/lab/paper/exp/x8_analyze.py	212	re.search	keep	frozen: its bytes are cited or protected
+docs/lab/paper/exp/x8_analyze.py	213	re.search	keep	frozen: its bytes are cited or protected
+docs/lab/paper/exp/x8_analyze.py	214	re.search	keep	frozen: its bytes are cited or protected
+docs/lab/paper/exp/x8_analyze.py	215	re.search	keep	frozen: its bytes are cited or protected
+docs/lab/paper/exp/x8_analyze.py	216	re.search	keep	frozen: its bytes are cited or protected
+docs/lab/paper/exp/x8_analyze.py	217	re.search	keep	frozen: its bytes are cited or protected
+docs/lab/paper/exp/x8_analyze.py	218	re.search	keep	frozen: its bytes are cited or protected
+docs/lab/paper/exp/x8_analyze.py	240	re.findall	keep	frozen: its bytes are cited or protected
+docs/lab/paper/exp/x8_analyze.py	457	re.findall	keep	frozen: its bytes are cited or protected
+docs/lab/paper/exp/x8_analyze.py	458	re.findall	keep	frozen: its bytes are cited or protected
+docs/lab/paper/exp/x8_run.py	111	re.findall	keep	frozen: its bytes are cited or protected
+docs/lab/paper/tools/build_sources.py	64	re.compile	replace	live tool; other agents were using it, so not edited here
+docs/lab/paper/tools/build_sources.py	77	re.search	replace	live tool; other agents were using it, so not edited here
+docs/lab/paper/tools/build_sources.py	83	re.sub	replace	live tool; other agents were using it, so not edited here
+docs/lab/paper/tools/build_sources.py	104	re.sub	replace	live tool; other agents were using it, so not edited here
+docs/lab/paper/tools/build_sources.py	136	re.finditer	replace	live tool; other agents were using it, so not edited here
+docs/lab/paper/tools/build_sources.py	137	re.findall	replace	live tool; other agents were using it, so not edited here
+docs/lab/paper/tools/build_sources.py	154	re.sub	replace	live tool; other agents were using it, so not edited here
+docs/lab/paper/tools/build_sources.py	155	re.findall	replace	live tool; other agents were using it, so not edited here
+docs/lab/paper/tools/build_sources.py	156	re.findall	replace	live tool; other agents were using it, so not edited here
+docs/lab/paper/tools/build_sources.py	157	re.search	replace	live tool; other agents were using it, so not edited here
+docs/lab/paper/tools/build_sources.py	297	re.search	replace	live tool; other agents were using it, so not edited here
+docs/lab/paper/tools/build_sources.py	335	re.sub	replace	live tool; other agents were using it, so not edited here
+docs/lab/paper/tools/build_sources.py	336	re.sub	replace	live tool; other agents were using it, so not edited here
+docs/lab/paper/tools/build_sources.py	341	re.sub	replace	live tool; other agents were using it, so not edited here
+docs/lab/paper/tools/build_sources.py	400	re.findall	replace	live tool; other agents were using it, so not edited here
+docs/lab/paper/tools/build_sources.py	425	re.search	replace	live tool; other agents were using it, so not edited here
+docs/lab/paper/tools/build_sources.py	425	re.search	replace	live tool; other agents were using it, so not edited here
+docs/lab/paper/tools/build_sources.py	428	re.search	replace	live tool; other agents were using it, so not edited here
+docs/lab/paper/tools/build_sources.py	430	re.search	replace	live tool; other agents were using it, so not edited here
+docs/lab/paper/tools/build_sources.py	433	re.search	replace	live tool; other agents were using it, so not edited here
+docs/lab/paper/tools/build_sources.py	614	re.search	replace	live tool; other agents were using it, so not edited here
+docs/lab/paper/tools/build_sources.py	618	re.sub	replace	live tool; other agents were using it, so not edited here
+docs/lab/paper/tools/build_sources.py	638	saved pattern .match	replace	live tool; other agents were using it, so not edited here
+docs/lab/paper/tools/build_sources.py	640	re.match	replace	live tool; other agents were using it, so not edited here
+docs/lab/paper/tools/build_sources.py	653	re.search	replace	live tool; other agents were using it, so not edited here
+docs/lab/paper/tools/build_sources.py	653	re.escape	replace	live tool; other agents were using it, so not edited here
+docs/lab/paper/tools/build_sources.py	657	re.search	replace	live tool; other agents were using it, so not edited here
+docs/lab/paper/tools/build_sources.py	657	re.escape	replace	live tool; other agents were using it, so not edited here
+docs/lab/paper/tools/citation_health.py	56	re.sub	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/citation_health.py	67	re.sub	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/citation_health.py	68	re.sub	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/citation_health.py	73	re.sub	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/downloads.py	130	re.sub	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/downloads.py	164	re.sub	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/integrate.py	27	re.sub	replace	live tool; scripts/experiments/citations.py loads its counting rule, so agree the edit with engineering
+docs/lab/paper/tools/integrate.py	53	re.compile	replace	live tool; scripts/experiments/citations.py loads its counting rule, so agree the edit with engineering
+docs/lab/paper/tools/integrate.py	54	re.compile	replace	live tool; scripts/experiments/citations.py loads its counting rule, so agree the edit with engineering
+docs/lab/paper/tools/integrate.py	55	re.compile	replace	live tool; scripts/experiments/citations.py loads its counting rule, so agree the edit with engineering
+docs/lab/paper/tools/integrate.py	56	re.compile	replace	live tool; scripts/experiments/citations.py loads its counting rule, so agree the edit with engineering
+docs/lab/paper/tools/integrate.py	57	re.compile	replace	live tool; scripts/experiments/citations.py loads its counting rule, so agree the edit with engineering
+docs/lab/paper/tools/integrate.py	77	re.findall	replace	live tool; scripts/experiments/citations.py loads its counting rule, so agree the edit with engineering
+docs/lab/paper/tools/integrate.py	87	saved pattern .search	replace	live tool; scripts/experiments/citations.py loads its counting rule, so agree the edit with engineering
+docs/lab/paper/tools/integrate.py	92	re.findall	replace	live tool; scripts/experiments/citations.py loads its counting rule, so agree the edit with engineering
+docs/lab/paper/tools/integrate.py	102	saved pattern .match	replace	live tool; scripts/experiments/citations.py loads its counting rule, so agree the edit with engineering
+docs/lab/paper/tools/integrate.py	103	re.findall	replace	live tool; scripts/experiments/citations.py loads its counting rule, so agree the edit with engineering
+docs/lab/paper/tools/integrate.py	112	saved pattern .match	replace	live tool; scripts/experiments/citations.py loads its counting rule, so agree the edit with engineering
+docs/lab/paper/tools/integrate.py	121	saved pattern .match	replace	live tool; scripts/experiments/citations.py loads its counting rule, so agree the edit with engineering
+docs/lab/paper/tools/integrate.py	128	saved pattern .match	replace	live tool; scripts/experiments/citations.py loads its counting rule, so agree the edit with engineering
+docs/lab/paper/tools/integrate.py	174	saved pattern .search	replace	live tool; scripts/experiments/citations.py loads its counting rule, so agree the edit with engineering
+docs/lab/paper/tools/integrate.py	185	saved pattern .match	replace	live tool; scripts/experiments/citations.py loads its counting rule, so agree the edit with engineering
+docs/lab/paper/tools/integrate.py	190	saved pattern .match	replace	live tool; scripts/experiments/citations.py loads its counting rule, so agree the edit with engineering
+docs/lab/paper/tools/integrate.py	293	re.sub	replace	live tool; scripts/experiments/citations.py loads its counting rule, so agree the edit with engineering
+docs/lab/paper/tools/integrate.py	294	re.sub	replace	live tool; scripts/experiments/citations.py loads its counting rule, so agree the edit with engineering
+docs/lab/paper/tools/reread_audit.py	40	re.compile	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/reread_audit.py	41	re.compile	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/reread_audit.py	42	re.compile	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/reread_audit.py	79	re.sub	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/reread_audit.py	108	re.compile	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/reread_audit.py	108	re.escape	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/reread_audit.py	109	re.compile	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/reread_audit.py	109	re.escape	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/reread_audit.py	115	saved pattern .finditer	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/reread_audit.py	117	saved pattern .finditer	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/reread_audit.py	142	re.match	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/reread_audit.py	145	re.split	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/reread_audit.py	159	re.compile	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/reread_audit.py	159	re.escape	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/reread_audit.py	161	re.compile	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/reread_audit.py	161	re.escape	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/reread_audit.py	171	saved pattern .finditer	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/reread_audit.py	173	saved pattern .search	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/reread_audit.py	359	saved pattern .match	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/reread_audit.py	401	saved pattern .match	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/reread_audit.py	589	saved pattern .match	replaced	plain string code; same output shown (RP-326)
+docs/lab/params/sweep.py	56	re.fullmatch	keep	dated record, not run again
+docs/lab/params/sweep.py	65	re.match	keep	dated record, not run again
+docs/lab/params/sweep.py	93	re.search	keep	dated record, not run again
+docs/lab/params/sweep.py	104	re.sub	keep	dated record, not run again
+docs/lab/params/sweep.py	105	re.sub	keep	dated record, not run again
+docs/lab/params/sweep.py	180	re.sub	keep	dated record, not run again
+docs/lab/research-review-audit/agents-1210b/b104-make-tsv.py	132	re.match	keep	dated record, not run again
+docs/lab/research-review-audit/agents-1210b/b104-make-tsv.py	139	re.sub	keep	dated record, not run again
+docs/lab/research-review-audit/agents-1210b/b104-make-tsv.py	141	re.findall	keep	dated record, not run again
+docs/lab/research-review-audit/agents-1210b/b104-make-tsv.py	144	re.findall	keep	dated record, not run again
+docs/lab/research-review-audit/agents-1210b/b104-make-tsv.py	272	re.search	keep	dated record, not run again
+docs/lab/research-review-audit/agents-1210b/b104-make-tsv.py	273	re.search	keep	dated record, not run again
+docs/lab/research-review-audit/agents-1210b/b104-make-tsv.py	275	re.findall	keep	dated record, not run again
+docs/lab/research-review-audit/agents-1210b/b104-make-tsv.py	292	re.sub	keep	dated record, not run again
+docs/lab/research-review-audit/agents-1210b/b104-make-tsv.py	311	re.compile	keep	dated record, not run again
+docs/lab/research-review-audit/agents-1210b/b104-make-tsv.py	328	saved pattern .search	keep	dated record, not run again
+docs/lab/research-review-audit/agents-1210b/b31/paired_analysis.py	65	re.search	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	14	re.compile	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	15	re.compile	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	18	re.compile	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	19	re.compile	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	20	re.compile	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	21	re.compile	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	22	re.compile	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	23	re.compile	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	24	re.compile	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	25	re.compile	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	26	re.compile	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	27	re.compile	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	28	re.compile	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	29	re.compile	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	30	re.compile	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	31	re.compile	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	32	re.compile	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	33	re.compile	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	34	re.compile	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	35	re.compile	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	41	re.match	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	69	saved pattern .match	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	74	saved pattern .search	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b41/t2_runlog.py	76	saved pattern .search	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b45/rr_samples.py	80	re.compile	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b45/rr_samples.py	81	re.compile	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b45/rr_samples.py	85	re.split	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b45/rr_samples.py	94	re.compile	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b45/rr_samples.py	94	re.escape	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b45/rr_samples.py	95	saved pattern .match	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b45/rr_samples.py	101	saved pattern .search	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b45/rr_samples.py	104	re.match	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b45/rr_samples.py	104	re.escape	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b45/rr_samples.py	150	saved pattern .search	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b45/rr_samples.py	152	re.findall	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b45/rr_samples.py	160	saved pattern .search	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b45/rr_samples.py	221	saved pattern .search	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b52/sweep.py	17	re.compile	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b52/sweep.py	18	re.compile	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b52/sweep.py	19	re.compile	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b52/sweep.py	20	re.compile	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b52/sweep.py	21	re.compile	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b52/sweep.py	23	re.compile	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b52/sweep.py	86	saved pattern .findall	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b64/draw_codes.py	25	re.compile	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b64/draw_codes.py	131	saved pattern .match	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/agents-1210b/b64/draw_codes.py	171	saved pattern .match	keep	frozen: its bytes are cited or protected
+docs/lab/research-review-audit/record_trace.py	46	re.split	keep	dated record, not run again
+docs/lab/research-review-audit/record_trace.py	47	re.match	keep	dated record, not run again
+docs/lab/research-review-audit/record_trace.py	60	re.fullmatch	keep	dated record, not run again
+docs/lab/research-review-audit/record_trace.py	80	re.fullmatch	keep	dated record, not run again
+docs/lab/research-review-audit/record_trace.py	114	re.findall	keep	dated record, not run again
+docs/lab/research-review-audit/record_trace.py	160	re.findall	keep	dated record, not run again
+docs/lab/research-review-audit/xc13_adherence.py	55	re.compile	keep	dated record, not run again
+docs/lab/research-review-audit/xc13_adherence.py	56	re.compile	keep	dated record, not run again
+docs/lab/research-review-audit/xc13_adherence.py	63	re.fullmatch	keep	dated record, not run again
+docs/lab/research-review-audit/xc13_adherence.py	65	re.match	keep	dated record, not run again
+docs/lab/research-review-audit/xc13_adherence.py	77	saved pattern .fullmatch	keep	dated record, not run again
+docs/lab/research-review-audit/xc13_adherence.py	93	saved pattern .fullmatch	keep	dated record, not run again
+docs/lab/research-review-audit/xc13_adherence.py	102	re.fullmatch	keep	dated record, not run again
+docs/lab/research-review-audit/xc13_adherence.py	334	re.split	keep	dated record, not run again
+docs/lab/research-review-audit/xc13_tables.py	64	re.search	keep	dated record, not run again
+docs/lab/round6/tools/build_proposal.py	47	re.compile	keep	dated record, not run again
+docs/lab/round6/tools/build_proposal.py	60	re.sub	keep	dated record, not run again
+docs/lab/round6/tools/build_proposal.py	64	re.escape	keep	dated record, not run again
+docs/lab/round6/tools/build_proposal.py	183	re.findall	keep	dated record, not run again
+docs/lab/round6/tools/build_proposal.py	390	re.fullmatch	keep	dated record, not run again
+docs/lab/round6/tools/build_proposal.py	522	re.search	keep	dated record, not run again
+docs/lab/round6/tools/build_proposal.py	526	re.search	keep	dated record, not run again
+docs/lab/round6/tools/build_proposal.py	527	re.findall	keep	dated record, not run again
+docs/lab/round6/tools/build_proposal.py	770	re.match	keep	dated record, not run again
+docs/lab/round6/tools/build_proposal.py	779	re.match	keep	dated record, not run again
+docs/lab/round6/tools/build_proposal.py	799	saved pattern .search	keep	dated record, not run again
+docs/lab/round6/tools/build_proposal.py	805	re.match	keep	dated record, not run again
+docs/lab/round6/tools/power_recheck.py	258	re.finditer	keep	dated record, not run again
+docs/lab/round6/tools/power_recheck.py	579	re.split	keep	dated record, not run again
+docs/lab/round6/tools/power_recheck.py	580	re.findall	keep	dated record, not run again
+docs/lab/round6/tools/power_recheck.py	587	re.finditer	keep	dated record, not run again
+docs/lab/round6/tools/power_recheck.py	749	re.compile	keep	dated record, not run again
+docs/lab/round6/tools/power_recheck.py	753	re.search	keep	dated record, not run again
+docs/lab/round6/tools/power_recheck.py	755	saved pattern .search	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	69	re.compile	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	71	re.compile	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	80	re.compile	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	81	re.compile	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	87	re.compile	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	88	re.compile	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	89	re.compile	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	93	re.compile	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	95	re.compile	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	98	re.compile	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	99	re.compile	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	136	re.search	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	139	re.findall	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	149	saved pattern .search	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	160	re.match	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	163	re.match	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	165	saved pattern .split	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	179	re.compile	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	191	re.fullmatch	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	200	re.search	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	253	saved pattern .fullmatch	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	263	saved pattern .search	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	280	saved pattern .fullmatch	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	292	re.compile	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	294	re.compile	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	295	re.compile	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	304	re.findall	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	308	saved pattern .search	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	310	saved pattern .search	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	322	saved pattern .search	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	322	re.search	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	328	saved pattern .finditer	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	332	re.search	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	343	re.match	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	354	re.search	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	360	re.search	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	393	re.fullmatch	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	552	saved pattern .findall	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	565	re.finditer	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	566	re.findall	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	576	re.finditer	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	636	re.split	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	640	re.search	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	640	re.escape	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	643	re.findall	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	649	re.search	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	664	re.search	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	665	re.findall	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	675	re.findall	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	677	re.findall	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	682	re.findall	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	689	re.search	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	691	re.sub	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	693	saved pattern .search	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	712	re.findall	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	713	saved pattern .findall	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	733	re.split	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	744	re.search	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	744	re.escape	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	752	re.findall	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	755	re.search	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	758	re.findall	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	779	re.search	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	797	re.search	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	824	re.findall	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	832	saved pattern .finditer	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	837	saved pattern .finditer	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	842	saved pattern .finditer	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	857	saved pattern .findall	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	896	re.search	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	896	re.escape	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	897	re.finditer	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	897	re.escape	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	904	saved pattern .findall	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	912	saved pattern .finditer	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	915	saved pattern .search	keep	dated record, not run again
+docs/lab/round6/tools/validate_round6.py	928	re.search	keep	dated record, not run again
+docs/lab/songs2/build.py	140	re.match	keep	dated record, not run again
+docs/lab/songs2/build.py	157	re.findall	keep	dated record, not run again
+docs/lab/songs2/build.py	158	re.search	keep	dated record, not run again
+docs/lab/songs2/build.py	165	re.findall	keep	dated record, not run again
+docs/lab/songs2/build.py	235	re.findall	keep	dated record, not run again
+docs/lab/catalog/integration.md	16	pattern in text	keep	engineering-owned page
+docs/lab/catalog/integration.md	19	pattern in text	keep	engineering-owned page
+docs/lab/eng-support/bug-audit/area-6-cli-mcp.md	136	pattern in text	keep	engineering-owned page
+docs/lab/eng-support/gate-time-profile.md	161	command with a pattern	keep	engineering-owned page
+docs/lab/eng-support/opportunities-c.md	30	command with a pattern	keep	engineering-owned page
+docs/lab/eng-support/opportunities-c.md	98	command with a pattern	keep	engineering-owned page
+docs/lab/eng-support/opportunities-d.md	71	command with a pattern	keep	engineering-owned page
+docs/lab/eng-support/opportunities-d.md	104	command with a pattern	keep	engineering-owned page
+docs/lab/eng-support/opportunities.md	332	command with a pattern	keep	engineering-owned page
+docs/lab/eng-support/opportunities.md	364	command with a pattern	keep	engineering-owned page
+docs/lab/eng-support/opportunities.md	497	command with a pattern	keep	engineering-owned page
+docs/lab/eng-support/opportunities.md	702	command with a pattern	keep	engineering-owned page
+docs/lab/eng-support/process-friction.md	139	pattern in text	keep	engineering-owned page
+docs/lab/eng-support/source-register-validator-spec.md	85	command with a pattern	keep	engineering-owned page
+docs/lab/idea-inventory/merged/audit-40x40/packet.md	350	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-40x40/packet.md	624	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-40x40/packet.md	775	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-40x40/packet.md	875	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-40x40/packet.md	1367	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-40x40/packet.md	1931	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-40x40/packet.md	1965	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-40x40/packet.md	2238	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-40x40/packet.md	2387	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-40x40/packet.md	2601	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-40x40/packet.md	2860	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-40x40/packet.md	3015	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-40x40/packet.md	3290	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-40x40/packet.md	3361	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-40x40/packet.md	3496	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-40x40/packet.md	3681	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-40x40/packet.md	3886	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-40x40/packet.md	3931	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-40x40/packet.md	3999	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-40x40/packet.md	4022	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	97	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	134	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	195	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	416	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	421	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	426	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	493	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	542	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	547	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	782	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	854	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	890	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	895	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	962	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	1135	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	1155	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	1160	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	1227	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	1237	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	1242	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	1247	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	1252	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	1257	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	1262	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	1267	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	1272	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	1277	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	1282	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	1287	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	1292	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	1297	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	1302	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	1312	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	1317	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	1332	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	1337	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	1342	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	1347	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	1357	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	1362	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	1367	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	1372	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	1506	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	1577	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	1654	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	1659	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	1726	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	1731	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	1741	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	1746	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	1751	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	1756	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	1761	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	1919	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	1976	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	1981	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	1986	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	1991	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	1996	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	2001	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	2006	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	2011	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	2016	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	2031	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	2088	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	2093	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	2098	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	2103	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	2108	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	2113	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	2118	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	2123	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	2133	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	2138	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	2143	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	2148	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	2153	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	2158	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	2163	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	2168	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	2173	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	2178	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	2183	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	2188	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	2193	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	2198	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	2203	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	2399	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	2489	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	2559	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	2606	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	2678	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	2717	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	2740	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	2767	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib-v2/packet.md	2839	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	204	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	261	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	318	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	323	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	328	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	333	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	338	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	343	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	348	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	353	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	358	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	363	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	368	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	373	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	378	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	383	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	388	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	393	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	398	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	403	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	408	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	413	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	423	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	428	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	433	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	495	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	557	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	655	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	665	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	670	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	675	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	685	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	690	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	695	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	728	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	945	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	965	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	975	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	1052	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	1193	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	1270	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	1361	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	1379	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	1456	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	1518	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	1523	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	1528	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	1533	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	1538	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	1543	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	1553	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	1558	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	1568	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	1573	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	1596	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	1658	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	1812	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	1817	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	1822	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	1889	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	1894	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	1956	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	1961	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	1966	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	1971	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	1976	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	1986	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	1991	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	2001	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	2011	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	2016	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	2021	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	2026	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	2036	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	2041	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	2046	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	2051	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	2056	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	2061	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	2076	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	2081	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	2086	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	2091	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	2101	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	2106	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	2111	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	2165	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	2204	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	2209	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	2246	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	2307	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	2384	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	2416	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	2683	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	2834	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-calib/packet.md	2839	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	73	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	230	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	235	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	348	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	371	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	391	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	591	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	596	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	711	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	747	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	757	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	842	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	862	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	987	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	992	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	1049	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	1082	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	1092	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	1102	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	1107	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	1135	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	1140	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	1145	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	1173	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	1297	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	1307	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	1317	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	1689	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	1756	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	1766	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	1771	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	1776	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	1781	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	1786	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	1791	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	1801	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	1811	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	1878	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	1945	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	1983	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	2115	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	2163	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	2245	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	2319	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	2623	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	2785	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	2795	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	2932	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	3044	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	3078	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	3083	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	3088	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	3093	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	3098	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	3103	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	3202	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	3207	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	3314	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	3324	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	3408	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	3418	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	3480	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	3577	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	3659	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	3664	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	3669	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	3674	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	3689	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	3773	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	3778	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	3835	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	3850	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	3865	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	3910	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	3965	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	4022	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	4027	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	4037	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	4099	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	4160	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	4165	command with a pattern	keep	dated audit packet or brief
+docs/lab/idea-inventory/merged/audit-matched/packet.md	4170	command with a pattern	keep	dated audit packet or brief
+docs/lab/macos.md	20	command with a pattern	keep	engineering-owned page
+docs/lab/macos.md	1061	pattern in text	keep	engineering-owned page
+docs/lab/macos.md	1166	pattern in text	keep	engineering-owned page
+docs/lab/macos.md	2678	command with a pattern	keep	engineering-owned page
+docs/lab/macos.md	3777	command with a pattern	keep	engineering-owned page
+docs/lab/process/cleanup-2026-12/docs-inventory.md	171	command with a pattern	keep	engineering-owned page
+docs/lab/process/cleanup-2026-12/scripts-inventory.md	211	command with a pattern	keep	engineering-owned page
+docs/lab/process/stale-script-refs-rp181.md	65	command with a pattern	keep	engineering-owned page
+docs/lab/reference/cli/command-catalog.md	392	pattern in text	keep	engineering-owned page
+docs/lab/reference/cli/command-catalog.md	5380	pattern in text	keep	engineering-owned page
+docs/lab/reference/cli/command-catalog.md	5600	pattern in text	keep	engineering-owned page
+docs/lab/reference/cli/command-catalog.md	5801	pattern in text	keep	engineering-owned page
+docs/lab/reference/cli/command-catalog.md	5807	pattern in text	keep	engineering-owned page
+docs/lab/reference/cli/command-catalog.md	6989	pattern in text	keep	engineering-owned page
+docs/lab/reference/cli/command-catalog.md	8252	pattern in text	keep	engineering-owned page
+docs/lab/reference/cli/command-catalog.md	8338	pattern in text	keep	engineering-owned page
+docs/lab/reference/cli/command-catalog.md	8370	pattern in text	keep	engineering-owned page
+docs/lab/reference/cli/command-catalog.md	8911	pattern in text	keep	engineering-owned page
+docs/lab/reference/cli/command-catalog.md	9994	pattern in text	keep	engineering-owned page
+docs/lab/reference/cli/command-catalog.md	10127	pattern in text	keep	engineering-owned page
+docs/lab/reference/cli/command-catalog.md	10140	pattern in text	keep	engineering-owned page
+docs/lab/reference/cli/command-catalog.md	10276	pattern in text	keep	engineering-owned page
+docs/lab/reference/cli/command-catalog.md	10294	pattern in text	keep	engineering-owned page
+docs/lab/reference/cli/command-catalog.md	10301	pattern in text	keep	engineering-owned page
+docs/lab/reference/cli/command-catalog.md	10421	pattern in text	keep	engineering-owned page
+docs/lab/reference/cli/command-catalog.md	10430	pattern in text	keep	engineering-owned page
+docs/lab/reference/cli/command-catalog.md	10637	pattern in text	keep	engineering-owned page
+docs/lab/reference/cli/command-catalog.md	10644	pattern in text	keep	engineering-owned page
+docs/lab/reference/cli/command-catalog.md	10651	pattern in text	keep	engineering-owned page
+docs/lab/reference/cli/command-catalog.md	10718	pattern in text	keep	engineering-owned page
+docs/lab/reference/cli/command-catalog.md	10725	pattern in text	keep	engineering-owned page
+docs/lab/reference/cli/command-catalog.md	10737	pattern in text	keep	engineering-owned page
+docs/lab/reference/cli/command-catalog.md	10809	pattern in text	keep	engineering-owned page
+docs/lab/reference/cli/command-catalog.md	10816	pattern in text	keep	engineering-owned page
+docs/lab/reference/cli/command-catalog.md	10914	pattern in text	keep	engineering-owned page
+docs/lab/reference/cli/command-catalog.md	10927	pattern in text	keep	engineering-owned page
+docs/lab/reference/guides/build.md	239	command with a pattern	keep	engineering-owned page
+docs/lab/reference/guides/generator-pipelines.md	28	pattern in text	keep	engineering-owned page
+docs/lab/reference/mcp/protocol.md	105	pattern in text	keep	engineering-owned page
+docs/lab/reference/mgl/model-reference.md	11	pattern in text	keep	engineering-owned page
+docs/lab/reference/root/CONTRIBUTING.md	32	command with a pattern	keep	engineering-owned page
+docs/lab/reference/root/CONTRIBUTING.md	60	command with a pattern	keep	engineering-owned page
+docs/lab/reference/root/README.md	142	command with a pattern	keep	engineering-owned page
+docs/lab/research-review-audit/agents-1210b/b16-research-ledger-speckit-design.md	112	pattern in text	keep	dated review record
+docs/lab/research-review-audit/agents-1210b/b16-research-ledger-speckit-design.md	346	command with a pattern	keep	dated review record
+docs/lab/research-review-audit/agents-1210b/b21-t6-paperwork.md	164	command with a pattern	keep	dated review record
+docs/lab/research-review-audit/agents-1210b/b24-13r3-review-crib.md	108	command with a pattern	keep	dated review record
+docs/lab/research-review-audit/agents-1210b/b44-manuscript-patch-queue.md	64	command with a pattern	keep	dated review record
+docs/lab/research-review-audit/agents-1210b/b5-listening-packet-spec.md	556	pattern in text	keep	dated review record
+docs/lab/research-review-audit/agents-1210b/b62-blk-record.md	34	pattern in text	keep	dated review record
+docs/lab/research-review-audit/agents-1210b/b80-t6-checklist.md	105	command with a pattern	keep	dated review record
+docs/lab/research-review-audit/agents-1210b/h1-staging/check-h1-runbook-v2.md	117	pattern in text	keep	dated review record
+docs/lab/research-review-audit/rp-227/README.md	109	command with a pattern	keep	dated review record
+docs/lab/research-review-audit/rulings-2026-12-10.md	97	command with a pattern	keep	dated review record
+docs/lab/research-review-audit/sources-md-draft.md	59	pattern in text	keep	dated review record
+docs/lab/research-review-audit/trackA-commands.md	247	command with a pattern	keep	dated review record
+docs/lab/research-review-audit/trackA-commands.md	512	command with a pattern	keep	dated review record
+docs/lab/research-review-audit/trackA-commands.md	518	command with a pattern	keep	dated review record
+docs/lab/research-review-audit/trackA-layout-and-mismatches.md	196	pattern in text	keep	dated review record
+docs/lab/research-review-audit/x06-research-closeout-checklist.md	126	command with a pattern	keep	dated review record
+docs/lab/round6/prompts.md	50	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	52	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	387	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	388	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	466	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	542	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	618	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	619	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	696	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	773	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	851	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	927	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	1003	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	1079	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	1155	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	1231	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	1307	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	1383	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	1459	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	1535	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	1612	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	1688	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	1764	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	1844	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	1923	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	2004	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	2081	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	2156	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	2234	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	2310	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	2390	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	2467	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	2543	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	2621	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	2698	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	2776	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	2852	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	2853	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	2929	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	3004	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	3080	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	3155	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	3236	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	3312	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	3391	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	3468	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	3546	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	3626	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	3706	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	3787	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	3866	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	3946	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	4023	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	4100	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	4174	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	4175	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	4250	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	4325	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	4370	pattern in text	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	4404	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	4483	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	4562	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	4640	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	4719	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	4797	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	4876	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	4954	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	5032	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	5110	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	5188	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	5264	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	5265	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	5344	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	5422	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	5499	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	5577	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	5655	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	5732	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	5810	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	5887	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	5965	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	6045	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	6124	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	6203	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	6281	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	6358	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	6435	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	6513	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	6592	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	6672	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	6751	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	6828	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	6905	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	6982	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	7059	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	7139	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	7219	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	7297	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	7374	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	7451	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	7528	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	7604	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	7683	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	7763	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	7843	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	7923	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	8001	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	8080	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	8158	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	8235	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	8312	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	8390	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	8471	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	8551	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	8629	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	8706	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	8784	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	8861	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	8939	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	9016	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	9096	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	9177	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	9256	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	9335	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	9413	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	9496	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	9578	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	9655	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	9656	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	9734	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	9815	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	9893	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	9970	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	10046	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	10047	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	10124	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	10201	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	10282	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	10364	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	10443	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	10521	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	10598	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	10676	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	10754	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	10831	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	10909	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	10987	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	11067	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	11148	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	11227	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	11304	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	11382	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	11463	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	11544	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	11622	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	11623	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	11702	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	11779	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	11857	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	11935	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	12014	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	12091	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	12092	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	12172	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	12249	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	12325	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	12401	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	12477	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	12478	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	12556	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	12633	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	12709	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	12710	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	12786	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	12862	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	12938	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	13015	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	13093	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	13175	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	13256	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	13337	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	13414	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	13493	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	13575	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	13655	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	13734	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	13813	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	13888	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	13889	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	13965	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	14041	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	14116	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	14192	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	14193	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	14270	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	14346	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	14347	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	14423	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	14500	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	14577	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	14653	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	14729	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	14804	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	14880	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	14955	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	15031	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	15106	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	15181	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	15256	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	15332	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	15407	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	15482	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	15557	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	15633	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	15708	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	15783	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	15858	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	15932	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	16006	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	16080	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	16155	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	16229	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	16303	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	16378	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	16452	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	16526	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	16600	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	16674	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	16748	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	16822	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	16897	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	16972	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	17046	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	17120	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	17195	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	17269	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	17343	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	17417	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	17492	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	17567	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	17642	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	17716	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/round6/prompts.md	17791	command with a pattern	keep	generated prompts of a finished plan, cited by hash

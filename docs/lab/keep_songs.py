@@ -15,8 +15,8 @@ import csv
 import datetime
 import hashlib
 import os
-import re
 import shutil
+import string
 import threading
 from pathlib import Path
 
@@ -24,6 +24,18 @@ ROOT = Path(__file__).resolve().parents[2]
 SONGS = ROOT / "out" / "experiments"
 INDEX = ("file", "kind", "experiment", "arm", "unit", "seed", "model", "sha256", "command")
 SONG_EXTS = (".mid", ".midi")
+NAME_CHARACTERS = set(string.ascii_letters + string.digits + "._-")
+
+
+def safe_name(text: str) -> str:
+    """The text as a file name: each run of other characters (spaces, slashes, accents) becomes one dash."""
+    name, in_run = "", False
+    for character in text:
+        if character in NAME_CHARACTERS:
+            name, in_run = name + character, False
+        elif not in_run:
+            name, in_run = name + "-", True
+    return name
 
 
 def utc_stamp():
@@ -57,7 +69,7 @@ class Songs:
     """The songs folder of one run of one research experiment. Safe to share between threads."""
 
     def __init__(self, experiment, root=SONGS):
-        self.experiment = re.sub(r"[^A-Za-z0-9._-]+", "-", experiment)
+        self.experiment = safe_name(experiment)
         stamp, n = utc_stamp(), 2
         run = Path(root) / self.experiment / stamp
         while True:  # claim the folder atomically: never reuse (or clear) an earlier run's folder
@@ -78,7 +90,7 @@ class Songs:
         path = Path(path)
         if not path.exists():
             return None
-        arm, unit, seed = (re.sub(r"[^A-Za-z0-9._-]+", "-", str(x)) for x in (arm, unit, seed))
+        arm, unit, seed = (safe_name(str(x)) for x in (arm, unit, seed))
         with self._lock:
             folder = self.dir / arm
             folder.mkdir(exist_ok=True)

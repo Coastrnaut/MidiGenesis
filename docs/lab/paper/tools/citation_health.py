@@ -12,7 +12,7 @@ out/rp180/health-cache.json (gitignored) so a rerun spends nothing. Writes archi
 """
 import json
 import os
-import re
+import string
 import subprocess
 import sys
 import time
@@ -26,6 +26,10 @@ OUT_JSON = os.path.join(PAPER, "archive", "review-wave2", "citation-health.json"
 OUT_MD = os.path.join(PAPER, "archive", "review-wave2", "citation-health.md")
 RECENT_YEAR = 2025
 RECENT_MAX = 5
+DOI_PREFIXES = ("https://doi.org/", "http://doi.org/", "https://dx.doi.org/", "http://dx.doi.org/", "doi:")
+ARXIV_PREFIXES = ("arxiv:", "https://arxiv.org/abs/", "http://arxiv.org/abs/", "https://arxiv.org/pdf/",
+                  "http://arxiv.org/pdf/")
+TITLE_CHARACTERS = set(string.ascii_lowercase + string.digits)
 
 
 class Refused(Exception):
@@ -51,10 +55,16 @@ def shared_spend():
     return b["per_caller"].get("lead+data+verifiers", 0.0), b
 
 
+def without_prefix(text, prefixes):
+    """The text without the first of the prefixes it starts with; at most one prefix is removed."""
+    for prefix in prefixes:
+        if text.startswith(prefix):
+            return text[len(prefix):]
+    return text
+
+
 def norm_doi(d):
-    d = (d or "").strip().lower()
-    d = re.sub(r"^(https?://(dx\.)?doi\.org/|doi:)", "", d)
-    return d
+    return without_prefix((d or "").strip().lower(), DOI_PREFIXES)
 
 
 def norm_oa(i):
@@ -63,14 +73,15 @@ def norm_oa(i):
 
 
 def norm_arxiv(a):
-    a = (a or "").strip().lower()
-    a = re.sub(r"^(arxiv:|https?://arxiv\.org/(abs|pdf)/)", "", a)
-    return re.sub(r"v\d+$", "", a.replace(".pdf", ""))
+    a = without_prefix((a or "").strip().lower(), ARXIV_PREFIXES).replace(".pdf", "")
+    paper, v, version = a.rpartition("v")
+    return paper if v and version.isdecimal() else a  # 2401.01234v2 -> 2401.01234
 
 
 def norm_title(t):
     t = unicodedata.normalize("NFKD", t or "").encode("ascii", "ignore").decode().lower()
-    return re.sub(r"[^a-z0-9]+", " ", t).strip()
+    words = "".join(c if c in TITLE_CHARACTERS else " " for c in t)
+    return " ".join(words.split())
 
 
 def surname(authors):

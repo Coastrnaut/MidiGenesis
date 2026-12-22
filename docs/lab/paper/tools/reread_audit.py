@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-import re
+import string
 import subprocess
 import sys
 import unicodedata
@@ -37,9 +37,10 @@ MANUSCRIPT_REL = "docs/lab/paper/manuscript.md"
 CLAIMS = [f"C{n:02d}" for n in range(1, 21)]
 WINDOW = 40
 SUFFIXES = {"jr", "jr.", "sr", "sr.", "ii", "iii", "iv"}
-HEX40 = re.compile(r"^[0-9a-f]{40}$")
-HEX64 = re.compile(r"^[0-9a-f]{64}$")
-DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+DIGITS = set(string.digits)
+SMALL_LETTERS = set(string.ascii_lowercase)
+LETTERS_AND_DIGITS = set(string.ascii_letters + string.digits)
+NAME_CHARACTERS = SMALL_LETTERS | set("' -")  # characters of a co-author's name in a citation
 MAX_QUOTE_WORDS = 25
 
 DEFECT_FIELDS = {"identity", "locator", "finding", "entailment", "directness", "music_domain", "limitations",
@@ -52,6 +53,49 @@ TOTAL_KEYS = ["links", "ok", "minor", "major", "hash_failed", "changes_counted",
 
 def out(text: str = "") -> None:
     sys.stdout.write(text + "\n")
+
+
+def is_hex(text: str, length: int) -> bool:
+    """True for a hash or commit id: exactly `length` characters, each 0-9 or a-f."""
+    return len(text) == length and all(c in "0123456789abcdef" for c in text)
+
+
+def is_date(text: str) -> bool:
+    """True for a text shaped like 2026-12-04: three numbers of 4, 2 and 2 digits joined by dashes."""
+    parts = text.split("-")
+    return [len(p) for p in parts] == [4, 2, 2] and all(p.isdecimal() for p in parts)
+
+
+def without_brackets(text: str) -> str:
+    """Replace each bracketed part "( ... )" by a space; an opening bracket that is never closed stays."""
+    start = text.find("(")
+    end = text.find(")", start) if start >= 0 else -1
+    if end < 0:
+        return text
+    return text[:start] + " " + without_brackets(text[end + 1:])
+
+
+def whole_word_starts(text: str, word: str, word_characters: set) -> list[int]:
+    """Where `word` stands on its own in `text`: no word character directly before or after it."""
+    starts = []
+    start = text.find(word)
+    while start >= 0:
+        end = start + len(word)
+        alone = text[max(start - 1, 0):start] not in word_characters and text[end:end + 1] not in word_characters
+        if alone:
+            starts.append(start)
+        start = text.find(word, end if alone else start + 1)
+    return starts
+
+
+def year_places(text: str, year: str) -> list[tuple[int, int]]:
+    """(start, end) of the year in `text`, with an a or b suffix (2024a) included; not inside a longer number."""
+    places = []
+    for start in whole_word_starts(text, year, DIGITS):
+        end = start + len(year)
+        has_suffix = text[end:end + 1] in {"a", "b"} and text[end + 1:end + 2] not in DIGITS
+        places.append((start, end + 1 if has_suffix else end))
+    return places
 
 
 def load_json(path: Path):
@@ -76,8 +120,7 @@ def first_author_surname(authors: str) -> str:
         first = head
     else:
         first = authors
-    first = re.sub(r"\([^)]*\)", " ", first)
-    tokens = [t for t in first.split() if t.lower() not in SUFFIXES]
+    tokens = [t for t in without_brackets(first).split() if t.lower() not in SUFFIXES]
     return fold(tokens[-1]) if tokens else ""
 
 
@@ -105,18 +148,17 @@ def pinned_manuscript(man: dict) -> list[str]:
 def match_lines(lines: list[str], surname: str, year) -> list[dict]:
     if not surname or not year:
         return []
-    sur_re = re.compile(r"(?<![a-z])" + re.escape(surname) + r"(?![a-z])")
-    year_re = re.compile(r"(?<![0-9])" + re.escape(str(year)) + r"[ab]?(?![0-9])")
     folded = [fold(l) for l in lines]
     hits = []
     for i, text in enumerate(folded):
         nxt = folded[i + 1] if i + 1 < len(folded) else ""
         window = text + " " + nxt
-        years = [(m.start(), m.end()) for m in year_re.finditer(window)]
+        years = year_places(window, str(year))
         found = False
-        for sm in sur_re.finditer(text):
-            for ys, ye in years:
-                gap = ys - sm.end() if ys >= sm.end() else sm.start() - ye
+        for name_start in whole_word_starts(text, surname, SMALL_LETTERS):
+            name_end = name_start + len(surname)
+            for year_start, year_end in years:
+                gap = year_start - name_end if year_start >= name_end else name_start - year_end
                 if gap <= WINDOW:
                     found = True
                     break
@@ -139,11 +181,58 @@ def short_name(title: str) -> str:
 
 def reference_entry(line: str):
     """(first author's surname, year, entry text) of a line "- Authors (year). Title...", else None."""
-    m = re.match(r"- ([^(]+)\((\d{4})[a-z]?\)", line)
-    if not m:
+    authors, bracket, rest = line[2:].partition("(")
+    year, after_year = rest[:4], rest[4:]
+    if after_year[:1] in SMALL_LETTERS:  # the a of 2024a
+        after_year = after_year[1:]
+    has_year = len(year) == 4 and year.isdecimal() and after_year.startswith(")")
+    if not (line.startswith("- ") and authors and bracket and has_year):
         return None
-    first = re.split(r",| and | et al", m.group(1))[0].split()
-    return (fold(first[-1]), m.group(2), fold(line)) if first else None
+    for separator in (",", " and ", " et al"):  # keep the first author only
+        authors = authors.split(separator)[0]
+    first = authors.split()
+    return (fold(first[-1]), year, fold(line)) if first else None
+
+
+def year_follows(text: str, place: int, year: str) -> bool:
+    """True if the year comes next at `place`, after an optional comma, space and opening bracket (in that order)."""
+    for skipped in (",", " ", "("):
+        if text.startswith(skipped, place):
+            place += 1
+    return text.startswith(year, place) and text[place + len(year):][:1] not in DIGITS
+
+
+def is_citation(text: str, start: int, surname: str, year: str) -> bool:
+    """True if a citation with this first author and year starts at `start`, where the surname stands."""
+    before = text[:start]
+    if before[-1:] in SMALL_LETTERS or before.endswith("-"):
+        return False  # inside a longer name
+    for joiner in (" and ", " & "):
+        if before.endswith(joiner) and before[:-len(joiner)][-1:] in SMALL_LETTERS:
+            return False  # a co-author, as in "Other and Surname 2024"
+    place = start + len(surname)
+    if year_follows(text, place, year):  # "Surname 2024"
+        return True
+    if text.startswith(",", place):
+        place += 1
+    if text.startswith(" et al", place):  # "Surname et al. (2024)"
+        place += len(" et al")
+        return year_follows(text, place + 1 if text.startswith(".", place) else place, year)
+    for joiner in (" and ", " & "):  # "Surname and Other 2024": try the year after each character of the other name
+        if text.startswith(joiner, place):
+            place += len(joiner)
+            while text[place:place + 1] in NAME_CHARACTERS:
+                place += 1
+                if year_follows(text, place, year):
+                    return True
+    return False
+
+
+def has_citation(line: str, next_line: str, surname: str, year: str) -> bool:
+    """True if a citation starts on `line`; it may end on the next line."""
+    both = line + " " + next_line
+    return any(both.startswith(surname, start) and is_citation(both, start, surname, year)
+               for start in range(len(line)))
 
 
 def find_mentions(lines: list[str], entry: dict) -> list[dict]:
@@ -155,10 +244,6 @@ def find_mentions(lines: list[str], entry: dict) -> list[dict]:
     listed = [reference_entry(line) for line in lines]
     same_author_year = [e for e in listed if e and surname and e[:2] == (surname, year)]
     another_work = any(title_start not in e[2] for e in same_author_year)
-    # "Surname 2024", "Surname et al. (2024)", "Surname and Other 2024"; not "Other and Surname 2024"
-    cite = re.compile(r"(?<![a-z-])(?<![a-z] and )(?<![a-z] & )" + re.escape(surname) + r"(,? et al\.?|,? (and|&) [a-z' -]+?)?,? ?\(?" + year
-                      + r"[a-z]?(?![0-9])") if surname and year else None
-    name_re = re.compile(r"(?<![A-Za-z0-9])" + re.escape(name) + r"(?![A-Za-z0-9])") if name else None
     found = []
     for i, line in enumerate(lines):
         kind = ""
@@ -167,10 +252,10 @@ def find_mentions(lines: list[str], entry: dict) -> list[dict]:
                 kind = "reference"
         else:
             text = fold(line)
-            both = text + " " + (fold(lines[i + 1]) if i + 1 < len(lines) else "")  # a citation may end on the next line
-            if cite and any(m.start() < len(text) for m in cite.finditer(both)):
+            next_text = fold(lines[i + 1]) if i + 1 < len(lines) else ""
+            if surname and year and has_citation(text, next_text, surname, year):
                 kind = "unclear" if another_work else "citation"
-            elif name_re and name_re.search(line):
+            elif name and whole_word_starts(line, name, LETTERS_AND_DIGITS):
                 kind = "name"
         if kind:
             found.append({"line": i + 1, "kind": kind, "text": line})
@@ -356,7 +441,7 @@ class Checker:
                         ("totals", dict), ("engineering_opportunities", list)]:
             if not isinstance(data.get(f), kind):
                 self.v(c, "-", "schema", f"{f} missing or wrong type")
-        if isinstance(data.get("date"), str) and not DATE.match(data["date"]):
+        if isinstance(data.get("date"), str) and not is_date(data["date"]):
             self.v(c, "-", "schema", "date is not YYYY-MM-DD")
         # Rule 10
         if data.get("claim") != claim:
@@ -398,7 +483,7 @@ class Checker:
                 if link.get("pdf") != m["pdf"]:
                     self.v(c, k, "R2", "pdf differs from the manifest pdf path")
             exp_h, act_h = _s(link.get("sha256_expected")), _s(link.get("sha256_actual"))
-            if act_h and not HEX64.match(act_h):
+            if act_h and not is_hex(act_h, 64):
                 self.v(c, k, "R2", "sha256_actual is not 64 lower-case hex digits")
             if link.get("hash_ok") is not (bool(act_h) and act_h == exp_h):
                 self.v(c, k, "R2", "hash_ok must be true iff sha256_actual == sha256_expected")
@@ -585,8 +670,8 @@ def cmd_pin_check(args: list[str]) -> int:
     if pin.get("counted_links") != n_man:
         out(f"- - pin: _pin.counted_links={pin.get('counted_links')!r} but the manifest lists {n_man}")
         ok = False
-    for key, rx in (("commit", HEX40), ("register_sha256", HEX64)):
-        if not isinstance(pin.get(key), str) or not rx.match(pin[key]):
+    for key, length in (("commit", 40), ("register_sha256", 64)):
+        if not isinstance(pin.get(key), str) or not is_hex(pin[key], length):
             out(f"- - pin: _pin.{key} missing or malformed")
             ok = False
     drift = digest != pin.get("register_sha256")
