@@ -162,7 +162,7 @@ Outcome probe(bool workspace, const QString& aspect, Edit e) {
     o.shownChanged = bar1(r.doc.comp()) != before;
     QString err;
     if (workspace) {
-        (void)r.doc.flushPending(&err);
+        (void)r.doc.flushAutosave(&err);
         const auto snap = r.doc.workspaceService()->snapshot("main");
         o.stored = snap.ok() ? bar1(snap.value().envelope.score) : QStringLiteral("(no head)");
     } else {
