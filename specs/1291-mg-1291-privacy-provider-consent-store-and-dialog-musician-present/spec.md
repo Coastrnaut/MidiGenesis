@@ -17,6 +17,24 @@ again where it goes, which model gets it, for which feature, and how sure MidiGe
 When the local model check fails (MG-589/MG-590), the studio falls back to offline with an announcement; using the cloud
 instead must be the musician's explicit choice, offered with its scope, never an automatic switch.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous spec-ahead run: documented reversible defaults under the owner's standing authorization (decisions 311 and 323), not owner approvals.
+
+- Q: What is "the local check"? → A: The connection check of the local model server on this computer: the loopback model
+  detection (MG-589) or the MG-590 Retry check. Its failure is the existing `connection_failed` fallback of the local
+  recipient.
+- Q: Which cloud recipient is offered? → A: Only a cloud recipient the musician has already set up in this studio (for
+  example a pasted Claude key, MG-587). With none set up, no offer is shown: only the existing offline announcement.
+  MidiGenesis never invents a recipient.
+- Q: Is an acknowledged disclosure remembered? → A: For this session only. It is never stored, so after a reopen the
+  first send to any recipient shows its disclosure again (the Round 3 rule of no automatic contact on reopen still
+  holds).
+- Q: What does the uncertainty line say? → A: It always says the facts are as the provider's documentation stated on
+  the check date, with the source. When the source does not name this model, it adds "not confirmed for <model>".
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The new recipient is shown before its first send (Priority: P1)
@@ -78,6 +96,8 @@ readable by a screen reader, and passes the musician's answer to the same rules.
 - The offer is not repeated for the same failure in the same session after a decline (no nagging); a new failure offers
   again.
 - Offline mode chosen by the musician: no offer is shown.
+- No cloud recipient set up: no offer, only the offline announcement.
+- After a reopen, every recipient's disclosure is shown again before its first send (never stored).
 
 ## Requirements *(mandatory)*
 
@@ -89,7 +109,8 @@ readable by a screen reader, and passes the musician's answer to the same rules.
   and an uncertainty line; it MUST be built at the time of the switch from the new recipient, never reused.
 - **FR-003**: A disclosure whose destination or model differs from the current recipient MUST be refused as stale.
 - **FR-004**: An existing grant MUST NOT skip FR-001; FR-001 adds to consent (MG-486) and never replaces it.
-- **FR-005**: When the local check fails, the cloud MUST only be offered, with its scope (destination, model, feature,
+- **FR-005**: When the local check (MG-589 detection or the MG-590 Retry check) fails and a cloud recipient is already
+  set up, the cloud MUST only be offered (with none set up, no offer), with its scope (destination, model, feature,
   limits); no cloud contact before the musician accepts.
 - **FR-006**: Declining MUST give 0 cloud requests; accepting MUST allow exactly one request matching the shown scope;
   further requests need a new decision.
