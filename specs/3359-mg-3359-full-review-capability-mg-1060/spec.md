@@ -15,7 +15,7 @@
 Decided with documented defaults under the standing rule for autonomous work (no owner question).
 
 - Q: Are parts named by section or by bars? → A: By bars (and tracks, chords, sections flags), exactly as MG-508's selection; the person's chosen section is turned into its bars by the caller. No section-name lookup is added (FR-001).
-- Q: When do two parts overlap? → A: When their bar ranges share a bar and their track sets share a track (an empty track set means every track), or when both take chords (or both take sections) in a shared bar; refused with cand.combined.overlap naming the parts, bars and tracks (FR-002).
+- Q: When do two parts overlap? → A: When their bar ranges share a bar and their track sets share a track (an empty track set means every track), or when both take chords (or both take sections) in a shared bar; the preview lists an "overlap" problem naming the parts, bars and tracks, and acceptance is then refused as unsafe (cand.partial.unsafe) with nothing written (FR-002).
 - Q: Must every part come from a candidate of the same target head? → A: Each part is previewed against the same target head; the combined result folds the parts over that head in the given order, and a conflict between the folded parts is a problem that blocks acceptance (FR-002, FR-005).
 
 ## User Scenarios & Testing *(mandatory)*
@@ -36,7 +36,7 @@ version and one decision; neither candidate changes.
 
 1. **Given** two candidates of the same target and two parts with no shared bar and track, **When** the combined part is previewed, **Then** the preview's result equals taking the first part and then the second, and it lists the changes of each part.
 2. **Given** that preview, **When** the person accepts it with its preview hash, **Then** one version and one decision are written; the decision names each candidate version, its content hash, its part and the preview hash.
-3. **Given** two parts that share a bar on a shared track, **When** previewed, **Then** it is refused as overlapping, naming the shared bars and tracks, and nothing is written.
+3. **Given** two parts that share a bar on a shared track, **When** previewed, **Then** the preview shows an overlap naming the shared bars and tracks, and accepting it is refused with nothing written.
 4. **Given** the accepted combined version, **When** the person undoes it, **Then** the head returns to the exact version before the acceptance (MG-1060).
 
 ### Edge Cases
@@ -53,8 +53,8 @@ version and one decision; neither candidate changes.
 ### Functional Requirements
 
 - **FR-001** (AC-1): The person MUST be able to preview a combined acceptance of up to 8 parts, each a selection (tracks, bars, chords, sections) of one candidate of the same target.
-- **FR-002** (AC-1): The combined result MUST equal applying the parts in the given order to the target head, and parts MUST NOT overlap (no shared bar on a shared track, and no two parts taking chords or sections in a shared bar); overlap is refused naming the bars and tracks.
-- **FR-003** (AC-1): Accepting the combined preview MUST write exactly one version and one approve decision, in one transaction, only when the confirmed hash equals the preview hash; the decision names every candidate, its content hash, its part and the preview hash.
+- **FR-002** (AC-1): The combined result MUST equal applying the parts in the given order to the target head, and parts MUST NOT overlap (no shared bar on a shared track, and no two parts taking chords or sections in a shared bar); an overlap is listed as a problem naming the parts, bars and tracks, and blocks acceptance.
+- **FR-003** (AC-1): Accepting the combined preview MUST write exactly one version and one approve decision, in one transaction, only when the confirmed hash equals the preview hash; the decision names every candidate, its content hash, its part and the preview hash; if that text would exceed the decision text limit (2000 bytes) the acceptance is refused before writing, never shortened.
 - **FR-004**: The candidates MUST NOT change and MUST NOT be recorded as merge parents (as MG-508).
 - **FR-005**: Every MG-508 refusal (unsafe part, stale target, locked material, read-only) MUST apply to the combined acceptance.
 - **FR-006**: A single part MUST give the same result, hash and refusals as the existing single-part acceptance; stored decisions of single-part acceptances replay unchanged.
