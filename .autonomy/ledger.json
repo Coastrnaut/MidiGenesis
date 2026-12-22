@@ -211666,9 +211666,39 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3909",
+      "name": "Factory CLI arms may name a model alias (opus, sonnet, haiku); every cell records the model that answered; a change pauses the run",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3656",
+        "MG-3665",
+        "MG-3798"
+      ],
+      "slug": "mg-3909-factory-model-alias",
+      "spec_path": "specs/3909-mg-3909-factory-model-alias",
+      "scope": "Owner decisions 348 and 350 (via the PM): songs move to the newest Opus as soon as the CLI offers it, with no code change. A cli factory arm's model may be a CLI alias (opus, sonnet, haiku) besides a full claude- id; buildCliArgs accepts exactly those aliases for the factory route and keeps refusing every other non-id (cli.model_invalid); the pinned arm, the plan, the approval hash and the arm label show alias: opus. Every cell records the model that answered, from the stream-json init line (system/init model); within a cell every assistant message must match it (cli.model_swap otherwise), and an alias arm's init model must belong to the alias family. When the resolved model changes from one cell to the next, the run records a model boundary and pauses with factory.model.resolved_changed; it never mixes models silently and never resends; the run resumes only after a new consent (factory consent) that records the accepted boundary. A no-send check, factory models, lists the model ids and aliases found by a bounded string scan of the installed CLI package file (the native executable or a JavaScript bundle) and its version, and reads nothing under ~/.claude, no credentials or settings, and never starts the CLI; when the package cannot be read it reports that the alias resolves at send time. Fixed-id arms, plans and consents stay byte-identical; consent, the usage guard, no silent fallback and no automatic resend unchanged",
+      "acceptance": "AC-1: an arm with model opus validates, its pinned arm, plan and label show the alias, and buildCliArgs passes --model opus for it, while any other non-id still gives cli.model_invalid | AC-2: each cell record has model_resolved from the planted fake's init line | AC-3: a planted fake that answers cell 1 with claude-opus-5-5 and cell 2 with claude-opus-5-6 records a boundary, pauses with factory.model.resolved_changed and sends no further cell; after factory consent the boundary is recorded as accepted and the run continues with no resend | AC-4: factory models over a planted fake package folder lists the planted ids, the newest per alias family and the version, reads no other folder and starts no program; an unreadable package reports resolution at send time | AC-5: fixed-id arm, plan, consent and record bytes unchanged against the existing factory tests; consent, usage guard, no fallback and no resend unchanged",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T15:17:08+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decisions 348 and 350 relayed by the PM 2026-12-22; CLI 2.1.355 package contains claude-opus-5-6 (lead). Change to passed factory features gets a new id (cycle-time rule 8)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-22T14:22:04+00:00",
+  "updated_utc": "2026-12-22T15:17:14+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -211926,7 +211956,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2622,
+    "count": 2623,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
