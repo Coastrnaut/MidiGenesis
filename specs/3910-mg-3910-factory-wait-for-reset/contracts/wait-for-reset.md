@@ -9,7 +9,7 @@ factory interleave ... --auto-usage --wait-for-reset [the same two options]
 |-----------|--------|
 | flag without `--auto-usage` | exit 2, `cli.usage`, nothing written |
 | flag or one of its options on another factory command (rerun included) | exit 2, `cli.usage` |
-| one of the two options without the flag, or out of range | exit 2, `cli.usage` |
+| one of the two options without the flag, out of range, or an interval longer than the longest wait | exit 2, `cli.usage` |
 | the Qt-free program `midigenesis` | exit 7, `factory.route_unavailable` (from `--auto-usage`) |
 
 ## Codes

@@ -145,7 +145,8 @@ maximum wait.
 - **FR-001**: `factory run` and `factory interleave` MUST accept `--wait-for-reset`. It is off by default. Without it
   every state, code, exit code, output line and stored byte MUST be as before.
 - **FR-002**: The flag MUST be refused with `cli.usage`, before anything is written or sent, when `--auto-usage` is
-  missing (there is no other way to see the reset) or on any other factory command, `factory rerun` included.
+  missing (there is no other way to see the reset) or on any other factory command, `factory rerun` included. So MUST each
+  of its two options without the flag, outside its range, or with an interval longer than the longest wait.
 - **FR-003**: With the flag, a reading at or above a limit MUST begin a wait after every send that is going has ended and
   been recorded. A reached limit MUST then show as `paused`, never as `stopped` (only STOP and a takeover stop a waiting
   run, FR-010), with code `cli.usage.weekly_full` when weekly
