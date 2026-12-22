@@ -31,14 +31,15 @@ Autonomous run (spec-ahead agent): documented reversible defaults under the owne
 approvals.
 
 - Q: Which song and which proposal? → A: The notes100k stress case (MG-543, 100,000 notes, 160 bars, 7 tracks) with
-  planted sustained notes added (16 notes of 8 bars each at fixed places, so crossing notes exist at every window
-  edge), and a planted proposal over it: 1,000 added, 1,000 removed and 1,000 changed notes spread evenly over the song
+  planted sustained notes added (16 notes of 8 bars each, one centred on each window's left edge, so crossing notes
+  exist at every window edge; the stress song's three whole-song pedal notes cross every window too), and a planted proposal over it: 1,000 added, 1,000 removed and 1,000 changed notes spread evenly over the song
   (deterministic seed), drawn with the proposal overlay.
 - Q: What does "time present" mean? → A: The frame time measured with the proposal hatching present: cold frame, then
   20 warm frames, each from the start of preparation to the end of drawing on the software path (as MG-1296), reported
   as cold, p50, p95 and max, next to the same figures without the overlay.
 - Q: Which views are checked for off-screen onsets? → A: The whole-song view plus 16 scrolled windows at 16 times the
-  whole-song zoom, their left edges spread evenly over the song and each placed inside a planted sustained note, so every
+  whole-song zoom, their left edges evenly spaced over the song (window k at (k + 0.5) / 16 of the song's length), and
+  each planted sustained note centred on one window's left edge, so every
   window has at least one note that starts before its left edge and ends inside or after it.
 - Q: What is the reference for "should be drawn"? → A: An independent list computed from the song and the proposal by
   plain geometry: every note (and every proposal mark) whose rectangle intersects the view on a visible layer. It is
@@ -93,7 +94,7 @@ independent geometric list.
 **Acceptance Scenarios**:
 
 1. **Given** each checked view, **When** it is drawn by the product renderer with the overlay, **Then** every note and
-   every proposal mark of the reference list is drawn (none missing) and nothing outside the view is listed as drawn.
+   every proposal mark of the reference list is drawn (none missing).
 2. **Given** each scrolled window, **Then** the reference list holds at least one note whose onset is before the left
    edge (the window really tests crossing notes), and those notes are drawn.
 3. **Given** a planted renderer whose culling keeps only notes and marks that start inside the view, **When** the check
@@ -113,7 +114,7 @@ independent geometric list.
 
 ### Functional Requirements
 
-- **FR-001**: The bench MUST time whole-song frames of the planted 100,000-note song with the planted proposal overlay
+- **FR-001**: The bench MUST time whole-song frames of the 100,000-note stress song plus its 16 planted sustained notes, with the planted proposal overlay
   present, and the same frames without it, reporting cold, p50, p95, max, warm-frame count and the 33 ms comparison for
   each.
 - **FR-002**: The bench MUST check, for the whole-song view and 16 scrolled windows, that every note and proposal mark

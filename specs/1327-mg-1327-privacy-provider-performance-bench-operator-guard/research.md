@@ -25,21 +25,25 @@
   otherwise `bench.missing_note`.
 
 ## R4 Windows that really cross
-- Decision: `crossingWindows(scene, 16, 16)`: the 16 longest notes (duration desc, then note id), each window at zoom
-  whole-song/16 with `scrollX` so its left edge is at the note's start + half its length; sorted by scrollX.
-- Rationale: deterministic, guarantees a crossing note per window (FR-003), independent of how the song was planted.
-- The bench refuses a window with no crossing reference note (`bench.no_crossing_note`).
+- Decision: `crossingWindows(scene, 16, 16)`: window k (0..15) at zoom whole-song/16 with `scrollX` placing its left
+  edge at tick `(2k + 1) * endTick / 32`; 1,600 x 512. `withSustainedNotes` centres planted note k (8 bars) on the same
+  tick, so each window has a crossing note by construction; the stress song's three whole-song pedal notes (pad track,
+  start 0, src/pianoroll/stress.cpp) cross every window as well.
+- Rationale: deterministic and simple; an earlier choice (the 16 longest notes) was dropped because the pedal notes are
+  the longest and share one start, which would repeat one window.
+- The bench still refuses a window with no crossing reference note (`bench.no_crossing_note`).
 
 ## R5 Song and proposal
 - Decision: `withSustainedNotes(const Composition&, std::size_t count = 16, int bars = 8)` copies the song and adds
-  `count` notes of `bars` bars on the song's first track at evenly spaced bar starts with
-  distinct pitches; `benchProposalCandidate(const Composition& base, std::uint64_t seed, 1000, 1000, 1000)` returns a
+  `count` notes of `bars` bars on the song's first track, note k centred on tick `(2k + 1) * endTick / (2 * count)`,
+  with distinct pitches; `benchProposalCandidate(const Composition& base, std::uint64_t seed, 1000, 1000, 1000)` returns a
   candidate (added notes, removed notes, changed pitch +1/start +1 beat) chosen with a seeded `SplitMix64`-style
   generator over note indices; `diffProposal(base, candidate)` gives the overlay.
 - Rationale: the stress fixture stays untouched (fingerprint), and the proposal hits all three hatch kinds everywhere.
 
 ## R6 The plant
-- Decision: `StartCullPlant : ProductFrameRenderer` in the test: after the product `prepare`, it removes from the
-  Ghost, Active and Overlay batches every rectangle whose note (looked up in the scene or the proposal) starts before
-  `vp.firstTickAtX(0)`, as a start-window culling shortcut would.
+- Decision: `StartCullPlant : ProductFrameRenderer` in the test: `prepare` runs the product prepare, then keeps its own
+  copy of the product draw list with every Ghost, GhostEdge, Active and Overlay rectangle removed whose note (scene item
+  or proposal place) starts before `vp.firstTickAtX(0)`, as a start-window culling shortcut would; `draw` executes the
+  copy and `drawList()` returns it (the product renderer's list is private and stays untouched).
 - Rationale: models "fast culling that drops sustained crossing notes" exactly; must fail with `bench.missing_crossing`.
