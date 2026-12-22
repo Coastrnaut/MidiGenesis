@@ -10,6 +10,14 @@
 
 **Dependency**: MG-179 (privacy and retention, passed), MG-591 (what is sent and to whom: the privacy notice), MG-2480 (rows read from the sent content), MG-3449 (send rights for imported material).
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Which inputs does the staleness check compare? → A: Every input of the notice (provider, remote, destination, model, policy, transcripts, local server log, statistics-only tools, imported material); the shown notice is compared with the notice rebuilt from the current inputs by line id, text and sent flag, plus the retention facts.
+- Q: How does the composition certification read the summary parts? → A: From the MG-2480 summary rows over the musical summary actually built (minimalScoreContext); each row field maps to the words the composition line must contain (tempo, meter, key, sections, chords, per-track role/notes/range), and the title row to the title line saying "Sent".
+- Q: Where does the rights line go and does it count as sent? → A: Directly after the composition line, id `send_rights`, sent flag false (it states a condition, not content); only with the imported flag and a sending provider.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The notice always matches the current sharing settings (Priority: P1)
@@ -89,12 +97,12 @@ is named in the composition line; a notice whose composition line leaves a sent 
   source or date differ; an empty result means current.
 - **FR-002**: The notice MUST carry a `send_rights` line when, and only when, the material is imported and the provider sends;
   its text says imported material (from a MIDI file or song text) is sent only after the musician confirms they may send it,
-  each time.
+  each time; it follows the `score_context` line and its sent flag is false.
 - **FR-003**: Without the imported-material flag (its default), the notice MUST be byte-identical to the notice before this
   feature.
 - **FR-004**: The system MUST certify a notice against a musical summary text and return every summary part (MG-2480 row
-  field) that the notice does not name: tempo, metre, key, sections, chords and track summaries by the composition line, the
-  title by the title line saying it is sent.
+  field) that the notice does not name: tempo, meter, key, sections, chords and track summaries by the composition line
+  (`score_context`), the title by the `title` line saying it is sent.
 - **FR-005**: CTest `backlog.mg2356.ac01` (US1), `backlog.mg2356.ac02` (US2) and `backlog.mg2356.ac03` (US3) MUST prove the above
   on synthetic songs and policies with no provider, no key and no network, each rejecting a planted fault (stale notice;
   imported material without the rights line; composition line missing a sent part) and printing `planted fault (...): caught`.
