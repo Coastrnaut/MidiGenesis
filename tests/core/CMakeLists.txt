@@ -180,6 +180,14 @@ mg_apply_flags(mg2589_theme_recurrence_split_check)
 add_test(NAME backlog.r8_316.ac01 COMMAND mg_core_tests mg2589_theme_recurrence_split_check)
 set_tests_properties(backlog.r8_316.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2589_theme_recurrence_split_check: OK" TIMEOUT 300)
 
+# MG-2310 (backlog.r8_037.ac01, extends MG-086): lab rank with a genre weight profile warns for each candidate whose song
+# records another GENRE (summary lines only; ranking unchanged; synthetic songs; Qt-free).
+mg_test_program(mg_core_tests mg2310_rank_genre_check core_standalone/mg2310_rank_genre_check.cpp)
+target_link_libraries(mg2310_rank_genre_check PRIVATE mg_core)
+mg_apply_flags(mg2310_rank_genre_check)
+add_test(NAME backlog.r8_037.ac01 COMMAND mg_core_tests mg2310_rank_genre_check ac01)
+set_tests_properties(backlog.r8_037.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2310_rank_genre_check ac01: OK" TIMEOUT 300)
+
 # MG-2313 (backlog.r8_040.ac01, ac02, extends MG-092): the per-track render report names silent and clipped tracks, and a
 # labelled loudness-matched A/B lowers the louder render (synthetic fixtures, no listening claim; Qt-free).
 mg_test_program(mg_core_tests mg2313_audio_eval_check core_standalone/mg2313_audio_eval_check.cpp)
