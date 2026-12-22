@@ -82,7 +82,7 @@ hash equals the first's.
 
 ### Measurable Outcomes
 
-- **SC-001**: 3 of 3 cosmetic versions (track, section, title) keep the parent's music identity and are marked cosmetic only; 1 of 1 version with a note change is not (test `backlog.mg_3052.ac01_identity_kept_across_cosmetic_renames`).
+- **SC-001**: 3 of 3 cosmetic versions (track, section, title) keep the parent's music identity and are marked cosmetic only; 1 of 1 version with a note change and 1 of 1 lock-only version are not (test `backlog.mg_3052.ac01_identity_kept_across_cosmetic_renames`); `studio revision show` reports both fields with every existing field unchanged (test `backlog.mg_3052.ac01_revision_show_fields`).
 - **SC-002**: A chain of 3 renames back to the start shares one identity across 4 versions, and the last content equals the first (test `backlog.mg_3052.ac01_rename_chain_round_trip`).
 - **SC-003**: The 2 planted cases are rejected by the oracle in 2 of 2 (test `backlog.mg_3052.ac01_planted_identity_break_rejected`).
 
