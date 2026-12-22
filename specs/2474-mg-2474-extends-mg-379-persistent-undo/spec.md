@@ -83,6 +83,8 @@ the later tempo (or instrument) fails even though the score part matches.
 - A flush interrupted by a stop before its transaction committed: none of its gestures exist after restart (the
   transaction is all or nothing); undo continues from the previous gesture.
 - An assistant's draft branch is never changed by undo on main.
+- A flush refused because another window committed first (stale version): no gesture of that flush becomes an undo
+  step; the autosave shows the head as MG-342/MG-547 define, and undo continues from the stored history.
 - Workspaces stored before this feature replay unchanged; nothing new is stored.
 
 ## Requirements *(mandatory)*
@@ -90,7 +92,8 @@ the later tempo (or instrument) fails even though the score part matches.
 ### Functional Requirements
 
 - **FR-001**: After a restart, each gesture stored by the autosave, including several in one transaction, MUST be
-  exactly one undo step and one redo step, in gesture order.
+  exactly one undo step and one redo step, in gesture order, whether the autosave stores at once (flush) or in the
+  background (the asynchronous store).
 - **FR-002**: After each undo the song MUST equal the state before the matching gesture (notes, locks, plan state).
 - **FR-003**: The undone head's playable identity MUST equal the target version's: the exported MIDI file bytes, and
   tempo map, meter, instruments, channels and note list.
