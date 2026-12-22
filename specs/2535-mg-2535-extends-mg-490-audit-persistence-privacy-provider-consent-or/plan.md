@@ -84,6 +84,12 @@ the CLI is the only caller in part 1.
 | AC-5 | docs.audit_fields, docs.audit_fields_selftest | the privacy guide's recorded-field list equals the code's |
 | AC-6 | core.transcript_vault_standalone, test_transcript_dpapi (MG-491); test_transcript_controls (MG-492) | encrypted transcripts and Tools > Transcripts controls |
 
+Results 2026-12-21 (slot 2, Release Ninja): backlog.r8_262.ac01, backlog.r8_262.ac03, docs.audit_fields,
+docs.audit_fields_selftest, core.transcript_vault_standalone, test_transcript_dpapi, test_transcript_controls,
+test_ws_cli_backup (restore lines), test_ws_cli, test_provider_audit_sqlite and the archive/restore suites pass. Planted
+fault (music-lost line dropped) fails backlog.r8_262.ac01 at the empty-song check. Goldens: none changed; the generated
+interface index row of `midigenesis_ws restore` now names MG-2535.
+
 ## Split (reported to the lead)
 
 AC-2: a separate generation reasoning token count in the usage record needs store migration 0012 and a new field through
