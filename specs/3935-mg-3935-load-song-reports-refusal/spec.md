@@ -98,6 +98,7 @@ The disk is full while a file is imported. The studio says that the new song was
 - The folder is open for reading only: the command says so.
 - The new song equals the song on screen: the command reports success, and there is no new version.
 - The person composes a second song while one is kept: the second result takes its place, whether it is refused or not.
+- The second composition is cancelled or fails: the first song stays kept, and its notice still offers it.
 - The studio is closed while a song is kept: the kept song is gone. The text says that it is kept until the studio is closed.
 - The classic window has no notice with a button and no page that describes songs: its text says to unlock and compose again.
 - The command was started by a program and not by a person: it gets the refusal as its answer.
@@ -117,7 +118,8 @@ The disk is full while a file is imported. The studio says that the new song was
 - **FR-006**: A composed song that is not put in place MUST be kept until another song is composed, it is used, or the studio is
   closed; dismissing the notice does not drop it. The person MUST be able to put it in place without composing again, from the notice and from the page that made it, by
   mouse and by keyboard. The classic window has neither; its text MUST NOT offer it.
-- **FR-007**: Putting a kept song in place MUST follow the same rules as Compose, and MUST store exactly the song that was composed.
+- **FR-007**: Putting a kept song in place MUST follow the same rules as Compose, and MUST store exactly the song that was composed. It MUST NOT
+  compose again, send a request or cost anything.
 - **FR-008**: The notices of a refused Compose MUST NOT say that it is done, and the page that made it MUST NOT offer to
   listen to it, to edit it or to export it.
 - **FR-009**: The five commands in a song without locks, and in a classic song with or without locks, MUST behave as before.
