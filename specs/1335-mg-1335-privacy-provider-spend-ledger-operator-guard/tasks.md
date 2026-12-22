@@ -14,7 +14,7 @@ only; every record is a mock. Paid runs stay owner/operator-run.
 
 ## Phase 2: Foundational
 
-- [ ] T002 In tests/evidence/run_preflight/run_preflight.cmake add the case-group switch: `-DCASES=paid_run_build` runs only the new group (like `freeze_record`, line ~189); the default run (no CASES) also runs it; existing cases unchanged
+- [ ] T002 In tests/evidence/run_preflight/run_preflight.cmake generalise the case-group switch (today `if(NOT CASES STREQUAL "freeze_record")`, line ~191): the default cases run only when `CASES` is empty, the `freeze_record` group when `CASES` is empty or `freeze_record`, the new `paid_run_build` group when `CASES` is empty or `paid_run_build`; so `evidence.run_preflight_selftest` runs all three and each acceptance test runs only its own group; existing cases unchanged
 
 ## Phase 3: User Story 1 - A paid run on a wrong or dirty build never starts (P1)
 
