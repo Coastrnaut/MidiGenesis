@@ -3,6 +3,7 @@
 #include "import_preview_dialog.h"
 #include "midigenesis/analysis/import_preview.h"
 #include "dock_reach.h"  // MG-1660
+#include "lock_warning_box.h"  // MG-2213
 
 #include <QDebug>
 #include <utility>
@@ -405,6 +406,8 @@ MidiDevicesDialog* MainWindow::midiDevicesDialog() {  // MG-521
 void MainWindow::build() {
     doc_ = new StudioDocument(this);
     doc_->setJournalPath(opt_.journalPath);
+    // MG-2213: a tempo, metre or key change that reaches locked material asks first (Cancel is the default).
+    doc_->setLockWarningConfirm([this](const QString& warning) { return askLockWarning(this, warning); });
     // MG-392: one shared presentation model and command dispatcher per window; it publishes the document's revision.
     presentation_ = new ShellPresentation(doc_, this);
     (void)presentation_->dispatcher().add({"actionUndo", tr("Undo").toStdString(), true, true},
