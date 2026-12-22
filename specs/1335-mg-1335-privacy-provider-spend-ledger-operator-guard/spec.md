@@ -9,6 +9,25 @@ failure: the preflight runs after the first send). AC-2: stop driver after conse
 stops after the refusal and a mocked-400 test passes (test `backlog.cap_0049.ac02_stop_driver_after_consecutive_zero_t`;
 planted failure: the driver keeps sending later rows on the dead key).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: Which paid profile does the AC-1 run test use? → A: A `jan1` profile with a planted spend journal (a paid kind, so
+  the strict profile route applies), plus the matching clean build as the control.
+- Q: How does the AC-1 test know no entry started? → A: The test's stand-in program appends one line to a calls file
+  beside itself each time it is started as an entry; zero lines means no entry and no send.
+- Q: Which files may a refused run still write? → A: Its own run records (the refusal is recorded, as today); the spend
+  journal must stay byte-identical and no entry may start. "Nothing written" applies to spend and entries only.
+- Q: How does the AC-2 test put the real HTTP provider inside the driver? → A: In-process: a test-only route wraps the
+  HTTP Claude provider aimed at a loopback mock server and is handed to the factory runner; no product API route is added
+  to the factory, and the command path stays covered by the existing CLI-route test.
+- Q: Does "consecutive" mean the driver waits for two refusals? → A: No; the first zero-token spend refusal stops it
+  (Edge Cases); a second refusal of the same cell is the existing double-halt rule of the attempt ledger.
+
 ## Background
 
 **What is already on main** (named, not rebuilt):
