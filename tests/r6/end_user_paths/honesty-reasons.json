@@ -24,6 +24,16 @@
       "reason": "MG-3851 compact archive export through midigenesis_ws. Every unexpected exit code, missing field, wrong compression method, entry that an independent reader cannot extract or whose SHA-256 differs from the manifest, failed restore or wrong refusal is counted and ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only when nothing failed, so the pattern adds nothing to the exit code."
     },
     {
+      "id": "album-g145-mg2704-2664-2938-2985",
+      "programs": [
+        "album_dup_controls.cmake",
+        "album_export_contracts.cmake",
+        "album_draft_review.cmake",
+        "album_bible_track_controls.cmake"
+      ],
+      "reason": "MG-2704 duplicate-guard controls, MG-2664 album export/analyze/metrics contracts, MG-2938 draft album review by album identity and MG-2985 bible keys to track controls, through midigenesis_ws. Every unexpected exit code, missing or different field, moved main head and accepted planted fault prints a FAIL line, and any FAIL ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when nothing failed, so the pattern adds nothing to the exit code."
+    },
+    {
       "id": "album-cues-mg2204",
       "programs": [
         "album_cues.cmake"
