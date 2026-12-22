@@ -7,6 +7,16 @@
 plan request's re-request after a provider error, rate-limit and 401/403 resends) are specified and tested; an
 uncertain provider call is never resent automatically.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: documented reversible defaults under the owner's standing rule, not owner approvals.
+
+- Q: Which error code does the plan request return after a failed provider call? → A: The existing `plan.retries_exhausted` (already classed as "AI service did not answer"), with a message that names the provider failure and says it was not resent; no new code, so the studio's failure class and advice do not change.
+- Q: What does the fallback announcement say? → A: The existing note "provider failed (<message>); algorithmic fallback", whose message now contains "not resent" and the failure kind (for example `[timeout]`).
+- Q: Does a provider error after an earlier invalid reply end the attempts too? → A: Yes; any failed provider call ends them, whatever came before.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A failed provider call is not sent again by itself (Priority: P1)
@@ -62,7 +72,7 @@ repair), as before: the model's answer arrived, so nothing is uncertain.
 ### Functional Requirements
 
 - **FR-001**: After a failed provider call the plan request MUST NOT call the provider again.
-- **FR-002**: The failure report MUST name the provider failure and state that it was not resent.
+- **FR-002**: The failure report MUST name the provider failure and state that it was not resent (code `plan.retries_exhausted`, message containing "not resent").
 - **FR-003**: The plan path MUST fall back offline with its existing announcement (never silent).
 - **FR-004**: A reply that arrived but is not a valid plan MUST keep the bounded repair re-request.
 - **FR-005**: Rate-limit retries MUST stay only in the budget loop, unchanged.
