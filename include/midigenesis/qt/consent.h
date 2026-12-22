@@ -63,6 +63,10 @@ public:
     void revokeAll();
     // The song grant (scope mock|replay) that the studio CLI recorded for this song: the same entry point the CLI reads.
     bool songGrant(mg::ws::WorkspaceService& song, const QString& scope);
+    // MG-1290: the person's answer to the rights question about this song's imported material (`origin`), kept in the
+    // shared store apart from every grant. nullopt = not answered. A failed write or read is in lastError.
+    mg::Status recordRightsAnswer(mg::ws::WorkspaceService& song, const std::string& origin, bool yes);
+    std::optional<bool> rightsAnswer(mg::ws::WorkspaceService& song, const std::string& origin);
     QString storePath() const;
     // The last store error ("" when none): a failed persistent write leaves no grant.
     QString lastError() const { return lastError_; }

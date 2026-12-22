@@ -1247,6 +1247,9 @@ void StudioShell::consolidateDocks() {
                         scroll->setWidgetResizable(true);
                         scroll->setFrameShape(QFrame::NoFrame);
                         auto* verbs = new AiVerbPanel(s.song, "main", scroll);
+                        verbs->setRightsRecorder([w = w_](ws::WorkspaceService& song, const std::string& origin, bool yes) {
+                            return w->consentStore().recordRightsAnswer(song, origin, yes);  // MG-1290
+                        });
                         connect(verbs, &AiVerbPanel::songChanged, this, [this] { followStoredSong(); });
                         connect(verbs, &AiVerbPanel::createApplied, this, [this] { followStoredSong(); });
                         connect(w_->presentation(), &ShellPresentation::songPublished, verbs, [verbs] { verbs->refreshSong(); });  // MG-3781

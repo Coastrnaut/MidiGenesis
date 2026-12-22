@@ -79,15 +79,25 @@ rights; with rights yes and no send scope it reads "not recorded" for every send
 
 ---
 
-### User Story 3 - The studio window's consent dialog asks and keeps the answer (Priority: P2, studio-window split)
+### User Story 3 - The studio window's send question keeps the answer (Priority: P1)
 
-For imported material, the window's consent dialog asks the rights question (default: not answered) and writes the
-answer through the same store, yes or no, whether or not the person allows sending.
+Before the studio window sends an imported song with an AI verb it already asks whether the person has the right to send
+it (MG-3449, No is the default). That answer, yes or no, is now kept through the same store, whether or not anything is
+sent, and the question says that it is kept. When the answer can not be kept, nothing is sent and the reason is shown.
 
-**Why this priority**: The dialog half of the acceptance; built as the studio-window split MG-1290-gui.
+**Why this priority**: The dialog half of the acceptance ("a dialog that asks but drops the answer on write").
 
-**Independent Test**: The dialog answered "no" and "Do not allow" leaves rights no and no grant; the planted dialog that
-asks but writes nothing fails.
+**Independent Test**: Answered No, the reopened store reads no, nothing was sent and no send consent exists; answered Yes,
+it reads yes and one request was sent; the planted dialog that asks but writes nothing leaves no answer and is caught.
+
+**Acceptance Scenarios**:
+
+1. **Given** an imported song and a prepared request, **When** the person answers No, **Then** nothing is sent, the
+   stored answer is no and no send consent is created.
+2. **Given** the stored answer no, **When** the person answers Yes to a later request, **Then** that one request is sent
+   and the stored answer is yes; the next request asks again.
+3. **Given** a store that can not be written, **When** the person answers Yes, **Then** nothing is sent and the reason is
+   shown.
 
 ### Edge Cases
 
@@ -114,14 +124,16 @@ asks but writes nothing fails.
   answered even when send consent exists.
 - **FR-006**: The command line MUST record (`studio consent rights --answer yes|no`) and clear (`--clear`) a rights answer
   for the song; `--dry-run` writes nothing.
-- **FR-007**: The studio window's consent dialog MUST ask the rights question for imported material and write the
-  answer, yes or no, through the same store (studio-window split MG-1290-gui).
+- **FR-007**: The studio window's send question for imported material MUST write the answer, yes or no, through the same
+  store before anything is sent, MUST say that the answer is kept, and MUST send nothing when the answer can not be kept.
+  A kept yes MUST NOT stand in for the question at the next send.
 - **FR-008**: Store files without rights records MUST load and save byte-for-byte as before when no rights answer is
   written; stored projects replay unchanged; send-consent decisions (MG-486, MG-2530, MG-3449) are unchanged.
 - **FR-009**: Offline; no provider call in tests; no credentials, prompts or personal paths in the record; no metric or
   registry row (decision 325).
 - **FR-010**: Test `backlog.mg_1290.ac01_rights_answer` MUST cover US1 and US2 and fail for both planted faults: a send
-  scope reported as the rights answer, and a writer that asks but drops the answer.
+  scope reported as the rights answer, and a writer that drops the answer. Test `test_send_rights` MUST cover US3 and
+  fail for the planted dialog that asks but drops the answer.
 
 ### Key Entities
 
@@ -141,5 +153,6 @@ asks but writes nothing fails.
 - The MG-2530 rights statement on a provider grant stays as it is; the new record does not replace it.
 - Known limit: an older build that rewrites the store keeps only the lists it knows and so drops rights answers; the
   store schema id is not bumped, so older builds still read every grant.
-- Size: about 3-4 hours with the dialog; split proposed: MG-1290a (store, CLI, view, test; ~2.5 h) and MG-1290-gui
-  (dialog; ~1.5 h).
+- The dialog of the acceptance is the send question of the AI verbs (MG-3449), the one place where the studio window
+  asks about the rights to imported material. The network consent dialog (MG-171) asks for permission to send and stays
+  as it is, so the two questions are never one. Built whole here; no studio-window split.

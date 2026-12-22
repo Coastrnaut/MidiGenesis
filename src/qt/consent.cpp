@@ -159,6 +159,19 @@ bool ConsentStore::songGrant(mg::ws::WorkspaceService& song, const QString& scop
     return g.value().has_value();
 }
 
+mg::Status ConsentStore::recordRightsAnswer(mg::ws::WorkspaceService& song, const std::string& origin, bool yes) {
+    auto st = mg::ws::recordRightsAnswer(*shared_, song, origin, yes, "studio", mg::ws::utcNow());
+    lastError_ = st.ok() ? QString() : QString::fromStdString(st.error().code);
+    return st;
+}
+
+std::optional<bool> ConsentStore::rightsAnswer(mg::ws::WorkspaceService& song, const std::string& origin) {
+    auto r = mg::ws::findRightsAnswer(*shared_, song, origin);
+    lastError_ = r.ok() ? QString() : QString::fromStdString(r.error().code);
+    if (!r.ok() || !r.value()) return std::nullopt;
+    return r.value()->yes;
+}
+
 int ConsentStore::addRevocationListener(std::function<void(const QString&)> fn) {
     const int id = nextListener_++;
     listeners_[id] = std::move(fn);

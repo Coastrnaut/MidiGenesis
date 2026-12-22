@@ -10,19 +10,18 @@ source. `serialize` (consent_store.cpp:107) writes the list only when it is not 
 The studio CLI gains `studio consent rights` (record or clear) beside `consent record` (studio_provider.cpp:593, rows
 883-900) and `consent show` (line 561) gains a `rights` block apart from `consents` and `provider_grants`. The import
 source is read from the song head by `ai::sendrights::materialOf` (src/ai/consent/send_rights.cpp:11), never from a flag.
-The Qt facade (include/midigenesis/qt/consent.h) gains read/record calls; the window dialog
-(src/gui/consentdialog.h, `requestConsent` at src/gui/consentdialog.cpp:72) asking the question is the studio-window
-split MG-1290-gui.
+The Qt facade (include/midigenesis/qt/consent.h) gains read/record calls; the AI verbs
+panel (src/gui/ai_verb_panel.cpp, `confirmSend`), which already asks the question of MG-3449, keeps the answer through a
+recorder that the studio shell (src/gui/studio_shell.cpp) connects to that facade.
 
 ## Technical Context
 
 **Language**: C++20. **Libraries**: mg_core (workspace store, Qt-free, no network), mg_studio_cli, mg_qt (facade),
-mg_gui (split). **Storage**: consent-store.json (schema mg.consent.store/1, unchanged id; the new list is optional).
+mg_gui. **Storage**: consent-store.json (schema mg.consent.store/1, unchanged id; the new list is optional).
 **Testing**: new `tests/cli/studio/consent/rights_answer_check.cpp` registered in tests/cli/studio/consent/consent.cmake
 beside `cli.r6_consent_single_store` (same Qt-build guard and scratch-store pattern, lines 4-10); `backlog.r8_257.ac01`
 (MG-2530) and `cli.r6_consent_single_store` unchanged; a parity script `consent-rights.jsonl` for the new seam command in
-tests/cli/studio/parity/scripts/scripts.json (refusal path exit 7 `studio.host.no_persistent_store`, as `consent record`
-at line 12) for `cli.r6_parity_execute`; `governance.interface_index` for the new command.
+tests/cli/studio/parity/scripts/scripts.json (refusal path exit 7 `studio.rights.not_imported`: the seed song is not imported) for `cli.r6_parity_execute`; `governance.interface_index` for the new command.
 **Constraints**: offline; store with planted paths (`MIDIGENESIS_CONSENT_STORE` set to a temp file); no credentials.
 
 ## Constitution Check
@@ -37,8 +36,8 @@ rows: PASS. Post-design: PASS.
   recordedAt}`; `ConsentSnapshot::rightsAnswers`.
 - `load`: reads `rights_answers` when present (an array; a malformed entry is skipped as grants are); absent = empty.
 - `serialize`: writes `rights_answers` (sorted by project, anchor, origin) only when not empty.
-- `recordRightsAnswer(store, song, origin, answer, actor, at)`: refuses empty origin (`ws.consent.not_imported`) and an
-  answer other than yes/no (`ws.consent.rights_answer`); makes the anchor like `recordSongConsent`; replaces the one
+- `recordRightsAnswer(store, song, origin, yes, actor, at)`: refuses empty origin (`ws.consent.not_imported`); the answer
+  is a yes/no value, so there is no third one to refuse; makes the anchor like `recordSongConsent`; replaces the one
   record for project, anchor and origin; touches no grant.
 - `clearRightsAnswer(store, song, origin)` and `findRightsAnswer(store, song, origin)` (no anchor: nullopt, nothing
   written).
@@ -51,7 +50,10 @@ rows: PASS. Post-design: PASS.
   statement, actor, recorded_at, note}`; `note` = "A rights answer is not permission to send; send consent is listed
   under consents and provider_grants." The `consents` and `provider_grants` entries are unchanged.
 - Qt facade: `ConsentStore::rightsAnswer(song, origin)` and `recordRightsAnswer(song, origin, answer)` forwarding to the
-  core calls (used by the split).
+  core calls.
+- Window: `AiVerbPanel::setRightsRecorder`; `confirmSend` records the answer before the No branch and before the send;
+  a failed record sends nothing. The question text gains one sentence that says the answer is kept (only with a
+  recorder). The new-song window has no recorder: its song is made there and never imported.
 
 ## Project Structure
 
@@ -62,7 +64,8 @@ include/midigenesis/qt/consent.h, src/qt/consent.cpp (facade calls)
 tests/cli/studio/consent/rights_answer_check.cpp, tests/cli/studio/consent/consent.cmake
 tests/cli/studio/parity/scripts/consent-rights.jsonl, scripts.json
 tests/resources/generated/reference/interfaces/interface-index.json (regenerated)
-MG-1290-gui: src/gui/consentdialog.h/.cpp (rights question and write)
+src/gui/ai_verb_panel.h/.cpp, src/gui/studio_shell.cpp (the answer to the send question is kept)
+tests/gui/test_send_rights.cpp (theAnswerIsKeptApartFromSendConsent)
 ```
 
 ## Complexity Tracking

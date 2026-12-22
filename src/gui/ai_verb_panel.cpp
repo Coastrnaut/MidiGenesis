@@ -439,7 +439,9 @@ bool AiVerbPanel::confirmSend() {
         // MG-3449: imported or third-party material: the person confirms they may send it, for this request only, apart
         // from the route's cloud consent. No is the default; nothing is sent on No and nothing is resent later.
         const std::string song = song_ ? (song_->info().title.empty() ? song_->info().id.str() : song_->info().title) : std::string("song");
-        const QString question = q(ai::sendrights::questionText(req.material, transport_->label().toStdString(), song));
+        QString question = q(ai::sendrights::questionText(req.material, transport_->label().toStdString(), song));
+        if (rightsRecorder_)  // MG-1290
+            question += tr("\n\nYour answer, Yes or No, is kept on this computer beside your send permissions. A kept Yes never sends anything.");
         bool yes = false;
         if (rightsRunner_) {
             yes = rightsRunner_(question);
@@ -449,6 +451,15 @@ bool AiVerbPanel::confirmSend() {
             box.setDefaultButton(QMessageBox::No);
             box.setEscapeButton(QMessageBox::No);
             yes = box.exec() == QMessageBox::Yes;
+        }
+        if (rightsRecorder_ && song_) {
+            if (auto kept = rightsRecorder_(*song_, req.material.origin, yes); !kept.ok()) {
+                record("refused", kept.error().code);
+                request_.reset();
+                setStatus(tr("Nothing was sent: your answer about this imported song could not be stored (%1).").arg(q(kept.error().code)));
+                updateHeader();
+                return false;
+            }
         }
         if (!yes) {
             record("refused", ai::sendrights::kDeclinedCode);

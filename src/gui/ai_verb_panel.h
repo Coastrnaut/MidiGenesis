@@ -44,6 +44,10 @@ public:
     // GUI thread when Send is pressed for an imported song. Empty: the default modal box (No is the default and Escape).
     using RightsRunner = std::function<bool(const QString& question)>;
     void setRightsRunner(RightsRunner runner) { rightsRunner_ = std::move(runner); }
+    // MG-1290: keeps the person's answer, Yes or No, to that question (the import source and the answer). When it can not
+    // be kept, nothing is sent. Without a recorder the answer covers the one request only.
+    using RightsRecorder = std::function<Status(ws::WorkspaceService& song, const std::string& origin, bool yes)>;
+    void setRightsRecorder(RightsRecorder recorder) { rightsRecorder_ = std::move(recorder); }
     void setVerb(ai::verbs::Verb verb);
     ai::verbs::Verb verb() const;
     void setSentence(const QString& sentence);
@@ -123,6 +127,7 @@ private:
     bool filling_ = false;
     bool pinnedTransport_ = false;
     RightsRunner rightsRunner_;
+    RightsRecorder rightsRecorder_;
     QPlainTextEdit* sentence_ = nullptr;
     QLineEdit* fields_ = nullptr;
     QPushButton* prepare_ = nullptr;

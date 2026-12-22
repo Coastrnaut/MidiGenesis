@@ -351,6 +351,35 @@
         }
       ]
     },
+    "consent rights": {
+      "kind": "seam",
+      "seam": "ws::recordRightsAnswer + ws::findRightsAnswer (src/workspace/consent_store.cpp): the answer about imported material in the one per-user consent store; the studio window reaches it through the Qt ConsentStore facade (src/qt/consent.cpp)",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_provider.cpp",
+          "calls": [
+            "ws::recordRightsAnswer(",
+            "ws::findRightsAnswer("
+          ]
+        }
+      ],
+      "gui": [
+        {
+          "file": "src/gui/studio_shell.cpp",
+          "calls": [
+            "consentStore().recordRightsAnswer("
+          ]
+        },
+        {
+          "file": "src/qt/consent.cpp",
+          "calls": [
+            "mg::ws::recordRightsAnswer(",
+            "mg::ws::findRightsAnswer("
+          ]
+        }
+      ],
+      "golden": true
+    },
     "consent record": {
       "kind": "seam",
       "seam": "ws::recordSongConsent + ws::findSongConsent + ConsentStoreFile provider grants (src/workspace/consent_store.cpp): the one per-user consent store; the studio window reaches it through the Qt ConsentStore facade (src/qt/consent.cpp)",

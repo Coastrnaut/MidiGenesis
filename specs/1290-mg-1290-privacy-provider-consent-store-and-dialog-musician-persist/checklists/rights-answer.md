@@ -27,7 +27,7 @@
 ## Tests and split
 
 - [x] CHK010 - Are both planted faults named and tied to the named test? [Traceability, Spec §FR-010]
-- [x] CHK011 - Is the dialog part scoped as a studio-window split with its own acceptance? [Scope, Spec §US3, §FR-007]
+- [x] CHK011 - Is the dialog part (which dialog, what is kept, what happens when it can not be kept) defined with its own acceptance? [Scope, Spec §US3, §FR-007]
 - [x] CHK012 - Are offline, no-credential and no-registry constraints stated? [Constraint, Spec §FR-009]
 
 ## Notes
