@@ -10,6 +10,16 @@ a file wants one part per instrument, each with a sensible role (drums, bass, pi
 splits a track by channel and guesses each part's role from its channel and instrument. No test holds this for a format 0 file, and one case is
 silent: a channel that switches instrument in the middle of the song stays one part, so the musician cannot tell that two instruments were merged.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Does the warning apply only to format 0 files? → A: No; to any file track with a mid-song instrument change on a channel (format 1 too), because the musician cannot separate those notes either
+- Q: How does the command-line import show it? → A: One line per warning with its place (file track, channel, tick, instruments), not a summed count
+- Q: Is a change at the same tick as the channel's first note a change? → A: No; only a change at a later tick than the channel's first note start
+
 ## User Scenarios & Testing
 
 ### User Story 1 - One part per instrument (Priority: P1)
@@ -42,7 +52,8 @@ so it keeps one part and says so.
 1. **Given** channel 1 changes instrument after its first note, **When** the file is imported, **Then** the report holds one warning
    `import.channel_instrument_change` naming the file track, the channel, the tick and both instruments, and the part keeps all its notes.
 2. **Given** a channel that sets its instrument only before its first note (also more than once), **Then** no such warning appears.
-3. **Given** a format 1 file with one instrument per track, **Then** the import report is the same as before this feature.
+3. **Given** any file with no mid-song instrument change, **Then** the import report is the same as before this feature.
+4. **Given** a format 1 file whose one track changes instrument on its channel mid-song, **Then** the same warning appears.
 
 ### Edge Cases
 
@@ -58,11 +69,11 @@ so it keeps one part and says so.
 - **FR-001**: Importing a format 0 file MUST give one part per MIDI channel that has notes or controller events, each with the role guessed from its
   channel and first instrument, as the import does today.
 - **FR-002**: Every note of the file MUST land in exactly one part, unchanged.
-- **FR-003**: When a channel changes to a different instrument after its first note has started, the import MUST add one warning
+- **FR-003**: When a channel changes to a different instrument at a later tick than the start of its first note, in any file format, the import MUST add one warning
   `import.channel_instrument_change` per change, naming the file track (1-based), the channel (1-based), the tick, and the old and new instrument
   numbers; the notes stay in that one part.
 - **FR-004**: The warning MUST reach the musician everywhere the import report is shown: the `midigenesis_ws import` output and the studio's import
-  report, through the existing report path.
+  report, as one line per warning with its place (not a summed count).
 - **FR-005**: The song made by the import MUST be the same as before this feature, byte for byte; only the report gains the new warning. Stored
   projects open and replay unchanged.
 
