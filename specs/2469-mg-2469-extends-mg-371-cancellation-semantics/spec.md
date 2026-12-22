@@ -59,10 +59,23 @@ candidate stored before the cancel is not listed.
 ### Edge Cases
 
 - A palette built with no song open (no revision): the check never refuses (nothing can be stale).
+- A palette built at a revision while the song now has none, or any other difference of the two revision texts: refused.
 - Palette entries that only open a panel or a setting are checked the same way: the whole list is stale, not one entry.
 - Two late results for the same task: both are listed, in the order they were stored.
 - A late result identical to one already stored is not stored twice (existing candidate store rule) and is listed once.
 - Reading the late list never writes anything and never admits or resends a request.
+
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: How does the canceller decide that a candidate is late rather than earlier work? → A: a candidate is late when its
+  task is one the cancel record lists as cancelled and its stored time is at or after the cancel record time (FR-005);
+  candidates of kept (succeeded) tasks are never late.
+- Q: What does the studio do with the palette after a stale refusal? → A: it rebuilds the entries at the current
+  revision, keeps the query text and shows the reason in the status line; the palette stays open (FR-003).
+- Q: Which revision differences count as stale? → A: any difference of the recorded and current revision text, except
+  when no revision was recorded (no song open at build time).
 
 ## Requirements *(mandatory)*
 
@@ -73,12 +86,12 @@ candidate stored before the cancel is not listed.
   run; different refuses it with code `palette.stale_revision` and the reason "the song changed since this list was
   built (built at <A>, now <B>); the list was refreshed, choose again".
 - **FR-003**: A refused run runs no command, sends no request and leaves the song unchanged; the studio rebuilds the
-  list at the current revision.
+  list at the current revision, keeps the person's query and shows the reason in the palette's status line.
 - **FR-004**: After a session cancel, a late validated result is stored as a candidate only; no branch head of the song
   changes and every note committed before the cancel is still present.
-- **FR-005**: The canceller lists the session's late candidates: candidates of the session's tasks stored at or after
-  the cancel record time, in store order, each with task and candidate revision; empty when the session has no cancel
-  record.
+- **FR-005**: The canceller lists the session's late candidates: candidates of the tasks the cancel record lists as
+  cancelled whose stored time is at or after the cancel record time, in task order of the record and then store order,
+  each with task and candidate revision; empty when the session has no cancel record.
 - **FR-006**: After a cancel nothing is admitted or resent (MG-371 rule kept); reading the late list writes nothing.
 - **FR-007**: Planted faults: each of the three tests fails when its behaviour is reverted to the MG-371 state (palette
   check always allows; late result applied to the draft; late list empty).
