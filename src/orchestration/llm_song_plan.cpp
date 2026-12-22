@@ -1032,6 +1032,7 @@ Result<LlmPlanOutcome> SongSessionPlanner::planOffline(const PlanDraft& base, st
     if (song_->readOnly()) return fail("ws.service.read_only", "the workspace is open read-only; nothing was stored");
     CompositionBrief full;
     full.text = base.brief.prompt;
+    full.reading = base.defaults.reading;  // MG-3948: the brief's own reading
     full.tempo = static_cast<double>(base.brief.tempoBpm);
     full.meter = std::make_pair(base.brief.meterNumerator, base.brief.meterDenominator);
     if (base.brief.targetSeconds > 0) {

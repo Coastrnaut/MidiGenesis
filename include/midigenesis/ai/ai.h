@@ -219,8 +219,30 @@ struct ConstraintSet {
     // reported but not applied.
     bool newBrief = false;
 };
+// MG-3948: how the words of a request are read. A higher reading includes everything of the lower ones.
+//   Earlier (1)    instrument, mood, creativity and complexity words also count inside other words ("arp" in "sharp").
+//                  The default: every stored request and brief is read this way, so it replays as it was made.
+//   WholeWords (2) those words count only as whole words (a letter, a digit or a byte above 0x7F belongs to a word),
+//                  an instrument word also with a plural "s", plus the joined forms of kJoinedInstrumentWords.
+// New requests (typed text, the wizard, the simple window, the offline plan without a model) use kNewestRequestReading.
+enum class RequestReading { Earlier = 1, WholeWords = 2 };
+inline constexpr RequestReading kNewestRequestReading = RequestReading::WholeWords;
+// MG-3948 FR-002: joined instrument words read by WholeWords (each also with a plural "s") and their parts.
+const std::vector<std::pair<std::string, TrackRole>>& joinedInstrumentWords();
 ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar = PromptKeyGrammar::Current,
-                            PromptTempoGrammar tempoGrammar = PromptTempoGrammar::Current);
+                            PromptTempoGrammar tempoGrammar = PromptTempoGrammar::Current,
+                            RequestReading reading = RequestReading::Earlier);
+// MG-3948: a new request, read with kNewestRequestReading (Current key and tempo grammar).
+ConstraintSet compileNewPrompt(const std::string& prompt);
+// MG-3948: true when the two readings give a different request for this text (everything the planner uses).
+bool requestReadingsDiffer(const std::string& prompt, RequestReading a, RequestReading b);
+// MG-3948: the words that the earlier reading finds inside another word, each pair once, in text order:
+// {"arp", "sharp"} for "jazz in C sharp minor". Plurals and joined forms of FR-002 are not listed.
+struct WordInside { std::string word, inside; };
+// MG-3948 FR-003: the instrument words (of instrumentWords()) that `reading` finds in the request, in list order: the
+// same matcher compilePrompt uses, so a read-back names exactly the parts the planner was given.
+std::vector<std::string> statedInstrumentWords(const std::string& prompt, RequestReading reading);
+std::vector<WordInside> wordsReadInside(const std::string& prompt);
 // MG-3321/MG-3385: marks c as a new brief (newBrief) and takes a length in words when no digit length was stated. Only
 // the entry points that read a new brief call it; a replayed stored brief is planned as before.
 void readAsNewBrief(ConstraintSet& c);
@@ -247,11 +269,12 @@ std::string tempoAnnouncement(const ConstraintSet& c, double used, const std::st
 // length, metre, instruments, mood, creativity, complexity and the conflicts. Prompts over kUnsupportedWordLimit words
 // are not checked (empty list; the notice says so).
 inline constexpr std::size_t kUnsupportedWordLimit = 2000;
-std::vector<std::string> unsupportedPromptWords(const std::string& prompt);
+// MG-3948: read with `reading`, the reading of the planner for the same request (new requests: the newest).
+std::vector<std::string> unsupportedPromptWords(const std::string& prompt, RequestReading reading = kNewestRequestReading);
 // The notice beside the plan: "" when no word is unsupported, otherwise
 // "notice: unsupported words ignored: \"fast\", \"808\"", or for an over-long prompt
 // "notice: prompt too long to check for unsupported words".
-std::string unsupportedWordsNotice(const std::string& prompt);
+std::string unsupportedWordsNotice(const std::string& prompt, RequestReading reading = kNewestRequestReading);
 // MG-2603 tempo words (whole words, any case; "very" is not read):
 //   slow:     slow, slowly, laid-back, laid back, largo, adagio          -> the low end of the preset's tempo band
 //   fast:     fast, quick, uptempo, up-tempo, upbeat, allegro, presto    -> the high end

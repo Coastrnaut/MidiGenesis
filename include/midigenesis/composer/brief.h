@@ -16,6 +16,7 @@
 #include <string_view>
 #include <vector>
 
+#include "midigenesis/ai/ai.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/orchestration/lead_composer.h"
@@ -56,8 +57,20 @@ struct SongBrief {
     std::optional<std::string> tuning;      // MG-3538: theory::lowTunings() id; written only when chosen
     // MG-1613: the lyric with its syllable split and stress marks (gen::parseLyric notation); written only when set.
     std::optional<std::string> lyrics;
+    // MG-3948: how the text is read (ai::RequestReading, 2 up to the newest). Absent = 1, the reading before MG-3948, so a
+    // brief stored before it, or written by hand, replays as it was made. Written only by markNewBrief.
+    std::optional<int> reading;
     bool operator==(const SongBrief&) const = default;
 };
+
+// MG-3948: the reading of the brief's text (absent mark = ai::RequestReading::Earlier).
+ai::RequestReading briefReading(const SongBrief& b);
+// MG-3948 FR-006: for a newly written or changed text. Sets the mark to the newest reading only when that reads the text
+// differently from the brief's present reading; otherwise the brief keeps its bytes.
+void markNewBrief(SongBrief& b);
+// MG-3948 FR-007: for a brief without the mark whose readings differ, one line that names the words read inside other
+// words and how to mark it; "" otherwise.
+std::string readingNote(const SongBrief& b);
 
 // True when the prompt is blank (spaces only) and no structured field is set.
 bool briefIsEmpty(const SongBrief& b);
@@ -68,7 +81,7 @@ std::string canonicalBriefText(const SongBrief& b);  // briefToJson(b).dump()
 std::string briefHash(const SongBrief& b);           // sha256Hex(canonicalBriefText(b))
 // Strict parse. Errors: composer.brief.json (not JSON / not an object), composer.brief.schema (missing or other
 // schema), composer.brief.unknown (unknown key), composer.brief.field (wrong type), composer.brief.limit (text or list
-// over its size bound, invalid UTF-8). Out-of-range numbers are kept (a draft may hold what was typed) and reported by
+// over its size bound, invalid UTF-8), composer.brief.reading (MG-3948: a reading this version does not know). Out-of-range numbers are kept (a draft may hold what was typed) and reported by
 // briefIssues().
 Result<SongBrief> parseBrief(std::string_view text);
 

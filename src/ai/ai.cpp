@@ -349,7 +349,7 @@ Result<SongPlan> requestPlan(PlanProvider& provider, const std::string& prompt, 
 Result<SongPlan> planWithFallback(PlanProvider* provider, const std::string& prompt, int maxAttempts, std::uint64_t seed, FallbackReport* report) {
     FallbackReport local;
     FallbackReport& rep = report ? *report : local;
-    ConstraintSet c = compilePrompt(prompt);
+    ConstraintSet c = compileNewPrompt(prompt);  // MG-3948: a new request, the newest reading
     if (provider) {
         auto p = requestPlan(*provider, prompt, maxAttempts, &rep.retries);
         if (p) { rep.usedProvider = true; rep.note = "plan from " + p.value().provenance; return p; }
@@ -707,9 +707,61 @@ bool hasAccelerandoWord(const std::string& s) {
     }
     return false;
 }
+
+// MG-3948: the words of a lower-cased request (a letter, a digit or a byte above 0x7F belongs to a word), each with
+// whether only spaces separate it from the word before (for the phrase "very complex").
+struct RequestWord { std::string text; bool spaceBefore = false; };
+std::vector<RequestWord> requestWordsOf(const std::string& s) {
+    const auto inWord = [&](std::size_t i) { return std::isalnum(static_cast<unsigned char>(s[i])) || static_cast<unsigned char>(s[i]) >= 0x80; };
+    std::vector<RequestWord> out;
+    std::size_t gapFrom = 0;
+    for (std::size_t i = 0; i < s.size();) {
+        if (!inWord(i)) { ++i; continue; }
+        const std::size_t from = i;
+        while (i < s.size() && inWord(i)) ++i;
+        bool spaces = !out.empty() && from > gapFrom;
+        for (std::size_t k = gapFrom; spaces && k < from; ++k) spaces = s[k] == ' ' || s[k] == '\t';
+        out.push_back({s.substr(from, i - from), spaces});
+        gapFrom = i;
+    }
+    return out;
+}
+// MG-3948 FR-001/FR-002: a whole word names this instrument word: the word, its plural "s", or a joined form of its part.
+bool namesInstrument(const std::string& w, const std::string& kw, TrackRole role) {
+    if (w == kw || w == kw + "s") return true;
+    for (const auto& [form, r] : joinedInstrumentWords())
+        if (r == role && (w == form || w == form + "s")) return true;
+    return false;
+}
+// The one matcher of instrument words: Earlier finds the word inside the lower-cased text, WholeWords as a whole word.
+bool instrumentNamed(const std::string& s, const std::vector<RequestWord>& words, bool whole, const std::string& kw, TrackRole role) {
+    if (!whole) return s.find(kw) != std::string::npos;
+    return std::any_of(words.begin(), words.end(), [&](const RequestWord& w) { return namesInstrument(w.text, kw, role); });
+}
+bool hasRequestWord(const std::vector<RequestWord>& words, std::string_view w) {
+    return std::any_of(words.begin(), words.end(), [&](const RequestWord& x) { return x.text == w; });
+}
+// The mood words, in the order the first match wins.
+const std::vector<const char*>& moodWords() {
+    static const std::vector<const char*> words = {"dark", "bright", "happy", "sad", "calm", "energetic", "melancholic", "uplifting",
+                                                   "tense", "dreamy", "nostalgic", "epic"};
+    return words;
+}
 }  // namespace
 
-ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar, PromptTempoGrammar tempoGrammar) {
+const std::vector<std::pair<std::string, TrackRole>>& joinedInstrumentWords() {
+    static const std::vector<std::pair<std::string, TrackRole>> words = {
+        {"arpeggiated", TrackRole::Arpeggio}, {"arpeggiator", TrackRole::Arpeggio}, {"bassline", TrackRole::Bass}, {"subbass", TrackRole::Bass},
+        {"synthbass", TrackRole::Bass}, {"basses", TrackRole::Bass}, {"drumbeat", TrackRole::Drums}, {"drumkit", TrackRole::Drums},
+        {"drummer", TrackRole::Drums}, {"drumming", TrackRole::Drums}, {"guitarist", TrackRole::Guitar}};
+    return words;
+}
+
+ConstraintSet compileNewPrompt(const std::string& prompt) {
+    return compilePrompt(prompt, PromptKeyGrammar::Current, PromptTempoGrammar::Current, kNewestRequestReading);
+}
+
+ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar, PromptTempoGrammar tempoGrammar, RequestReading reading) {
     ConstraintSet c;
     std::string s = lower(prompt);
     c.keyResolution = {false, "", "key not stated in the prompt"};
@@ -777,15 +829,23 @@ ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar,
             c.proseDurationText = prompt.substr(static_cast<std::size_t>(m.position(0)), static_cast<std::size_t>(m.length(0)));
         }
     }
+    // MG-3948: Earlier finds these words also inside other words (stored work); WholeWords reads whole words only.
+    const bool whole = reading >= RequestReading::WholeWords;
+    const std::vector<RequestWord> words = whole ? requestWordsOf(s) : std::vector<RequestWord>{};
+    const auto said = [&](const char* w) { return whole ? hasRequestWord(words, w) : s.find(w) != std::string::npos; };
     for (const auto& [kw, role] : instrumentWords())
-        if (s.find(kw) != std::string::npos && std::find(c.instruments.begin(), c.instruments.end(), role) == c.instruments.end()) c.instruments.push_back(role);
-    for (const char* mood : {"dark", "bright", "happy", "sad", "calm", "energetic", "melancholic", "uplifting", "tense", "dreamy", "nostalgic", "epic"})
-        if (s.find(mood) != std::string::npos) { c.mood = mood; break; }
-    if (s.find("experimental") != std::string::npos || s.find("adventurous") != std::string::npos || s.find("wild") != std::string::npos) c.creativity = 0.85;
-    if (s.find("conservative") != std::string::npos || s.find("traditional") != std::string::npos) c.creativity = 0.2;
-    if (s.find("very complex") != std::string::npos) c.complexity = 0.9;
-    else if (s.find("complex") != std::string::npos) c.complexity = 0.8;
-    else if (s.find("simple") != std::string::npos) c.complexity = 0.2;
+        if (instrumentNamed(s, words, whole, kw, role) && std::find(c.instruments.begin(), c.instruments.end(), role) == c.instruments.end())
+            c.instruments.push_back(role);
+    for (const char* mood : moodWords())
+        if (said(mood)) { c.mood = mood; break; }
+    if (said("experimental") || said("adventurous") || said("wild")) c.creativity = 0.85;
+    if (said("conservative") || said("traditional")) c.creativity = 0.2;
+    bool veryComplex = !whole && s.find("very complex") != std::string::npos;
+    for (std::size_t i = 1; whole && i < words.size(); ++i)
+        if (words[i - 1].text == "very" && words[i].text == "complex" && words[i].spaceBefore) veryComplex = true;
+    if (veryComplex) c.complexity = 0.9;
+    else if (said("complex")) c.complexity = 0.8;
+    else if (said("simple")) c.complexity = 0.2;
     if (c.genre && c.tempo) {
         auto p = gen::findPreset(*c.genre);
         if (p && gen::tempoRangeDeviation(p.value(), *c.tempo) > gen::kSoftRangeWarnDeviation)  // soft range: note only beyond 10%
@@ -859,12 +919,13 @@ std::string promptReading(const ConstraintSet& c) {
 }
 }  // namespace
 
-std::vector<std::string> unsupportedPromptWords(const std::string& prompt) {
+std::vector<std::string> unsupportedPromptWords(const std::string& prompt, RequestReading reading) {
     const std::vector<PromptWord> words = promptWords(prompt);
     if (words.empty() || words.size() > kUnsupportedWordLimit) return {};
-    const ConstraintSet whole = compilePrompt(prompt);
+    const auto compile = [&](const std::string& t) { return compilePrompt(t, PromptKeyGrammar::Current, PromptTempoGrammar::Current, reading); };
+    const ConstraintSet whole = compile(prompt);
     const std::string asWritten = promptReading(whole);
-    const std::string nothing = promptReading(compilePrompt(""));
+    const std::string nothing = promptReading(compile(""));
     std::set<std::string> done;  // common, genre-phrase or already listed words (lower case)
     for (const auto& w : promptWords(whole.presetResolution.matchedPhrase)) done.insert(lower(whole.presetResolution.matchedPhrase.substr(w.at, w.size)));
     std::vector<std::string> out;
@@ -874,21 +935,53 @@ std::vector<std::string> unsupportedPromptWords(const std::string& prompt) {
         if (commonPromptWord(key) || done.count(key)) continue;
         std::string blanked = prompt;
         blanked.replace(w.at, w.size, w.size, 'x');
-        if (promptReading(compilePrompt(blanked)) != asWritten) continue;  // the word has an effect here
-        if (promptReading(compilePrompt(word)) != nothing) continue;        // the word is read on its own (also elsewhere)
+        if (promptReading(compile(blanked)) != asWritten) continue;  // the word has an effect here
+        if (promptReading(compile(word)) != nothing) continue;        // the word is read on its own (also elsewhere)
         done.insert(key);
         out.push_back(word);
     }
     return out;
 }
 
-std::string unsupportedWordsNotice(const std::string& prompt) {
+std::string unsupportedWordsNotice(const std::string& prompt, RequestReading reading) {
     if (promptWords(prompt).size() > kUnsupportedWordLimit) return "notice: prompt too long to check for unsupported words";
-    const auto words = unsupportedPromptWords(prompt);
+    const auto words = unsupportedPromptWords(prompt, reading);
     if (words.empty()) return "";
     std::string line = "notice: unsupported words ignored: ";
     for (std::size_t i = 0; i < words.size(); ++i) line += (i ? ", \"" : "\"") + words[i] + "\"";
     return line;
+}
+
+bool requestReadingsDiffer(const std::string& prompt, RequestReading a, RequestReading b) {
+    const auto read = [&](RequestReading r) { return promptReading(compilePrompt(prompt, PromptKeyGrammar::Current, PromptTempoGrammar::Current, r)); };
+    return a != b && read(a) != read(b);
+}
+
+std::vector<std::string> statedInstrumentWords(const std::string& prompt, RequestReading reading) {
+    const std::string s = lower(prompt);
+    const bool whole = reading >= RequestReading::WholeWords;
+    const std::vector<RequestWord> words = whole ? requestWordsOf(s) : std::vector<RequestWord>{};
+    std::vector<std::string> out;
+    for (const auto& [kw, role] : instrumentWords())
+        if (instrumentNamed(s, words, whole, kw, role)) out.push_back(kw);
+    return out;
+}
+
+std::vector<WordInside> wordsReadInside(const std::string& prompt) {
+    const std::string s = lower(prompt);
+    std::vector<std::pair<std::string, std::optional<TrackRole>>> keys;  // every word the earlier reading looks for
+    for (const auto& [kw, role] : instrumentWords()) keys.push_back({kw, role});
+    for (const char* w : moodWords()) keys.push_back({w, std::nullopt});
+    for (const char* w : {"experimental", "adventurous", "wild", "conservative", "traditional", "complex", "simple"}) keys.push_back({w, std::nullopt});
+    std::vector<WordInside> out;
+    for (const RequestWord& w : requestWordsOf(s))
+        for (const auto& [kw, role] : keys) {
+            if (w.text.find(kw) == std::string::npos || w.text == kw) continue;
+            if (role && namesInstrument(w.text, kw, *role)) continue;  // a plural or a joined form is read by both
+            const bool seen = std::any_of(out.begin(), out.end(), [&](const WordInside& x) { return x.word == kw && x.inside == w.text; });
+            if (!seen) out.push_back({kw, w.text});
+        }
+    return out;
 }
 
 // ---------------- MG-065 ----------------

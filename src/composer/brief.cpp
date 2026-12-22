@@ -102,6 +102,22 @@ Result<double> numberField(const Json& v, const char* name) {
 
 }  // namespace
 
+ai::RequestReading briefReading(const SongBrief& b) {
+    return b.reading ? static_cast<ai::RequestReading>(*b.reading) : ai::RequestReading::Earlier;
+}
+
+void markNewBrief(SongBrief& b) {
+    if (ai::requestReadingsDiffer(b.prompt, briefReading(b), ai::kNewestRequestReading)) b.reading = static_cast<int>(ai::kNewestRequestReading);
+}
+
+std::string readingNote(const SongBrief& b) {
+    if (b.reading || !ai::requestReadingsDiffer(b.prompt, ai::RequestReading::Earlier, ai::kNewestRequestReading)) return "";
+    std::string words;
+    for (const auto& w : ai::wordsReadInside(b.prompt)) words += (words.empty() ? "" : ", ") + ("\"" + w.word + "\" in \"" + w.inside + "\"");
+    return "note: this brief file has no \"reading\" field, so words inside other words count, as when it was stored: " + words +
+           "; add \"reading\": " + std::to_string(static_cast<int>(ai::kNewestRequestReading)) + " to read whole words";
+}
+
 bool briefIsEmpty(const SongBrief& b) {
     const bool blank = b.prompt.find_first_not_of(" \t\r\n") == std::string::npos;
     return blank && !b.genre && !b.mood && !b.tempo && !b.meter && !b.durationSeconds && b.instruments.empty() && b.constraints.empty() && !b.layers && !b.tuning && !b.lyrics;
@@ -130,6 +146,7 @@ Json briefToJson(const SongBrief& b) {
     if (b.layers) j["layers"] = *b.layers;
     if (b.tuning) j["tuning"] = *b.tuning;
     if (b.lyrics) j["lyrics"] = *b.lyrics;  // MG-1613
+    if (b.reading) j["reading"] = *b.reading;  // MG-3948
     return j;
 }
 
@@ -147,7 +164,8 @@ Result<SongBrief> parseBrief(std::string_view text) {
     if (!j["schema"].isString() || j["schema"].asString() != kBriefSchema)
         return err("composer.brief.schema", std::string("not a brief of schema ") + kBriefSchema);
     static const std::set<std::string, std::less<>> known = {"schema", "prompt", "genre", "mood", "tempo", "meter",
-                                                              "duration_seconds", "instruments", "constraints", "layers", "tuning", "lyrics"};
+                                                              "duration_seconds", "instruments", "constraints", "layers", "tuning", "lyrics",
+                                                              "reading"};
     for (const auto& [k, v] : j.asObject()) {
         (void)v;
         if (!known.count(k)) return err("composer.brief.unknown", "unknown brief field '" + k.substr(0, 64) + "'");
@@ -201,6 +219,14 @@ Result<SongBrief> parseBrief(std::string_view text) {
         if (n.asInt() < orch::kMinSongLayers || n.asInt() > orch::kMaxSongLayers)
             return err("composer.brief.layers", "field 'layers' must be between 2 and 32");
         b.layers = static_cast<int>(n.asInt());
+    }
+    if (j.contains("reading")) {  // MG-3948: a whole number this version knows
+        const Json& n = j["reading"];
+        const int newest = static_cast<int>(ai::kNewestRequestReading);
+        if (!n.isInt() || n.asInt() < 2 || n.asInt() > newest)
+            return err("composer.brief.reading", "field 'reading' must be a whole number from 2 to " + std::to_string(newest) +
+                                                     "; this version does not know how to read the brief otherwise");
+        b.reading = static_cast<int>(n.asInt());
     }
     if (j.contains("instruments")) {
         auto l = listField(j["instruments"], "instruments", b.layers ? kMaxInstrumentsWithLayers : kMaxInstruments, kMaxInstrumentBytes);
@@ -503,7 +529,7 @@ Result<gen::ComposeRequest> requestFromBrief(const SongBrief& b, std::uint64_t s
     if (auto st = validateBrief(b); !st.ok()) return st.error();
     if (auto ref = briefArtistReference(b))
         return err("composer.brief.artist_reference", "The brief asks to imitate an artist or a work ('" + ref->substr(0, 80) + "').");
-    ai::ConstraintSet c = ai::compilePrompt(b.prompt);
+    ai::ConstraintSet c = ai::compilePrompt(b.prompt, ai::PromptKeyGrammar::Current, ai::PromptTempoGrammar::Current, briefReading(b));
     if (b.genre) c.genre = lowerAscii(*b.genre);
     if (!preset.empty()) c.genre = preset;
     if (b.tempo) c.tempo = b.tempo;
@@ -538,7 +564,7 @@ Result<gen::ComposeRequest> requestFromBrief(const SongBrief& b, std::uint64_t s
 namespace {
 // MG-3110: what the text of a brief says that reaches the song. A field that something else sets is left out.
 std::string readingOf(const std::string& text, const SongBrief& b, const std::string& preset) {
-    const ai::ConstraintSet c = ai::compilePrompt(text);
+    const ai::ConstraintSet c = ai::compilePrompt(text, ai::PromptKeyGrammar::Current, ai::PromptTempoGrammar::Current, briefReading(b));
     std::string out = "title " + statedTitle(text);
     if (preset.empty() && !b.genre) out += "|genre " + c.genre.value_or("");
     if (!b.tempo && c.tempo) out += "|tempo " + showTempo(*c.tempo);
@@ -607,7 +633,7 @@ std::vector<std::string> unusedBriefWords(const SongBrief& b, const std::string&
 
     std::set<std::string> done;  // common, known or already listed
     if (preset.empty() && !b.genre) {
-        const std::string phrase = ai::compilePrompt(text).presetResolution.matchedPhrase;
+        const std::string phrase = ai::compilePrompt(text, ai::PromptKeyGrammar::Current, ai::PromptTempoGrammar::Current, briefReading(b)).presetResolution.matchedPhrase;
         for (const BriefWord& w : wordsOf(phrase)) done.insert(lowerAscii(phrase.substr(w.at, w.size)));
     }
     const std::string nothing = readingOf("", b, preset);
@@ -629,6 +655,7 @@ orch::CompositionBrief toCompositionBrief(const SongBrief& b) {
     if (b.meter) c.meter = std::make_pair(b.meter->numerator, b.meter->denominator);
     else if (auto m = meterFromText(b.prompt)) c.meter = std::make_pair(m->numerator, m->denominator);
     c.durationSeconds = b.durationSeconds;
+    c.reading = static_cast<int>(briefReading(b));  // MG-3948
     return c;
 }
 
@@ -656,6 +683,7 @@ orch::PlanDraft planDraftFromBrief(const SongBrief& b, orch::PlanDraft base) {
     base.defaults.metre = !b.meter && !meterFromText(b.prompt) && base.brief.meterNumerator == usual.brief.meterNumerator &&
                           base.brief.meterDenominator == usual.brief.meterDenominator;
     base.defaults.sections = base.sections == usual.sections;  // a brief has no field for sections
+    base.defaults.reading = static_cast<int>(briefReading(b));  // MG-3948: the offline plan reads the text as the brief says
     base.brief = toPlanBrief(b, std::move(base.brief));
     return base;
 }

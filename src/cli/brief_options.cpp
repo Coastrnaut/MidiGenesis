@@ -61,7 +61,7 @@ BriefOptions readBriefOptions(const std::map<std::string, std::string>& options)
 
     // Every field of a brief by name: a field added to SongBrief does not compile here until it has an option. The text
     // of the brief is --prompt, which has its own reader.
-    auto& [prompt, genre, mood, tempo, meter, duration, instruments, constraints, layers, tuning, lyrics] = out.brief;
+    auto& [prompt, genre, mood, tempo, meter, duration, instruments, constraints, layers, tuning, lyrics, reading] = out.brief;
     prompt.clear();
     // A brief knows the ten historical presets only; any other profile stays in the stored request, and `generate` checks it.
     for (const auto& p : gen::genrePresets())
@@ -93,6 +93,7 @@ BriefOptions readBriefOptions(const std::map<std::string, std::string>& options)
     }
     tuning = value("tuning");
     lyrics = value("lyrics");  // MG-1613: changes the lead notes (applyBriefOptions)
+    reading.reset();  // MG-3948: the options carry no text to read (the text is --prompt, a new request)
 
     if (const auto st = composer::validateBrief(out.brief); !st.ok()) return refuse(kExitValidation, st.error().message);
     if (const auto name = composer::briefArtistReference(out.brief))

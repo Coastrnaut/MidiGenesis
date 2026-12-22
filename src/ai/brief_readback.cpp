@@ -56,7 +56,7 @@ int totalBars(const std::vector<PlanSection>& ss) {
 }  // namespace
 
 Result<BriefReadBack> briefReadBack(const std::string& prompt, const ReadBackEdits& edits, std::uint64_t seed) {
-    auto c = compilePrompt(prompt);
+    auto c = compileNewPrompt(prompt);  // MG-3948: a typed request, the newest reading (as `generate --prompt`)
     applyTempoWords(c, prompt);  // as `generate --prompt` reads it
     auto planR = planFromConstraints(c, seed);
     if (!planR) return planR.error();
@@ -113,10 +113,8 @@ Result<BriefReadBack> briefReadBack(const std::string& prompt, const ReadBackEdi
     std::string parts;
     for (const auto& t : plan.tracks) parts += (parts.empty() ? "" : ", ") + roleName(t.role);
     if (!c.instruments.empty()) {
-        const std::string s = lowerText(prompt);
-        std::string words;
-        for (const auto& [kw, role] : instrumentWords())
-            if (s.find(kw) != std::string::npos) words += (words.empty() ? "" : ", ") + kw;
+        std::string words;  // MG-3948 FR-003: the planner's own matcher
+        for (const auto& kw : statedInstrumentWords(prompt, kNewestRequestReading)) words += (words.empty() ? "" : ", ") + kw;
         r.fields.push_back(field("instruments", parts, "stated", words, ""));
     } else r.fields.push_back(field("instruments", parts, "default", "", preset));
 
@@ -129,7 +127,7 @@ Result<BriefReadBack> briefReadBack(const std::string& prompt, const ReadBackEdi
             else part += ch;
         }
     }
-    for (const auto& w : unsupportedPromptWords(prompt))
+    for (const auto& w : unsupportedPromptWords(prompt, kNewestRequestReading))
         if (std::find(used.begin(), used.end(), lowerText(w)) == used.end()) r.unresolved.push_back(w);
     return r;
 }
