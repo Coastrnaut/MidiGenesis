@@ -11,6 +11,26 @@ end and the workspace hash stays unchanged. AC-4: a local structured-output repl
 typed refusal, the notes are unchanged and nothing is truncated. AC-5: a correction offer after a typed invalid result.
 AC-6: plan schema and meaning checks with limited repair (MG-173) tested together with isolation.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: Which built-in roles count as critique-only? → A: Every built-in MG-218 profile whose `proposesChanges` is false
+  (analysts, the independent critic, the reviewer, the coordinator); planning and generation roles keep proposing.
+- Q: What does "ask again" create, given that a quarantined result has no stored candidate? → A: A new role request on
+  the same task and base version with the fixed issue lines appended; it goes through the ordinary consent, budget and
+  outbound-content display and is recorded before it is sent. It is never the MG-456 candidate correction.
+- Q: What happens to a correction offer when the song has moved on? → A: "Ask again" is refused with
+  `ws.service.stale` when the head is no longer the result's base version; "edit by hand" and "discard" stay available.
+- Q: Where does the route table live, and how is a missing route detected? → A: In the Qt-free core as a fixed list
+  keyed by the route kinds the factory and the studio can build; a check enumerates every route kind and fails when one
+  has no row (so a new route cannot be added without its row).
+- Q: Is the song fingerprint stored anywhere? → A: No; it is computed on demand from the workspace (head, branches,
+  notes with identities and values, locks) as canonical bytes for comparison and is never persisted.
+
 ## Background
 
 MG-489 made every model answer pass one deterministic isolation check: injection phrases, malformed JSON, oversized
@@ -151,7 +171,8 @@ answer ends after exactly 1 send.
 - A critique-only role that calls a read or analyze tool keeps working; only propose actions are refused.
 - A role profile found but with `proposesChanges` true behaves as before.
 - Mock answers are labelled mock in every record and never count as a real model's results.
-- A correction offer for a result that was later accepted or discarded is refused as stale.
+- A correction offer for a result that was later accepted or discarded is refused as stale; "ask again" after the head
+  moved is refused with `ws.service.stale`.
 - A redirect with no Location header still fails as `net.redirect` without naming a target.
 
 ## Requirements *(mandatory)*
@@ -177,7 +198,8 @@ answer ends after exactly 1 send.
   lines (never model text) and the actions ask again, edit by hand and discard; building it MUST write nothing and send
   nothing.
 - **FR-009**: Only the person may choose "ask again"; that choice MUST start a new request through the ordinary consent,
-  budget and outbound-content display, never an automatic resend, provider switch or fallback.
+  budget and outbound-content display, never an automatic resend, provider switch or fallback. The new request is a
+  role request on the same task and base version with the fixed issue lines appended, recorded before it is sent.
 - **FR-010**: Plan answers that fail the schema or a meaning check MUST be repaired at most up to the configured attempt
   limit (MG-173); answers denied by isolation MUST NOT be repaired and MUST keep the reported usage.
 - **FR-011**: Tests make zero outbound connections: scripted mocks, replays and planted loopback servers only; no
@@ -185,8 +207,9 @@ answer ends after exactly 1 send.
 
 ### Key Entities
 
-- **Route table**: route id, transport kind, isolation layer present, dispatch/ingestion layer, redirect surface.
-- **Song fingerprint**: head revision, branch list, note identities with values, lock map; compared byte for byte.
+- **Route table**: fixed Qt-free list keyed by route kind; route id, transport kind, isolation layer present, dispatch/ingestion layer, redirect surface.
+- **Song fingerprint**: head revision, branch list, note identities with values, lock map; computed on demand as
+  canonical bytes, never stored.
 - **Role action policy**: built-in role id, whether it may propose; unknown ids take the old route.
 - **Correction offer**: typed code, fixed issue lines, the allowed actions, the result it belongs to.
 
