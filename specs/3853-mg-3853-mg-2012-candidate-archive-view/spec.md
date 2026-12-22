@@ -11,6 +11,21 @@ and opening each as its own draft; a fixture for the not_draft reason." Acceptan
 their similarity and opens each as a draft; the not_draft reason has a fixture and is shown; keyboard route and
 accessible name.
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: Which candidates does "Choose unlike candidates" choose from? → A: The rows the browser shows after its filters, in
+  the shown order (newest filters win); the status names how many were read.
+- Q: What range and step does the similarity limit have? → A: 0.00 to 1.00 in steps of 0.05, two decimals, default
+  0.80; a pair at or above the limit is too alike (the library's rule).
+- Q: What does the Candidate column show? → A: The task's plan key and the first 12 characters of the record hash; the
+  row's accessible text has the whole hash, branch and version.
+- Q: What happens when the person has unsaved changes and opens a member? → A: The studio's existing branch switch asks
+  first; cancelling it leaves the studio where it was and the view says nothing was opened.
+- Q: Which keys are used? → A: "C&hoose unlike candidates" (Alt+H), "Similarit&y limit:" (Alt+Y, the spin box), "Open
+  as dra&ft" (Alt+F); the table is reached with Tab after the spin box.
+
 ## User Scenarios & Testing *(mandatory)*
 
 MG-2012 chooses, from a list of stored candidates, the ones that are pairwise unlike each other (note-line similarity
@@ -86,16 +101,17 @@ branch; the workspace's stored data is unchanged.
 
 ### Functional Requirements
 
-- **FR-001**: The candidate browser MUST offer "Choose unlike candidates" over the candidates it shows, in the shown
-  order, with a similarity limit from 0 to 1 (default 0.8).
-- **FR-002**: The view MUST list each kept member with place, candidate (short id), draft branch, and its highest
-  similarity to any other member.
+- **FR-001**: The candidate browser MUST offer "Choose unlike candidates" over the candidates it shows after its
+  filters, in the shown order, with a similarity limit from 0.00 to 1.00 in steps of 0.05 (default 0.80; a pair at or
+  above the limit is too alike).
+- **FR-002**: The view MUST list each kept member with place, candidate (task key and the first 12 characters of the
+  record hash), draft branch, and its highest similarity to any other member (three decimals).
 - **FR-003**: The view MUST list each left-out candidate with its reason in words and its code: `similar` (naming the
   kept member's place and the similarity), `not_draft`, `content`.
 - **FR-004**: "Open as draft" MUST check that the member's draft branch still holds the record's version and content,
   then ask the studio to open that branch; otherwise refuse with the reason; it writes nothing.
 - **FR-005**: The studio MUST open the branch through its existing branch switch, which asks before leaving unsaved
-  changes.
+  changes; when the person cancels, nothing is opened and the view says so.
 - **FR-006**: A not_draft fixture MUST exist for tests: a stored candidate record whose branch is the main branch.
 - **FR-007**: The new controls MUST have a keyboard route, accessible names and descriptions, and mnemonics or
   shortcuts that clash with none of the browser's.
