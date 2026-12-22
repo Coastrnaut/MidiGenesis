@@ -121,7 +121,7 @@ int checkFills() {
     // A song whose only notable bars are fills stays playable.
     {
         mgl::Project p = projectFrom(kHand);
-        for (int b = 0; b < 8; ++b) put(p, "DRUMS", b * kBar, 36);
+        for (int bb = 0; bb < 8; ++bb) put(p, "DRUMS", bb * kBar, 36);
         put(p, "DRUMS", 3 * kBar + 96, 45);
         const auto r = orch::analysePercussion(snap(p), mark);
         CHECK(r.playable && r.findings.empty() && r.fillIntents.size() == 1 && r.fillIntents[0].reason == "toms");
@@ -211,7 +211,7 @@ int checkRanking() {
     const auto s = snap(p);
     const Section* sec = nullptr;
     for (const auto& x : s.project.score.sections)
-        if (x.label == "B" || x.name == "B") sec = &x;
+        if (x.label == "B") sec = &x;
     CHECK(sec);
     const Tick s0 = s.project.score.timeMap.barToTick(sec->startBar);
     const Tick s1 = s.project.score.timeMap.barToTick(sec->startBar + sec->bars);
