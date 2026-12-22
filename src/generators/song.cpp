@@ -900,6 +900,8 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
     for (auto& rs : roles) {
         auto ov = req.strategyOverride.find(rs.role);
         if (ov != req.strategyOverride.end()) rs.strategy = ov->second;
+        const auto io = req.instrumentOverride.find(rs.role);  // MG-3321
+        if (io != req.instrumentOverride.end() && theory::findInstrument(io->second)) rs.instrument = io->second;
         if (!reg.contains(rs.strategy)) return R::fail("song.unknown_strategy", "unknown strategy '" + rs.strategy + "'");
     }
 
