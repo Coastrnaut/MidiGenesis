@@ -28,10 +28,10 @@ existing studio codes only (usage 2, I/O 3, parse 4, validation 5).
 
 ## `studio analyze leaps [--input FILE | --project DIR [--branch B]] [--json]`
 - Reads the song envelope like other `studio analyze` rows; side effect `read`.
-- Result: `{schema: "mg.leap_report.v1", interpretation: "diagnostic, not quality", unknown, reason?, leaps_total,
+- Result: `{schema: "mg.leap_report.v1", interpretation: "diagnostic, not quality", reason?, leaps_total,
   leaps_listed, leaps: [{index, position, interval, direction, recovery: {qualified, answered, step}, gap_fill:
   {qualified, answered, step}}], rules: [{metric: "melody.leap_recovery" | "interval.gap_fill", leaps, qualified,
-  coverage, answered, answered_at_once, answered_late, share, reason?}]}`. `step` is an integer or `null`; `coverage` and
-  `share` are `null` with `reason` "no leaps" when there are none; with `unknown: true` the lists are empty and the reason
-  is the registered metrics' reason.
+  coverage, answered, answered_at_once, answered_late, share, unknown, reason?}]}`. `step` is an integer or `null`; `coverage` and
+  `share` are `null` with `reason` "no leaps" when there are none; a rule with `unknown: true` carries its registered
+  metric's reason; with no melody line the top-level `reason` is set and `leaps` is empty.
 - Examples (catalog): `studio analyze leaps --input {song} --json` exit 0.

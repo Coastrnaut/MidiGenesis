@@ -88,7 +88,7 @@ way to get them.
 difference with no uncertainty.
 
 **Independent Test**: run each listed report on planted versions; each result has the sample statement with size 1,
-spread null and interval null; the rest of the result is unchanged.
+seed spread and interval marked absent; the rest of the result is unchanged.
 
 **Acceptance Scenarios**:
 
@@ -125,8 +125,9 @@ the share; the share equals the registered metric's value.
    fill (no following interval).
 3. **Given** any fixture song, **When** the report is computed, **Then** each rule's answered-of-qualified share equals
    that rule's registered metric value exactly, and the late count per rule is shown separately from the at-once count.
-4. **Given** a melody shorter than five notes, **When** the report is computed, **Then** it is unknown with the
-   registered metrics' reason, never 0.
+4. **Given** a melody with four notes (three intervals), **When** the report is computed, **Then** the immediate-recovery
+   rule is unknown with `melody.leap_recovery`'s reason (melody shorter than five notes) while gap fill is judged as its
+   metric judges it; **Given** no melody line, **Then** both rules are unknown with the melody source reason; never 0.
 
 ### Edge Cases
 
@@ -137,6 +138,8 @@ the share; the share equals the registered metric's value.
 - Non-finite values never appear; a value that cannot be computed is unknown.
 - A leap of exactly a fourth (5 semitones) is a leap for both rules; repeated notes (interval 0) are moves of size 0.
 - A song with no melody track: the per-leap report is unknown with the melody source reason.
+- The only leap is the last move: immediate recovery has coverage 1 and share 0 (a measured 0: one leap, unanswered);
+  gap fill has coverage 0 (a measured 0) and share null with `interval.gap_fill`'s reason, as that metric is unknown.
 - More than 4,096 leaps: the list stops at 4,096, the summaries still count every leap and the result names the total.
 - Mock providers and real providers are never involved: every report is computed from stored notes, offline.
 
@@ -161,11 +164,15 @@ the share; the share equals the registered metric's value.
   JSON MUST stay as they are (the statement is kept apart, as MG-1385 did for section values).
 - **FR-007**: The system MUST offer a per-leap response report of a song's melody line listing every leap (absolute
   interval of 5 semitones or more) with note index, bar, beat, size and direction, and for each rule (`melody.leap_recovery`,
-  `interval.gap_fill`) qualified yes/no, answered yes/no and the answering step (1..3, or none).
+  `interval.gap_fill`) qualified yes/no, answered yes/no and the answering step (1..3, or none). Qualified for immediate
+  recovery means every leap (the metric's denominator); qualified for gap fill means a leap followed by at least one
+  interval.
 - **FR-008**: Per rule the report MUST give leaps, qualified, coverage (qualified / leaps), answered, answered at once,
   answered late (step 2 or 3) and the share (answered / qualified); the share MUST equal the registered metric's value.
-- **FR-009**: With no leap, coverage and share MUST be undefined (null with a reason), never 0; with too short a melody or
-  no melody the whole report MUST be unknown with the registered metrics' reason.
+  Immediate recovery answers only at step 1, so its late count is always 0; gap fill answers at step 1, 2 or 3.
+- **FR-009**: With no leap, coverage and share MUST be undefined (null with the reason "no leaps"), never 0. A rule MUST
+  be unknown, with its registered metric's reason, exactly when that metric is unknown because the melody line is missing
+  or too short; the other rule is still reported.
 - **FR-010**: The per-leap report MUST be reachable as `studio analyze leaps` on a song input (`--input FILE` or `--project`), read-only,
   listing at most 4,096 leaps with `leaps_listed` and `leaps_total`.
 - **FR-011**: Every report MUST stay offline: no provider call, zero outbound connections, nothing written, 0 USD; results

@@ -18,11 +18,12 @@ All types are in mg_core (Qt-free), read-only, built in memory per call.
   studio analyze seeds --against for seed-aware comparison".
 
 ## LeapReport (leap_response.h)
-- `unknown` (bool) and `reason` when the line is too short or missing.
+- `reason` when there is no melody line at all (then the leap list is empty).
 - `leapsTotal`, `leapsListed` (<= 4096), `leaps`: `LeapResponse`
   - `index` (0-based note index of the leap's first note), `position` (MusicalPosition; text "bar.beat.tick"),
     `interval` (signed semitones), `direction` (up | down)
   - `recovery`: {qualified, answered, step (1 or none)}; `gapFill`: {qualified, answered, step (1..3 or none)}
 - `rules`: two `LeapRuleSummary` (`melody.leap_recovery`, `interval.gap_fill`): leaps, qualified, coverage? (qualified /
-  leaps), answered, answeredAtOnce, answeredLate, share? (answered / qualified), `reason` when coverage or share is null.
+  leaps), answered, answeredAtOnce, answeredLate (always 0 for recovery), share? (answered / qualified), `unknown`
+  (the registered metric is unknown for a missing or too short line) and `reason` when coverage or share is null.
 - Invariant: share equals the registered metric's normalized value whenever that metric is known; null when it is unknown.

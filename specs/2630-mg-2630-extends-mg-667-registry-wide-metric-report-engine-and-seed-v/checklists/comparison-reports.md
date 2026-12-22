@@ -10,46 +10,46 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is every comparison report that compares metric values named, with the reports left out and why? [Completeness, Spec §Assumptions, FR-005]
-- [ ] CHK002 Are sample size, seed spread and interval each defined for every side of the seed-aware comparison? [Completeness, Spec §FR-001]
-- [ ] CHK003 Are the fields of the sample statement and their values for single-sample reports specified? [Completeness, Spec §Clarifications, FR-005]
-- [ ] CHK004 Are per-leap fields (position, size, direction, per-rule qualified/answered/step) all specified? [Completeness, Spec §FR-007]
-- [ ] CHK005 Are per-rule summary fields (leaps, qualified, coverage, answered at once, late, share) specified? [Completeness, Spec §FR-008]
+- [x] CHK001 Is every comparison report that compares metric values named, with the reports left out and why? [Completeness, Spec §Assumptions, FR-005]
+- [x] CHK002 Are sample size, seed spread and interval each defined for every side of the seed-aware comparison? [Completeness, Spec §FR-001]
+- [x] CHK003 Are the fields of the sample statement and their values for single-sample reports specified? [Completeness, Spec §Clarifications, FR-005]
+- [x] CHK004 Are per-leap fields (position, size, direction, per-rule qualified/answered/step) all specified? [Completeness, Spec §FR-007]
+- [x] CHK005 Are per-rule summary fields (leaps, qualified, coverage, answered at once, late, share) specified? [Completeness, Spec §FR-008]
 
 ## Requirement Clarity
 
-- [ ] CHK006 Is the interval of the difference defined (method, resampling, settings, when it is absent)? [Clarity, Spec §Clarifications, FR-001]
-- [ ] CHK007 Is "late response" defined precisely per rule (step 2 or 3 under gap fill; never late under immediate recovery)? [Clarity, Spec §FR-008, US3]
-- [ ] CHK008 Is "qualified" defined per rule, including a leap that is the last move of the melody? [Clarity, Spec §US3 scenario 2]
-- [ ] CHK009 Is the leap threshold stated in semitones and the same for both rules? [Clarity, Spec §FR-007, Assumptions]
-- [ ] CHK010 Is the direction of the difference (B minus A) stated? [Clarity, Spec §FR-001]
+- [x] CHK006 Is the interval of the difference defined (method, resampling, settings, when it is absent)? [Clarity, Spec §Clarifications, FR-001]
+- [x] CHK007 Is "late response" defined precisely per rule (step 2 or 3 under gap fill; never late under immediate recovery)? [Clarity, Spec §FR-008, US3]
+- [x] CHK008 Is "qualified" defined per rule, including a leap that is the last move of the melody? [Clarity, Spec §US3 scenario 2]
+- [x] CHK009 Is the leap threshold stated in semitones and the same for both rules? [Clarity, Spec §FR-007, Assumptions]
+- [x] CHK010 Is the direction of the difference (B minus A) stated? [Clarity, Spec §FR-001]
 
 ## Requirement Consistency
 
-- [ ] CHK011 Are the sample-statement wording and the "marked absent" semantics consistent between User Story 2, FR-005 and the contract? [Consistency, Spec §US2, FR-005]
-- [ ] CHK012 Do the per-rule shares agree by requirement with the registered metrics (no second definition)? [Consistency, Spec §FR-008, SC-004]
-- [ ] CHK013 Is the number of listed reports consistent between FR-005, SC-003 and Assumptions? [Consistency, Spec §SC-003]
+- [x] CHK011 Are the sample-statement wording and the "marked absent" semantics consistent between User Story 2, FR-005 and the contract? [Consistency, Spec §US2, FR-005]
+- [x] CHK012 Do the per-rule shares agree by requirement with the registered metrics (no second definition)? [Consistency, Spec §FR-008, SC-004]
+- [x] CHK013 Is the number of listed reports consistent between FR-005, SC-003 and Assumptions? [Consistency, Spec §SC-003]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK014 Are the hand-computed values of User Story 1 complete enough to derive every expected number? [Measurability, Spec §US1 scenario 2]
-- [ ] CHK015 Is byte-identity measurable for both the new comparison and the old route? [Measurability, Spec §SC-001, SC-006]
-- [ ] CHK016 Is "0 unknown rendered as 0" measurable across every listed report? [Measurability, Spec §SC-002]
+- [x] CHK014 Are the hand-computed values of User Story 1 complete enough to derive every expected number? [Measurability, Spec §US1 scenario 2]
+- [x] CHK015 Is byte-identity measurable for both the new comparison and the old route? [Measurability, Spec §SC-001, SC-006]
+- [x] CHK016 Is "0 unknown rendered as 0" measurable across every listed report? [Measurability, Spec §SC-002]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK017 Are the one-known-seed, all-unknown and same-plan-both-sides cases specified? [Coverage, Spec §US1, Edge Cases]
-- [ ] CHK018 Are the all-step, too-short and no-melody cases specified for the leap report? [Coverage, Spec §US3, FR-009]
-- [ ] CHK019 Are error cases of the second plan (missing, not MGL, unreadable, not compiling) mapped to existing codes? [Coverage, Spec §Edge Cases]
-- [ ] CHK020 Is the bound on the leap list and how the total is reported specified? [Edge Case, Spec §FR-010]
+- [x] CHK017 Are the one-known-seed, all-unknown and same-plan-both-sides cases specified? [Coverage, Spec §US1, Edge Cases]
+- [x] CHK018 Are the all-step, too-short and no-melody cases specified for the leap report? [Coverage, Spec §US3, FR-009]
+- [x] CHK019 Are error cases of the second plan (missing, not MGL, unreadable, not compiling) mapped to existing codes? [Coverage, Spec §Edge Cases]
+- [x] CHK020 Is the bound on the leap list and how the total is reported specified? [Edge Case, Spec §FR-010]
 
 ## Non-Functional, Privacy and Old Route
 
-- [ ] CHK021 Are offline, nothing-written and 0 USD stated for every report? [Non-Functional, Spec §FR-011]
-- [ ] CHK022 Is the content of outputs limited to file name and sha256 (no directory path)? [Privacy, Spec §FR-011]
-- [ ] CHK023 Is the old route (no `--against`, MG-502 JSON and fingerprint, earlier evaluate.compare fields) explicitly preserved? [Old route, Spec §FR-004, FR-006]
-- [ ] CHK024 Is the MG-667 single-engine rule kept by requirement? [Dependency, Spec §FR-012]
+- [x] CHK021 Are offline, nothing-written and 0 USD stated for every report? [Non-Functional, Spec §FR-011]
+- [x] CHK022 Is the content of outputs limited to file name and sha256 (no directory path)? [Privacy, Spec §FR-011]
+- [x] CHK023 Is the old route (no `--against`, MG-502 JSON and fingerprint, earlier evaluate.compare fields) explicitly preserved? [Old route, Spec §FR-004, FR-006]
+- [x] CHK024 Is the MG-667 single-engine rule kept by requirement? [Dependency, Spec §FR-012]
 
 ## Traceability
 
-- [ ] CHK025 Does every AC map to stories, FRs and SCs, and is the GUI display marked as a split? [Traceability, Spec §Traceability, Assumptions]
+- [x] CHK025 Does every AC map to stories, FRs and SCs, and is the GUI display marked as a split? [Traceability, Spec §Traceability, Assumptions]

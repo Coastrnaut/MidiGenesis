@@ -34,9 +34,9 @@
   first step s in 1..3 where the cumulative motion opposite to the leap over iv[k+1..k+s] reaches |iv[k]| / 2; step s
   (late when s >= 2). The implementer copies the gap-fill accumulation from metric_interval.cpp, not from this text,
   and the test compares shares with `registryReport()`.
-- Unknown cases: fewer than 5 notes on the line → the registered metrics' "melody shorter than five notes" / no melody
-  reason (leap_recovery's guard `iv.size() < 4`); for gap_fill the interval metric's own reason applies when it is
-  unknown; with no leaps both rules give coverage and share null with reason "no leaps".
+- Unknown cases, per rule: immediate recovery is unknown when `melody.leap_recovery` is (guard `iv.size() < 4` in
+  analysis.cpp, "melody shorter than five notes" or no melody); gap fill is unknown when `interval.gap_fill` is (its own
+  reason in metric_interval.cpp); the rules are independent; with no leaps both rules give coverage and share null with reason "no leaps".
 - Rationale: AC-2 oracle and SC-004 (shares equal the metrics).
 
 ## R5 Positions
