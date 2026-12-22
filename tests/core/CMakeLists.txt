@@ -2386,3 +2386,16 @@ target_link_libraries(mgl_conflict_repair_check PRIVATE mg_core)
 mg_apply_flags(mgl_conflict_repair_check)
 add_test(NAME mgl.validate.conflict_repair_validates COMMAND mg_core_tests mgl_conflict_repair_check)
 set_tests_properties(mgl.validate.conflict_repair_validates PROPERTIES PASS_REGULAR_EXPRESSION "mgl_conflict_repair_check: OK" TIMEOUT 300)
+# R7-G146 album checks (MG-1419 ...): one in-process driver on a memory workspace (mg_studio_cli, Qt-free, every preset;
+# synthetic MGL songs written by the test). Sources in tests/cli/studio/album_g146.
+mg_test_program(mg_core_tests album_g146_check "${PROJECT_SOURCE_DIR}/tests/cli/studio/album_g146/album_g146_check.cpp")
+target_link_libraries(album_g146_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(album_g146_check)
+foreach(_g146 findings:album_finding_located tie:album_arc_identical_tie)
+    string(REPLACE ":" ";" _g146 "${_g146}")
+    list(GET _g146 0 _g146_mode)
+    list(GET _g146 1 _g146_name)
+    add_test(NAME cli.studio.${_g146_name} COMMAND mg_core_tests album_g146_check ${_g146_mode}
+             "${CMAKE_CURRENT_BINARY_DIR}/cli_studio_${_g146_name}")
+    set_tests_properties(cli.studio.${_g146_name} PROPERTIES PASS_REGULAR_EXPRESSION "album_g146_check: OK ${_g146_mode}" TIMEOUT 600)
+endforeach()
