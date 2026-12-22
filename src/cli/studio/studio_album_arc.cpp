@@ -4,6 +4,7 @@
 // order_profile never substitutes for the option. The profiles are the frozen catalogue
 // docs/lab/engineering/rounds/round6/contracts/order-profiles.md. Read-only, offline, deterministic; adds no scoring
 // rule. Contract: specs/702-mg-702-album-arc-check-command-and-order-profile-catalo/contracts/studio-album-arc.md.
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <vector>
@@ -53,6 +54,27 @@ Result<Json> cmdAlbumArc(Invocation& inv) {
         if (b->orders == 0) arc["percentile"] = Json();  // nothing to rank: unknown, never 0
         j["outcome"] = "scored";
         j["arc"] = arc;
+        // MG-2673: an advisory order (never applied) only when asked for and at least one order was compared.
+        if (inv.params["suggest_order"].isBool() && inv.params["suggest_order"].asBool() && b->orders > 0) {
+            Json order = Json::array();
+            std::vector<std::string> ids;
+            for (std::size_t pos : b->bestOrder) ids.push_back(al.tracks[pos].id);
+            for (const auto& id : ids) order.push(Json(id));
+            bool same = ids.size() == al.tracks.size();
+            for (std::size_t i = 0; same && i < ids.size(); ++i) same = ids[i] == al.tracks[i].id;
+            const std::string of = b->method == "sampled" ? "the best of " + std::to_string(b->orders) + " sampled orders"
+                                                          : "the best of " + std::to_string(b->orders) + " orders";
+            Json sug = Json::object();
+            sug["order"] = order;
+            sug["score"] = static_cast<std::uint64_t>(b->bestScore);
+            sug["applied"] = false;
+            sug["same_as_album"] = same;
+            sug["statement"] = same ? "advisory: the album order already reaches score " + std::to_string(b->bestScore) + ", " + of +
+                                          " under " + b->profile + "; the album is not re-ordered"
+                                    : "advisory: an order of the same tracks reaching score " + std::to_string(b->bestScore) + ", " + of +
+                                          " under " + b->profile + "; the album is not re-ordered";
+            j["suggestion"] = sug;
+        }
     }
     j["note"] = albumcmd::kAlbumNote;
     return j;
@@ -63,7 +85,8 @@ CatalogInfo arcCatalog() {
     c.params = schemaOf(R"js({"type": "object", "additionalProperties": false, "properties": {
         "order_profile": {"type": "string", "minLength": 1, "maxLength": 64,
             "description": "order profile of the frozen catalogue: classic-v1, rise-v1 or arch-v1 (no default)"},
-        "album": {"type": "string", "minLength": 1, "maxLength": 128, "description": "album revision token, default the head"}}})js");
+        "album": {"type": "string", "minLength": 1, "maxLength": 128, "description": "album revision token, default the head"},
+        "suggest_order": {"type": "boolean", "description": "MG-2673: also report an advisory order reaching the best score (never applied)"}}})js");
     c.output = schemaOf(R"js({"type": "object", "required": ["outcome", "album", "order", "tracks", "arc", "note"], "properties": {
         "outcome": {"type": "string", "enum": ["scored", "no_profile_chosen"]},
         "album": {"type": "object"}, "order": {"type": "array", "items": {"type": "string"}},
@@ -77,6 +100,10 @@ CatalogInfo arcCatalog() {
             "seed": {"type": "integer", "minimum": 0}, "distribution": {"type": "object"},
             "best_score": {"type": "integer", "minimum": 0},
             "worst_score": {"type": "integer", "minimum": 0}}},
+        "suggestion": {"type": "object", "description": "MG-2673, only with --suggest-order on a scored report with orders compared",
+            "required": ["order", "score", "applied", "same_as_album", "statement"], "properties": {
+            "order": {"type": "array", "items": {"type": "string"}}, "score": {"type": "integer", "minimum": 0},
+            "applied": {"type": "boolean", "enum": [false]}, "same_as_album": {"type": "boolean"}, "statement": {"type": "string"}}},
         "note": {"type": "string"}}})js");
     c.outcomes = {"scored", "no_profile_chosen"};
     c.sideEffect = "read";
@@ -94,6 +121,7 @@ void addAlbumArcCommand(Registry& r) {
                    "album order score under a named order profile against all other orders (--order-profile NAME; none: no profile chosen)",
                    nullptr, true, {0, 1, 2, 3, 4, 5, 7}, cmdAlbumArc};
     row.catalog = arcCatalog();
+    row.flags = {"suggest-order"};  // MG-2673
     r.add(std::move(row));
 }
 

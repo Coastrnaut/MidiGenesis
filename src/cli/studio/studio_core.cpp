@@ -949,8 +949,12 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (row->name.rfind("audibility ", 0) == 0)  // MG-3608
                 for (const char* k : {"parent", "setup", "receipts", "cells", "rule", "template", "kit", "mix", "permit", "root"})
                     if (p.has(k)) params[k] = p.get(k);
-            for (const auto& f : row->flags)
-                if (p.has(f)) params[f] = true;
+            for (const auto& f : row->flags)  // MG-2673: a hyphenated flag maps to its underscore key (--suggest-order)
+                if (p.has(f)) {
+                    std::string name(f);
+                    std::replace(name.begin(), name.end(), '-', '_');
+                    params[name] = true;
+                }
             for (const auto& v : row->valueOptions)  // MG-3703: after the generic mapping (--list is a flag elsewhere)
                 if (p.has(v)) {
                     std::string name(v);

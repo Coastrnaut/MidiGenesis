@@ -173,6 +173,9 @@ struct ArcBaseline {
     double percentile = 0.0;
     std::size_t bestScore = 0;
     std::size_t worstScore = 0;
+    // MG-2673: album positions (0-based) of the first compared order reaching bestScore (exhaustive: lexicographic
+    // from the album order; sampled: seed order); empty when no order was compared. Not part of arcBaselineToJson.
+    std::vector<std::size_t> bestOrder;
 };
 // Profile = `orderProfile`, else a.orderProfile, else no profile. `readings` in album order (size = a.tracks).
 // Errors: ws.album.order_profile (unknown name), ws.album.metrics (sizes).

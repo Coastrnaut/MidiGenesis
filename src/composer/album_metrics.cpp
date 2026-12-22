@@ -542,8 +542,13 @@ Result<ArcBaseline> arcBaseline(const Album& a, const std::vector<TrackReadings>
     if (n <= kExhaustiveLimit) {
         b.method = "exhaustive";
         if (n > 0) do {
-                ++b.distribution[scoreOf(perm)];
+                const std::size_t s = scoreOf(perm);
+                ++b.distribution[s];
                 ++b.orders;
+                if (b.orders == 1 || s < b.bestScore) {  // MG-2673: the first order reaching the best score
+                    b.bestScore = s;
+                    b.bestOrder = perm;
+                }
             } while (std::next_permutation(perm.begin(), perm.end()));
     } else {
         b.method = "sampled";
@@ -551,8 +556,13 @@ Result<ArcBaseline> arcBaseline(const Album& a, const std::vector<TrackReadings>
         for (std::size_t k = 0; k < kArcBaselineSamples; ++k) {
             std::iota(perm.begin(), perm.end(), std::size_t{0});
             rng.shuffle(perm);
-            ++b.distribution[scoreOf(perm)];
+            const std::size_t s = scoreOf(perm);
+            ++b.distribution[s];
             ++b.orders;
+            if (b.orders == 1 || s < b.bestScore) {  // MG-2673: the first sampled order reaching the best score
+                b.bestScore = s;
+                b.bestOrder = perm;
+            }
         }
     }
     if (b.orders > 0) {
