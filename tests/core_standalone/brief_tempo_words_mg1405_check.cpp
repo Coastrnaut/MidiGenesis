@@ -40,13 +40,13 @@ struct Word {
 const Word kWords[] = {{"a slow song", "slow", 60, 80}, {"a fast song", "fast", 130, 160}, {"an upbeat song", "upbeat", 110, 130}};
 
 // The recorded P-text request of tests/evidence/entries/e57/real/lab_arm.json (result.manifest, no tempo_words) and the
-// MIDI sha256 its MG-2603 replay gives on this engine (pinned 2026-12-22, before the lead correction landed).
+// MIDI sha256 recorded there (result.midi_sha256): the replay must give these bytes again.
 const char* const kStoredPrompt = "A slow piano reverie in D minor that rises to one hopeful climax and fades out";
 const char* const kStoredManifest =
     R"({"arm":"P-text","engine_version":"midigenesis 0.1.0","generate_preset":null,"generate_tempo":null,"genre_hint":null,)"
     R"("grammar":"current","prompt":"A slow piano reverie in D minor that rises to one hopeful climax and fades out",)"
     R"("prompt_id":"P001","provider_calls":0,"seed":2026,"tempo_hint":null})";
-const std::string kStoredSha = "PIN";
+const std::string kStoredSha = "69a8f085ca6c6f7540d3402cf7598de686713fa72edc4474bed1f318bc73e582";
 
 ai::ConstraintSet withWord(const std::string& preset, const char* prompt, ai::TempoWordRoute route) {
     ai::ConstraintSet c;
@@ -111,7 +111,8 @@ MG_TEST_MAIN(brief_tempo_words_mg1405_check) {
         const auto gen = labcmd::generateLikeCli(kStoredPrompt, 2026, std::nullopt, std::nullopt, ai::TempoWordRoute::Ranges);
         expect(fr.ok() && gen.ok(), "new P-text request failed");
         if (fr.ok() && gen.ok()) {
-            expect(fr.value().smf == midi::writeSmf(midi::compositionToSmf(gen.value(), midi::SmfExportVersion::V3)),
+            const auto bytes = midi::writeSmf(midi::compositionToSmf(gen.value(), midi::SmfExportVersion::V3));
+            expect(fr.value().smf == std::string(bytes.begin(), bytes.end()),
                    "a new P-text request differs from generate --prompt");
             expect(fr.value().result["manifest"]["tempo_words"].asString() == "ranges", "the new request's manifest lacks tempo_words \"ranges\"");
         }

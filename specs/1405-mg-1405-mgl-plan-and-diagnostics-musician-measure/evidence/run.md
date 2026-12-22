@@ -13,3 +13,13 @@ Slot 6, branch feat/r7-g047-mgl, Release (agent-ninja-release), 2026-12-22.
   cli.r6_studio_lab_commands), so its default is the ranges route and `tempo_words: "earlier"` re-runs a recorded
   prompt with the MG-2603 band (spec clarification 2, FR-005, SC-003 updated). Runs of record reproduce at their
   frozen revision.
+
+## Lead correction 2026-12-22 (T010-T014)
+
+- A missing lab arm `tempo_words` is the MG-2603 reading; every new ArmRequest is stamped `"ranges"`; any other value
+  (including `"earlier"`) is lab.usage.tempo_words. The studio lab command builds a stamped request without change.
+- Stored request replay: the e57 recorded P-text manifest (tests/evidence/entries/e57/real/lab_arm.json, no
+  tempo_words) read back by armRequestFromManifest replays to its recorded midi_sha256 69a8f085...e582 and the same
+  manifest JSON; planted fault (the field read as "ranges") gives other bytes and is caught.
+- `generate --prompt --project` stores metadata `tempoWords: "ranges"`; P-text/P-hint manifests carry `tempo_words`.
+- Targeted run (build token, Release): `^(core\.brief\.|cli\.prompt_fields\.|cli\.prompt_tempo|cli\.mg2969|cli\.r6_studio_lab_|cli\.r6_lab_arm|cli\.mg2830|cli\.mg1551)`: 25/25 passed, including cli.r6_studio_lab_commands (parity with the stamp on both sides).
