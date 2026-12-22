@@ -2047,6 +2047,13 @@ if(TARGET midigenesis_ws)
                 -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/auto_album/auto_album_persisted_handoff.cmake")
     set_tests_properties(cli.auto_album_persisted_handoff PROPERTIES TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2938: two drafts of the same main reviewed by album token (ordered tracks, draft branches, pairs), main unchanged.
+    add_test(NAME cli.album_draft_review
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}" "-DROOT=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/album_draft_review"
+                -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/auto_album/album_draft_review.cmake")
+    set_tests_properties(cli.album_draft_review PROPERTIES PASS_REGULAR_EXPRESSION "album_draft_review: OK" TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2833: reload an album run's log by the run id the project stored (album record, branch list), on a copy of the
     # project folder and on the original; records and step kinds equal the first read.
     add_test(NAME cli.auto_log_album_reload
