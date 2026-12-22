@@ -1,0 +1,49 @@
+# Tasks: Locked material and requested changes in the version diff (MG-3017)
+
+**Input**: specs/3017-mg-3017-cap-workspace-locks-revision-diff-eng/ (spec, plan, research, data-model, contracts/diff-locks.md, quickstart)
+
+**Tests**: required (SC-001..SC-003). Feature test regex: `^backlog\.mg_3017\.`
+
+## Phase 1: Setup
+
+- [ ] T001 Read src/cli/studio/studio_branch.cpp (cmdBranchDiff and its registration with the output schema), include/midigenesis/workspace/scope_check.h and include/midigenesis/workspace/merge_action.h (parseMergeBars)
+
+## Phase 2: Foundational
+
+- [ ] T002 Create include/midigenesis/workspace/diff_locks.h per contracts/diff-locks.md: `LockCheck {subject, identity, state (identical|changed|removed), notesChanged, controlsChanged}`, `RequestCheck {tracks, fromBar, toBar, changedInside, tookEffect, changedOutside, outside (<=20 {track, bar}), more}`, `DiffLocks {locks, optional request}`, `checkLocksAndRequest(before, after, optional<DeclaredScope>)`, `diffLocksJson`; Qt-free
+- [ ] T003 Re-run `cmake --preset windows-msvc-ninja` once src/workspace/diff_locks.cpp exists (MG_CORE_MODULES glob)
+
+## Phase 3: User Story 1 - locked parts came through untouched (P1)
+
+**Independent test**: `backlog.mg_3017.ac01_requested_changed_locked_identical`, `backlog.mg_3017.ac02_planted_locked_change_rejected`.
+
+- [ ] T004 [US1] Implement the lock part in src/workspace/diff_locks.cpp: every track with `locked` in `before`: notes compared by id with all fields, controller events as multisets (count = size of the symmetric difference / 2 rounded up per differing pair, i.e. events of `before` not matched in `after` plus unmatched in `after`, reported as `controls_changed`); absent in `after` -> removed; locked notes on unlocked tracks by id; locked chords by start (all fields); locked sections by start bar (own fields, plus `lockedSectionNoteChanges(before, after)`); order "subject (track, note, chord, section), then identity ascending"
+- [ ] T005 [P] [US1] Create tests/cli/studio/reports/diff_locks_check.cpp mode `locks`: planted song with drums and bass locked, lead edited in bars 9-16; both locked tracks identical; one more pair where one drum controller event moved (same count): drums changed with controls_changed 1; an oracle `locksHold(report)` returns false for it and true for the first; print `diff_locks_check: OK locks`
+- [ ] T006 [US1] Also in mode `locks`: a locked chord changed, a locked section with a note changed in its bars, a locked track removed, a track unlocked in `after` but edited (still changed); assert each entry and the fixed order
+
+## Phase 4: User Story 2 - requested change happened, and only there (P1)
+
+**Independent test**: `backlog.mg_3017.ac03_planted_request_unchanged_rejected`.
+
+- [ ] T007 [US2] Implement the request part in src/workspace/diff_locks.cpp: the scope is `DeclaredScope{tracks, begin, end}` with begin/end from the 1-based inclusive bars on `before`'s time map ("a request with only tracks covers the whole song on those tracks, one with only bars covers every track in those bars"); inside = changed notes in scope (`changedNoteIds` minus `outOfScopeNoteIds`) plus differing controller events of requested tracks in range; took_effect = inside >= 1; outside = the rest, up to 20 named {track, bar} ascending, then `more`
+- [ ] T008 [US2] In src/cli/studio/studio_branch.cpp: options `--request-tracks` (comma list of track numbers) and `--request-bars FROM-TO` (parseMergeBars) in the command's input schema; a bad value or a `validateDeclaredScope` refusal -> `studio.usage.request`, exit 2, nothing compared; output `locks` always and `request` only with a request; output schema gains both properties; every existing field and exit code unchanged
+- [ ] T009 [US2] Mode `request` in tests/cli/studio/reports/diff_locks_check.cpp: request "lead, bars 9-16" took effect with 0 outside; a planted pair with nothing changed inside -> took_effect false and an oracle `requestHeld` rejects it; a pad note changed in bar 3 -> outside 1 named {pad, 3}; bad `--request-bars 16-9` -> studio.usage.request; run through the in-process `studio branch diff` command; print `diff_locks_check: OK request`
+- [ ] T010 [US2] Register in tests/cli/studio/reports/reports.cmake: `mg_reports_program(diff_locks_check)`; `mg_reports_test(backlog.mg_3017.ac01_requested_changed_locked_identical diff_locks_check locks)`; `mg_reports_test(backlog.mg_3017.ac02_planted_locked_change_rejected diff_locks_check locks)`; `mg_reports_test(backlog.mg_3017.ac03_planted_request_unchanged_rejected diff_locks_check request)`; add MG-3017 to the header comment
+
+## Phase 5: Polish
+
+- [ ] T011 SC-004: in mode `request`, the report of a pair without locks or request equals the old fields byte for byte plus `"locks": []`
+- [ ] T012 Rows in tests/governance/gate_core_step/core-step-dropped-tests.tsv for the three tests if the core filter drops them; regenerate and check the interface index (new CLI options of `studio branch diff`)
+- [ ] T013 Build `mg_core_tests` and the studio CLI through the build token; run `ctest -R "^backlog\.mg_3017\."`, the studio CLI suite and `^governance\.(interface_index|r6_test_honesty)$`
+
+## Dependencies
+
+T001 -> T002 -> T003 -> T004 -> T005/T006 -> T007 -> T008 -> T009 -> T010 -> T011..T013. US2 shares the source file with US1, so it follows it.
+
+## Parallel opportunities
+
+T005 (test file) beside T004 (core file).
+
+## Implementation strategy
+
+MVP: US1 (lock section). Then US2 (request), then polish.
