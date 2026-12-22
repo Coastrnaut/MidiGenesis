@@ -37,6 +37,12 @@ Ownership: `[x]` means the reviewer judged the requirement text meets the criter
 - [x] CHK012 - Is the boundary with MG-3907 (guard and 79% labels untouched) stated? [Assumption, Spec §Assumptions] — met: Assumptions (the send path flags and the weekly-stop figure are MG-3907's; this id leaves the guard and its labels alone)
 - [x] CHK013 - Is the assumption that `-p /usage` prints the report recorded with its source and the fact it is not re-verified live? [Assumption, Spec §Assumptions] — met: Assumptions (source: Music on CLI 2.1.353; not re-verified live because agents never run the real program)
 
+## Lead recheck (batch O report), reviewed 2026-12-22
+
+- [x] CHK014 - Does FR-009 have a story, scenarios and a success criterion? [Coverage, Spec §FR-009] — met: US4 scenarios 1-3 and SC-006
+- [x] CHK015 - Is the auth mode stated for a read that never started because the program is missing? [Edge Case, Spec §FR-003] — met: FR-003 (api_key_set when a key is set, also with no program)
+- [x] CHK016 - Is it stated that the argument check refuses the old form with arguments after /usage? [Consistency, Spec §FR-002] — met: FR-002
+
 ## Notes
 
 - Reviewed item by item on 2026-12-22 (lead audit: the first pass ticked the items without notes); CHK011 needed a spec fix.
