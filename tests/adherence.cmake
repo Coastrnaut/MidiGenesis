@@ -76,3 +76,13 @@ mg_apply_flags(adherence_baseline_check)
 add_test(NAME backlog.r8_359.ac02 COMMAND mg_core_tests adherence_baseline_check "${PROJECT_SOURCE_DIR}"
                                           "${CMAKE_CURRENT_BINARY_DIR}/adherence_baseline")
 set_tests_properties(backlog.r8_359.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "adherence_baseline_check: OK" TIMEOUT 300)
+
+# MG-2376 (extends MG-214): theme_return across instruments (ac01), the form device `open` asserted on song.mid (ac02)
+# and the form review's metrics_label (ac03). Qt-free.
+mg_test_program(mg_core_tests mg2376_form_extensions_check core_standalone/mg2376_form_extensions_check.cpp)
+target_link_libraries(mg2376_form_extensions_check PRIVATE mg_core)
+mg_apply_flags(mg2376_form_extensions_check)
+foreach(_mg2376_ac ac01 ac02 ac03)
+    add_test(NAME backlog.r8_103.${_mg2376_ac} COMMAND mg_core_tests mg2376_form_extensions_check ${_mg2376_ac})
+    set_tests_properties(backlog.r8_103.${_mg2376_ac} PROPERTIES PASS_REGULAR_EXPRESSION "mg2376_form_extensions_check: OK" TIMEOUT 300)
+endforeach()
