@@ -932,6 +932,13 @@ foreach(_mg726 IN ITEMS mgl_grammar_fuzz mgl_grammar_fuzz_coverage mgl_grammar_f
     add_test(NAME core.r6_${_mg726} COMMAND mg_core_tests r6_${_mg726}_check)
     set_tests_properties(core.r6_${_mg726} PROPERTIES PASS_REGULAR_EXPRESSION "r6_${_mg726}_check: OK" TIMEOUT 900)
 endforeach()
+# MG-1407 (AC-2): grammar fuzz findings give a stable code and the offending name apart from the case number; a fault
+# planted on one production gives the same (code, name) set at two seeds; a case-built code is caught.
+mg_test_program(mg_core_tests diagnostic_stable_id_name_mg1407_check ${PROJECT_SOURCE_DIR}/tests/r6/mgl/fuzz/diagnostic_stable_id_name_mg1407_check.cpp)
+target_link_libraries(diagnostic_stable_id_name_mg1407_check PRIVATE mg_core)
+mg_apply_flags(diagnostic_stable_id_name_mg1407_check)
+add_test(NAME core.diagnostic.stable_id_and_name COMMAND mg_core_tests diagnostic_stable_id_name_mg1407_check)
+set_tests_properties(core.diagnostic.stable_id_and_name PROPERTIES PASS_REGULAR_EXPRESSION "diagnostic_stable_id_name_mg1407_check: OK" TIMEOUT 900)
 # MG-2136 (CAP-0511 AC-4): seeded mutated and grammar-generated MGL plans through the validator over a locked base
 # song; no accepted plan breaks a rule or a lock; a planted validator that skips the lock check for generated plans is caught.
 mg_test_program(mg_core_tests mgl_plan_lock_fuzz_core_check ${PROJECT_SOURCE_DIR}/tests/core_standalone/plan_lock_fuzz_check.cpp)
