@@ -36,6 +36,6 @@
 
 T002-T003 → T004 → T005-T006 → T007 → T008-T009 → T010.
 
-## Phase 6: Convergence
+## Phase 7: Convergence
 
 - [ ] T011 Add the CLI test cli.auto_loop_counts (tests/cli/auto_loop_counts.cmake, registered beside cli.auto_regressions_refused in tests/cli/CMakeLists.txt): `studio auto run` on the mock breaking_repair script reports result.counts (refused 2, limit_stop 1, repeat_fail null, brief = SHA-256 of the script file), `--stop {"repeat_fail":2}` is accepted, `repeat_fail` 1 is refused with exit 2 per FR-005 (partial)
