@@ -32,6 +32,7 @@
 #include "midigenesis/pianoroll/proposal.h"
 #include "midigenesis/pianoroll/render_cache.h"
 #include "midigenesis/pianoroll/snap.h"
+#include "midigenesis/pianoroll/sound_cues.h"
 #include "midigenesis/pianoroll/velocity.h"
 #include "pianoroll_accessible.h"
 #include "pixel_fill.h"
@@ -166,6 +167,11 @@ public:
     // The new notes become the selection. The clipboard is an in-memory snapshot (never persisted, not the system
     // clipboard).
     void setSong(const mg::Composition* song) { song_ = song; }
+    // MG-2218: N / Shift+N move the listening position of the active track one step (a grid step, else a beat). It stops on
+    // rests and locked places too, says the place and emits placeReached. The selection and the song stay as they are.
+    void stepListening(int direction);
+    std::optional<mg::Tick> listeningPosition() const { return listenAt_; }
+    QString placeText() const { return placeText_; }  // "" until a move, and after the song changed
     // MG-1567: who wrote each note (person, model or unknown), folded from the song's version history by the editor.
     // Note labels get a text mark ("AI", "?"), note descriptions say who wrote the note, and the roll's tooltip and
     // description state the active track's counts. View state only; never written.
@@ -317,6 +323,7 @@ signals:
     void editRefused(const QString& code, const QString& message);
     void editApplied(const QString& label);
     void selectionChanged();
+    void placeReached(const mg::roll::Place& place);  // MG-2218: the listening position or the note cursor moved
     void sceneChanged();  // MG-423: emitted after setScene (song change)
     void isolateTracksRequested();  // MG-1562
     void isolateBarsRequested();    // MG-1562
@@ -375,6 +382,11 @@ private:
     // and focus loss cancel a drag and restore the selection from before the press (no edit).
     void updateHover(const QPoint& p);
     const mg::Composition* song_ = nullptr;
+    std::optional<mg::Tick> listenAt_;  // MG-2218: start of the step last listened to
+    StableId listenCursor_ = 0;         // the note cursor at that time
+    QString placeText_;
+    void reachPlace(mg::Tick at);
+    void moveNoteCursor(mg::roll::CursorStep step, bool extend);
     mg::roll::NoteAuthorship authorship_;  // MG-1567
     bool authorshipSet_ = false;
     mg::roll::GuideSettings guides_{false, false};

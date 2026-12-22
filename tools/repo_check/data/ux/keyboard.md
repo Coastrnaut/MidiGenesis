@@ -86,6 +86,7 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `actionThemeHighContrast` | View > High contrast | window | none | Alt+V, H |
 | `actionReducedMotion` | View > Reduce motion | window | none | Alt+V, M |
 | `actionFollowPlayhead` | View > Follow playhead | window | none | Alt+V, F |
+| `actionRollSoundCues` | View > Piano roll sound cues | window | none | Alt+V, E |
 | `actionInstrumentPreview` | View > Instrument preview | window | none | Alt+V, I |
 | `actionInstrumentBrowser` | View > Instrument browser | window | none | Alt+V, B |
 | `actionTrackMixer` | View > Track mixer | window | none | Alt+V, K |
@@ -213,6 +214,7 @@ note operation has a key; each press is at most one edit through the same lock a
 | Operation | Keys | Feature |
 |---|---|---|
 | Move the note cursor (selects it) | Ctrl+Right, Ctrl+Left; Ctrl+Up, Ctrl+Down within a chord | MG-419 |
+| Step through the active track: says note, rest or locked (sound cues: View menu) | N, Shift+N | MG-2218 |
 | Extend or toggle the selection | Ctrl+Shift+arrows, Ctrl+Shift+Home, Ctrl+Shift+End, Ctrl+Space; Ctrl+A selects all | MG-419, MG-414 |
 | Clear the selection, cancel a gesture | Esc | MG-419, MG-421 |
 | Isolate the tracks or the bars of the selection, end it | I, Shift+I, Esc | MG-1562 |
@@ -301,7 +303,7 @@ and the header To start button.
 | `actionTransportLoop` | Transport > Loop | window | Ctrl+L | Ctrl+L or Alt+N, L |
 | `actionSwitchStudioPanels` | View > Studio or Panels tab | window | Ctrl+Tab | Ctrl+Tab |
 | `actionToggleLevel` | View > Professional level | window | Ctrl+Shift+L | Ctrl+Shift+L or Alt+V, A |
-| `actionResetLayout` | View > Reset layout | window | none | Alt+V, E |
+| `actionResetLayout` | View > Reset layout | window | none | Alt+V, T |
 | `actionViewBack` | View > Go > Previous view | window | Alt+Left | Alt+Left or Alt+V, G, P |
 | `actionViewForward` | View > Go > Next view | window | Alt+Right | Alt+Right or Alt+V, G, N |
 | `actionOpenEditorWindow` | View > Undocked views > Editor window | window | none | Alt+V, U, E |
