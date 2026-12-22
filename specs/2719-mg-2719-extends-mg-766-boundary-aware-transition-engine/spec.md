@@ -70,6 +70,18 @@ call to a held-out function is caught.
 - A locked note in the shaped bar: never moved (regeneration lock rules apply first).
 - Neutral declared tension (0.5): the tension cue changes nothing, as in MGL compilation.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Which notes does the boundary step shape, the fresh notes only or every note of the bar? → A: only the fresh notes
+  of the regenerated span, after the lock and protection rules chose them; kept, locked and protected notes are never
+  moved (FR-003).
+- Q: How is "the section holding the span start" found when sections overlap or leave gaps? → A: the first section (in
+  song order) whose bars contain the start bar; none found means an unknown position (index -1) and nothing is shaped.
+- Q: Does a declared cadence stop the pitched pickup as in MGL? → A: regenerated spans carry no cadence cue, so the
+  pickup always applies to pitched roles at a named boundary.
+
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
