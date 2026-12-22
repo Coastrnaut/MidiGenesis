@@ -47,8 +47,8 @@ severity and line.
 
 An operator starts the workspace tool server and grants merges into one branch. If the branch does not exist in that
 workspace, or the name looks like a path (for example `../main`, `/main`, `main/`, `a//b`, `./x`), the server refuses
-at launch with a usage message naming the problem and exit code 2, before serving anything and before taking the
-workspace lock. A grant naming an existing branch starts as before.
+at launch with a usage message naming the problem and exit code 2, before serving anything (the lock taken to
+open the workspace is released on exit). A grant naming an existing branch starts as before.
 
 **Why this priority**: AC-3; a grant must name exactly what the person meant, never a path or a branch that is not there.
 
