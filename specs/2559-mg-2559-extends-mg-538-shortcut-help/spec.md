@@ -13,6 +13,14 @@ The source unit's text is not in the repository, so the smallest testable readin
 - **The gap on main**: a keyboard user moves from the editor (for example the piano roll) to Retry and presses it. Retry hides itself while the check runs, so keyboard focus is left on nothing in particular, and after the check nothing tells the person where they were editing. They have to find the roll again and work out which tracks it edits.
 - **Show the editing context** = after the retry, keyboard focus goes back to the editor the person came from, and the status line says what that editor is editing (for the roll, its existing mode text, for example "Focus mode: editing track Bass only; other tracks are context.").
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: When does focus go back: when Retry hides, or when the check ends? → A: At once, when Retry hides at the start of the check (focus is never left on a hidden control). The "Back to editing" line follows when the check ends, and only if focus is still in that editor.
+- Q: What happens when no check runs (Claude has no in-place check, so its outcome comes with the next AI request)? → A: Retry hides as today; focus returns at once and the line is shown at once.
+- Q: Which editor counts as "the one they came from"? → A: The last widget outside the status bar that had keyboard focus before focus reached Retry, if it is still visible and enabled.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Back to editing after Retry (Priority: P1)
@@ -27,7 +35,7 @@ A keyboard user is editing the bass in the roll. The AI connection failed, so th
 
 1. **Given** focus came to Retry from the roll and the check succeeds, **When** it ends, **Then** focus is in the roll, the note cursor and selection are as before, and the status line starts with "Back to editing:" followed by the roll's mode text.
 2. **Given** the same start and the check fails again, **When** it ends, **Then** the failure is announced as today, Retry shows again, and focus is still returned to the roll with the same status line (the person can Tab back to Retry).
-3. **Given** the person moved focus elsewhere while the check ran (for example into the track panel), **When** it ends, **Then** focus stays where they put it and no "Back to editing" line is shown.
+3. **Given** focus went back to the roll and the person then moved it elsewhere while the check ran (for example into the track panel), **When** it ends, **Then** focus stays where they put it and no "Back to editing" line is shown.
 4. **Given** focus came to Retry from an editor other than the roll (for example the MGL editor or the track panel), **When** the check ends, **Then** focus returns there and the status line names that editor by its accessible name.
 5. **Given** Retry was clicked with the pointer while focus was in the roll (the click moves focus to Retry), **When** the check ends, **Then** the same rule applies: focus returns to the editor that had it before Retry.
 6. **Given** MG-538 as passed (no return, no line), **When** the test runs, **Then** it fails.
@@ -44,9 +52,9 @@ A keyboard user is editing the bass in the roll. The AI connection failed, so th
 
 ### Functional Requirements
 
-- **FR-001**: When a retry of the AI connection was started while keyboard focus was on Retry, and the person had come to Retry from an editor of the studio window, focus MUST return to that editor when the check ends, unless the person has moved focus elsewhere in the meantime.
-- **FR-002**: When focus returns, the studio window MUST show "Back to editing: <context>" in its status line and announce it politely, where <context> is the roll's mode text for the roll and the editor's accessible name for other editors.
-- **FR-003**: While the check runs and Retry is hidden, focus MUST not be left on a hidden control: it goes back to the editor at once (the line follows when the check ends).
+- **FR-001**: When a retry of the AI connection was started while keyboard focus was on Retry, and the person had come to Retry from an editor of the studio window (Clarifications Q3), focus MUST return to that editor as soon as Retry hides (Clarifications Q1).
+- **FR-002**: When the check ends (or at once when no check runs, Clarifications Q2) and focus is still in that editor, the studio window MUST show "Back to editing: <context>" in its status line and announce it politely, where <context> is the roll's mode text for the roll and the editor's accessible name for other editors.
+- **FR-003**: Focus MUST never be left on the hidden Retry control; when there is no editor to return to (Edge Cases), the existing focus rule of the window applies.
 - **FR-004**: The return MUST not change the song, its revision, the active track, the roll's note cursor or the selection.
 - **FR-005**: No provider behaviour changes: the same provider is checked, nothing is resent, there is no switch to another provider and no new consent; in tests the check is scripted (mock) and contacts nothing, and mocks never count as real models.
 - **FR-006**: The test MUST fail on MG-538 as passed and on a planted return that leaves focus on the hidden Retry.
