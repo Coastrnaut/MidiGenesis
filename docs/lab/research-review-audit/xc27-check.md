@@ -78,7 +78,7 @@ already one-line pointers. Their locator must be an older commit, not the parent
 | `technical-report.md` 1855, 1951 | The record is in git history at 9b6750ccc, folder `docs/lab/paper/archive/review-wave1/` (1951: `review-wave2/`) |
 | `technical-report.md` 1974, 2683; `README.md` 175, 213; `reviews.md` 1344, 1403 | `claim-strength.md` (git history, 9b6750ccc, `docs/lab/paper/archive/review-wave1/`) |
 | `reviews.md` 1403, answers | `answers-*.md` of both review waves (git history, 9b6750ccc) |
-| `experiments.md` 51, 52, 817, 820 | [technical-report.md, merged baseline text](technical-report.md#merged-from-docslabpaperbaselinemd-rp-223-wave-2-2026-12-10) section 4.2 (52 and 817: 4.3) |
+| `experiments.md` 51, 52, 817, 820 | [technical-report.md, merged baseline text](../paper/technical-report.md#merged-from-docslabpaperbaselinemd-rp-223-wave-2-2026-12-10) section 4.2 (52 and 817: 4.3) |
 | `novelty-matrix.md` 117-316, `adversarial-review.md` 5-384, `reviews.md` 341-1132 (`baseline.md`) | One note at the first mention: `baseline.md` is merged into `technical-report.md`; the original is at b3a560b02 |
 | `manuscript.md` 82 | The registered primary question (`candidate-studies.md`, merged research questions; original `docs/lab/paper/researchquestions.md` at 9b6750ccc) |
 | `manuscript.md` 1309 | The final audit (`reviews.md`, merged final audit; original at b3a560b02) |
