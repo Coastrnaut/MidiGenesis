@@ -473,6 +473,13 @@ MG_TEST_MAIN(factory_run_check) {
         q.planted.answer = [](int n) { return n == 1 ? failed(FailureKind::RateLimited, "http.429", "rate limited") : ok("x"); };
         auto rate = q.go(arm, pool(3), o);
         check(rate.ok() && rate.value().code == "factory.rate_limited" && rate.value().exitCode == 4 && q.planted.sends == 1, "429 pauses");
+        Runner busy;
+        busy.run = root / "throttle";
+        busy.planted.answer = [](int) { return failed(FailureKind::RateLimited, "cli.rate_limited", "the login's own limit was not reached"); };
+        const auto throttled = busy.go(arm, pool(3), o);
+        check(throttled.ok() && throttled.value().code == "factory.rate_limited" && busy.planted.sends == 1 &&
+                  throttled.value().message.find("own limit was not reached") != std::string::npos,
+              "a throttle pauses; the run says that the login's own limit was not reached");
         q.planted.sends = 0;
         auto resume = q.go(arm, pool(3), o);
         check(resume.ok() && q.planted.sends == 2, "resume sends only the cells without an attempt (cell 1 not resent)");
@@ -914,6 +921,25 @@ MG_TEST_MAIN(factory_run_check) {
         check(later.ok() && r.planted.sends == 2 && !fs::exists(r.run / "cells" / "001" / "attempt-2"), blocked + ": a later run sends only the song that was never sent");
         check(!readJson(r.run / "cells" / "002" / "attempt-1" / "record.json").contains("unsaved"), "a stored song has no new field");
     }
+    {  // MG-3912 FR-015: the file of one reply of a continued answer
+        Runner r;
+        r.run = root / "unsaved-reply-1";
+        r.planted.answer = [](int) {
+            SendOutcome o = ok("END OF SONG\n");
+            StreamFacts facts;
+            facts.replies = {StreamReply{"a", "SONG \"x\"\n", "max_tokens", 5, false}, StreamReply{"b", "END OF SONG\n", "end_turn", 5, false}};
+            o.facts = facts;
+            return o;
+        };
+        r.planted.onFolder = [](const fs::path& dir) { fs::create_directories(dir / "reply-1.txt" / "in-the-way"); };
+        RunOptions one;
+        one.jobs = 1;
+        const auto res = r.go(mockArm(root), pool(2), one);
+        const Json rec = readJson(r.run / "cells" / "001" / "attempt-1" / "record.json");
+        check(rec["code"].asString() == "factory.reply_unsaved" && rec["unsaved"].size() == 1 && rec["unsaved"].asArray()[0]["file"].asString() == "reply-1.txt" &&
+                  rec["unsaved"].asArray()[0]["text"].asString() == "SONG \"x\"\n" && res.ok() && res.value().state == "stopped" && r.planted.sends == 1,
+              "a reply's own file that cannot be stored is named, with its text");
+    }
     {  // MG-3930 FR-007: the reader behind the studio's "open" names a file that is missing or was changed
         Runner r;
         r.run = root / "older-folder";
@@ -1070,6 +1096,8 @@ MG_TEST_MAIN(factory_run_check) {
             check(!second.resolved && second.unresolvedNote.find("it can be a second bar") != std::string::npos, "the same whole M line after the cut is held");
             check(!old.resolved && old.text.empty(), "also without the setting");
         }
+        const Join brief = joined(lead + "G C4\nM D4\n", "G C4\nM D4\n" + end);
+        check(!brief.resolved && brief.unresolvedNote.find("it can be a second bar") != std::string::npos, "two short whole lines that come again are held too");
         const Join inside = joined(lead + "M [E4 G4 C5]", chord + "\n" + chord + "\n" + end);
         check(inside.resolved && inside.text == lead + chord + "\n" + chord + "\n" + end && inside.seams[0].removed == "M [E4 G4 C5]", "an M line cut in the middle and written again is there once");
         const Join drum = joined(head + "snare ....X...\n", "snare ....X...\nBAR 3\nBAR 4\n" + end);

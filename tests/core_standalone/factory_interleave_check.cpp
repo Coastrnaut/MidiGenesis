@@ -6,6 +6,7 @@
 // position. Amendment 001: study pins on interleaved runs, factory.purpose_changed, and an explicit order (followed
 // exactly; malformed files refused; another order in the same folder refused).
 #include "mg_test_main.h"
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <filesystem>
@@ -295,6 +296,21 @@ MG_TEST_MAIN(factory_interleave_check) {
         check(r.ok() && r.value().code == "factory.model_limit" && r.value().state == "stopped" && r.value().exitCode == 5 && a == 1 && b == 3 &&
                   r.value().message.find("opus") != std::string::npos,
               "one Opus cell meets the limit, no other Opus cell starts, all Sonnet cells go on: " + joined(f.log.sends));
+        f.log.sends.clear();
+        f.log.answer = [&](const std::string& key) { return key[0] == 'B' ? std::optional<SendOutcome>(limited("model", 0)) : std::nullopt; };
+        auto other = f.go(24, "model-limit-other");
+        const auto sentB = std::count_if(f.log.sends.begin(), f.log.sends.end(), [](const std::string& s) { return s[0] == 'B'; });
+        check(other.ok() && other.value().code == "factory.model_limit" && sentB == 1,
+              "a Sonnet cell meets the Opus limit: no other Sonnet cell starts: " + joined(f.log.sends));
+        f.log.sends.clear();
+        f.log.answer = [&](const std::string&) {
+            SendOutcome o = limited("model", 0);
+            o.streamUnsaved = true;
+            return std::optional<SendOutcome>(o);
+        };
+        auto full = f.go(25, "model-limit-unsaved");
+        check(full.ok() && full.value().code == "factory.reply_unsaved" && full.value().exitCode == 5 && f.log.sends.size() == 1,
+              "a failed save beside a model limit stops every arm");
         f.log.sends.clear();
         f.log.answer = [&](const std::string&) { return std::optional<SendOutcome>(limited("session", 1800003600)); };
         auto s1 = f.go(22, "session-limit");

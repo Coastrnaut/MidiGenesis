@@ -897,7 +897,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             SendOutcome out = sender->send(requestFor(arm, texts[cell->number], systems.count(cell->number) ? systems.at(cell->number) : std::string()), dir);
             const StreamFacts facts = out.facts ? *out.facts : streamFacts(out.rawStream);  // MG-3912
             JsonArray unsaved;  // MG-3930: the files that could not be stored, with their text
-            const auto store = [&](const char* file, const std::string& bytes) {
+            const auto store = [&](const std::string& file, const std::string& bytes) {
                 if (!saveText(dir / file, bytes).ok()) unsaved.push_back(Json(JsonObject{{"file", Json(file)}, {"text", Json(bytes)}}));
             };
             if (out.streamUnsaved || (!out.rawStream.empty() && !saveText(dir / "stream.jsonl", out.rawStream).ok())) {
@@ -924,7 +924,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 rec["continuation"] = continuationJson(facts, signs, resp, arm);
                 for (std::size_t i = 0; i < facts.replies.size(); ++i)
                     if (!facts.replies[i].text.empty())
-                        (void)saveText(dir / ("reply-" + std::to_string(i + 1) + ".txt"), facts.replies[i].text);
+                        store("reply-" + std::to_string(i + 1) + ".txt", facts.replies[i].text);
             }
             const Outcome oc = limitReached
                                    ? Outcome{"limit_reached", "failed", "",
@@ -1094,13 +1094,15 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     haltMessage = at + "; the run pauses; run again later" + stays;
                 } else if (oc.runEffect == "pause") {
                     halt = "paused"; haltCode = "factory.rate_limited";
-                    haltMessage = "cell " + std::to_string(cell->number) + " was rate limited; the run pauses (no switch)";
+                    haltMessage = "cell " + std::to_string(cell->number) + " was rate limited" + (code == "cli.rate_limited" ? "; " + resp.failure.message : std::string()) +
+                                  "; the run pauses (no switch)";
                 } else {
                     halt = "stopped"; haltCode = "factory.spend_refusal";
                     haltMessage = "cell " + std::to_string(cell->number) + ": " + code + ": the run stops";
                 }
             }
-            if (!unsaved.empty() && (halt.empty() || halt == "paused")) {  // MG-3930: no further paid send into this folder
+            // MG-3930: no further paid send into this folder. After a model limit an interleave would go on with other arms.
+            if (!unsaved.empty() && (halt.empty() || halt == "paused" || haltCode == "factory.model_limit")) {
                 halt = "stopped"; haltCode = "factory.reply_unsaved";
                 haltMessage = "cell " + std::to_string(cell->number) + ": " + unsaved.front()["file"].asString() +
                               " could not be stored; its text is in the attempt's record.json; the run stops";

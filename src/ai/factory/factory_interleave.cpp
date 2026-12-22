@@ -320,6 +320,7 @@ Result<InterleaveResult> runInterleave(const Interleave& plan, const RunLoader& 
         lastErrorKey = one.value().errorKey;
         if (one.value().code == "factory.model_limit") {
             limitedModels.insert(one.value().modelLimit);
+            if (model.find(one.value().modelLimit) == std::string::npos) limitedModels.insert(model);  // the refused arm stops too
             continue;
         }
         if (one.value().exitCode == 4 || one.value().exitCode == 5) {  // a halt of the run halts the interleave here

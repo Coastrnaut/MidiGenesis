@@ -138,8 +138,9 @@ Repeat findRepeat(const std::vector<std::string>& a, const std::vector<std::stri
     }
     for (std::size_t i = a.size() > 200 ? a.size() - 200 : 0; i < a.size(); ++i) {
         const std::size_t tail = a.size() - i;  // lines a[i..end]
-        if (blank(a[i]) || tail > b.size() || joinLines(a, i, a.size()).size() < 12) continue;
+        if (blank(a[i]) || tail > b.size()) continue;
         const bool whole = cut == b[tail - 1];
+        if (!(whole && isBarOfNotes(cut)) && joinLines(a, i, a.size()).size() < 12) continue;  // too short to be a repeat
         if (!std::equal(a.begin() + static_cast<std::ptrdiff_t>(i), a.end() - 1, b.begin())) continue;
         if (!whole && (endsLine || b[tail - 1].rfind(cut, 0) != 0)) continue;  // the last line was cut off and goes on
         for (std::size_t k = i; k < a.size(); ++k) {

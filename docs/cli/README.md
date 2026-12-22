@@ -709,7 +709,7 @@ decision 201); any change to the plan needs a new approval. `run` sends each cel
 and for the CLI route consent and a fresh usage reading: a reading is typed in with `factory usage` and is valid for 10
 minutes and only until the next send starts, so each CLI send needs a new reading (`factory.usage_unknown`,
 `factory.usage_stale`, `cli.usage.five_hour_pause`, `cli.usage.weekly_stop` at 100%, MG-3907). A spend, usage-limit or login
-refusal stops the run; a rate limit pauses it; nothing is retried, resent or switched.
+refusal stops the run; a rate limit and the session limit (below) pause it; nothing is retried, resent or switched.
 
 When Claude Code itself ends a reply with a usage limit, no further cell starts (MG-4047). The run and the attempt's record
 (`limit`: `kind`, `source`, `words`, `model`, `reset_text`, `resets_at`) name the limit. `source` is `event` when the reply held
@@ -898,7 +898,9 @@ Every other case is held with `factory.seam_unresolved` (rule `undecided`), alwa
 such a join. `factory accept-join --run DIR --cell N` shows each seam's line with the mark `<<SEAM>>` and the sha256 of the
 whole text. With `--author NAME --joined-sha256 SHA` it writes `joined.txt` and `acceptance.json` beside the attempt. The
 attempt's own record never changes, and the run's counts keep the cell as held; import, post and the studio then use
-`joined.txt`. The texts are put together exactly as they came.
+`joined.txt`. The texts are put together exactly as they came: a line or bar that both replies hold stands there twice, and when the
+earlier reply ended without a line break, the two texts meet on one line. A song that was joined with repeated lines taken out
+cannot be accepted this way yet; it stays joined, with its warning.
 
 At effort `max` a first reply often reaches the output limit before any chart text comes. `factory plan`, `factory ask` and a dry
 run therefore print a warning when an arm has effort `max` and not this setting. The plan itself does not change.
@@ -920,10 +922,12 @@ An answer that ends with Claude Code's output limit error is `failed`, class `li
 cut-off and continued replies. The same settings may well end the same way: choose a lower effort in a new arm. Records of an
 earlier version call this case `cli.model_swap`, because Claude Code writes its error under the model name `<synthetic>`.
 
-A reply that cannot be stored (MG-3930). When `stream.jsonl`, `reply.txt` or `joined.txt` cannot be written, for example on a full
-disk, the cell is `held` with `factory.reply_unsaved` and never counts as finished. Its `record.json` names each such file in
+A reply that cannot be stored (MG-3930). When `stream.jsonl`, `reply.txt`, `joined.txt` or the file of one
+reply (`reply-1.txt` and so on) cannot be written, for example on a full disk, the cell is `held` with
+`factory.reply_unsaved` and never counts as finished. Its `record.json` names each such file in
 `unsaved` and holds the text (for `stream.jsonl` the text of each reply). A cell that failed for another reason keeps its own
-code. The run stops before the next send with the same code and exit code 5. Make room on the disk, take the text from
+code. The run stops before the next send with `factory.reply_unsaved` and exit code 5, also when the cell met the session limit or a
+model limit; a weekly, credit or login stop keeps its own code. Make room on the disk, take the text from
 `record.json`, and start `factory run` again: it sends only songs that were never sent. When `record.json` cannot be written
 either, the cell is uncertain and the run stops with `factory.io`.
 

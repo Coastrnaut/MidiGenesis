@@ -118,12 +118,12 @@ Autonomous run: each answer is the recommended, conservative and reversible defa
 
 ### Functional Requirements
 
-- **FR-001**: When `stream.jsonl`, `reply.txt` or `joined.txt` of a cell that would be replied or held cannot be stored, the cell MUST be
+- **FR-001**: When `stream.jsonl`, `reply.txt`, `joined.txt` or the own file of one reply (MG-3912) of a cell that would be replied or held cannot be stored, the cell MUST be
   `held` with `factory.reply_unsaved`. A failed, refused or uncertain cell MUST keep its state and code. No such cell may
   count as finished in the counts, the bench part, the run envelope or an import.
 - **FR-002**: The record MUST name each file that could not be stored and MUST hold its text; for `stream.jsonl` the text of each reply.
 - **FR-003**: After any cell with a file that could not be stored the run MUST stop before the next send with the code
-  `factory.reply_unsaved` and exit code 5; an interleaved plan stops with it. A stop for a usage limit keeps its own code. Sends that are already under way MUST finish
+  `factory.reply_unsaved` and exit code 5; an interleaved plan stops with it. A stop that ends every arm (weekly, credit, unknown limit, login) keeps its own code; a pause and a model limit do not. Sends that are already under way MUST finish
   and be stored.
 - **FR-004**: The number of replies and their texts MUST be taken from the answer in memory, never from a file that could not be stored.
 - **FR-005**: When the record cannot be stored either, the attempt MUST be uncertain and the run MUST stop with `factory.io` and exit code 5.
