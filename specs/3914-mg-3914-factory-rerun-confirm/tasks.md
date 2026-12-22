@@ -20,7 +20,7 @@ Goal: a live runner's in-flight cell reads sending on the page and in the ask vi
 
 ## Phase 3: Polish
 
-- [ ] T007 Build mg_studio_tests (-j 5, token) and run `^(test_factory_panel|test_factory_ask)$` plus the batch's targeted regex
+- [ ] T007 Build mg_studio_tests (-j 5, token) and run `^(test_factory_panel|test_factory_ask)$` plus the batch's targeted regex `test_project|autosave|journal|recovery|factory|failure_paths|test_audit`
 
 ## Dependencies
 
