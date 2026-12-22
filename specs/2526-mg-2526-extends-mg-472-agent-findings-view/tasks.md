@@ -29,8 +29,8 @@
 ## Phase 5: Polish
 
 - [X] T007 Add both test names to tests/governance/gate_core_step/core-step-dropped-tests.tsv (sorted)
-- [ ] T008 Build mg_core_tests and run `^(backlog\.mg_2526\.|core\.agent_findings$|governance\.(gate_core_step_dropped_list|r6_test_honesty)$)` plus the agent findings GUI test if one reads these structs
-- [ ] T009 Delete RESUME.md and commit
+- [X] T008 Build mg_core_tests and run `^(backlog\.mg_2526\.|core\.agent_findings$|governance\.(gate_core_step_dropped_list|r6_test_honesty)$)` plus the agent findings GUI test if one reads these structs
+- [X] T009 Delete RESUME.md and commit
 
 ## Dependencies
 

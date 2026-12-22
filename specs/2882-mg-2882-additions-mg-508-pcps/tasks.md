@@ -35,8 +35,8 @@
 ## Phase 6: Polish
 
 - [X] T008 Add the three test names to tests/governance/gate_core_step/core-step-dropped-tests.tsv (sorted); honesty entry only if governance.r6_test_honesty asks
-- [ ] T009 Build mg_core_tests and run `^(backlog\.mg_2882\.|core\.selective_acceptance_standalone$|governance\.(gate_core_step_dropped_list|r6_test_honesty|interface_index)$)`
-- [ ] T010 Delete RESUME.md and commit
+- [X] T009 Build mg_core_tests and run `^(backlog\.mg_2882\.|core\.selective_acceptance_standalone$|governance\.(gate_core_step_dropped_list|r6_test_honesty|interface_index)$)`
+- [X] T010 Delete RESUME.md and commit
 
 ## Dependencies
 

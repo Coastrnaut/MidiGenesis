@@ -37,8 +37,8 @@
 ## Phase 6: Polish
 
 - [X] T010 Add the three test names to tests/governance/gate_core_step/core-step-dropped-tests.tsv (sorted)
-- [ ] T011 Build mg_core_tests and run `^(backlog\.r8_028\.|core\.durable_critique_standalone$|governance\.(gate_core_step_dropped_list|r6_test_honesty)$)`
-- [ ] T012 Delete RESUME.md and commit
+- [X] T011 Build mg_core_tests and run `^(backlog\.r8_028\.|core\.durable_critique_standalone$|governance\.(gate_core_step_dropped_list|r6_test_honesty)$)`
+- [X] T012 Delete RESUME.md and commit
 
 ## Dependencies
 

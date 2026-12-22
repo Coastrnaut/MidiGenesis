@@ -35,9 +35,9 @@
 
 ## Phase 6: Polish
 
-- [ ] T009 Add the three test names to tests/governance/gate_core_step/core-step-dropped-tests.tsv (sorted) and an honesty entry in tests/r6/end_user_paths/honesty-reasons.json if governance.r6_test_honesty asks for one
-- [ ] T010 Build mg_core_tests and run `^(backlog\.mg_2961\.|test_mcp_registry$|core\.mcp_song_workspace_standalone$|mcp\.r6_promote_merge$|core\.role_toolsets_doc$|governance\.(gate_core_step_dropped_list|r6_test_honesty|interface_index)$)` plus the mcp suite; confirm role-toolsets.md and the MCP export unchanged
-- [ ] T011 Delete RESUME.md and commit
+- [X] T009 Add the three test names to tests/governance/gate_core_step/core-step-dropped-tests.tsv (sorted) and an honesty entry in tests/r6/end_user_paths/honesty-reasons.json if governance.r6_test_honesty asks for one
+- [X] T010 Build mg_core_tests and run `^(backlog\.mg_2961\.|test_mcp_registry$|core\.mcp_song_workspace_standalone$|mcp\.r6_promote_merge$|core\.role_toolsets_doc$|governance\.(gate_core_step_dropped_list|r6_test_honesty|interface_index)$)` plus the mcp suite; confirm role-toolsets.md and the MCP export unchanged
+- [X] T011 Delete RESUME.md and commit
 
 ## Dependencies
 
