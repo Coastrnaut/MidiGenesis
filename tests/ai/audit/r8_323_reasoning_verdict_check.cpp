@@ -12,6 +12,7 @@
 
 namespace {
 using namespace mg::ai;
+using mg::Json;
 
 int failures = 0;
 void check(bool ok, const std::string& what) {
@@ -119,8 +120,7 @@ MG_TEST_MAIN(r8_323_reasoning_verdict_check) {
             check(back.value().records[i].effortAccepted == calls[i].expect, std::string("round trip: ") + calls[i].label);
     {
         Json old = written;
-        auto& recs = old["records"];
-        Json first = recs.asArray()[0];
+        Json first = written["records"].asArray()[0];
         first.mutObject().erase("effort_accepted");
         Json arr = Json::array();
         arr.push(first);
