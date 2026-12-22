@@ -95,7 +95,7 @@ const OptionTable* optionTableFor(const std::string& sub, const std::string& ver
         {"info", {{}, {"trace", "json"}}},
         {"history", {{"branch", "limit"}, {"json"}}},
         {"validate", {{}, {"json"}}},
-        {"export", {{"out", "branch", "revision", "format"}, {"overwrite", "json"}}},
+        {"export", {{"out", "branch", "revision", "format"}, {"overwrite", "json", "compact"}}},
         {"create", {{"title"}, {"json"}}},
         {"backup", {{"label", "into"}, {"json"}}},
         {"restore", {{"into"}, {"json"}}},
@@ -176,7 +176,7 @@ int usage(std::ostream& o) {
          "  midigenesis_ws history DIR [--branch NAME|ID] [--limit N] [--json]\n"
          "  midigenesis_ws validate DIR [--json]\n"
          "  midigenesis_ws export DIR --out FILE [--branch NAME|ID | --revision ID] [--format mid|mgproj|json] [--overwrite] [--json]\n"
-         "  midigenesis_ws export DIR --out FILE.mgarchive [--format archive] [--overwrite] [--json]   (the whole song in one file)\n"
+         "  midigenesis_ws export DIR --out FILE.mgarchive [--format archive] [--compact] [--overwrite] [--json]   (the whole song in one file; --compact: DEFLATE entries, MG-3851)\n"
          "  midigenesis_ws backup DIR [--label TEXT] [--into FOLDER] [--json]   (a checked copy in DIR/backups, or in FOLDER)\n"
          "  midigenesis_ws restore BACKUP_FOLDER|FILE.mgarchive --into NEWDIR [--json]   (makes a new song; never replaces one)\n"
          "  midigenesis_ws check-archive FILE.mgarchive [--json]   (is it the whole song, here? restores a temporary copy)\n"
@@ -547,7 +547,7 @@ std::string lowerExt(const fs::path& p) {
     return e;
 }
 
-int exportWholeSong(Ctx& c, const std::string& dir, const fs::path& target, bool overwrite);  // MG-1644
+int exportWholeSong(Ctx& c, const std::string& dir, const fs::path& target, bool overwrite, bool compact);  // MG-1644, MG-3851
 
 int cmdExport(Ctx& c, const Args& a) {
     if (a.positional.size() != 1 || !a.has("out")) return usage(c.err);
@@ -565,6 +565,8 @@ int cmdExport(Ctx& c, const Args& a) {
                       kExitUsage);
     if (format == "archive" && (a.has("branch") || a.has("revision")))
         return refuse(c, {"ws.cli.usage", "an archive holds the whole song with every version; leave out --branch and --revision"}, kExitUsage);
+    if (a.has("compact") && format != "archive")  // MG-3851
+        return refuse(c, {"ws.cli.usage", "--compact applies only to a whole-song archive (.mgarchive)"}, kExitUsage);
     if (format == "archive" && lowerExt(target) != kArchiveExtension)
         return refuse(c, {"ws.cli.usage", "the name of an archive must end with .mgarchive"}, kExitUsage);
     std::error_code ec;
@@ -575,7 +577,7 @@ int cmdExport(Ctx& c, const Args& a) {
         return refuse(c, {"ws.cli.exists", "the target file already exists and was not changed; pass --overwrite to replace it"});
     const fs::path parent = fs::absolute(target, ec).parent_path();
     if (!fs::is_directory(parent, ec)) return refuse(c, {"ws.cli.io", "the target folder does not exist; create it first"});
-    if (format == "archive") return exportWholeSong(c, dir, target, a.has("overwrite"));
+    if (format == "archive") return exportWholeSong(c, dir, target, a.has("overwrite"), a.has("compact"));
 
     auto store = openReadOnly(dir);
     if (!store.ok()) return refuse(c, store.error());
@@ -702,12 +704,13 @@ int cmdBackup(Ctx& c, const Args& a) {
     return kExitOk;
 }
 
-int exportWholeSong(Ctx& c, const std::string& dir, const fs::path& target, bool overwrite) {
+int exportWholeSong(Ctx& c, const std::string& dir, const fs::path& target, bool overwrite, bool compact) {
     auto opened = openExistingForWrite(dir);
     if (!opened.ok()) return refuse(c, opened.error());
     ArchiveRequest request;
     request.target = pathToUtf8(target);
     request.replace = overwrite;
+    request.compact = compact;
     auto report = exportArchive(*opened->store, request, sqliteStoreOpener());
     if (!report.ok()) return refuseCopy(c, report.error());
     if (!report->folderNotFlushed.empty())
@@ -717,12 +720,13 @@ int exportWholeSong(Ctx& c, const std::string& dir, const fs::path& target, bool
         Json j = Json::object();
         j["ok"] = true;
         j["format"] = "archive";
+        if (compact) j["compact"] = true;
         j["leftOut"] = kLeftOutOfArchive;
         j["bytes"] = Json(report->bytes);
         j["sha256"] = report->sha256;
         c.out << j.dump(1) << "\n";
     } else {
-        c.out << "exported the whole song as an archive and checked it (" << report->bytes << " bytes)\n"
+        c.out << "exported the whole song as " << (compact ? "a compact archive" : "an archive") << " and checked it (" << report->bytes << " bytes)\n"
               << "left out: " << kLeftOutOfArchive << "\n";
     }
     return kExitOk;
@@ -1278,7 +1282,16 @@ void printEntry(std::ostream& o, const LibraryEntry& e) {
     o << e.title << "  [" << entryStateName(e.state) << "]  " << e.id.str() << "  versions " << e.versions << ", branches " << e.branches;
     if (e.lastOpened) o << ", opened " << formatUtc(*e.lastOpened);
     o << "\n    " << (e.path.empty() ? std::string("(several locations)") : e.path) << "\n";
-    for (const auto& p : e.otherPaths) o << "    copy: " << p << "\n";
+    for (const auto& p : e.otherPaths) {
+        o << "    copy: " << p;
+        // MG-2214: each copy's own facts when the library kept them.
+        for (const auto& l : e.locations)
+            if (l.path == p) {
+                o << "  versions " << l.versions << ", branches " << l.branches;
+                if (l.interrupted) o << ", interrupted: " << l.interruptedReason;
+            }
+        o << "\n";
+    }
     if (e.interrupted) o << "    interrupted: " << e.interruptedReason << "\n";
 }
 

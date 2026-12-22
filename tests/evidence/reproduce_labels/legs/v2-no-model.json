@@ -1,0 +1,24 @@
+{
+  "build": {
+    "applied_patches": [],
+    "manifest_sha256": "planted-manifest",
+    "source_sha": "@SHA@",
+    "source_tree_hash": "@TREE@"
+  },
+  "engine_version": "midigenesis 0.9.3 (offline engines)",
+  "host": {
+    "os": "windows",
+    "record_host": true,
+    "toolchain": "MSVC 19.44",
+    "wsl": false
+  },
+  "input_manifest_sha256": "planted-input-manifest",
+  "input_set": "tests/fixtures/r6/dev",
+  "inputs_present": true,
+  "leg_id": "W",
+  "log_path": "logs/W.log",
+  "log_sha256": "planted-log",
+  "ran": true,
+  "regeneration_seed": 42,
+  "schema": "mg.reproduce_leg_input/2"
+}

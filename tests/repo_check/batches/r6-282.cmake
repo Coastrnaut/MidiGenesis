@@ -31,6 +31,14 @@ if(Python3_FOUND AND MIDIGENESIS_BUILD_QT AND TARGET midigenesis_studio AND TARG
              --qt-bin "${MG_QT_BIN_DIR}" --out "${CMAKE_CURRENT_BINARY_DIR}/offline_smoke_$<CONFIG>.json"
         PASS_REGULAR_EXPRESSION "offline smoke: OFFLINE")
 endif()
+if(WIN32 AND TARGET midigenesis_mcp)
+    # MG-3079 (addition to MG-184, R-IDEA-23204): the MCP end-to-end exchange under the listener rule (any listener,
+    # loopback included, is a violation), a planted loopback listener that must be flagged only with the rule and a
+    # loopback client that must stay clean. Loopback test sockets only; the observer reads the Windows connection tables.
+    mg_add_repo_check(NAME backlog.r_idea_23204.ac01 CHECK offline-probe
+        ARGS mcp-listeners --core-tests $<TARGET_FILE:mg_core_tests> --mcp $<TARGET_FILE:midigenesis_mcp>
+        PASS_REGULAR_EXPRESSION "mcp listeners: NONE")
+endif()
 if(MIDIGENESIS_BUILD_QT AND Python3_FOUND AND TARGET midigenesis_studio)
     # MG-585: the launched studio with the AI offer pending (not accepted) opens no outbound connection. Registered on
     # every platform so the batch keeps its test names; listed in tests/windows_only.cmake (disabled off Windows).

@@ -415,9 +415,8 @@ Result<Composition> accompanyPlayedPart(const Composition& played, StableId trac
     std::vector<Note> notes = part->notes;
     std::stable_sort(notes.begin(), notes.end(), [](const Note& a, const Note& b) { return a.start < b.start; });
     const auto [firstBar, lastBar] = melodyBarRange(notes, tm, tolerance);
-    KeySignature key = played.key;
-    for (const auto& kc : played.keyChanges)
-        if (kc.bar <= firstBar) key = kc.key;
+    // MG-3849: one key per stretch of played bars, the harmonize command's rule; one stretch is the old single-key result.
+    const auto keys = keyStretches(played, firstBar, lastBar);
 
     HarmonizeOptions ho;
     ho.grammar = options.grammar;
@@ -426,7 +425,7 @@ Result<Composition> accompanyPlayedPart(const Composition& played, StableId trac
     ho.high = options.chordHigh;
     ho.strongTolerance = tolerance;
     HarmonizeReport hr;
-    auto chords = harmonizeMelody(notes, tm, key, firstBar, lastBar - firstBar + 1, ho, &hr);
+    auto chords = harmonizeStretches(notes, tm, keys, ho, &hr);
     if (!chords) return chords.error();
 
     Composition out;
@@ -475,6 +474,7 @@ Result<Composition> accompanyPlayedPart(const Composition& played, StableId trac
         report->firstBarBpm = tm.bpmAt(tm.barToTick(firstBar));
         report->firstBar = firstBar;
         report->lastBar = lastBar;
+        report->keys = keys;
     }
     return out;
 }

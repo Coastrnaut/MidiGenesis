@@ -110,6 +110,16 @@ struct SearchConstraints {
     int beamWidth = 32;
 };
 Result<std::vector<Note>> constrainedMelody(const SearchConstraints& c, const Context& ctx, RandomStream& rng);
+// MG-2239 AC-1 (specs/2239-...-2-of-2-8): an exact answer to "does any melody meet these constraints?" (the beam search's
+// filters with no pruning), and the minimal conflict set over the musician's four constraints, found with QuickXplain
+// (Junker 2004). A constraint outside the set takes its loosest form: range 21..108, max_leap 127, any end pitch class,
+// no strong-beat chord tones. Names, in this order: range, max_leap, end_pitch_class, chord_tones_on_strong_beats.
+bool melodyFeasible(const SearchConstraints& c, const Context& ctx);
+struct MelodyConflict {
+    enum class Kind { Feasible, BackgroundOnly, Conflict } kind = Kind::Feasible;
+    std::vector<std::string> names;  // Conflict only
+};
+MelodyConflict minimalMelodyConflict(const SearchConstraints& c, const Context& ctx);
 
 // ---------------- MG-037 Markov ----------------
 struct MarkovModel {

@@ -119,6 +119,15 @@ double estimatePlanSeconds(int totalBars, int tempoBpm, int numerator, int denom
 // The brief text a started session stores (prompt plus the structured fields, one per line). MG-1288: the Tempo and
 // Metre lines are left out when nobody chose them (defaults.tempo / defaults.metre) and defaults.planDecides is set.
 std::string planBriefText(const PlanDraft& draft);
+// MG-2222: which of tempo, metre and key the person stated (the stated marks of the request record). tempo/metre =
+// !defaults.tempo/metre, so while defaults.planDecides is set a mark is true exactly when planBriefText sends that line;
+// key = the draft carries a key or the prose states one (ai::statedKeysInPrompt, current grammar). A prose key is sent
+// only in the prose: no Key line is added. Derived, never stored; it changes no request bytes.
+struct PlanStatedValues {
+    bool tempo = false, metre = false, key = false;
+    bool operator==(const PlanStatedValues&) const = default;
+};
+PlanStatedValues planStatedValues(const PlanDraft& draft);
 
 Json planDraftToJson(const PlanDraft& draft);
 Result<PlanDraft> planDraftFromJson(const Json& j);  // orch.plan.record

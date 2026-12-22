@@ -6,7 +6,7 @@
     "matcher": 3,
     "mcp": 108,
     "mcp-route": 3,
-    "schema": 395,
+    "schema": 398,
     "sidecar": 1,
     "studio": 194,
     "trace": 2
@@ -4275,6 +4275,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.bar_diff/1",
+      "owner": "MG-2206",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/2206-mg-2206-rs-003-residual-base-revision-and-stale-refusal-exist-a-mg-1",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.bench_cell/1",
       "owner": "MG-3656",
       "owner_source": "source-header",
@@ -4316,6 +4325,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/084-mg-084-prompt-adherence",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.brief_readback/1",
+      "owner": "MG-3329",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3329-mg-3329-full-review-group-draft-02a",
       "support": "supported"
     },
     {
@@ -6347,6 +6365,15 @@
     {
       "kind": "schema",
       "name": "mg.role.result/1",
+      "owner": "MG-362",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/362-mg-362-structured-result-ingestion",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.role.result/2",
       "owner": "MG-362",
       "owner_source": "source-header",
       "registry": "source",

@@ -8,7 +8,9 @@
 // mg::shell::searchPalette (labels, aliases, menu paths, categories, description words). Enter runs a command through
 // the same object as its menu (dispatcher commands with source "search"), opens a panel through the panel route and a
 // setting through the settings route; an unavailable entry is never run and its reason is shown. Escape closes and
-// returns focus. Nothing is stored and nothing is contacted.
+// returns focus. Nothing is contacted. MG-2789: the palette remembers what the person ran (recent ids and use counts,
+// settings key palette/history, written only when an entry runs) and ranks with it; after a panel entry opens its
+// panel, keyboard focus moves into that panel.
 #include <QFrame>
 #include <QPointer>
 #include <functional>
@@ -54,6 +56,10 @@ public:
     QListWidget* results() const { return list_; }
     QLabel* status() const { return status_; }
     const std::vector<mg::shell::PaletteEntry>& entries() const { return entries_; }
+    // MG-2789: the history loaded at the last open() (and updated by the last run).
+    const mg::shell::PaletteHistory& history() const { return history_; }
+    // The palette's rows in display order (search with the history), as entry indices.
+    const std::vector<mg::shell::PaletteMatch>& matches() const { return matches_; }
 
 protected:
     bool eventFilter(QObject* watched, QEvent* event) override;
@@ -66,12 +72,15 @@ private:
     QLabel* status_ = nullptr;
     std::vector<mg::shell::PaletteEntry> entries_;
     std::vector<mg::shell::PaletteMatch> matches_;
+    mg::shell::PaletteHistory history_;
+    void loadHistory();
+    void recordRun(const std::string& id);
     QPointer<QWidget> returnFocus_;
     PanelRoute panelRoute_;
     SettingsRoute settingsRoute_;
     bool catalogueOk_ = true;
     void filter();
-    void closePalette();
+    void closePalette(bool restoreFocus = true);
 };
 
 }  // namespace mg::gui

@@ -18,8 +18,11 @@ constexpr const char* kFull = "mgStatusFullText";
 constexpr const char* kCompact = "mgStatusCompactText";
 constexpr const char* kBarCompact = "mgStatusBarCompact";
 constexpr const char* kSpoken = "mgStatusSpokenText";
+constexpr const char* kRank = "mgStatusCompactRank";
+constexpr const char* kShownCompact = "mgStatusShownCompact";
 
 void showText(QWidget* w, bool compact) {
+    w->setProperty(kShownCompact, compact);
     const QString text = w->property(compact ? kCompact : kFull).toString();
     if (auto* l = qobject_cast<QLabel*>(w)) l->setText(text);
     else if (auto* b = qobject_cast<QAbstractButton*>(w)) b->setText(text);
@@ -49,15 +52,26 @@ public:
         for (QWidget* w : bar_->findChildren<QWidget*>())
             if (w->property(kFull).isValid()) controls << w;
         for (QWidget* w : controls) showText(w, false);
-        int need = 0;
-        for (QObject* o : bar_->children()) {
-            auto* w = qobject_cast<QWidget*>(o);
-            if (!w || qobject_cast<QSizeGrip*>(w) || !w->isVisibleTo(bar_) || w->isWindow()) continue;
-            need += std::max(w->sizeHint().width(), w->minimumSizeHint().width()) + 6;  // + the bar's item spacing
+        auto need = [this] {
+            int n = 0;
+            for (QObject* o : bar_->children()) {
+                auto* w = qobject_cast<QWidget*>(o);
+                if (!w || qobject_cast<QSizeGrip*>(w) || !w->isVisibleTo(bar_) || w->isWindow()) continue;
+                n += std::max(w->sizeHint().width(), w->minimumSizeHint().width()) + 6;  // + the bar's item spacing
+            }
+            return n;
+        };
+        // One control at a time, lowest rank first (then in creation order), until the bar fits: a crowded bar keeps
+        // the full texts of the controls compacted last (the AI activity summary) as long as it can.
+        std::stable_sort(controls.begin(), controls.end(),
+                         [](QWidget* a, QWidget* b) { return a->property(kRank).toInt() < b->property(kRank).toInt(); });
+        bool compact = false;
+        const int room = bar_->contentsRect().width();
+        for (QWidget* w : controls) {
+            if (need() <= room) break;
+            showText(w, true);
+            compact = true;
         }
-        const bool compact = need > bar_->contentsRect().width();
-        if (compact)
-            for (QWidget* w : controls) showText(w, true);
         bar_->setProperty(kBarCompact, compact);
     }
 
@@ -106,7 +120,7 @@ bool statusBarCompact(const QStatusBar* bar) { return bar && bar->property(kBarC
 namespace {
 void applyTexts(QWidget* control) {
     QStatusBar* bar = barOf(control);
-    showText(control, statusBarCompact(bar));
+    showText(control, control->property(kShownCompact).toBool());
     if (bar) {
         installStatusBarFit(bar);
         if (auto* fit = fitOf(bar)) fit->schedule();
@@ -121,6 +135,10 @@ void setStatusBarTexts(QWidget* control, const QString& full, const QString& com
     control->setToolTip(full);
     control->setAccessibleDescription(full);
     applyTexts(control);
+}
+
+void setStatusBarCompactRank(QWidget* control, int rank) {
+    if (control) control->setProperty(kRank, rank);
 }
 
 void setStatusBarSpokenTexts(QWidget* control, const QString& full, const QString& compact) {

@@ -693,10 +693,37 @@ target_link_libraries(prompt_key_check PRIVATE mg_core)
 mg_apply_flags(prompt_key_check)
 add_test(NAME core.prompt_key COMMAND mg_core_tests prompt_key_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.prompt_key PROPERTIES PASS_REGULAR_EXPRESSION "prompt_key_check: OK")
+# MG-3841: hand-worked calibration examples for the derived and neutral analysis profiles, with a planted weight change.
+mg_test_program(mg_core_tests profile_calibration_examples_check core_standalone/profile_calibration_examples_check.cpp)
+target_link_libraries(profile_calibration_examples_check PRIVATE mg_core)
+mg_apply_flags(profile_calibration_examples_check)
+add_test(NAME core.profile_calibration_examples COMMAND mg_core_tests profile_calibration_examples_check)
+set_tests_properties(core.profile_calibration_examples PROPERTIES PASS_REGULAR_EXPRESSION "profile_calibration_examples_check: OK" TIMEOUT 300)
 # MG-2207: the prompt compiler names each unsupported word in a notice beside the plan; the run also proves the planted
 # fault (words dropped with no notice) is caught.
 add_test(NAME backlog.cap_0566.ac01_name_unsupported_prompt_words COMMAND mg_core_tests prompt_key_check unsupported)
 set_tests_properties(backlog.cap_0566.ac01_name_unsupported_prompt_words PROPERTIES PASS_REGULAR_EXPRESSION "prompt_key_check: OK" TIMEOUT 300)
+# MG-3381 (DRAFT-02c): a bare tonic states the tonic only (mode not stated, major by default); a stated mode beats
+# every preset's default key.
+# MG-3329 (DRAFT-02a): the brief read-back with field sources (generate --read-back). The planted runs must fail.
+mg_test_program(mg_core_tests brief_readback_check core_standalone/brief_readback_check.cpp)
+target_link_libraries(brief_readback_check PRIVATE mg_core)
+mg_apply_flags(brief_readback_check)
+add_test(NAME backlog.mg3329.ac01_word_tempo_span COMMAND mg_core_tests brief_readback_check fields)
+add_test(NAME backlog.mg3329.ac02_omitted_fields_default COMMAND mg_core_tests brief_readback_check fields)
+add_test(NAME backlog.mg3329.ac03_edit_one_field COMMAND mg_core_tests brief_readback_check edits)
+add_test(NAME backlog.mg3329.ac04_equivalent_phrasings COMMAND mg_core_tests brief_readback_check equivalent)
+add_test(NAME backlog.mg3329.ac05_no_send COMMAND mg_core_tests brief_readback_check nosend)
+set_tests_properties(backlog.mg3329.ac01_word_tempo_span backlog.mg3329.ac02_omitted_fields_default backlog.mg3329.ac03_edit_one_field
+                     backlog.mg3329.ac04_equivalent_phrasings backlog.mg3329.ac05_no_send
+                     PROPERTIES PASS_REGULAR_EXPRESSION "brief_readback_check: OK" TIMEOUT 300)
+add_test(NAME backlog.mg3329.planted_span_caught COMMAND mg_core_tests brief_readback_check planted-span)
+add_test(NAME backlog.mg3329.planted_edit_caught COMMAND mg_core_tests brief_readback_check planted-edit)
+set_tests_properties(backlog.mg3329.planted_span_caught backlog.mg3329.planted_edit_caught PROPERTIES PASS_REGULAR_EXPRESSION "brief_readback_check: [0-9]+ failures" TIMEOUT 300)
+add_test(NAME backlog.mg3381.ac01_bare_tonic_mode_unstated COMMAND mg_core_tests prompt_key_check modesource)
+set_tests_properties(backlog.mg3381.ac01_bare_tonic_mode_unstated PROPERTIES PASS_REGULAR_EXPRESSION "prompt_key_check: OK" TIMEOUT 300)
+add_test(NAME backlog.mg3381.ac02_stated_mode_beats_preset COMMAND mg_core_tests prompt_key_check modesource presets)
+set_tests_properties(backlog.mg3381.ac02_stated_mode_beats_preset PROPERTIES PASS_REGULAR_EXPRESSION "prompt_key_check: OK" TIMEOUT 300)
 # MG-064 tempo fix (research RP-164 X8): the prompt compiler reads stated tempi in every documented phrasing (units,
 # "tempo N", ranges -> midpoint), refuses years/"808"/track numbers, announces the default tempo, and keeps every tempo
 # the Round 1 grammar read from a whole number.
@@ -1265,6 +1292,12 @@ mg_apply_flags(r6_studio_edit_check)
 add_test(NAME core.r6_studio_edit_ops COMMAND mg_core_tests r6_studio_edit_check ops "${PROJECT_SOURCE_DIR}/docs/cli/schema/edit-ops.schema.json")
 add_test(NAME core.r6_studio_locks COMMAND mg_core_tests r6_studio_edit_check locks "${PROJECT_SOURCE_DIR}/docs/cli/schema/edit-ops.schema.json")
 set_tests_properties(core.r6_studio_edit_ops core.r6_studio_locks PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_edit_check: OK" TIMEOUT 300)
+# MG-2662 (extends MG-689): both routes (CLI and the studio piano-roll edit path) refuse the same invalid examples with no
+# change; look-alike sibling notes keep their identity and a stale base is refused. AC-3/AC-4 are proven by the two above
+# and cli.r6_studio_edit.
+add_test(NAME core.mg2662_edit_routes_refuse_alike COMMAND mg_core_tests r6_studio_edit_check mg2662 "${PROJECT_SOURCE_DIR}/docs/cli/schema/edit-ops.schema.json" routes)
+add_test(NAME core.mg2662_edit_sibling_intact COMMAND mg_core_tests r6_studio_edit_check mg2662 "${PROJECT_SOURCE_DIR}/docs/cli/schema/edit-ops.schema.json" sibling)
+set_tests_properties(core.mg2662_edit_routes_refuse_alike core.mg2662_edit_sibling_intact PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_edit_check: OK" TIMEOUT 300)
 # MG-666: statistics parity program (links mg_core only, every preset): paired_stats.h against published worked
 # examples here; governance.r6_stats_parity compares the Python module scripts/experiments/stats.py with its `write` output.
 mg_test_program(mg_core_tests r6_stats_parity r6/runner/stats_parity.cpp)

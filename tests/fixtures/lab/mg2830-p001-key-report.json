@@ -1,0 +1,14 @@
+{"prompt_id": "P001", "seed": 2026, "arms": {
+    "A1": {"total_ticks": 1453120, "tracks": [
+        {"name": "PAD", "role": "pad", "program": 89, "ticks": 700800, "fsharp_ticks": 0},
+        {"name": "PIANO", "role": "piano", "program": 0, "ticks": 161920, "fsharp_ticks": 0},
+        {"name": "LEAD", "role": "lead", "program": 73, "ticks": 168000, "fsharp_ticks": 0},
+        {"name": "BASS", "role": "bass", "program": 38, "ticks": 422400, "fsharp_ticks": 0}
+    ]},
+    "A2": {"total_ticks": 1454080, "tracks": [
+        {"name": "PAD", "role": "pad", "program": 89, "ticks": 700800, "fsharp_ticks": 0},
+        {"name": "PIANO", "role": "piano", "program": 0, "ticks": 161920, "fsharp_ticks": 0},
+        {"name": "LEAD", "role": "lead", "program": 73, "ticks": 168960, "fsharp_ticks": 0},
+        {"name": "BASS", "role": "bass", "program": 38, "ticks": 422400, "fsharp_ticks": 0}
+    ]}
+}}

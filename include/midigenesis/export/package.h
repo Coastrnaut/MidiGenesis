@@ -268,6 +268,8 @@ std::vector<std::string> midiExportReportText(const std::string& target, const m
 void printMidiExportReport(std::ostream& out, const std::string& target, const midi::SmfExportReport& r);
 
 // ---------------- MG-106 reproducibility ----------------
+// MG-3846: the stored request also keeps the end tempo (tempoEnd), each section's declared tension and the chord snap of
+// every role that carries it (chordSnap), each written only when set; a request without them is written as before.
 Json requestToJson(const gen::ComposeRequest& r);
 gen::ComposeRequest requestFromJson(const Json& j);
 // MG-3832: the manifest names what the seed covers (`seedScope`), the model request (`modelRequest`: from `recorded`, else

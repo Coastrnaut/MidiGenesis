@@ -312,7 +312,7 @@ bool ReviewHub::selectInner(const QString& viewId, const QString& subview) {
     if (!w) return false;
     for (auto* tabs : w->findChildren<QTabWidget*>())
         for (int i = 0; i < tabs->count(); ++i)
-            if (tabs->widget(i)->property("mgTab").toString() == subview) {
+            if (tabs->widget(i)->property("mgTab").toString() == subview || tabs->widget(i)->property("roleView").toString() == subview) {
                 tabs->setCurrentIndex(i);
                 return true;
             }

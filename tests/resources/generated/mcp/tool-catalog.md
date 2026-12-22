@@ -69,7 +69,7 @@ Counts are reported per kind and never summed.
 | `evaluate.compare` | Compare two versions | read_only | score.read | candidate_b, project_id, session_id | candidate_a, ids, objectives |
 | `evaluate.critique_support` | Check a critique against measured facts | read_only | score.read | critique | candidate_id, facts, project_id, session_id, sources, tool_results |
 | `evaluate.diagnose` | Localize a metric | read_only | score.read | metric, project_id, session_id | candidate_id, kinds, max_flagged, threshold |
-| `evaluate.gate` | Run the hard validation gate | read_only | score.read | project_id, session_id | candidate_id, enforce_ranges, exact_bars, required_roles |
+| `evaluate.gate` | Run the hard validation gate | read_only | score.read | - | branch, candidate_id, enforce_ranges, exact_bars, project_id, required_roles, session_id |
 | `evaluate.metrics` | Measure the metric vector | read_only | score.read | project_id, session_id | candidate_id, compact, family, from_bar, ids, limit, offset, section, style, to_bar, track |
 | `evaluate.uncertainty` | Measure metric sensitivity | read_only | score.read | perturbation, project_id, session_id | candidate_id, ids, steps |
 | `evolve.mutate` | Preview a catalog mutation | read_only | score.read | op, project_id, seed, session_id | bars, candidate_id, start_bar, track |
