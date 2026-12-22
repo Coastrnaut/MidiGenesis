@@ -41,7 +41,7 @@ edits. We audit it offline on one machine and one pinned build. Seven experiment
 workspace and metrics, planned before the runs, partly hit ceilings by design; their informative findings are post
 hoc: a parser genre fallback, silent integer truncation, engines emitting same-pitch overlapping notes, and two
 metrics assigned to the wrong test. A descriptive replay took the 183 plans an earlier build had accepted from Claude
-and Qwen (of 229 recorded cells; by a record since lost, 58 needed a second validator-guided repair, beyond the product's limit of one; Section 5.8). All
+and Qwen (of 229 recorded cells; 58 needed a second validator-guided repair (42 Claude cases re-checked, 16 Qwen cases from a record since lost), beyond the product's limit of one; Section 5.8). All
 remained valid, every realisation was byte-identical on rerun and matched the earlier build's output (two after a
 MIDI-export format change), and a decompile-recompile roundtrip (the notes serialised into an engine-free plan, not the plan recovered) lost 8
 overlapping notes. The 176 scored plans declared
@@ -256,7 +256,7 @@ revisions.
 later build, `3190b5597`. Before that build the product had already changed several behaviours reported here: the
 fallback to a default genre is announced, truncated integer parameters give a warning, section TENSION and CADENCE
 shape the notes, one soft tempo-range rule is shared, notes inside a locked section are guarded, tool results are
-redacted, call latency is recorded, a model version can be pinned, and the upload body is sent only once. An album
+redacted, the call record has a field for call latency (which the studio does not yet save), a model version can be pinned, and the upload body is sent only once. An album
 layer was added. Technical report Table T2 lists the changes. The counts of X1-X8 hold for the pinned build only and
 were not repeated on the later one.
 
@@ -409,7 +409,7 @@ duration; MIDI export rewrites same-pitch overlaps without a count. MIDI export 
 chord map, motif records and note motif tags, planned section energy and tension, and planned-tension metadata are not
 written, so re-import leaves them empty or at defaults (energy and tension 0.5), and track roles are guessed from the
 General MIDI (GM) program and channel. No export was opened in a DAW or notation editor for this study. Separately, an automated import of 41 MIDI files into REAPER 7.86 on 2026-12-01 agreed with an independent reader (MG-104); it is an import check only: no person listened, and no use inside a DAW was tested.
-Exported MIDI carries no provenance, AI-involvement or licence marking and MusicXML names only the software,
+In the frozen build, exported MIDI carries no provenance, AI-involvement or licence marking and MusicXML names only the software,
 although both formats have standard places for such marks (MIDI copyright and text meta-events; MusicXML identification
 fields); whether a mark would survive import into a DAW is untested;
 provenance stays in the bundle's separate files. We claim neither deterministic nor lossless roundtrip through these formats.
@@ -791,9 +791,9 @@ diagnostics were not recorded. Grammar-constrained decoding could have prevented
 constrained decoding with repair. Of the 183, 48 were accepted without a repair
 turn (0, 14, 6 and 28 by arm; all 28 Qwen-tools plans and 6 of the 14 Claude-tools plans had made tool calls (`mgl_check` or `mgl_engines`) inside the loop), 77 after one and 58 after two (42 Claude direct, 16 Qwen direct). These repair-turn counts and the tool-call counts
 were read from the raw MG-286 cell file on 2026-12-03 (EST; 2026-12-04 UTC). The raw MG-286 record was found missing from disk on
-2026-12-07 (deviation 23). No committed result file holds these counts, so they can no longer be re-verified. The
+2026-12-07 (deviation 23). A byte-identical copy of its Claude half is committed as a test fixture (`tests/fixtures/r6/spend_safety/mg286/cells.jsonl`, sha256 838bf158...), and on 2026-12-22 the Claude counts were re-checked from it. The Qwen counts can no longer be re-verified. The
 other X8 counts are kept in committed result files (`paper/exp/x8-results.json` and the corpus census). Those cannot be
-recomputed either, because their inputs are gone. Their 187 input hashes are committed and would verify a restore.
+recomputed in full either, because most of their inputs are gone. Their 187 input hashes are committed and would verify a restore.
 X8 therefore asks whether accepted
 plans stay valid on another build, not how often models write valid MGL. Every plan file matched its recorded hash, and
 each cell holds one model answer. Measure 5 uses the 176 plans at seeds 2026 (30 prompts) and 7 (25-26 prompts); 7
@@ -809,9 +809,9 @@ extra Qwen plans at seed 99 enter the other measures only.
 | Failed on a syntax diagnostic | 4 | 0 | 0 | (b) | (b) | derived from the committed error taxonomy and the earlier pilot P1's results |
 | Failed on an unknown name (engine, parameter, instrument) | 3 | 0 | 0 | (b) | (b) | derived from the committed error taxonomy and the earlier pilot P1's results |
 | Failed in other checks (engine precondition, patch overlap) | 2 | 2 | 0 | 0 | 0 | derived from the committed error taxonomy and the earlier pilot P1's results |
-| Accepted with no repair turn | 48 | 0 | 14 | 6 | 28 | lost raw record only; cannot be re-checked |
-| Accepted after one repair turn (within the product's turn limit, not under its repair content) | 77 | 12 | 41 | 24 | 0 | lost raw record only; cannot be re-checked |
-| Accepted after two repair turns (beyond the product's limit) | 58 | 42 | 0 | 16 | 0 | lost raw record only; cannot be re-checked |
+| Accepted with no repair turn | 48 | 0 | 14 | 6 | 28 | Claude: re-checked from the committed copy; Qwen: lost raw record only |
+| Accepted after one repair turn (within the product's turn limit, not under its repair content) | 77 | 12 | 41 | 24 | 0 | Claude: re-checked from the committed copy; Qwen: lost raw record only |
+| Accepted after two repair turns (beyond the product's limit) | 58 | 42 | 0 | 16 | 0 | Claude: re-checked from the committed copy; Qwen: lost raw record only |
 | Accepted and replayed on the pinned build (conditioned on earlier acceptance; not a success rate) | 183 | 54 | 55 | 46 | 28 | committed results |
 | Scored for stated attributes (seeds 2026 and 7) | 176 | 54 | 55 | 42 | 25 | committed results |
 | Seed 99, measures 1-4 and 6 only | 7 | 0 | 0 | 4 | 3 | committed results |
@@ -911,7 +911,7 @@ energy ramps less often (technical report Section 6.8, Table T9). This describes
 realised; arms are not compared.
 
 **Scope of X8.** For one machine, one build pair and the recorded seeds, X8 supports the following. Plans the earlier
-build had accepted (183 of 229 cells, 58 (a count from the raw record, which was lost and cannot be re-checked) after a second repair
+build had accepted (183 of 229 cells, 58 (42 Claude, re-checked; 16 Qwen, from a lost record) after a second repair
 turn the product does not allow) remained valid on the
 pinned build. Their realisations were bitwise deterministic and identical to the earlier build's (2 via version-1
 re-encoding), and decompiling and recompiling them was nearly lossless. The 176 scored plans declared the stated key
@@ -1534,7 +1534,7 @@ by side below; both rest on observed counts on that build.
 
 **Principal positive finding (observed).** This result concerns recorded model output. The sources of the plan language and engines did not change between the
 two builds compared, so identical output was expected; the replay checks that. The 183
-plans an earlier build had accepted from Claude and Qwen (of 229 recorded cells, 58 (a count from the raw record, which was lost and cannot be re-checked) after a
+plans an earlier build had accepted from Claude and Qwen (of 229 recorded cells, 58 (42 Claude, re-checked; 16 Qwen, from a lost record) after a
 second repair turn) all
 remained valid, realised byte-identically on rerun and identically to the earlier build's output, and roundtripped
 with 8 lost notes. Separately, the 176 scored plans declared the stated key and hinted tempo in their metadata, where
@@ -1593,7 +1593,7 @@ settings (Yao et al. 2023; Gou et al. 2024), yet in one preprint four GPT-family
 tools degraded delegated document edits more than without them (Laban et al. 2026). *Product test:* role tools only read, analyse or propose, and tool changes are staged
 as proposals (Section 3.5). *Observed:* in exploratory runs, tool use varied with settings from 0 to 520 calls, and a
 diagnosis tool misled on 2 of 4 songs (Section 5.11). In X8, all 28 Qwen-tools plans and 6 of the 14 Claude-tools
-plans accepted without repair had made tool calls (a count from the lost raw record; Section 5.8). *Untested
+plans accepted without repair had made tool calls (the Claude count re-checked, the Qwen count from the lost record; Section 5.8). *Untested
 hypothesis:* that tools help a model diagnose or repair a score is untested; the tool-grounded diagnosis arm did not
 run (Section 10.1). *Separate later studies (Section 6.4; exploratory, development briefs):* with the plan checker and the engine list as tools and at most 6 calls, more plans were accepted than by direct writing with one repair call: +0.317 in T1, +0.300 in RR-1 and +0.333 in P3. The checker is also the rule for acceptance, and a tool attempt cost about three times a direct attempt. *Post hoc, P3 only:* up to three direct attempts, stopped at the first accepted plan, would have reached 0.875 at about 0.20 USD per brief, against 0.833 at about 0.36 USD for one tool attempt (tools minus direct -0.042, 90% bootstrap interval -0.142 to 0.075). So these studies do not show that tools beat more direct attempts at equal cost. The O-min pilot offers the roles no tools; its outcome, completed songs, says little about tools.
 
@@ -1603,7 +1603,7 @@ test-validated self-repair of code gained little at matched budget. *Product tes
 with codes and locations and then refuses; a commit on a stale base revision or a locked item is refused (Sections 3.1,
 3.6). *Observed:* in X4, 240 of 240 injected stale, locked and invalid edits were refused with state unchanged, and 80
 of 80 controls were accepted (Section 5.4). The X8 harness accepted 48 plans with no repair turn, 77 after one and 58
-after two, with full diagnostics and hints rather than the product's codes and locations (Section 5.8; counts from the
+after two, with full diagnostics and hints rather than the product's codes and locations (Section 5.8; Claude counts re-checked, Qwen counts from the
 lost raw record). *Post hoc, RP-031 (Claude, medium effort, accepted plans only):* one repair call with the full compiler diagnostics succeeded for 38 of 101 refused plans (arm A and var-A); a fresh plan with no repair was accepted in 59 of 300 cells (arm D). The mean difference per brief was +0.198 (90% bootstrap interval 0.112 to 0.284; higher in 20 briefs, the same in 3, lower in 7), at a similar cost per call (0.061 and 0.069 USD). The arms ran at different times. The repair call also showed the refused plan, so this does not isolate the diagnostics. *Untested hypothesis:* that a located repair fixes more faults in the music than an equal-budget resample is untested in
 this report (the registered RC1 entry E29 was not estimable; Section 6.2, Slot H), and X4 did not measure false
 refusals of valid proposals (Section 5.4; Section 8.2, item 5). RC1 entry E06 measured one narrow case on the later
@@ -1789,9 +1789,9 @@ Beyond the threats above (full list of the earlier limitations in technical repo
    it cannot start until its listening packet tool exists and passes its own tests (rulings §66, §67). If it runs, it
    gives one listener's counts and validates no metric.
 17. **The X8 inputs are lost.** The raw MG-286 record, from which X8's plans came, was found missing on 2026-12-07.
-   X8's committed counts stand as recorded but cannot be recomputed. The repair-turn split (48, 77, 58), the
-   tool-call counts, the 125 (48 + 77) accepted within the product's one-turn limit and the reasons for the 37
-   failures without a diagnostic came only from the raw file and cannot be re-verified. A regenerated
+   X8's committed counts stand as recorded but cannot be recomputed. The Claude part of the repair-turn split and of the
+   tool-call counts was re-checked from a committed copy. The Qwen part, and the reasons for the 37 Qwen
+   failures without a diagnostic, cannot be re-verified. A regenerated
    corpus (X38) is a new sample, not a restore (Section 5.8, deviations 23-25).
 18. **Literature audit scope.** The audit read every counted link and every contrary entry at its cited source.
    It did not read all 547 files of the paper folder or all 807 distinct cached PDFs (868 files) in full (REV-11 register item
@@ -2081,7 +2081,7 @@ higher adherence, and it compares only the plan step, so it is not a test of rol
     planned macOS A-ind leg (deviation item 39) has not run. It would not test this limit directly: it reruns RC1
     offline entries, not X1 or X8, on another build and CPU architecture, under tolerances, not byte identity.
 11. Independent reproduction. Same-team reruns are repetitions, not reproduction. No independent-group reproduction
-    exists: every planned step (W, Linux Track A, macOS A-ind) would be run by the same team, and A-ind is an
+    exists: every step (Linux Track A, done; W and macOS A-ind, planned) is run by the same team, and A-ind is an
     independent host, not an independent group.
 12. Edit safety beyond the paths tested (one CLI principal in X4; one-note edits by command line and MCP in E06), or safety of AI-proposed edits in general.
 13. A privacy guarantee, or that no data leaves the machine, beyond what a run observed.
@@ -2236,8 +2236,9 @@ they inform feasibility and mechanics only, and the study uses fresh briefs and 
 
 ## Reproducibility statement and artifact availability
 
-Source, scripts, briefs, both analysis plans, the deviations file, the manifest and the run logs are in the
-repository (internal; no public URL for this report) at pinned commit `f30c9b8d`, under the MIT licence; executables are identified
+The product source is in the repository (internal; no public URL for this report) at pinned commit `f30c9b8d`, under the MIT licence.
+The scripts, briefs, both analysis plans, the deviations file and the manifest were added later; at commit `8bd57d25e5` all 12 scripts match the manifest. The
+run logs are in the private results repository; executables are identified
 in Section 4.2, and run outputs, stored outside version control, by the hashes in `artifact-manifest.json`. Commit ids in this paper were re-pointed on 2026-12-05 after a rewrite of the
 repository history that gave every commit a new id with source content unchanged; the frozen preregistration and
 X8 analysis plan cite the new id of the same pinned build as well. X8's 187
@@ -2253,8 +2254,8 @@ the working tree; Git keeps them.
 **What is stored for RC1.** The private results repository holds, with sha256 lists that were checked at commit 7f0a854c2, the 46 frozen release files, the build record, the recorded calls and songs of the 35 offline entries that ended with a valid outcome (Slot C), the scripts that ran them, and the request logs, scores and statistics of RP-031. Two things are missing. For 29 offline entries the log does not name the outer script. The 71 paid lines of RP-031 have no program hash or key label per call; the program is known from its fixed path and from equal file checks before and after. The two scripts that ran stage 1's arm C are stored at commit 030eb1f09. From these files one number was derived again for each of 11 reason families, and the three RP-031 tests; all equal the stored results (`research-review-audit/record-trace.md`). The record lets the authors run each step again. It is not yet enough for an outsider, who has no access to it.
 
 **Where to check the RC1 results.** The result records (one `result.json` and one `manifest.json` per entry) are in
-`docs/lab/engineering/rounds/round6/results/` on the branch `research/paper` and at commit 6486ee3b9. The main branch leaves them out by the
-owner's rule, so the evidence commands run there show every entry as not run. To rebuild the tables or compare a rerun,
+`docs/lab/engineering/rounds/round6/results/` on the branch `research/paper` and at commit 6486ee3b9. Since 2026-12-12 the main branch
+holds the same records, and its registry shows the recorded outcomes. To rebuild the tables or compare a rerun,
 check out the frozen commit `3190b5597`, put the records of 6486ee3b9 in that folder, and run the commands there.
 Include the folder's `.gitattributes`, and work in a clone with `core.autocrlf=false`, so that the files keep their
 recorded bytes.
@@ -2264,23 +2265,25 @@ independent reproduction. The programs were built for Linux from the frozen comm
 - *Own tests on Linux:* 200 of 202 passed at the first attempt and the other 2 in a labelled rerun; 5 were not run (E15, Windows only) (rulings §212, §213).
 - *Paid runs, recomputed from saved plans and outputs:* the 1,670 songs, the difference files, the paired tests and the Holm adjustment are
   byte-identical. The model's answers were not asked for again, so the model step is not reproduced.
-- *Offline entries, main group (30):* all ended with the recorded outcome. In 27 every result value is equal, two of them
+- *Offline entries, recomputed from stored outputs:* 35 of 35 results are byte-identical, 34 at the first attempt and E41 in a labelled rerun, because earlier attempts read copies of three
+  input files with other line endings (rulings §217, §220). Ten of the 35 have no estimate in the record and have none here.
+- *Offline entries, run again, main group (30):* all ended with the recorded outcome. In 27 every result value is equal, two of them
   (E05, E10) in a labelled second attempt after our own check had stopped the first. E02 is equal within tolerance (five values differ by at most 1.1e-17).
   E01's main comparison is **not reproduced**: it compares two Windows builds, and Linux has only one of them. Its release,
   repeat and perturbation arms are equal. E08's main result is equal, but ten values that depend on timing differ.
   Eight of the 30 have no estimate in the record and have none on Linux.
-- *Offline entries, timing group (5):* all five ended with the recorded outcome. E06, E29 and E41 are equal in every value (E29's 3,864 songs too), and E46 in every compared value (its timing values are not compared). E49's outcome and main result are equal, but three counts of one secondary arm differ (1,067, 2,489 and 1,422 against 1,069, 2,507 and 1,438); no cause has been shown, so these three values are **not reproduced**.
+- *Offline entries, run again, timing group (5):* all five ended with the recorded outcome. E06, E29 and E41 are equal in every value (E29's 3,864 songs too), and E46 in every compared value (its timing values are not compared). E49's outcome and main result are equal, but three counts of one secondary arm differ (1,067, 2,489 and 1,422 against 1,069, 2,507 and 1,438); no cause has been shown, so these three values are **not reproduced**.
 - *Not run on Linux:* E15, E26, E32, E44 and E52, which have no RC1 result, and the two entries on the sealed set.
 
 **Planned reproduction order.** The RC1 build is not byte-reproducible: a rebuild of the same commit gave different bytes for 7 of 8 tool binaries (the T017 rebuild,
 `paper/v2/reproduction-rules.md:76`).
 The frozen bin-root bytes (manifest cddd8b152, 46 files) are the only exact identity of what ran. The owner first fixed the order Windows, then Linux, then macOS. On 2026-12-12 at about 14:25 EST the owner put the Linux step first (deviation item 70; rulings §185). The Linux step
 has been completed and reviewed; its outcome is above. Windows and macOS have not started, and this report predicts no outcome for them. On 2026-12-12 the owner chose to
-sign off the evidence before reproduction, so no step is needed for that sign-off; the Linux step now comes first (rulings §179, §185). A mismatch
+sign off the evidence before reproduction, so no step is needed for that sign-off; the Linux step came first (rulings §179, §185). A mismatch
 found later will be reported beside the result it concerns. Step W is a same-host recomputation (Windows, same
 frozen binaries; deviation item 40). It would recompute every reported RC1 number from the stored outputs with the
 frozen bin-root binaries, at zero paid cost, and would require exact equality; it is a repeatability check, not an
-independent one. Linux Track A (deviation item 38) would run on the same host, same commit, alternate OS and toolchain
+independent one. Linux Track A (deviation item 38) ran on the same host, same commit, alternate OS and toolchain
 (Linux under WSL2), under frozen tolerances; it is not independent. It has three legs: dev fixtures, recomputation from
 the stored outputs, and offline re-execution of the RC1 offline entries. Re-execution uses single-entry invocations
 only, never `run-all` or another closure run. It covers only entries that have a run of record; E43 and E63 (holdout

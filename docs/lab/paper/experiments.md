@@ -251,7 +251,7 @@ The same-team repetition above is repetition, not reproduction. The planned RC1 
 
 ### 4.5 X8 denominator flow
 
-From REV-04 section 3. The repair-turn split is from the lost record and cannot be re-checked.
+From REV-04 section 3. The Claude part of the repair-turn split was re-checked from a committed copy; the Qwen part is from the lost record.
 
 | Step | Count | By arm (Claude direct / Claude tools / Qwen direct / Qwen tools) | Class |
 |---|---|---|---|

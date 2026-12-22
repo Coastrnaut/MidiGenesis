@@ -50,3 +50,54 @@ and the hard/soft rule report have no caller, or only a test, outside their own 
   notes of one pitch on a track; the export should report how many note lengths that changes.
 - **Ledger lag.** These ids have code and tests on main but are still pending: MG-1233, 1263, 1270, 1400, 1409, 2072,
   3436 and 3496. The agents did not check every clause.
+
+## Second set (groups j to t, 2026-12-22 afternoon)
+
+Read at `origin/main` 39b9708eaf to f457162322; the rows marked "yes" were read again by the research lead at 4ed0625108.
+Nothing was built or run. The ids MG-3930 to MG-3939 were checked first, and their gaps are left out here.
+
+**Work that is lost or misreported**
+
+| # | Finding | Where | Task | Lead read it |
+|---|---|---|---|---|
+| 13 | A plan edit is dropped if the person presses Save before approving: saving gives the editor a plan id, and the approval then takes the unedited AI plan | `src/gui/studio_shell.cpp:1199-1204`; `plan_editor_panel.cpp:347`; `ai_song_flow.cpp:393` | `rp-loop-q.md` Q1 | yes |
+| 14 | Only title, key, tempo, metre, section names and bars reach the generation; edits to instruments, genre, mood, length and constraints do nothing, and nothing says so. A renamed section loses its energy and harmony | `src/composer/ai_song_flow.cpp:144-168` | Q2 | yes |
+| 15 | A third tempo or metre typed in the editor is reset to the brief's or the plan's value | `src/gui/ai_song_flow.cpp:396-409` | Q3 | yes |
+| 16 | The automatic album run always takes the first repairable fault; if that song is locked, faults on other songs are never tried | `src/composer/autonomous_album.cpp:570-612` | `rp-loop-m.md` ENG-1 | yes |
+| 17 | The studio never saves its record of AI calls: only tests set `persistentAudit`, and `AuditStore::save` has no caller. The privacy guide says every exchange adds a row | `src/qt/provider_factory.cpp:422`; `src/qt/auditstore.cpp:105` | `rp-loop-o.md` 1 | yes |
+| 18 | The AI panel ignores the stop reason: a cut answer shows as "Answered", an empty Create reply as "The AI declined" | `src/ai/api_verb_route.cpp:279-282`; `src/ai/verb_reply.cpp:571-574` | `rp-loop-p.md` T1 (beside MG-3939) | yes |
+| 19 | Scores: a note of 1.25 quarters is written as a plain quarter with a longer duration, and triplets are not written as triplets | `src/export/package.cpp:228` | `rp-loop-j.md` 1 | yes, a run should confirm |
+| 20 | MIDI export does not list part roles, section energy, motifs and chords as lost | `src/export/package.cpp:1300-1307` | `rp-loop-j.md` 2 | no |
+
+**What a person is told about privacy and authorship**
+
+| # | Finding | Where | Task | Lead read it |
+|---|---|---|---|---|
+| 21 | The guides promise private tracks and regions, but nothing in the product can mark one. The control is MG-1306; the text needs correcting now | `docs/guides/privacy-security.md:75, 285`; `ai-composer.md:1098` | `rp-loop-n.md` 1 | yes |
+| 22 | Role tools can read any track and bar, while the settings page says only a summary is sent | `include/midigenesis/orchestration/song_tools.h:52-60`; `src/ai/consent/privacy_summary.cpp:44-47` | `rp-loop-n.md` 2; `rp-loop-k.md` E3 | yes |
+| 23 | With the AI mark on, an export can say "no model-written version" for a song Claude wrote, because the chart is saved as the person's | `src/workspace/ai_provenance.cpp:24-25`; `src/gui/ai_verb_panel.cpp:600` | `rp-loop-k.md` E1, E2 | yes |
+| 24 | The Claude Code consent text says nothing about what the provider keeps | `src/qt/cli_studio_route.cpp:229-240` | `rp-loop-n.md` 3 | no |
+| 25 | Two guides describe an automatic resend after a rate limit that no shipped route makes | `docs/guides/ai-composer.md:884`; `privacy-security.md:33` | `rp-loop-o.md` 4 | no |
+
+**Checks that can mislead**
+
+| # | Finding | Where | Task | Lead read it |
+|---|---|---|---|---|
+| 26 | The album duplicate check says "clear" for a pair where nothing could be compared | `src/analysis/album/album_duplicates.cpp:277` | `rp-loop-m.md` ENG-4 | yes |
+| 27 | The overlap screen starts in its weakest mode: `top` misses 100 of 160 planted copies, `combined` 20. MCP has no mode input | `src/analysis/originality_error_rates.cpp:13-15` | `rp-loop-l.md` ENG-1 | no |
+| 28 | Reference notes given over MCP are read at 480 ticks per quarter without saying so | `src/analysis/originality_screen.cpp:82, 131` | ENG-2 | no |
+| 29 | Metric cards do not show that a metric can be gamed; `melody.leap_recovery` reads "checked" and is excluded elsewhere as gameable | `src/analysis/metric_registry.cpp:245-247`; `range_profile.cpp:300-312` | `rp-loop-r.md` E1 | no |
+| 30 | `studio album check` does not show whether songs keep the declared chord sequence | `src/cli/studio/studio_album_export.cpp:1054-1098` | `rp-loop-m.md` ENG-2 | no |
+| 31 | On Linux and macOS a decimal-comma language setting may turn "92.5 BPM" into 92. This rests on memory of Qt's behaviour; the test decides | `src/cli_ws/main.cpp:54`; `src/composer/brief.cpp:297` | `rp-loop-s.md` E1 | no |
+
+Suggested order: 13 to 16, then 21 and 22 (guide and settings text first), 17, 18, 23, then the rest.
+
+**Also:** `docs/mgl/README.md:246` says `VARIATION` is only recorded, but the compiler applies it. `docs/lab/songwriter-guide.md:38`
+says tool use is not measured yet; the corrected text is on `research/paper`. MG-2826 AC-1 is recorded as pass, but the
+studio's last message does not name roles that fell back offline (`rp-loop-p.md` T4). Code on main, ids still pending:
+MG-1234, 1235, 2704, 2825 and 3008.
+
+**Deviation 23, proposed addition for `deviations.md` (the lead appends it):** "2026-12-22: the Claude half of the lost MG-286 cell
+record exists as a test fixture, `tests/fixtures/r6/spend_safety/mg286/cells.jsonl`, sha256 838bf158..., equal to the X8 input
+hash. Its counts equal the published Claude counts (12 and 42 accepted after one and two repairs; 14 and 41 with tools; 86 tool
+calls). The Qwen half stays lost."
