@@ -50,8 +50,8 @@ writable path clears it.
 
 **Acceptance Scenarios**:
 
-1. **Given** an unwritable journal, **When** three autosaves fail in a row, **Then** one status message is shown and the
-   autosave status label says the song is not saved in the recovery journal; no dialog opens.
+1. **Given** an unwritable journal, **When** three autosaves fail in a row, **Then** one status message is shown (it says the song is
+   not saved in the recovery journal) and the autosave status label reads "Autosave failed"; no dialog opens.
 2. **Given** that failure streak, **When** an autosave succeeds, **Then** the label clears, and a later failure shows the
    message again (a new streak).
 
@@ -73,7 +73,9 @@ writable path clears it.
 - **FR-004**: Recovery time MUST stay linear in the file size for journals the product writes (each byte is scanned a fixed
   number of times; a hash is computed only for candidates whose end falls on a record boundary or the end of the file).
 - **FR-005**: The classic autosave timer MUST act on a failed autosave: one non-blocking status message per failure streak,
-  and an autosave status label naming the failure until the next good autosave clears it.
+  and an autosave status label naming the failure until the next good autosave clears it (with the failure message, if it
+  is still on the status bar). A failure streak starts at the first failed autosave after the window opened or after a
+  good autosave, and ends at the next good autosave; autosaves skipped because nothing changed neither start nor end it.
 
 ### Key Entities
 
