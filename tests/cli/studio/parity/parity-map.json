@@ -938,6 +938,28 @@
         }
       ]
     },
+    "album cue-sheet": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_album_cues.cpp",
+          "calls": [
+            "album::cueSheet("
+          ]
+        }
+      ]
+    },
+    "album transition": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_album_cues.cpp",
+          "calls": [
+            "album::transitionPreview("
+          ]
+        }
+      ]
+    },
     "album lanes": {
       "kind": "cli_only",
       "cli": [

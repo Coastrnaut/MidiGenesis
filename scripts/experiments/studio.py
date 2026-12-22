@@ -767,6 +767,11 @@ class api:
         return client.call("album create", *words, **given(locals()))
 
     @staticmethod
+    def album_cue_sheet(client, *words, album: str = None, gap: str = None, gaps: str = None, out: str = None,
+                        overwrite: bool = None, **host) -> Result:
+        return client.call("album cue-sheet", *words, **given(locals()))
+
+    @staticmethod
     def album_duplicates(client, *words, album: str = None, **host) -> Result:
         return client.call("album duplicates", *words, **given(locals()))
 
@@ -818,6 +823,11 @@ class api:
     @staticmethod
     def album_stage(client, *words, album: str = None, out: str = None, overwrite: bool = None, **host) -> Result:
         return client.call("album stage", *words, **given(locals()))
+
+    @staticmethod
+    def album_transition(client, *words, album: str = None, from_: str = None, gap: str = None, head: str = None,
+                         out: str = None, overwrite: bool = None, tail: str = None, wav: bool = None, **host) -> Result:
+        return client.call("album transition", *words, **given(locals()))
 
     @staticmethod
     def analyze(client, *words, all: bool = None, branch: str = None, composite: bool = None, engine_mode: str = None,
@@ -1435,8 +1445,8 @@ class api:
         return client.call("run", *words, **given(locals()))
 
     @staticmethod
-    def screen(client, *words, branch: str = None, mode: str = None, references: str = None, threshold: str = None,
-               **host) -> Result:
+    def screen(client, *words, alerts: bool = None, branch: str = None, mode: str = None, references: str = None,
+               threshold: str = None, **host) -> Result:
         return client.call("screen", *words, **given(locals()))
 
     @staticmethod

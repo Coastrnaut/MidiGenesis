@@ -51,7 +51,7 @@ std::vector<Part> pitchedParts(const Composition& c, const std::vector<Tick>& mo
         if (notes.empty()) continue;
         std::vector<int> pitches;
         for (const Note* n : notes) pitches.push_back(n->pitch);
-        std::sort(pitches.begin(), pitches.end());
+        std::stable_sort(pitches.begin(), pitches.end());  // ints: the order is total either way (unspecified-order guard)
         parts.push_back({static_cast<int>(i), pitches[(pitches.size() - 1) / 2], soundingAt(moments, notes)});
     }
     return parts;
@@ -96,7 +96,8 @@ std::vector<PartPair> comparePairs(const Composition& c) {
             const bool secondIsHigher = parts[j].median > parts[i].median;
             pairs.push_back(comparePair(c, secondIsHigher ? parts[j] : parts[i], secondIsHigher ? parts[i] : parts[j]));
         }
-    std::sort(pairs.begin(), pairs.end(), [](const PartPair& a, const PartPair& b) {
+    // each pair of tracks occurs once, so the order is total; stable_sort states it (unspecified-order guard)
+    std::stable_sort(pairs.begin(), pairs.end(), [](const PartPair& a, const PartPair& b) {
         return std::tie(a.higherTrack, a.lowerTrack) < std::tie(b.higherTrack, b.lowerTrack);
     });
     return pairs;

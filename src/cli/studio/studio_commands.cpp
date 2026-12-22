@@ -258,6 +258,7 @@ void addBuiltinCommands(Registry& r) {
     addAlbumLinksCommand(r);  // MG-1234
     addAlbumDuplicatesCommand(r);  // MG-746
     addAlbumSequenceCommand(r);  // MG-765
+    addAlbumCueCommands(r);  // MG-2204
     addAutoCommands(r);      // MG-767
     addAnalyzeFormScoreCommand(r);  // MG-920
     addLabAttributesCommand(r);  // MG-923

@@ -24,6 +24,7 @@
 
 #include "mainwindow.h"
 #include "mgl_editor.h"
+#include "midigenesis/generators/song.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/editor.h"
 #include "midigenesis/mgl/fixits.h"
@@ -53,6 +54,11 @@ Composition compiled(const std::string& plan, std::uint64_t seed, const Composit
     mgl::CompileOptions o;
     o.seed = seed;
     o.base = base;
+    // MG-1544 amendment 005: an MGL plan applied into a song with no note is a new song, so the editor compiles it with the
+    // pad and bass guard on and stores the setting; the expected song is compiled the same way.
+    const gen::PadBassGuard guard = gen::padBassGuardFor(base, gen::newSongGuard(base, {}), {});
+    o.guardPadBass = guard.on;
+    o.oneNoteRiff = guard.oneNoteRiff;
     auto r = mgl::compile(*p.document, o);
     return r.composition.value_or(Composition{});
 }

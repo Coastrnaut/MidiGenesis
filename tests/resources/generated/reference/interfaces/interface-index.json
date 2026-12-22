@@ -6,7 +6,7 @@
     "matcher": 3,
     "mcp": 108,
     "mcp-route": 3,
-    "schema": 387,
+    "schema": 391,
     "sidecar": 1,
     "studio": 190,
     "trace": 2
@@ -3833,6 +3833,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.album.cue_sheet/1",
+      "owner": "MG-2204",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/2204-mg-2204-rs-001-residual-no-cue-sheet-or-transition-preview-in-src-gi",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.album.duplicates/1",
       "owner": "MG-746",
       "owner_source": "source-header",
@@ -3964,6 +3973,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/625-mg-625-prompt-kit-in-the-product",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.album.transition/1",
+      "owner": "MG-2204",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/2204-mg-2204-rs-001-residual-no-cue-sheet-or-transition-preview-in-src-gi",
       "support": "supported"
     },
     {
@@ -6336,6 +6354,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.screen.alerts/1",
+      "owner": "MG-3348",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3348-mg-3348-full-review-group-draft-07a",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.seam_report/2",
       "owner": "MG-756",
       "owner_source": "source-header",
@@ -6359,6 +6386,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/1985-mg-1985-album-system-measure",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.section_contrast_parts/1",
+      "owner": "MG-3040",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3040-mg-3040-cap-evaluation-metrics-section-contrast-report-eng",
       "support": "supported"
     },
     {
@@ -7335,6 +7371,15 @@
     },
     {
       "kind": "studio",
+      "name": "album cue-sheet",
+      "owner": "MG-2204",
+      "owner_source": "spec",
+      "registry": "parity-map",
+      "spec_path": "specs/2204-mg-2204-rs-001-residual-no-cue-sheet-or-transition-preview-in-src-gi",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
       "name": "album duplicates",
       "owner": "MG-746",
       "owner_source": "spec",
@@ -7439,6 +7484,15 @@
       "owner_source": "map",
       "registry": "parity-map",
       "spec_path": "specs/3823-mg-3823-album-stage-command",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
+      "name": "album transition",
+      "owner": "MG-2204",
+      "owner_source": "spec",
+      "registry": "parity-map",
+      "spec_path": "specs/2204-mg-2204-rs-001-residual-no-cue-sheet-or-transition-preview-in-src-gi",
       "support": "supported"
     },
     {
@@ -7556,15 +7610,6 @@
       "owner_source": "spec",
       "registry": "parity-map",
       "spec_path": "specs/762-mg-762-decision-log-and-promotion-guard",
-      "support": "supported"
-    },
-    {
-      "kind": "studio",
-      "name": "auto revise",
-      "owner": "MG-2720",
-      "owner_source": "spec",
-      "registry": "parity-map",
-      "spec_path": "specs/2720-mg-2720-extends-mg-767-studio-cli-for-autonomous-runs",
       "support": "supported"
     },
     {
@@ -7979,15 +8024,6 @@
       "owner_source": "spec",
       "registry": "parity-map",
       "spec_path": "specs/691-mg-691-album-export-analyze-and-metrics-commands-on-wor",
-      "support": "supported"
-    },
-    {
-      "kind": "studio",
-      "name": "export verify",
-      "owner": "MG-3524",
-      "owner_source": "spec",
-      "registry": "parity-map",
-      "spec_path": "specs/3524-mg-3524-export-same-take",
       "support": "supported"
     },
     {

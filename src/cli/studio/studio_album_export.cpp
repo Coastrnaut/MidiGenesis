@@ -1509,6 +1509,9 @@ CommandRow row(std::string name, std::string summary, std::function<bool(const J
 
 }  // namespace
 
+// MG-2204: the export manifest schema id, shared with the album cue-sheet and transition commands.
+const char* exportManifestSchema() { return kExportManifestSchema; }
+
 void addAlbumExportCommands(Registry& r) {
     r.add(row("export", "the studio's export of one revision (--format mid|musicxml|mgproj|archive|package|production|wav --out DIR) plus a manifest",
               nullptr, false, {0, 1, 2, 3, 4, 5, 6, 7}, cmdExport, exportCatalog()));

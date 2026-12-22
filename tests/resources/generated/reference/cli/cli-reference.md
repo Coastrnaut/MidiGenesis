@@ -594,7 +594,7 @@ near-literal originality screen against labelled reference sources (--references
 
 - Side effect: read
 - Needs: base revision optional
-- Answer fields: `baseline`, `detector`, `disclaimer`, `error_rates`, `inputs`, `kind`, `matches`, `max_overlap`, `mode`, `outcome`, `outcome_rule`, `representation_hits`, `representations`, `run_rule`, `schema`, `song_lines`, `sources`, `spans`, `statement`, `threshold`, `weighting`, `within_song_reuse`
+- Answer fields: `alerts`, `baseline`, `detector`, `disclaimer`, `error_rates`, `inputs`, `kind`, `matches`, `max_overlap`, `mode`, `outcome`, `outcome_rule`, `representation_hits`, `representations`, `run_rule`, `schema`, `song_lines`, `sources`, `spans`, `statement`, `threshold`, `weighting`, `within_song_reuse`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio branch list
@@ -1071,7 +1071,7 @@ the studio's AI song flow headless (brief, plan, review, generate, approve) on t
 
 - Side effect: write
 - Needs: consent, budget, base revision none
-- Answer fields: `abandoned`, `attempts`, `brief_file`, `brief_sha256`, `calls`, `draft`, `fallback`, `flags`, `generation_plan_sha256`, `genre`, `lane`, `layers`, `outcome`, `output`, `pad_bass_repairs`, `plan`, `plan_output`, `plan_prompt`, `provider`, `resumed`, `review`, `revision`, `seed`, `shared_channels`, `specialists`, `step`
+- Answer fields: `abandoned`, `attempts`, `brief_file`, `brief_sha256`, `calls`, `draft`, `fallback`, `flags`, `generation_plan_sha256`, `genre`, `lane`, `layers`, `outcome`, `output`, `pad_bass_repairs`, `plan`, `plan_output`, `plan_prompt`, `prerequisites`, `provider`, `refused_plan`, `resumed`, `review`, `revision`, `seed`, `shared_channels`, `specialists`, `step`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused, 8 consent_required, 9 budget, 10 provider_failure
 
 ### studio song status
@@ -1080,7 +1080,7 @@ the step a headless song flow reached, its plan and draft head (read-only)
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `approved`, `brief_saved`, `draft`, `flow_step`, `note`, `plan`, `revision`, `specialists`, `step`
+- Answer fields: `approved`, `brief_saved`, `draft`, `flow_step`, `note`, `plan`, `refused_plan`, `revision`, `specialists`, `step`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation
 
 ### studio validity metamorphic
@@ -1253,6 +1253,24 @@ best order of the album's measured tracks under its relation plan and an optiona
 - Needs: song folder, base revision optional
 - Answer fields: `album`, `note`, `outcome`, `sequence`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
+
+### studio album cue-sheet
+
+the album's cue sheet: every song in album order with start time, length (latest note end) and the gap after it, as album.cues.json and album.cues.csv plus a manifest (--out DIR [--gap S | --gaps LIST])
+
+- Side effect: read
+- Needs: song folder, base revision optional
+- Answer fields: `album`, `cue_sheet`, `engine_version`, `files`, `manifest`, `outcome`, `written`
+- Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 6 export, 7 refused
+
+### studio album transition
+
+preview the transition from song N to song N+1: its last seconds, the gap and the next song's first seconds as one MIDI file (--wav: also the built-in sounds) plus a report and a manifest (--from N --out DIR [--tail S] [--head S] [--gap S])
+
+- Side effect: read
+- Needs: song folder, base revision optional
+- Answer fields: `album`, `engine_version`, `files`, `manifest`, `outcome`, `transition`, `written`
+- Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 6 export, 7 refused
 
 ### studio auto run
 

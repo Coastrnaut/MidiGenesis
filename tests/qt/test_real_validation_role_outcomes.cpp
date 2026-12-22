@@ -14,6 +14,7 @@
 
 #include "../tools/real_validation.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/orchestration/role_run_report.h"  // MG-2826
 
 using namespace mg;
 
@@ -34,7 +35,8 @@ const std::set<std::string> kEarlierGenerationKeys = {"status",     "error",    
                                                      "tool_loops_durable", "tool_loop_failures", "proposals"};
 const std::set<std::string> kNewGenerationKeys = {"role_activity", "role_outcomes",      "truncated_by_role", "fallback_by_role",      "roles_truncated",
                                                  "roles_fallback",     "all_roles_answered", "all_roles_model_written", "fallback_announced",
-                                                 "roles_offline_by_design", "model_written_rule"};  // MG-3475
+                                                 "roles_offline_by_design", "model_written_rule",  // MG-3475
+                                                 "role_summary", "work"};  // MG-2826
 }  // namespace
 
 class TestRealValidationRoleOutcomes : public QObject {
@@ -150,6 +152,15 @@ void TestRealValidationRoleOutcomes::partialCutIsAnnouncedTruncation() {
     QCOMPARE(r["wire_log_totals"]["results_truncated"].asInt(), std::int64_t(1));
     QCOMPARE(r["wire_log_totals"]["results_truncated_by_role"][role].asInt(), std::int64_t(1));
     QCOMPARE(r["wire_log_totals"]["dispatched_without_result"].asInt(), std::int64_t(0));
+    // MG-2826: the summary names the cut role, its reason, the fallback and the false aggregate.
+    const std::string line = orch::shortRoleName(role) + ": truncated, fallback used";
+    int lines = 0;
+    for (const auto& l : g["role_summary"]["lines"].asArray()) lines += l.asString() == line ? 1 : 0;
+    QCOMPARE(lines, 1);
+    const std::string text = g["role_summary"]["text"].asString();
+    QVERIFY(text.find(line + "; ") != std::string::npos);
+    QVERIFY(text.size() > 29 && text.compare(text.size() - 29, 29, "all_roles_model_written=false") == 0);
+    QVERIFY(g["work"]["roles"].isArray());
 }
 
 void TestRealValidationRoleOutcomes::emptyCutIsTruncation() {
