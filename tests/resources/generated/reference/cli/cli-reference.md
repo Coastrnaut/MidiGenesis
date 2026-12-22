@@ -1296,7 +1296,7 @@ autonomous loop run on a new draft branch auto/run-N (offline or mock only; verd
 
 - Side effect: write
 - Needs: song folder, base revision optional
-- Answer fields: `archive`, `arm`, `branch`, `candidates`, `cost_micros`, `evaluations`, `iterations`, `log_run`, `main_unchanged`, `novelty_guard`, `outcome`, `provider`, `provider_requests`, `run`, `selection_decided_by_novelty`, `stopped_by_person`
+- Answer fields: `archive`, `arm`, `branch`, `candidates`, `cost_micros`, `counts`, `evaluations`, `iterations`, `log_run`, `main_unchanged`, `novelty_guard`, `outcome`, `provider`, `provider_requests`, `run`, `selection_decided_by_novelty`, `stopped_by_person`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused, 9 budget
 
 ### studio auto album
@@ -1314,7 +1314,7 @@ outcome, counters, branch and state check of autonomous run N
 
 - Side effect: read
 - Needs: song folder, base revision optional
-- Answer fields: `archive`, `arm`, `branch`, `candidates`, `cost_micros`, `evaluations`, `iterations`, `log_run`, `main_unchanged`, `novelty_guard`, `outcome`, `provider`, `provider_requests`, `run`, `selection_decided_by_novelty`, `stopped_by_person`
+- Answer fields: `archive`, `arm`, `branch`, `candidates`, `cost_micros`, `counts`, `evaluations`, `iterations`, `log_run`, `main_unchanged`, `novelty_guard`, `outcome`, `provider`, `provider_requests`, `run`, `selection_decided_by_novelty`, `stopped_by_person`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio auto log
