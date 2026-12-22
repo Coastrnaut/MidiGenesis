@@ -5,6 +5,14 @@
 **Status**: Draft
 **Input**: Ledger MG-3847: "The provider window can start a batch but has no way to stop it. Add a Stop action with a keyboard route and an accessible name; it cancels the queued sends, never resends, and records what was sent and what was cancelled." AC-1: "with a mock provider, Stop during a batch cancels the queued sends, nothing is resent, and the record lists sent and cancelled items; the action has a shortcut and an accessible name; a planted resend is caught".
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: Which provider result counts as answered when the batch is stopped? → A: Any result the provider returned for the request other than its "cancelled" result (a success or a request error) counts as answered: the provider processed it. No result, or the cancelled result, counts as cancelled.
+- Q: Where is the per-request outcome kept? → A: In the existing batch record, as an `outcome` field (`answered` or `cancelled`) on each request, written only on a record in state `cancelled`.
+- Q: What does the planted resend look like? → A: A copy of the stand-in server's request list with one extra batch submission added after the Stop; the resend check (count of submissions after the Stop) must report it, while the real list reports 0.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Stop an open batch (Priority: P1)
@@ -51,7 +59,7 @@ A person who uses the keyboard or a screen reader reaches Stop like the other ba
 
 - **FR-001**: The Batch route group MUST have a Stop button ("Stop the batch (Alt+B)"), enabled only while a batch is open and the window is not busy.
 - **FR-002**: Stop MUST ask the provider to cancel each open batch exactly once, read its results once, and close the batch; it MUST NOT submit any batch or request.
-- **FR-003**: After Stop, each request of the batch MUST be recorded as `answered` (the provider returned its answer) or `cancelled` (no answer, or the provider's cancelled result), in the kept batch record, which is saved in state `cancelled`.
+- **FR-003**: After Stop, each request of the batch MUST be recorded with `outcome` `answered` (the provider returned a result other than its cancelled result) or `cancelled` (no result, or the cancelled result), in the kept batch record, which is saved in state `cancelled`.
 - **FR-004**: The window note MUST say which requests were answered and which were cancelled.
 - **FR-005**: The record of a finished batch MUST NOT change (the outcome mark is written only on a stopped batch); records without the mark MUST read as before; a mark other than `answered` or `cancelled` makes the record invalid.
 - **FR-006**: Stop MUST have the accessible name "Stop the open batch; nothing is sent again", an accessible description naming the shortcut, and a shortcut Alt+B scoped to the provider window.
@@ -66,7 +74,7 @@ A person who uses the keyboard or a screen reader reaches Stop like the other ba
 ### Measurable Outcomes
 
 - **SC-001**: In the test, Stop produces exactly 1 cancel call and 0 further submissions to the stand-in server.
-- **SC-002**: The record of a stopped two-state test (one not processed, one answered) marks 1 request cancelled and 1 answered respectively; the record of a finished batch is byte-identical to before.
+- **SC-002**: In two stopped batches (the provider returns a cancelled result in one and an answer in the other), the record marks the request `cancelled` and `answered` respectively; the record of a finished batch has no `outcome` field and is byte-identical to before.
 - **SC-003**: The planted resend is reported by the resend check in 1 of 1 runs.
 - **SC-004**: Alt+B stops the batch, and the accessible name is non-empty and different from every other control's name in the window.
 
