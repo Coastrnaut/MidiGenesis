@@ -20,8 +20,8 @@
 
 ## Phase 4: Polish
 
-- [ ] T007 Build mg_core_tests and mg_studio_tests (re-configure for the new test file) and run the quickstart regex; with scratchpad planted-faults-4105.patch, MG_PLANT_4105_RUN_KEPT fails offlineEndsRun and MG_PLANT_4105_RETIRE_IGNORED fails core.api_verb_route
-- [ ] T008 Fill plan Results in specs/4105-mg-4105-running-work-follows-offline/plan.md
+- [X] T007 Build mg_core_tests and mg_studio_tests (re-configure for the new test file) and run the quickstart regex; with scratchpad planted-faults-4105.patch, MG_PLANT_4105_RUN_KEPT fails offlineEndsRun and MG_PLANT_4105_RETIRE_IGNORED fails core.api_verb_route
+- [X] T008 Fill plan Results in specs/4105-mg-4105-running-work-follows-offline/plan.md
 - [ ] T009 Run /speckit-converge and record its requirement-by-requirement table in specs/4105-mg-4105-running-work-follows-offline/tasks.md
 
 ## Requirement map (second run through the Skill tool)

@@ -14,8 +14,8 @@
 
 ## Phase 3: Polish
 
-- [ ] T004 Build mg_studio_tests (re-configure for the new test file) and run the quickstart regex; with scratchpad planted-fault-4106.patch and MG_PLANT_4106_EARLY_RETURN, eachLimitMakesTheSessionOld and priceShowsInNextPreview fail
-- [ ] T005 Fill plan Results in specs/4106-mg-4106-verb-api-route-follows-limits/plan.md
+- [X] T004 Build mg_studio_tests (re-configure for the new test file) and run the quickstart regex; with scratchpad planted-fault-4106.patch and MG_PLANT_4106_EARLY_RETURN, eachLimitMakesTheSessionOld and priceShowsInNextPreview fail
+- [X] T005 Fill plan Results in specs/4106-mg-4106-verb-api-route-follows-limits/plan.md
 
 ## Dependencies
 

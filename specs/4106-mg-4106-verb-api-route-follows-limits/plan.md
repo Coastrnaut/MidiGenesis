@@ -28,4 +28,9 @@ The code (386f282183) was committed after clarify and before this plan; the plan
 
 ## Results
 
-(filled after the batch run)
+Run 2026-12-22 ~17:50 EST in slot-2b on 927704acca (same run as MG-4105): test_verb_api_route_follows_limits passed with
+all 5 cases, windowPriceAndCapFollow included (the window test first failed because it did not open the studio shell, which
+installs the AI connection: fixed in 927704acca).
+
+Planted fault MG_PLANT_4106_EARLY_RETURN (scratchpad planted-fault-4106.patch, applied, rebuilt, run, reverted):
+eachLimitMakesTheSessionOld (cap lowered), priceShowsInNextPreview and windowPriceAndCapFollow fail. Caught.

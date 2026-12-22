@@ -63,4 +63,13 @@ The plan, checklist and tasks were first written directly and then run again thr
 
 ## Results
 
-(filled after the batch run)
+Run 2026-12-22 ~17:50 EST in slot-2b on 927704acca (Release, agent-ninja-release; targets mg_core_tests, mg_studio_tests).
+Regex `^(core\.api_verb_route|test_running_work_follows_offline|test_verb_api_route_follows_limits|test_composer_session|test_api_verb_route|test_offline_switch_stops_sending)$`:
+6 of 6 passed (test_running_work_follows_offline 1.22 s, core.api_verb_route 0.28 s).
+
+Planted faults (scratchpad planted-faults-4105.patch, applied, rebuilt, run, reverted):
+- MG_PLANT_4105_RUN_KEPT: test_running_work_follows_offline fails in offlineEndsRun (no "network settings changed" status). Caught.
+- MG_PLANT_4105_RETIRE_IGNORED: core.api_verb_route fails (retireCase) and test_verb_api_route_follows_limits fails in
+  windowPriceAndCapFollow (the old session sends). Caught.
+
+The build first stopped on C4834 in the new test's destructor (508e37eec4); nothing else failed.
