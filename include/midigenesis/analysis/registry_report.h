@@ -105,6 +105,9 @@ struct SeedComparison {
 // per metric; each resample draws |A| values from A, then |B| from B (independent resampling); quantile type 7. A
 // failing realisation on either side returns its error; there is never a partial result. seedVariance is unchanged.
 Result<SeedComparison> seedComparison(const SeedRealise& a, const SeedRealise& b, int n, const BootstrapSettings& settings = {});
+// The comparison of one metric's values per seed (nullopt or non-finite = unknown); id, family and kind are left empty.
+SeedComparisonRow compareSeedValues(const std::vector<std::optional<double>>& a, const std::vector<std::optional<double>>& b,
+                                    const BootstrapSettings& settings = {});
 
 // How many samples a comparison report rests on: one count per column, whether a seed spread and an interval are shown.
 struct ComparisonSample {

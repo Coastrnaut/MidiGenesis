@@ -206,42 +206,48 @@ Result<SeedComparison> seedComparison(const SeedRealise& a, const SeedRealise& b
     const auto& reg = metricRegistry();
     out.rows.reserve(reg.size());
     for (std::size_t m = 0; m < reg.size(); ++m) {
-        SeedComparisonRow row;
+        SeedComparisonRow row = compareSeedValues(valsA[m], valsB[m], settings);
         row.id = reg[m].id;
         row.family = reg[m].family;
         row.kind = kindName(reg[m].kind);
-        row.a = summarizeSeedValues(valsA[m], settings);
-        row.b = summarizeSeedValues(valsB[m], settings);
         for (auto* s : {&row.a, &row.b}) {
             s->id = row.id;
             s->family = row.family;
             s->kind = row.kind;
         }
-        if (row.a.mean && row.b.mean) row.difference = *row.b.mean - *row.a.mean;
-        const auto ka = knownOf(valsA[m]);
-        const auto kb = knownOf(valsB[m]);
-        if (ka.size() >= 2 && kb.size() >= 2) {
-            RandomStream rng(settings.seed);
-            const int lastA = static_cast<int>(ka.size()) - 1, lastB = static_cast<int>(kb.size()) - 1;
-            std::vector<double> diffs;
-            diffs.reserve(static_cast<std::size_t>(std::max(settings.resamples, 0)));
-            for (int k = 0; k < settings.resamples; ++k) {
-                double ta = 0.0, tb = 0.0;
-                for (std::size_t i = 0; i < ka.size(); ++i) ta += ka[static_cast<std::size_t>(rng.range(0, lastA))];
-                for (std::size_t i = 0; i < kb.size(); ++i) tb += kb[static_cast<std::size_t>(rng.range(0, lastB))];
-                diffs.push_back(tb / static_cast<double>(kb.size()) - ta / static_cast<double>(ka.size()));
-            }
-            if (diffs.empty()) {
-                row.differenceLow = row.differenceHigh = row.difference;
-            } else {
-                const double tail = (1.0 - settings.level) / 2.0;
-                row.differenceLow = stats::quantile7(diffs, tail);
-                row.differenceHigh = stats::quantile7(diffs, 1.0 - tail);
-            }
-        }
         out.rows.push_back(std::move(row));
     }
     return out;
+}
+
+SeedComparisonRow compareSeedValues(const std::vector<std::optional<double>>& a, const std::vector<std::optional<double>>& b,
+                                    const BootstrapSettings& settings) {
+    SeedComparisonRow row;
+    row.a = summarizeSeedValues(a, settings);
+    row.b = summarizeSeedValues(b, settings);
+    if (row.a.mean && row.b.mean) row.difference = *row.b.mean - *row.a.mean;
+    const auto ka = knownOf(a);
+    const auto kb = knownOf(b);
+    if (ka.size() < 2 || kb.size() < 2) return row;
+    // One stream per metric; each resample draws |A| from A, then |B| from B (independent resampling).
+    RandomStream rng(settings.seed);
+    const int lastA = static_cast<int>(ka.size()) - 1, lastB = static_cast<int>(kb.size()) - 1;
+    std::vector<double> diffs;
+    diffs.reserve(static_cast<std::size_t>(std::max(settings.resamples, 0)));
+    for (int k = 0; k < settings.resamples; ++k) {
+        double ta = 0.0, tb = 0.0;
+        for (std::size_t i = 0; i < ka.size(); ++i) ta += ka[static_cast<std::size_t>(rng.range(0, lastA))];
+        for (std::size_t i = 0; i < kb.size(); ++i) tb += kb[static_cast<std::size_t>(rng.range(0, lastB))];
+        diffs.push_back(tb / static_cast<double>(kb.size()) - ta / static_cast<double>(ka.size()));
+    }
+    if (diffs.empty()) {
+        row.differenceLow = row.differenceHigh = row.difference;
+    } else {
+        const double tail = (1.0 - settings.level) / 2.0;
+        row.differenceLow = stats::quantile7(diffs, tail);
+        row.differenceHigh = stats::quantile7(diffs, 1.0 - tail);
+    }
+    return row;
 }
 
 ComparisonSample singleSampleStatement(std::size_t columns) {
