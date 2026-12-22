@@ -27,6 +27,25 @@ processed the request. The retry goes only to a key the person explicitly author
 bytes, is bounded, and writes its own ledger entry per attempt. An ambiguous outcome never triggers a retry or a key
 change, and a replay of such a cell is refused.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: Who sends the retry: the existing key-ring send wrapper or a separate step? → A: A separate, opt-in retry step
+  around the existing wrapper, used only by callers that pass a cell id; the wrapper keeps its "one send, one call" rule.
+- Q: How does the key ring know an authorization came from a person? → A: Through the person-facing studio CLI keys
+  command with an explicit flag (`--i-authorize`); the same action reached through MCP tools or role tools is refused
+  with `keyring.not_permitted`.
+- Q: How is an uncertain attempt resolved so the cell can run again? → A: By a person-only command that records the
+  outcome of that attempt (`answered` or `not_billed`) with time; until then any replay is refused.
+- Q: Which keys count toward the bound "min(2, authorized keys)"? → A: Authorized keys other than the key of attempt 1;
+  with none, the bound is 1 attempt (no retry).
+- Q: What is the "request content hash"? → A: SHA-256 of the canonical request (model, system text, turns, output schema,
+  tools and settings) computed in memory; only the hash is stored, never the text.
+
 ## Operator and agent parts
 
 - **Operator-run (never done by an agent)**: authorizing keys for retries, running paid lanes, and any real credit
@@ -127,14 +146,15 @@ attempt, sends nothing more, and a planted replay of the cell is refused with `k
   exhausted, credential present, terms recorded, cap covers the worst case).
 - **FR-003**: A retry MUST send byte-identical request content (same cell: same request, model and settings); the ring
   MUST refuse a retry whose content hash differs from attempt 1 (`keyring.retry_changed`).
-- **FR-004**: Retries per cell MUST be bounded: at most 1 + min(2, number of authorized keys) attempts in total; past the
-  bound the cell stops with `keyring.retry_bound`.
+- **FR-004**: Retries per cell MUST be bounded: at most 1 + min(2, number of authorized keys other than attempt 1's key)
+  attempts in total; past the bound the cell stops with `keyring.retry_bound`.
 - **FR-005**: Every attempt MUST have its own entry in the key-ring ledger: cell id, attempt number, key label, request
   content hash, outcome (`answered`, `credit_rejected`, `refused`, `uncertain`, `cancelled`), time, and mock flag.
   Attempt 1's entry is never changed by later attempts.
 - **FR-006**: An uncertain outcome (disconnect, timeout, overload, server error, malformed reply, cancellation) MUST
   NOT trigger a retry or a key change by this feature, and any replay of a cell with an unresolved uncertain attempt
-  MUST be refused with `keyring.retry_uncertain`.
+  MUST be refused with `keyring.retry_uncertain` until a person records that attempt's outcome (`answered` or
+  `not_billed`).
 - **FR-007**: A rate limit MUST never trigger a retry or a key change.
 - **FR-008**: Authorizing and revoking a key for retries MUST be person-only actions, recorded with time; agents and
   roles are refused with `keyring.not_permitted`. Authorization is offered through the studio CLI keys commands.
