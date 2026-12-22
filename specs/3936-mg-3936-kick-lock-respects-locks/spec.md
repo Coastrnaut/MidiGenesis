@@ -85,8 +85,8 @@ each makes the test fail.
   as it was.
 - **FR-003**: A run that changes nothing that is locked MUST succeed and keep the locked notes identical.
 - **FR-004**: For songs without locks and for MGChart input, the output files, the text and the JSON MUST be the same bytes as before.
-- **FR-005**: One reviewed list MUST name every function of the command line that writes a song, with one of: checked, new song,
-  unchanged song, and a reason for the last two. A test MUST fail when a writer is missing from the list, when a listed one does not
+- **FR-005**: One reviewed list MUST name every function of the command line that writes a song: either as checked, or with the reason
+  why it needs no check (a new song, an unchanged song, a helper whose callers are in the list, or nothing is kept). A test MUST fail when a writer is missing from the list, when a listed one does not
   exist, and when a checked one has no check before its first write.
 - **FR-006**: The test that runs the other writing commands on locked songs MUST run kick-lock as well.
 
