@@ -19,7 +19,7 @@
 
 ## R4. Shuffled-setting fixture
 - Decision: a fixed derangement (i -> (i + 2) mod 5) applied when scoring, not a random shuffle.
-- Rationale: deterministic, and for a monotone response it gives rho = -0.1 on 5 points, well below 0.8.
+- Rationale: deterministic, and for a monotone response it gives rho = -0.5 on 5 points (d squared sums to 30), well below 0.8.
 
 ## R5. Risk: clamping
 - Complexity is clamped to 0..1 after the shift, so loud sections saturate at 0.75 and 1. The ties lower rho but keep it
