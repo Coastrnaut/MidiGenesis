@@ -68,7 +68,8 @@ one's gain is about -6 dB, the quieter one's is 0 dB, and both labels are shown.
 - **FR-002**: Status per track: "muted" (muted in the song), "silent" (no notes, or peak at or below -60 dBFS),
   "clipped" (one or more clipped samples), else "ok"; silent is checked before clipped.
 - **FR-003**: The report has one line per track, "<name>: <status> (peak <p> dBFS, RMS <r> dBFS[, <n> clipped samples])",
-  and a summary "silent: <names|none>; clipped: <names|none>".
+  a muted track's line is "<name>: muted" with no measurements (it is not rendered), and a summary
+  "silent: <names|none>; clipped: <names|none>".
 - **FR-004**: The A/B match takes two renders with labels; the louder one is scaled down to the quieter one's RMS, the
   quieter one is unchanged; gains in dB, RMS before and after are reported per label.
 - **FR-005**: The match refuses silent input (ab.silent, at or below -60 dBFS RMS), empty or equal labels (ab.bad_label)

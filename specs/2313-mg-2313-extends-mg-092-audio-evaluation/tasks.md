@@ -30,6 +30,6 @@
 
 T002 before US1 and US2; US1 and US2 independent.
 
-## Phase 5: Convergence
+## Phase 6: Convergence
 
-- [ ] T010 State in spec.md FR-003 and contracts/audio-eval.md that a muted track's line is "<name>: muted" with no measurements (it is not rendered), matching trackRenderReportText and ac01 per FR-003 (partial)
+- [x] T010 State in spec.md FR-003 and contracts/audio-eval.md that a muted track's line is "<name>: muted" with no measurements (it is not rendered), matching trackRenderReportText and ac01 per FR-003 (partial)
