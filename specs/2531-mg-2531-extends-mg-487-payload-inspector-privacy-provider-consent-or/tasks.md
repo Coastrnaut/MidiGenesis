@@ -20,13 +20,13 @@
 **Independent test**: the cross-check accepts the real listing and rejects two planted listings.
 
 - [X] T005 [US2] Implement `checkExcludedBars()` in src/ai/consent/excluded_bars.cpp: `excluded.row` (bounds, reason), `excluded.range` (outside rows differ from the song bars outside `context.scope`), `excluded.sent_bar` (a listed bar holds a note of the listed track, any track for outside rows; a note's bar is the first number of its row)
-- [ ] T006 [US2] Write tests/ai/privacy/mg2531_excluded_bars_check.cpp: fixtures (selection in the middle, at the start, at the end, past the end, whole song; private region, open-ended region, track-0 region, overlapping and adjacent regions, private selected track, region on an unselected track); independent oracle per bar from the song and scope; context bytes digest before and after equal; the real listing passes `checkExcludedBars`
-- [ ] T007 [US2] Planted faults in the same test: a listing with one outside range removed and a listing naming a sent bar as private; both rejected, printing `planted fault (...): caught`
+- [X] T006 [US2] Write tests/ai/privacy/mg2531_excluded_bars_check.cpp: fixtures (selection in the middle, at the start, at the end, past the end, whole song; private region, open-ended region, track-0 region, overlapping and adjacent regions, private selected track, region on an unselected track); independent oracle per bar from the song and scope; context bytes digest before and after equal; the real listing passes `checkExcludedBars`
+- [X] T007 [US2] Planted faults in the same test: a listing with one outside range removed and a listing naming a sent bar as private; both rejected, printing `planted fault (...): caught`
 
 ## Phase 4: Polish
 
-- [ ] T008 Register `backlog.mg2531.ac01` (PASS_REGULAR_EXPRESSION `mg2531_excluded_bars_check: OK`, TIMEOUT 300) in tests/privacy_provider_r7.cmake
-- [ ] T009 Add the sorted row for `backlog.mg2531.ac01` to tests/governance/gate_core_step/core-step-dropped-tests.tsv
+- [X] T008 Register `backlog.mg2531.ac01` (PASS_REGULAR_EXPRESSION `mg2531_excluded_bars_check: OK`, TIMEOUT 300) in tests/privacy_provider_r7.cmake
+- [X] T009 Add the sorted row for `backlog.mg2531.ac01` to tests/governance/gate_core_step/core-step-dropped-tests.tsv
 - [ ] T010 Configure, build mg_core_tests through the build token, run `^backlog\.mg2531\.ac01$` and the existing context-scope tests through the test token
 
 ## Dependencies
