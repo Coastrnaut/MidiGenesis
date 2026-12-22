@@ -8,6 +8,16 @@
 
 **Input**: Ledger MG-2435, a rule-8 addition to the passed MG-322 (single durable workspace service). AC-1: a restore from a checkpoint record, part-approval parity between the command line and the studio, opening a copied song folder, and the canonical path including a `/tmp` path. AC-2: one specific stale-token assertion (no either/or), the lock check on every mutation, and a published snapshot that no adapter can change. AC-3: the studio command dispatcher's fixed refusal order unknown, disabled, no_song, read_only, stale (MG-392). Test first; the product changes only where a check finds a fault. Owner-start.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Decided with documented defaults under the standing rule for autonomous work (no owner question).
+
+- Q: Which entries count as "mutation entries that can change locked material"? → A: commit, commitSequence and restore (undo, redo, restore kinds). createBranch, createBranchFromVersion and checkpoint only copy or record and change no material on an existing branch; the test asserts they are not refused for a lock (FR-006).
+- Q: What does part-approval parity compare, given that part selection has no command-line entry today? → A: Both front ends end in the same promotion staging call; parity compares a whole-proposal accept through the command-line entry with the studio entry, and a part selection previewed and accepted through the shared selection call against the same selection staged directly; both pairs give byte-identical heads. No new command-line command is added (FR-002).
+- Q: How is the dispatcher order tested? → A: One table over all 10 pairs of the five reasons (plus the all-five case) for each of the five sources, extending the MG-392 check's precedence rows without editing them (FR-008).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Restore, parity and opening behave the same everywhere (Priority: P1)
@@ -25,7 +35,7 @@ path (a relative path, a trailing separator, and on macOS a `/tmp/...` path) and
 **Acceptance Scenarios**:
 
 1. **Given** a checkpoint record, **When** its revision is restored, **Then** the head score equals the checkpointed score byte for byte, and the restore is a new revision (history is kept).
-2. **Given** two equal songs and the same proposal part selection, **When** one is accepted through the command-line entry and the other through the studio entry, **Then** both heads have the same score bytes and the same revision kind.
+2. **Given** two equal songs and the same proposal (whole, or a part selection), **When** one is accepted through the command-line entry (or the shared selection call) and the other through the studio entry, **Then** both heads have the same score bytes and the same revision kind.
 3. **Given** a closed song folder copied elsewhere, **When** the copy is opened, **Then** it opens, its head equals the original's, and a commit to the copy leaves the original unchanged.
 4. **Given** two spellings of one song path, **When** both are opened in turn, **Then** both report the same canonical path; a path through a symbolic link that is not the platform's own `/tmp`, `/var` or `/etc` mapping is refused with ws.store.permission naming the link.
 
@@ -37,7 +47,7 @@ A stale base token, a lock and a published snapshot must each give one fixed ans
 
 **Why this priority**: AC-2.
 
-**Independent Test**: A commit with an outdated token is refused with exactly ws.service.stale. Each mutation (commit, commit sequence, restore, create branch, create branch from version, checkpoint with a draft that edits locked notes) touching locked material is refused with exactly ws.service.locked, and the head is unchanged. A snapshot handed to one adapter is unchanged after another adapter commits.
+**Independent Test**: A commit with an outdated token is refused with exactly ws.service.stale. Each mutation that can change material (commit, commit sequence, restore) is refused with exactly ws.service.locked, and the head is unchanged. A snapshot handed to one adapter is unchanged after another adapter commits.
 
 **Acceptance Scenarios**:
 
