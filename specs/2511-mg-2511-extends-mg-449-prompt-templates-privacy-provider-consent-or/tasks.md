@@ -4,15 +4,15 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Declare `ScreeningExplanation`, `explainScreening`, `explainTemplateScreening` and `screeningNoticeText` in include/midigenesis/composer/templates.h per contracts/screening-explanation.md
+- [X] T001 Declare `ScreeningExplanation`, `explainScreening`, `explainTemplateScreening` and `screeningNoticeText` in include/midigenesis/composer/templates.h per contracts/screening-explanation.md
 
 ## Phase 2: User Story 1 - explain a refused word (P1)
 
 **Independent test**: Persian, Hindi and Hebrew fixtures give explanations naming the character, its position and a fix; refusals unchanged.
 
-- [ ] T002 [US1] Add the code-point name table and writing-system notes (U+200C, U+200D, U+200E, U+200F, U+061C, U+00AD, U+2060; research.md) in src/composer/templates.cpp
-- [ ] T003 [US1] Implement `explainScreening` (invalid UTF-8 position 0; hidden code points in text order, 1-based code-point positions; first override phrase; artist reference; same rules as textSafetyIssues) in src/composer/templates.cpp
-- [ ] T004 [US1] Implement `explainTemplateScreening` (fields in templateSafetyIssues order) and `screeningNoticeText` (8 character lines per field, then "N more invisible characters") in src/composer/templates.cpp
+- [X] T002 [US1] Add the code-point name table and writing-system notes (U+200C, U+200D, U+200E, U+200F, U+061C, U+00AD, U+2060; research.md) in src/composer/templates.cpp
+- [X] T003 [US1] Implement `explainScreening` (invalid UTF-8 position 0; hidden code points in text order, 1-based code-point positions; first override phrase; artist reference; same rules as textSafetyIssues) in src/composer/templates.cpp
+- [X] T004 [US1] Implement `explainTemplateScreening` (fields in templateSafetyIssues order) and `screeningNoticeText` (8 character lines per field, then "N more invisible characters") in src/composer/templates.cpp
 
 ## Phase 3: Tests and registration
 
