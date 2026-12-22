@@ -26,7 +26,7 @@
 ## Phase 5: Polish
 
 - [X] T007 Register `backlog.mg3012.ac01_reason_shown_nothing_applied` in tests/core/CMakeLists.txt and add its row to tests/governance/gate_core_step/core-step-dropped-tests.tsv
-- [ ] T008 Build, run `^backlog\.mg3012\.` and the existing candidate flow/store tests, plant the fault (applyCheck skips the song-changed check), record the split (studio proposal window, slot 8)
+- [X] T008 Build, run `^backlog\.mg3012\.` and the existing candidate flow/store tests, plant the fault (applyCheck skips the song-changed check), record the split (studio proposal window, slot 8)
 
 ## Dependencies
 
@@ -35,3 +35,12 @@ T001 -> T002 -> T003 -> T004; T005 -> T006 (same files as US1, so sequential); T
 ## Implementation Strategy
 
 MVP is US1; US2 is a one-line actor rule plus its test.
+
+## Implementation notes (2026-12-22)
+
+- T008: `^backlog\.mg3012\.` and `core.candidate_flow` pass. Planted fault (applyCheck skips the store's checks,
+  the song-changed check among them) fails ac01 at the `candidate.applied` answer; restored and rebuilt.
+- Analysis E1: legacy, orphan, altered, reserved and the chart patch codes share Apply's code path (one check list:
+  `CandidateStore::check` is called by reserve and by applyCheck); they stay covered by core.candidate_flow and the
+  chart patch tests.
+- Split (follow-up id): the studio proposal window shows the answer next to Apply (slot 8).

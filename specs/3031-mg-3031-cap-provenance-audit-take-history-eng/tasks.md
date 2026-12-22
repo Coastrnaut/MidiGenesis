@@ -28,9 +28,9 @@
 ## Phase 5: CLI and polish
 
 - [X] T007 Add verb `takes` to src/cli/factory_post_cli.cpp: `factory takes SONG [--json]`, text lines per contract, exit 0 clean / 5 not clean (stderr first problem) / 2 usage / 3 I/O; update the factory usage text and docs/cli/README.md
-- [ ] T008 Regenerate catalogues (cmake/regen_generated.cmake) and the interface index; check prints 0 defects
-- [ ] T009 Build mg_core_tests and midigenesis; run `^backlog\.mg3031\.`, `^cli\.factory_`
-- [ ] T010 Planted fault: an entry left with neither link nor reason (not-posted branch sets no reason); ac01 fails; record it here; record the runner-side split
+- [X] T008 Regenerate catalogues (cmake/regen_generated.cmake) and the interface index; check prints 0 defects
+- [X] T009 Build mg_core_tests and midigenesis; run `^backlog\.mg3031\.`, `^cli\.factory_`
+- [X] T010 Planted fault: an entry left with neither link nor reason (not-posted branch sets no reason); ac01 fails; record it here; record the runner-side split
 
 ## Dependencies
 
@@ -43,3 +43,16 @@ T004 and T006 test cases can be written beside T003/T005 (same file, so in seque
 ## Implementation strategy
 
 MVP is US1; US2 guards link integrity; the CLI exposes both.
+
+## Implementation notes (2026-12-22)
+
+- T008: cmake/regen_generated.cmake (BUILD=OFF) regenerated the audit and the interface index: rows `cli factory takes`
+  and `schema mg.factory.takes/1`, both owned by MG-3031; check prints 0 defects. The audit needed the coverage row
+  `midigenesis factory takes: legacy:legacy_file` (tests/cli/studio/audit/coverage-map.json) and the verb in the
+  top-level help line (src/cli/main.cpp). The spec names only its own command as a code span, so the owners of
+  factory post and factory state are unchanged.
+- T009: `^backlog\.mg3031\.` and `^cli\.factory_` pass (23 tests with the other two features).
+- T010: planted fault (the not-posted branch sets no reason) fails ac01 at `oneOf(a[i])`; the tree was restored and
+  rebuilt. Analysis E1: the CLI exit codes are covered by review, the usage text and the interface index row.
+- Split (follow-up id): runner-side classification of dispatch refusals, cutoffs, timeouts and exhausted repairs, which
+  live outside the song folder.

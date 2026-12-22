@@ -30,7 +30,7 @@
 ## Phase 5: Polish
 
 - [X] T009 Register `backlog.mg2986.ac01_provider_alternate_kept` in tests/workspace/CMakeLists.txt and add its row to tests/governance/gate_core_step/core-step-dropped-tests.tsv
-- [ ] T010 Build, run `^backlog\.mg2986\.|^core\.workspace_` and a planted fault (the alternate is not stored); record the split (role route wiring in the roles area; studio side-by-side view in slot 8)
+- [X] T010 Build, run `^backlog\.mg2986\.|^core\.workspace_` and a planted fault (the alternate is not stored); record the split (role route wiring in the roles area; studio side-by-side view in slot 8)
 
 ## Dependencies
 
@@ -39,3 +39,11 @@ T001 -> T002 -> US1 (T003-T006) -> US2 (T007-T008) -> T009-T010. Single file for
 ## Implementation Strategy
 
 MVP is US1 (the pair kept); US2 hardens the refusals in the same file.
+
+## Implementation notes (2026-12-22)
+
+- T010: `^backlog\.mg2986\.` and `^core\.workspace_receipt` pass. Planted fault (the alternate is not stored:
+  `if (in.alternate)` -> `if (false)` in recordReceipt) fails ac01 at `avail->size() == 2`; restored and rebuilt.
+- Analysis C1 (identical alternate kept) and U1 (attempt still dispatched after a refusal) are covered in the test.
+- Split (follow-up ids): the role route that falls back to the native generator passes `nativeFallback` and the provider
+  answer (roles area); the studio inbox shows the pair side by side (slot 8).
