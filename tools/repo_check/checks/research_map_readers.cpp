@@ -9,10 +9,11 @@
 //                       planted  the reader writes its own planted copy of the path inside a temporary root
 //                       route    a product (src/ or include/) or tool reader handed to the feature named in `source`
 //                       cite     the reader names the path in prose (message, docstring, help text), it opens nothing
+//                       pin      the reader reads the path only as git objects at recorded revisions (git show/log)
 //   protected.sha256  `<sha256>  <path>` lines (spec FR-006); each file must keep these bytes (CR before LF ignored).
 // Every line under src, include, tools, tests, cmake, scripts and .github (and the root CMake files) that names a searched
 // row path is classified: pin (`<hex>:path`, a pinned git object), cite (comment line, or a data file .json .tsv .csv
-// .txt .md .hex), listed (the file has a reader-table row for the path), or open: a defect. A reader-table row whose
+// .txt .md .hex .jsonl, or after `//` or ` #` on the line), listed (the file has a reader-table row for the path), or open: a defect. A reader-table row whose
 // file no longer names the path (planted, route, cite) is stale: a defect. A fixture row's reader must not name the path
 // outside comments, and its source must exist with the recorded sha256. A searched row naming a protected path is refused.
 //   mg_repo_check research-map-readers [--root DIR] [--rows TSV] [--readers TSV] [--protected FILE]
@@ -31,7 +32,7 @@ namespace {
 constexpr const char* kSpec = "specs/1122-mg-1122-research-files-outside-paper/";
 const std::vector<std::string> kRoots = {"src/", "include/", "tools/", "tests/", "cmake/", "scripts/", ".github/"};
 const std::set<std::string> kRootFiles = {"CMakeLists.txt", "CMakePresets.json"};
-const std::set<std::string> kDataExt = {".json", ".tsv", ".csv", ".txt", ".md", ".hex"};
+const std::set<std::string> kDataExt = {".json", ".jsonl", ".tsv", ".csv", ".txt", ".md", ".hex"};
 
 struct Row {
     std::string path, action;
@@ -135,7 +136,7 @@ int run(const Context& ctx) {
     for (const auto& line : splitLines(*readersText)) {
         if (line.empty() || line[0] == '#' || line.rfind("path\t", 0) == 0) continue;
         const auto c = cells(line);
-        if (c.size() < 5 || (c[2] != "fixture" && c[2] != "planted" && c[2] != "route" && c[2] != "cite")) {
+        if (c.size() < 5 || (c[2] != "fixture" && c[2] != "planted" && c[2] != "route" && c[2] != "cite" && c[2] != "pin")) {
             std::cerr << "research-map-readers: bad reader row: " << line << "\n";
             return kExitError;
         }
@@ -162,7 +163,9 @@ int run(const Context& ctx) {
                 if (end < line.size() && (std::isalnum(static_cast<unsigned char>(line[end])) || line[end] == '_' || line[end] == '-'))
                     continue;
                 auto it = readers.find({p, f});
-                const bool comment = data || commentLine(line);
+                const std::string before = line.substr(0, at);
+                const bool comment = data || commentLine(line) || before.find("//") != std::string::npos ||
+                                     before.find(" #") != std::string::npos;
                 if (it != readers.end() && it->second.kind != "fixture") {
                     it->second.seen = true;
                     ++listed;

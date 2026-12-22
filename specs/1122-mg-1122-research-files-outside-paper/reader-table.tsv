@@ -1,1 +1,33 @@
+# MG-1122 reader table (T005, T007): every engineering line that names a merged, moved or retired row of map-rows.tsv
+# outside comments and data files. kind: fixture (repointed to a byte-unchanged tests/ copy, source <path>@<sha256>),
+# planted (writes its own copy inside a temporary root), route (product or tool input handed to the named feature:
+# research must not merge or retire the file before that feature lands), cite (names the path, opens nothing), pin (git
+# objects only). Every map row not listed here has no engineering reader (reader: none) and is research's alone.
+# Checked by governance.r8_research_map_readers (mg_repo_check research-map-readers).
 path	reader	kind	source	test
+docs/lab/round7/residual-python-baseline.md	tests/r6/runner/residual_python.cmake	fixture	tests/fixtures/lab/research-map/round7/residual-python-baseline.md@a7990e9c9349100629c490fab975c683ad9a3cadab225fcadb80d8c77fe2123d	governance.r7_residual_python
+docs/lab/round7/residual-python-baseline.md	tests/r6/e15/residual_e15.py	cite	docstring	-
+docs/lab/round7/residual-python-baseline.md	tests/r6/r7/residual_template.py	cite	docstring	-
+docs/lab/p1/RESULTS.md	scripts/experiments/corpus.py	route	MG-1113: default corpus input of the studio (src/cli/studio_corpus.cpp), a product resource move	-
+docs/lab/p1/RESULTS.md	tests/cli/r8_explicit_inputs.cmake	route	MG-1113: checks the product default path named above	cli.r8_explicit_inputs
+docs/lab/round6/ledger-proposal.json	tests/ledger_cpp/round_diff.cmake	route	MG-1125: script unregistered since Phase 2 D3 (cf1b87619f); retired with the Round 6 bootstrap tools	-
+docs/lab/round6/ledger-proposal.json	tools/ledger/round.cpp	route	MG-1125: default path of the historical Round 6 bootstrap port	-
+docs/lab/round6/ledger-proposal.json	tools/repo_check/checks/migration_audit.cpp	route	MG-1125: Round 6 migration audit input	-
+docs/lab/round6/round6-plan.md	tools/ledger/commands.cpp	route	MG-1125: default path of the historical Round 6 bootstrap port	-
+docs/lab/round6/round6-plan.md	tools/ledger/round.cpp	route	MG-1125: default path of the historical Round 6 bootstrap port	-
+docs/lab/round6/round6-plan.md	tools/ledger/round_amend6.cpp	route	MG-1125: default path of the historical Round 6 bootstrap port	-
+docs/lab/round6/round6-plan.md	tools/repo_check/checks/migration_audit.cpp	route	MG-1125: Round 6 migration audit input	-
+docs/lab/round6/inventory.md	tools/evidence/claims.h	route	MG-1113: claims input of the evidence pipeline (tools/evidence/claims.cpp reads <root>/docs/lab/round6/inventory.md)	-
+docs/lab/round6/inventory.md	tools/evidence/reproduce.cpp	route	MG-1113: reproduction input list of the evidence pipeline	-
+docs/lab/round6/inventory.md	tests/r6/hb/hb_claims_root.cpp	planted	-	-
+docs/lab/round6/inventory.md	tests/r6/paper/claims/claims_common.py	planted	-	-
+docs/lab/round6/inventory.md	tests/r6/pipeline/reproduce/reproduce.cpp	planted	-	-
+docs/lab/round6/inventory.md	tests/r6/r7/repro_harness.cpp	planted	-	-
+docs/lab/round6/inventory.md	tests/r6/release/release.cpp	planted	-	-
+docs/lab/reference/catalog/strategies.md	tests/r6/e17/test_e17.py	planted	-	-
+docs/lab/reference/catalog/strategies.md	tests/r6/e17/test_e17_entry.py	planted	-	-
+docs/lab/reference/catalog/strategies.md	tools/evidence/entries/e17.cpp	cite	recorded catalogue name; the file read is tests/resources/generated/reference/catalog/strategies.md	-
+docs/lab/process/speckit.md	tools/repo_check/checks/no_python_tooling.cpp	planted	self-test plants it; one rule names it	governance.r6_no_python_tooling_selftest
+docs/lab/owner/owner-validation.md	tools/repo_check/checks/owner_scripts.cpp	route	MG-1100: the owner guide's hand-off home (engineering volume)	-
+docs/lab/owner/owner-validation.md	tools/repo_check/checks/owner_walkthrough.cpp	route	MG-1100: the owner guide's hand-off home (engineering volume)	-
+docs/lab/mcp-trial.md	tools/repo_check/checks/song_craft_register.cpp	planted	self-test text	-

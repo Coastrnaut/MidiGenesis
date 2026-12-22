@@ -100,10 +100,15 @@ check("RS-006" "a planted C++ test naming another site hides the missing one: ${
 file(REMOVE_RECURSE "${_p}")
 
 # ---- the repository
-residual_problems(_pr _c _n "${ROOT}" "${ROOT}/docs/lab/round7/residual-python-baseline.md")
+# MG-1122 (F43-D7): the baseline is read from its byte-unchanged copy under tests/fixtures (research may merge or retire
+# the docs/lab/round7 page); the copy's sha256 is the one recorded in the MG-1122 reader table.
+set(_baseline "${ROOT}/tests/fixtures/lab/research-map/round7/residual-python-baseline.md")
+file(SHA256 "${_baseline}" _baseline_sha)
+check("RS-007" "the baseline copy changed bytes (sha256 ${_baseline_sha})" _baseline_sha STREQUAL "a7990e9c9349100629c490fab975c683ad9a3cadab225fcadb80d8c77fe2123d")
+residual_problems(_pr _c _n "${ROOT}" "${_baseline}")
 list(LENGTH _pr _npr)
 check("RS-003" "${_pr}" _npr EQUAL 0)
-file(STRINGS "${ROOT}/docs/lab/round7/residual-python-baseline.md" _total REGEX "^Total: [0-9]+ sites")
+file(STRINGS "${_baseline}" _total REGEX "^Total: [0-9]+ sites")
 check("RS-004" "the baseline total line is missing" _total)
 
 foreach(_f IN LISTS _fails)
