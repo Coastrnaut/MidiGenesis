@@ -85,7 +85,7 @@ it with a named test so the claim stays true.
 - A non-ASCII character outside a string is quoted as written (valid UTF-8) together with its code point `U+XXXX`.
 - An unterminated string is quoted up to 64 characters of its source text.
 - A JSON plan (no source token) names the value at the pointer: for `const`, `enum` and `pattern` the message
-  quotes the offending JSON value.
+  quotes the offending JSON value (its JSON text, at most 64 bytes, then `...`).
 - `too_many_tracks` keeps one diagnostic at the first track without a channel and names every track left without a
   channel (up to 8 names, then a count of the rest).
 - Codes, severities, stages, locators and hints never change; only message text does.
