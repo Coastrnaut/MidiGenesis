@@ -233,6 +233,7 @@ void ClaudeKeyRoutesCheck::storedValueIsNamed() {
         qt::saveProviderSettings(s, p);
         qt::NetworkSettings n;
         n.mode = qt::NetworkMode::ApprovedRemote;
+        n.allowlist = {qt::AllowlistEntry{"api.anthropic.com", 443, "Anthropic", true}};  // else the gate stops there first
         qt::saveNetworkSettings(s, n);
     }
     store->items[kTarget] = kOld;
