@@ -105,3 +105,11 @@ rejected. In the first cell none was, and Eon and Eoff gave the same file and th
 sizes. So from the second cell on, Eoff is run only when Eon rejected at least one candidate. Otherwise its result is
 copied and marked `COPIED`. r_search.py is now `628b6210`. I stopped my own driver once to change this; the program that was running
 ended by itself.
+
+## Change 3 (17:38 EST, **after** the first results were read; the extra arm is not planned)
+
+- Evolution edits songs over 68 generations; new random songs are never edited. So drift can come from the edits alone and not from the
+  score. The planned arms cannot tell these apart. Extra arm **Don**, N = 836, all 12 cells: elites 0 and a distance weight of 1000, so
+  survivors are kept by distance and the score picks only the first survivor and the final song (r_extra.py `ec571809`).
+- My interval function overflowed at n = 3,120 and was rewritten with logarithms (lib12.py `3cc0b13f`). No rule or value changed.
+- Second pass of tables and saved songs: all selected songs, the pools and saved songs of techno and ambient, seed 1 (r_pools2.py).
