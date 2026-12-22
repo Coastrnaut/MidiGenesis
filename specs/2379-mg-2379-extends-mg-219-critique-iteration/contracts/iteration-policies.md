@@ -1,15 +1,15 @@
-# Contract: MG-2379 iteration policies
+# Contract: critique iteration policies (MG-2379)
 
-```
-std::string iterationFindingKey(const CriticFinding&);                      // metric|track|bar|bars
-RoundDecision decideIterationRound(const RoundDecisionInput&);               // pure; FR-009 order
-int iterationCollateralNotes(const Composition& before, const Composition& after, const std::string& track, int bar, int bars);
-bool paretoNonDominated(const std::map<std::string,double>& chosen, const std::vector<std::map<std::string,double>>& all);
-std::optional<int> minimalCandidateRound(const IterationResult&);
-```
+Library API in `include/midigenesis/orchestration/critique_iteration.h` (Qt-free mg_core).
 
-Reasons (exact prefixes): `rejected, rolled back: collateral N notes outside the finding > bound B`,
-`rejected, rolled back: new finding <key> (severity S >= T)`, `rejected, rolled back: breaks prior obligation <key>
-(resolved in round R)`. MG-219 reasons unchanged. Validation: `orch.iter.bad_request: maxCollateralNotes must be -1 or
-0..10000`, `... newFindingSeverity must be -1 or 0..1`.
-JSON when on: round `collateral`, `new_findings`, `pareto_non_dominated`, `pareto_compared`; result `obligations`.
+- `iterationFindingKey(f)` returns `metric|track|bar|bars`.
+- `decideIterationRound(in)` applies, in order: brief re-check broken, collateral `> maxCollateralNotes`
+  (reason `collateral N notes outside the finding > bound B`), new finding with severity >= threshold (reason starts
+  `new finding` and names the key), a finding of `*obligations` present after (reason starts `breaks prior obligation`
+  and names the key), then the unchanged MG-219 load and margin rule. Patch-apply failure is decided by the loop before.
+- `iterationCollateralNotes(before, after, track, bar, bars)` counts notes by id per research R3.
+- `paretoNonDominated(chosen, all)` per research R4.
+- `minimalCandidateRound(result)` per data model; nullopt without accepted rounds.
+- JSON: round keys `collateral`, `new_findings`, `pareto_non_dominated`, `pareto_compared` and result key `obligations`
+  (array of `{finding, round}`) appear only while their policy is on. With defaults the JSON equals MG-219's.
+- Options outside the ranges are refused by `validateIterationOptions` with a message naming the field.

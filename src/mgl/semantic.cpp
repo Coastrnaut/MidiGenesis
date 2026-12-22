@@ -192,20 +192,26 @@ private:
             s ? "did you mean " + *s + "?" : "list the genres with `midigenesis presets`");
     }
 
-    void unknownScale(const std::string& name, const std::string& path, SourceLocation loc) {
+    // MG-2695: the message keeps the stored scale as its first quote (the fix-it reads it there) and names the
+    // statement in its text spelling, as `mgl format` writes it (KEY D_NOSUCHMODE, SCALE NOSUCHMODE).
+    void unknownScale(const std::string& name, const std::string& path, SourceLocation loc, const std::string& written) {
         std::vector<std::string> names;
         for (const auto& s : theory::builtinScales()) names.push_back(s.name);
         auto s = nearestName(name, names);
-        err("mgl.sem.unknown_scale", "unknown scale '" + name + "'", path, loc,
+        err("mgl.sem.unknown_scale", "unknown scale '" + name + "' in " + written, path, loc,
             s ? "did you mean " + *s + "?" : "use a scale from the theory library, e.g. major, minor, dorian, harmonic_minor");
     }
 
     void key() {
-        if (d_.scale && !theory::findScale(*d_.scale).ok()) unknownScale(*d_.scale, "/scale", d_.loc);  // MG-1404
+        const auto up = [](std::string v) {
+            for (char& c : v) c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+            return v;
+        };
+        if (d_.scale && !theory::findScale(*d_.scale).ok()) unknownScale(*d_.scale, "/scale", d_.loc, "SCALE " + up(*d_.scale));  // MG-1404
         if (!d_.key) return;
         if (!theory::pitchClassFromName(d_.key->tonic).ok())
             err("mgl.sem.unknown_pitch_class", "unknown key tonic '" + d_.key->tonic + "'", "/key/tonic", d_.key->loc, "use A-G with optional # or b");
-        if (!theory::findScale(d_.key->mode).ok()) unknownScale(d_.key->mode, "/key/mode", d_.key->loc);
+        if (!theory::findScale(d_.key->mode).ok()) unknownScale(d_.key->mode, "/key/mode", d_.key->loc, "KEY " + d_.key->tonic + "_" + up(d_.key->mode));
     }
 
     void tuning() {  // MG-1424

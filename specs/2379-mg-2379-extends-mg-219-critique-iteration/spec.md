@@ -130,8 +130,8 @@ candidates compared.
   so planted pairs can be decided without a loop.
 - **FR-009**: Rejection reasons apply in the order: patch not applied, brief re-check, collateral bound, new finding,
   prior obligation, MG-219 load and margin rule; policy fields appear in JSON only when their policy is on.
-- **FR-008**: Defaults keep MG-219 behaviour and its JSON byte-identical; options are validated (bound -1 or 0..10000,
-  severity 0..1); offline; Qt-free; deterministic; no metric, generated note or stored request changes.
+- **FR-008**: Defaults keep MG-219 behaviour and its JSON byte-identical; options are validated (bound -1 = off or 0..10000,
+  severity -1 = off or 0..1; obligations and Pareto record off by default); offline; Qt-free; deterministic; no metric, generated note or stored request changes.
 
 ### Key Entities
 
@@ -146,7 +146,7 @@ candidates compared.
 - **SC-001**: backlog.r8_106.ac01, ac02, ac03 and ac05 pass in the targeted run and the batch gate; test_orch_iteration
   still passes unchanged.
 - **SC-002**: Planted faults caught: each policy disabled inside the decision (the MG-219 behaviour) fails its ac test.
-- **SC-003**: 0 USD, no network; MG-219 JSON with defaults unchanged.
+- **SC-003**: 0 USD, no network; MG-219 JSON with defaults unchanged (backlog.r8_106.ac05 checks that no policy key appears with every policy off).
 
 ## Assumptions
 

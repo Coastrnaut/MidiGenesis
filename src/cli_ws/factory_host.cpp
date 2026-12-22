@@ -57,7 +57,9 @@ mg::cli::HostRoutes factoryHostRoutes() {
         auto fake = opt.find("--fake-claude");
         if (fake != opt.end()) {
             f.program = fakeProgram(fake->second, arm.cliVersion,
-                                    {"FAKE_CLAUDE_FIXTURE", "FAKE_CLAUDE_MODE", "FAKE_CLAUDE_RECORD", "FAKE_CLAUDE_CHILD_PID"});
+                                    {"FAKE_CLAUDE_FIXTURE", "FAKE_CLAUDE_MODE", "FAKE_CLAUDE_RECORD", "FAKE_CLAUDE_CHILD_PID",
+                                     "FAKE_CLAUDE_HELP"});
+            if (!arm.effort.empty()) (void)CliStudioRoute::probeHelp(f.program);  // MG-3915: the fake's listing, as the real one
             // Test seam (the fake only): a wall limit in milliseconds, so a test can see a hung call ended in seconds.
             if (const auto t = opt.find("--fake-wall-limit-ms"); t != opt.end()) {
                 try {
@@ -74,6 +76,20 @@ mg::cli::HostRoutes factoryHostRoutes() {
                 return R::fail("factory.cli_version", "the arm names Claude Code " + arm.cliVersion + " but the program is " +
                                                           prog->cliVersion + "; a new version is a new factory arm label");
             f.program = *prog;
+        }
+        // MG-3915: an arm that names an effort runs only when the CLI's help lists --effort and that level; otherwise
+        // the run refuses here, before consent and before any send (never a silent run without the effort).
+        if (!arm.effort.empty()) {
+            const auto& s = f.program.support;
+            if (!f.program.helpRead)
+                return R::fail("factory.cli_effort_unavailable", "the arm names effort " + arm.effort +
+                                                                     " but Claude Code's --help could not be read; nothing was sent");
+            if (!s.effort)
+                return R::fail("factory.cli_effort_unavailable", "the arm names effort " + arm.effort +
+                                                                     " but Claude Code's --help does not list --effort; nothing was sent");
+            if (std::find(s.effortLevels.begin(), s.effortLevels.end(), arm.effort) == s.effortLevels.end())
+                return R::fail("factory.cli_effort_unavailable", "the arm names effort " + arm.effort +
+                                                                     " but Claude Code's --help does not list that level; nothing was sent");
         }
         return R(makeFactoryCliRoute(std::move(f)));
     };
@@ -113,13 +129,14 @@ mg::cli::UsageReaderMaker factoryUsageReader() {
                 if (fake) {
                     // The fake prints a planted usage report (MG-3662 test seam); the real program never gets these.
                     r->route->setProgram(fakeProgram(*fake, std::string(),
-                                                     {"FAKE_CLAUDE_MODE", "FAKE_CLAUDE_USAGE_FIXTURE", "FAKE_CLAUDE_USAGE_EXIT", "FAKE_CLAUDE_USAGE_ONCE", "FAKE_CLAUDE_USAGE_BUSY"}));
+                                                     {"FAKE_CLAUDE_MODE", "FAKE_CLAUDE_USAGE_FIXTURE", "FAKE_CLAUDE_USAGE_EXIT", "FAKE_CLAUDE_USAGE_ONCE", "FAKE_CLAUDE_USAGE_BUSY",
+                                                      "FAKE_CLAUDE_COUNT"}));
                 } else {
                     // A missing program stays unset: readUsage then logs cli.usage.reader_failed and the run pauses.
                     r->route->setProgram(CliStudioRoute::findProgram(given ? QString::fromStdString(*given) : QString()));
                 }
             }
-            // FR-005/FR-006: only `-p /usage` with the isolation flags and the route's child environment; only its
+            // FR-005/FR-006 (MG-3908: exactly `-p /usage`, no other argument) with the route's child environment; only its
             // standard output is read. A failure (api key set, no answer, unparsable, log unwritable) gives no reading:
             // the runner pauses and sends nothing; nothing is estimated.
             auto reading = r->route->readUsage();
@@ -132,9 +149,16 @@ mg::cli::UsageReaderMaker factoryUsageReader() {
                 reading = r->route->readUsage();
                 if (!r->route->lastUsageRawFile().empty()) kept = r->route->lastUsageRawFile();
             }
+            // MG-3908: a suspected model reply (cli.usage.reader_model_reply_suspected) is never retried: the loop above
+            // retries only cli.usage.reader_failed, so it was started once; the run pauses and nothing else is sent.
             if (!reading.ok()) {
                 UsageReading failed;  // time 0: never a valid reading; the runner pauses with factory.usage_unknown
-                failed.failureNote = "the usage report could not be read (" + reading.error().code + ": " + reading.error().message + ")";
+                if (reading.error().code == "cli.usage.reader_model_reply_suspected")
+                    failed.failureNote = "Claude Code answered the usage command with text that looks like a model reply, so the command "
+                                         "may have been sent to the model as a prompt (counted as a possible send in usage-log.jsonl); "
+                                         "it was not tried again and nothing else was sent (" + reading.error().code + ")";
+                else
+                    failed.failureNote = "the usage report could not be read (" + reading.error().code + ": " + reading.error().message + ")";
                 if (!kept.empty()) failed.failureNote += "; its text is kept in " + kept;
                 return failed;
             }

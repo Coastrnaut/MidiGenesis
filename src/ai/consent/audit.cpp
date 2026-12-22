@@ -9,6 +9,7 @@
 #include <optional>
 
 #include "midigenesis/ai/record_text.h"
+#include "midigenesis/ai/redaction_surfaces.h"
 #include "midigenesis/core/project.h"
 
 namespace mg::ai {
@@ -50,8 +51,9 @@ TokenUsage usageFrom(const Json& j) {
     return u;
 }
 std::string redactedRequestText(const StructuredRequest& r, const PrivacyPolicy& p) {
-    std::string s = "system: " + redactText(r.system, p) + "\n";
-    for (const auto& t : r.turns) s += t.role + ": " + redactText(t.text, p) + "\n";
+    // MG-3474: the CLI transcript's free text is the one shared surface redaction.
+    std::string s = "system: " + redactSurfaceText(r.system, p) + "\n";
+    for (const auto& t : r.turns) s += t.role + ": " + redactSurfaceText(t.text, p) + "\n";
     return s;
 }
 
@@ -376,7 +378,7 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
     if (transcript_) {
         AuditTranscript t;
         t.request = redactedRequestText(req, policy_);
-        t.responseText = redactText(r.text, policy_);
+        t.responseText = redactSurfaceText(r.text, policy_);
         t.toolCalls = r.toolCalls;
         t.stopReason = rec.stopReason;
         t.usage = r.usage;

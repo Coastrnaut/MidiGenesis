@@ -115,6 +115,10 @@ add_test(NAME cli.mgl_import COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midig
 add_test(NAME cli.mgl_decompile_overlap COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DDIR=${MG_MGL_OUT}/decompile_overlap"
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_decompile_overlap.cmake")
 set_tests_properties(cli.mgl_decompile_overlap PROPERTIES PASS_REGULAR_EXPRESSION "cli.mgl_decompile_overlap: OK" TIMEOUT 300)
+# MG-2628: a plan compiled with a PICKUP decompiles back to PICKUP, from the project and the MIDI file, losslessly.
+add_test(NAME backlog.r8_355.ac02 COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DDIR=${MG_MGL_OUT}/decompile_pickup_mg2628"
+         "-DPLAN=${MG_FIXTURE_DIR}/r6_decompile_overlap/pickup.mgl" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_decompile_pickup_mg2628.cmake")
+set_tests_properties(backlog.r8_355.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "backlog.r8_355.ac02: OK" TIMEOUT 300)
 mg_test_program(mg_core_tests note_import_check core_standalone/note_import_check.cpp)
 target_link_libraries(note_import_check PRIVATE mg_core)
 mg_apply_flags(note_import_check)
@@ -216,6 +220,12 @@ target_link_libraries(mgl_r6_decompile_overlap_check PRIVATE mg_core)
 mg_apply_flags(mgl_r6_decompile_overlap_check)
 add_test(NAME mgl.r6_decompile_overlap_lossless COMMAND mg_core_tests mgl_r6_decompile_overlap_check "${MG_FIXTURE_DIR}")
 set_tests_properties(mgl.r6_decompile_overlap_lossless PROPERTIES PASS_REGULAR_EXPRESSION "mgl_r6_decompile_overlap_check: OK")
+# MG-1403 (AC-5): DENSITY and section ENERGY that cannot change a note are warned as having no effect (Qt-free).
+mg_test_program(mg_core_tests mgl_density_energy_no_effect_mg1403_check core_standalone/mgl_density_energy_no_effect_mg1403_check.cpp)
+target_link_libraries(mgl_density_energy_no_effect_mg1403_check PRIVATE mg_core)
+mg_apply_flags(mgl_density_energy_no_effect_mg1403_check)
+add_test(NAME mgl.validate.density_drum_energy_no_effect COMMAND mg_core_tests mgl_density_energy_no_effect_mg1403_check)
+set_tests_properties(mgl.validate.density_drum_energy_no_effect PROPERTIES PASS_REGULAR_EXPRESSION "mgl_density_energy_no_effect_mg1403_check: OK" TIMEOUT 300)
 # MG-1963: a bar split unequally by its chords (C 3 beats + G 1 beat) decompiles to `C C C G` and compiles back (Qt-free).
 mg_test_program(mg_core_tests mgl_decompile_two_chords_check core_standalone/mgl_decompile_two_chords_check.cpp)
 target_link_libraries(mgl_decompile_two_chords_check PRIVATE mg_core)
@@ -719,3 +729,63 @@ mg_mgl_cli(spec_ok 0 "mgl|spec|${MG_MGL_FX}/spec/good.json|--plan|${MG_MGL_FX}/s
 mg_mgl_cli(spec_other_plan 5 "mgl|spec|${MG_MGL_FX}/spec/good.json|--plan|${MG_MGL_FX}/arrange/energy.mgl" "-DREGEX=plan.spec.follow")
 mg_mgl_cli(spec_prompt 0 "mgl|spec|${MG_MGL_FX}/spec/good.json|--prompt|plan" "-DREGEX=bass_octave: at least 1 bar")
 mg_mgl_cli(spec_usage 2 "mgl|spec|--prompt|spec" "-DREGEX=needs --brief TEXT")
+# MG-2695 (extends MG-735): diagnostic messages name the offending text; mgl.compile.no_effect is emitted (specs/2695-*).
+add_test(NAME backlog.r8_422.ac01 COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DDIR=${MG_MGL_OUT}/unknown_mode_mg2695"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_unknown_mode_mg2695.cmake")
+set_tests_properties(backlog.r8_422.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "backlog.r8_422.ac01: OK" TIMEOUT 300)
+mg_test_program(mg_core_tests mgl_diag_messages_mg2695_check core_standalone/mgl_diag_messages_mg2695_check.cpp)
+target_link_libraries(mgl_diag_messages_mg2695_check PRIVATE mg_core)
+mg_apply_flags(mgl_diag_messages_mg2695_check)
+add_test(NAME backlog.r8_422.ac02 COMMAND mg_core_tests mgl_diag_messages_mg2695_check ac02)
+set_tests_properties(backlog.r8_422.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "mgl_diag_messages_mg2695_check ac02: OK" TIMEOUT 600)
+add_test(NAME backlog.r8_422.ac03 COMMAND mg_core_tests mgl_diag_messages_mg2695_check ac03)
+set_tests_properties(backlog.r8_422.ac03 PROPERTIES PASS_REGULAR_EXPRESSION "mgl_diag_messages_mg2695_check ac03: OK" TIMEOUT 300)
+# MG-1410 (AC-5): a version 1 plan loads through the documented migration with every note kept; unknown versions are
+# refused naming the supported versions (synthetic version 2 step; no product change).
+mg_test_program(mg_core_tests mgl_version_migration_mg1410_check core_standalone/mgl_version_migration_mg1410_check.cpp)
+target_link_libraries(mgl_version_migration_mg1410_check PRIVATE mg_core)
+mg_apply_flags(mgl_version_migration_mg1410_check)
+add_test(NAME mgl.load.version_migration COMMAND mg_core_tests mgl_version_migration_mg1410_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(mgl.load.version_migration PROPERTIES PASS_REGULAR_EXPRESSION "mgl_version_migration_mg1410_check: OK" TIMEOUT 300)
+# MG-1716 (operator guards): format never overwrites its source; validate refuses a patch beyond the song
+# (mgl.patch.beyond_song) and a patch on an unknown track (CLI exit 5, MCP ok false).
+if(TARGET midigenesis AND TARGET midigenesis_mcp)
+    foreach(_mg1716 ac01_refuse_mgl_format_overwriting_source ac02_refuse_patch_beyond_last_section ac03_refuse_patch_unknown_track_validate)
+        string(SUBSTRING "${_mg1716}" 0 4 _mg1716_case)
+        add_test(NAME backlog.cap_0260.${_mg1716}
+                 COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DMCP=$<TARGET_FILE:midigenesis_mcp>" "-DCASE=${_mg1716_case}"
+                         "-DDIR=${MG_MGL_OUT}/operator_guard_mg1716_${_mg1716_case}" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_operator_guard_mg1716.cmake")
+        set_tests_properties(backlog.cap_0260.${_mg1716} PROPERTIES PASS_REGULAR_EXPRESSION "backlog.cap_0260.${_mg1716_case}: OK" TIMEOUT 600)
+    endforeach()
+endif()
+# MG-1720 (CAP-0263 AC-1): every relative link and anchor of the public documentation resolves (links section of
+# mg_repo_check docs-check on the tree), and a planted moved file and missing anchor are reported. Offline.
+if(TARGET mg_repo_check AND TARGET midigenesis)
+    add_test(NAME backlog.cap_0263.ac01_doc_links_exist
+             COMMAND ${CMAKE_COMMAND} "-DCHECK=$<TARGET_FILE:mg_repo_check>" "-DEXE=$<TARGET_FILE:midigenesis>" "-DROOT=${PROJECT_SOURCE_DIR}"
+                     "-DWORK=${MG_MGL_OUT}" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_doc_links_mg1720.cmake")
+    set_tests_properties(backlog.cap_0263.ac01_doc_links_exist PROPERTIES PASS_REGULAR_EXPRESSION "backlog.cap_0263.ac01: OK" TIMEOUT 300)
+endif()
+# MG-1719 (CAP-0262 AC-2): the usage text of `midigenesis mgl` equals the ### Commands block of docs/mgl/README.md.
+if(TARGET midigenesis)
+    add_test(NAME backlog.cap_0262.ac02_mgl_usage_equals_readme
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DREADME=${PROJECT_SOURCE_DIR}/docs/mgl/README.md"
+                     -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_usage_readme_mg1719.cmake")
+    set_tests_properties(backlog.cap_0262.ac02_mgl_usage_equals_readme PROPERTIES PASS_REGULAR_EXPRESSION "backlog.cap_0262.ac02: OK" TIMEOUT 120)
+endif()
+# MG-1717 (CAP-0261): a lex failure exits 4 on every PLAN-reading mgl command; the offline prompt reader uses the
+# requested genre or names it with the preset used; one section's PARAM changes only that section.
+if(TARGET midigenesis)
+    foreach(_mg1717 ac01_lex_failure_exits_4 ac02_genre_used_or_named_fallback)
+        string(SUBSTRING "${_mg1717}" 0 4 _mg1717_case)
+        add_test(NAME backlog.cap_0261.${_mg1717}
+                 COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFX=${MG_MGL_FX}" "-DCASE=${_mg1717_case}"
+                         "-DDIR=${MG_MGL_OUT}/lex_exit_mg1717_${_mg1717_case}" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_lex_exit_mg1717.cmake")
+        set_tests_properties(backlog.cap_0261.${_mg1717} PROPERTIES PASS_REGULAR_EXPRESSION "backlog.cap_0261.${_mg1717_case}: OK" TIMEOUT 900)
+    endforeach()
+endif()
+mg_test_program(mg_core_tests mgl_section_param_mg1717_check core_standalone/mgl_section_param_mg1717_check.cpp)
+target_link_libraries(mgl_section_param_mg1717_check PRIVATE mg_core)
+mg_apply_flags(mgl_section_param_mg1717_check)
+add_test(NAME backlog.cap_0261.ac03_section_parameter_local COMMAND mg_core_tests mgl_section_param_mg1717_check)
+set_tests_properties(backlog.cap_0261.ac03_section_parameter_local PROPERTIES PASS_REGULAR_EXPRESSION "mgl_section_param_mg1717_check: OK" TIMEOUT 300)

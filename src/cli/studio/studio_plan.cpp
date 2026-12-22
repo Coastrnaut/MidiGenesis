@@ -305,6 +305,18 @@ Result<Json> cmdPlanShow(Invocation& inv) {
     out["plan_state"] = std::string(ws::planStateName(v.state));
     if (!v.planText.empty()) out["plan_text"] = v.planText;
     if (!v.detachReason.empty()) out["detach_reason"] = v.detachReason;
+    if (!v.sectionLengths.empty()) {  // MG-2441: the song changed section lengths after the detach
+        Json lengths = Json::array();
+        for (const auto& s : v.sectionLengths) {
+            Json row = Json::object();
+            row["section"] = s.name;
+            row["plan_bars"] = Json(static_cast<std::int64_t>(s.planBars));
+            row["song_bars"] = Json(static_cast<std::int64_t>(s.songBars));
+            lengths.push(std::move(row));
+        }
+        out["section_lengths"] = std::move(lengths);
+        if (!v.updatedPlanText.empty()) out["updated_plan_text"] = v.updatedPlanText;
+    }
     return out;
 }
 

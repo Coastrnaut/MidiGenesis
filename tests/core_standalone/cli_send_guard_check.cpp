@@ -178,20 +178,26 @@ MG_TEST_MAIN(cli_send_guard_check) {
     }
     {
         auto f = allowed();
-        f.reading->weeklyPercent = 79.0;
+        // MG-3907 (owner amendment 2026-12-22): the weekly stop is 100%; 78, 79, 95, 99 and 99.9 send.
+        for (const double w : {78.0, 79.0, 95.0, 99.0, 99.9}) {
+            f.reading->weeklyPercent = w;
+            expect(f, "allow", "weekly " + std::to_string(w) + " allowed");
+        }
+        f.reading->weeklyPercent = 100.0;
         const auto d = decideSend(f);
-        check(d.code == "cli.usage.weekly_stop" && d.setsSessionStop, "weekly 79.0 stops the session");
-        f.reading->weeklyPercent = 78.9;
-        expect(f, "allow", "weekly 78.9 allowed");
-        // Session stop: later sends are refused with the same code until a valid reading below 79.
+        check(d.code == "cli.usage.weekly_stop" && d.setsSessionStop && d.message.find("100% stop") != std::string::npos,
+              "weekly 100.0 stops the session and names the 100% stop");
+        // Session stop: later sends are refused with the same code until a valid reading below 100.
         f.sessionStopped = true;
         f.reading = std::nullopt;
-        expect(f, "cli.usage.weekly_stop", "stopped session without a reading");
-        f.reading = UsageReading{10, 80, kNow - 10, "entered"};
-        expect(f, "cli.usage.weekly_stop", "stopped session with weekly 80");
-        f.reading = UsageReading{10, 50, kNow - 10, "entered"};
+        const auto s = decideSend(f);
+        check(s.code == "cli.usage.weekly_stop" && s.message.find("below 100%") != std::string::npos,
+              "stopped session without a reading names the 100% limit");
+        f.reading = UsageReading{10, 100, kNow - 10, "entered"};
+        expect(f, "cli.usage.weekly_stop", "stopped session with weekly 100");
+        f.reading = UsageReading{10, 99, kNow - 10, "entered"};
         const auto c = decideSend(f);
-        check(c.allow && c.clearsSessionStop, "a reading below 79 clears the stop");
+        check(c.allow && c.clearsSessionStop, "a reading below 100 (99) clears the stop");
     }
     {
         auto f = allowed();
@@ -226,7 +232,7 @@ MG_TEST_MAIN(cli_send_guard_check) {
         f.reading = std::nullopt;
         expect(f, "cli.calls.cap", "order: personal cap before usage");
         f = allowed();
-        f.reading->weeklyPercent = 90;
+        f.reading->weeklyPercent = 100;  // MG-3907: the weekly stop is 100%
         f.reading->fiveHourPercent = 99;
         expect(f, "cli.usage.weekly_stop", "order: weekly before five-hour");
     }

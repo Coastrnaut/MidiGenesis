@@ -214,6 +214,7 @@ const Row kRows[] = {
     {"mgl.parse.unexpected_token", 'e', 'a', "", ""},
     {"mgl.parse.unsupported_version", 'e', 'a', "", ""},
     {"mgl.patch.argument", 'e', 'a', "", ""},
+    {"mgl.patch.beyond_song", 'e', 'a', "", ""},  // MG-1716
     {"mgl.patch.boundary_note", 'w', 'a', "", ""},
     {"mgl.patch.locked_chord", 'e', 's', "a locked chord overlaps the region; notes cannot be removed", kBase},
     {"mgl.patch.locked_note", 'e', 's', "locked note {n} at tick {n} would be removed", kBase},
