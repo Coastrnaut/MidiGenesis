@@ -905,6 +905,17 @@
         }
       ]
     },
+    "album timbre": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_album_timbre.cpp",
+          "calls": [
+            "album::timbreConsistency("
+          ]
+        }
+      ]
+    },
     "album links": {
       "kind": "cli_only",
       "cli": [

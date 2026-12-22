@@ -10855,3 +10855,35 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3853 — MG-2012 part 2: studio view of the diverse candidate archive
 
 **Dependency:** MG-2012. **Spec slug:** mg-3853-mg-2012-candidate-archive-view. **Scope:** A studio view of orch::chooseDiverseArchive: the chosen members, their similarity, and opening each as its own draft; a fixture for the not_draft reason. **Acceptance:** AC-1: the view lists the members with their similarity and opens each as a draft; the not_draft reason has a fixture and is shown; keyboard route and accessible name.
+
+#### MG-3854 — MG-2239 part 2: mgl validate keeps a transposed theme's own key
+
+**Dependency:** MG-2239. **Spec slug:** mg-3854-mgl-validate-transposed-theme-key. **Scope:** AC-3 of MG-2239, not built there (its spec, Scope: a proposed split in the MGL validator and theme model): when a theme is used transposed, mgl validate keeps the theme's own key in its output and reports the transposition, instead of reporting the theme as being in the new key. **Acceptance:** AC-1: When a theme is used transposed, mgl validate keeps the theme's own key in its output and reports the transposition. Test backlog.cap_0598.ac03_keep_transposed_theme_key [fail: the transposed theme is reported in the new key with no transposition shown].
+
+#### MG-3855 — MG-2239 part 3: selected instrument and intentional doubling survive reopen
+
+**Dependency:** MG-2239. **Spec slug:** mg-3855-instrument-and-doubling-survive-reopen. **Scope:** AC-4 of MG-2239, not built there (its spec, Scope: a proposed split in project persistence and the studio): the instrument the musician selected and an intentional doubling of a line survive saving and reopening the project. **Acceptance:** AC-1: The instrument the musician selected and an intentional doubling of a line survive saving and reopening the project. Test backlog.cap_0598.ac04_keep_doubling_and_instrument_on_reopen [fail: after reopen the doubling is removed or the instrument is reset].
+
+#### MG-3856 — MG-3846 part 2: stored song request keeps the final-chorus lift and recipe roles
+
+**Dependency:** MG-3846. **Spec slug:** mg-3856-stored-request-final-chorus-lift-role-specs. **Scope:** Finding of MG-3846 (its spec, Assumptions and Edge Cases: out of scope, reported as a follow-up finding): the stored song request still drops the final-chorus lift (finalChorusLift) and the recipe roles (roleSpecs), so a replay from the stored request of a song that uses them differs from the original. Store them and read them back; requests without them store and read exactly as before. **Acceptance:** AC-1: a song made with a final-chorus lift and recipe roles replays byte-identically from its stored request; a request that uses neither is stored with the same text as before and reads into the same request; a planted drop of each of the two fields is caught; 0 existing goldens change.
+
+#### MG-3857 — MG-3329 part 2: brief read-back in the studio panel, the MCP tool and studio song create
+
+**Dependency:** MG-3329. **Spec slug:** mg-3857-brief-read-back-studio-mcp-song-create. **Scope:** MG-3329 built the brief read-back (each field's value and its source: stated span, implied word, preset default or edit) on the CLI route only. Its spec (Assumptions) proposes the rest as a split: the studio panel, the MCP tool and the studio song create read-back, which need the studio shell entries and the song-create flow. **Acceptance:** AC-1: the studio panel, an MCP tool and studio song create each show the same fields, values and sources as the CLI read-back for the MG-3329 fixtures; each writes no file and makes no provider send; a planted dropped span is caught on each surface; the studio panel has a keyboard route and an accessible name.
+
+#### MG-3858 — MG-3356 part 2: studio panel for pitch-jump track attribution and a mute-the-track audition
+
+**Dependency:** MG-3356. **Spec slug:** mg-3858-studio-pitch-jump-attribution-panel. **Scope:** MG-3356 built the track attribution of pitch-jump and density rows in the seam table (CLI and core). Its spec (Assumptions) proposes the rest as a split: the studio panel showing the attribution and a mute-the-track audition. **Acceptance:** AC-1: the studio panel shows, for each seam row with a known jump, the from and to tracks the seam table reports; a mute-the-track audition plays the seam with the named track muted; the panel has a keyboard route and an accessible name; a planted from/to swap is caught.
+
+#### MG-3859 — MG-2940 part 2: run and record the three-track reproduction audit
+
+**Dependency:** MG-2940. **Spec slug:** mg-3859-three-track-reproduction-audit-run. **Scope:** AC-2 of MG-2940, out of scope there (its spec, Input and Assumptions; converge.md open point): the three-track reproduction audit itself, run on real WSL and macOS legs of one candidate beside the Windows leg and recorded with the leg labeller MG-2940 built; it needs those machines. **Acceptance:** AC-1: the three-track reproduction audit is run on the Windows, WSL and macOS legs of one candidate and recorded; every leg record is labelled by mg_evidence reproduce label with its explanation, engine and model version and seed, and a not_run leg carries its reason.
+
+#### MG-3860 — MG-3840 part 2: W7-01 first start through the real studio program
+
+**Dependency:** MG-3840. **Spec slug:** mg-3860-w7-01-settings-isolated-first-start. **Scope:** W7-01 of MG-3840, not covered there (its spec, Scope finding: a proposed split): the first start through the real studio program. The start screen records the person's choice in the platform settings store (the registry on Windows) and the program cannot point that store at a test folder, so a product change is needed first: a settings-isolated smoke start. **Acceptance:** AC-1: the studio program can be started with its settings store pointed at a test folder; an offscreen flow test drives row W7-01 through the real program, writes nothing to the person's settings, passes and catches one planted fault; the user-flows table names the test.
+
+#### MG-3861 — MG-3840 part 3: W7-117 visuals render through projectM (owner-run)
+
+**Dependency:** MG-3840. **Spec slug:** mg-3861-w7-117-projectm-visuals-owner-run. **Scope:** W7-117 of MG-3840, not covered there (its spec, Scope finding: owner-run, a proposed split): midigenesis_visualhost render needs an OpenGL 3.3 context, which the offscreen platform lacks, and a user-installed libprojectM. Needs a desktop GL session on the owner's machine; the build and tests never download projectM. **Acceptance:** AC-1: on a desktop GL session with a user-installed libprojectM, the W7-117 flow renders visuals through midigenesis_visualhost and its result is recorded; the user-flows table names the run; without GL or projectM the flow reports the stated reason and nothing is downloaded.

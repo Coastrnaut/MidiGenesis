@@ -67,6 +67,9 @@ struct RegenSpec {
     // (gen::padBassGuardOf), which is off for a song that never switched it on. A value is stored with the song.
     std::optional<bool> guardPadBass;
     std::vector<TrackRole> oneNoteRiff;  // with guardPadBass = true: roles whose one-note line is intended
+    // MG-2719 (opt-in; off: unchanged): the engine gets the span's position in the form, and a span ending on a named
+    // section boundary has its last bar shaped by the MG-766 boundary step (regen_form.h).
+    bool formAware = false;
 };
 
 // MG-1059 FR-001: the regeneration scope, in the form the workspace's declared-scope check reads.
@@ -140,6 +143,9 @@ struct RegenReport {
     std::string eventHash;          // canonicalEventHash of the result over the selected tracks
     std::vector<gen::PadBassRepair> padBassRepairs;  // MG-1544: every repair (only with the guard); also one log line each
     RegenScope scope;
+    // MG-2719 (empty unless formAware): the section the span starts in, the one starting at its end, and the boundary
+    // reason ("shaped" | "not on a section boundary" | "no following section" | "no sections").
+    std::string formSection, formNext, formBoundary;
     std::vector<RegenTrackReport> tracks;  // one entry for each selected track
     std::vector<std::string> log;          // one line for each entry: "regenerated ..." only when notes changed, else "unchanged ..."
 };

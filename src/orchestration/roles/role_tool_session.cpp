@@ -12,6 +12,8 @@ bool RoleToolPolicy::allows(std::string_view role) const {
 
 int RoleToolPolicy::turns() const { return std::clamp(maxTurnsPerRole, kMinRoleToolTurns, kMaxRoleToolTurns); }
 
+int RoleToolPolicy::callsPerTurn() const { return std::clamp(maxCallsPerTurn, kMinToolCallsPerTurn, kMaxToolCallsPerTurn); }
+
 RoleToolSession::RoleToolSession(std::string role, SnapshotPtr snapshot, std::shared_ptr<const RoleToolPolicy> policy)
     : role_(std::move(role)), kind_(roleToolKind(role_).value_or(RoleToolKind::Offline)), snapshot_(std::move(snapshot)), policy_(std::move(policy)) {
     if (!policy_) policy_ = std::make_shared<RoleToolPolicy>();

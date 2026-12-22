@@ -4,7 +4,9 @@
 // Reads only; deterministic. Similarity is a measure of shared note lines, not a judgement of quality.
 #pragma once
 
+#include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "midigenesis/core/result.h"
@@ -44,5 +46,28 @@ struct DiverseArchive {
 // (cand.integrity, cand.record, ws.blob.*, ...), ws.service.* from opening a branch.
 Result<DiverseArchive> chooseDiverseArchive(ws::WorkspaceService& service, const std::vector<std::string>& recordHashes,
                                             const DiverseArchiveOptions& options = {});
+
+// MG-3853: the studio view's rows of a chosen archive, in words. One row per input record hash, in input order. A
+// member's place counts members from 1 and its highest similarity is the largest similarity to another member (absent
+// when it is the only member). A left-out row carries the library's reason; a similar one names the place of the kept
+// member it is like. Reads nothing; deterministic.
+struct ArchiveViewRow {
+    std::string recordHash;
+    bool kept = false;
+    int place = 0;              // members: 1-based; left-out: 0
+    std::string branch;         // members: the draft branch
+    std::string revision;       // members: its head revision
+    std::optional<double> highest;
+    std::string reason;         // left-out: "similar" | "not_draft" | "content"
+    int likePlace = 0;          // similar: the place of the kept member it is like
+    double similarity = 0.0;    // similar: the similarity to that member
+    std::string text;           // the whole row in words
+};
+std::vector<ArchiveViewRow> describeDiverseArchive(const DiverseArchive& archive, const std::vector<std::string>& recordHashes);
+
+// MG-3853: re-reads a member's draft branch before it is opened. Errors: archive.member (not a member of the archive),
+// archive.moved (the branch head is no longer the member's revision and content), ws.service.* from opening it. Reads
+// only.
+Result<ws::Snapshot> openArchiveMember(ws::WorkspaceService& service, const DiverseArchive& archive, std::string_view recordHash);
 
 }  // namespace mg::orch

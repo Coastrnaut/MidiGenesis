@@ -57,3 +57,110 @@ mg_apply_flags(model_names_check)
 add_test(NAME backlog.r8_347.ac03_every_output_carries_both COMMAND mg_core_tests model_names_check outputs)
 add_test(NAME backlog.r8_347.ac04_two_models_per_draft_provenance COMMAND mg_core_tests model_names_check drafts)
 set_tests_properties(backlog.r8_347.ac03_every_output_carries_both backlog.r8_347.ac04_two_models_per_draft_provenance PROPERTIES TIMEOUT 300)
+
+# MG-2535 part 1 (R8-262, extends MG-490): the archive-open report states lost music apart from unavailable transcripts
+# (ac01) and the audit row links to the accepted version without private text (ac03)
+# (specs/2535-mg-2535-extends-mg-490-audit-persistence-privacy-provider-consent-or).
+mg_test_program(mg_core_tests archive_open_report_check core_standalone/archive_open_report_check.cpp)
+target_link_libraries(archive_open_report_check PRIVATE mg_core)
+mg_apply_flags(archive_open_report_check)
+add_test(NAME backlog.r8_262.ac01 COMMAND mg_core_tests archive_open_report_check ac01)
+add_test(NAME backlog.r8_262.ac03 COMMAND mg_core_tests archive_open_report_check ac03)
+set_tests_properties(backlog.r8_262.ac01 backlog.r8_262.ac03 PROPERTIES PASS_REGULAR_EXPRESSION "archive_open_report_check: OK" TIMEOUT 300)
+# MG-2577 (extends MG-588): a local context too small for one planned request is warned (ac01, with the planted
+# always-fits rule refused); the chosen model's limits are the provider's, the person's or "unknown" with the working
+# assumption named apart, after newest-Opus selection skips a retired model (ac02)
+# (specs/2577-mg-2577-extends-mg-588-automatic-provider-parameters-privacy-provide).
+mg_test_program(mg_core_tests provider_limits_check core_standalone/provider_limits_check.cpp)
+target_link_libraries(provider_limits_check PRIVATE mg_core)
+mg_apply_flags(provider_limits_check)
+add_test(NAME backlog.r8_304.ac01 COMMAND mg_core_tests provider_limits_check ac01)
+add_test(NAME backlog.r8_304.ac02 COMMAND mg_core_tests provider_limits_check ac02)
+set_tests_properties(backlog.r8_304.ac01 backlog.r8_304.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "provider_limits_check: OK" TIMEOUT 300)
+# MG-2641 part 1 (extends MG-674): the brief re-check on the delivered MIDI files read back refuses a moved key whatever
+# the revision asserts, with a planted declared-key rule refused (ac01); the MG-1279 command-line check of
+# `studio song create --accept-plan-value` is the AC-5 proof, run on its own work folder (ac05)
+# (specs/2641-mg-2641-extends-mg-674-brief-constraint-re-check-gate-privacy-provid).
+mg_test_program(mg_core_tests delivered_notes_recheck_check orchestration/recheck/delivered_notes_recheck_check.cpp)
+target_link_libraries(delivered_notes_recheck_check PRIVATE mg_core)
+mg_apply_flags(delivered_notes_recheck_check)
+add_test(NAME backlog.r8_368.ac01 COMMAND mg_core_tests delivered_notes_recheck_check)
+set_tests_properties(backlog.r8_368.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "delivered_notes_recheck_check: OK" TIMEOUT 300)
+add_test(NAME backlog.r8_368.ac05 COMMAND mg_core_tests studio_song_accept_plan_value_check "${CMAKE_CURRENT_BINARY_DIR}/backlog_r8_368_ac05")
+set_tests_properties(backlog.r8_368.ac05 PROPERTIES PASS_REGULAR_EXPRESSION "studio_song_accept_plan_value_check: OK" TIMEOUT 600)
+# MG-2480 (extends MG-388, with MG-488 and MG-690): the consent preview's shared-field rows are read from the request
+# itself, summary-only and selected-bars, a private region stays out under a shared title, a planted hand-written list is
+# refused (ac01); a refused promotion keeps its conflict reasons beside source, base, target and candidate and writes
+# nothing, a committed one keeps its lineage after reopening (ac02)
+# (specs/2480-mg-2480-extends-mg-388-candidate-promotion-privacy-provider-consent).
+mg_test_program(mg_core_tests shared_fields_preview_check core_standalone/shared_fields_preview_check.cpp)
+target_link_libraries(shared_fields_preview_check PRIVATE mg_core)
+mg_apply_flags(shared_fields_preview_check)
+add_test(NAME backlog.r8_207.ac01 COMMAND mg_core_tests shared_fields_preview_check ac01)
+add_test(NAME backlog.r8_207.ac02 COMMAND mg_core_tests shared_fields_preview_check ac02)
+set_tests_properties(backlog.r8_207.ac01 backlog.r8_207.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "shared_fields_preview_check: OK" TIMEOUT 300)
+# MG-2580 (extends MG-590, with MG-2299): a remote timeout reads "no answer in time", a connection failure "not
+# reachable", in the status and the announcement; both keep the offline fallback and Retry; the local names stay; a
+# planted MG-590 mapping (timeout shown as not reachable) is refused (ac01). The studio-window proof with the send count
+# around Retry is test_connection_timeout_status (tests/gui)
+# (specs/2580-mg-2580-extends-mg-590-connection-status-and-fallback-privacy-provid).
+mg_test_program(mg_core_tests connection_timeout_check core_standalone/connection_timeout_check.cpp)
+target_link_libraries(connection_timeout_check PRIVATE mg_core)
+mg_apply_flags(connection_timeout_check)
+add_test(NAME backlog.r8_307.ac01 COMMAND mg_core_tests connection_timeout_check)
+set_tests_properties(backlog.r8_307.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "connection_timeout_check: OK" TIMEOUT 300)
+# MG-2646 (extends MG-677): the content-free audit export carries the effort actually sent and the served identity per
+# call and counts them per configuration (ac01), and served versus requested model per call (ac03). MG-2647 part 1:
+# every exported call field is a value or named in `unavailable`, with fingerprint, build, selection and pin state
+# (ac07). Planted keys, paths, prompts and hashes never appear; planted export faults are caught
+# (specs/2646-mg-2646-extends-mg-677-audit-export-sent-effort-served-identity,
+#  specs/2647-mg-2647-extends-mg-677-audit-export-per-call-values-or-unavailable).
+mg_test_program(mg_core_tests audit_export_identity_check ai/audit/audit_export_identity_check.cpp)
+target_link_libraries(audit_export_identity_check PRIVATE mg_core)
+mg_apply_flags(audit_export_identity_check)
+add_test(NAME backlog.r8_373.ac01 COMMAND mg_core_tests audit_export_identity_check ac01)
+add_test(NAME backlog.r8_373.ac03 COMMAND mg_core_tests audit_export_identity_check ac03)
+add_test(NAME backlog.r8_374.ac07 COMMAND mg_core_tests audit_export_identity_check ac07)
+set_tests_properties(backlog.r8_373.ac01 backlog.r8_373.ac03 backlog.r8_374.ac07 PROPERTIES
+    PASS_REGULAR_EXPRESSION "audit_export_identity_check: OK" TIMEOUT 300)
+
+# MG-2530 (R8-257, extends MG-486): a consent grant records the rights confirmation for imported material; only such a
+# grant covers it (planted MG-486 rule refused).
+mg_test_program(mg_core_tests mg2530_consent_rights_check core_standalone/mg2530_consent_rights_check.cpp)
+target_link_libraries(mg2530_consent_rights_check PRIVATE mg_core)
+mg_apply_flags(mg2530_consent_rights_check)
+add_test(NAME backlog.r8_257.ac01 COMMAND mg_core_tests mg2530_consent_rights_check "${CMAKE_CURRENT_BINARY_DIR}/mg2530_consent_rights_work")
+set_tests_properties(backlog.r8_257.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2530_consent_rights_check: OK" TIMEOUT 300)
+
+# MG-2570 (R8-297, extends MG-559): the plan request never resends a failed provider call (6 failure kinds, 1 call
+# each); the bounded repair of an invalid reply stays (planted pre-change loop refused).
+mg_test_program(mg_core_tests mg2570_no_resend_check core_standalone/mg2570_no_resend_check.cpp)
+target_link_libraries(mg2570_no_resend_check PRIVATE mg_core)
+mg_apply_flags(mg2570_no_resend_check)
+add_test(NAME backlog.r8_297.ac01 COMMAND mg_core_tests mg2570_no_resend_check)
+set_tests_properties(backlog.r8_297.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2570_no_resend_check: OK" TIMEOUT 300)
+
+# MG-2353 (R8-080, extends MG-176): a capped request without a positive max_tokens is refused before sending.
+mg_test_program(mg_core_tests mg2353_max_tokens_cap_check core_standalone/mg2353_max_tokens_cap_check.cpp)
+target_link_libraries(mg2353_max_tokens_cap_check PRIVATE mg_core)
+mg_apply_flags(mg2353_max_tokens_cap_check)
+add_test(NAME backlog.r8_080.ac01 COMMAND mg_core_tests mg2353_max_tokens_cap_check)
+set_tests_properties(backlog.r8_080.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2353_max_tokens_cap_check: OK" TIMEOUT 300)
+
+# MG-2380 (R8-107, extends MG-220): output headroom for the request preview; the context summary's schema and version.
+mg_test_program(mg_core_tests mg2380_output_headroom_check core_standalone/mg2380_output_headroom_check.cpp)
+target_link_libraries(mg2380_output_headroom_check PRIVATE mg_core)
+mg_apply_flags(mg2380_output_headroom_check)
+add_test(NAME backlog.r8_107.ac01 COMMAND mg_core_tests mg2380_output_headroom_check headroom)
+set_tests_properties(backlog.r8_107.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2380_output_headroom_check: OK \\(headroom" TIMEOUT 300)
+add_test(NAME backlog.r8_107.ac02 COMMAND mg_core_tests mg2380_output_headroom_check schema)
+set_tests_properties(backlog.r8_107.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "mg2380_output_headroom_check: OK \\(schema" TIMEOUT 300)
+
+# MG-2520 (R8-247, extends MG-463): three-way cost attribution and the cost per completed attempt.
+mg_test_program(mg_core_tests mg2520_cost_attribution_check core_standalone/mg2520_cost_attribution_check.cpp)
+target_link_libraries(mg2520_cost_attribution_check PRIVATE mg_core)
+mg_apply_flags(mg2520_cost_attribution_check)
+add_test(NAME backlog.r8_247.ac01 COMMAND mg_core_tests mg2520_cost_attribution_check attribution)
+set_tests_properties(backlog.r8_247.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2520_cost_attribution_check: OK \\(attribution" TIMEOUT 300)
+add_test(NAME backlog.r8_247.ac02 COMMAND mg_core_tests mg2520_cost_attribution_check denominator)
+set_tests_properties(backlog.r8_247.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "mg2520_cost_attribution_check: OK \\(denominator" TIMEOUT 300)

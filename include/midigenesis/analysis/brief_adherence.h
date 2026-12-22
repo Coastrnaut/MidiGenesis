@@ -129,6 +129,18 @@ Result<InstrumentPlan> instrumentPlanFromMgl(std::string_view text);
 // Errors: adherence.bad_request (the wrapped structure check refuses the plan's sections).
 Result<Json> adherenceInstrumentJson(const AdherenceTargets* brief, const InstrumentPlan& plan, const Composition& score);
 
+// MG-2632 (extends MG-668, AC-2): the omitted-target baseline of an instrument report. A song gets these values when
+// its plan states no TEMPO, METER or KEY, so a target equal to one of them is met without being asked for. Returns
+// {defaults {tempo, metre, key}, note, fields [{part, field, requested, default, target_is_default, pass}],
+// attainment {given, passed, given_beyond_default, passed_beyond_default}} over the given fields of plan_vs_brief and
+// score_vs_plan (tempo, metre and key are listed; every given field is counted; a null pass is given, not passed).
+// Reads the report only; changes no verdict. Contract:
+// specs/2632-mg-2632-extends-mg-668-adherence-instrument-in-the-studio-cli-and-mc/contracts/baseline.md.
+inline constexpr double kDefaultTempoBpm = 120.0;
+inline constexpr const char* kDefaultMetre = "4/4";
+inline constexpr const char* kDefaultKey = "C major";
+Json adherenceBaselineJson(const Json& instrumentReport);
+
 // The instrument's `score_vs_plan` part with the brief targets standing in for the plan (plan = brief, realised =
 // score): the per-field verdicts of a song against a brief. Used by the MG-674 re-check and the MG-678 form check.
 Result<Json> scoreVsTargets(const AdherenceTargets& brief, const Composition& score);

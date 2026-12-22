@@ -1,7 +1,8 @@
 // Per-role MCP tool sets (MG-361; v2 by MG-611). See include/midigenesis/orchestration/role_tools.h,
 // specs/361-mg-361-role-context/contracts/role-context.md and tests/resources/generated/engineering/rounds/round4/role-toolsets.md (generated, with the rationale per role).
-// The sets are a documented starting point; MG-375 measured a benefit of read/analyze tools plus a draft check with a
-// real model, which motivates v2 but is not a claim about these exact sets.
+// The sets are a documented starting point. MG-375 measured only that real models call read/analyze tools when asked to
+// check their draft (Claude 520, Qwen 391 tool calls; all windows merged) and the tool turns' token cost (MG-2220).
+// No musical benefit of tool use was measured, so none is claimed for these sets.
 #include "midigenesis/orchestration/role_tools.h"
 
 #include <algorithm>

@@ -12,6 +12,7 @@
 // over budget, the per-section features leave out their section label (the sections list holds it, in the same order
 // and with the same start bar as the feature's `from`); summaries that fit before are unchanged.
 #include <cstddef>
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -54,6 +55,21 @@ struct ContextSummary {
     bool ok() const { return error.empty(); }
 };
 ContextSummary compressContext(const Snapshot& snapshot, const ContextOptions& options = {});
+
+// MG-2380: output headroom for the request preview. From the model's context window (absent or <= 0 = not stated; never
+// guessed), the estimated input tokens (bytes / 4, labelled an estimate) and the requested output limit: the tokens left
+// (max(0, window - input)), whether the requested output fits (unknown without a window or an output limit) and the
+// shortfall. Pure: it never changes the context, so nothing is dropped to make room.
+struct OutputHeadroom {
+    std::optional<std::int64_t> window;
+    std::int64_t estimatedInput = 0;
+    std::int64_t requestedOutput = 0;
+    std::optional<std::int64_t> left;
+    std::optional<bool> fits;
+    std::int64_t shortfall = 0;
+    std::string line;
+};
+OutputHeadroom outputHeadroom(std::optional<std::int64_t> windowTokens, std::int64_t estimatedInputTokens, std::int64_t requestedOutputTokens);
 
 struct NoteQuery {
     std::string track;           // required unless ids are given

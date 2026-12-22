@@ -120,7 +120,11 @@ set(MG_GATE_GOVERNANCE
     workspace_sqlite_oracle_native_planted_schema r6_injection_corpus_manifest r6_role_subset_census
     r6_theory_definitions_frozen r6_theory_definitions_v2 r6_theory_fixtures_manifest r6_theory_reference
     r6_theory_reference_frozen r6_theory_reference_selftest r8_release_candidate
-    r8_release_checklist_data r8_release_checklist_selftest)
+    r8_release_checklist_data r8_release_checklist_selftest
+    r8_reproduce_rules_readers r8_reproduce_rules_readers_selftest r6_style_band_sources r8_style_band_pinned
+    r6_corpus_census r6_drift_clean r6_drift_planted r6_drift_unmarked r6_tables_render r6_tables_deterministic
+    r8_manuscript_markers r8_manuscript_markers_selftest
+    r6_citations_recount r8_citations_rule_parity)
 set(MG_GATE_DOCS
     artwork audit_fields audit_fields_selftest bench_field_name build_guide_commands_exist check check_negative
     cli_runbook cli_runbook_selftest documented_commands_run guide_ai_composer guide_audit_facts
@@ -130,7 +134,7 @@ set(MG_GATE_DOCS
     r6_engines_determinism_scope r6_model_reference_pickup r6_operator_desktop_walkthrough
     r6_operator_guide_commands r6_operator_walkthrough_no_settings r6_readme_loopback_wording r6_spec215_soft_tempo
     r6_studio_action_audit song_album_guide_mg640 song_album_guide_negative soundfont_limits failure_paths
-    user_flows)
+    user_flows r7_track_b_runbook)
 endmacro()
 
 function(_mg_gate_scope_starts out name)

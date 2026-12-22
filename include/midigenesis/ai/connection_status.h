@@ -22,7 +22,10 @@ enum class ConnectionState { Offline, Connecting, Connected, Paused, Error };
 // MG-2299: LocalUnavailable / LocalSlow are used only for the local (loopback) provider kind: a network failure there
 // means the local model server is not running or refused the connection, a timeout means it did not answer in time.
 enum class ConnectionCause { None, NotConnected, UserOffline, ConsentMissing, InvalidKey, RateLimited, BudgetStop, Outage, Network, Other,
-                             LocalUnavailable, LocalSlow };
+                             LocalUnavailable, LocalSlow,
+                             // MG-2580: a remote provider did not answer in time ("no answer in time"), told apart from
+                             // Network ("not reachable": the provider could not be reached at all).
+                             Timeout };
 enum class AnnouncementLevel { Polite, Assertive };
 
 std::string_view connectionStateName(ConnectionState s);  // offline | connecting | connected | paused | error
