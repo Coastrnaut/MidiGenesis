@@ -97,7 +97,7 @@ rejects both.
   selection); Bass bars 7-8 (private)", or "Every bar of the selected tracks in bars 1-20 is sent." when nothing is excluded.
 - **FR-005**: The system MUST cross-check a listing against the context bytes and the song's bar count and refuse it when an outside-selection range is
   missing or wrong, or when a listed bar carries a note of the listed track (any track for outside-selection rows) in the
-  context.
+  context, or when a row is out of the song's bounds or has an unknown reason.
 - **FR-006**: Building the listing MUST NOT change the context bytes, the payload digest or any stored output; it sends nothing.
 - **FR-007**: CTest `backlog.mg2531.ac01` MUST prove FR-001..FR-005 on synthetic songs with no provider, no key and no network,
   and MUST reject two planted listings (an omitted excluded range; a sent bar named as excluded), printing
