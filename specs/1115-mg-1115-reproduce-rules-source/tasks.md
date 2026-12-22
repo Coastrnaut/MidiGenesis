@@ -43,3 +43,8 @@ MVP: US1 (pinned read with the same hash); US2 adds the guard; US3 confirms cite
 - `mg_evidence reproduce label` accepts track documents v1 and v2, and the JSON schema describes both, because old
   documents stay valid. New planted cases of evidence.reproduce_labels: `track-v2` and `track-unknown-schema` (refused,
   exit 7). Written, not run.
+
+## Phase 7: Convergence
+
+- [ ] T010 Register `governance.r8_reproduce_rules_readers` and `governance.r8_reproduce_rules_readers_selftest` again (tests/repo_check/batches/mg-1115.cmake; the check code tools/repo_check/checks/reproduce_rules_readers.cpp is still built, its registration was retired by Phase 2 D3 cf1b87619f while the feature was pending) per SC-003, US2/AC1 (missing)
+- [ ] T011 Register the Track B runbook check again as `docs.r7_track_b_runbook` (tests/governance/portability/track_b_runbook_test.cmake is still present, its registration was retired by cf1b87619f) per SC-004, US3/AC2 (missing)
