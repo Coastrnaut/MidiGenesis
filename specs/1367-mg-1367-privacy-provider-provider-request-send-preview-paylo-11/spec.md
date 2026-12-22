@@ -26,6 +26,14 @@ Tests are `backlog.cap_0081.ac01..ac05`.
 - Connections are counted but not recorded individually, so a short connection leaves no trace beyond the count.
 - No program-built prompt text holds "elapsed", "remaining" or "allowance" today. Nothing yet keeps it that way.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: How does the AC-2 rule live with MG-1371, which tells the model its remaining budget each turn? → A: MG-1371's budget line is off by default; while it is off, AC-2 holds for every request. When the person turns it on, the one budget line (tokens or calls, never time) is the only allowed match and is declared as its own payload category. This is recorded as a conflict for an owner ruling (the full review already noted "conflict 0081.2").
+- Q: Where do the egress events live? → A: in a bounded in-process list (1000 events) that the studio's network status and the tests read; writing them to a file is a follow-up split, not in this feature.
+- Q: Where is the key-check audit entry saved? → A: as its own session audit file ("key-check") through the existing audit store and its retention; with retention 0 it is kept in memory for the session only.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Offline really means silent, in every state (Priority: P1)
