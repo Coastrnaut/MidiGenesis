@@ -1,4 +1,4 @@
-# Feature Specification: Usage reader with a 300 s limit and one shared recent reading (working name usage-reader-shared)
+# Feature Specification: MG-3929 Usage reader: longer limit, one shared recent reading per login, weekly figure from the replies, figures-missing reports retried
 
 **Feature Branch**: `feat/usage-reader-shared` (from integ/music-drop-3907 at 512f3d6169)
 **Created**: 2026-12-22
@@ -21,6 +21,22 @@ Autonomous run: each answer is the recommended, reversible default.
   60 s); each try is one usage-log line.
 - Q: Does a run that used a shared reading write it again? → A: No; only a real, successful read writes it.
 - Q: Is a reading with no five-hour figure shared? → A: Yes, as five-hour not reported (never as 0%).
+
+### Session 2026-12-22 (lead widening, MG-3929 row, AC-1..AC-7)
+
+- Q: How long is a shared reading valid? → A: 300 s from its source time, also after a send of this or another run
+  (replaces the 120 s of the first draft).
+- Q: Where else does a figure come from? → A: A finished reply's own rate-limit event (weekly window utilisation,
+  0.01 = 1%, its status and its own time stamp); it settles the receipt and is written to the shared reading, with no
+  usage read. Claude Code does not document this event (recorded source_documented false). Checked against 451 events
+  in 443 recorded f200 streams: every one has the weekly window only (no five-hour window), status allowed, one reset
+  time, figures from 0 to 0.69, and a time stamp.
+- Q: Which figure counts when two disagree? → A: The newest by source time, also when lower (the owner resets usage by
+  hand and the reset time stays the same); an older one never replaces a newer one; at the same time the higher counts.
+- Q: What does a status other than allowed mean? → A: The weekly stop, as 100% is.
+- Q: What follows a report without figures? → A: The shared file records the attempt (time and reason, no figure); no
+  run of that login starts another usage read for 60 s; a recorded failure is never a figure and never lets a send
+  through.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -45,7 +61,7 @@ then use that fresh reading instead of reading again.
 
 1. **Given** four runs starting together on one login, **When** each needs a reading, **Then** exactly one report is
    read, and the other three use it, each logging it as shared with the time it was read.
-2. **Given** a shared reading older than 120 s, damaged, dated in the future, or written for another login, **When** a
+2. **Given** a shared reading older than 300 s from its source time, damaged, dated in the future, or written for another login, **When** a
    run needs a reading, **Then** it is ignored and the run reads the report itself.
 
 ### User Story 3 - A report without figures is retried, not treated as a model reply (Priority: P1)
@@ -64,9 +80,23 @@ then use that fresh reading instead of reading again.
 1. **Given** every read fails (time-out, figures missing, suspected model reply), **When** a run would send, **Then**
    nothing is sent and the usage is never shown or logged as 0%.
 
+### User Story 5 - A reply's own figure keeps every run current without usage reads (Priority: P1)
+
+**Acceptance Scenarios**:
+
+1. **Given** a reply whose stream holds a weekly rate-limit event, **When** the send ends, **Then** the receipt is
+   settled with that figure (five-hour not reported) and the next send of any run of the login uses it, with no usage
+   read.
+2. **Given** a newer event with a lower figure (a manual reset), **When** it arrives, **Then** it counts; **Given** an
+   older one, **Then** it never replaces the newer one.
+3. **Given** a missing or malformed event, or one without a weekly window, **When** the send ends, **Then** nothing
+   changes (the usage read settles the receipt as before).
+4. **Given** a shared figure of 100% or an event status other than allowed, **When** a run would send, **Then** it
+   stops before its next send.
+
 ### Edge Cases
 
-- A shared reading whose read time is exactly 120 s old is still used; 121 s is not.
+- A shared reading whose source time is exactly 300 s old is still used; 301 s is not.
 - A shared file written while another run reads it is never seen half-written.
 - A shared reading never changes how old a reading counts as: the 600 s age rule uses its source read time.
 
@@ -74,15 +104,25 @@ then use that fresh reading instead of reading again.
 
 - **FR-001**: The usage report read MUST be stopped after 300 s (one named limit); the wait for another run's read MUST
   be 330 s (the limit plus 30 s), so a waiting run outlasts a full read.
-- **FR-002**: After waiting its turn, or on start, a run MUST use a shared reading when it was written at most 120 s
-  before now, not in the future, for the same login, and holds valid figures; it keeps the shared reading's read time.
-- **FR-003**: Only a successful read of the report writes the shared reading, replacing it whole in one step; it holds
-  the figures, the read time and a one-way fingerprint of the login's settings folder, and no key, token or account name.
+- **FR-002**: After waiting its turn, or on start, a run MUST use a shared reading when its source time is at most 300 s
+  before now (also after a send), not more than 60 s in the future, for the same login, and holds valid figures; it
+  keeps the shared reading's source time.
+- **FR-003**: Only a successful read of the report or a finished reply's rate-limit event writes the shared reading,
+  replacing it whole in one step; it holds the figures, the source time and source, a one-way fingerprint of the
+  login's settings folder, and the last report without figures (time and reason only); no key, token, path or account
+  name. The newest figure by source time counts, also when lower; an older one never replaces a newer one; at the same
+  time the higher counts.
 - **FR-004**: Each use of a shared reading MUST be one usage-log line marked shared, with the source read time.
 - **FR-005**: A report holding Claude Code's own heading lines ("You are currently using your subscription to power your
   Claude Code usage" or "What's contributing to your usage?") and no figures MUST be a reader failure with reason
   "figures missing"; other unlabelled text keeps the suspected-model-reply result.
 - **FR-006**: A failed or missing reading MUST never count as 0% and MUST never let a send start.
+- **FR-008**: A finished reply's rate-limit event (weekly window utilisation, its status, its own time stamp) MUST
+  settle the receipt and update the shared reading without a usage read; no five-hour window means five-hour not
+  reported, never 0; a missing or malformed event, or one without a weekly window, changes nothing; the record names
+  the source and marks it undocumented.
+- **FR-009**: A status other than allowed MUST count as the weekly stop.
+- **FR-010**: After a report without figures, no run of that login MUST start another usage read for 60 s.
 - **FR-007**: The 600 s reading age rule, the 100% weekly stop and the five-hour pause MUST stay unchanged.
 
 ## Success Criteria *(mandatory)*
@@ -90,10 +130,13 @@ then use that fresh reading instead of reading again.
 - **SC-001**: Four runs starting together make exactly 1 report read.
 - **SC-002**: 0 sends happen on an unknown reading in every planted failure.
 - **SC-003**: Each of the four rejected shared-file cases (stale, damaged, future-dated, other login) causes a fresh read.
+- **SC-004**: Three sends with reply events make 1 usage read in all.
 
 ## Assumptions
 
 - The login is told apart by its settings folder (the one given to Claude Code, or the default one); two runs with the
   same folder are the same login.
 - The shared reading lives beside the existing turn-taking lock in the machine's temporary folder.
+- A typed reading keeps its present rule (valid 10 minutes, not after a send).
+- A planted stand-in shares only when a test names the share folder, so planted runs never see each other's readings.
 - Tests use the planted stand-in for Claude Code only; the real program is never run.
