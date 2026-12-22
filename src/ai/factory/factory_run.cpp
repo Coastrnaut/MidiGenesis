@@ -133,7 +133,7 @@ UsageCheck checkUsage(const std::optional<UsageReading>& j, const Arm& arm, std:
                 "the usage reading is older than 10 minutes or than the last send; enter a new one (a reading is valid for 10 "
                 "minutes and not after a send); nothing was sent"};
     if (r.weeklyPercent >= kCliWeeklyStopPercent)
-        return {"stopped", "cli.usage.weekly_stop", "weekly usage is at or above the 79% stop; the run stops"};
+        return {"stopped", "cli.usage.weekly_stop", "weekly usage is at or above the 100% stop; the run stops"};
     if (r.fiveHourReported && r.fiveHourPercent >= arm.pauseLimit)  // MG-3769: a weekly-only report has no five-hour figure
         return {"paused", "cli.usage.five_hour_pause", "five-hour usage is at or above the pause limit; nothing was sent"};
     UsageCheck ok;

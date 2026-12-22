@@ -2264,7 +2264,7 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli AND TARGE
     set_tests_properties(cli.factory_cli_route PROPERTIES PASS_REGULAR_EXPRESSION "factory_cli_route: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-3769 cli.factory_auto_usage: `factory run|rerun|interleave --auto-usage` with the fake's planted usage report
-    # (AC-1..AC-5: reader-settled sends, the 79% stop and five-hour pause, failures pause, no flag no read, credentials
+    # (AC-1..AC-5: reader-settled sends, the 100% weekly stop (MG-3907) and five-hour pause, failures pause, no flag no read, credentials
     # canaries untouched). Synthetic only; never the real claude or the network.
     mg_test_program(mg_qt_tests factory_auto_usage cli/factory/test_factory_auto_usage.cpp)
     target_link_libraries(factory_auto_usage PRIVATE Qt6::Core)

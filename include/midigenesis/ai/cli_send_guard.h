@@ -22,7 +22,7 @@ int proofShare(ProofRun p);                                   // D 4, B 6, E 4, 
 inline constexpr int kProofBudgetTotal = 24;
 
 inline constexpr double kCliDefaultPauseLimitPercent = 95.0;   // owner decision 91
-inline constexpr double kCliWeeklyStopPercent = 79.0;          // owner amendment 2026-12-13
+inline constexpr double kCliWeeklyStopPercent = 100.0;         // MG-3907: owner amendment 2026-12-22 (was 79, 2026-12-13)
 inline constexpr std::int64_t kCliReadingMaxAgeSeconds = 600;  // Codex ruling 9ede3ea1b item 1
 inline constexpr std::int64_t kCliMaxRequestBytes = 400000;    // spec 3588 FR-017
 
@@ -46,7 +46,7 @@ struct UsageReading {
     std::int64_t sendsSeen = -1; // MG-3675: sends started when the reading was taken (-1 unknown)
     // MG-3769 (owner decision 322): false when the usage report has no five-hour (session) figure at all, as on plans
     // whose report shows only weekly figures; fiveHourPercent is then 0 and means nothing, and the five-hour pause does
-    // not apply (the 79% weekly stop still does).
+    // not apply (the 100% weekly stop still does).
     bool fiveHourReported = true;
     // MG-3773: set only on a reader failure handed to the factory runner (the reading's time is 0, so it is never
     // valid): why there is no reading, naming the kept report file; the runner puts it in its pause message.
@@ -89,14 +89,14 @@ struct GuardDecision {
     std::string code;          // "allow" or the refusal code
     std::string message;       // plain English, names only
     bool setsSessionStop = false;   // cli.usage.weekly_stop
-    bool clearsSessionStop = false; // a valid reading under 79% while the session was stopped
+    bool clearsSessionStop = false; // a valid reading under 100% while the session was stopped
     int proofSendsUsed = 0;    // rows of the chosen proof run
     int proofTotalUsed = 0;    // all rows
 };
 
 // The contract's table order: consent.required, cli.api_key_source, cli.flag_forbidden, cli.request_too_large,
 // cli.proof.budget_unknown, cli.proof.budget_spent, cli.calls.cap, cli.usage.unknown, cli.usage.weekly_stop,
-// cli.usage.five_hour_pause, allow. A session stopped by the weekly limit stays stopped until a valid reading below 79%.
+// cli.usage.five_hour_pause, allow. A session stopped by the weekly limit stays stopped until a valid reading below 100% (MG-3907).
 GuardDecision decideSend(const SendFacts& f);
 
 // True when the reading is valid at `now`: not older than 600 s, not in the future by more than 60 s, and taken after

@@ -232,7 +232,7 @@ QString CliStudioRoute::consentWording(const QString& cliVersion, const QString&
                "Use Claude Code (subscription), version %1, model %2, for this project. Each send runs Claude Code on your "
                "Claude subscription: the text shown in the send preview (the instructions and your song text) leaves this "
                "computer. Before every send you see that text, your five-hour and weekly usage and the calls left. The usage "
-               "guard pauses at your five-hour limit (95% unless you set it lower) and stops at 79% of the week. Nothing is "
+               "guard pauses at your five-hour limit (95% unless you set it lower) and stops at 100% of the week. Nothing is "
                "sent without your Send, nothing is resent, and no other AI is used in its place. MidiGenesis never reads "
                "Claude Code's sign-in.")
         .arg(cliVersion, model);

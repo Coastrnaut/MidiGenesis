@@ -58,7 +58,7 @@ CliRouteSettingsPanel::CliRouteSettingsPanel(std::shared_ptr<qt::CliStudioRoute>
     pause_->setSuffix(QStringLiteral("%"));
     pause_->setAccessibleName(tr("Pause sends at this five-hour usage (95% or lower)"));
     form->addRow(tr("Pause at five-hour usage:"), pause_);
-    form->addRow(tr("Stop at weekly usage:"), new QLabel(tr("79% (fixed)"), box));
+    form->addRow(tr("Stop at weekly usage:"), new QLabel(tr("100% (fixed)"), box));
     cap_ = new QSpinBox(box);
     cap_->setObjectName(QStringLiteral("cliRouteCallCap"));
     cap_->setRange(0, 100000);

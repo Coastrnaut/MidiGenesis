@@ -1,12 +1,13 @@
 // MG-3769 cli.factory_auto_usage: `midigenesis_ws factory run|rerun|interleave --auto-usage` with the fake Claude Code
 // program (absolute path; every record a mock; no model, no network). The fake prints a planted usage report when asked
 // `-p /usage` (FAKE_CLAUDE_USAGE_FIXTURE, FAKE_CLAUDE_USAGE_EXIT). Cases: AC-1 three cells sent and settled by the reader
-// with no typed reading (and a rerun, and an interleave); AC-2 the 79% weekly stop after a send and the five-hour pause;
+// with no typed reading (and a rerun, and an interleave); AC-2 the weekly stop after a send (100% since MG-3907; 99% still
+// sends) and the five-hour pause;
 // AC-3 a failing report, an unparsable report and an API-key variable pause with factory.usage_unknown and send nothing;
 // AC-4 without the flag nothing is read (typed readings only) and the Qt-free program refuses the flag (exit 7); AC-5
 // every run uses a fake HOME/USERPROFILE/APPDATA holding Claude Code credentials canaries, which never appear in any
 // output, usage log or record and are left unchanged. AC-6 (owner decision 322): a weekly-only report is a valid reading
-// with no five-hour figure (recorded as not reported), weekly-only at 79% stops, and a report without the weekly figure
+// with no five-hour figure (recorded as not reported), weekly-only at 100% stops (MG-3907), and a report without the weekly figure
 // or with a malformed session line pauses. MG-3773: an unreadable report is kept masked (usage-raw-<at>.txt, named in
 // the pause), a reader failure is tried once more, and two runs reading at once both get readings.
 #include "mg_test_main.h"
@@ -133,12 +134,13 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
                             R"({"number":3,"title":"Three","brief":"a third funk song","seed":3}]})");
     write(d + "/pool1.json", R"({"schema":"mg.factory.cells/1","cells":[{"number":1,"title":"One","brief":"a short funk song","seed":1}]})");
     write(d + "/ok.txt", "Usage\nCurrent session: 10% used\nresets 3pm\nCurrent week (all models): 20% used\n");
-    write(d + "/weekly79.txt", "Current session: 10%\nCurrent week (all models): 79%\n");
+    write(d + "/weekly99.txt", "Current session: 10%\nCurrent week (all models): 99%\n");    // MG-3907: still sends
+    write(d + "/weekly100.txt", "Current session: 10%\nCurrent week (all models): 100%\n");  // MG-3907: the stop
     write(d + "/fivehour90.txt", "Current session: 90%\nCurrent week (all models): 20%\n");
     write(d + "/garbled.txt", "Usage\nsomething went sideways\n");
     // MG-3769 (owner decision 322): plans whose report shows only weekly figures.
     write(d + "/weeklyonly.txt", "Usage\nCurrent week (all models): 30% used\nCurrent week (Opus): 12% used\n");
-    write(d + "/weeklyonly79.txt", "Usage\nCurrent week (all models): 79% used\n");
+    write(d + "/weeklyonly100.txt", "Usage\nCurrent week (all models): 100% used\n");
     write(d + "/noweekly.txt", "Usage\nCurrent session: 10% used\nCurrent week (Opus): 12% used\n");
     write(d + "/badsession.txt", "Usage\nCurrent session: soon\nCurrent week (all models): 20% used\n");
     const QString ok = "FAKE_CLAUDE_USAGE_FIXTURE=" + d + "/ok.txt";
@@ -184,10 +186,13 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
         const QStringList args = prepared(r, d + "/pool.json");
         Out first = run(ws, QStringList(args) << "--cap-cells" << "1", {ok});
         check(readerBudget(record(r, 1, 1)), "AC-2: one cell sent under the limits");
-        Out stop = run(ws, args, {"FAKE_CLAUDE_USAGE_FIXTURE=" + d + "/weekly79.txt"});
-        check(stop.code == 5 && stop.out.contains("cli.usage.weekly_stop") && !QDir(r + "/cells/002/attempt-1").exists() &&
-                  !QDir(r + "/cells/003/attempt-1").exists() && readerBudget(record(r, 1, 1)),
-              "AC-2: weekly 79% stops the run before the next send; the sent cell is unchanged");
+        Out at99 = run(ws, QStringList(args) << "--cap-cells" << "1", {"FAKE_CLAUDE_USAGE_FIXTURE=" + d + "/weekly99.txt"});
+        check(!at99.out.contains("cli.usage.weekly_stop") && readerBudget(record(r, 2, 1)) && !QDir(r + "/cells/003/attempt-1").exists(),
+              "MG-3907: weekly 99% still sends the next cell");
+        Out stop = run(ws, args, {"FAKE_CLAUDE_USAGE_FIXTURE=" + d + "/weekly100.txt"});
+        check(stop.code == 5 && stop.out.contains("cli.usage.weekly_stop") && stop.out.contains("100% stop") &&
+                  !QDir(r + "/cells/003/attempt-1").exists() && readerBudget(record(r, 1, 1)) && readerBudget(record(r, 2, 1)),
+              "AC-2 (MG-3907): weekly 100% stops the run before the next send; the sent cells are unchanged");
 
         const QString p = d + "/run2p";
         Out pause = run(ws, prepared(p, d + "/pool1.json"), {"FAKE_CLAUDE_USAGE_FIXTURE=" + d + "/fivehour90.txt"});
@@ -244,10 +249,10 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
         check(all && lines.size() == 6 && lines[0].value("five_hour_percent").isNull() && !lines[0].value("five_hour_reported").toBool(true),
               "AC-6: a weekly-only report is valid; the run continues and records the five-hour figure as not reported");
 
-        const QString s79 = d + "/run6-79";
-        Out stop = run(ws, prepared(s79, d + "/pool1.json"), {"FAKE_CLAUDE_USAGE_FIXTURE=" + d + "/weeklyonly79.txt"});
-        check(stop.code == 5 && stop.out.contains("cli.usage.weekly_stop") && !QDir(s79 + "/cells/001/attempt-1").exists(),
-              "AC-6: weekly-only at 79% stops the run, nothing sent");
+        const QString s100 = d + "/run6-100";
+        Out stop = run(ws, prepared(s100, d + "/pool1.json"), {"FAKE_CLAUDE_USAGE_FIXTURE=" + d + "/weeklyonly100.txt"});
+        check(stop.code == 5 && stop.out.contains("cli.usage.weekly_stop") && !QDir(s100 + "/cells/001/attempt-1").exists(),
+              "AC-6 (MG-3907): weekly-only at 100% stops the run, nothing sent");
         for (const char* f : {"noweekly", "badsession"}) {
             const QString p = d + "/run6-" + f;
             Out o2 = run(ws, prepared(p, d + "/pool1.json"), {"FAKE_CLAUDE_USAGE_FIXTURE=" + d + "/" + f + ".txt"});

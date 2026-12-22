@@ -172,7 +172,8 @@ private slots:
         QVERIFY(r.route->withdrawAllConsent().ok());
         QVERIFY(!r.route->hasConsent("proj-1"));
         const QString wording = CliStudioRoute::consentWording("1.2.3", "claude-opus-5-5");
-        QVERIFY(wording.contains("Claude Code (subscription)") && wording.contains("1.2.3") && wording.contains("79%") &&
+        QVERIFY(wording.contains("Claude Code (subscription)") && wording.contains("1.2.3") && wording.contains("stops at 100% of the week") &&
+                !wording.contains("79%") &&
                 wording.contains("95%") && wording.contains("leaves this computer"));
     }
     void allowedSendIsExactAndRecorded() {
@@ -251,14 +252,14 @@ private slots:
         refusedWith(std::nullopt, "cli.usage.unknown");
         refusedWith(UsageReading{40, 30, r.t - 601, "entered"}, "cli.usage.unknown");
         refusedWith(r.reading(95, 30), "cli.usage.five_hour_pause");
-        refusedWith(r.reading(10, 79), "cli.usage.weekly_stop");
+        refusedWith(r.reading(10, 100), "cli.usage.weekly_stop");  // MG-3907: the stop is 100%
         QVERIFY(r.route->sessionStopped());
         refusedWith(std::nullopt, "cli.usage.weekly_stop");  // the session stays stopped
         QCOMPARE(r.route->programStarts(), 0);
         QVERIFY(!QFileInfo::exists(r.record()));
         QCOMPARE(r.route->state().personalCallsStarted, std::int64_t(0));
-        // A new reading below 79% clears the stop.
-        const auto ok = r.route->send(p, r.reading(10, 78.9));
+        // A new reading below 100% clears the stop (MG-3907: 99% now sends).
+        const auto ok = r.route->send(p, r.reading(10, 99));
         QVERIFY2(ok.started, ok.decision.code.c_str());
         QVERIFY(!r.route->sessionStopped());
         // Too large: refused before the preview.

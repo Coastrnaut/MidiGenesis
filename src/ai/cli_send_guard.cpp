@@ -141,7 +141,8 @@ GuardDecision decideSend(const SendFacts& f) {
     const bool fresh = f.reading && readingFresh(*f.reading, f.now, f.lastSendStartedAt);
     if (f.sessionStopped && !fresh) {
         auto d = refuse("cli.usage.weekly_stop",
-                        "Claude Code sends are stopped for this session by the 79% weekly limit; enter a new reading below 79% to continue");
+                        "Claude Code sends are stopped for this session by the 100% weekly limit (the account has nothing left); enter a new "
+                        "reading below 100% to continue");
         d.setsSessionStop = true;
         return d;
     }
@@ -151,7 +152,7 @@ GuardDecision decideSend(const SendFacts& f) {
     const UsageReading& r = *f.reading;
     if (r.weeklyPercent >= kCliWeeklyStopPercent) {
         auto d = refuse("cli.usage.weekly_stop", "weekly usage is " + pct(r.weeklyPercent) + " (" + r.source +
-                                                     "), at or above the 79% stop; Claude Code sends stop for this session");
+                                                     "), at or above the 100% stop; Claude Code sends stop for this session");
         d.setsSessionStop = true;
         return d;
     }
