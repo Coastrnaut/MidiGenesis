@@ -8,6 +8,14 @@
 
 **Input**: User description: "Full-review group DRAFT-03e (1 ask, pg CX011-0073): see whether a requested instrument was used or replaced, and by what. AC-1: a supported instrument request is realised ("choir chords" with a choir program available: the chords track uses choir). AC-2: an unsupported request names its fallback program and reason." Source draft: DRAFT-03e (docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md at c16e2d982b).
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Is the instrument line saved in a project like the key and tempo lines? → A: No; it is printed only, so saved projects stay byte-identical (recommended default, autonomous run).
+- Q: Are instrument names still listed in the "unsupported words ignored" notice? → A: No; every name of FR-001 is read and announced by its instrument line, so it is no longer listed as ignored (recommended default).
+- Q: Which words bind a name to a part? → A: Only the next word, after a space or hyphen, when it is a part word of the existing reader (chords, bass, lead, pad, strings, piano, keys, guitar, brass, arp, arpeggio, drum, percussion, flute, woodwind, trumpet, horn); "choir on the chords" binds to the name's own part (recommended default).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A named instrument is used (Priority: P1)
@@ -53,7 +61,7 @@ A musician asks for "a sitar lead". There is no sitar sound; the studio says the
 
 ### Edge Cases
 
-- A name followed by a part word binds to that part ("choir chords", "cello bass"); otherwise to the name's own part (cello: strings; clarinet: winds); a name with no part of its own (choir alone) binds to the pad part.
+- A name followed directly (space or hyphen) by a part word binds to that part ("choir chords", "cello-bass"); otherwise to the name's own part (cello: strings; clarinet: winds); a name with no part of its own (choir alone) binds to the pad part.
 - A name already a part word (piano, strings, flute, trumpet, guitar, bass, lead, pad, brass) keeps today's reading and is not an instrument request, so those prompts plan exactly as before.
 - The same name twice gives one entry; several names give one entry each, in prompt order (at most 8).
 - Two names bound to one part: the first wins; the second reads fallback with the reason "the chords part already plays choir".
@@ -69,7 +77,8 @@ A musician asks for "a sitar lead". There is no sitar sound; the studio says the
 - **FR-002**: Each request MUST be bound to a part as in Edge Cases and recorded with the written word and its position.
 - **FR-003**: For a catalogued request, the offline plan MUST give that part's track the requested instrument (adding the part when the preset has none, as the existing part words do).
 - **FR-004**: An instrument report MUST give, per request, the requested word, the part, the program wanted (catalogued only), the program used by that part's track in the composed song, and a status: realised when the program used equals the program wanted, else fallback with a reason (no catalogued program; no track; part already taken; a different program played).
-- **FR-005**: `midigenesis generate --prompt` MUST print one `prompt instrument: ...` line per entry; prompts without instrument names print nothing new.
+- **FR-004a**: The names of FR-001 MUST no longer be listed in the "unsupported words ignored" notice; the instrument line announces them.
+- **FR-005**: `midigenesis generate --prompt` MUST print one `prompt instrument: ...` line per entry (printed only, not saved in a project); prompts without instrument names print nothing new.
 - **FR-006**: Prompts without instrument names, stored plans and Round1 readings MUST give byte-identical plans and songs.
 - **FR-007**: Nothing is sent; no provider is contacted.
 
