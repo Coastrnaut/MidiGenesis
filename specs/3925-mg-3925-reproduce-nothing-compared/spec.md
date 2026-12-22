@@ -17,6 +17,17 @@ run leaves out sealed and paid entries, and every entry that depends on them. If
 compared, no difference is found, and the report says "reproduced" with exit 0. A reader would take that as a
 successful reproduction. This changes passed feature MG-954 (with MG-3811), so it has its own id.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is the recommended default (reversible lead decision), recorded here.
+
+- Q: Which exit code does nothing_compared use? → A: The same non-zero validation exit as `differs`, so every caller
+  that stops on a failed reproduction also stops here.
+- Q: Is outcome_reason added to every report? → A: No; only to a nothing_compared report, so reports of every other
+  outcome keep their bytes.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Nothing compared is reported as nothing compared (Priority: P1)
