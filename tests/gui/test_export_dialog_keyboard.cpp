@@ -14,6 +14,7 @@
 #include <QLineEdit>
 #include <QPushButton>
 #include <QTemporaryDir>
+#include <QWindow>
 #include <QtTest>
 
 #include "accessible_naming.h"
@@ -114,7 +115,10 @@ private slots:
         // Press Alt+E (the Export button's mnemonic).
         const QString name = dlg->findChild<QLineEdit*>("exportName")->text();
         QCOMPARE(name, QString("Keyboard"));
-        QTest::keyClick(QApplication::focusWidget(), Qt::Key_E, Qt::AltModifier);
+        // Sent to the dialog's window, as the keyboard does, so the shortcut map handles the mnemonic.
+        QVERIFY2(QApplication::activeWindow() == dlg, qPrintable(stopName(QApplication::activeWindow())));
+        QTest::keyClick(dlg->windowHandle(), Qt::Key_E, Qt::AltModifier);
+        QTest::qWaitFor([&] { return QFile::exists(out.filePath(name + "/" + name + ".mid")); }, 5000);
         QVERIFY2(QFile::exists(out.filePath(name + "/" + name + ".mid")), qPrintable(dlg->planText()));
         QVERIFY2(dlg->findChild<QLabel*>("exportStatus")->text().startsWith("Exported "), qPrintable(dlg->planText()));
     }
