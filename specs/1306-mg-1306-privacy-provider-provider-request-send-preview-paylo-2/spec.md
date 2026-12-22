@@ -75,13 +75,16 @@ the request bytes contain neither the word nor the marker text nor any of the tr
 - A private region (part of a track) on a harmony track counts as withholding harmony for those bars only.
 - The song's title or another track's name containing the private track's name: the name is still not sent where it
   comes from the private track; other fields follow the existing sharing toggles.
+- A private harmony track that is not among the selected tracks still counts: its bars are withheld the same way.
+- Bars with no harmony track at all keep their chords as today (nothing private covers them).
 - Chords marked estimated (guessed from notes on import) follow the same rule.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: When every harmony track covering a bar of the request is private, the request MUST NOT carry chord
+- **FR-001**: A harmony track covers a bar when it has a note sounding in it. When at least one private harmony track
+  (or private region of one) covers a bar of the request and no shared harmony track does, the request MUST NOT carry chord
   symbols, numerals, pitch classes or other harmony claims for that bar.
 - **FR-002**: The request MUST then carry one fixed statement, "Harmony of bars <a>-<b> is not shared: the harmony track
   is private. Do not assume chords for these bars.", and the count of chord entries withheld. Tempo, metre and key stay.
