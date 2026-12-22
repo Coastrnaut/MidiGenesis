@@ -29,3 +29,7 @@
 ## Dependencies
 
 T001 -> T002 -> T003 -> T004 -> T005 -> T006 -> T007 -> T008.
+
+## Phase 6: Convergence
+
+- [ ] T009 Keep the run going when every song of a generation is rejected and no elite is kept (SelectionConfig elites 0): select() never picks a song at kRejectedScore past the elites, so `keep` and `next` are empty and rng.below(0) is called (src/evolution/evolution.cpp, the child loop); fall back to the rejected songs by score so the run continues and the report says the best does not pass, and add that case (elites 0, a never-passing rule) to tests/core_standalone/refinement_trace_check.cpp mode rules per US2/AC5, FR-006 (partial)
