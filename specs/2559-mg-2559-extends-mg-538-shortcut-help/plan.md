@@ -9,7 +9,7 @@ All in the GUI layer (src/gui), studio window slot.
 **ConnectionStatusIndicator** (src/gui/connection_status_indicator.h/.cpp):
 
 1. Remember where the person came from: connect `QApplication::focusChanged(old, now)` in the constructor; when `now == retry_` and `old` is a widget outside this indicator and outside the window's status bar, store `QPointer<QWidget> returnTo_ = old`.
-2. `retry()` (lines 72-76) records `retryHadFocus_ = retry_->hasFocus()` before `apply(t)`. In `apply` (lines 40-57), right after `retry_->setVisible(...)`: if `retryHadFocus_` and Retry is now hidden and `returnTo_` is visible and enabled, call `returnTo_->setFocus(Qt::OtherFocusReason)` (FR-001, FR-003). If `returnTo_` is gone, nothing more is done here (the window's own rule applies, Edge Cases).
+2. `retry()` (lines 72-76) records `retryHadFocus_ = retry_->hasFocus()` before `apply(t)` and clears it when the transition did not change anything (no retry was available; src/ai/provider/connection_status.cpp:248-256). In `apply` (lines 40-57), right after `retry_->setVisible(...)`: if `retryHadFocus_` and Retry is now hidden and `returnTo_` is visible and enabled, call `returnTo_->setFocus(Qt::OtherFocusReason)` (FR-001, FR-003). If `returnTo_` is gone, nothing more is done here (the window's own rule applies, Edge Cases).
 3. When the check ends (the next `apply` whose state is no longer Connecting, i.e. from `onConnected` or `onFailure`), or at once when `retryRequested` had no check to run (see 5): if `returnTo_` still has focus (`QApplication::focusWidget() == returnTo_`), emit a new signal `returnedToEditing(QWidget* editor)`; then clear `returnTo_` and `retryHadFocus_`.
 
 **AiConnectionWiring** (src/gui/ai_connection_wiring.cpp):
