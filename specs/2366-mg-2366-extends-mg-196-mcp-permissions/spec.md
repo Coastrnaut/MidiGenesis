@@ -13,6 +13,16 @@ Acceptance AC-1: "send only listed resource read only grant @ mcp-tool-reply [ex
 Reading of AC-1: the MCP server sends a resource's content only when that resource is one it currently lists to the
 client, and the only permission any resource ever needs is a read-only grant.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is the recommended, reversible default.
+
+- Q: Should a refused read of an existing but unlisted resource keep the `mcp.permission.denied` reason, or look exactly like an unknown address? → A: Keep the reason (MG-196 contract and its tests rely on it; hiding it is a separate, later choice).
+- Q: Does the rule apply to every server that uses the shared MCP server code (the command-line server and the workspace server)? → A: Yes, one rule in the shared server; both servers grant both read capabilities by default, so their output is unchanged.
+- Q: Should prompts that mention a resource address be hidden or rewritten when `catalog.read` is withdrawn? → A: No; prompts are a separate list gated by nothing in MG-196, and this id changes resources only (out of scope, recorded as such).
+
 ## What already exists (MG-196, MG-197, MG-1032)
 
 - The server has four fixed resources (the MGL guide, the MGL schema, the engine catalog and the composer workflow) and
@@ -139,4 +149,5 @@ A reviewer wants proof that no resource can ever be gated behind, or open, a wri
   (templates are not per-session), so the restriction is enforced at read time as in MG-196.
 - No new public command-line option is needed: withdrawing `catalog.read` is an embedding-application action
   (MG-196: the embedding application may grant and revoke any closed-set capability).
+- Out of scope: the prompt list and prompt texts (they may name resource addresses) are unchanged.
 - Offline only; no provider, no spend, no shell, file-system, network or code tools.
