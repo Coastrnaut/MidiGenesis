@@ -10,37 +10,37 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is the exact wording for "nothing billed after the cancel" and for a non-zero count specified? [Completeness, Spec §FR-001]
-- [ ] CHK002 Is the number of listed cancelled sessions bounded and the overflow wording given? [Completeness, Spec §FR-002]
-- [ ] CHK003 Is the rule that a cancelled task cannot send a request stated? [Completeness, Spec §FR-003]
-- [ ] CHK004 Are both unknown kinds (cost, token use) named in the requirements? [Completeness, Spec §FR-004]
+- [x] CHK001 Is the exact wording for "nothing billed after the cancel" and for a non-zero count specified? [Completeness, Spec §FR-001]
+- [x] CHK002 Is the number of listed cancelled sessions bounded and the overflow wording given? [Completeness, Spec §FR-002]
+- [x] CHK003 Is the rule that a cancelled task cannot send a request stated? [Completeness, Spec §FR-003]
+- [x] CHK004 Are both unknown kinds (cost, token use) named in the requirements? [Completeness, Spec §FR-004]
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "billed after the cancel" defined (which attempts count: role, time, sent)? [Clarity, Spec §Clarifications]
-- [ ] CHK006 Is the cancel time's source defined? [Clarity, Spec §Assumptions]
-- [ ] CHK007 Is "long status message" quantified? [Clarity, Spec §US2]
-- [ ] CHK008 Is the button's accessible name given verbatim? [Clarity, Spec §FR-005]
+- [x] CHK005 Is "billed after the cancel" defined (which attempts count: role, time, sent)? [Clarity, Spec §Clarifications]
+- [x] CHK006 Is the cancel time's source defined? [Clarity, Spec §Assumptions]
+- [x] CHK007 Is "long status message" quantified? [Clarity, Spec §US2]
+- [x] CHK008 Is the button's accessible name given verbatim? [Clarity, Spec §FR-005]
 
 ## Requirement Consistency
 
-- [ ] CHK009 Do the summary rules for a view with only cancelled sessions agree with the empty-view wording? [Consistency, Spec §Clarifications]
-- [ ] CHK010 Is FR-008 (other MG-595 texts unchanged) consistent with the new section and sentence? [Consistency, Spec §FR-008]
+- [x] CHK009 Do the summary rules for a view with only cancelled sessions agree with the empty-view wording? [Consistency, Spec §Clarifications]
+- [x] CHK010 Is FR-008 (other MG-595 texts unchanged) consistent with the new section and sentence? [Consistency, Spec §FR-008]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK011 Are SC-001 to SC-003 countable and tied to named tests or scenarios? [Measurability, Spec §SC]
-- [ ] CHK012 Is the planted MG-595 behaviour named for the acceptance test? [Traceability, Spec §US1]
+- [x] CHK011 Are SC-001 to SC-003 countable and tied to named tests or scenarios? [Measurability, Spec §SC]
+- [x] CHK012 Is the planted MG-595 behaviour named for the acceptance test? [Traceability, Spec §US1]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK013 Are no-cancelled, many-cancelled and unreadable-cancelled cases covered? [Coverage, Spec §Edge Cases]
-- [ ] CHK014 Is the "reserved but never sent after the cancel" case covered? [Edge Case, Spec §Edge Cases]
-- [ ] CHK015 Is the "every cost unknown" case covered with its wording? [Edge Case, Spec §US3]
+- [x] CHK013 Are no-cancelled, many-cancelled and unreadable-cancelled cases covered? [Coverage, Spec §Edge Cases]
+- [x] CHK014 Is the "reserved but never sent after the cancel" case covered? [Edge Case, Spec §Edge Cases]
+- [x] CHK015 Is the "every cost unknown" case covered with its wording? [Edge Case, Spec §US3]
 
 ## Non-Functional: Privacy, Spend, Accessibility
 
-- [ ] CHK016 Is it stated that building the activity writes and sends nothing? [Privacy, Spec §FR-007]
-- [ ] CHK017 Is it stated that only roles and counts are shown, no request content? [Privacy, Gap]
-- [ ] CHK018 Is keyboard activation (focus and key) specified for the button? [Accessibility, Spec §FR-005]
-- [ ] CHK019 Is the honesty limit of the role-and-time link stated in the visible text? [Assumption, Spec §Assumptions]
+- [x] CHK016 Is it stated that building the activity writes and sends nothing? [Privacy, Spec §FR-007]
+- [x] CHK017 Is it stated that only roles and counts are shown, no request content? [Privacy, Spec §FR-009]
+- [x] CHK018 Is keyboard activation (focus and key) specified for the button? [Accessibility, Spec §FR-005]
+- [x] CHK019 Is the honesty limit of the role-and-time link stated in the visible text? [Assumption, Spec §Assumptions]

@@ -94,8 +94,8 @@ the unknown cost and the unknown token use of that attempt.
 ### Functional Requirements
 
 - **FR-001**: The activity MUST list up to 5 most recently cancelled song sessions with the word "cancelled", the cancel time and
-  the number of provider requests by that session's roles recorded after the cancel, in words ("no provider request was recorded
-  after the cancel" when 0).
+  the number of provider requests by that session's roles recorded after the cancel, in words: "no provider request was recorded
+  after the cancel" when 0, otherwise "N provider request(s) by its roles were recorded after the cancel".
 - **FR-002**: More than 5 cancelled sessions MUST be counted in one line ("N earlier cancelled sessions").
 - **FR-003**: A cancelled session's task MUST NOT be markable as about to send a request (existing MG-357 rule, proven here).
 - **FR-004**: The cost line MUST name the number of attempts whose cost is unknown and of attempts whose token use is unknown; when
@@ -104,6 +104,7 @@ the unknown cost and the unknown token use of that attempt.
   on Space, also while a long status message is shown.
 - **FR-006**: The window's AI activity view MUST show the cancelled sessions in a "Recently cancelled" section.
 - **FR-007**: Building the activity MUST still write and send nothing (MG-595 rule).
+- **FR-009**: The new rows and sentences MUST show only labels, roles, times and counts, never request or reply content.
 - **FR-008**: Existing MG-595 texts other than the new section and the new cost sentence MUST stay unchanged.
 
 ### Key Entities
