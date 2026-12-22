@@ -23,8 +23,8 @@ description: "Task list for MG-2991 (export round-trip report)"
 - [X] T008 [US3] Read "legato"/"ord." words as the legato articulation of voice-1 notes in src/export/musicxml_import.cpp; ac1 asserts the read-back legato equals the song's
 
 ## Phase 5: Polish
-- [ ] T009 Reconfigure, build mg_core_tests midigenesis mg_musicxml_xsd, run `^(backlog\.cap_export_roundtrip_report\.|backlog\.r8_04[67]\.|export\.musicxml_xsd$|cli\.r6_export_report$|core\.musicxml_)`, compare MIDI hashes with the pre-change exports, name changed goldens
-- [ ] T010 Governance: interface index (new schema literal and CLI option), honesty reasons if needed, core-step dropped rows if needed
+- [X] T009 Reconfigure, build mg_core_tests midigenesis mg_musicxml_xsd, run `^(backlog\.cap_export_roundtrip_report\.|backlog\.r8_04[67]\.|export\.musicxml_xsd$|cli\.r6_export_report$|core\.musicxml_)`, compare MIDI hashes with the pre-change exports, name changed goldens
+- [X] T010 Governance: interface index (new schema literal and CLI option), honesty reasons if needed, core-step dropped rows if needed
 
 ## Dependencies
 T001 -> T002 -> T003 -> T004 -> T005; T006 after T003; T007 -> T008; T009, T010 last.

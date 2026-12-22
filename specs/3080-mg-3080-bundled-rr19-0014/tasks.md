@@ -30,7 +30,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T009 Build mg_core_tests and midigenesis_studio_core through the token; run `^(backlog\.rr19_0014\.|cli\.r6_audit_export$|core\.r6_studio_catalog|cli\.studio)`; regenerate the interface index if the catalog check asks; check test honesty
+- [X] T009 Build mg_core_tests and midigenesis_studio_core through the token; run `^(backlog\.rr19_0014\.|cli\.r6_audit_export$|core\.r6_studio_catalog|cli\.studio)`; regenerate the interface index if the catalog check asks; check test honesty
 
 ## Dependencies
 

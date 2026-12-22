@@ -640,6 +640,29 @@ Parameter schema:
       },
       "maxItems": 256,
       "type": "array"
+    },
+    "reservations": {
+      "description": "MG-3080: the person's budget reservation per call, the only ceiling an unknown cost may have",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "seq": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "usd_ceiling": {
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "seq",
+          "usd_ceiling"
+        ],
+        "type": "object"
+      },
+      "maxItems": 4096,
+      "type": "array"
     }
   },
   "required": [
@@ -731,6 +754,82 @@ Output schema (`result`):
         "type": "object"
       },
       "type": "array"
+    },
+    "cost": {
+      "description": "MG-3080: known total, upper bound only from reservations, cost per approval; also usd_upper_bound, usd_per_approval and usd_per_approval_upper_bound (number, or null when undefined)",
+      "properties": {
+        "approvals": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "calls": {
+          "items": {
+            "description": "one call; also usd and usd_upper_bound (number, or null)",
+            "properties": {
+              "basis": {
+                "enum": [
+                  "known",
+                  "upper_bound",
+                  "unbounded"
+                ],
+                "type": "string"
+              },
+              "seq": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "seq",
+              "basis"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "calls_known": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "calls_unbounded": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "calls_upper_bound": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "ceilings_unused": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "ceilings_used": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "usd_known": {
+          "type": "number"
+        },
+        "usd_per_approval_reason": {
+          "enum": [
+            "",
+            "no approvals",
+            "cost unknown"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "usd_known",
+        "calls_known",
+        "calls_upper_bound",
+        "calls_unbounded",
+        "ceilings_used",
+        "ceilings_unused",
+        "approvals",
+        "usd_per_approval_reason",
+        "calls"
+      ],
+      "type": "object"
     },
     "outcome": {
       "enum": [
@@ -825,6 +924,7 @@ Output schema (`result`):
     "overflow",
     "calls",
     "summary",
+    "cost",
     "output"
   ],
   "type": "object"

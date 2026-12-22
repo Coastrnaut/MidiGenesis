@@ -22,7 +22,7 @@ description: "Task list for MG-2320 (MusicXML export, part 2 of 2: proof)"
 - [X] T005 [US4] ac4: chords C, Am7, F, G7 (one bar each) with ScoreOptions chordSymbols give 4 `<harmony>`, read back with the same roots and starts; without the option 0, in tests/core_standalone/mg2320_musicxml_part2_check.cpp
 
 ## Phase 6: Polish
-- [ ] T006 Build mg_core_tests through the token, run `-R "^backlog\.r8_047\."`, and show one planted fault per test (revert the behaviour locally, see the FAIL lines, restore)
+- [X] T006 Build mg_core_tests through the token, run `-R "^backlog\.r8_047\."`, and show one planted fault per test (revert the behaviour locally, see the FAIL lines, restore)
 
 ## Dependencies
 T001 first; T002..T005 independent (same file, written in order); T006 last.

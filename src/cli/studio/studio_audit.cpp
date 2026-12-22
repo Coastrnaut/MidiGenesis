@@ -149,18 +149,17 @@ CatalogInfo auditExportCatalog() {
                        "input_per_mtok": {"type": "number", "minimum": 0}, "output_per_mtok": {"type": "number", "minimum": 0},
                        "cache_write_per_mtok": {"type": "number", "minimum": 0}, "cache_read_per_mtok": {"type": "number", "minimum": 0}}}}}})json");
     c.output = schemaOf(R"json({"type": "object", "required": ["outcome", "records", "overflow", "calls", "summary", "cost", "output"], "properties": {
-        "cost": {"type": "object", "description": "MG-3080: known total, upper bound only from reservations, cost per approval (null at zero approvals)",
+        "cost": {"type": "object", "description": "MG-3080: known total, upper bound only from reservations, cost per approval; also usd_upper_bound, usd_per_approval and usd_per_approval_upper_bound (number, or null when undefined)",
             "required": ["usd_known", "calls_known", "calls_upper_bound", "calls_unbounded", "ceilings_used", "ceilings_unused",
-                         "usd_upper_bound", "approvals", "usd_per_approval", "usd_per_approval_reason", "usd_per_approval_upper_bound", "calls"],
+                         "approvals", "usd_per_approval_reason", "calls"],
             "properties": {"usd_known": {"type": "number"}, "calls_known": {"type": "integer", "minimum": 0},
                 "calls_upper_bound": {"type": "integer", "minimum": 0}, "calls_unbounded": {"type": "integer", "minimum": 0},
                 "ceilings_used": {"type": "integer", "minimum": 0}, "ceilings_unused": {"type": "integer", "minimum": 0},
-                "usd_upper_bound": {"type": ["number", "null"]}, "approvals": {"type": "integer", "minimum": 0},
-                "usd_per_approval": {"type": ["number", "null"]}, "usd_per_approval_reason": {"type": "string", "enum": ["", "no approvals", "cost unknown"]},
-                "usd_per_approval_upper_bound": {"type": ["number", "null"]},
-                "calls": {"type": "array", "items": {"type": "object", "required": ["seq", "basis", "usd", "usd_upper_bound"], "properties": {
-                    "seq": {"type": "integer"}, "basis": {"type": "string", "enum": ["known", "upper_bound", "unbounded"]},
-                    "usd": {"type": ["number", "null"]}, "usd_upper_bound": {"type": ["number", "null"]}}}}}},
+                "approvals": {"type": "integer", "minimum": 0},
+                "usd_per_approval_reason": {"type": "string", "enum": ["", "no approvals", "cost unknown"]},
+                "calls": {"type": "array", "items": {"type": "object", "description": "one call; also usd and usd_upper_bound (number, or null)",
+                    "required": ["seq", "basis"], "properties": {
+                    "seq": {"type": "integer"}, "basis": {"type": "string", "enum": ["known", "upper_bound", "unbounded"]}}}}}},
         "outcome": {"type": "string", "enum": ["exported"]},
         "records": {"type": "integer", "minimum": 0}, "overflow": {"type": "integer", "minimum": 0},
         "calls": {"type": "array", "items": {"type": "object",

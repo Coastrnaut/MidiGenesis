@@ -22,7 +22,7 @@ description: "Task list for MG-2614 (package export fidelity report, part 2 of 2
 
 ## Phase 5: Polish
 - [X] T007 Register backlog.r8_341.ac01..ac05 in tests/core/CMakeLists.txt
-- [ ] T008 Build, regenerate tests/fixtures/r6_export/planted.export_report.json (old and new hash), run `^(backlog\.r8_341\.|cli\.r6_export_report$|backlog\.cap_export_roundtrip_report\.|backlog\.r8_04[67]\.)`
+- [X] T008 Build, regenerate tests/fixtures/r6_export/planted.export_report.json (old and new hash), run `^(backlog\.r8_341\.|cli\.r6_export_report$|backlog\.cap_export_roundtrip_report\.|backlog\.r8_04[67]\.)`
 
 ## Dependencies
 T001 -> T002 -> T003 -> T004..T006 -> T007 -> T008.
