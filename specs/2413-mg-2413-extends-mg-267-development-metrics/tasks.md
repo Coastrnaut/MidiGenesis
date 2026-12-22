@@ -47,3 +47,22 @@ T001 -> T002 -> (T003, T005, T007) -> their tests -> T009 -> T010 -> T011. US1, 
 ## Implementation Strategy
 
 MVP is US1; US2 and US3 follow in the same file. All in one check program with one mode per test.
+
+## Analyze and converge table (2026-12-22, per the analyze/converge ruling)
+
+Read spec, plan, tasks, contracts/development-views.md, src/analysis/development_views.cpp and tests/core_standalone/mg2413_development_views_check.cpp.
+
+| Item | Met by | Gap |
+|------|--------|-----|
+| FR-001 (AC-1) | src/analysis/development_views.cpp:71-110 (2..64 takes, label errors :74-79, values/changes :105, range :106, seed_sensitive :107), text :55-68; tests/core_standalone/mg2413_development_views_check.cpp:93-113 oracle1, :134-166 ac01 (identical, mixed unknown, 1 and 65 takes, duplicate and empty label) | none |
+| FR-002 (AC-2) | src/analysis/development_views.cpp:117-134 (melodic = registered novelty_ratio :119, rhythmic window rule :124-133, unknown under 5 intervals :124); tests/core_standalone/mg2413_development_views_check.cpp:169-175 oracle2, :184-195 ac02 (bit-equal to registry on 4 fixtures) | none |
+| FR-003 (AC-3) | src/analysis/development_views.cpp:137-169 shuffled copy, :180-186 above, :205-223 outcomes; tests/core_standalone/mg2413_development_views_check.cpp:198-204 oracle3, :207-237 ac03 (lost, kept, not_applicable, unknown, determinism) | none |
+| FR-004 | no change to the metric registry files; tests/core_standalone/mg2413_development_views_check.cpp:236 MG-267 values on the developed fixture unchanged; existing core.metric_* tests | none |
+| FR-005 | tests/core_standalone/mg2413_development_views_check.cpp:241-255 planted() for ac01..ac03; tests/core/CMakeLists.txt:237-250 *_planted twins | none |
+| FR-006 | header and source in mg_core analysis, no Qt or network include; SplitMix64 fixed seed 267 | none |
+| SC-001 | oracle1 worked values (7/0/7, 2.125/3.875, 14/3, 23/32) within 1e-12 (near() at tests/core_standalone/mg2413_development_views_check.cpp:34) | none |
+| SC-002 | ac02 4 fixtures, 0 mismatches; rhythmic 1.0 on the planted fixture | none |
+| SC-003 | ac03 four cases | none |
+| SC-004 | 3 planted twins; registry count is checked by the existing registry tests, not by this program | count not asserted here; covered by existing tests |
+
+Critical 0. Checklists 0 unticked.
