@@ -11,6 +11,21 @@ AC-1: show the active audio renderer fallback reason on the studio screen [exten
 planted: MG-062 behaviour reverted to its passed state, so this ask fails]." Started under owner decisions 311 and 323
 (group R7-G006).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (CLAUDE.md "work autonomously"): each answer is the recommended default, recorded as a reversible lead
+decision.
+
+- Q: Which play status wording is shown on a fallback? → A: "<transport description> (original oscillator synth;
+  FluidSynth cannot be used: <cause>)", where <cause> is the resolution's cause text without the "using the original
+  oscillator instruments" suffix; the opening words stay as today so existing checks for "original oscillator synth"
+  still hold.
+- Q: Does "fell back" cover both an explicitly selected and an automatic, configured FluidSynth? → A: Yes; both count as
+  a fallback (the resolution's own fell-back flag). Automatic with nothing configured, and the oscillator chosen, are
+  not fallbacks.
+
 ## Context
 
 When the musician presses Play in the studio window, the status bar names the sound source in brackets: the original
@@ -70,7 +85,9 @@ contains no fallback wording.
 
 - **FR-001**: When Play starts in the studio window and the sound source fell back from a configured or selected
   FluidSynth to the original oscillator, the status message MUST name the original oscillator synth and state that
-  FluidSynth cannot be used, followed by the fallback cause (the same cause text the Instrument preview dock shows).
+  FluidSynth cannot be used, followed by the fallback cause (the same cause text the Instrument preview dock shows), in
+  the form "<transport description> (original oscillator synth; FluidSynth cannot be used: <cause>)". Both an explicitly
+  selected and an automatic, configured FluidSynth that cannot be used count as a fallback.
 - **FR-002**: When nothing fell back (oscillator chosen, FluidSynth not configured, or FluidSynth in use), the status
   message MUST keep today's wording with no fallback text.
 - **FR-003**: The change MUST NOT alter what is rendered or played, MIDI or audio exports, stored songs, settings,
