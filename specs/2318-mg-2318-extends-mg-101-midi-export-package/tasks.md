@@ -29,8 +29,8 @@
 
 ## Phase 6: Polish
 
-- [ ] T010 Reconfigure, build mg_core_tests and midigenesis, run `^backlog\.r8_045\.`, the export and midi-export CLI tests and the governance index/honesty checks; run planted mutants
-- [ ] T011 Remove RESUME.md and commit
+- [X] T010 Reconfigure, build mg_core_tests and midigenesis, run `^backlog\.r8_045\.`, the export and midi-export CLI tests and the governance index/honesty checks; run planted mutants
+- [X] T011 Remove RESUME.md and commit
 
 ## Dependencies
 
