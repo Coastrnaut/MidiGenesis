@@ -53,7 +53,14 @@ MainWindow::Options opts(QTemporaryDir& d) {
     o.credentialTarget = "MidiGenesis/test-mg4051-memory";
     return o;
 }
-void settle() { for (int i = 0; i < 5; ++i) QCoreApplication::processEvents(); }
+// The finished handler runs on the window's thread after the job thread ends (a queued signal): wait for its status line.
+bool composeShown(MainWindow& w) {
+    for (int i = 0; i < 500; ++i) {
+        if (w.statusBar()->currentMessage().startsWith(QStringLiteral("Compose done"))) return true;
+        QTest::qWait(20);
+    }
+    return false;
+}
 
 // MOCK adapter: every request fails with the scripted failure; it counts the requests that reached it.
 struct FailingMock : ai::ModelProvider {
@@ -125,7 +132,7 @@ private slots:
         const int id = w.composeWithProvider("ambient at 70 bpm in C major, 1 minute", 3);
         QVERIFY(id > 0);
         QVERIFY(w.jobs()->waitFor(id, 60000));
-        settle();
+        QVERIFY(composeShown(w));
         QCOMPARE(w.jobs()->state(id), QString("done"));
         QCOMPARE(sends.load(), 1);  // never sent again
         const auto notes = planFallbackNotices(w);
@@ -147,7 +154,7 @@ private slots:
         const int id = w.composeWithLocalLlm("ambient at 70 bpm in C major, 1 minute", 3);
         QVERIFY(id > 0);
         QVERIFY(w.jobs()->waitFor(id, 60000));
-        settle();
+        QVERIFY(composeShown(w));
         QCOMPARE(w.jobs()->state(id), QString("done"));
         QCOMPARE(sends.load(), 1);
         const auto notes = planFallbackNotices(w);
@@ -165,6 +172,7 @@ private slots:
         for (const auto& [prov, note] : std::vector<std::pair<std::string, std::string>>{
                  {"llm:mock (nondeterministic)", "structured plan from llm:mock after 1 attempt(s)"},
                  {"algorithmic", "no provider configured; algorithmic planner"}}) {
+            w.statusBar()->clearMessage();
             const int id = w.startComposeJob("Compose", [prov = prov, note = note](JobContext) -> Result<Composition> {
                 gen::ComposeRequest req;
                 req.seed = 5;
@@ -177,7 +185,7 @@ private slots:
             });
             QVERIFY(id > 0);
             QVERIFY(w.jobs()->waitFor(id, 60000));
-            settle();
+            QVERIFY(composeShown(w));
             QCOMPARE(w.jobs()->state(id), QString("done"));
             QVERIFY(!w.statusBar()->currentMessage().contains("made offline"));
         }

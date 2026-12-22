@@ -63,6 +63,7 @@ ContextActionRequest varyRequest(const World& w, std::uint64_t seed) {
     r.context.surface = ContextSurface::LayeredRoll;
     r.context.notes = w.bassNotes(5, 6);
     r.route = ContextRoute::Provider;
+    r.text = "vary the bass in bars 5 and 6";
     r.providerProfile = "pp_0011223344556677";
     r.model = "mock-model";
     r.mock = true;

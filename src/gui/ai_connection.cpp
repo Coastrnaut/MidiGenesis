@@ -248,6 +248,7 @@ StudioAiConnection::Route StudioAiConnection::build(const qt::ProviderSettings& 
     r.model = r.kind == mg::ai::ProviderKind::Claude ? ps.claudeModel : ps.localModel;
     const qt::ConsentRequest req = qt::consentRequestFor(ps);
     r.profile = req.providerName;
+    if (auto id = qt::profileFromSettings(ps); id.ok()) r.profileId = QString::fromStdString(id.value().id);  // MG-4048
     MainWindow* w = window_.data();
     if (!w) {
         r.unavailable = tr("the studio window is closing");
@@ -480,7 +481,7 @@ void StudioAiConnection::bindContextActions(ContextAiActions* actions) {
             if (!self) return Error{"ctx.provider_unavailable", "the studio window is closing"};
             return self->contextReply(c);
         },
-        r.profile, r.model, r.mock);
+        r.profileId, r.model, r.mock);  // MG-4048: the profile id the request validation accepts (was the consent name)
 }
 
 AiConnectionWiring::Checker StudioAiConnection::claudeChecker() const {
