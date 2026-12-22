@@ -148,7 +148,7 @@ MG_TEST_MAIN(musicxml_expression_marks_check) {
     // Unchanged bytes: runs below the thresholds and drum sustain write no mark, so the score equals the one of the same song
     // without any controller event; one slower change alone writes no word.
     Composition quiet = c;
-    quiet.tracks[0].controls = {cc(0, 11, 60), cc(960, 11, 70), cc(1920, 11, 40), cc(2160, 11, 90)};  // change 10; then 50 in half a beat
+    quiet.tracks[0].controls = {cc(0, 11, 60), cc(960, 11, 70), cc(1920, 11, 65), cc(2160, 11, 90)};  // runs of 10 and 5; then 25 in half a beat
     quiet.timeMap = TimeMap{480};
     quiet.timeMap.setMeter(0, 4, 4);
     quiet.timeMap.setTempo(0, 120);
