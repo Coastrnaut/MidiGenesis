@@ -12,7 +12,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Re-read `include/midigenesis/ai/toolloop.h:66-142`, `src/ai/provider/toolloop.cpp:75-262`, `src/qt/claude.cpp:86-100`, `src/qt/llm.cpp:515-530` and `tests/core_standalone/final_turn_check.cpp` (scripted provider pattern).
+- [ ] T001 Before any change, record the off-run request hashes of the T006 script into `tests/core_standalone/mg1371_off_hashes.txt`. Re-read `include/midigenesis/ai/toolloop.h:66-142`, `src/ai/provider/toolloop.cpp:75-262`, `src/qt/claude.cpp:86-100`, `src/qt/llm.cpp:515-530` and `tests/core_standalone/final_turn_check.cpp` (scripted provider pattern).
 
 ## Phase 2: Foundational
 
@@ -22,11 +22,11 @@
 ## Phase 3: User Story 1 - the model sees how much is left (P1) MVP
 
 - [ ] T004 [US1] In `runToolLoop` (`src/ai/provider/toolloop.cpp`), just before `req.turns.push_back(results)` (:246): when `opts.budgetNotice` and `maxIterations - iteration >= 1`, set `results.text = budgetNoticeLine(maxIterations - iteration, maxIterations, tokens)` where tokens = nullopt if `opts.outputBudgetTokens <= 0`, -1 if `!usageComplete`, else `opts.outputBudgetTokens - out.usage.outputTokens`. Nothing on the first request or the MG-1101 final turn.
-- [ ] T005 [US1] Write `tests/core_standalone/mg1371_budget_notice_check.cpp` (Qt-free, a scripted provider recording every request, like `final_turn_check.cpp`): limit 4, budget 3000, replies tool/500, tool/700, tool/400, end: requests 2-4 have the last turn's text equal to "Budget: 3 of 4 calls left; about 2500 output tokens left.", "... 2 of 4 ... 1800 ...", "... 1 of 4 ... 1400 ..."; no output budget gives the calls part only; an unreported-usage reply gives "output tokens left unknown"; the system text and turn 0 are identical in every request; the final turn (finalTurnWithoutTools, limit 2) adds no new text; none of the lines contains "remaining", "elapsed" or "allowance"; PF-1, PF-2.
+- [ ] T005 [US1] Write `tests/core_standalone/mg1371_budget_notice_check.cpp` (Qt-free, a scripted provider recording every request, like `final_turn_check.cpp`): limit 4, budget 3000, replies tool/500, tool/700, tool/400, end: requests 2-4 have the last turn's text equal to "Budget: 3 of 4 calls left; about 2500 output tokens left.", "... 2 of 4 ... 1800 ...", "... 1 of 4 ... 1400 ..."; no output budget gives the calls part only; an unreported-usage reply gives "output tokens left unknown"; the system text and turn 0 are identical in every request; the final turn (finalTurnWithoutTools, limit 2) adds no new text; none of the lines contains "remaining", "elapsed" or "allowance"; with MG-1954 tools withheld (`minToolCallTokens` above the tokens left) the notice still states the counts; PF-1, PF-2.
 
 ## Phase 4: User Story 2 - nothing changes when off (P1)
 
-- [ ] T006 [US2] Extend the check: the same script with the option off gives requests equal (field by field: system, every turn's text, tool results, tools, maxTokens) to a run built before the option existed (the option's default), and no request contains "Budget:"; a journal-replayed run (saved answers for iterations 1-2) with the option on sends requests whose last-turn text equals the live run's; PF-3.
+- [ ] T006 [US2] Extend the check: the same script with the option off gives requests equal (field by field: system, every turn's text, tool results, tools, maxTokens) to the same script run with a default-constructed `ToolLoopOptions`, and their request hashes (`requestHash`) equal a golden list recorded from main before the change into `tests/core_standalone/mg1371_off_hashes.txt` (a fixture, written by T001 from the unchanged code); no request contains "Budget:"; a journal-replayed run (saved answers for iterations 1-2) with the option on sends requests whose last-turn text equals the live run's; PF-3.
 - [ ] T007 [US2] Register in `tests/privacy_provider_r7.cmake` (outside the Qt guard): `mg_test_program(mg_core_tests mg1371_budget_notice_check core_standalone/mg1371_budget_notice_check.cpp)`, link mg_core, `backlog.cap_0085.ac01_tell_model_remaining_budget_turn`, PASS "mg1371_budget_notice_check: OK".
 
 ## Phase 5: Polish
