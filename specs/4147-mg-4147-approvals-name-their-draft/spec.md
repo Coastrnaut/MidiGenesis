@@ -108,7 +108,8 @@ commands print the same fields byte for byte.
 - **SC-001**: 2 of 2 approval paths in the test (full Approve, partial acceptance) record their draft; edited reads no and yes.
 - **SC-002**: Both commands show draft, role, model and edited for the 2 approvals and for no other version.
 - **SC-003**: After reopening, the command output for both versions is identical to the output before.
-- **SC-004**: Each planted fault (draft not passed on Approve; draft not passed on partial; fields not printed) is caught.
+- **SC-004**: Each planted fault is caught: the draft not passed on Approve (AC-1, and AC-3: nothing is shown after
+  reopening), the draft not passed on partial acceptance (AC-1), the fields not printed (AC-2).
 
 ## Assumptions
 
