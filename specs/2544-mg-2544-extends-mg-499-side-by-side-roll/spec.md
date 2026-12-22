@@ -19,7 +19,7 @@
 
 ### Session 2026-12-22
 
-- Q: Which stored versions are candidates for the list? → A: Every stored candidate version held on a draft line of the song (whatever made it: passage versions, other proposals); the section rule (FR-002) decides. Rows use the reason stored with the version, which for passage versions is "<part> bars <a>-<b>, seed <n>".
+- Q: Which stored versions are candidates for the list? → A: Every stored candidate version an agent wrote on a draft line of the song (whatever made it: passage versions, other proposals); the person's own drafts are not stored versions; the section rule (FR-002) decides. Rows use the reason stored with the version, which for passage versions is "<part> bars <a>-<b>, seed <n>".
 - Q: In what order are rows listed? → A: The order the versions were stored (oldest first).
 - Q: Should this id be split? → A: No; about 3 h. If it runs long, the listing rule and its test (no window) are one part and the panel list the other; the lead may split along that line.
 
@@ -36,7 +36,7 @@ A musician made three versions of the chorus bass (bars 9-12) and two of the ver
 **Acceptance Scenarios**:
 
 1. **Given** versions stored for "chorus" (3) and "verse" (2), **When** "chorus" is chosen, **Then** 3 rows are listed, named "<part> bars <a>-<b>, seed <n>", in the order they were stored (Clarifications Q2).
-2. **Given** that list, **When** a row is chosen (pointer, or Up/Down and Return), **Then** the candidate roll shows that version beside the base, and the panel's status names it.
+2. **Given** that list, **When** a row is opened (double-click, or Up/Down and Return), **Then** the candidate roll shows that version beside the base, and the panel's status names it.
 3. **Given** a version whose changes reach past the section's last bar, **When** that section is chosen, **Then** it is not listed (it belongs to no single section).
 4. **Given** a section with no stored versions, **When** it is chosen, **Then** the list says "No stored versions for this section." and the candidate roll stays as it was.
 5. **Given** a version stored on an older head than the current one, **When** it is listed, **Then** its row says it was made on an older version of the song (the base roll shows the version it was made on, as MG-499 already does).
@@ -48,26 +48,30 @@ A musician made three versions of the chorus bass (bars 9-12) and two of the ver
 - A section that was renamed or moved after the versions were made: the list uses the bars of the section in the version's own base song.
 - Archived or deleted version lines: not listed.
 - A classic `.mgproj` song (no song workspace): the panel says stored versions need a song folder, as the side-by-side panel already requires a workspace.
-- Nothing is edited: listing and showing read only. Promotion is unchanged (explicit confirmation, MG-499).
+- A draft line with no fork point recorded: not listed.
+- Nothing is edited: listing and showing read only. Promotion of a listed version follows FR-007.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: The side-by-side roll panel MUST offer a choice of the song's sections (by label, in song order) and a list of stored passage versions for the chosen section.
-- **FR-002**: A stored version MUST be listed for a section only when every note it adds, removes or changes lies inside that section's bars in the version's own base song, and it changes at least one note.
-- **FR-003**: Each row MUST show the reason stored with the version (for passage versions: the part, the bars as people number them, first bar 1, and the seed; Clarifications Q1), and say when the version was made on an older version of the song.
+- **FR-001**: The side-by-side roll panel MUST offer a choice of the sections of the song's current version (by label, in song order) and a list of stored passage versions for the chosen section.
+- **FR-002**: A stored version (written by an agent on a draft line, not archived, with a known fork point) MUST be listed for a section only when every note it adds, removes or changes starts inside that section's bars in the version's own base song (from the section's first bar up to, not including, the bar after its last; for a changed note both the old and the new start), and it changes at least one note.
+- **FR-003**: Each row MUST show the reason stored with the version (for passage versions: the part, the bars as people number them, first bar 1, and the seed; Clarifications Q1), and say when the version was made on an older version of the song (the line it was forked from has a newer version than its fork point).
 - **FR-004**: Choosing a row by pointer or keyboard MUST show that version in the candidate roll beside its base, with MG-499's sync and read-only rules.
 - **FR-005**: Listing and showing MUST not change the song, its head, any branch or any stored version.
-- **FR-006**: The test MUST fail on MG-499 as passed and on a planted listing that ignores the section's bars.
+- **FR-006**: The test MUST fail on each planted fault: MG-499 as passed (no list; FR-001), a listing that ignores the section's bars (FR-002), a listing that keeps versions that change nothing (FR-002), no older-version note (FR-003), the current version used as base instead of the fork point (FR-004), and showing that archives or moves a draft line (FR-005).
+- **FR-007**: For a version shown from the list, the panel's Promote control MUST stay off and the status MUST say the version is approved from the proposals list; approval stays the existing explicit review.
+- **FR-008**: The section choice and the list MUST have accessible names ("Section", "Stored versions of this section"), and rows MUST be reachable and opened with the keyboard (arrow keys move, Return opens) as well as by pointer (double-click opens).
 
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: For the fixture (3 chorus, 2 verse, 1 crossing both, 1 empty), choosing "chorus" lists 3, "verse" lists 2, and the crossing and empty versions are never listed.
-- **SC-002**: 0 changes to the song, head, branches and stored versions after listing and showing.
+- **SC-002**: The song, its head, every branch and every stored version are byte for byte the same after listing and showing.
 - **SC-003**: Each planted fault fails the test.
 
 ## Assumptions
 
+- Stored songs replay unchanged: no stored format changes, and a draft line missing a field (fork point) takes no new route (it is simply not listed).
 - No provider is involved; the fixture versions are made offline with fixed seeds. No metric registry rows; nothing the CHART reads.
 - GUI parts belong to the studio window slot. About 3 h; split line in Clarifications Q3.
