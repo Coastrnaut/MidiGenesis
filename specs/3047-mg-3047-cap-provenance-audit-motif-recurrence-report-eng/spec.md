@@ -30,7 +30,7 @@ first place) or a **transformed recall** (it comes back changed), and for a tran
 Autonomous run: each answer is a documented, reversible default chosen by the agent, not an owner approval.
 
 - Q: How does the person ask for the labels? → A: With the parameter `recall` set to true on `studio melody recurrence` (`--params {"recall": true}`); any other value type is refused as today's unknown or bad parameters are (`studio.usage.params`, exit 2).
-- Q: Which place is the reference each label is compared with? → A: The one the report already compares with: the recorded theme's own notes for a theme (so the theme's first played place is exact only when it plays them as recorded), the marked bars for a marked hook, and the first place for a figure.
+- Q: Which place is the reference each label is compared with? → A: The one the report already measures shifts from: the marked place for a marked hook, otherwise the earliest place (for a theme, the hook and a figure alike). (Corrected at the plan step after reading the place finder: themes are compared with their first played place, not with the recorded notes.)
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -38,8 +38,8 @@ Autonomous run: each answer is a documented, reversible default chosen by the ag
 
 The person asks for the recurrence report with labels. Every place of every theme, of the hook and of every repeated
 figure carries a label: exact recurrence or transformed recall. A transformed recall lists its changes: transposed (by
-how many semitones), moved along the scale, half speed, double speed, or timing shifted (an onset moved within the
-matching tolerance). Each theme, the hook and each figure also gives the two counts, exact and transformed.
+how many semitones), moved along the scale, half speed, double speed, timing shifted (an onset moved within the
+matching tolerance) or durations changed. Each theme, the hook and each figure also gives the two counts, exact and transformed.
 
 **Why this priority**: the whole of AC-1 (CX012-0079).
 
@@ -57,7 +57,7 @@ exact 2, transformed 2.
 
 ### Edge Cases
 
-- For a figure and a marked hook, the reference place is labelled exact with "reference" noted; for a recorded theme every place, the first included, is compared with the recorded notes.
+- The reference place (the marked place, else the earliest) is labelled exact with "reference" noted.
 - A theme that is not checkable has no places and no counts; its reason stays.
 - A hook in the "not declared" or "not played" state has no places to label; the counts are 0 and 0.
 - A place matched along the scale has no single semitone shift: "moved along the scale" is its change, without a number.
@@ -68,7 +68,7 @@ exact 2, transformed 2.
 
 - **FR-001**: The recurrence report MUST offer an opt-in label request (parameter `recall`).
 - **FR-002**: With it, every place MUST carry `exact` or `transformed`; exact means equal pitches, equal onset gaps and equal durations to the reference place at the same speed.
-- **FR-003**: A transformed place MUST list each change from: transposed (with semitones), moved along the scale, half speed, double speed, timing shifted.
+- **FR-003**: A transformed place MUST list each change from: transposed (with semitones), moved along the scale, half speed, double speed, timing shifted, durations changed.
 - **FR-004**: Each theme, the hook and each figure MUST carry the counts of exact and transformed places.
 - **FR-005**: Without the request, the report, the place-finding rules and the metrics `longform.theme_recurrence`, `song.hook_recurrence` and `song.hook_distinctiveness` are unchanged; read-only, offline.
 
