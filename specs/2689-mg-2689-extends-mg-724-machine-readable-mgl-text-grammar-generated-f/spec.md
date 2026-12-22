@@ -122,8 +122,8 @@ they are on main.
 - **FR-003**: The grammar-page-only list MUST be one recorded list in the Qt-free core beside the model reference
   (today CHANNELS, ARRANGE, SCALE, TUNING), each entry with a one-line reason; it is data for the check, not reference
   text.
-- **FR-004**: The check MUST fail on a list entry the reference already shows (stale) and on a list entry the grammar
-  page does not describe.
+- **FR-004**: The check MUST fail with `missing` on a statement in neither place, with `stale` on a list entry the
+  reference already shows, and with `not_on_page` on a list entry the grammar page does not describe.
 - **FR-005**: Every failure MUST name the statement, the keyword and the places searched; the check prints one line per
   statement on success.
 - **FR-006**: The model reference text, its hashes and every plan prompt version MUST stay byte-identical.
@@ -135,7 +135,9 @@ they are on main.
 - **Grammar statement**: one alternative of the `statement` production, with its leading keyword.
 - **Grammar-page-only list**: the recorded statements the model reference leaves to docs/mgl/grammar.md, each with a
   reason (the plan prompt byte budget).
-- **Coverage verdict**: per statement, `reference` or `grammar_page`, or a failure.
+- **Coverage verdict**: per statement, `reference` or `grammar_page`, or one of three failures: `missing` (in neither
+  the reference nor the list), `stale` (on the list but shown in the reference) or `not_on_page` (on the list but not
+  described on the grammar page).
 
 ## Success Criteria *(mandatory)*
 
@@ -143,7 +145,9 @@ they are on main.
 
 - **SC-001**: On main, 18 of 18 grammar statements get a verdict: 14 `reference`, 4 `grammar_page`.
 - **SC-002**: Each of the 3 planted inputs is rejected, with the planted statement named in the output.
-- **SC-003**: The two recorded reference hashes and every plan prompt version test are unchanged.
+- **SC-003**: The two recorded reference hashes and every plan prompt version are unchanged: `test_mgl_schema`,
+  `core.plan_prompt_version_pinned` and `mgl.served_guide_examples_lint_clean` pass with no edit to their expected
+  values.
 
 ## Assumptions
 
