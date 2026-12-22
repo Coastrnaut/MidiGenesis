@@ -31,13 +31,15 @@
 ## Phase 4: Language record, shared with MG-1478, MG-1519, MG-1465 and MG-1404
 
 - [X] T006 Add the word to src/mgl/grammar_export.cpp, src/mgl/coverage.cpp, tests/mgl/test_mgl_coverage.cpp and docs/mgl/grammar.md (FR-005)
-- [ ] T007 Make grammar revision 4 for all new words at once: schema, grammar files, digests, frozen copy of revision 4, records in
-  tests/r6/mgl/versions; revisions 1 to 3 stay (FR-004, SC-002)
+- [X] T007 Make grammar revision 4 for all new words at once: schema, grammar files, digests, frozen copy of revision 4, records in
+  tests/r6/mgl/versions; revisions 1 to 3 stay (FR-004, SC-002). Made in e796ad7cfe with the frozen copy `mgl-1.r4.grammar.json`;
+  `core.r6_mgl_grammar_export`, `governance.r6_mgl_grammar_fresh` and `governance.r6_mgl_grammar_diff` passed in the full gate run 20261222T152728Z (evidence of MG-1807, revision c80b3955bc, Release, 3856 tests, 0 failed, 8 skipped).
+  Still so: the `commit` field of the record of revision 4 says "PENDING"; its sha256 is the true one.
 
 ## Phase 5: Checks
 
 - [X] T008 Compile the touched libraries, programs and tests, warnings as errors
-- [ ] T009 Run the tests (run deferred to the one full test run)
+- [X] T009 Run the tests (`mgl.motif.diatonic_transpose` and `mgl.motif.out_of_key_named` passed in the full gate run 20261222T152728Z (evidence of MG-1807, revision c80b3955bc, Release, 3856 tests, 0 failed, 8 skipped))
 
 ## Dependencies
 

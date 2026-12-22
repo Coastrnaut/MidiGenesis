@@ -17,7 +17,8 @@
 
 - [X] T006 tests/core_standalone/mgl_theme_meter_check.cpp (`mgl.theme.remeter_3_4`) with the planted case without the item (SC-001)
 - [X] T007 Grammar export, coverage row, docs/mgl/grammar.md, docs/lab/reference/mgl/README.md and the files of language revision 2 / schema revision 4 (FR-006)
-- [ ] T008 Run the test and the recorded compile hashes (run deferred to the final test run) (SC-002)
+- [X] T008 Run the test and the recorded compile hashes (SC-002). `mgl.theme.remeter_3_4`, `core.r6_mgl_version_corpus` and
+  `cli.mgl_corpus_reproduce` passed in the full gate run 20261222T152728Z (evidence of MG-1807, revision c80b3955bc, Release, 3856 tests, 0 failed, 8 skipped)
 
 ## Dependencies
 
