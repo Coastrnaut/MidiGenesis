@@ -204,8 +204,8 @@ const char* kPlan =
     "MGL 1\nCOMPOSITION \"Open prechorus\"\nPPQ 96\nTEMPO 100\nKEY C_MAJOR\nMETER 4/4\n"
     "SECTION intro 2 BARS { ENERGY 0.3; HARMONY ch }\nSECTION verse 4 BARS { ENERGY 0.5; HARMONY vp }\n"
     "SECTION prechorus 4 BARS { ENERGY 0.6; HARMONY vp }\nSECTION chorus 4 BARS { ENERGY 0.8; HARMONY ch }\n"
-    "HARMONY vp { I | IV | V | I }\nHARMONY ch { IV | V | vi | I }\n"
-    "TRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\nTRACK BASS { ENGINE bass_root_fifth; ROLE bass; REGISTER E1..E3 }\n";
+    "HARMONY vp { I | vi | IV | I }\nHARMONY ch { IV | V | vi | I }\n"
+    "TRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\nTRACK BASS { ENGINE bass_octave; ROLE bass; REGISTER E1..E3 }\n";
 
 mgl::Project projectFrom(const mgl::Document& plan) {
     mgl::Project p;
@@ -333,13 +333,13 @@ void ac03() {
     // a review with no known metric still carries the label
     Composition empty;
     empty.timeMap = TimeMap(96);
-    empty.sections = {{"A", "verse", 0, 2}};
+    // no sections: the review stops at orch.form.no_sections, before any metric
     mgl::Project ep;
     ep.score = empty;
     const auto ev = orch::analyseForm(orch::buildSnapshot(ep, {}, 1, 0));
     const Json ej = orch::formReviewToJson(ev);
     std::printf("ac03 empty review: %zu metrics\n", ev.metrics.size());
-    expect(ev.metrics.empty(), "ac03 an empty score has no known metric");
+    expect(ev.metrics.empty() && ev.error == "orch.form.no_sections", "ac03 a score without sections has no known metric");
     expect(ej.contains("metrics_label") && ej["metrics_label"].asString() == kLabel, "ac03 label present with no metrics");
 }
 
