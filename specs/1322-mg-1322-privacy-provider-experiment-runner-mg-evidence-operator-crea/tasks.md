@@ -1,0 +1,54 @@
+# Tasks: Resume a planned campaign without replaying finished cells (MG-1322)
+
+**Input**: spec.md, plan.md, research.md, data-model.md, contracts/campaign.md
+
+**Test regex (targeted run)**: `^(backlog\.cap_0036\.ac0[1-3]_.*|evidence\.r8_kit_ops_(cancel|modes)|evidence\.r8_kit_rec_.*|governance\.(interface_index|r6_test_honesty))$`
+
+Operator only (never an agent, never in a test): paid or local-model campaigns. Every task below uses mock transport and
+planted run folders only.
+
+## Phase 1: Setup
+
+- [ ] T001 Write RESUME.md (stage, open tasks) in specs/1322-mg-1322-privacy-provider-experiment-runner-mg-evidence-operator-crea/RESUME.md
+- [ ] T002 [P] Definition fixture tests/evidence/campaign/mock-campaign.json (copy of tests/evidence/kit/runs/mock-dev.json with one arm `reply` = `mock_reply/1`, `requested_mode` "mock", seeds [1, 2], requested budget 0) for the 3-brief set tests/evidence/kit/briefs/three.json (6 cells)
+
+## Phase 2: Foundational
+
+- [ ] T003 In tools/evidence/kit/run/run.cpp add flag option `rerun-interrupted` to `kit run` (usage string updated); without `--resume`: exit 2 `evidence.usage.argument`; mode paid or local_model: exit 7 `evidence.kit.rerun_not_allowed` before plan.json, artifacts/ or work/ is written (check placed before `fs::create_directories`)
+
+## Phase 3: User Story 1 - resume without replay (P1)
+
+**Independent test**: `backlog.cap_0036.ac01_resume_without_replay`
+
+- [ ] T004 [US1] In tools/evidence/kit/run/run.cpp, after the interrupted lines are appended (run.cpp:206-219) and only with the option in modes offline_development, mock, replay: collect eligible cells per data-model.md ("a `failed` line with code `evidence.kit.interrupted`; no line with `attempt` 2; no non-`.part` file `artifacts/<id>-*`"), remember each interrupted line's 1-based journal line number, and in the main loop run each eligible cell once more with `started` and terminal lines carrying `"attempt": 2` and `"rerun_of": <line number>`; artifact name `<id>-a2-<artifact name>`; the `last` map takes the rerun's status; non-eligible cells unchanged
+- [ ] T005 [US1] tests/evidence/campaign/campaign.cmake (first line `cmake_minimum_required(VERSION 3.25)`) MODE resume: `kit plan` T002 over three.json; `kit run` with `--test-pause-file`, `--test-pause-at 4`, TIMEOUT 20 (killed at cell 2's artifact write, pause file shows `PAUSED 4 artifact:<cell 2 id>`); `kit run --resume --rerun-interrupted`: exit 0; cell 1 has exactly 1 `started` line; cell 2 has 2 attempts (interrupted failed, then attempt 2 ok with `rerun_of`); 6 artifacts, 6 index rows; sum of `spy.mock_calls` on finish lines equals that of an uninterrupted run of the same plan in a second folder (SC-002); spy real_sends 0
+- [ ] T006 [US1] Same script: resume without the option gives cell 2 `failed` interrupted only and 5 artifacts (old route); MODE resume also pauses at point 5 (`index:` of cell 2, artifact already renamed) in a third folder: with the option cell 2 is not rerun and `kit campaign-check` fails with `evidence.kit.campaign.orphan_output`; a paid-mode plan with `--resume --rerun-interrupted` exits 7 `evidence.kit.rerun_not_allowed` and the run folder stays absent; `--rerun-interrupted` alone exits 2
+
+## Phase 4: User Story 2 - caps (P1)
+
+**Independent test**: `backlog.cap_0036.ac02_campaign_caps`
+
+- [ ] T007 [US2] Create tools/evidence/kit/run/campaign.cpp with `Command campaignCheckCommand()` ("kit campaign-check", schema `mg.kit.campaign_check/1`, valueOptions run-dir, out; flag json); declare it in tools/evidence/kit/run/run.h; add to `runCommands()` in tools/evidence/kit/run/report.cpp:167; add kit/run/campaign.cpp to mg_evidence_lib in tools/evidence/CMakeLists.txt
+- [ ] T008 [US2] In tools/evidence/kit/run/campaign.cpp read plan.json (exit 3 `evidence.kit.campaign.malformed` when absent, its plan_sha256 does not match `planSha256`, or an operation is unknown to `findOperation`), attempts.jsonl (torn last line ignored as in kit run), index.csv and the artifacts listing; rules C1..C8 of data-model.md with the codes there (C4 "more than 2 attempts, or an attempt 2 without an interrupted attempt 1"; C5 `spy.mock_calls` > `maxCalls`; C6 bytes > `maxOutputBytes`; C7 requested budget != 0 in a no-send mode; dry_run: one `not_sent` line per cell is its result); report per data-model.md, `--out` via `atomicWrite`, exit 0 pass / 7 fail / 3 malformed / 2 usage; reads only; no program, no network
+- [ ] T009 [US2] campaign.cmake MODE caps: the resumed folder of T005 passes (exit 0, planned 6, with_one_result 6); planted copies each break one cap and fail with their code naming the cell: a third `started` line (C4), `spy.mock_calls` 2 on a `mock_reply` line (C5), an artifact padded past 4096 bytes with its index row updated (C6), a plan with requested budget 1 (re-planned in mock mode is refused by the definition validator, so the planted plan.json is edited and plan_sha256 recomputed by the test with `mg_evidence kit plan` on a planted definition copy, or the check's C7 fixture uses a hand-written plan.json with a matching sha computed by the same `planSha256` rule); a dry-run campaign passes with one `not_sent` per cell; an environment-mismatch run (all not_run) fails C1
+
+## Phase 5: User Story 3 - planted full restart (P1)
+
+**Independent test**: `backlog.cap_0036.ac03_planted_full_restart`
+
+- [ ] T010 [US3] campaign.cmake MODE restart: copy the T005 folder and append, for every ok cell, a `started` line, a second `ok` line, a second artifact `<id>-r-<name>` and its index row; `kit campaign-check` exits 7 with `evidence.kit.campaign.replayed` naming all 6 cells (cell 1 included) and `extra_output`; a copy with only one extra artifact for one cell fails `extra_output` for that cell only; the check leaves every file byte-identical
+
+## Phase 6: Polish
+
+- [ ] T011 Register `backlog.cap_0036.ac01_resume_without_replay`, `backlog.cap_0036.ac02_campaign_caps`, `backlog.cap_0036.ac03_planted_full_restart` in tests/evidence/CMakeLists.txt (`-DEXE=$<TARGET_FILE:mg_evidence> -DSRC=${CMAKE_CURRENT_LIST_DIR}/campaign -DKIT=${CMAKE_CURRENT_LIST_DIR}/kit -DWORK=${CMAKE_BINARY_DIR}/evidence/cap_0036_<mode> -DMODE=<resume|caps|restart>`, LABELS evidence, TIMEOUT 300, PASS_REGULAR_EXPRESSION "campaign: OK"); rows in tests/governance/gate_core_step/core-step-dropped-tests.tsv (sorted); one reviewed entry in tests/r6/end_user_paths/honesty-reasons.json
+- [ ] T012 Document `--rerun-interrupted` and `kit campaign-check` in the MG-1043 contract reader docs (tools/evidence/kit/run/run.h header comment and the `c.summary` lines); run `interface_index.cmake -DMODE=check` (regenerate tests/resources/generated/reference/interfaces/interface-index.json only if it reports the new schema or command) and `mg_repo_check cmake-script-policy`
+- [ ] T013 Build `mg_evidence`, run the test regex above (the old `evidence.r8_kit_ops_cancel` must pass unchanged), fill plan Results in specs/1322-mg-1322-privacy-provider-experiment-runner-mg-evidence-operator-crea/plan.md, delete RESUME.md
+
+## Dependencies
+
+T001, T002 -> T003 -> T004 -> T005, T006 (US1). T007 -> T008 -> T009 (US2; T006's orphan case needs T008). T010 needs
+T005's folder and T008. T011..T013 last. T002 [P] beside T003.
+
+## Strategy
+
+MVP is US1 (resume without replay). US2 adds the check and caps, US3 the planted restart. No splits.
