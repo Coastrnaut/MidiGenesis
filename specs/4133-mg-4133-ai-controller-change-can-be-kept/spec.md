@@ -67,7 +67,7 @@ panel still shows the reply with the reason, offers no Apply, and nothing is sen
 ### Edge Cases
 
 - A reply that changes notes and controllers: kept as today; the panel names both.
-- A reply whose only change is the song's id counter: nothing changed (refused as unchanged); Clarifications).
+- A reply whose only change is the song's id counter: nothing changed (refused as unchanged; Clarifications).
 - Records kept before this change keep their ids and hashes (no record from before can be controller-only, since the
   store refused those).
 
