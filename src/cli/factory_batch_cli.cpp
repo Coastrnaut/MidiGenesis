@@ -58,8 +58,9 @@ const char* kUsage =
     "       factory interleave --plan INTERLEAVE.json --out DIR [--dry-run] [--cap-cells N] [--unattended] [--claude PATH]\n"
     "                          [--order ORDER.json] [--purpose P] [--protocol-sha256 H --pin-lock-sha256 H] [--auto-usage]\n"
     "       (run and rerun take --detach in midigenesis_ws: the runner continues on its own)\n"
-    "       (--auto-usage, midigenesis_ws only: read Claude Code's usage report before and after every send instead of a\n"
-    "        typed `factory usage` reading; the 100% weekly stop and the five-hour pause still apply; a failed reading pauses)\n"
+    "       (--auto-usage, midigenesis_ws only: read Claude Code's usage report (`claude -p /usage`, no other argument) before\n"
+    "        and after every send instead of a typed `factory usage` reading; the 100% weekly stop and the five-hour pause still\n"
+    "        apply; a failed reading pauses; a model-like answer is cli.usage.reader_model_reply_suspected, never retried)\n"
     "       (run, rerun and interleave take --gate-ref TEXT: the gate record of this build, recorded as gated in every\n"
     "        attempt's build block; without it the build is recorded as not gated)\n";
 
