@@ -17,7 +17,7 @@ description: "Task list for MG-2468 Extends MG-367 Guided mode"
 - PF-5 (`core.mode_transition_matrix`): one guided cell flipped from gated to allowed in the matrix table.
 - PF-6 (`core.guided_edit`): `edited_from` written as an empty member on ordinary records (old record hash changes).
 
-**Split**: Phases 2-4 and 6 = **MG-2468a core**; Phase 5 and the studio parts of Phase 7 = **MG-2468b studio** (needs 2468a).
+**Split**: Phases 2-4 and 6 = **MG-2468a core**; Phase 5 and the studio parts of Phase 7 = **MG-2468b studio** (needs 2468a). T012 is mg_core code but ships with 2468b, its only reader being the inbox.
 
 ## Format: `[ID] [P?] [Story] Description`
 
@@ -35,7 +35,7 @@ description: "Task list for MG-2468 Extends MG-367 Guided mode"
 
 **Independent test**: `core.guided_edit` and `backlog.r8_195.ac01` (core half)
 
-- [ ] T005 [US1] Write tests/core_standalone/guided_edit_check.cpp first: store a mock candidate for a guided task waiting approval; edit one note; approve; assert one new target version equal to the edit, decision `candidate` = edited hash and `edited_from` = original hash, original record unchanged; discard path stores nothing; stale base refused with nothing stored; lock-breaking edit refused `cand.edit.lock`; agent/system refused `orch.guided.not_permitted`; identical edit returns the original with `created = false`; an old record and old decision event (no member) load and decide as in MG-367 (PF-1, PF-6)
+- [ ] T005 [US1] Write tests/core_standalone/guided_edit_check.cpp first: store a mock candidate for a guided task waiting approval; edit one note; approve; assert one new target version equal to the edit, decision `candidate` = edited hash and `edited_from` = original hash, original record unchanged; discard path stores nothing; stale base refused with nothing stored; lock-breaking edit refused `cand.edit.lock`; agent/system refused `orch.guided.not_permitted`; identical edit returns the original with `created = false`; two edits of one candidate are both stored and the newest undecided one is offered; no dispatch intent or request-journal attempt is created (FR-014); an old record and old decision event (no member) load and decide as in MG-367 (PF-1, PF-6)
 - [ ] T006 [US1] Implement `storeEditedCandidate` (contract contracts/edited-candidate.md: person only; original "stored, verified, undecided" and task `waiting_approval` else `cand.edit.not_waiting`; same validation as `storeIngestedCandidate` else `cand.edit.invalid`; `checkLocksBeforeSaving(base, edited)` else `cand.edit.lock`; person version on the original's draft branch; record copies the original's role, mock flag, base revision and token) in src/orchestration/candidates/candidate_store.cpp with its declaration in include/midigenesis/orchestration/candidate_store.h
 - [ ] T007 [US1] Let `decideCandidate` / `GuidedMode::decidePatch` accept an edited record and copy its `edited_from` into the decision in src/orchestration/guided_mode.cpp
 - [ ] T008 [US1] Register `backlog.r8_195.ac01` running the edit scenario of guided_edit_check in tests/orchestration/CMakeLists.txt
@@ -52,7 +52,7 @@ description: "Task list for MG-2468 Extends MG-367 Guided mode"
 **Independent test**: `backlog.r8_195.ac02` and `gui.approval_inbox.auto_analysis`
 
 - [ ] T011 [P] [US2] Write the Qt test slot `autoAnalysis` in tests/gui/test_approval_inbox_panel.cpp first (offscreen): guided session with a mock candidate, `refresh()`, row text contains "Analysis:" with counts, tracks, lock result and measures or "measures not available"; zero provider calls; a collaborative session's row unchanged; a damaged candidate's row names the failure and Approve stays disabled (PF-2)
-- [ ] T012 [US2] Add `CandidateAnalysis` (in memory) to `InboxItem` in include/midigenesis/orchestration/approval_inbox.h and fill it in `buildApprovalInbox` for guided patch items from the stored `CandidateRecord.evaluation` plus `checkLocksBeforeSaving` (src/orchestration/approval_inbox.cpp); include it in `InboxItem::text()`
+- [ ] T012 [US2] Add `CandidateAnalysis` (in memory) to `InboxItem` in include/midigenesis/orchestration/approval_inbox.h and fill it in `buildApprovalInbox` for guided patch items from the stored `CandidateRecord.evaluation` plus `checkLocksBeforeSaving` (src/orchestration/approval_inbox.cpp); include it in `InboxItem::text()`; list earlier edits of the same candidate as superseded
 - [ ] T013 [US2] Register `backlog.r8_195.ac02` and `gui.approval_inbox.auto_analysis` (mg_studio_tests test_approval_inbox_panel autoAnalysis) in tests/qt/CMakeLists.txt
 
 ## Phase 6: User Story 4 - Main branch never touched; matrix (P2, 2468a core)

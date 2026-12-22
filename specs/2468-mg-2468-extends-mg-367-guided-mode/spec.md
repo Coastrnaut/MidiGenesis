@@ -20,7 +20,7 @@ Each answer is a reversible default taken in the autonomous run (recommended opt
 - Q: How does the decision log show an approved edit? → A: The existing `mg.mode.decision/1` event gains an optional `edited_from` member (written only when set): `candidate` names the edited record, `edited_from` the original. A missing member means the MG-367 route (no edit).
 - Q: When does the automatic analysis run and is it stored? → A: On every review-screen refresh, for each waiting candidate of a guided session; it reads the evaluation already stored with the candidate and runs the existing lock check offline. It is held in memory only; nothing new is stored and no record is rewritten.
 - Q: Which modes and moves does the transition matrix cover? → A: The three session modes (guided, collaborative, autonomous) times every MG-357 task-lifecycle move, each cell allowed, refused with its code, or gated on an approval; the matrix is a documented table in the contract and the test walks it cell by cell.
-- Q: How does the person start an edit from the review screen? → A: An "Edit candidate" button with the keyboard equivalent Alt+I on the approval inbox opens the selected candidate's draft branch in the studio's piano roll; Approve (Alt+A) then decides the edit and "Discard edit" (Alt+Y) drops it. Alt+E is not used because it is the Edit menu's menu-bar letter (refused by the keymap); Alt+I and Alt+Y are free in the inbox and in the menu bar (F, E, G, T, N, V, H).
+- Q: How does the person start an edit from the review screen? → A: An "Edit candidate" button with the keyboard equivalent Alt+I on the approval inbox opens a modal "Edit candidate" dialog with the studio's layered piano-roll editor on a copy of the selected candidate; Save stores the edit as a person version on the candidate's own draft branch; Approve (Alt+A) then decides the edit and "Discard edit" (Alt+Y) drops it. Alt+E is not used because it is the Edit menu's menu-bar letter (refused by the keymap); Alt+I and Alt+Y are free in the inbox and in the menu bar (F, E, G, T, N, V, H).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -140,7 +140,7 @@ Every ingestion of a role result in a guided session (store the candidate, list 
 
 - "Review screen" is the studio's approval inbox in the review hub (MG-454); "studio screen" is the studio window showing the guided session (MG-3775 plan section states).
 - The analysis is the existing MG-363 candidate evaluation plus the existing lock check; no new metric is added (decision 325: no metric registry rows), and nothing changes what the CHART reads.
-- The edit uses the existing piano roll editing on the candidate's own draft branch; the person's edit is a person-authored version on that branch, never on main.
+- The edit uses the existing layered piano-roll editor in a dialog on a copy of the candidate; the saved edit is a person-authored version on the candidate's own draft branch, never on main or the target branch, and the studio's open document is not changed.
 - The tests named in the ledger (`backlog.r8_195.ac01`, `backlog.r8_195.ac02`) are the acceptance tests for AC-1 and AC-2.
 - Splits are proposed if the feature exceeds about 3 hours (see Notes).
 
