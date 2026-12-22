@@ -20,7 +20,7 @@ Context found in the code (2026-12-22):
 | `studio export --out DIR` | refused, `studio.io.output`, exit 3 | refused per file (`studio.output.exists`, exit 7) unless `--overwrite`; production never replaced |
 | `studio album export --out DIR` | refused, `studio.io.output`, exit 3 | as studio export |
 | `studio album export-lanes --out DIR` | refused, `studio.io.output`, exit 3 | as studio export |
-| `midigenesis export`, `midi-export`, `export-planned` (older CLI) | mixed (some create, some refuse) | mixed exit codes (3 or 5); the older CLI's exit table has no 7 |
+| `midigenesis export`, `midi-export`, `export-planned` (older CLI) | mixed (`midi-export` creates them since MG-1520, the others refuse) | mixed exit codes (3 or 5); the older CLI's exit table has no 7 |
 
 ## Clarifications
 
@@ -93,7 +93,7 @@ unless the operator passes the command's explicit replace option.
 - **FR-003**: An existing destination (file, or for folder outputs any file the export would write) MUST be refused with exit 7
   and the command's existing `*.exists` code, and left byte-identical, unless the command's explicit replace option is given.
 - **FR-004**: The inside-workspace and inside-project refusals MUST run before any folder is created.
-- **FR-005**: `--dry-run` MUST NOT create folders.
+- **FR-005**: `--dry-run` (offered by the three studio commands; the two workspace commands have none) MUST NOT create folders.
 - **FR-006**: Commands that do not export (validity, theory fixtures, audit and others using `--out`) MUST keep their current
   behaviour.
 - **FR-007**: The help text and the command catalog MUST state the rule once for the export commands.
