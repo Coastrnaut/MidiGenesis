@@ -172,6 +172,19 @@ const std::vector<OrderProfile>& orderProfiles();
 bool isOrderProfile(std::string_view name);
 // Score (lower is better) of `readings` in the given order; nullopt for an unknown profile name.
 std::optional<std::size_t> orderProfileScore(std::string_view name, const std::vector<TrackReadings>& readings, double margin);
+// MG-1421: the failure sites of `readings` in the given order: each names the rule and the adjacent pair of positions
+// (to = from + 1) where it is judged. Pair rules name their own pair (alternates: the pair after the middle song);
+// opener and tempo_peak name the first two songs, closer_calmer and closer_not_weakest the last two, arch_peak_at_end
+// the pair that ends on the peak (the first two when the peak opens). The number of sites equals orderProfileScore.
+// nullopt for an unknown profile name.
+struct OrderFailureSite {
+    std::string rule;  // opener | alternates | tempo_peak | closer_calmer | closer_not_weakest | neighbours |
+                       // rise_fall | arch_fall_before_peak | arch_rise_after_peak | arch_peak_at_end
+    std::size_t from = 0;
+    std::size_t to = 0;
+};
+std::optional<std::vector<OrderFailureSite>> orderFailureSites(std::string_view name, const std::vector<TrackReadings>& readings,
+                                                               double margin);
 
 // ---------------- user order profile (MG-1418 AC-3) ----------------
 // A musician's own order profile, read from a JSON file:

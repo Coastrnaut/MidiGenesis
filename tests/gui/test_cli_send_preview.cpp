@@ -4,6 +4,7 @@
 // opt-in and announces "Claude Code (subscription) <version>". Fake claude only; never a real call.
 #include "mg_test_main.h"
 #include <QCheckBox>
+#include <QLabel>
 #include <QCryptographicHash>
 #include <map>
 #include <QPushButton>
@@ -85,9 +86,9 @@ private slots:
         QCOMPARE(asked, 2);
         QVERIFY(dlg.statusText().startsWith("cli.usage.unknown"));
         QVERIFY(!QFileInfo::exists(tmp.filePath("rec.json")));
-        // Weekly 79: stop.
-        dlg.enterReading(10, 79);
-        QVERIFY(dlg.readingText().contains("entered"));
+        // Weekly 100: stop (MG-3907: the stop moved from 79% to 100%; the preview names it).
+        dlg.enterReading(10, 100);
+        QVERIFY(dlg.readingText().contains("entered") && dlg.readingText().contains("stop at 100% weekly"));
         QCOMPARE(dlg.pressSend(), QString("cli.usage.weekly_stop"));
         // Five-hour at the limit: pause.
         dlg.enterReading(95, 20);
@@ -165,6 +166,14 @@ private slots:
             return fakeProgramFor(tmp.filePath("rec.json"));
         });
         QVERIFY(!panel.chosenBox()->isChecked());  // never on by default
+        {  // MG-3907: the fixed weekly stop row reads 100%; no label names the old 79%
+            bool hundred = false, old = false;
+            for (const QLabel* l : panel.findChildren<QLabel*>()) {
+                hundred = hundred || l->text() == QStringLiteral("100% (fixed)");
+                old = old || l->text().contains(QStringLiteral("79%"));
+            }
+            QVERIFY(hundred && !old);
+        }
         QCOMPARE(finds, 0);                        // nothing looked for until the person asks
         panel.chosenBox()->setChecked(true);
         QVERIFY(route->state().chosen);

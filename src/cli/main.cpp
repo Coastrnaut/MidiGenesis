@@ -451,7 +451,7 @@ Result<gen::ComposeRequest> requestFrom(const Args& a, const cli::BriefOptions& 
         // words, read before the plan so a stated length is counted in bars at that tempo.
         auto pc = ai::compilePrompt(a.get("prompt"));
         ai::readAsNewBrief(pc);  // MG-3321/MG-3385: a new brief (nothing stored is replayed here)
-        ai::applyTempoWords(pc, a.get("prompt"));
+        ai::applyTempoWords(pc, a.get("prompt"), ai::TempoWordRoute::Ranges);  // MG-1405: a new brief
         auto plan = ai::planFromConstraints(pc, seed);
         if (!plan) return plan.error();
         brief3385 = pc;
@@ -799,7 +799,7 @@ int cmdGenerate(const Args& a) {
         auto pc = ai::compilePrompt(a.get("prompt"));
         ai::readAsNewBrief(pc);  // MG-3385: as requestFrom read it
         for (const auto& conflict : pc.conflicts) conflictLines.push_back("conflict: " + conflict);
-        ai::applyTempoWords(pc, a.get("prompt"));  // MG-2603: as requestFrom read it
+        ai::applyTempoWords(pc, a.get("prompt"), ai::TempoWordRoute::Ranges);  // MG-2603/MG-1405: as requestFrom read it
         // MG-064 tempo fix (research RP-164 X8): likewise the tempo is the stated one or an announced default.
         if (a.has("tempo"))
             tempoLine = "prompt tempo: " + (pc.tempoResolution.stated ? ai::formatBpm(*pc.tempo) + " BPM" : std::string("not stated;")) + " overridden by --tempo " + a.get("tempo");
@@ -817,6 +817,7 @@ int cmdGenerate(const Args& a) {
         withReq.metadata["request"] = exporter::requestToJson(req.value()).dump();
         if (!keyLine.empty()) withReq.metadata["promptKey"] = keyLine;
         if (!tempoLine.empty()) withReq.metadata["promptTempo"] = tempoLine;
+        if (a.has("prompt")) withReq.metadata["tempoWords"] = "ranges";  // MG-1405: the tempo-word route of a new brief
         if (!conflictLines.empty()) {  // MG-2969: the printed conflict lines, joined with a line feed
             std::string joined;
             for (const auto& line : conflictLines) joined += (joined.empty() ? "" : "\n") + line;
@@ -852,7 +853,7 @@ int cmdGenerate(const Args& a) {
         auto pc = ai::compilePrompt(a.get("prompt"));
         ai::readAsNewBrief(pc);  // MG-3385: a length in words counts, as requestFrom read it
         auto tw = pc;
-        ai::applyTempoWords(tw, a.get("prompt"));
+        ai::applyTempoWords(tw, a.get("prompt"), ai::TempoWordRoute::Ranges);  // MG-1405
         if (!tw.tempoResolution.unusedWord.empty() && !a.has("tempo"))
             std::cout << "notice: tempo word \"" << tw.tempoResolution.unusedWord << "\" not used: the stated tempo wins\n";
         const auto& song = c.value();

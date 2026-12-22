@@ -708,7 +708,7 @@ decision 201); any change to the plan needs a new approval. `run` sends each cel
 (default 8) at a time. Before each send it checks, in order, the `STOP` file (stop), the `PAUSE` file (pause), the cap,
 and for the CLI route consent and a fresh usage reading: a reading is typed in with `factory usage` and is valid for 10
 minutes and only until the next send starts, so each CLI send needs a new reading (`factory.usage_unknown`,
-`factory.usage_stale`, `cli.usage.five_hour_pause`, `cli.usage.weekly_stop` at 79%). A spend, usage-limit or login
+`factory.usage_stale`, `cli.usage.five_hour_pause`, `cli.usage.weekly_stop` at 100%, MG-3907). A spend, usage-limit or login
 refusal stops the run; a rate limit pauses it; nothing is retried, resent or switched. Each attempt's record
 (`cells/NNN/attempt-K/record.json`, `mg.factory.attempt/1`: song id, `purpose` from `plan --purpose` (default `dev`),
 `route_assigned`/`route_actual`/`route_match`, `consent_receipt_id`, `budget` (the usage reading it went on), and an
@@ -727,13 +727,18 @@ midigenesis_ws factory run ... --auto-usage          (also rerun and interleave)
 ```
 
 With `--auto-usage` the runner does not wait for typed readings: before every Claude Code send it runs Claude Code's own
-usage report (`claude -p /usage` with the route's isolation flags, never `--bare`, in the same isolated child
+usage report (exactly `claude -p /usage`, no other argument and never `--bare`, in the same isolated child
 environment the sends get, input closed, stopped after 90 s) and reads its two lines, "Current session" (the five-hour
 figure) and "Current week (all models)"; after the send it reads again to settle that cell's budget. The guard is
-unchanged: weekly at or above 79% stops the run (`cli.usage.weekly_stop`), five-hour at or above the arm's pause limit
+unchanged except the stop moved to 100% (MG-3907): weekly at 100% stops the run (`cli.usage.weekly_stop`), five-hour at or above the arm's pause limit
 pauses it (`cli.usage.five_hour_pause`), and consent, the outbound byte checks and no resend or switch all still hold.
 A report that fails, gives no answer, cannot be read, or an API-key variable in the environment (`cli.usage.api_key_set`,
-nothing started) pauses the run with `factory.usage_unknown` and sends nothing; no figure is estimated. Each record's
+nothing started) pauses the run with `factory.usage_unknown` and sends nothing; no figure is estimated. Output with no
+"Current week (all models)" line and no usage label at all looks like a model reply, so the command may have been sent to
+the model as a prompt (MG-3908): it is `cli.usage.reader_model_reply_suspected`, its usage-log line carries
+`possible_send: true` so the person can count it, it is never tried again, and the run pauses sending nothing else.
+Other unreadable reports (`cli.usage.reader_failed`) are tried again after 3, 30 and 60 seconds. Every usage-log line
+names its `auth_mode` (`subscription`, or `api_key_set`). Each record's
 `budget` shows `usage_source` `reader`, `usage_before`, `usage_after`, `settled` and `source_documented: false` (the
 report text is not a documented interface). Each report run appends one line to `usage-log.jsonl` in the run folder
 (interleave: the `--out` folder): the figures or the failure code, never the report text. Only the report's output is
@@ -741,7 +746,7 @@ read: Claude Code's stored credentials and settings (`~/.claude`, `%APPDATA%`) a
 nothing changes: typed `factory usage` readings only. The Qt-free `midigenesis` refuses the flag (exit 7). A report with
 only weekly figures (plans without a five-hour window: no "Current session" line at all) is a valid reading: the
 five-hour figure is recorded as not reported (`five_hour_percent` null, `five_hour_reported` false) and the five-hour
-pause does not apply, while the 79% weekly stop does; a report without the all-models weekly figure, or with a session
+pause does not apply, while the 100% weekly stop does; a report without the all-models weekly figure, or with a session
 line that cannot be read, still pauses. When a report cannot be read (MG-3773), the runner keeps the text it received
 as `usage-raw-<at>.txt` beside `usage-log.jsonl` (at most 64 KiB, e-mail addresses shown as `[email]` and token-shaped
 strings as `[token]`), names it in that log line (`raw_file`), tries again after 3, 30 and 60 seconds (each try its own log line with its reason), and only then pauses
@@ -3259,6 +3264,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio album cue-sheet` | the album's cue sheet: every song in album order with start time, length and the gap after it, as album.cues.json and album.cues.csv plus a manifest (--out DIR [--gap S] or [--gaps LIST]) (MG-2204) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-cue-sheet) |
 | `studio album transition` | preview the transition from song N to song N+1: its last seconds, the gap and the first seconds of the next song as one MIDI file, plus a report and a manifest (--from N --out DIR [--tail S] [--head S] [--gap S] [--wav]) (MG-2204) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-transition) |
 | `studio album arc` | album order score under a named order profile against all other orders (--order-profile NAME; none: no profile chosen) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-arc) |
+| `studio album findings` | advisory findings of the album checks (palette, reprise, near-duplicate), each located by track and position; nothing is changed (MG-1419) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-findings) |
 | `studio album timbre` | graded timbre consistency of the album's songs against the declared palette (exact, family, distance; a descriptor) (MG-2667) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-timbre) |
 | `studio album motif-map` | where each bible motif occurs per song, voice, section and bar, with a chance baseline per coverage figure | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-motif-map) |
 | `studio album links` | share of each song's undeclared melodic figures found in another song of the album, with a chance baseline | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-links) |

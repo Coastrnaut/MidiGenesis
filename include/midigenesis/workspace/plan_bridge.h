@@ -15,6 +15,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "midigenesis/core/result.h"
 #include "midigenesis/mgl/ast.h"
@@ -28,11 +29,23 @@ inline constexpr std::size_t kMaxDraftKeyBytes = 64;
 inline constexpr std::size_t kMaxDraftTextBytes = 1024u * 1024u;   // per draft
 inline constexpr std::size_t kMaxDraftBundleBytes = 4u * 1024u * 1024u;
 
+// MG-2441: a plan section whose song section (same name) has another length, after a detach.
+struct SectionLength {
+    std::string name;
+    int planBars = 0;
+    int songBars = 0;
+};
+
 // What the studio shows about the plan of a version.
 struct PlanView {
     PlanState state = PlanState::None;
     std::string planText;      // canonical MGL text of the accepted (attached) or reference (detached) plan; "" for none
     std::string detachReason;  // detached only
+    // MG-2441, detached only: plan sections (plan order) whose first song section of the same label has another bar
+    // count, and the reference plan with those lengths set to the song's ("" when none differ or that plan would not
+    // validate). Shown only; never stored, never compiled (the explicit previewed compile stays the way back).
+    std::vector<SectionLength> sectionLengths;
+    std::string updatedPlanText;
 };
 PlanView planViewOf(const RevisionEnvelope& e);
 

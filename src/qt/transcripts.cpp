@@ -1,5 +1,6 @@
 // MG-179 local transcript retention: redacted JSON per session, purge and deletion. No network.
 #include "midigenesis/qt/transcripts.h"
+#include "midigenesis/ai/redaction_surfaces.h"
 
 #include <QDir>
 #include <QFile>
@@ -55,9 +56,10 @@ Result<bool> TranscriptStore::append(const TranscriptEntry& e) {
     if (days_ == 0) return false;  // off by default: nothing is written
     if (!QDir().mkpath(dir_)) return Result<bool>::fail("transcript.io", "the transcript folder cannot be created");
     TranscriptEntry red = e;
-    red.request = QString::fromStdString(mg::ai::redactText(e.request.toStdString(), policy_));
-    red.response = QString::fromStdString(mg::ai::redactText(e.response.toStdString(), policy_));
-    red.provider = QString::fromStdString(mg::ai::redactText(e.provider.toStdString(), policy_));
+    // MG-3474: the desktop transcript's free text is the one shared surface redaction.
+    red.request = QString::fromStdString(mg::ai::redactSurfaceText(e.request.toStdString(), policy_));
+    red.response = QString::fromStdString(mg::ai::redactSurfaceText(e.response.toStdString(), policy_));
+    red.provider = QString::fromStdString(mg::ai::redactSurfaceText(e.provider.toStdString(), policy_));
     const QString path = QDir(dir_).filePath(e.sessionId + ".json");
     auto entries = readFile(path, e.sessionId);
     entries.push_back(red);

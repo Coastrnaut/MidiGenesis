@@ -709,6 +709,62 @@ std::optional<std::size_t> orderProfileScore(std::string_view name, const std::v
     return profileScore(name, s, margin);
 }
 
+// MG-1421: the same comparisons as orderFailures, riseScore and archScore, one site per failure counted.
+std::optional<std::vector<OrderFailureSite>> orderFailureSites(std::string_view name, const std::vector<TrackReadings>& readings,
+                                                               double margin) {
+    const std::vector<Item> items = itemsOf(readings);
+    std::vector<const Item*> s;
+    for (const auto& it : items) s.push_back(&it);
+    const std::size_t n = s.size();
+    std::vector<OrderFailureSite> out;
+    auto add = [&](const char* rule, std::size_t from) { out.push_back({rule, from, from + 1}); };
+    if (name == kArcTemplateClassic) {
+        if (n >= 2) {
+            double best = -1.0;
+            for (std::size_t i = 1; i < n; ++i) best = std::max(best, s[i]->energy);
+            if (s[0]->energy < best - margin - kEps) add("opener", 0);
+        }
+        if (n >= 3) {
+            for (std::size_t i = 1; i + 1 < n; ++i) {
+                const double d1 = s[i]->energy - s[i - 1]->energy, d2 = s[i + 1]->energy - s[i]->energy;
+                if (!((d1 > kEps && d2 < -kEps) || (d1 < -kEps && d2 > kEps))) add("alternates", i);
+            }
+            int interior = 0;
+            for (std::size_t i = 1; i + 1 < n; ++i) interior = std::max(interior, s[i]->tempo);
+            if (!(interior > s[0]->tempo && interior > s[n - 1]->tempo)) add("tempo_peak", 0);
+        }
+        if (n >= 2 && !(s[n - 1]->energy < s[0]->energy - kEps)) add("closer_calmer", n - 2);
+        if (n >= 3) {
+            double weakest = 2.0;
+            for (std::size_t i = 1; i + 1 < n; ++i) weakest = std::min(weakest, s[i]->energy);
+            if (s[n - 1]->energy < weakest - margin - kEps) add("closer_not_weakest", n - 2);
+        }
+        if (n >= 2)
+            for (std::size_t i = 0; i + 1 < n; ++i)
+                if (s[i]->keyText == s[i + 1]->keyText && s[i]->tempo == s[i + 1]->tempo && s[i]->form == s[i + 1]->form)
+                    add("neighbours", i);
+        return out;
+    }
+    if (name == kOrderProfileRise) {
+        for (std::size_t i = 0; i + 1 < n; ++i)
+            if (s[i + 1]->energy < s[i]->energy - margin - kEps) add("rise_fall", i);
+        return out;
+    }
+    if (name == kOrderProfileArch) {
+        if (n == 0) return out;
+        std::size_t p = 0;
+        for (std::size_t i = 1; i < n; ++i)
+            if (s[i]->energy > s[p]->energy + kEps) p = i;
+        for (std::size_t i = 0; i + 1 < n; ++i) {
+            if (i + 1 <= p && s[i + 1]->energy < s[i]->energy - margin - kEps) add("arch_fall_before_peak", i);
+            if (i >= p && s[i + 1]->energy > s[i]->energy + margin + kEps) add("arch_rise_after_peak", i);
+        }
+        if (n >= 3 && (p == 0 || p == n - 1)) add("arch_peak_at_end", p == 0 ? 0 : n - 2);
+        return out;
+    }
+    return std::nullopt;
+}
+
 // ---------------- MG-1418 user order profile ----------------
 Result<UserOrderProfile> parseUserOrderProfile(const Json& j) {
     using R = Result<UserOrderProfile>;
