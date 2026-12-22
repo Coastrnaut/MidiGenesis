@@ -8,6 +8,16 @@
 
 **Input**: Ledger MG-2491 (rule-8 addition to the passed MG-404 session view restore; source R8-218, unit codex-wave-009:125). AC-1: restore the selection after a view switch @ studio-screen, test backlog.r8_218.ac01, fails on a planted copy where MG-404 behaviour is reverted to its passed state. AC-2: the saved viewport wins over the fit-song policy while the loaded revision is unchanged. AC-3: the fallback touches only the viewport and preferences; the revision content and the selected version are unchanged. AC-4: the resize case; the never-hide-every-track guard, untested today. Start: owner-start.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Decided with documented defaults under the standing rule for autonomous work (no owner question).
+
+- Q: Is there a cap on how many selected notes a view stores? → A: Yes, 256 (the same cap as hidden tracks, kViewSessionMaxTracks); more is refused with shell.view.too_large, and the 4096-byte limit still applies (FR-001, Edge Cases).
+- Q: What content size does the scroll clamp use? → A: The song length in ticks and the track count, given by the caller with the viewport size in pixels; the largest valid scroll is content extent minus viewport extent, never below 0 (FR-005).
+- Q: Does a damaged saved view stop the song from opening? → A: No: the song opens with the fit-song layout and the existing "could not be read" message; nothing is written (FR-003, FR-004).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The selected notes come back (Priority: P1)
@@ -69,7 +79,7 @@ hiding all 4 of 4 tracks restores with none hidden and reports 4 dropped referen
 ### Edge Cases
 
 - An empty selection is not written, so views without a selection stay byte-identical to MG-404's encoding.
-- A selection larger than the encoding limit (4096 bytes in total) is refused with the existing too-large error; the view is saved without being cut silently.
+- A selection of more than 256 notes, or a view over 4096 bytes, is refused with the existing too-large error; it is never cut silently.
 - A song with no tracks: the hide guard does not apply (nothing to show).
 - The loaded version changed since the view was saved: the viewport is still used, and the selection is matched against the current notes.
 
