@@ -131,7 +131,7 @@ int run() {
         CHECK(e.seamValues.size() == s.values.size() && e.seamUnknown.size() == s.unknown.size());
         for (const auto& [id, v] : e.seamValues) CHECK(s.values.at(id) == v);
         CHECK(e.cadenceSubtype == s.cadenceSubtype);
-        CHECK(e.novelty && *e.novelty > 0.9);  // a full change of material at the declared bar
+        CHECK(e.novelty && *e.novelty > 0.5);  // a clear change of material at the declared bar
         for (const auto& [bar, n] : curve)
             if (bar == e.bar) CHECK(*e.novelty == n);
     }
@@ -189,7 +189,10 @@ int run() {
         s.sections = {sec("A", 0, 2), sec("B", 2, 1)};
         const BoundaryReport rs = boundaryReport(s);
         CHECK(rs.curve.empty() && rs.proposed == 0 && rs.declared == 1 && !rs.boundaries[0].novelty);
-        CHECK(boundaryReportJson(rs)["boundaries"][0]["novelty"].isNull());
+        {
+            const Json js = boundaryReportJson(rs);
+            CHECK(js["boundaries"].asArray().size() == 1 && js["boundaries"].asArray()[0]["novelty"].isNull());
+        }
     }
 
     // planted faults

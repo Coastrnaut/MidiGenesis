@@ -960,6 +960,17 @@
         }
       ]
     },
+    "album boundaries": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_album_boundaries.cpp",
+          "calls": [
+            "analysis::boundaryReport("
+          ]
+        }
+      ]
+    },
     "album cue-sheet": {
       "kind": "cli_only",
       "cli": [

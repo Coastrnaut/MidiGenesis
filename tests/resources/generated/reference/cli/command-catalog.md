@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 196
+Catalog version: mg.studio.catalog/1 minor 197
 
-Commands: 196. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 197. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -19959,6 +19959,120 @@ Output schema (`result`):
     "outcome",
     "album",
     "sequence",
+    "note"
+  ],
+  "type": "object"
+}
+```
+
+## studio album boundaries
+
+section boundaries of one album track with their transition measures and novelty, proposed boundaries at novelty peaks, and the bars played around a selected one (advisory, read-only)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `reported`, `selected`
+
+Examples:
+
+- `studio album boundaries --project {project} --track one --json` -> exit 7: without an album there is no track to read
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "album": {
+      "description": "album revision token, default the head",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "around": {
+      "description": "bars played before the boundary (and one fewer after), 1 to 8, default 2",
+      "maxLength": 1,
+      "minLength": 1,
+      "pattern": "^[1-8]$",
+      "type": "string"
+    },
+    "out": {
+      "description": "existing folder outside the project for the selection's excerpt (boundary-<k>-bar-<b>.mid); needs select",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "select": {
+      "description": "boundary number in the report's list (declared and proposed, bar order, from 1)",
+      "maxLength": 4,
+      "minLength": 1,
+      "pattern": "^[0-9]+$",
+      "type": "string"
+    },
+    "track": {
+      "description": "album track id whose song is read",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "track"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "album": {
+      "type": "object"
+    },
+    "excerpt": {
+      "description": "only with select and out: file and sha256 of the written MIDI file",
+      "type": "object"
+    },
+    "note": {
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "reported",
+        "selected"
+      ],
+      "type": "string"
+    },
+    "report": {
+      "description": "mg.boundary_report/1: boundaries (index, kind declared|proposed, bar, novelty or null; declared: section_before, section_after, measures, unknown, cadence; proposed: nearest_declared), curve, threshold, min_distance, bars, analysed_bars, statement",
+      "required": [
+        "schema",
+        "boundaries",
+        "curve",
+        "declared",
+        "proposed",
+        "threshold",
+        "min_distance",
+        "statement"
+      ],
+      "type": "object"
+    },
+    "selection": {
+      "description": "only with select: index, bar, around, first_bar, last_bar, start_tick, end_tick, start_seconds, end_seconds, clamped",
+      "type": "object"
+    },
+    "track": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "outcome",
+    "album",
+    "track",
+    "report",
     "note"
   ],
   "type": "object"

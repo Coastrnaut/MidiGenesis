@@ -99,7 +99,7 @@ struct Songs {
     fs::path one, two, three;
 };
 
-Songs writeSongs(const fs::path& work) {
+[[maybe_unused]] Songs writeSongs(const fs::path& work) {
     Songs s{work / "one.mgl", work / "two.mgl", work / "three.mgl"};
     writeSong(s.one, "One", "C_MAJOR", 100, 0, repeat(kMotif, 4), repeat(kMotifRhythm, 4), "C | F | G | C");
     writeSong(s.two, "Two", "C_MAJOR", 110, 81, repeat("D5 C5 B4 C5 D5 D5 D5 R", 3), repeat("1/4 1/4 1/4 1/4 1/4 1/4 1/2 1/2", 3),
@@ -156,7 +156,7 @@ int modeBoundaries(const fs::path& work) {
     EXPECT(r.code == 0 && res["outcome"].asString() == "reported", "reported: " + r.err + r.out);
     const Json rep = res["report"];
     EXPECT(rep["schema"].asString() == "mg.boundary_report/1" && rep["declared"].asInt() == 1, "one declared boundary: " + r.out);
-    const Json b1 = rep["boundaries"][0];
+    const Json b1 = rep["boundaries"].isArray() && !rep["boundaries"].asArray().empty() ? rep["boundaries"].asArray()[0] : Json();
     EXPECT(b1["kind"].asString() == "declared" && b1["bar"].asInt() == 5 && b1["section_before"].asString() == "A" &&
                b1["section_after"].asString() == "B" && b1["measures"].isObject(),
            "declared boundary at bar 5 with its measures: " + r.out);

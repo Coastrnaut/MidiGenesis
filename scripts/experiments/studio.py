@@ -759,6 +759,11 @@ class api:
         return client.call("album bible", *words, **given(locals()))
 
     @staticmethod
+    def album_boundaries(client, *words, album: str = None, around: str = None, out: str = None, select: str = None,
+                         track: str = None, **host) -> Result:
+        return client.call("album boundaries", *words, **given(locals()))
+
+    @staticmethod
     def album_check(client, *words, album_revision: str = None, **host) -> Result:
         return client.call("album check", *words, **given(locals()))
 
