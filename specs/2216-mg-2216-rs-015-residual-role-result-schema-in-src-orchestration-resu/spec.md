@@ -53,6 +53,7 @@ Existing providers, prompts and stored experiments use mg.role.result/1. Nothing
 
 - Unknown schema id (neither /1 nor /2): `ingest.schema`, as before.
 - A claim with no bar and no track: allowed (about the whole result).
+- An empty `claims` array: allowed, handled exactly like an absent field (no claims returned).
 - A claim bar, when present, must be inside the task scope like a finding bar; there is no "no bar" sentinel value.
 - Control characters in text or evidence: cleaned like finding messages.
 
