@@ -42,7 +42,7 @@
 ## Phase 6: Polish
 
 - [X] T013 Document `theme_return` and the `section.theme_return` item in docs/cli/README.md (section "## Adherence") and the `open` device in the header comment of include/midigenesis/orchestration/form_specialist.h; never edit the gated specs/214-mg-214-form-specialist folder.
-- [ ] T014 Run the targeted tests through the test token: `ctest --preset agent-ninja-release -R "^backlog\.r8_103\.|^test_orch_form$|^cli\.r6_studio_adherence$|^core\.metric_baseline$|^governance\.(interface_index|r6_test_honesty)$" -j 8 --timeout 900`; all MG-214 tests and adherence goldens unchanged; `core.metric_baseline` proves the registry and its generated catalog are unchanged (FR-011).
+- [X] T014 Run the targeted tests through the test token: `ctest --preset agent-ninja-release -R "^backlog\.r8_103\.|^test_orch_form$|^cli\.r6_studio_adherence$|^core\.metric_baseline$|^governance\.(interface_index|r6_test_honesty)$" -j 8 --timeout 900`; all MG-214 tests and adherence goldens unchanged; `core.metric_baseline` proves the registry and its generated catalog are unchanged (FR-011).
 
 ## Dependencies
 
