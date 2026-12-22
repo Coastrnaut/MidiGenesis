@@ -87,7 +87,7 @@ promote a candidate and preview a cleanup; check where each result lands and wha
 ### Edge Cases
 
 - Switching to the branch already shown: nothing written.
-- Switching to an unknown or archived branch: refused (MG-382), nothing written.
+- Switching to an unknown branch: refused, nothing written; archived branches stay covered by MG-382's check.
 - A merge staged with conflicts is never applied by the switch.
 - Undo on a branch with no previous step after reopening: refused, nothing written.
 
