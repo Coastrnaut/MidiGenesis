@@ -13,6 +13,24 @@ followed" statement for exchanges with no candidate or approval. AC-5: the docum
 `mg_repo_check audit-fields`. AC-6: encrypted workspace transcripts and Tools > Transcripts controls (MG-491/MG-492). Part 1
 leaves AC-2 (a separate reasoning token count in the usage record, which needs a new store migration) to a split.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run: each answer is the recommended, reversible default under the owner's standing rule.
+
+- Q: When the archive left transcripts out, how is an exchange without a transcript classified, given the archive cannot
+  tell which exchanges ever had one? → A: Under "excluded by the archive"; "never recorded" is used only when the archive or
+  backup carried transcripts (policy protected or included) and the exchange has none.
+- Q: What exact text does the restore command print? → A: Two lines after the existing ones: `music lost: none` (or
+  `music lost: N exchange(s) (sequence numbers ...)`) and `transcripts unavailable: none` (or `transcripts unavailable: N
+  (excluded by the archive: a, protected, cannot be opened here: b, never recorded: c)`, listing only non-zero reasons),
+  then `no candidate or approval followed: none` (or `N exchange(s) (sequence numbers ...)`).
+- Q: How many sequence numbers are listed? → A: At most 20 per statement, followed by "and N more"; the counts are always
+  complete.
+- Q: Does the studio window show the report in part 1? → A: No; part 1 provides the library report and the CLI lines. A
+  studio view is not required by AC-1 and is left out.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - After opening an archive, the musician knows the music is all there (Priority: P1)
@@ -113,10 +131,15 @@ Transcripts controls are covered (AC-6), by named existing tests listed in this 
   else counts as lost music.
 - **FR-003**: Unavailable transcripts MUST mean audited exchanges with no transcript that can be read here, each counted
   under exactly one reason: excluded by the archive's transcript policy, protected and not openable here, or never recorded.
+  When the archive or backup excluded transcripts, every exchange without a readable transcript counts as excluded; "never
+  recorded" applies only when transcripts were carried.
+- **FR-003a**: Each statement lists at most 20 sequence numbers followed by "and N more"; counts are always complete.
 - **FR-004**: The report MUST list audited exchanges with no linked candidate and no accepted version under an explicit "no
   candidate or approval followed" statement, by sequence number.
 - **FR-005**: The `midigenesis_ws restore` command MUST print the two statements on separate lines and, with `--json`, as
-  separate fields; existing output lines stay as they are, the new lines come after them.
+  separate fields; existing output lines stay as they are, the new lines come after them, in the order music lost,
+  transcripts unavailable, no candidate or approval followed (texts as in Clarifications). Part 1 adds no studio window
+  view.
 - **FR-006**: The report MUST NOT contain prompt or answer text, keys, credentials or absolute paths; only counts, reasons,
   sequence numbers and the archive's policy name.
 - **FR-007**: A named test MUST verify from the actually accepted version that an audit row's result hash, attempt and
