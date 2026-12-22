@@ -51,6 +51,8 @@ source format", and others get a general read failure. A missing file must be re
 - More than 5 errors: the first 5 are shown, as today, each in the place form.
 - An error without a known place (no line): it is shown with its plan path, as the plan checker shows it.
 - The path exists but is a folder: refused as not a file with `ws.cli.not_found`, exit 3.
+- A missing source that would also lie inside the target: the missing-path refusal comes first (it is checked earlier).
+- Plan text with control characters: shown terminal-safe, as the plan checker already shows it.
 
 ## Requirements *(mandatory)*
 
@@ -61,6 +63,7 @@ source format", and others get a general read failure. A missing file must be re
 - **FR-002**: The refusal code (`ws.import.plan`) and exit code (5) MUST stay as today.
 - **FR-003**: An import whose source path or journal path does not exist or is not a file MUST be refused with `ws.cli.not_found`, exit 3,
   naming the path, before the format is chosen and before the target is touched.
+- **FR-003a**: Plan error text MUST be terminal-safe (control characters made visible), as in the plan checker's form.
 - **FR-004**: Existing files MUST import exactly as today; stored projects and songs are unaffected.
 
 ## Success Criteria *(mandatory)*
