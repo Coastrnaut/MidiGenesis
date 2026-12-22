@@ -763,9 +763,20 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 continue;
             }
             if (!sender) sender = rt.makeSender();
+            sender->onContinuation = [&, attempt, number = cell->number](int n) {  // MG-3930
+                appendEvent(run, now(), "continuation", number, attempt, "sending", "continuation " + std::to_string(n));
+            };
             SendOutcome out = sender->send(requestFor(arm, texts[cell->number], systems.count(cell->number) ? systems.at(cell->number) : std::string()), dir);
-            if (!out.rawStream.empty()) (void)saveText(dir / "stream.jsonl", out.rawStream);
             const StreamFacts facts = out.facts ? *out.facts : streamFacts(out.rawStream);  // MG-3912
+            JsonArray unsaved;  // MG-3930: the files that could not be stored, with their text
+            const auto store = [&](const char* file, const std::string& bytes) {
+                if (!saveText(dir / file, bytes).ok()) unsaved.push_back(Json(JsonObject{{"file", Json(file)}, {"text", Json(bytes)}}));
+            };
+            if (out.streamUnsaved || (!out.rawStream.empty() && !saveText(dir / "stream.jsonl", out.rawStream).ok())) {
+                JsonArray texts;
+                for (const auto& r : facts.replies) texts.push_back(Json(r.text));
+                unsaved.push_back(Json(JsonObject{{"file", Json("stream.jsonl")}, {"replies", Json(std::move(texts))}}));
+            }
             StructuredResponse& resp = out.response;
             // FR-019: Claude Code gave up at the output limit. The text that came is part of a song at most.
             const bool limitReached = !resp.ok && facts.outputLimitError && resp.failure.code == "cli.error_result";
@@ -798,9 +809,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             if (text.empty() && oc.cls == "continued")  // MG-3912: the process was ended before a result line
                 for (const auto& r : facts.replies)
                     if (!r.text.empty()) text = r.text;
-            bool textSaved = true;  // FR-020: a song whose text is not on the disk is never replied
             auto keepReply = [&] {  // the reply text as it came, its sha256 and its number of turns
-                textSaved = saveText(dir / "reply.txt", text).ok();
+                store("reply.txt", text);
                 rec["reply_sha256"] = Json(sha256Hex(text));
                 std::vector<std::string> turns = out.turns.empty() && !out.rawStream.empty() ? assistantTurnTexts(out.rawStream) : out.turns;
                 rec["turns"] = Json(static_cast<std::int64_t>(std::max<std::size_t>(turns.size(), 1)));
@@ -847,7 +857,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                         code = "factory.seam_unresolved";
                         rec["joined"] = Json(JsonObject{{"resolved", Json(false)}, {"note", Json(j.unresolvedNote)}});
                     } else {
-                        textSaved = saveText(dir / "joined.txt", j.text).ok() && textSaved;
+                        store("joined.txt", j.text);
                         JsonArray seams;
                         for (const auto& s : j.seams) {
                             Json seam(JsonObject{{"kind", Json(s.kind)}, {"note", Json(s.note)}});
@@ -860,16 +870,19 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     }
                 }
             }
-            if (!textSaved) {
+            if (!unsaved.empty()) rec["unsaved"] = Json(unsaved);
+            const bool heldUnsaved = !unsaved.empty() && (state == "replied" || state == "held");  // MG-3912 FR-020
+            if (heldUnsaved) {
                 state = "held";
                 code = "factory.reply_unsaved";
                 rec["failure"] = Json(JsonObject{{"kind", Json(failureKindName(FailureKind::None))}, {"code", Json(code)},
-                                                 {"message", Json("the reply came, but its text could not be stored in the run folder")}});
+                                                 {"message", Json("the reply came, but the run folder did not take every file; the text is in this record (unsaved)")}});
             }
             if (!signs.empty() && oc.cls != "ok")
                 rec["continuation"]["rule"] = Json(oc.cls == "continued" ? "not_allowed" : oc.cls == "truncated" ? "last_reply_cut_off" : limitReached ? "limit_reached" : "failed");
             rec["class"] = Json(oc.cls);
-            rec["next_action"] = Json(!textSaved ? "make room on the disk; look for the text in stream.jsonl, or factory rerun --cell " + std::to_string(cell->number)
+            rec["next_action"] = Json(heldUnsaved ? "make room on the disk; the text is in this attempt's record.json (unsaved); factory rerun --cell " +
+                                                         std::to_string(cell->number) + " sends the song again and is paid again"
                                       : state == "held" && oc.cls == "ok"
                                           ? (signs.empty() ? "read joined turns by hand or factory rerun --cell " : "read the seam, then factory accept-join --cell " + std::to_string(cell->number) + " or factory rerun --cell ") + std::to_string(cell->number)
                                           : oc.nextAction);
@@ -909,7 +922,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 if (settled) b["usage_after_source"] = Json(after->source);  // MG-3929
                 rec["budget"] = b;
             }
-            rec["bench"] = benchPart(arm, rt.name(), routeIdentity["cli_version"].asString(arm.cliVersion), opt.programSha256, textSaved ? state : "failed",
+            rec["bench"] = benchPart(arm, rt.name(), routeIdentity["cli_version"].asString(arm.cliVersion), opt.programSha256, heldUnsaved ? "failed" : state,
                                      oc.cls, out.identity,
                                      out.reachedModel.value_or(!resp.model.empty() || resp.usage.reported));  // MG-3526, MG-3719
             if (!signs.empty()) rec["bench"]["continued"] = Json(true);  // MG-3912
@@ -930,6 +943,11 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     halt = "stopped"; haltCode = "factory.spend_refusal";
                     haltMessage = "cell " + std::to_string(cell->number) + ": " + code + ": the run stops";
                 }
+            }
+            if (!unsaved.empty() && (halt.empty() || halt == "paused")) {  // MG-3930: no further paid send into this folder
+                halt = "stopped"; haltCode = "factory.reply_unsaved";
+                haltMessage = "cell " + std::to_string(cell->number) + ": " + unsaved.front()["file"].asString() +
+                              " could not be stored; its text is in the attempt's record.json; the run stops";
             }
             if (!settled) {
                 appendEvent(run, now(), "unsettled", cell->number, attempt, "paused", "factory.usage_unsettled");

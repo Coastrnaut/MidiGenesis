@@ -752,21 +752,88 @@ MG_TEST_MAIN(factory_run_check) {
         check(r.planted.sends == 1, "factory rerun sends it once");
     }
 
-    // --- MG-3912: a reply whose text cannot be stored is never a replied song (a folder stands where the file must go)
-    for (const std::string blocked : {"reply.txt", "joined.txt"}) {
+    // --- MG-3912, MG-3930: a file of a paid reply cannot be stored (a folder stands where the file must go)
+    for (const std::string blocked : {"reply.txt", "joined.txt", "stream.jsonl"}) {
         Runner r;
         r.run = root / ("unsaved-" + blocked);
         r.planted.answer = [&](int) {
             SendOutcome o = ok("TEMPO 100\nEND OF SONG\n");
             if (blocked == "joined.txt") o.turns = {"SONG \"x\"\n", "TEMPO 100\nEND OF SONG\n"};
+            if (blocked == "stream.jsonl") {
+                StreamFacts facts;
+                facts.replies = {StreamReply{"a", "TEMPO 100\nEND OF SONG\n", "end_turn", 5, false}};
+                o.facts = facts;
+                o.streamUnsaved = true;
+            }
             return o;
         };
         r.planted.onFolder = [&](const fs::path& dir) { fs::create_directories(dir / blocked / "in-the-way"); };
-        const std::vector<Cell> one{Cell{1, "Song", "a planted song", 1}};
-        (void)r.go(mockArm(root), one);
-        const Json rec = Json::parse(readFile(r.run / "cells" / "001" / "attempt-1" / "record.json")).value();
+        RunOptions one;
+        one.jobs = 1;
+        const auto res = r.go(mockArm(root), pool(2), one);
+        const Json rec = readJson(r.run / "cells" / "001" / "attempt-1" / "record.json");
         check(rec["state"].asString() == "held" && rec["code"].asString() == "factory.reply_unsaved" && rec["bench"]["state"].asString() == "stopped",
               blocked + " cannot be stored: held, never replied");
+        check(rec["unsaved"].size() == 1 && rec["unsaved"].asArray()[0]["file"].asString() == blocked, blocked + " is named in the record");
+        const Json& lost = rec["unsaved"].asArray()[0];
+        const std::string text = blocked == "stream.jsonl" ? lost["replies"].asArray()[0].asString() : lost["text"].asString();
+        const std::string sha = blocked == "joined.txt" ? rec["joined"]["sha256"].asString() : rec["reply_sha256"].asString();
+        check(!text.empty() && sha256Hex(text) == sha, blocked + ": its text is in the record and has the right hash");
+        check(res.ok() && res.value().state == "stopped" && res.value().code == "factory.reply_unsaved" && res.value().exitCode == 5 && r.planted.sends == 1,
+              blocked + ": the run stops before the next send");
+        check(completion(r.run).value().delivered == 0, blocked + ": the song does not count as finished");
+        r.planted.onFolder = nullptr;
+        r.planted.answer = [](int) { return ok("SONG \"x\"\nEND OF SONG\n"); };
+        const auto later = r.go(mockArm(root), pool(2), one);
+        check(later.ok() && r.planted.sends == 2 && !fs::exists(r.run / "cells" / "001" / "attempt-2"), blocked + ": a later run sends only the song that was never sent");
+        check(!readJson(r.run / "cells" / "002" / "attempt-1" / "record.json").contains("unsaved"), "a stored song has no new field");
+    }
+    {  // MG-3930 FR-007: the reader behind the studio's "open" names a file that is missing or was changed
+        Runner r;
+        r.run = root / "older-folder";
+        r.planted.answer = [](int) { return ok("SONG \"x\"\nEND OF SONG\n"); };
+        (void)r.go(mockArm(root), pool(1));
+        const fs::path dir = r.run / "cells" / "001" / "attempt-1";
+        const Json rec = readJson(dir / "record.json");
+        check(songText(dir, rec).ok(), "a stored song opens");
+        writeFile(dir / "reply.txt", "SONG \"y\"\n");
+        const auto changed = songText(dir, rec);
+        fs::remove(dir / "reply.txt");
+        const auto missing = songText(dir, rec);
+        check(!changed.ok() && changed.error().message.find("reply.txt") != std::string::npos, "a changed reply.txt is refused by name");
+        check(!missing.ok() && missing.error().message.find("reply.txt") != std::string::npos, "a missing reply.txt is refused by name");
+    }
+    {  // two jobs: the send under way finishes and is stored; no third one starts
+        Runner r;
+        r.run = root / "unsaved-two";
+        r.planted.gather = 2;
+        r.planted.answer = [](int) { return ok("SONG \"x\"\nEND OF SONG\n"); };
+        r.planted.onFolder = [](const fs::path& dir) {
+            if (dir.parent_path().filename() == "001") fs::create_directories(dir / "reply.txt" / "in-the-way");
+        };
+        RunOptions two;
+        two.jobs = 2;
+        const auto res = r.go(mockArm(root), pool(4), two);
+        check(res.ok() && res.value().code == "factory.reply_unsaved" && r.planted.sends <= 3 &&
+                  readJson(r.run / "cells" / "002" / "attempt-1" / "record.json")["state"].asString() == "replied" &&
+                  !fs::exists(r.run / "cells" / "004"),
+              "two jobs: the other send is stored and the run stops");
+    }
+    {  // a failed call keeps its own state and code, and the run stops all the same
+        Runner r;
+        r.run = root / "unsaved-failed";
+        r.planted.answer = [](int) {
+            SendOutcome o = failed(FailureKind::Timeout, "cli.timeout", "planted");
+            o.streamUnsaved = true;
+            return o;
+        };
+        RunOptions one;
+        one.jobs = 1;
+        const auto res = r.go(mockArm(root), pool(2), one);
+        const Json rec = readJson(r.run / "cells" / "001" / "attempt-1" / "record.json");
+        check(rec["state"].asString() == "uncertain" && rec["code"].asString() == "cli.timeout" && rec["unsaved"].size() == 1 && r.planted.sends == 1 &&
+                  res.ok() && res.value().code == "factory.reply_unsaved",
+              "a timed-out call stays uncertain; the run stops");
     }
 
     // --- MG-3912: an answer that Claude Code continued by itself

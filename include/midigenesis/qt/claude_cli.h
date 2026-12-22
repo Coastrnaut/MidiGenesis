@@ -36,9 +36,10 @@ struct ClaudeCliConfig {
     // MG-3912: end the run (as a stop does, end `continued`, code cli.continued) as soon as Claude Code writes a user message
     // by itself (it continues a reply that reached the output limit). Set by the factory route only.
     bool endAtContinuation = false;
+    std::function<void(int number)> onContinuation;  // MG-3930: called when such a message is read, with its number from 1
     int maxOutputTokens = 0;          // > 0: CLAUDE_CODE_MAX_OUTPUT_TOKENS
     mg::ai::EnvMap extraEnv;          // added to the child unless credential-named or an isolation name
-    QString transcriptDir;            // Q7: when set, the raw output is saved here (a run folder under out/)
+    QString transcriptDir;            // Q7: when set, the raw output is saved here while it arrives (a run folder under out/)
     QString transcriptName;           // file name inside transcriptDir (default "cli-stream.jsonl")
     std::function<mg::ai::EnvMap()> environmentSource;  // test seam: the parent environment (default: this process)
     // MG-3588: called once immediately before the program is started (after the argument checks, the auth preflight and
@@ -128,6 +129,9 @@ public:
     // ("" when it did not start or reported none; never the pinned model). Reset at the start of every send.
     bool lastStarted() const { return lastStarted_; }
     const std::string& lastStreamModel() const { return lastStreamModel_; }
+    // MG-3930: everything that the last started run wrote, and whether its transcript file could not be stored.
+    const std::string& lastOutput() const { return lastOutput_; }
+    bool lastTranscriptUnsaved() const { return lastTranscriptUnsaved_; }
     const ClaudeCodeCliConfig& config() const { return cfg_; }
 
 private:
@@ -136,6 +140,8 @@ private:
     Json lastRecord_;
     bool lastStarted_ = false;
     std::string lastStreamModel_;
+    std::string lastOutput_;
+    bool lastTranscriptUnsaved_ = false;
 };
 
 // The cell record of one run (spec 1208 FR-007). No prompt, reply or credential text.

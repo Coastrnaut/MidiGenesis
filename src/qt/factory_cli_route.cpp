@@ -34,6 +34,7 @@ public:
         cfg.run.environmentSource = f_.program.environmentSource;  // as the studio route (test seam; default: this process)
         cfg.run.transcriptDir = QString::fromStdString(pathToUtf8(attemptDir));
         cfg.run.transcriptName = QStringLiteral("stream.jsonl");
+        cfg.run.onContinuation = onContinuation;  // MG-3930
         cfg.run.checkTransmitted = makeFactoryTransmitCheck(req);  // MG-3719: system text, blank line, request
         cfg.model = QString::fromStdString(f_.model);
         cfg.maxTokens = f_.maxTokens;
@@ -63,14 +64,17 @@ public:
             // reported, never the pinned model the provider fills in on a failure.
             o.reachedModel = cli->lastStarted();
             o.response.model = cli->lastStarted() ? cli->lastStreamModel() : std::string();
+            // MG-3930: from memory, so a file that could not be stored hides nothing
+            if (cli->lastStarted()) {
+                o.streamUnsaved = cli->lastTranscriptUnsaved();
+                o.turns = fac::assistantTurnTexts(cli->lastOutput());
+                o.facts = fac::streamFacts(cli->lastOutput());
+            }
         }
         // MG-3656 amendment 002: the stream's total_cost_usd (an estimate on a subscription, never booked) is the send's cost
         if (cell.isObject() && cell["cost_estimate_usd"].isNumber()) o.costUsdEq = cell["cost_estimate_usd"].asDouble();
         else if (cell.isObject() && cell["stream"].isObject() && cell["stream"]["cost_estimate_usd"].isNumber())
             o.costUsdEq = cell["stream"]["cost_estimate_usd"].asDouble();
-        auto stream = platform::readLimited(attemptDir / "stream.jsonl", std::size_t{64} << 20);
-        if (stream.ok()) o.turns = fac::assistantTurnTexts(stream.value());
-        if (stream.ok()) o.facts = fac::streamFacts(stream.value());
         o.identity = Json(JsonObject{{"route", Json("cli")},
                                      {"mock", Json(f_.program.fake)},
                                      {"cli_version", Json(f_.program.cliVersion)},

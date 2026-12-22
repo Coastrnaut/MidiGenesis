@@ -863,7 +863,16 @@ An answer that ends with Claude Code's output limit error is `failed`, class `li
 (`limit_reached`). Text that came stays in `reply.txt`; `factory post` refuses it with `factory.reply_incomplete`, as it does for
 cut-off and continued replies. The same settings may well end the same way: choose a lower effort in a new arm. Records of an
 earlier version call this case `cli.model_swap`, because Claude Code writes its error under the model name `<synthetic>`.
-A reply whose text cannot be stored is held with `factory.reply_unsaved`, never replied.
+
+A reply that cannot be stored (MG-3930). When `stream.jsonl`, `reply.txt` or `joined.txt` cannot be written, for example on a full
+disk, the cell is `held` with `factory.reply_unsaved` and never counts as finished. Its `record.json` names each such file in
+`unsaved` and holds the text (for `stream.jsonl` the text of each reply). A cell that failed for another reason keeps its own
+code. The run stops before the next send with the same code and exit code 5. Make room on the disk, take the text from
+`record.json`, and start `factory run` again: it sends only songs that were never sent. When `record.json` cannot be written
+either, the cell is uncertain and the run stops with `factory.io`.
+
+`stream.jsonl` grows while Claude Code answers, so a long song can be followed. Each time Claude Code goes on after the output limit,
+`events.log` gets a line `continuation` with its number and time.
 
 A send the runner is still making (MG-3772). While a live runner holds `runner.lock` (the rule above: on this host its
 process with the same start time and a fresh heartbeat; on another host a fresh heartbeat; an unreadable lock counts as

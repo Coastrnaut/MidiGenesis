@@ -186,6 +186,7 @@ struct SendOutcome {
     // MG-3719: set by a route that knows whether its program started (the CLI route); unset: a model or reported usage
     std::optional<bool> reachedModel;
     std::optional<StreamFacts> facts;  // MG-3912: set by the CLI route; unset: read from rawStream
+    bool streamUnsaved = false;        // MG-3930: the route could not store its stream.jsonl
 };
 class RouteSender {
 public:
@@ -193,6 +194,7 @@ public:
     // One send; never retries, never resends, never throws. attemptDir is the attempt folder (the route may write its
     // transcript there).
     virtual SendOutcome send(const StructuredRequest& req, const std::filesystem::path& attemptDir) = 0;
+    std::function<void(int number)> onContinuation;  // MG-3930: the route calls it for each continuation, while the call runs
 };
 class Route {
 public:

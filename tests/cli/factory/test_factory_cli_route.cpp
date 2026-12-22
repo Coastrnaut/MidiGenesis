@@ -18,6 +18,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <string>
+#include <vector>
 
 #include "../../qt/claude_cli_test_util.h"
 #include "midigenesis/ai/factory.h"
@@ -342,6 +343,9 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
     check(lineEnd.value("state").toString() == "replied" && lineEnd.value("joined").toObject().value("resolved").toBool() &&
               read(attempt("runMoreLineEnd") + "/joined.txt") == "SONG \"Planted\"\nTEMPO 100\nSECTION A\nEND OF SONG\n",
           "allowed: a song split at a line end is joined");
+    check(read(d + "/runMoreLineEnd/events.log").count("\tcontinuation\t1\t1\tsending\tcontinuation 1") == 1 &&
+              !read(d + "/runOneReply/events.log").contains("continuation"),
+          "events.log has one line for the continuation, and none for one reply");
     const QJsonObject inLine = oneSong("runMoreInLine", "factory_continued_in_line.jsonl", more);
     check(inLine.value("state").toString() == "held" && inLine.value("code").toString() == "factory.seam_unresolved" &&
               !QFile::exists(attempt("runMoreInLine") + "/joined.txt"),
@@ -661,6 +665,31 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
         mg::qt::ClaudeCodeCliProvider ok(provider(planned));
         const auto ro = ok.send(planned);
         check(ro.ok && ok.lastStarted() && !ok.lastStreamModel().empty(), "a started send names the model its stream reported");
+
+        // MG-3930: stream.jsonl cannot be written (a folder stands there): the replies come from memory, none is lost.
+        mg::qt::FactoryCliRouteFacts f;
+        f.program.program = fake;
+        f.program.prefixArgs = cliBase.programPrefixArgs;
+        f.program.fake = true;
+        f.program.cliVersion = "0.0.0-fake (Claude Code)";
+        f.program.environmentSource = cliBase.environmentSource;
+        f.program.extraEnv = cliBase.extraEnv;
+        f.program.extraEnv["FAKE_CLAUDE_FIXTURE"] = std::string(MG_CLAUDE_CLI_FIXTURES) + "/factory_continued_line_end.jsonl";
+        f.model = "claude-opus-5-5";
+        f.timeoutMs = 60000;
+        f.allowContinuation = true;
+        auto route = mg::qt::makeFactoryCliRoute(std::move(f));
+        auto sender = route->makeSender();
+        std::vector<int> seen;
+        sender->onContinuation = [&](int n) { seen.push_back(n); };
+        for (const bool blocked : {true, false}) {
+            const QString folder = d + (blocked ? "/blocked" : "/free");
+            check(QDir().mkpath(blocked ? folder + "/stream.jsonl" : folder), "a planted folder");
+            const auto sent = sender->send(planned, std::filesystem::path(folder.toStdWString()));
+            check(sent.response.ok && sent.streamUnsaved == blocked && sent.turns.size() == 2 && sent.facts && sent.facts->replies.size() == 2,
+                  blocked ? "a stream that cannot be stored: both replies are still known" : "a stored stream: the same facts");
+        }
+        check(seen == std::vector<int>{1, 1}, "each call reports its continuation once");
     }
 
     if (failures == 0) std::printf("factory_cli_route: OK\n");
