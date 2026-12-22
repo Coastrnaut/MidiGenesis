@@ -87,11 +87,16 @@ tests/resources/generated/reference/interfaces/interface-index.json   # regenera
 
 **Structure Decision**: extend the factory module and the paid-run driver in place; no new library.
 
-**Shared with**: tests/privacy_provider.cmake (every spend-ledger sibling, append-only rows); src/ai/factory/factory_run.cpp
-and include/midigenesis/ai/factory.h may also be planned by the money-per-song siblings MG-1338 and MG-1376 (not yet
-committed when this plan was written; this plan adds only `songTokenUsage`, `factory song-usage` and the optional
-`usage.reasoning_tokens` field, and no cost figure); tests/tools/real_validation.cpp is shared with MG-1374 and MG-1375
-(role limits and preflight estimate; this plan adds only `dryRequestBounds`, the `bounds` block and `dry-compare`).
+**Shared with**: tests/privacy_provider.cmake (every spend-ledger sibling, append-only rows). MG-1376
+(specs/1376-mg-1376-privacy-provider-spend-ledger-system-measure, read at b34239642b): src/cli/factory_batch_cli.cpp and
+its `kBatch` set (MG-1376 adds `factory accepted-cost`, this plan `factory song-usage`; one row each, merge both), and the
+attempt record format written by src/ai/factory/factory_run.cpp (MG-1376 reads `mg.factory.attempt/1` records and the
+`spendSoFar` pricing rule there without editing the file; this plan adds the optional `usage.reasoning_tokens` field,
+additive, which MG-1376's reader ignores). No function, command, schema or test name is shared: MG-1376 owns
+`acceptedCosts`, `mg.factory.accepted_cost/1` and every cost figure; this plan owns `songTokenUsage`,
+`mg.factory.song_usage/1` and token counts only. MG-1338 is expected to read MG-1376's report. tests/tools/real_validation.cpp
+is shared with MG-1374 and MG-1375 (role limits and preflight estimate; this plan adds only `dryRequestBounds`, the
+`bounds` block and `dry-compare`).
 
 ## Splits (proposed, new ids needed)
 
