@@ -17715,7 +17715,7 @@
       "attempts": 2,
       "source_revision": "e4522170928d5e0a32b6384a4b9531e953d2eb0b",
       "started_utc": null,
-      "updated_utc": "2026-11-30T15:47:36+00:00",
+      "updated_utc": "2026-12-22T12:29:31+00:00",
       "checks": [
         {
           "name": "configure",
@@ -17793,7 +17793,9 @@
       ],
       "blocker": null,
       "divergence": "Developed in parallel with MGL MG-162..166 and strategy MG-234..237 tracks in an isolated agent worktree; per-feature gates on the agent branch, then one clean merged-main gate (MG-171) records MG-167..171 together. Real Claude/Qwen validation remains owner-blocked under MG-181; MG-168 supports workspace-scoped keys only (anthropic-workspace-id deferred to MG-172).",
-      "notes": [],
+      "notes": [
+        "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: security follow-up allocated as MG-3906: pin provider connections to the checked address (guardedPostJson and plainHttpGet in src/qt/llm.cpp connect by host name after checking the resolved addresses)"
+      ],
       "real_validation": {
         "state": "not_applicable"
       },
@@ -79183,8 +79185,8 @@
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
+      "started_utc": "2026-12-06T06:46:59+00:00",
+      "updated_utc": "2026-12-22T12:29:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -79199,7 +79201,8 @@
         "R6 proposal files: [\"scripts/r6/pipeline/cleanroom.py\",\"tests/r6/pipeline/cleanroom/\"]",
         "R6 proposal kind: build",
         "R6 proposal cost: offline",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G112 (evidence and experiments) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G112 (evidence and experiments) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: open task T012 (the real clean-room run via E26/MG-825) is allocated as MG-3895; amend this record's acceptance and close T012 by reference before it is recorded"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -105141,7 +105144,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-19T03:50:34+00:00",
+      "updated_utc": "2026-12-22T12:29:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": "",
@@ -105149,7 +105152,8 @@
       "notes": [
         "decision 210 park 2026-12-17",
         "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G112 (evidence and experiments) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G112 (evidence and experiments) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: the check-tools part that deletes nothing (locator rows, fold readers, wave rows, locator-aware registration-unchanged) is allocated as MG-3896, shared with MG-1124 and MG-1125; this record should take MG-3896 as a predecessor"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -105171,7 +105175,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-19T03:50:37+00:00",
+      "updated_utc": "2026-12-22T12:29:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": "",
@@ -105179,7 +105183,8 @@
       "notes": [
         "decision 210 park 2026-12-17",
         "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G112 (evidence and experiments) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G112 (evidence and experiments) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: the check-tools part that deletes nothing is allocated as MG-3896 (shared with MG-1123 and MG-1125); this record should take MG-3896 as a predecessor"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -105202,7 +105207,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-19T03:50:40+00:00",
+      "updated_utc": "2026-12-22T12:29:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": "",
@@ -105211,7 +105216,8 @@
         "Ledger helper 2026-12-14 (gates 4 and 5: MG-1000 runs 20261215T024320Z at f9c3f0e7d, 2160/2160, and 20261215T030106Z at 598407af0, 2175/2175): phase 2 wave 1 merged fc7817c14 and green in gate 4; pass held: 14 open tasks in tasks.md, predecessors MG-1100 and MG-1113 not passed",
         "decision 210 park 2026-12-17",
         "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G112 (evidence and experiments) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G112 (evidence and experiments) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: the check-tools part that deletes nothing is allocated as MG-3896 (shared with MG-1123 and MG-1124); this record should take MG-3896 as a predecessor"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -108605,15 +108611,16 @@
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
-      "started_utc": null,
-      "updated_utc": "2026-12-11T00:05:53+00:00",
+      "started_utc": "2026-12-11T15:05:02+00:00",
+      "updated_utc": "2026-12-22T12:29:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Allocated from the engineering allocation draft alloc-eng.md (steer.md 844e3741f + a6314cbee) for the owner, PM session 18:48 EST: 'both research and engineering needs to put all these features on the ledger'. Priority P2. Kind: new. Predecessors as drafted: MG-1185 ; RP-233",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G113 (build, gate, docs) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G113 (build, gate, docs) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: 3-way split per specs/1194-mg-1194-live-engineering-docs-in-backlog-words/evidence/sizing-note.md: MG-1194 keeps the public docs, docs/lab/engineering/README.md and the release runbooks; backlog.md and backlog/plan.md go to MG-3893 and steer.md to MG-3894 (a PM decision may replace it); amend this record's acceptance before it is recorded"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -118421,14 +118428,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-22T12:29:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0098 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-1072; MG-1060; MG-1088; MG-207; MG-220. Full review: fix_ac (full-review-cap1:99)",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G026 (song workspace) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G026 (song workspace) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: the A/B loop MIDI output path that AC-1 needs is allocated as MG-3905; AC-1 stays here and waits on it (add MG-3905 as a predecessor)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -119045,14 +119053,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-22T12:29:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0107 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-162; MG-811; MG-286; MG-148. Split part 2 of CAP-0107 by the full review",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G047 (MGL) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G047 (MGL) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: AC-3 and AC-4 (recorded for a follow-up in its spec) are allocated as MG-3899; amend this record's acceptance to AC-5 before it is recorded"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -139126,14 +139135,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-22T12:29:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0407 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-646; MG-733; MG-615; MG-1108. Full review: keep (full-review-cap2:92)",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G047 (MGL) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G047 (MGL) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: the derived chord map that AC-1 needs is allocated as MG-3897; AC-1 stays here and waits on it (add MG-3897 as a predecessor)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -149186,13 +149196,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-22T12:29:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0600 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-294; MG-596; MG-1140; MG-097; MG-526. Full review: fix_ac (full-review-cap2:285)"
+        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0600 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-294; MG-596; MG-1140; MG-097; MG-526. Full review: fix_ac (full-review-cap2:285)",
+        "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: split into 4, one per ask: MG-3901 (AC-1 solo output), MG-3902 (AC-2 version switch on the beat), MG-3903 (AC-3 real backend smoke test) and MG-3904 (AC-4 visuals follow the envelope); this record keeps no unsplit acceptance and can be closed on them"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -151162,14 +151173,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-22T12:29:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-033 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-081 (pass). Full review: not_covered (r8-full-review-1:34)",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G057 (evaluation) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G057 (evaluation) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: split into MG-3882 (report part: AC-1, AC-4) and MG-3883 (metric-row part with pin re-recording: AC-2, AC-3, AC-5, AC-6); the AC assignment is a reversible lead default; amend this record's acceptance when either part is built here or close it on both"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -153630,7 +153642,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:07+00:00",
+      "updated_utc": "2026-12-22T12:29:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -153638,7 +153650,8 @@
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-106 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-219 (pass). Full review: AC-1 partial; AC-2 partial; AC-3 partial. Full review adds AC-4 from r8_covered R-IDEA-6295. Full review adds AC-5 from research_a R-IDEA-6567",
         "[on MG-219] full review 2026-12-12: full review r8_covered R-IDEA-6295 (r8-full-review-2:304): partial; residual allocated as a new id: critique as MGL changes quoting tool facts; midigenesis_ws compose --rounds; MCP song.compose_draft; evolve.refine/refine_keep/search/rank guard bands; MGL-diff critique quoting facts, ws compose --rounds, MCP compose_draft and evolve tools outside MG-219 || full review research_a R-IDEA-6567 (research-a-review-11:17): partial; residual allocated as a new id: That the patched candidate is the best Pareto candidate is not asserted (no Pareto check in the test) || full review research_a R-IDEA-6568 (research-a-review-11:18): delivered; covered by MG-219 tests/unit/test_orch_iteration.cpp:230-247 traceable; :249-271 rollback; :314-322 honestReport",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G058 (evaluation) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G058 (evaluation) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: AC-4 (critique as MGL changes across compose, MCP and evolve surfaces; a proposed split in its spec) is allocated as MG-3888; amend this record's acceptance before it is recorded"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -155478,14 +155491,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-22T12:29:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-167 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-327 (pass). Full review: partial (r8-full-review-1:168); acceptance narrowed to the residual; drafted: AC-1: show intervening change stale gesture @ piano-roll-screen [extension]. Test backlog.r8_167.ac01 [fail: planted: MG-327 behaviour reverted to its passed state, so this ask fails] | AC-2: keep discarded redo revision history @ revision-history [test-addition]. Test backlog.r8_167.ac02 [fail: planted: MG-327 behaviour reverted to its passed state, so this ask fails]",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G113 (build, gate, docs) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G113 (build, gate, docs) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: the piano-roll notice with its Reapply button is allocated as MG-3892; amend this record's acceptance before it is recorded"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -156490,7 +156504,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:07+00:00",
+      "updated_utc": "2026-12-22T12:29:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -156498,7 +156512,8 @@
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-199 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-374 (pass). Full review: AC-1 not_covered; AC-2 not_covered; AC-3 partial; AC-4 partial; AC-5 partial; AC-6 partial; AC-7 not_covered; AC-8 partial. Full review adds AC-9 from covered R-B-0009. Full review adds AC-10 from covered codex-wave-009:437. Full review adds AC-11 from covered codex-wave-010:201. Full review adds AC-12 from covered CX013-0169",
         "[on MG-374] full review 2026-12-12: full review covered codex-wave-009:437 (codex-handoff-2-review:421): partial; residual allocated as a new id: Kept and unheard statuses survive reconstruction and map to actual round IDs.; marking rejected rounds as unheard in a reconstruction is not implemented || full review covered codex-wave-010:201 (a-review-l2:4): partial; residual allocated as a new id: wrong-key repair per iteration and false edits on intentional chromatic notes not recorded or tested; false edits on intentional chromatic notes are not detected or recorded per iteration; false-edit recording on intentional chromatic notes is absent || full review covered CX013-0169 (a-review-l2:52): partial; residual allocated as a new id: audio comparison of the changed passage; opening the changed passage and comparing real audio is not covered; real audio comparison before endorsing a revision is not provided",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G058 (evaluation) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G058 (evaluation) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: AC-3, AC-4, AC-5, AC-6, AC-8 and AC-9 (with CLI diagnose surfacing) are allocated as MG-3889 and AC-12 (real audio comparison) as MG-3890; amend this record's acceptance before it is recorded"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -165533,7 +165548,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:07+00:00",
+      "updated_utc": "2026-12-22T12:29:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -165541,7 +165556,8 @@
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-445 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-764 (pass). Full review: partial (r8-full-review-2:182); acceptance narrowed to the residual; drafted: AC-1: record musician selection apart ranker choice @ take-history [extension]. Test backlog.r8_445.ac01 [fail: planted: MG-764 behaviour reverted to its passed state, so this ask fails] | AC-2: Balance typicality pressure: band guards, revision gates and ranking favour output near the band; add a novelty or surpr. Test backlog.r8_445.ac02 [fail: planted: MG-764 behaviour reverted to its passed state, so this ask fails] | AC-3: Track pool diversity during evolutionary search and stop or penalise when it falls below the reference-corpus level, sin. Test backlog.r8_445.ac03 [fail: planted: MG-764 behaviour reverted to its passed state, so this ask fails] | AC-4: Near-duplicate suppression uses a valid musical similarity measure and checks whether it drops the top candidate. Test backlog.r8_445.ac04 [fail: planted: MG-764 behaviour reverted to its passed state, so this ask fails] Full review adds AC-2 from covered RR10-0040",
         "[on MG-764] full review 2026-12-12: full review covered RR10-0040 (codex-handoff-2-review:195): partial; residual allocated as a new id: Guard/archive negative controls exist, but exact eight-repeat case and ordering need binding. || full review covered eng-e1-remainder-receipts:103 (codex-handoff-2-review:265): delivered; covered by MG-764 tests/r6/autonomy/select/select_archive_check.cpp:87,207,197,21; tests/r6/autonomy/select/select_guard_check.cpp:53,66,70,38; tests/r6/autonomy/select/select_archive_check.cpp:81,87,26; tests/r6/autonomy/select/select_guard_check.cpp:41,53,36; [historical gate] Historical local gate MG-756 at 08c1dddc693fc60382c3a235887ffafe208c7164, SHA-256 checked against manifest: core.r6_auto_select_archive .autonomy/evidence/MG-756/20261206T124750Z/test-release.log:140, core.r6_auto_select_guard .autonomy/evidence/MG-756/20261206T124750Z/test-release.log:2197 || full review research_a R-IDEA-1079 (research-a-review-01:88): delivered; covered by MG-764 tests/core/CMakeLists.txt:697 core.r6_auto_select_archive; :702 core.r6_auto_select_guard; tests/r6/autonomy/select/select_archive_check.cpp:50 || full review research_a R-IDEA-3079 (research-a-review-02:37): delivered; covered by MG-764 tests/r6/autonomy/select/select_archive_check.cpp:22 core.r6_auto_select_archive; select_guard_check.cpp core.r6_auto_select_guard || full review research_a R-IDEA-40104 (research-a-review-04:138): delivered; covered by MG-764 tests/r6/autonomy/select/select_archive_check.cpp:1-4 (core.r6_auto_select_archive); select_guard_check.cpp (core.r6_auto_select_guard orch.auto.select.recurrence) || full review research_a R-IDEA-5120 (research-a-review-06:96): delivered; covered by MG-764 tests/r6/autonomy/select/select_archive_check.cpp (core.r6_auto_select_archive: best feasible first, no planted copy kept, Jaccard<0.6); select_guard_check.cpp (planted looping exploit rejected orch.auto.select.recurrence) || full review research_a R-IDEA-30326 (research-a-review-07:86): delivered; covered by MG-764 tests/r6/autonomy/select/select_archive_check.cpp:85-86 core.r6_auto_select_archive (near_duplicate rejected, distinct kept) || full review research_a R-IDEA-7771 (research-a-review-11:140): delivered; covered by MG-764 tests/r6/autonomy/select/select_archive_check.cpp:1-5 core.r6_auto_select_archive (Jaccard below 0.6, planted copies not kept, best first, recurrence guard)",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G132 (roles and MCP) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G132 (roles and MCP) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: split into MG-3884 (a, musician selection apart from the ranker), MG-3885 (b, novelty and selection pressure), MG-3886 (c, pool diversity against a reference corpus; owner-parked, needs an owner-approved corpus) and MG-3887 (d, the eight-repeat case and ordering)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -167464,14 +167480,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-22T12:29:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-507 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-993 (pass). Full review: AC-1 not_covered; AC-2 not_covered; AC-3 not_covered; AC-4 not_covered",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G113 (build, gate, docs) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G113 (build, gate, docs) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: AC-2 and AC-4 (move the macOS CI Qt pin to an AGL-free release) are allocated as MG-3891, blocked under owner decision 324 (a new download) until the owner chooses the Qt version; amend this record's acceptance before it is recorded"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -175347,7 +175364,7 @@
       "attempts": 1,
       "source_revision": "66c305e8e18939dbe03c65083c35e4d66851a039",
       "started_utc": null,
-      "updated_utc": "2026-12-22T05:06:04+00:00",
+      "updated_utc": "2026-12-22T12:29:31+00:00",
       "checks": [
         {
           "name": "configure",
@@ -175386,7 +175403,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "full review bundle: pending_amend CX012-0246"
+        "full review bundle: pending_amend CX012-0246",
+        "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: the studio panel that auditions the four seam-edit takes (a proposed follow-up id in its spec) is allocated as MG-3900"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -209586,13 +209604,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-21T23:44:55+00:00",
+      "updated_utc": "2026-12-22T12:29:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Lead decision under owner decision 322 (finding, 2026-12-21): found while building Wave 1 groups; a new id because it changes behaviour of passed features."
+        "Lead decision under owner decision 322 (finding, 2026-12-21): found while building Wave 1 groups; a new id because it changes behaviour of passed features.",
+        "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: theme sections chosen at or above the entry energy (a separate id in its spec's Clarifications) is allocated as MG-3898"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -210892,9 +210911,704 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3882",
+      "name": "MG-2306 part 1: arrangement metric values shown in the reports",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2306"
+      ],
+      "slug": "mg-3882-arrangement-metrics-report-part",
+      "spec_path": "specs/3882-mg-3882-arrangement-metrics-report-part",
+      "scope": "The report part of MG-2306 (ROSTER 2026-12-22 03:00: split into a report part and a metric-row part; no spec folder yet): AC-1 the climax curve range on the energy-curve screen and AC-4 the raw span spacing beside the voicing bins, shown from values the metrics already compute, with no new metric row",
+      "acceptance": "AC-1: the energy-curve report shows the climax curve range. Test backlog.r8_033.ac01 [fail: planted: MG-081 behaviour reverted] | AC-2: the voicing report shows the raw span spacing beside the bins. Test backlog.r8_033.ac04 [fail: planted: MG-081 behaviour reverted] | AC-3: 0 metric rows and 0 runtime pins change",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:28:53+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-2306 under owner decision 322 (lead standing authority), 2026-12-22; the assignment of AC-1 and AC-4 to this part is a lead default (shown values, no new metric rows), reversible"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3883",
+      "name": "MG-2306 part 2: arrangement metric rows, with the pin re-recording",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2306"
+      ],
+      "slug": "mg-3883-arrangement-metrics-metric-rows",
+      "spec_path": "specs/3883-mg-3883-arrangement-metrics-metric-rows",
+      "scope": "The metric-row part of MG-2306 (ROSTER 2026-12-22 03:00): AC-2 note-instance orchestration, AC-3 silence-pattern texture variance, AC-5 legato, pad and pedal sustain kept apart, and AC-6 active tracks per section compared with the plan and a reference set; these add or change metric rows, so the Windows, Linux and macOS runtime pin sets are re-recorded in the same change",
+      "acceptance": "AC-1: orchestration is measured per note instance. Test backlog.r8_033.ac02 | AC-2: texture variance includes the silence pattern. Test backlog.r8_033.ac03 | AC-3: legato, pad and pedal sustain are reported separately. Test backlog.r8_033.ac05 | AC-4: the metric lists active tracks per section and compares them with the plan and a reference set. Test backlog.r8_033.ac06 | AC-5: every changed metric row and pin is listed with its new value and the Linux and macOS pin sets are re-recorded; each test fails on a planted MG-081 revert",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:28:53+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-2306 under owner decision 322 (lead standing authority), 2026-12-22; the assignment of AC-2, AC-3, AC-5 and AC-6 to this part is a lead default, reversible"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3884",
+      "name": "MG-2718 part a: musician selection recorded apart from the ranker",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2718"
+      ],
+      "slug": "mg-3884-musician-selection-apart-from-ranker",
+      "spec_path": "specs/3884-mg-3884-musician-selection-apart-from-ranker",
+      "scope": "Part a of the MG-2718 split (ROSTER 2026-12-22 03:10, a-d): the musician's selection of a candidate is recorded apart from the ranker's order",
+      "acceptance": "AC-1: when the musician picks a candidate, the record keeps the musician's choice and the ranker's order as separate fields, and neither overwrites the other; a planted overwrite is caught",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:28:53+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-2718 under owner decision 322 (lead standing authority), 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3885",
+      "name": "MG-2718 part b: novelty measure and selection pressure",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2718"
+      ],
+      "slug": "mg-3885-novelty-measure-selection-pressure",
+      "spec_path": "specs/3885-mg-3885-novelty-measure-selection-pressure",
+      "scope": "Part b of the MG-2718 split: a novelty measure for candidates and the selection pressure it applies, reported with each selection",
+      "acceptance": "AC-1: each candidate carries a novelty value and each selection reports the selection pressure used; the same seed gives the same values; a planted constant novelty is caught",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:28:53+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-2718 under owner decision 322 (lead standing authority), 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3886",
+      "name": "MG-2718 part c: pool diversity against a reference corpus",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2718"
+      ],
+      "slug": "mg-3886-pool-diversity-reference-corpus",
+      "spec_path": "specs/3886-mg-3886-pool-diversity-reference-corpus",
+      "scope": "Part c of the MG-2718 split: the candidate pool's diversity is compared with a reference corpus, with a stop or a penalty when the pool collapses. Needs an owner-approved reference corpus (no copied music; any corpus stays outside the repository)",
+      "acceptance": "AC-1: with an owner-approved reference corpus, the pool's diversity is reported against it and a collapsing pool stops or is penalised; without the corpus the check reports it as unavailable and never passes silently",
+      "state": "blocked",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:29:43+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": "Owner-parked: needs an owner-approved reference corpus (no copied music; kept outside the repository). Split from MG-2718 part c.",
+      "divergence": null,
+      "notes": [
+        "Split from MG-2718 under owner decision 322 (lead standing authority), 2026-12-22; owner-parked: needs an owner-approved reference corpus"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3887",
+      "name": "MG-2718 part d: bind the eight-repeat guard case and its ordering",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2718"
+      ],
+      "slug": "mg-3887-eight-repeat-guard-ordering",
+      "spec_path": "specs/3887-mg-3887-eight-repeat-guard-ordering",
+      "scope": "Part d of the MG-2718 split (AC-2 of MG-2718): the guard and archive negative controls exist; the exact eight-repeat case and its ordering are bound by a test",
+      "acceptance": "AC-1: a test feeds eight repeats of one candidate and asserts the exact guard and archive result and the order of the survivors; a planted reorder is caught",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:28:53+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-2718 under owner decision 322 (lead standing authority), 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3888",
+      "name": "MG-2379 part 2: critique as MGL changes across the compose and evolve surfaces",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2379"
+      ],
+      "slug": "mg-3888-critique-mgl-changes-surfaces",
+      "spec_path": "specs/3888-mg-3888-critique-mgl-changes-surfaces",
+      "scope": "AC-4 of MG-2379 (its spec, Input: a proposed split, not built there): critique as MGL changes quoting tool facts across the other surfaces: midigenesis_ws compose --rounds, the MCP song.compose_draft tool and the evolve.refine, refine_keep, search and rank guard bands",
+      "acceptance": "AC-1: midigenesis_ws compose --rounds, MCP song.compose_draft and the evolve refine, refine_keep, search and rank tools each return critique as MGL changes that quote the tool facts they rest on, with the MG-2379 iteration policies applied; a planted unquoted change is caught on each surface",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:28:53+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-2379 under owner decision 322 (lead standing authority), 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3889",
+      "name": "MG-2472 part 2: citation identity, repair choice, coverage, done-claims, fault sets and the chord-tone prompt fact",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2472"
+      ],
+      "slug": "mg-3889-critique-loop-citations-prompt-facts",
+      "spec_path": "specs/3889-mg-3889-critique-loop-citations-prompt-facts",
+      "scope": "The parts of MG-2472 its spec (Assumptions) names as a proposed split: AC-3, AC-4, AC-5, AC-6 and AC-8 (constraint identity of citations, model input and deterministic repair choice, coverage and grammar of citations, broad role done-claims, fault-set differences) and AC-9 (the revision prompt payload carries the chord-tone fact for the planted bar; needs the provider prompt builder), with their surfacing in the CLI diagnose output",
+      "acceptance": "AC-1: a metric citation is checked for constraint identity | AC-2: the model input and a deterministic repair choice are recorded | AC-3: missing citation coverage and bad citation grammar are rejected | AC-4: every role done-claim is checked, not only the critique-loop stop | AC-5: pre and post fault sets are compared | AC-6: the revision prompt payload includes the chord-tone fact for the planted bar | AC-7: the CLI diagnose output shows these items; planted faults on each are caught",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:28:53+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-2472 under owner decision 322 (lead standing authority), 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3890",
+      "name": "MG-2472 part 3: real audio comparison of the changed passage",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2472"
+      ],
+      "slug": "mg-3890-critique-revision-audio-compare",
+      "spec_path": "specs/3890-mg-3890-critique-revision-audio-compare",
+      "scope": "AC-12 of MG-2472 (its spec, Assumptions: a proposed split): opening the changed passage and comparing real rendered audio before a revision is endorsed; it needs rendering outside the offline tests, and no listening result is claimed",
+      "acceptance": "AC-1: before a revision is endorsed the person can open the changed passage and play the rendered audio of the before and after versions; the render is produced from the song, not a stand-in; a test checks that both renders exist and differ only in the changed passage, with no listening claim",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:28:53+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-2472 under owner decision 322 (lead standing authority), 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3891",
+      "name": "Move the macOS CI Qt pin to an AGL-free release",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2780"
+      ],
+      "slug": "mg-3891-macos-ci-qt-pin-agl-free",
+      "spec_path": "specs/3891-mg-3891-macos-ci-qt-pin-agl-free",
+      "scope": "AC-2 and AC-4 of MG-2780 (its spec, Out of scope: deferred, proposed split): move the macOS CI Qt pin to a release without AGL. It means a new CI download and a Qt version different from the 6.8.3 that windows-ci, linux-ci and macos-ci share, so it starts on an owner decision on the Qt version for all three workflows",
+      "acceptance": "AC-1: the macOS CI job installs the Qt release the owner chose, without AGL. Test backlog.r8_507.ac02 | AC-2: the pin is recorded beside the other workflows' pins. Test backlog.r8_507.ac04; each fails on a planted MG-993 revert",
+      "state": "blocked",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:29:56+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": "Parked under owner decision 324: moving the macOS CI Qt pin is a new CI download and needs the owner's choice of Qt version for all three workflows (MG-2780 spec, Out of scope).",
+      "divergence": null,
+      "notes": [
+        "Split from MG-2780 under owner decision 322 (lead standing authority), 2026-12-22; parked under owner decision 324 (a new download), waits for the owner's Qt version decision"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3892",
+      "name": "Piano-roll notice of an intervening change with a Reapply button",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2440"
+      ],
+      "slug": "mg-3892-piano-roll-reapply-notice",
+      "spec_path": "specs/3892-mg-3892-piano-roll-reapply-notice",
+      "scope": "The piano-roll part of MG-2440 (its spec, Out of scope: a proposed split): a notice in the studio piano roll when a change intervened since the gesture's base, with a Reapply button calling the two document-bridge functions MG-2440 adds; a stale gesture is still refused unless the person reapplies",
+      "acceptance": "AC-1: after an intervening change, the piano roll shows a notice naming it and a Reapply button; Reapply applies the gesture on the current version and the discarded redo revision stays reachable; without Reapply nothing changes; the notice and button have a keyboard route and an accessible name; a planted silent reapply is caught",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:28:53+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-2440 under owner decision 322 (lead standing authority), 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3893",
+      "name": "Backlog and plan files in backlog words",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1194"
+      ],
+      "slug": "mg-3893-backlog-plan-files-backlog-words",
+      "spec_path": "specs/3893-mg-3893-backlog-plan-files-backlog-words",
+      "scope": "Part 2 of the MG-1194 3-way split (specs/1194-*/evidence/sizing-note.md on feat/r7-g113-build): docs/lab/engineering/backlog.md and backlog/plan.md in backlog words, about 2,260 live round-word lines, nearly all identifiers and allocation entries to list as kept lines",
+      "acceptance": "AC-1: governance.no_round_wording reports 0 live round-word lines in docs/lab/engineering/backlog.md and backlog/plan.md, every kept identifier line is listed in kept-lines.tsv, and links still resolve (MG-1053 check)",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:28:53+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-1194 under owner decision 322 (lead standing authority), 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3894",
+      "name": "steer.md in backlog words",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1194"
+      ],
+      "slug": "mg-3894-steer-md-backlog-words",
+      "spec_path": "specs/3894-mg-3894-steer-md-backlog-words",
+      "scope": "Part 3 of the MG-1194 3-way split (sizing-note.md): docs/lab/engineering/steer.md, the PM's living steering document (53 live round-word lines); the sizing note leaves it to a new id or a PM decision",
+      "acceptance": "AC-1: governance.no_round_wording reports 0 live round-word lines in steer.md, or the PM's decision to keep it as a dated record is recorded and it is listed as untouched; links still resolve",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:28:53+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-1194 under owner decision 322 (lead standing authority), 2026-12-22; a PM decision may replace it"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3895",
+      "name": "MG-795 part 2: the real clean-room rebuild run",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-795",
+        "MG-825"
+      ],
+      "slug": "mg-3895-clean-room-real-run",
+      "spec_path": "specs/3895-mg-3895-clean-room-real-run",
+      "scope": "Open task T012 of MG-795: the real clean-room run on the evidence commit against the bundle of record, run by E26 (MG-825), after MG-769",
+      "acceptance": "AC-1: the clean-room comparator runs on the evidence commit against the bundle of record through E26; the result (identity, or each difference with its file and first offset and class) is recorded with a manifest; the worktree is removed afterwards and the main checkout's status is unchanged",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:28:53+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-795 under owner decision 322 (lead standing authority), 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3896",
+      "name": "Fold and retire check tools that delete nothing",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3896-fold-retire-check-tools",
+      "spec_path": "specs/3896-mg-3896-fold-retire-check-tools",
+      "scope": "The check-tools part of MG-1123, MG-1124 and MG-1125 (ROSTER 2026-12-22 05:00: blocked on X06 and deletes; split the check tools): mg_repo_check locator-rows (governance.r8_locator_rows), the fold-readers check (governance.r8_fold_readers), mg_repo_check wave-rows (governance.r8_wave_rows) and the locator-aware comparison of mg_ledger registration-unchanged, each with a planted-row self-test, built and green before any fold. No file is moved or deleted",
+      "acceptance": "AC-1: each check passes on main and fails on its planted rows (a missing blob, a wrong sha256, a remaining reader, a wave row absent from the count record, a folded registration path without a locator row) | AC-2: the change moves and deletes no tracked file and the registration files are byte-unchanged",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:28:53+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-1123 under owner decision 322 (lead standing authority), 2026-12-22; also split from MG-1124 and MG-1125 (deps none: the three parents wait on X06 and will use these checks)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3897",
+      "name": "Derived chord map after plan migration",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3897-derived-chord-map-plan-migration",
+      "spec_path": "specs/3897-mg-3897-derived-chord-map-plan-migration",
+      "scope": "The prerequisite MG-1957 needs (ROSTER 2026-12-22 01:05 and 02:10: AC-1 is unmet under the lead decision of no derived chord map, outputs byte-identical): a chord map derived for a migrated plan, so metrics.cadence-coverage has chords to measure. It changes outputs, so every changed golden is listed",
+      "acceptance": "AC-1: after plan migration a chord map is derived and cadence_coverage is a number, not unknown (test backlog.cap_0407.ac01_show_cadence_coverage_after_plan_mig); every changed golden is listed with its new hash; a planted skipped derivation is caught",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:28:53+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-1957 under owner decision 322 (lead standing authority), 2026-12-22; deps none: MG-1957's AC-1 waits on this"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3898",
+      "name": "Theme sections chosen at or above the theme track's entry energy",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3844"
+      ],
+      "slug": "mg-3898-theme-sections-at-entry-energy",
+      "spec_path": "specs/3898-mg-3898-theme-sections-at-entry-energy",
+      "scope": "The follow-up of MG-3844 (its spec, Clarifications: a separate id): choose the theme sections only among sections at or above the theme track's entry energy, so a song keeps its theme statements; this re-chooses statements, against MG-3844 FR-002 and FR-003, and changes default songs",
+      "acceptance": "AC-1: in every default song each theme statement falls in a section at or above the theme track's entry energy and the count of statements is kept where enough such sections exist; every changed default song and golden is listed with its new hash; a planted choice of a quiet section is caught",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:28:53+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-3844 under owner decision 322 (lead standing authority), 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3899",
+      "name": "MGL lint: form and recurrence, infeasible phrases and strong-beat thinning",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1403"
+      ],
+      "slug": "mg-3899-mgl-lint-form-recurrence-infeasible-phrase",
+      "spec_path": "specs/3899-mg-3899-mgl-lint-form-recurrence-infeasible-phrase",
+      "scope": "AC-3 and AC-4 of MG-1403 (its spec, Out of scope: recorded for a follow-up): a form and recurrence lint (a new lint code and brief recurrence reading), refusing infeasible phrases before render, and promoting the strong-beat thinning note to a warning naming the bars; these add codes and change corpus diagnostics and the diagnostic census",
+      "acceptance": "AC-1: mgl validate warns, with a lint code and the plan location, when a plan has no form section list or a requested recurring section never repeats. Test mgl.lint.form_and_recurrence | AC-2: a phrase that cannot fit its section is refused before any render with its location, and a thinning that removes strong-beat onsets raises a warning naming the bars. Test mgl.validate.infeasible_phrase_refused | AC-3: the diagnostic census and corpus diagnostics changes are listed",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:28:53+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-1403 under owner decision 322 (lead standing authority), 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3900",
+      "name": "Studio panel to audition the four seam-edit takes",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3021"
+      ],
+      "slug": "mg-3900-seam-edit-preview-studio-panel",
+      "spec_path": "specs/3900-mg-3900-seam-edit-preview-studio-panel",
+      "scope": "The follow-up of MG-3021 (its spec, Clarifications: a proposed follow-up id): a studio panel that plays the tension-only, texture-only, combined and original takes of a seam edit through the A/B audition of MG-500; it needs IA catalogue entries and a keyboard route",
+      "acceptance": "AC-1: the studio panel lists the four takes of a seam-edit preview and plays each through the A/B audition; the panel has a keyboard route and an accessible name and its IA catalogue entries; a planted missing take is caught",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:28:53+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-3021 under owner decision 322 (lead standing authority), 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3901",
+      "name": "MG-2241 part 1: solo audition on a separate output",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2241"
+      ],
+      "slug": "mg-3901-solo-audition-separate-output",
+      "spec_path": "specs/3901-mg-3901-solo-audition-separate-output",
+      "scope": "AC-1 of MG-2241 (ROSTER: split into 4, one per ask): route a solo audition to a separate output while the arrangement keeps playing",
+      "acceptance": "AC-1: The musician can route a solo audition to a separate output, such as headphones, while the arrangement keeps playing on the main output, and each can be stopped on its own. Test backlog.cap_0600.ac01_route_solo_to_separate_output [fail: the solo replaces the main playback, or stopping one stops both]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:28:53+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-2241 under owner decision 322 (lead standing authority), 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3902",
+      "name": "MG-2241 part 2: switch versions on the beat during playback",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2241"
+      ],
+      "slug": "mg-3902-switch-version-on-beat",
+      "spec_path": "specs/3902-mg-3902-switch-version-on-beat",
+      "scope": "AC-2 of MG-2241: switching between two versions during playback lands on the beat",
+      "acceptance": "AC-1: When the musician switches between two versions during playback, the first onset of the new version sounds within one tick of the switch point on the beat. Test backlog.cap_0600.ac02_switch_version_on_beat [fail: the new version starts from its beginning or late]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:28:53+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-2241 under owner decision 322 (lead standing authority), 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3903",
+      "name": "MG-2241 part 3: real audio backend smoke test",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2241"
+      ],
+      "slug": "mg-3903-real-backend-audio-smoke",
+      "spec_path": "specs/3903-mg-3903-real-backend-audio-smoke",
+      "scope": "AC-3 of MG-2241: one smoke test with the real audio backend",
+      "acceptance": "AC-1: One smoke test renders a short song with the real audio backend and checks it with the existing audio metrics (for example audio.rms_dbfs above silence); without the backend it skips with a stated reason. Test backlog.cap_0600.ac03_real_backend_audio_smoke_test [fail: audio is tested only with the built-in oscillator]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:28:53+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-2241 under owner decision 322 (lead standing authority), 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3904",
+      "name": "MG-2241 part 4: visuals follow the sounding envelope",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2241"
+      ],
+      "slug": "mg-3904-visuals-follow-sounding-envelope",
+      "spec_path": "specs/3904-mg-3904-visuals-follow-sounding-envelope",
+      "scope": "AC-4 of MG-2241: the visuals follow the sounding envelope",
+      "acceptance": "AC-1: The visuals follow the sounding envelope, so a sustained pad keeps its visual intensity while it sounds, and simultaneous cues are each shown. Test backlog.cap_0600.ac04_visuals_follow_sounding_envelope [fail: a sustained note's visual fades after the attack, or one of two simultaneous cues is lost]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:28:53+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-2241 under owner decision 322 (lead standing authority), 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3905",
+      "name": "A/B loop MIDI output path",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3905-ab-loop-midi-output-path",
+      "spec_path": "specs/3905-mg-3905-ab-loop-midi-output-path",
+      "scope": "The prerequisite of MG-1388 (ROSTER 2026-12-21 22:05: not built, needs a MIDI loop output path first): an A/B loop output path that sends MIDI events, including controllers such as CC64, at the loop seam, so the seam sustain rule of MG-1388 has a path to act on",
+      "acceptance": "AC-1: an A/B loop plays through a MIDI output path that sends the score's controller events in order, and the events sent at a loop wrap are observable by a test; a planted dropped controller at the seam is caught",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:28:53+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-1388 under owner decision 322 (lead standing authority), 2026-12-22; deps none: MG-1388's AC-1 waits on this"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3906",
+      "name": "Pin provider connections to the checked address (MG-170 follow-up)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-170"
+      ],
+      "slug": "mg-3906-pin-provider-connection-checked-address",
+      "spec_path": "specs/3906-mg-3906-pin-provider-connection-checked-address",
+      "scope": "Security follow-up of MG-170: guardedPostJson in src/qt/llm.cpp checks the resolved addresses but connects by host name (QNetworkRequest nreq(out.decision.url), line 348), and plainHttpGet connects by host name too (socket.connectToHost(url.host()), around line 246), so a resolver that changes its answer between the check and the connection could send the request to an address that was never checked",
+      "acceptance": "AC-1: provider connections go to the exact checked address, keeping the host name for TLS SNI, certificate checking and the Host header | AC-2: a test whose planted resolver changes its answer between the check and the connection is refused or pinned, and never connects elsewhere",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:28:53+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Follow-up of MG-170 under owner decision 322 (lead standing authority), 2026-12-22; lead allocation (security finding), not a split of an unbuilt acceptance"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-22T12:24:00+00:00",
+  "updated_utc": "2026-12-22T12:30:06+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -211140,7 +211854,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2595,
+    "count": 2620,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
