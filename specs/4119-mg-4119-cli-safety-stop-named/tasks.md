@@ -53,4 +53,4 @@ T002, T003, T007 and T012 touch different test files and can be written together
 ## Implementation strategy
 
 MVP is US1 plus US2 (named and never sent again); US3 to US5 follow in the same build. The MG-4047 correction on this
-branch has its own tasks in specs/4047-mg-4047-cli-limit-wordings/amendments/001.md.
+branch has its own tasks in specs/4047-mg-4047-cli-limit-wordings/tasks.md, Phase 10 (FR-017).

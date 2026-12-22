@@ -127,6 +127,7 @@ foresaw. The run does not mark one cell after the other as failed.
 - **FR-014**: The command reference MUST describe the kinds, the codes, what the run does, and how a refused cell is sent again.
 - **FR-015**: An ended or refused login MUST stop the run, and overloaded servers MUST pause it, each with a code of its own; the cell is `refused` and stays open as in FR-009. The words are taken from the same page, each with a fixture.
 - **FR-016**: An error result that no rule knows MUST keep its code and state. When two cells in a row end with the same unknown error, the run MUST stop. Two errors are the same when their words, separated by blanks and compared without case, are equal after every word that holds a digit is left out. The record keeps only a hash of these words.
+- **FR-017**: Whether a refusal stops the run as a spend, credit, login or usage limit MUST be decided by its kind and code, never by searching the program's own messages. Rate limits and overloads MUST be decided before that rule and pause the run. A word search MUST be kept only for failures without a kind of their own meaning (an invalid request or a server error of another provider, whose text may name a credit balance or a spend limit), and it MUST NOT include the word "login". Found 2026-12-22 by the lead: the throttle message "the login's own limit was not reached" made a temporary server limit stop the run with factory.spend_refusal, exit 5, instead of pausing it with factory.rate_limited, exit 4.
 
 ### Key Entities
 

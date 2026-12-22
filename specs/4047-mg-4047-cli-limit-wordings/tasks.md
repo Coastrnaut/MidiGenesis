@@ -76,3 +76,9 @@ Story 1 alone already ends the damage. It goes into a drop first when time is sh
 - [ ] T018 Stop the refused arm's own model too when a model limit names another family, in src/ai/factory/factory_interleave.cpp, with a test in tests/core_standalone/factory_interleave_check.cpp per FR-008 (partial)
 - [ ] T019 Say in the run's message for a throttle that the login's own limit was not reached, in src/ai/factory/factory_run.cpp, with a test in tests/core_standalone/factory_run_check.cpp per US1/AC4 (partial)
 - [ ] T020 Correct the older sentence in docs/cli/README.md that every usage-limit refusal stops the run per FR-014 (contradicts)
+
+## Phase 10: Correction (lead 2026-12-22, FR-017)
+
+- [ ] T021 Test first: the throttle line of tests/fixtures/claude_cli/limit_wordings.jsonl through `factory run` gives exit 4, factory.rate_limited and a next step beginning "wait a while", and the same through `factory interleave`, in tests/cli/factory/test_factory_cli_route.cpp per FR-017 (contradicts)
+- [ ] T022 Decide spendLike by kind and code in src/ai/factory/factory_run.cpp: RateLimited and Overloaded before spendLike in classify; the word search only for InvalidRequest and ServerError failures whose code is not one of ours (cli.*, factory.*), without "login" per FR-017 (contradicts)
+- [ ] T023 Planted: today's order (spendLike before the rate-limit rule) makes T021 fail; revert per FR-017
