@@ -1244,6 +1244,16 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.r8_284.${_dc_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-2557 fix (batch P, macOS 2026-12-22): the focus ring's handle lives as long as its connection; a window with a
+    # focused child dialog is deleted while focus changes are sent; planted: the old handle, deleted on destroyed().
+    set_tests_properties(test_focus_ring_teardown PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600)
+    foreach(_fr "ac06_teardown;ringSurvivesWindowTeardown" "ac06_teardown_planted;ringSurvivesWindowTeardownPlanted")
+        list(GET _fr 0 _fr_name)
+        list(GET _fr 1 _fr_slot)
+        add_test(NAME backlog.r8_284.${_fr_name} COMMAND mg_studio_tests test_focus_ring_teardown ${_fr_slot})
+        set_tests_properties(backlog.r8_284.${_fr_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-2522 (R8-249): MG-465's composer accessibility extended (region-lock words, announced roll and approval
     # refusals, narrow composer tab strip), planted variants against a reproduction of MG-465's behaviour.
     set_tests_properties(test_composer_accessibility_ext PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
