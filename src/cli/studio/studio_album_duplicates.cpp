@@ -3,12 +3,16 @@
 // declared bible-motif uses masked first, the MG-669 top-line screen shown as a reference. Read-only, offline,
 // deterministic. `tracks` names the branch and the song version whose notes were compared (MG-3008).
 // Contract: specs/746-mg-746-album-near-duplicate-guard-with-intended-reuse-e/contracts/album-duplicates.md.
+// MG-2704: `--controls` adds the guard controls (palette, baseline, planted-copy probes, mask specificity) as
+// `controls`; without it the output is the MG-746 output unchanged. Contract:
+// specs/2704-mg-2704-extends-mg-746-album-near-duplicate-guard-with-intended-reus/contracts/album-duplicate-controls.md.
 #include <string>
 #include <vector>
 
 #include "studio_album_common.h"
 #include "studio_core.h"
 
+#include "midigenesis/analysis/album_duplicate_controls.h"
 #include "midigenesis/analysis/album_duplicates.h"
 #include "midigenesis/composer/album.h"
 #include "midigenesis/workspace/album_store.h"
@@ -62,17 +66,24 @@ Result<Json> cmdAlbumDuplicates(Invocation& inv) {
     j["tracks"] = std::move(tracks);
     j["report"] = analysis::albumDuplicatesJson(report.value());
     j["note"] = "a similarity measurement with declared motif uses masked, not a judgement of originality or merit";
+    if (inv.params["controls"].asBool()) {
+        auto controls = analysis::albumDuplicateControls(songs, motifs, report.value());
+        if (!controls.ok()) return Result<Json>(controls.error());
+        j["controls"] = analysis::albumDuplicateControlsJson(controls.value());
+    }
     return j;
 }
 
 CatalogInfo duplicatesCatalog() {
     CatalogInfo c;
     c.params = schemaOf(R"js({"type": "object", "additionalProperties": false, "properties": {
-        "album": {"type": "string", "minLength": 1, "maxLength": 128, "description": "album revision token, default the head"}}})js");
+        "album": {"type": "string", "minLength": 1, "maxLength": 128, "description": "album revision token, default the head"},
+        "controls": {"type": "boolean", "description": "add the guard controls: palettes, baseline, planted-copy probes, mask specificity (MG-2704)"}}})js");
     c.output = schemaOf(R"js({"type": "object", "required": ["outcome", "album", "order", "tracks", "report", "note"], "properties": {
         "outcome": {"type": "string", "enum": ["flagged", "clear", "too_few_songs"]},
         "album": {"type": "object"}, "order": {"type": "array", "items": {"type": "string"}},
         "report": {"type": "object", "description": "mg.album.duplicates/1"}, "note": {"type": "string"},
+        "controls": {"type": "object", "description": "mg.album.duplicates.controls/1, only with --controls"},
         "tracks": {"type": "array", "description": "one row per album track: its branch and the song version compared (both null without a song)",
             "items": {"type": "object", "required": ["id"], "description": "also branch and song_revision, always present: strings, or null without a song",
                 "properties": {"id": {"type": "string"}}}}}})js");
@@ -88,6 +99,7 @@ void addAlbumDuplicatesCommand(Registry& r) {
     CommandRow row{"album duplicates",
                    "near-duplicate passages between the album's songs in three representations, declared motif uses masked",
                    nullptr, true, {0, 1, 2, 3, 4, 5, 7}, cmdAlbumDuplicates};
+    row.flags = {"controls"};  // MG-2704
     row.catalog = duplicatesCatalog();
     r.add(std::move(row));
 }

@@ -1265,6 +1265,20 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/album_export/r6_studio_analyze.cmake")
     set_tests_properties(cli.r6_studio_analyze PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_analyze: OK" TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2664: exact metric ids, audio confinement, key flow and energy values, read-only exports (planted faults).
+    add_test(NAME cli.album_export_contracts
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}"
+                "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/album_export_contracts"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/album_export/album_export_contracts.cmake")
+    set_tests_properties(cli.album_export_contracts PROPERTIES PASS_REGULAR_EXPRESSION "album_export_contracts: OK" TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2985: a changed bible key changes the planned controls of exactly the tracks it targets (planted lists rejected).
+    add_test(NAME cli.album_bible_track_controls
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/album_bible_track_controls"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/album_export/album_bible_track_controls.cmake")
+    set_tests_properties(cli.album_bible_track_controls PROPERTIES PASS_REGULAR_EXPRESSION "album_bible_track_controls: OK" TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 
 # MG-895: `studio analyze --composite [--weights NAME]` equals legacy `midigenesis analyze` composite on both studio hosts
@@ -2034,6 +2048,14 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
                 -P "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_duplicates/r6_album_duplicates.cmake")
     set_tests_properties(cli.r6_album_duplicates PROPERTIES PASS_REGULAR_EXPRESSION "r6_album_duplicates: OK" TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2704: `studio album duplicates --controls` (default output unchanged, controls section, read-only, rerun).
+    add_test(NAME cli.album_dup_controls
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>"
+                "-DFIXTURES=${MG_FIXTURE_DIR}" "-DHERE=${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_duplicates"
+                "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/album_dup_controls"
+                -P "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_duplicates/album_dup_controls.cmake")
+    set_tests_properties(cli.album_dup_controls PROPERTIES PASS_REGULAR_EXPRESSION "album_dup_controls: OK" TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 # MG-767: the studio auto group (run arms and inspection, exit codes, 10-run batch under the offline probe,
 # no promotion); midigenesis_ws, the Qt-free host for its refusal and mg_repo_check for the probe.
@@ -2104,6 +2126,13 @@ if(TARGET midigenesis_ws)
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/auto_album_persisted_handoff"
                 -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/auto_album/auto_album_persisted_handoff.cmake")
     set_tests_properties(cli.auto_album_persisted_handoff PROPERTIES TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2938: two drafts of the same main reviewed by album token (ordered tracks, draft branches, pairs), main unchanged.
+    add_test(NAME cli.album_draft_review
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}" "-DROOT=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/album_draft_review"
+                -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/auto_album/album_draft_review.cmake")
+    set_tests_properties(cli.album_draft_review PROPERTIES PASS_REGULAR_EXPRESSION "album_draft_review: OK" TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2833: reload an album run's log by the run id the project stored (album record, branch list), on a copy of the
     # project folder and on the original; records and step kinds equal the first read.

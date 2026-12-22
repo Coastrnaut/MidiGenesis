@@ -1776,6 +1776,12 @@ target_link_libraries(r6_auto_album_locality_check PRIVATE mg_core)
 mg_apply_flags(r6_auto_album_locality_check)
 add_test(NAME core.r6_auto_album_locality COMMAND mg_core_tests r6_auto_album_locality_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.r6_auto_album_locality PROPERTIES PASS_REGULAR_EXPRESSION "r6_auto_album_locality: OK" TIMEOUT 300)
+# MG-3032: the album run's decision log names the run and the song ids in album order, its chain verifies; planted logs fail.
+mg_test_program(mg_core_tests album_order_log_check ${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album/album_order_log_check.cpp)
+target_link_libraries(album_order_log_check PRIVATE mg_core)
+mg_apply_flags(album_order_log_check)
+add_test(NAME core.album_order_log COMMAND mg_core_tests album_order_log_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.album_order_log PROPERTIES PASS_REGULAR_EXPRESSION "album_order_log_check: OK" TIMEOUT 300)
 # MG-767: the studio CLI depends on mg_core, never the reverse (include scan over every MG_CORE_MODULES folder,
 # planted include detected).
 get_directory_property(_mg767_core_modules DIRECTORY "${PROJECT_SOURCE_DIR}/src" DEFINITION MG_CORE_MODULES)
@@ -1872,7 +1878,7 @@ set_tests_properties(core.album_motif_map_exact_sites PROPERTIES PASS_REGULAR_EX
 # MG-746: album near-duplicate guard with intended-reuse exemption (planted transposed, re-rhythmed,
 # re-voiced and transplanted copies flagged on the right pair and span; unplanted frozen songs clear; declared bible
 # motif uses masked). Frozen plan item 004 songs; every preset incl. core-only.
-foreach(_dupguard album_dup_guard_check album_dup_mask_check)
+foreach(_dupguard album_dup_guard_check album_dup_mask_check album_dup_controls_check)
   mg_test_program(mg_core_tests ${_dupguard} "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_duplicates/${_dupguard}.cpp")
   target_link_libraries(${_dupguard} PRIVATE mg_core)
   mg_apply_flags(${_dupguard})
@@ -1881,6 +1887,9 @@ add_test(NAME core.r6_album_dup_guard COMMAND mg_core_tests album_dup_guard_chec
 add_test(NAME core.r6_album_dup_mask COMMAND mg_core_tests album_dup_mask_check "${MG_FIXTURE_DIR}")
 set_tests_properties(core.r6_album_dup_guard PROPERTIES PASS_REGULAR_EXPRESSION "album_dup_guard_check: OK" TIMEOUT 600)
 set_tests_properties(core.r6_album_dup_mask PROPERTIES PASS_REGULAR_EXPRESSION "album_dup_mask_check: OK" TIMEOUT 600)
+# MG-2704: the guard controls (palettes, baseline, planted-copy probes with miss rates, mask specificity; planted faults).
+add_test(NAME core.album_dup_controls COMMAND mg_core_tests album_dup_controls_check "${MG_FIXTURE_DIR}")
+set_tests_properties(core.album_dup_controls PROPERTIES PASS_REGULAR_EXPRESSION "album_dup_controls_check: OK" TIMEOUT 900)
 
 # MG-917 (the platform plan G3): the studio smf event model against values pinned from the Python it replaces (synthetic and
 # planted inputs only).
