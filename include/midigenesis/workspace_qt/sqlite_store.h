@@ -50,6 +50,7 @@ struct SqliteOptions {
     // may start a writer here), and called when the unchangeable retry is about to run.
     std::function<void()> beforeReadOnlyFallbackCheckForTest;
     std::function<void()> readOnlyFallbackStartsForTest;
+    std::function<void()> readOnlyFallbackReadDoneForTest;  // MG-2784: after the unchangeable read, before its re-checks
 };
 
 // MG-2784 (extends MG-344): the explicit close compaction. Contract:

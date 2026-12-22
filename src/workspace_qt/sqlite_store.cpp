@@ -6,6 +6,8 @@
 
 #include <QFile>
 #include <QFileInfo>
+#include <QDateTime>
+#include <QTimeZone>
 #include <QUrl>
 #include <QSqlDatabase>
 #include <QSqlError>
@@ -1883,6 +1885,20 @@ bool walWithoutSidecars(const std::string& path) {
     if (head[18] != 2 || head[19] != 2) return false;
     return !QFileInfo::exists(q + QStringLiteral("-wal")) && !QFileInfo::exists(q + QStringLiteral("-shm"));
 }
+// MG-2784: the song file's size and last write time (milliseconds), taken before the unchangeable read and compared
+// after it: a writer that opened, wrote and closed the song during the read (its helper files gone again) changes them.
+struct FileStamp {
+    bool ok = false;
+    qint64 size = -1;
+    qint64 modifiedMs = -1;
+    bool operator==(const FileStamp&) const = default;
+};
+FileStamp fileStamp(const std::string& path) {
+    QFileInfo info(QString::fromUtf8(path.c_str(), static_cast<qsizetype>(path.size())));
+    info.setCaching(false);
+    if (!info.exists()) return {};
+    return FileStamp{true, info.size(), info.lastModified(QTimeZone::UTC).toMSecsSinceEpoch()};
+}
 constexpr const char* kFallbackNotice =
     "The song was opened read-only without its journal helper files; nothing can be changed in this window.";
 }  // namespace
@@ -1912,13 +1928,17 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::open(const s
     // MG-2784: a read-only open of a write-ahead song failed and its journal helper files are missing, so no writer is
     // active: open it as unchangeable (no locks, no helper files). It stays read-only and refuses every write. The
     // helper files are checked again right before the retry and after it: a writer that opened the song meanwhile
-    // creates them, and then the first error is returned instead of an unchangeable view.
+    // creates them, and then the first error is returned instead of an unchangeable view. The file's size and last
+    // write time must also be the same after the read as before it.
     if (options.beforeReadOnlyFallbackCheckForTest) options.beforeReadOnlyFallbackCheckForTest();
     if (!walWithoutSidecars(path)) return first;
+    const FileStamp stamp = fileStamp(path);
+    if (!stamp.ok) return first;
     if (options.readOnlyFallbackStartsForTest) options.readOnlyFallbackStartsForTest();
     auto fallback = openImpl(path, options, true, false);
     if (!fallback.ok()) return first;
-    if (!walWithoutSidecars(path)) return first;
+    if (options.readOnlyFallbackReadDoneForTest) options.readOnlyFallbackReadDoneForTest();
+    if (!walWithoutSidecars(path) || !(fileStamp(path) == stamp)) return first;
     return fallback;
 }
 

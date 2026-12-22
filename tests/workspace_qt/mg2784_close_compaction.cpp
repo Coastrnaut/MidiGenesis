@@ -9,7 +9,8 @@
 //       unchangeable read-only open (plain notice, same head and music, writes refused, file bytes unchanged); a
 //       writable open never falls back.
 // ac03: ws.store.permission (Apple's SQLite) falls back too; an unreadable file keeps its permission fault; a writer
-//       holding the song, or opening it between the failed open and the retry, keeps the first error (no retry).
+//       holding the song, or opening it between the failed open and the retry, keeps the first error (no retry); a
+//       song file whose size or last write time changed during the unchangeable read keeps the first error too.
 // Contract: specs/2784-mg-2784-extends-mg-344-checkpoint-compaction/contracts/close-compaction.md. Offline; test-time only.
 #include "mg_test_main.h"
 #include <QCoreApplication>
@@ -17,7 +18,9 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QDateTime>
 #include <QProcess>
+#include <QTimeZone>
 #include <QTemporaryDir>
 
 #include <cstdio>
@@ -426,10 +429,26 @@ int caseAc03(const QString& root) {
         CHECK(!r.ok() && r.error().code == "ws.store.permission");
         CHECK(retries == 0);
     }
+    QFile::remove(q + "-wal");
+    QFile::remove(q + "-shm");
+    {  // (5) the song file changes during the unchangeable read (a writer that opened, wrote and closed meanwhile)
+        int checks = 0, retries = 0, touched = 0;
+        SqliteOptions ro = readOnly(checks, retries);
+        ro.readOnlyFallbackReadDoneForTest = [&] {
+            QFile f(q);
+            if (!f.open(QIODevice::ReadWrite)) return;
+            const QDateTime was = QFileInfo(q).lastModified(QTimeZone::UTC);
+            if (f.setFileTime(was.addSecs(5), QFileDevice::FileModificationTime)) ++touched;
+        };
+        auto r = SqliteWorkspaceStore::open(wal, ro);
+        CHECK(touched == 1);
+        CHECK(checks == 1 && retries == 1);  // the retry ran, then the changed last write time was seen
+        CHECK(!r.ok() && r.error().code == "ws.store.permission");
+    }
     CHECK(countsAt(wal) == walBefore);
     std::printf("mg2784_close_compaction ac03: OK ws.store.permission without helper files fell back; an unreadable file "
-                "kept its permission fault; a writer holding the song, and one that opened it before the retry, both "
-                "kept the first error and no unchangeable retry ran\n");
+                "kept its permission fault; a writer holding the song, one that opened it before the retry, and a file "
+                "changed during the unchangeable read all kept the first error\n");
     return 0;
 }
 
