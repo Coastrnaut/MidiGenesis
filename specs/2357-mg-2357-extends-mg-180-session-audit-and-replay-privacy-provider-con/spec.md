@@ -16,6 +16,21 @@ object (prompt format, tool set, budget caps, model parameters), so two runs on 
 share one task contract, and a comparison between them can silently compare unlike runs. (The ledger's acceptance text is
 cut after "prompt format,"; the fields below are this spec's documented reading of "the full setup".)
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous spec-ahead run: documented reversible defaults under the owner's standing authorization (decisions 311 and 323), not owner approvals.
+
+- Q: Where is the run setup taken from: what the host intended, or what was actually sent? → A: What was sent: it is
+  stamped by the recording wrapper from the first request of the run (hashes, tools, model parameters) plus the run's
+  declared budget caps; a later request in the same run with a different system-prompt or tool-schema hash is recorded as
+  a contract change in the setup (`contract_changed: true`), and such a run is never comparable.
+- Q: Does a comparable result say which provider is better? → A: No; it lists recorded facts side by side and makes no
+  quality judgement (metrics are guards, not quality).
+- Q: Can the comparison read audits with transcripts? → A: Yes, but it never prints transcript text; it reads only the
+  setup and record fields.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every run records its full setup (Priority: P1)
@@ -87,6 +102,8 @@ tool, gives "not comparable" naming that field; an audit with setup unknown give
   output; it sends nothing.
 - **FR-008**: The acceptance test `backlog.r8_084.ac01` MUST fail when the setup is not recorded or when two runs with
   different contracts are reported comparable.
+- **FR-010**: The run setup MUST be stamped from what was actually sent on the run's first request plus the declared budget caps; a later request with a different system-prompt or tool-schema hash MUST set `contract_changed`, and such a run MUST be reported not comparable.
+- **FR-011**: The comparison MUST NOT print transcript text or rank providers.
 - **FR-009**: Tests MUST use mock and replay providers only; no provider call or spend; mocks MUST NOT count as real
   models (a comparison of mock runs is labelled mock).
 
