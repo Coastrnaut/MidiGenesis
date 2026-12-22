@@ -1,0 +1,79 @@
+# Implementation Plan: Factory reply cut off at the output limit (MG-3912)
+
+**Branch**: `feat/factory-reset-and-config-dir` | **Date**: 2026-12-22 | **Spec**: [spec.md](spec.md)
+
+**Input**: Feature specification from `specs/3912-mg-3912-factory-reply-truncated/spec.md`
+
+## Summary
+
+The function that classes a factory reply gets one more class, `truncated`, decided by the final stop reason before the
+"has text" rule. The record writer stores the partial text for it. The bench part and the attempt import treat it as not
+finished. Nothing else reads the difference: held cells are already never sent again, not delivered and shown to a person.
+
+## Technical Context
+
+**Language/Version**: C++20
+
+**Primary Dependencies**: none new
+
+**Storage**: attempt `record.json` (new values of existing fields) and `reply.txt`
+
+**Testing**: CTest: `core.factory_run` (class rules), `cli.factory_cli_route` (fake Claude program, three planted
+streams), the attempt import test
+
+**Target Platform**: Windows x64 (primary), Linux x64, macOS arm64
+
+**Project Type**: command-line tool over a core library
+
+**Performance Goals**: none
+
+**Constraints**: records of replies with any other stop reason keep their fields and values
+
+**Scale/Scope**: three small source changes, two fixtures, tests, one docs line
+
+## Constitution Check
+
+| Principle | Result |
+|-----------|--------|
+| I Native toolchains | Pass: standard C++20 |
+| II Local-first, deterministic core | Pass: Qt-free, no new input |
+| III Safe optional integrations | Pass: never an automatic resend |
+| IV MIDI correctness | Pass: a half song is no longer taken for a whole one |
+| V Proportionate verification | Pass: the three planted cases and the existing suites |
+| VI Honest claims | Pass: the record says that the reply was cut off |
+| VII Privacy | Pass: the reply text is stored where replies are stored today |
+
+Checked again after the design below: no change.
+
+## Project Structure
+
+### Documentation (this feature)
+
+```text
+specs/3912-mg-3912-factory-reply-truncated/
+├── plan.md
+├── research.md
+├── data-model.md
+├── quickstart.md
+├── contracts/truncated-class.md
+└── tasks.md
+```
+
+### Source Code (repository root)
+
+```text
+include/midigenesis/ai/factory.h             # the class list comment
+src/ai/factory/factory_run.cpp               # the class rule and the record
+src/ai/factory/factory_cells.cpp             # bench state
+src/orchestration/factory_record.cpp         # the attempt import refuses it
+docs/cli/README.md
+tests/fixtures/claude_cli/                   # three planted streams
+tests/core_standalone/factory_run_check.cpp
+tests/cli/factory/test_factory_cli_route.cpp
+```
+
+**Structure Decision**: extend the existing rule; no new module.
+
+## Complexity Tracking
+
+No violations.
