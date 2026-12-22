@@ -187,6 +187,9 @@ private slots:
             QCOMPARE(line.value("auth_mode").toString(), QString("subscription"));
             QCOMPARE(line.value("possible_send").toBool(false), QString(c.code) == "cli.usage.reader_model_reply_suspected");
             QVERIFY(!log[0].contains("I can help"));  // never the text
+            // Research (MG-3908): its own line with the UTC time and the exit code.
+            QVERIFY(line.value("at_utc").toString().endsWith("Z"));
+            QCOMPARE(line.value("exit_code").toInt(-1), QString(c.exitCode).toInt());
             if (QString(c.fixture) == "usage_week_only.txt")
                 QVERIFY(!u.value().fiveHourReported && u.value().weeklyPercent == 0);
             if (u.ok() && QString(c.fixture) == "usage_ok.txt") QVERIFY(u.value().fiveHourReported);

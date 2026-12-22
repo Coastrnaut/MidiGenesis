@@ -35,3 +35,7 @@
 ## Dependencies
 
 T001-T003 first; US1 and US2 then US3; T010 parallel; T011-T012 last. MVP: US1 + US2.
+
+## Phase 7: Convergence
+
+- [x] T013 Log `at_utc` and `exit_code` on every usage-log line (src/ai/cli_usage_reader.cpp, src/qt/cli_studio_route.cpp) and assert in tests/cli/factory/test_factory_auto_usage.cpp that a one-cell run has one cell, one attempt and two usage lines (reads are never cells, attempts or sends) per FR-009 (missing)

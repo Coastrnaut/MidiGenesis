@@ -121,10 +121,17 @@ bool runReadingDue(const std::optional<UsageReading>& last, std::int64_t now) {
 }
 
 Json usageLogEntry(const Result<UsageReading>& r, std::int64_t at, std::optional<std::int64_t> delivered,
-                   const std::vector<std::string>& apiKeyNames, const std::string& rawFile) {
+                   const std::vector<std::string>& apiKeyNames, const std::string& rawFile, std::optional<int> exitCode) {
     JsonObject o{{"schema", Json(std::string(kUsageLogSchema))}, {"at", Json(at)}, {"source", Json(std::string(kUsageReaderSource))}};
     // MG-3908: every line names the auth mode of the read.
     o["auth_mode"] = Json(std::string(apiKeyNames.empty() ? "subscription" : "api_key_set"));
+    {  // MG-3908 (research): the read's own time in UTC and its exit code
+        const std::tm tm = platform::utcCalendar(static_cast<std::time_t>(at));
+        char buf[32];
+        std::strftime(buf, sizeof buf, "%Y-%m-%dT%H:%M:%SZ", &tm);
+        o["at_utc"] = Json(std::string(buf));
+        o["exit_code"] = exitCode ? Json(static_cast<std::int64_t>(*exitCode)) : Json();
+    }
     if (r) {
         o["ok"] = Json(true);
         o["five_hour_percent"] = r.value().fiveHourReported ? Json(r.value().fiveHourPercent) : Json();

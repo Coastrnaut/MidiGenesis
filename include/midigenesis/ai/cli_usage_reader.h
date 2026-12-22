@@ -45,7 +45,11 @@ bool runReadingDue(const std::optional<UsageReading>& last, std::int64_t now);
 // cli.usage.reader_model_reply_suspected line has possible_send: true.
 // MG-3773: a failure whose report text was kept names the file (`raw_file`, the file name only).
 Json usageLogEntry(const Result<UsageReading>& r, std::int64_t at, std::optional<std::int64_t> delivered,
-                   const std::vector<std::string>& apiKeyNames = {}, const std::string& rawFile = std::string());
+                   const std::vector<std::string>& apiKeyNames = {}, const std::string& rawFile = std::string(),
+                   std::optional<int> exitCode = std::nullopt);
+// MG-3908 (research): every line also has at_utc ("YYYY-MM-DDTHH:MM:SSZ") and exit_code (the program's exit code, or
+// null when it was not started or did not end normally). A usage read is never a song cell or a send: it has no cell
+// record, attempt or start-order entry, only its own usage-log line.
 
 // MG-3773: the text kept when a report cannot be read: at most kUsageRawCapBytes (then "\n[cut at 64 KiB]\n"), with
 // every e-mail address replaced by "[email]" and every token-shaped string by "[token]" (a run of 24 or more letters,

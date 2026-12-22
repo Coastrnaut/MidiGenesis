@@ -54,6 +54,11 @@ void classifyCases() {
     const Json k = usageLogEntry(Result<UsageReading>(Error{"cli.usage.api_key_set", "x"}), 4, std::nullopt, {"ANTHROPIC_API_KEY"});
     EXPECT(k["auth_mode"].asString() == "api_key_set" && !k.contains("possible_send"));
     EXPECT(usageLogEntry(sw, 4, std::nullopt)["auth_mode"].asString() == "subscription");
+    // Research (MG-3908): each line carries its UTC time and the exit code (null when there was none).
+    const Json t = usageLogEntry(sw, 1797735600, std::nullopt, {}, std::string(), 0);
+    EXPECT(t["at_utc"].asString() == "2026-12-20T03:00:00Z" && t["exit_code"].asInt(-1) == 0);
+    EXPECT(usageLogEntry(parseUsageReport("", 4), 4, std::nullopt, {}, std::string(), 3)["exit_code"].asInt(-1) == 3);
+    EXPECT(k["exit_code"].isNull());
 }
 
 void parseCases() {

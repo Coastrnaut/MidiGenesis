@@ -142,10 +142,14 @@ The API-key refusal, the auth-mode record, the no-live-calls switch and the no-n
 - **FR-008**: The reader's tests MUST use a planted fake Claude Code only (never the real program, never a live send),
   covering a week-only report, a session-and-week report, model prose, empty output and a non-zero exit.
 
+- **FR-009** (research, relayed by the lead 2026-12-22): a usage read MUST never count as a song cell or a send: no cell
+  record, no attempt, no start-order entry. Each read is its own usage-log line with its time in UTC (`at_utc`,
+  `YYYY-MM-DDTHH:MM:SSZ`) and the program's exit code (`exit_code`, null when it was not started or did not end normally).
+
 ### Key Entities
 
-- **Usage-log line** (`mg.cli_usage_reading/1`): gains `auth_mode` on every line and `possible_send: true` on a suspected
-  model reply; existing fields are unchanged.
+- **Usage-log line** (`mg.cli_usage_reading/1`): gains `auth_mode`, `at_utc` and `exit_code` on every line and
+  `possible_send: true` on a suspected model reply; existing fields are unchanged.
 - **Reader failure code**: `cli.usage.reader_model_reply_suspected` (new), beside `cli.usage.reader_failed` and
   `cli.usage.api_key_set`.
 
