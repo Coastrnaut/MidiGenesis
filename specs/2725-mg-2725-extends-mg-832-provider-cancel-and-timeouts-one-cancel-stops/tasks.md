@@ -36,7 +36,7 @@
 **Independent test**: `backlog.r8_452.ac03`
 
 - [X] T012 [US3] Cases in tests/core_standalone/cancel_aftermath_check.cpp (`ac03`): a `SlowScriptedProvider` (tests/r6/provider_cancel/slow_provider.h) blocks a generation send on a worker; on the test thread `DocumentBridge::edit` (include/midigenesis/workspace/document_bridge.h) applies `exporter::setTrackMute` (include/midigenesis/export/mixer.h) and a steady clock measures each commit < 100 ms in 50 of 50 repetitions; after release the result is stored as a candidate on its base and main keeps the mute; provider send count 1, cancels 0; a locked track mute is refused at once; planted fault (a write transaction held across the send) fails
-- [ ] T013 [US3] Only if T012 finds a write held across a provider send: move that send outside the transaction in the file the failing case names (src/orchestration or src/workspace), keeping MG-339 intent/dispatch order
+- [X] T013 [US3] Only if T012 finds a write held across a provider send: move that send outside the transaction in the file the failing case names (src/orchestration or src/workspace), keeping MG-339 intent/dispatch order
 
 ## Phase 6: Polish
 
