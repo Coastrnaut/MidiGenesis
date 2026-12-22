@@ -36,6 +36,8 @@ include/midigenesis/workspace/archive.h            # kArchiveDescriptionEntry, k
 src/workspace/archive.cpp                          # write both entries in exportArchive; accept them in inspectArchive
 include/midigenesis/workspace/archive_description.h  # new: buildArchiveDescription(...), archiveReadmeText(...)
 src/workspace/archive_description.cpp              # new: entry roles, formats, open-formats list, table meanings
+include/midigenesis/workspace/store.h               # WorkspaceStore::schemaCatalogue() (default not supported)
+src/workspace_qt/sqlite_store.cpp                  # SQLite implementation of the catalogue
 include/midigenesis/workspace/archive_renders.h    # RenderPresence, archiveRenderPresence(...)
 src/workspace/archive_renders.cpp
 src/cli_ws/ws_cli.cpp                              # print the render section and "no description" line
