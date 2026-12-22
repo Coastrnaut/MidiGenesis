@@ -589,6 +589,100 @@ std::vector<Diagnostic> checkPlanAgainstBrief(const Document& doc, const std::op
     return out;
 }
 
+std::optional<int> tonicPitchClass(std::string_view tonic) {
+    if (tonic.empty()) return std::nullopt;
+    static const int base[7] = {9, 11, 0, 2, 4, 5, 7};  // A B C D E F G
+    const char letter = static_cast<char>(std::toupper(static_cast<unsigned char>(tonic[0])));
+    if (letter < 'A' || letter > 'G') return std::nullopt;
+    int pc = base[letter - 'A'];
+    for (std::size_t i = 1; i < tonic.size(); ++i) {
+        if (tonic[i] == '#') ++pc;
+        else if (tonic[i] == 'b') --pc;
+        else return std::nullopt;
+    }
+    return ((pc % 12) + 12) % 12;
+}
+
+std::string modeFamily(std::string_view mode) {
+    std::string m;
+    for (char ch : mode) m += static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+    if (m == "ionian" || m == "major") return "major";
+    if (m == "aeolian" || m == "minor") return "minor";
+    return m;
+}
+
+bool sameKey(const KeySpec& a, const KeySpec& b) {
+    const auto pa = tonicPitchClass(a.tonic), pb = tonicPitchClass(b.tonic);
+    return pa && pb && *pa == *pb && modeFamily(a.mode) == modeFamily(b.mode);
+}
+
+std::optional<KeySpec> keySpecFromText(std::string_view text) {
+    std::string t(text);
+    for (char& ch : t)
+        if (ch == '_' || ch == '-') ch = ' ';
+    std::istringstream in(t);
+    std::string tonic, mode, extra;
+    in >> tonic >> mode >> extra;
+    if (tonic.empty() || !extra.empty() || !tonicPitchClass(tonic)) return std::nullopt;
+    KeySpec k;
+    k.tonic = tonic;
+    k.tonic[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(k.tonic[0])));
+    k.mode = mode.empty() ? std::string("major") : modeFamily(mode);
+    return k;
+}
+
+namespace {
+std::string numberText(double v) {
+    std::ostringstream o;
+    o << v;
+    return o.str();
+}
+}  // namespace
+
+std::vector<Diagnostic> checkPlanAgainstBrief(const Document& doc, const BriefValues& brief) {
+    std::vector<Diagnostic> out = checkPlanAgainstBrief(doc, brief.genre);
+    auto add = [&](Severity sv, const char* code, std::string msg, const char* path, std::string hint) {
+        Diagnostic d;
+        d.severity = sv;
+        d.code = code;
+        d.message = std::move(msg);
+        d.path = path;
+        d.location = tokenSpan(doc, path, doc.loc);
+        d.hint = std::move(hint);
+        out.push_back(std::move(d));
+    };
+    if (doc.key) {
+        const std::string planKey = doc.key->tonic + " " + doc.key->mode;
+        if (!brief.key)
+            add(Severity::Note, "mgl.sem.brief_no_key", "the brief states no key, so KEY " + planKey + " is the plan's choice", "/key", "");
+        else if (!sameKey(*doc.key, *brief.key))
+            add(Severity::Error, "mgl.sem.brief_key_mismatch",
+                "KEY " + planKey + " contradicts the brief key " + brief.key->tonic + " " + brief.key->mode, "/key",
+                "use the brief's key, or change the brief");
+    }
+    if (!doc.tempos.empty()) {
+        const double bpm = doc.tempos.front().bpm;
+        if (!brief.tempo)
+            add(Severity::Note, "mgl.sem.brief_no_tempo", "the brief states no tempo, so TEMPO " + numberText(bpm) + " is the plan's choice", "/tempos/0", "");
+        else if (std::fabs(bpm - *brief.tempo) > 0.5)
+            add(Severity::Error, "mgl.sem.brief_tempo_mismatch",
+                "TEMPO " + numberText(bpm) + " contradicts the brief tempo " + numberText(*brief.tempo) + " BPM (allowed 0.5 BPM)", "/tempos/0",
+                "use TEMPO " + numberText(*brief.tempo) + ", or change the brief");
+    }
+    if (!doc.meters.empty()) {
+        const auto& m = doc.meters.front();
+        const std::string planMetre = std::to_string(m.numerator) + "/" + std::to_string(m.denominator);
+        if (!brief.metre)
+            add(Severity::Note, "mgl.sem.brief_no_metre", "the brief states no metre, so METER " + planMetre + " is the plan's choice", "/meters/0", "");
+        else if (m.numerator != brief.metre->first || m.denominator != brief.metre->second) {
+            const std::string want = std::to_string(brief.metre->first) + "/" + std::to_string(brief.metre->second);
+            add(Severity::Error, "mgl.sem.brief_metre_mismatch", "METER " + planMetre + " contradicts the brief metre " + want, "/meters/0",
+                "use METER " + want + ", or change the brief");
+        }
+    }
+    return out;
+}
+
 Result<int> pitchToMidi(std::string_view name) {
     if (!isPitchName(name)) return Result<int>::fail("mgl.pitch", "invalid pitch name '" + std::string(name) + "'");
     static const int base[7] = {9, 11, 0, 2, 4, 5, 7};  // A B C D E F G

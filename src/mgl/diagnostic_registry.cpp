@@ -35,6 +35,7 @@ constexpr const char* kSchemaAuthor = "raised only for a malformed schema; the p
 constexpr const char* kFill = "raised by the fill-into-the-next-section call (MG-3758, `mgl fill`), not by plan input; mgl_arrange_group_check covers it";
 constexpr const char* kTuning = "mgl.tuning_table.refused covers it (MG-1424); the recorded quality census keeps its sample";
 constexpr const char* kBrief = "raised by the brief comparison (MG-1959, `mgl validate --brief`), not by plan input alone; mgl.genre_style_field covers it";
+constexpr const char* kBriefValues = "raised by the brief value comparison (MG-1966, `mgl validate --brief`), not by plan input alone; ai.plan_brief_precheck covers it";
 constexpr const char* kEngineCells = "raised only when the lint is asked for engine cells (MG-3793: `mgl validate --lint`, MCP `mgl.lint`); the census lints with the default options; mgl_lint_engine_preconditions_check covers it";
 constexpr const char* kScaffold = "raised by the template skeleton call (MG-3761, `mgl scaffold`), not by plan input; mgl_arrange_group_check covers it";
 
@@ -256,8 +257,14 @@ const Row kRows[] = {
     {"mgl.sem.bad_style", 'e', 'a', "invalid style '{v}'", "mgl.genre_style_field covers it (MG-1959, a word over 32 characters); the parser refuses other bad words first"},
     {"mgl.sem.bad_tuning_name", 'e', 's', "invalid tuning name '{x}'", kTuning},
     {"mgl.sem.brief_genre_mismatch", 'e', 'a', "GENRE {x} contradicts the brief genre '{x}'", kBrief},
+    {"mgl.sem.brief_key_mismatch", 'e', 'a', "KEY {x} contradicts the brief key {x}", kBriefValues},
+    {"mgl.sem.brief_metre_mismatch", 'e', 'a', "METER {x} contradicts the brief metre {x}", kBriefValues},
     {"mgl.sem.brief_no_genre", 'n', 'n', "the brief states no genre, so GENRE and STYLE were not compared", kBrief},
+    {"mgl.sem.brief_no_key", 'n', 'n', "the brief states no key, so KEY {x} is the plan's choice", kBriefValues},
+    {"mgl.sem.brief_no_metre", 'n', 'n', "the brief states no metre, so METER {x} is the plan's choice", kBriefValues},
+    {"mgl.sem.brief_no_tempo", 'n', 'n', "the brief states no tempo, so TEMPO {x} is the plan's choice", kBriefValues},
     {"mgl.sem.brief_style_mismatch", 'e', 'a', "STYLE {x} contradicts the brief genre '{x}'", kBrief},
+    {"mgl.sem.brief_tempo_mismatch", 'e', 'a', "TEMPO {x} contradicts the brief tempo {x} BPM (allowed 0.5 BPM)", kBriefValues},
     {"mgl.sem.brief_unstated", 'n', 'a', "the plan states neither GENRE nor STYLE, so nothing was compared with the brief genre '{x}'", kBrief},
     {"mgl.sem.contradiction", 'e', 'a', "", ""},
     {"mgl.sem.cycle", 'e', 'a', "", ""},

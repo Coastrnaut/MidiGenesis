@@ -52,6 +52,41 @@ void addEmptySections(const Composition& song, std::vector<SongFlag>& out) {
     if (total > kMaxFlagsPerCode) out.back().message += "; " + std::to_string(total) + " sections in all have no notes";
 }
 
+// MG-1966: a pickup is a bar 0 shorter than bar 1 that no section starts in (the MG-2628 shape); it is not counted.
+bool hasPickup(const Composition& song) {
+    const auto& ms = song.timeMap.meters();
+    if (ms.size() < 2 || ms[0].bar != 0 || ms[1].bar != 1) return false;
+    const Tick bar0 = song.timeMap.barToTick(1);
+    if (bar0 <= 0 || bar0 >= song.timeMap.barToTick(2) - bar0) return false;
+    for (const auto& s : song.sections)
+        if (s.startBar <= 0) return false;
+    return true;
+}
+
+void addSilentSpans(const Composition& song, std::vector<SongFlag>& out) {
+    const int first = hasPickup(song) ? 1 : 0;  // score bar of plan bar 1
+    const int shownOffset = first == 1 ? 0 : 1;   // shown bar = score bar + offset (bar map numbering, pickup = 0)
+    const int total = song.totalBars();
+    std::vector<Tick> onsets;
+    for (const auto& t : song.tracks)
+        for (const auto& n : t.notes) onsets.push_back(n.start);
+    std::sort(onsets.begin(), onsets.end());
+    std::size_t count = 0;
+    for (int from = first; from + kSilentSpanBars <= total; from += kSilentSpanBars) {
+        const Tick a = song.timeMap.barToTick(from);
+        const Tick b = song.timeMap.barToTick(from + kSilentSpanBars);
+        auto it = std::lower_bound(onsets.begin(), onsets.end(), a);
+        if (it != onsets.end() && *it < b) continue;
+        const int shownFrom = from + shownOffset;
+        const int shownTo = shownFrom + kSilentSpanBars - 1;
+        if (++count <= kMaxFlagsPerCode)
+            out.push_back({kFlagSilentSpan, false,
+                           "bars " + std::to_string(shownFrom) + "-" + std::to_string(shownTo) + ": no note starts on any track", "", "",
+                           shownFrom});
+    }
+    if (count > kMaxFlagsPerCode) out.back().message += "; " + std::to_string(count) + " such places in all";
+}
+
 void addOnePitchClass(const Composition& song, std::vector<SongFlag>& out) {
     bool repeats = false;
     std::size_t tracks = 0;
@@ -118,6 +153,7 @@ std::vector<SongFlag> songFlags(const Composition& song) {
         return out;
     }
     addEmptySections(song, out);
+    addSilentSpans(song, out);  // MG-1966
     addOnePitchClass(song, out);
     addDrumOnBass(song, out);
     return out;
@@ -160,7 +196,7 @@ std::vector<SongFlag> songFlagsFromJson(const Json& list) {
 }
 
 const char* songFlagsSchema() {
-    return R"({"type":"array","maxItems":97,"description":"present only when something was found: a song without notes, a section without notes, one pitch class on every pitched track (counts_apart true: not a success), or a tuned drum on the bass note (a hint). No flag is no proof of a good song","items":{"type":"object","additionalProperties":false,
+    return R"({"type":"array","maxItems":129,"description":"present only when something was found: a song without notes, a section without notes, one pitch class on every pitched track (counts_apart true: not a success), a tuned drum on the bass note or 8 bars in which no note starts (hints). No flag is no proof of a good song","items":{"type":"object","additionalProperties":false,
         "required":["code","counts_apart","message"],"properties":{"code":{"type":"string"},"counts_apart":{"type":"boolean"},"message":{"type":"string"},
         "section":{"type":"string"},"track":{"type":"string"},"bar":{"type":"integer","minimum":1}}}})";
 }
