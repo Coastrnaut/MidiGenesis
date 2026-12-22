@@ -169,7 +169,8 @@ std::string ac01() {
     {
         World u;
         HL_CHECK(u.error.empty() && u.handoff(kB).ok());
-        // An unresolved request of the task.
+        // An unresolved request of the task: dispatched, then the crash (the journal marks the task uncertain).
+        HL_CHECK(u.move("bass@s01", TaskState::Ready).ok());
         RequestJournal journal(u.store, u.ids, mgtest::StepClock{});
         IntentInput in;
         in.task = u.task("bass@s01").record.id;
@@ -293,7 +294,8 @@ std::string ac02() {
         auto r = n.launch("bass@s01");
         HL_CHECK(r.ok() && !r->stamp && r->profile == kOfflineProfile);
         std::set<std::string> keys;
-        for (const auto& [k, v] : candidateRecordToJson(r->stored.record)["provenance"].asObject()) keys.insert(k);
+        const Json rec = candidateRecordToJson(r->stored.record);
+        for (const auto& [k, v] : rec["provenance"].asObject()) keys.insert(k);
         HL_CHECK((keys == std::set<std::string>{"mock", "model", "providerProfile", "role"}));
     }
 

@@ -1,5 +1,5 @@
 // MG-2518: cli.r8_245_handoff_show. `studio handoff show` lists the handoffs the person approved in a session, read-only.
-// Qt-free, in-memory song with the MG-367 session fixture and one applied offline handoff; nothing is sent anywhere.
+// Qt-free, in-memory song with the MG-367 session fixture and one applied handoff to a planted provider profile; nothing is sent anywhere.
 #include "mg_test_main.h"
 
 #include <cstdio>
@@ -12,6 +12,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/orchestration/provider_handoff.h"
+#include "midigenesis/workspace/provider_budget.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
 #include "studio_core.h"
@@ -86,9 +87,15 @@ MG_TEST_MAIN(handoff_show_check) {
         EXPECT(s.ok(), "session");
         sid = s.value();
         const std::string role = sessions.load(sid).value().task("bass@s01")->record.role;
-        auto applied = orch::applyHandoff(svc.value(), sessions, orch::HandoffScope{sid, role, {}}, orch::HandoffTarget{}, "", false,
+        ws::ProviderBudgetLedger ledger(*song.store, ids);
+        ws::BudgetLimitValues limits;
+        limits.maxRequests = 10;
+        EXPECT(ledger.openSession("song-1", limits).ok(), "budget");
+        // The bass tasks start offline: hand them to a planted provider profile (no provider exists here; nothing is sent).
+        const orch::HandoffTarget target{"pp_00112233aabbccdd", "planted test profile", "test-model"};
+        auto applied = orch::applyHandoff(svc.value(), sessions, orch::HandoffScope{sid, role, {}}, target, "song-1", true,
                                           orch::TaskActor::user(), ids);
-        EXPECT(applied.ok() && applied->approval, "offline handoff applied");
+        EXPECT(applied.ok() && applied->approval, "handoff applied");
     }
     const std::uint64_t seqBefore = song.store->read().value()->maxSequence().value();
     auto shown = song.run({"studio", "handoff", "show", "--session", sid.str()});
@@ -98,7 +105,7 @@ MG_TEST_MAIN(handoff_show_check) {
     if (list.isArray() && list.size() == 1) {
         const Json& a = list.asArray()[0];
         EXPECT(a["schema"].asString() == "mg.handoff.approval/1" && a["actor"].asString() == "user", "approval fields: " + shown.out);
-        EXPECT(a["scope"]["target"]["profile"].asString() == "offline" && a["scope"]["moved"].size() >= 1, "scope: " + shown.out);
+        EXPECT(a["scope"]["target"]["profile"].asString() == "pp_00112233aabbccdd" && a["scope"]["moved"].size() >= 1, "scope: " + shown.out);
         EXPECT(mg::sha256Hex(a["scope"].dump()) == a["scope_sha256"].asString(), "the scope hash holds");
     }
     EXPECT(song.store->read().value()->maxSequence().value() == seqBefore, "reads only");
