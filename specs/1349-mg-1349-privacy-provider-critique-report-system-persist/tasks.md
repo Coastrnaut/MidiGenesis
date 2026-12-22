@@ -16,7 +16,7 @@
 
 **Independent test**: real-list part of `backlog.cap_0063.ac01_keep_critic_schema_within_provider_l`
 
-- [ ] T003 [US1] Implement `criticProviderSchemas()` in src/orchestration/critic_schemas.cpp: `critic.mgl_diff` from `criticDiffRequest("", "", {}, {}, "", 1).outputSchema` (src/orchestration/prompt_kit.cpp:793), one `critique.tool.<name>` entry per tool of `critiqueClientTools(CritiqueToolContext{&kEmpty, nullptr})` (src/orchestration/durable_critique.cpp:487; static empty Composition; handlers never called) with `definition.inputSchema`, and `critique.report.v1` from `critiqueJsonSchema()` (src/evolution/critic_guided.cpp:226) with `sent = false`; order as data-model.md
+- [ ] T003 [US1] Implement `criticProviderSchemas()` in src/orchestration/critic_schemas.cpp: `critic.mgl_diff` from `criticDiffRequest("TRACK A", "rev-0", {}, {}, "m", 1).outputSchema` (planted placeholder values; the schema does not depend on them) (src/orchestration/prompt_kit.cpp:793), one `critique.tool.<name>` entry per tool of `critiqueClientTools(CritiqueToolContext{&kEmpty, nullptr})` (src/orchestration/durable_critique.cpp:487; static empty Composition; handlers never called) with `definition.inputSchema`, and `critique.report.v1` from `critiqueJsonSchema()` (src/evolution/critic_guided.cpp:226) with `sent = false`; order as data-model.md
 - [ ] T004 [US1] Implement `criticSchemaFindings` in src/orchestration/critic_schemas.cpp: for every entry with `sent`, run `step(schema)` and emit `"<name>:" + problem` for each `ProviderSchemaReport.problems` entry (problem text is `"<path>: <reason>"`); validation-only entries are skipped
 - [ ] T005 [US1] In tests/core_standalone/critic_schema_limit_check.cpp: real part: `criticSchemaFindings(criticProviderSchemas(), ai::checkProviderSchema)` is empty (else print each finding with `critic_schema.limit` and fail); the set of `definition.name` of critiqueClientTools equals the list's `critique.tool.*` names, and `critic.mgl_diff` is present (else `critic_schema.unlisted <name>`)
 
@@ -24,7 +24,7 @@
 
 **Independent test**: planted part of the same test
 
-- [ ] T006 [US2] Same file: planted copies in memory: `critic.mgl_diff` with `"maxItems": 3` on `properties.changes` → a finding starting `critic.mgl_diff:/changes:` and containing `'maxItems'`; `critique.tool.evaluate_diagnose` with `"minimum": 1` on its first property → a finding starting `critique.tool.evaluate_diagnose:/<property>:` and containing `'minimum'`; a reply schema with 25 optional properties (kMaxOptionalParameters is 24) → a finding containing `25 optional parameters exceed the limit of 24`; a missing finding prints `critic_schema.planted_missed <case>` and fails
+- [ ] T006 [US2] Same file: planted copies in memory: `critic.mgl_diff` with `"maxItems": 3` on `properties.changes` → a finding starting `critic.mgl_diff:/changes:` and containing `'maxItems'`; `critique.tool.evaluate_diagnose` with `"minimum": 1` on its first property → a finding starting `critique.tool.evaluate_diagnose:/<property>:` and containing `'minimum'`; a reply schema with 25 optional properties (kMaxOptionalParameters is 24) → a finding containing `25 optional parameters exceed the limit of 24`; a reply schema with a recursive local `$ref` → a finding containing `recursive schemas are not supported`; a missing finding prints `critic_schema.planted_missed <case>` and fails
 
 ## Phase 5: User Story 3 - skipping the check is detected (P2)
 

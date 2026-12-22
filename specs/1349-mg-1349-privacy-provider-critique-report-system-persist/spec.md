@@ -64,8 +64,8 @@ limits and the list matches the schemas the send paths actually use.
 
 1. **Given** the current critic and critique schemas, **When** the test runs, **Then** each is reported inside the limits
    and the test passes.
-2. **Given** a send path that hands a critic schema to a provider which is not in the list, **When** the test runs,
-   **Then** it fails naming the missing schema.
+2. **Given** a critique tool added to the tool set without a list entry, **When** the test runs, **Then** it fails
+   naming the missing schema.
 3. **Given** the published critique report format, which is used to validate stored reports and is never sent for
    constrained decoding, **When** the test runs, **Then** it is listed as validation-only and is not required to be
    inside the limits.
@@ -132,8 +132,9 @@ that the step-skipped run would have let it through; the real run with the step 
   outside the limits.
 - **FR-003**: Each failure MUST name the schema and the path of the offending keyword (or the limit exceeded), in the
   form `<schema name>:<path>: <reason>`.
-- **FR-004**: The test MUST fail naming the schema when a send path uses a critic or critique schema that is not in the
-  list (the list is compared with the schemas built by the real request and tool builders).
+- **FR-004**: The test MUST fail naming the schema when the critique tool set offers a tool that has no list entry, or
+  the critic diff request's reply schema is missing from the list (the list is compared with what those real builders
+  return). A new critic request builder is added to the list in the same change that adds it.
 - **FR-005**: A planted copy of a listed schema with one unsupported keyword MUST make the check fail naming that
   schema and path.
 - **FR-006**: The test MUST also run the planted schema with the check step skipped and require that no finding is
