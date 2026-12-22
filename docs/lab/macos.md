@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-22 13:11 EST, macOS: **Batch O `8522332c56` plus only the one-line `test_factory_cli_effort.cpp` fix (`const QString&`): clean. Core 2488/2488, full 4001/4004; the 3 failures are the known macOS-local ones.** The build error is the only batch O finding so far.
 - 2026-12-22 12:46 EST, macOS: **Batch O tip `8522332c56`: BUILD FAILURE in the full tree** (core builds and passes 2488/2488):
   `tests/cli/factory/test_factory_cli_effort.cpp:155:24: error: loop variable 'level' creates a copy from type 'const QString' [-Werror,-Wrange-loop-construct]`
   - From MG-3915 (`78665c5bff`/`8b394ac43a`): `for (const QString level : {QStringLiteral("high"), ...})`. MSVC accepts it. AppleClang under `-Werror` does not, and Linux Clang presets probably won't either. Because `mg_qt_tests` did not relink, the full run used a stale binary: `cli.factory_cli_effort`, `cli.factory_auto_usage` (AC-2, AC-6) and `factory.parallel_processes` ("no test program named ...") failed for that reason only.
