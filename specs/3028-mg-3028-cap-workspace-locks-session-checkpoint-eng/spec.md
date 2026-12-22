@@ -57,7 +57,7 @@ a planted report that leaves one out or lists a written part is rejected.
 
 ### Edge Cases
 
-- A cancel after the last part is written: the compose is complete; no stop record is made (the report is as today).
+- A cancel after the last part is written: the compose is complete and no cancel stop record is made. If the review stage is running, the cancel check is also asked before each review round; a cancel there ends the review with the note "the review stage stopped: the compose was cancelled", keeps the rounds already kept, and sends nothing more.
 - A cancel and a time limit both reached: before each part the cancel is asked first, then the time limit; each part not written is listed once, under the stop that refused it, and both stop records appear when both refused parts (the review note names the time limit when a time stop exists, as now).
 - A part already in flight when the cancel arrives finishes and is kept or refused by the usual checks; nothing is resent.
 - Reports of composes that were not cancelled, including time stops, keep their exact bytes.
@@ -70,7 +70,7 @@ a planted report that leaves one out or lists a written part is rejected.
 - **FR-001** (AC-1): The compose MUST accept a cancel check from its caller, asked before every part starts, and, once it is requested, start no further part; parts not started are recorded as cancelled.
 - **FR-002** (AC-1): Every part written before the cancel MUST stay on the drafts; the final draft is the last merged draft.
 - **FR-003** (AC-1): The report MUST record a cancel stop: a message naming the cancel, the complete sections (every part written or nothing to write) ascending, the last playable section (the highest complete section, absent when none), and the missing coverage (each part not written because of the cancel: section, track, first and last bar, stage, key) in plan order.
-- **FR-004**: After a cancel the review stage MUST NOT run and the report MUST say it was skipped because of the cancel; no request is resent.
+- **FR-004**: After a cancel that stopped parts the review stage MUST NOT run (a cancel during the review stops it before the next round) and the report MUST say it was skipped because of the cancel; no request is resent.
 - **FR-005**: Reports without a cancel (normal, time-stopped) MUST keep their exact bytes; the cancel stop appears in the report's data only when a cancel stopped the compose.
 
 ### Key Entities

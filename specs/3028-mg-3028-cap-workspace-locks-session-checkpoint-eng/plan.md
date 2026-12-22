@@ -12,7 +12,7 @@ Mirror the MG-1631 time stop for a person's cancel in the full song workflow
 part is refused the same way (SharedBudget::reserve refuses after cancel). After the stages, beside the time-stop block
 (~line 738), a `CancelStop` (same shape as `TimeStop`) is built when any window is Cancelled: complete sections, last playable
 section, and the cancelled windows as `RemainingWindow`s in plan order. The review stage is skipped with
-`critiqueStop = "skipped_cancel"` unless a time stop already set `skipped_time_stop`. `toJson` writes `cancel_stop` only when
+`critiqueStop = "skipped_cancel"` unless a time stop already set `skipped_time_stop`. The review loop also asks `cancelRequested` before each round and, on true, stops with `critiqueStop = "cancelled"` and the detail "the review stage stopped: the compose was cancelled" (rounds already kept stay). `toJson` writes `cancel_stop` only when
 set, so other reports keep their bytes.
 
 ## Technical Context
