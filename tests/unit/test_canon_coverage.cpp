@@ -203,16 +203,20 @@ private slots:
                     auto notes = notesOf(form, ni, seed);
                     std::stable_sort(notes.begin(), notes.end(), [](const Note& a, const Note& b) { return keyOf(a) < keyOf(b); });
                     if (notes.size() < 2) continue;
-                    // The latest note of a forward canon is a follower or an unpaired leader; moving it breaks a pair
-                    // only when it is a follower, so the mutation is planted on the note paired with the earliest note.
+                    // The mutation is planted on a follower: the latest note (in onset order) whose removal breaks the
+                    // oracle. An earlier such note can be a leader, and a mirror leader moved by a semitone may still snap
+                    // to the same image in the key, so planting on it would not test the pairing.
                     auto moved = notes;
-                    const auto target = std::find_if(moved.begin() + 1, moved.end(), [&](const Note& n) {
+                    std::size_t at = moved.size();
+                    for (std::size_t i = moved.size(); i-- > 1;) {
                         auto probe = notes;
-                        probe.erase(probe.begin() + (&n - &moved[0]));
-                        return !oracle(form, ni.in, probe).empty();
-                    });
-                    QVERIFY2(target != moved.end(), (form + " @ " + ni.name + ": no follower to plant on").c_str());
-                    const std::size_t at = static_cast<std::size_t>(target - moved.begin());
+                        probe.erase(probe.begin() + static_cast<std::ptrdiff_t>(i));
+                        if (!oracle(form, ni.in, probe).empty()) {
+                            at = i;
+                            break;
+                        }
+                    }
+                    QVERIFY2(at != moved.size(), (form + " @ " + ni.name + ": no follower to plant on").c_str());
                     moved[at].pitch += 1;
                     QVERIFY2(!oracle(form, ni.in, moved).empty(), (form + " @ " + ni.name + ": a moved follower passes").c_str());
                     auto removed = notes;

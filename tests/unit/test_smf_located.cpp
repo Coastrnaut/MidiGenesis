@@ -168,10 +168,9 @@ private slots:
 
     // Edge case: b at another PPQ is scaled to a's; a tick that does not scale exactly is marked.
     void otherPpqIsScaled() {
-        const md::Doc a = docOf({{kBeat, 240, 60, 90}});
-        const md::Doc b = docOf({{96, 48, 60, 90}}, 96);
-        QVERIFY(md::noteEvents(a, b).empty());
-        const auto e = md::noteEvents(a, docOf({{97, 48, 60, 90}}, 96));
+        const md::Doc a = docOf({{kBeat, kBeat, 60, 90}});
+        QVERIFY(md::noteEvents(a, docOf({{7, 7, 60, 90}}, 7)).empty());  // one beat at PPQ 7 is one beat at 480
+        const auto e = md::noteEvents(a, docOf({{1, 7, 60, 90}}, 7));     // tick 1 at PPQ 7 is 68.57 at 480
         const auto* added = find(e, "smf.diff.note_added");
         QVERIFY(added);
         QVERIFY(!added->exact);
