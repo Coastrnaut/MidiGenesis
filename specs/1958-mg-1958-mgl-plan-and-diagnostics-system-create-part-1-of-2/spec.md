@@ -67,6 +67,8 @@ repeat_fail, and its count shows it.
 - A kept candidate resets the run of failures even when the same fault is located again.
 - A run that never repairs (satisfied at once, or plan faults only) has refused = 0 and no limit stop.
 - Runs without a brief id are summed under the empty id.
+- A run that stops before any iteration on an existing rule (for example satisfied) has repeat-fail stop 0.
+- An option value outside 2..64 is refused with `orch.auto.loop.options` before anything is written.
 
 ## Requirements *(mandatory)*
 
@@ -74,7 +76,7 @@ repeat_fail, and its count shows it.
 
 - **FR-001**: Every loop run MUST record its counts: refused (repair iterations whose candidate was refused by the
   repair itself (including a lock or an excluded track), the re-check of earlier constraints or the recurrence guard), limit stop (1 when the run ended on
-  max_iterations or a budget rule, else 0), repeat-fail stop (1 or 0), the repeat-fail option (or none) and the brief
+  max_iterations or one of the budget rules budget_requests, budget_seconds, budget_cost, budget_evaluations, else 0), repeat-fail stop (1 or 0), the repeat-fail option (or none) and the brief
   id the caller gave.
 - **FR-002**: The loop MUST keep using its existing iteration bound (maxIterations, 1..64); no new bound is added.
 - **FR-003**: A pure helper MUST sum the counts of many runs per brief id (runs, refused, limit stops, repeat-fail stops).
