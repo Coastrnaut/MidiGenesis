@@ -149,6 +149,7 @@
     "dialog:QInputDialog:Generate with extension": "none:extension",
     "dialog:QInputDialog:Named backup": "none:backup",
     "dialog:QInputDialog:Promote candidate": "studio:branch promote",
+    "dialog:QInputDialog:Restore backup": "none:backup",
     "dialog:QInputDialog:Restore version": "studio:revision restore",
     "dialog:QInputDialog:Set velocity": "studio:edit apply",
     "dialog:QInputDialog:Switch branch": "studio:branch switch",

@@ -2363,6 +2363,15 @@
     },
     {
       "kind": "ia",
+      "name": "dialog:QInputDialog:Restore backup",
+      "owner": "MG-584",
+      "owner_source": "registry",
+      "registry": "audit",
+      "spec_path": "specs/584-mg-584-information-architecture",
+      "support": "supported"
+    },
+    {
+      "kind": "ia",
       "name": "dialog:QInputDialog:Restore version",
       "owner": "MG-584",
       "owner_source": "registry",

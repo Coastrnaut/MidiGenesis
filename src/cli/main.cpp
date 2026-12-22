@@ -62,6 +62,7 @@
 #include "midigenesis/export/ab_loudness.h"
 #include "midigenesis/export/delivery_audit.h"
 #include "midigenesis/export/export_planned.h"
+#include "midigenesis/export/routing.h"
 #include "midigenesis/export/loop_audition.h"
 #include "midigenesis/export/musicxml_import.h"
 #include "midigenesis/export/package.h"
@@ -162,7 +163,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"chart", {{"identity", "anchors", "dialect"}, {"json"}}},
         {"chart-patch-profile", {{"dialect", "lane"}, {}}},
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
-        {"export", {{"dir", "name", "out", "ports"}, {"no-audio", "replace", "format-0", "chord-symbols", "exclude-muted", "song-marks", "no-source-routes", "text-notation"}}},
+        {"export", {{"dir", "name", "out", "ports", "routing"}, {"no-audio", "replace", "format-0", "chord-symbols", "exclude-muted", "song-marks", "no-source-routes", "text-notation"}}},
         {"av", {{"dir", "name", "fps"}, {}}},
         {"midi-export", {{"dir", "name", "articulations", "lanes", "clips", "dialect", "out", "credit", "occurrences", "lineage-sidecar", "lineage-trace"}, {"exclude-muted", "preview", "no-program-changes", "song-marks", "reader-check", "legacy-reader", "strict-warnings", "sound-programs"}}},
         {"shape", {{"track", "strategy", "seed", "out"}, {"tempo-map", "pedal", "expression"}}},
@@ -232,7 +233,7 @@ const char* usageText() {
                  "  midigenesis render A.mgproj --ab B.mgproj --out A.wav --out-b B.wav [--match-loudness]   (two versions to compare; matching turns the louder one down)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav --loop-bars A-B [--lead-in N] [--lead-out N] [--passes N] [--transpose N]   (a loop; the lead-in plays once, the file is not changed)\n"
                  "  midigenesis export FILE.mgproj --dir DIR [--name NAME] [--no-audio] [--replace] [--format-0] [--chord-symbols] [--exclude-muted] [--song-marks] [--text-notation]\n"
-                 "  midigenesis export FILE.mid|FILE.mgproj --out OUT.mid [--ports N] [--no-source-routes]   (MIDI only; lanes placed by the channel plan, OUT-portN.mid per port)\n"
+                 "  midigenesis export FILE.mid|FILE.mgproj --out OUT.mid [--ports N] [--no-source-routes] [--routing R.json]   (MIDI only; lanes placed by the channel plan, OUT-portN.mid per port; R.json maps each role to an instrument, channel and program, written from the song when missing)\n"
                  "  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)\n"
                  "  midigenesis midi-export FILE.mgchart --dialect funk|industrial --out FILE.mid [--credit TEXT] [--legacy-reader] [--strict-warnings] [--sound-programs]   (stdout: midi-export: warnings=W unplayed_controls=U programs=N; --strict-warnings: any warning exits 5, nothing written, MG-3742; --sound-programs writes the SOUND programs, one per track, MG-3747)\n"
                  "      [--occurrences FILE.json [--lineage-sidecar PREV.json --lineage-trace TRACE.json]]   (MG-3677 occurrence sidecar)\n"
@@ -1232,13 +1233,58 @@ int cmdExportPlanned(const Args& a) {
     if (a.has("no-source-routes")) po.keepSourceRoutes = false;
     auto c = loadAny(a.positional[0]);
     if (!c) return fail(c.error().code.rfind("io.", 0) == 0 ? 3 : 4, c.error().message);
-    const auto planned = exporter::exportMidiPlanned(c.value(), a.get("out"), po);
+    // MG-2205: --routing R.json maps each role to an instrument, channel and program. A missing file is written from the
+    // song (after every check passed); an existing one is only read. Without the option nothing below changes the song.
+    Composition song = c.value();
+    std::vector<std::string> routingLines;
+    std::optional<std::pair<std::string, std::string>> routingToWrite;  // path, text
+    if (a.has("routing")) {
+        const std::string rp = a.get("routing");
+        if (rp.empty()) return fail(2, "--routing needs a file name");
+        if (sameFile(rp, a.positional[0]) || sameFile(rp, a.get("out"))) return fail(2, "--routing names the input or output file: " + rp);
+        exporter::RoutingDictionary dict;
+        std::error_code ec;
+        if (std::filesystem::exists(pathFromUtf8(rp), ec)) {
+            auto text = readText(rp, exporter::kRoutingMaxBytes + 1);
+            if (!text) return fail(5, "[export.routing.invalid] routing file refused: " + text.error().message);
+            auto d = exporter::routingFromText(text.value());
+            if (!d) return fail(5, "[" + d.error().code + "] " + d.error().message);
+            dict = d.value();
+            routingLines.push_back("routing: read " + rp + " routes=" + std::to_string(dict.routes.size()));
+        } else {
+            dict = exporter::routingFromSong(song);
+            routingToWrite = std::make_pair(rp, exporter::routingToJson(dict).dump(1) + "\n");
+            routingLines.push_back("routing: wrote " + rp + " routes=" + std::to_string(dict.routes.size()));
+        }
+        auto routed = exporter::applyRouting(song, dict);
+        if (!routed) return fail(5, "[" + routed.error().code + "] " + routed.error().message);
+        for (const auto& ch : routed.value().changes)
+            routingLines.push_back("routing_change: track " + std::to_string(ch.track + 1) + " role " + roleName(ch.role) + " channel " +
+                                   std::to_string(ch.fromChannel) + "->" + std::to_string(ch.toChannel) + " program " +
+                                   std::to_string(ch.fromProgram) + "->" + std::to_string(ch.toProgram));
+        song = std::move(routed.value().song);
+    }
+    const auto planned = exporter::exportMidiPlanned(song, a.get("out"), po);
     if (!planned) return fail(5, "[" + planned.error().code + "] " + planned.error().message);
+    if (a.has("routing")) {
+        const auto moves = exporter::routingMoves(song, planned.value().plan);
+        if (!moves.empty()) {
+            std::string all;
+            for (const auto& m : moves) all += (all.empty() ? "" : "; ") + m;
+            return fail(5, "[export.routing.moved] the routing file puts lanes on one channel that cannot share it: " + all);
+        }
+    }
+    if (routingToWrite) {
+        const auto& [rp, text] = *routingToWrite;
+        auto st = midi::writeFileAtomic(rp, std::vector<std::uint8_t>(text.begin(), text.end()));
+        if (!st) return fail(3, st.error().message);
+    }
     for (const auto& f : planned.value().files) {
         auto st = midi::writeFileAtomic(f.name, f.bytes);
         if (!st) return fail(3, st.error().message);
         exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(f.name).filename()), f.midiReport);
     }
+    for (const auto& line : routingLines) std::cout << line << "\n";
     for (const auto& line : exporter::plannedExportReportLines(planned.value())) std::cout << line << "\n";
     for (const auto& f : planned.value().files) std::cout << "wrote " << f.name << " sha256=" << f.sha256 << "\n";
     return 0;
@@ -1246,7 +1292,8 @@ int cmdExportPlanned(const Args& a) {
 
 int cmdExport(const Args& a) {
     if (a.positional.size() == 1 && a.has("out")) return cmdExportPlanned(a);
-    if (a.has("ports") || a.has("no-source-routes")) return fail(2, "--ports and --no-source-routes go with --out (MIDI export), not with --dir");
+    if (a.has("ports") || a.has("no-source-routes") || a.has("routing"))
+        return fail(2, "--ports, --no-source-routes and --routing go with --out (MIDI export), not with --dir");
     if (a.positional.size() != 1 || !a.has("dir")) return usage();
     auto c = loadAny(a.positional[0]);
     if (!c) return fail(4, c.error().message);

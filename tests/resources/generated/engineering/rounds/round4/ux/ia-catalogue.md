@@ -36,7 +36,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | In Edit:  | 12 |
 | In Header:  | 71 |
 | In Review:  | 42 |
-| In Start:  | 21 |
+| In Start:  | 22 |
 | Panels > AI roles | 7 |
 | Panels > Create and AI composer | 3 |
 | Panels > Edit | 1 |
@@ -266,7 +266,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Connect AI (`action:actionConnectAi`) | Connect Claude with an API key or use a model running on this computer. | new_user, composer | rare | ai_setup | no | File > Connect AI... | In Header: connection | - | Alt+F, E | MG-586 | Connect Claude with your API key, or use a model on this computer. Nothing is sent until you agree. |
 | Settings (`action:actionSettings`) | Opens the one Settings window: AI, audio and MIDI, appearance, keyboard and advanced. | new_user, composer, producer, reviewer, developer | sometimes | settings | no | Tools > Settings... (MG-601) | In Header: menu bar | - | Ctrl+, | MG-601 | Opens all settings in one window. Search with Ctrl+F to find any setting by name. |
 
-## Dialogs (75)
+## Dialogs (76)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -314,6 +314,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Add a drum row (`dialog:QInputDialog:Add a drum row`) | Show one more drum row while only the used rows are shown. | composer, producer | rare | song | no | Layered roll > More > Add a drum row... | In Edit: selection actions | - | Tab to More in the roll's tab row, then Enter | MG-596 | Pick a General MIDI drum to add as a row of the drum lanes. |
 | Set velocity (`dialog:QInputDialog:Set velocity`) | Give the selected notes one velocity. | composer, producer | sometimes | song | no | Layered roll > More > Set velocity... | In Edit: selection actions | - | Tab to More in the roll's tab row, then Enter | MG-596 | Type the velocity (1 to 127) for every selected note. |
 | Promote candidate (choose) (`dialog:QInputDialog:Promote candidate`) | Pick the candidate to promote. | composer, reviewer | sometimes | review | no | Edit > Promote candidate | In Review: compare | - | Alt+E, P | MG-600 | Pick the candidate to make part of the song. |
+| Restore backup (choose the copy) (`dialog:QInputDialog:Restore backup`) | Pick a copy made before a file upgrade, or choose a backup folder (MG-1394). | composer | rare | song | no | File > Restore Backup as New Workspace... | In Start: open | - | Alt+F, R | MG-586 | Shown only when the song has copies from before a file upgrade; the first row chooses a backup folder. |
 | Restore version (choose) (`dialog:QInputDialog:Restore version`) | Pick the version to restore. | composer, producer | sometimes | review | no | Edit > Restore version | In Review: history | - | Alt+E, V | MG-600 | Pick the version to bring back. |
 | Switch branch (choose) (`dialog:QInputDialog:Switch branch`) | Pick the branch to show. | composer, producer | rare | review | no | Edit > Switch branch | In Review: history | - | Ctrl+Alt+B | MG-600 | Pick the branch to show. |
 | Confirmations (general) (`dialog:QMessageBox`) | Replace files, remove a track and other yes/no questions. | new_user, composer, producer | sometimes | edit | no | Where the command runs | In Edit: confirmation | - | Enter or Escape | MG-596 | Asks before something that cannot simply be undone, such as replacing files or removing a track. |

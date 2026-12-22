@@ -1116,6 +1116,14 @@
       "value": "branch promote"
     },
     {
+      "coverage": "none",
+      "id": "dialog:QInputDialog:Restore backup",
+      "kind": "dialog",
+      "name": "Restore backup (choose the copy)",
+      "task": "song",
+      "value": "workspace backup, archive and storage upkeep of the studio; not a musical command"
+    },
+    {
       "coverage": "studio",
       "id": "dialog:QInputDialog:Restore version",
       "kind": "dialog",
@@ -2752,7 +2760,7 @@
         "studio": 17
       },
       "ia": {
-        "none": 105,
+        "none": 106,
         "studio": 48
       },
       "legacy": {

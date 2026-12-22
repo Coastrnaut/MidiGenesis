@@ -441,6 +441,7 @@
         "song_from_source.cmake",
         "studio_export_production.cmake",
         "export_ports.cmake",
+        "routing_dictionary.cmake",
         "style_band_pinned.cmake",
         "x8_contour_wave_census.cmake"
       ],

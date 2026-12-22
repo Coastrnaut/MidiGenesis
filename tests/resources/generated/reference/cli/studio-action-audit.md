@@ -144,6 +144,7 @@ None.
 | dialog:QInputDialog:Generate with extension | dialog | Generate with extension | none | extensions run inside the studio host only |
 | dialog:QInputDialog:Named backup | dialog | Named backup | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
 | dialog:QInputDialog:Promote candidate | dialog | Promote candidate (choose) | studio | branch promote |
+| dialog:QInputDialog:Restore backup | dialog | Restore backup (choose the copy) | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
 | dialog:QInputDialog:Restore version | dialog | Restore version (choose) | studio | revision restore |
 | dialog:QInputDialog:Set velocity | dialog | Set velocity | studio | edit apply |
 | dialog:QInputDialog:Switch branch | dialog | Switch branch (choose) | studio | branch switch |

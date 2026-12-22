@@ -322,6 +322,7 @@ backlog.cap_0543.ac02_verify_checkpoint_origin	same test, same sources, runs in 
 backlog.cap_0543.ac03_exact_restore_and_draft_isolation	same test, same sources, runs in test-release	yes
 backlog.cap_0543.ac04_report_cross_role_harmony_clashes	same test, same sources, runs in test-release	yes
 backlog.cap_0566.ac01_name_unsupported_prompt_words	same test, same sources, runs in test-release	yes
+backlog.cap_0564.ac01_role_to_instrument_routing_dictionary	same test, same sources, runs in test-release	yes
 backlog.cap_0593.ac01_infer_bass_role_from_register	same test, same sources, runs in test-release	yes
 backlog.cx016_0216.ac01_stage_progress_and_time	same test, same sources, runs in test-release	yes
 backlog.mg_1604.release_velocity_is_named	same test, same sources, runs in test-release	yes

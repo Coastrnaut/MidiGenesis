@@ -3080,6 +3080,10 @@
       "kind": "seam",
       "command": "branch promote"
     },
+    "dialog:QInputDialog:Restore backup": {
+      "kind": "exempt",
+      "class": "storage"
+    },
     "dialog:QInputDialog:Restore version": {
       "kind": "seam",
       "command": "revision restore"

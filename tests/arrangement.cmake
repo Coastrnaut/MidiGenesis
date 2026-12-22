@@ -101,6 +101,12 @@ target_link_libraries(export_planned_check PRIVATE mg_core)
 mg_apply_flags(export_planned_check)
 add_test(NAME core.export_planned COMMAND mg_core_tests export_planned_check "${MG_FIXTURE_DIR}")
 set_tests_properties(core.export_planned PROPERTIES PASS_REGULAR_EXPRESSION "export_planned_check: OK" TIMEOUT 300)
+# MG-2205: the role-to-instrument routing dictionary (made, read, applied, refused); Qt-free.
+mg_test_program(mg_core_tests routing_dictionary_check core_standalone/routing_dictionary_check.cpp)
+target_link_libraries(routing_dictionary_check PRIVATE mg_core)
+mg_apply_flags(routing_dictionary_check)
+add_test(NAME core.routing_dictionary COMMAND mg_core_tests routing_dictionary_check)
+set_tests_properties(core.routing_dictionary PROPERTIES PASS_REGULAR_EXPRESSION "routing_dictionary_check: OK" TIMEOUT 300)
 
 # MG-444: agent overlay - per-cell counts and items from real stored candidates and a session record, ids resolve,
 # task coverage by role, stale/missing/unreadable states, no percentages, reading writes nothing.
@@ -165,3 +171,10 @@ else()
     add_test(NAME core.seam_edit_preview COMMAND mg_core_tests seam_preview_check)
     set_tests_properties(core.seam_edit_preview PROPERTIES PASS_REGULAR_EXPRESSION "seam_preview_check: OK" TIMEOUT 300)
 endif()
+
+# MG-1687: the kick rule, groove.kick_bass_alignment_v2 and the version 2 kick/bass check on the pitch-24 kit; Qt-free.
+mg_test_program(mg_core_tests kick_rule_check core_standalone/kick_rule_check.cpp)
+target_link_libraries(kick_rule_check PRIVATE mg_core)
+mg_apply_flags(kick_rule_check)
+add_test(NAME core.kick_rule_v2 COMMAND mg_core_tests kick_rule_check)
+set_tests_properties(core.kick_rule_v2 PROPERTIES PASS_REGULAR_EXPRESSION "kick_rule_check: OK" TIMEOUT 300)
