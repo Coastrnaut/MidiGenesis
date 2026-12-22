@@ -1147,7 +1147,7 @@ void addProviderCommands(Registry& r) {
     r.add(row("handoff show", "the handoffs the person approved in a session (scope, moved tasks and scope hash; reads only, sends nothing)", false, true,
               {0, 1, 2, 3, 4, 5, 7}, cmdHandoffShow,
               info(R"({"type": "object", "additionalProperties": false, "required": ["session"], "properties": {
-                       "session": {"type": "string", "minLength": 1, "maxLength": 64, "description": "session id (ses_...)"}}})",
+                       "session": {"type": "string", "minLength": 1, "maxLength": 64, "description": "session id: ses_ and a UUID"}}})",
                    R"({"type": "object", "required": ["session", "approvals"], "properties": {"session": {"type": "string"},
                        "approvals": {"type": "array", "items": {"type": "object", "required": ["schema", "approval", "actor", "at", "scope", "scope_sha256"],
                          "properties": {"schema": {"type": "string", "enum": ["mg.handoff.approval/1"]}, "approval": {"type": "string"},
