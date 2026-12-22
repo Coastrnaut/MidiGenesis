@@ -8,6 +8,18 @@
 
 **Input**: Ledger MG-3022: "New capability workspace-locks: scoped-edit-report. Report shows intended and actual changed notes; prior score kept on refusal; planted run where it does not hold (test must reject)." One acceptance sentence (AC-1, source row CX012-0061).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Decided with documented defaults under the standing rule for autonomous work (no owner question).
+
+- Q: From what are the intended notes taken? → A: From the edit itself: the notes that differ between the version it was made on and the version it proposes, inside its declared scope; the notes that differ outside the scope are the outside-scope notes (FR-001, FR-003).
+- Q: What does "agree" compare? → A: The two sets of note ids; a note in both lists agrees even if a field differs from what was proposed (the commit stores exactly the proposed content, so this cannot differ on success) (FR-001).
+- Q: Is the report stored with the version? → A: No. It is returned to the caller with the commit result and is never stored, so stored projects and records are unchanged (FR-004).
+- Q: Do the existing acceptance functions change their results? → A: No. Reporting variants sit beside them and call them; callers that do not ask for a report see no change (FR-004, FR-005).
+- Q: When are "before" and "after" read? → A: In the same call, right before and right after the one commit attempt, through the same workspace service (FR-002, FR-003).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See what a scoped edit meant to change and what it did change (Priority: P1)
@@ -61,7 +73,7 @@ while the head moved is rejected.
 - **FR-002** (AC-1): The actual changed notes MUST be measured from the stored head before the edit and the stored head after it; on refusal the list is empty.
 - **FR-003** (AC-1): On any refusal the report MUST give the refusal code and message, the notes outside the scope the edit tried to change (when that is the reason), and the head version and content hash read before and after the attempt, with "prior score kept" true only when both are equal.
 - **FR-004**: The commit path, its refusal codes and its rules (stale revision, locks, declared scope) MUST stay exactly as they are; the report only describes what happened.
-- **FR-005**: The report MUST be available to every caller of scoped acceptance; the develop-idea panel of the studio window shows it (a split for the studio window slot).
+- **FR-005**: The report MUST be available to every caller of scoped acceptance through reporting variants of the acceptance calls, which leave the existing calls and their results unchanged and store nothing; the develop-idea panel of the studio window shows it (a split for the studio window slot).
 
 ### Key Entities
 
