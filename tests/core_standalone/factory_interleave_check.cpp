@@ -18,6 +18,7 @@
 #include <vector>
 
 #include "midigenesis/ai/arm_envelope.h"
+#include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/ai/factory.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
@@ -58,6 +59,7 @@ struct Log {
     std::mutex m;
     std::vector<std::string> sends;
     std::map<std::string, std::string> keyByText;
+    std::function<std::optional<SendOutcome>(const std::string& key)> answer;  // MG-4047: a planted outcome
 };
 class LogSender : public RouteSender {
 public:
@@ -66,6 +68,8 @@ public:
         {
             std::lock_guard<std::mutex> g(l_.m);
             l_.sends.push_back(l_.keyByText.at(req.turns.front().text));
+            if (l_.answer)
+                if (auto planted = l_.answer(l_.sends.back())) return *planted;
         }
         SendOutcome o;
         o.response.ok = true;
@@ -265,6 +269,46 @@ MG_TEST_MAIN(factory_interleave_check) {
               "a changed seed in the same folder is refused and sends nothing");
         auto again = f.go(11, "go");
         check(again.ok() && again.value().sends == 0 && again.value().exitCode == 0, "a finished interleave sends nothing again");
+    }
+
+    // --- MG-4047: a model's own limit stops the arms of that model only; a session limit holds every run of the interleave
+    {
+        const Arm keepA = f.armA, keepB = f.armB;
+        f.armA = mockArm(root / "opus", "claude-opus-5-5");
+        f.armB = mockArm(root / "sonnet", "claude-sonnet-5");
+        auto limited = [](const std::string& kind, std::int64_t resetsAt) {
+            SendOutcome o;
+            o.response.failure = makeFailure(FailureKind::SpendLimit, "cli." + kind + "_limit", "planted " + kind + " limit");
+            CliLimit l;
+            l.kind = kind;
+            l.source = "text";
+            l.model = kind == "model" ? "opus" : "";
+            l.resetsAt = resetsAt;
+            o.limit = cliLimitJson(l);
+            return o;
+        };
+        f.log.sends.clear();
+        f.log.answer = [&](const std::string& key) { return key[0] == 'A' ? std::optional<SendOutcome>(limited("model", 0)) : std::nullopt; };
+        auto r = f.go(21, "model-limit");
+        int a = 0, b = 0;
+        for (const auto& s : f.log.sends) (s[0] == 'A' ? a : b)++;
+        check(r.ok() && r.value().code == "factory.model_limit" && r.value().state == "stopped" && r.value().exitCode == 5 && a == 1 && b == 3 &&
+                  r.value().message.find("opus") != std::string::npos,
+              "one Opus cell meets the limit, no other Opus cell starts, all Sonnet cells go on: " + joined(f.log.sends));
+        f.log.sends.clear();
+        f.log.answer = [&](const std::string&) { return std::optional<SendOutcome>(limited("session", 1800003600)); };
+        auto s1 = f.go(22, "session-limit");
+        const std::size_t first = f.log.sends.size();
+        f.log.answer = nullptr;
+        auto s2 = f.go(22, "session-limit");
+        check(s1.ok() && s1.value().code == "factory.session_limit" && s1.value().exitCode == 4 && first == 1 && s2.ok() &&
+                  s2.value().code == "factory.session_limit" && f.log.sends.size() == 1,
+              "a session limit holds both runs until its reset");
+        auto s3 = f.go(22, "session-limit", false, std::nullopt, [](InterleaveOptions& o) { o.base.clock = [] { return std::int64_t{1800003600}; }; });
+        check(s3.ok() && f.log.sends.size() == 6 && s3.value().state == "incomplete" && s3.value().exitCode == 3,
+              "after the reset the other five go on; the refused cell stays open");
+        f.armA = keepA;
+        f.armB = keepB;
     }
 
     // --- a missing consent halts at the run's first position

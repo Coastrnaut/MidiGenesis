@@ -19,3 +19,7 @@ of eleven real streams (2026-12-22, Claude Code 2.1.355): four replies that hold
 and a second reply. `thinking`: the first reply holds only thinking. `line_end` and `in_line`: the text is split at a line end or
 inside a line. `restart`: the second reply starts the song again. `cut_again`: the second reply is cut off too. The texts are planted words, no real song.
 `factory_refusal.jsonl` (MG-3668): a reply that ends with stop reason `refusal` (a model-side safeguard refusal).
+`limit_wordings.jsonl` (MG-4047): the usage limit wordings of https://code.claude.com/docs/en/errors (section "Usage limits" and the table
+at its top, read 2026-12-22), with the kind the parser must give it. The wordings are the page's; no real stream was used.
+`throttle` and `none` lines are no usage limits. `limit_session.jsonl`, `limit_weekly.jsonl`, `limit_model.jsonl`, `limit_credit.jsonl`:
+one of these wordings as Claude Code's own error result.

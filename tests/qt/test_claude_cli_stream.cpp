@@ -118,6 +118,68 @@ private slots:
         QVERIFY(!parseFixture("usage_limit.jsonl").response.failure.retryable);
     }
 
+    // MG-4047: every wording of the error page, as Claude Code's own error result
+    void limitWordings() {
+        const QList<QByteArray> lines = readAll(fixture("limit_wordings.jsonl")).trimmed().split('\n');
+        QVERIFY(lines.size() >= 27);
+        const auto stream = [](const std::string& model, const std::string& text, const char* servedBy, const std::string& result) {
+            Json init(JsonObject{{"type", Json("system")}, {"subtype", Json("init")}, {"session_id", Json("s")}, {"model", Json(model)},
+                                 {"tools", Json::array()}, {"mcp_servers", Json::array()}, {"plugins", Json::array()}, {"apiKeySource", Json("none")}});
+            Json part(JsonObject{{"type", Json("text")}, {"text", Json(text)}});
+            Json msg(JsonObject{{"type", Json("assistant")},
+                                {"message", Json(JsonObject{{"id", Json("m")}, {"model", Json(servedBy)}, {"content", Json(JsonArray{part})}})}});
+            Json end(JsonObject{{"type", Json("result")}, {"subtype", Json("success")}, {"is_error", Json(true)}, {"num_turns", Json(1)},
+                                {"result", Json(result)}});
+            return init.dump() + "\n" + msg.dump() + "\n" + end.dump() + "\n";
+        };
+        const auto oldRule = [](const QString& t) {  // the planted fault: the three wordings known before
+            const QString s = t.toLower();
+            return s.contains("usage limit") || s.contains("hit your limit") || s.contains("limit reached");
+        };
+        int missedBefore = 0;
+        for (const QByteArray& raw : lines) {
+            const Json w = Json::parse(raw.toStdString()).value();
+            const std::string kind = w["kind"].asString(), text = w["text"].asString(), pin = w["pinned"].asString();
+            CliExpectations e;
+            e.model = pin;
+            const CliStreamRecord r = parseCliStream(stream(pin, text, kCliSyntheticModel, text), e, true);
+            QVERIFY2((!r.response.ok && !r.response.failure.retryable) || kind == "none", text.c_str());
+            if (kind == "none" || kind == "throttle") {
+                QVERIFY2(r.limit.kind.empty() && !streamRecordJson(r).contains("limit"), text.c_str());
+                QCOMPARE(code(r), QString(kind == "none" ? "cli.error_result" : "cli.rate_limited"));
+                if (kind == "throttle") QCOMPARE(r.response.failure.kind, FailureKind::RateLimited);
+                continue;
+            }
+            if (!oldRule(QString::fromStdString(text))) ++missedBefore;
+            QVERIFY2(r.limit.kind == kind, text.c_str());
+            QCOMPARE(r.response.failure.kind, FailureKind::SpendLimit);
+            QCOMPARE(code(r), QString::fromStdString(kind == "unknown" ? std::string("cli.usage_limit") : "cli." + kind + "_limit"));
+            QCOMPARE(QString::fromStdString(r.limit.model), QString::fromStdString(w["model"].asString()));
+            QCOMPARE(QString::fromStdString(r.limit.resetText), QString::fromStdString(w["reset_text"].asString()));
+            QCOMPARE(r.limit.resetsAt, std::int64_t(0));  // the page's wordings give no time zone; none is guessed
+            QCOMPARE(QString::fromStdString(streamRecordJson(r)["limit"]["kind"].asString()), QString::fromStdString(kind));
+
+            // The same words from the model are an answer, whether the run ended well or with another error.
+            const std::string song = "SONG \"x\"\n# " + text + "\nEND OF SONG";
+            const CliStreamRecord other = parseCliStream(stream(pin, song, pin.c_str(), "API Error: planted"), e, true);
+            QCOMPARE(code(other), QString("cli.error_result"));
+            const CliStreamRecord repeated = parseCliStream(stream(pin, song, pin.c_str(), song), e, true);
+            QCOMPARE(code(repeated), QString("cli.error_result"));
+            std::string good = stream(pin, song, pin.c_str(), song);
+            good.replace(good.find("\"is_error\":true"), 15, "\"is_error\":false");
+            const CliStreamRecord answer = parseCliStream(good, e, true);
+            QVERIFY2(answer.response.ok && answer.limit.kind.empty(), text.c_str());
+        }
+        QVERIFY2(missedBefore >= 15, qPrintable(QString::number(missedBefore)));
+        // The older form with the reset time in seconds, and a name that the page does not list
+        QCOMPARE(parseFixture("usage_limit.jsonl").limit.resetsAt, std::int64_t(1765500000));
+        QCOMPARE(cliLimitFromText("You've hit your lunar limit", "claude-opus-5-5").kind, std::string("unknown"));
+        QCOMPARE(cliLimitFromText("You've hit your Fable limit", "claude-opus-5-5").kind, std::string("unknown"));
+        QCOMPARE(cliLimitFromText("You've hit your monthly spend limit \xC2\xB7 your session limit resets 3:45pm", "claude-opus-5-5").kind,
+                 std::string("credit"));
+        QVERIFY(cliLimitFromText("API Error: the answer exceeded the 9 output token maximum", "claude-opus-5-5").kind.empty());
+    }
+
     // ---- US3 ----
     void brokenStreams() {
         QCOMPARE(code(parseFixture("truncated.jsonl")), QString("cli.uncertain"));

@@ -203,11 +203,32 @@ Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation) {
     if (r.ok) return {"malformed", "failed", "", rerun};
     const ProviderFailure& f = r.failure;
     if (f.kind == FailureKind::Refusal) return {"refused_by_model", "held", "", "reword the brief (a recorded brief edit), then " + rerun};
-    if (spendLike(f)) return {"spend", "refused", "stop", "wait for the limit to reset or raise it, then run again"};
-    if (f.kind == FailureKind::RateLimited || f.kind == FailureKind::Overloaded) return {"rate_limit", "refused", "pause", "run again later"};
+    // MG-4047: the refused cell stays open; only a rerun sends it again.
+    const std::string again = "then " + rerun + "; factory run goes on with the cells that were not sent";
+    if (f.code == "cli.session_limit") return {"rate_limit", "refused", "pause", "wait until the session limit resets, " + again};
+    if (f.code == "cli.model_limit")
+        return {"spend", "refused", "stop", "wait until the limit of this model resets, " + again + "; runs of other models can go on"};
+    if (spendLike(f)) return {"spend", "refused", "stop", "wait for the limit to reset or raise it, " + again};
+    if (f.kind == FailureKind::RateLimited || f.kind == FailureKind::Overloaded) return {"rate_limit", "refused", "pause", "wait a while, " + again};
     if (f.kind == FailureKind::MalformedResponse) return {"malformed", "failed", "", rerun};
     if (f.kind == FailureKind::Timeout) return {"timeout", "uncertain", "", "the call passed its wall limit and was ended with all it started; " + rerun};
     return {"other", "failed", "", "read the record, then " + rerun};
+}
+
+std::int64_t sessionLimitUntil(const fs::path& run, std::int64_t now) {
+    std::int64_t until = 0;
+    auto pin = loadJson(run / "run.json");
+    if (!pin) return 0;
+    for (const auto& row : (*pin)["cells"].asArray()) {
+        const int n = static_cast<int>(row["number"].asInt());
+        for (int k = lastAttempt(run, n); k > 0; --k) {
+            auto rec = loadJson(attemptDir(run, n, k) / "record.json");
+            if (!rec || (*rec)["limit"]["kind"].asString() != "session") continue;
+            const std::int64_t resets = (*rec)["limit"]["resets_at"].asInt(0);
+            if (resets > now && resets <= (*rec)["ended_at"].asInt(0) + kSessionLimitMaxSeconds) until = std::max(until, resets);
+        }
+    }
+    return until;
 }
 
 Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::string& poolSha256, const fs::path& runDir,
@@ -642,6 +663,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     std::string consentReceipt = "none";  // §3: consent.receipt_id = sha256 of the consent.json bytes the run checked
     if (auto c = platform::readLimited(run / "consent.json", std::size_t{1} << 20); c.ok()) consentReceipt = "consent:" + sha256Hex(c.value());
     Json budget(JsonObject{{"receipt_id", Json("none")}, {"usage_source", Json("none")}});
+    const std::int64_t limitHold = std::max(opt.holdUntil, sessionLimitUntil(run, now()));  // MG-4047
 
     enum Gate { kStop = 0, kGo = 1, kWait = 2 };
     auto gate = [&]() -> int {  // under m: may the next send start?
@@ -659,6 +681,11 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         };
         if (held(run / "STOP")) { halt = "stopped"; haltCode = "factory.stop_file"; haltMessage = "the STOP file is set"; return kStop; }
         if (held(run / "PAUSE")) { halt = "paused"; haltCode = "factory.pause_file"; haltMessage = "the PAUSE file is set"; return kStop; }
+        if (now() < limitHold) {  // MG-4047: the session limit that a reply named has not reset yet
+            halt = "paused"; haltCode = "factory.session_limit";
+            haltMessage = "a reply named the session limit; it resets " + estTime(limitHold) + "; nothing was sent, run again after that";
+            return kStop;
+        }
         if (opt.capCells && res.sends >= *opt.capCells) { halt = "paused"; haltCode = "factory.cap"; haltMessage = "the cell cap is reached"; return kStop; }
         if (usdCap > 0) {  // MG-3656 amendment 002: the planned USD-eq cap, from the records (in-flight sends at the worst case)
             const Spend sp = spendSoFar(run, usdWorst);
@@ -882,6 +909,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             if (!signs.empty() && oc.cls != "ok")
                 rec["continuation"]["rule"] = Json(oc.cls == "continued" ? "not_allowed" : oc.cls == "truncated" ? "last_reply_cut_off" : limitReached ? "limit_reached" : "failed");
             rec["class"] = Json(oc.cls);
+            if (!out.limit.isNull()) rec["limit"] = out.limit;  // MG-4047: which limit, and when it resets
             rec["next_action"] = Json(heldUnsaved ? "make room on the disk; the text is in this attempt's record.json (unsaved); factory rerun --cell " +
                                                          std::to_string(cell->number) + " sends the song again and is paid again"
                                       : state == "held" && oc.cls == "ok"
@@ -937,7 +965,20 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                           {"code", Json(code)}}).dump());
             // A spend stop outranks a pause another worker set meanwhile (a used-up reading, a cap): the run stops.
             if (!oc.runEffect.empty() && (halt.empty() || (halt == "paused" && oc.runEffect != "pause"))) {
-                if (oc.runEffect == "pause") {
+                const std::string at = "cell " + std::to_string(cell->number) + ": " + resp.failure.message;
+                const std::string stays = "; the cell stays open and is sent again only by factory rerun";
+                if (code == "cli.session_limit") {  // MG-4047: the halt names the limit
+                    halt = "paused"; haltCode = "factory.session_limit";
+                    haltMessage = at + "; the run pauses" + stays;
+                } else if (code == "cli.weekly_limit" || code == "cli.credit_limit") {
+                    halt = "stopped"; haltCode = code == "cli.weekly_limit" ? "factory.weekly_limit" : "factory.credit_limit";
+                    haltMessage = at + "; the run stops" + stays;
+                } else if (code == "cli.model_limit") {
+                    halt = "stopped"; haltCode = "factory.model_limit";
+                    haltMessage = at + "; the run stops" + stays + "; runs of other models can go on";
+                    res.modelLimit = out.limit["model"].asString();
+                    if (res.modelLimit.empty()) res.modelLimit = arm.model;
+                } else if (oc.runEffect == "pause") {
                     halt = "paused"; haltCode = "factory.rate_limited";
                     haltMessage = "cell " + std::to_string(cell->number) + " was rate limited; the run pauses (no switch)";
                 } else {
@@ -970,7 +1011,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     auto states = cellStates(run);
     int open = 0;
     for (const auto& s : states.value())
-        if (s.state == "pending" || s.state == "uncertain" || s.state == "failed") ++open;
+        if (s.state == "pending" || s.state == "uncertain" || s.state == "failed" || s.state == "refused") ++open;  // MG-4047: refused
     if (!halt.empty()) {
         res.state = halt;
         res.code = haltCode;
@@ -996,7 +1037,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     } else {
         res.state = "incomplete";
         res.code = "factory.uncertain";
-        res.message = std::to_string(open) + " cells are pending, uncertain or failed; rerun them only with `factory rerun`";
+        res.message = std::to_string(open) + " cells are pending, uncertain, refused or failed; rerun them only with `factory rerun`";
         res.exitCode = 3;
     }
     if (superseded) {  // FR-002: the new owner keeps the folder's status; this runner only logs its end

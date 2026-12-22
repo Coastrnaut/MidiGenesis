@@ -709,7 +709,28 @@ decision 201); any change to the plan needs a new approval. `run` sends each cel
 and for the CLI route consent and a fresh usage reading: a reading is typed in with `factory usage` and is valid for 10
 minutes and only until the next send starts, so each CLI send needs a new reading (`factory.usage_unknown`,
 `factory.usage_stale`, `cli.usage.five_hour_pause`, `cli.usage.weekly_stop` at 100%, MG-3907). A spend, usage-limit or login
-refusal stops the run; a rate limit pauses it; nothing is retried, resent or switched. Each attempt's record
+refusal stops the run; a rate limit pauses it; nothing is retried, resent or switched.
+
+When Claude Code itself ends a reply with a usage limit, no further cell starts (MG-4047). The run and the attempt's record
+(`limit`: `kind`, `source`, `words`, `model`, `reset_text`, `resets_at`) name the limit:
+
+| Limit | Record code | The run | Run code |
+| --- | --- | --- | --- |
+| session (five hours) | `cli.session_limit` | pauses, exit 4 | `factory.session_limit` |
+| weekly | `cli.weekly_limit` | stops, exit 5 | `factory.weekly_limit` |
+| spend limit, budget or usage credits | `cli.credit_limit` | stops, exit 5 | `factory.credit_limit` |
+| one model family, for example Opus | `cli.model_limit` | stops, exit 5; an interleave goes on with the arms of other models | `factory.model_limit` |
+| a limit with an unknown name | `cli.usage_limit` | stops, exit 5 | `factory.spend_refusal` |
+
+Only Claude Code's own error result counts; the same words in a song or an ordinary answer do not. The refused cell stays
+open: a later `factory run` sends the cells that were not sent, and only `factory rerun --cell N` sends the refused one again.
+A run with such a cell ends as `incomplete` (exit 3), not as `done`. `reset_text` is the time as Claude Code wrote it; it names
+no time zone, so the program does not work out a clock time from it. When Claude Code gives the reset time in seconds
+(`resets_at`), a session limit also holds later runs and reruns of the folder, and all runs of an interleave, until that
+time. "Server is temporarily limiting requests (not your usage limit)" and "Request rejected (429)" are no usage limits: the
+run pauses with `factory.rate_limited`.
+
+Each attempt's record
 (`cells/NNN/attempt-K/record.json`, `mg.factory.attempt/1`: song id, `purpose` from `plan --purpose` (default `dev`),
 `route_assigned`/`route_actual`/`route_match`, `consent_receipt_id`, `budget` (the usage reading it went on), and an
 `actor` on the record and on each join) is written before the send and again before its line is
@@ -717,7 +738,7 @@ printed; an attempt with no outcome is `uncertain` and is sent again only by `fa
 the same request. A reply in several turns is flagged; `joined.txt` joins it by the seam rule (`repeat`, `line_end`,
 `cut_line`, each recorded; a turn with no text is no seam) and a seam the rule cannot read holds the cell
 (`factory.seam_unresolved`). With `--pilot N` only the first N cells run until `factory release --author NAME`. Exit 0
-every cell has an outcome, 3 a cell is uncertain or failed, 4 paused (also waiting for release), 5 stopped, 2 refused, 7
+every cell has an outcome, 3 a cell is uncertain, refused or failed, 4 paused (also waiting for release), 5 stopped, 2 refused, 7
 the route is not in this program.
 
 #### Song factory: automatic usage readings (MG-3769)

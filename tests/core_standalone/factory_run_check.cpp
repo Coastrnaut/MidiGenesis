@@ -14,6 +14,7 @@
 #include <thread>
 
 #include "midigenesis/ai/arm_envelope.h"
+#include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/ai/factory.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
@@ -475,6 +476,76 @@ MG_TEST_MAIN(factory_run_check) {
         q.planted.sends = 0;
         auto resume = q.go(arm, pool(3), o);
         check(resume.ok() && q.planted.sends == 2, "resume sends only the cells without an attempt (cell 1 not resent)");
+    }
+
+    // --- MG-4047: a usage limit ends the run at that cell; the next cell never starts; the cell stays open
+    {
+        auto limited = [](const std::string& kind, std::int64_t resetsAt) {
+            SendOutcome o = failed(FailureKind::SpendLimit, "cli." + kind + "_limit", "planted " + kind + " limit; Claude Code wrote: resets 3:45pm");
+            CliLimit l;
+            l.kind = kind;
+            l.source = "text";
+            l.resetText = "3:45pm";
+            l.resetsAt = resetsAt;
+            if (kind == "model") l.model = "opus";
+            o.limit = cliLimitJson(l);
+            return o;
+        };
+        struct Case {
+            const char* kind;
+            const char* code;
+            int exitCode;
+        };
+        RunOptions o;
+        o.jobs = 1;
+        for (const Case& c : {Case{"session", "factory.session_limit", 4}, Case{"weekly", "factory.weekly_limit", 5},
+                              Case{"credit", "factory.credit_limit", 5}, Case{"model", "factory.model_limit", 5}}) {
+            const std::string kind = c.kind;
+            Runner r;
+            r.run = root / ("limit-" + kind);
+            r.planted.answer = [&](int n) { return n == 2 ? limited(kind, 0) : ok("x"); };
+            auto res = r.go(arm, pool(4), o);
+            check(res.ok() && res.value().code == c.code && res.value().exitCode == c.exitCode && r.planted.sends == 2,
+                  kind + " limit: the run ends at cell 2, cell 3 never starts");
+            const Json rec = readJson(r.run / "cells" / "002" / "attempt-1" / "record.json");
+            check(rec["state"].asString() == "refused" && rec["code"].asString() == "cli." + kind + "_limit" && rec["limit"]["kind"].asString() == kind &&
+                      rec["limit"]["reset_text"].asString() == "3:45pm" && rec["limit"]["resets_at"].isNull() &&
+                      rec["next_action"].asString().find("factory rerun --cell 2") != std::string::npos,
+                  kind + " limit: the record names the limit");
+            check(res.value().message.find(kind + " limit") != std::string::npos && res.value().message.find("stays open") != std::string::npos,
+                  kind + " limit: the run says which");
+            check(!readJson(r.run / "cells" / "001" / "attempt-1" / "record.json").contains("limit"), "a normal cell has no limit block");
+            r.planted.sends = 0;
+            r.planted.answer = [](int) { return ok("x"); };
+            auto more = r.go(arm, pool(4), o);
+            check(more.ok() && r.planted.sends == 2 && more.value().state == "incomplete" && more.value().exitCode == 3 &&
+                      !fs::exists(r.run / "cells" / "002" / "attempt-2"),
+                  kind + " limit: a later run sends cells 3 and 4 only and does not end as done");
+            RunOptions again = o;
+            again.rerunCell = 2;
+            r.planted.sends = 0;
+            check(r.go(arm, pool(4), again).ok() && r.planted.sends == 1 && r.go(arm, pool(4), o).value().state == "done",
+                  kind + " limit: factory rerun sends the same cell; then the run is done");
+        }
+        // a reset time in seconds holds the run until then, also a rerun; a time that cannot be a session's end is ignored
+        Runner h;
+        h.run = root / "limit-hold";
+        h.planted.answer = [&](int n) { return n == 1 ? limited("session", 1800003600) : ok("x"); };
+        check(h.go(arm, pool(3), o).ok() && h.planted.sends == 1 && sessionLimitUntil(h.run, h.clock) == 1800003600, "the reset time is kept");
+        h.clock += 3599;
+        auto early = h.go(arm, pool(3), o);
+        RunOptions again = o;
+        again.rerunCell = 1;
+        auto earlyRerun = h.go(arm, pool(3), again);
+        check(early.ok() && early.value().code == "factory.session_limit" && early.value().exitCode == 4 && earlyRerun.ok() &&
+                  earlyRerun.value().code == "factory.session_limit" && h.planted.sends == 1,
+              "before the reset nothing is sent");
+        h.clock += 1;
+        check(h.go(arm, pool(3), o).ok() && h.planted.sends == 3, "after the reset the cells that were not sent go on");
+        Runner odd;
+        odd.run = root / "limit-odd";
+        odd.planted.answer = [&](int n) { return n == 1 ? limited("session", 1800000000 + 7 * 86400) : ok("x"); };
+        check(odd.go(arm, pool(2), o).ok() && sessionLimitUntil(odd.run, odd.clock) == 0, "a session limit never holds for days");
     }
 
     // --- interrupted cell: uncertain, skipped; rerun is attempt 2 with the same request

@@ -188,6 +188,7 @@ struct SendOutcome {
     std::optional<bool> reachedModel;
     std::optional<StreamFacts> facts;  // MG-3912: set by the CLI route; unset: read from rawStream
     bool streamUnsaved = false;        // MG-3930: the route could not store its stream.jsonl
+    Json limit;  // MG-4047: the usage limit that ended the send (cliLimitJson); null when none did
 };
 class RouteSender {
 public:
@@ -252,6 +253,9 @@ struct RunOptions {
     std::string programSha256 = "unknown";
     // MG-3690: send only this cell, and only when it has no attempt yet (an interleave drives one position at a time).
     std::optional<int> onlyCell;
+    // MG-4047: no send before this time (seconds since the epoch): an interleave passes on the session limit that another
+    // of its runs met. 0: none; the run folder's own records are always read (sessionLimitUntil).
+    std::int64_t holdUntil = 0;
     // MG-3690: the interleave pin of this run ({name, order_seed, order_sha256, positions [{cell, position}]}), pinned in
     // run.json so consent covers it; null for a plain run (a later plain run keeps a planned pin).
     Json interleave;
@@ -277,6 +281,7 @@ struct RunResult {
     std::string cell1Text;  // plan / dry run: the exact outbound bytes of the first cell
     std::string cell1System;  // MG-3719: plan / dry run: the first cell's system text ("" when it has none)
     std::string planSha256; // sha256 of run.json: what consent approves (owner decision 201)
+    std::string modelLimit; // MG-4047: the model family whose limit stopped the run (code factory.model_limit)
 };
 
 // Plans (when new) or checks the pin of a run folder. Errors: factory.mixed, study.unpinned (MG-3679), io.*.
@@ -335,6 +340,10 @@ struct Outcome {
 };
 // heldContinuation: Claude Code continued the answer and the arm does not allow it (MG-3912).
 Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation = false);
+// MG-4047: the reset time of a session limit that an attempt of this run met, while it is still ahead of `now`; else 0.
+// Only a time that Claude Code gave in seconds counts, and only within kSessionLimitMaxSeconds of the attempt's end.
+inline constexpr std::int64_t kSessionLimitMaxSeconds = 6 * 3600;  // a session window is five hours long
+std::int64_t sessionLimitUntil(const std::filesystem::path& runDir, std::int64_t now);
 
 // Latest state per cell: pending | sending (uncertain) | replied | held | refused | failed.
 struct CellState {

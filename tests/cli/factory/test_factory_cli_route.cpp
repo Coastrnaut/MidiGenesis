@@ -157,6 +157,34 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
     check(limit.code == 5 && limit.out.contains("factory.spend_refusal"), "usage-limit reply stops the run");
     check(record(run1, 2, 1).value("state").toString() == "refused" && !QDir(run1 + "/cells/003/attempt-1").exists(),
           "cell 2 refused, cell 3 never started");
+    // MG-4047: the wordings of today's Claude Code. The planted fault, the old three wordings, would start the next cell.
+    {
+        struct Limit {
+            const char* fixture;
+            const char* kind;
+            const char* code;
+            int exitCode;
+            const char* resets;
+        };
+        for (const Limit& l : {Limit{"limit_session.jsonl", "session", "factory.session_limit", 4, "3:45pm"},
+                               Limit{"limit_weekly.jsonl", "weekly", "factory.weekly_limit", 5, "Mon 12:00am"},
+                               Limit{"limit_model.jsonl", "model", "factory.model_limit", 5, "3:45pm"},
+                               Limit{"limit_credit.jsonl", "credit", "factory.credit_limit", 5, ""}}) {
+            const QString runL = d + "/run-limit-" + l.kind;
+            Out p = run(ws, {"factory", "plan", "--arm", d + "/arm.json", "--pool", d + "/pool.json", "--run", runL});
+            (void)run(ws, {"factory", "consent", "--run", runL, "--plan-sha256", planSha(p.out)});
+            (void)run(ws, {"factory", "usage", "--run", runL, "--five-hour", "10", "--weekly", "20"});
+            QStringList args = base;
+            args[args.indexOf(run1)] = runL;
+            args[args.indexOf("--jobs") + 1] = "1";
+            const Out o = run(ws, args, l.fixture);
+            const QJsonObject rec = record(runL, 1, 1);
+            check(o.code == l.exitCode && o.out.contains(l.code) && rec.value("state").toString() == "refused" &&
+                      rec.value("limit").toObject().value("kind").toString() == l.kind &&
+                      rec.value("limit").toObject().value("reset_text").toString() == l.resets && !QDir(runL + "/cells/002/attempt-1").exists(),
+                  std::string(l.kind) + " limit: named, and cell 2 never starts: " + o.out.toStdString() + o.err.toStdString());
+        }
+    }
 
     write(d + "/pool1.json", R"({"schema":"mg.factory.cells/1","cells":[{"number":1,"title":"One","brief":"a short funk song","seed":1}]})");
     // MG-3675: consent that no longer matches the running program is refused before any start; a bad age limit is refused

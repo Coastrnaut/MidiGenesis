@@ -18,10 +18,53 @@ std::string lower(std::string_view s) {
     return out;
 }
 
-bool usageLimitText(std::string_view text) {
-    const std::string t = lower(text);
-    return t.find("usage limit") != std::string::npos || t.find("hit your limit") != std::string::npos ||
-           t.find("limit reached") != std::string::npos;
+bool has(const std::string& text, std::string_view words) { return text.find(words) != std::string::npos; }
+
+// "claude-fable-5-2" gives fable; "" when the name has no such word.
+std::string modelFamily(std::string_view model) {
+    const std::string m = lower(model);
+    std::string word;
+    for (std::size_t i = 0; i <= m.size(); ++i) {
+        if (i < m.size() && m[i] >= 'a' && m[i] <= 'z') {
+            word += m[i];
+            continue;
+        }
+        if (!word.empty() && word != "claude") return word;
+        word.clear();
+    }
+    return {};
+}
+
+// "opus limit", "fable 5 limit reached", "fable 5.1 now requires usage credits": the limit is that model's own.
+bool limitOfFamily(const std::string& t, const std::string& family) {
+    for (std::size_t at = t.find(family); !family.empty() && at != std::string::npos; at = t.find(family, at + 1)) {
+        const std::size_t next = t.find_first_not_of(" .0123456789", at + family.size());
+        if (next == std::string::npos) return false;
+        for (const char* w : {"limit", "now uses usage credits", "now requires usage credits"})
+            if (t.compare(next, std::string_view(w).size(), w) == 0) return true;
+    }
+    return false;
+}
+
+// The words after "resets", up to the next separator; "" when there are none or they are too long to be a time.
+std::string resetWords(std::string_view text, const std::string& t) {
+    const std::size_t at = t.find("resets ");
+    if (at == std::string::npos) return {};
+    std::string_view s = text.substr(at + 7);
+    for (const char* end : {"\n", "\r", "\xC2\xB7", ")"}) s = s.substr(0, s.find(end));
+    if (lower(s.substr(0, 3)) == "on ") s.remove_prefix(3);
+    while (!s.empty() && (s.back() == ' ' || s.back() == '.')) s.remove_suffix(1);
+    return s.size() > 40 ? std::string() : std::string(s);
+}
+
+// The older form "usage limit reached|1765500000" carries the reset time in seconds.
+std::int64_t resetSeconds(const std::string& t) {
+    const std::size_t bar = t.find('|');
+    if (bar == std::string::npos) return 0;
+    std::int64_t v = 0;
+    int digits = 0;
+    for (std::size_t i = bar + 1; i < t.size() && t[i] >= '0' && t[i] <= '9' && digits < 11; ++i, ++digits) v = v * 10 + (t[i] - '0');
+    return digits == 10 ? v : 0;
 }
 
 std::vector<std::string> names(const Json& arr) {
@@ -61,6 +104,55 @@ bool isHookEvent(const std::string& type, const std::string& subtype) {
 
 }  // namespace
 
+bool cliServerThrottle(std::string_view errorText) {
+    const std::string t = lower(errorText);
+    return has(t, "not your usage limit") || has(t, "request rejected (429)");
+}
+
+CliLimit cliLimitFromText(std::string_view errorText, std::string_view pinnedModel) {
+    struct Words {
+        const char* words;
+        const char* kind;
+    };
+    // The order matters: a spend limit's message may also name the session limit that ran out before it.
+    static const Words kWords[] = {
+        {"spend limit", "credit"},        {"shared budget", "credit"},         {"exceeds your group", "credit"},
+        {"usage credits", "credit"},      {"credit balance", "credit"},        {"usage is paused for your organization", "credit"},
+        {"monthly usage limit", "credit"}, {"individual usage limit", "credit"}, {"session limit", "session"},
+        {"weekly limit", "weekly"},       {"usage limit", "unknown"},          {"hit your limit", "unknown"},
+        {"limit reached", "unknown"},
+    };
+    CliLimit limit;
+    const std::string t = lower(errorText);
+    // Limits on the size of one request or reply are no usage limits.
+    if (cliServerThrottle(errorText) || has(t, "output token maximum") || has(t, "context limit reached")) return limit;
+    for (const std::string& family : {std::string("opus"), std::string("sonnet"), modelFamily(pinnedModel)})
+        if (limit.kind.empty() && limitOfFamily(t, family)) {
+            limit.kind = "model";
+            limit.words = family + " limit";
+            limit.model = family;
+        }
+    for (const Words& w : kWords)
+        if (limit.kind.empty() && has(t, w.words)) {
+            limit.kind = w.kind;
+            limit.words = w.words;
+        }
+    if (const std::size_t at = t.find("hit your "); limit.kind.empty() && at != std::string::npos && t.find(" limit", at) != std::string::npos) {
+        limit.kind = "unknown";  // a limit with a name that the page did not list when this was written
+        limit.words = "hit your ... limit";
+    }
+    if (limit.kind.empty()) return limit;
+    limit.source = "text";
+    limit.resetText = resetWords(errorText, t);
+    limit.resetsAt = resetSeconds(t);
+    return limit;
+}
+
+Json cliLimitJson(const CliLimit& l) {
+    return Json(JsonObject{{"kind", Json(l.kind)}, {"source", Json(l.source)}, {"words", Json(l.words)}, {"model", Json(l.model)},
+                           {"reset_text", Json(l.resetText)}, {"resets_at", l.resetsAt > 0 ? Json(l.resetsAt) : Json()}});
+}
+
 bool cliSyntheticUserLine(std::string_view line) {
     if (line.find("\"isSynthetic\"") == std::string_view::npos) return false;  // most lines: not parsed
     auto ev = Json::parse(line);
@@ -88,6 +180,7 @@ CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& e
     bool assistantBeforeInit = false;
     std::string modelSwapSeen;
     std::string lastAssistantText;
+    std::string modelText, ownText;  // MG-4047: the last text of the model, and of Claude Code itself
     std::vector<ToolCall> lastToolCalls;
     std::string lastAssistantStop;
     TokenUsage assistantSum;
@@ -132,7 +225,8 @@ CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& e
             if (!rec.sawInit) assistantBeforeInit = true;
             const Json& msg = ev["message"];
             std::string m = msg["model"].asString();
-            if (m == kCliSyntheticModel) m.clear();  // MG-3912: Claude Code's own message; no model served it
+            const bool own = m == kCliSyntheticModel;
+            if (own) m.clear();  // MG-3912: Claude Code's own message; no model served it
             if (!m.empty() && !contains(rec.servedModels, m)) rec.servedModels.push_back(m);
             if (!expect.model.empty() && !m.empty() && m != expect.model && modelSwapSeen.empty()) modelSwapSeen = m;
             std::string text;
@@ -147,6 +241,7 @@ CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& e
                     // thinking / redacted_thinking blocks are ignored (never returned or stored)
                 }
             }
+            if (!text.empty()) (own ? ownText : modelText) = text;
             lastAssistantText = std::move(text);
             lastToolCalls = std::move(calls);
             lastAssistantStop = msg["stop_reason"].asString();
@@ -239,11 +334,24 @@ CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& e
     if (rec.resultSubtype == "error_during_execution")
         return fail(FailureKind::ServerError, "cli.execution_error", "the CLI reported an error during execution");
     if (rec.isError || rec.resultSubtype.rfind("error", 0) == 0) {
-        if (usageLimitText(resultText) || usageLimitText(lastAssistantText)) {
-            ProviderFailure f = makeFailure(FailureKind::SpendLimit, "cli.usage_limit", "the subscription usage limit was reached");
-            f.retryable = false;
-            resp.ok = false;
-            resp.failure = f;
+        // MG-4047: only Claude Code's own words name a limit. A result that repeats the model's text is an answer.
+        const std::string& words = resultText.empty() || resultText == modelText ? ownText : resultText;
+        rec.limit = cliLimitFromText(words, pinned);
+        if (!rec.limit.kind.empty()) {
+            const std::string& k = rec.limit.kind;
+            const std::string what = k == "session"  ? "the session limit of the login was reached"
+                                     : k == "weekly" ? "the weekly limit of the login was reached"
+                                     : k == "credit" ? "a spend or credit limit was reached"
+                                     : k == "model"  ? "the limit for the model family " + rec.limit.model + " was reached"
+                                                     : "the subscription usage limit was reached";
+            fail(FailureKind::SpendLimit, k == "unknown" ? "cli.usage_limit" : "cli." + k + "_limit",
+                 what + (rec.limit.resetText.empty() ? std::string() : "; Claude Code wrote: resets " + rec.limit.resetText));
+            resp.failure.retryable = false;
+            return rec;
+        }
+        if (cliServerThrottle(words)) {
+            fail(FailureKind::RateLimited, "cli.rate_limited", "the server is limiting requests for now; the login's own limit was not reached");
+            resp.failure.retryable = false;  // nothing is sent again by itself
             return rec;
         }
         return fail(FailureKind::ServerError, "cli.error_result", "the CLI reported an error result");
@@ -264,7 +372,8 @@ CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& e
     return rec;
 }
 
-Json streamRecordJson(const CliStreamRecord& rec) {
+namespace {
+Json streamFactsJson(const CliStreamRecord& rec) {
     auto arr = [](const std::vector<std::string>& v) {
         JsonArray a;
         for (const auto& s : v) a.push_back(Json(s));
@@ -305,6 +414,13 @@ Json streamRecordJson(const CliStreamRecord& rec) {
         {"cost_estimate_usd", rec.costEstimateUsd ? Json(*rec.costEstimateUsd) : Json()},
         {"cost_basis", "estimate_subscription"},
     });
+}
+}  // namespace
+
+Json streamRecordJson(const CliStreamRecord& rec) {
+    Json j = streamFactsJson(rec);
+    if (!rec.limit.kind.empty()) j["limit"] = cliLimitJson(rec.limit);  // MG-4047: only then, other records keep their bytes
+    return j;
 }
 
 }  // namespace mg::ai

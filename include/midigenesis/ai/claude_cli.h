@@ -142,6 +142,22 @@ struct CliExpectations {
 
 inline constexpr std::size_t kCliMaxStreamBytes = std::size_t{64} << 20;
 
+// MG-4047: the usage limit that ended a reply. Taken only from Claude Code's own error result, never from the model's text.
+// Wordings: https://code.claude.com/docs/en/errors, section "Usage limits" (read 2026-12-22).
+struct CliLimit {
+    std::string kind;       // "" none | session | weekly | model | credit | unknown
+    std::string source;     // text: the words of the error result
+    std::string words;      // the known words that were found there
+    std::string model;      // kind model: the model family in lower case, for example opus
+    std::string resetText;  // the reset time as Claude Code wrote it ("3:45pm"); it names no time zone
+    std::int64_t resetsAt = 0;  // seconds since the epoch, only when Claude Code gave them; 0 unknown
+};
+// `pinnedModel` lets a limit of a model family that the page does not list be recognised ("claude-fable-5-2": fable).
+CliLimit cliLimitFromText(std::string_view errorText, std::string_view pinnedModel);
+// True for a throttle of the server that is no usage limit ("not your usage limit", "Request rejected (429)").
+bool cliServerThrottle(std::string_view errorText);
+Json cliLimitJson(const CliLimit& limit);  // {kind, source, words, model, reset_text, resets_at (null when unknown)}
+
 struct CliStreamRecord {
     StructuredResponse response;  // provider "claude-code-cli", kind Claude
     std::string sessionId, cliVersion, initModel, authSource;
@@ -155,6 +171,7 @@ struct CliStreamRecord {
     bool stopReasonInferred = false;
     std::string voidRule;  // "" or tools | plugins | mcp_servers | hook_event | no_init
     bool mock = false;
+    CliLimit limit;  // MG-4047: kind "" when no usage limit ended the reply
 };
 
 // Parses one run's standard output (spec 1207). Never throws, reads nothing, prints nothing; malformed-line text,
