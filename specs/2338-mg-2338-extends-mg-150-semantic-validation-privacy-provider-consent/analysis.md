@@ -11,3 +11,12 @@ FR-008 T003 (V1/V2); FR-009 T003; FR-010 T003 (after E1); FR-011 T002/T003. SC-0
 
 Constitution: no conflicts (mg_core Qt-free, mocks only, honest claims). Metrics: 11 FR, 3 SC, 8 tasks, 100% coverage,
 0 critical, 1 high (fixed), 1 medium (fixed), 1 low (fixed).
+
+## Second run, before the build (2026-12-22)
+
+| ID | Category | Severity | Location(s) | Summary | Resolution |
+|----|----------|----------|-------------|---------|------------|
+| F1 | Inconsistency | LOW | T001, research R1 | T001 named the files of the first draft, not the audited paths | T001 names the audited files |
+| F2 | Underspecification | LOW | T002 | No path lacks validation, so T002 adds nothing | Said in T002 |
+
+11 FR, 3 SC, 8 tasks, 0 critical, 0 unmapped tasks.

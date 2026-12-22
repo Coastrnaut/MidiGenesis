@@ -15,11 +15,11 @@ Tests are requested (FR-008).
 
 ## Phase 1: Audit
 
-- [ ] T001 Confirm the R1 path table in `specs/2338-mg-2338-extends-mg-150-semantic-validation-privacy-provider-consent/research.md` by reading src/mcp/tools/authoring_tools.cpp, src/mgl/transaction.cpp, src/orchestration/specialists/lead_composer.cpp, src/cli/studio/studio_mgl.cpp and src/workspace/durable_tool_loop.cpp; record each path's validation point (file:line) or "missing"
+- [ ] T001 Confirm the R1 path table in `specs/2338-mg-2338-extends-mg-150-semantic-validation-privacy-provider-consent/research.md` by reading src/mgl/compiler.cpp, src/mgl/transaction.cpp, src/mcp/tools/authoring_tools.cpp, src/mcp/workspace.cpp, src/orchestration/state.cpp and src/orchestration/autonomy/autonomy_loop.cpp, and by listing every caller of the two functions; record each path's validation point (file:line) or "missing"
 
 ## Phase 2: User Story 1 - No unvalidated model change reaches the score (P1)
 
-- [ ] T002 [US1] For each path marked "missing" in T001, add one `mgl::validateSemantics` call before staging (error diagnostics refuse, warnings travel with the proposal); if a fix is larger than one guard, stop and propose a split id in spec Notes
+- [ ] T002 [US1] For each path marked "missing" in T001 (the audit found none, so nothing was added), add one `mgl::validateSemantics` call before staging (error diagnostics refuse, warnings travel with the proposal); if a fix is larger than one guard, stop and propose a split id in spec Notes
 - [ ] T003 [US1] Write `tests/core_standalone/model_mgl_validation_check.cpp`: per path, a mock model change naming an unknown track and one with contradictory constraints are refused with diagnostics and leave branch heads unchanged; a valid control becomes a proposal; a stored workspace with an earlier accepted change opens and replays unchanged (FR-010); prints `model_mgl_validation_check: OK`
 - [ ] T004 [US1] Register in `tests/workspace_bridges.cmake` (beside the MCP authoring check, which links mg_mcp): `mg_test_program(mg_core_tests model_mgl_validation_check core_standalone/model_mgl_validation_check.cpp)`, `add_test(NAME backlog.r8_065.ac01 ...)` with `PASS_REGULAR_EXPRESSION "model_mgl_validation_check: OK"`
 
