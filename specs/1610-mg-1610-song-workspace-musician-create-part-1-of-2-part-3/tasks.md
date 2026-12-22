@@ -10,7 +10,11 @@ change).
 - `planted-one-commit` (ledger fail text 2): skip the `ws.service.lock_change_content` check (lines 654-659) -> the combined change is stored
   and step (a) fails.
 - `planted-edit-clears`: allow any kind to change locks (drop lines 613-614) -> step (c) fails.
-- `planted-author-system`: record the lock change with the system author -> the metadata check in step (d) fails.
+- `planted-author-system`: in the commit event (service.cpp:865) write `actorKindName(ActorKind::System)` as `author_type` -> the
+  `authorType == User` check in step (d) fails.
+
+Each refusal step asserts the exact code, so a fault that lets a different check refuse instead (for example the heard-as-before check at
+service.cpp:663) still fails the test.
 
 ## Phase 1: Setup
 
