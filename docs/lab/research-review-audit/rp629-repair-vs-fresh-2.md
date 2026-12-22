@@ -107,3 +107,23 @@ brief field that held before. Everything is run twice.
 `63c511976f3e72233bfa3d92fbd328c9038fd01baf305a71d20433ad57438d26`, `plant.py`
 `c637b1cd80b71186a97e599f5806ecce455847a801aa8f949f1a77a397c8339d`. All planted cases came out as listed under "Checks and
 planted failures". The words "with a share of 1 to 19" in rule 4 were added with this commit; rule 6 already implied them.
+
+## Results
+
+### Step 1: only 9 of 24 songs qualify, so no arm was run
+
+2026-12-22, 14:29 EST. All 24 plans compiled at all 21 seeds. 15 songs are dropped by rule 6: in every place looked at,
+every limit that the first version breaks is met by none of the 20 test versions. Rule 7 (at least 15 songs) stops the
+run here. Songs left:
+
+| Song | Track (engine) | Bars | Limit | Start distance | Share | sha256 of C.json |
+| --- | --- | --- | --- | --- | --- | --- |
+| main-04 | SOLO_GTR (contour_arch) | 37-44 | note_count 0..46 | 6 | 2/20 | `c326ce21508dd8f5` |
+| main-05 | LEAD (contour_wave) | 13-20 | note_count 0..48 | 5 | 2/20 | `1eae770d8be5746d` |
+| main-06 | SOLO_GTR (contour_arch) | 37-44 | note_count 0..46 | 6 | 2/20 | `c326ce21508dd8f5` |
+| main-07 | PIANO (comp_comping) | 5-12 | note_count 0..115 | 5 | 2/20 | `c314baa29fb2c1aa` |
+| main-08 | SOLO (contour_inverted_arch) | 21-28 | note_count 0..36 | 6 | 1/20 | `8d970a2e5801d918` |
+| main-09 | PIANO (comp_comping) | 5-12 | note_count 0..115 | 5 | 2/20 | `c314baa29fb2c1aa` |
+| main-13 | PAD (pad_evolving_sparse) | 1-8 | max_pitch 91 | 2 | 3/20 | `4d16813d717529df` |
+| main-15 | PAD (pad_evolving_sparse) | 1-8 | note_count 0..34 | 2 | 2/20 | `02f3f1b963cceb3b` |
+| main-20 | LEAD (contour_descending) | 21-28 | note_count 0..48 | 8 | 3/20 | `4d2d97d98cc90729` |
