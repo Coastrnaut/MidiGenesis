@@ -10,7 +10,7 @@ listed in place of the original → ac01; (c) reopen ignores the record and open
 approves the pending candidate → ac02; (e) move detection off → history lists note changes (ac03); (f) a pitch change
 in the moved section hidden by the grouping → ac03; (g) the clash skip not recorded → ac04.
 **Split** (proposed in the spec): MG-1643 = T004-T007 (AC-3, AC-4); MG-1643b = T002-T003 (AC-1, AC-2, after MG-1642b);
-MG-1643-gui (studio window slot). **Song kinds**: AC-1..AC-3 workspace songs; AC-4 workspace and classic projects.
+MG-1643-gui (studio window slot), which also calls `recordLastBranch` when the person switches branches. **Song kinds**: AC-1..AC-3 workspace songs; AC-4 workspace and classic projects.
 
 ## Phase 1: Setup
 
@@ -59,12 +59,14 @@ MG-1643-gui (studio window slot). **Song kinds**: AC-1..AC-3 workspace songs; AC
 - [ ] T006 [US4] In `include/midigenesis/mgl/transaction.h` add `struct DroppedNote` and `TxReceipt::droppedOverlaps`
   ("operation order; empty in dry runs"); in `src/mgl/transaction.cpp` `replaceRegion` record each skipped clash with
   track, bar, beat (time map), pitch and reason "overlaps a kept note of the same pitch".
-- [ ] T007 [US4] Write `tests/core_standalone/replace_region_dropped_check.cpp`: project with a locked C4 note in bar 2
-  of Bass; a regenerate/retile transaction whose new notes include one C4 overlapping it → `droppedOverlaps` has exactly
-  that note (track, bar 2, beat, pitch 60, reason); the score and `afterRevision` equal the result without the report
-  (compare with a copy of `applyTransaction` output on main's fixture `tests/fixtures/mgl/transaction/project.mgl`);
-  no overlap → empty; dry run → empty. Register in `tests/core/CMakeLists.txt` as
-  `backlog.cap_0231.ac04_replace_region_reports_dropped` (pass text `replace_region_dropped_check: OK`, TIMEOUT 300).
+- [ ] T007 [US4] Write `tests/core_standalone/replace_region_dropped_check.cpp` on the fixture
+  `tests/fixtures/mgl/transaction/project.mgl`: run one `regenerate_phrase` transaction (fixed seed) on a copy and take
+  a note N it wrote (track, start s, pitch p); add a locked note of pitch p starting at s on that track to a fresh copy
+  and run the same transaction → `droppedOverlaps` lists exactly N's position (track, bar, beat, pitch p, reason); the
+  rest of the score equals the first run's score minus N; a transaction with no clash → empty list; the same transaction
+  as a dry run → empty. Register in `tests/core/CMakeLists.txt` as `backlog.cap_0231.ac04_replace_region_reports_dropped`
+  (pass text `replace_region_dropped_check: OK`, TIMEOUT 300). The unchanged `test_mgl_transaction` rerun proves the
+  music and revisions of existing cases are as before (FR-007).
 
 ## Phase 6: Polish
 
