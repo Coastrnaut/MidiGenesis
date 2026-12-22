@@ -10,6 +10,13 @@
       "reason": "MG-3303 census of outbound network code in src/ and include/. A network token outside the two allowed files, a request manager without the manual redirect policy, another redirect policy, an unplanted copy that already has defects or a planted defect that is not caught ends the run with message(FATAL_ERROR) (non-zero exit, no OK or caught line); the OK and caught lines are printed only after every check passed, so the pattern adds nothing to the exit code."
     },
     {
+      "id": "song-album-sections-mg2608",
+      "programs": [
+        "song_album_sections.cmake"
+      ],
+      "reason": "MG-2608 guide section reading (backlog.r8_335.ac01). A failed generate or adherence run, a missing section or whole-song item, a guide defect or an accepted planted guide ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when every check passed, so the pattern adds nothing to the exit code."
+    },
+    {
       "id": "ci-workflow-separation-mg2780",
       "programs": [
         "ci_workflow_separation_test.cmake"

@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 195
+Catalog version: mg.studio.catalog/1 minor 196
 
-Commands: 195. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 196. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -19223,11 +19223,19 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "deciding_pair": {
+      "description": "MG-1421: also report the adjacent pair and rule that separate the chosen order from the next best one",
+      "type": "boolean"
+    },
     "order_profile": {
       "description": "order profile of the frozen catalogue: classic-v1, rise-v1 or arch-v1 (no default)",
       "maxLength": 64,
       "minLength": 1,
       "type": "string"
+    },
+    "rank": {
+      "description": "MG-1419: also report the album order's rank and ties among the compared orders",
+      "type": "boolean"
     },
     "suggest_order": {
       "description": "MG-2673: also report an advisory order reaching the best score (never applied)",
@@ -19277,6 +19285,11 @@ Output schema (`result`):
         "profile": {
           "type": "string"
         },
+        "rank": {
+          "description": "MG-1419, --rank only: 1 + compared orders with a strictly lower score",
+          "minimum": 1,
+          "type": "integer"
+        },
         "rule": {
           "type": "string"
         },
@@ -19287,12 +19300,53 @@ Output schema (`result`):
         "statement": {
           "type": "string"
         },
+        "tie_statement": {
+          "description": "MG-1419: present when ties > 0",
+          "type": "string"
+        },
+        "ties": {
+          "description": "MG-1419: other compared orders with exactly the album order's score",
+          "minimum": 0,
+          "type": "integer"
+        },
         "worst_score": {
           "minimum": 0,
           "type": "integer"
         }
       },
       "required": [
+        "statement"
+      ],
+      "type": "object"
+    },
+    "deciding_pair": {
+      "description": "MG-1421, only with --deciding-pair on a scored report with orders compared; next_order, next_score, rule and pair are null when no order scores above the chosen one",
+      "properties": {
+        "chosen_is_album": {
+          "type": "boolean"
+        },
+        "chosen_order": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "chosen_score": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "statement": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "chosen_order",
+        "chosen_score",
+        "chosen_is_album",
+        "next_order",
+        "next_score",
+        "rule",
+        "pair",
         "statement"
       ],
       "type": "object"
@@ -19545,6 +19599,10 @@ Parameter schema:
       "maxLength": 128,
       "minLength": 1,
       "type": "string"
+    },
+    "order_links": {
+      "description": "MG-1415: also report the adjacent-pair motif links of the album order and of one seeded shuffled order (--seed)",
+      "type": "boolean"
     }
   },
   "type": "object"
@@ -19568,6 +19626,10 @@ Output schema (`result`):
         "type": "string"
       },
       "type": "array"
+    },
+    "order_links": {
+      "description": "MG-1415, --order-links only: mg.album.motif_order_links/1",
+      "type": "object"
     },
     "outcome": {
       "enum": [
@@ -20189,6 +20251,138 @@ Output schema (`result`):
     "manifest",
     "engine_version",
     "written"
+  ],
+  "type": "object"
+}
+```
+
+## studio album findings
+
+located album findings (palette, reprise, near-duplicate), each naming its track and seam; advisory, changes nothing
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `listed`
+
+Examples:
+
+- `studio album findings --project {project} --json` -> exit 7: without an album there is nothing to list
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "album": {
+      "description": "album revision token, default the head",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "album": {
+      "type": "object"
+    },
+    "findings": {
+      "description": "mg.album.findings/1",
+      "properties": {
+        "counts": {
+          "type": "object"
+        },
+        "findings": {
+          "items": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "palette",
+                  "reprise",
+                  "near_duplicate"
+                ],
+                "type": "string"
+              },
+              "position": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "seam": {
+                "description": "{from, to, join} or null (seam_note)"
+              },
+              "statement": {
+                "type": "string"
+              },
+              "track": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "track",
+              "position",
+              "seam",
+              "statement"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "motifs": {
+          "type": "array"
+        },
+        "not_measured": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "enum": [
+            "mg.album.findings/1"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema",
+        "findings",
+        "counts",
+        "not_measured",
+        "motifs"
+      ],
+      "type": "object"
+    },
+    "note": {
+      "type": "string"
+    },
+    "order": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "outcome": {
+      "enum": [
+        "listed"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "outcome",
+    "album",
+    "order",
+    "findings",
+    "note"
   ],
   "type": "object"
 }

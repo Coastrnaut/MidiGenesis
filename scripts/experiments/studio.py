@@ -749,8 +749,8 @@ class api:
         return client.call("album add-track", *words, **given(locals()))
 
     @staticmethod
-    def album_arc(client, *words, album: str = None, order_profile: str = None, suggest_order: bool = None,
-                  **host) -> Result:
+    def album_arc(client, *words, album: str = None, deciding_pair: bool = None, order_profile: str = None,
+                  rank: bool = None, suggest_order: bool = None, **host) -> Result:
         return client.call("album arc", *words, **given(locals()))
 
     @staticmethod
@@ -787,6 +787,10 @@ class api:
         return client.call("album export-lanes", *words, **given(locals()))
 
     @staticmethod
+    def album_findings(client, *words, album: str = None, **host) -> Result:
+        return client.call("album findings", *words, **given(locals()))
+
+    @staticmethod
     def album_lanes(client, *words, album_base: str = None, clear: bool = None, reason: str = None, set: str = None,
                     **host) -> Result:
         return client.call("album lanes", *words, **given(locals()))
@@ -796,7 +800,7 @@ class api:
         return client.call("album links", *words, **given(locals()))
 
     @staticmethod
-    def album_motif_map(client, *words, album: str = None, **host) -> Result:
+    def album_motif_map(client, *words, album: str = None, order_links: bool = None, **host) -> Result:
         return client.call("album motif-map", *words, **given(locals()))
 
     @staticmethod

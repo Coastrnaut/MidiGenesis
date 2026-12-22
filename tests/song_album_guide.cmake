@@ -25,3 +25,12 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp AND TARGET midigenesis_mc
     set_property(GLOBAL APPEND PROPERTY MG_REPO_CHECK_REGISTRATIONS "docs.song_album_guide_mg640\tsong-album-guide")
     set_property(GLOBAL APPEND PROPERTY MG_REPO_CHECK_REGISTRATIONS "docs.song_album_guide_negative\tsong-album-guide")
 endif()
+
+# MG-2608 (extends MG-640): the guide shows how to find the section that failed a structural ask in the adherence
+# report; checked against the real report of `midigenesis adherence`, with a planted guide without the new text.
+if(TARGET midigenesis)
+    add_test(NAME backlog.r8_335.ac01 COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
+             "-DGUIDE=${PROJECT_SOURCE_DIR}/docs/guides/ai-composer.md" "-DWORK=${CMAKE_BINARY_DIR}/repo_check/backlog.r8_335.ac01"
+             -P "${PROJECT_SOURCE_DIR}/tests/docs/song_album_sections/song_album_sections.cmake")
+    set_tests_properties(backlog.r8_335.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "song_album_sections: OK" TIMEOUT 300)
+endif()

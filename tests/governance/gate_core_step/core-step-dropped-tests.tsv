@@ -1018,7 +1018,12 @@ cli.strategies_bad_policy	same test, same sources, runs in test-release	yes
 cli.strategies_filters	same test, same sources, runs in test-release	yes
 cli.strategies_pins	same test, same sources, runs in test-release	yes
 cli.strategies_search	same test, same sources, runs in test-release	yes
+cli.studio.album_arc_deciding_pair	same test, same sources, runs in test-release	yes
+cli.studio.album_arc_identical_tie	same test, same sources, runs in test-release	yes
 cli.studio.album_check_undeclared_links	same test, same sources, runs in test-release	yes
+cli.studio.album_cue_cumulative	same test, same sources, runs in test-release	yes
+cli.studio.album_finding_located	same test, same sources, runs in test-release	yes
+cli.studio.album_motif_transposed	same test, same sources, runs in test-release	yes
 cli.studio.album_sequence_user_profile	same test, same sources, runs in test-release	yes
 cli.studio.chart_analyze	same test, same sources, runs in test-release	yes
 cli.studio.chart_format	same test, same sources, runs in test-release	yes
