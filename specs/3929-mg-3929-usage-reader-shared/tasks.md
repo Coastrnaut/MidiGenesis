@@ -62,11 +62,11 @@ T001-T003 first; US1..US5 then in any order (US5 needs T002); T015 last.
 
 ## Phase 10: Rate-limit statuses (lead, research finding)
 
-- [ ] T022 readingFromStream: allowed and allowed_warning by the percentage; rejected weekly / five-hour / no type; unknown status gives no reading; isUsingOverage in any event; utilization above 1 is 100% (src/ai/cli_usage_reader.cpp, include/midigenesis/ai/cli_usage_reader.h)
-- [ ] T023 UsageReading: weeklyRejected, fiveHourRejected, resetsAt, usingOverage replace limitReached (include/midigenesis/ai/cli_send_guard.h); factory checkUsage and the studio guard use them (src/ai/factory/factory_run.cpp, src/ai/cli_send_guard.cpp)
-- [ ] T024 Shared file schema /2 with the new fields and extra_usage_at; /1 ignored; an unknown status drops the shared reading (src/ai/cli_usage_reader.cpp, src/qt/cli_studio_route.cpp)
-- [ ] T025 Tests: tests/ai/cli_usage_reader_check.cpp (statuses, overage, 1.02, schema /1) and tests/qt/test_claude_cli_usage_reader.cpp (second lane stops through the shared file; unknown status drops the shared reading); planted fault: status != "allowed" as the stop
-- [ ] T026 Build the needed targets and run the reader, guard, factory and governance.interface_index tests
-- [ ] T027 Running failed-read number in the shared file (failed_reads, failed_reads_at_success); readUsage charges one try per failure since the run's start (src/ai/cli_usage_reader.cpp, src/qt/cli_studio_route.cpp); planted test unseenFailuresStillCostTries
-- [ ] T028 Shared writes: 2 s bounded retry under the lock, delete-sharing readers, logged failure, removed or marked untrusted (300 s marker); test heldSharedFileNeverLeavesTheOlderReading with the fake's --hold-file (src/qt/cli_studio_route.cpp, tests/tools/fake_claude_cli.cpp)
+- [X] T022 readingFromStream: allowed and allowed_warning by the percentage; rejected weekly / five-hour / no type; unknown status gives no reading; isUsingOverage in any event; utilization above 1 is 100% (src/ai/cli_usage_reader.cpp, include/midigenesis/ai/cli_usage_reader.h)
+- [X] T023 UsageReading: weeklyRejected, fiveHourRejected, resetsAt, usingOverage replace limitReached (include/midigenesis/ai/cli_send_guard.h); factory checkUsage and the studio guard use them (src/ai/factory/factory_run.cpp, src/ai/cli_send_guard.cpp)
+- [X] T024 Shared file schema /2 with the new fields and extra_usage_at; /1 ignored; an unknown status drops the shared reading (src/ai/cli_usage_reader.cpp, src/qt/cli_studio_route.cpp)
+- [X] T025 Tests: tests/ai/cli_usage_reader_check.cpp (statuses, overage, 1.02, schema /1) and tests/qt/test_claude_cli_usage_reader.cpp (second lane stops through the shared file; unknown status drops the shared reading); planted fault: status != "allowed" as the stop
+- [X] T026 Build the needed targets and run the reader, guard, factory and governance.interface_index tests
+- [X] T027 Running failed-read number in the shared file (failed_reads, failed_reads_at_success); readUsage charges one try per failure since the run's start (src/ai/cli_usage_reader.cpp, src/qt/cli_studio_route.cpp); planted test unseenFailuresStillCostTries
+- [X] T028 Shared writes: 2 s bounded retry under the lock, delete-sharing readers, logged failure, removed or marked untrusted (300 s marker); test heldSharedFileNeverLeavesTheOlderReading with the fake's --hold-file (src/qt/cli_studio_route.cpp, tests/tools/fake_claude_cli.cpp)
 - [ ] T029 20 runs of two copies of test_claude_cli_usage_reader at once, all clean
