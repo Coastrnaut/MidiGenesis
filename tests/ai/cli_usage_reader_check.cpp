@@ -144,6 +144,108 @@ void maskCase() {
     EXPECT(maskUsageReport("").empty());
     EXPECT(usageRawFileName(1797735600) == "usage-raw-20261220T030000Z.txt");
 }
+// MG-3929 AC-4: Claude Code's own heading lines without figures are a reader failure ("figures missing"), retried;
+// other unlabelled text stays a suspected model reply. The recorded shape, rewritten with no personal data.
+void headingCases() {
+    const std::string shape =
+        "You are currently using your subscription to power your Claude Code usage\n\nWhat's contributing to your usage?\n"
+        "Approximate \xC2\xB7 sessions on this machine only\nLast 24h \xC2\xB7 120 requests \xC2\xB7 9 sessions\n"
+        "  60%  Long sessions that stay open for many hours\n";
+    auto r = parseUsageReport(shape, 1);
+    EXPECT(failed(r) && r.error().message.rfind("figures missing", 0) == 0);
+    EXPECT(failed(parseUsageReport("What's contributing to your usage?\r\n", 1)));
+    EXPECT(suspected(parseUsageReport("You are welcome! Your usage looks fine.\n", 1)));
+    EXPECT(suspected(parseUsageReport("  60%  Long sessions that stay open\nLast 24h: 120 requests\n", 1)));
+    EXPECT(kUsageReadTimeoutSeconds == 300 && kUsageLockWaitSeconds == 330 && kUsageShareMaxAgeSeconds == 300 &&
+           kUsageFailureHoldSeconds == 60);
+}
+
+UsageReading reading(double week, std::int64_t at, const char* source = kUsageReaderSource) {
+    UsageReading u;
+    u.weeklyPercent = week;
+    u.fiveHourReported = false;
+    u.readAt = at;
+    u.source = source;
+    return u;
+}
+
+// MG-3929 AC-2/AC-3: the shared file: valid within 300 s of its source time, for its own login only; damaged, stale,
+// future-dated and other-login files are ignored; no key text or path is stored.
+void sharedCases() {
+    const std::string key = usageLoginKey("C:/Users/someone/.claude-b");
+    EXPECT(key.size() == 64 && key != usageLoginKey("") && key == usageLoginKey("C:/Users/someone/.claude-b"));
+    SharedUsage s;
+    s.reading = reading(42, 1000);
+    const std::string text = sharedUsageText(s, key);
+    EXPECT(text.find("someone") == std::string::npos && text.find(".claude-b") == std::string::npos);
+    auto ok = parseSharedUsage(text, key, 1300);
+    EXPECT(ok && ok->reading && ok->reading->weeklyPercent == 42 && ok->reading->readAt == 1000 && ok->reading->shared &&
+           !ok->reading->fiveHourReported);
+    auto stale = parseSharedUsage(text, key, 1301);
+    EXPECT(stale && !stale->reading);
+    auto future = parseSharedUsage(text, key, 900);
+    EXPECT(future && !future->reading);
+    EXPECT(!parseSharedUsage(text, usageLoginKey(""), 1100));                // another login
+    EXPECT(!parseSharedUsage(text.substr(0, text.size() / 2), key, 1100));  // damaged
+    EXPECT(!parseSharedUsage("", key, 1100));
+    SharedUsage bad;
+    bad.reading = reading(140, 1000);
+    auto b = parseSharedUsage(sharedUsageText(bad, key), key, 1100);
+    EXPECT(b && !b->reading);  // a figure outside 0..100 is never used
+    // A report without figures: its time and reason, never a figure; held for 60 s.
+    SharedUsage f;
+    f.failedAt = 2000;
+    f.failureReason = "figures missing";
+    const std::string ft = sharedUsageText(f, key);
+    EXPECT(ft.find("weekly_percent") == std::string::npos);
+    auto held = parseSharedUsage(ft, key, 2060);
+    EXPECT(held && !held->reading && held->failedAt == 2000);
+    auto free = parseSharedUsage(ft, key, 2061);
+    EXPECT(free && free->failedAt == 0);
+}
+
+// MG-3929 AC-6: the newest figure by source time counts, also when lower (a manual reset keeps the reset time); an
+// older one never replaces a newer one; at the same time the higher counts.
+void mergeCases() {
+    SharedUsage s;
+    s.reading = reading(69, 1000);
+    auto m = mergeSharedReading(s, reading(1, 1100), "allowed");
+    EXPECT(m.reading->weeklyPercent == 1 && m.reading->readAt == 1100);   // lower and newer: counts
+    auto o = mergeSharedReading(m, reading(50, 1050), "allowed");
+    EXPECT(o.reading->weeklyPercent == 1 && o.reading->readAt == 1100);   // older: never replaces
+    auto t = mergeSharedReading(o, reading(3, 1100), "allowed");
+    EXPECT(t.reading->weeklyPercent == 3);                                // same time: the higher
+    auto t2 = mergeSharedReading(t, reading(2, 1100), "allowed");
+    EXPECT(t2.reading->weeklyPercent == 3);
+    auto first = mergeSharedReading(std::nullopt, reading(7, 5), "");
+    EXPECT(first.reading && first.reading->weeklyPercent == 7 && !first.reading->shared);
+}
+
+// MG-3929 AC-6/AC-7: the reply stream's rate-limit event (the recorded field shape, planted values).
+void streamCases() {
+    const std::string ev = R"({"type":"rate_limit_event","rate_limit_info":{"status":"allowed","resetsAt":1798146000,"rateLimitType":"seven_day","unifiedWindows":{"seven_day":{"utilization":0.47,"resetsAt":1798146000,"status":"allowed"}}},"written_at":"2026-12-22T16:51:06.150Z"})";
+    const std::string stream = "{\"type\":\"system\"}\n" + ev + "\n{\"type\":\"result\"}\n";
+    auto r = readingFromStream(stream);
+    EXPECT(r && r->first.weeklyPercent > 46.99 && r->first.weeklyPercent < 47.01 && !r->first.fiveHourReported &&
+           r->first.source == std::string(kUsageStreamSource) && !r->first.limitReached && r->second == "allowed");
+    EXPECT(r && r->first.readAt == 1797958266);  // 2026-12-22T16:51:06Z
+    // The last valid event counts.
+    std::string two = ev + "\n" + ev;
+    two.replace(two.rfind("0.47"), 4, "0.52");
+    auto r2 = readingFromStream(two);
+    EXPECT(r2 && r2->first.weeklyPercent > 51.99 && r2->first.weeklyPercent < 52.01);
+    // Not allowed counts as the stop.
+    std::string limited = ev;
+    limited.replace(limited.find("\"status\":\"allowed\"}"), 19, "\"status\":\"rejected\"}");
+    auto r3 = readingFromStream(limited);
+    EXPECT(r3 && r3->first.limitReached);
+    // Missing, malformed, or without a weekly window: nothing.
+    EXPECT(!readingFromStream("{\"type\":\"result\"}\n"));
+    EXPECT(!readingFromStream("{\"type\":\"rate_limit_event\",\"rate_limit_info\":\n"));
+    EXPECT(!readingFromStream(R"({"type":"rate_limit_event","rate_limit_info":{"status":"allowed","unifiedWindows":{"five_hour":{"utilization":0.2}}},"written_at":"2026-12-22T16:51:06Z"})"));
+    EXPECT(!readingFromStream(R"({"type":"rate_limit_event","rate_limit_info":{"unifiedWindows":{"seven_day":{"utilization":1.5}}},"written_at":"2026-12-22T16:51:06Z"})"));
+    EXPECT(!readingFromStream(R"({"type":"rate_limit_event","rate_limit_info":{"unifiedWindows":{"seven_day":{"utilization":0.2}}}})"));
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(cli_usage_reader_check, int argc, char** argv) {
@@ -158,6 +260,10 @@ MG_TEST_MAIN_ARGS(cli_usage_reader_check, int argc, char** argv) {
     dueCase();
     logCase();
     maskCase();
+    headingCases();
+    sharedCases();
+    mergeCases();
+    streamCases();
     if (g_fail) return 1;
     std::printf("cli_usage_reader_check: OK (all)\n");
     return 0;
