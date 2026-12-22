@@ -12,7 +12,7 @@
 
 ## Phase 2: Foundational
 
-- [ ] T002 In include/midigenesis/workspace/scoped_accept.h declare `ScopedEditReport` per contracts/scoped-edit-report.md and data-model.md (all id lists "sorted note ids", `priorKept` "absent (unknown) when a read failed; absent on success"), `acceptScopedProposalReported`, `acceptFromSetReported`, `scopedEditReportJson` (schema "mg.ws.scoped_edit_report/1"); keep both existing declarations unchanged
+- [ ] T002 In include/midigenesis/workspace/scoped_accept.h declare `ScopedEditReport` per contracts/scoped-edit-report.md and data-model.md (all id lists "sorted note ids", `priorKept` "absent (unknown) when a read failed; absent on success"), `acceptScopedProposalReported`, `acceptFromSetReported`, `scopedEditReportJson` (schema "mg.ws.scoped_edit_report/1"); a `text()` member that names each list with `describeNoteIds` (at most 20 ids, then "(+N more)"); keep both existing declarations unchanged
 
 ## Phase 3: User Story 1 - intended and actual changed notes (P1)
 
@@ -20,7 +20,7 @@
 
 - [ ] T003 [US1] In src/workspace/scoped_accept.cpp implement the intended lists: `changed = changedNoteIds(proposal.base, proposal.result)`, `outside = outOfScopeNoteIds(proposal.base, proposal.result, scope)`, intended = changed minus outside, split into added (only in result), removed (only in base), altered (in both); all ascending
 - [ ] T004 [US1] Implement `acceptScopedProposalReported`: read `service.snapshot(branch)` (before), call the unchanged `acceptScopedProposal`, read the head again (after); on success actual = `changedNoteIds(before.envelope.score, after.envelope.score)`, agree = set(added+removed+altered) == set(actual); store nothing
-- [ ] T005 [P] [US1] Create tests/core_standalone/scoped_edit_report_check.cpp mode `committed`: an in-memory workspace, a planted scoped proposal rewriting the bass in bars 5-8 (`edit::makeScopedProposal`), accepted with the reporting variant; intended == actual == the ids that differ between the two stored versions; print `scoped_edit_report_check: OK committed`
+- [ ] T005 [P] [US1] Create tests/core_standalone/scoped_edit_report_check.cpp mode `committed`: an in-memory workspace, a planted scoped proposal rewriting the bass in bars 5-8 (`edit::makeScopedProposal`), accepted with the reporting variant; intended == actual == the ids that differ between the two stored versions; also a planted scoped edit that changes nothing reports intended 0 and actual 0; a list of 25 notes shows 20 ids and "(+5 more)" in `text()`; print `scoped_edit_report_check: OK committed`
 
 ## Phase 4: User Story 2 - prior score kept on refusal (P1)
 
