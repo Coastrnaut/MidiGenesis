@@ -10,7 +10,7 @@
 
 ## Phase 2: Foundational
 
-- [ ] T002 In the same file, record main's head revision from `info <project> --json` and add a `main_same` check that fails when it changed (FR-004)
+- [ ] T002 In the same file, record main's head (`branches[]` row named "main", field `head`) from `info <project> --json` and add a `main_same` check that fails when it changed (FR-004)
 - [ ] T003 In the same file, add the comparison helpers `list_diff(a b result)` and `expected_pairs(order result)` ("a|b" for i < j) (research R3)
 
 ## Phase 3: User Story 1 - Review the draft I choose (P1)
@@ -19,7 +19,7 @@
 
 - [ ] T004 [US1] Run `studio auto album` with the clean-4 brief, provider offline, stop max_iterations 2, fixed clock, seeds 1 and 2; read tokens T1 and T2 (distinct) in tests/cli/studio/auto_album/album_draft_review.cmake
 - [ ] T005 [US1] For each token run `album duplicates --album T`: token named; tracks ids equal `result.order`; record branches and song versions; pairs equal `expected_pairs` of the measured tracks; count n(n-1)/2 (FR-001)
-- [ ] T006 [US1] For each token run `album check --album-revision T`: token named and order equal to the duplicates order (FR-002)
+- [ ] T006 [US1] For each token run `album check --album-revision T`: token named and `result.order.tracks[].track` equal to the duplicates order (FR-002)
 - [ ] T007 [US1] T1's and T2's branch sets are disjoint (FR-003)
 
 ## Phase 4: User Story 2 - Nothing is promoted (P1)
