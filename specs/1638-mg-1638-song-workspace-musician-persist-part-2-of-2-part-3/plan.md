@@ -52,7 +52,7 @@ specs/1638-mg-1638-song-workspace-musician-persist-part-2-of-2-part-3/
 ```text
 include/midigenesis/workspace/draft_reopen.h     DraftReopenState, DraftReopenReport, draftReopenReport, text
 src/workspace/draft_reopen.cpp                   implementation
-CMakeLists.txt (mg_core source list)             add src/workspace/draft_reopen.cpp beside src/workspace/plan_bridge.cpp
+(no CMake edit: src/CMakeLists.txt:12 globs the workspace module into mg_core; re-configure picks the file up)
 tests/core_standalone/broken_draft_reopen_check.cpp   the acceptance check (four cases)
 tests/workspace/CMakeLists.txt                   registration
 ```
