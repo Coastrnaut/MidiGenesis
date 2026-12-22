@@ -151,4 +151,6 @@ compare.
 
 - The key-flow distance is the one the arc check documents (album key text parsed into tonic and mode); the test
   restates it from the MG-691/MG-662 contract and computes it from the stated keys, not from the report.
+- The generated metric catalogue is kept fresh against the registry by its own check (`core.metric_baseline`), so it
+  is a trustworthy independent list of the registry ids.
 - Test: `cli.album_export_contracts` (real `midigenesis_ws`, offline, 0 USD).
