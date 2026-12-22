@@ -218970,9 +218970,37 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4047",
+      "name": "A factory run stops at every usage limit that Claude Code names today, not only at the old wordings",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1207"
+      ],
+      "slug": "mg-4047-cli-limit-wordings",
+      "spec_path": "specs/4047-mg-4047-cli-limit-wordings",
+      "scope": "usageLimitText (src/ai/provider/claude_cli_stream.cpp:21) knows only 'usage limit', 'hit your limit' and 'limit reached'. Claude Code's error page lists session, weekly and model limits ('You've hit your session limit') and 'Credit balance is too low'. Such a cell is recorded as failed and the run takes the next one, so an unattended run can mark every remaining cell failed",
+      "acceptance": "AC-1: each documented wording, and a rejected rate-limit event in the reply, ends the cell as refused by a limit, and the run stops or pauses without starting the next cell [planted: today's three wordings only; the next cell starts] | AC-2: a session limit pauses until its reset, a weekly or credit limit stops, a model limit stops the arms of that model; the receipt names the limit | AC-3: a song or answer that merely contains such words is no limit | AC-4: cells refused this way stay open for the same cell again; nothing is resent by itself",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T20:10:38+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check of MG-1207, 2026-12-22; code.claude.com/docs/en/errors"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-22T19:58:19+00:00",
+  "updated_utc": "2026-12-22T20:11:26+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -219248,7 +219276,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2760,
+    "count": 2761,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
