@@ -55,6 +55,7 @@ already keeps the credit; the whole-candidate promotion does not.
 - Versions promoted before this feature: read as before (no model on the promotion step); nothing is rewritten.
 - A promotion with conflicts: refused as today (nothing stored).
 - Keeping a candidate as a named alternative (MG-388 option 1) is not a merge: unchanged.
+- A merge of two of the person's branches with a provider label: refused as today (FR-002a).
 - The person's own label never replaces the model label; labels follow the MG-378 rules (no key-like text).
 
 ## Requirements *(mandatory)*
@@ -63,7 +64,10 @@ already keeps the credit; the whole-candidate promotion does not.
 
 - **FR-001**: A merge promotion of a candidate whose version carries a provider label MUST record that same label on
   the promoted version.
-- **FR-002**: The promoted version's author, operation, parents and decision MUST be as today.
+- **FR-002**: The promoted version's author (the person), operation (merge), parents (the target head first, the
+  candidate second) and decision (promote, naming the candidate and its content hash) MUST be as today.
+- **FR-002a**: Only a merge that promotes a candidate may carry a provider label; any other merge (for example of two
+  of the person's own branches) MUST still be refused one, as today.
 - **FR-003**: A candidate without a provider label MUST give a promoted version without one.
 - **FR-004**: The phrase history MUST show the model on the promotion step.
 - **FR-005**: Stored songs replay unchanged: versions promoted before this feature keep no label and are never rewritten;
