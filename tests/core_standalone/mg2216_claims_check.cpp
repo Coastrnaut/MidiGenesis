@@ -16,7 +16,7 @@ using namespace mg;
 using namespace mg::orch;
 constexpr Tick kBar = 1920;
 // sha256 of roleResultSchema().dump() before MG-2216 (computed from the parent revision's binary).
-constexpr const char* kV1SchemaSha256 = "V1_SHA_PLACEHOLDER";
+constexpr const char* kV1SchemaSha256 = "a3d1fa803210ca37d05920bb7ee809d4f14690ad977c5b931d1fde42bc466571";
 
 Composition song() {
     Composition c;
