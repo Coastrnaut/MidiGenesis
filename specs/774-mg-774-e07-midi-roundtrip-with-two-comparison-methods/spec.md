@@ -42,6 +42,10 @@ recorded LLM plans and the R6-004 songs go through compile, decompile, compile a
   connections, 0 USD; LLM evidence only from recorded data read through the R6-220 corpus loader, labelled with model
   and date; the mock arm is a pipeline check only.
 
+### Session 2026-12-22
+
+- Q: Where does the E07 evidence that FR-009 asks for live? → A: In the recorded result.json fields of the frozen registry record (4a638e5a2a), not in separate units.json or roundtrip-paths.json files; the record is never rewritten or split (lead decision under owner decision 322, reversible).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Export, re-import and compare the census (Priority: P1)
@@ -116,8 +120,13 @@ the two X8 overlap plans listed first.
   grades bindable: status ok, plan file present, sha256 equal); failed cells have no plan to round-trip and are counted
   per arm, not scored. The two X8 overlap plans are the `local-llm-tools` cells of prompt P012 seed 2026 and prompt
   P025 seed 7.
-- **FR-009**: Evidence: result.md, units.json (per-unit counts of both methods) and roundtrip-paths.json (secondary
-  paths) under docs/lab/engineering/rounds/round6/results/E-07/.
+- **FR-009**: Evidence: result.md and result.json under docs/lab/engineering/rounds/round6/results/E-07/ (the frozen
+  registry record; never rewritten or split). The data lives in these result.json fields: `coverage` (one row per unit,
+  50 units, with its status), `primary` (method 1, SMF: `n_units`, `notes`, `exact`, `estimate`), `secondary.paths.export`
+  (method 2 counts over the r6 songs: `items`, `observed`, `onset_pitch_unmatched`, `with_lost_or_added_note`,
+  `with_tempo_or_metre_difference`, `duration_or_velocity_only`), `secondary.paths.decompile` (not_estimable with its
+  reason), `secondary.paths.x8` and `secondary.drop_report`. Per-unit counts of each method are not in the record: the
+  method counts are aggregates.
 - **FR-010**: Exit codes follow the R6-061 table only; the verdict is in result.outcome. Only pre-declared technical
   failures are excluded, each counted and listed.
 - **FR-011**: Offline only: no provider, no network, 0 USD; no third-party reader is downloaded; evidence holds no
