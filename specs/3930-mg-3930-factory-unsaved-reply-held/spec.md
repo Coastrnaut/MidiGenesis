@@ -39,6 +39,10 @@ Autonomous run: each answer is the recommended, conservative and reversible defa
   is written once more. Only when that fails too is the song held.
 - Q: May `factory run` go on after the disk has room again? → A: Yes, by a new `factory run`. It sends songs that were never sent; the
   held one needs a person.
+- Q: What if the call itself failed or timed out and its stream could not be stored? → A: The cell keeps its own state and code (failed,
+  refused or uncertain), because that says more than "not stored". The record names the file and the run stops all the same.
+- Q: Is a held, unsaved song repaired by itself when the disk has room again? → A: No. The record holds the text for a person; the program
+  neither writes it back nor imports it.
 - Q: Does an unreadable stream file during the run stop the call? → A: No. The call is paid; it is read to its end.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -98,8 +102,9 @@ Autonomous run: each answer is the recommended, conservative and reversible defa
 
 ### Edge Cases
 
-- The song was also cut off, continued or refused: the code is `factory.reply_unsaved` when a text was lost, and the class still says
-  what happened to the reply.
+- The song was also cut off or continued (held by MG-3912): the code is `factory.reply_unsaved`, and the class still says what happened
+  to the reply.
+- The call failed, was refused or timed out: its state and code stay; the lost text is in the record and the run stops.
 - There is no text to store (an empty reply) and `stream.jsonl` cannot be written: held as unsaved, because nobody can check it later.
 - The mock route has no stream: nothing about it changes.
 - Storing the usage after the send fails: as today.
@@ -110,10 +115,11 @@ Autonomous run: each answer is the recommended, conservative and reversible defa
 
 ### Functional Requirements
 
-- **FR-001**: When `stream.jsonl`, `reply.txt` or `joined.txt` cannot be stored, the cell MUST be `held` with `factory.reply_unsaved`. It MUST
-  NOT count as finished in the counts, the bench part, the run envelope or an import.
+- **FR-001**: When `stream.jsonl`, `reply.txt` or `joined.txt` of a cell that would be replied or held cannot be stored, the cell MUST be
+  `held` with `factory.reply_unsaved`. A failed, refused or uncertain cell MUST keep its state and code. No such cell may
+  count as finished in the counts, the bench part, the run envelope or an import.
 - **FR-002**: The record MUST name each file that could not be stored and MUST hold its text; for `stream.jsonl` the text of each reply.
-- **FR-003**: After such a cell the run MUST stop before the next send with the code `factory.reply_unsaved`. Sends that are already
+- **FR-003**: After any cell with a file that could not be stored the run MUST stop before the next send with the code `factory.reply_unsaved`. Sends that are already
   under way MUST finish and be stored.
 - **FR-004**: The number of replies and their texts MUST be taken from the answer in memory, never from a file that could not be stored.
 - **FR-005**: When the record cannot be stored either, the attempt MUST be uncertain and the run MUST stop with `factory.io` and exit code 5.
