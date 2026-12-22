@@ -17,7 +17,7 @@ Autonomous run (spec-ahead, owner decisions 311 and 323): documented reversible 
 - Q: How are notes assigned to voices? → A: Notes in onset order (ties by pitch descending); each note joins the open voice whose last pitch is nearest, if that distance is at most 7 semitones and that voice has no note at the same onset; otherwise it starts a new voice. Ties between voices go to the voice started first. The interval token of a note is its step from the previous note of its voice (0 for a voice's first note), clamped to +-12 as in MG-253.
 - Q: Which note's interval enters an onset event of the within-voice variant? → A: The top note's, as in MG-253; only the reference note changes (the previous note of the top note's voice instead of the previous onset's top note).
 - Q: How is the disable reason shown in the report? → A: As "`id` (disabled: REASON)" in the existing disabled list; the line format for the empty case ("none needed") is unchanged.
-- Q: What error does disabling without a reason give? → A: `registry.bad_reason` (empty or whitespace-only reason); the existing `setEnabled(id, true)` route keeps working and clears the reason.
+- Q: What error does disabling without a reason give? → A: `registry.bad_reason` (empty or whitespace-only reason) on the new route; the existing switch is unchanged because existing tests disable through it, and re-enabling through either route clears the reason.
 - Q: Who uses the within-voice variant in this feature? → A: Only the diversity self-test and the feature check; enforcement keeps the MG-253 descriptor (FR-003).
 
 ## User Scenarios & Testing *(mandatory)*
@@ -62,7 +62,7 @@ count excludes it.
 
 1. **Given** a strategy disabled with reason "replaced by X", **Then** the diversity report lists the id with that reason.
 2. **Given** the disabled strategy would violate its seed policy if run, **Then** no violation names it and it is never run.
-3. **Given** an attempt to disable a strategy without a reason, **Then** it is refused with a clear error.
+3. **Given** an attempt to disable a strategy through the new route without a reason, **Then** it is refused with a clear error; **given** a strategy disabled through the existing switch, **Then** it is listed as "no reason recorded".
 4. **Given** the current catalogue (no strategy disabled), **Then** the committed diversity report is unchanged.
 
 ### Edge Cases
@@ -78,7 +78,7 @@ count excludes it.
 - **FR-001**: A within-voice descriptor variant MUST compute the interval token from the previous note of the same voice; the existing MG-253 descriptor, its distances, classes and the committed diversity report MUST stay byte-identical.
 - **FR-002**: Voices MUST be assigned deterministically from the note data alone (rule in Clarifications).
 - **FR-003**: Switching the enforced diversity checks to the within-voice variant changes stored verdicts and is not done here; it is a proposed follow-up that needs a lead or owner decision (it is not a CHART input, so no research ruling is needed).
-- **FR-004**: Disabling a strategy MUST record a non-empty reason; disabling without one is refused.
+- **FR-004**: A new disable route MUST record a non-empty reason and refuse an empty one; the existing enable/disable switch keeps working unchanged (used by existing tests), and a strategy disabled through it is reported as "no reason recorded".
 - **FR-005**: The diversity report MUST list each disabled strategy with its reason; disabled strategies MUST NOT be run by the diversity checks and MUST NOT appear in violations.
 - **FR-006**: The diversity self-test MUST plant a disabled strategy and fail if it is run, named in a violation, or listed without its reason.
 - **FR-007**: No metric registry row; no metric value or stored score changes.
