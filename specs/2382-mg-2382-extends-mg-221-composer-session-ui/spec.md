@@ -126,4 +126,5 @@ listed as waiting, can still be approved or rejected, and no further role runs.
 
 - The offline coordinator is deterministic, so the two arms differ only in the tool setting.
 - "Experiment report" is the comparison text printed by the check and returned by the comparison; no new CLI command or
-  file is added (a research lane may call the same function later).
+  file is added (a research lane may call the same function later). No stored format changes: stored projects and
+  sessions replay unchanged.
