@@ -692,6 +692,28 @@ int modeBibleGuard(const fs::path& work) {
     noSong.songs[0] = std::nullopt;
     EXPECT(checksOf(al::checkBible(noSong)) == "key:one:D major;", "track without a song: plan key only: " + checksOf(al::checkBible(noSong)));
 
+    // 9. Keys compared as keys (review fix): "A# major" meets a "Bb major" bible key, "C ionian" meets "C major".
+    {
+        al::BibleCandidate enh = clean;
+        enh.album.bible.keys = {"C major", "Bb major"};
+        enh.album.tracks[1].key = "A# major";
+        enh.songs[1] = std::nullopt;
+        al::BibleCandidate ion = clean;
+        ion.album.tracks[0].key = "C ionian";
+        EXPECT(al::checkBible(enh).empty(), "A# major meets a Bb major bible key: " + checksOf(al::checkBible(enh)));
+        EXPECT(al::checkBible(ion).empty(), "C ionian meets C major: " + checksOf(al::checkBible(ion)));
+        // Planted: a text comparison reports both as findings.
+        const auto textCompare = [](const al::BibleCandidate& c) {
+            int n = 0;
+            for (const auto& t : c.album.tracks) n += std::find(c.album.bible.keys.begin(), c.album.bible.keys.end(), t.key) == c.album.bible.keys.end();
+            return n;
+        };
+        EXPECT(textCompare(enh) == 1 && textCompare(ion) == 1, "planted text comparison gives the false findings");
+        al::BibleCandidate other = clean;
+        other.album.tracks[0].key = "C minor";
+        EXPECT(checksOf(al::checkBible(other)).rfind("key:one:C minor;", 0) == 0, "a different mode is still a finding: " + checksOf(al::checkBible(other)));
+    }
+
     // Ordering: findings of several tracks come in album order, then check.
     al::BibleCandidate many = badName;
     many.album.tracks[0].key = "D major";

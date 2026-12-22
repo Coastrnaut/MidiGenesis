@@ -23,6 +23,13 @@ std::string canonicalMode(std::string m) {
     return m;
 }
 
+// Keys compared as keys, not as text: tonic pitch class (A# = Bb) and mode (major = ionian, minor = aeolian).
+bool sameKeyText(const std::string& a, const std::string& b) {
+    auto ka = parseAlbumKey(a), kb = parseAlbumKey(b);
+    if (!ka.ok() || !kb.ok()) return a == b;
+    return ka->tonic == kb->tonic && canonicalMode(ka->mode) == canonicalMode(kb->mode);
+}
+
 bool pitched(const mg::Track& t) {
     return t.role != TrackRole::Drums && t.role != TrackRole::Percussion && t.channel != kPercussionChannel;
 }
@@ -48,7 +55,7 @@ std::vector<BibleFinding> checkBible(const BibleCandidate& c) {
             out.push_back({i, {check, t.id, std::move(item), std::move(message)}});
         };
         // keys
-        if (std::find(a.bible.keys.begin(), a.bible.keys.end(), t.key) == a.bible.keys.end())
+        if (std::none_of(a.bible.keys.begin(), a.bible.keys.end(), [&](const std::string& k) { return sameKeyText(k, t.key); }))
             add("key", t.key, "track key '" + t.key + "' is not a bible key");
         const std::optional<Composition>* song = i < c.songs.size() ? &c.songs[i] : nullptr;
         if (song && *song) {
