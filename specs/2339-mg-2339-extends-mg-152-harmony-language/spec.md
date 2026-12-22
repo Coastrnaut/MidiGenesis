@@ -10,6 +10,26 @@
 owner decisions 311 and 323 (scheduling group R7-G061, evaluation). AC-1: hit an exact cue length end time @
 plan.sections (extension).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: How is the cue written in a plan? → A: A document statement `CUE <seconds> SECONDS` (for example
+  `CUE 42.5 SECONDS`), at most once, before the first SECTION; canonical JSON `"cue_seconds": 42.5`; the formatter
+  writes it after the tempo lines.
+- Q: Which view is the "plan sections" of the AC? → A: `midigenesis mgl inspect PLAN` (the preview JSON): each
+  section gains `start_seconds` and `end_seconds`, and a top-level `cue` object {`seconds`, `end_seconds`, `tempo_bpm`,
+  `bar`} appears only when the plan has a cue. Without a cue the inspect JSON is unchanged.
+- Q: Where does the fit tempo change go? → A: At beat 1 of the last section's first bar, written into the compiled
+  score's tempo map only (the plan text is not rewritten).
+- Q: What is "exact"? → A: Within 1 ms, because a MIDI tempo is a whole number of microseconds per quarter note; the
+  tempo is rounded to the nearest whole microsecond and the residual is reported.
+- Q: Does the cue ever change bar counts automatically? → A: No; the nearest fitting bar count is only suggested in the
+  `mgl.cue.unreachable` message.
+
 ## Background
 
 A composer scoring to picture or to a fixed slot (a 30-second spot, a 92.5-second cue) writes the plan's sections in
@@ -39,8 +59,8 @@ song's tempo map, is within 1 ms of 42.5 s; without the cue statement the song i
    and the nearest bar count of the last section that would fit within 15%.
 3. **Given** a plan without the cue statement, **Then** parsing, formatting, JSON and compiled output are byte-identical
    to the output before this feature.
-4. **Given** the plan's section listing, **Then** it shows each section's start and end in seconds (3 decimals) and a
-   line "cue 42.500 s, end 42.500 s (tempo 136.000 BPM from bar 13)".
+4. **Given** `midigenesis mgl inspect` on the plan, **Then** each section shows its start and end in seconds (3
+   decimals) and a `cue` object gives the cue, the achieved end, the fit tempo and its bar.
 
 ### Edge Cases
 
@@ -64,8 +84,8 @@ song's tempo map, is within 1 ms of 42.5 s; without the cue statement the song i
 - **FR-003**: When the fit tempo is outside 20..400 BPM or differs by more than 15% from the tempo in force at the last
   section's start, compilation MUST be refused with `mgl.cue.unreachable`, naming the needed tempo and the nearest
   last-section bar count that fits within 15%.
-- **FR-004**: The plan's section listing MUST show each section's start and end in seconds and a cue line with the
-  cue, the achieved end and the fit tempo.
+- **FR-004**: `midigenesis mgl inspect` MUST show each section's start and end in seconds and, only for a plan with a
+  cue, a `cue` object with the cue, the achieved end, the fit tempo and its bar.
 - **FR-005**: A plan without the cue MUST parse, format, serialise and compile byte-identically to before (old route).
 - **FR-006**: The new statement MUST appear in the MGL grammar and schema documents and the diagnostic registry.
 - **FR-007**: No metric value, stored score or registry row changes; nothing the CHART reads changes; offline and
@@ -85,6 +105,6 @@ song's tempo map, is within 1 ms of 42.5 s; without the cue statement the song i
 
 ## Assumptions
 
-- The plan's section listing is the existing `midigenesis mgl` section view (the "plan.sections" of the AC).
+- The "plan.sections" of the AC is the section list of `midigenesis mgl inspect`.
 - The 15% bound keeps the fit musically close to the composer's tempo; a larger change is the composer's choice.
 - Nothing here feeds the CHART; no research ruling needed. Size about 2.5 h; no split.
