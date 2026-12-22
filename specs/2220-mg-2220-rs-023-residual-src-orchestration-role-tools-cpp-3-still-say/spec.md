@@ -12,6 +12,14 @@ what the evidence supports, check the source, public headers and public docs for
 claim. AC-1: test backlog.cap_0579.ac01 passes when no source file says MG-375 measured a benefit; a planted copy with
 the old comment restored fails."
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: Should the generated role tool set document's sentence "the owner-approved MG-375 rerun ... motivates the sets" also be rewritten? → A: No: it already says real-model benefit is not claimed, and the document and its golden must stay byte-identical (FR-007).
+- Q: Should the claim check also search the documentation and lab records? → A: It searches src/ and include/ only (the acceptance's scope); public docs are reviewed once by hand in this feature (FR-005), and lab records that quote the ledger row stay as records.
+- Q: Does the check need a build of the product to run? → A: No: it reads files only, so it runs without the product binaries and on every platform.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The code states only what MG-375 measured (Priority: P1)
@@ -71,7 +79,7 @@ passes with the committed file unchanged.
   with every window merged; no musical quality benefit was measured.
 - **FR-002**: No file under the source folder or the public header folder MUST contain the phrase "measured a benefit" in
   any letter case.
-- **FR-003**: A check named `backlog.cap_0579.ac01` MUST search the source and public header folders, pass when there is
+- **FR-003**: A check named `backlog.cap_0579.ac01`, reading files only (no product binary), MUST search the source and public header folders, pass when there is
   no hit, and fail naming the file and line when there is one.
 - **FR-004**: The check MUST have a planted-fault mode that runs on a temporary copy containing the old sentence and
   passes only when the check rejects that copy.
