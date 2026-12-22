@@ -187,6 +187,17 @@ void ac02() {
         in.importedMaterial = true;
         check(!line(describeWhatIsSent(in), "send_rights"), "no rights line when nothing is sent (" + providerKindName(k.provider) + ")");
     }
+    // The rights line promises only what is enforced: AI actions ask (MG-3449), other AI requests do not yet. The wording
+    // before the 2026-12-22 review promised a confirmation on every send and is the planted fault.
+    auto honestRightsLine = [](const std::string& t) {
+        return t.find("AI action") != std::string::npos && t.find("do not ask") != std::string::npos &&
+               t.find("is sent only after") == std::string::npos && t.find("each time") == std::string::npos;
+    };
+    check(honestRightsLine(kSendRightsStatement), std::string("rights line states only what is enforced: ") + kSendRightsStatement);
+    const bool overPromiseCaught = !honestRightsLine(
+        "Imported material (from a MIDI file or a song text) is sent only after you confirm you may send it, each time.");
+    check(overPromiseCaught, "planted over-promising rights line is rejected");
+    std::printf("planted fault (rights line promises a confirmation on every send): %s\n", overPromiseCaught ? "caught" : "MISSED");
     // Planted fault: a notice shown for imported material without the rights line.
     PrivacySummaryInput imported = kinds[2];
     imported.importedMaterial = true;
