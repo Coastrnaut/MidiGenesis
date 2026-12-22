@@ -16,4 +16,5 @@ Run: 2026-12-22, after speckit-tasks.
 
 ## Resolution (applied)
 - I1: contract updated. U1: T004 updated. C1: T011 updated to say both backends must appear in `backends[]`.
+- Follow-up found while fixing I1: parity offscreen had nothing to compare. Spec FR-006, data model, contract and T010 now compare each backend's widget hits with the core hit test as the reference, so PF-4 works with one backend.
 Re-check: 0 open findings.
