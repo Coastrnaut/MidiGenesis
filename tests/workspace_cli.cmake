@@ -13,6 +13,14 @@ add_test(NAME backlog.cap_0232.ac01_ws_cli_backup_restore_as_new COMMAND mg_qt_t
 set_tests_properties(backlog.cap_0228.ac07_library_rebuild_keeps_corrupt_copy backlog.cap_0232.ac01_ws_cli_backup_restore_as_new
     PROPERTIES TIMEOUT 300 ENVIRONMENT
     "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+# MG-3070 (additions to MG-572): the guide's restore procedure run end to end (health, keep the damaged folder, rescue
+# export, restore as a new workspace, validate and history, library resolve and forget) on real folders.
+mg_test_program(mg_qt_tests mg3070_rescue_procedure workspace_qt/mg3070_rescue_procedure.cpp)
+target_link_libraries(mg3070_rescue_procedure PRIVATE mg_ws_cli mg_core mg_workspace_qt Qt6::Core)
+mg_apply_flags(mg3070_rescue_procedure)
+add_test(NAME workspace.rescue_procedure COMMAND mg_qt_tests mg3070_rescue_procedure "${PROJECT_SOURCE_DIR}/docs/architecture/README.md")
+set_tests_properties(workspace.rescue_procedure PROPERTIES PASS_REGULAR_EXPRESSION "mg3070_rescue_procedure: OK" TIMEOUT 300 ENVIRONMENT
+    "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 
 if(Python3_EXECUTABLE)
     # Real executables: a second session (workspace_lock_holder) holds the project; reads succeed, writes exit 7; the
