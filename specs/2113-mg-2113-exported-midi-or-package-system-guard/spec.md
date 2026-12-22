@@ -40,8 +40,8 @@ Answered with documented, reversible defaults (autonomous spec-ahead run, no own
 - Q: How does a plan ask for held notes? → A: a new song-level MGL statement `HOLD ACROSS SECTIONS` (absent = today).
 - Q: Does a measure finding stop an export? → A: No; it is reported with the other score structure issues, as today's structure
   check is.
-- Q: Where do the archive's times come from? → A: the time of the newest revision of the exported project (its creation time when
-  no revision has one); the archive id is derived from the archive's content list.
+- Q: Where do the archive's times come from? → A: the time of the newest revision recorded in the exported workspace (the project's
+  creation time when no revision has one); the archive id is derived from the archive's content list.
 - Q: Does a content-derived archive id change how archives open? → A: No; opening reads the id only to show it, and two archives of
   the same version may share it.
 
@@ -120,7 +120,7 @@ the comparison leaves out is named with its reason.
 - A measure with several voices is measured by its longest voice.
 - A held note at the end of the song is still cut at the song's end.
 - A held note meeting a locked note of the same pitch ends where that note starts.
-- An archive of a project whose newest version has no recorded time takes the project's creation time.
+- An archive of a workspace with no recorded revision time takes the project's creation time.
 - A bundle without sound (sound off) lists no sound files and says so.
 
 ## Requirements *(mandatory)*

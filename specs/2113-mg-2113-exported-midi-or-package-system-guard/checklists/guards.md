@@ -10,35 +10,35 @@
 
 ## Golden table (AC-1)
 
-- [ ] CHK001 Are the routes, inputs and seeds of the table named concretely? [Clarity, Spec §Clarifications, plan §a]
-- [ ] CHK002 Is the never-edit-in-place versioning rule stated? [Completeness, Spec §US1 scenario 2]
-- [ ] CHK003 Is the overlap with the MG-3786 table stated so rows are not duplicated? [Consistency, research R1]
+- [x] CHK001 Are the routes, inputs and seeds of the table named concretely? [Clarity, Spec §Clarifications, plan §a]
+- [x] CHK002 Is the never-edit-in-place versioning rule stated? [Completeness, Spec §US1 scenario 2]
+- [x] CHK003 Is the overlap with the MG-3786 table stated so rows are not duplicated? [Consistency, research R1]
 
 ## Measure check (AC-2)
 
-- [ ] CHK004 Is a measure's length defined (longest voice, chords and grace notes excluded)? [Clarity, Spec §FR-002, plan §b]
-- [ ] CHK005 Is the pickup exemption defined by a concrete marker? [Clarity, Spec §Edge Cases]
-- [ ] CHK006 Is the finding's text specified? [Completeness, contracts/guards.md]
-- [ ] CHK007 Is the effect on existing tests that expect no structure issues stated? [Dependency, plan §Constitution Check]
+- [x] CHK004 Is a measure's length defined (longest voice, chords and grace notes excluded)? [Clarity, Spec §FR-002, plan §b]
+- [x] CHK005 Is the pickup exemption defined by a concrete marker? [Clarity, Spec §Edge Cases]
+- [x] CHK006 Is the finding's text specified? [Completeness, contracts/guards.md]
+- [x] CHK007 Is the effect on existing tests that expect no structure issues stated? [Dependency, plan §Constitution Check]
 
 ## Hold (AC-3)
 
-- [ ] CHK008 Is the hold opt-in with absent = today stated? [Completeness, Spec §FR-003]
-- [ ] CHK009 Are the hold's limits (same-pitch restart, song end, locked notes) defined? [Edge Case, Spec §Edge Cases]
-- [ ] CHK010 Is the duplicate-statement behaviour specified without relying on an unverified code name? [Clarity, contracts/guards.md]
+- [x] CHK008 Is the hold opt-in with absent = today stated? [Completeness, Spec §FR-003]
+- [x] CHK009 Are the hold's limits (same-pitch restart, song end, locked notes) defined? [Edge Case, Spec §Edge Cases]
+- [x] CHK010 Is the duplicate-statement behaviour specified without relying on an unverified code name? [Clarity, contracts/guards.md]
 
 ## Clock-free export (AC-4)
 
-- [ ] CHK011 Are every time and id source of the archive named with their replacement? [Completeness, plan §d]
-- [ ] CHK012 Is "the newest revision" stated consistently between spec and plan? [Consistency, Spec §Clarifications, plan §d]
-- [ ] CHK013 Is the workspace command's archive behaviour declared out of scope? [Scope, Spec §Assumptions]
+- [x] CHK011 Are every time and id source of the archive named with their replacement? [Completeness, plan §d]
+- [x] CHK012 Is "the newest revision" stated consistently between spec and plan? [Consistency, Spec §Clarifications, plan §d]
+- [x] CHK013 Is the workspace command's archive behaviour declared out of scope? [Scope, Spec §Assumptions]
 
 ## Bundle listing (AC-5)
 
-- [ ] CHK014 Are the listing's sort order and path form defined? [Clarity, plan §e]
-- [ ] CHK015 Is the truncated ledger text flagged with a provisional test name for the lead? [Traceability, Spec §Input]
+- [x] CHK014 Are the listing's sort order and path form defined? [Clarity, plan §e]
+- [x] CHK015 Is the truncated ledger text flagged with a provisional test name for the lead? [Traceability, Spec §Input]
 
 ## Splits and faults
 
-- [ ] CHK016 Are the parts sized with one acceptance each? [Completeness, plan §Summary]
-- [ ] CHK017 Does each acceptance's failure mode have a planted fault? [Traceability, plan §Design]
+- [x] CHK016 Are the parts sized with one acceptance each? [Completeness, plan §Summary]
+- [x] CHK017 Does each acceptance's failure mode have a planted fault? [Traceability, plan §Design]

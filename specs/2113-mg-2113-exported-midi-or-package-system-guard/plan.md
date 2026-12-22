@@ -40,7 +40,8 @@ provider calls; no metric rows.
 
 Follow tests/core_standalone/note_table_check.cpp (MG-3786): a versioned TSV, `--write TABLE REASON` refuses to replace an
 existing file. Rows: route x input x seed -> bytes, sha256 for (1) `midi::writeSmf(compositionToSmf(composeSong(preset, seed)))`
-for presets `pop` and one more preset with a metre other than 4/4, seeds 1 and 2; (2) the full-song file of
+for the first two presets of the preset list (sorted by id), the second with `meterNumerator = 3` so a metre other than 4/4
+is covered, seeds 1 and 2; the preset ids are written into the table rows; (2) the full-song file of
 `exportProductionMidi` for the same songs; (3) the bytes `studio export --format mid` writes for a fixture project (in process
 through the studio library, as tests/cli/studio/export/export_take_check.cpp does). The MGL song rows stay in MG-3786's table.
 Test `backlog.cap_0498.ac01_smf_hash_cross_platform_golden` in tests/core/CMakeLists.txt next to note_table_check (links
