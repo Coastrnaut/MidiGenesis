@@ -416,6 +416,7 @@ backlog.mg_3551.ac03_mcp_names_are_plain	same test, same sources, runs in test-r
 backlog.mg_3823.ac01_album_stage_command	same test, same sources, runs in test-release	yes
 backlog.mg_3824.ac01_album_stage_planted_cases	same test, same sources, runs in test-release	yes
 backlog.mg_3826.ac01_album_slot_fields	same test, same sources, runs in test-release	yes
+backlog.r8_004.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_026.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_028.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_028.ac01_planted	same test, same sources, runs in test-release	yes
