@@ -22,12 +22,13 @@
 - [ ] T006 [US1] In src/mgl/timeline.cpp (the "Tempos." block) compute the fit per plan.md "Fit rule" and insert one tempo at the last section's first bar, rounded to whole microseconds per quarter; refuse with `mgl.cue.unreachable` (path `/cue_seconds`, message and hint per contracts/mgl-cue.md) when cue <= S, T outside 20..400 BPM or |T/T0 - 1| > 0.15.
 - [ ] T007 [US1] In src/mgl/preview.cpp add, for cue plans only, `start_seconds`/`end_seconds` (3 decimals) per section and the `cue` object {seconds, end_seconds, tempo_bpm, bar}.
 - [ ] T008 [US1] Add `/cue_seconds` to src/mgl/direction_effects.cpp like the `/arrange` entry.
-- [ ] T009 [US1] Register `mgl.cue.unreachable` in resources/mgl/diagnostics.json (stage time, severity error, rule cue) and the statement in docs/mgl/mgl-1.schema.json and docs/mgl/grammar/mgl-1.grammar.json.
-- [ ] T010 [US1] Write the check: compile the cue plan, export SMF with the existing writer, rebuild the tempo map from the file and assert the last section's end is within 1 ms of 42.5 s, bar counts unchanged, earlier sections' start/end times unchanged, one added tempo at bar 13; the no-cue plan's text, JSON, format, compiled SMF and inspect JSON equal the pre-feature goldens; the unreachable and before-start plans are refused with `mgl.cue.unreachable` naming the tempo and a bar count; the inner-tempo plan fits by rescaling only up to that change. Plant PF-1..PF-3, see each fail, revert.
+- [ ] T009 [US1] Register `mgl.cue.unreachable` in resources/mgl/diagnostics.json (stage time, severity error, rule cue) and the statement in docs/mgl/mgl-1.schema.json and docs/mgl/grammar/mgl-1.grammar.json (and docs/mgl/grammar/mgl-1.ebnf, see T011).
+- [ ] T010 [US1] Write the check: compile the cue plan, export SMF with the existing writer, rebuild the tempo map from the file and assert the last section's end is within 1 ms of 42.5 s, bar counts unchanged, earlier sections' start/end times unchanged, one added tempo at bar 13; the no-cue plan's text, JSON, format, compiled SMF and inspect JSON equal the pre-feature goldens; the unreachable and before-start plans are refused with `mgl.cue.unreachable` naming the tempo and a bar count; the inner-tempo plan fits by rescaling only up to that change, and a variant whose later tempo makes the fit
+  impossible is refused with `mgl.cue.unreachable`. Plant PF-1..PF-3, see each fail, revert.
 
 ## Phase 4: Polish
 
-- [ ] T011 Document CUE in the MGL language reference under docs/mgl/ (the page that lists document statements) and regenerate the interface index if the governance check requires it.
+- [ ] T011 Document CUE in docs/mgl/grammar/mgl-1.ebnf and docs/mgl/grammar/versioning.md (beside ARRANGE ENERGY) and regenerate the interface index if the governance check requires it.
 - [ ] T012 Run `ctest --preset agent-ninja-release -R "^backlog\.r8_066\.ac01$|^mgl\.|^cli\.mgl|^governance\.(interface_index|r6_test_honesty)$" -j 8 --timeout 900` through the test token.
 
 ## Dependencies
