@@ -38,7 +38,7 @@ private slots:
             return space;
         });
         QSignalSpy warned(&label, &StorageStatusLabel::lowSpace);
-        QVERIFY(label.isVisibleTo(nullptr) || !label.isHidden());
+        QVERIFY(!label.isHidden());
         QCOMPARE(label.focusPolicy(), Qt::TabFocus);
         const std::uint64_t v = newestVersion(doc);
         QVERIFY(label.text().startsWith("Space: 12.4 GB free, last saved "));
