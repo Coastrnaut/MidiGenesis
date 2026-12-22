@@ -17,6 +17,7 @@
 
 #include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/ai/factory.h"
+#include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
 
