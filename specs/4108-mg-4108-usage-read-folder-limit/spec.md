@@ -25,6 +25,25 @@ gap this feature closes: while every read fails and runs keep arriving, the fold
 prompt) is recorded like any other failure, so another run starts the same command after the hold. `--auto-usage`
 stays off until this feature passes (research ruling, relayed by the lead on 2026-12-22).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run; each answer is the recommended option, recorded as a reversible lead decision.
+
+- Q: Below the eighth failure, do MG-3929's 60 s hold and four tries per run still apply? → A: Yes, unchanged; the
+  folder limit only adds the 30-minute wait from the eighth failure in a row.
+- Q: How does a person clear the folder stop after a suspected model reply? → A: With `midigenesis_ws factory usage
+  --clear-suspected`, run with the same Claude Code settings as the runs (the same login and share folder); it removes
+  only the stop, writes one log line (time, failures in a row), starts nothing and leaves the failure count as it is.
+- Q: Does a start record counted after a dead lane, or a suspected model reply, count toward the eight in a row? → A:
+  Yes, each counts as one failure like any other; a suspected model reply also sets the folder stop.
+- Q: While the 30-minute wait or the folder stop holds, may a lane still use a reading? → A: Yes: a valid shared
+  reading (at most 300 s old and not older than an open or counted start record) or the lane's own reply reading is used
+  as before; the limit and the stop only prevent starting a usage read.
+- Q: Where does a person see the pause? → A: In the run's pause line and usage log (factory) and in the studio's
+  existing usage-failure text, which shows the code and message; no new screen.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Failing reads stop after eight (Priority: P1)
@@ -134,6 +153,12 @@ without an end, older than the read limit: the count goes up by one and the next
   retry it (the run pauses at once and sends nothing).
 - **FR-009**: The start record replaces MG-3929's untrusted marker: no lane uses a reading older than an open or
   counted start record.
+- **FR-011**: Below the eighth failure in a row, MG-3929's 60 s hold and four tries per run MUST apply unchanged;
+  a counted dead-lane record and a suspected model reply MUST each count as one failure.
+- **FR-012**: The clearing command MUST remove only the folder stop of its login, log it (time, failures in a row),
+  start nothing, send nothing and leave the failure count unchanged.
+- **FR-013**: During the 30-minute wait or the folder stop a lane MUST still use a valid reading (shared, at most 300 s
+  old and not older than an open or counted start record, or its own reply's); only starting a usage read is stopped.
 - **FR-010**: The real program is never run by the tests; all tests use the planted stand-in and a made-up clock.
 
 ### Key Entities
