@@ -151,6 +151,8 @@ maximum wait.
   and the interleave ends there with the same code.
 - The limit is reached, or the figures are missing, after the last song: the run does not wait, because nothing is left to
   send. It ends as it does without the flag.
+- An earlier reply named a session limit that has not reset yet: the wait makes no usage reading before that time.
+- A poll says that the login uses extra usage: the run ends stopped and sends nothing more, whatever the figures say.
 - The flag on a mock arm never waits (a mock arm has no usage).
 
 ## Requirements *(mandatory)*

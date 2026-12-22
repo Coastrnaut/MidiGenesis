@@ -23,6 +23,8 @@ factory interleave ... --auto-usage --wait-for-reset [the same two options]
 | `factory.usage_unknown` | paused | 4 | the reader refused for good (suspected model reply, API key); polling stopped |
 | `consent.stale` | paused | 4 | usage dropped, consent no longer covers a send |
 | `factory.plan_changed` | paused | 4 | usage dropped, `run.json` changed, missing or unreadable |
+| `factory.config_dir_changed` | paused | 4 | usage dropped, but the consent now names another login (MG-3911) |
+| `cli.usage.extra_usage` | stopped | 5 | a poll reported extra usage |
 | `factory.reset_wait_expired` | paused | 4 | the maximum wait passed |
 | `factory.pause_file`, `factory.stop_file`, `factory.runner_superseded` | as before | 4, 5, 5 | wait ended |
 
