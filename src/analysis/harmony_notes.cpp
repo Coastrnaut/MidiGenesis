@@ -15,7 +15,7 @@ bool isDrums(const Track& t) { return t.role == TrackRole::Drums || t.channel ==
 std::vector<int> pcsOf(const ChordEvent& c) {
     std::vector<int> v;
     for (int p : c.pitchClasses) v.push_back(((p % 12) + 12) % 12);
-    std::sort(v.begin(), v.end());
+    std::stable_sort(v.begin(), v.end());  // ints: the order is total either way (unspecified-order guard)
     v.erase(std::unique(v.begin(), v.end()), v.end());
     return v;
 }
@@ -84,7 +84,8 @@ Result<HarmonyMap> harmonyFromNotes(const Composition& song) {
                                        at.tickInBar % beatTicks, n.pitch, n.start});
         }
     }
-    std::sort(m.nonChordTones.begin(), m.nonChordTones.end(), [](const NonChordTone& a, const NonChordTone& b) {
+    // stable_sort: tones that tie on start, track and pitch keep the order they were found in (unspecified-order guard)
+    std::stable_sort(m.nonChordTones.begin(), m.nonChordTones.end(), [](const NonChordTone& a, const NonChordTone& b) {
         return std::tie(a.start, a.trackIndex, a.pitch) < std::tie(b.start, b.trackIndex, b.pitch);
     });
     return m;

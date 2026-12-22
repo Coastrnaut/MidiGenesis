@@ -127,7 +127,7 @@ KickRule kickRuleOf(const Composition& c) {
     }
     take(item);
     if (!ok) { r.invalid = true; return r; }
-    std::sort(keys.begin(), keys.end());
+    std::stable_sort(keys.begin(), keys.end());  // the order is total either way (unspecified-order guard)
     r.declared = true;
     r.keys = std::move(keys);
     return r;

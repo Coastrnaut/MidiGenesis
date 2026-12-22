@@ -70,7 +70,7 @@ std::map<Key, std::vector<Played>> grouped(const Doc& d, std::int64_t num, std::
         const bool exact = (n[1] * num) % den == 0;
         g[{name, n[5], n[1] * num / den, n[2]}].push_back({n[3] * num / den, n[4], exact});
     }
-    for (auto& [k, v] : g) std::sort(v.begin(), v.end());
+    for (auto& [k, v] : g) std::stable_sort(v.begin(), v.end());  // equal notes keep their file order (unspecified-order guard)
     return g;
 }
 
