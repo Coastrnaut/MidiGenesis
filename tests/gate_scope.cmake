@@ -89,6 +89,7 @@ set(MG_GATE_GOVERNANCE
     frozen_files frozen_files_selftest interface_index interface_index_selftest architecture architecture_indirect architecture_negative hashed_files_lf cli_auth cli_auth_selftest
     edit_paths edit_paths_negative generated_staleness_labels handoff handoff_negative ia_catalogue
     ia_catalogue_negative keyboard_journey keyboard_journey_negative msvc_flags_guard
+    network_census network_census_plant_file network_census_plant_policy
     offline_probe_negative offline_probe_selftest oracle_independence owner_scripts
     owner_scripts_selftest owner_walkthrough owner_walkthrough_negative portable_math_calls
     portable_math_calls_selftest provider_privacy provider_privacy_negative qt_forward_decl
