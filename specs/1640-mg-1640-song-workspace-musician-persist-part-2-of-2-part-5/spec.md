@@ -16,6 +16,21 @@ proposal). Already on main for classic songs (no workspace): undo in a track or 
 it ("not available for a shared workspace song yet") and only whole undo or whole restore exist, which roll back later
 versions too. This feature adds reverting one older version of a workspace song as one new version.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Decided with documented defaults under the standing rule for autonomous work (no owner question).
+
+- Q: What does "before the version" mean when the version has several parents (a merge)? → A: Merge versions are
+  refused (`ws.revert.version`); only versions with exactly one parent can be reverted.
+- Q: Which kind of change is the new version? → A: A manual edit by the person (the same kind as a hand edit), so undo
+  and redo treat it like any other edit; its reason text is "Revert version N".
+- Q: Which tracks does the revert look at? → A: Every track present in the version or its parent (a track the version
+  added is removed, a track it deleted comes back), using the same overlap rule as MG-1576.
+- Q: Can an agent ask for a revert? → A: No; it is the person's change (agents propose, the person applies). An agent
+  caller is refused with `ws.service.not_permitted`.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Revert one old change and keep the later ones (Priority: P1)
@@ -84,7 +99,7 @@ and writes nothing.
 - **FR-005**: When the reverted version changed a song part other than track notes and track settings, the revert MUST
   be refused (`ws.revert.unsupported_part`) naming the part.
 - **FR-006**: The revert MUST be refused when the version is the first one or is not on the branch's line
-  (`ws.revert.version`), when it changed nothing in tracks (`ws.revert.nothing`), when the read is stale
+  or a merge version (`ws.revert.version`), when the caller is an agent (`ws.service.not_permitted`), when it changed nothing in tracks (`ws.revert.nothing`), when the read is stale
   (`ws.service.stale`), and when locks or region locks would change (`ws.service.locked`).
 - **FR-007**: The revert MUST make no network or provider call and MUST never edit a stored version.
 
