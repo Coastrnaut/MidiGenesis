@@ -91,7 +91,7 @@ Result<PlantResult> plantVariedRepeat(const Composition& input, const VariedRepe
         std::swap(order[static_cast<std::size_t>(i)], order[static_cast<std::size_t>(i) + static_cast<std::size_t>(r)]);
     }
     std::vector<std::size_t> chosen(order.begin(), order.begin() + v);
-    std::sort(chosen.begin(), chosen.end());
+    std::stable_sort(chosen.begin(), chosen.end());
 
     Json variedNotes = Json::array();
     for (std::size_t c : chosen) {

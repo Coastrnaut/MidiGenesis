@@ -145,7 +145,7 @@ Result<BoundRanking> bindRanking(const LoopPackage& package, const LoopResult& r
     }
     for (const auto& o : order)
         if (!used.count(o.position)) out.unboundPositions.push_back(o.position);
-    std::sort(out.unboundPositions.begin(), out.unboundPositions.end());
+    std::stable_sort(out.unboundPositions.begin(), out.unboundPositions.end());
     return out;
 }
 
@@ -279,7 +279,7 @@ Result<TastePredictions> predictTaste(const TasteModel& model, const std::vector
         const double half = 1.96 * std::sqrt(s2 + s2 * quad);
         out.predictions.push_back({c.id, pred, pred - half, pred + half, 1.0 / (1.0 + std::exp(-pred))});
     }
-    std::sort(out.predictions.begin(), out.predictions.end(), [](const TastePrediction& a, const TastePrediction& b) {
+    std::stable_sort(out.predictions.begin(), out.predictions.end(), [](const TastePrediction& a, const TastePrediction& b) {
         return a.strength != b.strength ? a.strength > b.strength : a.id < b.id;
     });
     return out;

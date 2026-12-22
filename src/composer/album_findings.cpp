@@ -68,7 +68,7 @@ Result<AlbumFindings> albumFindings(const Album& a, const std::vector<const Comp
     if (!checks.ok()) return R(checks.error());
     std::vector<int> palette;
     for (const auto& p : a.bible.palette) palette.push_back(p.program);
-    std::sort(palette.begin(), palette.end());
+    std::stable_sort(palette.begin(), palette.end());
     palette.erase(std::unique(palette.begin(), palette.end()), palette.end());
     for (const auto& v : checks->violations) {
         auto it = posOf.find(v.track);
