@@ -1,0 +1,62 @@
+---
+description: "Task list for MG-2701 near-duplicate grouping, suppression, flag rates, section queries"
+---
+
+# Tasks: MG-2701 Near-duplicate grouping, suppression, flag rates, section queries (extends MG-743)
+
+**Input**: `specs/2701-mg-2701-extends-mg-743-near-duplicate-representations-in-the-shared/` (plan.md, spec.md, data-model.md, contracts/near-duplicates.md)
+
+**Tests**: requested (backlog.r8_428.ac01..ac07).
+
+**Feature CTest regex**: `^backlog\.r8_428\.ac0[1-7]$` | **Regression regex**: `^core\.r6_simrepr_`
+
+**Planted faults** (`MG2701_PLANT=acNN`, check program only): ac01/ac02 grouping disabled; ac03 suppression by objective distance and a rank-1 drop variant; ac04 copy transforms skipped; ac05 "copy" wording; ac06 no verse flag; ac07 contour n changed (only ac07's contour case fails).
+
+## Phase 1: Setup
+
+- [ ] T001 Add `include/midigenesis/analysis/near_duplicates.h` (types per data-model.md: FingerprintGroup "members (ids in rank order, >= 1)", SuppressionEntry "decision (kept | dropped)", FlagRateRow, SectionPair; version "mg-2701/1") and an empty `src/analysis/near_duplicates.cpp` in the mg_core source list
+- [ ] T002 Create `tests/r6/autonomy/similarity_repr/mg2701_near_dup_check.cpp` (dispatch ac01..ac07, plant switch) and register it after the `core.r6_simrepr_*` block in `tests/core/CMakeLists.txt` (line ~894) with tests `backlog.r8_428.ac01..ac07`, PASS_REGULAR_EXPRESSION "mg2701 acNN: OK", TIMEOUT 300; ac04 and ac07 get `${MG_FIXTURE_DIR}` and `${_simrepr_dir}` arguments
+
+## Phase 2: User Story 1 - identical candidates shown once (P1)
+
+- [ ] T003 [US1] Implement `groupIdenticalCandidates` in `src/analysis/near_duplicates.cpp`: note-identity key per track in order, notes sorted by (start, pitch, duration, velocity), hashed with the SHA-256 helper; groups in rank order named by the best-ranked member; missing music -> single, fingerprint_known false
+- [ ] T004 [US1] Cases ac01 and ac02: nine-candidate pool (039-044 identical, 045-047 metric ties with different notes) -> 4 outputs, one group of six named 039; ties stay separate; a missing id stays single
+
+## Phase 3: User Story 2 - top-kept suppression (P1)
+
+- [ ] T005 [US2] Implement `suppressNearDuplicates` (defaults interval, all voices, n = 0, threshold 0.8; `originality.bad_options` outside (0, 1]; walk `RankingResult::ranked`; name the first kept near duplicate by rank; unknown resemblance -> kept, marked unknown) in `src/analysis/near_duplicates.cpp`
+- [ ] T006 [US2] Case ac03: ranked {1, 2 = 1 transposed, 3 different} -> shortlist {1, 3}, entry 2 names 1 with resemblance 1.0; 20 seeded random pools keep rank 1; threshold 0 and 1.5 refused; 240 candidates under 1 s (SC-007)
+
+## Phase 4: User Story 3 - flag rates (P2)
+
+- [ ] T007 [US3] Write the MGL copies of the frozen fixture songs into `tests/r6/autonomy/similarity_repr/fixtures/copies/` (transposed +5; re-timed x3/2; shuffled 4-bar blocks, no fixed block, seed 2701, songs with fewer than two blocks left out and counted; altered every fourth top-line note +2) with `fixtures/copies/README.md` naming the transforms and seed
+- [ ] T008 [US3] Implement the flag-rate table (rows ordered by copy type, then representation; flagged when whole-song resemblance >= 0.8; states n and threshold) in `src/analysis/near_duplicates.cpp`
+- [ ] T009 [US3] Case ac04: 12 rows; interval transposed rate 1.0; contour retimed rate 1.0; at least one rate below 1.0; rerun byte-identical
+
+## Phase 5: User Story 4 - similar sections and verse repeats (P2)
+
+- [ ] T010 [US4] Implement `similarSections` (pairs i < j in start order; `ReprSelection{track=-1, spanStart, spanEnd}` per section; unknown for an empty side; verse pairs flagged by interval resemblance >= threshold, default 0.8; "no declared sections" when none; text per contracts/near-duplicates.md, never "copy") in `src/analysis/near_duplicates.cpp`
+- [ ] T011 [US4] Cases ac05 and ac06: verse 1 / chorus / verse 2 (= verse 1 transposed) -> verse pair interval 1.000 and flagged "verse repeat (threshold 0.8)"; drum-only section pairs unknown and unflagged; text has no "copy" substring (case-insensitive); song without sections -> no pairs
+
+## Phase 6: User Story 5 - per-representation goldens (P3)
+
+- [ ] T012 [US5] Write `tests/r6/autonomy/similarity_repr/golden/simrepr-interval.json`, `simrepr-contour.json`, `simrepr-onset.json` from the same pairs as `golden/simrepr-songs.json` (written once by the check's `--write-goldens` switch, then committed)
+- [ ] T013 [US5] Case ac07: three sub-cases, each comparing its own golden byte-for-byte and printing its representation; the planted contour change fails only the contour sub-case
+
+## Phase 7: Polish
+
+- [ ] T014 Run the regression regex `^core\.r6_simrepr_` and confirm `golden/simrepr-songs.json` and `golden/diversity-mg270.json` still match
+- [ ] T015 Build each planted fault, confirm its case fails, record in `specs/2701-mg-2701-extends-mg-743-near-duplicate-representations-in-the-shared/evidence/results.md`
+- [ ] T016 Targeted tests per cycle-time rule 2 (feature regex, regression regex, the touched tests/core and tests/r6 suites; `ctest --preset agent-ninja-product` because tests/ and CMake changed)
+
+## Dependencies
+
+T001-T002 -> US1 (T003-T004) -> US2 (T005-T006, reuses the ranked list fixture); US3 (T007-T009), US4 (T010-T011) and US5 (T012-T013) depend only on T001-T002 -> T014-T016.
+
+## Parallel examples
+
+T007 (fixtures) and T012 (goldens) are disjoint files; T010 can run beside T008 once near_duplicates.cpp sections are split by function.
+
+## Implementation strategy
+
+Ship in the proposed splits: MG-2701a (US1+US2), MG-2701b (US3+US5), MG-2701c (US4); MVP is US1.
