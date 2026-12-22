@@ -3,6 +3,17 @@
 **Feature**: `2287-mg-2287-extends-mg-036-constrained-melody-search` · **Created**: 2026-12-22 · **Status**: Draft
 **Input**: ledger MG-2287 (rule-8 addition to the passed MG-036, source R8-014), AC-1..AC-3, tests backlog.r8_014.ac01..ac03.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Is the minimal conflict set the smallest possible set, or minimal in the sense that no named constraint can be
+  dropped? → A: Minimal (no named constraint can be dropped), found in the fixed order of FR-001; not guaranteed smallest.
+- Q: Does a tied note keep the velocity of the first strike? → A: Yes; the merged note keeps the first note's start, pitch
+  and velocity and ends where the last tied position ends.
+- Q: Is a request "satisfiable" when only the exact check finds a line though the beam does not? → A: Yes; feasibility is
+  the exact check's answer, and the refusal then says a line exists.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Why can't this melody be made? (Priority: P1)
