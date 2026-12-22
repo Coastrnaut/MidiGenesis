@@ -91,6 +91,8 @@ foreach(line IN LISTS lines)
         file(READ "${dir}/record.json" got)
         set(norm "${got}")
         string(REPLACE "${sha}" "@SHA@" norm "${norm}")
+        string(SUBSTRING "${sha}" 0 12 sha12)
+        string(REPLACE "${sha12}" "@SHA12@" norm "${norm}")  # MG-2940: the v2 explanation names the short sha
         string(REPLACE "${logsha}" "@LOGSHA@" norm "${norm}")
         string(REPLACE "${hostsha}" "@HOSTSHA@" norm "${norm}")
         if(BLESS AND run EQUAL 1)
