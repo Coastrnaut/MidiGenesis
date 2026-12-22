@@ -11,6 +11,18 @@ unpromoted edit branch (branch-backup), test `backlog.r8_185.ac01`. AC-2: restor
 (revision-history), test `backlog.r8_185.ac02`. Each test must fail with the planted fault "MG-348 behaviour reverted to
 its passed state". MG-348 proves rotation and status on the main song only.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: What kind of branch is the unpromoted edit branch "idea"? → A: A draft branch the person creates from main and edits
+  directly; it is never promoted or merged.
+- Q: How many scheduled ticks run, how far apart, and what keep count is used? → A: Three due ticks one hour apart (t0,
+  t0 + 1 h, t0 + 2 h) with the default keep count (7), so all three backups stay; one extra tick at t0 + 2 h + 1 min is
+  not due and writes no backup.
+- Q: The scheduler rotates after each tick, so how is the rotation of scenarios 3 and 4 made? → A: The rotation plan is
+  made over the three published backups with keep count 2, so the oldest backup is the one beyond the keep count.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Scheduled backups keep an unpromoted edit branch (Priority: P1)
@@ -26,12 +38,13 @@ rotation would lose work without warning.
 
 **Acceptance Scenarios**:
 
-1. **Given** main with edits and an unpromoted edit branch "idea", **When** the scheduler runs several due ticks with an
-   edit on "idea" before each tick, **Then** each scheduled backup lists the "idea" branch with the live head of that
+1. **Given** main with edits and an unpromoted edit branch "idea", **When** the scheduler runs three due ticks one hour apart (default keep
+   count 7) with an edit on "idea" before each tick, **Then** each scheduled backup lists the "idea" branch with the live head of that
    moment and holds every version of the branch made so far.
 2. **Given** a restore of the newest scheduled backup as a new workspace, **When** it is opened, **Then** the "idea"
    branch exists with the same head version and content as the live branch.
-3. **Given** a rotation over the scheduled backups in which only the oldest backup still holds an "idea" version,
+3. **Given** the rotation plan with keep count 2 over the three published scheduled backups, computed as if the
+   first "idea" version were no longer in the live song (only the oldest backup holds it),
    **When** the rotation plan is made, **Then** that backup is not removed and is counted as kept for a unique version.
 4. **Given** the same backups with that version still in the live song (the planted control), **When** the plan is made,
    **Then** the oldest backup beyond the keep count is removed, which shows that the unique-version rule keeps it in
@@ -61,7 +74,7 @@ version with the snapshot's content; the newer edit stays in the history and one
 
 ### Edge Cases
 
-- A scheduler tick that is not yet due writes no backup.
+- A scheduler tick that is not yet due (t0 + 2 h + 1 min after the third tick) writes no backup.
 - The rotation guard looks at version ids: a version that is in the live song or in a backup that stays keeps no old
   backup alive.
 - Physical power loss during a backup is out of scope (covered by the existing crash-recovery features).
@@ -97,7 +110,7 @@ version with the snapshot's content; the newer edit stays in the history and one
 
 ### Measurable Outcomes
 
-- **SC-001**: Every scheduled backup in the test (all of them) holds the unpromoted branch with the right head and all
+- **SC-001**: 3 of 3 scheduled backups hold the unpromoted branch with the right head and all
   its versions so far.
 - **SC-002**: The backup that is the only holder of a version is kept (1 of 1); the planted control removes it (1 of 1).
 - **SC-003**: 0 changes to the live song from a restore as a new workspace; exactly 1 new version from a restore inside
