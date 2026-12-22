@@ -706,6 +706,11 @@ foreach(_mg2969 lines project)
                 -P "${PROJECT_SOURCE_DIR}/tests/cli/prompt/mg2969_prompt_conflicts.cmake")
     set_tests_properties(${_mg2969_name} PROPERTIES PASS_REGULAR_EXPRESSION "mg2969_prompt_conflicts ${_mg2969}: OK" TIMEOUT 300)
 endforeach()
+# MG-2341: mgl diff compares canonical forms
+add_test(NAME cli.mg2341_mgl_diff
+    COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis> -DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg2341_mgl_diff
+            -DREPO=${PROJECT_SOURCE_DIR} -P "${PROJECT_SOURCE_DIR}/tests/cli/mgl/mg2341_mgl_diff.cmake")
+set_tests_properties(cli.mg2341_mgl_diff PROPERTIES PASS_REGULAR_EXPRESSION "mg2341_mgl_diff: OK" TIMEOUT 300)
 add_test(NAME cli.prompt_tempo_override COMMAND midigenesis generate --prompt "house groove at 124 bpm" --tempo 100 --seed 1 --out "${MG_CLI_OUT}/prompt_tempo_override.mid")
 set_tests_properties(cli.prompt_tempo_override PROPERTIES PASS_REGULAR_EXPRESSION "prompt tempo: 124 BPM overridden by --tempo 100")
 add_test(NAME cli.analyze_profile_setup COMMAND midigenesis generate --preset house --seed 1 --out "${MG_CLI_OUT}/house.mid" --project "${MG_CLI_OUT}/house.mgproj")
