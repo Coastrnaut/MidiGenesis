@@ -10,31 +10,31 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Are eligible, missing and not-scored each defined against a row's status, with no overlap between them? [Completeness, Spec §Clarifications, data-model]
-- [ ] CHK002 - Is the invariant (the three counts sum to the row count) stated as a requirement? [Completeness, Spec §US1 scenario 1]
-- [ ] CHK003 - Is the source of the failure condition named and required verbatim? [Completeness, Spec §FR-002, Assumptions]
-- [ ] CHK004 - Is the top reason defined for ties and for a metric with no missing rows? [Completeness, Spec §FR-002, Edge Cases]
+- [x] CHK001 - Are eligible, missing and not-scored each defined against a row's status, with no overlap between them? [Completeness, Spec §Clarifications, data-model]
+- [x] CHK002 - Is the invariant (the three counts sum to the row count) stated as a requirement? [Completeness, Spec §US1 scenario 1]
+- [x] CHK003 - Is the source of the failure condition named and required verbatim? [Completeness, Spec §FR-002, Assumptions]
+- [x] CHK004 - Is the top reason defined for ties and for a metric with no missing rows? [Completeness, Spec §FR-002, Edge Cases]
 
 ## Requirement Clarity
 
-- [ ] CHK005 - Is the way the report is requested and where it is written stated? [Clarity, Spec §Clarifications]
-- [ ] CHK006 - Is the unit (songs or windows) of the counts stated for part mode? [Clarity, Spec §Clarifications, FR-004]
-- [ ] CHK007 - Is it stated which summary fields appear only with the request? [Clarity, Spec §Clarifications, contract]
+- [x] CHK005 - Is the way the report is requested and where it is written stated? [Clarity, Spec §Clarifications]
+- [x] CHK006 - Is the unit (songs or windows) of the counts stated for part mode? [Clarity, Spec §Clarifications, FR-004]
+- [x] CHK007 - Is it stated which summary fields appear only with the request? [Clarity, Spec §Clarifications, contract]
 
 ## Requirement Consistency
 
-- [ ] CHK008 - Is it required that the counts come from the same rows as the table, so the two cannot disagree? [Consistency, Spec §FR-003]
-- [ ] CHK009 - Is the existing-file refusal consistent with the table's existing refusal (code, exit, nothing written)? [Consistency, Spec §Edge Cases, contract]
+- [x] CHK008 - Is it required that the counts come from the same rows as the table, so the two cannot disagree? [Consistency, Spec §FR-003]
+- [x] CHK009 - Is the existing-file refusal consistent with the table's existing refusal (code, exit, nothing written)? [Consistency, Spec §Edge Cases, contract]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK010 - Does the fixture give exact expected counts and condition for at least one metric and the sum for all? [Measurability, Spec §SC-001]
-- [ ] CHK011 - Are the four planted faults listed with the expectation that each is rejected? [Measurability, Spec §SC-002]
-- [ ] CHK012 - Is the time cost bounded with a song count? [Measurability, Spec §SC-003]
-- [ ] CHK013 - Is it stated that one test covers all four identical asks, with their ids? [Traceability, Spec §Assumptions, plan]
+- [x] CHK010 - Does the fixture give exact expected counts and condition for at least one metric and the sum for all? [Measurability, Spec §SC-001]
+- [x] CHK011 - Are the four planted faults listed with the expectation that each is rejected? [Measurability, Spec §SC-002]
+- [x] CHK012 - Is the time cost bounded with a song count? [Measurability, Spec §SC-003]
+- [x] CHK013 - Is it stated that one test covers all four identical asks, with their ids? [Traceability, Spec §Assumptions, plan]
 
 ## Boundaries
 
-- [ ] CHK014 - Are table and summary byte identity without the request, and no value, registry row, CHART input or stored song change, stated? [Coverage, Spec §FR-005, US1 scenario 3]
-- [ ] CHK015 - Is the GUI part named as a separate studio window split? [Scope, Spec §Notes]
+- [x] CHK014 - Are table and summary byte identity without the request, and no value, registry row, CHART input or stored song change, stated? [Coverage, Spec §FR-005, US1 scenario 3]
+- [x] CHK015 - Is the GUI part named as a separate studio window split? [Scope, Spec §Notes]
 \n## Notes\n\n- Mark items `[x]` only after review confirms the requirement-quality criterion is satisfied\n- Leave items unchecked when they still require clarification, correction, or reviewer evaluation\n
