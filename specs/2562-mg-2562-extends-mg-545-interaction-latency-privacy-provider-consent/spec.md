@@ -71,7 +71,8 @@ events, time each until the roll has drawn the new frame, and check movement and
   frame through its own drawing path; no step is simulated and no time is estimated.
 - **FR-003**: Every sample MUST move the view in its direction by a non-zero amount and produce exactly one drawn frame.
 - **FR-004**: The 95th percentile over all samples MUST be at most 100 ms, the MG-545 interaction budget; one untimed warm-up
-  step per direction comes first, and the check runs with no other test at the same time.
+  step per direction comes first, and the check runs with no other test at the same time. Percentiles are nearest-rank:
+  the sorted samples' value at position ceil(q x n) (counting from 1).
 - **FR-005**: The run MUST write a performance report `mg2562_pan_dense_chord.json` in its working folder in the build tree
   (per direction and overall: samples, p50, p95, max; the budget; the fingerprint; note count; notes in view; platform)
   and print a summary line.
