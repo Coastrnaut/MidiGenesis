@@ -480,6 +480,10 @@ if(MIDIGENESIS_BUILD_QT)
             set_tests_properties(${n} PROPERTIES TIMEOUT 300)
         endif()
     endforeach()
+    # MG-1522 (CAP-0173 AC-1): the ledger name of the keyboard-only guided export test (tests/gui/test_export_dialog_keyboard.cpp, offscreen).
+    add_test(NAME backlog.cap_0173.ac01_export_dialog_keyboard_only COMMAND mg_studio_tests test_export_dialog_keyboard)
+    set_tests_properties(backlog.cap_0173.ac01_export_dialog_keyboard_only PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1528 (CAP-0173 AC-7): the ledger name of the guided export CLI test (tests/gui/test_cli_guided_export.cpp, offscreen).
     add_test(NAME backlog.cap_0173.ac07_cli_guided_export_matches_studio COMMAND mg_studio_tests test_cli_guided_export)
     set_tests_properties(backlog.cap_0173.ac07_cli_guided_export_matches_studio PROPERTIES TIMEOUT 300 ENVIRONMENT
