@@ -19,7 +19,7 @@ R-IDEA-6300]". Each planted fault: "MG-201 behaviour reverted to its passed stat
 Autonomous run: each answer is the recommended, reversible default.
 
 - Q: Must the two results match as printed text or as data? → A: As data, compared in compact canonical form (the command line keeps its indented printing; key order and values must be the same).
-- Q: Do `--brief`, `--lint` and `--value-ranges` take part in the comparison? → A: No; MCP `mgl.validate` has none of these options, so only plain `validate --json` is compared, and those options keep their current output.
+- Q: Do `--brief`, `--lint` and `--value-ranges` take part in the comparison? → A: No; MCP `mgl.validate` has none of these options, so only plain `validate --json` is compared; `--lint` and `--value-ranges` keep their output, and `--brief` results use the same diagnostic shape.
 - Q: Which side changes when they differ? → A: The command line, because the MCP result follows a published schema that requires `path`, `line` and `column`.
 
 ## What already exists (MG-201, MG-750, MG-831, MG-3839)
@@ -108,7 +108,7 @@ AC-3 is already covered; the spec records the existing tests so the ledger can c
 - **FR-001**: `midigenesis mgl validate PLAN --json` MUST write every diagnostic with `severity`, `code`, `message`,
   `path` (empty when none), `line` and `column` (0 when unknown), then `hint` and `fixes` when present, exactly as the
   MCP `mgl.validate` result does.
-- **FR-001a**: Only plain `validate --json` changes; with `--brief`, `--lint` or `--value-ranges` the output stays as it is.
+- **FR-001a**: Only the `validate --json` result changes; `--lint` and `--value-ranges` output stays as it is. With `--brief` the result uses the same diagnostic shape (it is the same `--json` result) but is not compared, because MCP has no brief option.
 - **FR-002**: The command line `--json` list MUST be capped at 100 diagnostics in the same way as MCP.
 - **FR-003**: The stderr text, the exit codes, the `--lint` output and the JSON of other commands (compile, decompile)
   MUST NOT change.
