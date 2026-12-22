@@ -23,8 +23,9 @@ Autonomous run: each answer is the recommended, reversible default.
   are covered by AC-4.
 - Q: Which "four classes" does AC-4 mean? → A: The four failure classes that must never switch silently: rate limit, spend
   limit, overload, and authentication or permission without a key-file account.
-- Q: Does this feature change product code? → A: No, unless the new test finds a gap; the per-request checks already run in the
-  guarded transport. The feature adds the failover test and the proof table.
+- Q: Does this feature change product code? → A: Only a test seam: the Claude adapter accepts an optional planted name resolver
+  (empty in the product, so the system lookup is used as before), like the local-model adapter already does. The per-request
+  checks already run in the guarded transport.
 
 ## User Scenarios & Testing *(mandatory)*
 
