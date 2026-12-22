@@ -48,7 +48,7 @@ tests/workspace_versions.cmake                             # registers backlog.m
 ## Test plan
 
 - Feature regex: `^backlog\.mg2473\.ac0[1-3]$`
-- Regression: `^core\.workspace_revision_graph_standalone$|^backlog\.cap_0223\.ac04_comp_takes_then_accept$|orchestration_tasks`
+- Regression: `^core\.workspace_revision_graph_standalone$|^backlog\.cap_0223\.ac04_comp_takes_then_accept$|^core\.orchestration_tasks$`
 - Planted: `planted-earlier-rival`, `planted-changed-content`, `planted-missing-base`.
 
 ## Splits
