@@ -5,6 +5,8 @@
 //   album_g147_check lowenergy <scratch>    cli.studio.album_low_energy_profile (MG-1423 AC-3)
 //   album_g147_check continuity <scratch>   cli.studio.album_continuity_percentile (MG-1880 AC-1)
 //   album_g147_check seamwindow <scratch>   cli.studio.album_seam_onset_window (MG-1983 AC-1)
+//   album_g147_check bibleguard <scratch>   backlog.cap_0417.ac01_guard_album_bible_one_repair_turn (MG-1984 AC-1)
+//   album_g147_check biblecheck <scratch>   cli.studio.album_bible_check (MG-1984, read-only command)
 // Each prints "album_g147_check: OK <mode>".
 #include "mg_test_main.h"
 
@@ -24,6 +26,7 @@
 #include "midigenesis/analysis/album_relations.h"
 #include "midigenesis/analysis/seam_onset_window.h"
 #include "midigenesis/composer/album.h"
+#include "midigenesis/composer/album_bible_guard.h"
 #include "midigenesis/generators/generators.h"
 #include "midigenesis/composer/album_metrics.h"
 #include "midigenesis/core/json.h"
@@ -107,7 +110,7 @@ struct Songs {
     fs::path one, two, three;
 };
 
-[[maybe_unused]] Songs writeSongs(const fs::path& work) {
+Songs writeSongs(const fs::path& work) {
     Songs s{work / "one.mgl", work / "two.mgl", work / "three.mgl"};
     writeSong(s.one, "One", "C_MAJOR", 100, 0, repeat(kMotif, 4), repeat(kMotifRhythm, 4), "C | F | G | C");
     writeSong(s.two, "Two", "C_MAJOR", 110, 81, repeat("D5 C5 B4 C5 D5 D5 D5 R", 3), repeat("1/4 1/4 1/4 1/4 1/4 1/4 1/2 1/2", 3),
@@ -591,11 +594,156 @@ int modeSeamWindow(const fs::path& work) {
     return 0;
 }
 
+// ---------------- bible guard (MG-1984 AC-1) ----------------
+mg::album::BibleCandidate candidateOf(TestProject& p) {
+    mg::album::BibleCandidate c;
+    auto svc = ws::WorkspaceService::open(*p.store);
+    ws::AlbumService albums(svc.value());
+    auto h = albums.head();
+    c.album = h.value()->album;
+    auto in = albums.exportInputs(c.album);
+    for (const auto& x : in.value()) c.songs.push_back(x.score ? std::optional<mg::Composition>(*x.score) : std::nullopt);
+    return c;
+}
+
+std::string checksOf(const std::vector<mg::album::BibleFinding>& f) {
+    std::string s;
+    for (const auto& x : f) s += x.check + ":" + x.track + ":" + x.item + ";";
+    return s;
+}
+
+int modeBibleGuard(const fs::path& work) {
+    namespace al = mg::album;
+    const fs::path albumFile = work / "album.json";
+    writeAlbum(albumFile, true);
+    const Songs songs = writeSongs(work);
+    TestProject p;
+    p.dir = work / "project";
+    if (!makeAlbum(p, albumFile, {{"one", songs.one}, {"two", songs.two}})) return 1;
+    const al::BibleCandidate clean = candidateOf(p);
+    EXPECT(clean.songs.size() == 2 && clean.songs[0] && clean.songs[1], "both tracks have songs");
+
+    int calls = 0;
+    const al::BibleRepair never = [&](const al::BibleCandidate&, const std::vector<al::BibleFinding>&) -> std::optional<al::BibleCandidate> {
+        ++calls;
+        return std::nullopt;
+    };
+    // 1. Clean: passed, no repair call.
+    auto r1 = al::guardBible(clean, never);
+    EXPECT(r1.outcome == "passed" && r1.repairTurns == 0 && calls == 0 && r1.findings.empty(), "clean passed: " + checksOf(r1.findings));
+
+    // 2. Wrong key, repaired by one call.
+    al::BibleCandidate wrongKey = clean;
+    wrongKey.album.tracks[0].key = "D major";
+    calls = 0;
+    const al::BibleRepair fixKey = [&](const al::BibleCandidate& c, const std::vector<al::BibleFinding>& f) -> std::optional<al::BibleCandidate> {
+        ++calls;
+        al::BibleCandidate x = c;
+        for (const auto& y : f)
+            if (y.check == "key") x.album.tracks[0].key = clean.album.tracks[0].key;
+        return x;
+    };
+    auto r2 = al::guardBible(wrongKey, fixKey);
+    EXPECT(r2.outcome == "repaired" && r2.repairTurns == 1 && calls == 1 && r2.findings.empty() && !r2.firstFindings.empty() &&
+               r2.firstFindings[0].check == "key" && r2.candidate.album.tracks[0].key == clean.album.tracks[0].key,
+           "wrong key repaired in one turn: " + checksOf(r2.firstFindings));
+
+    // 3. Planted: a repair step that fixes only on its second call. One turn only: failed_after_repair, one call.
+    calls = 0;
+    const al::BibleRepair secondCall = [&](const al::BibleCandidate& c, const std::vector<al::BibleFinding>&) -> std::optional<al::BibleCandidate> {
+        ++calls;
+        if (calls < 2) return c;
+        al::BibleCandidate x = c;
+        x.album.tracks[0].key = clean.album.tracks[0].key;
+        return x;
+    };
+    auto r3 = al::guardBible(wrongKey, secondCall);
+    EXPECT(r3.outcome == "failed_after_repair" && r3.repairTurns == 1 && calls == 1 && !r3.findings.empty(),
+           "fix-on-second-call step: failed after one repair turn, called once (calls " + std::to_string(calls) + ")");
+
+    // 4. Planted: the only defect is a part name missing from the palette.
+    al::BibleCandidate badName = clean;
+    badName.songs[1]->tracks[0].name = "FIDDLE";
+    const auto f4 = al::checkBible(badName);
+    EXPECT(f4.size() == 1 && f4[0].check == "name" && f4[0].track == "two" && f4[0].item == "FIDDLE", "part name defect found: " + checksOf(f4));
+    // Empty palette: part names are not checked.
+    al::BibleCandidate noPalette = badName;
+    noPalette.album.bible.palette.clear();
+    EXPECT(al::checkBible(noPalette).empty(), "empty palette: no part-name check");
+
+    // 5. Motif not in the bible: motif and name findings.
+    al::BibleCandidate badMotif = clean;
+    badMotif.album.tracks[1].motif = std::string("NOPE");
+    EXPECT(checksOf(al::checkBible(badMotif)) == "motif:two:NOPE;name:two:NOPE;", "motif defect found: " + checksOf(al::checkBible(badMotif)));
+
+    // 6. Register: a note far below the part's range.
+    al::BibleCandidate low = clean;
+    low.songs[0]->tracks[0].notes[0].pitch = 5;
+    const auto f6 = al::checkBible(low);
+    EXPECT(f6.size() == 1 && f6[0].check == "register" && f6[0].track == "one", "register defect found: " + checksOf(f6));
+
+    // 7. A repair step that returns nothing: failed_after_repair with the first findings.
+    calls = 0;
+    auto r7 = al::guardBible(low, never);
+    EXPECT(r7.outcome == "failed_after_repair" && calls == 1 && checksOf(r7.findings) == checksOf(r7.firstFindings), "no repair offered");
+
+    // 8. A track without a song: only its plan is checked.
+    al::BibleCandidate noSong = wrongKey;
+    noSong.songs[0] = std::nullopt;
+    EXPECT(checksOf(al::checkBible(noSong)) == "key:one:D major;", "track without a song: plan key only: " + checksOf(al::checkBible(noSong)));
+
+    // Ordering: findings of several tracks come in album order, then check.
+    al::BibleCandidate many = badName;
+    many.album.tracks[0].key = "D major";
+    many.songs[0]->tracks[0].notes[0].pitch = 5;
+    EXPECT(checksOf(al::checkBible(many)).rfind("key:one", 0) == 0 && checksOf(al::checkBible(many)).find("name:two:FIDDLE") != std::string::npos,
+           "ordered by track then check: " + checksOf(al::checkBible(many)));
+    const Json gj = al::bibleGuardJson(r3);
+    EXPECT(gj["schema"].asString() == "mg.album.bible_guard/1" && gj["repair_turns"].asInt() == 1, "guard JSON");
+
+    if (g_failures) return std::fprintf(stderr, "%d failure(s)\n", g_failures), 1;
+    std::printf("album_g147_check: OK bibleguard\n");
+    return 0;
+}
+
+int modeBibleCheck(const fs::path& work) {
+    const fs::path albumFile = work / "album.json";
+    writeAlbum(albumFile, true);
+    const Songs songs = writeSongs(work);
+    const fs::path fiddle = work / "fiddle.mgl";
+    std::ofstream(fiddle, std::ios::binary) << "MGL 1\nCOMPOSITION \"Fiddle\"\nKEY C_MAJOR\nTEMPO 100\nMETER 4/4\nSECTION ONLY 6 BARS { TYPE VERSE }\n"
+                                               "HARMONY main { C | F | G | C }\nTHEME TUNE { MOTIF " << repeat(kMotif, 4) << "; RHYTHM " << repeat(kMotifRhythm, 4)
+                                            << " }\nTRACK FIDDLE { ROLE LEAD; REGISTER C4..D6; THEME TUNE; PROGRAM 0 }\n";
+    TestProject p;
+    p.dir = work / "project";
+    if (!makeAlbum(p, albumFile, {{"one", songs.one}, {"two", fiddle}})) return 1;
+    const std::string before = albumHead(p);
+    auto r = p.run({"album", "bible-check"});
+    const Json g = r.env["result"]["guard"];
+    EXPECT(r.code == 0 && r.env["result"]["outcome"].asString() == "findings" && g["repair_turns"].asInt() == 0 &&
+               g["findings"].asArray().size() == 1 && g["findings"].asArray()[0]["check"].asString() == "name" &&
+               g["findings"].asArray()[0]["item"].asString() == "FIDDLE",
+           "stored album: the part-name finding, no repair: " + r.err + r.out);
+    EXPECT(p.run({"album", "bible-check"}).out == r.out, "byte-identical rerun");
+    EXPECT(albumHead(p) == before, "the album is unchanged");
+
+    TestProject q;
+    q.dir = work / "clean";
+    if (!makeAlbum(q, albumFile, {{"one", songs.one}})) return 1;
+    auto c = q.run({"album", "bible-check"});
+    EXPECT(c.code == 0 && c.env["result"]["outcome"].asString() == "passed" && c.env["result"]["guard"]["findings"].asArray().empty(),
+           "clean album passed: " + c.out);
+
+    if (g_failures) return std::fprintf(stderr, "%d failure(s)\n", g_failures), 1;
+    std::printf("album_g147_check: OK biblecheck\n");
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(album_g147_check, int argc, char** argv) {
     if (argc != 3) {
-        std::fprintf(stderr, "usage: album_g147_check boundaries|lowenergy|continuity|seamwindow SCRATCH\n");
+        std::fprintf(stderr, "usage: album_g147_check boundaries|lowenergy|continuity|seamwindow|bibleguard|biblecheck SCRATCH\n");
         return 2;
     }
     const std::string mode = argv[1];
@@ -607,6 +755,8 @@ MG_TEST_MAIN_ARGS(album_g147_check, int argc, char** argv) {
         if (mode == "lowenergy") return modeLowEnergy(argv[2]);
         if (mode == "continuity") return modeContinuity(argv[2]);
         if (mode == "seamwindow") return modeSeamWindow(argv[2]);
+        if (mode == "bibleguard") return modeBibleGuard(argv[2]);
+        if (mode == "biblecheck") return modeBibleCheck(argv[2]);
     } catch (const std::exception& e) {
         std::fprintf(stderr, "exception: %s\n", e.what());
         return 1;

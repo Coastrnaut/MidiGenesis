@@ -960,6 +960,17 @@
         }
       ]
     },
+    "album bible-check": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_album_bible_check.cpp",
+          "calls": [
+            "album::checkBible("
+          ]
+        }
+      ]
+    },
     "album boundaries": {
       "kind": "cli_only",
       "cli": [

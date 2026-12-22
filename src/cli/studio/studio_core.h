@@ -278,6 +278,7 @@ void addAlbumDuplicatesCommand(Registry& r);  // MG-746: album duplicates (studi
 void addAlbumSequenceCommand(Registry& r);  // MG-765: album sequence (studio_album_sequence.cpp)
 void addAlbumBoundariesCommand(Registry& r);  // MG-1422: album boundaries (studio_album_boundaries.cpp)
 void addAlbumSeamWindowCommand(Registry& r);  // MG-1983: album seam-window (studio_album_seam_window.cpp)
+void addAlbumBibleCheckCommand(Registry& r);  // MG-1984: album bible-check (studio_album_bible_check.cpp)
 void addAlbumCueCommands(Registry& r);  // MG-2204: album cue-sheet, album transition (studio_album_cues.cpp)
 void addAlbumFindingsCommand(Registry& r);  // MG-1419: album findings (studio_album_findings.cpp)
 const char* exportManifestSchema();  // MG-2204: the album export manifest schema id (studio_album_export.cpp)
