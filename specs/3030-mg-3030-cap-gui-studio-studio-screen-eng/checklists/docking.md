@@ -10,32 +10,32 @@
 
 ## Check rules
 
-- [ ] CHK001 Is the phrase match defined (where, case)? [Clarity, Spec §FR-005, Clarifications]
-- [ ] CHK002 Is "built" defined, including what does not count (tests, forward declarations)? [Clarity, Spec §FR-005, Edge Cases, contracts]
-- [ ] CHK003 Is the check's scope (which folder) stated? [Spec Clarifications]
-- [ ] CHK004 Is "no allow-list" stated with what happens to a retired panel? [Spec §FR-005, Edge Cases]
-- [ ] CHK005 Are panels built only inside other panels or dialogs counted as reachable? [Coverage, Spec Edge Cases]
+- [x] CHK001 Is the phrase match defined (where, case)? [Clarity, Spec §FR-005, Clarifications]
+- [x] CHK002 Is "built" defined, including what does not count (tests, forward declarations)? [Clarity, Spec §FR-005, Edge Cases, contracts]
+- [x] CHK003 Is the check's scope (which folder) stated? [Spec Clarifications]
+- [x] CHK004 Is "no allow-list" stated with what happens to a retired panel? [Spec §FR-005, Edge Cases]
+- [x] CHK005 Are panels built only inside other panels or dialogs counted as reachable? [Coverage, Spec Edge Cases]
 
 ## Planted inputs and acceptance
 
-- [ ] CHK006 Are the planted inputs named and their expected outcome stated? [Measurability, Spec §FR-006, §SC-003]
-- [ ] CHK007 Are the counts measurable (36 to 0 notes, 2 of 2 docks)? [Spec §SC-001, §SC-002]
+- [x] CHK006 Are the planted inputs named and their expected outcome stated? [Measurability, Spec §FR-006, §SC-003]
+- [x] CHK007 Are the counts measurable (36 to 0 notes, 2 of 2 docks)? [Spec §SC-001, §SC-002]
 
 ## Notes
 
-- [ ] CHK008 Is the replacement note wording defined? [Clarity, Spec §FR-004, Clarifications]
+- [x] CHK008 Is the replacement note wording defined? [Clarity, Spec §FR-004, Clarifications]
 
 ## Docks
 
-- [ ] CHK009 Are the page, neighbour and level of each new dock stated? [Completeness, Spec §FR-001, §FR-002, Clarifications]
-- [ ] CHK010 Is the Punch joins scope source defined, with its empty reason? [Spec §FR-002, US1 scenario 2]
-- [ ] CHK011 Are empty states and help entries required for both? [Spec §FR-003, US1 scenario 4]
-- [ ] CHK012 Is the simple-level behaviour stated? [Spec US1 scenario 3]
-- [ ] CHK013 Are saved layouts without the new docks defined? [Edge Case, Spec §FR-007, §SC-004]
-- [ ] CHK014 Are catalogue entries required (page, level, purpose)? [Spec §FR-003]
-- [ ] CHK015 Are keyboard reach and menu-letter rules stated? [Spec §FR-001, §FR-008]
-- [ ] CHK016 Is read-only behaviour stated? [Spec §FR-007]
+- [x] CHK009 Are the page, neighbour and level of each new dock stated? [Completeness, Spec §FR-001, §FR-002, Clarifications]
+- [x] CHK010 Is the Punch joins scope source defined, with its empty reason? [Spec §FR-002, US1 scenario 2]
+- [x] CHK011 Are empty states and help entries required for both? [Spec §FR-003, US1 scenario 4]
+- [x] CHK012 Is the simple-level behaviour stated? [Spec US1 scenario 3]
+- [x] CHK013 Are saved layouts without the new docks defined? [Edge Case, Spec §FR-007, §SC-004]
+- [x] CHK014 Are catalogue entries required (page, level, purpose)? [Spec §FR-003]
+- [x] CHK015 Are keyboard reach and menu-letter rules stated? [Spec §FR-001, §FR-008]
+- [x] CHK016 Is read-only behaviour stated? [Spec §FR-007]
 
 ## Assumptions
 
-- [ ] CHK017 Is the "*Panel" scope of the check recorded as an assumption? [Assumption, Spec Assumptions]
+- [x] CHK017 Is the "*Panel" scope of the check recorded as an assumption? [Assumption, Spec Assumptions]
