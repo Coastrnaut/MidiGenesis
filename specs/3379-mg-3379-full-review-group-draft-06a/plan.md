@@ -41,7 +41,7 @@ has no reference. No metric computation changes.
   - 360: the melody-source reason. `MelodySource` (analysis.h:66-70) has the kinds Lead, Theme, Fallback and None, and the
     track names.
 - `src/analysis/metric_registry.cpp:74-160`: the baseline specs with their formulas, and the four MG-3527 version-2 metrics
-  (harmony.dissonance_rate, melody.leap_recovery, rhythm.accent_alignment, and the fourth named at line 74).
+  (harmony.dissonance_rate, melody.leap_recovery, rhythm.accent_alignment and arrangement.role_separation, lines 74-76).
 - `src/analysis/metric_interval.cpp:139-160`: the interval family (mean_abs, leap_ratio, contour_reversal_rate,
   longest_repeat, gap_fill, transition_entropy).
 - `include/midigenesis/analysis/key_estimate.h:40-58`: `estimateKeyWith(c, o)` gives defined, key, score, margin and reason
