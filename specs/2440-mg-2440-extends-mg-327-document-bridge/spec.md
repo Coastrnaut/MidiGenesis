@@ -75,8 +75,8 @@ reapply stores one version holding both changes. A second case where both change
    **Then** exactly one version of kind manual_edit by the person is stored, labelled "reapply: <label>", holding the
    intervening change and the person's change.
 2. **Given** a stale gesture that changed an item the intervening change also changed, **When** it is reapplied,
-   **Then** no version is stored, the head is unchanged, and the refusal (`ws.reapply.conflicts`) names each clashing
-   item and carries the intervening list.
+   **Then** no version is stored, the head is unchanged, the refusal (`ws.reapply.conflicts`) names each clashing
+   item, and the preview of the same reapply lists the clashes and the intervening versions.
 3. **Given** the intervening change locked the item the gesture changed, **When** it is reapplied, **Then** it is
    refused as a clash (reason locked) and nothing is stored.
 4. **Given** the gesture's change is already contained in the new head (or is empty), **When** it is reapplied,
@@ -120,9 +120,10 @@ be opened by its id, it is in the branch history and the revision graph verifies
   label: a three-way combination of the person's change onto the current head using the existing merge rules (MG-384),
   stored when clean as exactly one manual_edit (or lock_change, by the bridge's rule) version of the person labelled
   "reapply: <label>" through the document bridge's normal path.
-- **FR-003**: A reapply whose change clashes with the intervening change (both changed, delete against change, add
-  against add, locked) MUST store nothing and MUST return `ws.reapply.conflicts` with every clashing item (kind,
-  identity, reason) and the intervening list.
+- **FR-003**: A reapply whose change clashes with the intervening change (both_changed, delete_modify, add_add, locked,
+  missing_track) MUST store nothing (head and undo state unchanged) and MUST be refused with `ws.reapply.conflicts`,
+  whose message names every clashing item as `kind:identity (reason)`. The same clashes, the items that would be taken
+  and the intervening list MUST be available from a reapply preview with the same inputs, which never stores anything.
 - **FR-004**: A reapply MUST NOT bypass any check: stale, lock, read-only and validation refusals of the service apply
   unchanged, and on any refusal the head and undo state are unchanged.
 - **FR-005**: Nothing of the existing behaviour changes: a stale gesture is still refused as before; reapply runs only

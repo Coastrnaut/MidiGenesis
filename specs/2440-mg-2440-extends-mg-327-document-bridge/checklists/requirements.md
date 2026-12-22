@@ -31,5 +31,5 @@
 
 ## Notes
 
-- Preset key names, test names and `cmake_minimum_required` are product-facing names and constitution-mandated
-  constraints (CLAUDE.md Spec Kit note), not implementation details.
+- Refusal codes (`ws.reapply.*`, `ws.bridge.noop`), change kinds and test names are product-facing names (CLAUDE.md Spec
+  Kit note), not implementation details. Reviewed 2026-12-22 after the clarify step: 16/16 met.
