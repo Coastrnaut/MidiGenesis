@@ -74,7 +74,8 @@ the missing-profile message on a registry without that profile.
 
 - The built-in offline profile always resolves.
 - A reference list with one bad member is refused as a whole (no partial import).
-- A draft whose provider field is missing or not an object is refused by the draft reader before the reference is read.
+- A draft whose provider field is missing or not an object is refused by the draft reader with `composer.quickstart.field`
+  before the reference is read.
 
 ## Requirements *(mandatory)*
 
