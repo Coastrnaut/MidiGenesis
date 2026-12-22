@@ -93,7 +93,8 @@ readable by a screen reader, and passes the musician's answer to the same rules.
 
 - Switching back to A after B also needs A's disclosure again before its next send.
 - A cloud recipient without a grant still needs consent first (MG-486); the offer never records consent by itself.
-- An uncertain request is never resent automatically (MG-585); a failed accepted request does not use up a second send.
+- An uncertain request is never resent automatically (MG-585). The accepted request counts as the one send whether it
+  succeeds or fails, so another try needs a new decision.
 - The offer is not repeated for the same failure in the same session after a decline (no nagging); a new failure offers
   again.
 - Offline mode chosen by the musician: no offer is shown.
@@ -113,7 +114,8 @@ readable by a screen reader, and passes the musician's answer to the same rules.
 - **FR-005**: When the local check (MG-589 detection or the MG-590 Retry check) fails and a cloud recipient is already
   set up, the cloud MUST only be offered (with none set up, no offer), with its scope (destination, model, feature,
   limits); no cloud contact before the musician accepts.
-- **FR-006**: Declining MUST give 0 cloud requests; accepting MUST allow exactly one request matching the shown scope;
+- **FR-006**: Declining MUST give 0 cloud requests; accepting MUST allow exactly one request matching the shown scope (destination, model and feature equal to the offer;
+  output limit no larger than shown);
   further requests need a new decision.
 - **FR-007**: An automatic or implicit switch to the cloud MUST stay refused (`offer.switch_refused`, MG-585).
 - **FR-008**: The window MUST present the disclosure and the offer and pass the answer through the same rules
