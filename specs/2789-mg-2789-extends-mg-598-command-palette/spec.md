@@ -77,9 +77,10 @@ F1 opens the keyboard reference, and the person can change shortcuts, with confl
 
 - An entry in the history that no longer exists (command removed, other shell) is ignored for ranking and never shown.
 - The recent list is capped (10 entries); older entries drop off the recent list but keep their use count.
-- Use counts are capped so the stored value stays small and ranking stays stable.
+- Use counts are capped at 9999 per id and at most 200 ids are counted (the lowest count drops first, ties by id), so the stored value stays small and ranking stays stable.
 - An unavailable entry is never run and so is never recorded.
 - A panel that has no focusable child: focus goes to the panel itself; nothing fails.
+- A route that reports failure (nothing opened, or the command could not run): nothing is recorded and focus returns to where it was, as in MG-598.
 
 ## Requirements *(mandatory)*
 
@@ -88,17 +89,26 @@ F1 opens the keyboard reference, and the person can change shortcuts, with confl
 - **FR-001**: The palette MUST keep a per-user history of the entries it ran (commands, panels and settings, by entry id, one history shared by both shells): an ordered recent list (most recent first, at most 10 ids) and a use count per id. Ids the current shell does not list are ignored.
 - **FR-002**: With an empty query the palette MUST order entries: available before unavailable; then recent entries in recent order; then by use count descending; then menu order.
 - **FR-003**: With a non-empty query the palette MUST order matches: available before unavailable; then text score descending; then use count descending; then menu order. Use counts never lift an entry above a better text score.
-- **FR-004**: The history MUST be recorded and stored only when an entry actually runs from the palette (opening, typing, moving the selection or Escape store nothing).
-- **FR-005**: The history MUST be stored as one text value in the studio's per-user settings under the palette group; an unreadable or corrupt value MUST be treated as an empty history.
+- **FR-004**: The history MUST be recorded and stored only when an entry actually runs from the palette, that is when its command, panel route or settings route reports success (opening, typing, moving the selection, Escape, refusing an unavailable entry or a failed route store nothing).
+- **FR-005**: The history MUST be stored as one text value in the studio's per-user settings under the palette group; an unreadable or corrupt value (unknown version prefix, malformed field, a count that is not a positive number, or an id with characters outside letters, digits and `_:/.-`) MUST be treated as an empty history.
 - **FR-006**: After a panel entry opens its panel, keyboard focus MUST move into the opened panel; command and settings entries keep the MG-598 focus behaviour.
 - **FR-007**: Opening a panel from the palette MUST NOT change the song's content or revision.
 - **FR-008**: A test MUST open every available "Open panel" entry through the default route in both shells and fail naming each panel whose route returns false or whose panel widget (dock, current tab page, Review hub view or placed widget of its class) is not visible afterwards.
-- **FR-009**: AC-3 MUST be proven by named tests over the existing keyboard reference and shortcut editor (no behaviour change).
+- **FR-009**: AC-3 MUST be proven by named tests over the existing keyboard reference and shortcut editor (no behaviour change): `backlog.r8_516.ac03_f1_reference_lists_live_map` (test_shortcut_help rowsMatchLiveMap) and `backlog.r8_516.ac03_shortcut_refusals` (test_keyboard_action_map assignClearResetAndRefusals); the F1 binding of the keyboard reference is asserted in `backlog.r8_516.ac02_panel_focus_song_intact`.
 - **FR-010**: Nothing is sent over the network; no new dialog, window or action is added.
 
 ### Key Entities
 
-- **Palette history**: recent ids (ordered, capped) and use counts (per id, capped); one encoded text value per user.
+- **Palette history**: recent ids (ordered, capped) and use counts (per id, capped); one encoded text value per user. It holds entry ids only, never song content, stays in the local settings file and is never sent.
+
+### Traceability
+
+| Ledger ask | Requirements | Success criteria | Test |
+|------------|--------------|------------------|------|
+| AC-1 recent and ranked by use | FR-001..FR-005 | SC-001, SC-002 | backlog.r8_516.ac01, backlog.r8_516.ac01_core |
+| AC-2 focus, song intact | FR-006, FR-007 | SC-003 | backlog.r8_516.ac02_panel_focus_song_intact |
+| AC-3 F1 reference, editable shortcuts | FR-009 | SC-005 | backlog.r8_516.ac03_* |
+| AC-4, AC-5 panels really open | FR-008 | SC-004 | backlog.r8_516.ac04_every_panel_entry_opens |
 
 ## Success Criteria *(mandatory)*
 
