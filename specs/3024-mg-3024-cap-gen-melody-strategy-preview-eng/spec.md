@@ -65,7 +65,7 @@ line per strategy with its verdict and the settings that changed the notes.
 - A strategy with no settings: only the seed line decides the verdict.
 - A setting whose low and high equal its default: reported "single value", not counted as unchanged evidence; a strategy whose only evidence is single values and an unchanged seed is still flat.
 - A strategy that fails to run at some value: that line says "failed" with the error code; the verdict is `unknown` when any line failed and no line changed.
-- Settings the person typed with the request are ignored for the response (the sweep starts from the defaults), and the preview says so.
+- Settings typed with the request are refused (the sweep always starts from the defaults), as are the options that write files (MIDI, manifest).
 
 ## Requirements *(mandatory)*
 
