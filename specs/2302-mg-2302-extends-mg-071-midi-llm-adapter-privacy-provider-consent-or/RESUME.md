@@ -1,1 +1,1 @@
-MG-2302 RESUME: specify, clarify done; next plan.
+MG-2302 RESUME: specify, clarify, plan done; next checklist.
