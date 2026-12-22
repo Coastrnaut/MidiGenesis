@@ -57,7 +57,7 @@ MG_TEST_MAIN(view_history_check) {
     backTo = h.back(place(2));
     CHECK(backTo && backTo->scrollX == 95 && backTo->keptNotes == std::vector<mg::StableId>({7, 8}));  // settle kept them
     h.visit(place(3));  // a place visited without notes leaves the earlier notes alone
-    CHECK(h.back(place(3)) == place(1) && h.forward() == place(3));
+    CHECK(h.back(place(3)) == shown && h.forward() == place(3));
     std::printf("view_history_check: OK\n");
     return 0;
 }
