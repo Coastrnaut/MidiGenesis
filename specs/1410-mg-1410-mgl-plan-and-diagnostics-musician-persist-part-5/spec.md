@@ -18,6 +18,17 @@ path loads version 1 plans unchanged today, that it carries a version 1 plan thr
 with every note kept, and that it refuses unknown versions with the supported versions named. No product behaviour,
 diagnostic code, message, MGL file or corpus file changes.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: How is "every note kept" compared after the synthetic version 2 step? → A: On the plan's written notes: every
+  PATCH NOTE operation of the version 1 document (track, pitch, start, length, velocity) must appear unchanged and in
+  order in the migrated document; for today's identity migration, compiling the migrated document must also give the
+  same notes as compiling the plan directly.
+- Q: Which test plan is used? → A: The existing PATCH fixture tests/fixtures/mgl/patch/patches.mgl (3 written notes),
+  read unchanged; no new MGL file is added.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - My version 1 plans keep loading (Priority: P1)
@@ -74,7 +85,8 @@ version; each is refused with a stable code and a message that names the support
 - **FR-001**: A version 1 MGL plan (text and JSON) MUST load with today's build; its migration MUST report from
   version 1 and return the document unchanged, and its compiled notes MUST equal compiling it directly.
 - **FR-002**: With a registered version 1 to version 2 step and target 2, a version 1 plan MUST migrate to version 2
-  with every written note kept (same count and the same pitch, start, length, velocity and track for each).
+  with every written note kept: every PATCH NOTE operation (track, pitch, start, length, velocity) present unchanged
+  and in the same order.
 - **FR-003**: A plan whose version is newer than the supported version MUST be refused with a stable code and a
   message that names the supported version(s); it MUST NOT be read as version 1 or down-converted.
 - **FR-004**: Version 0 and non-integer versions MUST be refused with their stable codes.
