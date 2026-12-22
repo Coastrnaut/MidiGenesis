@@ -18,6 +18,7 @@
 #include "midigenesis/workspace/autosave.h"
 #include "midigenesis/workspace/checkpoint_scheduler.h"
 #include "midigenesis/workspace/journal_maintenance.h"
+#include "midigenesis/workspace/lock_rule.h"
 #include "midigenesis/workspace/shutdown.h"
 #include "midigenesis/workspace/startup_recovery.h"
 #include "midigenesis/workspace/document_bridge.h"
@@ -374,6 +375,7 @@ bool StudioDocument::apply(const QString& label, const std::function<Status(Comp
     Composition next = comp();
     auto st = op(next);
     if (!st) return fail(qs(st.error().code), qs(st.error().message), error);
+    if (!locksAllow(next, error)) return false;  // MG-3931: before the question, which could only promise what is refused
     if (lockWarningConfirm_) {  // MG-2213: ask before a tempo, metre or key change reaches locked material
         const auto w = orch::tempoKeyLockWarning(comp(), next);
         if (!w.empty() && !lockWarningConfirm_(qs(w.text)))
@@ -381,31 +383,45 @@ bool StudioDocument::apply(const QString& label, const std::function<Status(Comp
                         tr("Cancelled: the change would reach locked material; nothing changed."), error);
     }
     if (ws_) return commitEdit(next, label, error);
-    comp_ = std::move(next);
-    history_.push(comp_, label.toStdString());
-    dirty_ = true;
-    ++legacySeq_;
-    ok();
-    emit changed();
+    takeClassic(std::move(next), label);
     return true;
 }
 
-void StudioDocument::setComposition(const Composition& c, const QString& label) {
-    if (ws_) {
-        commitEdit(c, label, nullptr);
-        return;
-    }
-    comp_ = c;
+// MG-3931: one lock rule for both modes. A song folder checks again when it stores the step; the song shown decides here,
+// so a refusal comes at once. Views are told to read the song again, because some show the refused value already.
+bool StudioDocument::locksAllow(const Composition& next, QString* error) {
+    // A classic song lets a locked track be muted, played solo or grouped (MG-438, MG-516).
+    const auto st = ws_ ? ws::checkPersonEdit(ws_->autosave->working(), next)
+                        : ws::checkPersonEdit(comp_, next, ws::ListeningAids::Allowed);
+    if (st.ok()) return true;
+    emit changed();
+    return fail(qs(st.error().code), qs(st.error().message), error);
+}
+
+void StudioDocument::takeClassic(Composition c, const QString& label) {
+    comp_ = std::move(c);
     history_.push(comp_, label.toStdString());
     dirty_ = true;
     ++legacySeq_;
     ok();
     emit changed();
+}
+
+bool StudioDocument::setComposition(const Composition& c, const QString& label) {
+    if (!locksAllow(c, nullptr)) return false;
+    if (ws_) return commitEdit(c, label, nullptr);
+    takeClassic(c, label);
+    return true;
+}
+
+void StudioDocument::loadForComparisonWithoutLockCheck(const Composition& c, CompareLoadKey) {
+    if (!ws_) takeClassic(c, QStringLiteral("compare"));
 }
 
 void StudioDocument::loadSong(const Composition& c, const QString& label, std::shared_ptr<const midi::ImportReport> report) {
     const std::uint64_t before = versionKey(comp());
-    setComposition(c, label);
+    if (ws_) commitEdit(c, label, nullptr);
+    else takeClassic(c, label);  // another song: the locks of the one it replaces do not hold for it
     if (versionKey(comp()) == before && versionKey(c) != before) return;  // refused: the song shown is still the same one
     startSong();
     if (report) importReports_[song_] = std::move(report);
@@ -466,7 +482,8 @@ bool StudioDocument::approve(const Composition& c, const QString& baseToken, con
         return fail(QStringLiteral("ws.service.stale"),
                     tr("The song changed since this result was prepared (%1, now %2); review it again.").arg(baseToken, revisionToken()),
                     error);
-    setComposition(c, label);
+    if (const auto st = ws::checkPersonApproval(comp_, c); !st.ok()) return fail(qs(st.error().code), qs(st.error().message), error);
+    takeClassic(c, label);
     return true;
 }
 

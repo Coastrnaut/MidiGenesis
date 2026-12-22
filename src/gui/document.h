@@ -59,6 +59,13 @@ struct WorkbenchPreview;
 
 namespace mg::gui {
 
+// MG-3931: only the comparison panel can make this key, so nothing else can load a song past the lock check by mistake.
+class TimelineComparisonPanel;
+class CompareLoadKey {
+    friend class TimelineComparisonPanel;
+    CompareLoadKey() = default;
+};
+
 class StudioDocument : public QObject {
     Q_OBJECT
 public:
@@ -66,13 +73,20 @@ public:
     ~StudioDocument() override;
     const Composition& comp() const;
     // Applies a mutation as one undoable step; returns false (and leaves the document unchanged) on failure.
+    // MG-3931: refused with ws.service.locked or ws.service.lock_change_content when it touches locked music, in both
+    // modes by the same rule (workspace/lock_rule.h); the message names the locks.
     bool apply(const QString& label, const std::function<Status(Composition&)>& op, QString* error = nullptr);
     // MG-2213: asked by apply() before it commits a change whose tempo, metre or key reaches locked sections, region locks
-    // or locked tracks (orch::tempoKeyLockWarning), with the warning text; false cancels: apply() returns false with
+    // or locked tracks (orch::tempoKeyLockWarning), with the warning text. MG-3931: a change that the locks forbid is
+    // refused before, without the question, so in practice it is asked for locked tracks. false cancels: apply() returns false with
     // doc.lock_warning.cancelled and nothing changes. Unset (the default, agents and tests): never asked.
     using LockWarningConfirm = std::function<bool(const QString& warning)>;
     void setLockWarningConfirm(LockWarningConfirm confirm) { lockWarningConfirm_ = std::move(confirm); }
-    void setComposition(const Composition& c, const QString& label);
+    // Replaces the whole song as one step, checked against the locks like apply(); false when refused.
+    bool setComposition(const Composition& c, const QString& label);
+    // For the private copies of the comparison panel only (legacy mode): shows `c` whatever is locked in the copy shown
+    // before. Opening a song for the person is loadSong() or load().
+    void loadForComparisonWithoutLockCheck(const Composition& c, CompareLoadKey key);
     // MG-1562: the same, and the song is another one. MG-3794: `report` = the details of its MIDI import, kept with the
     // song for this session (undo back to the song finds them again); they are not saved with the project.
     void loadSong(const Composition& c, const QString& label, std::shared_ptr<const midi::ImportReport> report = {});
@@ -133,8 +147,8 @@ public:
     // from committedRevisionToken(), so there is one source.
     QString committedRevisionToken() const;
     // Installs `c` (a result prepared against `baseToken`) as one step by the person. Refused with ws.service.stale when
-    // the song changed since, ws.service.locked when it alters locked material (attached), ws.bridge.token when the
-    // token is malformed.
+    // the song changed since, ws.service.locked when it alters locked material or sets or clears a lock (both modes,
+    // MG-3931), ws.bridge.token when the token is malformed.
     // MG-382: `originBranch` (branch id the result was prepared for, "" = unknown) is refused with ws.bridge.branch
     // when another branch is active, before anything is written. MG-378: `providerProfile` and `providerModel` (the
     // agent's provider labels, "" = none) are recorded with the approval.
@@ -367,6 +381,8 @@ private:
     bool fail(const QString& code, const QString& message, QString* error);
     void ok();
     bool commitEdit(const Composition& next, const QString& label, QString* error);
+    bool locksAllow(const Composition& next, QString* error);  // MG-3931
+    void takeClassic(Composition c, const QString& label);     // legacy mode: `c` is the song now, one undo step
     Status attachImpl(const QString& dir, const QString& title, bool forceReadOnly, const ws::OpenObserver& observer);  // MG-346, MG-550
     bool flushPending(QString* error);  // MG-342: stores pending edits before an action that needs the head
     void armSaveTimer();

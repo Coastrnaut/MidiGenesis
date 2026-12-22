@@ -4,24 +4,13 @@
 
 #include "midigenesis/workspace/branch_switch.h"
 
-#include <set>
-
 #include "midigenesis/orchestration/workbench.h"
+#include "midigenesis/workspace/lock_rule.h"
 #include "midigenesis/workspace/plan_bridge.h"
 
 namespace mg::ws {
 
 namespace {
-
-std::set<std::string> lockKeys(const orch::LockSummary& l) {
-    std::set<std::string> out;
-    for (const auto& t : l.tracks) out.insert("track:" + t);
-    for (auto n : l.notes) out.insert("note:" + std::to_string(n));
-    for (auto c : l.chords) out.insert("chord:" + std::to_string(c));
-    for (const auto& s : l.sections) out.insert("section:" + s);
-    for (const auto& r : l.regions) out.insert("region:" + r);  // MG-443
-    return out;
-}
 
 std::string bounded(std::string s, std::size_t max) {
     if (s.size() <= max) return s;
@@ -43,12 +32,7 @@ Result<UndoState> readUndo(WorkspaceService& service, const std::string& branch)
 }  // namespace
 
 ChangeKind gestureKind(const RevisionEnvelope& base, const Composition& edited) {
-    // MG-829: per-track identity keys too, so locking one of two same-named tracks is a lock change.
-    auto before = lockKeys(base.locks), after = lockKeys(orch::lockSummaryOf(edited));
-    before.merge(orch::lockedTrackKeys(base.score));
-    after.merge(orch::lockedTrackKeys(edited));
-    const auto sections = orch::sectionLockChanges(base.score, edited);  // MG-3561: also one of two sections of one name
-    return before == after && sections.cleared.empty() && sections.set.empty() ? ChangeKind::ManualEdit : ChangeKind::LockChange;
+    return lockDelta(base.score, edited).changed() ? ChangeKind::LockChange : ChangeKind::ManualEdit;
 }
 
 Result<RevisionEnvelope> envelopeWithScore(const RevisionEnvelope& base, Composition score, std::string reason) {
