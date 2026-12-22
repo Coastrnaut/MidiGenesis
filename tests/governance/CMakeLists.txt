@@ -285,6 +285,8 @@ if(Python3_FOUND)
     # Round 4 and Round 5 research notes (MG-583, MG-613): tests/repo_check/batches/r6-274.cmake (MG-850).
     # MG-650 claims-code alignment checks (README, engines guide, MG-215 amendment): mg_repo_check claims-docs,
     # tests/repo_check/batches/mg-866-claims.cmake (MG-866).
+    # MG-1116: pinned-source citations recount and the counting-rule parity (tests/r6/paper/citations/citations.cmake).
+    include("${CMAKE_CURRENT_SOURCE_DIR}/r6/paper/citations/citations.cmake")
 endif()
 
 # MG-693 operator guide command check (`cmake -P`, no Python, no built binary).
