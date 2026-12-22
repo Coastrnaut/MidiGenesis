@@ -38,7 +38,7 @@ the studio crashes again. On the next start the recovery offers the newest autos
    a body that contains the text "MGJ1"), then a good record B, **When** the journal is recovered, **Then** B is returned.
 2. **Given** a journal with no damage, **When** it is written and recovered, **Then** the bytes written and the content
    recovered are exactly what they are today.
-3. **Given** a journal whose every record is damaged, **When** it is recovered, **Then** nothing is offered (as today).
+3. **Given** a journal whose every record is damaged, **When** it is recovered, **Then** nothing is offered (`journal.empty`, as today).
 
 ### User Story 2 - A failed autosave is visible (Priority: P2)
 
@@ -70,8 +70,10 @@ writable path clears it.
   length and the stated sha256, skipping damaged and torn records wherever they occur.
 - **FR-002**: A record MUST never be accepted unless its length and sha256 verify.
 - **FR-003**: Writing a record MUST produce the same bytes as today, and an undamaged journal MUST recover the same content.
-- **FR-004**: Recovery time MUST stay linear in the file size for journals the product writes (each byte is scanned a fixed
-  number of times; a hash is computed only for candidates whose end falls on a record boundary or the end of the file).
+- **FR-004**: Recovery time MUST stay linear in the file size for journals the product writes, where "MGJ1 " appears only
+  at record starts: each verified record is read once and skipped past. Only a candidate "MGJ1 " text costs extra (its
+  header line is read, and a hash is computed only when its body ends at a line break or the end of the file), so the
+  extra work is bounded by the number of such candidates times the line length (lead analyze, 2026-12-22).
 - **FR-005**: The classic autosave timer MUST act on a failed autosave: one non-blocking status message per failure streak,
   and an autosave status label naming the failure until the next good autosave clears it (with the failure message, if it
   is still on the status bar). A failure streak starts at the first failed autosave after the window opened or after a
