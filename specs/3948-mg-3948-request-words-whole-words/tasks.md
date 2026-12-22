@@ -39,7 +39,7 @@
 - [ ] T008 [US4] Add the optional `reading` ("a whole number this version knows", 2 up to the newest reading, else `composer.brief.reading`), `markNewBrief` and `readingNote` in include/midigenesis/composer/brief.h and src/composer/brief.cpp, and name the field in src/cli/brief_options.cpp
 - [ ] T009 [US4] Read a typed text as new and a file by its mark, and print the note and `reading_note`, in src/cli_ws/ws_cli.cpp
 - [ ] T010 [US4] Pass the reading to the offline plan's mood through `PlanDefaults` in include/midigenesis/orchestration/plan_editing.h, include/midigenesis/orchestration/lead_composer.h, src/orchestration/llm_song_plan.cpp and src/orchestration/specialists/lead_composer.cpp
-- [ ] T011 [US4] Mark a new or changed text and keep an opened one in src/gui/brief_panel.cpp and include/midigenesis/gui/brief_panel.h, with a case in the brief panel's own test
+- [ ] T011 [US4] Mark a new or changed text and keep an opened one in src/gui/brief_panel.cpp and src/gui/brief_panel.h, with a case in tests/gui/test_brief_panel.cpp
 - [ ] T012 [US4] Write the replay check (unmarked brief, marked brief, unknown mark, unchanged hash of a brief without the words) and the planted "new reading for a stored brief" in tests/core_standalone/prompt_words_check.cpp
 
 ## Phase 7: Polish
