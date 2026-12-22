@@ -2650,6 +2650,49 @@ target_link_libraries(mgl_conflict_repair_check PRIVATE mg_core)
 mg_apply_flags(mgl_conflict_repair_check)
 add_test(NAME mgl.validate.conflict_repair_validates COMMAND mg_core_tests mgl_conflict_repair_check)
 set_tests_properties(mgl.validate.conflict_repair_validates PROPERTIES PASS_REGULAR_EXPRESSION "mgl_conflict_repair_check: OK" TIMEOUT 300)
+# MG-2471 (extends MG-373, AC-1) backlog.r8_198.ac01: the transaction scope statement mg.edit.transaction_scope/1 and its
+# proof on the real workspace service (gui, cli, mcp concurrent edits on one draft head; agent_batch over a moved base).
+mg_test_program(mg_core_tests edit_transaction_scope_check core_standalone/edit_transaction_scope_check.cpp)
+target_link_libraries(edit_transaction_scope_check PRIVATE mg_core)
+mg_apply_flags(edit_transaction_scope_check)
+add_test(NAME backlog.r8_198.ac01 COMMAND mg_core_tests edit_transaction_scope_check)
+set_tests_properties(backlog.r8_198.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "edit_transaction_scope_check: OK" TIMEOUT 300)
+# MG-2373 (extends MG-209): backlog.r8_100.ac01 fill intents apart from playability findings; backlog.r8_100.ac02 the
+# candidate ranking against an independent oracle with planted rankings.
+mg_test_program(mg_core_tests perc_fill_ranking_check core_standalone/perc_fill_ranking_check.cpp)
+target_link_libraries(perc_fill_ranking_check PRIVATE mg_core)
+mg_apply_flags(perc_fill_ranking_check)
+add_test(NAME backlog.r8_100.ac01 COMMAND mg_core_tests perc_fill_ranking_check fills)
+set_tests_properties(backlog.r8_100.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "perc_fill_ranking_check: OK" TIMEOUT 300)
+add_test(NAME backlog.r8_100.ac02 COMMAND mg_core_tests perc_fill_ranking_check ranking)
+set_tests_properties(backlog.r8_100.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "perc_fill_ranking_check: OK" TIMEOUT 300)
+# MG-2546 (extends MG-504): backlog.r8_273.ac01 section-level preference between takes, kept apart from whole-take choices.
+mg_test_program(mg_core_tests section_preference_check core_standalone/section_preference_check.cpp)
+target_link_libraries(section_preference_check PRIVATE mg_core)
+mg_apply_flags(section_preference_check)
+add_test(NAME backlog.r8_273.ac01 COMMAND mg_core_tests section_preference_check)
+set_tests_properties(backlog.r8_273.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "section_preference_check: OK" TIMEOUT 300)
+# MG-2516 (extends MG-455): backlog.r8_243.ac01 the stated summary checked against the changed notes, unsupported lines marked.
+mg_test_program(mg_core_tests summary_support_check core_standalone/summary_support_check.cpp)
+target_link_libraries(summary_support_check PRIVATE mg_core)
+mg_apply_flags(summary_support_check)
+add_test(NAME backlog.r8_243.ac01 COMMAND mg_core_tests summary_support_check)
+set_tests_properties(backlog.r8_243.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "summary_support_check: OK" TIMEOUT 300)
+# MG-2498 (extends MG-427): backlog.r8_225.ac01 walk a proposal's changes one by one and apply only the accepted ones.
+mg_test_program(mg_core_tests change_walk_check core_standalone/change_walk_check.cpp)
+target_link_libraries(change_walk_check PRIVATE mg_core)
+mg_apply_flags(change_walk_check)
+add_test(NAME backlog.r8_225.ac01 COMMAND mg_core_tests change_walk_check)
+set_tests_properties(backlog.r8_225.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "change_walk_check: OK" TIMEOUT 300)
+
+# MG-2312 (extends MG-091): refinement trace and rule contracts in the evolutionary refinement.
+mg_test_program(mg_core_tests refinement_trace_check core_standalone/refinement_trace_check.cpp)
+target_link_libraries(refinement_trace_check PRIVATE mg_core)
+mg_apply_flags(refinement_trace_check)
+add_test(NAME backlog.r8_039.ac01 COMMAND mg_core_tests refinement_trace_check trace)
+set_tests_properties(backlog.r8_039.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "refinement_trace_check: OK" TIMEOUT 300)
+add_test(NAME backlog.r8_039.ac02 COMMAND mg_core_tests refinement_trace_check rules)
+set_tests_properties(backlog.r8_039.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "refinement_trace_check: OK" TIMEOUT 300)
 # MG-2276 (extends MG-015) backlog.r8_003.ac01: the opt-in length report of export_report.json (arranged length beside the
 # sounded span of the written full MIDI file); ac02: an edit of one track leaves the other event streams unchanged.
 mg_test_program(mg_core_tests mg2276_length_report_check core_standalone/mg2276_length_report_check.cpp)
