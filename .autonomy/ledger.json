@@ -219026,9 +219026,317 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4049",
+      "name": "The studio does not save into a song folder known to be damaged",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-564"
+      ],
+      "slug": "mg-4049-studio-damaged-song-guard",
+      "spec_path": "specs/4049-mg-4049-studio-damaged-song-guard",
+      "scope": "attachImpl (src/gui/document.cpp:1029-1166) opens the store without an integrity check, so edits are written into a damaged file; midigenesis_ws refuses the same file",
+      "acceptance": "AC-1: opening a song with one damaged older version names the damage and a way on (read, restore a backup as a new workspace, save a recovery copy); an edit is not stored and says why; the database file stays byte-identical [planted: no check after the open] | AC-2: a damaged newest version can be looked at read-only | AC-3: an undamaged song saves as before and the open is not slowed on the UI thread",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T20:19:10+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check 2026-12-22, C:/GIT/MidiGenesis-tmp/rechecks/MG-564.md, G1"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4050",
+      "name": "validate, health and the write guard report damage in the history graph",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-564"
+      ],
+      "slug": "mg-4050-validate-checks-history-graph",
+      "spec_path": "specs/4050-mg-4050-validate-checks-history-graph",
+      "scope": "verifyGraph is called by tests only",
+      "acceptance": "AC-1: a changed base_revision in valid JSON is reported by validate and health, and the guard refuses writes [planted: verifyGraph not called]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T20:19:10+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check 2026-12-22, C:/GIT/MidiGenesis-tmp/rechecks/MG-564.md, G2"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4051",
+      "name": "When Claude or a local model fails during Compose, the studio says what failed and that the song was made offline",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2570"
+      ],
+      "slug": "mg-4051-compose-fallback-announced",
+      "spec_path": "specs/4051-mg-4051-compose-fallback-announced",
+      "scope": "The studio shows only 'plan: algorithmic'; the reason goes into metadata that nothing reads. The project's rule is that the offline fallback is never silent",
+      "acceptance": "AC-1: after a timeout, a refusal or a rejected plan on each route a visible notice names the failure, that the song was made offline and that nothing was sent again [planted: only the status word] | AC-2: every other place that writes planNote is listed and announced the same way",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T20:19:10+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check 2026-12-22, C:/GIT/MidiGenesis-tmp/rechecks/MG-2570.md, G1"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4052",
+      "name": "A sound file changed after its approval is not played or exported unnoticed",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1347"
+      ],
+      "slug": "mg-4052-soundfont-checked-at-each-use",
+      "spec_path": "specs/4052-mg-4052-soundfont-checked-at-each-use",
+      "scope": "InstrumentPreviewPanel::resolve runs only at start and on Apply; preview, play, meters, audition and export use the kept path and the old fingerprint",
+      "acceptance": "AC-1: after replacing the approved file, preview, play, audition and export show the banner before any sound and do not use it [planted: the kept result is used] | AC-2: the exported rights record never names a fingerprint that was not the file rendered",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T20:19:10+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check 2026-12-22, C:/GIT/MidiGenesis-tmp/rechecks/MG-1347.md, G1"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4053",
+      "name": "A detached plan stays detached after a candidate is applied",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-320"
+      ],
+      "slug": "mg-4053-apply-detaches-plan-copy",
+      "spec_path": "specs/4053-mg-4053-apply-detaches-plan-copy",
+      "scope": "applyManualEdit and src/workspace/commands.cpp:84-94 leave the plan text in the score, so the composer treats it as attached and can store a version as attached to a plan that never described its notes",
+      "acceptance": "AC-1: after a variant or kept candidate is applied the workbench says that the plan is detached, and only an explicit attach changes that [planted: the plan text stays] | AC-2: undo brings back the attached plan | AC-3: replay and reproduce of old songs are unchanged or the difference is named",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T20:19:10+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check 2026-12-22, C:/GIT/MidiGenesis-tmp/rechecks/MG-320.md, G1"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4054",
+      "name": "A journal without a complete snapshot does not block the import of a good project",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-333"
+      ],
+      "slug": "mg-4054-import-continues-without-journal",
+      "spec_path": "specs/4054-mg-4054-import-continues-without-journal",
+      "scope": "ws.import.journal ends the whole import, although the spec promises that the project alone is imported",
+      "acceptance": "AC-1: project plus torn journal ends with 0, one warning naming the journal and no recovered-journal branch [planted: exit 5] | AC-2: the journal alone still ends with 5 and leaves no folder",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T20:19:10+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check 2026-12-22, C:/GIT/MidiGenesis-tmp/rechecks/MG-333.md, G1"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4055",
+      "name": "A person can switch on, read and delete encrypted transcripts",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-491"
+      ],
+      "slug": "mg-4055-transcripts-reachable",
+      "spec_path": "specs/4055-mg-4055-transcripts-reachable",
+      "scope": "TranscriptVault has no caller outside tests and setTranscriptPort is called nowhere, so Tools > Transcripts always says that no project is open",
+      "acceptance": "AC-1: with transcripts switched on by the person, a redacted exchange is encrypted before it reaches the project file and can be read and deleted in Tools > Transcripts [planted: no caller] | AC-2: off by default; off writes nothing | AC-3: the portable archive leaves them out",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T20:19:10+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check 2026-12-22, C:/GIT/MidiGenesis-tmp/rechecks/MG-491.md, G1"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4056",
+      "name": "Detecting a local model server asks first when the person wants to be asked",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-589"
+      ],
+      "slug": "mg-4056-local-detect-asks-consent",
+      "spec_path": "specs/4056-mg-4056-local-detect-asks-consent",
+      "scope": "Both callers pass the policy but never a consent, so detection can never run with that setting",
+      "acceptance": "AC-1: Detect asks once; No gives no connection; Yes finds the server; the start screen does the same [planted: consent never set]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T20:19:10+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check 2026-12-22, C:/GIT/MidiGenesis-tmp/rechecks/MG-589.md, G1"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4057",
+      "name": "A local server with several chat models shows them to choose from",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-589"
+      ],
+      "slug": "mg-4057-local-detect-lists-models",
+      "spec_path": "specs/4057-mg-4057-local-detect-lists-models",
+      "scope": "No file under src/gui reads LocalDetectResult::models",
+      "acceptance": "AC-1: two compatible models both appear and picking the second sets its id [planted: the list is dropped]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T20:19:10+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check 2026-12-22, C:/GIT/MidiGenesis-tmp/rechecks/MG-589.md, G2"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4058",
+      "name": "A stored token of a local server is found for localhost, 127.0.0.1 and [::1], and can be entered in the settings",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-589"
+      ],
+      "slug": "mg-4058-local-token-address-form",
+      "spec_path": "specs/4058-mg-4058-local-token-address-form",
+      "scope": "The storage name keeps the host as typed, detection asks for 127.0.0.1, and nothing under src/ can write the token",
+      "acceptance": "AC-1: a token stored under one of the three forms is found for each of them, on the same port only [planted: the host as typed] | AC-2: the settings page stores and deletes it; it is never shown or logged",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T20:19:10+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check 2026-12-22, C:/GIT/MidiGenesis-tmp/rechecks/MG-589.md, G3"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4059",
+      "name": "An audit row keeps a model id that contains an at sign",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-490"
+      ],
+      "slug": "mg-4059-audit-model-id-at-sign",
+      "spec_path": "specs/4059-mg-4059-audit-model-id-at-sign",
+      "scope": "Latent until MG-3994 writes audit rows",
+      "acceptance": "AC-1: a row with a model id containing '@' is stored and read back; text that looks like an e-mail address is still redacted [planted: the row is lost]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T20:19:10+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check 2026-12-22, C:/GIT/MidiGenesis-tmp/rechecks/MG-490.md, G2"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-22T20:16:29+00:00",
+  "updated_utc": "2026-12-22T20:19:55+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -219304,7 +219612,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2762,
+    "count": 2773,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }

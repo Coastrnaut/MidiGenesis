@@ -11635,3 +11635,47 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-4048 — 'Vary with AI' keeps every answer that was already paid for when a later one fails
 
 **Dependency:** MG-560. **Spec slug:** mg-4048-vary-keeps-paid-answers. **Scope:** StudioAiConnection::contextReply (src/gui/ai_connection.cpp:410-434) sends 2 to 8 requests one after another and keeps the answers in memory only. When a later one fails, is cut off or is no JSON, the earlier good answers are dropped, and the record says requests = 0; trying again pays again. A crash loses them the same way. **Acceptance:** AC-1: each answer is stored as a candidate before the next request is sent; with the answers good, good, 529 two candidates wait in Approvals, the record says three requests and names the failure [planted: return at the first failure without storing] | AC-2: after a crash during a later request the stored ones are there on reopening, and nothing is sent again by itself | AC-3: when storing fails, no further request is sent | AC-4: every other place that sends several paid requests for one action is listed, with file and line, and each keeps its answers or gets its own id.
+
+#### MG-4049 — The studio does not save into a song folder known to be damaged
+
+**Dependency:** MG-564. **Spec slug:** mg-4049-studio-damaged-song-guard. **Scope:** attachImpl (src/gui/document.cpp:1029-1166) opens the store without an integrity check, so edits are written into a damaged file; midigenesis_ws refuses the same file. **Acceptance:** AC-1: opening a song with one damaged older version names the damage and a way on (read, restore a backup as a new workspace, save a recovery copy); an edit is not stored and says why; the database file stays byte-identical [planted: no check after the open] | AC-2: a damaged newest version can be looked at read-only | AC-3: an undamaged song saves as before and the open is not slowed on the UI thread.
+
+#### MG-4050 — validate, health and the write guard report damage in the history graph
+
+**Dependency:** MG-564. **Spec slug:** mg-4050-validate-checks-history-graph. **Scope:** verifyGraph is called by tests only. **Acceptance:** AC-1: a changed base_revision in valid JSON is reported by validate and health, and the guard refuses writes [planted: verifyGraph not called].
+
+#### MG-4051 — When Claude or a local model fails during Compose, the studio says what failed and that the song was made offline
+
+**Dependency:** MG-2570. **Spec slug:** mg-4051-compose-fallback-announced. **Scope:** The studio shows only 'plan: algorithmic'; the reason goes into metadata that nothing reads. The project's rule is that the offline fallback is never silent. **Acceptance:** AC-1: after a timeout, a refusal or a rejected plan on each route a visible notice names the failure, that the song was made offline and that nothing was sent again [planted: only the status word] | AC-2: every other place that writes planNote is listed and announced the same way.
+
+#### MG-4052 — A sound file changed after its approval is not played or exported unnoticed
+
+**Dependency:** MG-1347. **Spec slug:** mg-4052-soundfont-checked-at-each-use. **Scope:** InstrumentPreviewPanel::resolve runs only at start and on Apply; preview, play, meters, audition and export use the kept path and the old fingerprint. **Acceptance:** AC-1: after replacing the approved file, preview, play, audition and export show the banner before any sound and do not use it [planted: the kept result is used] | AC-2: the exported rights record never names a fingerprint that was not the file rendered.
+
+#### MG-4053 — A detached plan stays detached after a candidate is applied
+
+**Dependency:** MG-320. **Spec slug:** mg-4053-apply-detaches-plan-copy. **Scope:** applyManualEdit and src/workspace/commands.cpp:84-94 leave the plan text in the score, so the composer treats it as attached and can store a version as attached to a plan that never described its notes. **Acceptance:** AC-1: after a variant or kept candidate is applied the workbench says that the plan is detached, and only an explicit attach changes that [planted: the plan text stays] | AC-2: undo brings back the attached plan | AC-3: replay and reproduce of old songs are unchanged or the difference is named.
+
+#### MG-4054 — A journal without a complete snapshot does not block the import of a good project
+
+**Dependency:** MG-333. **Spec slug:** mg-4054-import-continues-without-journal. **Scope:** ws.import.journal ends the whole import, although the spec promises that the project alone is imported. **Acceptance:** AC-1: project plus torn journal ends with 0, one warning naming the journal and no recovered-journal branch [planted: exit 5] | AC-2: the journal alone still ends with 5 and leaves no folder.
+
+#### MG-4055 — A person can switch on, read and delete encrypted transcripts
+
+**Dependency:** MG-491. **Spec slug:** mg-4055-transcripts-reachable. **Scope:** TranscriptVault has no caller outside tests and setTranscriptPort is called nowhere, so Tools > Transcripts always says that no project is open. **Acceptance:** AC-1: with transcripts switched on by the person, a redacted exchange is encrypted before it reaches the project file and can be read and deleted in Tools > Transcripts [planted: no caller] | AC-2: off by default; off writes nothing | AC-3: the portable archive leaves them out.
+
+#### MG-4056 — Detecting a local model server asks first when the person wants to be asked
+
+**Dependency:** MG-589. **Spec slug:** mg-4056-local-detect-asks-consent. **Scope:** Both callers pass the policy but never a consent, so detection can never run with that setting. **Acceptance:** AC-1: Detect asks once; No gives no connection; Yes finds the server; the start screen does the same [planted: consent never set].
+
+#### MG-4057 — A local server with several chat models shows them to choose from
+
+**Dependency:** MG-589. **Spec slug:** mg-4057-local-detect-lists-models. **Scope:** No file under src/gui reads LocalDetectResult::models. **Acceptance:** AC-1: two compatible models both appear and picking the second sets its id [planted: the list is dropped].
+
+#### MG-4058 — A stored token of a local server is found for localhost, 127.0.0.1 and [::1], and can be entered in the settings
+
+**Dependency:** MG-589. **Spec slug:** mg-4058-local-token-address-form. **Scope:** The storage name keeps the host as typed, detection asks for 127.0.0.1, and nothing under src/ can write the token. **Acceptance:** AC-1: a token stored under one of the three forms is found for each of them, on the same port only [planted: the host as typed] | AC-2: the settings page stores and deletes it; it is never shown or logged.
+
+#### MG-4059 — An audit row keeps a model id that contains an at sign
+
+**Dependency:** MG-490. **Spec slug:** mg-4059-audit-model-id-at-sign. **Scope:** Latent until MG-3994 writes audit rows. **Acceptance:** AC-1: a row with a model id containing '@' is stored and read back; text that looks like an e-mail address is still redacted [planted: the row is lost].
