@@ -8,6 +8,18 @@
 
 **Input**: Ledger MG-3014: "New capability workspace-locks: proposal-status. Staged, accepted, note-changed and sound-changed states shown apart; planted run where it does not hold (test must reject)." The ledger states this sentence seven times (AC-1 to AC-7, source rows CX015-0091, CX015-0107, CX015-0112, CX016-0054, CX016-0099, CX016-0127 and CX016-0148); it is one capability here, and FR-001 to FR-006 cover all seven.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Decided with documented defaults under the standing rule for autonomous work (no owner question).
+
+- Q: Which version is a proposal compared with to find its change kind? → A: The base revision its staged record names (the main head the role run started from); when a record has none, the candidate's first parent (FR-002).
+- Q: Is a track rename a sound change? → A: No. A rename alone is "other": it changes neither which notes play nor how they sound (FR-002).
+- Q: Does the change kind say whether the proposal still fits the current song? → A: No. Staleness is MG-3050's `studio proposals check`; this report only says what the candidate changes against its own base (out of scope).
+- Q: Must the list compute the change kind for every proposal? → A: Yes, for every proposal the list returns after the `--state` filter; reading stays within the existing proposal limits (FR-006).
+- Q: What does "sound" cover for the drum track? → A: The same track fields as any other track; drum notes changing is "notes" (FR-002).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Tell a waiting proposal from an accepted one, and a note change from a sound change (Priority: P1)
@@ -64,11 +76,11 @@ fields are byte-identical.
 ### Functional Requirements
 
 - **FR-001** (AC-1..AC-7): Every proposal report MUST carry its decision (staged, accepted or rejected, from the latest decision record, as today) as one field and its change kind as a separate field; neither is derived from the other.
-- **FR-002** (AC-1..AC-7): The change kind MUST be computed by comparing the stored candidate with the version it was made on, by stable note and track identity: "notes" when any note is added, removed, moved or altered and no track sound field changed; "sound" when only track sound fields changed (instrument, channel, controllers, engine, mute, solo, group); "both" when both changed; "other" when only chords, sections, song settings, rules or locks changed; "nothing" when the two are identical; "unknown" with a reason when either side cannot be read.
+- **FR-002** (AC-1..AC-7): The change kind MUST be computed by comparing the stored candidate with the base revision its staged record names (its first parent when the record names none), by stable note and track identity: "notes" when any note is added, removed, moved or altered and no track sound field changed; "sound" when only track sound fields changed (instrument, channel, controllers, engine, mute, solo, group); "both" when both changed; "other" when only chords, sections, song settings, rules or locks changed; "nothing" when the two are identical; "unknown" with a reason when either side cannot be read.
 - **FR-003** (AC-1..AC-7): The report MUST give the counts behind the change kind: notes changed, tracks whose sound changed with the changed sound fields named, and the other categories changed.
 - **FR-004**: For an accepted proposal the report MUST also name the version it was accepted into; the change kind still describes the candidate against its base.
 - **FR-005**: The command-line reads (`studio proposals list` and `studio proposals show`) and the musical tool server's reads of the same commands MUST give identical decision and change fields. The studio window's proposal list shows the same two fields as separate labels (a split for the studio window slot).
-- **FR-006**: The report MUST be read-only: it stores nothing, changes no version, no record and no refusal, and every existing field and refusal code of the proposal commands stays as it is. A filter by decision (`--state`) keeps working as before.
+- **FR-006**: The report MUST be read-only: it stores nothing, changes no version, no record and no refusal, and every existing field and refusal code of the proposal commands stays as it is. A filter by decision (`--state`) keeps working as before, and the change kind is computed for every proposal the filtered list returns.
 
 ### Key Entities
 
@@ -85,6 +97,8 @@ fields are byte-identical.
 - **SC-004**: The number of versions and events of the workspace is the same before and after reading the report, and a proposal record written before the feature reads with every old field unchanged.
 
 ## Assumptions
+
+- Out of scope: whether a waiting proposal still fits the current song (MG-3050 `studio proposals check`).
 
 - "Sound" means the track fields that change how existing notes sound and not which notes play: instrument (program), channel, controller events, engine, mute, solo and group. Track name changes alone are "other" (cosmetic).
 - The base of a proposal is the version its record names (base revision); the candidate is the stored candidate version.
