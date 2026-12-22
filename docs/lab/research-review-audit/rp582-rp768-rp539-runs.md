@@ -97,3 +97,23 @@ figure and MIDI hash). The list of the row files' SHA-256 sums has SHA-256 `767b
   `studio album duplicates --controls --json`.
 - Pass rule: every transposed and time-scaled copy is caught, and at most 1 of 30 pairs is flagged. Every flagged pair is read by
   hand. The miss rate for changed mode has no pass rule.
+
+## P-582 on a newer build (research lead, 2026-12-22 13:50 EST)
+
+The ungated build `build-proto-49b6103a98` has the check (`mg_core_tests.exe`, sha256 74d204040cf6e2416962836515fabb5782b0d38a3d361d0e3688f83d2735ae99).
+Run once: `originality_error_rates_check measure`, exit 0. **The totals equal the published table, so the run is valid:**
+`top` misses 100 of 160 copies with 10 of 100 false hits; `all_voice` 20 and 82; `combined` 20 and 9.
+
+Copies found, of 20 each:
+
+| Kind of copy | top | all_voice | combined |
+|---|---|---|---|
+| exact, transposed, short passage | 20 each | 20 each | 20 each |
+| changed notes, other rhythm, inner voice | 0 each | 20 each | 20 each |
+| added notes | 0 | 20 | **0** |
+| split over two tracks | 0 | **0** | 20 |
+
+False hits in `combined`: common figure 5, below the minimum length 2, same scale 1, same rhythm 1, unrelated 0. So `combined` is
+the best single mode, but a copy with added notes gets past it. The pairs are made up and say nothing about real music.
+
+**P-M1 still waits:** this build refuses `studio album duplicates --controls` as well (exit 2). My first try stopped there; no result was read.
