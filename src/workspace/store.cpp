@@ -354,6 +354,9 @@ bool budgetRowValid(const ProviderBudgetRecord& b) {
     if (b.id.isNull() || b.sessionLabel.empty() || b.sessionLabel.size() > 64) return false;
     if (l.maxRequests < 0 || l.maxInputTokens < 0 || l.maxOutputTokens < 0 || l.maxCostMicros < 0) return false;
     if (l.currency.empty() || l.currency.size() > 8) return false;
+    // MG-2529: guard bounds as in migration 0012.
+    if (b.maxCallCostMicros && (*b.maxCallCostMicros < 0 || *b.maxCallCostMicros > 1'000'000'000'000'000'000LL)) return false;
+    if (b.breakerThreshold && (*b.breakerThreshold < 0 || *b.breakerThreshold > 1000)) return false;
     if (b.kind == BudgetKind::Session) return !b.parent && b.role.empty();
     return b.parent && !b.role.empty() && b.role.size() <= 32;
 }
@@ -365,6 +368,7 @@ bool attemptRowValid(const ProviderAttemptRecord& a) {
     for (const auto* v : {&a.inputTokens, &a.outputTokens, &a.costMicros})
         if (*v && **v < 0) return false;
     if (a.state == AttemptState::Dispatched && !a.dispatched) return false;
+    if (a.retainedContextTokens < 0 || a.retainedContextTokens > 1'000'000'000'000LL) return false;  // MG-2529
     return true;
 }
 
@@ -781,6 +785,17 @@ public:
         if (b.parent && !findBudget(s_, *b.parent)) return fail("ws.store.constraint", "parent budget does not exist");
         s_.budgets.push_back(b);
         return okStatus();
+    }
+    Status updateProviderBudgetGuards(const ProviderBudgetRecord& b) override {  // MG-2529
+        if (done_) return closed();
+        if (!budgetRowValid(b)) return fail("ws.store.constraint", "provider budget out of bounds");
+        for (auto& x : s_.budgets)
+            if (x.id == b.id) {
+                x.maxCallCostMicros = b.maxCallCostMicros;
+                x.breakerThreshold = b.breakerThreshold;
+                return okStatus();
+            }
+        return fail("ws.store.constraint", "unknown provider budget " + b.id.str());
     }
     Status insertProviderAttempt(const ProviderAttemptRecord& a) override {
         if (done_) return closed();
