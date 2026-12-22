@@ -230,6 +230,14 @@ target_link_libraries(retry_policy_core_check PRIVATE mg_core)
 mg_apply_flags(retry_policy_core_check)
 add_test(NAME core.retry_policy_standalone COMMAND mg_core_tests retry_policy_core_check)
 set_tests_properties(core.retry_policy_standalone PROPERTIES PASS_REGULAR_EXPRESSION "retry_policy_check: OK")
+# MG-2470: the take history of a retried request (every take, one candidate, nothing applied before acceptance).
+mg_test_program(mg_core_tests take_history_check core_standalone/take_history_check.cpp)
+target_link_libraries(take_history_check PRIVATE mg_core)
+mg_apply_flags(take_history_check)
+add_test(NAME backlog.r8_197.ac01 COMMAND mg_core_tests take_history_check ac01)
+set_tests_properties(backlog.r8_197.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "take_history_check ac01: OK" TIMEOUT 300)
+add_test(NAME core.take_history_standalone COMMAND mg_core_tests take_history_check details)
+set_tests_properties(core.take_history_standalone PROPERTIES PASS_REGULAR_EXPRESSION "take_history_check details: OK" TIMEOUT 300)
 # MG-373: Qt-free parallel role execution check (plan-order single writer, conflicts, shared call/token/time budget over
 # workers, durable ledger under concurrency, tool-loop turns charged; mock providers only), every preset.
 mg_test_program(mg_core_tests parallel_roles_core_check core_standalone/parallel_roles_check.cpp)
