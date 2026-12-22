@@ -5,7 +5,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Declare `AttemptClass`, `AttemptResponseClass`, `attemptClassName()`, `classifyAttemptResponse(const StructuredResponse&, std::string_view requestedModel, std::int64_t elapsedMs)` and `attemptResponseClassToJson()` in include/midigenesis/ai/attempt_class.h (Qt-free, includes only provider.h and core/json.h)
+- [X] T001 Declare `AttemptClass`, `AttemptResponseClass`, `attemptClassName()`, `classifyAttemptResponse(const StructuredResponse&, std::string_view requestedModel, std::int64_t elapsedMs)` and `attemptResponseClassToJson()` in include/midigenesis/ai/attempt_class.h (Qt-free, includes only provider.h and core/json.h)
 
 ## Phase 2: User Story 1 - every attempt is classified with the served model, runtime and visible bytes (P1)
 
