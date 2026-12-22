@@ -10,6 +10,7 @@
 // the job with no further call; the offline engine only by the person's explicit action. The X06 transport-spy
 // assertion (zero bytes on the network transport) is MG-1078's follow-up.
 #include "mg_test_main.h"
+#include <QAbstractButton>
 #include <QCheckBox>
 #include <QLabel>
 #include <QListWidget>
@@ -24,6 +25,7 @@
 #include <atomic>
 
 #include "../core_standalone/session_mode_fixture.h"
+#include "midigenesis/generators/edit.h"
 #include "midigenesis/orchestration/candidate_store.h"
 #include "midigenesis/orchestration/parallel_roles.h"
 #include "midigenesis/orchestration/variant_jobs.h"
@@ -275,6 +277,94 @@ private slots:
         QVERIFY(panel.statusText().contains("Choose a task"));
         auto* limits = panel.findChild<QLabel*>("variantLimits");
         QVERIFY(limits && !limits->accessibleName().isEmpty());
+    }
+
+    // MG-3852: the offline engine's "Read context" and "Context section" controls. Keyboard route (mnemonics Alt+X and
+    // Alt+T, Tab order), accessible names; the stored candidate's notes equal the library's regeneration with the context
+    // arm and section 1; each refusal shows its code; the defaults keep the engine the host set; a provider engine
+    // disables the controls.
+    void contextSectionControls() {
+        MemoryWorld w;
+        QVERIFY(w.ok);
+        const TaskId task = mgtest::taskId(*w.sessions, w.sid, "bass@s02");  // verse, bars 5-12; intro = section 1
+        VariantGenerationPanel panel(*w.jobs);
+        panel.setTask(task, "bass, verse, bars 5-12", {"Bass"});
+        panel.show();
+        panel.activateWindow();
+        QVERIFY(QTest::qWaitForWindowExposed(&panel));
+        auto* arm = panel.contextArmBox();
+        auto* section = panel.contextSectionBox();
+        QVERIFY(arm && section && arm->objectName() == "variantContextArm" && section->objectName() == "variantContextSection");
+        QCOMPARE(arm->accessibleName(), QString("Read context"));
+        QCOMPARE(section->accessibleName(), QString("Context section"));
+        QVERIFY(!arm->accessibleDescription().isEmpty() && !section->accessibleDescription().isEmpty());
+        QVERIFY((arm->focusPolicy() & Qt::TabFocus) && (section->focusPolicy() & Qt::TabFocus));
+        QCOMPARE(section->specialValueText(), QString("none"));
+        // Mnemonics: unique in the panel and not Alt+D, Alt+V or Alt+U.
+        QStringList letters;
+        for (auto* l : panel.findChildren<QLabel*>())
+            if (const int at = l->text().indexOf('&'); at >= 0 && at + 1 < l->text().size()) letters << l->text().mid(at + 1, 1).toLower();
+        for (auto* b : panel.findChildren<QAbstractButton*>())
+            if (const int at = b->text().indexOf('&'); at >= 0 && at + 1 < b->text().size()) letters << b->text().mid(at + 1, 1).toLower();
+        for (const QString& x : letters) QVERIFY2(letters.count(x) == 1, qPrintable("mnemonic used twice: " + x));
+        QVERIFY(letters.contains("x") && letters.contains("t") && !letters.contains("d") && !letters.contains("v"));
+        // Keyboard: Alt+X ticks Read context, Alt+T moves to the section box, typing sets it.
+        QTest::keyClick(&panel, Qt::Key_X, Qt::AltModifier);
+        QVERIFY(arm->isChecked());
+        QTest::keyClick(&panel, Qt::Key_T, Qt::AltModifier);
+        QTRY_VERIFY(section->hasFocus());
+        section->selectAll();
+        QTest::keyClicks(section, "1");
+        QCOMPARE(section->value(), 1);
+        QVERIFY(panel.engineText().contains("context section 1"));
+        // Generate: the stored candidate equals the library's regeneration with the same options.
+        QVERIFY2(panel.generate(), qPrintable(panel.statusText()));
+        QVERIFY(waitIdle(panel));
+        QCOMPARE(panel.rowCount(), 1);
+        QVERIFY2(panel.rowText(0, 2).startsWith("stored"), qPrintable(panel.rowText(0, 2)));
+        auto views = w.jobs->list(task);
+        QVERIFY(views.ok() && views->size() == 1);
+        const auto& row = views->front().rows.front();
+        QVERIFY(row.result && !row.result->candidate.empty());
+        auto stored = orch::loadCandidate(*w.song, row.result->candidate);
+        QVERIFY(stored.ok());
+        auto main = w.song->snapshot("main");
+        QVERIFY(main.ok());
+        Composition lib = main.value().envelope.score;
+        edit::RegenSpec spec;
+        spec.tracks = {lib.tracks.front().id};
+        spec.startBar = 4;
+        spec.endBar = 12;
+        spec.seed = row.seed;
+        spec.contextAware = true;
+        spec.contextSection = 1;
+        auto rep = edit::regenerateRegion(lib, spec);
+        QVERIFY(rep.ok() && rep.value().contextSection == 1);
+        QCOMPARE(edit::canonicalEventHash(stored.value().envelope.score, spec.tracks), edit::canonicalEventHash(lib, spec.tracks));
+        // Refusals show their code.
+        section->setValue(2);  // the verse overlaps the bars
+        QVERIFY(panel.generate());
+        QVERIFY(waitIdle(panel));
+        QVERIFY2(panel.rowText(0, 2).contains("(regen.context_section)"), qPrintable(panel.rowText(0, 2)));
+        section->setValue(9);
+        QVERIFY(panel.generate());
+        QVERIFY(waitIdle(panel));
+        QVERIFY2(panel.rowText(0, 2).contains("(regen.context_section)"), qPrintable(panel.rowText(0, 2)));
+        arm->setChecked(false);
+        section->setValue(1);
+        QVERIFY(panel.engineText().contains("without Read context"));
+        QVERIFY(panel.generate());
+        QVERIFY(waitIdle(panel));
+        QVERIFY2(panel.rowText(0, 2).contains("(regen.context_required)"), qPrintable(panel.rowText(0, 2)));
+        // Defaults: the engine the host set runs (a planted one here); a provider engine disables the controls.
+        section->setValue(0);
+        QCOMPARE(panel.engineText(), QString("offline native engine (no provider request)"));
+        panel.setEngine("native", "offline", "native", false, 0, planted());
+        QVERIFY(panel.generate());
+        QVERIFY(waitIdle(panel));
+        QVERIFY2(panel.rowText(0, 2).startsWith("stored"), qPrintable(panel.rowText(0, 2)));
+        panel.setEngine("claude", "profile", "model", true, 10, scripted);
+        QVERIFY(!arm->isEnabled() && !section->isEnabled());
     }
 
     // MG-1073 US1 (R8F20-AC02 display): duplicate marks, difference words and the distinct summary.
