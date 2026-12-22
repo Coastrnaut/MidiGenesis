@@ -14,6 +14,22 @@ Terms used here:
 - **Accept state**: what happened to the change: pending, accepted, partial (some of it accepted) or declined.
 - **Changed bar**: a bar (counted from 1, using the song's meter) where the change adds, removes or moves a note.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (owner's standing rule: routine reversible choices take the recommended default; recorded here).
+
+- Q: Which track does a modified or removed note count for? → A: The base song track that holds the note (a note patch
+  cannot move a note between tracks); an added note counts for the track it names.
+- Q: Is an added note on a track the base song does not have refused? → A: No: the report is read only and names the
+  track as given; whether the track may be written is the ingestion check's job, not the report's.
+- Q: Does an empty author text count as recorded? → A: No: an empty or missing author is shown as `not_recorded`.
+- Q: May one role's changes have different authors? → A: Yes: author and accept state belong to each change; the role
+  entry does not merge them.
+- Q: What is the text line of a change? → A: "<role> change <n>: bars <b1, b2 | none>, tracks <t1, t2 | none>, author
+  <author>, <accept state>", n counting the role's changes from 1.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Each role lists its changed bars (Priority: P1)
@@ -70,6 +86,8 @@ drops the author, and one that shows every change as accepted.
 - An empty change (no edits) lists no bars and is still reported with its author and accept state.
 - A change that names a note id not in the base song is refused with a named error naming the role and the id.
 - Roles are listed in the order of their first change; a role's changes keep their given order.
+- An added note on a track the base song does not have is reported with that track name (not refused).
+- An empty author text is shown as `not_recorded`, like a missing one.
 
 ## Requirements *(mandatory)*
 
@@ -84,7 +102,10 @@ drops the author, and one that shows every change as accepted.
   missing role name or a malformed patch MUST be refused with a named error.
 - **FR-005**: A modified or removed note id that is not in the base song MUST be refused with a named error naming the
   role and the id.
-- **FR-006**: The report MUST be JSON with the schema literal `mg.role_change_report/1` and a text line per change.
+- **FR-006**: The report MUST be JSON with the schema literal `mg.role_change_report/1` and a text line per change:
+  "<role> change <n>: bars <list | none>, tracks <list | none>, author <author>, <accept state>".
+- **FR-009**: A modified or removed note MUST count for the base track that holds it; an added note for the track it
+  names.
 - **FR-007**: The report MUST change no song and make no provider call (read and analyze only).
 - **FR-008**: The test `orchestration.role_change_report` MUST check FR-001..FR-006 on planted changes and reject the three
   planted reports of User Story 3, printing each as caught.
