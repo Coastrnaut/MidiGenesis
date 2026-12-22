@@ -19,6 +19,7 @@
 
 #include "midigenesis/core/build_provenance.h"
 #include "midigenesis/core/result.h"
+#include "midigenesis/workspace/compile_recall.h"
 #include "midigenesis/workspace/envelope.h"
 #include "midigenesis/workspace/ids.h"
 #include "midigenesis/workspace/lock_rule.h"
@@ -143,6 +144,9 @@ struct ChangeRequest {
     // It counts only for the person in an interactive program and for the kinds manual_edit, lock_change, undo, redo and
     // restore; everywhere else the lock check stays strict. Never stored.
     ListeningAids listeningAids = ListeningAids::Strict;
+    // MG-3053: kind mgl_compile only: the exact compiled input and its source identity, recorded with the event digest
+    // of the proposed score (ws.service.recall otherwise or when invalid). Absent: unchanged behaviour.
+    std::optional<CompileRecall> recall;
 };
 
 struct StagedChange {
@@ -201,6 +205,7 @@ struct RevisionMetadata {
     std::optional<PlanOrigin> planOrigin;  // MG-1236: compiled versions whose plan a provider wrote
     std::optional<DraftSource> draftSource;  // MG-2887: approvals that name their draft
     bool editedBeforeApproval = false;       // MG-2887: the approved content differs from the named draft
+    std::optional<RecallRecord> recall;      // MG-3053: compiles that named their source
     Toolchain build;  // MG-2609: of the build that saved the version; "unknown" where not recorded
     UtcTime createdAt;
     bool recorded = false;  // false: derived from the version record (initial version, or saved before MG-378)

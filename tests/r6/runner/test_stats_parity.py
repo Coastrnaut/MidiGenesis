@@ -505,6 +505,7 @@ def association_expected(a):
             r["known_groups"] = S.known_groups([(i, h, lo) for i, (h, lo) in enumerate(a["songs"])], **boot)
         else:
             r["estimate"] = fn(a["high"], a["low"])
+            r.update(n_high=len(S._finite(a["high"])), n_low=len(S._finite(a["low"])))  # MG-1877
     elif m == "kappa":
         r["kappa"] = S.cohen_kappa(a["rater1"], a["rater2"])
     elif m == "cluster_mean_t":

@@ -352,6 +352,20 @@ Json orchestrationReviewToJson(const OrcReview& r) {
     return j;
 }
 
+bool isVoicedPair(const std::vector<Note>& part) {
+    if (part.empty()) return false;
+    std::map<Tick, std::vector<int>> onsets;
+    for (const auto& n : part) onsets[n.start].push_back(n.pitch);
+    for (const auto& [t, pitches] : onsets) {
+        if (pitches.size() != 2) return false;
+        const int gap = std::abs(pitches[0] - pitches[1]);
+        if (gap < 3 || gap > 12) return false;
+        const auto sounding = std::count_if(part.begin(), part.end(), [t = t](const Note& n) { return n.start <= t && t < n.end(); });
+        if (sounding > 2) return false;
+    }
+    return true;
+}
+
 OrcResult proposeOrchestration(const Snapshot& snapshot, const OrcRequest& request, const RoleContext& ctx) {
     OrcResult out;
     out.provenance.role = kOrchestratorRole;
@@ -383,6 +397,11 @@ OrcResult proposeOrchestration(const Snapshot& snapshot, const OrcRequest& reque
             return fail("orch.orc.bad_request", "instrument '" + request.instrument + "' belongs to the " + roleName(p.value().role) + " family, not " + roleName(tr->role));
         target = fromProfile(*tr, p.value(), "request");
     }
+    const bool voicedPair = request.texture == kVoicedPairTexture;  // MG-2374
+    if (!request.texture.empty() && !voicedPair)
+        return fail("orch.orc.bad_request", "unknown texture style '" + request.texture + "' (known: voiced_pair)");
+    if (voicedPair && target.maxPolyphony < 2)
+        return fail("orch.orc.bad_request", "a voiced pair needs two voices; " + target.instrument + " plays one note at a time");
     out.instrument = target;
     const auto& registry = gen::GeneratorRegistry::builtin();
     auto compatible = [&](const gen::StrategyInfo& s) {
@@ -433,7 +452,7 @@ OrcResult proposeOrchestration(const Snapshot& snapshot, const OrcRequest& reque
     std::size_t trackIndex = 0;
     for (std::size_t i = 0; i < c.tracks.size(); ++i)
         if (c.tracks[i].name == tr->name) trackIndex = i;
-    const std::size_t maxAttempts = 4 * request.candidates;
+    const std::size_t maxAttempts = voicedPair ? std::max(4 * request.candidates, 2 * strategies.size()) : 4 * request.candidates;
     for (std::size_t i = 0; i < maxAttempts && out.candidates.size() < request.candidates; ++i) {
         const std::string& id = strategies[i % strategies.size()];
         const std::uint64_t seed = ctx.seed + i / strategies.size();
@@ -467,6 +486,10 @@ OrcResult proposeOrchestration(const Snapshot& snapshot, const OrcRequest& reque
         cand.notes = sectionNotes(rc);
         if (cand.notes.empty()) {
             out.dropped.push_back(tag + ": no notes in the section");
+            continue;
+        }
+        if (voicedPair && !isVoicedPair(cand.notes)) {
+            out.dropped.push_back(tag + ": not a voiced pair (texture voiced_pair)");
             continue;
         }
         std::vector<OrcFinding> problems;
@@ -527,7 +550,8 @@ OrcResult proposeOrchestration(const Snapshot& snapshot, const OrcRequest& reque
         cand.rationale = "orchestrator: " + tr->name + " in section " + request.section + " with " + id + " (seed " + std::to_string(seed) + ") on " +
                          target.instrument + " (program " + std::to_string(cand.program) + "): every note within " + std::to_string(target.low) + ".." +
                          std::to_string(target.high) + ", at most " + std::to_string(target.maxPolyphony) + " voices, median " + fmt1(cand.median) +
-                         ", separation from the foreground " + fmt1(cand.separation) + (cand.doublesForeground ? ", doubles the foreground as requested" : "") + ".";
+                         ", separation from the foreground " + fmt1(cand.separation) + (cand.doublesForeground ? ", doubles the foreground as requested" : "") +
+                         (voicedPair ? ", voiced pair" : "") + ".";
         out.candidates.push_back(std::move(cand));
     }
     for (std::size_t i = 0; i < out.candidates.size(); ++i)

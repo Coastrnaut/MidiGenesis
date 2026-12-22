@@ -3,6 +3,7 @@
 #include "import_preview_dialog.h"
 #include "midigenesis/analysis/import_preview.h"
 #include "dock_reach.h"  // MG-1660
+#include "focus_ring.h"  // MG-2557
 #include "lock_warning_box.h"  // MG-2213
 #include "storage_status.h"    // MG-2808
 
@@ -23,6 +24,7 @@
 #include "text_scale.h"
 #include "motion_prefs.h"
 #include "accessible_alerts.h"
+#include "pianoroll_accessible.h"  // MG-2522
 #include "pianoroll_raster.h"
 #include "promotion_notice.h"
 #include "button_space_guard.h"
@@ -752,7 +754,10 @@ void MainWindow::build() {
     connect(backupTimer_, &QTimer::timeout, this, [this] { (void)doc_->tickBackups(); });
     updateBackupStatus();
     autosave_ = new QTimer(this);
-    connect(autosave_, &QTimer::timeout, this, [this] { if (doc_->dirty()) doc_->autosave(); });
+    autosaveLabel_ = new QLabel(this);  // MG-3913
+    autosaveLabel_->setObjectName("autosaveStatusLabel");
+    statusBar()->addPermanentWidget(autosaveLabel_);
+    connect(autosave_, &QTimer::timeout, this, [this] { (void)runAutosave(); });
     if (opt_.autosaveMs > 0) autosave_->start(opt_.autosaveMs);
     closeDecider_ = [this] {
         // RP-178 F2-01: in a song workspace the close prompt appears only when the final save failed; its buttons say
@@ -787,6 +792,16 @@ void MainWindow::build() {
         if (LayeredRollWidget* roll = shell_->layeredRoll(); roll && alerts_)
             connect(roll, &LayeredRollWidget::renderFallback, alerts_,
                     [this](const QString& text) { alerts_->post(AlertKind::Rendering, AlertLevel::Polite, text); });
+        // MG-2522: a refused roll edit is announced with the selected note and a next step; the announcement is raised
+        // on the status bar, so focus, selection and the note cursor stay where they are.
+        if (LayeredRollWidget* roll = shell_->layeredRoll(); roll && alerts_)
+            connect(roll, &LayeredRollWidget::editRefused, alerts_, [this, roll](const QString& code, const QString& message) {
+                const auto ids = roll->gesture().selectedIds();
+                const QString words = ids.size() == 1 ? describeRollNote(*roll, ids.front())
+                                      : ids.empty()   ? QString()
+                                                      : tr("%n notes", "", int(ids.size()));
+                alerts_->post(AlertKind::Edit, AlertLevel::Assertive, rollRefusalAnnouncement(code, message, words));
+            });
     } else if (!opt_.shell.isEmpty() && opt_.shell != QStringLiteral("classic"))
         statusBar()->showMessage(tr("Unknown shell \"%1\"; the classic studio is shown (use classic or studio2).").arg(opt_.shell));
     (void)installContextAiActions(this);  // MG-594: AI actions in the editors' context menus and the AI actions toolbar
@@ -1202,6 +1217,7 @@ void MainWindow::buildMenus() {
     act(view, tr("Save la&yout"), "actionSaveLayout", QKeySequence(), [this] { saveLayout(); });
     // MG-528: F6 / Shift+F6 move between the window's regions (Windows pane convention); Tab order follows regions.
     nav_ = new FocusNavigator(this);
+    FocusRing::install(this);  // MG-2557: a 3:1 keyboard focus cue in every theme
     // Application scope so F6 also works from a floating (undocked) panel window.
     act(view, tr("Ne&xt panel"), "actionNextPanel", QKeySequence(Qt::Key_F6), [this] { nav_->focusRegion(1); })->setShortcutContext(Qt::ApplicationShortcut);
     act(view, tr("Pre&vious panel"), "actionPreviousPanel", QKeySequence(Qt::SHIFT | Qt::Key_F6), [this] { nav_->focusRegion(-1); })
@@ -1544,7 +1560,7 @@ int MainWindow::startComposeJob(const QString& name, std::function<Result<Compos
         fallbackNotices_.clear();
         padBassRepairs_.clear();
         if (state == QLatin1String("done")) {  // only a completed job touches the document
-            ComposedSong made{id, name, *result, {}, {}};
+            ComposedSong made{id, name, *result, {}, {}, announcePlanFallback(*result)};  // MG-4051: told once, also when the song is only kept
             if (fallbacks)
                 for (const auto& line : *fallbacks) made.fallbacks << QString::fromStdString(line);
             if (repairs)
@@ -1572,11 +1588,11 @@ Status MainWindow::placeComposedSong(ComposedSong made) {
     if (const Status st = replaceSong(made.song, tr("Compose")); !st.ok()) {
         keptReason_ = notReplacedText(st.error());
         if (!hub) {
-            statusBar()->showMessage(tr("Compose: %1 Then compose again.").arg(keptReason_));
+            statusBar()->showMessage(tr("Compose: %1 Then compose again.").arg(keptReason_) + made.planFallback);
             return st;
         }
         statusBar()->showMessage(tr("Compose: %1 The composed song is kept until you compose again or close the studio; "
-                                    "\"Use the composed song\" puts it in place.").arg(keptReason_));
+                                    "\"Use the composed song\" puts it in place.").arg(keptReason_) + made.planFallback);
         if (keptSong_ && keptSong_->job != made.job) (void)hub->center().resolve("job:" + std::to_string(keptSong_->job));
         hub->center().replace(mg::shell::composedSongKeptNotice(made.job, made.name.toStdString(), keptReason_.toStdString()));
         keptSong_ = std::move(made);
@@ -1592,6 +1608,7 @@ Status MainWindow::placeComposedSong(ComposedSong made) {
     QString msg = tr("Compose %1").arg(QStringLiteral("done"));
     auto prov = made.song.metadata.find("planProvenance");
     if (prov != made.song.metadata.end()) msg += tr(" (plan: %1)").arg(QString::fromStdString(prov->second));
+    msg += made.planFallback;
     // MG-1696 AC-1: a section written by a fallback engine is announced per section, never played silently.
     fallbackNotices_ = made.fallbacks;
     if (!fallbackNotices_.isEmpty()) {
@@ -1631,6 +1648,18 @@ Status MainWindow::replaceSong(const Composition& song, const QString& command, 
         statusBar()->showMessage(tr("%1: %2").arg(command, notReplacedText(st.error())));
     }
     return st;
+}
+
+// MG-4051 (MG-2570): Compose with Claude and Compose with the local model are the only writers of planNote
+// (composeWithProvider, composeWithLocalLlm). A provider failure that made the song offline is announced, never silent.
+QString MainWindow::announcePlanFallback(const Composition& song) {
+    const auto prov = song.metadata.find("planProvenance");
+    const auto note = song.metadata.find("planNote");
+    if (prov == song.metadata.end() || note == song.metadata.end() || prov->second != "algorithmic") return QString();
+    if (note->second.rfind("provider ", 0) != 0) return QString();  // "no provider configured" is no failure
+    const std::string text = "Compose: the AI plan failed - " + note->second + ". The song was made offline with the algorithmic planner.";
+    if (auto* hub = findChild<NotificationHub*>()) hub->center().post(mg::shell::statusNotice(text));
+    return tr(" - made offline: the AI plan failed (see notices)");
 }
 
 int MainWindow::startProviderComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn, FallbackLines fallbacks, PadBassRepairs repairs) {
@@ -2958,5 +2987,24 @@ void MainWindow::openTranscriptControls() {
 }
 
 bool MainWindow::composeWithAi() { return shell_ ? shell_->composeWithAi() : false; }
+
+Status MainWindow::runAutosave() {
+    if (!doc_->dirty()) return okStatus();
+    Status st = doc_->autosave();
+    if (st) {
+        // A good write ends the streak: the label and a failure message still on the status bar are cleared.
+        if (autosaveFailing_ && statusBar()->currentMessage().startsWith(tr("Autosave failed:"))) statusBar()->clearMessage();
+        autosaveFailing_ = false;
+        autosaveLabel_->clear();
+        return st;
+    }
+    autosaveLabel_->setText(tr("Autosave failed"));
+    if (!autosaveFailing_) {  // MG-3913: once per failure streak, never a dialog
+        autosaveFailing_ = true;
+        statusBar()->showMessage(tr("Autosave failed: %1. The song is not saved in the recovery journal; save it with File > Save.")
+                                     .arg(QString::fromStdString(st.error().message)));
+    }
+    return st;
+}
 
 }  // namespace mg::gui

@@ -875,4 +875,43 @@ void applyBoundaryClose(std::vector<Note>& notes, const FormCue& form, const Con
     n.duration = cellEnd - n.start;
 }
 
+// ---------------- MG-2383 Markov set distinctness ----------------
+namespace {
+std::vector<int> intervalsOf(const std::vector<int>& s) {
+    std::vector<int> iv;
+    for (std::size_t i = 1; i < s.size(); ++i) iv.push_back(s[i] - s[i - 1]);
+    return iv;
+}
+}  // namespace
+
+Result<MarkovSetReport> markovSetDistinctness(const std::vector<TrainingSequence>& corpus, const std::vector<std::vector<int>>& walks,
+                                              const std::vector<std::vector<int>>& expectation, int window) {
+    if (window < 2) return Result<MarkovSetReport>::fail("markov.bad_window", "the copy window must be at least 2 pitches");
+    std::vector<std::vector<int>> ci, wi, ei;
+    for (const auto& c : corpus) ci.push_back(intervalsOf(c.pitches));
+    for (const auto& w : walks) wi.push_back(intervalsOf(w));
+    for (const auto& e : expectation) ei.push_back(intervalsOf(e));
+    MarkovSetReport r;
+    for (std::size_t c = 0; c < ci.size(); ++c)
+        for (std::size_t e = 0; e < ei.size(); ++e)
+            if (!ci[c].empty() && ci[c] == ei[e]) r.shared.push_back({c, e});
+    const std::size_t len = static_cast<std::size_t>(window - 1);  // intervals in a window
+    for (std::size_t w = 0; w < wi.size(); ++w) {
+        for (std::size_t c = 0; c < ci.size(); ++c) {
+            if (wi[w].size() < len || ci[c].size() < len) continue;
+            bool found = false;
+            for (std::size_t a = 0; !found && a + len <= wi[w].size(); ++a)
+                for (std::size_t b = 0; !found && b + len <= ci[c].size(); ++b)
+                    if (std::equal(wi[w].begin() + static_cast<std::ptrdiff_t>(a), wi[w].begin() + static_cast<std::ptrdiff_t>(a + len),
+                                   ci[c].begin() + static_cast<std::ptrdiff_t>(b))) {
+                        r.copies.push_back({w, c, a, b});
+                        found = true;
+                    }
+        }
+        for (std::size_t e = 0; e < ei.size(); ++e)
+            if (!wi[w].empty() && wi[w] == ei[e]) r.walkHeld.push_back({w, e});
+    }
+    return r;
+}
+
 }  // namespace mg::gen

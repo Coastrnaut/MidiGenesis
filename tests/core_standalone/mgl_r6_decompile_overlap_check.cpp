@@ -6,6 +6,9 @@
 // mgl.decompile.overlap note naming every lane, unchanged output for inputs without overlaps (golden plan texts written
 // on the pre-change build with --write-golden) and that the lossless comparison is not vacuous. MG-3764: with
 // DecompileOptions::overlapLanes = false each track stays whole (planted two-note track, trimmed and left-out counts).
+// MG-2628: the lane plan survives the MIDI route (compile, SMF write, SMF read: names, order and folded note multisets,
+// with a planted lost and added note), and a plan compiled with a PICKUP decompiles back to PICKUP (readPickup off, the
+// planted fault, gives the MG-665 GAP shape; a short first bar inside a section keeps the old shape).
 #include "mg_test_main.h"
 
 #include <algorithm>
@@ -19,6 +22,7 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/score.h"
+#include "midigenesis/midi/smf.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/decompiler.h"
 #include "midigenesis/mgl/format.h"
@@ -180,6 +184,29 @@ std::optional<Outcome> roundtrip(const Composition& c, const std::string& what, 
     return o;
 }
 
+// MG-2628: per-track sorted (start, duration, pitch, velocity) of the notes.
+using NoteKey = std::tuple<mg::Tick, mg::Tick, int, int>;
+std::vector<std::vector<NoteKey>> noteKeys(const Composition& c) {
+    std::vector<std::vector<NoteKey>> v;
+    for (const auto& t : c.tracks) {
+        std::vector<NoteKey> k;
+        for (const auto& n : t.notes) k.emplace_back(n.start, n.duration, n.pitch, n.velocity);
+        std::sort(k.begin(), k.end());
+        v.push_back(std::move(k));
+    }
+    return v;
+}
+
+std::optional<Composition> throughMidi(const Composition& c) {
+    const auto bytes = mg::midi::writeSmf(mg::midi::compositionToSmf(c));
+    auto smf = mg::midi::readSmf(bytes);
+    if (!smf.ok()) return std::nullopt;
+    mg::midi::ImportReport rep;
+    auto back = mg::midi::smfToComposition(smf.value(), rep);
+    if (!back.ok()) return std::nullopt;
+    return back.value();
+}
+
 const std::vector<std::pair<std::string, std::uint64_t>> kX8 = {{"local-llm-tools_P012_2026.mgl", 2026}, {"local-llm-tools_P025_7.mgl", 7}};
 
 // Inputs without same-pitch overlaps (AS5): name -> composition.
@@ -326,6 +353,84 @@ MG_TEST_MAIN_ARGS(mgl_r6_decompile_overlap_check, int argc, char** argv) {
             EXPECT(x.ok() && y.ok() && mgl::formatText(*x.document).text == mgl::formatText(*y.document).text, "mg3764: " + name + " unchanged");
         }
         std::printf("mg3764: one track per lane, 1 shortened, 1 left out\n");
+    }
+
+    // MG-2628 AC-1: the lane plan of the planted fixture through a MIDI file keeps every original track (name, position)
+    // and, with its lanes folded on, exactly the original notes.
+    if (auto o = roundtrip(*planted, "midi-route", 1)) {
+        auto imported = throughMidi(o->compiled);
+        EXPECT(imported.has_value(), "midi-route: SMF write and read");
+        if (imported) {
+            EXPECT(imported->tracks.size() == o->compiled.tracks.size(), "midi-route: track count " + std::to_string(imported->tracks.size()));
+            for (std::size_t i = 0; i < imported->tracks.size() && i < o->compiled.tracks.size(); ++i)
+                EXPECT(imported->tracks[i].name == o->compiled.tracks[i].name, "midi-route: track " + std::to_string(i) + " is " + imported->tracks[i].name);
+            for (std::size_t i = 0; i < planted->tracks.size() && i < imported->tracks.size(); ++i)
+                EXPECT(imported->tracks[i].name == planted->tracks[i].name, "midi-route: original track " + planted->tracks[i].name + " keeps its position");
+            const Composition folded = mgl::foldOverflowLanes(*imported, o->result);
+            const auto want = noteKeys(*planted);
+            EXPECT(noteKeys(folded) == want, "midi-route: folded note multisets equal the original");
+            Composition lost = folded;
+            if (!lost.tracks.empty() && !lost.tracks[0].notes.empty()) lost.tracks[0].notes.pop_back();
+            EXPECT(!(noteKeys(lost) == want), "midi-route: a lost note is detected");
+            Composition added = folded;
+            if (added.tracks.size() > 2 && !added.tracks[2].notes.empty()) added.tracks[2].notes.push_back(added.tracks[2].notes.front());
+            EXPECT(!(noteKeys(added) == want), "midi-route: an added note is detected");
+            std::printf("midi-route: %zu tracks through MIDI, folded notes equal, lost and added note detected\n", imported->tracks.size());
+        }
+    }
+
+    // MG-2628 AC-2: a plan compiled with PICKUP 1/4 decompiles back to PICKUP; readPickup off is the planted fault.
+    if (auto c = compilePlan(dir / "pickup.mgl", 5)) {
+        const auto r = mgl::decompile(*c, mgl::DecompileOptions{false, true});
+        EXPECT(r.ok() && r.document->pickup.has_value(), "pickup: PICKUP read\n" + describe(r.diagnostics));
+        if (r.ok()) {
+            const std::string text = *mgl::formatText(*r.document).text;
+            EXPECT(text.find("\nPICKUP 1/4\n") != std::string::npos && text.find("GAP_") == std::string::npos &&
+                       text.find("\nMETER 1/4") == std::string::npos && r.fillerSections.empty(),
+                   "pickup: PICKUP shape\n" + text);
+            EXPECT(!findCode(r.diagnostics, "mgl.decompile.section_fill"), "pickup: no filler note");
+            mgl::CompileOptions opts;
+            opts.seed = 5;
+            auto back = mgl::compile(*r.document, opts);
+            EXPECT(back.ok(), "pickup: the decompiled plan compiles\n" + describe(back.diagnostics));
+            if (back.ok()) {
+                const auto want = mgl::roundtripProjection(*c, mgl::RoundtripOptions{true});
+                const auto got = mgl::roundtripProjection(*back.composition, mgl::RoundtripOptions{true});
+                EXPECT(want.tempos == got.tempos && want.meters == got.meters, "pickup: tempos and meters equal");
+                EXPECT(noteKeys(*c) == noteKeys(*back.composition), "pickup: note events equal");
+                EXPECT(back.composition->sections.size() == 2 && back.composition->sections[0].startBar == 1, "pickup: sections from bar 1");
+            }
+        }
+        // The planted fault: the MG-665 reading (a short METER bar and a GAP filler) is what backlog.r8_355.ac02 rejects.
+        mgl::DecompileOptions old{false, false};
+        const auto o = mgl::decompile(*c, old);
+        EXPECT(o.ok() && !o.document->pickup && o.fillerSections == std::vector<std::string>{"GAP_1"},
+               "pickup: readPickup off gives the MG-665 shape\n" + describe(o.diagnostics));
+        if (o.ok()) {
+            const std::string text = *mgl::formatText(*o.document).text;
+            EXPECT(text.find("\nMETER 1/4\n") != std::string::npos && text.find("PICKUP") == std::string::npos, "pickup: fault shape\n" + text);
+        }
+        // A short first bar inside a section is a real bar: same output with and without the pickup reading.
+        Composition real = *c;
+        real.sections.front().startBar = 0;
+        real.sections.front().bars = 3;
+        const auto x = mgl::decompile(real, mgl::DecompileOptions{false, true}), y = mgl::decompile(real, old);
+        EXPECT(x.ok() && y.ok() && !x.document->pickup && mgl::formatText(*x.document).text == mgl::formatText(*y.document).text,
+               "pickup: a section in bar 0 keeps the METER bar");
+        // A chord in bar 0 keeps the METER bar too.
+        Composition chord = *c;
+        mg::ChordEvent ch;
+        ch.start = 0;
+        ch.duration = 480;
+        ch.symbol = "C";
+        ch.root = 0;
+        ch.pitchClasses = {0, 4, 7};
+        chord.chords.insert(chord.chords.begin(), ch);
+        const auto z = mgl::decompile(chord, mgl::DecompileOptions{false, true});
+        EXPECT(z.ok() && !z.document->pickup, "pickup: a chord in bar 0 keeps the METER bar\n" + describe(z.diagnostics));
+        std::printf("pickup: PICKUP 1/4 read back, notes, meters and tempos equal; fault, bar-0 section and bar-0 chord keep the METER bar\n");
+    } else {
+        EXPECT(false, "pickup: pickup.mgl compiles");
     }
 
     if (g_failures) { std::fprintf(stderr, "mgl_r6_decompile_overlap_check: %d failure(s)\n", g_failures); return 1; }

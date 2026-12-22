@@ -1,4 +1,4 @@
-# Specification Quality Checklist: Importing a very large project is refused cleanly
+# Specification Quality Checklist: Clean refusal of very large imports (MG-2445)
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-12-22
@@ -31,4 +31,4 @@
 
 ## Notes
 
-- `ws.import.too_large` is a product-facing diagnostic code, not an implementation detail.
+- The CLI command name, the error code and the test id are product-facing names (CLAUDE.md), not implementation details.

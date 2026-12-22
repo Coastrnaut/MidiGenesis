@@ -14,6 +14,7 @@
 #include <optional>
 #include <set>
 
+#include "midigenesis/analysis/analysis.h"
 #include "midigenesis/core/engine_record.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/random.h"
@@ -462,7 +463,28 @@ const SourceMapEntry* SourceMap::forNote(StableId id) const {
 
 namespace {
 CompileResult compileImpl(const Document& doc, const CompileOptions& options);
+CompileResult compileGenre(const Document& doc, const CompileOptions& options);
 }  // namespace
+
+std::optional<Diagnostic> chordToneFitAlarm(const std::string& genre, double chordToneRatio) {
+    auto prof = gen::findGenreProfile(genre);
+    if (!prof.ok()) return std::nullopt;
+    for (const auto& b : prof.value().bands) {
+        if (b.metricId != "harmony.chord_tone_ratio") continue;
+        if (b.high >= 1.0 || !(chordToneRatio > b.high)) return std::nullopt;
+        char v[32], h[32];
+        std::snprintf(v, sizeof v, "%.3f", chordToneRatio);
+        std::snprintf(h, sizeof h, "%.3f", b.high);
+        Diagnostic d;
+        d.severity = Severity::Note;
+        d.code = "mgl.compile.chord_tone_fit";  // == kChordToneFitCode (the registry check reads the literal)
+        d.path = "/genre";
+        d.message = std::string("harmony.chord_tone_ratio ") + v + " is above the upper edge " + h + " of the GENRE " + genre +
+                    " band (advisory only: the band is engine-calibrated, not a quality target)";
+        return d;
+    }
+    return std::nullopt;
+}
 
 const char* cellSeedKeysName(CellSeedKeys k) { return k == CellSeedKeys::Position ? "position" : "name"; }
 
@@ -523,7 +545,35 @@ std::optional<Document> applyGenreDefaults(const Document& doc, std::vector<Diag
     return out;
 }
 
+// MG-1960: the upper edge of the GENRE profile's chord-tone band, when one below 1.00 exists (a ratio cannot pass 1.00).
+std::optional<double> chordToneEdge(const std::string& genre) {
+    auto prof = gen::findGenreProfile(genre);
+    if (!prof.ok()) return std::nullopt;
+    for (const auto& b : prof.value().bands)
+        if (b.metricId == "harmony.chord_tone_ratio" && b.high < 1.0) return b.high;
+    return std::nullopt;
+}
+
+// MG-1960: after a successful compile of a plan with GENRE, the advisory chord-tone-fit note (reads the song only).
+void addChordToneFit(const Document& doc, CompileResult& r) {
+    if (!doc.genre || !r.composition || !chordToneEdge(*doc.genre)) return;
+    for (const auto& m : analysis::computeMetrics(*r.composition)) {
+        if (m.id != "harmony.chord_tone_ratio" || m.unknown) continue;
+        if (auto d = chordToneFitAlarm(*doc.genre, m.value)) {
+            d->location = tokenSpan(doc, "/genre", doc.loc);
+            r.diagnostics.push_back(std::move(*d));
+        }
+        break;
+    }
+}
+
 CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
+    CompileResult r = compileGenre(doc, options);
+    addChordToneFit(doc, r);
+    return r;
+}
+
+CompileResult compileGenre(const Document& doc, const CompileOptions& options) {
     std::vector<Diagnostic> genreNotes;
     const auto filled = applyGenreDefaults(doc, genreNotes);
     if (!filled) return compileDocument(doc, options);

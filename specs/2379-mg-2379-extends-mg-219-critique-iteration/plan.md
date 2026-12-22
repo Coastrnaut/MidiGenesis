@@ -1,57 +1,85 @@
 # Implementation Plan: MG-2379 critique iteration policies
 
-**Branch**: `feat/r7-g058-evaluation` | **Date**: 2026-12-22 | **Spec**: [spec.md](spec.md)
+**Branch**: `feat/r7-g060-evaluation` (feature `2379-mg-2379-extends-mg-219-critique-iteration`) | **Date**: 2026-12-22 |
+**Spec**: [spec.md](spec.md)
+
+**Input**: Feature specification from `specs/2379-mg-2379-extends-mg-219-critique-iteration/spec.md`
 
 ## Summary
 
-Four opt-in policies on the MG-219 loop (`iterateCritique`) plus two helpers. The round decision moves into one pure
-function `decideIterationRound` that the loop calls; with every policy off it returns the MG-219 decision and reason text
-unchanged. Helpers: `iterationCollateralNotes` (notes changed outside the finding), `paretoNonDominated`,
-`minimalCandidateRound`. JSON gains policy fields only when a policy is on.
+MG-219's critique loop accepts a round when the measured finding load drops by the margin. MG-2379 adds four opt-in
+policies (collateral bound, new-finding severity, prior obligations, Pareto record) and a minimal-candidate query, all
+decided by one pure function over measured reports. Defaults keep MG-219 and its JSON byte-identical. The branch already
+holds code for this (header and source of the critique iteration, and a standalone check program); the plan keeps it
+and states what the tasks must confirm or change.
 
 ## Technical Context
 
-**Language/Version**: C++20 · **Primary Dependencies**: mg_core (orchestration critique_iteration, independent_critic,
-revision_specialist, mgl transaction JSON) · **Storage**: N/A · **Testing**: `mg_core_tests mg2379_iteration_policies_check
-<ac>`: backlog.r8_106.ac01/ac02/ac03/ac05; test_orch_iteration unchanged · **Target Platform**: Windows x64, Linux,
-macOS · **Project Type**: library · **Performance Goals**: loop cost unchanged (policies are counts over reports) ·
-**Constraints**: offline, deterministic, defaults byte-identical, Qt-free · **Scale/Scope**: 1..8 rounds
+**Language/Version**: C++20 (MSVC of record; GCC/Clang on the Linux and macOS development platforms)
+
+**Primary Dependencies**: mg_core only (orchestration, critic reports, MGL transactions); no Qt, no network
+
+**Storage**: none new; the minimal candidate's transaction round-trips through the existing MGL transaction JSON
+
+**Testing**: CTest `backlog.r8_106.ac01|ac02|ac03|ac05` driven by `mg_core_tests mg2379_iteration_policies_check <ac>`;
+the MG-219 test `test_orch_iteration` must still pass unchanged
+
+**Target Platform**: Windows x64 (record), Linux x64, macOS arm64
+
+**Project Type**: library (Qt-free core)
+
+**Performance Goals**: the decision and collateral count are linear in findings and notes; no measurable slowdown of the
+loop on the MG-219 fixture
+
+**Constraints**: offline, deterministic, no metric or CHART input changed (decision 325), no metric registry row, no
+provider call; one rng call per statement where any draw is touched (none is planned)
+
+**Scale/Scope**: one header, one source file, one standalone check program, one CMake registration block
 
 ## Constitution Check
 
-I native toolchains PASS; II offline deterministic core PASS (fake providers only in tests); III modular, opt-in PASS;
-IV MIDI correctness: patches stay MG-202 transactions with approval PASS; V proportionate tests with plants PASS;
-VI honest claims: Pareto flag is a measured comparison, not a quality claim PASS; VII provenance PASS. Owner decision 325:
-no metric change PASS.
+*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-## Design decisions
+| Principle | Check | Result |
+|-----------|-------|--------|
+| I Native toolchains | plain C++20 in mg_core; no platform code | pass |
+| II Offline deterministic core | pure decision; fake providers in tests; no network | pass |
+| III Modular engines | opt-in options on the existing loop; defaults unchanged | pass |
+| IV Verified MIDI correctness | collateral is counted by note id over real compositions; transactions re-applied | pass |
+| V Proportionate verification | four targeted ac tests plus planted faults; MG-219 test unchanged | pass |
+| VI Honest quality | decisions read measured reports, never model commentary (FR-005) | pass |
+| VII Provenance/licence | no data, corpora or names added | pass |
+| Scope: Qt-free core | header under include/midigenesis/orchestration, linked into mg_core only | pass |
 
-- D1 Options (IterationOptions): `maxCollateralNotes` (-1 off, 0..10000), `newFindingSeverity` (-1 off, 0..1),
-  `keepObligations` (false), `recordPareto` (false); validated in validateIterationOptions.
-- D2 Finding key: `metric|track|bar|bars`.
-- D3 `decideIterationRound(before, after, beforeMeasure, afterMeasure, margin, policies, obligations, collateral)` returns
-  {accepted, reason, newFindings, resolved}; order per FR-009; the MG-219 branch keeps its exact strings.
-- D4 Collateral: compare notes by id between the project before and after the patch: added, removed or modified notes
-  whose start (before or after) lies outside [barToTick(bar-1), barToTick(bar-1+bars)) or, for a track finding, on
-  another track.
-- D5 Obligations: when a round is accepted with the policy on, the keys present before and absent after are appended
-  (round index) to `IterationResult::obligations`; later rounds pass the set to the decision.
-- D6 Pareto: over the round's `rev.candidates` objectiveAfter maps (common keys, lower better).
-- D7 Minimal candidate: earliest accepted round with round6(after.load) == round6(final.load); persistence test uses
-  `transactionToJson` -> dump -> `loadTransactionJson` -> `detail::dryRun`/apply on the base project and compares
-  `mgl::revisionOf` with the round's after.revision.
-- D8 JSON: round `collateral` when bound on, `new_findings` when severity on, `pareto_non_dominated`/`pareto_compared`
-  when recordPareto; result `obligations` [{finding, round}] when keepObligations.
+Post-design re-check: unchanged, pass.
 
 ## Project Structure
 
+### Documentation (this feature)
+
 ```text
-include/midigenesis/orchestration/critique_iteration.h   (options, round/result fields, new functions)
-src/orchestration/critique_iteration.cpp                 (decision function, loop wiring, helpers, JSON)
-tests/core_standalone/mg2379_iteration_policies_check.cpp (new)
-tests/core/CMakeLists.txt                                (4 registrations)
+specs/2379-mg-2379-extends-mg-219-critique-iteration/
+├── plan.md
+├── research.md
+├── data-model.md
+├── quickstart.md
+├── contracts/iteration-policies.md
+├── checklists/requirements.md
+└── tasks.md            # from /speckit-tasks
 ```
+
+### Source Code (repository root)
+
+```text
+include/midigenesis/orchestration/critique_iteration.h   # options, round fields, decision API (existing, extended)
+src/orchestration/critique_iteration.cpp                  # decision, collateral, Pareto, minimal candidate, JSON
+tests/core_standalone/mg2379_iteration_policies_check.cpp # ac01/ac02/ac03/ac05 check program
+tests/core/CMakeLists.txt                                 # backlog.r8_106.* registrations
+```
+
+**Structure Decision**: extend the existing MG-219 module in place; no new library or target. AC-4 (MGL changes across
+CLI, MCP and evolve surfaces) stays a proposed split (spec Assumptions).
 
 ## Complexity Tracking
 
-None.
+No constitution violations.
