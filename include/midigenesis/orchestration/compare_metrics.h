@@ -20,6 +20,7 @@
 #include <vector>
 
 #include "midigenesis/analysis/metric_registry.h"
+#include "midigenesis/analysis/registry_report.h"
 #include "midigenesis/analysis/section_trajectory.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
@@ -107,6 +108,9 @@ struct MetricComparison {
 // Errors: orch.compare.count, orch.compare.duplicate, orch.compare.metric, orch.compare.base, cand.*, ws.blob.*,
 // ws.service.*, ws.store.*. Writes nothing.
 Result<MetricComparison> compareCandidateMetrics(ws::WorkspaceService& song, const CompareMetricsRequest& request);
+// MG-2630: the comparison rests on one realisation per column (analysis::singleSampleStatement(columns)). Kept apart
+// from MetricComparison, so its JSON and its fingerprint stay as they are.
+analysis::ComparisonSample comparisonSample(const MetricComparison& c);
 
 // MG-1385 section values of a finished comparison. They are kept apart from MetricComparison, so its JSON and its
 // fingerprint stay as they are.

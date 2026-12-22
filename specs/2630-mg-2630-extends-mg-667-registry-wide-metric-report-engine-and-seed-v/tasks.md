@@ -28,9 +28,9 @@
 **Independent test**: `backlog.r8_357.ac01` (sample cases)
 
 - [X] T009 [US2] `singleSampleStatement(columns)` and `comparisonSampleToJson` in src/analysis/registry_report.cpp: "perSide all 1, both flags false, note \"one sample per side: no seed spread or interval; use studio analyze seeds-compare for seed-aware comparison\""
-- [ ] T010 [P] [US2] MCP `evaluate.compare` in src/mcp/tools/evaluation_tools.cpp `compare()`: `r["sample"] = comparisonSampleToJson(singleSampleStatement(2))`; output schema gains `"sample"` (object with required per_side, seed_spread, interval, note) in `properties` only, the result's `required` list unchanged
-- [ ] T011 [P] [US2] Role tool `evaluate_compare` in src/orchestration/durable_critique.cpp (line ~546): add the same `sample` object to its result JSON; nothing else changes
-- [ ] T012 [P] [US2] `orch::comparisonSample(const MetricComparison&)` (one per column) declared in include/midigenesis/orchestration/compare_metrics.h and defined in src/orchestration/compare_metrics.cpp; `MetricComparison::toJson()` and `fingerprint` untouched
+- [X] T010 [P] [US2] MCP `evaluate.compare` in src/mcp/tools/evaluation_tools.cpp `compare()`: `r["sample"] = comparisonSampleToJson(singleSampleStatement(2))`; output schema gains `"sample"` (object with required per_side, seed_spread, interval, note) in `properties` only, the result's `required` list unchanged
+- [X] T011 [P] [US2] Role tool `evaluate_compare` in src/orchestration/durable_critique.cpp (line ~546): add the same `sample` object to its result JSON; nothing else changes
+- [X] T012 [P] [US2] `orch::comparisonSample(const MetricComparison&)` (one per column) declared in include/midigenesis/orchestration/compare_metrics.h and defined in src/orchestration/compare_metrics.cpp; `MetricComparison::toJson()` and `fingerprint` untouched
 - [ ] T013 [US2] Sample cases in tests/core_standalone/seed_comparison_check.cpp (`ac01`): `evaluate.compare` through the MCP tool registry on a planted in-memory project (every earlier member equal to a run without the change: compare the JSON with `sample` removed against a stored expectation), the role tool result on two planted versions, `comparisonSample` on a planted MG-502 comparison with its fingerprint equal before and after; no provider object is created
 - [ ] T014 [US2] Run `governance.r6_role_subset_census` and `cli.r6_toolsafety_audit`; if tests/cli/studio/toolsafety/census.golden.json hashes the `evaluate.compare` output schema, regenerate it in the same commit and say so in the commit message
 
