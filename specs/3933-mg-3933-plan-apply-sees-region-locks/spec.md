@@ -8,6 +8,20 @@
 
 **Input**: MG-3933: "Applying a plan and the composer workbench see region locks and the notes of locked sections."
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented defaults in an autonomous run; each answer is reversible.
+
+- Q: Does the plan editor also check the locks while the person types? → A: No. The song is made only for a preview and for
+  Apply. The check while typing stays as fast as it is, and Apply refuses by itself.
+- Q: With which seed does the preview make the song? → A: With the seed that is chosen in the panel, the one Apply will use.
+- Q: A region lock may protect only pitch and loudness, so that notes may move. What does the comparison do with a phrase
+  made anew there? → A: It is refused. Its notes are new ones, and the lock refuses added and removed notes.
+- Q: Does a refused preview still show the outline of the plan? → A: Yes, as for the refusals of today, with the reason in the
+  list of problems.
+
 ## User Scenarios & Testing *(mandatory)*
 
 A musician can lock a whole track, single notes, single chords, a section, or a **region**: a range of bars on some or all
@@ -102,7 +116,8 @@ As a musician whose song has no locks, or only locked tracks, notes or chords, I
   plan fix.
 - **FR-002**: The preview of the plan editor MUST make the song with the chosen seed when the open song has locks, and check it
   with the rule that is used before saving. On a refusal it MUST show the reason of that rule (which lock, which bars, what
-  to do) and keep Apply off. Apply MUST make the same check again and change nothing on a refusal.
+  to do) and keep Apply off. Apply MUST make the same check again and change nothing on a refusal. The check while the person
+  types makes no song and does not name such a refusal.
 - **FR-003**: Loading a plan in the workbench MUST make the same check before the song or its undo steps change.
 - **FR-004**: The comparison of a workbench proposal MUST refuse a candidate that the rule used before saving would refuse,
   with the reason of that rule. Approval MUST repeat the check.
