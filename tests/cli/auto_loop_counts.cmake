@@ -1,0 +1,88 @@
+# MG-1958 cli.auto_loop_counts: `studio auto run` reports the loop counts (mock provider, MG-758 breaking_repair.json,
+# cmake -P, 0 USD). Default stop rules: outcome patience, refused 2, limit_stop 0, repeat_fail null, brief = SHA-256 of
+# the mock-script file (no brief or plan given). max_iterations 1: limit_stop 1. repeat_fail 2 is accepted and recorded;
+# repeat_fail 1 is refused with orch.auto.loop.options. Planted failure: the counts check on a result whose counts were
+# removed must fail.
+# Inputs: -DWS= -DSCRIPTS= (the MG-758 mock script folder) -DFIXTURES= -DWORK=
+cmake_minimum_required(VERSION 3.25)
+
+set(_failures 0)
+macro(fail msg)
+    message(STATUS "FAIL: ${msg}")
+    math(EXPR _failures "${_failures} + 1")
+endmacro()
+file(REMOVE_RECURSE "${WORK}")
+file(MAKE_DIRECTORY "${WORK}")
+
+function(run out_var rc_var)
+    execute_process(COMMAND "${WS}" ${ARGN} OUTPUT_VARIABLE _out ERROR_VARIABLE _err RESULT_VARIABLE _rc WORKING_DIRECTORY "${WORK}")
+    string(REPLACE "\r\n" "\n" _out "${_out}")
+    set(${out_var} "${_out}" PARENT_SCOPE)
+    set(${rc_var} "${_rc}" PARENT_SCOPE)
+endfunction()
+
+# The acceptance predicate: result.counts holds the wanted refused, limit_stop, repeat_fail and brief (ok in ${out}).
+function(counts_match envelope refused limit repeat brief out)
+    set(${out} OFF PARENT_SCOPE)
+    string(JSON _c ERROR_VARIABLE _e GET "${envelope}" result counts)
+    if(_e)
+        return()
+    endif()
+    string(JSON _r ERROR_VARIABLE _e1 GET "${_c}" refused)
+    string(JSON _l ERROR_VARIABLE _e2 GET "${_c}" limit_stop)
+    string(JSON _p ERROR_VARIABLE _e3 GET "${_c}" repeat_fail)
+    string(JSON _b ERROR_VARIABLE _e4 GET "${_c}" brief)
+    if(_e1 OR _e2 OR _e3 OR _e4)
+        return()
+    endif()
+    if(NOT _p)
+        set(_p "null")
+    endif()
+    if(_r EQUAL refused AND _l EQUAL limit AND _p STREQUAL "${repeat}" AND _b STREQUAL "${brief}")
+        set(${out} ON PARENT_SCOPE)
+    endif()
+endfunction()
+
+set(_script "${SCRIPTS}/breaking_repair.json")
+file(SHA256 "${_script}" _brief)
+set(_p "${WORK}/p")
+run(_o _rc import "${FIXTURES}/album/01_ignition.mgl" --into "${_p}" --json)
+if(NOT _rc EQUAL 0)
+    fail("import: exit ${_rc}: ${_o}")
+endif()
+set(_common --project "${_p}" --provider mock --mock-script "${_script}" --seed 1 --clock 2026-01-01T00:00:00Z --json)
+
+run(o rc studio auto run ${_common})
+counts_match("${o}" 2 0 null "${_brief}" _ok)
+if(NOT rc EQUAL 0 OR NOT _ok)
+    fail("default stop: exit ${rc}, counts not refused 2, limit_stop 0, repeat_fail null, brief ${_brief}: ${o}")
+endif()
+string(JSON _planted ERROR_VARIABLE _e REMOVE "${o}" result counts)
+counts_match("${_planted}" 2 0 null "${_brief}" _pok)
+if(_pok)
+    fail("planted: a result without counts passed the counts check")
+endif()
+
+run(o rc studio auto run ${_common} --stop "{\"max_iterations\":1}")
+string(JSON _out ERROR_VARIABLE _e GET "${o}" result outcome)
+counts_match("${o}" 1 1 null "${_brief}" _ok)
+if(NOT rc EQUAL 0 OR NOT _out STREQUAL "max_iterations" OR NOT _ok)
+    fail("max_iterations 1: exit ${rc}, outcome '${_out}', want limit_stop 1 and refused 1: ${o}")
+endif()
+
+run(o rc studio auto run ${_common} --stop "{\"repeat_fail\":2}")
+counts_match("${o}" 2 0 2 "${_brief}" _ok)
+if(NOT rc EQUAL 0 OR NOT _ok)
+    fail("repeat_fail 2: exit ${rc}, want repeat_fail 2 recorded: ${o}")
+endif()
+
+run(o rc studio auto run ${_common} --stop "{\"repeat_fail\":1}")
+string(JSON _code ERROR_VARIABLE _e GET "${o}" error code)
+if(rc EQUAL 0 OR NOT _code STREQUAL "orch.auto.loop.options")
+    fail("repeat_fail 1: exit ${rc}, code '${_code}', want a refusal with orch.auto.loop.options: ${o}")
+endif()
+
+if(_failures GREATER 0)
+    message(FATAL_ERROR "auto_loop_counts: ${_failures} failure(s)")
+endif()
+message(STATUS "auto_loop_counts: OK (planted fault caught)")

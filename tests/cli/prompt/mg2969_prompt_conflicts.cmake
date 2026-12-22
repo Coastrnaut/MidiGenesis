@@ -139,6 +139,11 @@ endif()
 if(NOT mca STREQUAL "<absent>")
     fail("a conflict-free prompt stored promptConflicts '${mca}'")
 endif()
+# MG-1405 (FR-008): a new brief records its tempo-word route in the project
+meta(mtw "${WORK}/pa.mgproj" tempoWords)
+if(NOT mtw STREQUAL "ranges")
+    fail("generate --prompt --project stored tempoWords '${mtw}' (want ranges)")
+endif()
 
 # 3) byte identity: two runs without --project and one with it give the same MIDI and the same announcement lines
 gen(r1 "${TWO_KEYS}")

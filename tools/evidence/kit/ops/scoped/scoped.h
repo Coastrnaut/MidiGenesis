@@ -27,6 +27,7 @@
 #pragma once
 
 #include "../registry.h"
+#include "cli.h"
 
 #include "midigenesis/core/score.h"
 #include "midigenesis/evolution/scoped_request.h"
@@ -63,5 +64,10 @@ std::string emptyContextSha256(); // K0
 
 // The canonical SMF bytes of a composition (product writer).
 std::string smfBytes(const mg::Composition& c);
+
+// MG-1873: `kit base-check --brief FILE` (base_check.cpp): the base plan's feasibility at the fixed check seed 0,
+// mg.kit.base_check/1 {schema, seed, feasible, codes}; codes only, never notes.
+mg::Json baseCheck(const mg::Json& briefOrScopedObject);
+Command baseCheckCommand();
 
 }  // namespace mgevidence::kit::scoped

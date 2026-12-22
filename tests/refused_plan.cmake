@@ -9,6 +9,13 @@ mg_apply_flags(refused_plan_check)
 add_test(NAME core.refused_plan COMMAND mg_core_tests refused_plan_check)
 set_tests_properties(core.refused_plan PROPERTIES PASS_REGULAR_EXPRESSION "refused_plan_check: OK" TIMEOUT 300)
 
+# MG-1961: the announced fix of a refused plan is staged for review; the song and the attempt are unchanged.
+mg_test_program(mg_core_tests refused_plan_fix_check core_standalone/refused_plan_fix_check.cpp)
+target_link_libraries(refused_plan_fix_check PRIVATE mg_core)
+mg_apply_flags(refused_plan_fix_check)
+add_test(NAME ai.refused_plan_fix_staged COMMAND mg_core_tests refused_plan_fix_check)
+set_tests_properties(ai.refused_plan_fix_staged PROPERTIES PASS_REGULAR_EXPRESSION "refused_plan_fix_check: OK" TIMEOUT 300)
+
 if(MIDIGENESIS_BUILD_QT)
     # Portable archives leave local-only drafts out by default; local backups keep them.
     mg_add_qtest(mg_qt_tests test_refused_plan_archive workspace_qt/test_refused_plan_archive.cpp)

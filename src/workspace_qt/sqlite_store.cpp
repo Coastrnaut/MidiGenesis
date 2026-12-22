@@ -4,7 +4,11 @@
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "midigenesis/core/call_guard.h"
 
+#include <QFile>
 #include <QFileInfo>
+#include <QDateTime>
+#include <QTimeZone>
+#include <QUrl>
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlQuery>
@@ -45,6 +49,8 @@ struct SqliteWorkspaceStore::Impl {
     StatementHook hook;
     mutable bool inWrite = false;
     mutable int statementIndex = 0;
+    bool closed = false;            // MG-2784: closeCompacted() closed the connection
+    bool readOnlyFallback = false;  // MG-2784: opened read-only without journal helper files
     QSqlDatabase db() const { return QSqlDatabase::database(conn, false); }
 };
 
@@ -95,6 +101,7 @@ Error mapError(const QSqlError& e, const std::string& what) {
 }
 
 Status threadCheck(const Impl& impl) {
+    if (impl.closed) return Status::fail("ws.store.closed", "the workspace store was closed");
     if (std::this_thread::get_id() != impl.owner)
         return Status::fail("ws.store.thread", "a workspace store may only be used by the thread that opened it");
     return okStatus();
@@ -1862,12 +1869,81 @@ Result<MigrationBackupInfo> writeMigrationBackup(SqliteWorkspaceStore& store, co
 SqliteWorkspaceStore::SqliteWorkspaceStore(std::unique_ptr<Impl> impl) : impl_(std::move(impl)) {}
 
 SqliteWorkspaceStore::~SqliteWorkspaceStore() {
-    if (!impl_) return;
+    if (!impl_ || impl_->closed) return;
     { QSqlDatabase::database(impl_->conn, false).close(); }
     QSqlDatabase::removeDatabase(impl_->conn);
 }
 
+namespace {
+// MG-2784: the file header says write-ahead logging (bytes 18 and 19 are 2) and neither journal helper file exists.
+bool walWithoutSidecars(const std::string& path) {
+    const QString q = QString::fromUtf8(path.c_str(), static_cast<qsizetype>(path.size()));
+    QFile f(q);
+    if (!f.open(QIODevice::ReadOnly)) return false;
+    const QByteArray head = f.read(100);
+    if (head.size() < 20 || !head.startsWith(QByteArrayLiteral("SQLite format 3"))) return false;
+    if (head[18] != 2 || head[19] != 2) return false;
+    return !QFileInfo::exists(q + QStringLiteral("-wal")) && !QFileInfo::exists(q + QStringLiteral("-shm"));
+}
+// MG-2784: the song file's size and last write time (milliseconds), taken before the unchangeable read and compared
+// after it: a writer that opened, wrote and closed the song during the read (its helper files gone again) changes them.
+struct FileStamp {
+    bool ok = false;
+    qint64 size = -1;
+    qint64 modifiedMs = -1;
+    bool operator==(const FileStamp&) const = default;
+};
+FileStamp fileStamp(const std::string& path) {
+    QFileInfo info(QString::fromUtf8(path.c_str(), static_cast<qsizetype>(path.size())));
+    info.setCaching(false);
+    if (!info.exists()) return {};
+    return FileStamp{true, info.size(), info.lastModified(QTimeZone::UTC).toMSecsSinceEpoch()};
+}
+constexpr const char* kFallbackNotice =
+    "The song was opened read-only without its journal helper files; nothing can be changed in this window.";
+}  // namespace
+
+std::string_view closeCompactionOutcomeName(CloseCompactionOutcome o) {
+    switch (o) {
+        case CloseCompactionOutcome::Done: return "done";
+        case CloseCompactionOutcome::Deferred: return "deferred";
+        case CloseCompactionOutcome::NotApplicable: return "not_applicable";
+    }
+    return "not_applicable";
+}
+
 Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::open(const std::string& path, SqliteOptions options) {
+    const bool sidecarsMissing = options.readOnly && walWithoutSidecars(path);
+    Result<std::unique_ptr<SqliteWorkspaceStore>> first =
+        options.readOnly && !options.simulatedReadOnlyOpenFailureForTest.empty()
+            ? Result<std::unique_ptr<SqliteWorkspaceStore>>(
+                  Error{options.simulatedReadOnlyOpenFailureForTest, "cannot open the workspace database: unable to open database file"})
+            : openImpl(path, options, false, sidecarsMissing && options.simulateMissingSidecarFailureForTest);
+    if (first.ok() || !options.readOnly || !sidecarsMissing) return first;
+    const std::string code = first.error().code;
+    // ws.store.permission: Apple's SQLite reports a write-ahead file whose helper files it may not create as "unable to
+    // open database file" (SQLITE_CANTOPEN). A file that cannot be read at all never gets here: its header cannot be
+    // read, so it does not count as a write-ahead file without helper files, and the permission fault is returned.
+    if (code != "ws.store.open" && code != "ws.store.io" && code != "ws.store.sql" && code != "ws.store.permission") return first;
+    // MG-2784: a read-only open of a write-ahead song failed and its journal helper files are missing, so no writer is
+    // active: open it as unchangeable (no locks, no helper files). It stays read-only and refuses every write. The
+    // helper files are checked again right before the retry and after it: a writer that opened the song meanwhile
+    // creates them, and then the first error is returned instead of an unchangeable view. The file's size and last
+    // write time must also be the same after the read as before it.
+    if (options.beforeReadOnlyFallbackCheckForTest) options.beforeReadOnlyFallbackCheckForTest();
+    if (!walWithoutSidecars(path)) return first;
+    const FileStamp stamp = fileStamp(path);
+    if (!stamp.ok) return first;
+    if (options.readOnlyFallbackStartsForTest) options.readOnlyFallbackStartsForTest();
+    auto fallback = openImpl(path, options, true, false);
+    if (!fallback.ok()) return first;
+    if (options.readOnlyFallbackReadDoneForTest) options.readOnlyFallbackReadDoneForTest();
+    if (!walWithoutSidecars(path) || !(fileStamp(path) == stamp)) return first;
+    return fallback;
+}
+
+Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::openImpl(const std::string& path, SqliteOptions options,
+                                                                             bool immutable, bool simulateFailure) {
     using R = Result<std::unique_ptr<SqliteWorkspaceStore>>;
     if (options.busyTimeoutMs < 0 || options.busyTimeoutMs > 600000) return R::fail("ws.store.open", "busy timeout must be 0..600000 ms");
     const auto openText = noFollowOpenText(path);
@@ -1881,18 +1957,25 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::open(const s
     impl->conn = QStringLiteral("mg_workspace_%1").arg(++g_connectionCounter);
     impl->owner = std::this_thread::get_id();
     impl->readOnly = options.readOnly;
+    impl->readOnlyFallback = immutable;
     impl->path = qpath;
     // Chore F6-3: -wal/-shm left read-only by a read-only period (POSIX SQLite copies the database's mode bits to the
     // sidecars it creates) get the database's bits back before a writable open; Windows: nothing to do (the seam).
     if (!options.readOnly) (void)mg::platform::restoreSqliteSidecarWriteAccess(pathFromUtf8(qpath.toUtf8().toStdString()));
     {
         QSqlDatabase db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), impl->conn);
-        db.setDatabaseName(qpath);
         QString opts = QStringLiteral("QSQLITE_BUSY_TIMEOUT=%1;QSQLITE_OPEN_NOFOLLOW").arg(options.busyTimeoutMs);
         if (options.readOnly) opts += QStringLiteral(";QSQLITE_OPEN_READONLY");
+        if (immutable) {
+            db.setDatabaseName(QUrl::fromLocalFile(qpath).toString(QUrl::FullyEncoded) + QStringLiteral("?mode=ro&immutable=1"));
+            opts += QStringLiteral(";QSQLITE_OPEN_URI");
+        } else {
+            db.setDatabaseName(qpath);
+        }
         db.setConnectOptions(opts);
-        if (!db.open()) {
-            Error e = mapError(db.lastError(), "cannot open the workspace database");
+        if (simulateFailure || !db.open()) {
+            Error e = simulateFailure ? Error{"ws.store.open", "cannot open the workspace database: unable to open database file"}
+                                      : mapError(db.lastError(), "cannot open the workspace database");
             if (e.code == "ws.store.sql") e.code = "ws.store.open";
             db = QSqlDatabase();
             QSqlDatabase::removeDatabase(impl->conn);
@@ -2080,7 +2163,51 @@ Result<SqliteDiagnostics> SqliteWorkspaceStore::diagnostics() {
     d.foreignKeys = fk.value() == 1;
     d.applicationId = app.value();
     d.userVersion = uv.value();
+    d.readOnlyFallback = impl_->readOnlyFallback;
+    if (impl_->readOnlyFallback) d.fallbackNotice = kFallbackNotice;
     return d;
+}
+
+// MG-2784: explicit close compaction (see the header).
+Result<CloseCompaction> SqliteWorkspaceStore::closeCompacted() {
+    using R = Result<CloseCompaction>;
+    if (auto t = threadCheck(*impl_); !t.ok()) return t.error();
+    if (impl_->inTransaction) return R::fail("ws.store.busy", "this store has an open transaction");
+    CloseCompaction c;
+    const QString path = impl_->path;
+    if (impl_->readOnly) {
+        c.outcome = CloseCompactionOutcome::NotApplicable;
+        c.message = "This window opened the song read-only, so there was nothing to tidy.";
+    } else {
+        auto jm = pragmaText(*impl_, "PRAGMA journal_mode");
+        if (!jm.ok()) return jm.error();
+        if (jm.value() != "wal") {
+            c.outcome = CloseCompactionOutcome::Done;
+            c.message = "The song file was already tidy; no version changed.";
+        } else {
+            c.journalBytesBefore = walFileBytes(*impl_);
+            // Allowed by the engine only when no other connection has the song open; it folds the journal first.
+            auto sw = pragmaText(*impl_, "PRAGMA journal_mode = DELETE");
+            if (sw.ok() && sw.value() == "delete") {
+                c.outcome = CloseCompactionOutcome::Done;
+                c.message = "The song file was tidied on close: its journal was folded in and its helper files removed; no version changed.";
+            } else {
+                c.outcome = CloseCompactionOutcome::Deferred;
+                c.message = "The song is still open elsewhere, so its journal files stay until it is closed there; no version changed.";
+            }
+        }
+    }
+    { impl_->db().close(); }
+    QSqlDatabase::removeDatabase(impl_->conn);
+    impl_->closed = true;
+    if (c.outcome == CloseCompactionOutcome::Done) {
+        // Apple's system SQLite (the one Qt's driver links on macOS) keeps the -shm index after the switch to DELETE and
+        // the last close; with no -wal left it indexes nothing, and every later WAL open rebuilds it. Other builds
+        // already removed it, so this changes nothing there.
+        if (!QFileInfo::exists(path + QStringLiteral("-wal"))) QFile::remove(path + QStringLiteral("-shm"));
+        c.sidecarsRemoved = !QFileInfo::exists(path + QStringLiteral("-wal")) && !QFileInfo::exists(path + QStringLiteral("-shm"));
+    }
+    return c;
 }
 
 // MG-564: record well-formedness. integrity_check verifies the b-tree structure and CHECK constraints but not the shape

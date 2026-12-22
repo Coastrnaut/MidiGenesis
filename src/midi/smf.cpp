@@ -1014,6 +1014,7 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
         }
     }
     readChordMarks(smf, c, rep);
+    readDeclarationMarks(smf, c, rep);  // MG-2421
     readPlanMarks(smf, c, rep);  // MG-2723
     // MG-2722: a C major signature at tick 0 that the notes do not bear out is often a DAW's default; say so, keep the key.
     if (c.keyDeclared && c.key == KeySignature{} && keyTexts.empty()) {

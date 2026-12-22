@@ -653,6 +653,11 @@ A chord mark that was damaged is left out and named in the import warnings (`imp
 different roles for a part, neither counts and the role follows the sound, as without marks. The text of an AI mark stays in the
 song's information after an import.
 
+Song marks also carry the song's analysis declarations, so the metrics read a re-imported song as before: planned chord
+tensions, a declared swing and a declared style, each as one text event `mg:declare <name> <value>` at the start of the first
+track. A damaged or unknown declaration is left out and named in the import warnings (`import.declaration_text_ignored`); when
+a name appears twice, the first one counts. (MG-2421)
+
 #### Score
 
 `midigenesis` reads MusicXML scores (`.musicxml`, `.xml`) wherever it takes a MIDI file. Tied notes become one note. Keys, metres,

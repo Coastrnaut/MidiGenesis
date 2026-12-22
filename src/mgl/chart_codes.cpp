@@ -118,6 +118,7 @@ constexpr Rule kExpand[] = {
     {Match::Prefix, "note: ", "chart.note.overlap", N},
     {Match::Contains, " sixteenths, the section ", "chart.count.metre_mismatch", W},
     {Match::Contains, ": no notes start in bar ", "chart.note.empty_bars", N},
+    {Match::Contains, " is pushed before the song's start by late=", "chart.note.early_start", N},  // MG-4037
     {Match::Contains, " is never used", "chart.reference.unused_pattern", W},
     {Match::Prefix, "LAYER names a section ", "chart.reference.unknown_section", E},
     {Match::Contains, " zero-length notes written (", "chart.write.zero_length_note", W},  // MG-3726

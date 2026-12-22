@@ -65,6 +65,12 @@ target_link_libraries(workspace_plan_origin_check PRIVATE mg_core)
 mg_apply_flags(workspace_plan_origin_check)
 add_test(NAME core.workspace_plan_origin COMMAND mg_core_tests workspace_plan_origin_check)
 set_tests_properties(core.workspace_plan_origin PROPERTIES PASS_REGULAR_EXPRESSION "workspace_plan_origin_check: OK")
+# MG-3053: Qt-free check that a compile naming its source keeps the exact input, the identity and the event digest.
+mg_test_program(mg_core_tests mg3053_compile_recall core_standalone/mg3053_compile_recall.cpp)
+target_link_libraries(mg3053_compile_recall PRIVATE mg_core)
+mg_apply_flags(mg3053_compile_recall)
+add_test(NAME backlog.mg3053.ac01_compile_recall_stored COMMAND mg_core_tests mg3053_compile_recall)
+set_tests_properties(backlog.mg3053.ac01_compile_recall_stored PROPERTIES PASS_REGULAR_EXPRESSION "mg3053_compile_recall ac01: OK")
 # MG-1238: Qt-free check that a scoped proposal's context (chords, key, meter, form, read tracks) is checked against the head.
 mg_test_program(mg_core_tests workspace_proposal_context_check core_standalone/workspace_proposal_context_check.cpp)
 target_link_libraries(workspace_proposal_context_check PRIVATE mg_core)
@@ -195,6 +201,12 @@ target_link_libraries(workspace_atomic_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_atomic_core_check)
 add_test(NAME core.workspace_atomic_standalone COMMAND mg_core_tests workspace_atomic_core_check)
 set_tests_properties(core.workspace_atomic_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_atomic_check: OK")
+# MG-2447: Qt-free lost save resolution (persisted, not persisted, diverged, nothing to resolve), every preset.
+mg_test_program(mg_core_tests mg2447_lost_save_check core_standalone/mg2447_lost_save_check.cpp)
+target_link_libraries(mg2447_lost_save_check PRIVATE mg_core)
+mg_apply_flags(mg2447_lost_save_check)
+add_test(NAME core.mg2447_lost_save COMMAND mg_core_tests mg2447_lost_save_check)
+set_tests_properties(core.mg2447_lost_save PROPERTIES PASS_REGULAR_EXPRESSION "mg2447_lost_save_check: OK" TIMEOUT 300)
 
 # MG-339: Qt-free durable proposal receipt check (atomic receipt, exact restore, refusals, recovery), every preset.
 mg_test_program(mg_core_tests workspace_receipt_core_check core_standalone/workspace_receipt_check.cpp)
@@ -202,6 +214,13 @@ target_link_libraries(workspace_receipt_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_receipt_core_check)
 add_test(NAME core.workspace_receipt_standalone COMMAND mg_core_tests workspace_receipt_core_check)
 set_tests_properties(core.workspace_receipt_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_receipt_check: OK")
+
+# MG-2986: the provider alternate kept beside a native fallback as a second candidate and proposal of the same attempt.
+mg_test_program(mg_core_tests mg2986_provider_alternate core_standalone/mg2986_provider_alternate.cpp)
+target_link_libraries(mg2986_provider_alternate PRIVATE mg_core)
+mg_apply_flags(mg2986_provider_alternate)
+add_test(NAME backlog.mg2986.ac01_provider_alternate_kept COMMAND mg_core_tests mg2986_provider_alternate)
+set_tests_properties(backlog.mg2986.ac01_provider_alternate_kept PROPERTIES PASS_REGULAR_EXPRESSION "mg2986_provider_alternate ac01: OK")
 
 # MG-340: Qt-free request intent journal check (intent before send, permit-only sender, refusals, budget), every preset.
 mg_test_program(mg_core_tests workspace_intent_core_check core_standalone/workspace_intent_check.cpp)

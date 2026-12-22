@@ -96,6 +96,7 @@
 #include "midigenesis/mgl/occurrences.h"
 #include "midigenesis/mgl/occurrence_lock.h"
 #include "midigenesis/mgl/patch_profile.h"
+#include "midigenesis/orchestration/percussion_specialist.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/theory/opened_song.h"
 #include "midigenesis/workspace/experiment_monitor.h"
@@ -153,7 +154,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"harmonize", {{"melody", "grammar", "name", "out"}, {"no-split"}}},
         {"restyle", {{"track", "bars", "seed", "ornament", "passing", "neighbor", "syncopation", "octave", "out"}, {}}},
         {"validate", {{}, {"lenient"}}},
-        {"analyze", {{"weights", "brief", "melody-track", "range-profile-file"}, {"all", "weight-details"}}},
+        {"analyze", {{"weights", "brief", "melody-track", "range-profile-file"}, {"all", "weight-details", "drums"}}},
         {"suggest", {{"reference-midi","dialect","weights","lead","require-above","limit","source-sha256","midi-sha256","plan","prior","bar","lane","batch","score-batch","midi-dir","out","proof"}, {"json"}}},
         {"events", {{"tolerance", "match", "map", "o-sha256"}, {"json"}}},
         {"chart-morph", {{"base", "out", "policy", "input-policy", "strength", "strategy", "indices", "seed", "params", "approve-sha256", "lane", "section", "dialect", "source-sha256"}, {"catalog"}}},
@@ -233,7 +234,7 @@ const char* usageText() {
                  "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N | --duration SECONDS|M:SS] [--meter N/D] [--beats dotted] [--instruments A,B] [--mood TEXT] [--constraints A;B] [--layers N] [--tuning ID] [--lyrics TEXT] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--drums-follow-bass | --drums-follow-parts | --kick-bass [--bass-budget N]] [--drum-rules 1|2] [--no-guard-pad-bass | --one-note-riff ROLE[,ROLE]] [--boundary-melody] --out FILE.mid [--project FILE.mgproj] [--chords PLAN | --fit-parent CHART --dialect D --section N|NAME|KIND[N]|KIND[last] [--lane CODE]] [--fit-report FILE.json]\n"
                  "  midigenesis generate --prompt TEXT --read-back [--json] [--tempo BPM] [--key NOTE:scale] [--meter N/D] [--bars N] [--seed N]   (MG-3329: how the brief was read; writes no file)\n"
                  "  midigenesis validate FILE.mid|FILE.musicxml [--lenient]   (does not list mistakes in the notation of a score; score-check does)\n"
-                 "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--weight-details] [--all] [--brief BRIEF.json] [--melody-track NAME]   (--all: every catalogue metric, not only the 39 baseline ones; --brief: compare the genre the plan states with the brief; --melody-track: exact name of one pitched track)\n"
+                 "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--weight-details] [--all] [--brief BRIEF.json] [--melody-track NAME] [--drums]   (--drums: add drumReview, the percussion review with fill intents apart from playability findings; --all: every catalogue metric, not only the 39 baseline ones; --brief: compare the genre the plan states with the brief; --melody-track: exact name of one pitched track)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
                  "  midigenesis render A.mgproj --ab B.mgproj --out A.wav --out-b B.wav [--match-loudness]   (two versions to compare; matching turns the louder one down)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav --loop-bars A-B [--lead-in N] [--lead-out N] [--passes N] [--transpose N]   (a loop; the lead-in plays once, the file is not changed)\n"
@@ -278,7 +279,7 @@ const char* usageText() {
                  "  midigenesis revisions STORE scan|show|pointer|trusted|journal|recover|lease|release|promote|rollback ...   (the revision store; run: midigenesis revisions)\n"
                  "  midigenesis delivery-audit DIR --manifest MANIFEST.tsv [--json]   (the folder holds exactly the listed files, hashes,\n"
                  "      MIDI track names and programs; lines FILE<TAB>SHA256[<TAB>TRACKS[<TAB>PROGRAMS]]; writes nothing; exit 5 on findings)\n"
-                 "  midigenesis factory post|state|deliver|binding-check|parity ...   (song factory post-step, state, delivery, binding check; run: midigenesis factory)\n"
+                 "  midigenesis factory post|state|takes|deliver|binding-check|parity ...   (song factory post-step, state, take history, delivery, binding check; run: midigenesis factory)\n"
                  "  midigenesis memory check|open|complete|close|original|step|revoke|show|rebuild|import-steps ...   (per-title controller memory and 9A rotation; run: midigenesis memory)\n"
                  "  midigenesis batch CONFIG.json --dir DIR\n"
                  "  midigenesis campaign CAMPAIGN.json --dir DIR [--max-jobs N] [--guard on|off]\n"
@@ -447,22 +448,30 @@ Result<gen::ComposeRequest> requestFrom(const Args& a, const cli::BriefOptions& 
         if (!v || *v < 0) return R::fail("cli.seed", "--seed needs a whole number >= 0");
         seed = static_cast<std::uint64_t>(std::floor(*v));
     }
+    std::optional<ai::ConstraintSet> brief3385;  // MG-3385: the prompt as read, so a hand-chosen preset keeps its stated values
+    int planBars = 0;
     if (a.has("prompt")) {
         // CLI never contacts a model: the algorithmic planner of planWithFallback(nullptr, ...), plus the MG-2603 tempo
         // words, read before the plan so a stated length is counted in bars at that tempo.
         auto pc = ai::compilePrompt(a.get("prompt"));
-        ai::applyTempoWords(pc, a.get("prompt"));
+        ai::readAsNewBrief(pc);  // MG-3321/MG-3385: a new brief (nothing stored is replayed here)
+        ai::applyTempoWords(pc, a.get("prompt"), ai::TempoWordRoute::Ranges);  // MG-1405: a new brief
         auto plan = ai::planFromConstraints(pc, seed);
         if (!plan) return plan.error();
+        brief3385 = pc;
+        planBars = plan.value().totalBars();
         r = ai::requestFromPlan(plan.value(), seed);
     }
     if (a.has("preset")) { if (!gen::findPreset(a.get("preset"))) return R::fail("cli.preset", "unknown preset '" + a.get("preset") + "'"); r.preset = a.get("preset"); r.sections.clear(); r.roles.clear(); r.strategyOverride.clear();
         // A genre profile carries its own metre (e.g. 3/4 waltz, 6/8 jig); historical presets stay 4/4.
-        if (auto gp = gen::findGenreProfile(r.preset)) {
+        // MG-3385: a metre written as digits in the prompt wins over the profile's.
+        const bool statedMeter = brief3385 && brief3385->meter && brief3385->meterSource == "explicit";
+        if (auto gp = gen::findGenreProfile(r.preset); gp && !statedMeter) {
             const auto pr = gen::profileRequest(gp.value(), seed);
             r.meterNumerator = pr.meterNumerator;
             r.meterDenominator = pr.meterDenominator;
         }
+        if (brief3385 && brief3385->durationSeconds && planBars > 0) r.totalBars = planBars;  // MG-3385: the stated length stays
     }
     if (a.has("tempo")) r.tempo = *cli::parseNumber(a.get("tempo"));
     if (a.has("key")) {
@@ -792,8 +801,9 @@ int cmdGenerate(const Args& a) {
     std::vector<std::string> conflictLines;  // MG-2969: the prompt's conflicts, one printed line each (never resolved silently)
     if (a.has("prompt")) {
         auto pc = ai::compilePrompt(a.get("prompt"));
+        ai::readAsNewBrief(pc);  // MG-3385: as requestFrom read it
         for (const auto& conflict : pc.conflicts) conflictLines.push_back("conflict: " + conflict);
-        ai::applyTempoWords(pc, a.get("prompt"));  // MG-2603: as requestFrom read it
+        ai::applyTempoWords(pc, a.get("prompt"), ai::TempoWordRoute::Ranges);  // MG-2603/MG-1405: as requestFrom read it
         // MG-064 tempo fix (research RP-164 X8): likewise the tempo is the stated one or an announced default.
         if (a.has("tempo"))
             tempoLine = "prompt tempo: " + (pc.tempoResolution.stated ? ai::formatBpm(*pc.tempo) + " BPM" : std::string("not stated;")) + " overridden by --tempo " + a.get("tempo");
@@ -811,6 +821,7 @@ int cmdGenerate(const Args& a) {
         withReq.metadata["request"] = exporter::requestToJson(req.value()).dump();
         if (!keyLine.empty()) withReq.metadata["promptKey"] = keyLine;
         if (!tempoLine.empty()) withReq.metadata["promptTempo"] = tempoLine;
+        if (a.has("prompt")) withReq.metadata["tempoWords"] = "ranges";  // MG-1405: the tempo-word route of a new brief
         if (!conflictLines.empty()) {  // MG-2969: the printed conflict lines, joined with a line feed
             std::string joined;
             for (const auto& line : conflictLines) joined += (joined.empty() ? "" : "\n") + line;
@@ -843,9 +854,10 @@ int cmdGenerate(const Args& a) {
         }
     }
     if (a.has("prompt")) {  // MG-2603: every field is honoured or announced: the metre and the length too
-        const auto pc = ai::compilePrompt(a.get("prompt"));
+        auto pc = ai::compilePrompt(a.get("prompt"));
+        ai::readAsNewBrief(pc);  // MG-3385: a length in words counts, as requestFrom read it
         auto tw = pc;
-        ai::applyTempoWords(tw, a.get("prompt"));
+        ai::applyTempoWords(tw, a.get("prompt"), ai::TempoWordRoute::Ranges);  // MG-1405
         if (!tw.tempoResolution.unusedWord.empty() && !a.has("tempo"))
             std::cout << "notice: tempo word \"" << tw.tempoResolution.unusedWord << "\" not used: the stated tempo wins\n";
         const auto& song = c.value();
@@ -853,6 +865,8 @@ int cmdGenerate(const Args& a) {
         const std::string made = std::to_string(meter.numerator) + "/" + std::to_string(meter.denominator);
         if (a.has("meter"))
             std::cout << "prompt meter: " << (pc.meter ? "\"" + pc.meterText + "\"" : std::string("not stated;")) << " overridden by --meter " << a.get("meter") << "\n";
+        else if (pc.meter && pc.meterSource == "inherited")  // MG-3385: a genre word is no stated metre
+            std::cout << "prompt meter: " << made << " (inherited from the genre word \"" << pc.meterText << "\")\n";
         else if (pc.meter)
             std::cout << "prompt meter: " << made << " (stated \"" << pc.meterText << "\")\n";
         else
@@ -878,6 +892,9 @@ int cmdGenerate(const Args& a) {
         else
             std::cout << "prompt preset: " << res.announcement << "\n";
         for (const auto& line : conflictLines) std::cout << line << "\n";  // MG-2969
+        // MG-3321: each instrument name of the prompt, realised or its fallback named (printed only, not saved).
+        for (const auto& entry : ai::instrumentReport(ai::compilePrompt(a.get("prompt")).instrumentRequests, c.value()))
+            std::cout << ai::instrumentEntryLine(entry) << "\n";
     }
     if (!brief.parts.empty()) std::cout << partsLine(req.value(), brief.parts) << "\n";  // MG-1645
     if (brief.brief.durationSeconds) {  // MG-1645: whole bars, so the length made stands beside the length asked for
@@ -899,6 +916,20 @@ int cmdGenerate(const Args& a) {
         const auto& f = fit.value();
         for (const auto& t : fitTracks) printFit(t, f, f.barPlan);
         if (int rc = writeFitReport(a, f, c.value().chords, c.value().timeMap, fitTracks, fitMoves)) return rc;
+    }
+    if (a.has("prompt")) {  // MG-3385: the take comparison columns, after every other line
+        auto pc = ai::compilePrompt(a.get("prompt"));
+        ai::readAsNewBrief(pc);
+        const auto meter = c.value().timeMap.meterAtBar(0);
+        ai::SourceItem m{"meter", std::to_string(meter.numerator) + "/" + std::to_string(meter.denominator), "default", ""};
+        if (a.has("meter")) { m.source = "explicit"; m.option = "--meter"; }
+        else if (pc.meter && pc.meterSource == "explicit") m.source = "explicit";
+        else if (pc.meter || (a.has("preset") && gen::findGenreProfile(a.get("preset")))) m.source = "inherited";
+        ai::SourceItem len{"length", std::to_string(c.value().totalBars()) + " bars", "default", ""};
+        if (a.has("bars") || a.has("duration")) { len.source = "explicit"; len.option = a.has("bars") ? "--bars" : "--duration"; }
+        else if (pc.durationSeconds) len.source = "explicit";
+        else if (pc.genre || a.has("preset")) len.source = "inherited";
+        std::cout << ai::sourcesLine({m, len}) << "\n";
     }
     return 0;
 }
@@ -1090,6 +1121,13 @@ int cmdAnalyze(const Args& a) {
         r["profile_label"] = std::string(prototype ? "prototype, unlocked" : "unlocked file") + ": " + profile.value().name + " sha256 " +
                              profile.value().sha256.substr(0, 12) + "; report only, never a target";
         out["range_report"] = std::move(r);
+    }
+    if (a.has("drums")) {  // MG-2373: the percussion review with fill intents marked apart from playability findings
+        mgl::Project project;
+        project.score = c.value();
+        orch::PercOptions po;
+        po.markFillIntents = true;
+        out["drumReview"] = orch::percussionReviewToJson(orch::analysePercussion(orch::buildSnapshot(std::move(project), {}, 1, 0), po));
     }
     const auto gate = analysis::hardGate(c.value(), {});
     out["hardGatePassed"] = gate.passed;
@@ -3665,7 +3703,7 @@ int main(int argc, char** argv) {
     if (cmd == "factory") {  // MG-3653: factory brief | pool | check-pool | record ...; MG-3657: post | state | deliver | binding-check
         try {
             const std::string sub = argc > 2 ? argv[2] : "";
-            if (sub == "post" || sub == "state" || sub == "deliver" || sub == "binding-check" || sub == "parity" || sub == "reprove" || sub == "provenance")
+            if (sub == "post" || sub == "state" || sub == "takes" || sub == "deliver" || sub == "binding-check" || sub == "parity" || sub == "reprove" || sub == "provenance")
                 return runFactoryPostCommand(argc, argv);
             return runFactoryCommand(argc, argv);
         } catch (const std::exception& e) {

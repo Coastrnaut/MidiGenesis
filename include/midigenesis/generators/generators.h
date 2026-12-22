@@ -108,7 +108,15 @@ struct SearchConstraints {
     int endPitchClass = -1;          // required final pitch class, -1 = tonic
     bool chordTonesOnStrongBeats = true;
     int beamWidth = 32;
+    // MG-2287 tied repeat pattern (contract specs/2287-mg-2287-extends-mg-036-constrained-melody-search/contracts/
+    // melody-conflict.md): per position -1 (free) or an earlier position whose pitch it repeats; empty = none. With
+    // tieRepeats a position repeating the one just before it extends that note. Defaults keep every MG-036 output.
+    std::vector<int> repeatOf;
+    bool tieRepeats = false;
 };
+// Errors search.bad_spec (also for a repeat entry that is not -1 or an earlier position, or a pattern longer than the
+// positions) and search.infeasible (MG-2287: the message ends with the minimal conflict set, "a line exists, widen the
+// beam (beamWidth N)" or "undecided within the search budget").
 Result<std::vector<Note>> constrainedMelody(const SearchConstraints& c, const Context& ctx, RandomStream& rng);
 // MG-2239 AC-1 (specs/2239-...-2-of-2-8): an exact answer to "does any melody meet these constraints?" (the beam search's
 // filters with no pruning), and the minimal conflict set over the musician's four constraints, found with QuickXplain
@@ -121,6 +129,16 @@ struct MelodyConflict {
 };
 MelodyConflict minimalMelodyConflict(const SearchConstraints& c, const Context& ctx);
 
+// MG-2287: exact feasibility of a request and, when infeasible, a minimal conflict set among the active constraints
+// range, max_leap, end_pitch, chord_tones_strong_beats, repeat_pattern (deletion order; no named one can be dropped).
+inline constexpr std::size_t kMelodyConflictNodeBudget = 200000;
+struct MelodyConflictReport {
+    std::string status;                 // feasible | infeasible | undecided
+    std::vector<std::string> conflict;  // fixed order; empty unless infeasible
+    std::size_t nodes = 0;
+};
+Result<MelodyConflictReport> explainMelodyConflict(const SearchConstraints& c, const Context& ctx);
+
 // ---------------- MG-037 Markov ----------------
 struct MarkovModel {
     int order = 1;
@@ -129,6 +147,21 @@ struct MarkovModel {
 struct TrainingSequence { std::vector<int> pitches; std::string provenance; };  // provenance "original" or "approved:<id>"
 Result<MarkovModel> trainMarkov(const std::vector<TrainingSequence>& corpus, int order);
 std::vector<int> sampleMarkov(const MarkovModel& m, int startPitch, int length, int low, int high, RandomStream& rng);
+// MG-2383 (contract specs/2383-mg-2383-extends-mg-222-constrained-melody-search/contracts/oracle-and-distinctness.md):
+// keeps a training corpus, the walks sampled from it and the expectation (evaluation) set apart. Sequences are compared by
+// their interval lists (transposed copies count); a sequence of fewer than 2 pitches is never matched. `copies` holds the
+// earliest window of `window` pitches per walk/corpus pair whose intervals are equal. Error markov.bad_window (window < 2).
+struct MarkovSetReport {
+    struct Shared { std::size_t corpus = 0, expectation = 0; };
+    struct Copy { std::size_t walk = 0, corpus = 0, walkStart = 0, corpusStart = 0; };
+    struct WalkHeld { std::size_t walk = 0, expectation = 0; };
+    std::vector<Shared> shared;      // corpus / expectation pairs with equal interval lists
+    std::vector<Copy> copies;        // walk windows copied from a corpus sequence
+    std::vector<WalkHeld> walkHeld;  // walks equal to an expectation sequence
+    bool clean() const { return shared.empty() && copies.empty() && walkHeld.empty(); }
+};
+Result<MarkovSetReport> markovSetDistinctness(const std::vector<TrainingSequence>& corpus, const std::vector<std::vector<int>>& walks,
+                                              const std::vector<std::vector<int>>& expectation, int window = 8);
 
 // ---------------- MG-038..MG-040 rhythm ----------------
 std::vector<bool> euclidean(int pulses, int steps, int rotation = 0);

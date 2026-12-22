@@ -45,6 +45,37 @@ Result<RevisionEnvelope> loadVersion(StoreReader& rd, const RevisionRecord& r) {
     });
 }
 
+// The checks every proposed version of a landing passes against its task's base (MG-339, MG-3561; MG-2986 runs them
+// for the provider alternate too).
+Status checkAgainstBase(const RevisionEnvelope& baseEnv, const RevisionRecord& base, const EncodedEnvelope& enc,
+                        const RevisionEnvelope& proposed, const char* what) {
+    const std::string w(what);
+    if (enc.locks.hash != base.lockHash) return Status::fail("ws.journal.invalid", "the " + w + " changes the locks of its base version");
+    if (auto v = orch::lockViolations(baseEnv.score, proposed.score, {}); !v.empty())
+        return Status::fail("ws.journal.invalid", "the " + w + " alters locked material (" + v.front() + ")");
+    if (auto st = orch::checkHeardAsBefore(baseEnv.score, proposed.score); !st.ok()) return Status::fail("ws.journal.invalid", st.error().message);
+    return okStatus();
+}
+
+// MG-2986: the link keys are written by the journal only; a caller-written one is refused.
+constexpr const char* kLinkKeys[] = {"source", "alternate", "alternate_of"};
+
+Status noLinkKeys(const std::string& provenance, const char* what) {
+    auto j = Json::parse(provenance);
+    for (const char* k : kLinkKeys)
+        if (j.value().contains(k)) return Status::fail("ws.journal.invalid", std::string(what) + " must not set the journal's link key '" + k + "'");
+    return okStatus();
+}
+
+Result<std::string> withLinks(const std::string& provenance, std::initializer_list<std::pair<const char*, std::string>> keys, const char* what) {
+    Json j = Json::parse(provenance).value();
+    for (const auto& [k, v] : keys) j[std::string(k)] = Json(v);
+    std::string out = j.dump();
+    if (out.size() > kMaxProvenanceBytes)
+        return Result<std::string>::fail("ws.journal.invalid", std::string(what) + " exceeds " + std::to_string(kMaxProvenanceBytes) + " bytes with the journal's link keys");
+    return out;
+}
+
 struct Checked {
     AttemptRecord attempt;
     TaskRecord task;
@@ -184,6 +215,18 @@ Result<Receipt> RequestJournal::recordReceipt(const ReceiptInput& in) {
     if (auto s = jsonObject(in.metrics, kMaxMetricsBytes, "metrics"); !s.ok()) return s.error();
     auto enc = encodeEnvelope(in.proposed);
     if (!enc.ok()) return R::fail("ws.journal.invalid", "proposed version is invalid: " + enc.error().code + ": " + enc.error().message);
+    // MG-2986: an alternate exists only beside a native fallback; link keys belong to the journal.
+    std::optional<Result<EncodedEnvelope>> altEnc;
+    if (in.alternate) {
+        if (!in.nativeFallback) return R::fail("ws.journal.invalid", "a provider alternate is kept only beside a native fallback result");
+        if (auto s = jsonObject(in.alternate->provenance, kMaxProvenanceBytes, "alternate provenance"); !s.ok()) return s.error();
+        if (auto s = noLinkKeys(in.alternate->provenance, "alternate provenance"); !s.ok()) return s.error();
+        altEnc = encodeEnvelope(in.alternate->proposed);
+        if (!altEnc->ok())
+            return R::fail("ws.journal.invalid", "alternate version is invalid: " + altEnc->error().code + ": " + altEnc->error().message);
+    }
+    if (in.nativeFallback)
+        if (auto s = noLinkKeys(in.provenance, "provenance"); !s.ok()) return s.error();
     {
         auto rd = store_->read();
         if (!rd.ok()) return rd.error();
@@ -194,12 +237,10 @@ Result<Receipt> RequestJournal::recordReceipt(const ReceiptInput& in) {
         if (!base.value()) return R::fail("ws.journal.not_found", "task base revision is missing");
         auto baseEnv = loadVersion(*rd.value(), *base.value());
         if (!baseEnv.ok()) return baseEnv.error();
-        // A role never locks or unlocks, and never changes locked material of its base.
-        if (enc->locks.hash != base.value()->lockHash)
-            return R::fail("ws.journal.invalid", "the proposed version changes the locks of its base version");
-        if (auto v = orch::lockViolations(baseEnv->score, in.proposed.score, {}); !v.empty())
-            return R::fail("ws.journal.invalid", "the proposed version alters locked material (" + v.front() + ")");
-        if (auto st = orch::checkHeardAsBefore(baseEnv->score, in.proposed.score); !st.ok()) return R::fail("ws.journal.invalid", st.error().message);  // MG-3561
+        // A role never locks or unlocks, and never changes locked material of its base (MG-3561: heard as before).
+        if (auto st = checkAgainstBase(baseEnv.value(), *base.value(), enc.value(), in.proposed, "proposed version"); !st.ok()) return st.error();
+        if (altEnc)
+            if (auto st = checkAgainstBase(baseEnv.value(), *base.value(), altEnc->value(), in.alternate->proposed, "alternate version"); !st.ok()) return st.error();
     }
     auto candId = ids_->next<IdKind::Candidate>();
     auto propId = ids_->next<IdKind::Proposal>();
@@ -207,6 +248,29 @@ Result<Receipt> RequestJournal::recordReceipt(const ReceiptInput& in) {
     if (!candId.ok()) return candId.error();
     if (!propId.ok()) return propId.error();
     if (!evtId.ok()) return evtId.error();
+    std::optional<CandidateId> altCandId;
+    std::optional<ProposalId> altPropId;
+    if (in.alternate) {
+        auto c = ids_->next<IdKind::Candidate>();
+        auto p = ids_->next<IdKind::Proposal>();
+        if (!c.ok()) return c.error();
+        if (!p.ok()) return p.error();
+        altCandId = c.value();
+        altPropId = p.value();
+    }
+    // MG-2986: provenance links (only when the landing is a native fallback; otherwise stored exactly as given).
+    std::string mainProv = in.provenance, altProv;
+    if (in.nativeFallback) {
+        auto m = in.alternate ? withLinks(in.provenance, {{"source", "native_fallback"}, {"alternate", altCandId->str()}}, "provenance")
+                              : withLinks(in.provenance, {{"source", "native_fallback"}}, "provenance");
+        if (!m.ok()) return m.error();
+        mainProv = m.value();
+    }
+    if (in.alternate) {
+        auto a = withLinks(in.alternate->provenance, {{"source", "provider"}, {"alternate_of", candId.value().str()}}, "alternate provenance");
+        if (!a.ok()) return a.error();
+        altProv = a.value();
+    }
     // 2. One transaction; the attempt state is re-checked inside it.
     auto tx = store_->write();
     if (!tx.ok()) return tx.error();
@@ -231,10 +295,23 @@ Result<Receipt> RequestJournal::recordReceipt(const ReceiptInput& in) {
     }
     const UtcTime t = now();
     CandidateRecord cand{candId.value(), chk->task.id, in.attempt, chk->task.baseRevision, docRef->ref.hash, patchHash,
-                         CandidateValidation::Valid, in.metrics, in.provenance, t};
+                         CandidateValidation::Valid, in.metrics, mainProv, t};
     ProposalRecord prop{propId.value(), cand.id, ProposalStatus::Pending, t, t};
     if (auto s = w.insertCandidate(cand); !s.ok()) return s.error();
     if (auto s = w.insertProposal(prop); !s.ok()) return s.error();
+    std::optional<std::string> altDocHash;
+    if (in.alternate) {  // MG-2986: the provider alternate, same task and attempt, its own pending proposal
+        for (const auto& b : (*altEnc)->all())
+            if (auto p = w.writeBlobs().put(b.kind, b.bytes); !p.ok()) return p.error();
+        auto altDoc = w.writeBlobs().put(BlobKind::Candidate, candidateDocument(chk->task.baseRevision, chk->task.id, (*altEnc)->envelope.hash));
+        if (!altDoc.ok()) return altDoc.error();
+        altDocHash = altDoc->ref.hash;
+        CandidateRecord altCand{*altCandId, chk->task.id, in.attempt, chk->task.baseRevision, *altDocHash, std::nullopt,
+                                CandidateValidation::Valid, "{}", altProv, t};
+        ProposalRecord altProp{*altPropId, altCand.id, ProposalStatus::Pending, t, t};
+        if (auto s = w.insertCandidate(altCand); !s.ok()) return s.error();
+        if (auto s = w.insertProposal(altProp); !s.ok()) return s.error();
+    }
     if (auto s = w.transitionAttempt(in.attempt, DispatchState::Dispatched, DispatchState::Completed, in.usage, responseHash, t); !s.ok())
         return s.error();
     // Lifecycle: running -> waiting_approval (submit_for_review) or uncertain -> waiting_approval (reconcile), by the system.
@@ -244,14 +321,15 @@ Result<Receipt> RequestJournal::recordReceipt(const ReceiptInput& in) {
                             t);
     if (!effect.ok()) return effect.error();
     if (auto s = markResponse(w, in.attempt, ResponseState::Complete, t); !s.ok()) return s.error();  // MG-341
-    EventRecord ev{evtId.value(), "candidate.received", cand.id.str(),
-                   withEffect(payload({{"attempt", Json(in.attempt.str())}, {"candidate", Json(cand.id.str())}, {"proposal", Json(prop.id.str())},
-                                       {"task", Json(chk->task.id.str())}}),
-                              effect.value()),
-                   t};
+    std::string evPayload = in.alternate ? payload({{"alternate_candidate", Json(altCandId->str())}, {"alternate_proposal", Json(altPropId->str())},
+                                                    {"attempt", Json(in.attempt.str())}, {"candidate", Json(cand.id.str())},
+                                                    {"proposal", Json(prop.id.str())}, {"task", Json(chk->task.id.str())}})
+                                         : payload({{"attempt", Json(in.attempt.str())}, {"candidate", Json(cand.id.str())}, {"proposal", Json(prop.id.str())},
+                                                    {"task", Json(chk->task.id.str())}});
+    EventRecord ev{evtId.value(), "candidate.received", cand.id.str(), withEffect(std::move(evPayload), effect.value()), t};
     if (auto s = w.appendEvent(ev); !s.ok()) return s.error();
     if (auto s = w.commit(); !s.ok()) return s.error();
-    return Receipt{cand.id, prop.id, docRef->ref.hash, enc->envelope.hash, ev.id};
+    return Receipt{cand.id, prop.id, docRef->ref.hash, enc->envelope.hash, ev.id, altCandId, altPropId};
 }
 
 Status RequestJournal::recordFailure(const AttemptId& attempt, const std::string& code, const Usage& usage) {
@@ -698,7 +776,20 @@ Result<ResolveResult> RequestJournal::resolve(const AttemptId& attempt, Resoluti
     auto c = classify(w, *a.value());
     if (!c.ok()) return c.error();
     if (!c->entry) return R::fail("ws.journal.not_found", "attempt " + attempt.str() + " has no recorded intent");
-    if (c->entry->resolution) return R::fail("ws.journal.state", "attempt " + attempt.str() + " was already resolved");
+    if (c->entry->resolution) {
+        // MG-2451: a request already retried names its retry, so one decision never makes two new requests.
+        std::string child;
+        if (*c->entry->resolution == Resolution::Retry) {
+            auto all = w.attempts(std::nullopt, 100000);
+            if (all.ok())
+                for (const auto& other : all.value()) {
+                    auto je = w.journalEntry(other.id);
+                    if (je.ok() && je.value() && je.value()->retryOf && *je.value()->retryOf == attempt) child = other.id.str();
+                }
+        }
+        return R::fail("ws.journal.state", "attempt " + attempt.str() + " was already resolved" +
+                                               (child.empty() ? std::string() : "; a retry already exists: " + child));
+    }
     const auto offered = choicesFor(c->outcome);
     if (offered.empty())
         return R::fail("ws.journal.state", "attempt " + attempt.str() + " is " + std::string(outcomeName(c->outcome)) + "; nothing to decide");

@@ -1,0 +1,18 @@
+# MG-1122 T002: sha256 of the protected set (spec FR-006) at base cb4b19d31472aab833502005befaf0c1aa01d717 (committed blob bytes).
+# governance.r8_research_map_readers fails when any of these files changes or is missing.
+4c3d727d159da169814542f27c688f50c74581651ecd159371e1daf7d5c347ad  docs/lab/engineering/rounds/round6/claim-table-rules.md
+1e997cff50c34a86ba32ad11742af993eeef845aae8a676c1ac0519d93615b3a  docs/lab/engineering/rounds/round6/contracts/order-profiles.md
+6f179869bb3da51951e547b9dc91c2a4b45805214e41cc1633d9e75dff621e51  docs/lab/engineering/rounds/round6/contracts/order-profiles.frozen.json
+d170f6b5a782211b29b4d28aceef00be2bce72e70f28773f223157a50490eea4  docs/lab/engineering/rounds/round6/contracts/seam-metrics.md
+82b10db420832863cd105c048176c95ab9c594a0241b766f432b2711c65013a4  docs/lab/engineering/rounds/round6/contracts/seam-metrics.frozen.json
+114bbf643b63d7b5922b4a37fafb8ed3c270192d780125c323ed65e300f11f77  scripts/experiments/frozen.json
+7b3c1117af7c2ca2a4b140b8b0a024125526396baac6ee501a34400e3d0cb522  scripts/experiments/multiplicity_registry.json
+b3db5f17d84824be26fb6cdd1b824f7cf0fc09011171c3f13ffe5dcf1023deba  docs/lab/round6/experiments-r6.md
+daafbe48f898d85ef34c94203789e23abff430c409b8684dad2bb9162ad56330  docs/lab/paper/v2/deviation-log.md
+52db277c94af15917f66392a395ac87986b9a5ed376e4210ce323eac9acec98c  docs/lab/paper/deviations.md
+0167073dc26c1ef423de0ee4e58a86adcf638d8fa4daf4c8d3d44017880babcd  docs/lab/paper/v2/decision-rules.md
+f84834c571e35f10b14fccb6f9ede7e549fdb60eb8f540718ebd0c3b01ddd80c  docs/lab/paper/v2/rp031-protocol.md
+cbab5b650109fbd698444259269b3ab53cec83192a3435de0a36e3321a57138b  docs/lab/paper/v2/paid-supplement-draft.md
+1ba8f5cc4cb12e1a913197b2d543bcd5162efc6bd704e590e67a8d668dbaffe8  docs/lab/paper/v2/paid-supplement-row-draft.md
+855b28945dde40f51c7fb82e22b8dbf8d764619877c8fb4e9e24c9e007953991  docs/lab/paper/v2/rp031-stage1-commands.md
+b7d7ebb9e5d4dd1f1e9c97df80d78f39e35f61443a95b6096e408a0589d4c711  docs/lab/paper/preregistration.json
