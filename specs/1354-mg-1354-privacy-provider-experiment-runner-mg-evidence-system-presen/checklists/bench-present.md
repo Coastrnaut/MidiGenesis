@@ -10,36 +10,36 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is a model label defined for every provider case, including an unknown provider name and mock runs? [Completeness, Spec §FR-002, §Clarifications]
-- [ ] CHK002 Are all three totals (counted USD, excluded replayed USD, wire-log charged USD) defined with what each adds? [Completeness, Spec §FR-005, §FR-006]
-- [ ] CHK003 Is what the bench itself must newly record specified, and what it must not change? [Completeness, Spec §FR-004, §Clarifications]
+- [x] CHK001 Is a model label defined for every provider case, including an unknown provider name and mock runs? [Completeness, Spec §FR-002, §Clarifications]
+- [x] CHK002 Are all three totals (counted USD, excluded replayed USD, wire-log charged USD) defined with what each adds? [Completeness, Spec §FR-005, §FR-006]
+- [x] CHK003 Is what the bench itself must newly record specified, and what it must not change? [Completeness, Spec §FR-004, §Clarifications]
 
 ## Requirement Clarity
 
-- [ ] CHK004 Is "replayed cell" defined by a recorded count rather than inferred? [Clarity, Spec §FR-004, §FR-005]
-- [ ] CHK005 Is the handling of a partly replayed cell (whole exclusion vs split) stated? [Clarity, Spec §Clarifications]
-- [ ] CHK006 Is it unambiguous that no label ever says "verified"? [Clarity, Spec §FR-002]
+- [x] CHK004 Is "replayed cell" defined by a recorded count rather than inferred? [Clarity, Spec §FR-004, §FR-005]
+- [x] CHK005 Is the handling of a partly replayed cell (whole exclusion vs split) stated? [Clarity, Spec §Clarifications]
+- [x] CHK006 Is it unambiguous that no label ever says "verified"? [Clarity, Spec §FR-002]
 
 ## Requirement Consistency
 
-- [ ] CHK007 Are the exit codes consistent between the Clarifications and the edge cases? [Consistency, Spec §Clarifications, §Edge Cases]
-- [ ] CHK008 Is the old-route rule (unknown replay, counted as before) consistent between FR-007, User Story 2 and SC-003? [Consistency]
+- [x] CHK007 Are the exit codes consistent between the Clarifications and the edge cases? [Consistency, Spec §Clarifications, §Edge Cases]
+- [x] CHK008 Is the old-route rule (unknown replay, counted as before) consistent between FR-007, User Story 2 and SC-003? [Consistency]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK009 Does each AC fail case (claimed name recorded as verified; replayed cell counted twice) map to a measurable criterion? [Measurability, Spec §SC-001, §SC-002]
-- [ ] CHK010 Are the success criteria numbers exact (no tolerance left open)? [Measurability, Spec §SC-002]
+- [x] CHK009 Does each AC fail case (claimed name recorded as verified; replayed cell counted twice) map to a measurable criterion? [Measurability, Spec §SC-001, §SC-002]
+- [x] CHK010 Are the success criteria numbers exact (no tolerance left open)? [Measurability, Spec §SC-002]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK011 Are duplicate cell rows, zero-request cells, runs without a checkpoint and damaged files covered? [Edge Case, Spec §Edge Cases]
-- [ ] CHK012 Is a served model that differs from the requested one covered without changing either name? [Coverage, Spec §FR-003]
+- [x] CHK011 Are duplicate cell rows, zero-request cells, runs without a checkpoint and damaged files covered? [Edge Case, Spec §Edge Cases]
+- [x] CHK012 Is a served model that differs from the requested one covered without changing either name? [Coverage, Spec §FR-003]
 
 ## Non-Functional (privacy, offline, honesty)
 
-- [ ] CHK013 Is the content the report must never hold listed (prompt, answer, request id, key label, account, path)? [Security, Spec §FR-009]
-- [ ] CHK014 Are zero outbound connections, mock-only tests and the operator-only real runs stated? [Non-Functional, Spec §FR-010, §Background]
-- [ ] CHK015 Is the assumption that verifying an endpoint's real model is out of scope recorded? [Assumption, Spec §Assumptions]
+- [x] CHK013 Is the content the report must never hold listed (prompt, answer, request id, key label, account, path)? [Security, Spec §FR-009]
+- [x] CHK014 Are zero outbound connections, mock-only tests and the operator-only real runs stated? [Non-Functional, Spec §FR-010, §Background]
+- [x] CHK015 Is the assumption that verifying an endpoint's real model is out of scope recorded? [Assumption, Spec §Assumptions]
 
 ## Notes
 
