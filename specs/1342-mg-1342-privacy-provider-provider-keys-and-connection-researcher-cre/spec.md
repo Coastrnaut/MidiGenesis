@@ -104,7 +104,8 @@ ignores it is detected.
   trimming, re-encoding or re-formatting).
 - **FR-004**: The harness's own validation MUST run exactly once on that answer (the same one validation per received
   answer as every arm), and its outcome MUST be recorded; a disagreement quarantines the window.
-- **FR-005**: The window record MUST say that the answer came from an accepted check and which check (its order number).
+- **FR-005**: The window record MUST say that the answer came from an accepted check and which call (the order number of that tool call within
+  the attempt).
 - **FR-006**: With the setting on and no accepted check, the attempt MUST end as today; a rejected draft is never taken.
 - **FR-007**: The run record MUST carry `accept_on_check: true` when the setting is on (absent = off, so older and off
   records keep their bytes), so runs with and without it are never pooled unnoticed. The setting applies to the tool arm
