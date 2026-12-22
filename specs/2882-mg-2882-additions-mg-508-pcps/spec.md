@@ -99,6 +99,8 @@ are each caught by the same comparisons.
 - **FR-002**: The proposal's content identity MUST equal the preview identity; the preview identity MUST also equal the
   identity of the person's approved version.
 - **FR-003**: Proposing an unsafe preview MUST be refused with `cand.partial.unsafe` and MUST write nothing.
+- **FR-003a**: Proposing a preview whose result no longer has the preview identity MUST be refused with
+  `cand.partial.preview` and MUST write nothing (as for direct acceptance).
 - **FR-004**: Proposing a preview whose target head changed since the preview MUST be refused with `ws.service.stale` and
   MUST write nothing.
 - **FR-005**: Locked material MUST NOT change through a proposal: a locked change is a conflict problem in the preview,
@@ -124,7 +126,8 @@ are each caught by the same comparisons.
 - **SC-001**: 3 of 3 identities equal (preview, proposal, approved version).
 - **SC-002**: 0 versions added to the target by proposing; exactly 1 added by the person's approval; exactly 1 added to
   the new draft branch by proposing.
-- **SC-003**: 100% of refused cases (unsafe, stale, locked, assistant approval, read-only) add 0 versions anywhere.
+- **SC-003**: 100% of refused cases (unsafe, changed preview, stale, locked, assistant approval, read-only) add 0
+  versions anywhere.
 - **SC-004**: 2 of 2 planted faults caught.
 
 ## Assumptions
