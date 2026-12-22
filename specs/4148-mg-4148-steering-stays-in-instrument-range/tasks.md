@@ -25,7 +25,7 @@
 
 **Goal**: the status line and the preview name the same reason. **Independent test**: `ctest -R backlog.mg_4148.ac02`
 
-- [ ] T007 [US2] Add mode `words` to tests/core_standalone/steering_range_check.cpp: the three sentences of the contract for previews with all, some and no refused alternatives (FR-006, FR-007)
+- [ ] T007 [US2] Add mode `words` to tests/core_standalone/steering_range_check.cpp: the three sentences of the contract for previews with all, some and no refused alternatives, and the reason of a refused one next to one that changes (FR-006, FR-007, FR-009)
 - [ ] T008 [US2] Add tests/gui/test_mg4148_steering_range.cpp: slot `violinLower` (select, Regenerate, "lower", preview, Create candidate, approve) and slot `refusedSaysWhy` (the status line names the reason) in an offscreen studio window (SC-005, US1/1)
 - [ ] T009 [US2] Add `nothingText()` to ContextActionPreview in include/midigenesis/orchestration/contextual_actions.h and src/orchestration/contextual_actions.cpp and use it in src/gui/context_action_dialog.cpp (FR-006, FR-007)
 
