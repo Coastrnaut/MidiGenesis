@@ -5,7 +5,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Write specs/1876-mg-1876-mgl-plan-and-diagnostics-researcher-guard/RESUME.md
+- [X] T001 Write specs/1876-mg-1876-mgl-plan-and-diagnostics-researcher-guard/RESUME.md
 
 ## Phase 2: Foundational
 
