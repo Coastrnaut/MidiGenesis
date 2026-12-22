@@ -24,6 +24,10 @@ decision.
 - Q: How is a manager's redirect setting proven? → A: In the allowed transport file, the number of places that create a
   web request manager equals the number of places that set the manual (never follow) redirect policy, and no file sets
   another redirect policy.
+- Q: Is a GET over HTTPS (a remote model listing) a separate transport path to test? → A: No separate live test: it uses
+  the same web request manager as the POST (the census proves its never-follow setting), and the tests use loopback
+  plain HTTP only, where a GET takes the one-attempt socket path; the three tested paths are plain GET, POST and
+  streaming POST.
 
 ## User Scenarios & Testing *(mandatory)*
 
