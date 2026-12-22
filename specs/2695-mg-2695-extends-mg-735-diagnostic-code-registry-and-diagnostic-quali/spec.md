@@ -16,7 +16,7 @@ acceptance AC-1..AC-3 are built here; AC-4..AC-6 are covered notes of the full r
 ### Session 2026-12-22
 
 - Q: May the MG-735 census seed table (values or expected offending text) be changed to reach Q3 1.000? → A: No (recommended): only messages change; the seeds stay as MG-735 left them, so the measurement is not bent to the result.
-- Q: For a JSON plan, what does "as written" mean for an unknown scale? → A: The JSON string value exactly as given (JSON has no lowercasing); for the text form, the source token before lowercasing.
+- Q: For a JSON plan, what does "as written" mean for an unknown scale? → A: The JSON string value exactly as given (JSON has no lowercasing); for the text form, the key in its text spelling as `mgl format` writes it (mode upper-cased), which equals the source for upper-case input such as `KEY D_NOSUCHMODE` (aligned in analyze, I1).
 - Q: Is the duplicate `mgl.arr.too_many_tracks` diagnostic (validate and compile both report it) removed here? → A: No: the count of diagnostics stays unchanged (FR-003); only the message text changes, so every copy carries the new text.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -94,8 +94,8 @@ it with a named test so the claim stays true.
 
 ### Functional Requirements
 
-- **FR-001**: `mgl.sem.unknown_scale` from a KEY statement MUST name the mode as written in the source and the whole
-  key token as written; from a SCALE statement or MODULATE it MUST name the scale as written.
+- **FR-001**: `mgl.sem.unknown_scale` from a KEY statement MUST quote the stored scale and name the whole key in its
+  text spelling (`in KEY D_NOSUCHMODE`); from a SCALE statement or MODULATE it MUST name `SCALE X` / `MODULATE T_X` the same way.
 - **FR-002**: Each of the thirteen listed error codes MUST name its offending token or value in the message, so the
   census scores Q3 1.000 for it.
 - **FR-003**: Diagnostic codes MUST NOT be renamed, removed or reused; severity, stage, locator (line, column, path)
