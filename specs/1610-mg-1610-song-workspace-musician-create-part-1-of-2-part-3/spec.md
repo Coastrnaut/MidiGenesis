@@ -6,6 +6,19 @@ a separate commit; a single commit that both clears a lock and edits stays refus
 [fail: a lock is cleared without attribution, or clearing and editing land in one commit].
 **Source**: ledger MG-1610. Sibling acceptance tests MG-1608, MG-1609, MG-1611..1613 (CAP-0223 AC-1, 2, 4..6).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Which layer does the acceptance test drive? → A: The workspace service directly (one in-memory song), as the sibling CAP-0223 tests do;
+  the command line and the studio reach the same service
+- Q: What does "attributed" mean in the record? → A: The version's author is "user" and its recorded author type is the person, and the
+  recorded operation is `lock_change`; a staged lock change is refused the same way as a committed one
+- Q: Does "stores nothing" include staged changes and events? → A: Yes: after each refusal the branch head and the history length are
+  unchanged
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Unlock and edit as two steps (Priority: P1)
@@ -44,8 +57,10 @@ refused; the person's unlock alone is stored as a lock change by the person; an 
 
 - **FR-001**: Only the person MAY clear a lock; any other caller is refused and nothing is stored.
 - **FR-002**: A lock may be cleared only by a change of kind lock change; an ordinary edit that clears a lock is refused.
-- **FR-003**: A lock change MUST NOT also change the content of the material it unlocks; such a change is refused and nothing is stored.
-- **FR-004**: A stored lock change MUST record the person as its author and `lock_change` as its operation.
+- **FR-003**: A lock change MUST NOT also change the content of the material it unlocks; such a change is refused, whether committed or
+  staged, and the branch head and history stay unchanged.
+- **FR-004**: A stored lock change MUST record the person as its author (author "user", author type person) and `lock_change` as its
+  operation.
 - **FR-005**: After a lock change, the unlocked material MAY be edited in a separate version.
 - **FR-006**: Stored projects replay unchanged; no stored field is added.
 
