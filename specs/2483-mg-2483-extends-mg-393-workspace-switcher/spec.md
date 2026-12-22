@@ -57,7 +57,7 @@ workspace can still be selected in one interaction.
 - **FR-002** (AC-1): Selecting a workspace with no open song MUST be accepted from every command source; commands that need a song MUST still be refused with the existing "needs an open song" refusal.
 - **FR-003** (AC-1): Opening the song after such a restore MUST keep the selected workspace and change no published song state.
 - **FR-004**: The saved setting MUST stay outside the song; nothing about the restore is written into the song.
-- **FR-005** (split MG-2483-gui): The studio window MUST show the "not recognised" notice once at startup when the workspace value was damaged, before and independent of any song opening; the fallback replaces the damaged saved text when the restored state is applied (current behaviour, recorded by the test).
+- **FR-005** (split MG-2483-gui): The studio window MUST show the existing notice "The saved workspace was not recognised; showing Compose." once at startup when the workspace value was damaged, before and independent of any song opening; the fallback replaces the damaged saved text when the restored state is applied (current behaviour, recorded by the test).
 
 ### Key Entities
 
