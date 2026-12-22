@@ -29,7 +29,8 @@
 
 - [ ] T004 [US1] Test in `tests/gui/test_composer_session.cpp`: locked track, locked section and region lock, classic song and
   song folder (6 cases), with a counting practice provider: the first snapshot has the lock and the locked music, each request
-  has the lock text, one change is approved, the locked music is the same (AC-1, SC-001)
+  has the lock text, one change is approved, the locked music is the same; an interrupted run that is resumed over a locked track
+  has the lock too (AC-1, SC-001, FR-001)
 - [ ] T005 [P] [US1] Test in `tests/unit/test_orch_coordination.cpp`: the lock text is in every role request, before the privacy step
   replaces the track names in it (FR-005, FR-006)
 - [ ] T006 [US1] `src/orchestration/coordinator.cpp`: put `LockNotedProvider` in front of the role's provider when the score of the
@@ -60,7 +61,8 @@
 
 - [ ] T011 [US3] Test in `tests/gui/test_composer_session.cpp`, classic song and song folder: lock a track after the session ran; the
   change that alters it is refused by name and keeps waiting; a change to another track is taken and the lock is in the song; a
-  second change to the locked track is refused; after a changed note or a cleared lock the approval is out of date (AC-3, SC-004)
+  second change to the locked track is refused; after a changed note or a cleared lock the approval is out of date; in the song folder the changes that still wait after the
+  approval are stored with the added lock (AC-3, SC-004)
 - [ ] T012 [US3] `src/gui/composer_session.cpp`: approval and stored candidates use `withLocksOf`; the version check accepts
   `onlyLocksAdded`
 - [ ] T013 [US3] Adapt `refusedPlanStaysWaiting` and `refusedChangeStaysWaiting` (MG-3932) in `tests/gui/test_composer_session.cpp`:
