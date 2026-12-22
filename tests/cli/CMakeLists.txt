@@ -2443,3 +2443,15 @@ add_test(NAME backlog.r8_100.ac01_cli
     COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis> -DWORK=${CMAKE_CURRENT_BINARY_DIR}/analyze_drums
             -P "${PROJECT_SOURCE_DIR}/tests/cli/analyze_drums.cmake")
 set_tests_properties(backlog.r8_100.ac01_cli PROPERTIES PASS_REGULAR_EXPRESSION "analyze_drums: OK" TIMEOUT 300)
+# MG-4037 (specs/4037-mg-4037-chart-early-note-section-start): a note pushed ahead of its section's first beat by its own
+# late belongs to the section's first bar; other notes outside their bars are refused; every fixture exports as before.
+mg_test_program(mg_core_tests chart_early_note_check "${PROJECT_SOURCE_DIR}/tests/core_standalone/chart_early_note_check.cpp")
+target_link_libraries(chart_early_note_check PRIVATE mg_core)
+mg_apply_flags(chart_early_note_check)
+add_test(NAME chart.early_note COMMAND mg_core_tests chart_early_note_check all)
+set_tests_properties(chart.early_note PROPERTIES PASS_REGULAR_EXPRESSION "chart_early_note_check: OK" TIMEOUT 300)
+add_test(NAME chart.early_note_fixtures_identical
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DROOT=${PROJECT_SOURCE_DIR}"
+            "-DTABLE=${MG_FIXTURE_DIR}/chart/mg4037/before.tsv" "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_early_note_bytes"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_early_note_bytes.cmake")
+set_tests_properties(chart.early_note_fixtures_identical PROPERTIES PASS_REGULAR_EXPRESSION "chart_early_note_bytes: OK" TIMEOUT 1200)
