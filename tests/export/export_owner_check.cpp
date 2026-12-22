@@ -523,6 +523,27 @@ int reader(const std::string& work) {
     CHECK(midiFile.overlappingOns == 0);
     CHECK(songOverlap == listed("full_composition.mid", "same_pitch_overlap"));
     if (songOverlap) confirmed.insert("full_composition.mid/same_pitch_overlap");
+    // MG-2614 (FR-005): the per-track files are in the report too. Each per-track file is read on its own: its part
+    // holds a same-pitch overlap in the song, the file has none -> listed for that file; listed -> the part had one.
+    for (const auto& entry : fs::directory_iterator(dir / "tracks")) {
+        const std::string name = entry.path().filename().string();
+        const std::string target = "tracks/" + name;
+        const std::size_t ti = static_cast<std::size_t>(std::stoi(name.substr(0, 2))) - 1;  // NN_<name>.mid, no muted parts
+        CHECK(ti < song.tracks.size());
+        const auto& t = song.tracks[ti];
+        bool partOverlap = false;
+        for (std::size_t i = 0; i < t.notes.size(); ++i)
+            for (std::size_t j = 0; j < t.notes.size(); ++j)
+                if (i != j && t.notes[i].pitch == t.notes[j].pitch && t.notes[j].start > t.notes[i].start &&
+                    t.notes[j].start < t.notes[i].end()) partOverlap = true;
+        const auto partFile = mgtest::readSmfIndependently(fileBytes(entry.path()));
+        if (!partFile.ok) std::fprintf(stderr, "independent reader %s: %s\n", target.c_str(), partFile.error.c_str());
+        CHECK(partFile.ok);
+        CHECK(partFile.overlappingOns == 0);
+        CHECK(partFile.notes.size() == t.notes.size());
+        CHECK(partOverlap == listed(target, "same_pitch_overlap"));
+        if (partOverlap) confirmed.insert(target + "/same_pitch_overlap");
+    }
     // key: a dorian key has no MIDI key signature of its own -> listed; the file holds a major/minor signature.
     CHECK(!midiFile.keySignatures.empty());
     CHECK(listed("full_composition.mid", "key_change"));
