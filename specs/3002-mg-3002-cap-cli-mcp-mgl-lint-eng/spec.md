@@ -27,7 +27,16 @@ the full list of accepted values (with a "did you mean" first when a near value 
 
 ## Clarifications
 
-(none yet)
+### Session 2026-12-22
+
+Autonomous run: each answer is the documented default, recorded as a reversible lead decision.
+
+- Q: In what form are the instrument names listed? → A: `instruments: <name>, <name>, ...` in catalog order, after
+  `did you mean <name>? ` when there is one, the same form as the role hint (`roles: ...`).
+- Q: Do the MCP tool and JSON outputs get the new wording too? → A: Yes; they carry the same diagnostics, so the message
+  and hint text change there as well, with no change to their fields.
+- Q: Must the longer hint stay within the diagnostic length bound? → A: Yes; the whole hint stays under the existing
+  1,024-byte bound for a diagnostic text, so nothing is cut.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -97,13 +106,14 @@ examples and rejects it.
 
 ### Functional Requirements
 
-- **FR-001**: The `mgl.arr.unknown_instrument` hint MUST list every built-in instrument name, after
-  `did you mean <name>?` when the check's existing nearest-name rule finds one.
+- **FR-001**: The `mgl.arr.unknown_instrument` hint MUST read `instruments: <name>, <name>, ...` with every built-in
+  instrument name in catalog order, preceded by `did you mean <name>? ` when the check's existing nearest-name rule
+  finds one; the hint stays under the 1,024-byte diagnostic text bound.
 - **FR-002**: Every `mgl.parse.bad_enum` message for a word outside its set (voicing, cadence, articulation, CLEAR
   target, transform, development) MUST quote the word exactly as written; the hints stay as they are.
 - **FR-003**: The valid values shown MUST be exactly the values the check accepts, taken from the same list.
-- **FR-004**: The codes, severities, paths, locations, exit codes and output shapes MUST stay as they are; only the
-  message word and the instrument hint text change.
+- **FR-004**: The codes, severities, paths, locations, exit codes and output shapes (CLI text and JSON, MCP) MUST stay as
+  they are; only the message word and the instrument hint text change, in every output that carries them.
 - **FR-005**: A test MUST check, over planted plans with one refused word of each kind (enum words in plans that fail to
   parse; the role and the instrument in plans that parse, because a parse error stops the later checks), that each line
   shows the word as written, the code, a hint and the accepted values, and MUST reject the two planted lines of US3.
