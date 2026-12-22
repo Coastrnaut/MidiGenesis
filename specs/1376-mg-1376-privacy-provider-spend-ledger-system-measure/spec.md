@@ -97,7 +97,9 @@ The operator also needs the run's cost per accepted song, counting the money spe
   `/2`, which hold no cost) and the full-song paid-run driver's request rows; those keep their present reports.
 - An attempt still sending (no end) counts at the worst case like the run's spend, or unknown without one.
 - An attempt record that cannot be read counts at the worst case (or unknown) and is listed as unreadable.
-- A pick whose cell has no delivered attempt: one error line, the cell is not accepted.
+- A pick whose cell has no delivered attempt: one error line (`factory.accepted_cost_pick_undelivered`), the cell is
+  not accepted. A missing or unreadable `picks.json` with `--picks` is refused (`factory.picks_missing`,
+  `factory.picks_schema`).
 - A rerun after a replied attempt: the earlier reply is a retry of that song, not a separate song.
 - A run folder mixing mock and real attempts: refused with `factory.accepted_cost_mixed`, no figures printed.
 
