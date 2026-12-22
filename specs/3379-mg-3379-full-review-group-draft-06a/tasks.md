@@ -9,8 +9,8 @@ screen_modes_check and the two originality panel GUI tests, tests/qt/CMakeLists.
 
 **Planted faults** (each must make its case fail):
 - `zero-for-unknown`: a detail row with status unknown and value 0 (not null) must fail every empty-song row;
-- `count-mismatch`: eligible 0 beside a measured value, or eligible above 0 beside an unknown with a "no ..." reason, must fail
-  the consistency sweep over all fixtures;
+- `count-mismatch`: eligible 0 beside a measured value, or eligible above 0 beside an unknown whose reason is an absence code
+  (`no_...`), must fail the consistency sweep over all fixtures;
 - `unlisted-reason`: an unknown explanation with no code in the table must fail (`unlisted`);
 - `legacy-as-value`: showing leap_recovery's stored 1.0 as the value must fail the repeated-notes case;
 - `c-major-default`: key evidence `defined` C major for the empty song must fail;
@@ -62,8 +62,9 @@ screen_modes_check and the two originality panel GUI tests, tests/qt/CMakeLists.
     leap_recovery unknown;
   - `ac06_no_lead` (CX016-0144): no lead track gives melody_source `fallback` with the track name, and the counts of melody
     notes, leaps and phrase comparisons;
-  - `consistency`: over all fixtures, eligible 0 holds exactly when a counted row is unknown for a "no ..." reason, and no
-    `unlisted` code appears.
+  - `consistency`: over all fixtures and counted rows, eligible 0 implies unknown; measured implies eligible above 0; an absence
+    code (`no_...`) implies eligible 0. Threshold codes (`melody_too_short`, `fewer_than_two_phrases`, `single_bar`,
+    `fewer_than_three_sections`, `too_little_material`) may have eligible above 0. No `unlisted` code appears.
 
 ## Phase 4: User Story 2 - key evidence and defaulted inputs (P1)
 
@@ -97,7 +98,8 @@ screen_modes_check and the two originality panel GUI tests, tests/qt/CMakeLists.
   tests/cli/CMakeLists.txt beside cli.metrics_batch (1552):
   - `studio metrics --mgl empty --detail --json` gives the empty rows;
   - `--detail --seeds 1,2` exits 2;
-  - without `--detail`, the output bytes equal those of a fixture recorded before the change (the `default-bytes` fault);
+  - without `--detail`, the output bytes equal tests/cli/studio/metrics/fixtures/metrics_default.json, recorded from main
+    before the change and committed with this task (the `default-bytes` fault);
   - two runs are byte-identical.
 
 ## Dependencies
