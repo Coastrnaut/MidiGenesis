@@ -1276,12 +1276,12 @@ Result<RevisionMetadata> WorkspaceService::revisionMetadata(std::string_view rev
         if (!o.isObject() || o.asObject().size() != 2 || !o["revision"].isString() || !o["hash"].isString() ||
             o["hash"].asString().empty() || m.operation != "approval")
             return mismatch("invalid draft source");
-        auto id = parseRevision(o["revision"].asString());
-        if (!id.ok()) return mismatch("invalid draft source");
-        auto d = reader.revision(id.value());
+        auto draftId = parseRevision(o["revision"].asString());
+        if (!draftId.ok()) return mismatch("invalid draft source");
+        auto d = reader.revision(draftId.value());
         if (!d.ok()) return d.error();
         if (d.value() && d.value()->envelopeHash != o["hash"].asString()) return mismatch("draft source hash differs");
-        m.draftSource = DraftSource{id.value(), o["hash"].asString()};
+        m.draftSource = DraftSource{draftId.value(), o["hash"].asString()};
         m.editedBeforeApproval = m.draftSource->hash != m.resultHash;
     }
     return m;
