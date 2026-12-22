@@ -95,7 +95,7 @@ fingerprint with the same rule is not detected, because the check trusts the fil
 
 ### Key Entities
 
-- **Version fingerprint**: a SHA-256 value stored with each version saved after the feature.
+- **Version fingerprint**: a fixed-length fingerprint value stored with each version saved after the feature.
 - **Version chain report**: status, chained count, unchained count, first broken version and reason.
 
 ## Success Criteria *(mandatory)*
@@ -111,7 +111,8 @@ fingerprint with the same rule is not detected, because the check trusts the fil
 
 ## Assumptions
 
-- The fingerprint uses the same SHA-256 helper and canonical field layout style as the MG-1718 audit chain.
+- The fingerprint follows the same rule style as the MG-1718 provider audit chain (fields in a fixed order plus the
+  previous fingerprints).
 - "Provenance record" in the AC means the version's build record (MG-645) and its engine version, which live on the
   version record; separate provenance events are out of scope.
 - Classic `.mgproj` files are out of scope (they have no stored version chain); MG-3928 handles their locks, not this.
