@@ -410,6 +410,22 @@ Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* 
             unsupported.insert("key change after the last measure not exported");
             drop("key_change", "dropped", -1, "", c.timeMap.barToTick(k.bar), -1, "key change to " + keyName(k.key) + " at bar " + std::to_string(k.bar + 1) + " is after the last measure (" + std::to_string(bars) + " bars)");
         }
+    // MG-3920 (part a of MG-2119): a key change inside the song that the score cannot show is reported, not lost silently. The score keeps
+    // only the last change of a bar (keyAtBarOf), and a change to a key with the signature of the bar before writes no
+    // new key. The score bytes do not change; only the report gains these items.
+    for (std::size_t i = 0; i < c.keyChanges.size(); ++i) {
+        const KeyChange& k = c.keyChanges[i];
+        if (k.bar < 0 || k.bar >= bars) continue;
+        const std::string what = "key change to " + keyName(k.key) + " at bar " + std::to_string(k.bar + 1);
+        bool replaced = false;
+        for (std::size_t j = i + 1; j < c.keyChanges.size() && !replaced; ++j) replaced = c.keyChanges[j].bar == k.bar;
+        if (replaced) {
+            drop("key_change", "dropped", -1, "", c.timeMap.barToTick(k.bar), -1, what + ": replaced by a later key change in bar " + std::to_string(k.bar + 1));
+            continue;
+        }
+        if (k.bar > 0 && keyXml(k.key) == keyXml(keyAtBarOf(c, k.bar - 1)))
+            drop("key_change", "changed", -1, "", c.timeMap.barToTick(k.bar), -1, what + ": same signature as before; written as no change");
+    }
     std::ostringstream x;
     x << "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n"
       << "<!DOCTYPE score-partwise PUBLIC \"-//Recordare//DTD MusicXML 4.0 Partwise//EN\" \"http://www.musicxml.org/dtds/partwise.dtd\">\n"
