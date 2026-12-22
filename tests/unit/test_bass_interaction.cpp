@@ -258,7 +258,7 @@ const std::vector<Family>& otherFamilies() {
     static const std::vector<Family> f = {
         {"accompaniment", {"at_stride", "at_ragtime_alternating", "at_waltz", "at_ostinato_development", "at_broken_contrary",
                            "at_sparse_comping_response", "comp_block", "comp_broken", "comp_ostinato", "comp_comping", "comp_alberti"}},
-        {"pads", {"pad_bass_repairs", "pad_evolving_sparse", "pad_voice_led"}},
+        {"pads", {"pad_voice_led", "pad_evolving_sparse", "drone_fifths"}},
         {"arpeggio", {"ax_pendulum_skip", "ax_alternating_inversion", "ax_rhythmic_mask", "ax_register_exchange", "ax_interleaved_sets",
                       "ax_phase_shift", "arp_up", "arp_down", "arp_updown", "arp_downup", "arp_converge", "arp_diverge", "arp_random",
                       "arp_evolving"}}};

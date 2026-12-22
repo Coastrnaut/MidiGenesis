@@ -89,4 +89,5 @@ pass on the other's behalf.
 
 - "Coverage is independent" is read as: no MG-234 property holds for every run of another family's strategy, and
   every such strategy is exercised; the other families' own property suites (MG-235, MG-236) stay as they are.
-- The pad family is the three pad_* strategies of the registry.
+- The pad family is the three sustained pad strategies of the registry: pad_voice_led, pad_evolving_sparse and
+  drone_fifths (the cellular textures of the pad role are textures, not pads).

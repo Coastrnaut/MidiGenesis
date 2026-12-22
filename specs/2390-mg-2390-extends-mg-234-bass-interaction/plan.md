@@ -5,7 +5,7 @@
 ## Summary
 
 Two QTest slots join the MG-234 suite (tests/unit/test_bass_interaction.cpp) and reuse its `properties()` and
-`validInputs()`: `crossFamilyIndependence` runs the 28 accompaniment (at_* 6, comp_* 5), pad (pad_* 3) and arpeggio
+`validInputs()`: `crossFamilyIndependence` runs the 28 accompaniment (at_* 6, comp_* 5), pad (pad_voice_led, pad_evolving_sparse, drone_fifths) and arpeggio
 (ax_* 6, arp_* 8) strategies on the 5 bass inputs x seeds 1..5 through the builtin registry, counts refusals and empty
 outputs per strategy, requires notes on at least one run per strategy, and requires each of the 6 bass properties to
 fail on at least one run per strategy; it prints one summary line. `crossFamilyPlanted` applies the same separation
