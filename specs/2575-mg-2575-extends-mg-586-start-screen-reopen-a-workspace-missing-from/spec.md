@@ -65,8 +65,8 @@ with the fallback mode and an announcement, the connection text contains that an
 ### Edge Cases
 
 - The chosen song is already in the recent list: it moves to the top, no duplicate (MG-586 rule).
-- A song locked by another MidiGenesis session: the existing lock message is shown; the recent list is unchanged.
-- A legacy project file (.mgproj): it opens through the existing legacy path and is added to the recent list.
+- A song locked by another MidiGenesis session: the existing lock message (MG-325, tested there) is shown by the studio window (split MG-2575-gui); the recent list is unchanged.
+- A legacy project file (.mgproj): it is recognised as a project file (SC-001), opens through the existing legacy path and is added to the recent list.
 - The guided tour is out of scope (MG-603).
 
 ## Requirements *(mandatory)*
@@ -78,15 +78,15 @@ with the fallback mode and an announcement, the connection text contains that an
 - **FR-003** (AC-1): A song opened this way MUST become the first entry of the recent list under the existing MG-586 rules (cap 8, no duplicates).
 - **FR-004** (AC-2): Opening it MUST send nothing: the song's outbound request records MUST stay empty, and the song MUST be playable (at least one track with notes) and editable.
 - **FR-005** (AC-3): The choice order and the single recommendation MUST be checked together with the connection words in fallback mode, which MUST contain the latest announcement.
-- **FR-006**: The planted copy (no fourth choice) MUST fail the AC-1 test.
+- **FR-006**: The planted copy, a chooser built only from MG-586's three choices, MUST fail the AC-1 test because no choice can reach a song outside the recent list.
 - **FR-007**: The dialog button and file picker are delivered by the split MG-2575-gui.
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
-- **SC-001**: 1 of 1 song not in a full recent list opens and is first afterwards; 3 of 3 non-song paths are refused with their words and leave the list unchanged (test `backlog.r8_302.ac01_reopen_not_recent`).
-- **SC-002**: The opened song has at least 1 track with notes and 0 outbound requests (test `backlog.r8_302.ac02_playable_zero_sends`).
+- **SC-001**: 1 of 1 song folder not in a full recent list is recognised as a song and is first in the list afterwards (the oldest entry dropped); 1 of 1 project file is recognised; 3 of 3 non-song paths are refused with their words and leave the list unchanged (test `backlog.r8_302.ac01_reopen_not_recent`).
+- **SC-002**: The song opened through the normal entry has at least 1 track with notes and 0 outbound requests (test `backlog.r8_302.ac02_playable_zero_sends`).
 - **SC-003**: Order, recommendation and fallback words hold in 1 of 1 fallback case and 1 of 1 connected case (test `backlog.r8_302.ac03_order_and_fallback_words`).
 
 ## Assumptions
