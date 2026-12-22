@@ -982,6 +982,9 @@ Result<Json> cmdAlbumAddTrack(Invocation& inv) {
     j["branch"] = added->branch.name;
     j["branch_id"] = added->branch.id.str();
     j["song_revision"] = added->song.revision.str();
+    // MG-4154: planned values beside the song's values and the version they were read from.
+    for (const auto& tr : added->album.album.tracks)
+        if (tr.id == t.id) j["plan"] = album::planEntryToJson(album::planEntry(tr));
     return j;
 }
 
