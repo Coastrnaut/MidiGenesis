@@ -53,3 +53,7 @@ T002 (core) and T001 (test skeleton) touch different files and can be written in
 ## Implementation strategy
 
 MVP: T002 + US3 (the reported composer dock fault). Then US1 and US2.
+
+## Phase 7: Convergence
+
+- [ ] T016 Print each tab skipped because it is scrolled out of its bar (bar and tab name) and the skipped count in tests/gui/test_drawn_contrast.cpp tabFailures per spec Edge Cases (scrolled-out tab counted as skipped with its name) (partial)
