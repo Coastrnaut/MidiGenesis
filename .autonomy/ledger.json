@@ -212122,9 +212122,67 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3925",
+      "name": "mg_evidence reproduce never reports reproduced when nothing was compared",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-954",
+        "MG-3811"
+      ],
+      "slug": "mg-3925-reproduce-nothing-compared",
+      "spec_path": "specs/3925-mg-3925-reproduce-nothing-compared",
+      "scope": "tools/evidence/reproduce.cpp sets the outcome from the list of differences alone (line 393), so a run whose entries were all skipped, or that compared 0 entries, reports reproduced with exit 0; the outcome now needs at least one compared entry: with 0 compared entries the outcome is nothing_compared, the exit code is not 0, and the report states the number of compared entries; recorded reproductions are not changed",
+      "acceptance": "AC-1: every entry skipped: outcome is not reproduced, exit code is not 0 | AC-2: 0 entries compared: the same, and the report states compared entries 0 | AC-3: one entry with equal files still gives reproduced, exit 0 | AC-4: no recorded reproduction file changes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T16:17:25+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research/paper docs/lab/research-review-audit/rp-statistics-wrap.md section 8 (Reproduction row and engineering task; the lead's brief said section 1); confirmed by the lead in code; allocated under decision 322"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3926",
+      "name": "The studio's factory views refuse an arm effort the CLI does not list, as the factory does",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3915",
+        "MG-3914"
+      ],
+      "slug": "mg-3926-studio-factory-effort-refusal",
+      "spec_path": "specs/3926-mg-3926-studio-factory-effort-refusal",
+      "scope": "src/gui/factory_ask_view.cpp and src/gui/studio_shell.cpp build the factory CLI route without checking the arm's effort against the CLI's --help; they now refuse before any send with factory.cli_effort_unavailable and the factory's wording when the arm names an effort and the help could not be read, does not list --effort or does not list the level; one shared function serves the factory host and both views (no copy); an arm without effort and a listed level behave as before",
+      "acceptance": "AC-1: planted help without --effort, without the level, empty or failing: the ask view and the run page refuse with factory.cli_effort_unavailable and the factory's wording, zero sends | AC-2: a listed level is sent with --effort once | AC-3: an arm without effort is never refused | AC-4: the factory host and the views call the same function",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T16:17:25+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Follow-up named in MG-3915 (spec assumptions); lead 2026-12-22; allocated under decision 322"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-22T16:17:02+00:00",
+  "updated_utc": "2026-12-22T16:17:56+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -212382,7 +212440,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2638,
+    "count": 2640,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
