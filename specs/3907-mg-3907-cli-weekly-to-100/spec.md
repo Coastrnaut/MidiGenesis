@@ -41,6 +41,13 @@ rule) and recorded here.
 - Q: What does "song numbering stays unique per run" mean for the parallel test? → A: Within each run folder the cells are
   numbered 001..N once each, with no gap or repeat, and each cell's output belongs to that run's own brief; no two runs
   write into the same folder or file.
+- Q: How does the parallel test show that nothing reached a network? → A: Every process runs the CLI route with the fake
+  Claude program named by `--fake-claude`, with every API-key variable removed and no provider or endpoint configured;
+  the test asserts each run's records name the fake program (no other route or provider) and that the fake program's own
+  call log has exactly the run's cells. The fake program makes no connection by construction.
+- Q: When is N = 20 included, given "under about 60 seconds"? → A: The N = 20 case is part of the same test when the
+  measured N = 5 case finishes in under 15 seconds on the development machine (so 20 runs project to under about 60
+  seconds); the measurement and the decision are recorded in the plan. Otherwise only N = 5 runs and the plan says why.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -123,8 +130,9 @@ seconds) and checks every run folder afterwards.
    once each.
 2. **Given** the finished runs, **When** each cell's recorded output is compared with its own run's brief, **Then** every
    cell belongs to its own run (no output from another run), and every recorded file parses.
-3. **Given** the test environment, **When** the runs execute, **Then** no network connection is made (the fake program
-   is used and no provider is configured).
+3. **Given** the test environment with every API-key variable removed and no provider configured, **When** the runs
+   execute, **Then** each run's records name only the fake Claude program and its call log holds exactly that run's
+   cells, so no network connection is made.
 
 ### Edge Cases
 
