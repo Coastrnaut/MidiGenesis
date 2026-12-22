@@ -13,6 +13,21 @@
 genre-neutral; the statement is only generated document text (metric_registry.cpp:468, checked for staleness by
 core.metric_baseline).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+Autonomous run: answers are documented reversible defaults chosen under the owner's standing instruction, not owner approvals.
+
+- Q: How is the reference set digest computed? → A: sha256 over the lines `label<TAB>provenance<TAB>version\n` of every source, sorted by label (so source order does not matter), where version is the stated version or the content sha256 the report already gives (MG-3807); written as `sha256:<hex>`.
+- Q: How is the screen record requested? → A: `studio screen --record-reference-set`, engine option `ScreenOptions.recordReferenceSet`, bundle option `screenRecordReferenceSet` (default false); default outputs unchanged.
+- Q: Which calibration profile does the distribution come from? → A: The one `evaluate.metrics` already uses (MG-1888 rich synthetic set, named by `calibration_set`); no other profile is computed.
+- Q: Which weight profiles does the genre-neutral test cover? → A: Every built-in weight profile (`analysis::styleNames()` and the weight profile list), plus no profile; the assertion is on `findMetricSpec(id)->targetLow/targetHigh` and on `evaluate.metrics` advisory fields.
+- Q: Where do the tests live? → A: AC-1 and AC-3 as mg_qt_tests slots in the MCP evaluation test (`backlog.r8_144.ac01`, `backlog.r8_144.ac03`); AC-2 as a core test `backlog.r8_144.ac02` calling the screen engine.
+
 ## Background
 
 MG-273 fits per-style target distributions (quantiles, band, held-out coverage) from a synthetic calibration set, and
