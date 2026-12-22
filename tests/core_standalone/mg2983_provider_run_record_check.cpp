@@ -41,7 +41,7 @@ bool routeOk(const Json& j, const RouteFixture& f) {
     Json ann = Json::array();
     for (std::size_t i = 0; i < f.roles.size(); ++i) {
         const std::string& role = f.roles[i];
-        const Json& row = j["roles"][i];
+        const Json& row = j["roles"].asArray()[i];
         RouteTarget t = f.table.defaultTarget();
         std::string source = "default";
         const auto task = f.taskByRole.find(role);
@@ -117,7 +117,7 @@ int routeMode() {
     check(routeOk(j, f), "every role row matches the oracle");
     auto rowOf = [&](const std::string& r) -> Json {
         for (std::size_t i = 0; i < j["roles"].size(); ++i)
-            if (j["roles"][i]["role"].asString() == r) return j["roles"][i];
+            if (j["roles"].asArray()[i]["role"].asString() == r) return j["roles"].asArray()[i];
         return Json();
     };
     check(rowOf(roleB)["route"].asString() == b.id && rowOf(roleB)["source"].asString() == "role" && rowOf(roleB)["model"].asString() == "model-b",
@@ -127,7 +127,7 @@ int routeMode() {
     check(rowOf(missingRole)["model"].asString() == "missing" && j["problems"].size() == 1, "missing profile named, nothing substituted");
     for (const auto& r : offlineOnly) check(rowOf(r)["route"].asString() == "offline", "offline-only role " + r + " offline");
     check(j["fallback_count"].asInt() == 1 && j["announcements"].size() == 1 &&
-              j["announcements"][0].asString() == "offline fallback (announced): role " + fallbackRole + ": truncated",
+              j["announcements"].asArray()[0].asString() == "offline fallback (announced): role " + fallbackRole + ": truncated",
           "one fallback announced once");
     check(!rowOf(roleB)["fallback"].asBool(true), "a role without a fallback says so");
     // An outcome for a role outside the run order is listed and changes no row.
@@ -142,7 +142,7 @@ int routeMode() {
     Json p = j;
     Json rows = Json::array();
     for (std::size_t i = 0; i < j["roles"].size(); ++i) {
-        Json row = j["roles"][i];
+        Json row = j["roles"].asArray()[i];
         if (row["role"].asString() == roleB) {
             row["route"] = a.id;
             row["source"] = "default";
@@ -216,22 +216,22 @@ int repairMode() {
     check(t.size() == 3, "three repair turns (attempt 2 of three roles)");
     bool found1 = false, found2 = false;
     for (std::size_t i = 0; i < t.size(); ++i) {
-        if (t[i]["role"].asString() == r[1])
-            found1 = t[i]["attempt"].asInt() == 2 && t[i]["reason"].asString() == "plan.bad_json" && t[i]["path"].asString() == "/" &&
-                     t[i]["message"].asString() == "unexpected end of input" && t[i]["outcome"].asString() == "accepted";
-        if (t[i]["role"].asString() == r[2])
-            found2 = t[i]["reason"].asString() == "plan.engine" && t[i]["path"].asString() == "/tracks/1/engine" &&
-                     t[i]["message"].asString() == "unknown engine 'x'" && t[i]["outcome"].asString() == "rejected";
+        if (t.asArray()[i]["role"].asString() == r[1])
+            found1 = t.asArray()[i]["attempt"].asInt() == 2 && t.asArray()[i]["reason"].asString() == "plan.bad_json" && t.asArray()[i]["path"].asString() == "/" &&
+                     t.asArray()[i]["message"].asString() == "unexpected end of input" && t.asArray()[i]["outcome"].asString() == "accepted";
+        if (t.asArray()[i]["role"].asString() == r[2])
+            found2 = t.asArray()[i]["reason"].asString() == "plan.engine" && t.asArray()[i]["path"].asString() == "/tracks/1/engine" &&
+                     t.asArray()[i]["message"].asString() == "unknown engine 'x'" && t.asArray()[i]["outcome"].asString() == "rejected";
     }
     check(found1 && found2, "repair turns carry the previous rejection's reason, path and message");
     bool named = false;
     for (std::size_t i = 0; i < j["problems"].size(); ++i)
-        if (j["problems"][i].asString() == "repair turn incomplete: " + r[4] + " attempt 1: path") named = true;
+        if (j["problems"].asArray()[i].asString() == "repair turn incomplete: " + r[4] + " attempt 1: path") named = true;
     check(named && j["problems"].size() == 1, "incomplete rejection refused and named");
     // A long message is clipped in a repair turn (the third attempt of a role).
     std::vector<AnswerAttempt> more = {att(r[0], 1, false, "plan.engine", "/", longMsg), att(r[0], 2, true)};
     const Json jm = providerRunRecord(table, registry, {}, {}, {}, more);
-    check(jm["repair_turns"][0]["message"].asString().size() == kRepairMessageMaxBytes, "message clipped to 200 bytes");
+    check(jm["repair_turns"].asArray()[0]["message"].asString().size() == kRepairMessageMaxBytes, "message clipped to 200 bytes");
 
     // Planted record: the repaired answer counted as a first-try answer.
     Json p = c;
