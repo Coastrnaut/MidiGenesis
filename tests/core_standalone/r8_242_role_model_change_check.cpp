@@ -147,11 +147,18 @@ int ac02() {
         const auto same = announceRoleModelChanges({"x"}, {proposal("x", "offline", "", false, 1, "x1")}, {config("x", "offline", "")});
         check(same.empty(), "offline to offline: no line");
     }
-    // Planted fault: an empty announcement.
+    // Planted fault: an announcer with the MG-455 behaviour (no lines), held to the same US2/AC1 assertions as the real one.
     {
-        const std::vector<RoleModelChange> planted;
-        const bool caught = planted.size() != lines.size();
-        check(caught, "planted empty announcement is rejected");
+        auto ac1Holds = [](const std::vector<RoleModelChange>& l) {
+            return l.size() == 2 && l[0].role == "bass" && l[1].role == "drums" && has(l[0].text, "bass now uses " + kProfileB + " (q1)") &&
+                   has(l[0].text, "made by " + kProfileA + " (m1)") && has(l[1].text, kProfileA + " (m2)") && has(l[1].text, kProfileA + " (m1)");
+        };
+        auto plantedAnnouncer = [](const std::vector<std::string>&, const std::vector<ProposalDetail>&, const std::vector<RoleConfiguration>&) {
+            return std::vector<RoleModelChange>{};
+        };
+        check(ac1Holds(lines), "real announcer meets US2/AC1");
+        const bool caught = !ac1Holds(plantedAnnouncer(roles, proposals, configured));
+        check(caught, "planted announcer without lines fails US2/AC1");
         if (caught) std::printf("planted fault (no announcement of the changed role model): caught\n");
     }
     if (failures) return 1;
