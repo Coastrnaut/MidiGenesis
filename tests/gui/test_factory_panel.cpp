@@ -509,7 +509,12 @@ void TestFactoryPanel::runPlanApproveStartRerun() {
     // MG-3914 FR-002: the question's title, text and default answer (contracts/rerun-question.md).
     {
         auto box = FactoryRunPage::makeRerunQuestion(page, 3);
+        // The question itself is in the text on every platform; macOS shows no title on a message box (windowTitle() is
+        // empty there), so the title is compared elsewhere only.
+        QVERIFY(box->text().contains(QStringLiteral("Rerun cell 3 now?")));
+#ifndef Q_OS_MACOS
         QCOMPARE(box->windowTitle(), QStringLiteral("Rerun an uncertain cell?"));
+#endif
         QVERIFY(box->text().contains(QStringLiteral("Cell 3 started a send and has no outcome")));
         QVERIFY(box->text().contains(QStringLiteral("may already have been sent and used allowance")));
         QVERIFY(box->text().contains(QStringLiteral("check the account before you rerun")));
