@@ -23,8 +23,8 @@
 
 ## Phase 3: User Story 1 - offline silence in every state (P1, split 1367a)
 
-- [ ] T004 [US1] Write `tests/gui/test_mg1367_offline_states.cpp` (QtTest, offscreen, `opts()` as in `tests/gui/test_provider_studio.cpp:62`): before the window, read `transportCounters()` and `egressEvents()`; walk start screen, decline the AI offer, offline generation, a note edit, save, reopen, MIDI export, close; after each state compare; fail naming the state; assert no `QNetworkAccessManager` child. Add PF-1 behind the argument `planted`.
-- [ ] T005 [US1] Register `backlog.cap_0081.ac01_capture_network_traffic_during_offli` (and a `..._planted` WILL_FAIL twin) in the Qt guard of `tests/privacy_provider_r7.cmake` with `QT_QPA_PLATFORM=offscreen` and TIMEOUT 300, as its entries at :55-62 do.
+- [ ] T004 [US1] Write `tests/gui/test_mg1367_offline_states.cpp` (QtTest, offscreen, `opts()` as in `tests/gui/test_provider_studio.cpp:62`): before the window, read `transportCounters()` and `egressEvents()`; walk start screen, decline the AI offer, offline generation, a note edit, save, reopen, MIDI export, close; after each state compare; fail naming the state; assert no `QNetworkAccessManager` child. The same test then repeats the walk with PF-1 (one test-only guarded request in "save") and passes only when that walk fails naming "save".
+- [ ] T005 [US1] Register `backlog.cap_0081.ac01_capture_network_traffic_during_offli` in the Qt guard of `tests/privacy_provider_r7.cmake` with `QT_QPA_PLATFORM=offscreen` and TIMEOUT 300, as its entries at :55-62 do.
 
 ## Phase 4: User Story 2 - no timing text (P1, split 1367b)
 
@@ -43,7 +43,7 @@
 
 - [ ] T013 [US4] In `src/qt/transport_counters.cpp` hold the process-wide `EgressEventLog`; add `egressEvents()` to `include/midigenesis/qt/transport_counters.h`.
 - [ ] T014 [US4] Add `std::string purpose = "unspecified";` to `GuardedHttpRequest` (`include/midigenesis/qt/llm.h`); in `src/qt/llm.cpp` record `open` right after `detail::countNetworkObject()` and `end` (code, steady-clock duration) on the plain GET return and the final return; destination from `out.decision.url` host and port only.
-- [ ] T015 [US4] Write `tests/qt/test_mg1367_egress_loopback.cpp` with `tests/support/mock_http_server.h`: 5 loopback requests (one answering at once) give 5 open + 5 end events, seq gap-free and equal to the network-object delta; a policy-refused request gives 0 events; PF-4.
+- [ ] T015 [US4] Write `tests/qt/test_mg1367_egress_loopback.cpp` with `tests/support/mock_http_server.h`: 5 loopback requests (one answering at once, its end event present with duration_ms <= 5) give 5 open + 5 end events, seq gap-free and equal to the network-object delta; a policy-refused request gives 0 events; PF-4.
 - [ ] T016 [US4] Write `tests/ai/privacy/mg1367_egress_events_check.cpp` (Qt-free): bound 1000, drop-oldest with `dropped`, destination stripping of user info/path/query, purpose length rule.
 - [ ] T017 [US4] Register `backlog.cap_0081.ac04_record_egress_connection_event` (Qt test) and the Qt-free check in `tests/privacy_provider_r7.cmake`.
 

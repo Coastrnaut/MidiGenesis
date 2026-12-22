@@ -97,7 +97,7 @@ This story is already on main (MG-1228). It is listed so the AC-5 test name has 
 
 - The person's own sentence may contain "remaining". The AC-2 scan covers program-built text. The test sentence avoids the words, and the person's words are never altered.
 - The Claude Code CLI route starts a separate program that makes its own connections. They are not counted (MG-3799), which the AC-4 events state ("not counted: external program").
-- A key check run while offline: the check itself is a contact, so it is refused unless the person has consented. A refusal is also recorded (code `key.not_sent`).
+- A key check that sends nothing (no key stored, a key in the wrong format, or no checker in this build) is recorded too, with its own code (`key.missing`, `key.invalid_format`, `key.no_tester`) and HTTP status 0.
 - The egress event list is bounded at 1000 events. When it is full, the oldest are dropped and counted, so an overflow is visible.
 
 ## Requirements *(mandatory)*
@@ -114,15 +114,15 @@ This story is already on main (MG-1228). It is listed so the AC-5 test name has 
 
 ### Key Entities
 
-- **Key-check audit entry**: utc, provider_kind, code, http_status, outcome (ok, refused, not_sent).
+- **Key-check audit entry**: utc, provider_kind, code, http_status (0 when unknown or nothing was sent), saved.
 - **Egress event**: seq, utc, kind (open or end), host:port, purpose, result code, duration_ms (end only). The destination keeps only host and port: never user info, path, query, headers or body.
 
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: 0 counter changes across 8 of 8 offline states. The planted call is caught, 1 of 1.
 - **SC-002**: 0 timing words in the recorded requests. The planted line is caught, 1 of 1.
-- **SC-003**: 1 audit entry per key check, 3 of 3 cases (refused, ok, not sent). The key appears 0 times.
-- **SC-004**: Events equal network objects, 5 of 5, with no sequence gap. The 5 ms connection is recorded.
+- **SC-003**: 1 audit entry per key check, 3 of 3 cases (refused, ok, nothing sent). The key appears 0 times.
+- **SC-004**: Events equal network objects, 5 of 5, with no sequence gap. A connection that ends within 5 ms is recorded with a duration of 5 ms or less.
 
 ## Assumptions
 

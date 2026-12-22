@@ -5,5 +5,5 @@
   "ok" or the result's failure code), duration_ms (end only, >= 0).
 - **EgressEventLog**: capacity 1000; when full, the oldest is dropped and `dropped` counts it.
 - **KeyCheckEntry**: utc, provider_kind ("claude"), code (key.valid | key.invalid | key.unreachable | key.missing |
-  key.invalid_format | key.no_tester | key.not_sent), http_status (0 = unknown), saved (bool).
+  key.invalid_format | key.no_tester), http_status (0 = unknown), saved (bool).
 - **TimingMatch**: word (elapsed | remaining | allowance), place (system | turn:<n> | tool_result:<n>), offset.
