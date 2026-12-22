@@ -19,7 +19,7 @@ description: "Task list for MG-3073"
 
 ## Phase 3: User Story 2 - kept bars with their own reasons (P1)
 
-- [ ] T003 [US2] Add slot `keptBarsHaveOwnReasons` in tests/unit/test_orch_harmony.cpp: planted MGL `HARMONY main { G | [ Em | C ] x2 | Am | C | D ; LOCK BAR 6 }` (sections A and B of 4 bars, same tracks as the fixture); without a hand lock bars 2-6 are kept and bar 7 is not; with chord index 6 (bar 7) locked bars 2-7 are kept and unchanged, none revised, the dry run on a private copy has no lock violation, and the rationale contains "bar 2 kept: lies inside a repeat group", "bar 6 kept: inside an MGL harmony lock range" and "bar 7 kept: holds a locked chord"
+- [ ] T003 [US2] Add slot `keptBarsHaveOwnReasons` in tests/unit/test_orch_harmony.cpp: planted MGL `HARMONY main { G | [ Em | C ] x2 | Am | C | D ; LOCK BAR 6 }` (one 8-bar section, same tracks as the fixture); without a hand lock bars 2-6 are kept and bar 7 is not; with chord index 6 (bar 7) locked bars 2-7 are kept and unchanged, none revised, the dry run on a private copy has no lock violation, and the rationale contains "bar 2 kept: lies inside a repeat group", "bar 6 kept: inside an MGL harmony lock range" and "bar 7 kept: holds a locked chord"
 
 ## Phase 4: User Story 3 - pivot chord (P2)
 

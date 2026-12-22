@@ -9,7 +9,7 @@
 
 ## R2 Kept bars and reasons
 
-- Decision: planted MGL `HARMONY main { G | [ Em | C ] x2 | Am | C | D ; LOCK BAR 6 }` over sections A and B of 4 bars,
+- Decision: planted MGL `HARMONY main { G | [ Em | C ] x2 | Am | C | D ; LOCK BAR 6 }` over one 8-bar section (each section restarts its harmony, so two 4-bar sections would never reach bars 5-8),
   plus a state chord lock on chord index 6 (bar 7).
 - Rationale: buildContext keeps group bars ("lies inside a repeat group"), MGL lock spans ("inside an MGL harmony
   lock range") and spans holding a locked chord ("holds a locked chord (bar N)"); the rationale lists "bar N kept:

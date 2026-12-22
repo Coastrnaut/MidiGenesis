@@ -569,7 +569,7 @@ void TestOrchHarmony::candidatesEndOnTonic() {
 
 void TestOrchHarmony::keptBarsHaveOwnReasons() {
     const std::string text =
-        "MGL 1\nCOMPOSITION \"Kept bars\"\nPPQ 96\nTEMPO 92\nKEY G_MAJOR\nMETER 4/4\nSECTION A 4 BARS\nSECTION B 4 BARS\n"
+        "MGL 1\nCOMPOSITION \"Kept bars\"\nPPQ 96\nTEMPO 92\nKEY G_MAJOR\nMETER 4/4\nSECTION A 8 BARS\n"
         "HARMONY main { G | [ Em | C ] x2 | Am | C | D ; LOCK BAR 6 }\n"
         "TRACK CHORDS { ENGINE vl_shortest_path; ROLE chords; CHANNEL 2; PROGRAM 0 }\n"
         "TRACK PADS { ENGINE pad_voice_led; ROLE pad; CHANNEL 3; PROGRAM 89 }\n"
@@ -583,7 +583,7 @@ void TestOrchHarmony::keptBarsHaveOwnReasons() {
         QVERIFY2(res.ok(), res.error.message.c_str());
         QVERIFY(!res.candidates.empty());
         for (const auto& cand : res.candidates) {
-            for (int b : {2, 3, 4, 5, 6}) QVERIFY(has(cand.keptBars, b));
+            for (int b : {2, 3, 4, 5, 6}) QVERIFY2(has(cand.keptBars, b), (std::to_string(b) + ": " + cand.rationale).c_str());
             QVERIFY(!has(cand.keptBars, 7));
             QVERIFY(cand.rationale.find("bar 7 kept") == std::string::npos);
         }
