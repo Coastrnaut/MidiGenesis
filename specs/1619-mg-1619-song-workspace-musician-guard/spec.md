@@ -62,7 +62,7 @@ the intro) is filtered by the chorus; exactly the four chorus versions come back
 - **FR-002**: A version MUST count as touching a section when a tempo change that was added, removed or changed lies in the section, or is
   the tempo in force at the section's first beat.
 - **FR-003**: A version MUST count as touching a section when a key change that was added, removed or changed lies in the section, or is the
-  key in force at the section's first bar; a changed opening key counts for every section before the first key change.
+  key in force at the section's first bar; a changed opening key counts for every section that starts before the first key change (every section when there is none).
 - **FR-004**: Chord, section and note-start rules of today MUST keep working: every version found today is still found.
 - **FR-005**: Nothing is stored: the touched sections are derived when the history is read, so stored projects are unchanged and replay
   the same.
