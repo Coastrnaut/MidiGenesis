@@ -7,6 +7,19 @@
 limit-stop counts per brief. The repeat-fail stop is a named option with its count recorded, off unless a run sets it.
 Turning it on in a paid lane is a PM or owner run decision. No claim that compact plans improve songs".
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is the recommended option, recorded as a reversible lead decision.
+
+- Q: When are two located faults "the same" for the repeat-fail stop? → A: Same check id, track and bar range.
+- Q: Does a repair blocked by a lock or an excluded track count as refused? → A: Yes, it is a refusal by the repair itself.
+- Q: Which rule wins when the iteration bound and repeat-fail both hold before an iteration? → A: The existing rules first
+  (max_iterations is a limit stop); repeat-fail is checked last.
+- Q: Which failures make up a repeat-fail run? → A: Iterations that located that fault and kept no candidate (refused or
+  not better); a kept candidate or a different fault restarts the run.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Counts of refused repairs and limit stops per brief (Priority: P1)
@@ -60,13 +73,13 @@ repeat_fail, and its count shows it.
 ### Functional Requirements
 
 - **FR-001**: Every loop run MUST record its counts: refused (repair iterations whose candidate was refused by the
-  repair itself, the re-check of earlier constraints or the recurrence guard), limit stop (1 when the run ended on
+  repair itself (including a lock or an excluded track), the re-check of earlier constraints or the recurrence guard), limit stop (1 when the run ended on
   max_iterations or a budget rule, else 0), repeat-fail stop (1 or 0), the repeat-fail option (or none) and the brief
   id the caller gave.
 - **FR-002**: The loop MUST keep using its existing iteration bound (maxIterations, 1..64); no new bound is added.
 - **FR-003**: A pure helper MUST sum the counts of many runs per brief id (runs, refused, limit stops, repeat-fail stops).
 - **FR-004**: The repeat-fail stop MUST be a named stop rule `repeat_fail`, an option of 2..64 consecutive failures of
-  the same located fault, off unless a run sets it; it is checked after every existing rule, so runs without it are
+  the same located fault (same check id, track and bars) with no kept candidate, off unless a run sets it; it is checked after every existing rule, so runs without it are
   unchanged.
 - **FR-005**: The studio `auto run` command MUST accept the option in its stop rules (`repeat_fail`), list the outcome
   `repeat_fail`, report the counts in its result, and use the hash of the brief file (or of the plan file without a
