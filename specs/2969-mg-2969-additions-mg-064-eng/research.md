@@ -17,3 +17,4 @@
 ## R4 Existing coverage (residual check)
 - First-key-wins and the widened grammar: core.prompt_key (prompt_key_check.cpp) already asserts them in core; this feature adds the CLI-level assertion (AC-1) through the two-key prompt.
 - Tempo words: `cli.prompt_fields.tempo_*` assert printed lines; storage as promptTempo was not asserted (AC-3).
+- T001 result (2026-12-21): git grep promptKey/promptTempo in tests: 0 hits; 'conflict: ' in tests/cli: 0 hits.

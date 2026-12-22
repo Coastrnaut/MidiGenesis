@@ -7,7 +7,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm the residual: no existing test asserts promptKey/promptTempo storage or a CLI conflict line (git grep promptKey tests/; git grep "conflict:" tests/cli) and record the result in specs/2969-mg-2969-additions-mg-064-eng/research.md R4
+- [X] T001 Confirm the residual: no existing test asserts promptKey/promptTempo storage or a CLI conflict line (git grep promptKey tests/; git grep "conflict:" tests/cli) and record the result in specs/2969-mg-2969-additions-mg-064-eng/research.md R4
 
 ## Phase 2: Foundational
 

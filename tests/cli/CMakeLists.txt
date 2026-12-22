@@ -694,6 +694,18 @@ add_test(NAME cli.prompt_fields.unknown_genre_named COMMAND midigenesis generate
 set_tests_properties(cli.prompt_fields.unknown_genre_named PROPERTIES PASS_REGULAR_EXPRESSION "notice: no genre word in the prompt matched a preset; using the default preset progressive_trance [^\n]*\"shoegaze\" names no preset [(]did you mean rock[?][)]")
 add_test(NAME cli.prompt_fields.meter_flag_wins COMMAND midigenesis generate --prompt "a waltz" --meter 4/4 --bars 8 --seed 1 --out "${MG_CLI_OUT}/prompt_fields_flags.mid")
 set_tests_properties(cli.prompt_fields.meter_flag_wins PROPERTIES PASS_REGULAR_EXPRESSION "prompt meter: \"waltz\" overridden by --meter 4/4\nprompt length: not stated; overridden by --bars 8")
+# MG-2969 (additions to MG-064): prompt conflicts are printed and stored with the key and tempo lines; MIDI bytes unchanged.
+foreach(_mg2969 lines project)
+    if(_mg2969 STREQUAL "lines")
+        set(_mg2969_name cli.mg2969_prompt_key_conflicts)
+    else()
+        set(_mg2969_name cli.mg2969_prompt_project_metadata)
+    endif()
+    add_test(NAME ${_mg2969_name}
+        COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg2969_${_mg2969}" -DMODE=${_mg2969}
+                -P "${PROJECT_SOURCE_DIR}/tests/cli/prompt/mg2969_prompt_conflicts.cmake")
+    set_tests_properties(${_mg2969_name} PROPERTIES PASS_REGULAR_EXPRESSION "mg2969_prompt_conflicts ${_mg2969}: OK" TIMEOUT 300)
+endforeach()
 add_test(NAME cli.prompt_tempo_override COMMAND midigenesis generate --prompt "house groove at 124 bpm" --tempo 100 --seed 1 --out "${MG_CLI_OUT}/prompt_tempo_override.mid")
 set_tests_properties(cli.prompt_tempo_override PROPERTIES PASS_REGULAR_EXPRESSION "prompt tempo: 124 BPM overridden by --tempo 100")
 add_test(NAME cli.analyze_profile_setup COMMAND midigenesis generate --preset house --seed 1 --out "${MG_CLI_OUT}/house.mid" --project "${MG_CLI_OUT}/house.mgproj")

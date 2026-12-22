@@ -737,8 +737,10 @@ int cmdGenerate(const Args& a) {
     exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(a.get("out")).filename()), midiReport);
     // MG-064 fix (research RP-164 X8): the key is the one the prompt states, or an announced default (never silent).
     std::string keyLine, tempoLine;
+    std::vector<std::string> conflictLines;  // MG-2969: the prompt's conflicts, one printed line each (never resolved silently)
     if (a.has("prompt")) {
         auto pc = ai::compilePrompt(a.get("prompt"));
+        for (const auto& conflict : pc.conflicts) conflictLines.push_back("conflict: " + conflict);
         ai::applyTempoWords(pc, a.get("prompt"));  // MG-2603: as requestFrom read it
         // MG-064 tempo fix (research RP-164 X8): likewise the tempo is the stated one or an announced default.
         if (a.has("tempo"))
@@ -757,6 +759,11 @@ int cmdGenerate(const Args& a) {
         withReq.metadata["request"] = exporter::requestToJson(req.value()).dump();
         if (!keyLine.empty()) withReq.metadata["promptKey"] = keyLine;
         if (!tempoLine.empty()) withReq.metadata["promptTempo"] = tempoLine;
+        if (!conflictLines.empty()) {  // MG-2969: the printed conflict lines, joined with a line feed
+            std::string joined;
+            for (const auto& line : conflictLines) joined += (joined.empty() ? "" : "\n") + line;
+            withReq.metadata["promptConflicts"] = joined;
+        }
         if (!brief.unused.empty()) withReq.metadata["brief"] = composer::canonicalBriefText(brief.brief);  // MG-1645
         auto ps = saveProject(a.get("project"), withReq);
         if (!ps) return fail(3, ps.error().message);
@@ -818,6 +825,7 @@ int cmdGenerate(const Args& a) {
             std::cout << "notice: " << res.announcement << "\n";
         else
             std::cout << "prompt preset: " << res.announcement << "\n";
+        for (const auto& line : conflictLines) std::cout << line << "\n";  // MG-2969
     }
     if (!brief.parts.empty()) std::cout << partsLine(req.value(), brief.parts) << "\n";  // MG-1645
     if (brief.brief.durationSeconds) {  // MG-1645: whole bars, so the length made stands beside the length asked for
