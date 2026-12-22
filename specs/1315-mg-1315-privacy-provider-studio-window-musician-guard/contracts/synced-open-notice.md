@@ -20,8 +20,9 @@ public:
 
 ## Studio window
 
-- `MainWindow::openProject(path)`: after a successful load of a song workspace, posts the returned notice to the
-  notice center; the open's own status message is unchanged.
+- On `StudioDocument::projectOpened` with an attached document, and once after the studio shell is created,
+  `MainWindow` passes `workspaceFolder()` to `SyncedOpenNotices::onOpened` and posts the returned notice to the notice
+  center; the open's own messages are unchanged.
 - `NotificationHub::runAction("exportArchive")` triggers `actionExportArchive` (its file dialog decides; nothing is
   exported without a chosen target).
 

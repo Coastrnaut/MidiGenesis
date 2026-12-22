@@ -21,9 +21,13 @@
 
 ## R4 Which opens
 
-- **Decision**: only successful `openProject` calls of a song workspace (`doc_->attached()` true after `load`).
-- **Rationale**: every way of opening a song reaches `openProject` (File > Open :805, library :2284, recent list via the
-  start screen and shell); classic `.mgproj` files load detached (no archive export, :895-897).
+- **Decision**: the document's `projectOpened` signal (MG-404) when `doc_->attached()`, plus one check after the
+  studio shell (and its notice hub) exists for the workspace attached at startup.
+- **Rationale**: every song-workspace attach goes through `StudioDocument::attachWorkspace` and emits `projectOpened`
+  only on success (document.cpp:1161); `openProject` (File > Open, library) loads classic `.mgproj` files, which load
+  detached and have no archive export (mainwindow.cpp:895-897).
+- **Alternatives**: hooking `openProject` (misses every workspace open; first draft, corrected at checklist review);
+  hooking each caller of `attachWorkspace` (four places, easy to miss a fifth).
 
 ## R5 Guidance text
 

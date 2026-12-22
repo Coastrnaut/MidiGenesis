@@ -25,11 +25,13 @@ guidance would not be usable. The warning is advice only: it blocks nothing, loc
 Terms:
 
 - **Synchronised folder**: a folder whose path contains a component the studio knows as a sync client folder
-  (OneDrive, "OneDrive - ...", Dropbox, Google Drive, iCloud Drive), the same list the new-song location check uses.
+  (OneDrive, "OneDrive - ...", Dropbox, Google Drive, iCloud Drive, iCloudDrive, Box; compared without letter case),
+  the same list the new-song location check uses.
 - **Network share**: a path that starts with a network share prefix (`\\server\share`).
 - **Studio session**: one run of the studio window, from start to close.
-- **Opening a song**: any way the studio window opens a song workspace: File > Open, the recent-songs list on the start
-  screen, opening from the library, or a command-line path.
+- **Opening a song**: any way the studio window attaches a song workspace: the recent-songs list on the start screen,
+  the workspace folder given when the studio starts, and a song just created by the new-song wizards. Each of them ends
+  in the same "song opened" event of the studio, which is where the warning is decided.
 
 ## Clarifications
 
@@ -91,6 +93,8 @@ window test `test_synced_open_notice`.
 - A folder whose name merely contains a sync word (for example "MyDropboxIdeas"): not a synchronised folder; only whole
   path components match, as in the new-song check.
 - The warning text names an action that exists in the File menu; if that action is ever renamed the test fails.
+- A song just created in a synchronised folder by a new-song wizard: the wizard's own location warning stays as it is,
+  and the studio posts its notice once for the new song (its first open), so the export action is offered there too.
 
 ## Requirements *(mandatory)*
 
@@ -131,8 +135,9 @@ window test `test_synced_open_notice`.
 
 ## Assumptions
 
-- "Selection" in the acceptance means choosing a song to open (File > Open, the recent list, the library); merely
-  highlighting an item in the recent list opens nothing and warns about nothing.
+- "Selection" in the acceptance means choosing a song to open (the recent list's Open, a started workspace folder);
+  merely highlighting an item in the recent list opens nothing and warns about nothing. File > Open and the library
+  open classic `.mgproj` files and bundles, which are not covered.
 - "Usable archive-export guidance" means naming the existing File > Export Portable Archive action (MG-353), which works
   for song workspaces; the counterpart "Import Portable Archive as New Workspace" is named as the way back in.
 - The new-song location check (composer quick start) keeps its own warnings unchanged.
