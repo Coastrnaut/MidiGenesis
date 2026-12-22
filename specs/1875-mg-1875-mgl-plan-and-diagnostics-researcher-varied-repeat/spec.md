@@ -50,7 +50,7 @@ the output equals the label each time.
 
 ### Edge Cases
 
-- A repeat with N = 0 notes cannot carry a fraction: refused as `transform.no_source`.
+- A repeat with N = 0 pitched notes cannot carry a fraction: refused as `transform.no_source`.
 - A varied note changes pitch by one whole step up (down when that would pass the top of the pitch range); its timing,
   length and velocity are unchanged, so it still lines up with its source note.
 - The label claims no band or tolerance: only the counts and the achieved fraction.
