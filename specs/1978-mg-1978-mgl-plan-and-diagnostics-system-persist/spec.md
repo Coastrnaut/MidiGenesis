@@ -14,6 +14,18 @@ tempo and metre. Today an AI-written plan can be much shorter or longer than the
 only after the song is made, if at all. The plan's tempo and metre already get a "the plan proposes X; your brief's Y is
 kept" notice before realisation (MG-674); length has none. `mgl validate --brief` compares only genre and style.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Does the flow stop and wait for the person when the length differs? → A: No new stop. The notice is shown before
+  realisation exactly where and when the tempo and metre notices are shown; whatever pause or approval those surfaces
+  already have applies unchanged.
+- Q: Which surfaces does this id change? → A: The core AI song flow (composer) and the CLI studio song commands; the
+  studio window display is a separate split for the studio window slot.
+- Q: How are lengths written in the notice? → A: Minutes and seconds, `m:ss`, rounded to the nearest second, for the plan,
+  the brief and both ends of the allowed range.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The AI flow shows a length mismatch before the song is made (Priority: P1)
@@ -26,7 +38,7 @@ kept" notice before realisation (MG-674); length has none. `mgl validate --brief
 
 1. **Given** a brief asking for 180 seconds and a plan reply of 60 seconds, **When** the plan is checked, **Then** a notice
    "the plan lasts 1:00; your brief asked for 3:00 (allowed 2:42 to 3:18)" is shown before realisation, in the same place
-   as the tempo and metre notices, and the song is not made until the person goes on.
+   and at the same moment as the tempo and metre notices.
 2. **Given** a brief asking for 180 seconds and a plan of 175 seconds, **When** checked, **Then** no notice.
 3. **Given** a brief with no length, **When** checked, **Then** no notice and no change from today.
 
@@ -60,12 +72,13 @@ kept" notice before realisation (MG-674); length has none. `mgl validate --brief
 - **FR-002**: The tolerance MUST be the larger of 10% of the brief's length and one bar of the plan's last section, and
   MUST be stated in every notice.
 - **FR-003**: When a brief states a length and the plan's length is outside the tolerance, the AI plan flow MUST show a
-  length notice before realisation, on every surface that shows the tempo and metre notices (CLI studio song commands,
-  the core AI song flow and the studio window).
+  length notice before realisation, on the surfaces this id covers that show the tempo and metre notices (the core AI song
+  flow and the CLI studio song commands); the studio window is a proposed split (Notes).
 - **FR-004**: `mgl validate --brief` MUST report warning `mgl.sem.brief_duration_mismatch` (name "plan length differs from
   the brief") when the brief file states a length and the plan is outside the tolerance.
 - **FR-005**: Briefs without a length, stored projects and recorded runs MUST behave as today; the notice MUST NOT be
   added to any text sent to a provider.
+- **FR-007**: Lengths in notices MUST be written `m:ss`, rounded to the nearest second.
 - **FR-006**: The notice MUST NOT change or stretch the plan; the person decides.
 
 ### Key Entities
