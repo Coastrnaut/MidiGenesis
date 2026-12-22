@@ -295,6 +295,7 @@ mg::ai::StructuredResponse ClaudeMessagesProvider::send(const mg::ai::Structured
     GuardedHttpRequest hr;
     hr.url = url;
     hr.network = cfg_.network;
+    hr.liveNetwork = cfg_.liveNetwork;  // MG-2335
     hr.resolver = cfg_.resolver;  // MG-2876: empty = system lookup
     hr.timeoutMs = cfg_.timeoutMs;
     hr.headers = {{"anthropic-version", cfg_.apiVersion.toUtf8()},

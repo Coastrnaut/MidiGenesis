@@ -85,6 +85,9 @@ struct ProviderChainOptions {
     RetryOwner retryOwner = RetryOwner::Pipeline;  // MG-494
     std::optional<ClaudeConfig> claude;      // exactly one of claude / local / claudeCli
     std::optional<LlmEndpointConfig> local;
+    // MG-2335: the person's current network settings, judged before every request; copied into the chosen claude/local
+    // config when that config has none (empty = only the settings the work started with).
+    NetworkSettingsSource liveNetwork;
     // MG-1208: the Claude Code CLI backend: allowed only for the experiment_cli, studio_claude_cli (MG-3588) and test
     // entry points (factory.cli_entry), never with keyRing, accounts or payloadApproval (factory.cli_options); provider
     // kind Claude; not billable per token (owner Q3). Consent comes from its embedded check or the consent gate.

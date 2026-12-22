@@ -290,7 +290,7 @@ void judgeRedirect(const GuardedHttpRequest& r, GuardedHttpResult& out) {
     const QUrl target = QUrl(r.url).resolved(QUrl::fromEncoded(it->second.trimmed()));
     out.redirectTarget = target.host();  // lower case (QUrl); a trailing dot is dropped as the policy does
     while (out.redirectTarget.endsWith(QLatin1Char('.'))) out.redirectTarget.chop(1);
-    out.redirectDecision = evaluateEndpoint(target.toString(QUrl::FullyEncoded), r.network);
+    out.redirectDecision = evaluateAtSendTime(target.toString(QUrl::FullyEncoded), r.network, r.liveNetwork);  // MG-2335
 }
 
 // MG-3774: the live-call guard of the transport (Claude API, compatible HTTPS, LM Studio, local listing and detection).
@@ -319,7 +319,8 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
         return out;
     }
     // MG-139: the networking policy is evaluated here as well, before any network object exists.
-    out.decision = evaluateEndpoint(r.url, r.network);
+    // MG-2335: and judged again against the person's current settings before every request (every tool round).
+    out.decision = evaluateAtSendTime(r.url, r.network, r.liveNetwork);
     if (!out.decision.allowed) return out;
     // MG-3774: with MG_NO_LIVE_CALLS=1 no live model is reached: refused before the system name lookup and before any
     // network object, unless the target is a planted loopback stand-in. A request with a planted resolver (tests) keeps
@@ -610,6 +611,7 @@ mg::ai::StructuredResponse OpenAiCompatibleProvider::sendOnce(const mg::ai::Stru
     GuardedHttpRequest hr;
     hr.url = url.toString();
     hr.network = cfg_.network;
+    hr.liveNetwork = cfg_.liveNetwork;  // MG-2335
     hr.timeoutMs = cfg_.timeoutMs;
     hr.headers = {{"content-type", "application/json"}};
     hr.resolver = cfg_.resolver;
