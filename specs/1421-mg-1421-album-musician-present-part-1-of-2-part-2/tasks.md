@@ -18,7 +18,7 @@
 **Independent test**: `cli.studio.album_arc_deciding_pair`.
 
 - [ ] T004 [US1] Add flag `deciding-pair` (param `deciding_pair`, boolean) and output member `deciding_pair` to src/cli/studio/studio_album_arc.cpp; only with a profile and orders > 0; output unchanged without it
-- [ ] T005 [US1] Add mode `deciding` to tests/cli/studio/album_g146/album_g146_check.cpp: three songs with planned ENERGY 0.2/0.9/0.5 (album order low, high, middle), rise-v1; check members, an independent recomputation from the report's track energies (pair adjacent in next order, fails the rule there, not in the chosen order), site count = score for every order under all 3 profiles, default output byte-identical with and without the flag minus `deciding_pair`, a one-track album gives the no-next-best statement, and 2 planted reports (scores only; a pair that also fails in the chosen order) rejected
+- [ ] T005 [US1] Add mode `deciding` (energy order taken from the planned ENERGY values the test writes; all songs share notes and velocities) to tests/cli/studio/album_g146/album_g146_check.cpp: three songs with planned ENERGY 0.2/0.9/0.5 (album order low, high, middle), rise-v1; check members, an independent recomputation from the report's track energies (pair adjacent in next order, fails the rule there, not in the chosen order), site count = score for every order under all 3 profiles, default output byte-identical with and without the flag minus `deciding_pair`, a one-track album gives the no-next-best statement, and 2 planted reports (scores only; a pair that also fails in the chosen order) rejected
 - [ ] T006 [US1] Build mg_core_tests, midigenesis_ws, midigenesis and run `cli.studio.album_arc_deciding_pair` plus the arc goldens
 
 ## Phase 4: Polish
