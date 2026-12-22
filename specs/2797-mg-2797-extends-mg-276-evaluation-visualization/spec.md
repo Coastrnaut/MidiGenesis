@@ -81,6 +81,8 @@ pixel equals the image drawn with today's fixed colours.
 - **FR-005**: On a light theme the plot MUST draw exactly today's colours (white base gives today's background; today's
   heatmap scale, frame and curve colours), so the rendered image is unchanged.
 - **FR-006**: No measurement, metric, model or table changes; only the plot's colours.
+- **FR-007**: The plot's values MUST stay readable without colour: the Curves and Self-similarity tables keep listing every
+  plotted value, and the two curves keep different hues as well as different lightness on the dark theme.
 
 ### Key Entities
 
