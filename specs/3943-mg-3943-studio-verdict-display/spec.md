@@ -123,8 +123,9 @@ shown verdict word equals the core verdict.
 - **SC-001**: For all 15 combinations of setting and report the shown verdict word equals the core verdict (15 of 15),
   and no empty or unknown verdict is shown as honoured.
 - **SC-002**: The four verdict wordings and both "not audited" wordings match the acceptance scenarios exactly.
-- **SC-003**: A provider studio check against a local stand-in that reports reasoning tokens shows the verdict of that
-  call's record (offscreen, loopback stand-in, fake token).
+- **SC-003**: A provider studio check against a local loopback stand-in (offscreen, fake token) changes the line from
+  "No call has been made from this window yet" to the wording for that call's own audit record (a check hands no
+  reasoning setting, so "This call handed no reasoning setting to a local server").
 - **SC-004**: The existing provider studio checks pass unchanged.
 
 ## Assumptions
