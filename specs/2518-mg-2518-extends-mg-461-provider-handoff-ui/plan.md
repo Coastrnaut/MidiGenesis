@@ -5,12 +5,12 @@
 ## Summary
 
 MG-461 (`include/midigenesis/orchestration/provider_handoff.h`, `src/orchestration/provider_handoff.cpp`) previews and
-applies a handoff by reassigning tasks through `ResumeRouter::switchProvider` (resume_routing.cpp:85-110) and stops
+applies a handoff by reassigning tasks through `ResumeRouter::switchProvider` (resume_routing.cpp:80-109) and stops
 there; its test (tests/core_standalone/provider_handoff_check.cpp) asserts `assignment.providerProfile` only, and the
 MG-1289 runner that starts tasks on their route lives in tests/core_standalone/notice_handoff_offline_check.cpp:97.
 This feature adds:
 
-1. **Approval record**. `applyHandoff` (provider_handoff.cpp:155) appends, after the last switched task, one session
+1. **Approval record**. `applyHandoff` (provider_handoff.cpp:157) appends, after the last switched task, one session
    event `orch.handoff.applied` (subject = session id) in its own write transaction: approval id, actor, time, scope
    (session, role, keys, target profile/model, per moved task its id, key, new assignment version, previous profile,
    base revision and context hash from `HandoffContextSummary`, budget label) and `scope_sha256` = `sha256Hex` of the
@@ -28,12 +28,32 @@ This feature adds:
    model, mock (provider kind Mock), and the handoff stamp. Failures move the task to failed (system) and send nothing
    more; no retry, resend or switch.
 3. **Handoff provenance**. `CandidateProvenance` (candidate_store.h:36) gains `std::optional<HandoffStamp> handoff`
-   {approval id, assignment version, scope hash}; `candidateRecordToJson`/`FromJson` (candidates/candidate_store.cpp:139)
+   {approval id, assignment version, scope hash} as its LAST member (positional `CandidateProvenance{...}` initialisers
+   exist in parallel_roles.cpp:528, contextual_actions.cpp:706, revision_request.cpp:344, candidate_store.cpp:190 and
+   tests); `candidateRecordToJson` (candidates/candidate_store.cpp:139) / `candidateRecordFromJson` (line 175)
    write and read `provenance.handoff` only when present (as MG-3798 does for `servedModel`), so older records keep
    their bytes.
 4. **CLI read-out**. New read-only studio CLI row `handoff show --project <dir> --session <id> [--json]` in
-   src/cli/studio/studio_provider.cpp (next to the `budget` rows near line 920) prints the approvals; candidate output
+   src/cli/studio/studio_provider.cpp (after the `budget` rows, which now end with MG-2529 `budget uncertainty`, MG-2725
+   `budget verify` and MG-2529 `budget breaker-reset` at lines 1031-1127) prints the approvals; candidate output
    that serializes provenance shows the handoff block automatically.
+
+## Plan revision (2026-12-22, slot 1, feat/r7-g010-privacy)
+
+Redone through /speckit-plan before implement, at the lead's request, against the current code. FRs, SCs and
+Clarifications are unchanged; the design (approval event, launch step, handoff provenance, `handoff show`) stands, as no
+code contradicts it. What changed:
+- Line references re-verified and corrected: `switchProvider` is resume_routing.cpp:80-109 (was 85-110); `applyHandoff`
+  is provider_handoff.cpp:157 (was 155; tasks.md T008 still says 155, read it as 157); the journal and loop checks are
+  resume_routing.cpp:93-104 (unchanged); candidate_store.h:36 and :99, candidate_store.cpp:139 and the MG-1289 runner at
+  notice_handoff_offline_check.cpp:97 are unchanged.
+- studio_provider.cpp now also holds the MG-2529 (`budget uncertainty`, `budget breaker-reset`, guards on `budget set`,
+  `budget check --calls`) and MG-2725 (`budget verify`) rows from this group branch; `handoff show` goes after
+  `budget breaker-reset`, and the interface index is regenerated once for all of them.
+- `HandoffStamp handoff` is the last member of `CandidateProvenance` (after MG-3798 `servedModel`), because several
+  callers build the struct positionally; the launcher sets `servedModel` with `withServedModel` (candidate_store.h:47).
+- provider_handoff.cpp has no event writer today: the approval event is appended through one `store().write()`
+  transaction with `appendEvent` (as the MG-485 ledger does) and hashed with `sha256Hex` (core/project.h).
 
 ## Technical Context
 
