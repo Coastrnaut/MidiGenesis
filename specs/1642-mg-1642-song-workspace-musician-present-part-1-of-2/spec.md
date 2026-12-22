@@ -23,6 +23,23 @@ Smallest testable readings (stated because the ledger wording is short): "the st
 line plus the core calls it uses; the window's commands are the GUI split. A "candidate base" is a common ancestor of
 both sides that is not itself an ancestor of another common ancestor.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Decided with documented defaults under the standing rule for autonomous work (no owner question).
+
+- Q: When does a merge "carry" a change into a branch? → A: Merge M (recorded on branch T) carries version V when V
+  is reachable from M's second (or later) parent but not from M's first parent; the result lists each such M in
+  version order with T.
+- Q: How are versions matched when comparing a restored copy with its original? → A: By version id: a restore copies
+  the stored history, so shared versions keep their ids; the song ids must be equal, otherwise refused as unrelated.
+- Q: Where is the merge report produced? → A: As a read-only core report used before a merge (by the studio command
+  line's merge preview and the window); this feature adds the core report and its test, and does not change the
+  command-line output, so stored command outputs keep their meaning.
+- Q: Which window commands are left to the GUI split? → A: Showing the merge link and the label, the history comparison
+  view, and choosing two versions to compare; naming and listing branches already exist in the window.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Search tells where a change came from (Priority: P1)
@@ -118,7 +135,8 @@ versions 3 and 5, and differ from version 7's.
 ### Functional Requirements
 
 - **FR-001**: Every history search result MUST name the branch its version was recorded on and every merge, in order,
-  that carried it into another branch (merge version number and target branch).
+  that carried it into another branch (merge version number and target branch); a merge carries a version when the
+  version is reachable from the merge's second or later parent and not from its first parent.
 - **FR-002**: A song MUST carry a label: "Original", or "Restored copy of backup <id>, made <time>" when it was restored.
 - **FR-003**: Comparing the histories of a restored copy and its original MUST list the shared versions and the versions
   only in each, and MUST refuse songs with different song ids.
@@ -150,7 +168,8 @@ versions 3 and 5, and differ from version 7's.
 
 ## Assumptions
 
-- The window's "Revert"/"Compare"/"Name" commands are the GUI split MG-1642-gui (studio window slot).
+- The window's merge-link and label display, the history comparison view and the two-version chooser are the GUI
+  split MG-1642-gui (studio window slot).
 - Proposed split (over 3 hours): MG-1642 = AC-3 and AC-5 (merge bases, compare by id); MG-1642b = AC-1 and AC-2
   (search merge link, restored-copy label and history comparison). The tests keep their ledger names.
 - Changes since a base are the existing version diff between the base and each side.
