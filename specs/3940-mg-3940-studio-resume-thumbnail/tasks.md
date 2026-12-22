@@ -18,10 +18,10 @@
 
 **Goal**: a resume choice with one thumbnail per resumable task. **Independent test**: planted session, read the dialog.
 
-- [ ] T005 [US1] `drawThumbnail(const ResumeItem&, QSize)` in src/gui/resume_choice.cpp: a QImage of that size with the mark's shape (circle outline, hourglass, broken bar, question mark), the name shortened with an ellipsis and "runs N"
+- [ ] T005 [US1] `drawThumbnail(const ResumeItem&, QSize)` in src/gui/resume_choice.cpp: a QImage of that size with the mark's shape (circle outline, hourglass, broken bar, question mark), the mark's short text (contracts/resume-choice.md), the name shortened with an ellipsis and "runs N" (FR-004: shape and text)
 - [ ] T006 [US1] `ResumeChoiceDialog` in src/gui/resume_choice.h/.cpp: title "Resume this run?", count line, a scroll area with one QLabel per item (pixmap, tooltip = full name, accessible name "<name>: <state>"), Resume and Not now buttons (Not now default); accessors thumbnailCount(), thumbnailSizes(), thumbnailNames()
 - [ ] T007 [US1] In src/gui/session_controls_bar.h/.cpp add `setResumeItemsSource`, `setAvailableScreenSource`, `setResumeChooser`; `resume()` with a source: no items -> status "Nothing to resume." and false; else build the dialog and ask the chooser (default exec() == Accepted)
-- [ ] T008 [US1] Wire the items source in src/gui/studio_shell.cpp from `s.sessions.load(sid)` and `resumableItems`
+- [ ] T008 [US1] Wire the items source in src/gui/studio_shell.cpp from `s.sessions.load(sid)` and `resumableItems`; add `hasResumeItemsSource()` to SessionControlsBar and assert it on the studio's bar in tests/gui/test_context_ai_actions.cpp (its run-controls block)
 - [ ] T009 [US1] tests/gui/test_resume_choice.cpp (new, offscreen, planted SQLite session as in test_session_controls_bar.cpp): slots for 2 resumable + 1 finished (2 thumbnails in task order, names and states), 0 resumable (no dialog, "Nothing to resume."), 12 resumable (12 thumbnails), and a changed state changes its mark
 
 ## Phase 4: User Story 2 - Sized for the available screen (P1)
@@ -42,7 +42,7 @@
 ## Phase 7: Polish
 
 - [ ] T016 [P] Keyboard and default button check in tests/gui/test_resume_choice.cpp (Not now is the default, both buttons focusable) per FR-009, and a 50-task open under 200 ms (QElapsedTimer) per SC-005
-- [ ] T017 Build mg_studio_tests (-j 5, build token) and run `^(test_resume_choice|test_session_controls_bar|test_studio_shell.*)$` offscreen through the test token; record the result in the commit
+- [ ] T017 Build mg_studio_tests (-j 5, build token) and run `^(test_resume_choice|test_session_controls_bar|test_context_ai_actions)$` offscreen through the test token; record the result in the commit
 
 ## Dependencies
 
