@@ -1,0 +1,1816 @@
+id	stance	decision	exclusion_reason	table_line
+C04-001	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	121
+C04-002	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	580
+C04-003	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	290
+C04-004	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	89
+C04-005	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	422
+C04-006	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	577
+C04-007	mixed	exclude	relevant but not verified: weaker/duplicative of included evidence, system-only report, or no OA full text read	569
+C04-008	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	609
+C04-009	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	403
+C04-010	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	517
+C04-011	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	33
+C04-012	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	644
+C04-013	mixed	include		399
+C04-014	mixed	include		458
+C04-015	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	388
+C04-016	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	533
+C04-017	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	274
+C04-018	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	552
+C04-019	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	34
+C04-020	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	58
+C04-021	mixed	include		589
+C04-022	mixed	exclude	relevant but not verified: weaker/duplicative of included evidence, system-only report, or no OA full text read	430
+C04-023	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	446
+C04-024	mixed	exclude	relevant but not verified: weaker/duplicative of included evidence, system-only report, or no OA full text read	366
+C04-025	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	205
+C04-026	opposes	exclude	relevant but not verified: weaker/duplicative of included evidence, system-only report, or no OA full text read	211
+C04-027	supports	exclude	relevant but not verified: weaker/duplicative of included evidence, system-only report, or no OA full text read	412
+C04-028	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	477
+C04-029	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	491
+C04-030	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	10
+C04-031	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	583
+C04-032	mixed	exclude	relevant but not verified: weaker/duplicative of included evidence, system-only report, or no OA full text read	237
+C04-033	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	17
+C04-034	opposes	exclude	relevant but not verified: weaker/duplicative of included evidence, system-only report, or no OA full text read	352
+C04-035	opposes	exclude	relevant but not verified: weaker/duplicative of included evidence, system-only report, or no OA full text read	353
+C04-036	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	75
+C04-037	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	25
+C04-038	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	120
+C04-039	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	510
+C04-040	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	258
+C04-041	mixed	exclude	relevant but not verified: weaker/duplicative of included evidence, system-only report, or no OA full text read	314
+C04-042	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	271
+C04-043	mixed	exclude	relevant but not verified: weaker/duplicative of included evidence, system-only report, or no OA full text read	158
+C04-044	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	385
+C04-045	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	478
+C04-046	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	76
+C04-047	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	114
+C04-048	mixed	exclude	relevant but not verified: weaker/duplicative of included evidence, system-only report, or no OA full text read	563
+C04-049	opposes	include		670
+C04-050	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	502
+C04-051	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	299
+C04-052	mixed	exclude	relevant but not verified: weaker/duplicative of included evidence, system-only report, or no OA full text read	133
+C04-053	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	108
+C04-054	supports	exclude	relevant but not verified: weaker/duplicative of included evidence, system-only report, or no OA full text read	275
+C04-055	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	452
+C04-056	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	455
+C04-057	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	20
+C04-058	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	407
+C04-059	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	140
+C04-060	mixed	exclude	relevant but not verified: weaker/duplicative of included evidence, system-only report, or no OA full text read	93
+C04-061	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	457
+C04-062	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	136
+C04-063	supports	exclude	relevant but not verified: weaker/duplicative of included evidence, system-only report, or no OA full text read	78
+C04-064	supports	exclude	relevant but not verified: weaker/duplicative of included evidence, system-only report, or no OA full text read	480
+C04-065	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	593
+C04-066	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	220
+C04-067	mixed	exclude	relevant but not verified: weaker/duplicative of included evidence, system-only report, or no OA full text read	425
+C04-068	mixed	exclude	relevant but not verified: weaker/duplicative of included evidence, system-only report, or no OA full text read	557
+C05-001	supports	exclude	method	324
+C05-002	irrelevant	exclude	off-topic for the reason mechanism	525
+C05-003	opposes	exclude	LLM fault localization order bias	609
+C05-004	irrelevant	exclude	off-topic for the reason mechanism	584
+C05-005	irrelevant	exclude	off-topic for the reason mechanism	346
+C05-006	mixed	exclude	harness vs model localization	524
+C05-007	mixed	exclude	single-lab taxonomy	531
+C05-008	irrelevant	exclude	off-topic for the reason mechanism	458
+C05-009	mixed	exclude	attribution method paper; baselines low but proposes improvement; redundant with AgenTracer	491
+C05-010	mixed	exclude	SVG editing	305
+C05-011	irrelevant	exclude	off-topic for the reason mechanism	306
+C05-012	irrelevant	exclude	off-topic for the reason mechanism	393
+C05-013	irrelevant	exclude	off-topic for the reason mechanism	67
+C05-014	irrelevant	exclude	off-topic for the reason mechanism	45
+C05-015	irrelevant	exclude	off-topic for the reason mechanism	85
+C05-016	irrelevant	exclude	off-topic for the reason mechanism	398
+C05-017	irrelevant	exclude	off-topic for the reason mechanism	184
+C05-018	irrelevant	exclude	off-topic for the reason mechanism	323
+C05-019	irrelevant	exclude	off-topic for the reason mechanism	72
+C05-020	opposes	exclude	construct-validity audit of loop labels; not verified	522
+C05-021	irrelevant	exclude	off-topic for the reason mechanism	615
+C05-022	mixed	exclude	structured output causal study; redundant	269
+C05-023	mixed	exclude	format following benchmark	312
+C05-024	opposes	include		1
+C05-025	opposes	include		404
+C05-026	irrelevant	exclude	off-topic for the reason mechanism	299
+C05-027	irrelevant	exclude	off-topic for the reason mechanism	410
+C05-028	supports	exclude	CRAG; retrieval-correction method	43
+C05-029	irrelevant	exclude	off-topic for the reason mechanism	366
+C05-030	irrelevant	exclude	off-topic for the reason mechanism	564
+C05-031	irrelevant	exclude	off-topic for the reason mechanism	436
+C05-032	irrelevant	exclude	off-topic for the reason mechanism	307
+C05-033	irrelevant	exclude	off-topic for the reason mechanism	585
+C05-034	opposes	exclude	redundant with Shi et al. 2023	134
+C05-035	irrelevant	exclude	off-topic for the reason mechanism	413
+C05-036	irrelevant	exclude	off-topic for the reason mechanism	232
+C05-037	irrelevant	exclude	off-topic for the reason mechanism	9
+C05-038	irrelevant	exclude	off-topic for the reason mechanism	94
+C05-039	irrelevant	exclude	off-topic for the reason mechanism	437
+C05-040	irrelevant	exclude	off-topic for the reason mechanism	95
+C05-041	irrelevant	exclude	off-topic for the reason mechanism	510
+C05-042	irrelevant	exclude	off-topic for the reason mechanism	602
+C05-043	irrelevant	exclude	off-topic for the reason mechanism	122
+C05-044	irrelevant	exclude	off-topic for the reason mechanism	577
+C05-045	irrelevant	exclude	off-topic for the reason mechanism	110
+C05-046	opposes	include		193
+C05-047	supports	exclude	full-observability attribution benchmark; argues richer traces help	480
+C05-048	supports	exclude	toolkit	540
+C05-049	mixed	exclude	composition gap, not inspection	108
+C05-050	mixed	exclude	CoT faithfulness; redundant with Turpin	508
+C05-051	irrelevant	exclude	off-topic for the reason mechanism	606
+C05-052	supports	exclude	CRITIC; tool-interactive critiquing	474
+C05-053	irrelevant	exclude	off-topic for the reason mechanism	556
+C05-054	irrelevant	exclude	off-topic for the reason mechanism	598
+C05-055	irrelevant	exclude	off-topic for the reason mechanism	88
+C05-056	mixed	exclude	self-correction blind spot	471
+C05-057	irrelevant	exclude	off-topic for the reason mechanism	565
+C05-058	opposes	include		319
+C05-059	irrelevant	exclude	off-topic for the reason mechanism	277
+C05-060	irrelevant	exclude	off-topic for the reason mechanism	57
+C05-061	irrelevant	exclude	off-topic for the reason mechanism	2
+C05-062	irrelevant	exclude	off-topic for the reason mechanism	553
+C05-063	irrelevant	exclude	off-topic for the reason mechanism	498
+C05-064	irrelevant	exclude	off-topic for the reason mechanism	605
+C06-001	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	557
+C06-002	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	889
+C06-003	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	406
+C06-004	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	660
+C06-005	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	434
+C06-006	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	669
+C06-007	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	323
+C06-008	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	389
+C06-009	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	441
+C06-010	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	248
+C06-011	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	849
+C06-012	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	14
+C06-013	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	487
+C06-014	mixed	exclude	self-correction benchmark; not selected	372
+C06-015	supports	exclude	Self-Refine; already in claim	500
+C06-016	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	320
+C06-017	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	907
+C06-018	supports	exclude	video refinement; indirect	179
+C06-019	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	695
+C06-020	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	601
+C06-021	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	508
+C06-022	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	882
+C06-023	supports	exclude	LLM+P external planner	690
+C06-024	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	940
+C06-025	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	867
+C06-026	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	975
+C06-027	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	161
+C06-028	opposes	exclude	input-order bias in LLM fault localization	347
+C06-029	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	240
+C06-030	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	608
+C06-031	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	68
+C06-032	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	196
+C06-033	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	225
+C06-034	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	548
+C06-035	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	527
+C06-036	mixed	exclude	disentangled representations for control; not selected	911
+C06-037	supports	exclude	test feedback loops improve code	723
+C06-038	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	504
+C06-039	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	256
+C06-040	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	33
+C06-041	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	631
+C06-042	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	691
+C06-043	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	193
+C06-044	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	609
+C06-045	mixed	exclude	weak judges of strong LLMs; scalable oversight	788
+C06-046	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	976
+C06-047	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	236
+C06-048	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	412
+C06-049	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	920
+C06-050	mixed	include		55
+C06-051	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	529
+C06-052	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	981
+C06-053	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	958
+C06-054	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	570
+C06-055	supports	exclude	formal verification tools	689
+C06-056	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	703
+C06-057	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	800
+C06-058	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	942
+C06-059	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	427
+C06-060	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	739
+C06-061	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	215
+C06-062	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	81
+C06-063	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	51
+C06-064	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	493
+C06-065	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	253
+C06-066	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	585
+C06-067	supports	exclude	Self-Refine; already in claim text	69
+C06-068	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	919
+C06-069	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	285
+C06-070	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	479
+C06-071	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	620
+C06-072	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	742
+C06-073	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	439
+C06-074	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	583
+C06-075	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	855
+C06-076	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	988
+C06-077	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	365
+C06-078	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	886
+C06-079	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	809
+C06-080	opposes	exclude	self actions rarely rescue wrong answers; preprint, not verified	375
+C06-081	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	11
+C06-082	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	102
+C06-083	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	168
+C06-084	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	515
+C06-085	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	263
+C06-086	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	524
+C06-087	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	647
+C06-088	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	426
+C06-089	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	840
+C06-090	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	159
+C06-091	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	772
+C06-092	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	350
+C06-093	mixed	exclude	test-time scaling survey-like study	541
+C06-094	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	339
+C06-095	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	348
+C06-096	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	247
+C06-097	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	873
+C06-098	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	381
+C06-099	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	373
+C06-100	irrelevant	exclude	off-topic: not about critique, revision, verification or the constraint-quality trade-off	2
+C06-101	opposes	exclude	0% answer change over self-review; preprint, not verified	376
+C06-102	opposes	exclude	specification gaming	769
+C07-001	irrelevant	exclude	off-topic for the reason (title/abstract screen)	255
+C07-002	irrelevant	exclude	off-topic for the reason (title/abstract screen)	651
+C07-003	irrelevant	exclude	off-topic for the reason (title/abstract screen)	327
+C07-004	irrelevant	exclude	off-topic for the reason (title/abstract screen)	50
+C07-005	irrelevant	exclude	off-topic for the reason (title/abstract screen)	583
+C07-006	irrelevant	exclude	off-topic for the reason (title/abstract screen)	599
+C07-007	irrelevant	exclude	off-topic for the reason (title/abstract screen)	458
+C07-008	mixed	exclude	on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works	484
+C07-009	supports	exclude	supports; counted in base rate, not needed as opposing evidence	544
+C07-010	irrelevant	exclude	off-topic for the reason (title/abstract screen)	586
+C07-011	irrelevant	exclude	off-topic for the reason (title/abstract screen)	168
+C07-012	irrelevant	exclude	off-topic for the reason (title/abstract screen)	751
+C07-013	supports	exclude	supports; counted in base rate, not needed as opposing evidence	282
+C07-014	irrelevant	exclude	off-topic for the reason (title/abstract screen)	107
+C07-015	supports	exclude	supports; counted in base rate, not needed as opposing evidence	43
+C07-016	irrelevant	exclude	off-topic for the reason (title/abstract screen)	146
+C07-017	opposes	exclude	on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works	152
+C07-018	opposes	exclude	on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works	405
+C07-019	opposes	exclude	on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works	424
+C07-020	mixed	exclude	on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works	743
+C07-021	mixed	exclude	on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works	68
+C07-022	irrelevant	exclude	off-topic for the reason (title/abstract screen)	84
+C07-023	irrelevant	exclude	off-topic for the reason (title/abstract screen)	429
+C07-024	supports	exclude	supports; counted in base rate, not needed as opposing evidence	475
+C07-025	irrelevant	exclude	off-topic for the reason (title/abstract screen)	353
+C07-026	irrelevant	exclude	off-topic for the reason (title/abstract screen)	770
+C07-027	irrelevant	exclude	off-topic for the reason (title/abstract screen)	323
+C07-028	irrelevant	exclude	off-topic for the reason (title/abstract screen)	746
+C07-029	irrelevant	exclude	off-topic for the reason (title/abstract screen)	540
+C07-030	mixed	exclude	on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works	339
+C07-031	mixed	exclude	on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works	677
+C07-032	irrelevant	exclude	off-topic for the reason (title/abstract screen)	248
+C07-033	irrelevant	exclude	off-topic for the reason (title/abstract screen)	142
+C07-034	irrelevant	exclude	off-topic for the reason (title/abstract screen)	435
+C07-035	irrelevant	exclude	off-topic for the reason (title/abstract screen)	2
+C07-036	mixed	exclude	on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works	334
+C07-037	irrelevant	exclude	off-topic for the reason (title/abstract screen)	396
+C07-038	irrelevant	exclude	off-topic for the reason (title/abstract screen)	101
+C07-039	irrelevant	exclude	off-topic for the reason (title/abstract screen)	665
+C07-040	mixed	exclude	on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works	492
+C07-041	mixed	exclude	on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works	745
+C07-042	irrelevant	exclude	off-topic for the reason (title/abstract screen)	400
+C07-043	irrelevant	exclude	off-topic for the reason (title/abstract screen)	615
+C07-044	mixed	exclude	on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works	144
+C07-045	opposes	exclude	on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works	325
+C07-046	opposes	exclude	on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works	287
+C07-047	irrelevant	exclude	off-topic for the reason (title/abstract screen)	30
+C07-048	opposes	exclude	on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works	153
+C07-049	irrelevant	exclude	off-topic for the reason (title/abstract screen)	380
+C07-050	supports	exclude	supports; counted in base rate, not needed as opposing evidence	648
+C07-051	irrelevant	exclude	off-topic for the reason (title/abstract screen)	585
+C07-052	irrelevant	exclude	off-topic for the reason (title/abstract screen)	735
+C07-053	irrelevant	exclude	off-topic for the reason (title/abstract screen)	122
+C07-054	mixed	exclude	on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works	698
+C07-055	irrelevant	exclude	off-topic for the reason (title/abstract screen)	736
+C07-056	irrelevant	exclude	off-topic for the reason (title/abstract screen)	188
+C07-057	irrelevant	exclude	off-topic for the reason (title/abstract screen)	62
+C07-058	mixed	exclude	on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works	171
+C07-059	mixed	exclude	on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works	179
+C07-060	opposes	include		173
+C07-061	irrelevant	exclude	off-topic for the reason (title/abstract screen)	365
+C07-062	mixed	exclude	on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works	113
+C07-063	irrelevant	exclude	off-topic for the reason (title/abstract screen)	730
+C07-064	irrelevant	exclude	off-topic for the reason (title/abstract screen)	500
+C07-065	irrelevant	exclude	off-topic for the reason (title/abstract screen)	162
+C07-066	irrelevant	exclude	off-topic for the reason (title/abstract screen)	688
+C07-067	irrelevant	exclude	off-topic for the reason (title/abstract screen)	694
+C07-068	supports	exclude	supports; counted in base rate, not needed as opposing evidence	645
+C07-069	mixed	exclude	on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works	482
+C07-070	irrelevant	exclude	off-topic for the reason (title/abstract screen)	584
+C07-071	irrelevant	exclude	off-topic for the reason (title/abstract screen)	535
+C07-072	mixed	exclude	on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works	164
+C07-073	irrelevant	exclude	off-topic for the reason (title/abstract screen)	28
+C07-074	opposes	exclude	on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works	285
+C07-075	opposes	exclude	on-topic but not selected: weaker, indirect or out-of-scope mechanism (e.g. external side effects, many-core scale, LLM-judged guards) relative to included works	253
+C07-076	irrelevant	exclude	off-topic for the reason (title/abstract screen)	213
+C07-077	irrelevant	exclude	off-topic for the reason (title/abstract screen)	664
+C07-078	irrelevant	exclude	off-topic for the reason (title/abstract screen)	223
+C08-001	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	850
+C08-002	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1465
+C08-003	irrelevant	exclude	interpretability of text-to-MIDI models; does not bear on MIDI exchange (title/abstract screen; OpenAlex rerun 2026-12-04 W7202127074)	1612
+C08-004	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1569
+C08-005	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	425
+C08-006	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	824
+C08-007	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	783
+C08-008	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	213
+C08-009	irrelevant	exclude	RDF linked-data conversion; does not bear on MIDI timing	1297
+C08-010	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	787
+C08-011	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	116
+C08-012	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	918
+C08-013	irrelevant	exclude	off-topic (OpenAlex relevance noise; title/abstract screen)	1159
+C08-014	mixed	exclude	tool report; states tie/slur and layout loss on format conversion without measurement	1381
+C08-015	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	190
+C08-016	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	689
+C08-017	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	13
+C08-018	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1451
+C08-019	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	125
+C08-020	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1061
+C08-021	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1261
+C08-022	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	231
+C08-023	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	387
+C08-024	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	144
+C08-025	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	1031
+C08-026	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	805
+C08-027	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1440
+C08-028	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	205
+C08-029	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	141
+C08-030	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	219
+C08-031	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1443
+C08-032	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	464
+C08-033	irrelevant	exclude	off-topic (OpenAlex relevance noise; title/abstract screen)	1608
+C08-034	irrelevant	exclude	off-topic (OpenAlex relevance noise; title/abstract screen)	1257
+C08-035	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1250
+C08-036	irrelevant	exclude	editing practice guide; no loss measurement	513
+C08-037	irrelevant	exclude	off-topic (OpenAlex relevance noise; title/abstract screen)	1574
+C08-038	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	129
+C08-039	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1445
+C08-040	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1265
+C08-041	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	28
+C08-042	irrelevant	exclude	off-topic (OpenAlex relevance noise; title/abstract screen)	1429
+C08-043	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	905
+C08-044	mixed	exclude	screened under C08-R2 (mixed); does not bear on this reason separately	1419
+C08-045	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	520
+C08-046	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1078
+C08-047	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	52
+C08-048	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	907
+C08-049	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	802
+C08-050	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1551
+C08-051	irrelevant	exclude	off-topic (OpenAlex relevance noise; title/abstract screen)	1611
+C08-052	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1437
+C08-053	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	381
+C08-054	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	826
+C08-055	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1536
+C08-056	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	228
+C08-057	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	901
+C08-058	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1239
+C08-059	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	819
+C08-060	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	42
+C08-061	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	16
+C08-062	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1515
+C08-063	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	318
+C08-064	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	742
+C08-065	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	523
+C08-066	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	683
+C08-067	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	587
+C08-068	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	199
+C08-069	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	789
+C08-070	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	221
+C08-071	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	855
+C08-072	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	834
+C08-073	irrelevant	exclude	off-topic (OpenAlex relevance noise; title/abstract screen)	1220
+C08-074	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	210
+C08-075	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	869
+C08-076	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1124
+C08-077	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	327
+C08-078	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	813
+C08-079	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1427
+C08-080	supports	exclude	specification/textbook or tool description; no measurement of exchange fidelity	250
+C08-081	mixed	exclude	screened under C08-R2 (mixed); does not bear on this reason separately	1114
+C08-082	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	418
+C08-083	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	983
+C08-084	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	588
+C08-085	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	954
+C08-086	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	26
+C08-087	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	739
+C08-088	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	397
+C08-089	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1470
+C08-090	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	104
+C08-091	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1323
+C08-092	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	621
+C08-093	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	990
+C08-094	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	711
+C08-095	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	550
+C08-096	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	684
+C08-097	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	354
+C08-098	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	1012
+C08-099	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	133
+C08-100	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1482
+C08-101	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1149
+C08-102	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	463
+C08-103	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	1301
+C08-104	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	655
+C08-105	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1305
+C08-106	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	832
+C08-107	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1417
+C08-108	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	319
+C08-109	irrelevant	exclude	NL-to-drum-MIDI generator with listening test; does not bear on MIDI exchange (title/abstract screen; OpenAlex rerun 2026-12-04 W7203863302)	1613
+C08-110	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1531
+C08-111	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	473
+C08-112	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	831
+C08-113	mixed	exclude	performance-MIDI quantization or meter inference (unquantized input); indirect to generated tick-exact MIDI	1271
+C08-114	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1185
+C08-115	irrelevant	exclude	NL score exploration; does not test notation capture	769
+C08-116	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1320
+C08-117	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	974
+C08-118	irrelevant	exclude	editing practice guide; no loss measurement	514
+C08-119	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1589
+C08-120	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	68
+C08-121	opposes	include		241
+C08-122	mixed	exclude	rhythm quantization of performed timing; indirect to generated MIDI; not read	503
+C08-123	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	695
+C08-124	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	597
+C08-125	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	960
+C08-126	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1249
+C08-127	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1380
+C08-128	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	631
+C08-129	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	1019
+C08-130	irrelevant	exclude	off-topic (OpenAlex relevance noise; title/abstract screen)	1609
+C08-131	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	608
+C08-132	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	478
+C08-133	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	196
+C08-134	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	291
+C08-135	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1231
+C08-136	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	952
+C08-137	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1286
+C08-138	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	624
+C08-139	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	895
+C08-140	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	619
+C08-141	irrelevant	exclude	off-topic (OpenAlex relevance noise; title/abstract screen)	1603
+C08-142	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1436
+C08-143	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	413
+C08-144	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1050
+C08-145	supports	exclude	specification/textbook or tool description; no measurement of exchange fidelity	1146
+C08-146	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	547
+C08-147	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	786
+C08-148	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1068
+C08-149	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	528
+C08-150	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	892
+C08-151	supports	exclude	toolkit description already linked in C08.json (music21 / Partitura); design statement, no measurement	1345
+C08-152	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	993
+C08-153	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	1028
+C08-154	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	118
+C08-155	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1285
+C08-156	mixed	exclude	no OA full text reachable (paywalled publisher record); not verified	759
+C08-157	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	534
+C08-158	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1092
+C08-159	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	372
+C08-160	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	72
+C08-161	irrelevant	exclude	off-topic: not about music formats (title/abstract screen)	967
+C08-162	irrelevant	exclude	music topic but does not bear on the reason (title/abstract screen)	577
+C09-001	opposes	exclude	relevant but not verified: weaker, duplicative or less representative than included evidence, or no OA full text read	577
+C09-002	supports	exclude	relevant but not verified: weaker, duplicative or less representative than included evidence, or no OA full text read	560
+C09-003	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	342
+C09-004	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	714
+C09-005	supports	exclude	relevant but not verified: weaker, duplicative or less representative than included evidence, or no OA full text read	158
+C09-006	supports	exclude	relevant but not verified: weaker, duplicative or less representative than included evidence, or no OA full text read	499
+C09-007	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	605
+C09-008	supports	exclude	relevant but not verified: weaker, duplicative or less representative than included evidence, or no OA full text read	681
+C09-009	mixed	exclude	relevant but not verified: weaker, duplicative or less representative than included evidence, or no OA full text read	656
+C09-010	supports	exclude	relevant but not verified: weaker, duplicative or less representative than included evidence, or no OA full text read	153
+C09-011	opposes	exclude	relevant but not verified: weaker, duplicative or less representative than included evidence, or no OA full text read	663
+C09-012	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	434
+C09-013	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	27
+C09-014	opposes	exclude	relevant but not verified: weaker, duplicative or less representative than included evidence, or no OA full text read	778
+C09-015	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	609
+C09-016	mixed	exclude	relevant but not verified: weaker, duplicative or less representative than included evidence, or no OA full text read	782
+C09-017	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	589
+C09-018	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	629
+C09-019	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	842
+C09-020	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	241
+C09-021	supports	exclude	relevant but not verified: weaker, duplicative or less representative than included evidence, or no OA full text read	755
+C09-022	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	340
+C09-023	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	188
+C09-024	mixed	exclude	relevant but not verified: weaker, duplicative or less representative than included evidence, or no OA full text read	182
+C09-025	mixed	exclude	relevant but not verified: weaker, duplicative or less representative than included evidence, or no OA full text read	228
+C09-026	supports	exclude	relevant but not verified: weaker, duplicative or less representative than included evidence, or no OA full text read	353
+C09-027	supports	exclude	relevant but not verified: weaker, duplicative or less representative than included evidence, or no OA full text read	162
+C09-028	mixed	exclude	relevant but not verified: weaker, duplicative or less representative than included evidence, or no OA full text read	725
+C09-029	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	278
+C09-030	mixed	exclude	relevant but not verified: weaker, duplicative or less representative than included evidence, or no OA full text read	157
+C09-031	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	660
+C09-032	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	313
+C09-033	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	645
+C09-034	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	841
+C09-035	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	108
+C09-036	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	586
+C09-037	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	600
+C09-038	mixed	exclude	relevant but not verified: weaker, duplicative or less representative than included evidence, or no OA full text read	460
+C09-039	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	65
+C09-040	supports	exclude	relevant but not verified: weaker, duplicative or less representative than included evidence, or no OA full text read	360
+C09-041	supports	exclude	relevant but not verified: weaker, duplicative or less representative than included evidence, or no OA full text read	166
+C09-042	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	840
+C09-043	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	809
+C09-044	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	626
+C09-045	supports	exclude	relevant but not verified: weaker, duplicative or less representative than included evidence, or no OA full text read	159
+C09-046	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	839
+C09-047	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	276
+C09-048	supports	exclude	relevant but not verified: weaker, duplicative or less representative than included evidence, or no OA full text read	165
+C09-049	supports	exclude	relevant but not verified: weaker, duplicative or less representative than included evidence, or no OA full text read	196
+C09-050	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	662
+C09-051	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	105
+C09-052	supports	exclude	relevant but not verified: weaker, duplicative or less representative than included evidence, or no OA full text read	405
+C09-053	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	392
+C09-054	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	785
+C09-055	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	218
+C09-056	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	68
+C09-057	mixed	exclude	relevant but not verified: weaker, duplicative or less representative than included evidence, or no OA full text read	690
+C09-058	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	664
+C09-059	opposes	exclude	relevant but not verified: weaker, duplicative or less representative than included evidence, or no OA full text read	88
+C09-060	supports	exclude	relevant but not verified: weaker, duplicative or less representative than included evidence, or no OA full text read	160
+C09-061	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	621
+C09-062	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	640
+C09-063	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	712
+C09-064	mixed	exclude	relevant but not verified: weaker, duplicative or less representative than included evidence, or no OA full text read	743
+C09-065	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	596
+C09-066	mixed	exclude	relevant but not verified: weaker, duplicative or less representative than included evidence, or no OA full text read	715
+C09-067	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	454
+C09-068	mixed	exclude	relevant but not verified: weaker, duplicative or less representative than included evidence, or no OA full text read	654
+C09-069	mixed	exclude	relevant but not verified: weaker, duplicative or less representative than included evidence, or no OA full text read	649
+C09-070	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	528
+C09-071	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	42
+C09-072	supports	exclude	relevant but not verified: weaker, duplicative or less representative than included evidence, or no OA full text read	391
+C09-073	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	534
+C09-074	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	409
+C09-075	mixed	exclude	relevant but not verified: weaker, duplicative or less representative than included evidence, or no OA full text read	679
+C09-076	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	617
+C09-077	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	438
+C09-078	mixed	exclude	null result (no confirmed effect of toggles on defects); does not test branch isolation itself	527
+C09-079	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	12
+C09-080	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	341
+C09-081	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	467
+C09-082	opposes	exclude	no OA full text located; distributed-systems recovery bugs (lead only)	72
+C09-083	irrelevant	exclude	off-topic: title/abstract not about the reason mechanism (keyword collision)	582
+C09-084	mixed	exclude	relevant but not verified: weaker, duplicative or less representative than included evidence, or no OA full text read	564
+C09-085	opposes	exclude	relevant but not verified: weaker, duplicative or less representative than included evidence, or no OA full text read	424
+C10-001	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W2609337954; coded from title and abstract)	1714
+C10-002	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W586167891; coded from title and abstract)	1649
+C10-003	opposes	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	459
+C10-004	irrelevant	exclude	off-topic for the reason mechanism	904
+C10-005	supports	exclude	on-topic, direct; OpenAlex rerun 2026-12-04, W7213238240; stance from title and abstract only, not verified as evidence (no full text read)	1363
+C10-006	irrelevant	exclude	off-topic for the reason mechanism	832
+C10-007	irrelevant	exclude	off-topic for the reason mechanism	96
+C10-008	irrelevant	exclude	off-topic for the reason mechanism	571
+C10-009	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W7162858933; coded from title and abstract)	1420
+C10-010	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W3106378891; coded from title and abstract)	1039
+C10-011	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W3122165174; coded from title and abstract)	1537
+C10-012	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W4308285066; coded from title and abstract)	1717
+C10-013	irrelevant	exclude	off-topic for the reason mechanism	620
+C10-014	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W4385682136; coded from title and abstract)	1412
+C10-015	irrelevant	exclude	off-topic for the reason mechanism	85
+C10-016	mixed	exclude	on-topic, indirect; OpenAlex rerun 2026-12-04, W7160872340; stance from title and abstract only, not verified as evidence (no full text read)	1168
+C10-017	mixed	exclude	on-topic, indirect; OpenAlex rerun 2026-12-04, W3081657207; stance from title and abstract only, not verified as evidence (no full text read)	1701
+C10-018	irrelevant	exclude	off-topic for the reason mechanism	911
+C10-019	mixed	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	685
+C10-020	irrelevant	exclude	off-topic for the reason mechanism	736
+C10-021	mixed	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	707
+C10-022	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W3038334557; coded from title and abstract)	1630
+C10-023	supports	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	518
+C10-024	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W3122054931; coded from title and abstract)	1608
+C10-025	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W4416247789; coded from title and abstract)	1587
+C10-026	irrelevant	exclude	off-topic for the reason mechanism	237
+C10-027	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W4389055074; coded from title and abstract)	1512
+C10-028	irrelevant	exclude	off-topic for the reason mechanism	249
+C10-029	irrelevant	exclude	off-topic for the reason mechanism	533
+C10-030	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W4415769793; coded from title and abstract)	1486
+C10-031	mixed	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	278
+C10-032	mixed	exclude	on-topic, indirect; OpenAlex rerun 2026-12-04, W3047957818; stance from title and abstract only, not verified as evidence (no full text read)	1056
+C10-033	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W7165359019; coded from title and abstract)	1516
+C10-034	irrelevant	exclude	off-topic for the reason mechanism	126
+C10-035	irrelevant	exclude	off-topic for the reason mechanism	320
+C10-036	irrelevant	exclude	off-topic for the reason mechanism	167
+C10-037	mixed	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	742
+C10-038	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W2767573030; coded from title and abstract)	1548
+C10-039	irrelevant	exclude	off-topic for the reason mechanism	378
+C10-040	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W7166684114; coded from title and abstract)	1082
+C10-041	mixed	exclude	on-topic, direct; OpenAlex rerun 2026-12-04, W4415303585; stance from title and abstract only, not verified as evidence (no full text read)	1676
+C10-042	mixed	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	657
+C10-043	mixed	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	542
+C10-044	irrelevant	exclude	off-topic for the reason mechanism	300
+C10-045	irrelevant	exclude	off-topic for the reason mechanism	256
+C10-046	irrelevant	exclude	off-topic for the reason mechanism	33
+C10-047	mixed	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	808
+C10-048	mixed	exclude	on-topic, direct; OpenAlex rerun 2026-12-04, W4414769652; stance from title and abstract only, not verified as evidence (no full text read)	1182
+C10-049	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W7111497469; coded from title and abstract)	1248
+C10-050	irrelevant	exclude	off-topic for the reason mechanism	481
+C10-051	mixed	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	468
+C10-052	mixed	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	462
+C10-053	supports	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	422
+C10-054	supports	exclude	on-topic, direct; OpenAlex rerun 2026-12-04, W4416712242; stance from title and abstract only, not verified as evidence (no full text read)	1355
+C10-055	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W4403370443; coded from title and abstract)	1399
+C10-056	supports	exclude	on-topic, indirect; OpenAlex rerun 2026-12-04, W3004195290; stance from title and abstract only, not verified as evidence (no full text read)	1723
+C10-057	opposes	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	172
+C10-058	mixed	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	599
+C10-059	irrelevant	exclude	off-topic for the reason mechanism	718
+C10-060	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W4404782637; coded from title and abstract)	1113
+C10-061	mixed	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	630
+C10-062	mixed	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	660
+C10-063	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W4296935375; coded from title and abstract)	1452
+C10-064	opposes	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	477
+C10-065	mixed	exclude	on-topic, indirect; OpenAlex rerun 2026-12-04, W3004797440; stance from title and abstract only, not verified as evidence (no full text read)	1215
+C10-066	mixed	exclude	on-topic, direct; OpenAlex rerun 2026-12-04, W4378510501; stance from title and abstract only, not verified as evidence (no full text read)	1187
+C10-067	irrelevant	exclude	off-topic for the reason mechanism	139
+C10-068	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W4389118479; coded from title and abstract)	1131
+C10-069	irrelevant	exclude	off-topic for the reason mechanism	585
+C10-070	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W917774098; coded from title and abstract)	1265
+C10-071	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W7241579079; coded from title and abstract)	1413
+C10-072	irrelevant	exclude	off-topic for the reason mechanism	279
+C10-073	supports	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	553
+C10-074	irrelevant	exclude	off-topic for the reason mechanism	46
+C10-075	irrelevant	exclude	off-topic for the reason mechanism	686
+C10-076	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W2097263821; coded from title and abstract)	1577
+C10-077	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W4385187849; coded from title and abstract)	1030
+C10-078	mixed	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	635
+C10-079	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W7118003913; coded from title and abstract)	1698
+C10-080	irrelevant	exclude	off-topic for the reason mechanism	391
+C10-081	opposes	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	461
+C10-082	mixed	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	143
+C10-083	opposes	exclude	on-topic, indirect; OpenAlex rerun 2026-12-04, W4367298845; stance from title and abstract only, not verified as evidence (no full text read)	1692
+C10-084	irrelevant	exclude	off-topic for the reason mechanism	311
+C10-085	irrelevant	exclude	off-topic for the reason mechanism	730
+C10-086	supports	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	283
+C10-087	supports	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	239
+C10-088	mixed	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	408
+C10-089	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W7239888441; coded from title and abstract)	1095
+C10-090	irrelevant	exclude	off-topic for the reason mechanism	207
+C10-091	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W3211025697; coded from title and abstract)	1346
+C10-092	mixed	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	663
+C10-093	irrelevant	exclude	off-topic for the reason mechanism	178
+C10-094	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W3031958474; coded from title and abstract)	1064
+C10-095	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W7239412933; coded from title and abstract)	1408
+C10-096	irrelevant	exclude	off-topic for the reason mechanism	811
+C10-097	mixed	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	4
+C10-098	mixed	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	805
+C10-099	supports	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	827
+C10-100	irrelevant	exclude	off-topic for the reason mechanism	273
+C10-101	supports	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	892
+C10-102	mixed	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	511
+C10-103	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W7212364162; coded from title and abstract)	1289
+C10-104	irrelevant	exclude	off-topic for the reason mechanism	10
+C10-105	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W4391940723; coded from title and abstract)	998
+C10-106	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W4389009541; coded from title and abstract)	1659
+C10-107	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W4295955220; coded from title and abstract)	1240
+C10-108	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W3010906784; coded from title and abstract)	1561
+C10-109	supports	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	502
+C10-110	mixed	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	331
+C10-111	irrelevant	exclude	off-topic for the reason mechanism	735
+C10-112	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W2481103959; coded from title and abstract)	980
+C10-113	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W4391631964; coded from title and abstract)	1028
+C10-114	mixed	include		748
+C10-115	opposes	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	50
+C10-116	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W7200647687; coded from title and abstract)	983
+C10-117	irrelevant	exclude	off-topic for the reason mechanism	324
+C10-118	irrelevant	exclude	off-topic for the reason mechanism	581
+C10-119	irrelevant	exclude	off-topic for the reason mechanism	39
+C10-120	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W3024092901; coded from title and abstract)	1015
+C10-121	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W4386655753; coded from title and abstract)	1023
+C10-122	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W2612453074; coded from title and abstract)	1098
+C10-123	mixed	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	925
+C10-124	irrelevant	exclude	off-topic for the reason mechanism	556
+C10-125	mixed	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	622
+C10-126	irrelevant	exclude	off-topic for the reason mechanism	543
+C10-127	opposes	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	314
+C10-128	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W4391454415; coded from title and abstract)	1629
+C10-129	mixed	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	242
+C10-130	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W4414437166; coded from title and abstract)	1392
+C10-131	supports	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	568
+C10-132	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W4403363860; coded from title and abstract)	1414
+C10-133	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W1519535677; coded from title and abstract)	1715
+C10-134	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W2102357195; coded from title and abstract)	1663
+C10-135	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W4413176572; coded from title and abstract)	1038
+C10-136	opposes	exclude	on-topic, indirect; OpenAlex rerun 2026-12-04, W4403646785; stance from title and abstract only, not verified as evidence (no full text read)	963
+C10-137	mixed	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	18
+C10-138	irrelevant	exclude	off-topic for the reason mechanism	702
+C10-139	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W3009936362; coded from title and abstract)	1249
+C10-140	mixed	exclude	on-topic, indirect; OpenAlex rerun 2026-12-04, W629884182; stance from title and abstract only, not verified as evidence (no full text read)	1463
+C10-141	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W4385749691; coded from title and abstract)	1167
+C10-142	mixed	exclude	on-topic, indirect; OpenAlex rerun 2026-12-04, W4283329602; stance from title and abstract only, not verified as evidence (no full text read)	1493
+C10-143	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W2793993424; coded from title and abstract)	1268
+C10-144	mixed	exclude	on-topic, indirect; OpenAlex rerun 2026-12-04, W2896947236; stance from title and abstract only, not verified as evidence (no full text read)	1465
+C10-145	mixed	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	843
+C10-146	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W3110358629; coded from title and abstract)	1626
+C10-147	irrelevant	exclude	off-topic for the reason mechanism	766
+C10-148	irrelevant	exclude	off-topic for the reason mechanism	71
+C10-149	mixed	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	643
+C10-150	irrelevant	exclude	off-topic for the reason mechanism	268
+C10-151	irrelevant	exclude	off-topic for the reason mechanism	106
+C10-152	supports	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	171
+C10-153	mixed	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	921
+C10-154	irrelevant	exclude	off-topic for the reason mechanism	490
+C10-155	mixed	exclude	on-topic, direct; OpenAlex rerun 2026-12-04, W7167731329; stance from title and abstract only, not verified as evidence (no full text read)	1501
+C10-156	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W2985973991; coded from title and abstract)	1438
+C10-157	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W7138322319; coded from title and abstract)	1160
+C10-158	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W7140300304; coded from title and abstract)	1329
+C10-159	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W2125700695; coded from title and abstract)	1105
+C10-160	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W4405021351; coded from title and abstract)	1099
+C10-161	mixed	include	OpenAlex rerun 2026-12-04 hit (W7172412405); title/abstract-only coding: opposes, direct; full text checked 2026-12-04 (PDF sha256 6348d7ad0970... in docs/lab/pdf): full-text stance mixed, indirect; verified, not counted: indirect (remote HTTP MCP servers) and its scope statement supports local stdio; exposure point duplicates the conceded POMACS/Ollama items; details in redteam-C10.json openalex_fulltext_reads_2026_12_04	1006
+C10-162	irrelevant	exclude	off-topic for the reason mechanism	226
+C10-163	mixed	exclude	on-topic, indirect; OpenAlex rerun 2026-12-04, W7213551577; stance from title and abstract only, not verified as evidence (no full text read)	1165
+C10-164	mixed	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	439
+C10-165	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W4393860761; coded from title and abstract)	1142
+C10-166	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W4401201613; coded from title and abstract)	1674
+C10-167	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W3048100966; coded from title and abstract)	1572
+C10-168	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W2949880812; coded from title and abstract)	1581
+C10-169	mixed	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	149
+C10-170	mixed	exclude	on-topic, indirect; OpenAlex rerun 2026-12-04, W7135194934; stance from title and abstract only, not verified as evidence (no full text read)	1471
+C10-171	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W4398143508; coded from title and abstract)	1127
+C10-172	mixed	exclude	on-topic, indirect; OpenAlex rerun 2026-12-04, W4394639096; stance from title and abstract only, not verified as evidence (no full text read)	1473
+C10-173	mixed	exclude	on-topic; not verified as evidence (no OA full text checked, non-empirical, or weaker than an included work)	639
+C10-174	irrelevant	exclude	off-topic for the reason mechanism (OpenAlex rerun 2026-12-04, W4237292022; coded from title and abstract)	1053
+C11-001	irrelevant	exclude	off-topic for the reason (title/abstract screen)	309
+C11-002	irrelevant	exclude	off-topic for the reason (title/abstract screen)	546
+C11-003	irrelevant	exclude	off-topic for the reason (title/abstract screen)	84
+C11-004	irrelevant	exclude	off-topic for the reason (title/abstract screen)	280
+C11-005	irrelevant	exclude	off-topic for the reason (title/abstract screen)	808
+C11-006	irrelevant	exclude	off-topic for the reason (title/abstract screen)	894
+C11-007	irrelevant	exclude	off-topic for the reason (title/abstract screen)	105
+C11-008	irrelevant	exclude	off-topic for the reason (title/abstract screen)	69
+C11-009	supports	exclude	quality-cost orchestration; supports	458
+C11-010	irrelevant	exclude	off-topic for the reason (title/abstract screen)	861
+C11-011	irrelevant	exclude	off-topic for the reason (title/abstract screen)	292
+C11-012	irrelevant	exclude	off-topic for the reason (title/abstract screen)	862
+C11-013	irrelevant	exclude	off-topic for the reason (title/abstract screen)	72
+C11-014	irrelevant	exclude	off-topic for the reason (title/abstract screen)	313
+C11-015	irrelevant	exclude	off-topic for the reason (title/abstract screen)	22
+C11-016	irrelevant	exclude	off-topic for the reason (title/abstract screen)	16
+C11-017	mixed	exclude	on-device clinical LLM benchmark; indirect	788
+C11-018	irrelevant	exclude	off-topic for the reason (title/abstract screen)	647
+C11-019	irrelevant	exclude	off-topic for the reason (title/abstract screen)	332
+C11-020	irrelevant	exclude	off-topic for the reason (title/abstract screen)	312
+C11-021	irrelevant	exclude	off-topic for the reason (title/abstract screen)	783
+C11-022	opposes	exclude	attribution method; superseded by a stronger verified work on the same point	587
+C11-023	opposes	include		910
+C11-024	irrelevant	exclude	off-topic for the reason (title/abstract screen)	96
+C11-025	irrelevant	exclude	off-topic for the reason (title/abstract screen)	246
+C11-026	mixed	exclude	edge benchmarking; superseded by a stronger verified work on the same point (Rajesh 2025)	434
+C11-027	irrelevant	exclude	off-topic for the reason (title/abstract screen)	591
+C11-028	supports	exclude	cloud API issues; indirect	646
+C11-029	supports	exclude	grammar-constrained decoding helps; local-model capability, not provider checks	285
+C11-030	irrelevant	exclude	off-topic for the reason (title/abstract screen)	871
+C11-031	irrelevant	exclude	off-topic for the reason (title/abstract screen)	265
+C11-032	opposes	exclude	thesis without year/full text; superseded by a stronger verified work on the same point	23
+C11-033	irrelevant	exclude	off-topic for the reason (title/abstract screen)	153
+C11-034	irrelevant	exclude	off-topic for the reason (title/abstract screen)	856
+C11-035	irrelevant	exclude	off-topic for the reason (title/abstract screen)	87
+C11-036	irrelevant	exclude	off-topic for the reason (title/abstract screen)	639
+C11-037	irrelevant	exclude	off-topic for the reason (title/abstract screen)	892
+C11-038	mixed	exclude	retry amplification in distributed systems; indirect	719
+C11-039	irrelevant	exclude	off-topic for the reason (title/abstract screen)	370
+C11-040	irrelevant	exclude	off-topic for the reason (title/abstract screen)	715
+C11-041	irrelevant	exclude	off-topic for the reason (title/abstract screen)	790
+C11-042	mixed	exclude	step-level evaluation with error propagation; indirect	604
+C11-043	irrelevant	exclude	off-topic for the reason (title/abstract screen)	868
+C11-044	irrelevant	exclude	off-topic for the reason (title/abstract screen)	423
+C11-045	irrelevant	exclude	off-topic for the reason (title/abstract screen)	545
+C11-046	irrelevant	exclude	off-topic for the reason (title/abstract screen)	559
+C11-047	irrelevant	exclude	off-topic for the reason (title/abstract screen)	80
+C11-048	irrelevant	exclude	off-topic for the reason (title/abstract screen)	34
+C11-049	irrelevant	exclude	off-topic for the reason (title/abstract screen)	643
+C11-050	irrelevant	exclude	off-topic for the reason (title/abstract screen)	489
+C11-051	irrelevant	exclude	off-topic for the reason (title/abstract screen)	35
+C11-052	irrelevant	exclude	off-topic for the reason (title/abstract screen)	191
+C11-053	irrelevant	exclude	off-topic for the reason (title/abstract screen)	800
+C11-054	irrelevant	exclude	off-topic for the reason (title/abstract screen)	819
+C11-055	irrelevant	exclude	off-topic for the reason (title/abstract screen)	298
+C11-056	supports	exclude	proceedings record of MAST; arXiv version screened and included	563
+C11-057	irrelevant	exclude	off-topic for the reason (title/abstract screen)	610
+C11-058	mixed	exclude	quantization on sentiment tasks; superseded by a stronger verified work on the same point	470
+C11-059	irrelevant	exclude	off-topic for the reason (title/abstract screen)	551
+C11-060	irrelevant	exclude	off-topic for the reason (title/abstract screen)	456
+C11-061	irrelevant	exclude	off-topic for the reason (title/abstract screen)	99
+C11-062	irrelevant	exclude	off-topic for the reason (title/abstract screen)	688
+C11-063	irrelevant	exclude	off-topic for the reason (title/abstract screen)	796
+C11-064	irrelevant	exclude	off-topic for the reason (title/abstract screen)	430
+C11-065	irrelevant	exclude	off-topic for the reason (title/abstract screen)	94
+C11-066	irrelevant	exclude	off-topic for the reason (title/abstract screen)	787
+C11-067	irrelevant	exclude	off-topic for the reason (title/abstract screen)	235
+C11-068	irrelevant	exclude	off-topic for the reason (title/abstract screen)	61
+C11-069	irrelevant	exclude	off-topic for the reason (title/abstract screen)	137
+C11-070	irrelevant	exclude	off-topic for the reason (title/abstract screen)	746
+C11-071	irrelevant	exclude	off-topic for the reason (title/abstract screen)	421
+C11-072	irrelevant	exclude	off-topic for the reason (title/abstract screen)	393
+C11-073	irrelevant	exclude	off-topic for the reason (title/abstract screen)	457
+C11-074	supports	exclude	generic AI benchmarking harness, no LLM provider comparison	57
+C11-075	supports	include		73
+C11-076	irrelevant	exclude	off-topic for the reason (title/abstract screen)	3
+C11-077	irrelevant	exclude	off-topic for the reason (title/abstract screen)	279
+C11-078	irrelevant	exclude	off-topic for the reason (title/abstract screen)	230
+C11-079	opposes	exclude	attribution method; superseded by a stronger verified work on the same point	589
+C11-080	irrelevant	exclude	off-topic for the reason (title/abstract screen)	640
+C11-081	irrelevant	exclude	off-topic for the reason (title/abstract screen)	233
+C11-082	mixed	exclude	document-parsing ranking instability; indirect	122
+C11-083	irrelevant	exclude	off-topic for the reason (title/abstract screen)	147
+C11-084	opposes	exclude	relevant but no verifiable open-access full text (SSRN bot-check / paywall); abstract-only lead; retries/attempt amplification hidden in per-call records	704
+C11-085	irrelevant	exclude	off-topic for the reason (title/abstract screen)	389
+C11-086	irrelevant	exclude	off-topic for the reason (title/abstract screen)	314
+C11-087	irrelevant	exclude	off-topic for the reason (title/abstract screen)	95
+C11-088	irrelevant	exclude	off-topic for the reason (title/abstract screen)	662
+C11-089	irrelevant	exclude	off-topic for the reason (title/abstract screen)	249
+C11-090	irrelevant	exclude	off-topic for the reason (title/abstract screen)	837
+C11-091	irrelevant	exclude	off-topic for the reason (title/abstract screen)	493
+C11-092	irrelevant	exclude	off-topic for the reason (title/abstract screen)	632
+C12-001	irrelevant	exclude	off-topic for the reason (different mechanism, domain or a non-research record)	492
+C12-002	supports	exclude	on-topic but not verified: no open-access full text read in this pass, or weaker/duplicative of an included work	186
+C12-003	irrelevant	exclude	off-topic for the reason (different mechanism, domain or a non-research record)	206
+C12-004	supports	exclude	on-topic but not verified: no open-access full text read in this pass, or weaker/duplicative of an included work	504
+C12-005	irrelevant	exclude	off-topic for the reason (different mechanism, domain or a non-research record)	36
+C12-006	irrelevant	exclude	off-topic for the reason (different mechanism, domain or a non-research record)	527
+C12-007	irrelevant	exclude	off-topic for the reason (different mechanism, domain or a non-research record)	579
+C12-008	irrelevant	exclude	off-topic for the reason (different mechanism, domain or a non-research record)	178
+C12-009	irrelevant	exclude	off-topic for the reason (different mechanism, domain or a non-research record)	74
+C12-010	irrelevant	exclude	off-topic for the reason (different mechanism, domain or a non-research record)	675
+C12-011	opposes	exclude	on-topic but not verified: no open-access full text read in this pass, or weaker/duplicative of an included work	586
+C12-012	irrelevant	exclude	off-topic for the reason (different mechanism, domain or a non-research record)	435
+C12-013	supports	exclude	on-topic but not verified: no open-access full text read in this pass, or weaker/duplicative of an included work	182
+C12-014	irrelevant	exclude	off-topic for the reason (different mechanism, domain or a non-research record)	524
+C12-015	irrelevant	exclude	off-topic for the reason (different mechanism, domain or a non-research record)	426
+C12-016	irrelevant	exclude	off-topic for the reason (different mechanism, domain or a non-research record)	71
+C12-017	irrelevant	exclude	off-topic for the reason (different mechanism, domain or a non-research record)	84
+C12-018	irrelevant	exclude	off-topic for the reason (different mechanism, domain or a non-research record)	279
+C12-019	irrelevant	exclude	off-topic for the reason (different mechanism, domain or a non-research record)	409
+C12-020	supports	exclude	on-topic but not verified: no open-access full text read in this pass, or weaker/duplicative of an included work	503
+C12-021	supports	exclude	on-topic but not verified: no open-access full text read in this pass, or weaker/duplicative of an included work	38
+C12-022	opposes	exclude	on-topic but not verified: no open-access full text read in this pass, or weaker/duplicative of an included work	614
+C12-023	opposes	exclude	on-topic but not verified: no open-access full text read in this pass, or weaker/duplicative of an included work	369
+C12-024	irrelevant	exclude	off-topic for the reason (different mechanism, domain or a non-research record)	680
+C12-025	irrelevant	exclude	off-topic for the reason (different mechanism, domain or a non-research record)	633
+C12-026	irrelevant	exclude	off-topic for the reason (different mechanism, domain or a non-research record)	454
+C12-027	irrelevant	exclude	off-topic for the reason (different mechanism, domain or a non-research record)	341
+C12-028	mixed	exclude	on-topic but not verified: no open-access full text read in this pass, or weaker/duplicative of an included work	566
+C12-029	supports	exclude	on-topic but not verified: no open-access full text read in this pass, or weaker/duplicative of an included work	645
+C12-030	irrelevant	exclude	off-topic for the reason (different mechanism, domain or a non-research record)	478
+C12-031	mixed	exclude	on-topic but not verified: no open-access full text read in this pass, or weaker/duplicative of an included work	27
+C12-032	irrelevant	exclude	off-topic for the reason (different mechanism, domain or a non-research record)	266
+C12-033	mixed	include	OpenAlex rerun 2026-12-04 hit (W7225608955), full text read 2026-12-04; title-only stance opposes -> full-text stance mixed; counted contrary recommended; not part of the Crossref/DataCite base rate	686
+C12-034	irrelevant	exclude	off-topic for the reason (different mechanism, domain or a non-research record)	393
+C12-035	irrelevant	exclude	off-topic for the reason (different mechanism, domain or a non-research record)	64
+C12-036	mixed	exclude	on-topic but not verified: no open-access full text read in this pass, or weaker/duplicative of an included work	520
+C12-037	supports	exclude	on-topic but not verified: no open-access full text read in this pass, or weaker/duplicative of an included work	240
+C12-038	mixed	include		120
+C12-039	supports	exclude	on-topic but not verified: no open-access full text read in this pass, or weaker/duplicative of an included work	237
+C12-040	irrelevant	exclude	off-topic for the reason (different mechanism, domain or a non-research record)	330
+C12-041	irrelevant	exclude	off-topic for the reason (different mechanism, domain or a non-research record)	560
+C12-042	supports	exclude	on-topic but not verified: no open-access full text read in this pass, or weaker/duplicative of an included work	307
+C12-043	irrelevant	exclude	off-topic for the reason (different mechanism, domain or a non-research record)	545
+C12-044	irrelevant	exclude	off-topic for the reason (different mechanism, domain or a non-research record)	664
+C12-045	supports	include		185
+C12-046	irrelevant	exclude	off-topic for the reason (different mechanism, domain or a non-research record)	126
+C12-047	irrelevant	exclude	off-topic for the reason (different mechanism, domain or a non-research record)	440
+C12-048	irrelevant	exclude	off-topic for the reason (different mechanism, domain or a non-research record)	528
+C12-049	irrelevant	exclude	off-topic for the reason (different mechanism, domain or a non-research record)	557
+C12-050	mixed	exclude	on-topic but not verified: no open-access full text read in this pass, or weaker/duplicative of an included work	355
+C12-051	irrelevant	exclude	off-topic for the reason (different mechanism, domain or a non-research record)	277
+C12-052	irrelevant	exclude	off-topic for the reason (different mechanism, domain or a non-research record)	194
+C12-053	supports	exclude	on-topic but not verified: no open-access full text read in this pass, or weaker/duplicative of an included work	354
+C12-054	irrelevant	exclude	off-topic for the reason (different mechanism, domain or a non-research record)	434
+C12-055	irrelevant	exclude	off-topic for the reason (different mechanism, domain or a non-research record)	106
+C12-056	opposes	exclude	on-topic but not verified: no open-access full text read in this pass, or weaker/duplicative of an included work	620
+C12-057	irrelevant	exclude	off-topic for the reason (different mechanism, domain or a non-research record)	460
+C12-058	supports	exclude	on-topic but not verified: no open-access full text read in this pass, or weaker/duplicative of an included work	233
+C12-059	irrelevant	exclude	off-topic for the reason (different mechanism, domain or a non-research record)	407
+C12-060	opposes	include		367
+C12-061	irrelevant	exclude	off-topic for the reason (different mechanism, domain or a non-research record)	516
+C12-062	irrelevant	exclude	off-topic for the reason (different mechanism, domain or a non-research record)	596
+C12-063	opposes	exclude	on-topic but not verified: no open-access full text read in this pass, or weaker/duplicative of an included work	207
+C12-064	irrelevant	exclude	off-topic for the reason (different mechanism, domain or a non-research record)	401
+C12-065	irrelevant	exclude	off-topic for the reason (different mechanism, domain or a non-research record)	117
+C12-066	irrelevant	exclude	off-topic for the reason (different mechanism, domain or a non-research record)	216
+C12-067	irrelevant	exclude	off-topic for the reason (different mechanism, domain or a non-research record)	94
+C12-068	irrelevant	exclude	off-topic for the reason (different mechanism, domain or a non-research record)	424
+C12-069	irrelevant	exclude	off-topic for the reason (different mechanism, domain or a non-research record)	138
+C13-001	irrelevant	exclude	off-topic on title/abstract screen	1654
+C13-002	irrelevant	exclude	off-topic on title/abstract screen	1281
+C13-003	irrelevant	exclude	off-topic on title/abstract screen	1319
+C13-004	irrelevant	exclude	off-topic on title/abstract screen	317
+C13-005	irrelevant	exclude	off-topic on title/abstract screen	1009
+C13-006	irrelevant	exclude	off-topic on title/abstract screen	180
+C13-007	irrelevant	exclude	off-topic on title/abstract screen	778
+C13-008	irrelevant	exclude	off-topic on title/abstract screen	1680
+C13-009	irrelevant	exclude	off-topic on title/abstract screen	212
+C13-010	supports	exclude	used under R2; no human validation of FMD (authors call for it)	171
+C13-011	irrelevant	exclude	off-topic on title/abstract screen	1280
+C13-012	irrelevant	exclude	off-topic on title/abstract screen	1327
+C13-013	irrelevant	exclude	off-topic on title/abstract screen	1303
+C13-014	irrelevant	exclude	off-topic on title/abstract screen	1023
+C13-015	irrelevant	exclude	off-topic on title/abstract screen	1068
+C13-016	irrelevant	exclude	off-topic on title/abstract screen	478
+C13-017	irrelevant	exclude	off-topic on title/abstract screen	1517
+C13-018	irrelevant	exclude	off-topic on title/abstract screen	896
+C13-019	irrelevant	exclude	off-topic on title/abstract screen	619
+C13-020	irrelevant	exclude	off-topic on title/abstract screen	931
+C13-021	irrelevant	exclude	off-topic on title/abstract screen	1632
+C13-022	irrelevant	exclude	off-topic on title/abstract screen	1606
+C13-023	irrelevant	exclude	off-topic on title/abstract screen	1010
+C13-024	irrelevant	exclude	off-topic on title/abstract screen	892
+C13-025	irrelevant	exclude	off-topic on title/abstract screen	269
+C13-026	supports	exclude	images; a scalar Frechet value hides what drives it; weaker or off-domain relative to included works; counted in base rate	1325
+C13-027	irrelevant	exclude	off-topic on title/abstract screen	802
+C13-028	irrelevant	exclude	off-topic on title/abstract screen	532
+C13-029	irrelevant	exclude	off-topic on title/abstract screen	1506
+C13-030	irrelevant	exclude	off-topic on title/abstract screen	824
+C13-031	irrelevant	exclude	off-topic on title/abstract screen	1602
+C13-032	irrelevant	exclude	off-topic on title/abstract screen	992
+C13-033	irrelevant	exclude	off-topic on title/abstract screen	1034
+C13-034	irrelevant	exclude	off-topic on title/abstract screen	486
+C13-035	supports	exclude	uncertainty or missingness outside music; weaker or off-domain relative to included works; counted in base rate	1547
+C13-036	irrelevant	exclude	off-topic on title/abstract screen	96
+C13-037	irrelevant	exclude	off-topic on title/abstract screen	907
+C13-038	irrelevant	exclude	off-topic on title/abstract screen	806
+C13-039	irrelevant	exclude	off-topic on title/abstract screen	1407
+C13-040	irrelevant	exclude	off-topic on title/abstract screen	1020
+C13-041	irrelevant	exclude	off-topic on title/abstract screen	725
+C13-042	irrelevant	exclude	off-topic on title/abstract screen	230
+C13-043	irrelevant	exclude	off-topic on title/abstract screen	862
+C13-044	irrelevant	exclude	off-topic on title/abstract screen	432
+C13-045	irrelevant	exclude	off-topic on title/abstract screen	627
+C13-046	irrelevant	exclude	off-topic on title/abstract screen	852
+C13-047	irrelevant	exclude	off-topic on title/abstract screen	671
+C13-048	irrelevant	exclude	off-topic on title/abstract screen	885
+C13-049	irrelevant	exclude	off-topic on title/abstract screen	375
+C13-050	irrelevant	exclude	off-topic on title/abstract screen	378
+C13-051	irrelevant	exclude	off-topic on title/abstract screen	1199
+C13-052	irrelevant	exclude	off-topic on title/abstract screen	625
+C13-053	irrelevant	exclude	off-topic on title/abstract screen	69
+C13-054	irrelevant	exclude	off-topic on title/abstract screen	1212
+C13-055	supports	exclude	LLM reward optimisation; indirect; weaker or off-domain relative to included works; counted in base rate	1376
+C13-056	irrelevant	exclude	off-topic on title/abstract screen	1372
+C13-057	irrelevant	exclude	off-topic on title/abstract screen	943
+C13-058	irrelevant	exclude	off-topic on title/abstract screen	217
+C13-059	irrelevant	exclude	off-topic on title/abstract screen	1615
+C13-060	irrelevant	exclude	off-topic on title/abstract screen	1486
+C13-061	irrelevant	exclude	off-topic on title/abstract screen	373
+C13-062	irrelevant	exclude	off-topic on title/abstract screen	592
+C13-063	irrelevant	exclude	off-topic on title/abstract screen	552
+C13-064	irrelevant	exclude	off-topic on title/abstract screen	186
+C13-065	irrelevant	exclude	off-topic on title/abstract screen	1370
+C13-066	irrelevant	exclude	off-topic on title/abstract screen	860
+C13-067	irrelevant	exclude	off-topic on title/abstract screen	1293
+C13-068	irrelevant	exclude	off-topic on title/abstract screen	1402
+C13-069	irrelevant	exclude	off-topic on title/abstract screen	1590
+C13-070	irrelevant	exclude	off-topic on title/abstract screen	1644
+C13-071	irrelevant	exclude	off-topic on title/abstract screen	875
+C13-072	irrelevant	exclude	off-topic on title/abstract screen	1273
+C13-073	irrelevant	exclude	off-topic on title/abstract screen	829
+C13-074	irrelevant	exclude	off-topic on title/abstract screen	206
+C13-075	irrelevant	exclude	off-topic on title/abstract screen	1265
+C13-076	irrelevant	exclude	off-topic on title/abstract screen	366
+C13-077	irrelevant	exclude	off-topic on title/abstract screen	128
+C13-078	irrelevant	exclude	off-topic on title/abstract screen	1058
+C13-079	irrelevant	exclude	off-topic on title/abstract screen	1320
+C13-080	irrelevant	exclude	off-topic on title/abstract screen	769
+C13-081	irrelevant	exclude	off-topic on title/abstract screen	807
+C13-082	irrelevant	exclude	off-topic on title/abstract screen	1230
+C13-083	irrelevant	exclude	off-topic on title/abstract screen	1348
+C13-084	irrelevant	exclude	off-topic on title/abstract screen	289
+C13-085	irrelevant	exclude	off-topic on title/abstract screen	123
+C13-086	irrelevant	exclude	off-topic on title/abstract screen	361
+C13-087	irrelevant	exclude	off-topic on title/abstract screen	595
+C13-088	irrelevant	exclude	off-topic on title/abstract screen	1249
+C13-089	irrelevant	exclude	off-topic on title/abstract screen	196
+C13-090	irrelevant	exclude	off-topic on title/abstract screen	612
+C13-091	irrelevant	exclude	off-topic on title/abstract screen	877
+C13-092	opposes	exclude	text/MT learned or system-level metric agreement; indirect; weaker or off-domain relative to included works; counted in base rate	1153
+C13-093	irrelevant	exclude	off-topic on title/abstract screen	1350
+C13-094	irrelevant	exclude	off-topic on title/abstract screen	989
+C13-095	irrelevant	exclude	off-topic on title/abstract screen	280
+C13-096	irrelevant	exclude	off-topic on title/abstract screen	237
+C13-097	irrelevant	exclude	off-topic on title/abstract screen	623
+C13-098	irrelevant	exclude	off-topic on title/abstract screen	1141
+C13-099	irrelevant	exclude	off-topic on title/abstract screen	962
+C13-100	irrelevant	exclude	off-topic on title/abstract screen	256
+C13-101	irrelevant	exclude	off-topic on title/abstract screen	102
+C13-102	irrelevant	exclude	off-topic on title/abstract screen	1307
+C13-103	irrelevant	exclude	off-topic on title/abstract screen	316
+C13-104	supports	exclude	image diffusion; weaker or off-domain relative to included works; counted in base rate	804
+C13-105	irrelevant	exclude	off-topic on title/abstract screen	1448
+C13-106	irrelevant	exclude	off-topic on title/abstract screen	459
+C13-107	irrelevant	exclude	off-topic on title/abstract screen	1066
+C13-108	irrelevant	exclude	off-topic on title/abstract screen	631
+C13-109	irrelevant	exclude	off-topic on title/abstract screen	921
+C13-110	irrelevant	exclude	off-topic on title/abstract screen	1535
+C13-111	supports	exclude	LLM; weaker or off-domain relative to included works; counted in base rate	1037
+C13-112	supports	exclude	text; weaker or off-domain relative to included works; counted in base rate	77
+C13-113	irrelevant	exclude	off-topic on title/abstract screen	125
+C13-114	irrelevant	exclude	off-topic on title/abstract screen	1216
+C13-115	irrelevant	exclude	off-topic on title/abstract screen	747
+C13-116	supports	exclude	uncertainty or missingness outside music; weaker or off-domain relative to included works; counted in base rate	1642
+C13-117	irrelevant	exclude	off-topic on title/abstract screen	24
+C13-118	irrelevant	exclude	off-topic on title/abstract screen	1637
+C13-119	irrelevant	exclude	off-topic on title/abstract screen	1559
+C13-120	irrelevant	exclude	off-topic on title/abstract screen	462
+C13-121	irrelevant	exclude	off-topic on title/abstract screen	16
+C13-122	irrelevant	exclude	off-topic on title/abstract screen	821
+C13-123	irrelevant	exclude	off-topic on title/abstract screen	1574
+C13-124	irrelevant	exclude	off-topic on title/abstract screen	240
+C13-125	irrelevant	exclude	off-topic on title/abstract screen	1369
+C13-126	irrelevant	exclude	off-topic on title/abstract screen	255
+C13-127	irrelevant	exclude	off-topic on title/abstract screen	1338
+C13-128	mixed	exclude	music RLHF with learned reward models; screened and included under R3	1116
+C13-129	irrelevant	exclude	off-topic on title/abstract screen	184
+C13-130	irrelevant	exclude	off-topic on title/abstract screen	482
+C13-131	irrelevant	exclude	off-topic on title/abstract screen	669
+C13-132	irrelevant	exclude	off-topic on title/abstract screen	390
+C13-133	irrelevant	exclude	off-topic on title/abstract screen	1083
+C13-134	irrelevant	exclude	off-topic on title/abstract screen	1390
+C13-135	irrelevant	exclude	off-topic on title/abstract screen	83
+C13-136	irrelevant	exclude	off-topic on title/abstract screen	398
+C13-137	supports	exclude	story generation metrics; weaker or off-domain relative to included works; counted in base rate	1131
+C13-138	irrelevant	exclude	off-topic on title/abstract screen	644
+C13-139	irrelevant	exclude	off-topic on title/abstract screen	1360
+C13-140	irrelevant	exclude	off-topic on title/abstract screen	498
+C13-141	irrelevant	exclude	off-topic on title/abstract screen	908
+C13-142	irrelevant	exclude	off-topic on title/abstract screen	1287
+C13-143	irrelevant	exclude	off-topic on title/abstract screen	940
+C13-144	irrelevant	exclude	off-topic on title/abstract screen	103
+C13-145	irrelevant	exclude	off-topic on title/abstract screen	1144
+C13-146	irrelevant	exclude	off-topic on title/abstract screen	297
+C13-147	irrelevant	exclude	off-topic on title/abstract screen	870
+C13-148	irrelevant	exclude	off-topic on title/abstract screen	1238
+C13-149	irrelevant	exclude	off-topic on title/abstract screen	303
+C13-150	irrelevant	exclude	off-topic on title/abstract screen	1049
+C13-151	irrelevant	exclude	off-topic on title/abstract screen	64
+C13-152	mixed	exclude	IR; weaker or off-domain relative to included works; counted in base rate	1082
+C13-153	irrelevant	exclude	off-topic on title/abstract screen	980
+C13-154	irrelevant	exclude	off-topic on title/abstract screen	1604
+C13-155	irrelevant	exclude	off-topic on title/abstract screen	483
+C13-156	irrelevant	exclude	off-topic on title/abstract screen	706
+C13-157	supports	exclude	listener expectation, not metrics; weaker or off-domain relative to included works; counted in base rate	428
+C13-158	irrelevant	exclude	off-topic on title/abstract screen	638
+C13-159	irrelevant	exclude	off-topic on title/abstract screen	939
+C13-160	irrelevant	exclude	off-topic on title/abstract screen	788
+C13-161	supports	exclude	audio; reference-based metrics inconsistent with preferences; weaker or off-domain relative to included works; counted in base rate	1118
+C13-162	irrelevant	exclude	off-topic on title/abstract screen	249
+C13-163	irrelevant	exclude	off-topic on title/abstract screen	87
+C13-164	irrelevant	exclude	off-topic on title/abstract screen	1589
+C13-165	irrelevant	exclude	T014b rerun 2026-12-04 via shared oa.py; music recommendation evaluation, not generation metrics vs listeners	1682
+C13-166	supports	exclude	text or ML evaluation; weaker or off-domain relative to included works; counted in base rate	1152
+C13-167	irrelevant	exclude	T014b rerun 2026-12-04 via shared oa.py; best-of-n efficiency, not proxy over-optimisation	1688
+C13-168	irrelevant	exclude	off-topic on title/abstract screen	580
+C13-169	irrelevant	exclude	off-topic on title/abstract screen	664
+C13-170	irrelevant	exclude	off-topic on title/abstract screen	1345
+C14-001	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	267
+C14-002	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	455
+C14-003	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	413
+C14-004	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	656
+C14-005	irrelevant	exclude	openalex rerun 2026-12-04 W4385569744: off-topic for R3 (title+abstract)	1188
+C14-006	mixed	include		659
+C14-007	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	72
+C14-008	supports	exclude	supports the reason; recorded for base rate, not needed for the opposing case	561
+C14-009	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	86
+C14-010	irrelevant	exclude	openalex rerun 2026-12-04 W1963543400: off-topic for R4 (title+abstract)	1351
+C14-011	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	662
+C14-012	mixed	exclude	openalex rerun 2026-12-04 W4213387260: mixed (indirect; title only): Pareto fronts too large for decision makers; pruning needed; base-rate row only, full text not read in this pass	949
+C14-013	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	112
+C14-014	irrelevant	exclude	openalex rerun 2026-12-04 W4392889106: off-topic for R4 (title+abstract)	1198
+C14-015	irrelevant	exclude	openalex rerun 2026-12-04 W2895851783: off-topic for R1 (title+abstract)	710
+C14-016	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	132
+C14-017	irrelevant	exclude	openalex rerun 2026-12-04 W4415251521: off-topic for R2 (title+abstract)	933
+C14-018	irrelevant	exclude	openalex rerun 2026-12-04 W2510493362: off-topic for R1 (title+abstract)	717
+C14-019	irrelevant	exclude	openalex rerun 2026-12-04 W2144590090: off-topic for R4 (title only)	1275
+C14-020	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	446
+C14-021	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	411
+C14-022	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	305
+C14-023	irrelevant	exclude	openalex rerun 2026-12-04 W2903426553: off-topic for R4 (title+abstract)	1317
+C14-024	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	540
+C14-025	irrelevant	exclude	openalex rerun 2026-12-04 W2012451526: off-topic for R1 (title only)	789
+C14-026	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	567
+C14-027	supports	exclude	openalex rerun 2026-12-04 W3011912079: supports the reason (indirect; title+abstract): QD solves many tasks at once; recorded for base rate, not needed for the opposing case	1069
+C14-028	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	686
+C14-029	irrelevant	exclude	openalex rerun 2026-12-04 W3173289526: off-topic for R3 (title+abstract)	1128
+C14-030	opposes	exclude	relevant but no open-access full text reachable (paywall or bot check; no bypass)	181
+C14-031	supports	exclude	supports the reason; recorded for base rate, not needed for the opposing case	437
+C14-032	supports	exclude	openalex rerun 2026-12-04 W7140180729: supports the reason (indirect; title+abstract): QD review for discrete combinatorial domains; recorded for base rate, not needed for the opposing case	1140
+C14-033	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	75
+C14-034	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	637
+C14-035	supports	exclude	full text read: asserts HHH trade-offs as motivation; contribution is an architecture, no conflict measurement	103
+C14-036	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	393
+C14-037	irrelevant	exclude	openalex rerun 2026-12-04 W4403321931: off-topic for R3 (title+abstract)	1155
+C14-038	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	120
+C14-039	irrelevant	exclude	openalex rerun 2026-12-04 W4319988693: off-topic for R3 (title+abstract)	1143
+C14-040	supports	exclude	openalex rerun 2026-12-04 W4416795735: supports the reason (indirect; title only): QD survey (title only); recorded for base rate, not needed for the opposing case	1035
+C14-041	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	91
+C14-042	irrelevant	exclude	openalex rerun 2026-12-04 W1981378365: off-topic for R4 (title+abstract)	1296
+C14-043	supports	exclude	openalex rerun 2026-12-04 W264464129: supports the reason (indirect; title+abstract): sampling needed to keep performance under uncertainty; recorded for base rate, not needed for the opposing case	1222
+C14-044	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	436
+C14-045	irrelevant	exclude	openalex rerun 2026-12-04 W2754722840: off-topic for R1 (title+abstract)	792
+C14-046	irrelevant	exclude	openalex rerun 2026-12-04 W2614367549: off-topic for R4 (title+abstract)	1234
+C14-047	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	143
+C14-048	irrelevant	exclude	openalex rerun 2026-12-04 W2461213408: off-topic for R2 (title+abstract)	962
+C14-049	mixed	exclude	relevant; not retrieved - weaker or redundant with an included work	349
+C14-050	supports	exclude	openalex rerun 2026-12-04 W4366780696: supports the reason (indirect; title+abstract): learning hidden constraints; recorded for base rate, not needed for the opposing case	1325
+C14-051	mixed	exclude	relevant but no open-access full text reachable (paywall or bot check; no bypass)	19
+C14-052	irrelevant	exclude	openalex rerun 2026-12-04 W2896082105: off-topic for R2 (title+abstract)	940
+C14-053	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	66
+C14-054	irrelevant	exclude	openalex rerun 2026-12-04 W7160931520: off-topic for R3 (title+abstract)	1134
+C14-055	irrelevant	exclude	openalex rerun 2026-12-04 W2513211214: off-topic for R1 (title+abstract)	712
+C14-056	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	100
+C14-057	irrelevant	exclude	openalex rerun 2026-12-04 W4377140494: off-topic for R1 (title+abstract)	865
+C14-058	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	268
+C14-059	irrelevant	exclude	openalex rerun 2026-12-04 W2999636233: off-topic for R2 (title only)	903
+C14-060	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	29
+C14-061	mixed	exclude	relevant; not retrieved - weaker or redundant with an included work	484
+C14-062	irrelevant	exclude	openalex rerun 2026-12-04 W4381334423: off-topic for R1 (title+abstract)	864
+C14-063	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	519
+C14-064	irrelevant	exclude	openalex rerun 2026-12-04 W2589289266: off-topic for R3 (title+abstract)	1082
+C14-065	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	278
+C14-066	opposes	exclude	openalex rerun 2026-12-04 W7218531375: opposes (direct; title+abstract): weighted-sum PSO outperformed Pareto MOGA/MOPSO on two-objective building energy control; base-rate row only, full text not read in this pass	891
+C14-067	irrelevant	exclude	openalex rerun 2026-12-04 W3151310792: off-topic for R1 (title+abstract)	800
+C14-068	supports	exclude	supports the reason; recorded for base rate, not needed for the opposing case	327
+C14-069	irrelevant	exclude	openalex rerun 2026-12-04 W2343420905: off-topic for R1 (title+abstract)	869
+C14-070	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	681
+C14-071	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	653
+C14-072	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	489
+C14-073	irrelevant	exclude	openalex rerun 2026-12-04 W2055692415: off-topic for R4 (title+abstract)	1245
+C14-074	irrelevant	exclude	openalex rerun 2026-12-04 W3216127106: off-topic for R2 (title+abstract)	974
+C14-075	mixed	exclude	openalex rerun 2026-12-04 W3197982487: mixed (indirect; title+abstract): behavior space must be customized to a meta-objective; base-rate row only, full text not read in this pass	1080
+C14-076	irrelevant	exclude	openalex rerun 2026-12-04 W3111181114: off-topic for R4 (title+abstract)	1216
+C14-077	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	615
+C14-078	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	215
+C14-079	irrelevant	exclude	openalex rerun 2026-12-04 W2245291307: off-topic for R2 (title only)	1001
+C14-080	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	442
+C14-081	irrelevant	exclude	openalex rerun 2026-12-04 W4313447172: off-topic for R3 (title+abstract)	1193
+C14-082	irrelevant	exclude	openalex rerun 2026-12-04 W4391924849: off-topic for R1 (title only)	762
+C14-083	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	202
+C14-084	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	497
+C14-085	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	226
+C14-086	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	9
+C14-087	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	115
+C14-088	supports	exclude	supports the reason; recorded for base rate, not needed for the opposing case	332
+C14-089	irrelevant	exclude	openalex rerun 2026-12-04 W2969758377: off-topic for R4 (title only)	1233
+C14-090	opposes	exclude	relevant but no open-access full text reachable (paywall or bot check; no bypass)	196
+C14-091	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	640
+C14-092	supports	exclude	supports the reason; recorded for base rate, not needed for the opposing case	608
+C14-093	irrelevant	exclude	openalex rerun 2026-12-04 W7160659375: off-topic for R3 (title+abstract)	1096
+C14-094	supports	exclude	supports the reason; recorded for base rate, not needed for the opposing case	231
+C14-095	mixed	exclude	relevant; not retrieved - weaker or redundant with an included work; Tchebycheff single score recovers Pareto points (already conceded by the claim)	683
+C14-096	supports	exclude	supports the reason; recorded for base rate, not needed for the opposing case	648
+C14-097	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	521
+C14-098	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	330
+C14-099	irrelevant	exclude	openalex rerun 2026-12-04 W4213387260: off-topic for R4 (title only)	1195
+C14-100	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	312
+C14-101	irrelevant	exclude	openalex rerun 2026-12-04 W2964664157: off-topic for R2 (title+abstract)	877
+C14-102	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	158
+C14-103	irrelevant	exclude	openalex rerun 2026-12-04 W4307134378: off-topic for R1 (title+abstract)	747
+C14-104	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	95
+C14-105	irrelevant	exclude	openalex rerun 2026-12-04 W1508274245: off-topic for R4 (title+abstract)	1226
+C14-106	irrelevant	exclude	openalex rerun 2026-12-04 W4399655932: off-topic for R2 (title+abstract)	1000
+C14-107	irrelevant	exclude	openalex rerun 2026-12-04 W1977943938: off-topic for R4 (title only)	1295
+C14-108	irrelevant	exclude	openalex rerun 2026-12-04 W7168404099: off-topic for R2 (title+abstract)	976
+C14-109	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	213
+C14-110	irrelevant	exclude	openalex rerun 2026-12-04 W4386065807: off-topic for R3 (title+abstract)	1048
+C14-111	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	339
+C14-112	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	661
+C14-113	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	591
+C14-114	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	400
+C14-115	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	11
+C14-116	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	575
+C14-117	supports	exclude	openalex rerun 2026-12-04 W7168913361: supports the reason (indirect; title+abstract): multi-objective QD avoids mode collapse in heuristic design; recorded for base rate, not needed for the opposing case	1083
+C14-118	irrelevant	exclude	openalex rerun 2026-12-04 W4401741569: off-topic for R2 (title+abstract)	957
+C14-119	opposes	exclude	relevant but no open-access full text reachable (paywall or bot check; no bypass)	274
+C14-120	irrelevant	exclude	openalex rerun 2026-12-04 W4393157330: off-topic for R4 (title+abstract)	1342
+C14-121	irrelevant	exclude	openalex rerun 2026-12-04 W4409364052: off-topic for R2 (title+abstract)	983
+C14-122	irrelevant	exclude	openalex rerun 2026-12-04 W2051552712: off-topic for R1 (title+abstract)	810
+C14-123	mixed	exclude	relevant but no open-access full text reachable (paywall or bot check; no bypass)	410
+C14-124	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	259
+C14-125	supports	exclude	supports the reason; recorded for base rate, not needed for the opposing case	565
+C14-126	irrelevant	exclude	openalex rerun 2026-12-04 W4220753843: off-topic for R3 (title+abstract)	1132
+C14-127	opposes	exclude	relevant but no open-access full text reachable (paywall or bot check; no bypass)	177
+C14-128	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	508
+C14-129	irrelevant	exclude	openalex rerun 2026-12-04 W4312929404: off-topic for R1 (title+abstract)	797
+C14-130	supports	include		708
+C14-131	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	504
+C14-132	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	691
+C14-133	opposes	exclude	objective redundancy is common; MDPI PDF returned HTTP 410 bot page (no bypass)	1
+C14-134	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	28
+C14-135	supports	exclude	openalex rerun 2026-12-04 W7129020261: supports the reason (indirect; title+abstract): QD explores software boundary behaviours; recorded for base rate, not needed for the opposing case	1125
+C14-136	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	524
+C14-137	irrelevant	exclude	openalex rerun 2026-12-04 W4413214089: off-topic for R2 (title+abstract)	968
+C15-001	irrelevant	exclude	off-topic for this reason	527
+C15-002	irrelevant	exclude	off-topic for this reason	695
+C15-003	irrelevant	exclude	off-topic for this reason	591
+C15-004	irrelevant	exclude	off-topic for this reason	768
+C15-005	irrelevant	exclude	off-topic for this reason	399
+C15-006	irrelevant	exclude	off-topic for this reason	651
+C15-007	irrelevant	exclude	off-topic for this reason	239
+C15-008	irrelevant	exclude	off-topic for this reason	320
+C15-009	irrelevant	exclude	off-topic for this reason	435
+C15-010	irrelevant	exclude	off-topic for this reason	78
+C15-011	irrelevant	exclude	off-topic for this reason	480
+C15-012	irrelevant	exclude	off-topic for this reason	424
+C15-013	irrelevant	exclude	off-topic for this reason	739
+C15-014	irrelevant	exclude	off-topic for this reason	842
+C15-015	irrelevant	exclude	off-topic for this reason	463
+C15-016	irrelevant	exclude	off-topic for this reason	137
+C15-017	supports	exclude	supports the reason; counted for base rate, not needed for opposing case	528
+C15-018	irrelevant	exclude	off-topic for this reason	663
+C15-019	irrelevant	exclude	off-topic for this reason	581
+C15-020	irrelevant	exclude	off-topic for this reason	812
+C15-021	supports	exclude	supports the reason; counted for base rate, not needed for opposing case	523
+C15-022	irrelevant	exclude	off-topic for this reason	209
+C15-023	irrelevant	exclude	off-topic for this reason	763
+C15-024	irrelevant	exclude	off-topic for this reason	426
+C15-025	irrelevant	exclude	off-topic for this reason	730
+C15-026	irrelevant	exclude	off-topic for this reason	565
+C15-027	irrelevant	exclude	off-topic for this reason	384
+C15-028	irrelevant	exclude	off-topic for this reason	355
+C15-029	irrelevant	exclude	off-topic for this reason	268
+C15-030	irrelevant	exclude	off-topic for this reason	123
+C15-031	irrelevant	exclude	off-topic for this reason	606
+C15-032	irrelevant	exclude	off-topic for this reason	496
+C15-033	irrelevant	exclude	off-topic for this reason	174
+C15-034	irrelevant	exclude	off-topic for this reason	144
+C15-035	irrelevant	exclude	off-topic for this reason	720
+C15-036	irrelevant	exclude	off-topic for this reason	512
+C15-037	irrelevant	exclude	off-topic for this reason	278
+C15-038	irrelevant	exclude	off-topic for this reason	90
+C15-039	irrelevant	exclude	off-topic for this reason	843
+C15-040	irrelevant	exclude	off-topic for this reason	303
+C15-041	irrelevant	exclude	off-topic for this reason	817
+C15-042	irrelevant	exclude	off-topic for this reason	298
+C15-043	irrelevant	exclude	off-topic for this reason	159
+C15-044	irrelevant	exclude	off-topic for this reason	605
+C15-045	supports	exclude	supports the reason; counted for base rate, not needed for opposing case	615
+C15-046	supports	exclude	supports the reason; counted for base rate, not needed for opposing case	14
+C15-047	irrelevant	exclude	off-topic for this reason	488
+C15-048	irrelevant	exclude	off-topic for this reason	583
+C15-049	irrelevant	exclude	off-topic for this reason	175
+C15-050	irrelevant	exclude	off-topic for this reason	319
+C15-051	irrelevant	exclude	off-topic for this reason	240
+C15-052	irrelevant	exclude	off-topic for this reason	406
+C15-053	supports	exclude	supports the reason; counted for base rate, not needed for opposing case	68
+C15-054	irrelevant	exclude	off-topic for this reason	762
+C15-055	irrelevant	exclude	off-topic for this reason	593
+C15-056	irrelevant	exclude	off-topic for this reason	287
+C15-057	irrelevant	exclude	off-topic for this reason	438
+C15-058	irrelevant	exclude	off-topic for this reason	350
+C15-059	irrelevant	exclude	off-topic for this reason	517
+C15-060	irrelevant	exclude	off-topic for this reason	393
+C15-061	irrelevant	exclude	off-topic for this reason	678
+C15-062	irrelevant	exclude	off-topic for this reason	114
+C15-063	irrelevant	exclude	off-topic for this reason	889
+C15-064	irrelevant	exclude	off-topic for this reason	721
+C15-065	irrelevant	exclude	off-topic for this reason	311
+C15-066	irrelevant	exclude	off-topic for this reason	178
+C15-067	irrelevant	exclude	off-topic for this reason	642
+C15-068	irrelevant	exclude	off-topic for this reason	708
+C15-069	irrelevant	exclude	off-topic for this reason	535
+C15-070	irrelevant	exclude	off-topic for this reason	61
+C15-071	supports	exclude	supports the reason; counted for base rate, not needed for opposing case	227
+C15-072	irrelevant	exclude	off-topic for this reason	434
+C15-073	irrelevant	exclude	off-topic for this reason	650
+C15-074	irrelevant	exclude	off-topic for this reason	863
+C15-075	irrelevant	exclude	off-topic for this reason	568
+C15-076	mixed	exclude	mixed or indirect bearing; weaker than or duplicative of included works	711
+C15-077	irrelevant	exclude	off-topic for this reason	745
+C15-078	irrelevant	exclude	off-topic for this reason	633
+C15-079	mixed	exclude	mixed or indirect bearing; weaker than or duplicative of included works	69
+C15-080	irrelevant	exclude	off-topic for this reason	686
+C15-081	irrelevant	exclude	off-topic for this reason	467
+C15-082	opposes	exclude	no open-access full text reachable (openalex verified 2026-12-04: W1966364906; oa_status closed; publisher copy not open)	928
+C15-083	irrelevant	exclude	off-topic for this reason	914
+C15-084	mixed	exclude	mixed or indirect bearing; weaker than or duplicative of included works	375
+C15-085	irrelevant	exclude	off-topic for this reason	260
+C15-086	irrelevant	exclude	off-topic for this reason	858
+C15-087	irrelevant	exclude	off-topic for this reason	477
+C15-088	irrelevant	exclude	off-topic for this reason	306
+C15-089	irrelevant	exclude	off-topic for this reason	495
+C15-090	irrelevant	exclude	off-topic for this reason	940
+C15-091	irrelevant	exclude	off-topic for this reason	440
+C15-092	irrelevant	exclude	off-topic for this reason	394
+C15-093	irrelevant	exclude	off-topic for this reason	879
+C15-094	irrelevant	exclude	off-topic for this reason	56
+C15-095	irrelevant	exclude	off-topic for this reason	276
+C15-096	irrelevant	exclude	off-topic for this reason	96
+C16-001	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	387
+C16-002	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	744
+C16-003	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	398
+C16-004	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	90
+C16-005	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	397
+C16-006	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	747
+C16-007	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	134
+C16-008	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	568
+C16-009	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	196
+C16-010	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	47
+C16-011	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	495
+C16-012	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	653
+C16-013	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	11
+C16-014	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	909
+C16-015	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	561
+C16-016	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	93
+C16-017	opposes	include		986
+C16-018	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	131
+C16-019	mixed	exclude	MMM: affordance paper; states rigorous evaluation is future work; no cross-part measurement to report	976
+C16-020	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	143
+C16-021	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	425
+C16-022	supports	exclude	expressive timing at scale; supports variation; not read in full	431
+C16-023	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	960
+C16-024	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	319
+C16-025	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	889
+C16-026	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	861
+C16-027	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	881
+C16-028	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	863
+C16-029	supports	exclude	NL-conditioned polyphonic control; system paper	98
+C16-030	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	629
+C16-031	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	564
+C16-032	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	872
+C16-033	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	458
+C16-034	supports	exclude	accompaniment VAE system	324
+C16-035	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	699
+C16-036	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	906
+C16-037	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	27
+C16-038	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	692
+C16-039	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	914
+C16-040	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	104
+C16-041	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	845
+C16-042	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	300
+C16-043	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	751
+C16-044	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	636
+C16-045	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	772
+C16-046	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	669
+C16-047	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	526
+C16-048	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	132
+C16-049	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	268
+C16-050	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	837
+C16-051	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	200
+C16-052	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	492
+C16-053	supports	exclude	same group, rhythm-based genre classification	577
+C16-054	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	254
+C16-055	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	563
+C16-056	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	80
+C16-057	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	401
+C16-058	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	4
+C16-059	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	885
+C16-060	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	939
+C16-061	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	704
+C16-062	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	858
+C16-063	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	277
+C16-064	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	151
+C16-065	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	385
+C16-066	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	214
+C16-067	supports	exclude	quantifies microtiming patterning in drum recordings (variation exists); paywalled	381
+C16-068	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	294
+C16-069	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	949
+C16-070	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	642
+C16-071	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	970
+C16-072	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	54
+C16-073	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	15
+C16-074	supports	exclude	multitrack system paper	192
+C16-075	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	622
+C16-076	supports	exclude	expressive timing handbook chapter; not OA	476
+C16-077	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	66
+C16-078	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	936
+C16-079	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	211
+C16-080	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	179
+C16-081	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	289
+C16-082	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	887
+C16-083	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	562
+C16-084	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	754
+C16-085	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	647
+C16-086	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	506
+C16-087	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	172
+C16-088	supports	exclude	structured conditional generation; system paper	26
+C16-089	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	763
+C16-090	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	481
+C16-091	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	72
+C16-092	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	210
+C16-093	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	439
+C16-094	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	276
+C16-095	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	320
+C16-096	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	807
+C16-097	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	911
+C16-098	irrelevant	exclude	dataset (contrapuntal archive), no relation measured	332
+C16-099	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	313
+C16-100	irrelevant	exclude	off-topic for the reason or its negation (title/abstract screen)	317
+C16-R2-001	irrelevant	exclude	off-topic	334
+C16-R2-002	irrelevant	exclude	off-topic	163
+C16-R2-003	irrelevant	exclude	off-topic	83
+C16-R2-004	irrelevant	exclude	off-topic	126
+C16-R2-005	irrelevant	exclude	off-topic	143
+C16-R2-006	irrelevant	exclude	off-topic	36
+C16-R2-007	irrelevant	exclude	off-topic	45
+C16-R2-008	irrelevant	exclude	off-topic	192
+C16-R2-009	irrelevant	exclude	off-topic	61
+C16-R2-010	supports	exclude	harmony-constrained generation; harmonic only	201
+C16-R2-011	irrelevant	exclude	title only, no abstract or evaluation detail retrievable	20
+C16-R2-012	irrelevant	exclude	off-topic	312
+C16-R2-013	irrelevant	exclude	off-topic	139
+C16-R2-014	irrelevant	exclude	off-topic	207
+C16-R2-015	irrelevant	exclude	off-topic	286
+C16-R2-016	irrelevant	exclude	off-topic	232
+C16-R2-017	mixed	exclude	tokenization changes structure metrics; representation sensitivity, not cross-part	308
+C16-R2-018	supports	exclude	chord-conditioned melody; harmonic only	178
+C16-R2-019	irrelevant	exclude	off-topic	349
+C16-R2-020	irrelevant	exclude	off-topic	152
+C16-R2-021	irrelevant	exclude	off-topic	71
+C16-R2-022	irrelevant	exclude	off-topic	78
+C16-R2-023	irrelevant	exclude	off-topic	300
+C16-R2-024	irrelevant	exclude	off-topic	217
+C16-R2-025	irrelevant	exclude	off-topic	246
+C16-R2-026	irrelevant	exclude	off-topic	344
+C16-R2-027	supports	exclude	distributional symbolic metric, not a cross-part relation metric	321
+C16-R2-028	irrelevant	exclude	off-topic	76
+C16-R2-029	irrelevant	exclude	off-topic	189
+C16-R2-030	irrelevant	exclude	off-topic	13
+C16-R2-031	mixed	include		22
+C16-R2-032	irrelevant	exclude	off-topic	60
+C16-R2-033	irrelevant	exclude	off-topic	285
+C16-R2-034	irrelevant	exclude	off-topic	57
+C16-R2-035	irrelevant	exclude	off-topic	350
+C16-R2-036	irrelevant	exclude	off-topic	322
+C16-R2-037	mixed	include		269
+C16-R2-038	irrelevant	exclude	off-topic	40
+C17-001	mixed	exclude	minor tonic in pop corpus studies; methodological	410
+C17-002	irrelevant	exclude	off-topic: not about tension/energy/attribute control or duration	545
+C17-003	supports	exclude	repetition enhances musicality; not read: paywalled or no open-access full text reachable without bot-check	341
+C17-004	irrelevant	exclude	off-topic: not about tension/energy/attribute control or duration	559
+C17-005	irrelevant	exclude	off-topic: not about long-range structure/planning in generation	107
+C17-006	irrelevant	exclude	off-topic: not about musical repetition/hooks or generative repetition	225
+C17-007	mixed	exclude	valence-arousal conditioned generation; not read: paywalled or no open-access full text reachable without bot-check	651
+C17-008	irrelevant	exclude	off-topic: not about musical repetition/hooks or generative repetition	307
+C17-009	irrelevant	exclude	off-topic: not about section boundaries/seams/harmonic boundary conventions	532
+C17-010	mixed	exclude	bar-level rhythmic complexity control; not read: paywalled or no open-access full text reachable without bot-check	699
+C17-011	irrelevant	exclude	off-topic: not about tension/energy/attribute control or duration	650
+C17-012	irrelevant	exclude	off-topic: not about long-range structure/planning in generation	7
+C17-013	irrelevant	exclude	off-topic: not about tension/energy/attribute control or duration	669
+C17-014	irrelevant	exclude	off-topic: not about tension/energy/attribute control or duration	619
+C17-015	irrelevant	exclude	off-topic: not about section boundaries/seams/harmonic boundary conventions	493
+C17-016	mixed	include		194
+C17-017	irrelevant	exclude	off-topic: not about long-range structure/planning in generation	145
+C17-018	irrelevant	exclude	off-topic: not about long-range structure/planning in generation	24
+C17-019	mixed	exclude	style routing; not read: paywalled or no open-access full text reachable without bot-check	566
+C17-020	irrelevant	exclude	off-topic: not about musical repetition/hooks or generative repetition	253
+C17-021	irrelevant	exclude	off-topic: not about musical repetition/hooks or generative repetition	299
+C17-022	irrelevant	exclude	off-topic: not about long-range structure/planning in generation	60
+C17-023	irrelevant	exclude	off-topic: not about long-range structure/planning in generation	34
+C17-024	irrelevant	exclude	off-topic: not about long-range structure/planning in generation	89
+C17-025	irrelevant	exclude	off-topic: not about long-range structure/planning in generation	56
+C17-026	irrelevant	exclude	off-topic: not about long-range structure/planning in generation	79
+C17-027	irrelevant	exclude	off-topic: not about long-range structure/planning in generation	137
+C17-028	irrelevant	exclude	off-topic: not about long-range structure/planning in generation	170
+C17-029	irrelevant	exclude	off-topic: not about tension/energy/attribute control or duration	630
+C17-030	irrelevant	exclude	off-topic: not about section boundaries/seams/harmonic boundary conventions	372
+C17-031	irrelevant	exclude	off-topic: not about long-range structure/planning in generation	161
+C17-032	supports	exclude	explicit template structure (Collins & Laney); supports reason; not an opposing work	9
+C17-033	irrelevant	exclude	off-topic: not about musical repetition/hooks or generative repetition	216
+C17-034	irrelevant	exclude	off-topic: not about section boundaries/seams/harmonic boundary conventions	486
+C17-035	mixed	exclude	controllable symbolic generation; not read: paywalled or no open-access full text reachable without bot-check	561
+C17-036	irrelevant	exclude	off-topic: not about musical repetition/hooks or generative repetition	228
+C17-037	irrelevant	exclude	off-topic: not about musical repetition/hooks or generative repetition	208
+C17-038	irrelevant	exclude	off-topic: not about musical repetition/hooks or generative repetition	335
+C17-039	opposes	exclude	implicit harmony and rhythm both shape tension-relaxation (Bigand 1993); not read: paywalled or no open-access full text reachable without bot-check	542
+C17-040	irrelevant	exclude	off-topic: not about section boundaries/seams/harmonic boundary conventions	424
+C17-041	irrelevant	exclude	off-topic: not about long-range structure/planning in generation	32
+C17-042	irrelevant	exclude	off-topic: not about tension/energy/attribute control or duration	665
+C17-043	irrelevant	exclude	off-topic: not about musical repetition/hooks or generative repetition	314
+C17-044	irrelevant	exclude	off-topic: not about musical repetition/hooks or generative repetition	239
+C17-045	mixed	exclude	bar-level rhythmic density control; not read: paywalled or no open-access full text reachable without bot-check	571
+C17-046	irrelevant	exclude	off-topic: not about long-range structure/planning in generation	157
+C17-047	irrelevant	exclude	off-topic: not about section boundaries/seams/harmonic boundary conventions	420
+C17-048	opposes	exclude	self-repetition in summarizers (indirect); thesis, weaker than included	268
+C17-049	irrelevant	exclude	off-topic: not about section boundaries/seams/harmonic boundary conventions	475
+C17-050	irrelevant	exclude	off-topic: not about long-range structure/planning in generation	136
+C17-051	irrelevant	exclude	off-topic: not about musical repetition/hooks or generative repetition	361
+C17-052	irrelevant	exclude	off-topic: not about section boundaries/seams/harmonic boundary conventions	440
+C17-053	irrelevant	exclude	off-topic: not about musical repetition/hooks or generative repetition	298
+C17-054	irrelevant	exclude	off-topic: not about long-range structure/planning in generation	163
+C17-055	opposes	include		539
+C17-056	irrelevant	exclude	off-topic: not about tension/energy/attribute control or duration	628
+C17-057	irrelevant	exclude	off-topic: not about long-range structure/planning in generation	118
+C17-058	irrelevant	exclude	off-topic: not about musical repetition/hooks or generative repetition	205
+C17-059	irrelevant	exclude	off-topic: not about section boundaries/seams/harmonic boundary conventions	430
+C17-060	irrelevant	exclude	off-topic: not about section boundaries/seams/harmonic boundary conventions	422
+C17-061	irrelevant	exclude	off-topic: not about tension/energy/attribute control or duration	689
+C17-062	irrelevant	exclude	off-topic: not about long-range structure/planning in generation	73
+C17-063	irrelevant	exclude	off-topic: not about musical repetition/hooks or generative repetition	345
+C17-064	irrelevant	exclude	off-topic: not about long-range structure/planning in generation	160
+C17-065	irrelevant	exclude	off-topic: not about musical repetition/hooks or generative repetition	357
+C17-066	irrelevant	exclude	off-topic: not about section boundaries/seams/harmonic boundary conventions	408
+C17-067	irrelevant	exclude	off-topic: not about long-range structure/planning in generation	46
+C17-068	irrelevant	exclude	off-topic: not about tension/energy/attribute control or duration	549
+C17-069	irrelevant	exclude	off-topic: not about section boundaries/seams/harmonic boundary conventions	394
+C17-070	irrelevant	exclude	off-topic: not about long-range structure/planning in generation	43
+C17-071	irrelevant	exclude	off-topic: not about long-range structure/planning in generation	78
+C17-072	supports	include		91
+C18-001	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	902
+C18-002	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	166
+C18-003	mixed	exclude	relevant but no open-access full text reachable (paywall; no bypass); inter-rater agreement in melody memory	620
+C18-004	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	99
+C18-005	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1265
+C18-006	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	971
+C18-007	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	858
+C18-008	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	115
+C18-009	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	226
+C18-010	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	196
+C18-011	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	922
+C18-012	mixed	exclude	generic or text diversity-metric theory; indirect (Tevet 2021 already cited)	1377
+C18-013	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1180
+C18-014	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	962
+C18-015	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	792
+C18-016	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	181
+C18-017	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	509
+C18-018	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1364
+C18-019	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	825
+C18-020	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	396
+C18-021	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	804
+C18-022	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1350
+C18-023	irrelevant	exclude	off-topic (OpenAlex relevance noise; title/abstract screen)	1369
+C18-024	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	276
+C18-025	mixed	exclude	generic or text diversity-metric theory; indirect (Tevet 2021 already cited)	1338
+C18-026	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	604
+C18-027	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	150
+C18-028	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	143
+C18-029	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	5
+C18-030	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	94
+C18-031	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	686
+C18-032	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	314
+C18-033	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	338
+C18-034	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	261
+C18-035	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	214
+C18-036	supports	exclude	conference version of yin2022 originality report (already linked)	1255
+C18-037	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	419
+C18-038	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	527
+C18-039	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	154
+C18-040	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	786
+C18-041	supports	exclude	human tune-family categorisation relies on recurring motifs (annotation study); supports narrowed R2; not read in full	1353
+C18-042	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	285
+C18-043	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	493
+C18-044	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	86
+C18-045	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	123
+C18-046	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1286
+C18-047	mixed	exclude	screened under R4 (opposes); does not bear on this reason separately	1006
+C18-048	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1140
+C18-049	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1179
+C18-050	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1254
+C18-051	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	768
+C18-052	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	798
+C18-053	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	735
+C18-054	irrelevant	exclude	off-topic (OpenAlex relevance noise; title/abstract screen)	1323
+C18-055	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	959
+C18-056	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	478
+C18-057	supports	exclude	human tune-family categorisation relies on recurring motifs (annotation study); supports narrowed R2; not read in full	995
+C18-058	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	846
+C18-059	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1150
+C18-060	irrelevant	exclude	off-topic (OpenAlex relevance noise; title/abstract screen)	1386
+C18-061	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	946
+C18-062	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	147
+C18-063	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	816
+C18-064	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	110
+C18-065	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	494
+C18-066	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1202
+C18-067	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	73
+C18-068	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	991
+C18-069	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	426
+C18-070	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	281
+C18-071	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	354
+C18-072	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	807
+C18-073	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	912
+C18-074	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	248
+C18-075	irrelevant	exclude	off-topic (OpenAlex relevance noise; title/abstract screen)	1299
+C18-076	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	342
+C18-077	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1208
+C18-078	irrelevant	exclude	off-topic (OpenAlex relevance noise; title/abstract screen)	1305
+C18-079	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	723
+C18-080	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	228
+C18-081	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1118
+C18-082	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	418
+C18-083	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	794
+C18-084	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	343
+C18-085	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1031
+C18-086	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	762
+C18-087	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1178
+C18-088	opposes	exclude	global artist-similarity ground truth is subjective; covered by Flexer 2014 rater agreement already cited; not read in full	1342
+C18-089	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	389
+C18-090	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	290
+C18-091	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1322
+C18-092	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	408
+C18-093	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	72
+C18-094	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1196
+C18-095	irrelevant	exclude	off-topic (OpenAlex relevance noise; title/abstract screen)	1321
+C18-096	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	341
+C18-097	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	978
+C18-098	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	306
+C18-099	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	785
+C18-100	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	27
+C18-101	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	750
+C18-102	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1268
+C18-103	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	21
+C18-104	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	14
+C18-105	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	593
+C18-106	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	402
+C18-107	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	693
+C18-108	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	297
+C18-109	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	529
+C18-110	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	694
+C18-111	supports	exclude	journal version of janssen2015 (already linked)	998
+C18-112	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	404
+C18-113	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	541
+C18-114	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1343
+C18-115	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1116
+C18-116	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1027
+C18-117	mixed	exclude	pattern mining method; weaker than included evaluations	230
+C18-118	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	490
+C18-119	opposes	exclude	timbre-similarity glass ceiling; closed access (no OA copy); point already represented by siedenburg2017	820
+C18-120	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	666
+C18-121	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	11
+C18-122	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	614
+C18-123	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	744
+C18-124	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	776
+C18-125	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	322
+C18-126	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	678
+C18-127	mixed	include		229
+C18-128	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	194
+C18-129	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	526
+C18-130	irrelevant	exclude	off-topic (OpenAlex relevance noise; title/abstract screen)	1261
+C18-131	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1362
+C18-132	irrelevant	exclude	off-topic (OpenAlex relevance noise; title/abstract screen)	1292
+C18-133	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	988
+C18-134	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	453
+C18-135	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	893
+C18-136	opposes	exclude	relevant but no open-access full text reachable (paywall; no bypass); journal version of the inter-rater ceiling argument (ISMIR 2014 version included by citation)	617
+C18-137	irrelevant	exclude	music topic but does not bear on the reason (OpenAlex title/abstract screen)	1246
+C18-138	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	400
+C18-139	irrelevant	exclude	off-topic (Crossref/DataCite relevance noise)	370
+C18-140	mixed	exclude	playlist generation/evaluation method or survey; not album order effects	1113
+C19-001	irrelevant	exclude	off-topic for the reason (title/abstract screen)	289
+C19-002	irrelevant	exclude	off-topic for the reason (title/abstract screen)	339
+C19-003	irrelevant	exclude	off-topic for the reason (title/abstract screen)	224
+C19-004	mixed	exclude	on-topic; weaker or less representative than an included work	626
+C19-005	irrelevant	exclude	off-topic for the reason (title/abstract screen)	105
+C19-006	mixed	exclude	on-topic; weaker or less representative than an included work	561
+C19-007	irrelevant	exclude	off-topic for the reason (title/abstract screen)	547
+C19-008	mixed	exclude	on-topic; no open-access full text retrieved/read	255
+C19-009	supports	exclude	on-topic; system/tool or framework description without an evaluation bearing on the reason	155
+C19-010	irrelevant	exclude	off-topic for the reason (title/abstract screen)	602
+C19-011	irrelevant	exclude	off-topic for the reason (title/abstract screen)	356
+C19-012	irrelevant	exclude	off-topic for the reason (title/abstract screen)	47
+C19-013	opposes	exclude	on-topic; weaker or less representative than an included work	53
+C19-014	irrelevant	exclude	non-article record (figure/table/review report/encyclopedia/legal report)	221
+C19-015	irrelevant	exclude	off-topic for the reason (title/abstract screen)	463
+C19-016	irrelevant	exclude	off-topic for the reason (title/abstract screen)	476
+C19-017	irrelevant	exclude	off-topic for the reason (title/abstract screen)	617
+C19-018	mixed	exclude	on-topic; weaker or less representative than an included work	647
+C19-019	irrelevant	exclude	off-topic for the reason (title/abstract screen)	73
+C19-020	irrelevant	exclude	off-topic for the reason (title/abstract screen)	24
+C19-021	irrelevant	exclude	off-topic for the reason (title/abstract screen)	291
+C19-022	irrelevant	exclude	off-topic for the reason (title/abstract screen)	686
+C19-023	mixed	exclude	non-article record (figure/table/review report/encyclopedia/legal report)	81
+C19-024	irrelevant	exclude	off-topic for the reason (title/abstract screen)	656
+C19-025	irrelevant	exclude	off-topic for the reason (title/abstract screen)	172
+C19-026	irrelevant	exclude	off-topic for the reason (title/abstract screen)	510
+C19-027	irrelevant	exclude	off-topic for the reason (title/abstract screen)	88
+C19-028	irrelevant	exclude	off-topic for the reason (title/abstract screen)	697
+C19-029	irrelevant	exclude	off-topic for the reason (title/abstract screen)	455
+C19-030	irrelevant	exclude	off-topic for the reason (title/abstract screen)	287
+C19-031	supports	exclude	on-topic; system/tool or framework description without an evaluation bearing on the reason	148
+C19-032	irrelevant	exclude	off-topic for the reason (title/abstract screen)	466
+C19-033	irrelevant	exclude	off-topic for the reason (title/abstract screen)	272
+C19-034	mixed	exclude	on-topic; weaker or less representative than an included work	403
+C19-035	irrelevant	exclude	off-topic for the reason (title/abstract screen)	568
+C19-036	irrelevant	exclude	off-topic for the reason (title/abstract screen)	238
+C19-037	irrelevant	exclude	off-topic for the reason (title/abstract screen)	461
+C19-038	supports	exclude	on-topic; system/tool or framework description without an evaluation bearing on the reason	14
+C19-039	mixed	include		721
+C19-040	mixed	exclude	on-topic; weaker or less representative than an included work	612
+C19-041	supports	exclude	on-topic; system/tool or framework description without an evaluation bearing on the reason	176
+C19-042	irrelevant	exclude	off-topic for the reason (title/abstract screen)	206
+C19-043	mixed	exclude	on-topic; no open-access full text retrieved/read	288
+C19-044	irrelevant	exclude	off-topic for the reason (title/abstract screen)	308
+C19-045	irrelevant	exclude	off-topic for the reason (title/abstract screen)	264
+C19-046	irrelevant	exclude	off-topic for the reason (title/abstract screen)	40
+C19-047	mixed	exclude	on-topic; weaker or less representative than an included work	562
+C19-048	irrelevant	exclude	non-article record (figure/table/review report/encyclopedia/legal report)	348
+C19-049	irrelevant	exclude	non-article record (figure/table/review report/encyclopedia/legal report)	500
+C19-050	irrelevant	exclude	off-topic for the reason (title/abstract screen)	555
+C19-051	irrelevant	exclude	off-topic for the reason (title/abstract screen)	360
+C19-052	irrelevant	exclude	non-article record (figure/table/review report/encyclopedia/legal report)	349
+C19-053	irrelevant	exclude	off-topic for the reason (title/abstract screen)	693
+C19-054	mixed	include		333
+C19-055	irrelevant	exclude	off-topic for the reason (title/abstract screen)	531
+C19-056	supports	exclude	on-topic; no open-access full text retrieved/read	559
+C19-057	irrelevant	exclude	off-topic for the reason (title/abstract screen)	698
+C19-058	supports	exclude	on-topic; weaker or less representative than an included work	677
+C19-059	mixed	exclude	on-topic; weaker or less representative than an included work	613
+C19-060	irrelevant	exclude	off-topic for the reason (title/abstract screen)	685
+C19-061	opposes	exclude	on-topic; no open-access full text retrieved/read	489
+C19-062	mixed	exclude	on-topic; weaker or less representative than an included work	332
+C19-063	irrelevant	exclude	off-topic for the reason (title/abstract screen)	404
+C19-064	irrelevant	exclude	off-topic for the reason (title/abstract screen)	681
+C19-065	irrelevant	exclude	non-article record (figure/table/review report/encyclopedia/legal report)	292
+C19-066	irrelevant	exclude	off-topic for the reason (title/abstract screen)	446
+C19-067	irrelevant	exclude	off-topic for the reason (title/abstract screen)	447
+C19-068	irrelevant	exclude	off-topic for the reason (title/abstract screen)	5
+C19-069	mixed	exclude	on-topic but outside the music/LLM scope of the reason; weaker than included work	126
+C19-070	irrelevant	exclude	off-topic for the reason (title/abstract screen)	286
+C19-071	supports	exclude	on-topic; system/tool or framework description without an evaluation bearing on the reason	426
+C19-072	irrelevant	exclude	off-topic for the reason (title/abstract screen)	641
+C19-073	irrelevant	exclude	off-topic for the reason (title/abstract screen)	52
+C20-001	irrelevant	exclude	off-topic for the reason (search-term collision)	940
+C20-002	irrelevant	exclude	no title metadata	331
+C20-003	irrelevant	exclude	off-topic for the reason (search-term collision)	730
+C20-004	irrelevant	exclude	off-topic for the reason (search-term collision)	541
+C20-005	supports	exclude	relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked	428
+C20-006	opposes	exclude	relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked	860
+C20-007	irrelevant	exclude	peer-review/decision record, figure, table or supplement - not a study	384
+C20-008	irrelevant	exclude	off-topic for the reason (search-term collision)	168
+C20-009	mixed	exclude	relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked	78
+C20-010	irrelevant	exclude	off-topic for the reason (search-term collision)	58
+C20-011	irrelevant	exclude	off-topic for the reason (search-term collision)	291
+C20-012	opposes	exclude	relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked	466
+C20-013	irrelevant	exclude	off-topic for the reason (search-term collision)	552
+C20-014	irrelevant	exclude	off-topic for the reason (search-term collision)	611
+C20-015	irrelevant	exclude	off-topic for the reason (search-term collision)	717
+C20-016	mixed	exclude	relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked	425
+C20-017	opposes	exclude	relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked	200
+C20-018	mixed	exclude	relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked	18
+C20-019	irrelevant	exclude	peer-review/decision record, figure, table or supplement - not a study	573
+C20-020	opposes	include		942
+C20-021	irrelevant	exclude	off-topic for the reason (search-term collision)	79
+C20-022	irrelevant	exclude	off-topic for the reason (search-term collision)	912
+C20-023	irrelevant	exclude	off-topic for the reason (search-term collision)	400
+C20-024	irrelevant	exclude	off-topic for the reason (search-term collision)	622
+C20-025	irrelevant	exclude	peer-review/decision record, figure, table or supplement - not a study	606
+C20-026	mixed	exclude	relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked	195
+C20-027	irrelevant	exclude	off-topic for the reason (search-term collision)	344
+C20-028	irrelevant	exclude	off-topic for the reason (search-term collision)	582
+C20-029	irrelevant	exclude	off-topic for the reason (search-term collision)	339
+C20-030	irrelevant	exclude	off-topic for the reason (search-term collision)	807
+C20-031	irrelevant	exclude	off-topic for the reason (search-term collision)	132
+C20-032	irrelevant	exclude	peer-review/decision record, figure, table or supplement - not a study	292
+C20-033	irrelevant	exclude	off-topic for the reason (search-term collision)	93
+C20-034	irrelevant	exclude	peer-review/decision record, figure, table or supplement - not a study	645
+C20-035	mixed	exclude	relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked	703
+C20-036	irrelevant	exclude	off-topic for the reason (search-term collision)	234
+C20-037	irrelevant	exclude	off-topic for the reason (search-term collision)	771
+C20-038	irrelevant	exclude	off-topic for the reason (search-term collision)	458
+C20-039	irrelevant	exclude	off-topic for the reason (search-term collision)	419
+C20-040	irrelevant	exclude	off-topic for the reason (search-term collision)	819
+C20-041	irrelevant	exclude	no title metadata	17
+C20-042	irrelevant	exclude	peer-review/decision record, figure, table or supplement - not a study	97
+C20-043	irrelevant	exclude	off-topic for the reason (search-term collision)	346
+C20-044	irrelevant	exclude	off-topic for the reason (search-term collision)	543
+C20-045	irrelevant	exclude	off-topic for the reason (search-term collision)	669
+C20-046	opposes	exclude	relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked	483
+C20-047	irrelevant	exclude	off-topic for the reason (search-term collision)	716
+C20-048	irrelevant	exclude	peer-review/decision record, figure, table or supplement - not a study	294
+C20-049	mixed	exclude	relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked	301
+C20-050	irrelevant	exclude	off-topic for the reason (search-term collision)	350
+C20-051	irrelevant	exclude	off-topic for the reason (search-term collision)	820
+C20-052	irrelevant	exclude	off-topic for the reason (search-term collision)	226
+C20-053	opposes	exclude	relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked	564
+C20-054	irrelevant	exclude	peer-review/decision record, figure, table or supplement - not a study	177
+C20-055	irrelevant	exclude	off-topic for the reason (search-term collision)	314
+C20-056	irrelevant	exclude	off-topic for the reason (search-term collision)	768
+C20-057	irrelevant	exclude	off-topic for the reason (search-term collision)	763
+C20-058	irrelevant	exclude	off-topic for the reason (search-term collision)	919
+C20-059	irrelevant	exclude	off-topic for the reason (search-term collision)	311
+C20-060	irrelevant	exclude	peer-review/decision record, figure, table or supplement - not a study	855
+C20-061	irrelevant	exclude	peer-review/decision record, figure, table or supplement - not a study	571
+C20-062	irrelevant	exclude	off-topic for the reason (search-term collision)	146
+C20-063	irrelevant	exclude	peer-review/decision record, figure, table or supplement - not a study	22
+C20-064	irrelevant	exclude	off-topic for the reason (search-term collision)	516
+C20-065	mixed	exclude	relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked	13
+C20-066	irrelevant	exclude	peer-review/decision record, figure, table or supplement - not a study	570
+C20-067	irrelevant	exclude	off-topic for the reason (search-term collision)	271
+C20-068	irrelevant	exclude	off-topic for the reason (search-term collision)	761
+C20-069	supports	exclude	relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked	486
+C20-070	mixed	exclude	relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked	649
+C20-071	irrelevant	exclude	peer-review/decision record, figure, table or supplement - not a study	726
+C20-072	irrelevant	exclude	off-topic for the reason (search-term collision)	595
+C20-073	supports	exclude	relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked	180
+C20-074	irrelevant	exclude	off-topic for the reason (search-term collision)	455
+C20-075	irrelevant	exclude	off-topic for the reason (search-term collision)	436
+C20-076	irrelevant	exclude	off-topic for the reason (search-term collision)	521
+C20-077	irrelevant	exclude	off-topic for the reason (search-term collision)	297
+C20-078	irrelevant	exclude	off-topic for the reason (search-term collision)	740
+C20-079	irrelevant	exclude	off-topic for the reason (search-term collision)	112
+C20-080	irrelevant	exclude	peer-review/decision record, figure, table or supplement - not a study	597
+C20-081	mixed	exclude	relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked	289
+C20-082	irrelevant	exclude	off-topic for the reason (search-term collision)	249
+C20-083	irrelevant	exclude	off-topic for the reason (search-term collision)	779
+C20-084	opposes	include		943
+C20-085	supports	include		372
+C20-086	irrelevant	exclude	off-topic for the reason (search-term collision)	303
+C20-087	irrelevant	exclude	off-topic for the reason (search-term collision)	825
+C20-088	opposes	exclude	relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked	795
+C20-089	opposes	exclude	relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked	499
+C20-090	irrelevant	exclude	off-topic for the reason (search-term collision)	256
+C20-091	irrelevant	exclude	off-topic for the reason (search-term collision)	693
+C20-092	irrelevant	exclude	off-topic for the reason (search-term collision)	296
+C20-093	irrelevant	exclude	off-topic for the reason (search-term collision)	734
+C20-094	mixed	exclude	relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked	494
+C20-095	opposes	exclude	relevant but not verified: lower evidence weight than included works, theme covered, or no OA full text checked	405

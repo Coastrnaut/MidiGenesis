@@ -132,7 +132,8 @@ paths may be opened (6 rows were left out). They were compared with commit 9b675
 - Bytes: 23 agree directly. The other 27 are larger by exactly one byte per line, the size with Windows line ends.
 - Owner: 50 of 50 follow the rule seen in the file, engineering for `docs/lab/engineering/` and research for the rest.
 
-Over all 2,655 rows, 38 have another hash at that commit. They are not in the sample and were not looked into.
+Over all 2,655 rows, 38 have another hash at that commit. A later check traced 34 of them: each holds
+the hash of an older committed version, so the inventory was only out of date. The other 4 sit under closed paths and were not opened.
 The inventory describes 2026-12-07 and is not a list of today's files.
 
 ## Tasks for engineering
