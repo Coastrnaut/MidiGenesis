@@ -190,6 +190,8 @@ public:
     // code, doc.ws.no_workspace. Switching to the active branch is a no-op.
     bool switchBranch(const QString& branch, mg::tl::SharedSelection* selection = nullptr, QString* error = nullptr);
     QString activeBranch() const;    // name ("" in legacy mode)
+    // MG-4044: true while changed() tells of another song and songLoaded() or projectOpened() has not said so yet.
+    bool otherSongComing() const;
     QString activeBranchId() const;  // "brn_..." ("" in legacy mode)
     QStringList branchNames() const; // non-archived branches in creation order ("" list in legacy mode)
     const mg::tl::CarriedSelection* lastCarry() const { return lastCarry_.get(); }
@@ -420,6 +422,7 @@ private:
     // MG-1562: which song each version seen in this session belongs to, by a number made from its tracks and notes.
     std::map<std::uint64_t, int> songOf_;
     int song_ = 0, songs_ = 0;  // the song shown; how many there were
+    bool loadingSong_ = false;  // MG-4044: see otherSongComing()
     std::map<int, std::shared_ptr<const midi::ImportReport>> importReports_;  // MG-3794: by song number
     std::unique_ptr<WorkspaceLink> ws_;
     RecoveryDecider recoveryDecider_;                 // MG-346

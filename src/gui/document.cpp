@@ -4,6 +4,7 @@
 #include <QDateTime>
 #include <QFileInfo>
 #include <QLocale>
+#include <QScopedValueRollback>
 #include <QTimer>
 #include <algorithm>
 #include <map>
@@ -438,6 +439,7 @@ void StudioDocument::loadForComparisonWithoutLockCheck(const Composition& c, Com
 }
 
 Status StudioDocument::loadSong(const Composition& c, const QString& label, std::shared_ptr<const midi::ImportReport> report) {
+    const QScopedValueRollback<bool> loading(loadingSong_, true);
     if (ws_) {
         if (auto st = storeSong(c, label); !st.ok()) return st;
     } else {
@@ -486,6 +488,11 @@ std::shared_ptr<const midi::ImportReport> StudioDocument::importReport() const {
 void StudioDocument::startSong() {
     song_ = ++songs_;
     songOf_[versionKey(comp())] = song_;
+}
+
+bool StudioDocument::otherSongComing() const {
+    const auto it = songOf_.find(versionKey(comp()));
+    return loadingSong_ || (it != songOf_.end() && it->second != song_);
 }
 
 // For the answers of the store: a loaded song that it refuses later gives the last song back.
@@ -614,6 +621,7 @@ Status StudioDocument::save(const QString& path) {
 Status StudioDocument::load(const QString& path) {
     auto c = loadProject(path.toStdString());
     if (!c) return c.error();  // invalid/corrupt project: document untouched
+    const QScopedValueRollback<bool> loading(loadingSong_, true);
     if (ws_) {  // import as one new version by the person; history is never replaced
         QString why;
         if (!commitEdit(c.value(), tr("Open project %1").arg(QFileInfo(path).fileName()), &why) || !flushPending(&why))
@@ -1233,6 +1241,7 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
     path_.clear();
     dirty_ = false;
     ok();
+    const QScopedValueRollback<bool> loading(loadingSong_, true);
     emit changed();
     startSong();
     emit projectOpened();  // MG-404

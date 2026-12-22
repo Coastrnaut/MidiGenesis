@@ -190,12 +190,14 @@ private:
 ComposerSessionService::ComposerSessionService(StudioDocument* doc, QObject* parent) : QObject(parent), doc_(doc) {
     openSong_ = std::make_shared<OpenSong>();
     connect(doc_, &StudioDocument::changed, this, [this] {
-        if (isRunning()) showSongToRun();
+        if (isRunning() && !doc_->otherSongComing()) showSongToRun();
     });
-    connect(doc_, &StudioDocument::songLoaded, this, [this] {
+    const auto otherSong = [this] {
         followsSong_ = false;
         openSong_->show(nullptr);
-    });
+    };
+    connect(doc_, &StudioDocument::songLoaded, this, otherSong);
+    connect(doc_, &StudioDocument::projectOpened, this, otherSong);
     watcher_ = new QFutureWatcher<void>(this);
     connect(watcher_, &QFutureWatcher<void>::finished, this, [this] {
         finishRefresh();
@@ -469,6 +471,7 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     docBase_ = doc_->revisionToken();  // MG-327: approvals are prepared against this version of the song
     docBaseScore_ = doc_->comp();
     docBranch_ = doc_->activeBranchId();  // MG-382: and only on this branch
+    followsSong_ = true;                  // MG-4044: until another song is shown
     saved_.clear();
     if (resuming_ && restored_) {  // MG-611 follow-up: candidates stored before the interruption are reused, not saved twice
         for (const auto& p : restored_->proposals)
@@ -500,13 +503,11 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
 }
 
 void ComposerSessionService::showSongToRun() {
-    followsSong_ = followsSong_ && doc_->activeBranchId() == docBranch_;
-    openSong_->show(followsSong_ ? std::make_shared<const Composition>(doc_->comp()) : nullptr);
+    openSong_->show(followsSong_ && doc_->activeBranchId() == docBranch_ ? std::make_shared<const Composition>(doc_->comp()) : nullptr);
 }
 
 void ComposerSessionService::runAsync() {
     if (!coordinator_ || isRunning()) return;
-    followsSong_ = true;
     showSongToRun();
     setStatus(tr("Running (%1)...").arg(providerMode_));
     orch::Coordinator* c = coordinator_.get();

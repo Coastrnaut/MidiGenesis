@@ -16,6 +16,7 @@
 #include <QtTest>
 #include <algorithm>
 #include <atomic>
+#include <functional>
 #include <utility>
 #include <vector>
 
@@ -28,6 +29,7 @@
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/orchestration/session_locks.h"
+#include "midigenesis/workspace/autosave.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/session_record.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
@@ -53,6 +55,9 @@ class MockRemote : public ai::ModelProvider {
 public:
     std::shared_ptr<std::atomic<int>> requests = std::make_shared<std::atomic<int>>(0);
     std::shared_ptr<std::atomic<int>> toldOfLocks = std::make_shared<std::atomic<int>>(0);  // requests that say what is locked
+    // MG-4044: what the person does in the window while the n-th request (from 1) is under way.
+    std::function<void(int)> during;
+    std::vector<bool> told;  // by request; read it when the run has ended
     std::string name() const override { return "mock-remote"; }
     bool isMock() const override { return true; }
     ai::ProviderCapabilities capabilities() const override {
@@ -64,7 +69,9 @@ public:
     }
     ai::StructuredResponse send(const ai::StructuredRequest& req) override {
         ++*requests;
-        if (req.system.find("Locked music") != std::string::npos) ++*toldOfLocks;
+        told.push_back(req.system.find("Locked music") != std::string::npos);
+        if (told.back()) ++*toldOfLocks;
+        if (during) QMetaObject::invokeMethod(qApp, [&] { during(static_cast<int>(told.size())); }, Qt::BlockingQueuedConnection);
         ai::StructuredResponse r;
         r.ok = true;
         r.isMock = true;
@@ -154,6 +161,9 @@ private slots:
     void sessionKeepsTheLocksOfTheSong();
     void lockedSongRefusesTheStart();
     void lockSetDuringTheSession();
+    void locksDuringTheRunReachTheNextRole();
+    void lockBeforeThePlanIsApproved();
+    void anotherSongIsNotFollowed();
     void rejectAndCancel();
     void mockRemoteConsentDenied();
     void mockRemoteConsentGranted();
@@ -548,19 +558,162 @@ void TestComposerSession::lockSetDuringTheSession() {
             WAIT_IDLE(p);
             QCOMPARE(doc.lastErrorCode(), QStringLiteral("ws.service.locked"));
         }
-        // Any other change of the song, a cleared lock too, leaves the session out of date.
+        // MG-4044: a lock that is taken away again leaves the changes as they were, and an approval does not bring it back.
+        if (clearLock) {
+            QVERIFY(doc.apply("unlock", [](Composition& c) {
+                for (Track& t : c.tracks) t.locked = false;
+                return okStatus();
+            }));
+            const auto free = refusedAndTaken(p, doc.comp());
+            QVERIFY2(free.first.empty() && !free.second.empty(), "every waiting change fits the song without the lock");
+            const std::string before = toJson(doc.comp()).dump();
+            QVERIFY2(p.approveRow(free.second.front()), qPrintable(p.statusText()));
+            WAIT_IDLE(p);
+            QVERIFY(toJson(doc.comp()).dump() != before);
+            QVERIFY(!mgl::compositionHasLocks(doc.comp()));
+        }
+        // Any other change of the song leaves the session out of date.
         const auto left = waitingRows(p);
         QVERIFY2(!left.empty(), "no change left to refuse");
         QVERIFY(doc.apply("another edit", [&](Composition& c) {
-            for (Track& t : c.tracks) {
-                if (clearLock) t.locked = false;
-                else if (!t.locked && !t.notes.empty()) t.notes[0].velocity = t.notes[0].velocity == 70 ? 71 : 70;
-            }
+            for (Track& t : c.tracks)
+                if (!t.locked && !t.notes.empty()) t.notes[0].velocity = t.notes[0].velocity == 70 ? 71 : 70;
             return okStatus();
         }));
         QVERIFY(!p.approveRow(static_cast<int>(left.front())));
         WAIT_IDLE(p);
         QVERIFY2(p.statusText().contains("ws.service.stale"), qPrintable(p.statusText()));
+    }
+}
+
+namespace {
+// A session that asks the stand-in for the AI in each role, over the song in `doc`.
+struct AskingSession {
+    QTemporaryDir consent;
+    qt::ConsentStore store{consent.filePath("consent.ini")};
+    std::shared_ptr<MockRemote> mock = std::make_shared<MockRemote>();
+    ComposerSessionPanel panel;
+    explicit AskingSession(StudioDocument* doc) : panel(doc) {
+        panel.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
+        panel.setProviderSupplier([m = mock] { return ComposerSessionPanel::ProviderAccess{m, consentRequest(), {}}; });
+        panel.setConsent(&store, [](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+        panel.providerCheck()->setChecked(true);
+        panel.callsBox()->setValue(panel.callsBox()->maximum());
+    }
+};
+bool lockFirstTrack(StudioDocument& doc, bool locked) {
+    return doc.apply(locked ? "lock" : "unlock", [&](Composition& c) {
+        c.tracks[0].locked = locked;
+        return okStatus();
+    });
+}
+}  // namespace
+
+// MG-4044 AC-1 in the studio: a lock set while one role works is in the next request, and gone from the one after its removal.
+// The song folder stores edits 500 ms later, as in the studio; the roles do not wait for that.
+void TestComposerSession::locksDuringTheRunReachTheNextRole() {
+    for (const bool folder : {false, true}) {
+        StudioDocument doc;
+        QTemporaryDir dir;
+        if (folder) {
+            QVERIFY(doc.attachWorkspace(dir.path(), "Locks").ok());
+            QVERIFY(doc.setAutosaveOptions({500, 2000}).ok());
+        }
+        QVERIFY(doc.loadSong(planSong(), "load").ok());
+        const std::string song = toJson(doc.comp()).dump();
+        AskingSession s(&doc);
+        bool done = true;
+        s.mock->during = [&](int request) {
+            if (request == 1) done = done && lockFirstTrack(doc, true) && doc.hasPendingEdits() == folder;
+            if (request == 2) done = done && lockFirstTrack(doc, false);
+        };
+        QVERIFY2(s.panel.startFromPlan(), qPrintable(s.panel.statusText()));
+        WAIT_IDLE(s.panel);
+        QVERIFY(done);
+        const auto& told = s.mock->told;
+        QVERIFY2(told.size() >= 3, "too few roles asked");
+        for (std::size_t i = 0; i < told.size(); ++i) QVERIFY2(told[i] == (i == 1), qPrintable(QString("request %1").arg(i + 1)));
+        const QString log = s.panel.logView()->toPlainText();
+        const auto locked = log.indexOf("locked from here on: track 'LEAD'"), free = log.indexOf("nothing is locked any more");
+        QVERIFY2(locked >= 0 && free > locked, qPrintable(log));
+        QCOMPARE(toJson(doc.comp()).dump(), song);  // the session changed nothing in the song
+
+        // The lock came and went, so each change can be approved.
+        const auto rows = refusedAndTaken(s.panel, doc.comp()).second;
+        QVERIFY(!rows.empty());
+        QVERIFY2(s.panel.approveRow(rows.front()), qPrintable(s.panel.statusText()));
+        WAIT_IDLE(s.panel);
+        QVERIFY(toJson(doc.comp()).dump() != song);
+        QVERIFY(!mgl::compositionHasLocks(doc.comp()));
+    }
+}
+
+// MG-4044: the plan of a session waits, the person locks a track that it leaves alone and approves it. The roles after it know.
+void TestComposerSession::lockBeforeThePlanIsApproved() {
+    for (const bool folder : {false, true}) {
+        StudioDocument doc;
+        QTemporaryDir dir;
+        if (folder) QVERIFY(doc.attachWorkspace(dir.path(), "Locks").ok());
+        AskingSession s(&doc);
+        ComposerSessionPanel& p = s.panel;
+        p.genreBox()->setCurrentIndex(p.genreBox()->findData(QString("synthwave")));
+        p.durationBox()->setValue(30);
+        QVERIFY2(p.startFromBrief(), qPrintable(p.statusText()));
+        WAIT_IDLE(p);
+        QVERIFY2(p.approveRow(0), qPrintable(p.statusText()));
+        WAIT_IDLE(p);
+        // The song is the one of the plan now. Another start with the same brief gives the same plan; it changes one note back.
+        QVERIFY(doc.comp().tracks.size() >= 2 && !doc.comp().tracks[0].notes.empty());
+        QVERIFY(doc.apply("edit", [](Composition& c) {
+            c.tracks[0].notes[0].velocity = c.tracks[0].notes[0].velocity == 70 ? 71 : 70;
+            return okStatus();
+        }));
+        QVERIFY2(p.startFromBrief(), qPrintable(p.statusText()));
+        WAIT_IDLE(p);
+        QCOMPARE(p.coordinator()->status(), orch::SessionStatus::AwaitingApproval);
+        QVERIFY(doc.apply("lock", [](Composition& c) {
+            c.tracks[1].locked = true;
+            return okStatus();
+        }));
+        const std::size_t before = s.mock->told.size();
+        QVERIFY2(p.approveRow(0), qPrintable(p.statusText()));
+        WAIT_IDLE(p);
+        QCOMPARE(p.coordinator()->status(), orch::SessionStatus::Completed);
+        QVERIFY(s.mock->told.size() > before);
+        for (std::size_t i = before; i < s.mock->told.size(); ++i) QVERIFY(s.mock->told[i]);
+        QVERIFY(p.state()->current()->project.score.tracks[1].locked);
+        QVERIFY2(p.logView()->toPlainText().contains("locked from here on: track '" + QString::fromStdString(doc.comp().tracks[1].name)),
+                 qPrintable(p.logView()->toPlainText()));
+    }
+}
+
+// MG-4044: another song takes the place of the open one while the session runs. Its locks, then and later, are not the session's.
+void TestComposerSession::anotherSongIsNotFollowed() {
+    for (const bool folder : {false, true}) {
+        StudioDocument doc;
+        QTemporaryDir dir;
+        if (folder) QVERIFY(doc.attachWorkspace(dir.path(), "Locks").ok());
+        QVERIFY(doc.loadSong(planSong(), "load").ok());
+        Composition other = planSong();
+        other.title = "Another song";
+        other.tracks[1].notes[0].velocity = 62;
+        other.tracks[1].locked = true;
+        AskingSession s(&doc);
+        bool done = true;
+        s.mock->during = [&](int request) {
+            if (request == 1) done = done && doc.loadSong(other, "load").ok();
+            if (request == 2) done = done && lockFirstTrack(doc, true);
+        };
+        QVERIFY2(s.panel.startFromPlan(), qPrintable(s.panel.statusText()));
+        WAIT_IDLE(s.panel);
+        QVERIFY(done);
+        QVERIFY(s.mock->told.size() >= 3);
+        QCOMPARE(std::count(s.mock->told.begin(), s.mock->told.end(), true), 0);
+        QVERIFY(!mgl::compositionHasLocks(s.panel.state()->current()->project.score));
+        const auto rows = waitingRows(s.panel);
+        QVERIFY(!rows.empty());
+        QVERIFY(!s.panel.approveRow(static_cast<int>(rows.front())));
+        QVERIFY2(s.panel.statusText().contains("ws.service.stale"), qPrintable(s.panel.statusText()));
     }
 }
 

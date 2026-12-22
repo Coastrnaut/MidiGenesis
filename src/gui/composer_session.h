@@ -232,7 +232,8 @@ private:
     QString note_;     // outcome of the last approve/reject, prefixed to the status after the refresh
     QString docBase_;  // MG-327: document revision token the session's approvals are prepared against
     Composition docBaseScore_;  // MG-1623: the song at docBase_ (running session only), read for the harmony warning
-    // MG-4044: the open song as the run sees it, renewed while a run is under way, until another song or branch is shown.
+    // MG-4044: the open song as the run sees it, renewed while a run is under way. Nothing while another
+    // branch is shown, and nothing more once another song was.
     std::shared_ptr<OpenSong> openSong_;
     bool followsSong_ = false;
     void showSongToRun();

@@ -18,7 +18,8 @@ Extends [session-locks.md](../../3947-mg-3947-composer-session-song-locks/contra
 
 ## Proposals from before the lock
 
-Decision `invalid`; the reason begins with `invalid:` and names the lock. Not listed for approval.
+Decision `invalid`; the reason begins with `invalid:` and names the lock. A change that leaves every note alone but would let locked bars sound
+differently is found when it is staged: decision `kept`, state `not_staged`, the reason names the lock. Neither is offered for approval.
 
 ## Approval
 
