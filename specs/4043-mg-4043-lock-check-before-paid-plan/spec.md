@@ -122,6 +122,7 @@ approve again.
   further planning requests.
 - **SC-003**: Without locks, the request has the same bytes as before.
 - **SC-004**: A check that runs only after the planning request makes the tests of SC-001 fail.
+- **SC-005**: Leaving out the check before the approval makes the tests of SC-002 fail.
 
 ## Assumptions
 
