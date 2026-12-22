@@ -5,6 +5,13 @@
 **Status**: Draft
 **Input**: Full-review group DRAFT-01, 27 asks: 25 x "pitch-jump row names the track that produced the jump" (pg CX007-0103..0128), CX013-0044 (the density step row states its sign and the track that moved most), CX015-0185 (each seam row gives the bar range to audition).
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: Which notes count as "the last melody note before" and "the first after" a boundary? → A: The seam metric's own notes: the melody line (highest note per onset over the melody tracks), last onset in the section before the boundary and first onset in the section after; the attribution is accepted only when those two notes reproduce the reported jump, else `not_reproduced` (recommended: never re-define the frozen metric).
+- Q: Over which bars is the per-track density change measured? → A: The same two bars the row's existing density step uses (the bar holding the boundary minus the bar before it), per track, onsets with a duration per quarter note, so the per-track changes add up to `density_step_signed`.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See which track made a pitch jump (Priority: P1)
@@ -55,7 +62,7 @@ Each row gives `audition_from_bar` (the bar before the boundary) and `audition_t
 
 - **FR-001**: Each seam-table boundary row MUST carry `pitch_jump_from_track` and `pitch_jump_to_track` (track names) whenever the reported pitch jump is known and reproduced by the attributed notes.
 - **FR-002**: When the jump is unknown the row MUST carry null track fields and `pitch_jump_attribution` "no_jump"; when the attributed notes do not reproduce the reported jump, "not_reproduced"; otherwise "reproduced".
-- **FR-003**: Each row MUST carry `density_step_track` and `density_step_track_signed`: the track with the largest absolute per-track change of onsets per quarter note between the bar before the boundary and the bar holding it, ties to the earlier track; both null when the row's density step is null.
+- **FR-003**: Each row MUST carry `density_step_track` and `density_step_track_signed`: the track with the largest absolute per-track change of onsets per quarter note (bar holding the boundary minus the bar before it, the bars the row's density step uses), ties to the earlier track; the per-track changes sum to `density_step_signed`; both null when the row's density step is null.
 - **FR-004**: Each row MUST carry `audition_from_bar` = max(1, boundary bar - 1) and `audition_to_bar` = boundary bar.
 - **FR-005**: Every field the record and its rows carried before this feature MUST keep its value byte for byte for the same input and seed; the seam metric definitions and their frozen files MUST NOT change.
 - **FR-006**: The attribution MUST be computed offline from the realised notes, with no provider contact and no file written.
