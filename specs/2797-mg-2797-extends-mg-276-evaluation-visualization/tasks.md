@@ -29,7 +29,7 @@
 ## Phase 5: Polish
 
 - [X] T008 Reconfigure through msvc_env, build test_evaluation_dark_theme and test_evaluation, run backlog.r8_524.ac01, test_evaluation, governance.interface_index, governance.r6_test_honesty; plant a white background (ac01 fails, test_evaluation passes) and restore
-- [ ] T009 Mark tasks [X], delete RESUME.md, commit
+- [X] T009 Mark tasks [X], delete RESUME.md, commit
 
 ## Dependencies
 
