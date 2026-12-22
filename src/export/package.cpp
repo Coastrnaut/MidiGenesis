@@ -471,7 +471,7 @@ Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* 
             for (auto& n : t.notes) if (n.start % std::max(1, div / 8) != 0) ++offGrid;
             if (offGrid) {
                 unsupported.insert("microtiming quantized to 1/32 notes");
-                drop("microtiming", "changed", tIdx, tName, -1, -1, std::to_string(offGrid) + " note onsets quantized to 1/32 notes");
+                drop("microtiming", "changed", tIdx, tName, -1, -1, std::to_string(offGrid) + " note onsets quantized to 1/32 notes; performed onsets kept as note attack offsets");
             }
         }
         if (!t.controls.empty()) {
@@ -485,8 +485,9 @@ Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* 
         Tick q = std::max(1, div / 8);
         std::map<Tick, std::vector<const Note*>> groups;
         for (const auto& n : t.notes) groups[(n.start + q / 2) / q * q].push_back(&n);
-        struct Layer { Tick dur; std::vector<int> pitches; Articulation art; };
-        struct Ev { Tick start, dur; std::vector<int> pitches; Articulation art; std::vector<Layer> extra; int velocity; };
+        // MG-2319: attacks[k] is the performed onset of pitches[k] after the written (1/32 group) onset; 0 when on it.
+        struct Layer { Tick dur; std::vector<int> pitches; Articulation art; std::vector<Tick> attacks; };
+        struct Ev { Tick start, dur; std::vector<int> pitches; Articulation art; std::vector<Layer> extra; int velocity; std::vector<Tick> attacks; };
         std::vector<Ev> evs;
         std::size_t maxVoice = 1;
         for (auto it = groups.begin(); it != groups.end(); ++it) {
@@ -498,10 +499,17 @@ Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* 
                 std::map<int, std::size_t> seen;
                 for (auto* n : ns) {
                     const std::size_t k = seen[n->pitch]++;
-                    if (k >= copies.size()) copies.push_back({len, {}, n->articulation});
+                    if (k >= copies.size()) copies.push_back({len, {}, n->articulation, {}});
                     copies[k].pitches.push_back(n->pitch);
+                    copies[k].attacks.push_back(n->start - it->first);
                 }
-                for (auto& l : copies) { std::sort(l.pitches.begin(), l.pitches.end()); layers.push_back(std::move(l)); }
+                for (auto& l : copies) {  // pitches in order, each keeping its own attack
+                    std::vector<std::pair<int, Tick>> pa;
+                    for (std::size_t i = 0; i < l.pitches.size(); ++i) pa.emplace_back(l.pitches[i], l.attacks[i]);
+                    std::sort(pa.begin(), pa.end());
+                    for (std::size_t i = 0; i < pa.size(); ++i) { l.pitches[i] = pa[i].first; l.attacks[i] = pa[i].second; }
+                    layers.push_back(std::move(l));
+                }
             }
             Tick dur = layers.front().dur;
             auto nx = std::next(it);
@@ -513,7 +521,7 @@ Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* 
             }
             int loudest = 1;
             for (auto* n : it->second) loudest = std::max(loudest, static_cast<int>(n->velocity));
-            Ev e{it->first, dur, layers.front().pitches, layers.front().art, {}, loudest};
+            Ev e{it->first, dur, layers.front().pitches, layers.front().art, {}, loudest, layers.front().attacks};
             for (std::size_t k = 1; k < layers.size(); ++k) {
                 layers[k].dur = std::min(layers[k].dur, dur);
                 e.extra.push_back(std::move(layers[k]));
@@ -531,6 +539,7 @@ Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* 
         std::string lastLevel;  // MG-1266: last dynamics level written in this part
         int marks = 0;
         std::map<std::size_t, Carry> voiceCarry;  // further voices tied across a bar line
+        bool inLegato = false;  // MG-2319: the last voice-1 onset of this part was legato
         std::size_t ti = 0;  // next tempo change to write (first part only)
         for (int b = 0; b < bars; ++b) {
             Tick m0 = c.timeMap.barToTick(b), m1 = c.timeMap.barToTick(b + 1);
@@ -568,7 +577,7 @@ Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* 
                 x << "<note><rest/><duration>" << dur << "</duration><voice>1</voice><type>" << ty << "</type>" << (dot ? "<dot/>" : "") << "</note>\n";
             };
             auto emitNotes = [&](Tick pos, Tick dur, const std::vector<int>& ps, bool tieStop, bool tieStart, Articulation art, bool spellFlats, std::size_t voice = 1,
-                                 int velocity = 0) {
+                                 int velocity = 0, const std::vector<Tick>* attacks = nullptr) {
                 if (voice == 1) flushTempi(pos, pos + dur);
                 if (velocity > 0 && dynamicsLevel(velocity) != lastLevel) {  // MG-1266: first onset and every level change
                     lastLevel = dynamicsLevel(velocity);
@@ -579,7 +588,9 @@ Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* 
                 bool dot;
                 std::string ty = typeFor(dur, div, dot);
                 for (std::size_t k = 0; k < ps.size(); ++k) {
-                    x << "<note>" << (k ? "<chord/>" : "");
+                    x << "<note";
+                    if (attacks && k < attacks->size() && (*attacks)[k] != 0) x << " attack=\"" << (*attacks)[k] << "\"";  // MG-2319: performed onset
+                    x << ">" << (k ? "<chord/>" : "");
                     if (perc) {  // MG-1269: unpitched hit on its drum staff place, linked to its instrument
                         const DrumPlace dp = drumPlace(ps[k]);
                         x << "<unpitched><display-step>" << dp.step << "</display-step><display-octave>" << dp.octave << "</display-octave></unpitched>";
@@ -603,10 +614,6 @@ Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* 
                         else if (art == Articulation::Accent) notations += "<articulations><accent/></articulations>";
                         else if (art == Articulation::Tenuto) notations += "<articulations><tenuto/></articulations>";
                         else if (art == Articulation::Marcato) notations += "<articulations><strong-accent/></articulations>";
-                        else if (art == Articulation::Legato) {
-                            unsupported.insert("legato articulation not represented");
-                            drop("legato", "dropped", tIdx, tName, pos, -1, "legato articulation not written");
-                        }
                     }
                     if (!notations.empty()) x << "<notations>" << notations << "</notations>";
                     x << "</note>\n";
@@ -627,7 +634,13 @@ Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* 
                 if (e.start > cursor) emitRest(e.start - cursor);
                 Tick inBar = std::min(e.dur, m1 - e.start);
                 bool crosses = e.dur > inBar;
-                emitNotes(e.start, inBar, e.pitches, false, crosses, e.art, flats, 1, e.velocity);
+                const bool legato = e.art == Articulation::Legato;
+                if (legato && !inLegato) {  // MG-2319: expression text at the start of each legato run (voice 1)
+                    flushTempi(e.start, e.start + 1);
+                    x << "<direction placement=\"above\"><direction-type><words>legato</words></direction-type></direction>\n";
+                }
+                inLegato = legato;
+                emitNotes(e.start, inBar, e.pitches, false, crosses, e.art, flats, 1, e.velocity, &e.attacks);
                 if (crosses) { carryStart = m1; carryDur = e.dur - inBar; carryP = e.pitches; carryArt = Articulation::Normal; carryFlats = flats; }
                 cursor = e.start + inBar;
                 ++ei;
@@ -659,7 +672,11 @@ Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* 
                     if (e->start > pos) forward(e->start - pos);
                     const Tick inBar = std::min(l.dur, m1 - e->start);
                     const bool crosses = l.dur > inBar;
-                    emitNotes(e->start, inBar, l.pitches, false, crosses, l.art, flats, v);
+                    if (l.art == Articulation::Legato && e->art != Articulation::Legato) {  // no legato text covers this voice
+                        unsupported.insert("legato articulation not represented");
+                        drop("legato", "dropped", tIdx, tName, e->start, -1, "legato articulation of a further voice not written");
+                    }
+                    emitNotes(e->start, inBar, l.pitches, false, crosses, l.art, flats, v, 0, &l.attacks);
                     if (crosses) voiceCarry[v] = {l.dur - inBar, l.pitches, flats};
                     pos = e->start + inBar;
                 }
@@ -1003,6 +1020,26 @@ Json ExportDropReport::toJson() const {
     for (const auto& i : musicxmlStructureIssues) issues.push(i);
     st["issues"] = issues;
     j["musicxmlStructure"] = st;
+    j["interchange"] = interchange.toJson();  // MG-2319
+    return j;
+}
+
+Json InterchangeCheck::toJson() const {
+    Json j = Json::object();
+    j["level"] = level;
+    j["schema"] = "not checked by the product";
+    Json st = Json::object();
+    st["run"] = structureRun;
+    st["issues"] = static_cast<std::int64_t>(structureIssues);
+    j["structure"] = st;
+    Json rb = Json::object();
+    rb["run"] = readBackRun;
+    rb["ok"] = readBackOk;
+    rb["notes"] = static_cast<std::int64_t>(readBackNotes);
+    rb["kept"] = static_cast<std::int64_t>(readBackKept);
+    rb["losses"] = static_cast<std::int64_t>(readBackLosses);
+    rb["error"] = readBackError;
+    j["read_back"] = rb;
     return j;
 }
 
@@ -1117,7 +1154,8 @@ bool byPlace(const ExportDrop& a, const ExportDrop& b) {
 }
 }  // namespace
 
-ExportDropReport makeExportDropReport(const MusicXmlReport* score, const std::vector<std::pair<std::string, midi::SmfExportReport>>& midiFiles) {
+ExportDropReport makeExportDropReport(const MusicXmlReport* score, const std::vector<std::pair<std::string, midi::SmfExportReport>>& midiFiles,
+                                      const Composition* song) {
     ExportDropReport r;
     for (const auto& [target, m] : midiFiles) {
         const auto lines = m.describe();
@@ -1132,6 +1170,24 @@ ExportDropReport makeExportDropReport(const MusicXmlReport* score, const std::ve
         r.items.insert(r.items.end(), score->drops.begin(), score->drops.end());
         r.musicxmlStructureChecked = true;
         r.musicxmlStructureIssues = checkMusicXmlStructure(score->xml);
+        // MG-2319: the interchange level, structure first, then the read-back (losses counted, not failed).
+        InterchangeCheck& ic = r.interchange;
+        ic.structureRun = true;
+        ic.structureIssues = static_cast<int>(r.musicxmlStructureIssues.size());
+        if (ic.structureIssues == 0) ic.level = "structure";
+        if (song) {
+            ic.readBackRun = true;
+            auto back = musicXmlLosses(*song, score->xml);
+            if (back) {
+                ic.readBackOk = true;
+                ic.readBackNotes = back.value().notes;
+                ic.readBackKept = back.value().kept;
+                ic.readBackLosses = static_cast<int>(back.value().losses.size());
+                if (ic.level == "structure") ic.level = "read_back";
+            } else {
+                ic.readBackError = back.error().code;
+            }
+        }
     }
     std::sort(r.items.begin(), r.items.end(), byPlace);
     return r;
@@ -1356,7 +1412,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
         MG_TRY(writeText("score.ly", textNotation->ly));
     }
     // MG-648 (R6-027): one export report sidecar listing every dropped, changed or fixed detail (never silent).
-    ExportDropReport dropReport = makeExportDropReport(musicXml ? &*musicXml : nullptr, midiReports);
+    ExportDropReport dropReport = makeExportDropReport(musicXml ? &*musicXml : nullptr, midiReports, &heard);  // MG-2319: read back too
     if (opt.excludeMuted) reportMutedTracks(dropReport, c, "full_composition.mid");
     {
         Json rj = dropReport.toJson();

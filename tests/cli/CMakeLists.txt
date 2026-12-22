@@ -30,6 +30,7 @@ endif()
 add_test(NAME export.musicxml_xsd
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DXSD=${MG_FIXTURE_DIR}/musicxml/xsd-4.0"
             "${_mg860_validator_arg}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/musicxml_xsd"
+            "-DMG2319_RUNNER=$<TARGET_FILE:mg_core_tests>"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/musicxml_xsd_test.cmake")
 set_tests_properties(export.musicxml_xsd PROPERTIES PASS_REGULAR_EXPRESSION "musicxml_xsd: OK" SKIP_RETURN_CODE 77 TIMEOUT 300)
 # MG-2246: chord symbols in the score; with the schema check when the validator is built.

@@ -10,6 +10,7 @@
 #include "midigenesis/composer/song_text.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/export/musicxml_import.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/directives.h"
 #include "midigenesis/mgl/parser.h"
@@ -104,6 +105,7 @@ std::string_view legacyFormatName(LegacyFormat f) {
         case LegacyFormat::Mgl: return "mgl";
         case LegacyFormat::Journal: return "journal";
         case LegacyFormat::SongText: return "songtext";
+        case LegacyFormat::MusicXml: return "musicxml";
     }
     return "mgproj";
 }
@@ -240,6 +242,16 @@ Result<LegacyRead> readLegacy(const std::string& path, LegacyFormat format, std:
                 if (!n.leftOut) r.warnings.push_back(songtext::describe(n));
                 else r.dropped.push_back({n.line > 0 ? "line " + std::to_string(n.line) : "text", n.text.empty() ? n.what : n.what + "   [" + n.text + "]"});
             }
+            return finish(std::move(r), std::move(read.value().song), path);
+        }
+        case LegacyFormat::MusicXml: {  // MG-2319: an edited score (ws reimport only)
+            auto bytes = midi::readFileBytes(path);
+            if (!bytes.ok()) return readFail<LegacyRead>(bytes.error());
+            r.sourceSha256 = sha256Hex(bytes.value());
+            auto read = exporter::readMusicXml(std::string(bytes.value().begin(), bytes.value().end()));
+            if (!read.ok()) return readFail<LegacyRead>(read.error());
+            for (const auto& f : read.value().notRead) r.dropped.push_back({"musicxml." + f.kind, f.text()});
+            for (const auto& f : read.value().notation) r.warnings.push_back(f.kind + ": " + f.text());
             return finish(std::move(r), std::move(read.value().song), path);
         }
         case LegacyFormat::Journal: {

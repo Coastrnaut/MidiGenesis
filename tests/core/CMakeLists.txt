@@ -2214,3 +2214,14 @@ target_link_libraries(infill_controls_check PRIVATE mg_core)
 mg_apply_flags(infill_controls_check)
 add_test(NAME backlog.cap_0162.ac02_infill_honours_controls COMMAND mg_core_tests infill_controls_check)
 set_tests_properties(backlog.cap_0162.ac02_infill_honours_controls PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "infill_controls_check: OK")
+# MG-2319 (extends MG-102, backlog.r8_046.ac01..ac05): MusicXML export part 1: interchange level in the export report,
+# performed onsets as note attack offsets, legato as expression text, `ws reimport` of an edited score, and the proof of
+# percussion, later tempo and key, doubled pitches and per-member chord lengths (Qt-free).
+mg_test_program(mg_core_tests mg2319_musicxml_part1_check core_standalone/mg2319_musicxml_part1_check.cpp)
+target_link_libraries(mg2319_musicxml_part1_check PRIVATE mg_core)
+mg_apply_flags(mg2319_musicxml_part1_check)
+foreach(_mg2319_ac 1 2 3 4 5)
+  add_test(NAME backlog.r8_046.ac0${_mg2319_ac} COMMAND mg_core_tests mg2319_musicxml_part1_check ac${_mg2319_ac})
+  set_tests_properties(backlog.r8_046.ac0${_mg2319_ac} PROPERTIES TIMEOUT 300
+      PASS_REGULAR_EXPRESSION "mg2319_musicxml_part1_check ac${_mg2319_ac}: OK")
+endforeach()

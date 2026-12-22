@@ -302,6 +302,7 @@ struct WrittenNote {
     std::string voice;
     bool tieStart = false, tieStop = false;
     Articulation articulation = Articulation::Normal;
+    Tick attack = 0;  // MG-2319: the performed onset, in divisions after the written one (the note's attack attribute)
 };
 
 class ScoreReader {
@@ -756,6 +757,11 @@ private:
         }
         for (const auto& t : e.children)
             if (t.name == "tie") (t.attribute("type") == "stop" ? n.tieStop : n.tieStart) = true;
+        if (e.attributes.count("attack")) {  // MG-2319: performed timing kept beside the notation
+            const auto a = number(e.attribute("attack"));
+            if (a && std::abs(*a) < 1e9) n.attack = static_cast<Tick>(std::lround(*a));
+            else find(out_.notRead, "attack", bar + 1, "the attack '" + shown(e.attribute("attack")) + "' is not read");
+        }
         if (const Element* notations = e.child("notations")) readNotations(*notations, n);
         if (e.child("lyric")) countUnread("lyric", bar);
         written_.push_back(std::move(n));
@@ -797,6 +803,7 @@ private:
             int bar;
         };
         std::multimap<int, Open> open;  // pitch -> a note whose tie waits for its next note
+        std::vector<Tick> attacks;      // MG-2319: per note of t, applied once the ties are joined (they meet at written places)
         const auto broken = [&](int bar, int pitch, const std::string& what) { find(out_.notation, "broken_tie", bar + 1, "the tie of " + pitchName(pitch, fifths_ < 0) + " " + what); };
         for (const auto& w : written_) {
             auto found = open.end();
@@ -821,9 +828,11 @@ private:
             n.velocity = velocityAt(w.start);
             n.articulation = w.articulation;
             t.notes.push_back(n);
+            attacks.push_back(w.attack);
             if (w.tieStart) open.emplace(w.pitch, Open{t.notes.size() - 1, w.voice, w.bar});
         }
         for (const auto& [pitch, o] : open) broken(o.bar, pitch, "does not reach a note of the same pitch");
+        for (std::size_t i = 0; i < t.notes.size(); ++i) t.notes[i].start = std::max<Tick>(0, t.notes[i].start + attacks[i]);
     }
     int velocityAt(Tick tick) const {
         const auto after = dynamics_.upper_bound(tick);
