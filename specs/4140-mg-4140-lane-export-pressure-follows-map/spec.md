@@ -5,6 +5,19 @@
 **Status**: Draft
 **Input**: MG-4140 (re-check of passed features, rows 79-85, 2026-12-22). When a lane's note map moves a note, its key pressure stays on the old key, so the exported file presses a key that does not sound. AC-1: with 36=24 the pressure of key 36 is written on 24 [planted: today's order]. AC-2: a map, a range and a key switch together are exported by the command and by MCP, and the .mid is read back. AC-3: without a map the bytes are as today.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: Does the lane report gain a count of moved pressure events? → A: No; the report and its JSON stay as they are (the pressure simply follows its note), so the MCP output schema does not change.
+- Q: What happens to pressure when two keys of one part are mapped to one key? → A: Both keep their events, on the new key, in time order; none is dropped or merged.
+- Q: How is "the bytes are as today" shown without a map? → A: Three ways: the change acts only when the lane has a map; the existing lane export tests (which compare tracks and file contents) pass unchanged; and the export of a song with key pressure to a layout without a map is compared byte for byte with the same export made by the build before this change (its SHA-256 is recorded in the test).
+- Q: Does a drum lane split from one part change which pressure it carries? → A: No; only the key of each event changes under a map; which lanes receive a part's controls stays as today.
+- Q: Do key-switch notes get pressure? → A: No; key switches add notes only, as today.
+
 ## Background
 
 A DAW lane layout can give a lane a note map (for example 36=24: the kick written on key 36 is played on key 24 of the instrument). The lane export moves the notes, but copies each part's key pressure (polyphonic aftertouch) as it is, still naming the old key. The exported file then holds pressure on a key that has no note, and the note that sounds gets none. The re-check confirmed this on the code: notes are moved in the note-map step, while the part's controls are copied unchanged when the lane's track is assembled.
