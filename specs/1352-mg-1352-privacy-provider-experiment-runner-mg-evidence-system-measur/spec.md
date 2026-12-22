@@ -10,6 +10,26 @@ content refusal by the API stop reason": only signalled refusals stop the song, 
 review merged CAP-0066 into CAP-0084 (MG-1370, role orchestration: the song stops without repair on a refusal stop
 reason) and kept this id; MG-1352 is the measuring side in the evidence tool, MG-1370 the acting side in the product.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: Which record is classified? → A: The paid-run client's wire log, one per song: each `result` line gives answered or
+  not, the stop reason (bounded provider text), the failure kind and code, the HTTP status and whether it failed before
+  sending; each `dispatch` line marks a request as sent, so a dispatch with no result is `uncertain`.
+- Q: How is "cut at the output limit" recognised? → A: By the failure code `response.truncated` (the client's code for
+  an answer that reached its output limit on an HTTP 200); an unreadable answer is the failure kind `malformed_response`.
+- Q: What does `provider_failure` mean for client-side errors such as an invalid request? → A: "Failed at the provider,
+  not by the model": every sent failure that is neither a content refusal nor an output problem, including invalid
+  request, authentication, permission, not found and spend limit; the report also counts each failure kind inside it.
+- Q: What is the refusal rate's denominator? → A: All songs classified, with the count of songs that never got an answer
+  reported beside it so a reader can recompute the rate without them.
+- Q: What are the exit codes? → A: 0 classified, 5 a request sent after a content refusal, 7 refused input (damaged,
+  missing stop reasons, two songs in one file, sealed path), 3 unreadable, 2 usage.
+
 ## Background
 
 Studies count how often the model refused to write a song. A refusal is the model's own signal: an answered request
