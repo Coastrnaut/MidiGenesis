@@ -116,6 +116,7 @@ MG_TEST_MAIN(theme_entry_energy_check) {
         if (!now || !earlier) continue;
         const Composition& a = earlier.value();
         const Composition& b = now.value();
+        std::printf("song %s earlier=%s default=%s\n", g.preset.id.c_str(), midiHash(a).c_str(), midiHash(b).c_str());
         const std::size_t ti = themeTrackIndex(g.preset.roles);
         const double th = ti < g.preset.roles.size() ? g.preset.roles[ti].minEnergy : 0.0;
         // AC-1: the default route never sounds the theme track below its entry energy.
