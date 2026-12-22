@@ -30,3 +30,7 @@ T001 -> T002 -> T003 -> T004 -> T005 -> T006 -> T007 -> T008.
 ## Implementation strategy
 
 AC-1 only; it is the MVP and the whole of this build.
+
+## Phase 5: Convergence
+
+- [ ] T009 Add a beam-only step to tests/core_standalone/melody_conflict_check.cpp: a request the beam search refuses at beam width 1 while `melodyFeasible` finds a melody gives `MelodyConflict::Kind::Feasible` with no names, per FR-006 (partial)
