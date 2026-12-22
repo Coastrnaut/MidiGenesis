@@ -20,6 +20,26 @@ text is short; this spec takes the smallest testable reading and says so.
   cost once its failed and refused tries, the replies that were thrown away and the songs never accepted are counted.
 - The play-first picks (`picks.json`, `mg.factory.picks/1`, MG-3664) name the cells a person picked.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Which songs count as accepted? → A: By default a cell whose latest attempt replied (delivered, the run's completion
+  rule). With `--picks`, the delivered cells named in the run's `picks.json`; a pick without a delivered attempt is an
+  error line and is not accepted.
+- Q: What exactly are retries, discards and fallbacks? → A: Retries: every earlier attempt of an accepted cell, whatever
+  its state (a reply before a rerun included). Discards: every attempt of a cell that is not accepted. Fallbacks: any
+  attempt whose actual route differs from its assigned route (possible only in records written before MG-3681's
+  refusal); they are counted where they fall and also listed apart. None of the three is ever dropped.
+- Q: What does an attempt cost when its cost is not known? → A: The run's spend rule: reported cost with a settled
+  receipt, else the run plan's cell worst case, else "unknown"; unknown never counts as zero and marks every total it
+  enters "at least".
+- Q: Should the run's discards be shared out over the accepted songs one by one? → A: No; each accepted song shows its
+  own cost (all its attempts), and the run shows total / accepted count, so no allocation rule is needed.
+- Q: How is a mock run shown? → A: Every cost 0 and the report says mock; a run folder mixing mock and real attempts is
+  already refused by the runner (factory.mixed), and the report reads such a folder as an error
+  (`factory.accepted_cost_mixed`), never as a real figure.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Cost of each accepted song includes its retries (Priority: P1)
@@ -79,6 +99,7 @@ The operator also needs the run's cost per accepted song, counting the money spe
 - An attempt record that cannot be read counts at the worst case (or unknown) and is listed as unreadable.
 - A pick whose cell has no delivered attempt: one error line, the cell is not accepted.
 - A rerun after a replied attempt: the earlier reply is a retry of that song, not a separate song.
+- A run folder mixing mock and real attempts: refused with `factory.accepted_cost_mixed`, no figures printed.
 
 ## Requirements *(mandatory)*
 
@@ -98,7 +119,8 @@ The operator also needs the run's cost per accepted song, counting the money spe
   accepted song = total / accepted, or "none" when none is accepted.
 - **FR-006**: The figures MUST be exact sums of the recorded values (no rounding before the last step; printed to 6
   decimals).
-- **FR-007**: A mock run MUST report 0 for every cost and say mock; a mock figure MUST never be presented as real.
+- **FR-007**: A mock run MUST report 0 for every cost and say mock; a mock figure MUST never be presented as real; a
+  folder mixing mock and real attempts MUST be refused with `factory.accepted_cost_mixed`.
 - **FR-008**: The report MUST be offered as `factory accepted-cost --run DIR [--picks] [--json]`, the JSON form
   `mg.factory.accepted_cost/1`; usage errors exit with the factory usage code.
 - **FR-009**: Every check MUST run on planted run folders only, with zero outbound connections and no credential reads.
