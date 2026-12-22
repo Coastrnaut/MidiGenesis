@@ -16,6 +16,18 @@ caveat note, target edits and generation requests are unchanged.
 @ plan.themes") and AC-3 ("keep deliberate section outlier revision @ localized-revision") change the AI plan themes and
 the localized revision path, which are outside the energy curve module; they are proposed as a separate split id.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: documented reversible defaults (lead brief), not owner approvals.
+
+- Q: Which bars are the "boundary bars"? → A: The last bar of the earlier section (startBar + bars - 1) and the first bar of the later section (startBar), with their MG-441 measured values; no averaging over several bars.
+- Q: Which chord sounds at the arrival note when chords overlap, and what if a chord lists no pitch classes? → A: The first chord in song order with start <= onset < start + duration; a chord with an empty pitch-class list counts its root only.
+- Q: Which value does "average matches the target" use? → A: The MG-441 section measured mean (its bars with material) against the section's stored target, |mean - target| <= 0.10.
+- Q: What exactly is the MG-441 "reverted" state each planted test feeds the oracle? → A: A report built only from the MG-441 curve's per-section values (label, target, measured mean, difference): no boundaries, no shapes, no "average hides" mark, no arrivals and no proxy statement (the MG-441 note is the only text).
+- Q: Which tests are named? → A: backlog.r8_230.ac01, ac04, ac05, ac06 and ac07, each with an _planted twin; ac06 is the ledger-named test, the others follow the same naming.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Does each section boundary move the way the plan says? (Priority: P1)
