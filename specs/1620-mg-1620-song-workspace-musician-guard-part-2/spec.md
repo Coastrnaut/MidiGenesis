@@ -56,7 +56,7 @@ is saved, and both changes are in the song; the earlier view is kept unchanged.
 - **FR-002**: The refusal MUST NOT change the song: no version, event or decision, and the earlier view stays.
 - **FR-003**: Saving song changes MUST keep working after a refused view, in the same session.
 - **FR-004**: The studio MUST show the view-size message on both paths (the size of the saved text and the hidden-track count); today the
-  hidden-track path is silent.
+  hidden-track path is silent. The message is shown once for the same oversized view, not on every periodic save.
 - **FR-005**: Stored songs and views are unchanged; no stored field is added.
 
 ### Key Entities
