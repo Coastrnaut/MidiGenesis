@@ -28,6 +28,26 @@ Terms:
 - **Reason code**: a short dotted identifier a program can compare (for example `studio.consent.required`), the same
   one the command's error carries.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: Does a `not_checked` item carry a reason code saying why it was skipped? → A: No. It is not a refusal; its prose
+  detail already says it is checked only after the item before it, and the refused item's code explains the stop (FR-002).
+- Q: Do successful results (`would_send`, reached steps, an announced offline fallback after a provider failure) gain
+  `fallback.reason_code`? → A: No. Only the error result of a consent or budget refusal gains it, so no successful output
+  changes byte for byte; a provider failure is not a launch refusal and keeps its present shape.
+- Q: Where does the code come from? → A: The error the provider dispatch already returns for that run, copied unchanged,
+  so the item, the fallback block and the envelope's `error.code` always agree; the song flow never chooses a code itself.
+- Q: Does `studio song status` show the codes later? → A: No. The prerequisites are not stored in the flow record (MG-2870
+  lists them only in the run's own result), and nothing new is stored.
+- Q: How is the planted defect of the acceptance tested? → A: The test's own check (every `refused` item has a non-empty
+  `reason_code` equal to `error.code`) is run once on a planted error result with prose only and must reject it, then on
+  every real result and must accept it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A refused launch says which refusal it was in a form a program can read (Priority: P1)
@@ -79,10 +99,10 @@ on planted projects and reads the error results.
 ### Functional Requirements
 
 - **FR-001**: Each launch prerequisite with status `refused` MUST carry a `reason_code` equal to the code of the
-  command's error for that run.
+  command's error for that run. The code is copied from the refusal the provider dispatch returned, never chosen by the song flow.
 - **FR-002**: Prerequisites with status `ok` or `not_checked` MUST NOT carry a `reason_code`.
 - **FR-003**: The error result of a consent or budget refusal MUST carry `fallback.reason_code` equal to the same code,
-  beside the existing prose `fallback.reason`.
+  beside the existing prose `fallback.reason`. Successful results and provider-failure results keep their present shape.
 - **FR-004**: The prose `detail` and `fallback.reason` MUST stay as they are; the code is added, never replaces them.
 - **FR-005**: The same codes MUST appear with and without `--dry-run`.
 - **FR-006**: The change MUST NOT alter when a request is refused, sent, reserved, retried or switched: a refusal still
