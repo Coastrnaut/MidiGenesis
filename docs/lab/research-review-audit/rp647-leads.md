@@ -7,7 +7,7 @@ means for our claim. The papers, the claim nodes and the evidence counts are unc
 
 - **30 leads: 21 read in the full text or its main parts, 5 by abstract only, 4 not readable (see below).**
 - **No claim falls, and none needs a new wording.** Six sentences would be better with an addition.
-- The most useful finding goes slightly against us. Our papers call resampling a competitive rival to located feedback. For
+- The most useful finding narrows a caution in our papers: that resampling is a competitive rival to located feedback. For
   small models with many constraints at once it was clearly worse (L17). With the best available check the two were about equal (L16).
   This is text, not music, so our own comparison stays untested.
 - The name of a model and temperature 0 do not fix its answers; the serving program matters too (L01). Our local Qwen runs
