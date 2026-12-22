@@ -18,6 +18,21 @@ built) plans the key, tempo and metre comparison before compile, with the stable
 `..._no_metre`. AC-2 of this id is that same check; this id gives it its acceptance test and proves it runs before
 compile and compares all three values. AC-1 is new: the brief has no progression field today.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Where is the progression comparison shown? → A: In `midigenesis mgl validate PLAN --brief BRIEF` (text and
+  `--json`), beside the genre and declaration checks; findings are advisory notes that never change the exit code.
+- Q: Is the progression compared once or cycled over the song? → A: Once, from bar 1 for the progression's length
+  (smallest testable reading); cycling is a later extension.
+- Q: Which plan bars are compared when sections use different harmonies? → A: The chord the plan places at each song bar
+  (sections in order, each section's harmony as the plan places it), first chord of the bar.
+- Q: How are triad qualities grouped? → A: major (major, dominant 7, major 7, 6, add9 ...), minor (minor, m7, m6 ...),
+  diminished (dim, half-diminished, dim7), augmented, suspended (sus2, sus4); power chords (5) match major or minor.
+- Q: Does a progression finding count against the plan anywhere else (AI review, CHART, flags)? → A: No; it appears only
+  in this validation output.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The plan's chords are compared with the progression the brief asked for (Priority: P1)
