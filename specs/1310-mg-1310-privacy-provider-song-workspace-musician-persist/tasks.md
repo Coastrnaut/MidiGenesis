@@ -28,7 +28,9 @@
   3. `setBrief` B = "Second idea with bright brass and strings", then `planSong`.
   4. In `PromptHistoryPanel`, `setConfirmHook` to return true, `selectSeq(A's seq)`, `eraseSelected`.
   5. Destroy the document.
-  6. Assert `count(files, A) == expected(A)`, `expected(A) >= 1` (the draft copy), `count(files, B) >= 1`.
+  6. Assert `count(files, A) == expected(A)` and `expected(A) >= 1` (the draft copy; the bundle holds A verbatim because
+     A has no character JSON escapes, Clarifications Q3). Assert `count(files, B) >= 1`, and that B's raw history row
+     has `prompt_text` containing B (FR-003), not only its draft.
   7. The raw row of A has `prompt_text = ''`, `brief_json = ''` and `erased_at` set.
 - [ ] T004 [US1] Keep and cancel cases:
   - Reopen the song; `composer::reusePrompt` of B succeeds.
