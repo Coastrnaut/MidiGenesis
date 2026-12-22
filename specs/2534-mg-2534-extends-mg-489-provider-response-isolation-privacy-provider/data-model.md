@@ -9,6 +9,9 @@ Nothing new is stored. All entities are computed in memory.
 - `isolation_layer`: always true (factory ValidatingProvider, batch send or ingestion).
 - `dispatch_layer`: `tool_loop` | `ingest_tool_run` | `ingest_role_result` (at least one).
 - `redirect_surface`: true for `guarded_http` rows, false otherwise (stated, not assumed).
+- `carries_answers`: false for `claude_models` and `local_detect`, which receive no model answer (a model list and a
+  readiness probe); their isolation and dispatch layers read "none", and only their redirect refusal is asserted
+  (implement-time amendment, 2026-12-22: these two routes have nothing a tool call could arrive in).
 - Rule: every `LiveRoute` and `SendRoute` value maps to at least one row.
 
 ## SongFingerprint
