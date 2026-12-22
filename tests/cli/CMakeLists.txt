@@ -658,7 +658,7 @@ add_test(NAME cli.prompt_preset_override COMMAND midigenesis generate --prompt "
 set_tests_properties(cli.prompt_preset_override PROPERTIES PASS_REGULAR_EXPRESSION "prompt preset: lofi_hiphop overridden by --preset jazz")
 # MG-064 fix (research RP-164 X8): generate reads a bare tonic and a hyphenated accidental, and announces the default key.
 add_test(NAME cli.prompt_key_bare COMMAND midigenesis generate --prompt "Driving rock verse in E with power-chord guitar and steady eighth-note bass" --seed 2026 --out "${MG_CLI_OUT}/prompt_key_bare.mid")
-set_tests_properties(cli.prompt_key_bare PROPERTIES PASS_REGULAR_EXPRESSION "prompt key: E major [(]stated \"in E\"[)]")
+set_tests_properties(cli.prompt_key_bare PROPERTIES PASS_REGULAR_EXPRESSION "prompt key: E major [(]tonic stated \"in E\"; mode not stated, major by default[)]")  # MG-3381 amended
 add_test(NAME cli.prompt_key_flat COMMAND midigenesis generate --prompt "Funky clavinet riff in B-flat minor over syncopated kick and slap bass" --seed 2026 --out "${MG_CLI_OUT}/prompt_key_flat.mid")
 set_tests_properties(cli.prompt_key_flat PROPERTIES PASS_REGULAR_EXPRESSION "prompt key: Bb minor [(]stated \"in B-flat minor\"[)]")
 add_test(NAME cli.prompt_key_default COMMAND midigenesis generate --prompt "a song in a dark mood" --seed 1 --out "${MG_CLI_OUT}/prompt_key_default.mid")
@@ -689,7 +689,7 @@ set_tests_properties(cli.prompt_fields.all_fields PROPERTIES PASS_REGULAR_EXPRES
 add_test(NAME cli.prompt_fields.defaults_announced COMMAND midigenesis generate --prompt "a song about the sea" --seed 1 --out "${MG_CLI_OUT}/prompt_fields_defaults.mid")
 set_tests_properties(cli.prompt_fields.defaults_announced PROPERTIES PASS_REGULAR_EXPRESSION "notice: key not stated; using [^\n]+\nnotice: tempo not stated; using [^\n]+\nnotice: meter not stated; using 4/4\nnotice: length not stated; using the form of preset progressive_trance [(][0-9]+ bars, [0-9.]+ seconds[)]\nnotice: no genre word")
 add_test(NAME cli.prompt_fields.lowercase_key COMMAND midigenesis generate --prompt "lofi hip hop in e-flat, 2 minutes" --seed 1 --out "${MG_CLI_OUT}/prompt_fields_key.mid")
-set_tests_properties(cli.prompt_fields.lowercase_key PROPERTIES PASS_REGULAR_EXPRESSION "prompt key: Eb major [(]stated \"in e-flat\"[)].*prompt length: 120 seconds [(]stated \"2 minutes\"[)]")
+set_tests_properties(cli.prompt_fields.lowercase_key PROPERTIES PASS_REGULAR_EXPRESSION "prompt key: Eb major [(]tonic stated \"in e-flat\"; mode not stated, major by default[)].*prompt length: 120 seconds [(]stated \"2 minutes\"[)]")
 add_test(NAME cli.prompt_fields.unknown_genre_named COMMAND midigenesis generate --prompt "a shoegaze song in E" --seed 1 --out "${MG_CLI_OUT}/prompt_fields_genre.mid")
 set_tests_properties(cli.prompt_fields.unknown_genre_named PROPERTIES PASS_REGULAR_EXPRESSION "notice: no genre word in the prompt matched a preset; using the default preset progressive_trance [^\n]*\"shoegaze\" names no preset [(]did you mean rock[?][)]")
 add_test(NAME cli.prompt_fields.meter_flag_wins COMMAND midigenesis generate --prompt "a waltz" --meter 4/4 --bars 8 --seed 1 --out "${MG_CLI_OUT}/prompt_fields_flags.mid")

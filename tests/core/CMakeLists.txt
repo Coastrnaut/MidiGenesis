@@ -697,6 +697,12 @@ set_tests_properties(core.prompt_key PROPERTIES PASS_REGULAR_EXPRESSION "prompt_
 # fault (words dropped with no notice) is caught.
 add_test(NAME backlog.cap_0566.ac01_name_unsupported_prompt_words COMMAND mg_core_tests prompt_key_check unsupported)
 set_tests_properties(backlog.cap_0566.ac01_name_unsupported_prompt_words PROPERTIES PASS_REGULAR_EXPRESSION "prompt_key_check: OK" TIMEOUT 300)
+# MG-3381 (DRAFT-02c): a bare tonic states the tonic only (mode not stated, major by default); a stated mode beats
+# every preset's default key.
+add_test(NAME backlog.mg3381.ac01_bare_tonic_mode_unstated COMMAND mg_core_tests prompt_key_check modesource)
+set_tests_properties(backlog.mg3381.ac01_bare_tonic_mode_unstated PROPERTIES PASS_REGULAR_EXPRESSION "prompt_key_check: OK" TIMEOUT 300)
+add_test(NAME backlog.mg3381.ac02_stated_mode_beats_preset COMMAND mg_core_tests prompt_key_check modesource presets)
+set_tests_properties(backlog.mg3381.ac02_stated_mode_beats_preset PROPERTIES PASS_REGULAR_EXPRESSION "prompt_key_check: OK" TIMEOUT 300)
 # MG-064 tempo fix (research RP-164 X8): the prompt compiler reads stated tempi in every documented phrasing (units,
 # "tempo N", ranges -> midpoint), refuses years/"808"/track numbers, announces the default tempo, and keeps every tempo
 # the Round 1 grammar read from a whole number.
