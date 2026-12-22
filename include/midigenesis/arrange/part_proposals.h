@@ -42,6 +42,8 @@ struct AlternativesRequest {
     int count = 3;                 // 1 to kMostAlternatives
     std::uint64_t seed = 1;        // the first seed that is tried; the next ones follow
     std::optional<bool> guardPadBass;  // MG-1544: edit::RegenSpec::guardPadBass (unset = the song's setting)
+    bool contextAware = false;           // MG-3852: edit::RegenSpec::contextAware (the context arm; off = unchanged)
+    std::optional<int> contextSection;   // MG-3852: edit::RegenSpec::contextSection (1-based; unset = unchanged)
 };
 inline constexpr int kMostAlternatives = 5;
 

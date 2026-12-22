@@ -5,12 +5,12 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm the library behaviour the routes rely on with the existing check `core.section_context` (tests/core_standalone/section_context_check.cpp), unchanged
+- [X] T001 Confirm the library behaviour the routes rely on with the existing check `core.section_context` (tests/core_standalone/section_context_check.cpp), unchanged
 
 ## Phase 2: Foundational (library-side request fields, Qt-free)
 
-- [ ] T002 Add `bool contextAware = false; std::optional<int> contextSection;` to `arrange::AlternativesRequest` in include/midigenesis/arrange/part_proposals.h and pass both to the RegenSpec in src/arrange/part_proposals.cpp (unset: unchanged)
-- [ ] T003 [P] Add `std::optional<int> contextSection;` to `orch::NativeVariantOptions` in include/midigenesis/orchestration/variant_jobs.h and pass it to the RegenSpec in src/orchestration/variants/variant_jobs.cpp (unset: unchanged)
+- [X] T002 Add `bool contextAware = false; std::optional<int> contextSection;` to `arrange::AlternativesRequest` in include/midigenesis/arrange/part_proposals.h and pass both to the RegenSpec in src/arrange/part_proposals.cpp (unset: unchanged)
+- [X] T003 [P] Add `std::optional<int> contextSection;` to `orch::NativeVariantOptions` in include/midigenesis/orchestration/variant_jobs.h and pass it to the RegenSpec in src/orchestration/variants/variant_jobs.cpp (unset: unchanged)
 
 ## Phase 3: User Story 1 - command line (P1)
 

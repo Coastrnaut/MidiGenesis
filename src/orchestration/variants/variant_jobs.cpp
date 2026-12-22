@@ -421,6 +421,7 @@ VariantGenerator nativeVariantGenerator(const NativeVariantOptions& options) {
         spec.motif = options.motif;
         spec.registerLow = options.registerLow;
         spec.registerHigh = options.registerHigh;
+        spec.contextSection = options.contextSection;  // MG-3852
         spec.listen = options.listen;        // MG-3560
         spec.songMotif = options.songMotif;
         spec.steering = w.steering;  // MG-2582
