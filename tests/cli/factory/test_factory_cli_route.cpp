@@ -406,6 +406,12 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
                                              d + "/runCut/cells/001/attempt-1/record.json", "--file", "reply.txt"} + tool);
         check(cutImport.code == 5 && cutImport.err.contains("factory.record_attempt") && cutImport.err.contains("cut off"),
               "v2: a cut-off attempt is refused for import");
+        const QString contDir = d + "/runEnded-factory_continued_line_end/cells/001/attempt-1";
+        write(song2 + "/reply.txt", read(contDir + "/reply.txt"));
+        Out contImport = run(cli, QStringList{"factory", "record", "event", song2, "--kind", "result", "--attempt", contDir + "/record.json",
+                                              "--file", "reply.txt"} + tool);
+        check(contImport.code == 5 && contImport.err.contains("factory.record_attempt") && contImport.err.contains("continued"),
+              "v2: a continued attempt is refused for import");
     }
 
     // MG-3669: --detach (mock route): the command returns at once and the runner finishes the run on its own.
