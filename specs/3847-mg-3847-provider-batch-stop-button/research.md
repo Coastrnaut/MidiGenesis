@@ -1,0 +1,6 @@
+# Research: MG-3847
+
+- **Decision**: reuse `BatchSender::cancel` (MG-3801), which asks the route to cancel and closes the batch with finished results kept. **Rationale**: it already books answered requests and worst-cases the rest and never submits. **Alternatives**: a new cancel path in the window (duplicates booking rules).
+- **Decision**: outcome per request as an optional record field written only on cancelled records. **Rationale**: keeps finished records byte-identical and old records readable. **Alternatives**: a new schema `mg.ai.batch/3` (breaks readers and fixtures for no gain); keeping outcomes only in the window note (the ledger asks for the record).
+- **Decision**: shortcut Alt+B with `Qt::WidgetWithChildrenShortcut` on the provider window, the pattern of the agent filters and approval inbox panels. **Rationale**: B is no menu access key (F, E, G, T, N, V, H). **Alternatives**: Esc (taken by dialogs and the roll), Ctrl+period (the transport Stop is the period key).
+- **Decision**: Stop disabled while the window is busy. **Rationale**: an in-flight submission ends as sent, refused or uncertain under MG-3801's rules; cancelling it would turn a definite answer into an uncertain one.
