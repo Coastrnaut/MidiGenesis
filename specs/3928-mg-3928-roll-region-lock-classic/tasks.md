@@ -1,0 +1,45 @@
+# Tasks: Roll edits in a classic song are refused inside a region lock, with the lock named (MG-3928)
+
+**Input**: spec.md, plan.md, research.md, data-model.md, contracts/refusal.md, quickstart.md
+**Tests**: requested (AC-1..AC-3), Qt Test offscreen with a timeout.
+
+## Phase 1: Setup
+
+- [ ] T001 Keep the probe tests/gui/test_roll_region_lock.cpp (matrix rig: Region locks panel lock, eight edits, .mgproj read back, song-folder head) as the feature's test file
+
+## Phase 2: Foundational
+
+- [ ] T002 In src/pianoroll/edit.cpp make roll::applyEdit apply the validated edit to a copy, refuse with "pianoroll.region_locked" ("the edit would change locked material: <describeLockViolations>; nothing was changed") when regionLockViolations(before, copy) is not empty, and only then replace the song
+- [ ] T003 [P] List pianoroll.region_locked in the error comment of include/midigenesis/pianoroll/edit.h
+- [ ] T004 [P] In src/cli/studio/studio_edit.cpp mapRollError map pianoroll.region_locked to ws.service.locked like track_locked and note_locked
+
+## Phase 3: User Story 1 - A region lock holds on the roll in a classic song (P1)
+
+**Independent test**: backlog.mg_3928.ac01
+
+- [ ] T005 [US1] Split the matrix slot in tests/gui/test_roll_region_lock.cpp into rollEditsHonourRegionLocksClassic (24 classic cases per contracts/refusal.md: refused cases unchanged on screen and in the saved .mgproj with region:rl1 and the reason named, allowed cases saved)
+
+## Phase 4: User Story 2 - Song folders keep their behaviour (P1)
+
+**Independent test**: backlog.mg_3928.ac02
+
+- [ ] T006 [US2] Slot rollEditsHonourRegionLocksSongFolder in tests/gui/test_roll_region_lock.cpp (the same 24 cases, head version after flushAutosave)
+
+## Phase 5: User Story 3 - The check is shown to matter (P2)
+
+**Independent test**: backlog.mg_3928.ac03_planted
+
+- [ ] T007 [US3] Slot rollEditsHonourRegionLocksPlanted in tests/gui/test_roll_region_lock.cpp: a test-only roll::EditSink that applies the edit to a copy with metadata["locks.regions"] taken out and put back (the behaviour before the fix), installed with LayeredRollWidget::setEditSink; the classic matrix must report at least one should-be-refused edit as stored
+
+## Phase 6: Polish
+
+- [ ] T008 Register backlog.mg_3928.ac01, ac02 and ac03_planted in tests/qt/CMakeLists.txt (RESOURCE_LOCK qt-offscreen, TIMEOUT 600) and the glob test test_roll_region_lock with TIMEOUT 900; reconfigure
+- [ ] T009 Build mg_studio_tests and mg_core_tests through the token and run "^(backlog\.mg_3928\.|test_roll_region_lock|test_region_lock|test_layered_roll|pianoroll|cli\.studio)" plus governance.(interface_index|r6_test_honesty)
+
+## Dependencies
+
+T002 before T005-T007; T003, T004 parallel with T002; T008 after T005-T007; T009 last.
+
+## Implementation strategy
+
+MVP: T002 + T005 (classic songs refuse). Then the song-folder and planted checks.
