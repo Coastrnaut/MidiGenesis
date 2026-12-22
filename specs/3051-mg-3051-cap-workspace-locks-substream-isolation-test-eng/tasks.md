@@ -18,7 +18,7 @@
 
 **Independent test**: `backlog.mg_3051.ac01_renamed_track_same_notes`.
 
-- [ ] T003 [US1] Mode `rename`: for seed 7, compare the bass fresh notes of the original song with (a) the bass renamed "Low end", (b) the bass renamed and section "Verse" renamed "Verse 1", (c) case (a) with `contextAware = true`, (d) bass and drums swapping names, with the bass then renamed "low end" (case only); all four equal the original; print `regen_isolation_check: OK rename`
+- [ ] T003 [US1] Mode `rename`: for seed 7, compare the bass fresh notes of the original song with (a) the bass renamed "Low end", (b) the bass renamed and section "Verse" renamed "Verse 1", (c) case (a) with `contextAware = true`, (d) bass and drums swapping names, with the bass then renamed "low end" (case only); all four equal the original; also a request for {bass, drums} with only the bass renamed leaves both tracks' fresh notes equal to the unrenamed request (spec US1 scenario 2); print `regen_isolation_check: OK rename`
 
 ## Phase 4: User Story 2 - only an explicit reseed changes the notes (P1)
 
