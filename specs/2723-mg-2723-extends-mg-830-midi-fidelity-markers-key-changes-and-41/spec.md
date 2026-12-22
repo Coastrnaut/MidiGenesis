@@ -93,10 +93,13 @@ licence.
   (pitch, motif id).
 - **FR-003**: Import MUST read plan marks back into the sections (matched by start bar, created when missing), the
   motifs and the notes' motif ids; a mark that cannot be used is left out with import.plan_mark_ignored. A file without
-  plan marks MUST import exactly as before.
+  plan marks MUST import exactly as before. Valid values: energy and tension 0..1, bars 1..1024, pitch 0..127, durations
+  above 0, type, label, motif id 1..64 characters (label and type may be empty), provenance up to 256 characters. A section
+  mark matches the section that starts at its bar; a motif-note mark matches every note with that start and pitch in the
+  parts read from its file track.
 - **FR-004**: A Qt-free reader MUST give the AI provenance and licence of a MIDI file: involvement, models, roles, app,
   revision (from the MG-1225 text event) and licence (from the copyright event at tick 0); nothing when the file is not
-  marked.
+  marked. A licence without a mark is still given, with marked false and no involvement.
 - **FR-005**: The same reader MUST work on a MusicXML score (the midigenesis-ai-provenance field and <rights>).
 - **FR-006**: Tests backlog.r8_450.ac01..ac05 MUST prove FR-001..FR-005 and the existing marks of MG-1225/MG-2120
   (MIDI text and copyright events, MusicXML identification), each with a planted failure.
