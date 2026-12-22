@@ -14,5 +14,13 @@
 - Rationale: nothing is created for an export that is refused.
 
 ## R4 Planted failure
-- Decision: studio commands use the existing host export fault (`exportFaults.outputSave`); ws export uses a read-only folder
-  in the parent chain, so creation of the deepest folder fails after the outer ones were made.
+- Decision: no new product switch. ws: `--revision no-such-revision` is refused by `snapshotAt` (ws_cli.cpp ~588), which runs
+  after the folders are made, so it exercises the cleanup. Studio: the existing test-only `Host::exportFaults.outputSave`
+  (used by export_take_check.cpp:174).
+- Alternatives considered: a read-only folder in the parent chain (Windows does not reliably refuse creating a subfolder in a
+  read-only folder); a new environment fault variable (a product switch, rejected).
+
+## R5 Test shape
+- Decision: one CTest whose cmake driver runs the ws binary and an in-process studio check.
+- Rationale: studio commands are tested in process with a Host (tests/core/CMakeLists.txt:1171); ws commands through the binary
+  (tests/cli/ws_export_compact.cmake pattern).

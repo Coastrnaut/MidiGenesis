@@ -14,9 +14,10 @@ stay exit 7 (they already are for these commands); the test proves both halves f
 **Language/Version**: C++20; CMake 3.25 test script
 **Primary Dependencies**: mg_core (paths.h), src/cli_ws (midigenesis_ws), src/cli/studio (mg_studio_cli); no Qt
 **Storage**: export destinations only
-**Testing**: CTest; one `cmake -P` script driving `midigenesis_ws` (workspace and studio commands), planted fault through the
-existing host export faults (`inv.host->exportFaults.outputSave`, studio_album_export.cpp:344) for the studio commands and
-`--fail-after` style test hook already used by ws exports, if present; else a read-only file in the target folder
+**Testing**: CTest; one test, a `cmake -P` driver that runs (1) `midigenesis_ws` for the two workspace commands and (2)
+the in-process Qt-free check `export_folder_rules_check` (mg_core_tests program linking mg_studio_cli, as export_take_check at
+tests/core/CMakeLists.txt:1171) for the three studio commands. Planted failures use existing seams only: ws, an unknown
+`--revision` (refused after the folders were made); studio, the test-only `Host::exportFaults.outputSave` (studio_core.h:148)
 **Target Platform**: Windows x64 of record; Linux, macOS CI
 **Project Type**: CLI
 **Performance Goals**: none
@@ -55,13 +56,20 @@ Post-design: pass.
    `studio::exitCodeFor`); the test pins it for all five.
 6. Help and catalog: one sentence in the ws usage (ws_cli.cpp ~181) and in each studio command's catalog description
    ("missing folders of --out are created"); regenerate tests/resources/generated/reference/cli/command-catalog.md.
-7. Test tests/cli/export_folder_rules.cmake (first line `cmake_minimum_required(VERSION 3.25)`): one workspace; for each of the
-   five commands: (a) destination two levels under a missing folder: exit 0 and output present; (b) same destination again
-   without `--overwrite`: exit 7, `*.exists`, sha256 of every file unchanged; (c) planted failure after the folders were made
-   (studio: `exportFaults.outputSave` through the test host env used by tests/cli/studio/export/export_take_check.cpp; ws: a
-   destination whose parent chain ends in a read-only folder made by the test) leaves no created folder. Prints
-   `export_folder_rules: OK`. Registered as `backlog.cap_0301.ac01_export_folder_rules_aligned` in tests/cli/CMakeLists.txt
-   inside `if(TARGET midigenesis_ws)`.
+7. Test, one CTest `backlog.cap_0301.ac01_export_folder_rules_aligned`:
+   - tests/cli/export_folder_rules.cmake (first line `cmake_minimum_required(VERSION 3.25)`, `-DWS=$<TARGET_FILE:midigenesis_ws>`
+     `-DCORE_TESTS=$<TARGET_FILE:mg_core_tests>`): for `midigenesis_ws export` and `album export`: (a) `--out` two levels under a
+     missing folder: exit 0, output present; (b) the same `--out` again without `--overwrite`: exit 7, `ws.cli.exists`, sha256
+     of every file unchanged; (c) planted: `export --revision no-such-revision` into a missing folder fails and no created
+     folder remains. Then runs `CORE_TESTS export_folder_rules_check studio <fixture> <work>` and requires its OK line.
+   - tests/cli/studio/export/export_folder_rules_check.cpp (in process, Qt-free, Host as export_take_check.cpp): the same
+     (a), (b), (c) for `studio export`, `studio album export` and `studio album export-lanes`, the planted failure being
+     `host.exportFaults.outputSave = SaveStep::Write`; also `--dry-run` into a missing folder creates nothing (FR-005) and
+     `studio validity` keeps refusing a missing `--out` with `studio.io.output` (FR-006). Prints
+     `export_folder_rules_check: OK studio`.
+   - The driver prints `export_folder_rules: OK`; registered in tests/cli/CMakeLists.txt inside `if(TARGET midigenesis_ws AND
+     TARGET mg_core_tests)` with PASS_REGULAR_EXPRESSION `export_folder_rules: OK`, TIMEOUT 600; the program is registered in
+     tests/core/CMakeLists.txt next to export_take_check (`mg_test_program`, link mg_studio_cli mg_core, `mg_apply_flags`).
 
 ### Tests that change (named)
 - tests/cli/studio/export/export_take_check.cpp:176,185 and tests/cli/studio/album_export/studio_album_export_check.cpp:389,399
