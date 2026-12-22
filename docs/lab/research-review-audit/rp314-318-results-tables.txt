@@ -1,0 +1,68 @@
+## 1. E47 critic, planted place mentioned with the fault / still mentioned without it
+persisted = the same place is also flagged in the original song; stop rate = share of mentioned pairs not persisted
+pairs 288 scored 283
+critic@0.10  all                    n 283 mentioned 251 (88.7%) stopped  43 (17.1%) persisted-but-not-mentioned 3
+critic@0.15  all                    n 283 mentioned 213 (75.3%) stopped  52 (24.4%) persisted-but-not-mentioned 2
+critic@0.15  bass_non_chord_tones   n  48 mentioned  47 (97.9%) stopped  21 (44.7%) persisted-but-not-mentioned 0
+critic@0.15  density_spike          n  48 mentioned  23 (47.9%) stopped   1 (4.3%) persisted-but-not-mentioned 1
+critic@0.15  flattened_velocity     n  48 mentioned  32 (66.7%) stopped  10 (31.2%) persisted-but-not-mentioned 0
+critic@0.15  leap_insertion         n  45 mentioned  42 (93.3%) stopped   5 (11.9%) persisted-but-not-mentioned 1
+critic@0.15  off_key_notes          n  48 mentioned  48 (100.0%) stopped  15 (31.2%) persisted-but-not-mentioned 0
+critic@0.15  register_collision     n  46 mentioned  21 (45.7%) stopped   0 (0.0%) persisted-but-not-mentioned 0
+critic@0.25  all                    n 283 mentioned 158 (55.8%) stopped  69 (43.7%) persisted-but-not-mentioned 6
+guard        all                    n 187 mentioned  97 (51.9%) stopped  63 (64.9%) persisted-but-not-mentioned 1
+diagnose     all                    n 283 mentioned 278 (98.2%) stopped  43 (15.5%) persisted-but-not-mentioned 0
+mock         all                    n 283 mentioned 213 (75.3%) stopped  52 (24.4%) persisted-but-not-mentioned 2
+
+## 2. E07 export
+units 50 notes 68580 drop-report items 905 units with items 50
+differences seen: exact method 0 | onset/pitch F1 method 0 | matched to a drop item 0
+engine_fixture 26 items 719
+r6_song 24 items 186
+compared files byte-identical 50 | score hash of the composition differs from the re-import 50
+
+## 3. Plan and seed
+
+### 3a. E09 composite, 24 plans x 20 seeds
+cells 480 shares plan, seed, plan x seed: 99.6% 0.0% 0.4%
+
+### 3b. E17 default-arm MIDI, 24 plans x 5 seeds, note-event distance
+files 120 note count equals the recorded count 120
+onset and pitch: plan, seed, plan x seed: 92.3% 0.5% 7.3%
+   plan share leaving each plan out in turn: 91.8% to 93.9%
+onset, pitch, length, velocity: plan, seed, plan x seed: 59.5% 2.2% 38.3%
+   plan share leaving each plan out in turn: 57.7% to 60.8%
+mean distance between two seeds of one plan (1 - F1, onset and pitch): median 0.044, range 0.000 to 0.506
+by engine family (track level): tracks, songs, tracks the seed never changes, mean seed distance
+  contour                  7   7   0 0.371
+  drums                   17  17   2 0.152
+  comp                    18  18  16 0.074
+  pad                      5   5   3 0.073
+  authored only           26  24  26 0.000
+  bass                    23  23  23 0.000
+  arp                      2   2   2 0.000
+
+### 3c. E44 realisations: 24 briefs x 4 engine sets x 5 seeds (E44 itself is not_run; values only)
+  declared   songs whose notes the seed never changes: 5
+  primary    songs whose notes the seed never changes: 0
+  alternate  songs whose notes the seed never changes: 7
+  contrast   songs whose notes the seed never changes: 0
+  metrics known in all 480 and not constant: 93
+  brief                            mean share 65.0%, median 68.7%
+  engine set within brief          mean share 33.9%, median 30.5%
+  seed within brief                mean share 0.3%, median 0.1%
+  engine set x seed within brief   mean share 0.8%, median 0.4%
+  within a brief, mean of metrics: engine set, seed, interaction: 94.9% 1.4% 3.7% (82 metrics)
+
+## Files read (sha256)
+358383aaedfd303bd214b1c99d106f0dd2b813a0ffd0af771ba74377cf2c2648 E47-r2/E-47/steps.json
+cfd4701756c1c7ff67e1391177f5d4e054d33de290b655e8580ef5c08df9c25d E47-r2/E-47/manifest.json
+f534da1a4572ac9bbce6f9bb1e933ac6899f4de119ae4da3bf2d59720baba9d6 E07-r2/E-07/units.json
+6197a814e9450e06a61563973b8c6e3ce98716ce0fdddf328e92259eec9ae66d E07-r2/E-07/steps.json
+e61b08a7960b2380ae60da077c51a0058e3779fbb75622736de794676219cf13 E07-r2/E-07/manifest.json
+80a6851ce34449ca56f2c0f1d074d4ed6b68f1b8362fc6dab78f40b8c7aa800a E09-r2/E-09/steps.json
+888e8207ffc5fa3bdf611b344d25c212cfb3980d0ece205d256818f843a8ff13 E09-r2/E-09/manifest.json
+2fdd77b169e705ea3835ba5beec0ff871cdc473ac2cbf3ffda568f7306e1609d E17-r2/E-17/steps.json
+a767b12a95cb6ba54924f359b22c3b1417e9062b4f7beedb4eb5929a075283a7 E17-r2/E-17/manifest.json
+91a1b911651596af6a83d3bb41bd3ba048aab55ccbb38d8c3066a94ae90ced8f E44-r2/E-44/realisations.json
+89cce60e2689db06708e6d16431039c2a7118944e1ff7feacee642b14e47a9a7 E44-r2/E-44/manifest.json
