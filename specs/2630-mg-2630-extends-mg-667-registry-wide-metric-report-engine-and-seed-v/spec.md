@@ -9,6 +9,27 @@ reports show sample size, seed spread and interval, not just one registry endpoi
 per-leap qualified positions and coverage; oracle: a planted all-step song reports undefined, not 0; a late response is
 counted per rule. Offline only, zero outbound connections, 0 USD.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: How is the interval of the difference of means computed? → A: Percentile bootstrap with the MG-667 settings (seed
+  20261203, 10,000 resamples, quantile type 7, 95%); each resample draws side A's known values with replacement, then
+  side B's, from one generator, and takes mean(B) - mean(A). The sides are independent samples (no pairing by seed).
+- Q: Which seeds does each side use? → A: Seeds 1..N on both sides, the same as MG-667; a different seed range per side
+  is out of scope.
+- Q: What does the per-leap report read? → A: The song envelope that other studio analyze commands read (`--input FILE`
+  or `--project`/`--branch`), the same melody line as the registered metrics; positions are 1-based bar and beat from the
+  song's time map, plus the 0-based note index in that line.
+- Q: Is the per-leap list bounded? → A: At most 4,096 leaps are listed (in order); the rule summaries always count every
+  leap, and the result says how many were left out of the list (`leaps_listed`, `leaps_total`).
+- Q: What is the sample statement called in each report? → A: A `sample` object with `per_side` (array of counts),
+  `seed_spread` (boolean), `interval` (boolean) and `note`; in MG-502 it is a separate accessor outside the comparison's
+  JSON and fingerprint.
+
 ## Background
 
 MG-667 gave one registry-wide metric report engine and a seed-variance summary of one generator spec
@@ -116,6 +137,7 @@ the share; the share equals the registered metric's value.
 - Non-finite values never appear; a value that cannot be computed is unknown.
 - A leap of exactly a fourth (5 semitones) is a leap for both rules; repeated notes (interval 0) are moves of size 0.
 - A song with no melody track: the per-leap report is unknown with the melody source reason.
+- More than 4,096 leaps: the list stops at 4,096, the summaries still count every leap and the result names the total.
 - Mock providers and real providers are never involved: every report is computed from stored notes, offline.
 
 ## Requirements *(mandatory)*
@@ -125,7 +147,8 @@ the share; the share equals the registered metric's value.
 - **FR-001**: The system MUST offer a seed-aware comparison of two generator specs over seeds 1..N (1 <= N <= 100) that,
   for every registered metric in registry order, reports per side the known and unknown seed counts, mean, sample
   standard deviation and percentile bootstrap interval of the mean (MG-667 settings), and the difference of means
-  (B minus A) with a percentile bootstrap interval of the difference, from known values only.
+  (B minus A) with a percentile bootstrap interval of the difference (independent resampling of each side, see
+  Clarifications), from known values only.
 - **FR-002**: Absent statistics MUST be null and labelled unknown; an unknown value MUST never be shown or aggregated as 0.
 - **FR-003**: The comparison MUST be deterministic: the same inputs give the same numbers and the same bytes.
 - **FR-004**: The comparison MUST be reachable through the studio command family as `studio analyze seeds --spec A
