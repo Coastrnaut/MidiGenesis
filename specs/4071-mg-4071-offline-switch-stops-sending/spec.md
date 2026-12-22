@@ -18,6 +18,14 @@ settings but never tell the connection, so the kept provider is never dropped.
 The fault came in with 47fcc709f1 (2026-12-02, round 4: "wire the AI connection for real") and is in every studio built from
 main since then.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Does every configuration change (connect dialog, local offer, AI settings page) also cancel a running request, or only a network change? → A: Only a change of the stored network settings cancels; the other changes keep today's behaviour (drop the kept chains, the running request finishes) (FR-003, FR-004).
+- Q: How does the connection know the network settings changed? → A: It compares the route key part built from the stored settings with the one it last saw; a Models panel change notifies it, and every route reads the stored settings again, so a writer outside the panel is covered by the key (FR-001, FR-002).
+- Q: Which running requests are cancelled? → A: Requests of the providers the studio connection keeps (compose chain, verb chain, API verb route session); a composer session run already going and an open Proof E run are named for registration, not cancelled here (FR-003, FR-006).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Choosing Offline stops the next request (Priority: P1)
