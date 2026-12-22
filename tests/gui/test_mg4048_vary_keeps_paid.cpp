@@ -10,6 +10,9 @@
 // Every provider here is a MOCK, labelled as such; no network, no spend.
 #include "mg_test_main.h"
 #include <QComboBox>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QLineEdit>
 #include <QPlainTextEdit>
 #include <QPushButton>
@@ -35,6 +38,7 @@
 #include "midigenesis/orchestration/candidate_store.h"
 #include "midigenesis/orchestration/contextual_actions.h"
 #include "midigenesis/orchestration/parallel_roles.h"
+#include "midigenesis/orchestration/task_assignment.h"
 #include "midigenesis/qt/providersettings.h"
 #include "pianoroll_raster.h"  // LayeredRollWidget
 #include "start_screen.h"
@@ -129,6 +133,48 @@ public:
     std::atomic<int> calls{0};
     std::atomic<int> storedAtThird{-1};
 };
+// A MOCK that answers every request with one Bass note inside bars 5-6 (each action in the binding check).
+class AnswerMock : public ai::ModelProvider {
+public:
+    explicit AnswerMock(ai::ProviderKind k) : kind_(k) {}
+    std::string name() const override { return "scripted-answer-mock"; }
+    bool isMock() const override { return true; }
+    ai::ProviderCapabilities capabilities() const override {
+        auto c = ai::claudeCapabilities();
+        c.kind = kind_;
+        return c;
+    }
+    ai::StructuredResponse send(const ai::StructuredRequest& r) override {
+        const int n = ++calls;
+        ai::StructuredResponse out;
+        out.providerName = name();
+        out.providerKind = kind_;
+        out.isMock = true;
+        out.model = r.model;
+        NotePatch p;
+        p.add = {NoteAdd{"Bass", 40 + (n % 20), 4 * mgtest::kModeBar + mgtest::kModeBar / 2, mgtest::kModeBar / 4, 90}};
+        out.ok = true;
+        out.text = roleResultDocument("scripted mock answer", {}, p).dump();
+        out.stopReason = ai::StopReason::EndTurn;
+        out.usage.inputTokens = 400;
+        out.usage.outputTokens = 60;
+        out.usage.reported = true;
+        return out;
+    }
+    void cancel() override {}
+    std::atomic<int> calls{0};
+
+private:
+    ai::ProviderKind kind_;
+};
+
+// MOCK loopback LM Studio listing one loaded model (the local connection's offer).
+const QByteArray kLoadedV1 = R"({"models":[
+ {"type":"llm","publisher":"test","key":"test/mock-local-27b","display_name":"Mock Local 27B",
+  "loaded_instances":[{"id":"test/mock-local-27b","config":{"context_length":66048,"parallel":1}}],"max_context_length":262144,
+  "format":"gguf","capabilities":{"vision":false,"trained_for_tool_use":true}}
+]})";
+
 class Forwarder : public ai::ModelProvider {
 public:
     explicit Forwarder(std::shared_ptr<ai::ModelProvider> p) : p_(std::move(p)) {}
@@ -178,7 +224,101 @@ class TestMg4048VaryKeepsPaid : public QObject {
     Q_OBJECT
 private slots:
     void varyKeepsPaidAnswers();
+    // MG-4048 follow-up (lead): every contextual AI action through the studio's connection binding, with a connected
+    // Claude and a connected local model (MOCK stand-ins): the request names a provider profile id the validation
+    // accepts, so Create is available and one candidate is stored per action. Planted fault: the binding passes the
+    // consent name ("claude@host:port") again.
+    void everyActionClaude() { everyAction(false); }
+    void everyActionLocal() { everyAction(true); }
+
+private:
+    void everyAction(bool local);
 };
+
+void TestMg4048VaryKeepsPaid::everyAction(bool local) {
+    QTemporaryDir d;
+    auto store = std::make_shared<MemoryStore>();
+    MockHttpServer lm;  // MOCK loopback port: a loaded model for the local case, nothing for the Claude case
+    if (local) {
+        lm.status = 200;
+        lm.reason = "OK";
+        lm.body = kLoadedV1;
+    } else {
+        lm.status = 404;
+        lm.reason = "Not Found";
+        lm.body = "{}";
+    }
+    auto models = std::make_shared<MockModels>();
+    auto adapter = std::make_shared<AnswerMock>(local ? ai::ProviderKind::LocalCompatible : ai::ProviderKind::Claude);
+    auto w = std::make_unique<MainWindow>(opts(d, store));
+    StudioAiConnection* conn = findStudioAiConnection(w.get());
+    QVERIFY(conn);
+    conn->setDetectPorts({static_cast<int>(lm.server.serverPort())});
+    conn->setModelsPortFactory([models] { return models; });
+    w->providerFactory().setAdapterBuilder([adapter](const qt::AdapterSpec&) -> std::unique_ptr<ai::ModelProvider> {
+        return std::make_unique<Forwarder>(adapter);
+    });
+    w->setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+    w->show();
+    QVERIFY(QTest::qWaitForWindowExposed(w.get()));
+    w->document()->setComposition(mgtest::modeSong(), QStringLiteral("seed"));
+    QString why;
+    QVERIFY2(w->document()->flushAutosave(&why), qPrintable(why));
+    ws::WorkspaceService* svc = w->document()->workspaceService();
+    QVERIFY(svc);
+
+    // Connect the person's way from the start screen.
+    StartScreenDialog* s = w->studioShell()->openStartScreen();
+    QVERIFY(s);
+    s->composeAiButton()->click();
+    if (local) {
+        auto* offer = waitForChild<LocalModelOfferDialog>(w.get());
+        QVERIFY2(offer, "the detected loopback model is offered");
+        offer->useButton()->click();
+    } else {
+        auto* connect = waitForChild<ConnectClaudeDialog>(w.get());
+        QVERIFY(connect);
+        connect->findChild<QLineEdit*>("connectClaudeKey")->setText(kFakeKey);
+        connect->startConnect();
+    }
+    QTRY_VERIFY_WITH_TIMEOUT(!s->isVisible(), 10000);
+    QCOMPARE(w->studioShell()->onlineOffer().mode(), ai::OfferMode::Connected);
+
+    auto* acts = w->findChild<ContextAiActions*>("contextAiActions");
+    QVERIFY(acts && acts->providerAvailable());
+    const Composition stored = svc->snapshot("main").value().envelope.score;
+    std::vector<StableId> bass;
+    for (const auto& t : stored.tracks)
+        if (t.name == "Bass")
+            for (const auto& n : t.notes)
+                if (n.start >= 4 * mgtest::kModeBar && n.start < 6 * mgtest::kModeBar) bass.push_back(n.id);
+    QVERIFY(!bass.empty());
+    std::size_t expected = inboxPatches(*svc);
+    for (ContextActionKind kind : {ContextActionKind::Regenerate, ContextActionKind::Vary, ContextActionKind::Revise}) {
+        QVERIFY(w->studioShell()->selection().setNotes(bass));
+        ContextActionDialog* dlg = acts->openAction(w->studioShell()->layeredRoll(), kind, ContextTargetKind::Selection);
+        QVERIFY(dlg);
+        dlg->routeBox()->setCurrentIndex(1);  // the connected model (a MOCK behind the connection)
+        if (dlg->countBox()->isEnabled()) dlg->countBox()->setValue(1);
+        dlg->wordsBox()->setPlainText(QStringLiteral("a busier bass"));
+        const std::string name(contextActionName(kind));
+        QVERIFY2(dlg->createButton()->isEnabled(), qPrintable(QString::fromStdString(name) + ": " + dlg->statusText()));
+        QVERIFY2(dlg->createCandidates(), qPrintable(QString::fromStdString(name) + ": " + dlg->statusText()));
+        ++expected;
+        QCOMPARE(inboxPatches(*svc), expected);
+        dlg->close();
+    }
+    SessionService sessions(svc->store());
+    ContextActionService actions(*svc, sessions);
+    auto listed = actions.list();
+    QVERIFY(listed.ok() && listed.value().size() >= 3);
+    for (const auto& v : listed.value()) {
+        if (v.route != ContextRoute::Provider) continue;
+        QVERIFY2(isValidProviderProfileId(v.providerProfile), v.providerProfile.c_str());
+    }
+    qInfo("mg4048 binding (%s): regenerate, vary and revise each stored one candidate; %d MOCK requests; profile %s",
+          local ? "local" : "claude", adapter->calls.load(), listed.value().back().providerProfile.c_str());
+}
 
 void TestMg4048VaryKeepsPaid::varyKeepsPaidAnswers() {
     QTemporaryDir d;
