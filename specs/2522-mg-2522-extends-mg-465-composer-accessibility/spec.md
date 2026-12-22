@@ -18,6 +18,25 @@ named with pitch, position, length, velocity, track and states), MG-443 region l
 written reason), MG-2161 (a roll refusal shown in the status bar), MG-454 approval inbox (refused decisions kept in the
 status line).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: documented reversible defaults under the owner's standing instruction, not owner approvals.
+
+- Q: How is a refused approval produced in the check? → A: The waiting item is decided once through the workspace (as
+  another window would), then Approve is pressed on the inbox row that still shows it; the workspace refuses the second
+  decision. The next step is "Choose Refresh to read the inbox again, then decide the items that still wait."
+- Q: What next step does each roll refusal kind give? → A: Track locked: "Unlock the track in Track controls, or choose
+  another track with Alt+Down."; note locked (note or region lock): "Unlock it first, or choose another note with
+  Ctrl+Right."; out of the edit scope: "Choose an editable track with Alt+Down."; any other refusal: "Choose another note
+  with Ctrl+Right, or press Esc to clear the selection."
+- Q: Which edit key triggers the refused roll edit in the check? → A: Up (raise the selected note's pitch by one
+  semitone) on a note of a locked track, focus on the roll.
+- Q: How are the checks registered? → A: backlog.r8_249.ac01..ac03 with ac01_planted, ac02_planted and ac03_planted, each
+  a slot of one Qt test, offscreen with a 600 s timeout. The planted variants switch the new behaviour off through a
+  test-only seam (the region-lock words, the roll refusal announcement, the approval refusal announcement).
+
 ## Gap found in MG-465's passed behaviour
 
 - A note's spoken name says "locked" only for a note lock or a track lock. A note protected by a region lock (MG-443) is
