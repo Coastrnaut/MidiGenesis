@@ -78,7 +78,7 @@ reservation cost; each group reports its own unknown count and is marked a lower
 
 **Acceptance Scenarios**:
 
-1. **Given** a completed attempt with reported tokens but no price, **When** the view is read, **Then** it is counted
+1. **Given** a completed attempt with reported tokens but no price (so neither a reported nor a reserved cost), **When** the view is read, **Then** it is counted
    as billed with unknown cost, and the billed amount is marked a lower bound.
 2. **Given** an open reservation with unknown worst-case cost, **When** the view is read, **Then** the booked amount is
    marked a lower bound and the billed amount is not.
@@ -100,8 +100,9 @@ reservation cost; each group reports its own unknown count and is marked a lower
 ### Functional Requirements
 
 - **FR-001**: The spend ledger MUST classify every attempt into exactly one of: billed (settled with usage reported by
-  the provider), booked (charged at its worst-case reservation: reserved, dispatched, uncertain, cancelled after
-  sending, or settled without reported usage) or released (no charge).
+  the provider and charged at that usage's cost, or with no cost known at all), booked (charged at its worst-case reservation: reserved, dispatched, uncertain, cancelled after
+  sending, settled without reported usage, or settled with reported tokens but no reported cost while a reservation
+  cost exists) or released (no charge), using the same rule that decides the attempt's charge.
 - **FR-002**: For each of billed and booked, the ledger MUST report the attempt count, the known cost in integer
   micro-units of the budget's currency, and the count of attempts with unknown cost.
 - **FR-003**: Billed known cost plus booked known cost MUST equal the existing combined known cost, and billed plus
@@ -116,7 +117,8 @@ reservation cost; each group reports its own unknown count and is marked a lower
 - **FR-006**: The AI activity cost summary MUST carry the billed and booked amounts and counts beside its existing
   combined figure.
 - **FR-007**: Reading any of these displays MUST be read-only: no reservation, send, retry, resend, provider switch or
-  key switch happens, and the reservation-before-send rule of MG-485 is unchanged.
+  key switch happens. The spend rules stay as they are: every paid call is reserved before it is sent (MG-485), an
+  uncertain or refused call is never resent automatically, and there is no silent switch of provider or key.
 - **FR-008**: No new stored field is added; the split is derived from stored attempt rows, so workspaces written before
   this feature show it and keep their existing totals (the old route).
 - **FR-009**: The displays MUST NOT show prompts, responses, credentials, account e-mail or paths; tests use planted
@@ -124,7 +126,9 @@ reservation cost; each group reports its own unknown count and is marked a lower
 
 ### Key Entities
 
-- **Billed group**: attempts settled with provider-reported usage; amount = sum of their reported-usage costs.
+- **Billed group**: attempts settled with provider-reported usage whose charge is that usage's cost (or whose cost is
+  not known at all); amount = sum of their reported-usage costs. A settled attempt with reported tokens but no reported
+  cost is charged at its reservation by the existing rule, so it is booked.
 - **Booked group**: attempts charged at their reservation; amount = sum of their worst-case reservation costs.
 - **Spend split**: per session, the two groups with attempt count, known cost and unknown-cost count each.
 
@@ -151,3 +155,6 @@ reservation cost; each group reports its own unknown count and is marked a lower
 - "Booked worst case" means the reservation charge MG-485 already counts; this feature does not change any charge.
 - The studio window's cost panel shows the text from the core view; any layout change of the panel (separate columns or
   widgets) is a GUI split for the studio window slot and is not part of this feature.
+- Song kinds: every song whose workspace holds budget sessions (a project directory, or a classic .mgproj opened through
+  the workspace service) shows the split, because it is derived from the same ledger rows. The feature is read-only and
+  involves no track, chord, note or region lock (the classic .mgproj region-lock gap closed by MG-3928 does not apply).

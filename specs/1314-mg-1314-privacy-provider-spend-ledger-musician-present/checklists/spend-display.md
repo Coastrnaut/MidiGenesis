@@ -9,47 +9,47 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is every attempt state assigned to exactly one of billed, booked or released? [Completeness, Spec §FR-001]
-- [ ] CHK002 Are the three displays that must show the split named explicitly? [Completeness, Spec §FR-004..FR-006]
-- [ ] CHK003 Is the content of each group (attempt count, known cost, unknown-cost count) specified? [Completeness, Spec §FR-002]
-- [ ] CHK004 Are the new command-line fields specified with names and their relation to the existing combined field? [Completeness, Plan contracts/spend-split.md]
+- [x] CHK001 Is every attempt state assigned to exactly one of billed, booked or released? [Completeness, Spec §FR-001] — met: FR-001 and the data-model.md ChargeBasis table
+- [x] CHK002 Are the three displays that must show the split named explicitly? [Completeness, Spec §FR-004..FR-006] — met: FR-004 (cost view), FR-005 (budget read-out), FR-006 (AI activity)
+- [x] CHK003 Is the content of each group (attempt count, known cost, unknown-cost count) specified? [Completeness, Spec §FR-002] — met: FR-002, data-model.md SpendGroup
+- [x] CHK004 Are the new command-line fields specified with names and their relation to the existing combined field? [Completeness, Plan contracts/spend-split.md] — met: contract `budget show` section (billed/booked objects, sum equals known_cost_usd)
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "billed" defined in observable terms and distinguished from the provider's real invoice? [Clarity, Spec §Assumptions, §Clarifications]
-- [ ] CHK006 Is "booked worst case" defined as the existing reservation charge rather than a new estimate? [Clarity, Spec §Assumptions]
-- [ ] CHK007 Are the exact labels the musician reads specified? [Clarity, Spec §FR-004, §Clarifications]
-- [ ] CHK008 Is the case "usage known but no reported cost while a reservation cost exists" classified unambiguously? [Clarity, data-model.md ChargeBasis]
+- [x] CHK005 Is "billed" defined in observable terms and distinguished from the provider's real invoice? [Clarity, Spec §Assumptions, §Clarifications] — met: Assumptions bullet 1, Clarification Q1
+- [x] CHK006 Is "booked worst case" defined as the existing reservation charge rather than a new estimate? [Clarity, Spec §Assumptions] — met: Assumptions bullet 2
+- [x] CHK007 Are the exact labels the musician reads specified? [Clarity, Spec §FR-004, §Clarifications] — met: FR-004 quotes "billed (from reported usage)", "booked worst case (held at reservation)", "total counted"
+- [x] CHK008 Is the case "usage known but no reported cost while a reservation cost exists" classified unambiguously? [Clarity, data-model.md ChargeBasis] — met after fix: FR-001 and Key Entities now name it booked
 
 ## Requirement Consistency
 
-- [ ] CHK009 Do billed plus booked amounts and unknown counts provably equal the existing combined figures? [Consistency, Spec §FR-003]
-- [ ] CHK010 Is the classification rule the same one that decides the admission charge, so displays and admission cannot disagree? [Consistency, research.md R1]
-- [ ] CHK011 Is the treatment of a failed-after-send attempt consistent between Edge Cases and Clarifications? [Consistency, Spec §Edge Cases, §Clarifications]
+- [x] CHK009 Do billed plus booked amounts and unknown counts provably equal the existing combined figures? [Consistency, Spec §FR-003] — met: FR-003, data-model.md SpendSplit invariants
+- [x] CHK010 Is the classification rule the same one that decides the admission charge, so displays and admission cannot disagree? [Consistency, research.md R1] — met: FR-001 "same rule that decides the attempt's charge", research R1
+- [x] CHK011 Is the treatment of a failed-after-send attempt consistent between Edge Cases and Clarifications? [Consistency, Spec §Edge Cases, §Clarifications] — met: both say billed with reported usage, booked without
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK012 Are SC-001..SC-004 each measurable by a count or an equality against an independent sum? [Measurability, Spec §SC]
-- [ ] CHK013 Is the planted failure (one combined figure only) named and required to be caught? [Acceptance Criteria, Spec §SC-003]
+- [x] CHK012 Are SC-001..SC-004 each measurable by a count or an equality against an independent sum? [Measurability, Spec §SC] — met: SC-001 (100% equality), SC-002 (0 missing), SC-003 (planted fail), SC-004 (unchanged tests)
+- [x] CHK013 Is the planted failure (one combined figure only) named and required to be caught? [Acceptance Criteria, Spec §SC-003] — met: SC-003, US1 scenario 4
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK014 Are the empty-session, released, cancelled-after-send and overrun cases addressed? [Coverage, Spec §Edge Cases]
-- [ ] CHK015 Is unknown cost handled per group, with a lower-bound mark only on the group that has one? [Coverage, Spec §User Story 2]
-- [ ] CHK016 Is the level of the split (session, not per role or per provider) stated? [Coverage, Spec §FR-010]
+- [x] CHK014 Are the empty-session, released, cancelled-after-send and overrun cases addressed? [Coverage, Spec §Edge Cases] — met: Edge Cases bullets 1-5
+- [x] CHK015 Is unknown cost handled per group, with a lower-bound mark only on the group that has one? [Coverage, Spec §User Story 2] — met: US2 scenarios 1-2, FR-004
+- [x] CHK016 Is the level of the split (session, not per role or per provider) stated? [Coverage, Spec §FR-010] — met: FR-010, Clarification Q3
 
 ## Non-Functional, Safety and Privacy
 
-- [ ] CHK017 Is reading every display required to reserve, send, retry, resend and switch provider or key nothing? [Safety, Spec §FR-007]
-- [ ] CHK018 Is it stated that reservation before send, no resend and no silent provider or key switch are unchanged? [Safety, Spec §FR-007]
-- [ ] CHK019 Are prompts, responses, credentials, e-mail and paths excluded from every new field? [Privacy, Spec §FR-009]
-- [ ] CHK020 Are tests limited to planted ledgers and mock attempts with zero outbound connections, mocks never counted as real models? [Privacy, Spec §FR-009, §Edge Cases]
+- [x] CHK017 Is reading every display required to reserve, send, retry, resend and switch provider or key nothing? [Safety, Spec §FR-007] — met: FR-007 sentence 1
+- [x] CHK018 Is it stated that reservation before send, no resend and no silent provider or key switch are unchanged? [Safety, Spec §FR-007] — met after fix: FR-007 sentence 2 names all three
+- [x] CHK019 Are prompts, responses, credentials, e-mail and paths excluded from every new field? [Privacy, Spec §FR-009] — met: FR-009, contract "Never"
+- [x] CHK020 Are tests limited to planted ledgers and mock attempts with zero outbound connections, mocks never counted as real models? [Privacy, Spec §FR-009, §Edge Cases] — met: FR-009, Edge Cases mock bullet
 
 ## Dependencies, Old Route and Scope
 
-- [ ] CHK021 Is the old route (workspaces written before the feature) specified, with no stored field and unchanged combined totals? [Dependency, Spec §FR-008]
-- [ ] CHK022 Is the studio window layout change marked as a GUI split rather than planned here? [Scope, Spec §Assumptions, Plan §Splits]
-- [ ] CHK023 Is it stated which song kinds the feature covers (every song with a budget session, classic .mgproj or project directory)? [Gap]
+- [x] CHK021 Is the old route (workspaces written before the feature) specified, with no stored field and unchanged combined totals? [Dependency, Spec §FR-008] — met: FR-008, research R6
+- [x] CHK022 Is the studio window layout change marked as a GUI split rather than planned here? [Scope, Spec §Assumptions, Plan §Splits] — met: Assumptions bullet 3, plan Splits
+- [x] CHK023 Is it stated which song kinds the feature covers (every song with a budget session, classic .mgproj or project directory)? [Gap] — met after fix: Assumptions "Song kinds" bullet
 
 ## Notes
 
