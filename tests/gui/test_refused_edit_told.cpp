@@ -1,0 +1,362 @@
+// MG-3934: in a song folder a refused edit is told, and no waiting edit is lost silently (offscreen, main window, real
+// folder, the studio's real delay of 500 ms). A locked edit is refused where it was made and costs no valid edit; edits that the
+// folder takes back are named in exactly one notice; a failed save keeps its edits; an edit made beside a change without
+// effect is stored.
+#include "mg_test_main.h"
+#include <QLabel>
+#include <QLineEdit>
+#include <QListWidget>
+#include <QPushButton>
+#include <QStatusBar>
+#include <QTemporaryDir>
+#include <QtTest>
+
+#include "document.h"
+#include "harmony_lane_panel.h"
+#include "mainwindow.h"
+#include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace_qt/project_lock.h"
+#include "midigenesis/workspace_qt/sqlite_store.h"
+#include "notification_area.h"
+#include "studio_shell.h"
+
+using namespace mg;
+using namespace mg::gui;
+
+namespace {
+
+constexpr Tick kBar = 1920;
+
+std::string dump(const Composition& c) { return toJson(c).dump(); }
+
+// Two sections of two bars, one chord and four notes in each bar.
+Composition song(bool lockSecondSection) {
+    Composition c;
+    c.title = "Told";
+    Track t;
+    t.id = c.allocateId();
+    t.name = "Lead";
+    t.role = TrackRole::Lead;
+    for (int i = 0; i < 16; ++i) t.notes.push_back({c.allocateId(), i * 480, 480, 60 + i % 5, 80});
+    c.tracks.push_back(t);
+    for (int b = 0; b < 4; ++b) {
+        ChordEvent e;
+        e.start = b * kBar;
+        e.duration = kBar;
+        e.symbol = "C";
+        e.pitchClasses = {0, 4, 7};
+        c.chords.push_back(e);
+    }
+    c.sections = {{"Verse", "verse", 0, 2, 0.5, 0.5, false}, {"Chorus", "chorus", 2, 2, 0.5, 0.5, lockSecondSection}};
+    return c;
+}
+
+MainWindow::Options options(QTemporaryDir& d, bool folder = true) {
+    MainWindow::Options o;
+    o.settingsFile = d.filePath("settings.ini");
+    o.journalPath = d.filePath("recovery.mgj");
+    o.libraryPath = d.filePath("library.sqlite");
+    o.extensionDir = d.filePath("extensions");
+    o.autosaveMs = 0;
+    o.audioDevice = false;
+    o.shell = "studio2";  // the shell with the harmony lane and the list of notices
+    if (folder) o.workspaceDir = d.filePath("told.mgworkspace");
+    return o;
+}
+
+// Another program's own connection to the same folder.
+struct OtherWriter {
+    std::unique_ptr<ws::WorkspaceStore> store;
+    std::optional<ws::WorkspaceService> service;
+    explicit OtherWriter(const QString& dir) {
+        auto s = ws::SqliteWorkspaceStore::open((dir + "/" + ws::kDatabaseFileName).toStdString(), ws::SqliteOptions{});
+        if (!s.ok()) return;
+        store = std::move(s).take();
+        auto v = ws::WorkspaceService::open(*store);
+        if (v.ok()) service.emplace(std::move(v).take());
+    }
+    bool changeTitle(const std::string& title) {
+        if (!service) return false;
+        auto b = ws::DocumentBridge::attach(*service);
+        if (!b.ok()) return false;
+        Composition c = b->score();
+        c.title = title;
+        return b->edit(c, "other writer").ok();
+    }
+    std::size_t versions() {
+        auto h = service->history("main", ws::kMaxHistoryLimit);
+        return h.ok() ? h->size() : 0;
+    }
+    Composition head() { return service->snapshot("main")->envelope.score; }
+};
+
+Status move(StudioDocument* doc, std::size_t note, int by) {
+    const bool ok = doc->apply(QStringLiteral("Move note %1").arg(note), [&](Composition& c) {
+        c.tracks.front().notes[note].pitch += by;
+        return okStatus();
+    });
+    return ok ? okStatus() : Status::fail("test.edit", "refused");
+}
+
+// The notices whose text holds `part`; each counts as often as it was shown.
+std::uint64_t noticesWith(MainWindow& w, const char* part) {
+    std::uint64_t n = 0;
+    for (const auto& notice : w.studioShell()->notifications()->center().notices())
+        if (notice.title.find(part) != std::string::npos) n += notice.count;
+    return n;
+}
+
+QString changeChord(MainWindow& w, int chord, const QString& symbol) {
+    auto* lane = w.findChild<HarmonyLanePanel*>();
+    if (!lane) return "no harmony lane";
+    auto* list = lane->findChild<QListWidget*>("harmonyLaneList");
+    for (int r = 0; r < list->count(); ++r)
+        if (list->item(r)->data(Qt::UserRole).toInt() == 0 && list->item(r)->data(Qt::UserRole + 1).toInt() == chord) list->setCurrentRow(r);
+    auto* edit = lane->findChild<QLineEdit*>("harmonySymbol");
+    edit->selectAll();
+    QTest::keyClicks(edit, symbol);
+    if (!lane->preview()) return "no preview: " + lane->statusText();
+    lane->commit();
+    return lane->statusText();
+}
+
+}  // namespace
+
+class TestRefusedEditTold : public QObject {
+    Q_OBJECT
+private slots:
+    void lockedChordAndValidNote();
+    void anotherWriterTakesEditsBack_data();
+    void anotherWriterTakesEditsBack();
+    void readOnlyFolderSaysSo();
+    void undoRefusedByTheFolder();
+    void failedSaveKeepsEdits();
+    void closingWhileEditsAreRefused();
+    void realEditBesideNoChange();
+};
+
+void TestRefusedEditTold::lockedChordAndValidNote() {
+    QTemporaryDir dir, classicDir;
+    const auto o = options(dir);
+    QString told;
+    Composition expected;
+    {
+        MainWindow w(o);
+        w.show();
+        auto* doc = w.document();
+        QVERIFY(doc->apply("seed", [](Composition& c) { c = song(true); return okStatus(); }));
+        QVERIFY(doc->flushAutosave());
+        OtherWriter reader(o.workspaceDir);
+        const std::size_t versions = reader.versions();
+
+        QVERIFY(move(doc, 0, 1).ok());  // waits; the refused edit after it must not cost it
+        told = changeChord(w, 2, "Dm");
+        QVERIFY2(told.startsWith("Not committed: ") && told.contains("Chorus"), qPrintable(told));
+        QCOMPARE(QString::fromStdString(doc->comp().chords[2].symbol), QString("C"));
+        QVERIFY(move(doc, 1, 2).ok());
+        expected = doc->comp();
+        QVERIFY(doc->hasPendingEdits());  // the real delay is at work
+        QTRY_VERIFY_WITH_TIMEOUT(!doc->hasPendingEdits(), 10000);
+        QCOMPARE(reader.versions(), versions + 2);
+        QCOMPARE(noticesWith(w, "Taken back"), std::uint64_t(0));
+        QVERIFY(w.close());
+    }
+    OtherWriter reader(o.workspaceDir);
+    QCOMPARE(dump(reader.head()), dump(expected));
+
+    // The same change in a classic song is refused with the same words.
+    MainWindow classic(options(classicDir, false));
+    classic.show();
+    classic.document()->setComposition(song(true), "load");
+    QCOMPARE(changeChord(classic, 2, "Dm"), told);
+}
+
+void TestRefusedEditTold::anotherWriterTakesEditsBack_data() {
+    QTest::addColumn<QString>("how");
+    for (const char* how : {"delay", "undo", "redo", "action", "retry"}) QTest::newRow(how) << how;
+}
+
+void TestRefusedEditTold::anotherWriterTakesEditsBack() {
+    QFETCH(QString, how);
+    QTemporaryDir dir;
+    const auto o = options(dir);
+    MainWindow w(o);
+    w.show();
+    auto* doc = w.document();
+    QVERIFY(doc->apply("seed", [](Composition& c) { c = song(false); return okStatus(); }));
+    QVERIFY(move(doc, 5, 1).ok());
+    QVERIFY(doc->flushAutosave());
+    if (how == "redo") doc->undo();
+    OtherWriter other(o.workspaceDir);
+
+    auto* sql = dynamic_cast<ws::SqliteWorkspaceStore*>(&doc->workspaceService()->store());
+    QVERIFY(sql);
+    if (how == "retry") {  // a failed save leaves both edits waiting without a delay
+        sql->setStatementHookForTest([](const ws::StatementInfo& s) -> std::optional<Error> {
+            if (s.phase == ws::StatementPhase::Before) return Error{"ws.store.io", "simulated I/O error"};
+            return std::nullopt;
+        });
+    }
+    QVERIFY(move(doc, 0, 1).ok());
+    QVERIFY(move(doc, 1, 1).ok());
+    if (how == "retry") {
+        QVERIFY(!doc->flushAutosave());
+        sql->setStatementHookForTest({});
+    }
+    QVERIFY(doc->hasPendingEdits());
+    QVERIFY(other.changeTitle("Theirs"));
+    const std::size_t versions = other.versions();
+    const std::string theirs = dump(other.head());
+
+    if (how == "undo") doc->undo();
+    if (how == "redo") doc->redo();
+    if (how == "action") QVERIFY(!doc->flushAutosave());
+    if (how == "retry") w.retrySaveAction()->trigger();
+    QTRY_VERIFY_WITH_TIMEOUT(!doc->hasPendingEdits(), 10000);
+
+    const char* text = "Taken back: Move note 0; Move note 1. Reason: the song was changed elsewhere.";
+    QTRY_COMPARE(noticesWith(w, text), std::uint64_t(1));
+    QCOMPARE(noticesWith(w, "Taken back"), std::uint64_t(1));
+    QCOMPARE(w.statusBar()->currentMessage(), QString(text));
+    QCOMPARE(dump(doc->comp()), theirs);     // the other writer's song, and nothing undone in it
+    QCOMPARE(other.versions(), versions);
+    if (how != "retry") QVERIFY(doc->saveBadge().state != ws::BadgeState::Failed);  // the earlier fault of "retry" was real
+}
+
+void TestRefusedEditTold::readOnlyFolderSaysSo() {
+    QTemporaryDir dir;
+    const auto o = options(dir);
+    MainWindow first(o);
+    first.show();
+    QVERIFY(first.document()->apply("seed", [](Composition& c) { c = song(false); return okStatus(); }));
+    QVERIFY(first.document()->flushAutosave());
+    auto o2 = o;
+    o2.settingsFile = dir.filePath("settings2.ini");
+    o2.journalPath = dir.filePath("recovery2.mgj");
+    o2.libraryPath = dir.filePath("library2.sqlite");
+    MainWindow second(o2);  // the first window holds the folder
+    second.show();
+    QVERIFY(second.document()->workspaceReadOnly());
+    const std::string before = dump(second.document()->comp());
+    (void)move(second.document(), 0, 1);
+    QTRY_COMPARE_WITH_TIMEOUT(noticesWith(second, "Taken back: Move note 0. Reason: the song folder is open for reading only."),
+                              std::uint64_t(1), 10000);
+    QCOMPARE(noticesWith(second, "Taken back"), std::uint64_t(1));
+    QCOMPARE(dump(second.document()->comp()), before);
+    QVERIFY(second.document()->saveBadge().state != ws::BadgeState::Failed);
+}
+
+void TestRefusedEditTold::undoRefusedByTheFolder() {
+    QTemporaryDir dir;
+    const auto o = options(dir);
+    MainWindow w(o);
+    w.show();
+    auto* doc = w.document();
+    QVERIFY(doc->apply("seed", [](Composition& c) { c = song(false); return okStatus(); }));
+    QVERIFY(move(doc, 0, 1).ok());
+    QVERIFY(doc->flushAutosave());
+    OtherWriter other(o.workspaceDir);
+    QVERIFY(other.changeTitle("Theirs"));
+    doc->undo();
+    QCOMPARE(noticesWith(w, "Nothing was undone: the song was changed elsewhere."), std::uint64_t(1));
+    QCOMPARE(dump(doc->comp()), dump(other.head()));
+    QCOMPARE(noticesWith(w, "Taken back"), std::uint64_t(0));
+
+    QVERIFY(move(doc, 0, 1).ok());
+    doc->undo();
+    QVERIFY(doc->canRedo());
+    QVERIFY(other.changeTitle("Theirs again"));
+    doc->redo();
+    QCOMPARE(noticesWith(w, "Nothing was redone: the song was changed elsewhere."), std::uint64_t(1));
+    QCOMPARE(dump(doc->comp()), dump(other.head()));
+}
+
+void TestRefusedEditTold::failedSaveKeepsEdits() {
+    QTemporaryDir dir;
+    const auto o = options(dir);
+    MainWindow w(o);
+    w.show();
+    auto* doc = w.document();
+    QVERIFY(doc->apply("seed", [](Composition& c) { c = song(false); return okStatus(); }));
+    QVERIFY(doc->flushAutosave());
+    OtherWriter reader(o.workspaceDir);
+    const std::size_t versions = reader.versions();
+    auto* sql = dynamic_cast<ws::SqliteWorkspaceStore*>(&doc->workspaceService()->store());
+    QVERIFY(sql);
+    sql->setStatementHookForTest([](const ws::StatementInfo& s) -> std::optional<Error> {
+        if (s.phase == ws::StatementPhase::Before) return Error{"ws.store.io", "database or disk is full"};
+        return std::nullopt;
+    });
+    QVERIFY(move(doc, 0, 1).ok());
+    QVERIFY(move(doc, 1, 1).ok());
+    const std::string edited = dump(doc->comp());
+    QVERIFY(!doc->flushAutosave());
+    QCOMPARE(doc->saveBadge().state, ws::BadgeState::Failed);
+    QVERIFY(doc->hasPendingEdits());
+    QCOMPARE(dump(doc->comp()), edited);
+    QCOMPARE(noticesWith(w, "Taken back"), std::uint64_t(0));
+    sql->setStatementHookForTest({});
+    w.retrySaveAction()->trigger();
+    QTRY_VERIFY_WITH_TIMEOUT(!doc->hasPendingEdits(), 10000);
+    QCOMPARE(reader.versions(), versions + 2);
+    QCOMPARE(dump(reader.head()), edited);
+    QCOMPARE(noticesWith(w, "Taken back"), std::uint64_t(0));
+}
+
+void TestRefusedEditTold::closingWhileEditsAreRefused() {
+    QTemporaryDir dir;
+    const auto o = options(dir);
+    MainWindow w(o);
+    w.show();
+    auto* doc = w.document();
+    int asked = 0;
+    w.setCloseDecider([&] { ++asked; return 2; });
+    QVERIFY(doc->apply("seed", [](Composition& c) { c = song(false); return okStatus(); }));
+    QVERIFY(doc->flushAutosave());
+    OtherWriter other(o.workspaceDir);
+    QVERIFY(move(doc, 0, 1).ok());
+    QVERIFY(other.changeTitle("Theirs"));
+    QVERIFY(!w.close());
+    QVERIFY(w.isVisible());
+    QCOMPARE(asked, 0);  // there is nothing to save again, so nothing to ask
+    QCOMPARE(noticesWith(w, "Taken back: Move note 0. Reason: the song was changed elsewhere. The window stays open"), std::uint64_t(1));
+    QCOMPARE(dump(doc->comp()), dump(other.head()));
+    QVERIFY(w.close());
+}
+
+void TestRefusedEditTold::realEditBesideNoChange() {
+    QTemporaryDir dir;
+    const auto o = options(dir);
+    Composition expected;
+    {
+        MainWindow w(o);
+        w.show();
+        auto* doc = w.document();
+        QVERIFY(doc->apply("seed", [](Composition& c) { c = song(false); return okStatus(); }));
+        QVERIFY(doc->flushAutosave());
+        OtherWriter reader(o.workspaceDir);
+        const std::size_t versions = reader.versions();
+        // The badge says "Saving" as soon as the writer thread has the change; its answer comes with a later event, so
+        // an edit made in this very signal is always made while the store is in progress.
+        bool made = false, madeOk = false;
+        connect(doc, &StudioDocument::saveStateChanged, &w, [&] {
+            if (made || doc->saveBadge().state != ws::BadgeState::Saving) return;
+            made = true;
+            madeOk = move(doc, 3, 2).ok();
+        });
+        QVERIFY(doc->apply("Drop note", [](Composition&) { return okStatus(); }));
+        QTRY_VERIFY_WITH_TIMEOUT(made, 10000);
+        QVERIFY(madeOk);
+        expected = doc->comp();
+        QTRY_VERIFY_WITH_TIMEOUT(!doc->hasPendingEdits(), 10000);
+        QCOMPARE(dump(doc->comp()), dump(expected));
+        QCOMPARE(reader.versions(), versions + 1);
+        QCOMPARE(noticesWith(w, "Taken back"), std::uint64_t(0));
+        QVERIFY(w.close());
+    }
+    OtherWriter reader(o.workspaceDir);
+    QCOMPARE(dump(reader.head()), dump(expected));
+}
+
+MG_QTEST_MAIN(test_refused_edit_told, TestRefusedEditTold)
+#include "test_refused_edit_told.moc"

@@ -60,3 +60,13 @@ Read in the code of this branch on 2026-12-22.
 
 - The matrix of story 1, scenario 3 is in that feature's `test_roll_region_lock`. This feature adds the case "song folder with
   the normal delay" to it, once its commits are final on their branch.
+
+## D10 - Closing the window (found while implementing)
+
+- Decision: the close sequence can stop after a refused edit (`ShutdownInputs::stopWhenTakenBack`), and only the window's own
+  close asks for it. The notice then ends with "The window stays open; close it again to leave."
+- Rationale: MG-345 reports a refused edit and closes, so the notice would go away with the window. Nothing waits any more, so
+  the question "save again or discard" has no meaning, and the next close is a normal one.
+- Alternatives: store the edits before the close sequence (a second try after a failed save would hide the failure that
+  MG-345 and RP-178 ask about); a dialog (a second way to tell the same thing).
+- Not changed: the end of the computer's session and every other caller close as before.

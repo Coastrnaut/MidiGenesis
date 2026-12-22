@@ -110,7 +110,8 @@ edit. That edit is stored.
 - An edit is refused at once and also other edits wait after a failed save: the panel tells the refusal of its own edit, and
   the notice names the edits that were taken back with it.
 - A save was reported as failed but was stored: when it is confirmed later, there is no notice (MG-563).
-- The refusal comes while the window closes: the close stops as it does today for edits that are not stored.
+- The refusal comes while the window closes: the window stays open once, with the notice; the next close leaves. Until now the
+  window closed and the edits were gone without a word. The end of the computer's session is not held up.
 - Undo is refused by the folder itself with no edit waiting: a notice says why nothing was undone.
 - There is nothing to undo or redo: no notice, as today. That is not a refusal.
 - A save failed, and the edits that wait since then are taken back at the next try: the notice names them. The save status goes

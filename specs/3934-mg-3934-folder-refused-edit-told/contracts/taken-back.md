@@ -20,5 +20,7 @@ Taken back: Move note; Change chord. Reason: the song was changed elsewhere.
   goes back to its caller.
 - `StudioDocument::undoRefused(QString text)`: "Nothing was undone: <reason>." or "Nothing was redone: <reason>."
 - `MainWindow` shows both texts in the status bar; the list of notices keeps them.
+- Closing the window: when waiting edits are refused, the notice ends with "The window stays open; close it again to leave.", and
+  the window does so. `StudioDocument::shutdown` then answers `ws.shutdown.taken_back`.
 
 Diagnostic codes and the badge are unchanged. A failed save emits neither signal.

@@ -635,7 +635,7 @@ bool StudioDocument::keepJournalForLater() {
     return false;
 }
 
-Status StudioDocument::shutdown(const std::function<void()>& stopDispatch, QString* summary) {
+Status StudioDocument::shutdown(const std::function<void()>& stopDispatch, QString* summary, bool stayOpenWhenTakenBack) {
     if (!ws_) {
         if (stopDispatch) stopDispatch();
         return okStatus();
@@ -644,8 +644,14 @@ Status StudioDocument::shutdown(const std::function<void()>& stopDispatch, QStri
     checkpointTimer_->stop();
     journalTimer_->stop();
     // MG-547: the store in flight is awaited first; the pending rest is then stored by the shutdown sequence itself.
-    if (ws_->inflight) (void)settleStore(true);
+    const auto stayOpen = [this] {  // MG-3934: the person first reads which edits were taken back
+        checkpointTimer_->start();
+        if (ws_->journal) journalTimer_->start();
+        return Status::fail("ws.shutdown.taken_back", "edits that waited were taken back");
+    };
+    if (ws_->inflight && !settleStore(true).takenBack.empty() && stayOpenWhenTakenBack) return stayOpen();
     ws::ShutdownInputs in;
+    in.stopWhenTakenBack = stayOpenWhenTakenBack;
     in.service = &*ws_->service;
     in.autosave = &*ws_->autosave;
     in.checkpoints = &*ws_->checkpoints;
@@ -653,6 +659,11 @@ Status StudioDocument::shutdown(const std::function<void()>& stopDispatch, QStri
     const auto report = ws::gracefulShutdown(in, clock_.elapsed());
     if (summary) *summary = qs(ws::describeShutdown(report));
     emit saveStateChanged();
+    if (report.edits && !report.edits->takenBack.empty()) {
+        tellChanged();
+        tellTakenBack(*report.edits);
+        if (stayOpenWhenTakenBack) return stayOpen();
+    }
     if (report.clean || report.readOnly) return okStatus();
     checkpointTimer_->start();  // still open: keep checkpointing while the person decides
     if (ws_->journal) journalTimer_->start();

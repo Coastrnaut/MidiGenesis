@@ -8,16 +8,16 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Read `src/workspace/autosave.cpp`, `src/gui/document.cpp` (commitEdit, flushPending, settleStore, onSaveTimer,
+- [X] T001 Read `src/workspace/autosave.cpp`, `src/gui/document.cpp` (commitEdit, flushPending, settleStore, onSaveTimer,
   retrySave, undo, redo) and `src/gui/notification_area.cpp`; note any deviation from research.md there
 
 ## Phase 2: Foundational
 
-- [ ] T002 Extend `tests/core_standalone/workspace_autosave_check.cpp`: `takenBack` after a refusal in `flush` and in `finishAsync`
+- [X] T002 Extend `tests/core_standalone/workspace_autosave_check.cpp`: `takenBack` after a refusal in `flush` and in `finishAsync`
   (oldest first, the store in progress before the newer ones), empty for every other outcome; `takenBackText` for another
   writer, read only and another code; at most 300 characters of names, then "(+N more)" (FR-003)
-- [ ] T003 `include/midigenesis/workspace/autosave.h`, `src/workspace/autosave.cpp`: `FlushResult::takenBack`, `refusalReason`,
-  `takenBackText`; update `specs/342-mg-342-manual-edit-autosave/amendments/` only by a pointer to this contract
+- [X] T003 `include/midigenesis/workspace/autosave.h`, `src/workspace/autosave.cpp`: `FlushResult::takenBack`, `refusalReason`,
+  `takenBackText`; pointers to this contract in new `amendments/001.md` files of MG-342 and MG-345
 
 ## Phase 3: User Story 1 - a locked edit is refused where it was made (P1)
 
@@ -25,7 +25,7 @@
 
 **Independent test**: `test_refused_edit_told` `lockedChordAndValidNote`.
 
-- [ ] T004 [US1] New `tests/gui/test_refused_edit_told.cpp`, `lockedChordAndValidNote`: main window over a folder with a locked
+- [X] T004 [US1] New `tests/gui/test_refused_edit_told.cpp`, `lockedChordAndValidNote`: main window over a folder with a locked
   section and the normal delay; a chord change in the harmony lane is refused at once and names the section; a note edit within
   500 ms is stored as one version and is there after reopening; the same chord change in a classic song has the same text
   (FR-001, FR-002, FR-009)
@@ -36,25 +36,26 @@
 
 **Independent test**: `test_refused_edit_told` `anotherWriterTakesEditsBack`.
 
-- [ ] T006 [US2] Tests in `tests/gui/test_refused_edit_told.cpp`: `anotherWriterTakesEditsBack` (two edits, by the delay, by Undo and
+- [X] T006 [US2] Tests in `tests/gui/test_refused_edit_told.cpp`: `anotherWriterTakesEditsBack` (two edits, by the delay, by Undo and
   by Redo: one notice with both names and "changed elsewhere", nothing undone, the other writer's song is shown, the status is not
   failed); `readOnlyFolderSaysSo`; `undoRefusedByTheFolder`; `failedSaveKeepsEdits` (disk full: edits wait, status failed, no
   taken-back notice; after the fault is gone they are stored; and when another writer came first, the retry takes them back with
-  the notice); `closingWhileEditsAreRefused` (the close stops, the notice names the edit) (FR-003 to FR-006, FR-008)
-- [ ] T007 [US2] `src/gui/document.h`, `src/gui/document.cpp`: signals `editsTakenBack` and `undoRefused`; the first in `settleStore`,
+  the notice); `closingWhileEditsAreRefused` (the window stays open once, the notice names
+  the edit, the next close leaves; research D10) (FR-003 to FR-006, FR-008)
+- [X] T007 [US2] `src/gui/document.h`, `src/gui/document.cpp`: signals `editsTakenBack` and `undoRefused`; the first in `settleStore`,
   `flushPending`, `onSaveTimer` and `retrySave`, and in `commitEdit` when more than the caller's edit was taken back; the second in
   `undo` and `redo`, which read the song again after `ws.service.stale`
-- [ ] T008 [US2] `src/gui/mainwindow.cpp`: show both texts in the status bar
+- [X] T008 [US2] `src/gui/mainwindow.cpp`: show both texts in the status bar
 
 ## Phase 5: User Story 3 - a change that changes nothing costs nothing (P1)
 
 **Independent test**: `test_refused_edit_told` `realEditBesideNoChange`.
 
-- [ ] T009 [P] [US3] `tests/core_standalone/workspace_autosave_check.cpp`: an edit made while a store without effect is in progress
+- [X] T009 [P] [US3] `tests/core_standalone/workspace_autosave_check.cpp`: an edit made while a store without effect is in progress
   stays waiting, the status is unsaved, the delay is armed, and it is stored as one version
-- [ ] T010 [US3] `tests/gui/test_refused_edit_told.cpp`, `realEditBesideNoChange`: the same in the studio with the writer thread; the
+- [X] T010 [US3] `tests/gui/test_refused_edit_told.cpp`, `realEditBesideNoChange`: the same in the studio with the writer thread; the
   edit is there after reopening
-- [ ] T011 [US3] `src/workspace/autosave.cpp`: `finishAsync` keeps the newer edits on `ws.bridge.noop` (FR-007)
+- [X] T011 [US3] `src/workspace/autosave.cpp`: `finishAsync` keeps the newer edits on `ws.bridge.noop` (FR-007)
 
 ## Phase 6: Polish
 

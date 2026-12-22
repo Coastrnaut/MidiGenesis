@@ -73,6 +73,7 @@
 #include <QStandardPaths>
 #include <QStatusBar>
 #include <QScrollArea>
+#include <QScopedValueRollback>
 #include <QStyleFactory>
 #include <QTimer>
 
@@ -716,7 +717,9 @@ void MainWindow::build() {
     statusBar()->addPermanentWidget(branchBadge_);
     connect(doc_, &StudioDocument::saveStateChanged, this, &MainWindow::updateSaveBadge);
     // MG-3934: what the song folder took back; the notice list keeps every text of the status bar.
-    connect(doc_, &StudioDocument::editsTakenBack, this, [this](const QString& text) { statusBar()->showMessage(text); });
+    connect(doc_, &StudioDocument::editsTakenBack, this, [this](const QString& text) {
+        statusBar()->showMessage(closing_ ? tr("%1 The window stays open; close it again to leave.").arg(text) : text);
+    });
     connect(doc_, &StudioDocument::undoRefused, this, [this](const QString& text) { statusBar()->showMessage(text); });
     // MG-345: Windows session end (logoff, restart): the same close sequence without any prompt.
     connect(qApp, &QGuiApplication::commitDataRequest, this, [this](QSessionManager&) {
@@ -2823,13 +2826,18 @@ void MainWindow::closeEvent(QCloseEvent* e) {
             if (session_ && session_->service()->isRunning()) session_->service()->cancel();
         };
         QString summary;
-        Status st = doc_->shutdown(stopDispatch, &summary);
+        const QScopedValueRollback<bool> closing(closing_, true);
+        Status st = doc_->shutdown(stopDispatch, &summary, true);
         closeRecoveryCopy_.clear();
         // RP-178 F2-01: while the save keeps failing the window closes only on the explicit "close anyway (discard)"
         // answer. After kMaxCloseQuestions answers in one close attempt the close is refused and the unsaved changes
         // stay in this window (never a silent close that drops them).
         constexpr int kMaxCloseQuestions = 5;
         for (int asked = 0; !st.ok(); ++asked) {
+            if (st.error().code == "ws.shutdown.taken_back") {  // MG-3934: the notice names the edits; the next close leaves
+                e->ignore();
+                return;
+            }
             closeFailureReason_ = summary;
             const QString message = QString::fromStdString(st.error().message);
             if (!message.isEmpty() && !closeFailureReason_.contains(message))
@@ -2853,7 +2861,7 @@ void MainWindow::closeEvent(QCloseEvent* e) {
                 e->ignore();
                 return;
             }
-            st = doc_->shutdown(stopDispatch, &summary);
+            st = doc_->shutdown(stopDispatch, &summary, true);
         }
         endOpenTour();
         saveLayout();

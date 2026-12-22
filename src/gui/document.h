@@ -268,7 +268,9 @@ public:
     // close checkpoint - only after everything before it succeeded. Ok when the close was recorded (or nothing had to be
     // written: legacy mode, read-only view). On failure nothing is deleted and recovery stays available. `summary`
     // receives one plain sentence.
-    Status shutdown(const std::function<void()>& stopDispatch = {}, QString* summary = nullptr);
+    // MG-3934: with `stayOpenWhenTakenBack` a close that finds the waiting edits refused stops with
+    // "ws.shutdown.taken_back" after editsTakenBack; the next call finds nothing waiting and closes.
+    Status shutdown(const std::function<void()>& stopDispatch = {}, QString* summary = nullptr, bool stayOpenWhenTakenBack = false);
 
     // ---- MG-346 startup recovery ----
     // attachWorkspace scans the previous session (read-only, no provider) before it writes the new session-start
