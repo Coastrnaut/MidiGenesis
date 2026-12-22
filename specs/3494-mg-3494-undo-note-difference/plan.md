@@ -35,7 +35,7 @@ library · **Performance Goals**: linear in note count · **Constraints**: Qt-fr
 
 ```text
 include/midigenesis/orchestration/restore_difference.h  # new
-src/orchestration/restore_difference.cpp                # new (added to the mg_core sources in src/CMakeLists.txt)
+src/orchestration/restore_difference.cpp                # new (mg_core module glob, src/CMakeLists.txt:12-22)
 tests/core_standalone/restore_difference_check.cpp      # new: modes ac01, ac02
 tests/regen_scope.cmake                                 # registers backlog.mg3494.ac01, backlog.mg3494.ac02
 ```

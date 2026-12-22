@@ -9,7 +9,7 @@ Planted: `planted-nonempty-empty` (ac01), `planted-missing-change` (ac02).
 
 ## Phase 1: Setup
 
-- [ ] T001 Create include/midigenesis/orchestration/restore_difference.h: `enum class RestoreAction { Undo, Redo, Reject }`, `struct RestoreDifference { RestoreAction action; std::string before, after; bool applied; std::vector<StableId> added, removed, changed; }` with the data-model rule "each sorted ascending, disjoint", and the two function declarations of contracts/restore-difference.md; add src/orchestration/restore_difference.cpp to the mg_core sources in src/CMakeLists.txt
+- [ ] T001 Create include/midigenesis/orchestration/restore_difference.h: `enum class RestoreAction { Undo, Redo, Reject }`, `struct RestoreDifference { RestoreAction action; std::string before, after; bool applied; std::vector<StableId> added, removed, changed; }` with the data-model rule "each sorted ascending, disjoint", and the two function declarations of contracts/restore-difference.md; src/orchestration/restore_difference.cpp is picked up by the mg_core module glob (src/CMakeLists.txt:12-22)
 
 ## Phase 2: User Story 1 - After undo I see exactly which notes came back or went away (P1)
 

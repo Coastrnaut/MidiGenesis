@@ -41,7 +41,6 @@ src/workspace_qt/sqlite_store.cpp                  # SQLite implementation of th
 include/midigenesis/workspace/archive_renders.h    # RenderPresence, archiveRenderPresence(...)
 src/workspace/archive_renders.cpp
 src/cli_ws/ws_cli.cpp                              # print the render section and "no description" line
-src/CMakeLists.txt (mg_core sources)               # add archive_description.cpp
 tests/core_standalone/archive_description_check.cpp  # new
 tests/workspace_qt/test_archive_description.cpp    # new: ac01, ac02, ac03 slots
 tests/workspace_saving.cmake                       # registers the tests
