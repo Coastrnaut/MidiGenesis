@@ -42,7 +42,7 @@ src/orchestration/routing.cpp                          # dispatch(): summary on 
 include/midigenesis/qt/consent.h, src/qt/consent.cpp   # ConsentRequest::outboundFields (not part of consentKey); describeConsentRequest lists them
 tests/core_standalone/routing_privacy_check.cpp        # new: ac01, ac02, ac03 (dispatcher half), ac04 + planted reversions
 tests/core/CMakeLists.txt                              # register backlog.r8_255.ac01..ac04 (beside core.provider_routing)
-tests/qt/...                                            # ac03 body half: existing local adapter body test file gains one case
+tests/qt/test_sent_effort_adapters.cpp                 # ac03 body half: one routed local plan case (mock transport)
 ```
 
 **Structure Decision**: keep everything on the MG-484 dispatcher; no new store. Consent dialog widget rendering
