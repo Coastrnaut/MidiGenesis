@@ -88,7 +88,8 @@ Use an explicit arc template (L10):
 - The opener has the most energy and brightness.
 - Energy alternates up and down between neighbouring tracks.
 - Tempo peaks mid-album.
-- The closer is calmer but strong.
+- The closer is near the album average in brightness and loudness, and calmer than the opener (a weak tendency, a
+  default only).
 
 Key flow is only a soft tie-break (L11). Each track gets a spec (S0) derived from the bible plus its arc slot.
 

@@ -33,7 +33,8 @@ https://arxiv.org/abs/2404.18081
 - Claims: training-free GPT-4 agents (leader, melody, harmony, instrument, reviewer, arrangement) in a group chat
   capped at 12 rounds; revisions ordered melody -> harmony -> instrumentation. Listeners preferred multi-agent output
   over single-agent baselines (plain, ICL, CoT, role-play) 57-77% of the time; multi-agent pieces were ~3x longer;
-  32.2% of pieces judged human vs 55.4% for human-written; generation success 98.2% (GPT-4-Turbo) vs 73.0%
+  32.2% of its pre-selected good pieces were judged human, against 55.4% of human-written ones; generation success
+  98.2% (GPT-4-Turbo) vs 73.0%
   (GPT-3.5); about 26k tokens and under USD 0.80 per piece, and only ~18% of pieces rated musically interesting.
 - Failure modes reported: shallow expressiveness, natural-language feedback not translated accurately into notes,
   out-of-range notes, misaligned voices, weak cadences/abrupt endings.
@@ -104,7 +105,8 @@ https://huggingface.co/papers/2606.22708 (authors not captured in this review - 
   Gates count extreme axes plus genre fit and copy risk. The revision loop raised full-piece gate pass rate from
   62% to 94%; retrieval of reference concepts/examples raised it from 25% to 75%. The authors note that percentiles
   are descriptive: "high or low does not mean good or bad."
-- Limitations: no listening study; gains uneven (6 of 16 full-piece rows improved); one calibration corpus;
+- Limitations: no listening study; only the 6 of 16 full pieces that failed the gate were revised, and 5 of those 6
+  then passed; one calibration corpus;
   grammar omits velocity, micro-timing, percussion.
 - Relevance: the closest published analogue to MidiGenesis (text plan + measure + revise). Supports flagging
   degenerate extremes rather than optimizing metrics, and gating revision on concrete detected failures.
@@ -199,7 +201,8 @@ regularities in music albums.* arXiv:2408.04383 (peer-reviewed version reported 
 Neto, P., Hartmann, M., Luck, G., Toiviainen, P. (2025). *An album is a story: Feature arcs in sequences of
 tracks.* PLOS ONE 20(7): e0316963. https://doi.org/10.1371/journal.pone.0316963
 - Claims: 130 music professionals sequenced 5-track sets. Tempo follows an inverted U (slower opener and closer,
-  faster middle); valence, arousal and loudness follow a U shape (strong opener, strong-but-calmer closer).
+  faster middle); valence, arousal and loudness follow a U shape (strong opener; closer near the set average in
+  brightness and loudness, and calmer than the opener, a weak tendency).
   Key dissimilarity between consecutive tracks was mostly indistinguishable from random. Agreement was highest on
   the opener. 84% said sequencing matters, but stated beliefs did not consistently match their actual sequencing.
 - Limitations: 5-track sets, jazz/classical 60-second clips, small effect sizes, audio features (MIRtoolbox /
@@ -296,7 +299,8 @@ owner as the single listener. None requires a neural music model.
 3. **Revise only on detected failures, with a bounded loop.** Trigger revision when a metric is outside a reference
    band (degeneracy) or a structural check fails; stop after N rounds or no improvement; keep the best candidate.
    Sources: Libretto gate loop (1.9), Self-Refine vs Huang (1.11), ComposerX 12-round cap (1.2).
-   Test: per-song gate pass rate and metric deltas per round; report songs that do not improve (Libretto saw 6/16).
+   Test: per-song gate pass rate and metric deltas per round; report songs that do not improve (in Libretto 1 of 6
+   revised pieces still failed).
 
 4. **Express critique as executable proposals, not prose.** Reviewer roles emit MGL diffs or tool calls (vary motif,
    move register, change cadence) that the compiler validates, closing ComposerX's "feedback not translated into
@@ -327,8 +331,9 @@ owner as the single listener. None requires a neural music model.
    Test: selected vs first candidate on gate pass and blind owner preference.
 
 10. **Album arc template.** Default arc for 8-12 tracks: high-energy/high-valence opener; alternate energy up/down
-    between consecutive tracks; tempo peaking mid-album; calmer but strong closer. Make arcs explicit and
-    selectable rather than learned. Sources: Neto et al. 2024 and 2025 (3.1), narrative essence (3.2).
+    between consecutive tracks; tempo peaking mid-album; closer near the set average in brightness and
+    loudness and calmer than the opener (weak tendency). Make arcs explicit and selectable rather than learned.
+    Sources: Neto et al. 2024 and 2025 (3.1), narrative essence (3.2).
     Test: compute per-track energy/tempo/density curves from symbolic metrics and compare to template; owner rates
     ordered vs shuffled sequence blind.
 
