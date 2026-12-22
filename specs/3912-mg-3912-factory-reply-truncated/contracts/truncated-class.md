@@ -4,6 +4,10 @@
 |---|---|---|---|---|
 | truncated | a reply, with or without text, whose final stop reason is `max_tokens` or `model_context_window_exceeded` | held (`factory.reply_truncated`) | goes on | the reply was cut off at the output limit; read what came, then `factory rerun --cell N` |
 
-Rules are tried in this order: model refusal, `truncated`, `ok` (text), `malformed` (no text), failures.
+| continued | a Claude Code answer that the program continued by itself (spec FR-008), arm without `allow_continuation` | held (`factory.cli_continued`) | goes on | Claude Code continued the reply past the output limit; read what came, then `factory rerun --cell N` |
+
+Rules are tried in this order: model refusal, `continued`, `truncated`, `ok` (text), `malformed` (no text), failures.
+The factory ends its Claude Code process at the synthetic message; the process result is `cli.continued`, run end `continued`.
+With `allow_continuation` the row `continued` is not used; an unclear join is held with `factory.seam_unresolved`.
 The run's arm envelope lists the cell as failed with code `factory.reply_truncated` and reason `held`.
-The attempt import refuses it with `factory.record_attempt`.
+The attempt import refuses both classes with `factory.record_attempt`.

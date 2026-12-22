@@ -1,4 +1,4 @@
-# Feature Specification: Factory reply cut off at the output limit (MG-3912)
+# Feature Specification: Factory reply cut off or continued at the output limit (MG-3912)
 
 **Feature Branch**: `feat/factory-reset-and-config-dir` (spec directory `3912-mg-3912-factory-reply-truncated`)
 
@@ -10,6 +10,13 @@
 a finished song". Today the factory counts every reply with text as finished. A song that stopped in the middle because
 the model reached its output limit then looks like a good song. This matters more now, because the highest effort setting
 is about to be used and leaves less room for the song.
+
+**Extension** (lead brief 2026-12-22, after a real record was read): a reply that reaches the limit does not always end the
+run. Claude Code then adds a message of its own ("Output token limit hit. Resume directly…", marked `isSynthetic`), and the
+model writes a second reply. In the record that was read, the first reply spent all 128,000 output tokens on thinking, the
+second held the song, and the result line said `end_turn`, 2 turns and 251,204 output tokens. The factory called it a normal
+finish. Such a song needs its own class, and the second request must not be spent unplanned. Owner decision 364 adds one
+explicit arm setting that allows it.
 
 ## What already exists (MG-3668, MG-3689)
 
@@ -28,6 +35,16 @@ Autonomous run: each answer is the recommended, conservative and reversible defa
 - Q: Is a reply of only spaces or line ends a reply with text? → A: Yes for storing it (the bytes are kept), and it is held either way.
 - Q: Does a cut-off reply stop or pause the whole run? → A: No. The other songs go on; the held song is shown in the counts and in the list of songs that need a person.
 - Q: Which bench state does a cut-off attempt get? → A: `stopped` (started and not finished), so it is never counted as done.
+- Q: Can a normal run hold more than one assistant message? → A: Yes. Claude Code writes one line per content block, so a
+  reply with thinking and text gives two lines with the same message id. Replies are counted by message id, never by line.
+- Q: Which text of a continued song is the song? → A: The result line repeats only the last reply, so `reply.txt` alone can
+  start in the middle of a line. The song is the text of all replies in order. It is joined only when that needs no guess
+  (FR-013); else the cell is held, also with the setting.
+- Q: Is a line that was cut in two joined? → A: Not for a continued reply. Whether the next reply goes on in the same line or
+  begins a new one cannot be read from the bytes, so it would be a guess.
+- Q: What does `allow_continuation: false` mean? → A: It is refused. Leaving the setting out is the one way to say no, so the
+  same plan never has two hashes.
+- Q: Does the setting work for the other routes? → A: No. Only Claude Code continues by itself; other routes refuse it.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -55,16 +72,63 @@ and says why and what to do; the other songs go on.
 **Why this priority**: past and running batches must stay comparable.
 
 **Independent Test**: the existing factory tests pass; a planted reply cut off in its first turn and finished in its second
-is accepted.
+is classed by its number of replies.
 
 **Acceptance Scenarios**:
 
-1. **Given** a reply that Claude Code continued in a second turn and whose final stop reason is `end_turn`, **When** it is
-   recorded, **Then** it is replied and joined as before.
-2. **Given** a reply with stop reason `end_turn`, **When** it is recorded, **Then** its record has the same fields and
+1. **Given** a reply whose thinking and text arrive as two lines with one message id, **When** it is recorded, **Then** it
+   is replied as before.
+2. **Given** a one-reply answer with stop reason `end_turn`, **When** it is recorded, **Then** its record has the same fields and
    values as before.
 
+### User Story 3 - An unplanned second request is stopped and held (Priority: P1)
+
+A song uses its whole output limit for thinking. Claude Code starts a second request by itself. The factory ends its own
+Claude Code process at once and holds the song.
+
+**Why this priority**: each such song costs a second request of up to the same size and passes as a normal one.
+
+**Independent Test**: the stand-in plays a first reply with thinking only, the synthetic message and, seconds later, a
+complete second reply. It notes in a file when it starts the second reply.
+
+**Acceptance Scenarios**:
+
+1. **Given** an arm without the setting, **When** the synthetic message appears, **Then** the factory ends the process it
+   started and that process's children, the note of the second reply is never written, the cell is held with
+   `factory.cli_continued`, and nothing is sent again.
+2. **Given** a stream that was read only after it was complete, with 2 turns or more output tokens than the arm's
+   `max_tokens`, **When** it is recorded, **Then** the cell is held with the same code, although its last stop reason is
+   `end_turn`.
+3. **Given** a held continued cell, **When** the person runs the batch again, **Then** the cell is not sent.
+
+### User Story 4 - A person allows continuation (Priority: P2)
+
+**Why this priority**: songs at the highest effort may need a second reply (owner decision 364).
+
+**Independent Test**: the same streams with `"allow_continuation": true` in the arm.
+
+**Acceptance Scenarios**:
+
+1. **Given** the setting, **When** the plan is made and approved, **Then** both show it, and the plan hash differs from the
+   plan without it; an arm without it keeps its old hash.
+2. **Given** the setting and a first reply with thinking only, **When** the second reply ends with `end_turn`, **Then** the
+   run is not ended, the cell is replied, and its record holds the number of turns and that continuation was allowed.
+3. **Given** the setting and a song split at a line end, **When** it is recorded, **Then** the cell is replied and
+   `joined.txt` holds the whole song.
+4. **Given** the setting and a song split inside a line, **When** it is recorded, **Then** the cell is held with
+   `factory.seam_unresolved`.
+5. **Given** the setting and a last reply that is cut off too, **When** it is recorded, **Then** the cell is held with
+   `factory.reply_truncated`.
+
 ### Edge Cases
+
+- Claude Code can have sent its second request in the moment before it is ended; ending it keeps the rest from being spent.
+- The process ends by itself in the same moment as the synthetic message is read: the stream is complete, and the facts in
+  it hold the cell (Story 3, scenario 2).
+- A continued run that ends in an error of its own (usage limit, wrong model, timeout): the class of that error stays, because
+  it can stop the run.
+- The stream gives no stop reason and only a first count of tokens for each reply (Claude Code 2.1.355): the record says that
+  they were not given; the total of the result line is kept.
 
 - The model's context window is full (`model_context_window_exceeded`): the reply is cut off too and is held in the same way.
 - Several turns of which the last one is cut off: held; the last turn is stored as the reply, the number of turns is
@@ -85,14 +149,35 @@ is accepted.
   sent again by `factory run`, a resume or an interleave.
 - **FR-004**: A cut-off attempt MUST NOT count as delivered in the run's arm envelope, as `done` in its bench part (it is `stopped`), or as an
   ok result in a song record; the import MUST refuse it and say why.
-- **FR-005**: Only the final stop reason decides. A reply whose final stop reason is anything else MUST be classed and
-  recorded exactly as before.
+- **FR-005**: For a one-reply answer only the final stop reason decides. A one-reply answer with any other stop reason MUST be
+  classed and recorded exactly as before.
 - **FR-006**: `docs/cli/README.md` MUST name the class, the code and what to do.
 - **FR-007**: Tests MUST use the planted stand-in only and cover: cut off with text, cut off without text, continued to
-  `end_turn`.
+  `end_turn`, one reply in two lines, and every scenario of Stories 3 and 4. They MUST fail for a build that reads only the
+  final stop reason. The planted streams MUST NOT hold text of a real song.
+- **FR-008**: A Claude Code answer MUST be taken as continued when at least one of these holds: the stream has a user message
+  marked `isSynthetic`; the result line gives more than 1 turn; more output tokens are reported than the arm's
+  `max_tokens`; the stream has replies with more than one message id; a reply stopped at the limit although the last stop
+  reason is another one.
+- **FR-009**: Without the setting a continued answer MUST get class `continued`, state `held`, code `factory.cli_continued`
+  and a next action that names `factory rerun --cell N`. FR-003 and FR-004 hold for it. A model refusal keeps its class.
+- **FR-010**: Without the setting the factory MUST end the Claude Code process that it started, and that process's children,
+  as soon as it reads the synthetic message. It MUST end no other process, and the arguments of the call MUST stay the same.
+- **FR-011**: The record of a continued answer MUST hold: what showed the continuation, the number of turns and the output
+  tokens when given, whether the factory ended the process, whether continuation was allowed, and for each reply its stop
+  reason and output tokens when the stream gives them and whether it held text. The whole stream and the last text that came
+  MUST be kept. Records of other answers MUST NOT get new fields.
+- **FR-012**: An arm of the Claude Code route MAY hold `"allow_continuation": true`. `factory plan`, `factory consent` and the
+  plan of a batch sentence MUST show it. It MUST be part of the arm label and plan hash when set. Any other value, and the
+  setting on another route, MUST be refused. An arm without it MUST keep its label and plan hash.
+- **FR-013**: With the setting the process MUST NOT be ended for a continuation. The cell is replied only when the last reply
+  is complete (FR-001) and the text of all replies can be joined without a guess: one reply holds text; or the next text
+  repeats the end of the one before; or the text before ends with a line end and the next one begins with a chart statement
+  and does not start the song again. Any other case MUST be held with `factory.seam_unresolved`, with all material kept.
 
 ### Key Entities
 
+- **Continued attempt**: an attempt with class `continued`, or an allowed one with class `ok`, and its `continuation` block.
 - **Cut-off attempt**: an attempt with class `truncated`, its stop reason, and its partial text when there is any.
 
 ## Success Criteria *(mandatory)*
@@ -101,12 +186,17 @@ is accepted.
 
 - **SC-001**: 100% of planted cut-off replies are held; 0 are counted as finished songs.
 - **SC-002**: 0 cut-off cells are sent again without `factory rerun`.
-- **SC-003**: Every earlier factory test passes unchanged.
+- **SC-003**: Every earlier factory test passes unchanged, except the ones that planted a two-turn Claude Code stream as a
+  normal reply.
+- **SC-004**: 100% of planted continued answers are held without the setting, and the stand-in never starts its second reply.
+- **SC-005**: Labels and plan hashes of arms without the setting are the same as before.
 
 ## Assumptions
 
 Lead decisions (reversible):
 
 - A cut-off reply without text changes from failed (`factory.empty_reply`) to held, because the reason is known.
-- Earlier runs are not re-read: a record written before this feature keeps its class.
+- Earlier runs are not re-read: a record written before this feature keeps its class, also when its reply was continued.
+- The mock route has no Claude Code stream. Its two-turn replies are joined as before (MG-3689), so that rule stays tested.
+- Studio sends and experiment lanes with Claude Code are not changed. They are not the factory and keep no song batch.
 - The output limit is part of the approved plan, so a higher limit is a new arm; the feature does not raise it by itself.

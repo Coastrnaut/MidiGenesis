@@ -9,7 +9,7 @@
 ## Class rule
 
 - [x] CHK001 Are the exact stop reasons that count as cut off listed? [Clarity, Spec §FR-001] — FR-001: max_tokens and model_context_window_exceeded
-- [x] CHK002 Is it stated which stop reason decides when a reply has several turns? [Clarity, Spec §FR-005] — FR-005: only the final one
+- [x] CHK002 Is it stated which stop reason decides when a reply has several turns? [Clarity, Spec §FR-005] — FR-005 for one reply; FR-008 and FR-009 for a continued one
 - [x] CHK003 Is the case without a reported stop reason defined? [Coverage, Spec §Edge Cases] — Edge Cases: read as end_turn, as today
 - [x] CHK004 Is the case defined in which Claude Code reports an error instead of a cut-off reply? [Coverage, Spec §Edge Cases] — Edge Cases: the error keeps its class
 - [x] CHK005 Is the effect on the rest of the run stated? [Completeness, Spec §FR-001] — FR-001: the run goes on; second clarification
@@ -17,7 +17,7 @@
 ## Stored facts
 
 - [x] CHK006 Is it stated what is stored with text and what without text? [Completeness, Spec §FR-002] — FR-002: reply.txt, sha256 and turn count, or neither
-- [x] CHK007 Is joining of several turns excluded for a cut-off reply without a conflict with the existing join rule? [Consistency, Spec §FR-002] — FR-002 forbids the join; the edge case says which turn is stored
+- [x] CHK007 Is joining of several turns excluded for a cut-off reply without a conflict with the existing join rule? [Consistency, Spec §FR-002] — FR-002 forbids the join; the edge case says which turn is stored; FR-013 is the join rule for an allowed continuation
 - [x] CHK008 Are all places named in which a cut-off attempt must not count as finished? [Completeness, Spec §FR-004] — FR-004: envelope, bench part, song record, import
 
 ## No resend
@@ -27,11 +27,21 @@
 
 ## Unchanged behaviour
 
-- [x] CHK011 Can "exactly as before" be checked objectively? [Measurability, Spec §FR-005, §SC-003] — SC-003 and Story 2, scenario 2 (same fields and values)
+- [x] CHK011 Can "exactly as before" be checked objectively? [Measurability, Spec §FR-005, §SC-003] — SC-003 with its named exception, and Story 2, scenario 2 (same fields and values)
 - [x] CHK012 Is the one changed earlier outcome (a cut-off reply without text was failed) stated openly? [Assumption, Spec §Assumptions] — first assumption
 - [x] CHK013 Is it stated what happens to records written before this feature? [Assumption, Spec §Assumptions] — second assumption
+
+## Continued answers
+
+- [x] CHK014 Is it stated how a continued answer is recognised, and which case of several lines is harmless? [Clarity, Spec §FR-008] — FR-008 lists five signs; the message id clarification names the harmless case
+- [x] CHK015 Is it limited which process may be ended, and when? [Safety, Spec §FR-010] — FR-010: the process the factory started and its children, at the synthetic message
+- [x] CHK016 Are facts that the stream does not give kept apart from given ones? [Completeness, Spec §FR-011] — FR-011 "when given"; data model: null
+- [x] CHK017 Is it defined when several texts count as one song without a guess? [Clarity, Spec §FR-013] — FR-013 lists the three cases; every other case is held
+- [x] CHK018 Can "existing plans keep their hash" be checked? [Measurability, Spec §FR-012, §SC-005] — SC-005: compare labels and hashes
+- [x] CHK019 Is a second request spent only with a visible approval? [Safety, Spec §FR-012] — FR-012: shown by plan and consent and part of the hash
 
 ## Notes
 
 - `/speckit-implement` reads the marks and does not change them.
 - Reviewed item by item against spec.md, plan.md and the contract on 2026-12-22; all met, no change to the spec needed.
+- CHK002, CHK007 and CHK011 were judged again and CHK014 to CHK019 added for the extension on the same day.

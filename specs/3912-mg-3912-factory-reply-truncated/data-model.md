@@ -13,4 +13,19 @@ Attempt record (`mg.factory.attempt/1`), a cut-off reply:
 | `joined` | never present |
 | `bench.state` | `stopped` |
 
+Attempt record of a continued answer (every other record has no `continuation` field):
+
+| Field | Value |
+|---|---|
+| `class`, `state`, `code` | `continued`, `held`, `factory.cli_continued`; with the setting `ok` or `truncated` as the rules say |
+| `continuation.allowed` | the arm's setting |
+| `continuation.signs` | any of `synthetic_message`, `num_turns`, `output_tokens`, `message_ids`, `reply_stop_reason` |
+| `continuation.ended_by_factory` | true when the factory ended its process |
+| `continuation.num_turns`, `continuation.output_tokens` | from the result line; null when it never came |
+| `continuation.max_tokens` | the arm's limit |
+| `continuation.replies[]` | `stop_reason` and `output_tokens` (null when not given), `text` (held text), `cut_off` (a synthetic message followed) |
+| `continuation.kept` | the number of the reply whose text is in `reply.txt`, 1 for the first; null without text |
+
+Arm (`mg.factory.arm/1`): `allow_continuation`, only `true`, only route `cli`.
+
 State change: sending → held. Only `factory rerun --cell N` leaves it, by a new attempt.
