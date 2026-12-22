@@ -123,6 +123,8 @@ other route) each end uncertain with the named reason and no send.
 - A live runner still sending the song: the folder is not recovered while the runner holds the folder (existing rule).
 - A failed or refused reply: no receipt is written (only valid replies get one), so a crash there leaves the song uncertain.
 - Mock routes: a recovered mock reply keeps its mock label; it never counts as a real model.
+- `factory rerun --cell N` on a recovered song follows today's rerun rule (a new attempt, sent only on a person's
+  command); this feature does not change rerun.
 
 ## Requirements *(mandatory)*
 
@@ -138,7 +140,7 @@ other route) each end uncertain with the named reason and no send.
   reply's hash matches the receipt; the joined text's hash matches when the receipt names one; its route and mock flag
   match the record's.
 - **FR-003**: An adopted reply MUST be recorded in a new recovery note (state replied or held, code
-  `factory.recovered_from_disk`, the reply hash), with one event, and the record file MUST be left as written.
+  `factory.recovered_from_disk`, the reply hash), with one `recovered` event, and the record file MUST be left as written.
 - **FR-004**: A reply that fails any check of FR-002 MUST NOT be adopted; the recovery note keeps today's uncertain outcome
   (`factory.runner_gone`) and adds the first failed check as its reason (`receipt_unreadable`, `run_id`, `cell`,
   `attempt`, `request_hash`, `reply_hash`, `joined_hash`, `route`).

@@ -38,4 +38,4 @@ Note exists --> unchanged on later openings (idempotent).
 ## Events (events.log)
 
 `recovered` (state replied/held, code `factory.recovered_from_disk`); `uncertain` (today); `receipt_unsaved` (runner,
-code `factory.io`).
+state `sending`, code `factory.io`).
