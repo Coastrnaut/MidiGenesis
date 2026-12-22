@@ -25,6 +25,14 @@ struct DiskFault {
 };
 DiskFault classifyStoreFailure(const Error& e);
 
+// MG-2459: person-facing fault text never shows a path. containsRawPath is true when `text` holds a drive letter with
+// ":\" or ":/", a "/" or "\" between two non-space characters, a text starting with "/" or "~/", or a word ending in
+// ".sqlite", ".mgproj", ".db", "-wal" or "-shm". Pure; never touches the disk. personFaultText returns e.message when
+// it is not empty and holds no path, else classifyStoreFailure(e).message. Contract:
+// specs/2459-mg-2459-extends-mg-350-disk-failure-handling/contracts/fault-text.md.
+bool containsRawPath(std::string_view text);
+std::string personFaultText(const Error& e);
+
 // <folder>/<safe title>-recovery-<yyyymmddThhmmssZ>.mgproj, then "-2" .. "-99" when taken. Errors: ws.recovery.folder
 // (missing, not a folder, or inside `workspaceFolder`), ws.recovery.write (no free name or the write failed).
 Result<std::string> writeRecoveryCopy(const std::string& folder, const Composition& music, UtcTime now,

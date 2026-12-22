@@ -8,6 +8,7 @@
 
 #include "midigenesis/ai/provider_profile.h"
 #include "midigenesis/orchestration/routing.h"
+#include "midigenesis/workspace/disk_fault.h"
 
 namespace mg::shell {
 
@@ -238,7 +239,7 @@ HeaderView buildProjectHeader(const HeaderInput& in) {
                     saveText = "Save failed";
                     if (head) saveText += " - revision " + std::to_string(*head) + " is safe";
                     if (in.save.saving) saveText += " (retrying)";
-                    saveTip = "Save failed: " + (in.save.error ? in.save.error->message : std::string("unknown error")) +
+                    saveTip = "Save failed: " + (in.save.error ? ws::personFaultText(*in.save.error) : std::string("unknown error")) +
                               ". Your change is kept in memory and paid requests are paused until saving works.";
                     if (head) saveTip += " " + revisionText(head) + " and everything before it are safe.";
                     saveTip += " Use Edit > Retry save.";
@@ -258,7 +259,7 @@ HeaderView buildProjectHeader(const HeaderInput& in) {
     if (in.checkpoint) {
         const ws::CheckpointView& cv = *in.checkpoint;
         if (cv.error) {
-            draftsText = "Draft checkpoint failed: " + cv.error->message;
+            draftsText = "Draft checkpoint failed: " + ws::personFaultText(*cv.error);
             draftsTip = "Drafts could not be kept; they stay in memory and a later checkpoint retries.";
         } else if (cv.dirty) {
             draftsText = "Drafts not kept yet";
