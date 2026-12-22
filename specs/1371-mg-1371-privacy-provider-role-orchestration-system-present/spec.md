@@ -10,6 +10,14 @@
 - The tool loop (used by role tasks, the studio's role sessions and the full-song workflow) already counts provider calls. Its limit is 1 to 32 calls, 8 by default.
 - MG-1954 adds an optional output budget for the whole loop and works out the output tokens left before each send. The model is never told either number: nothing in any request states calls or tokens left. A search of src/ found the phrases only in the studio's own screens and logs.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Does "calls left" count the MG-1101 final no-tools turn? → A: No. It counts within the conversation's call limit; the final turn is a separate allowance that the notice does not mention.
+- Q: Which conversations carry the notice? → A: Only the tool conversation, the one multi-call conversation with a known call limit. The single-repair loops (structured reply, MGL plan) are out of scope; each is one extra call at most.
+- Q: How does the notice reach the model on the compatible (local) route? → A: It is the results turn's own text. Both adapters already send a results turn's text after its tool results (the Claude route as a text block after the tool_result blocks, the compatible route as a user message after the tool messages), so no adapter changes.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The model sees how much is left (Priority: P1)
@@ -50,7 +58,7 @@ The notice is off by default. With it off, every request, request hash, journal 
 
 ### Functional Requirements
 
-- **FR-001**: With the budget notice on, every follow-up request of a tool conversation MUST state the provider calls left after the request now being built.
+- **FR-001**: With the budget notice on, every follow-up request of a tool conversation MUST state the provider calls left after the request now being built, counted within the conversation's call limit (the final no-tools turn is not counted).
 - **FR-002**: When an output budget is set, the notice MUST also state the output tokens left, computed from the reported usage so far. When usage was not reported, it says the number is unknown.
 - **FR-003**: The numbers MUST count down from turn to turn; a fixed starting figure is a failure.
 - **FR-004**: The notice MUST be added only to the newest user turn, after the tool results. It is never added to the first request, the final no-tools turn, the system prompt or the declared song-context turn.
