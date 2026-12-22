@@ -34,7 +34,7 @@ description: "Task list for MG-2383 bounded oracle coverage and distinct Markov 
 
 - [X] T007 Build mg_core_tests and run backlog.r8_110.ac01, test_melody_search and backlog.r8_014.* (byte-identity of existing outputs: no existing function edited)
 - [X] T008 Plants (SC-002): feasible() answering one problem wrong, a solver returning a line on an infeasible problem, and the report ignoring the expectation set each make ac01 fail; restore after each
-- [ ] T009 Run governance.interface_index and governance.r6_test_honesty; remove specs/2383-mg-2383-extends-mg-222-constrained-melody-search/RESUME.md in the last commit
+- [X] T009 Run governance.interface_index and governance.r6_test_honesty; remove specs/2383-mg-2383-extends-mg-222-constrained-melody-search/RESUME.md in the last commit
 
 ## Dependencies
 
