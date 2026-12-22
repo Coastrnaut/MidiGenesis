@@ -4,7 +4,7 @@
 | Field | Type | Default | In consent key? | Rule |
 |---|---|---|---|---|
 | existing fields | | | provider, destination, model | unchanged |
-| `otherComputer` | bool | false | no | true for a non-loopback local server |
+| `otherComputer` | bool | false | no | true for a compatible server whose host is a private-network literal (`isPrivateLanHost`) |
 | `unencrypted` | bool | false | no | true when `otherComputer` and the scheme is `http` |
 | `textVersion` | int | 1 | no | 3 (`kLanConsentTextVersion`) when `otherComputer` |
 | `dataCategories` | list | default | no | `localServerDataCategories()` when `otherComputer` |

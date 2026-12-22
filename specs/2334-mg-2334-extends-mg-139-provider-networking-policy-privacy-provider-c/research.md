@@ -1,10 +1,13 @@
 # Research: MG-2334
 
 ## R1 What makes a local server "another computer"
-- Decision: `!claude && !hostIsLoopback(base)` in `consentRequestFor` (providersettings.cpp:324). Under MG-170 such an
-  endpoint is admitted only as a local-network profile (canonical private literal and port), so the address is exact.
-- Rationale: the same rule the adapter uses for `requiresConsent` (llm.cpp:556) and the factory for `remote`
-  (provider_factory.cpp:324); one rule, no drift.
+- Decision: `!claude && isPrivateLanHost(base)` in `consentRequestFor` (providersettings.cpp:324), where
+  `isPrivateLanHost` is a new pure helper in netpolicy.h exposing the existing `isPrivateLanLiteral` rule
+  (netpolicy.cpp, RFC 1918 and fc00::/7, canonical literals). Under MG-170 such an endpoint is admitted only as a
+  local-network profile, so the address is exact. An allowlisted public HTTPS compatible host is not "local network"
+  and keeps the cloud texts.
+- Rationale: `!hostIsLoopback` alone would also catch approved remote compatible hosts and call them "your local
+  network", which is false; reusing the policy's own range rule avoids drift.
 - Alternatives: ask the network policy for `net.ok_local_profile` (needs the settings at text-building time; rejected
   as the only test, but the test table uses profile addresses).
 

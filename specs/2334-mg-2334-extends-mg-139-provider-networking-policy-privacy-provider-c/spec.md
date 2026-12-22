@@ -109,13 +109,16 @@ network object; with equal addresses the request passes every check up to the co
 - Model listing for a local-network server needs the same consent and the same address check as chat.
 - Consent revoked while a request is in flight: cancelled as in MG-171; nothing is resent.
 - The consent request and the refusal hold no credentials, no prompt text and no user name or password from a URL.
+- An allowlisted public HTTPS compatible host (MG-139 approved remote) is not a local-network server: it keeps the
+  cloud texts and version 1; only the checked-address rule applies to it.
 - Mock and replay providers send nothing and need no address check; they never count as real models.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: A consent request for a local provider whose address is not loopback MUST state that the destination is
+- **FR-001**: A consent request for a local-network server (a compatible provider whose host is a private-network IP
+  literal of the MG-170 profile ranges: 10/8, 172.16/12, 192.168/16, fc00::/7) MUST state that the destination is
   another computer on the person's local network, give its exact address (scheme, host, port), and state that requests
   travel unencrypted when the scheme is HTTP.
 - **FR-002**: Its data categories MUST be those used for a server on this computer (including the plan that

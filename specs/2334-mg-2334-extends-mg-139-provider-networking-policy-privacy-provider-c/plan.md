@@ -6,8 +6,9 @@
 
 AC-1: `consentRequestFor` (src/qt/providersettings.cpp:315) splits local servers only by `hostIsLoopback(base)`
 (line 324): a local-network server gets `defaultDataCategories()`, text version 1 and `localServerLogNoticeText()`
-(src/qt/lmstudio_log.cpp:22), which probes LM Studio on this computer. The plan adds a third branch for a non-loopback
-local server: `localServerDataCategories()`, text version `kLanConsentTextVersion = 3`
+(src/qt/lmstudio_log.cpp:22), which probes LM Studio on this computer. The plan adds a third branch for a local-network server
+(host a private-network literal, new pure helper `isPrivateLanHost` in netpolicy.h over the existing
+`isPrivateLanLiteral` rule; public allowlisted compatible hosts keep the cloud texts): `localServerDataCategories()`, text version `kLanConsentTextVersion = 3`
 (include/midigenesis/workspace/consent_store.h, after `kLocalConsentTextVersion = 2`), a fixed "not checked" log note
 (`lanServerLogNoteText()`), and two new non-key fields on `ConsentRequest` (`otherComputer`, `unencrypted`) that
 `describeConsentRequest` (src/qt/consent.cpp:32) turns into two lines. Consent is already required for that server under
@@ -71,6 +72,7 @@ include/midigenesis/workspace/consent_store.h   # kLanConsentTextVersion = 3
 include/midigenesis/qt/consent.h, src/qt/consent.cpp      # ConsentRequest.otherComputer/unencrypted; describeConsentRequest lines
 src/qt/providersettings.cpp           # consentRequestFor third branch (declaration in include/midigenesis/qt/providersettings.h unchanged)
 src/qt/lmstudio_log.cpp, include/midigenesis/qt/lmstudio_log.h            # lanServerLogNoteText()
+include/midigenesis/qt/netpolicy.h, src/qt/netpolicy.cpp   # isPrivateLanHost(), sameOrigin() (pure)   [SHARED file with MG-2335, separate functions]
 include/midigenesis/qt/llm.h          # GuardedHttpRequest.checkedOrigin, LlmEndpointConfig.checkedOrigin   [SHARED with MG-2335]
 src/qt/llm.cpp                        # guardedPostJson address check; sendOnce copies the field          [SHARED with MG-2335]
 src/qt/localserver.cpp                # model listing copies the field                                    [SHARED with MG-2335]
