@@ -22,6 +22,7 @@
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/grammar_export.h"
 #include "midigenesis/mgl/lint.h"
+#include "midigenesis/mgl/semantic.h"
 #include "midigenesis/orchestration/guided_mode.h"
 #include "midigenesis/orchestration/lead_composer.h"
 #include "midigenesis/orchestration/prompt_kit.h"
@@ -536,7 +537,7 @@ std::optional<std::string> extractMgl(std::string_view reply) {
 std::string divergenceText(const PlanDivergence& d, const std::vector<PlanPart>& translation) {
     const bool tempo = d.field == kDivergenceTempo;
     const std::string unit = tempo ? " BPM" : "";
-    const std::string part = tempo ? "tempo" : "metre";
+    const std::string part = tempo ? "tempo" : d.field == kDivergenceKey ? "key" : "metre";
     const bool chosen = std::none_of(translation.begin(), translation.end(), [&](const PlanPart& p) { return p.part == part && p.result == kPartDefault; });
     return "The plan proposes " + part + " " + d.plan + unit + (chosen ? "; your brief's " : "; you chose none, so ") + d.brief + unit +
            " is kept (choose the plan's value to use it).";
@@ -571,6 +572,8 @@ PlanDraft adoptPlanValue(const PlanDraft& draft, const PlanDivergence& d) {
             out.brief.meterNumerator = n;
             out.brief.meterDenominator = den;
         }
+    } else if (d.field == kDivergenceKey) {
+        if (mgl::keySpecFromText(d.plan)) out.brief.key = d.plan;  // MG-1966
     }
     return out;
 }
@@ -591,11 +594,12 @@ bool planValueFits(const PlanDraft& draft, const PlanDivergence& d) {
 bool usesPlanValue(const PlanDraft& draft, const PlanDivergence& d) {
     if (d.field == kDivergenceTempo) return std::to_string(draft.brief.tempoBpm) == d.plan;
     if (d.field == kDivergenceMeter) return meterText(draft.brief.meterNumerator, draft.brief.meterDenominator) == d.plan;
+    if (d.field == kDivergenceKey) return draft.brief.key == d.plan;  // MG-1966
     return false;
 }
 
 const std::vector<std::string>& acceptPlanValueFields() {
-    static const std::vector<std::string> fields{kDivergenceTempo, kDivergenceMeter};
+    static const std::vector<std::string> fields{kDivergenceTempo, kDivergenceMeter, kDivergenceKey};
     return fields;
 }
 
@@ -603,7 +607,7 @@ Result<std::vector<PlanValueDecision>> planValueDecisions(const std::vector<Plan
     const auto& known = acceptPlanValueFields();
     for (const auto& a : accept)
         if (std::find(known.begin(), known.end(), a) == known.end())
-            return fail(kAcceptPlanValueFieldCode, "'" + clip(a, 32) + "' is not a plan value that can be accepted (tempo, meter); nothing was adopted");
+            return fail(kAcceptPlanValueFieldCode, "'" + clip(a, 32) + "' is not a plan value that can be accepted (tempo, meter, key); nothing was adopted");
     std::vector<PlanValueDecision> out;
     for (const auto& d : divergences) {
         const bool take = std::find(accept.begin(), accept.end(), d.field) != accept.end();
@@ -737,6 +741,9 @@ LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base, co
     }
     PlanDraft d = base;  // the person's brief (tempo and metre included), kinds and constraints stay
     if (doc.title && !trimmed(*doc.title).empty()) d.name = clip(trimmed(*doc.title), kMaxPlanNameBytes);
+    // MG-1966: a key the brief states is compared like tempo and metre (never silently replaced); a brief without a key
+    // takes the plan's, as before.
+    const bool briefStatesKey = !d.brief.key.empty();
     if (d.brief.key.empty() && doc.key) d.brief.key = clip(doc.key->tonic + " " + doc.key->mode, kMaxPlanFieldBytes);
     // Research mismatch item 11b: the plan's TEMPO and METER are compared with the brief, never silently adopted. MG-1280
     // amendment 001: a value that nobody chose is the plan's to decide, and the note says so.
@@ -760,6 +767,11 @@ LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base, co
         if (n != d.brief.meterNumerator || den != d.brief.meterDenominator)
             compareValue(PlanDivergence{kDivergenceMeter, meterText(d.brief.meterNumerator, d.brief.meterDenominator), meterText(n, den)},
                          base.defaults.metre, "metre");
+    }
+    if (briefStatesKey && doc.key) {
+        const auto briefKey = mgl::keySpecFromText(d.brief.key);
+        if (briefKey && !mgl::sameKey(*briefKey, *doc.key))
+            compareValue(PlanDivergence{kDivergenceKey, d.brief.key, clip(doc.key->tonic + " " + doc.key->mode, kMaxPlanFieldBytes)}, false, "key");
     }
     d.brief.tempoBpm = wanted.brief.tempoBpm;
     d.brief.meterNumerator = wanted.brief.meterNumerator;

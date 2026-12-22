@@ -159,8 +159,10 @@ struct FallbackAnnouncement {
 // Research mismatch item 11b: a plan value that differs from the person's brief. The brief's value stays in the draft.
 inline constexpr const char* kDivergenceTempo = "tempo";
 inline constexpr const char* kDivergenceMeter = "meter";
+// MG-1966: the plan's KEY differs from a key the brief states (tonic pitch class and mode family, mgl::sameKey).
+inline constexpr const char* kDivergenceKey = "key";
 struct PlanDivergence {
-    std::string field;  // tempo | meter
+    std::string field;  // tempo | meter | key
     std::string brief;  // the brief's value as text ("120", "4/4"), kept in the draft
     std::string plan;   // the plan's value as text, adopted only by the person's choice
     bool operator==(const PlanDivergence&) const = default;
@@ -186,7 +188,7 @@ inline constexpr const char* kDecisionPlanAccepted = "plan_accepted";
 inline constexpr const char* kDecisionSourceDefault = "default";
 inline constexpr const char* kDecisionSourceAccept = "accept_plan_value";
 inline constexpr const char* kDecisionSourceInvalid = "invalid_plan_value";
-const std::vector<std::string>& acceptPlanValueFields();  // tempo, meter
+const std::vector<std::string>& acceptPlanValueFields();  // tempo, meter, key (MG-1966)
 struct PlanValueDecision {
     std::string field, brief, plan;
     std::string decision;  // brief_kept | plan_accepted

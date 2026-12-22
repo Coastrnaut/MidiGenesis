@@ -325,13 +325,14 @@ int cmdValidate(const Args& a) {
     // MG-1959: --brief compares GENRE and STYLE with the brief's genre (the reader of `analyze --brief`); its diagnostics
     // join the validation diagnostics, so every output form shows and counts them and a contradiction exits 5.
     if (a.has("brief")) {
-        auto genre = mg::cli::briefGenre(a.get("brief"));
-        if (!genre) {
-            std::cerr << a.positional[0] << ": cannot read brief " << a.get("brief") << ": " << genre.error().message << "\n";
+        // MG-1966: and KEY, TEMPO and METER with the values the brief states.
+        auto values = mg::cli::briefValues(a.get("brief"));
+        if (!values) {
+            std::cerr << a.positional[0] << ": cannot read brief " << a.get("brief") << ": " << values.error().message << "\n";
             return code(CliExit::Io);
         }
         if (check.document && check.preview) {
-            for (auto& d : mgl::checkPlanAgainstBrief(*check.document, genre.value())) {
+            for (auto& d : mgl::checkPlanAgainstBrief(*check.document, values.value())) {
                 if (d.severity == mgl::Severity::Error) check.preview->ok = false;
                 check.preview->diagnostics.push_back(d);
                 check.diagnostics.push_back(std::move(d));
