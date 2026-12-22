@@ -40,8 +40,17 @@
 - [x] CHK018 Can "existing plans keep their hash" be checked? [Measurability, Spec §FR-012, §SC-005] — SC-005: compare labels and hashes
 - [x] CHK019 Is a second request spent only with a visible approval? [Safety, Spec §FR-012] — FR-012: shown by plan and consent and part of the hash
 
+## Readers of the text
+
+- [x] CHK020 Is it named which steps read an attempt's text, and which text each uses? [Completeness, Spec §FR-016] — FR-016 lists the four readers and the one rule
+- [x] CHK021 Does every way the joined text can be wrong have its own refusal? [Coverage, Spec §FR-017] — FR-017: unresolved, missing, wrong sha256
+- [x] CHK022 Is a silent use of the raw reply excluded? [Safety, Spec §FR-016] — FR-016 last sentence; SC-006 checks it
+- [x] CHK023 Is the unchanged case stated so that it can be compared? [Measurability, Spec §FR-018] — Story 5, scenario 3: byte for byte as before
+- [x] CHK024 Is the source of the limit error's wording named, and its limit? [Assumption, Spec §FR-019] — second extension names the report; first assumption says that no real stream was read
+
 ## Notes
 
 - `/speckit-implement` reads the marks and does not change them.
 - Reviewed item by item against spec.md, plan.md and the contract on 2026-12-22; all met, no change to the spec needed.
 - CHK002, CHK007 and CHK011 were judged again and CHK014 to CHK019 added for the extension on the same day.
+- CHK020 to CHK024 were added and judged for the second extension on the same day; CHK002 and CHK011 still hold.

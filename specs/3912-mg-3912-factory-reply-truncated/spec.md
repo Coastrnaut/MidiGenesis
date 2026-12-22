@@ -18,6 +18,11 @@ second held the song, and the result line said `end_turn`, 2 turns and 251,204 o
 finish. Such a song needs its own class, and the second request must not be spent unplanned. Owner decision 364 adds one
 explicit arm setting that allows it.
 
+**Second extension** (lead brief 2026-12-22, afternoon): the song record import and `factory post` read `reply.txt` and never
+looked at the join. One song of a real batch was built from its second half and marked as a first pass. Every reader must use
+the text that the runner chose. Also, after the last continuation Claude Code can end with an error result that says that the
+output limit was exceeded (public report anthropics/claude-code#69434); that ending is a cut-off reply, never a finished one.
+
 ## What already exists (MG-3668, MG-3689)
 
 - Every attempt gets a class, a state, a code and a next action. A reply with text is class `ok`, state `replied`; a model
@@ -45,6 +50,11 @@ Autonomous run: each answer is the recommended, conservative and reversible defa
 - Q: What does `allow_continuation: false` mean? → A: It is refused. Leaving the setting out is the one way to say no, so the
   same plan never has two hashes.
 - Q: Does the setting work for the other routes? → A: No. Only Claude Code continues by itself; other routes refuse it.
+
+- Q: What does the song folder's `reply.txt` hold after an import? → A: The whole song text that the runner chose, because
+  `factory post` is run on that file. The raw last reply is kept beside it as `reply-last.txt`.
+- Q: Can an import use the raw reply when the joined text is missing or changed? → A: No. It is refused with its own code.
+- Q: What happens to songs that were imported before? → A: They are not changed. They must be imported again into a new folder.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -122,7 +132,29 @@ complete second reply. It notes in a file when it starts the second reply.
 6. **Given** the setting and a last reply that is cut off too, **When** it is recorded, **Then** the cell is held with
    `factory.reply_truncated`.
 
+### User Story 5 - Later steps use the whole song (Priority: P1)
+
+**Why this priority**: a song that was built from its second half looks finished and spoils every later number.
+
+**Independent Test**: a planted two-part song is imported and posted; the chart equals the joined text.
+
+**Acceptance Scenarios**:
+
+1. **Given** a replied cell with a resolved join, **When** it is imported or posted, **Then** the text of `joined.txt` is used
+   after its sha256 was checked, and the song is not marked as a first pass.
+2. **Given** a join that is not resolved, a missing `joined.txt` or a wrong sha256, **When** the cell is imported, posted or
+   opened in the studio, **Then** it is refused with `factory.joined_unresolved`, `factory.joined_missing` or
+   `factory.joined_mismatch`, and nothing is written.
+3. **Given** a cell without a join, **When** it is imported, **Then** the song folder is byte for byte as before.
+4. **Given** an error result that says that the output limit was exceeded, **When** it is recorded, **Then** the cell is held
+   as continued or cut off, its text and its number of replies are kept, and it is never replied.
+5. **Given** a reply text that cannot be stored, **When** the cell is recorded, **Then** it is failed with
+   `factory.reply_not_saved`, never replied.
+
 ### Edge Cases
+
+- Claude Code writes the limit error as an assistant message under the model name `<synthetic>`: it is not a reply of the model
+  and not a model swap when every other message has the pinned model.
 
 - Claude Code can have sent its second request in the moment before it is ended; ending it keeps the rest from being spent.
 - The process ends by itself in the same moment as the synthetic message is read: the stream is complete, and the facts in
@@ -134,7 +166,7 @@ complete second reply. It notes in a file when it starts the second reply.
 - The model's context window is full (`model_context_window_exceeded`): the reply is cut off too and is held in the same way.
 - Several turns of which the last one is cut off: held; the last turn is stored as the reply, the number of turns is
   recorded and the turns are not joined.
-- Claude Code reports an error result instead of a cut-off reply: the class of that error stays as it is today.
+- Claude Code reports another error result instead of a cut-off reply: the class of that error stays as it is today.
 - No stop reason reported: as today (read as `end_turn`, marked as inferred in the stream record).
 - A cut-off attempt is offered to the song record import: it is refused, because it is not an ok result.
 
@@ -180,6 +212,17 @@ complete second reply. It notes in a file when it starts the second reply.
 - **FR-015**: The record of every continued answer MUST name the rule that was used, and the text of every reply MUST be kept in
   a file of its own.
 
+- **FR-016**: `factory record from-cell`, the import of an attempt, `factory post` on an attempt's reply and the studio's "open"
+  MUST use the text that the runner chose: `joined.txt` when the record says joined and resolved, else `reply.txt`. The
+  sha256 in the record MUST be checked first. `reply.txt` MUST NOT replace a joined text silently.
+- **FR-017**: An unresolved join, a missing `joined.txt` and a wrong sha256 MUST be refused with `factory.joined_unresolved`,
+  `factory.joined_missing` and `factory.joined_mismatch`. Nothing is written.
+- **FR-018**: A song that was joined or continued MUST NOT be marked as a first pass, also when it was imported first. The
+  song record's header and result event MUST name this; those of other songs MUST NOT get new fields.
+- **FR-019**: An error result whose text says that the output token maximum was exceeded MUST get class `continued` without the
+  setting when the answer was continued, else `truncated`. The text of the last reply MUST be kept.
+- **FR-020**: When `reply.txt` or `joined.txt` cannot be written, the cell MUST be `failed` with `factory.reply_not_saved`.
+
 ### Key Entities
 
 - **Continued attempt**: an attempt with class `continued`, or an allowed one with class `ok`, and its `continuation` block.
@@ -196,10 +239,14 @@ complete second reply. It notes in a file when it starts the second reply.
 - **SC-004**: 100% of planted continued answers are held without the setting, and the stand-in never starts its second reply.
 - **SC-005**: Labels and plan hashes of arms without the setting are the same as before.
 
+- **SC-006**: 100% of planted joined songs give a chart that equals the joined text; a build that reads `reply.txt` fails the
+  test.
+
 ## Assumptions
 
 Lead decisions (reversible):
 
+- The planted limit error follows the public report; no real stream with it has been read yet.
 - A cut-off reply without text changes from failed (`factory.empty_reply`) to held, because the reason is known.
 - Earlier runs are not re-read: a record written before this feature keeps its class, also when its reply was continued.
 - The mock route has no Claude Code stream. Its two-turn replies are joined as before (MG-3689), so that rule stays tested.

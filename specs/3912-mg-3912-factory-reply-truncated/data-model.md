@@ -29,6 +29,19 @@ Attempt record of a continued answer (every other record has no `continuation` f
 | `continuation.set_aside` | the numbers of the replies whose text is not used; only with `last_alone` |
 | `continuation.kept` | the number of the reply whose text is in `reply.txt`, 1 for the first; null without text |
 
+Record of a cell whose text could not be stored: `state` `failed`, `code` `factory.reply_not_saved`, `next_action` as usual.
+`output_limit_error`: true when the answer ended with the limit error; otherwise absent.
+
+Song record of a joined or continued cell (other songs have none of these fields):
+
+| Field | Value |
+|---|---|
+| `reply.txt`, `reply-last.txt` | the text that the runner chose; the raw last reply when it is another text |
+| header `from_cell.text` | `file` (`joined.txt` or `reply.txt`), `sha256`, `last_reply_sha256`, `rule` |
+| header `from_cell.joined_reply` | true |
+| result event `reply_sha256` | the sha256 of the text that the runner chose |
+| result event `joined_reply`, `last_reply_sha256` | true; the sha256 of the raw last reply |
+
 Arm (`mg.factory.arm/1`): `allow_continuation`, only `true`, only route `cli`.
 
 State change: sending → held. Only `factory rerun --cell N` leaves it, by a new attempt.

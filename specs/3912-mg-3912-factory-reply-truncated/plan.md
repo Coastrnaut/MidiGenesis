@@ -70,6 +70,9 @@ include/midigenesis/ai/factory.h             # the class list comment
 src/ai/factory/factory_run.cpp               # the class rule and the record
 src/ai/factory/factory_cells.cpp             # bench state
 src/orchestration/factory_record.cpp         # the attempt import refuses it
+src/orchestration/factory_from_cell.cpp      # the import uses the text the runner chose
+src/orchestration/factory_post.cpp           # so does the post step; the first-pass mark
+src/gui/factory_ask_view.cpp                 # so does the studio's open
 src/ai/factory/factory_join.cpp              # continuation facts of a stream, the join without a guess
 src/ai/factory/factory_spec.cpp              # the arm setting
 src/qt/claude_cli.cpp, factory_cli_route.cpp # ends the child; the route's facts

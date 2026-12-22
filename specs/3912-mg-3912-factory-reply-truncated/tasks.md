@@ -37,9 +37,17 @@
 - [ ] T012 [US3] Tests of Stories 3 and 4 in tests/core_standalone/factory_run_check.cpp and tests/cli/factory/test_factory_cli_route.cpp; include the refused import of a continued attempt (FR-009); run them once against a planted build that reads only the final stop reason (FR-007, SC-004, SC-005)
 - [ ] T013 The class, the code and the setting in docs/cli/README.md (FR-006)
 
+## Phase 6: User Story 5 - later steps use the whole song (P1)
+
+- [ ] T014 [US5] One reader of an attempt's text, `deliveredText`, in src/ai/factory/factory_cells.cpp: checks the sha256 and gives the three codes (FR-016, FR-017)
+- [ ] T015 [US5] Use it in src/orchestration/factory_from_cell.cpp, src/orchestration/factory_record.cpp (attempt import), src/orchestration/factory_post.cpp and src/gui/factory_ask_view.cpp; the first-pass mark follows the song (FR-016 to FR-018)
+- [ ] T016 [US5] The limit error and the failed save in src/ai/factory/factory_join.cpp and factory_run.cpp (FR-019, FR-020)
+- [ ] T017 [US5] Tests: import and post of a planted two-part song, three refusals, unchanged plain import in tests/cli/factory_from_cell.cmake; limit error and failed save in tests/core_standalone/factory_run_check.cpp and tests/cli/factory/test_factory_cli_route.cpp; run them once against a planted build that reads reply.txt (SC-006)
+- [ ] T018 [US5] docs/cli/README.md: what an import and a post read, and the new codes (FR-006)
+
 ## Dependencies
 
-T002 → T003 → T004 → T005; T001 before T004; T006 any time. T007 → T008 → T009 → T010 → T012; T011 before T012; T013 any time.
+T002 → T003 → T004 → T005; T001 before T004; T006 any time. T007 → T008 → T009 → T010 → T012; T011 before T012; T013 any time. T014 → T015 → T017; T016 → T017; T018 any time.
 
 ## Implementation strategy
 

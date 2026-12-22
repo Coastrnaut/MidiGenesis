@@ -15,18 +15,18 @@
 
 - [x] No [NEEDS CLARIFICATION] markers remain — none in the file; the answers are in Clarifications
 - [x] Requirements are testable and unambiguous — FR-001 lists the two stop reasons, the class, state and code
-- [x] Success criteria are measurable — SC-001 and SC-002 are counts, SC-003 is a test run
+- [x] Success criteria are measurable — SC-001 and SC-002 are counts, SC-003 to SC-006 are test runs
 - [x] Success criteria are technology-agnostic (no implementation details) — SC-001..003 speak of replies, cells and tests
-- [x] All acceptance scenarios are defined — 3, 2, 3 and 6 scenarios for the four stories
+- [x] All acceptance scenarios are defined — 3, 2, 3, 6 and 5 scenarios for the five stories
 - [x] Edge cases are identified — nine cases
 - [x] Scope is clearly bounded — Assumptions: no re-reading of old runs, no higher limit by itself
 - [x] Dependencies and assumptions identified — What already exists (MG-3668, MG-3689); three assumptions
 
 ## Feature Readiness
 
-- [x] All functional requirements have clear acceptance criteria — FR-001..005 and FR-008..015 map to a scenario or edge case; FR-006 and FR-007 are checked by reading
-- [x] User scenarios cover primary flows — cut off, continued, continuation allowed, run again, rerun, unchanged replies
-- [x] Feature meets measurable outcomes defined in Success Criteria — SC-001 and SC-002 Story 1, SC-003 Story 2, SC-004 Story 3, SC-005 Story 4
+- [x] All functional requirements have clear acceptance criteria — FR-001..005 and FR-008..020 map to a scenario or edge case; FR-006 and FR-007 are checked by reading
+- [x] User scenarios cover primary flows — cut off, continued, continuation allowed, run again, rerun, unchanged replies, import and post
+- [x] Feature meets measurable outcomes defined in Success Criteria — SC-001 and SC-002 Story 1, SC-003 Story 2, SC-004 Story 3, SC-005 Story 4, SC-006 Story 5
 - [x] No implementation details leak into specification — reread in full; envelope and bench part are record names
 
 ## Notes
