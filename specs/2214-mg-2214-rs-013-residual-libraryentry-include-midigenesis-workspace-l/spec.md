@@ -108,5 +108,7 @@ missing entry) and save it again; the bytes are identical; a rebuild with single
 
 - The field is named `locations` in the library file and is written only when non-empty; the schema name stays
   `mg.workspace.library/1` because the addition is optional and older readers ignore unknown keys.
+- Location records hold only paths, counts, times and the interrupted reason, the same kind of data the entry already holds; no song content is added (privacy unchanged).
+- This extends the MG-334 library (its spec folder and contract are not edited; the addition is described in this folder's contract).
 - The studio has no library panel showing counts per entry today; the shown output is the `midigenesis_ws library list`
   text and JSON (the existing library display).
