@@ -165,7 +165,8 @@ the share; the share equals the registered metric's value.
   answered late (step 2 or 3) and the share (answered / qualified); the share MUST equal the registered metric's value.
 - **FR-009**: With no leap, coverage and share MUST be undefined (null with a reason), never 0; with too short a melody or
   no melody the whole report MUST be unknown with the registered metrics' reason.
-- **FR-010**: The per-leap report MUST be reachable as `studio analyze leaps` on a song input, read-only.
+- **FR-010**: The per-leap report MUST be reachable as `studio analyze leaps` on a song input (`--input FILE` or `--project`), read-only,
+  listing at most 4,096 leaps with `leaps_listed` and `leaps_total`.
 - **FR-011**: Every report MUST stay offline: no provider call, zero outbound connections, nothing written, 0 USD; results
   carry the label `diagnostic, not quality` and no personal path (file name and sha256 only).
 - **FR-012**: The registry report engine stays the only registry-wide evaluation path (MG-667 scan still passes).
