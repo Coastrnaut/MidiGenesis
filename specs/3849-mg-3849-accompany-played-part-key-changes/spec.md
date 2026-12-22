@@ -8,6 +8,14 @@
 
 **Input**: User description: "MG-3849. Accompaniment of a played part follows key changes. accompanyPlayedPart (MG-1535) uses one key for the whole part, so the accompaniment is wrong after a key change. Read the key per bar stretch from the song's key map (the same key stretches harmonizeSong uses). AC-1: a played part over a song with a key change gets accompaniment in the right key on both sides of the change; a single-key song is byte-identical to before; a planted single-key reading is caught. Report the key stretches used."
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: Should each key stretch begin and end with that key's opening and closing chords, as the harmonize command does, or should the stretches be cut out of one run? → A: Each stretch is harmonized on its own, with the opening and closing chords of its key, exactly as the harmonize command does (autonomous default: one shared rule for both features).
+- Q: What does the result song keep of the played song's key map? → A: Unchanged from before: the first key, every key change and the key-declared flag are copied as they are.
+- Q: Can a key change fall inside a bar? → A: No: key changes are per bar in the song model, so a stretch always starts at a bar line; a mid-bar change is out of scope.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Accompaniment in the right key after a key change (Priority: P1)
@@ -67,11 +75,12 @@ and note, ids, time map) with the result of the previous single-key path compute
 - **FR-001**: The accompaniment MUST choose its chords per key stretch: for each run of played bars in which one key
   holds (the song's first key and its key changes), the chords of that run are chosen in that key, using the same key
   stretches the harmonize command uses.
-- **FR-002**: No accompaniment chord may cross a key change; the bass follows the chords as before (root at chord start).
+- **FR-002**: Each key stretch is harmonized on its own, with the opening and closing chords of its key; no accompaniment chord may cross a key change; the bass follows the chords as before (root at chord start).
 - **FR-003**: When the played bars hold one key, the result MUST be byte-identical to the result before this change.
 - **FR-004**: The accompaniment report MUST list the key stretches used, in bar order (first bar, last bar, key).
 - **FR-005**: The report's span and strong-beat counts MUST be the sums over the stretches; with one stretch they are
   unchanged.
+- **FR-006a**: The result keeps the played song's first key, key changes and key-declared flag, as before.
 - **FR-006**: The existing refusals and their codes MUST stay unchanged.
 - **FR-007**: The check MUST include a planted single-key accompaniment over a key-change song and report it as wrong.
 
