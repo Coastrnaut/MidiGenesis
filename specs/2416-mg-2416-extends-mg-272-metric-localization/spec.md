@@ -8,6 +8,18 @@
 
 **Input**: User description: "MG-2416: Extends passed MG-272 Metric localization. Acceptance: AC-1 compare single note fix vs bar reroll in the A/B player; AC-2 mark motif search limit and matched range in motif details; AC-3 show where hook figure matches in motif details; AC-4 link metric change to important passage in metric details; AC-5 navigate curve difference region in analysis screen; AC-6 keep finding stable outside changed bars in critique findings. Tests backlog.r8_143.ac01..ac06, each with a planted fault reverting to MG-272 passed behaviour."
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead, owner decisions 311 and 323): documented reversible defaults, not owner approvals.
+
+- Q: How are bars of the two versions aligned when their meter maps differ? → A: Each version's bars come from its own meter map; when the meter maps differ, every bar from the first differing meter event onward counts as changed (no realignment is attempted).
+- Q: When exactly is a finding "stable"? → A: A flagged slice of the same kind and index exists in both versions, it lies wholly outside the changed bars, and its value and deviation agree within 1e-9 and its note identities are equal; otherwise "changed" if it exists in both, "new" if only after, "gone" if only before.
+- Q: How are changed passages ordered when changes tie? → A: By absolute change descending, then bar index ascending; unknown bars are listed after ranked bars and never ranked.
+- Q: Which route prints the reports for the checks? → A: The existing test tool route (metric tool, new `localize-change` sub-command, and an opt-in limits flag on the motif search report); no new public CLI command, MCP tool or schema literal in this feature, so the interface index is unchanged. A public CLI or MCP route, if wanted, goes with the studio split.
+- Q: Is the motif limit block on by default? → A: No. It is emitted only when the new opt-in option is set; the default motif search report stays byte-identical to MG-687.
+
 ## User Scenarios & Testing *(mandatory)*
 
 MG-272 tells a producer where one metric value comes from in one version of a song. This feature answers the
@@ -126,7 +138,7 @@ the rank limit is reported with the limit marked as reached.
 - **FR-005**: When asked for (a new opt-in option; the default report stays byte-identical), the motif search report MUST carry the voice-rank limit, the onset tolerance, a limit-reached flag with the number of skipped ranks, and per hit the start bar, end bar and tick range (AC-2, AC-3).
 - **FR-006**: Inputs are never modified; song-level metric values, metric definitions, the metric registry, stored scores and the CHART are unchanged; no metric registry row is added.
 - **FR-007**: Stored motif reports and stored projects replay unchanged; a missing new field means the old route.
-- **FR-008**: The studio surfaces named in the acceptance (A/B player, motif details, metric details, analysis screen, critique findings) display these reports; that display work is a split for the studio window slot (see Notes), and this feature delivers the reports and a command-line route that prints them.
+- **FR-008**: The studio surfaces named in the acceptance (A/B player, motif details, metric details, analysis screen, critique findings) display these reports; that display work is a split for the studio window slot (see Notes), and this feature delivers the reports and the test tool route that prints them (Clarifications).
 - **FR-009**: Errors: unregistered metric id `localization.unknown_metric`, audio family `localization.unsupported_family`, threshold <= 0 `localization.bad_options` (MG-272 codes reused).
 
 ### Key Entities
