@@ -1365,6 +1365,16 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(${_op_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4067: a complete Claude Code reply is kept when the program does not end by itself (the studio route with the fake
+    # claude only, never the real program).
+    foreach(_kr "backlog.mg4067.ac01_complete_reply_kept;completeReplyKept" "backlog.mg4067.ac02_cancel_keeps_unused;cancelKeepsUnused"
+                "backlog.mg4067.ac03_cut_off_saves_stream;cutOffSavesStream")
+        list(GET _kr 0 _kr_name)
+        list(GET _kr 1 _kr_slot)
+        add_test(NAME ${_kr_name} COMMAND mg_qt_tests test_claude_cli_mg4067_reply_kept ${_kr_slot})
+        set_tests_properties(${_kr_name} PROPERTIES TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-4048: Vary with AI keeps the answers already paid for (tests/gui/test_mg4048_vary_keeps_paid.cpp, offscreen,
     # MOCK models list and MOCK Claude adapter behind the real chain; no network).
     add_test(NAME backlog.mg4048.ac01_vary_keeps_paid_studio COMMAND mg_studio_tests test_mg4048_vary_keeps_paid)
