@@ -18,6 +18,7 @@
 # MG-3694: interface-index added.
 # MG-3774: no-live-calls added (every CTest test runs with MG_NO_LIVE_CALLS=1).
 # MG-3784: build-guide-commands added.
+# Batch K (lead request, 2026-12-21): rng-draw-order added.
 accessibility-claims
 accessibility-review
 active-scope
@@ -111,6 +112,7 @@ research-register
 research-review
 retired-checks
 retirement
+rng-draw-order
 role-toolsets-doc
 round-wording
 round3-guides
