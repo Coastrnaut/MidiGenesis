@@ -194,6 +194,10 @@ public:
 
 signals:
     void updated();  // after every run, approval, rejection, cancellation or restore
+    // MG-2430: once per approval of a change an AI role made (provider model or offline engines; never the person's own
+    // proposals): applied after the version is stored, or refused; `text` is the screen reader announcement
+    // (midigenesis/shell/ai_change_announcement.h), facts only.
+    void aiChangeDecided(bool applied, const QString& text);
 
 private:
     StudioDocument* doc_;

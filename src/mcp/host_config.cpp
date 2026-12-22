@@ -186,6 +186,43 @@ Json claudeDesktopDocument(const HostConfigRequest& request) {
     return d;
 }
 
+std::vector<ReadinessStep> connectionReadiness(const HostConfigRequest& request) {
+    const bool code = request.host == HostKind::ClaudeCode || request.host == HostKind::McpJson || request.host == HostKind::All;
+    const bool desktop = request.host == HostKind::ClaudeDesktop || request.host == HostKind::All;
+    std::vector<ReadinessStep> steps;
+    if (looksLikeBuildTree(request.exe))
+        steps.push_back({1, "install a copy outside the build tree", "action needed",
+                         "the executable lies in a build tree; copy it to an installed folder and print the configuration again "
+                         "with --exe (docs/mcp/README.md, step \"Install a copy outside the build tree\")"});
+    else
+        steps.push_back({1, "install a copy outside the build tree", "ready", "the executable is not in a build tree"});
+    std::string reg, restart, confirm;
+    if (code) {
+        reg += request.host == HostKind::McpJson ? "Claude Code: paste the .mcp.json entry into the project root"
+                                                 : "Claude Code: run the printed command (or paste the .mcp.json entry)";
+        restart += "Claude Code: start a new session";
+        confirm += "Claude Code: claude mcp list shows '" + request.name + "' connected";
+    }
+    if (desktop) {
+        const char* sep = code ? "; " : "";
+        reg += std::string(sep) + "Claude Desktop: merge the entry into claude_desktop_config.json";
+        restart += std::string(sep) + "Claude Desktop: fully quit and restart Desktop";
+        confirm += std::string(sep) + "Claude Desktop: the server's tools appear in Desktop";
+    }
+    steps.push_back({2, "register with the host", "to do by you", reg});
+    steps.push_back({3, "restart or reload the host", "to do by you", restart});
+    steps.push_back({4, "confirm the handshake", "not observed", confirm + " (this generator never connects to a host)"});
+    return steps;
+}
+
+std::string renderReadiness(const std::vector<ReadinessStep>& steps) {
+    std::string t = "// Connection readiness (" + std::to_string(steps.size()) +
+                    " steps; this generator cannot see the host, so the handshake is never marked ready):\n";
+    for (const auto& s : steps)
+        t += "// " + std::to_string(s.number) + ". " + s.name + " [" + s.state + "]: " + s.action + "\n";
+    return t;
+}
+
 Result<HostConfigOutput> renderHostConfig(const HostConfigRequest& request, const ToolRegistry& registry) {
     if (!validName(request.name))
         return Error{"mcp.hostconfig.bad_name", "server name must be 1..64 letters, digits, '_' or '-'"};
@@ -237,6 +274,7 @@ Result<HostConfigOutput> renderHostConfig(const HostConfigRequest& request, cons
         line += " " + n;
     }
     t += line + "\n";
+    t += "\n" + renderReadiness(connectionReadiness(request));  // MG-2367: appended; the text above is unchanged
     return out;
 }
 

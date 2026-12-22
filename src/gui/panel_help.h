@@ -79,14 +79,20 @@ public:
     explicit PanelScrollArea(QWidget* parent = nullptr);
     void setHeader(QWidget* header);
     QWidget* header() const { return header_; }
+    // MG-2787 (reading order on panels): Tab reads the panel top down, the header first. Runs once the events queued now
+    // are handled, so controls a panel adds later (table cells, rebuilt rows) are placed too. Idempotent.
+    void scheduleReadingOrder();
 
 protected:
     void resizeEvent(QResizeEvent* event) override;
+    void showEvent(QShowEvent* event) override;
     bool eventFilter(QObject* watched, QEvent* event) override;
 
 private:
     QPointer<QWidget> header_;
     void layoutHeader();
+    bool orderPending_ = false;
+    void orderHeaderFirst();
 };
 
 // Empty-state classification of every catalogued panel.

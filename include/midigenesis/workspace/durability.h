@@ -68,6 +68,9 @@ struct SaveView {
     std::optional<Error> error;          // sticky failure
     std::uint64_t failures = 0;
     std::uint64_t commits = 0;
+    // MG-2447: true when the last Saved state came from a read-back that proved a version whose acknowledgement was
+    // lost (resolveLostSave, save_resolution.h); cleared by the next committed(). In memory only.
+    bool confirmedByReadBack = false;
 };
 
 class SaveTracker {
@@ -83,6 +86,10 @@ public:
     // MG-343: a later successful write of another kind (a checkpoint) cleared the failure it had reported itself: back to
     // pending (when a change is still unsaved), saved or clean. Never reaches saved while a change is pending.
     void clearFailure();
+    // MG-2447: a read-back proved that the save which failed actually stored `token` (its acknowledgement was lost).
+    // Only from Failed: Saved with `token`, error cleared, commits + 1, failures unchanged, confirmedByReadBack set.
+    // In any other state it does nothing.
+    void confirmedFromReadBack(RevisionToken token);
     template <class T>
     void finish(const Result<T>& result) {
         if (!result.ok()) return failed(result.error());

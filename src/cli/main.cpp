@@ -165,9 +165,9 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"chart", {{"identity", "anchors", "dialect"}, {"json"}}},
         {"chart-patch-profile", {{"dialect", "lane"}, {}}},
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
-        {"export", {{"dir", "name", "out", "ports", "routing"}, {"no-audio", "replace", "format-0", "chord-symbols", "exclude-muted", "song-marks", "no-source-routes", "text-notation", "roundtrip-report"}}},
+        {"export", {{"dir", "name", "out", "ports", "routing"}, {"no-audio", "replace", "format-0", "chord-symbols", "exclude-muted", "song-marks", "no-source-routes", "text-notation", "roundtrip-report", "length-report", "ai-disclosure", "plan-marks"}}},
         {"av", {{"dir", "name", "fps"}, {}}},
-        {"midi-export", {{"dir", "name", "articulations", "lanes", "clips", "dialect", "out", "credit", "occurrences", "lineage-sidecar", "lineage-trace"}, {"exclude-muted", "preview", "no-program-changes", "song-marks", "reader-check", "legacy-reader", "strict-warnings", "sound-programs"}}},
+        {"midi-export", {{"dir", "name", "articulations", "lanes", "clips", "dialect", "out", "credit", "occurrences", "lineage-sidecar", "lineage-trace"}, {"exclude-muted", "preview", "no-program-changes", "song-marks", "plan-marks", "reader-check", "legacy-reader", "strict-warnings", "sound-programs"}}},
         {"shape", {{"track", "strategy", "seed", "out"}, {"tempo-map", "pedal", "expression"}}},
         {"score-check", {{}, {"json"}}},
         {"song-from-source", {{"plan", "preset", "seed", "out", "one-note-riff"}, {"no-transitions", "guard-pad-bass", "no-guard-pad-bass"}}},
@@ -235,7 +235,7 @@ const char* usageText() {
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
                  "  midigenesis render A.mgproj --ab B.mgproj --out A.wav --out-b B.wav [--match-loudness]   (two versions to compare; matching turns the louder one down)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav --loop-bars A-B [--lead-in N] [--lead-out N] [--passes N] [--transpose N]   (a loop; the lead-in plays once, the file is not changed)\n"
-                 "  midigenesis export FILE.mgproj --dir DIR [--name NAME] [--no-audio] [--replace] [--format-0] [--chord-symbols] [--exclude-muted] [--song-marks] [--text-notation] [--roundtrip-report]\n"
+                 "  midigenesis export FILE.mgproj --dir DIR [--name NAME] [--no-audio] [--replace] [--format-0] [--chord-symbols] [--exclude-muted] [--song-marks] [--text-notation] [--roundtrip-report] [--length-report] [--ai-disclosure] [--plan-marks]\n"
                  "  midigenesis export FILE.mid|FILE.mgproj --out OUT.mid [--ports N] [--no-source-routes] [--routing R.json]   (MIDI only; lanes placed by the channel plan, OUT-portN.mid per port; R.json maps each role to an instrument, channel and program, written from the song when missing)\n"
                  "  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)\n"
                  "  midigenesis midi-export FILE.mgchart --dialect funk|industrial --out FILE.mid [--credit TEXT] [--legacy-reader] [--strict-warnings] [--sound-programs]   (stdout: midi-export: warnings=W unplayed_controls=U programs=N; --strict-warnings: any warning exits 5, nothing written, MG-3742; --sound-programs writes the SOUND programs, one per track, MG-3747)\n"
@@ -267,7 +267,7 @@ const char* usageText() {
                  "  midigenesis chart-extract OLD.mgchart --dialect funk|industrial --section N|NAME|KIND[N]|KIND[last] (--lane CODE|--track NAME) [--source-sha256 HASH] [--boundary-policy preserve] [--legacy-reader] [--out REQUEST.json]\n"
                  "  midigenesis chart-import FILE.mid --out SONG.mgchart [--dialect funk|industrial] [--report REPORT.json]   (MG-3714: whole MIDI song -> one CHART 3 chart; report mg.chart.import/1 on stdout; refusal exit 4, nothing written)\n"
                  "  midigenesis chart-patch-profile PROFILE.json --dialect funk|industrial --lane CODE   (checks a patch profile; prints its SHA-256)\n"
-                 "  midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted] [--no-program-changes] [--song-marks] [--clips all|NAME,NAME=FIRST-LAST,...]\n"
+                 "  midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted] [--no-program-changes] [--song-marks] [--plan-marks] [--clips all|NAME,NAME=FIRST-LAST,...]\n"
                  "  midigenesis midi-export FILE.mid|FILE.mgproj --preview [--articulations ...] [--lanes LANES.json] [--exclude-muted] [--no-program-changes] [--clips ...]   (lists what would be added; writes nothing)\n"
                  "  midigenesis score-check FILE.mid|FILE.mgproj|FILE.musicxml [--json]   (what the song's MusicXML score would not say, and mistakes in its notation; writes nothing)\n"
                  "  midigenesis lanes list|show|check|copy|set|remove|export ...   (one named track per lane of a DAW set; run: midigenesis lanes)\n"
@@ -444,22 +444,30 @@ Result<gen::ComposeRequest> requestFrom(const Args& a, const cli::BriefOptions& 
         if (!v || *v < 0) return R::fail("cli.seed", "--seed needs a whole number >= 0");
         seed = static_cast<std::uint64_t>(std::floor(*v));
     }
+    std::optional<ai::ConstraintSet> brief3385;  // MG-3385: the prompt as read, so a hand-chosen preset keeps its stated values
+    int planBars = 0;
     if (a.has("prompt")) {
         // CLI never contacts a model: the algorithmic planner of planWithFallback(nullptr, ...), plus the MG-2603 tempo
         // words, read before the plan so a stated length is counted in bars at that tempo.
         auto pc = ai::compilePrompt(a.get("prompt"));
+        ai::readAsNewBrief(pc);  // MG-3321/MG-3385: a new brief (nothing stored is replayed here)
         ai::applyTempoWords(pc, a.get("prompt"));
         auto plan = ai::planFromConstraints(pc, seed);
         if (!plan) return plan.error();
+        brief3385 = pc;
+        planBars = plan.value().totalBars();
         r = ai::requestFromPlan(plan.value(), seed);
     }
     if (a.has("preset")) { if (!gen::findPreset(a.get("preset"))) return R::fail("cli.preset", "unknown preset '" + a.get("preset") + "'"); r.preset = a.get("preset"); r.sections.clear(); r.roles.clear(); r.strategyOverride.clear();
         // A genre profile carries its own metre (e.g. 3/4 waltz, 6/8 jig); historical presets stay 4/4.
-        if (auto gp = gen::findGenreProfile(r.preset)) {
+        // MG-3385: a metre written as digits in the prompt wins over the profile's.
+        const bool statedMeter = brief3385 && brief3385->meter && brief3385->meterSource == "explicit";
+        if (auto gp = gen::findGenreProfile(r.preset); gp && !statedMeter) {
             const auto pr = gen::profileRequest(gp.value(), seed);
             r.meterNumerator = pr.meterNumerator;
             r.meterDenominator = pr.meterDenominator;
         }
+        if (brief3385 && brief3385->durationSeconds && planBars > 0) r.totalBars = planBars;  // MG-3385: the stated length stays
     }
     if (a.has("tempo")) r.tempo = *cli::parseNumber(a.get("tempo"));
     if (a.has("key")) {
@@ -789,6 +797,7 @@ int cmdGenerate(const Args& a) {
     std::vector<std::string> conflictLines;  // MG-2969: the prompt's conflicts, one printed line each (never resolved silently)
     if (a.has("prompt")) {
         auto pc = ai::compilePrompt(a.get("prompt"));
+        ai::readAsNewBrief(pc);  // MG-3385: as requestFrom read it
         for (const auto& conflict : pc.conflicts) conflictLines.push_back("conflict: " + conflict);
         ai::applyTempoWords(pc, a.get("prompt"));  // MG-2603: as requestFrom read it
         // MG-064 tempo fix (research RP-164 X8): likewise the tempo is the stated one or an announced default.
@@ -840,7 +849,8 @@ int cmdGenerate(const Args& a) {
         }
     }
     if (a.has("prompt")) {  // MG-2603: every field is honoured or announced: the metre and the length too
-        const auto pc = ai::compilePrompt(a.get("prompt"));
+        auto pc = ai::compilePrompt(a.get("prompt"));
+        ai::readAsNewBrief(pc);  // MG-3385: a length in words counts, as requestFrom read it
         auto tw = pc;
         ai::applyTempoWords(tw, a.get("prompt"));
         if (!tw.tempoResolution.unusedWord.empty() && !a.has("tempo"))
@@ -850,6 +860,8 @@ int cmdGenerate(const Args& a) {
         const std::string made = std::to_string(meter.numerator) + "/" + std::to_string(meter.denominator);
         if (a.has("meter"))
             std::cout << "prompt meter: " << (pc.meter ? "\"" + pc.meterText + "\"" : std::string("not stated;")) << " overridden by --meter " << a.get("meter") << "\n";
+        else if (pc.meter && pc.meterSource == "inherited")  // MG-3385: a genre word is no stated metre
+            std::cout << "prompt meter: " << made << " (inherited from the genre word \"" << pc.meterText << "\")\n";
         else if (pc.meter)
             std::cout << "prompt meter: " << made << " (stated \"" << pc.meterText << "\")\n";
         else
@@ -875,6 +887,9 @@ int cmdGenerate(const Args& a) {
         else
             std::cout << "prompt preset: " << res.announcement << "\n";
         for (const auto& line : conflictLines) std::cout << line << "\n";  // MG-2969
+        // MG-3321: each instrument name of the prompt, realised or its fallback named (printed only, not saved).
+        for (const auto& entry : ai::instrumentReport(ai::compilePrompt(a.get("prompt")).instrumentRequests, c.value()))
+            std::cout << ai::instrumentEntryLine(entry) << "\n";
     }
     if (!brief.parts.empty()) std::cout << partsLine(req.value(), brief.parts) << "\n";  // MG-1645
     if (brief.brief.durationSeconds) {  // MG-1645: whole bars, so the length made stands beside the length asked for
@@ -896,6 +911,20 @@ int cmdGenerate(const Args& a) {
         const auto& f = fit.value();
         for (const auto& t : fitTracks) printFit(t, f, f.barPlan);
         if (int rc = writeFitReport(a, f, c.value().chords, c.value().timeMap, fitTracks, fitMoves)) return rc;
+    }
+    if (a.has("prompt")) {  // MG-3385: the take comparison columns, after every other line
+        auto pc = ai::compilePrompt(a.get("prompt"));
+        ai::readAsNewBrief(pc);
+        const auto meter = c.value().timeMap.meterAtBar(0);
+        ai::SourceItem m{"meter", std::to_string(meter.numerator) + "/" + std::to_string(meter.denominator), "default", ""};
+        if (a.has("meter")) { m.source = "explicit"; m.option = "--meter"; }
+        else if (pc.meter && pc.meterSource == "explicit") m.source = "explicit";
+        else if (pc.meter || (a.has("preset") && gen::findGenreProfile(a.get("preset")))) m.source = "inherited";
+        ai::SourceItem len{"length", std::to_string(c.value().totalBars()) + " bars", "default", ""};
+        if (a.has("bars") || a.has("duration")) { len.source = "explicit"; len.option = a.has("bars") ? "--bars" : "--duration"; }
+        else if (pc.durationSeconds) len.source = "explicit";
+        else if (pc.genre || a.has("preset")) len.source = "inherited";
+        std::cout << ai::sourcesLine({m, len}) << "\n";
     }
     return 0;
 }
@@ -1221,6 +1250,8 @@ int exportOne(const Composition& c, const gen::ComposeRequest* req, const std::s
         std::cout << "text_notation: score.ly score.abc voices=" << tn->voices << " moved_to_grid=" << tn->movedToGrid << " drums_left_out=" << tn->drumsLeftOut
                   << " key_changed=" << (tn->keyChanged ? 1 : 0) << "\n";
     if (!b.value().roundTrip.empty()) std::cout << "round-trip: " << b.value().roundTrip << "\n";  // MG-2991
+    if (!dr.length.isNull()) std::cout << exporter::lengthReportLine(dr.length) << "\n";  // MG-2276
+    for (const auto& w : b.value().dawWarnings) std::cout << "daw_warning: " << w << "\n";  // MG-2318
     return 0;
 }
 
@@ -1274,7 +1305,7 @@ int cmdScoreCheck(const Args& a) {
 // OUT-port<N>.mid when more than one is used. The report goes to stdout.
 int cmdExportPlanned(const Args& a) {
     if (a.has("dir") || a.has("name")) return fail(2, "--out writes MIDI files only; it goes without --dir and --name");
-    for (const char* k : {"no-audio", "replace", "format-0", "chord-symbols", "exclude-muted", "song-marks", "text-notation", "roundtrip-report"})
+    for (const char* k : {"no-audio", "replace", "format-0", "chord-symbols", "exclude-muted", "song-marks", "text-notation", "roundtrip-report", "length-report", "ai-disclosure", "plan-marks"})
         if (a.has(k)) return fail(2, std::string("--") + k + " belongs to the bundle export (--dir), not to --out");
     if (a.get("out").empty()) return usage();
     if (sameFile(a.get("out"), a.positional[0])) return fail(2, "--out names the input file: " + a.get("out"));
@@ -1359,8 +1390,11 @@ int cmdExport(const Args& a) {
     bo.chordSymbols = a.has("chord-symbols");  // MG-2246
     bo.excludeMuted = a.has("exclude-muted");  // MG-1529
     bo.songMarks = a.has("song-marks");        // MG-1532
+    bo.planMarks = a.has("plan-marks");        // MG-2723
     bo.textNotation = a.has("text-notation");  // MG-1524: score.abc and score.ly
     bo.roundTripReport = a.has("roundtrip-report");  // MG-2991: roundtrip_report.json
+    bo.lengthReport = a.has("length-report");        // MG-2276: "length" in export_report.json
+    bo.disclosureSidecar = a.has("ai-disclosure");   // MG-2318: ai_disclosure.json
     if (bo.excludeMuted)  // refused before the destination folder is made
         if (const auto rest = exporter::withoutMutedTracks(c.value()); !rest) return fail(6, "[" + rest.error().code + "] " + rest.error().message);
     // Projects written by `generate` carry their compose request so the bundle is reproducible.
@@ -3090,6 +3124,7 @@ int cmdMidiExport(const Args& a) {
     o.excludeMuted = a.has("exclude-muted");
     o.programChanges = !a.has("no-program-changes");  // MG-2246
     o.songMarks = a.has("song-marks");                // MG-1527
+    o.planMarks = a.has("plan-marks");                // MG-2723
     o.createFolders = true;  // MG-1520: as `export` does
     o.name = a.get("name");
     if (a.has("clips")) {  // MG-3555
@@ -3114,6 +3149,7 @@ int cmdMidiExport(const Args& a) {
     const auto& v = r.value();
     exporter::printMidiExportReport(std::cerr, v.files.empty() ? std::string() : v.files.front(), v.midiReport);  // MG-830
     for (const auto& line : v.bendsCentred) std::cout << "midi_bend_centred: " << line << "\n";  // MG-2112
+    for (const auto& w : v.dawWarnings) std::cout << "daw_warning: " << w << "\n";  // MG-2318
     for (const auto& n : exporter::exportNotices()) std::cout << "notice: " << n.code << ": " << n.text << "\n";  // MG-2120
     std::cout << "midi-export " << v.directory << " stems=" << v.stems << " excluded=" << v.excluded << " keyswitches=" << v.keyswitches
               << " lane_events=" << v.laneEvents << " song_sha256=" << v.songSha256;
