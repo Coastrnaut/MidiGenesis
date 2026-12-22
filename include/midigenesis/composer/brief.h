@@ -122,9 +122,6 @@ struct TempoPhrase {
 // states no usable tempo; empty when tempoFromText finds one. Callers announce them instead of defaulting silently.
 std::vector<TempoPhrase> tempoPhrasesNotUsed(std::string_view text);
 std::optional<Meter> meterFromText(std::string_view text);
-// MG-3329: an English number in words at i, 1..999, in the MG-886 forms ("ninety", "fifty-four", "one hundred fifty-four",
-// "two hundred and ten"; case-insensitive whole words); the value and the index after it, or nothing.
-std::optional<std::pair<double, std::size_t>> readNumberWords(std::string_view text, std::size_t i);
 // MG-466 follow-up: field-by-field pre-fill of the MG-452 plan brief - prompt, genre, mood, tempo (rounded to whole
 // BPM), metre, duration (rounded to whole seconds), instruments and constraints. Fields the brief leaves unset keep the
 // value of `base` (the brief has no key field). The brief itself stays the saved source; nothing is stored here and
