@@ -23,6 +23,23 @@ until A5" (docs/lab/engineering/backlog.md, 400 USD study hand-off table). MG-13
 research or owner ruling (has the A5 pilot shown the need, and is MG-1342 the id for it?) before it is specified further.
 Until then AC-1 is not planned; its acceptance is recorded here so nothing is lost.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous spec-ahead run: documented reversible defaults under the owner's standing authorization (decisions 311 and 323), not owner approvals.
+
+- Q: What counts as an accepted check? → A: A call of the window check tool whose result reports the draft accepted
+  (the same acceptance the harness's own validation gives); a check reported as an error or rejected never counts.
+- Q: Which bytes are "the checked draft"? → A: The exact draft text the model passed to the accepted check call, with no
+  trimming, re-encoding or re-formatting (FR-003).
+- Q: How does a researcher turn the setting on? → A: A run option of the song experiment runner, `--accept-on-check yes|no`,
+  default `no`; it applies to the tool arm only, and other arms refuse `yes` with a usage error rather than ignoring it.
+- Q: How is the setting recorded without changing today's records? → A: The run record and each affected window record
+  carry `accept_on_check: true` only when it is on; absent means off, so a run without it keeps its bytes (FR-007, SC-002).
+- Q: Does the arm D question block the AC-2 work? → A: No. AC-2 is planned and built on its own; AC-1 waits for the
+  research or owner ruling and is reported as "needs research ruling".
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The checked draft is the answer (Priority: P1)
@@ -83,12 +100,15 @@ ignores it is detected.
   without the setting behaves exactly as today.
 - **FR-002**: With the setting on, the attempt MUST end after the tool turn in which a check accepted a draft; no further
   provider request is sent in that attempt.
-- **FR-003**: The window's answer MUST then be the accepted draft byte for byte.
+- **FR-003**: The window's answer MUST then be the exact draft text passed to the accepted check, byte for byte (no
+  trimming, re-encoding or re-formatting).
 - **FR-004**: The harness's own validation MUST run exactly once on that answer (the same one validation per received
   answer as every arm), and its outcome MUST be recorded; a disagreement quarantines the window.
 - **FR-005**: The window record MUST say that the answer came from an accepted check and which check (its order number).
 - **FR-006**: With the setting on and no accepted check, the attempt MUST end as today; a rejected draft is never taken.
-- **FR-007**: The run record MUST name the setting's value, so runs with and without it are never pooled unnoticed.
+- **FR-007**: The run record MUST carry `accept_on_check: true` when the setting is on (absent = off, so older and off
+  records keep their bytes), so runs with and without it are never pooled unnoticed. The setting applies to the tool arm
+  only; asking for it on another arm is refused with a usage error.
 - **FR-008**: No provider calls or spend in tests: scripted mocks only, and mocks never count as real models.
 - **FR-009** (held, AC-1): The arm D planner route is not built under this specification until a research or owner
   ruling releases it.
