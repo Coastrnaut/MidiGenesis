@@ -2,7 +2,7 @@
 
 **Input**: spec.md, plan.md, research.md, data-model.md, contracts/cli.md
 **Tests**: required (brief: a test on the user's way per AC, each with its planted fault).
-**CTest regex**: `^cli\.mg4160\.` (plus the touched-area tests `^mgl\.arrange\.fill` and `^cli\.mgl_fill`).
+**CTest regex**: `^(cli|mcp)\.mg4160\.` (plus the touched-area tests `^mgl\.arrange\.fill` and `^cli\.mgl_fill`).
 
 ## Phase 1: Setup
 
@@ -27,6 +27,8 @@
 - [ ] T006 [US2] In replaceMotif (src/mgl/transaction.cpp) store `R` as `kRest`; in applyMotif (src/mcp/tools/melody_tools.cpp) accept `R` as a rest
 - [ ] T007 [US2] Mode `rest`: `mgl revision`, then two patches (`["C4","R","E4"]` and `["C4","r","E4"]`) applied with `mgl patch`; both exit 0 and the two out projects are byte-identical
 
+- [ ] T013 [US2] Qt-free MCP check tests/core_standalone/mg4160_mcp_rest_check.cpp (`mcp.mg4160.rest`): `melody.apply_motif` with motif `["D5","R","A5","G5"]` is not an error and gives the same candidate notes as `r`; `x` is still refused with mcp.melody.bad_pitch. Planted fault: drop the R accept in applyMotif -> bad_pitch and the check fails
+
 ## Phase 5: User Story 3 - rename warning and stable mode (P2)
 
 **Independent test**: `cli.mg4160.rename`. Planted faults: drop the warning -> regex fails; ignore `--seed-keys` -> the position MIDI differ and the test fails.
@@ -36,7 +38,7 @@
 
 ## Phase 6: Polish (AC-4)
 
-- [ ] T010 Mode `same`: main-04.mgl compiled with no option and with `--seed-keys name` gives byte-identical MIDI
+- [ ] T010 Mode `same`: each of the 24 tests/fixtures/r6/main/songs/main-*.mgl compiled with no option and with `--seed-keys name` gives byte-identical MIDI
 - [ ] T011 Register `cli.mg4160.{fill,rest,rename,same}` in tests/mgl/CMakeLists.txt
 - [ ] T012 Build `midigenesis` only after gate.lock is gone (token, -j 5); run `^cli\.mg4160\.|^mgl\.arrange\.fill|^cli\.mgl_fill|^core\.mgl_rename_stable` through the test pool; plant each fault once and record it caught
 

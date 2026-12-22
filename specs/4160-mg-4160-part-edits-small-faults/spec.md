@@ -91,7 +91,7 @@ will be drawn again and names the stable mode; compiled with the stable mode, re
 
 ### Edge Cases
 
-- Several PARAMs left out: each is named once, in plan order. The track-wide parameters (density mode, energy entry) are
+- Several PARAMs left out: each is named once, in name order. The track-wide parameters (density mode, energy entry) are
   kept, as every engine takes them.
 - A fill whose engine knows every PARAM: nothing is named, output unchanged.
 - `--seed-keys` with another value: usage error, nothing written.
