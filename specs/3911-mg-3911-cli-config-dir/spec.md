@@ -19,6 +19,17 @@ the person knowing.
 - `factory consent` records the approved plan in `consent.json`. The consent is checked at the start of a run and again
   before every send.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is the recommended, conservative and reversible default (lead decision).
+
+- Q: When is the folder recorded, at plan or at consent time? → A: At consent. The plan's hash stays the same, and the consent is what ties a person to an account.
+- Q: Does a difference of only upper and lower case count as another folder? → A: Yes. A false refusal costs one new approval; a false match could use the wrong account.
+- Q: May the product look up the folder to compare two spellings of one place? → A: No. Only the text of the path is compared.
+- Q: Can a person switch a planned run to the other login? → A: Yes, by approving the plan again in a terminal with the new setting; that is a visible act, and each attempt names its folder.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A second factory on the second login (Priority: P1)
