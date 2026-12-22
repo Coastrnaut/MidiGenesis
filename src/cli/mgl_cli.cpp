@@ -990,6 +990,14 @@ int cmdFill(const Args& a) {
     printDiagnostics(a.positional[0], r.diagnostics);
     if (!r.ok) return code(mgl::cliExitCode(r.diagnostics));
     if (int rc = refuseLocked(before, p->score); rc != 0) return rc;
+    const auto& leftOut = plan.value().paramsLeftOut;  // MG-4160: told, never silent
+    if (!leftOut.empty()) {
+        std::string names;
+        for (const auto& n : leftOut) names += (names.empty() ? "" : ", ") + n;
+        std::cerr << "note: [mgl.fill.params_left_out] the fill engine '" << req.strategy << "' does not take " << names
+                  << "; the fill bars were made without " << (leftOut.size() == 1 ? "it" : "them") << " and the part keeps "
+                  << (leftOut.size() == 1 ? "it" : "them") << "\n";
+    }
     if (!dry) {
         auto planOut = planText(p->plan, endsWith(a.get("out-plan"), ".json"), a.get("out-plan"), ec);
         if (!planOut) return ec;
@@ -1006,6 +1014,11 @@ int cmdFill(const Args& a) {
     receipt["afterRevision"] = r.afterRevision;
     receipt["fromBar"] = plan.value().fromBar;
     receipt["toBar"] = plan.value().toBar;
+    if (!leftOut.empty()) {
+        Json names = Json::array();
+        for (const auto& n : leftOut) names.push(Json(n));
+        receipt["paramsLeftOut"] = names;
+    }
     receipt["notesAdded"] = static_cast<std::int64_t>(r.diff.notesAdded.size());
     receipt["notesRemoved"] = static_cast<std::int64_t>(r.diff.notesRemoved.size());
     receipt["notesModified"] = static_cast<std::int64_t>(r.diff.notesModified.size());
