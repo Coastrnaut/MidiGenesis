@@ -223,10 +223,25 @@ int planStaysDetached(const Reapplier& f) {
     return 0;
 }
 
+int longHistoryTruncated(const Reapplier& f) {
+    Fixture x;
+    CHECK(x.make());
+    // 1001 versions by another writer after the base: the listing stops at the history limit and says so.
+    for (std::size_t i = 0; i <= kMaxHistoryLimit; ++i)
+        CHECK(x.other->edit(transposed(x.other->score(), (i % 2) ? -1 : 1, 0), "step").ok());
+    auto list = f.list(*x.svc, "main", x.base);
+    CHECK(list.ok() && list->truncated && list->versions.size() == kMaxHistoryLimit);
+    auto r = f.reapply(*x.me, x.base, transposed(x.base.envelope.score, 2, 3), "late");
+    CHECK(r.ok() && r->commit.has_value() && r->intervening.truncated);
+    CHECK(pitch(x.me->score(), 3) == 65);
+    return 0;
+}
+
 int ac01(const Reapplier& f) {
     int fails = 0;
     for (const auto& part : {listingAndCleanReapply, clashStoresNothing, lockedClash, nothingToReapply, readOnlyAndForeignBase,
-                             headMovesAfterPreview, planStaysDetached})
+                             headMovesAfterPreview, planStaysDetached,
+                             longHistoryTruncated})
         fails += part(f);
     return fails;
 }
@@ -276,7 +291,7 @@ MG_TEST_MAIN_ARGS(gesture_reapply_check, int argc, char** argv) {
                          plantedFails);
             return 1;
         }
-        std::printf("backlog.r8_167.ac01: OK (7 groups; planted MG-327 behaviour refused in %d of 7 groups)\n", plantedFails);
+        std::printf("backlog.r8_167.ac01: OK (8 groups; planted MG-327 behaviour refused in %d of 8 groups)\n", plantedFails);
         return 0;
     }
     if (part == "ac02") {

@@ -50,10 +50,10 @@ MVP: US1 + US2 (AC-1). US3 (AC-2) is a test addition.
   `ws.service.stale` check (MG-327). The plan case: an attached plan at the base ends detached and kept as a reference.
 - T008: test-honesty needed no new reason (governance.r6_test_honesty passed); the gate core filter keeps both tests
   (governance.gate_core_step_dropped_list passed), so no row was added.
-- T009: ac01 "7 groups; planted MG-327 behaviour refused in 7 of 7 groups"; ac02 "2 planted refused"; 8/8 targeted
+- T009: ac01 "8 groups; planted MG-327 behaviour refused in 8 of 8 groups" (after T010; about 2 s); ac02 "2 planted refused"; 8/8 targeted
   tests passed. `git diff --stat` adds stale_reapply.h/.cpp, gesture_reapply_check.cpp and 11 lines of
   tests/workspace_bridges.cmake; no document_bridge, studio or golden file.
 
 ## Phase 7: Convergence
 
-- [ ] T010 Add a check that more than 1000 versions after the base give `truncated` with 1000 listed versions, and that the reapply still stores on the head, in tests/core_standalone/gesture_reapply_check.cpp per FR-001 (partial)
+- [X] T010 Add a check that more than 1000 versions after the base give `truncated` with 1000 listed versions, and that the reapply still stores on the head, in tests/core_standalone/gesture_reapply_check.cpp per FR-001 (partial)
