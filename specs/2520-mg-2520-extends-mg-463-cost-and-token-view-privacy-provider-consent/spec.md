@@ -63,7 +63,8 @@ the whole period's counted cost divided by the completed attempts.
 - **FR-001**: The attribution MUST split counted cost into reported usage, reservation estimate and unknown (count).
 - **FR-002**: Released attempts MUST be excluded from every bucket and from the denominator.
 - **FR-003**: Unknown costs MUST never be shown as zero.
-- **FR-004**: The denominator MUST be the completed attempts with no failure; the cost per completed attempt MUST be a
+- **FR-004**: The denominator MUST be the completed attempts with no failure; the numerator MUST be the priced counted
+  cost (reported usage plus reservation buckets, failed but sent attempts included); the figure MUST be a
   lower bound when any counted attempt has an unknown cost and "none" with zero completed attempts.
 - **FR-005**: One plain text line MUST state the three buckets and the cost per completed attempt.
 - **FR-006**: Tests MUST make no network connection and no spend.
