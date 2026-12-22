@@ -9,7 +9,8 @@ ctest --preset agent-ninja-release -R "^(core|cli)\.factory_reset_wait$"
 
 Expected: both pass. The first covers every row of [the contract](contracts/wait-for-reset.md) with a planted clock; the
 second runs `midigenesis_ws` over the fake Claude program: a weekly 100% report, a waiting status, a changed report, and
-the unsent cells sent once.
+the unsent cells sent once. The first also plants reports without figures: the run stays paused, counts them in
+`waiting.figures_missing` and asks again (FR-015).
 
 For a person, on a consented run:
 

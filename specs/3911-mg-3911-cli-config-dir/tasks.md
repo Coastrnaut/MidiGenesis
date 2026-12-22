@@ -18,7 +18,7 @@
 **Goal**: sends and usage reads receive the folder. **Independent test**: the environment the stand-in records.
 
 - [ ] T003 [US1] Add `CLAUDE_CONFIG_DIR` to the list in src/ai/provider/claude_cli_args.cpp; an empty value is not passed (FR-001)
-- [ ] T004 [P] [US1] Tests: the list in tests/qt/test_claude_cli_flags.cpp; the usage read's environment in tests/qt/test_claude_cli_usage_reader.cpp
+- [ ] T004 [P] [US1] Tests: the list in tests/core_standalone/factory_config_dir_check.cpp; the usage read's environment in tests/qt/test_claude_cli_usage_reader.cpp
 
 ## Phase 4: User Story 2 - never changes logins silently (P1)
 

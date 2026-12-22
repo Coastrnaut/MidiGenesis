@@ -11,6 +11,9 @@ reached, the runner keeps its lock, writes a paused status with a `waiting` part
 interval and, when usage has dropped and the plan and consent still hold, starts another worker round over the cells it
 has not sent. The command line gets the flag and its two limits. No new program start, no new network path.
 
+A report without figures does not end the wait (FR-015): the run stays paused with `factory.usage_unknown` and asks again one
+interval later. Only the reader's own refusal ends it (FR-006).
+
 ## Technical Context
 
 **Language/Version**: C++20
