@@ -45,7 +45,7 @@ MergeDialog::MergeDialog(StudioDocument* doc, StableId activeTrack, QWidget* par
     scope_ = new QComboBox(this);
     scope_->setObjectName("mergeScope");
     scope_->setAccessibleName(tr("What to merge"));
-    scope_->addItem(tr("Whole song (notes and tracks)"));
+    scope_->addItem(tr("Whole song (notes, tracks, chords, sections and settings)"));
     scope_->addItem(tr("Active track only"));
     scope_->addItem(tr("Bar range (all tracks, with chords and sections)"));
     form->addRow(tr("&Scope:"), scope_);
@@ -130,8 +130,11 @@ bool MergeDialog::prepare() {
             if (c != ws::ConflictChoice::Manual) choice->addItem(choiceText(c), static_cast<int>(c));
         table_->setCellWidget(r, 5, choice);
     }
-    merge_->setEnabled(true);
-    status_->setText(rows_.empty() ? tr("%1 change(s) will be taken; no conflicts.").arg(staged_->applied.size())
+    // MG-4159: a merge that would take nothing and asks nothing says so, and there is nothing to merge.
+    const bool nothingTaken = staged_->applied.empty() && rows_.empty();
+    merge_->setEnabled(!nothingTaken);
+    status_->setText(nothingTaken ? tr("Nothing will be taken from %1.").arg(source_->currentText())
+                     : rows_.empty() ? tr("%1 change(s) will be taken; no conflicts.").arg(staged_->applied.size())
                                    : tr("%1 change(s) will be taken; %2 conflict(s) need your choice (default: keep current).")
                                          .arg(staged_->applied.size())
                                          .arg(rows_.size()));
