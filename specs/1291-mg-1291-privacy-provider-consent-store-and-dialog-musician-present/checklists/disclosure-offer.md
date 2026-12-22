@@ -24,8 +24,8 @@
 
 - [x] CHK009 - Is it stated that nothing new is stored and stored choices replay unchanged? [Constraint, Spec §FR-009, §Clarifications]
 - [x] CHK010 - Are both planted faults named and tied to the named test? [Traceability, Spec §FR-010]
-- [x] CHK011 - Is the window part scoped as a studio-window split? [Scope, Spec §US3, §FR-008]
-- [x] CHK012 - Is the proposed split by size stated? [Assumption, Spec §Assumptions]
+- [x] CHK011 - Is the window part defined for every way the window sends a request, with what "Do not allow" leaves unchanged? [Scope, Spec §US3, §FR-008]
+- [x] CHK012 - Is it stated which send route needs no second disclosure, and why? [Assumption, Spec §Assumptions]
 
 ## Notes
 

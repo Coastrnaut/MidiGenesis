@@ -691,7 +691,7 @@ void TestAiConnectionE2e::anotherRecipientIsShownFirst() {
     (void)t.ask(&why);
     QCOMPARE(t.claude->calls(), 3);
     QCOMPARE(t.prompts.size(), std::size_t{2});
-    // The window's other way to a provider follows the same rule.
+    // Back to the first model: shown again.
     t.use(t.settings(qt::ProviderChoice::Claude));
     t.answer = qt::ConsentScope::None;
     QVERIFY(!t.ask(&why).ok);

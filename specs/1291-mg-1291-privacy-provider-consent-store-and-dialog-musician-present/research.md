@@ -1,9 +1,9 @@
 # Research: MG-1291
 
 ## R1 Where the rule lives
-Decision: the OnlineOfferPolicy (one rule for contact, already called before every window send). Alternatives: the Qt
-ConsentGatedProvider, rejected because it would need a Qt test and would duplicate the policy's switch knowledge; a new
-separate gate class, rejected because it would be a second contact decision to keep in step.
+Decision: the OnlineOfferPolicy (one rule for contact, already called before every window send). Three other ways of the window
+to a provider (compose dialog, composer session, connection check) never ask the policy, so the window keeps the last
+recipient in its consent store and one function, `confirmRecipient`, checks all four.
 
 ## R2 First recipient of a session
 Decision: no extra disclosure. The accept and consent flow already presents it (MG-585 offer, MG-171 dialog).

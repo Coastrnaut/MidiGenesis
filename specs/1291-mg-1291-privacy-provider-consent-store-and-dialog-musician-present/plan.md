@@ -4,16 +4,14 @@
 
 ## Summary
 
-Both rules go into the one online-offer policy that already decides contact (include/midigenesis/ai/online_offer.h,
-src/ai/provider/online_offer.cpp; the studio window asks it before every send at src/gui/ai_connection.cpp:347).
-`ProviderTarget` gains `model`. A person's switch to a different recipient (`requestSwitch`, line 146) leaves a pending
-disclosure, and `mayContact` (line 138) refuses `offer.disclosure_pending` until `acknowledgeDisclosure` receives a
-disclosure that names the current destination and model. The disclosure is built by a new pure function from the
-recipient, the feature and `retentionDisclosure` (src/ai/consent/privacy.cpp:423). After a local `connection_failed`
-fallback, `offerCloud` returns a cloud offer for a recipient the window says is set up. `answerCloudOffer` declines,
-which keeps Fallback and sends nothing, or accepts, which switches with the offer as the acknowledged disclosure and
-allows exactly one send of the offered feature (`sendStarted` counts it). Automatic switches stay refused (line 147).
-The window parts are MG-1291-gui.
+The rule goes into the one online-offer policy that already decides contact (include/midigenesis/ai/online_offer.h,
+src/ai/provider/online_offer.cpp; the studio window asks it in `StudioAiConnection::route`, src/gui/ai_connection.cpp).
+`ProviderTarget` gains `model` and `destination`. The policy remembers the recipient the person used or confirmed last
+(`shown_`); `mayContact` refuses `offer.disclosure_pending` for any other one until `acknowledgeDisclosure` gets the
+disclosure of the recipient now in use. This also covers a switch through `accept`, which is what the window calls. After
+the fallback `connection_failed` of a local model, `offerCloud` returns an offer and `answerCloudOffer` either keeps the
+fallback or allows one request. In the window one function, `confirmRecipient` (src/gui/consentdialog.h), is the check of
+all four ways to a provider.
 
 ## Technical Context
 
@@ -31,38 +29,40 @@ No registry rows: PASS. Post-design: PASS.
 
 ## Design
 
-- `ProviderTarget::model` (default ""); `sameTarget` unchanged; new `sameRecipient(a, b)` = sameTarget and equal model.
-- `struct SendDisclosure {destination, model, feature, retentionSummary, retentionFacts, retentionSource,
-  retentionCheckedOn, uncertainty}`; `sendDisclosureFor(const ProviderTarget&, std::string_view destination,
-  std::string_view feature)`. `uncertainty` = "As the provider's documentation stated on <checkedOn> (<source>); not
-  confirmed for <model>." (the clause "not confirmed for" always, since the facts never name a model; offline and local
-  recipients: "Nothing leaves this computer." with no clause).
-- Policy state: `pendingDisclosure_` (optional ProviderTarget + destination), `onceScope_` (optional {target,
-  destination, feature}, `onceUsed_`), `offerOpen_`, `declinedFailures_` (announcement indices declined).
-- `requestSwitch(to, PersonChoice, consent, destination)`: on success, when a target was in use and
-  `!sameRecipient(old, to)`, set `pendingDisclosure_` for `to`. First `accept` sets none (existing flow).
-- `acknowledgeDisclosure(const SendDisclosure& d)`: ok only when a disclosure is pending and d.destination and d.model
-  equal it; else `offer.disclosure_stale` (mismatch) or `offer.no_disclosure_pending`.
-- `mayContact`: after the existing checks (order kept, consent first), `offer.disclosure_pending`; with `onceScope_` for
-  this target: `offer.feature_mismatch` for another feature and `offer.decision_needed` once used.
-- `offerCloud(cloud, destination, feature, maxOutputTokens)`: only in Fallback whose last reason is ConnectionFailed for a
-  local target (kind LocalCompatible, not remote), and not declined for that failure; returns `CloudOffer {reasonId,
-  disclosure, maxOutputTokens}` and opens it. Else nullopt.
-- `answerCloudOffer(bool accept, bool consentRecorded)`: decline closes the offer and records the failure as declined
-  (mode stays Fallback, no announcement). Accept goes through `requestSwitch(cloud, PersonChoice, consentRecorded)`
-  (consent errors returned unchanged, offer kept open), marks the offer's disclosure acknowledged and sets `onceScope_`.
-- `sendStarted(target, feature, maxOutputTokens)`: marks `onceUsed_` for the once scope; `offer.limit_exceeded` (nothing
-  marked) above the offer's limit. `withdraw` clears the pending disclosure and the once scope. A failed or uncertain send is never resent
-  (MG-585 `mayAutoResend` unchanged).
+- `sameRecipient(a, b)` = `sameTarget` and equal destination and model; `sameTarget` unchanged.
+- `SendDisclosure {provider, destination, model, feature, retention, uncertainty}`, `sendDisclosureFor(target, feature)`,
+  `sendDisclosureLines` (the three lines every dialog shows). Uncertainty: "As the provider's documentation stated on
+  <date> (<source>); not confirmed for <model>."; a server on another computer: "How long this recipient keeps the request
+  is not known to MidiGenesis."; this computer: "Nothing leaves this computer."
+- Policy: `shown_` is set by `connected()` (first recipient, presented by the connection), by the first `sendStarted` and
+  by `acknowledgeDisclosure`. `mayContact` keeps its existing checks and their order; then `offer.disclosure_pending`, then
+  `offer.decision_needed`.
+- `sendStarted(target, feature, maxOutputTokens)`: `offer.disclosure_pending`; for an accepted offer
+  `offer.decision_needed`, `offer.feature_mismatch`, `offer.limit_exceeded`.
+- `offerCloud(cloud, feature, maxOutputTokens)`, `answerCloudOffer(accept, consentRecorded)`; `accept` and `withdraw` end
+  an open offer and a one-request permission. An offer is not repeated for the announcement it was declined for.
+- `OneRequestProvider`: the provider handed out for an accepted offer lets one request of the shown size through.
+- Window: `qt::ConsentStore::isSwitch/noteRecipient` (in memory) and `confirmRecipient(store, request, needed, feature,
+  prompter, parent)`: asks with the MG-171 dialog when consent is missing or the recipient is another one, with the
+  disclosure lines; a grant is recorded only when it was needed and missing. Used by `StudioAiConnection::route`,
+  `MainWindow::ensureConsent` (Claude and local planning), `ProviderStudio::ensureConsent`,
+  `ComposerSessionService::grantProvider`.
+- `StudioAiConnection::offeredCloudRoute`: due when the MG-590 status says the local model is unavailable or slow, Claude
+  is set up (key, model, network mode approved remote) and this failure was not offered yet; a question box with No as
+  default; consent asked when missing; the settings stay as they are; one alternative instead of up to eight.
 
 ## Project Structure
 
 ```text
 include/midigenesis/ai/online_offer.h, src/ai/provider/online_offer.cpp
+include/midigenesis/qt/consent.h
+src/gui/consentdialog.h/.cpp, src/gui/ai_connection.h/.cpp, src/gui/mainwindow.h/.cpp, src/gui/provider_studio.cpp,
+src/gui/composer_session.cpp
 tests/core_standalone/mg1291_disclosure_offer_check.cpp, tests/online_offer.cmake
-MG-1291-gui: src/gui/ai_connection.cpp (show disclosure on switch, cloud offer dialog, call sendStarted), its gui test
+tests/gui/test_ai_connection_e2e.cpp (anotherRecipientIsShownFirst, localFailureOffersClaudeOnce)
 ```
 
 ## Complexity Tracking
 
-None. Split: MG-1291a (disclosure), MG-1291b (offer), MG-1291-gui.
+The window memory (`ConsentStore`) and the policy memory (`shown_`) hold the same fact: the classic window has no online
+offer policy, and three of the four ways to a provider do not pass it.

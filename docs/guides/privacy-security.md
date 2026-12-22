@@ -30,6 +30,13 @@ The studio offers AI generation first and falls back to offline. The safeguards:
   a refused provider switch moves the studio to offline composing with a message naming the reason; it never goes
   offline silently.
 - **No automatic provider switch.** Only you switch provider, with the new provider's consent.
+- **Another AI is shown first.** When a request of the studio window would go to another provider, destination or model
+  than the last one, the window first shows the destination, the model, what the request is for, and what is known
+  about what the recipient keeps and how sure that is. This also happens when you allowed that recipient before. "Do not
+  allow" sends nothing and leaves the consent on record as it was.
+- **Claude is offered, never used by itself.** When the model on this computer could not be reached and you have set
+  up Claude, the next AI request asks whether that one request may go to Claude, with the model and the output limit. No
+  is the default and sends nothing there. Yes allows one request; your AI settings stay as they are.
 - **No automatic resend of uncertain requests.** Only a rate limit (refused before processing) is retried
   automatically. Server errors, timeouts and dropped connections may already have been processed and charged: such a
   request is held as *outcome unknown* and sent again only when you retry and confirm the possible duplicate charge.

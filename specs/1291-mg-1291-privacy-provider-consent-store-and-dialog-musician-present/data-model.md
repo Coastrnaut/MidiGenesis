@@ -1,7 +1,10 @@
 # Data model: MG-1291 (session state only, never stored)
-SendDisclosure {destination, model, feature, retentionSummary, retentionFacts[], retentionSource, retentionCheckedOn, uncertainty}
-CloudOffer {reasonId:"connection_failed", disclosure:SendDisclosure, maxOutputTokens:int}
-Policy additions: pendingDisclosure (target+destination | none), onceScope {target, destination, feature, used:bool} | none,
-offerOpen:bool, declined failure ids.
-States: switch -> pending -> acknowledged (contact allowed). Fallback(connection_failed, local) -> offer open ->
-declined (0 sends) | accepted (once scope, 1 send, then decision_needed).
+
+ProviderTarget {name, kind, remote, model, destination}
+SendDisclosure {provider, destination, model, feature, retention, uncertainty}
+CloudOffer {cloud:ProviderTarget, disclosure:SendDisclosure, maxOutputTokens:int}
+Policy: shown (recipient | none), open offer (CloudOffer | none), one-request scope (CloudOffer + used | none), the
+announcement count at the last decline.
+Window: the consent key of the last recipient (ConsentStore, in memory).
+States: switch -> pending -> confirmed (contact allowed). Fallback(connection_failed, local) -> offer open -> declined
+(0 requests) | accepted (one request, then decision_needed).
