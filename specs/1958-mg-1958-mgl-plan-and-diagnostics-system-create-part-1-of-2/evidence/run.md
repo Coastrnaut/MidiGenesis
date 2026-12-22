@@ -10,3 +10,4 @@
 - Catalogues regenerated with cmake/regen_generated.cmake (intended): command-catalog.md (auto run stop param
   repeat_fail, outcomes + repeat_fail, result counts) and cli-reference.md. Interface index 0 defects; test honesty OK.
 - No provider call (mock scripts), no spend.
+- Convergence T011: cli.auto_loop_counts (tests/cli/auto_loop_counts.cmake) passed: default stop patience with refused 2, limit_stop 0, repeat_fail null, brief = SHA-256 of breaking_repair.json; max_iterations 1 gives limit_stop 1; repeat_fail 2 recorded; repeat_fail 1 refused (orch.auto.loop.options, exit 5). Planted fault (counts removed) caught.
