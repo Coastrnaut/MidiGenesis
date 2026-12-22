@@ -2796,6 +2796,19 @@ foreach(_g146 findings:album_finding_located tie:album_arc_identical_tie motif:a
              "${CMAKE_CURRENT_BINARY_DIR}/cli_studio_${_g146_name}")
     set_tests_properties(cli.studio.${_g146_name} PROPERTIES PASS_REGULAR_EXPRESSION "album_g146_check: OK ${_g146_mode}" TIMEOUT 600)
 endforeach()
+# MG-4154: adding a song keeps the album's planned key, tempo and energy; plan, song version and song values shown together.
+# In process on a memory workspace (mg_studio_cli, Qt-free, every preset) over MG-3824's planted cases (read only).
+mg_test_program(mg_core_tests album_planned_check "${PROJECT_SOURCE_DIR}/tests/cli/studio/album_planned/album_planned_check.cpp")
+target_link_libraries(album_planned_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(album_planned_check)
+foreach(_planned cases:album_planned_cases old:album_planned_old_album help:album_planned_help together:album_planned_together)
+    string(REPLACE ":" ";" _planned "${_planned}")
+    list(GET _planned 0 _planned_mode)
+    list(GET _planned 1 _planned_name)
+    add_test(NAME cli.studio.${_planned_name} COMMAND mg_core_tests album_planned_check ${_planned_mode}
+             "${MG_FIXTURE_DIR}/album_stage/planted" "${CMAKE_CURRENT_BINARY_DIR}/cli_studio_${_planned_name}")
+    set_tests_properties(cli.studio.${_planned_name} PROPERTIES PASS_REGULAR_EXPRESSION "album_planned_check: OK ${_planned_mode}" TIMEOUT 600)
+endforeach()
 # R7-G147 album checks (MG-1422, MG-1423, MG-1880, MG-1983, MG-1984): one in-process driver on a memory workspace
 # (mg_studio_cli, Qt-free, every preset; synthetic MGL songs written by the test). Sources in tests/cli/studio/album_g147.
 mg_test_program(mg_core_tests album_g147_check "${PROJECT_SOURCE_DIR}/tests/cli/studio/album_g147/album_g147_check.cpp")
