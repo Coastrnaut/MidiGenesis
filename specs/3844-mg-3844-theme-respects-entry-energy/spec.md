@@ -29,6 +29,11 @@ Autonomous run: each answer is the recommended, reversible default.
 - Q: Which goldens are compared? → A: Every test of the areas that compose songs (CTest names containing generat, song,
   genre, preset, package, repro, golden, recipe, cli. or mgl) whose expected file or hash changes; each is listed with
   old and new value in `evidence.md` of this folder.
+- Q: At which step are the notes left out? → A: Last, after humanization and the note ids: humanization draws its random
+  values note by note along the track, so leaving notes out earlier would shift every later note of the theme track, and
+  later ids of every track. A note belongs to the section its start falls in, a note up to 1/8 beat early counting for the
+  next section (the MG-2964 rule).
+- Q: What happens with a lyric (opt-in MG-1613)? → A: The first verse, which holds the lyric, is left as placed.
 
 ## What already exists
 
@@ -104,6 +109,7 @@ sees the entry check reject it, naming the track and section.
   what the theme track holds after this change. FR-001 governs the theme statements; a reuse copy keeps the MG-1543 rule.
 - Songs from explicit role specs (recipes) and AI plans follow the same rule: their roles' minimum energy applies.
 - Stored songs (projects, packages, MIDI files) are never re-composed by this change.
+- With a lyric (opt-in), the lyric's verse keeps its notes even below the threshold.
 
 ## Requirements *(mandatory)*
 
