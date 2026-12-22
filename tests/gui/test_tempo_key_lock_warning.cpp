@@ -217,6 +217,7 @@ private slots:
                 QVERIFY(!shown->apply("tempo", [](Composition& c) { c.timeMap.setTempo(2 * kBar, 140.0); return okStatus(); }, &err));
                 QCOMPARE(shown->lastErrorCode(), QString("ws.service.locked"));
                 QVERIFY2(err.contains("tempo would change"), qPrintable(err));
+                QVERIFY2(err.contains(locked.sections[1].locked ? "Chorus" : "approved riff"), qPrintable(err));
                 QVERIFY(!shown->apply("key", [](Composition& c) { c.keyChanges.push_back({2, KeySignature{2, "major"}}); return okStatus(); }, &err));
                 QCOMPARE(asked, 0);
                 QCOMPARE(dump(shown->comp()), dump(locked));

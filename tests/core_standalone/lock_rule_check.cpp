@@ -134,6 +134,15 @@ int everyLock() {
     return 0;
 }
 
+// A step over several locks names each of them.
+int severalLocks() {
+    const auto cases = lockCases();
+    const Composition locked = with(with(song(), cases[0].lock), cases[4].lock);  // Lead, and bars 5-6 of all tracks
+    const std::string a = answer(ws::checkPersonEdit(locked, with(locked, both(cases[0].reaches, cases[4].reaches))));
+    CHECK(has(a, cases[0].named) && has(a, cases[4].named));
+    return 0;
+}
+
 // Locked bars are heard as before; going back is not asked.
 int heard() {
     for (const std::size_t kind : {std::size_t{3}, std::size_t{4}}) {  // section, region
@@ -250,7 +259,7 @@ int unreadableRegionLocks() {
 }  // namespace
 
 MG_TEST_MAIN(lock_rule_check) {
-    if (everyLock() || heard() || listeningAids() || whoMayMute() || unreadableRegionLocks()) return 1;
+    if (everyLock() || severalLocks() || heard() || listeningAids() || whoMayMute() || unreadableRegionLocks()) return 1;
     std::printf("lock_rule_check: OK\n");
     return 0;
 }

@@ -269,7 +269,7 @@ private slots:
         QVERIFY2(a.text.contains(QLatin1String(names[lock])), qPrintable(a.text));
     }
 
-    // SC-004: without a lock every way gives the file that the plain edit gives.
+    // SC-004: without a lock every way gives the song and the file that the plain edit gives, also undo in a passage.
     void withoutLocksNothingChanges() {
         for (const Way& w : ways()) {
             StudioDocument doc;
@@ -279,7 +279,21 @@ private slots:
             QVERIFY2(st.ok(), qPrintable(QString::fromLatin1(w.name) + ": " + (st.ok() ? "" : st.error().message.c_str())));
             QVERIFY2(make(doc, w), w.name);
             QCOMPARE(dump(doc.comp()), dump(plain));
+            QTemporaryDir dir;
+            QVERIFY(saveProject(dir.filePath("plain.mgproj").toStdString(), plain).ok());
+            QFile file(dir.filePath("plain.mgproj"));
+            QVERIFY(file.open(QIODevice::ReadOnly));
+            QCOMPARE(savedFile(doc, dir), file.readAll());
         }
+        StudioDocument doc;
+        doc.loadSong(song(), "load");
+        QVERIFY(make(doc, ways()[6]));  // move a note in bar 5
+        roll::UndoScope scope;
+        scope.tracks = {doc.comp().tracks[1].id};
+        scope.bars = std::pair<int, int>{kEditBar + 1, kEditBar + 1};
+        QString why;
+        QVERIFY2(doc.undoScoped(scope, &why), qPrintable(why));
+        QCOMPARE(dump(doc.comp()), dump(song()));
     }
 
     // A lock elsewhere does not stop an edit.
