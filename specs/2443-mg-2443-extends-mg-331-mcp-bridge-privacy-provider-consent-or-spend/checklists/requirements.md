@@ -31,4 +31,4 @@
 
 ## Notes
 
-- The CTest name `backlog.r8_306.ac01`, `backlog.r8_306.ac02` and the record key `origin` is a product-facing test name required by the ledger, not an implementation detail.
+- The CTest name `backlog.r8_170.ac01` and the MCP tool names (song.merge, song.promote) are product-facing names required by the ledger, not implementation details.
