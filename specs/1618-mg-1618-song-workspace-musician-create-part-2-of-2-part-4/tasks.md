@@ -22,9 +22,9 @@ run (rule 2c).
 **Independent test**: the ledger test passes with the new checks; the planted faults make it fail.
 
 - [ ] T002 [US1] tests/core_standalone/musicxml_import_check.cpp: after `note()` (line 132) add `twoPartScore(first, second)`: the `scoreOf` header with `<score-part id="P1"><part-name>Horn</part-name></score-part><score-part id="P2"><part-name>Tacet</part-name></score-part>`, then `<part id="P1"><measure number="1"><attributes><divisions>1</divisions></attributes>` + first + `</measure></part>` and the same for P2 with second
-- [ ] T003 [US1] Same file: add `int emptyParts()` with (a) `gridSong()` plus a fourth track "Empty" (role Lead, channel 3, no notes): export, import, 3 tracks named Lead, Chords, Drums in order, each with notes; (b) `twoPartScore(note("C5", 4), "<note><rest/><duration>4</duration></note>")`: ok, 1 track, 1 note of pitch 72; (c) `twoPartScore(rest, note("D5", 4))`: ok, 1 track, its note pitch 74; (d) for every song read in (a)-(c), no track with `notes.empty()`; return 0 when all CHECKs pass (the file's CHECK macro returns 1 on failure)
+- [ ] T003 [US1] Same file, inside the anonymous namespace (before its closing brace at line 341): add `int emptyParts()` with (a) `gridSong()` plus a fourth track "Empty" (role Lead, channel 3, no notes): export, import, 3 tracks named Lead, Chords, Drums in order, each with notes; (b) `twoPartScore(note("C5", 4), "<note><rest/><duration>4</duration></note>")`: ok, 1 track, 1 note of pitch 72; (c) `twoPartScore(rest, note("D5", 4))`: ok, 1 track, its note pitch 74; (d) for every song read in (a)-(c), no track with `notes.empty()`; return 0 when all CHECKs pass (the file's CHECK macro returns 1 on failure)
 - [ ] T004 [US1] Same file, mode dispatch (line 345): `mode == "round_trip" ? roundTrip() + emptyParts() : ...`; update the header comment's `round_trip` line with "and no track without notes (MG-1618)"
-- [ ] T005 [US1] If a check fails on main, fix src/export/musicxml_import.cpp in this feature (spec Assumptions) and report it
+- [ ] T005 [US1] FR-003 (all-rests score refused with `musicxml.no_notes`) is already proven by `core.musicxml_import_bad_files` (line 209), which the area regex runs; no new check. If a check fails on main, fix src/export/musicxml_import.cpp in this feature (spec Assumptions) and report it
 
 ## Phase 3: Polish
 
