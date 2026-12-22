@@ -20,6 +20,16 @@ asserted" (test `backlog.r8_100.ac02`).
   the requested range (or its one bound, or the current part's mean when no range is given); 1 when the target is 0.
 - **Candidate score**: `0.4 x genre match + 0.3 x density fit + 0.3 x fill`, rounded to 4 decimals.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: documented reversible defaults under the owner's standing instruction, not owner approvals.
+
+- Q: How is the command-line option proven, given the fill content needs hand-placed notes? → A: The exact fill intents and in-fill marks are proven on the core review with hand-placed notes; the command-line test runs `analyze --drums` on an MGL song with a generated drum track and checks that `drum_review` holds the marked review document of that song (same bytes as the core review of the same file), and that the output without `--drums` has no `drum_review` and is otherwise identical.
+- Q: Is the genre weight asserted by a fixed claim that genre match beats everything else? → A: No. A genre match adds 0.4 and density fit plus fill can add up to 0.6, so no fixed dominance holds; the check asserts the exact score of every candidate against the oracle and the order, which covers the genre weight.
+- Q: With the mark off, are the in-fill marks present as false? → A: No. With the mark off the document has neither `fill_intents` nor `in_fill`; with the mark on every finding carries `in_fill` (true or false) and the document carries `fill_intents` (possibly empty).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See the intended fills apart from the problems (Priority: P1)
@@ -64,8 +74,8 @@ recomputed from its own hits by an independent oracle.
 1. **Given** a proposal, **When** candidates are returned, **Then** each score equals the oracle's score from the
    candidate's genre match, mean hits per bar and fill, and candidates are in descending score order, equal scores in
    attempt order.
-2. **Given** a genre with its own drum strategy, **When** proposing, **Then** a genre-matching candidate ranks above a
-   non-matching one whose density fit and fill are not both better by more than 0.4 combined weight.
+2. **Given** a genre with its own drum strategy, **When** proposing, **Then** exactly the candidates of that strategy are
+   marked as genre matches and carry the 0.4 weight in their oracle score.
 3. **Given** planted rankings (reversed order, fill weight dropped, density fit ignored), **When** the oracle judges
    them, **Then** each is refused with its reason.
 
