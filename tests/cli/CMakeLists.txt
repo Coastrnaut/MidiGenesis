@@ -30,6 +30,7 @@ endif()
 add_test(NAME export.musicxml_xsd
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DXSD=${MG_FIXTURE_DIR}/musicxml/xsd-4.0"
             "${_mg860_validator_arg}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/musicxml_xsd"
+            "-DMG2319_RUNNER=$<TARGET_FILE:mg_core_tests>"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/musicxml_xsd_test.cmake")
 set_tests_properties(export.musicxml_xsd PROPERTIES PASS_REGULAR_EXPRESSION "musicxml_xsd: OK" SKIP_RETURN_CODE 77 TIMEOUT 300)
 # MG-2246: chord symbols in the score; with the schema check when the validator is built.
@@ -106,6 +107,11 @@ add_test(NAME cli.batch_clean COMMAND ${CMAKE_COMMAND} -E rm -rf "${MG_CLI_OUT}/
 set_tests_properties(cli.batch_clean PROPERTIES FIXTURES_SETUP cli_batch_dir)
 add_test(NAME cli.batch COMMAND midigenesis batch "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/cli_batch.json" --dir "${MG_CLI_OUT}/batch")
 set_tests_properties(cli.batch PROPERTIES FIXTURES_REQUIRED cli_batch_dir)
+# MG-2973: batch items with "av": true also write the MG-131 audiovisual package; other bundles unchanged; a refused
+# package fails its item (cmake -P on midigenesis batch; judged by exit code).
+add_test(NAME cli.mg2973_batch_av COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg2973_batch_av"
+         -P "${PROJECT_SOURCE_DIR}/tests/cli/mg2973_batch_av.cmake")
+set_tests_properties(cli.mg2973_batch_av PROPERTIES TIMEOUT 600)
 # cli.bad_preset and cli.missing_file: exact exit codes, tests/r6/end_user_paths/end_user_paths.cmake (MG-835).
 set_tests_properties(cli.validate_generated cli.analyze cli.render cli.export PROPERTIES FIXTURES_REQUIRED cli_song)
 set_tests_properties(cli.export PROPERTIES FIXTURES_SETUP cli_bundle)
@@ -312,6 +318,11 @@ add_test(NAME cli.exit_codes
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/exit_codes" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/exit_codes.cmake")
 set_tests_properties(cli.exit_codes PROPERTIES PASS_REGULAR_EXPRESSION "exit_codes: OK" TIMEOUT 300)
+# MG-2327 (AC-4): the troubleshooting table's exit 4 and exit 6 examples asserted as exit codes.
+add_test(NAME backlog.r8_054.ac04_documented_exit_examples
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DGUIDE=${PROJECT_SOURCE_DIR}/docs/guides/troubleshooting.md"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/documented_exit_examples" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/documented_exit_examples.cmake")
+set_tests_properties(backlog.r8_054.ac04_documented_exit_examples PROPERTIES PASS_REGULAR_EXPRESSION "documented_exit_examples: OK" TIMEOUT 300)
 # MG-3750: per-command --help, quiet stderr and stdout lines of at most 4096 bytes on the chart commands.
 add_test(NAME cli.help_output
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
@@ -609,6 +620,10 @@ set_tests_properties(cli.analyze_all_metrics PROPERTIES FIXTURES_REQUIRED cli_so
 # Version note (MG-1266..MG-1268, 2026-12-12): the planted chord of mixed lengths and the doubled pitch are written as
 # further voices (no chord_duration or duplicate_pitch items) and the velocities item is changed ("written as N dynamics
 # marks"), so the golden has 8 items (was 11); regenerated with --write-golden.
+# Version note (MG-2319, MG-2614, 2026-12-21): the report gains the "interchange" block (MG-2319) and the "fidelity" block
+# (MG-2614), and the per-track file's overlap rewrites are items too (2 more items: 10, was 8; the key approximation is
+# reported once, for the full file); sha256
+# d61f68bbaae6aa2fe96f289c65d0e73e4430e70c5c02b9c4ab4e27b3343f8b20 -> b47726f82f432d55e126b789d71f5001c2274e6cf591f626b236ac20d0d4cd2e.
 mg_r7_converted_test(
     NAME cli.r6_export_report
     PROGRAM r6_export_report_check RUNNER mg_core_tests
@@ -619,6 +634,10 @@ mg_r7_converted_test(
     ALLOW_LINKS
     FIXTURES "${MG_FIXTURE_DIR}/r6_export"
     OLD_HARNESS tests/scripts/r6_export_report_check.py)
+# MG-2991 FR-008: `midigenesis export --roundtrip-report` writes roundtrip_report.json and prints its summary.
+add_test(NAME cli.export_roundtrip_report COMMAND mg_core_tests mg2991_roundtrip_report_check cli $<TARGET_FILE:midigenesis>
+         "${MG_FIXTURE_DIR}/r6_export/planted.mgproj" "${CMAKE_CURRENT_BINARY_DIR}/export_roundtrip_report")
+set_tests_properties(cli.export_roundtrip_report PROPERTIES PASS_REGULAR_EXPRESSION "mg2991_roundtrip_report_check cli: OK" TIMEOUT 300)
 add_test(NAME cli.r6_export_report COMMAND mg_core_tests r6_export_report_check
          $<TARGET_FILE:midigenesis> "${MG_FIXTURE_DIR}/r6_export/planted.mgproj" "${MG_FIXTURE_DIR}/r6_export/planted.export_report.json"
          "${CMAKE_CURRENT_BINARY_DIR}/r6_export_report")
@@ -912,6 +931,15 @@ if(TARGET midigenesis_ws AND TARGET midigenesis)
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_migration_note"
                 -P "${PROJECT_SOURCE_DIR}/tests/cli/ws_paths/migration_note.cmake")
     set_tests_properties(cli.r6_compose_empty_folder cli.r6_migration_note PROPERTIES TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+endif()
+# MG-2974 (additions to MG-332): the offline chain create..command with --json on the real midigenesis_ws, main
+# unchanged until the explicit merge apply, two planted misuses (exit 2, exit 7); judged by exit code.
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.ws.mg2974_offline_chain
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg2974_offline_chain"
+                -P "${PROJECT_SOURCE_DIR}/tests/cli/ws_mg2974_offline_chain.cmake")
+    set_tests_properties(cli.ws.mg2974_offline_chain PROPERTIES TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
 # MG-3700: compose on a song with a locked bar refuses with ws.service.locked naming the lock and the change, writes
@@ -1423,6 +1451,10 @@ if(TARGET midigenesis_studio_core)
     add_test(NAME cli.r6_audit_export COMMAND mg_core_tests r6_audit_export_check $<TARGET_FILE:midigenesis_studio_core>
              "${PROJECT_SOURCE_DIR}/tests/ai/audit/export.golden.jsonl" "${CMAKE_CURRENT_BINARY_DIR}/r6_audit_export")
     set_tests_properties(cli.r6_audit_export PROPERTIES PASS_REGULAR_EXPRESSION "r6_audit_export_check: OK" TIMEOUT 300)
+    # MG-3080: the shipped host's cost block equals the answer key; bad reservations exit 2 and write nothing.
+    add_test(NAME backlog.rr19_0014.ac01_host COMMAND mg_core_tests mg3080_audit_cost_check host $<TARGET_FILE:midigenesis_studio_core>
+             "${CMAKE_CURRENT_BINARY_DIR}/rr19_0014_host")
+    set_tests_properties(backlog.rr19_0014.ac01_host PROPERTIES PASS_REGULAR_EXPRESSION "mg3080_audit_cost_check host: OK" TIMEOUT 300)
 endif()
 
 # MG-834 (R6-258, RP-178 F5-09): `midigenesis_ws compose --rounds N` runs its rounds on the default song and reports
@@ -1523,6 +1555,13 @@ if(TARGET midigenesis_ws)
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
 endif()
+# MG-3066 (additions to MG-722) backlog.mg3066.ac01_max_seconds_incomplete: `studio validity metamorphic --max-seconds`
+# skips pairs not started within the budget (reason time_budget, outcome incomplete). Qt-free, in process.
+mg_test_program(mg_core_tests validity_budget_check ${PROJECT_SOURCE_DIR}/tests/cli/studio/validity/validity_budget_check.cpp)
+target_link_libraries(validity_budget_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(validity_budget_check)
+add_test(NAME backlog.mg3066.ac01_max_seconds_incomplete COMMAND mg_core_tests validity_budget_check)
+set_tests_properties(backlog.mg3066.ac01_max_seconds_incomplete PROPERTIES PASS_REGULAR_EXPRESSION "validity_budget_check: OK" TIMEOUT 600)
 # MG-730 (R6-199) mcp.r6_metrics_catalog_validity: every metrics.catalog item carries the registry validity card
 # (Qt-free program over mg_mcp; runs in every preset).
 mg_test_program(mg_core_tests r6_metrics_catalog_validity_check ${PROJECT_SOURCE_DIR}/tests/r6/metric_cards/mcp_catalog_validity_check.cpp)
@@ -1754,6 +1793,18 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
     mg_apply_flags(mg2635_plan_saved_by)
     add_test(NAME backlog.r8_362.ac01 COMMAND mg_qt_tests mg2635_plan_saved_by)
     set_tests_properties(backlog.r8_362.ac01 PROPERTIES TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+# MG-2215 (RS-014 residual) backlog.cap_0574.ac01_bound_stdin_request_read: `command --request -` and `studio --request -`
+# stop at the 1 MiB request limit on a stalled standard input (in process through mg_ws_cli).
+if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
+    mg_test_program(mg_qt_tests mg2215_bound_stdin cli/studio/core/test_mg2215_bound_stdin.cpp)
+    target_link_libraries(mg2215_bound_stdin PRIVATE mg_core mg_ws_cli Qt6::Test Qt6::Core)
+    target_compile_definitions(mg2215_bound_stdin PRIVATE MG_R6_SONGS_DIR="${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs")
+    set_target_properties(mg2215_bound_stdin PROPERTIES AUTOMOC ON)
+    mg_apply_flags(mg2215_bound_stdin)
+    add_test(NAME backlog.cap_0574.ac01_bound_stdin_request_read COMMAND mg_qt_tests mg2215_bound_stdin)
+    set_tests_properties(backlog.cap_0574.ac01_bound_stdin_request_read PROPERTIES TIMEOUT 120
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 # MG-3832 (extends MG-670) backlog.r8_362.ac02 to ac08: the separate answers, the trace, the labels, the seed scope, the

@@ -60,7 +60,7 @@ MG_TEST_MAIN(connection_status_check) {
         {FailureKind::Overloaded, 529, ConnectionState::Paused, ConnectionCause::Outage, "paused (provider unavailable)"},
         {FailureKind::ServerError, 500, ConnectionState::Error, ConnectionCause::Outage, "error (provider unavailable)"},
         {FailureKind::Network, 0, ConnectionState::Error, ConnectionCause::Network, "error (not reachable)"},
-        {FailureKind::Timeout, 0, ConnectionState::Error, ConnectionCause::Network, "error (not reachable)"},
+        {FailureKind::Timeout, 0, ConnectionState::Error, ConnectionCause::Timeout, "error (no answer in time)"},  // MG-2580
         {FailureKind::NotFound, 404, ConnectionState::Error, ConnectionCause::Other, "error (provider refused)"},
         {FailureKind::ConsentRequired, 0, ConnectionState::Offline, ConnectionCause::ConsentMissing, "consent needed for Claude"},
     };

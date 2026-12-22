@@ -48,6 +48,10 @@ if(MIDIGENESIS_BUILD_QT)
                 MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
         endif()
     endforeach()
+    # MG-2321 (R8-048, extends MG-105): batch takes keep their index and origin; their MIDI equals a single export.
+    add_test(NAME backlog.r8_048.ac01 COMMAND mg_qt_tests test_mg2321_batch_take_origin)
+    set_tests_properties(backlog.r8_048.ac01 PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2623 (R8-350): the serialized next request on each route names no withheld track (real song tools, scripted model).
     add_test(NAME backlog.r8_350.ac01 COMMAND mg_qt_tests test_tool_result_alias_routes)
     set_tests_properties(backlog.r8_350.ac01 PROPERTIES TIMEOUT 300 ENVIRONMENT

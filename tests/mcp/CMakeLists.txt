@@ -212,6 +212,22 @@ add_test(NAME backlog.cap_0254.ac02_plan_size_limit_parity
 set_tests_properties(backlog.cap_0254.ac02_plan_size_limit_parity PROPERTIES
     PASS_REGULAR_EXPRESSION "plan_size_parity_check: OK \\(3 cases, 12 calls, planted mismatches caught 2/2\\)" TIMEOUT 300)
 
+# MG-2961 (additions to MG-183): code-execution words are refused as tool names and capabilities; the four shipped
+# registries hold no shell, process, file, network or code tool, no approve/lock tool, and merge tools only under the
+# person's --grant-merge; two planted faults prove the scan. Qt-free, offline.
+mg_test_program(mg_core_tests forbidden_capability_check mcp/forbidden_capability_check.cpp)
+target_link_libraries(forbidden_capability_check PRIVATE mg_mcp)
+mg_apply_flags(forbidden_capability_check)
+add_test(NAME backlog.mg_2961.ac01_code_tools_refused COMMAND mg_core_tests forbidden_capability_check code)
+set_tests_properties(backlog.mg_2961.ac01_code_tools_refused PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION
+    "forbidden_capability_check: OK code \\(15 names, 15 capabilities refused, 3 legal names kept, size limits 2/2\\)")
+add_test(NAME backlog.mg_2961.ac01_shipped_registries_clean COMMAND mg_core_tests forbidden_capability_check shipped)
+set_tests_properties(backlog.mg_2961.ac01_shipped_registries_clean PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION
+    "forbidden_capability_check: OK shipped \\(4 registries, [0-9]+ tools, 0 findings")
+add_test(NAME backlog.mg_2961.ac01_planted COMMAND mg_core_tests forbidden_capability_check planted)
+set_tests_properties(backlog.mg_2961.ac01_planted PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION
+    "forbidden_capability_check: OK planted \\(2/2 caught\\)")
+
 # MG-3694: the interface index (tests/resources/generated/reference/interfaces/interface-index.json). The driver captures
 # the chart parity map above (chart_cli_parity_check --print-json) and runs `mg_repo_check interface-index`, which joins
 # it with the studio action audit, the CLI-GUI parity map, the matcher registry, the schema literals and the ledger.
@@ -245,3 +261,98 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws_mcp AND TARGET mg_workspace_qt
     set_tests_properties(mcp.ws_stdio_flow PROPERTIES TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+
+# MG-1953 (specs/1953-mg-1953-mcp-and-role-tools-system-guard): the run's calls-per-turn setting reaches role tool loops
+# (AC-1), midigenesis_mcp exits 0 when its client closes stdout (AC-2) and the plan tool loop stops at the first valid
+# check (AC-4). Scripted mock providers and local stdio programs only. Each _planted test passes only when its oracle
+# catches the planted fault.
+mg_test_program(mg_core_tests system_guard_check core_standalone/system_guard_check.cpp)
+target_link_libraries(system_guard_check PRIVATE mg_core)
+mg_apply_flags(system_guard_check)
+add_test(NAME backlog.cap_0404.ac01_calls_per_turn_option COMMAND mg_core_tests system_guard_check calls-per-turn)
+set_tests_properties(backlog.cap_0404.ac01_calls_per_turn_option PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "system_guard_check: OK calls-per-turn")
+add_test(NAME backlog.cap_0404.ac01_calls_per_turn_option_planted COMMAND mg_core_tests system_guard_check calls-per-turn-planted)
+set_tests_properties(backlog.cap_0404.ac01_calls_per_turn_option_planted PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "system_guard_check: OK planted \\(calls-per-turn-planted caught\\)")
+add_test(NAME ai.plan_loop_stops_on_valid COMMAND mg_core_tests system_guard_check plan-loop)
+set_tests_properties(ai.plan_loop_stops_on_valid PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "system_guard_check: OK plan-loop")
+add_test(NAME ai.plan_loop_stops_on_valid_planted COMMAND mg_core_tests system_guard_check plan-loop-planted)
+set_tests_properties(ai.plan_loop_stops_on_valid_planted PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "system_guard_check: OK planted \\(plan-loop-planted caught\\)")
+mg_test_program(mg_core_tests mcp_closed_stdout_check "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mcp_closed_stdout_check.cpp")
+target_link_libraries(mcp_closed_stdout_check PRIVATE mg_test_harness)
+mg_apply_flags(mcp_closed_stdout_check)
+add_test(NAME mcp.exit_on_closed_stdout COMMAND mg_core_tests mcp_closed_stdout_check $<TARGET_FILE:midigenesis_mcp>)
+set_tests_properties(mcp.exit_on_closed_stdout PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "mcp_closed_stdout: OK")
+add_test(NAME mcp.exit_on_closed_stdout_planted COMMAND mg_core_tests mcp_closed_stdout_check $<TARGET_FILE:mg_core_tests> --program mcp_buffering_standin)
+set_tests_properties(mcp.exit_on_closed_stdout_planted PROPERTIES TIMEOUT 120 ENVIRONMENT "MG_MCP_STANDIN_MODE=closed-stdout-hang"
+    PASS_REGULAR_EXPRESSION "FAIL: the server was still running 15 s after its stdout was closed \\(hang\\) \\[MCS-003\\]")
+
+# MG-1710 (specs/1710-mg-1710-mcp-and-role-tools-operator-guard): mgl.lint answers ok false for invalid plans (AC-2), and
+# midigenesis_ws_mcp refuses a missing or path-like --grant-merge branch at launch (AC-3; Qt builds only, own temp folder).
+mg_test_program(mg_core_tests mgl_lint_invalid_check core_standalone/mgl_lint_invalid_check.cpp)
+target_link_libraries(mgl_lint_invalid_check PRIVATE mg_mcp)
+mg_apply_flags(mgl_lint_invalid_check)
+add_test(NAME backlog.cap_0255.ac02_mgl_lint_invalid_plan_not_ok COMMAND mg_core_tests mgl_lint_invalid_check)
+set_tests_properties(backlog.cap_0255.ac02_mgl_lint_invalid_plan_not_ok PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "mgl_lint_invalid_check: OK \\(2 invalid plans not ok, valid plan ok\\)")
+if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws_mcp AND TARGET mg_workspace_qt)
+    mg_test_program(mg_qt_tests grant_merge_branch "${CMAKE_CURRENT_SOURCE_DIR}/mcp/grant_merge_branch_test.cpp")
+    target_link_libraries(grant_merge_branch PRIVATE mg_core mg_workspace_qt Qt6::Test Qt6::Core)
+    target_compile_definitions(grant_merge_branch PRIVATE MG_WS_MCP_EXE="$<TARGET_FILE:midigenesis_ws_mcp>")
+    set_target_properties(grant_merge_branch PROPERTIES AUTOMOC ON)
+    mg_apply_flags(grant_merge_branch)
+    add_dependencies(grant_merge_branch midigenesis_ws_mcp)
+    add_test(NAME backlog.cap_0255.ac03_grant_refuses_missing_or_pathlike_branch COMMAND mg_qt_tests grant_merge_branch)
+    set_tests_properties(backlog.cap_0255.ac03_grant_refuses_missing_or_pathlike_branch PROPERTIES TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+
+# MG-1711 (specs/1711-mg-1711-mcp-and-role-tools-operator-interact): the song workspace host leaves song.propose and
+# song.compose_draft out of tools/list without the propose grant (still refused when called); planted: rule skipped.
+mg_test_program(mg_core_tests ws_host_listing_check core_standalone/ws_host_listing_check.cpp)
+target_link_libraries(ws_host_listing_check PRIVATE mg_mcp)
+mg_apply_flags(ws_host_listing_check)
+add_test(NAME backlog.cap_0256.ac01_hide_propose_tool_without_grant COMMAND mg_core_tests ws_host_listing_check hide)
+set_tests_properties(backlog.cap_0256.ac01_hide_propose_tool_without_grant PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "ws_host_listing_check: OK hide \\(propose tools unlisted without the grant, listed with it\\)")
+add_test(NAME backlog.cap_0256.ac01_hide_propose_tool_without_grant_planted COMMAND mg_core_tests ws_host_listing_check hide-planted)
+set_tests_properties(backlog.cap_0256.ac01_hide_propose_tool_without_grant_planted PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "ws_host_listing_check: OK planted \\(hide-planted caught: song.propose listed without the propose grant\\)")
+
+# MG-1713 (specs/1713-mg-1713-mcp-and-role-tools-operator-present): a tool error message appears once (AC-1), a refused
+# proposal on the song workspace host names --grant-propose (AC-4; planted: host without the hint), and
+# midigenesis_ws_mcp names an option given no value and exits 2 (AC-3; needs the Qt host).
+mg_test_program(mg_core_tests ws_host_messages_check core_standalone/ws_host_messages_check.cpp)
+target_link_libraries(ws_host_messages_check PRIVATE mg_mcp)
+mg_apply_flags(ws_host_messages_check)
+add_test(NAME backlog.cap_0258.ac01_tool_error_message_once COMMAND mg_core_tests ws_host_messages_check error-once)
+set_tests_properties(backlog.cap_0258.ac01_tool_error_message_once PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "ws_host_messages_check: OK error-once \\(one message, issue lines kept\\)")
+add_test(NAME backlog.cap_0258.ac04_refusal_names_grant_propose COMMAND mg_core_tests ws_host_messages_check refusal-hint)
+set_tests_properties(backlog.cap_0258.ac04_refusal_names_grant_propose PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "ws_host_messages_check: OK refusal-hint \\(names --grant-propose and candidate.write\\)")
+add_test(NAME backlog.cap_0258.ac04_refusal_names_grant_propose_planted COMMAND mg_core_tests ws_host_messages_check refusal-hint-planted)
+set_tests_properties(backlog.cap_0258.ac04_refusal_names_grant_propose_planted PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "ws_host_messages_check: OK planted \\(refusal-hint-planted caught: the refusal does not name --grant-propose\\)")
+if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws_mcp)
+    mg_test_program(mg_core_tests ws_mcp_option_value_check "${CMAKE_CURRENT_SOURCE_DIR}/scripts/ws_mcp_option_value_check.cpp")
+    target_link_libraries(ws_mcp_option_value_check PRIVATE mg_test_harness)
+    mg_apply_flags(ws_mcp_option_value_check)
+    add_test(NAME backlog.cap_0258.ac03_ws_mcp_option_needs_value COMMAND mg_core_tests ws_mcp_option_value_check $<TARGET_FILE:midigenesis_ws_mcp>)
+    set_tests_properties(backlog.cap_0258.ac03_ws_mcp_option_needs_value PROPERTIES TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins"
+        PASS_REGULAR_EXPRESSION "ws_mcp_option_value_check: OK \\(4 of 4 missing values named, exit 2\\)")
+endif()
+
+# MG-1951 (specs/1951-mg-1951-mcp-and-role-tools-system-create): server/discover and tools/list carry ttlMs and
+# cacheScope on 2026-07-28 (the song workspace host's list private), none on 2025-11-25; planted: hints stripped.
+mg_test_program(mg_core_tests discovery_cache_hints_check core_standalone/discovery_cache_hints_check.cpp)
+target_link_libraries(discovery_cache_hints_check PRIVATE mg_mcp)
+mg_apply_flags(discovery_cache_hints_check)
+add_test(NAME mcp.discovery_cache_hints COMMAND mg_core_tests discovery_cache_hints_check hints)
+set_tests_properties(mcp.discovery_cache_hints PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "discovery_cache_hints_check: OK hints \\(discover and tools/list carry ttlMs and cacheScope; legacy none\\)")
+add_test(NAME mcp.discovery_cache_hints_planted COMMAND mg_core_tests discovery_cache_hints_check hints-planted)
+set_tests_properties(mcp.discovery_cache_hints_planted PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "discovery_cache_hints_check: OK planted \\(hints-planted caught: tools/list has no cache hints\\)")

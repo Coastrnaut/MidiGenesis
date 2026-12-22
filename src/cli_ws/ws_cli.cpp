@@ -37,6 +37,7 @@
 #include "midigenesis/workspace/archive.h"
 #include "midigenesis/workspace/archive_check.h"
 #include "midigenesis/workspace/archive_import.h"
+#include "midigenesis/workspace/archive_open_report.h"
 #include "midigenesis/workspace/backup.h"
 #include "midigenesis/workspace/branch_switch.h"
 #include "midigenesis/workspace/candidate_promotion.h"
@@ -59,6 +60,7 @@
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "option_table.h"
 #include "studio_host.h"
+#include "studio_request_read.h"
 #include "factory_detach.h"
 #include "factory_host.h"
 
@@ -106,7 +108,7 @@ const OptionTable* optionTableFor(const std::string& sub, const std::string& ver
         {"reference", {{"branch", "base", "reference", "licence", "declared-by", "url", "date", "min-free-mb"}, {"add", "json"}}},
         {"health", {{"min-free-mb"}, {"json"}}},
         {"compose", {{"brief", "preset", "seed", "tempo", "key", "form", "title", "rounds", "time-limit", "min-free-mb"}, {"json", "progress"}}},
-        {"merge", {{"from", "into", "base", "min-free-mb", "track", "bars", "answers"}, {"apply", "json"}}},
+        {"merge", {{"from", "into", "base", "min-free-mb", "track", "bars", "answers"}, {"apply", "json", "accept-semantic"}}},  // MG-2974: accept-semantic as in studio branch merge (MG-745)
         {"promote", {{"candidate", "hash", "into", "base", "min-free-mb"}, {"apply", "json"}}},
     };
     static const std::map<std::string, OptionTable> library = {
@@ -196,7 +198,7 @@ int usage(std::ostream& o) {
          "  midigenesis_ws compose DIR [--brief TEXT|BRIEF.json] [--preset ID] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--title TEXT] [--rounds 0..3]\n"
          "                 [--time-limit SECONDS] [--progress] [--min-free-mb N] [--json]   (full song + critique/revision rounds offline, as draft branches; main unchanged)\n"
          "  midigenesis_ws merge DIR --from SOURCE --into BRANCH [--track ID | --bars FROM-TO] [--answers KEY=CHOICE,...]\n"
-         "                       [--base TOKEN --apply] [--min-free-mb N] [--json]\n"
+         "                       [--base TOKEN --apply [--accept-semantic]] [--min-free-mb N] [--json]\n"
          "  midigenesis_ws promote DIR --candidate REV --hash HASH --into BRANCH [--base TOKEN --apply] [--min-free-mb N] [--json]\n"
          "                 (MG-654: preview without --apply; --apply commits as you against the reviewed target token)\n"
          "  midigenesis_ws studio <command> (--project DIR | --input FILE) [--json] [--dry-run] [--clock UTC] [--seed N] ...\n"
@@ -761,16 +763,35 @@ int cmdRestore(Ctx& c, const Args& a) {
         if (!imported.ok()) return refuseCopy(c, imported.error());
         report = imported->restore;
     }
+    // MG-2535: what the opened song lost (music) apart from what it cannot show here (transcripts). Read-only; a failure
+    // here never undoes the restore and never changes the exit code.
+    Result<ArchiveOpenReport> opened = Error{"ws.store.open", "not opened"};
+    {
+        auto store = sqliteStoreOpener()(dbPathOf(into), true);
+        if (!store.ok()) {
+            opened = store.error();
+        } else if (auto rd = store.value()->read(); !rd.ok()) {
+            opened = rd.error();
+        } else {
+            opened = buildArchiveOpenReport(*rd.value(), archiveTranscriptPolicy(report.manifest));
+        }
+    }
     if (c.json) {
         Json j = Json::object();
         j["ok"] = true;
         j["workspace"] = report.manifest.snapshot.workspaceId;
         j["directory"] = into;
         j["versionsChecked"] = Json(static_cast<std::uint64_t>(report.versionsChecked));
+        if (opened.ok()) j["archive_open_report"] = archiveOpenReportJson(opened.value());
+        else j["archive_open_report"] = Json(std::string("not available (") + opened.error().code + ")");
         c.out << j.dump(1) << "\n";
     } else {
         c.out << "restored as a new song folder: " << into << " (" << report.versionsChecked << " versions checked)\n"
               << "the original song was not opened; the new folder is a copy with the same song identity\n";
+        if (opened.ok())
+            for (const auto& line : archiveOpenReportLines(opened.value())) c.out << line << "\n";
+        else
+            c.out << "archive-open report: not available (" << opened.error().code << ")\n";
     }
     return kExitOk;
 }
@@ -1139,7 +1160,7 @@ int cmdReimport(Ctx& c, const Args& a) {
         j["left_out_tracks"] = leftOut;
         c.out << j.dump(1) << "\n";
     } else {
-        c.out << "imported midi " << v.source.fileName << " as version #" << v.commit.sequence << " on branch " << v.branch.name << " by "
+        c.out << "imported " << v.kind << " " << v.source.fileName << " as version #" << v.commit.sequence << " on branch " << v.branch.name << " by "
               << kImportAuthor << " (version #" << v.previousSequence << " " << v.previous.str() << " is kept)\n";
         for (const auto& name : v.leftOutTracks) c.out << "not in the file: " << name << " (version #" << v.previousSequence << " keeps it)\n";
         for (const auto& d : v.source.dropped) c.out << "not imported: " << d.where << " - " << d.what << "\n";
@@ -2159,6 +2180,7 @@ int cmdMergeOrPromote(Ctx& c, const Args& a, bool promote) {
     req.apply = apply;
     req.baseToken = a.get("base");
     req.label = promote ? std::string("promote candidate") : "Merge from " + a.get("from");
+    req.acceptSemantic = !promote && a.has("accept-semantic");  // MG-2974 fix: the explicit MG-745 approval, as `studio branch merge --accept-semantic`
     if (!promote) {  // MG-3564: the window's questions: --track, --bars, --answers
         if (!a.get("track").empty()) {
             const std::string t = a.get("track");
@@ -2223,7 +2245,13 @@ int cmdCommand(Ctx& c, const Args& a, std::istream& in) {
     std::string text;
     const std::string src = a.get("request");
     if (src == "-") {
-        text.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+        // MG-2215: bounded in size and time; no store is opened before the request is read and checked.
+        auto got = studio::readBoundedRequest(in, kMaxRequestBytes);
+        if (got.outcome == studio::RequestReadOutcome::timeout)
+            return refuse(c, {studio::kRequestTimeoutCode, studio::kRequestTimeoutMessage}, kExitParse);
+        if (got.outcome == studio::RequestReadOutcome::oversize)
+            return refuse(c, {"ws.command.size", "the request is larger than 1 MiB; nothing was executed"}, kExitParse);
+        text = std::move(got.text);
     } else {
         auto t = readText(src, kMaxRequestBytes + 1);
         if (!t.ok()) return refuse(c, {"ws.cli.io", "cannot read the request file: " + t.error().message}, kExitIo);

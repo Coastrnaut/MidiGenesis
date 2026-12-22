@@ -9,6 +9,10 @@
 // heading and disclaimer, never as the model's reasoning. Every line references the full stored artifact (candidate
 // record, version, draft branch, patch), which stays unchanged and loadable. Building the summary stores nothing and
 // contacts no provider. Part of mg_core: no Qt, no network.
+// MG-2527 (specs/2527-mg-2527-extends-mg-475-agent-result-summaries): each line also carries the person's latest MG-503
+// annotation note verbatim with the bars its "bar N" / "bars N-M" markers name, every earlier decision of the person on
+// the same take (oldest first) and, for a rebased successor, its direct original with that original's newest decision.
+// The text adds them only when present, so MG-475 lines without them are byte-identical.
 #include <cstddef>
 #include <optional>
 #include <string>
@@ -26,6 +30,12 @@ std::string_view outputOutcomeName(OutputOutcome o);  // accepted | rejected | r
 enum class WithdrawnCause { None, Superseded, Conflict, Stale, TaskCancelled };
 std::string_view withdrawnCauseName(WithdrawnCause c);  // none | superseded | conflict | stale | task cancelled
 
+struct EarlierDecision {
+    OutputOutcome choice = OutputOutcome::Accepted;  // accepted | rejected | revision requested
+    std::string rationale;                           // recorded text or "no reason recorded"
+    ws::UtcTime at;
+};
+
 struct OutputLine {
     std::string record;
     ws::TaskId task;
@@ -41,8 +51,17 @@ struct OutputLine {
     std::string candidateBranch, patchHash;
     std::optional<std::string> summary;  // MG-455 recorded summary
     ws::UtcTime createdAt;
+    std::optional<std::string> note;              // MG-2527: latest non-empty annotation note, byte for byte
+    std::vector<int> bars;                        // MG-2527: bars named by the note's markers, ascending, unique
+    std::vector<EarlierDecision> earlier;         // MG-2527: decisions before the newest, oldest first
+    std::optional<std::string> supersedes;        // MG-2527: record hash of the direct original (rebase predecessor)
+    std::optional<EarlierDecision> supersededDecision;  // MG-2527: that original's newest decision
     std::string text() const;
 };
+
+// MG-2527: bar numbers named by "bar N" / "bars N" markers (any letter case, one space, optional "-M" range with
+// N <= M and M - N < 64) in a person's text; ascending, without duplicates. Other spellings name nothing.
+std::vector<int> barMarkers(std::string_view text);
 
 struct ResultOutcomeLine {
     std::string taskKey, role;

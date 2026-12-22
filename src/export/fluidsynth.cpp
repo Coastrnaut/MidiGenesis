@@ -4,6 +4,8 @@
 #include <algorithm>
 #include <cctype>
 #include <cmath>
+#include <cstdint>
+#include <cstdio>
 #include <filesystem>
 #include <fstream>
 #include <map>
@@ -247,6 +249,38 @@ void turnDownToFit(std::vector<float>& samples) {
 }
 }  // namespace
 
+// MG-3483: RIFF "sfbk", then the LIST chunk of type INFO; its sub-chunks are walked for ifil (two little-endian 16-bit
+// words, major and minor). Anything else gives "unknown".
+std::string soundFontFileVersion(const std::string& path) {
+    const std::string unknown = "unknown";
+    std::ifstream in(pathFromUtf8(path), std::ios::binary);
+    if (!in) return unknown;
+    std::string h(4096, '\0');
+    in.read(h.data(), static_cast<std::streamsize>(h.size()));
+    h.resize(static_cast<std::size_t>(in.gcount()));
+    const auto u32 = [&h](std::size_t at) {
+        return std::uint32_t(std::uint8_t(h[at])) | std::uint32_t(std::uint8_t(h[at + 1])) << 8 |
+               std::uint32_t(std::uint8_t(h[at + 2])) << 16 | std::uint32_t(std::uint8_t(h[at + 3])) << 24;
+    };
+    if (h.size() < 24 || h.compare(0, 4, "RIFF") != 0 || h.compare(8, 4, "sfbk") != 0 || h.compare(12, 4, "LIST") != 0 ||
+        h.compare(20, 4, "INFO") != 0)
+        return unknown;
+    const std::size_t end = std::min<std::size_t>(h.size(), std::size_t(20) + u32(16));
+    for (std::size_t at = 24; at + 8 <= end;) {
+        const std::uint32_t size = u32(at + 4);
+        if (h.compare(at, 4, "ifil") == 0) {
+            if (size != 4 || at + 12 > end) return unknown;
+            const unsigned major = std::uint8_t(h[at + 8]) | unsigned(std::uint8_t(h[at + 9])) << 8;
+            const unsigned minor = std::uint8_t(h[at + 10]) | unsigned(std::uint8_t(h[at + 11])) << 8;
+            char text[16];
+            std::snprintf(text, sizeof text, "%u.%02u", major, minor);
+            return text;
+        }
+        at += 8 + std::size_t(size) + (size & 1u);  // chunks are padded to an even size
+    }
+    return unknown;
+}
+
 // ---------------- backend ----------------
 FluidSynthBackend::FluidSynthBackend(std::shared_ptr<const FluidApi> api, FluidSynthConfig cfg, std::string sha)
     : api_(std::move(api)), cfg_(std::move(cfg)), sha_(std::move(sha)) {}
@@ -263,7 +297,8 @@ std::string FluidSynthBackend::name() const {
 }
 
 std::optional<SoundFontUse> FluidSynthBackend::soundFont() const {
-    return SoundFontUse{pathToUtf8(pathFromUtf8(cfg_.soundFontPath).filename()), sha_, cfg_.soundFontLicence};
+    return SoundFontUse{pathToUtf8(pathFromUtf8(cfg_.soundFontPath).filename()), sha_, cfg_.soundFontLicence,
+                        soundFontFileVersion(cfg_.soundFontPath)};
 }
 
 std::string FluidSynthBackend::nameFor(const Composition& c, const audio::RenderOptions& opt) const {

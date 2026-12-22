@@ -309,4 +309,97 @@ std::optional<std::string> rawMediaViolation(const StructuredRequest& req) {
     return std::nullopt;
 }
 
+// ---- MG-2480 shared-field rows ----
+
+namespace {
+void addRow(std::vector<SharedFieldRow>& rows, std::string field, std::string covers, std::int64_t count) {
+    if (count <= 0) return;
+    rows.push_back({std::move(field), std::move(covers), count});
+}
+std::int64_t arraySize(const Json& j) { return j.isArray() ? static_cast<std::int64_t>(j.size()) : 0; }
+}  // namespace
+
+std::vector<SharedFieldRow> scopedContextFields(const Json& ctx) {
+    std::vector<SharedFieldRow> rows;
+    if (!ctx.isObject()) return rows;
+    const Json& music = ctx["music"];
+    if (music.contains("tempo")) addRow(rows, "tempo", "the song's tempo", 1);
+    if (music.contains("meter")) addRow(rows, "metre", "the song's metre", 1);
+    if (music.contains("key")) addRow(rows, "key", "the song's key", 1);
+    if (ctx.contains("title")) addRow(rows, "title", "the song's title", 1);
+    const Json& sc = ctx["scope"];
+    const std::int64_t start = sc["startBar"].asInt(0), bars = sc["bars"].asInt(0);
+    const std::string barText = "bars " + std::to_string(start + 1) + "-" + std::to_string(start + bars);
+    std::int64_t notes = 0;
+    std::string refs;
+    for (const auto& t : ctx["tracks"].isArray() ? ctx["tracks"].asArray() : JsonArray{}) {
+        const std::int64_t n = arraySize(t["notes"]);
+        if (n == 0) continue;
+        notes += n;
+        refs += (refs.empty() ? "" : ", ") + (t["ref"].isString() ? t["ref"].asString() : std::string("track"));
+    }
+    addRow(rows, "note_events", "note events of " + refs + ", " + barText, notes);
+    addRow(rows, "chords", "chords in " + barText, arraySize(ctx["chords"]));
+    addRow(rows, "sections", "sections overlapping " + barText, arraySize(ctx["sections"]));
+    const Json& cons = ctx["constraints"];
+    const std::int64_t locks = arraySize(cons["lockedTracks"]) + arraySize(cons["lockedSections"]) + cons["lockedNotes"].asInt(0) +
+                               cons["lockedChords"].asInt(0);
+    addRow(rows, "locks", "locks as constraints (locked tracks elsewhere by reference only)", locks);
+    addRow(rows, "constraints", "your constraints (redacted)", arraySize(cons["user"]));
+    const Json& song = ctx["song"];
+    addRow(rows, "song_sections", "summaries of every section (wider context)", arraySize(song["sections"]));
+    addRow(rows, "track_summaries", "other tracks by role, note count and range, never their notes (wider context)", arraySize(song["otherTracks"]));
+    const Json& w = ctx["withheld"];
+    const std::int64_t pt = w["privateTracks"].asInt(0), pn = w["privateNotes"].asInt(0);
+    addRow(rows, "withheld", "private, counted only: " + std::to_string(pt) + " track(s), " + std::to_string(pn) + " note(s)", pt + pn);
+    return rows;
+}
+
+std::vector<SharedFieldRow> summaryContextFields(std::string_view text) {
+    std::vector<SharedFieldRow> rows;
+    std::int64_t tempo = 0, metre = 0, key = 0, title = 0, sections = 0, chords = 0, tracks = 0;
+    enum class Part { None, Sections, Tracks } part = Part::None;
+    std::size_t pos = 0;
+    while (pos < text.size()) {
+        std::size_t end = text.find('\n', pos);
+        if (end == std::string_view::npos) end = text.size();
+        const std::string_view line = text.substr(pos, end - pos);
+        pos = end + 1;
+        auto starts = [&](std::string_view p) { return line.substr(0, p.size()) == p; };
+        if (starts("tempo: ")) tempo = 1;
+        else if (starts("meter: ")) metre = 1;
+        else if (starts("key: ")) key = 1;
+        else if (starts("title: ")) title = line != "title: (title withheld)" ? 1 : 0;
+        else if (line == "sections:") part = Part::Sections;
+        else if (line == "tracks:") part = Part::Tracks;
+        else if (starts("- ") && part == Part::Sections) {
+            ++sections;
+            const std::size_t c = line.find(" chords:");
+            if (c != std::string_view::npos) {
+                std::string_view rest = line.substr(c + 8);
+                for (std::size_t i = 0; i < rest.size();) {
+                    while (i < rest.size() && rest[i] == ' ') ++i;
+                    if (i >= rest.size()) break;
+                    ++chords;
+                    while (i < rest.size() && rest[i] != ' ') ++i;
+                }
+            }
+        } else if (starts("- ") && part == Part::Tracks) ++tracks;
+    }
+    addRow(rows, "tempo", "the song's tempo", tempo);
+    addRow(rows, "metre", "the song's metre", metre);
+    addRow(rows, "key", "the song's key", key);
+    addRow(rows, "title", "the song's title", title);
+    addRow(rows, "chords", "chord numerals of every section", chords);
+    addRow(rows, "sections", "every section", sections);
+    addRow(rows, "track_summaries", "every track by role, note count and range, never its notes", tracks);
+    return rows;
+}
+
+std::string sharedFieldsText(const std::vector<SharedFieldRow>& rows) {
+    std::string out;
+    for (const auto& r : rows) out += r.field + ": " + r.covers + " (" + std::to_string(r.count) + ")\n";
+    return out;
+}
+
 }  // namespace mg::ai

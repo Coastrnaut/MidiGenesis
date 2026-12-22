@@ -853,3 +853,13 @@ if(GIT_EXECUTABLE AND EXISTS "${PROJECT_SOURCE_DIR}/.git")
 else()
     message(STATUS "governance.hashed_files_lf is not registered: it needs git and a git checkout")
 endif()
+# MG-2220 (RS-023 residual, CAP-0579 AC-1): no file under src/ or include/ says that a measurement "measured a
+# benefit" of tool use (MG-375 measured tool calls and token cost only); the planted run proves the check refuses the
+# old sentence. File reading only: no product binary is needed.
+add_test(NAME backlog.cap_0579.ac01 COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}"
+    -P "${PROJECT_SOURCE_DIR}/tests/governance/claims/no_benefit_claim.cmake")
+add_test(NAME backlog.cap_0579.ac01_planted COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}"
+    "-DPLANT=${CMAKE_CURRENT_BINARY_DIR}/backlog_cap_0579_planted"
+    -P "${PROJECT_SOURCE_DIR}/tests/governance/claims/no_benefit_claim.cmake")
+# Both pass on the script's exit code (a FATAL_ERROR on a hit, on no files read, or on a planted copy not refused).
+set_tests_properties(backlog.cap_0579.ac01 backlog.cap_0579.ac01_planted PROPERTIES TIMEOUT 300)

@@ -5,10 +5,12 @@
 //   r6_studio_core_check dry_run     <fixture-song> <scratch-dir>
 //   r6_studio_core_check core_host   <fixture-song> <scratch-dir>
 //   r6_studio_core_check exit_table  <docs/cli/README.md>
+//   r6_studio_core_check request_read <fixture-song> <scratch-dir>   (MG-2215: bounded standard-input request read)
 // Prints "r6_studio_core_check: OK <mode>" on success.
 #include "mg_test_main.h"
 
 #include <cctype>
+#include <chrono>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -21,7 +23,9 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/midi/smf.h"
+#include "stalled_stream.h"
 #include "studio_core.h"
+#include "studio_request_read.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 #define CHECK_MSG(x, msg) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s [%s] (%s:%d)\n", #x, std::string(msg).c_str(), __FILE__, __LINE__); return 1; } } while (0)
@@ -532,6 +536,85 @@ int modeExitTable(const fs::path& doc) {
 
 }  // namespace
 
+// MG-2215: the request read from standard input stops at the size limit and at the time limit without end of input.
+int modeRequestRead(const std::string& song, const fs::path& scratch) {
+    using namespace std::chrono;
+    using st::RequestReadOutcome;
+    const std::size_t kMax = st::kMaxRequestBytes;
+    const auto shortLimit = milliseconds(300);
+    // normal: ends within both limits, exact text
+    {
+        std::istringstream in(R"({"command":"info"})");
+        auto r = st::readBoundedRequest(in, kMax, shortLimit);
+        CHECK(r.outcome == RequestReadOutcome::complete && r.text == R"({"command":"info"})");
+    }
+    // exactly the limit, then end of input: complete (inclusive)
+    {
+        std::istringstream in(std::string(kMax, 'x'));
+        auto r = st::readBoundedRequest(in, kMax, seconds(10));
+        CHECK(r.outcome == RequestReadOutcome::complete && r.text.size() == kMax);
+    }
+    // one byte over the limit, then a stall: oversize at once, without end of input
+    {
+        auto s = mgtest::makeStalled(std::string(kMax + 1, 'x'));
+        const auto t0 = steady_clock::now();
+        auto r = st::readBoundedRequest(*s.in, kMax, seconds(20));
+        const auto took = duration_cast<milliseconds>(steady_clock::now() - t0).count();
+        s.release();
+        CHECK_MSG(r.outcome == RequestReadOutcome::oversize && r.text.empty(), std::to_string(took));
+        CHECK_MSG(took < 5000, std::to_string(took));
+    }
+    // a partial request, then a stall: timeout at the limit, partial bytes discarded
+    {
+        auto s = mgtest::makeStalled(R"({"command":)");
+        const auto t0 = steady_clock::now();
+        auto r = st::readBoundedRequest(*s.in, kMax, shortLimit);
+        const auto took = duration_cast<milliseconds>(steady_clock::now() - t0).count();
+        CHECK(r.outcome == RequestReadOutcome::timeout && r.text.empty());
+        CHECK_MSG(took >= 300 && took < 5000, std::to_string(took));
+        CHECK(st::requestReaderAbandoned());
+        s.release();
+    }
+    // a slow drip that has not ended when the limit passes: timeout (the limit covers the whole read)
+    {
+        auto s = mgtest::makeStalled(std::string(4000, 'x'), 100, milliseconds(50));
+        auto r = st::readBoundedRequest(*s.in, kMax, shortLimit);
+        CHECK(r.outcome == RequestReadOutcome::timeout && r.text.empty());
+        s.release();
+    }
+    // the CLI route with the documented 30-second limit: refused ws.command.timeout, exit 4, nothing executed
+    {
+        auto s = mgtest::makeStalled(R"({"command":)");
+        std::ostringstream out, err;
+        const auto t0 = steady_clock::now();
+        const int code = st::run({"studio", "--request", "-", "--input", song, "--json"}, memoryHost(), out, err, *s.in,
+                                 st::builtinRegistry());
+        const auto took = duration_cast<seconds>(steady_clock::now() - t0).count();
+        s.release();
+        auto env = Json::parse(out.str());
+        CHECK_MSG(env.ok(), out.str() + err.str());
+        CHECK_MSG(code == 4 && env.value()["error"]["code"].asString() == "ws.command.timeout", out.str());
+        CHECK(env.value()["error"]["message"].asString().find("30 seconds") != std::string::npos);
+        CHECK_MSG(took >= st::kRequestReadSeconds && took < st::kRequestReadSeconds + 10, std::to_string(took));
+    }
+    // the CLI route with an oversize stalled request: ws.command.size, exit 4, at once
+    {
+        auto s = mgtest::makeStalled(std::string(kMax + 1, 'x'));
+        std::ostringstream out, err;
+        const auto t0 = steady_clock::now();
+        const int code = st::run({"studio", "--request", "-", "--input", song, "--json"}, memoryHost(), out, err, *s.in,
+                                 st::builtinRegistry());
+        const auto took = duration_cast<seconds>(steady_clock::now() - t0).count();
+        s.release();
+        auto env = Json::parse(out.str());
+        CHECK_MSG(env.ok() && code == 4 && env.value()["error"]["code"].asString() == "ws.command.size", out.str());
+        CHECK(took < 5);
+    }
+    (void)scratch;
+    std::printf("r6_studio_core_check: OK request_read\n");
+    return 0;
+}
+
 MG_TEST_MAIN_ARGS(r6_studio_core_check, int argc, char** argv) {
     if (argc < 3) {
         std::fprintf(stderr, "usage: r6_studio_core_check MODE ARGS...\n");
@@ -549,6 +632,7 @@ MG_TEST_MAIN_ARGS(r6_studio_core_check, int argc, char** argv) {
             if (mode == "exit_codes") return modeExitCodes(argv[2], argv[3]);
             if (mode == "dry_run") return modeDryRun(argv[2], argv[3]);
             if (mode == "core_host") return modeCoreHost(argv[2], argv[3]);
+            if (mode == "request_read") return modeRequestRead(argv[2], argv[3]);
         }
     } catch (const std::exception& e) {
         std::fprintf(stderr, "exception: %s\n", e.what());

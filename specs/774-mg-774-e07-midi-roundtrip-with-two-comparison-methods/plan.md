@@ -19,7 +19,7 @@ real entry, bounded to two units, on a planted root (never of record).
 
 **Language/Version**: Python 3 standard library, `python -I` (scripts/experiments only)
 **Primary Dependencies**: run_experiment.py Context; corpus.py (R6-220 loader); smf.py (MG-772)
-**Storage**: results/E-07/ (result.md, units.json, roundtrip-paths.json, deviations.md) on the run of record
+**Storage**: results/E-07/ (result.md, result.json (fields named in FR-009), deviations.md) on the run of record
 **Testing**: `research.r6_e07` (tests/r6/e07/test_e07.py, registered in tests/r6/experiments.cmake)
 **Target Platform**: Windows x64
 **Project Type**: experiment analysis
@@ -80,7 +80,7 @@ tests/r6/experiments.cmake, tests/r6/end_user_paths/honesty-reasons.json, tools/
    Missing recorded sources -> that part `not_estimable` with the sources listed (corpus.missing_local_sources).
 7. Outcome over the census only: unobserved unit -> `not_estimable`; any unreported difference -> `contrary`; else
    `support`. Primary estimate = exact / notes over the census; `mde` = "not_applicable: census of a frozen set".
-8. Outputs: units.json (per-unit both methods), roundtrip-paths.json (secondary paths and the X8 rows).
+8. Outputs: the result.json fields named in FR-009 (coverage, primary, secondary.paths, secondary.drop_report); no separate units.json or roundtrip-paths.json (lead decision 2026-12-22, owner decision 322).
 
 ## Assumptions
 

@@ -131,8 +131,11 @@ MG_TEST_MAIN(local_request_status_check) {
         m.connectRequested(ProviderKind::Claude, "Claude", "claude-test-model");
         m.connected("claude-test-model");
         auto t = m.failed(planted(k));
-        CHECK(t.status.cause == ConnectionCause::Network);
-        CHECK(connectionStatusText(t.status) == "AI: error (not reachable), working offline");
+        // MG-2580: a remote timeout is "no answer in time", a remote network failure stays "not reachable".
+        const bool timeout = k == FailureKind::Timeout;
+        CHECK(t.status.cause == (timeout ? ConnectionCause::Timeout : ConnectionCause::Network));
+        CHECK(connectionStatusText(t.status) ==
+              (timeout ? "AI: error (no answer in time), working offline" : "AI: error (not reachable), working offline"));
     }
     {
         ConnectionStatusMachine m;

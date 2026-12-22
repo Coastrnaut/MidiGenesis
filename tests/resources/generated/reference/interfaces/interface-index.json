@@ -8,7 +8,7 @@
     "mcp-route": 3,
     "schema": 399,
     "sidecar": 1,
-    "studio": 194,
+    "studio": 195,
     "trace": 2
   },
   "generated_by": "mg_repo_check interface-index --write (MG-3694); do not edit",
@@ -85,11 +85,11 @@
     {
       "kind": "cli",
       "name": "batch",
-      "owner": "MG-126",
+      "owner": "MG-2327",
       "owner_source": "spec",
       "program": "midigenesis",
       "registry": "audit",
-      "spec_path": "specs/126-mg-126-user-documentation",
+      "spec_path": "specs/2327-mg-2327-extends-mg-121-command-line",
       "support": "supported"
     },
     {
@@ -1095,11 +1095,11 @@
     {
       "kind": "cli",
       "name": "command",
-      "owner": "MG-255",
+      "owner": "MG-2215",
       "owner_source": "spec",
       "program": "midigenesis_ws",
       "registry": "audit",
-      "spec_path": "specs/255-mg-255-generator-discovery-lab",
+      "spec_path": "specs/2215-mg-2215-rs-014-residual-cmdcommand-src-cli-ws-ws-cli-cpp-1603-1605-r",
       "support": "supported"
     },
     {
@@ -1265,11 +1265,11 @@
     {
       "kind": "cli",
       "name": "restore",
-      "owner": "MG-1644",
+      "owner": "MG-2535",
       "owner_source": "spec",
       "program": "midigenesis_ws",
       "registry": "audit",
-      "spec_path": "specs/1644-mg-1644-studio-song-cli-musician-create",
+      "spec_path": "specs/2535-mg-2535-extends-mg-490-audit-persistence-privacy-provider-consent-or",
       "support": "supported"
     },
     {
@@ -7584,6 +7584,15 @@
       "owner_source": "map",
       "registry": "parity-map",
       "spec_path": "specs/3823-mg-3823-album-stage-command",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
+      "name": "album timbre",
+      "owner": "MG-2667",
+      "owner_source": "spec",
+      "registry": "parity-map",
+      "spec_path": "specs/2667-mg-2667-extends-mg-695-album-checks-palette-signature-arc-baseline-a",
       "support": "supported"
     },
     {

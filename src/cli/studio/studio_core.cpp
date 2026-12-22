@@ -1,6 +1,7 @@
 // Studio command family core (MG-662, R6-061): exit-code table, registry, envelope and run(). See studio_core.h.
 // Qt-free and network-free: links only mg_core and mg_mcp.
 #include "studio_core.h"
+#include "studio_request_read.h"
 
 #include "studio_catalog.h"
 #include "../option_table.h"
@@ -102,6 +103,7 @@ const std::vector<ErrorCodeRow>& studioErrorCodes() {
         {"studio.output.inside_project", kExitRefused},
         {"studio.host.no_persistent_store", kExitRefused},
         {"studio.replay.start", kExitRefused},  // MG-697: the song does not start where the transcript started
+        {"studio.replay.build", kExitRefused},  // MG-2669: --require-build and the transcript was recorded by another build
         {"studio.host.no_key_store", kExitRefused},           // MG-872
         {"studio.keys.combined_cap_fixed", kExitRefused},     // MG-872
         {"studio.keys.key_on_command_line", kExitUsage},      // MG-872
@@ -159,7 +161,7 @@ int exitCodeFor(std::string_view codeView) {
     if (startsWith(code, "studio.")) {
         if (code == "studio.internal" || startsWith(code, "studio.registry.")) return kExitInternal;
         if (code == "studio.output.exists" || code == "studio.output.inside_project" || code == "studio.host.no_persistent_store" ||
-            code == "studio.replay.start" || code == "studio.provider.unavailable_in_cli" || code == "studio.song.uncertain" ||
+            code == "studio.replay.start" || code == "studio.replay.build" || code == "studio.provider.unavailable_in_cli" || code == "studio.song.uncertain" ||
             code == "studio.song.exists" || code == "studio.host.no_key_store" || code == "studio.keys.combined_cap_fixed" ||
             code == "studio.role.provider_required" || code == "studio.role.tool_refused" || code == "studio.proposals.not_staged" ||
             code == "studio.theory.realisation_unknown" ||  // MG-757 red-team M1
@@ -664,7 +666,12 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             std::string text;
             const std::string src = p.get("request");
             if (src == "-") {
-                text.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+                // MG-2215: bounded in size and time; nothing is opened before the request is read and checked.
+                auto got = readBoundedRequest(in, kMaxRequestBytes);
+                if (got.outcome == RequestReadOutcome::timeout) return fail(kRequestTimeoutCode, kRequestTimeoutMessage);
+                if (got.outcome == RequestReadOutcome::oversize)
+                    return fail("ws.command.size", "the request is larger than 1 MiB; nothing was executed");
+                text = std::move(got.text);
             } else {
                 auto t = readText(src, kMaxRequestBytes + 1);
                 if (!t.ok()) return fail("studio.io.request", "cannot read the request file: " + t.error().message);

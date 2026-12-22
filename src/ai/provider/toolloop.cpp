@@ -151,6 +151,7 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
             }
         }
         ChatTurn results{"user", "", {}, {}};
+        bool stopNow = false;  // MG-1953
         for (const auto& c : r.toolCalls) {
             const ClientTool& tool = *byName.at(c.name);
             ToolLoopEvent ev{iteration, out.correlationId, c.id, c.name, false, false, ""};
@@ -200,12 +201,18 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
                 continue;
             }
             out.log.push_back(ev);
+            if (opts.stopAfterTool && opts.stopAfterTool(c, res)) stopNow = true;
             results.toolResults.push_back({c.id, clipUtf8(res.content, opts.maxResultChars), !res.ok});
         }
         req.turns.push_back(assistant);
         req.turns.push_back(results);
         out.transcript.push_back(assistant);
         out.transcript.push_back(results);
+        if (stopNow) {  // MG-1953: the turn's results are recorded; nothing more is sent
+            out.stoppedByTool = true;
+            out.ok = true;
+            return out;
+        }
     }
     out.limitReached = true;
     if (!opts.finalTurnWithoutTools) {
