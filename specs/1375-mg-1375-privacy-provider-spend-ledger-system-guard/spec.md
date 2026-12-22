@@ -134,7 +134,8 @@ frequencies and size statistics match values computed by hand.
   edits in a classic `.mgproj` skipped region locks until MG-3928 and are not covered here; a change without a declared
   scope keeps the old behaviour.
 - No comparable attempts: the report says so (frequency "none"), never 0 %.
-- Ties for median and p95 use the nearest-rank rule on the sorted sizes.
+- Median and p95 use the nearest-rank rule on the sizes sorted ascending (rank = ceil(p x n), p = 0.5 or 0.95), so
+  small sets need no interpolation.
 
 ## Requirements *(mandatory)*
 
