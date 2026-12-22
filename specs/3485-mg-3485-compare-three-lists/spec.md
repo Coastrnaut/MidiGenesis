@@ -10,6 +10,15 @@
 metre) and expression (velocity, controllers, small timing). An edit of one kind shows in its own list only; one planted
 edit per kind is tested. MG-1090 compares notes only and MG-2319 is about MusicXML export."
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: When a note's start moves by exactly the tolerance, which list does it go to? → A: expression (at most the tolerance is small timing); one tick more goes to notes.
+- Q: Is the tolerance tied to the song's resolution? → A: yes, a sixteenth of the song's ticks per quarter (30 at 480).
+- Q: How are controller changes listed? → A: one expression entry per track whose controller events differ, with the counts before and after.
+- Q: Where does the comparison run? → A: as a pure function of the two scores in the core, beside the MG-383 version diff; no new CLI command or MCP tool in this feature.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See what kind of change an edit made (Priority: P1)
