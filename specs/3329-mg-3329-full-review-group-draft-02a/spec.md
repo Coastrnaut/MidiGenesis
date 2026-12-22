@@ -70,7 +70,7 @@ The musician corrects the key (D minor to E minor) and reads back again. Only th
 - A number word above 200 or below 40 is read and then clamped by the planner, which says so (existing rule).
 - Words the compiler does not use are listed as unresolved (MG-2207 list).
 - A brief with no recognised field: every field source default with the fallback preset named.
-- Edit flags without a brief (`--preset` only) are refused for the read-back with a usage message; the read-back needs `--prompt`.
+- `--read-back` without `--prompt` is refused with exit 2 and `--read-back needs --prompt`; nothing is written.
 
 ## Requirements *(mandatory)*
 
@@ -81,7 +81,7 @@ The musician corrects the key (D minor to E minor) and reads back again. Only th
 - **FR-003**: Number words (values 10 to 999, in the forms the MG-886 brief reader reads: "ninety", "fifty-four", "one hundred fifty-four", "two hundred and ten") followed by a tempo unit ("bpm", "beats per minute", "beats a minute") MUST state a tempo, with the words and unit as its span.
 - **FR-004**: An edit of one field (tempo, key, metre or length) MUST change only that field to source edited, and the length edit also its sections; generation with the same edit MUST use the edited value.
 - **FR-005**: Equivalent phrasings MUST give identical values and sources.
-- **FR-006**: The read-back MUST write no file and contact no provider; it is offered on `midigenesis generate --prompt TEXT --read-back` (text) and with `--json` (schema `mg.brief_readback/1`); `--out` is not needed with `--read-back`.
+- **FR-006**: The read-back MUST write no file and contact no provider; it is offered on `midigenesis generate --prompt TEXT --read-back` (text) and with `--json` (schema `mg.brief_readback/1`); `--out` is not needed with `--read-back`, and `--out`/`--project` given with it are ignored with the notice `notice: --read-back writes no file; --out and --project are ignored`.
 - **FR-007**: The read-back MUST list the unresolved words of the brief (the MG-2207 unsupported words).
 - **FR-008**: Without `--read-back`, `generate` output is unchanged except for briefs that use number-word tempos, which now get the stated tempo (named in the report).
 
@@ -98,7 +98,7 @@ The musician corrects the key (D minor to E minor) and reads back again. Only th
 - **SC-002**: For each of the four edit kinds, the number of other fields whose value or source changes is 0 (sections excepted for a length edit).
 - **SC-003**: For 4 equivalent tempo phrasings, the read-backs are identical apart from span text.
 - **SC-004**: The read-back writes 0 files and makes 0 provider sends.
-- **SC-005**: Planted faults (span dropped from a stated tempo; an edit that resets another field to default) are caught by the new tests.
+- **SC-005**: Planted faults are caught: a span dropped from a stated tempo fails backlog.mg3329.ac01_word_tempo_span; an edit that resets the tempo to default fails backlog.mg3329.ac03_edit_one_field.
 
 ## Assumptions
 
