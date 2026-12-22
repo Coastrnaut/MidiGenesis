@@ -632,6 +632,13 @@ mg_test_stamp_command(core.mcp_standalone _mg_stamped_cmd mg_core_tests mcp_core
 add_test(NAME core.mcp_standalone COMMAND ${_mg_stamped_cmd})
 set_tests_properties(core.mcp_standalone PROPERTIES PASS_REGULAR_EXPRESSION "mcp_check: OK")
 
+# MG-3852: the chosen context section reaches the library from part alternatives, the variant engine and generator.apply.
+mg_test_program(mg_core_tests context_section_routes_check core_standalone/context_section_routes_check.cpp)
+target_link_libraries(context_section_routes_check PRIVATE mg_core mg_mcp)
+mg_apply_flags(context_section_routes_check)
+add_test(NAME core.context_section_routes COMMAND mg_core_tests context_section_routes_check)
+set_tests_properties(core.context_section_routes PROPERTIES PASS_REGULAR_EXPRESSION "context_section_routes_check: OK" TIMEOUT 300)
+
 # MG-622: Qt-free anti-gaming melody guards (core table, measures, guarded ranking, evolve tools; every preset incl. core-only).
 mg_test_program(mg_core_tests melody_guards_check core_standalone/melody_guards_check.cpp)
 target_link_libraries(melody_guards_check PRIVATE mg_mcp)
@@ -896,6 +903,13 @@ endforeach()
 # MG-1034: one family declaration, each case its own test and TEMP folder (tests/cmake/MidiGenesisParamTests.cmake).
 mg_param_tests(FAMILY album_checks NAME core.r6_album_@CASE@ CASES palette arc_shuffle dup_screen
     COMMAND mg_core_tests album_@CASE@_check "${MG_FIXTURE_DIR}" PASS_REGULAR_EXPRESSION "album_@CASE@_check: OK")
+# MG-2667: graded timbre consistency against the palette and the false positive rate on unrelated in-palette tracks
+# (planted compositions); every preset incl. core-only.
+mg_test_program(mg_core_tests album_timbre_check "${PROJECT_SOURCE_DIR}/tests/album/checks/album_timbre_check.cpp")
+target_link_libraries(album_timbre_check PRIVATE mg_core)
+mg_apply_flags(album_timbre_check)
+add_test(NAME core.album_timbre_consistency COMMAND mg_core_tests album_timbre_check)
+set_tests_properties(core.album_timbre_consistency PROPERTIES PASS_REGULAR_EXPRESSION "album_timbre_check: OK")
 # MG-759: song-to-song key, tempo and seam relations of an album (declared relations checked against the notes-only
 # key and the realised tempo; album seams on the joined 4-bar windows equal the frozen MG-756 section-seam values).
 foreach(_albumrel album_relations_check album_seams_check)
@@ -1731,6 +1745,13 @@ add_test(NAME core.r6_album_motif_map COMMAND mg_core_tests album_motif_map_chec
 add_test(NAME core.r6_album_motif_chance COMMAND mg_core_tests album_motif_chance_check "${MG_FIXTURE_DIR}")
 set_tests_properties(core.r6_album_motif_map PROPERTIES PASS_REGULAR_EXPRESSION "album_motif_map_check: OK" TIMEOUT 600)
 set_tests_properties(core.r6_album_motif_chance PROPERTIES PASS_REGULAR_EXPRESSION "album_motif_chance_check: OK" TIMEOUT 600)
+# MG-2674 (extends MG-703): exact planted sites, exact/transposed/no recurrence, expected count and band from the per-song
+# rates, whole artifact identical on repeat. Synthetic songs; every preset incl. core-only.
+mg_test_program(mg_core_tests album_motif_exact_check "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_motif/album_motif_exact_check.cpp")
+target_link_libraries(album_motif_exact_check PRIVATE mg_core)
+mg_apply_flags(album_motif_exact_check)
+add_test(NAME core.album_motif_map_exact_sites COMMAND mg_core_tests album_motif_exact_check)
+set_tests_properties(core.album_motif_map_exact_sites PROPERTIES PASS_REGULAR_EXPRESSION "album_motif_exact_check: OK" TIMEOUT 600)
 # MG-746: album near-duplicate guard with intended-reuse exemption (planted transposed, re-rhythmed,
 # re-voiced and transplanted copies flagged on the right pair and span; unplanted frozen songs clear; declared bible
 # motif uses masked). Frozen plan item 004 songs; every preset incl. core-only.

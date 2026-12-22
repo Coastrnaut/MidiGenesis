@@ -788,7 +788,7 @@ write one new part that follows the chords, sections and tempo of the song, as a
 
 ### studio part alternatives
 
-write several versions of bars of one part, each as a proposal (--track ID --start-bar A --end-bar B [--n 3] [--engine ID] [--seed N]); everything outside the bars stays as it is (needs --base-revision unless --dry-run)
+write several versions of bars of one part, each as a proposal (--track ID --start-bar A --end-bar B [--n 3] [--engine ID] [--seed N] [--context] [--context-section N]); everything outside the bars stays as it is (needs --base-revision unless --dry-run)
 
 - Side effect: write
 - Needs: base revision required

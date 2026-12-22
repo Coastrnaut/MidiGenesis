@@ -87,6 +87,7 @@ public:
 signals:
     void workspaceChanged();    // MG-1382: an acceptance added a version
     void decisionsRequested();  // open the MG-507..510 Candidate decisions window
+    void draftOpenRequested(const QString& branch);  // MG-3853: the browser's "Open as draft" (the host switches branch)
 
 private:
     QWidget* panel(const char* id);
