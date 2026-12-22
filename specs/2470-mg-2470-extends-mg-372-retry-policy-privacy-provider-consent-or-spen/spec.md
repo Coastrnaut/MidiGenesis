@@ -30,7 +30,7 @@ Autonomous spec-ahead run: documented reversible defaults under the owner's stan
   marked truncated with the number left out (never silently cut).
 - Q: Which proposal states are shown? → A: The existing proposal states of the workspace (pending, approved, rejected,
   stale, superseded) as stored; an unknown stored state is shown as "not recorded".
-- Q: What is the command-line form? → A: `ws take-history <project> --task <task-id> [--json]`, read-only; JSON schema
+- Q: What is the command-line form? → A: `midigenesis_ws take-history <project> [--task <task-id>] [--json]`, read-only; JSON schema
   `mg.take_history/1`.
 - Q: Who may read the take history? → A: Any actor that may open the project read-only; reading never needs consent
   because nothing is sent.

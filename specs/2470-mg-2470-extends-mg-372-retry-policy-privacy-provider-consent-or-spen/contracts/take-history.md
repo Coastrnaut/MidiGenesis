@@ -12,5 +12,5 @@ Errors: `ws.take_history.not_found`, `ws.store.*`. Per-chain problems are report
 - Text: one line per take: `chain N take K <attempt> <outcome> class=<c> decision=<d> counted=<micros|unknown> retry_of=<id|->
   by=<actor>`, then `candidate <id> proposal <state>` or `no candidate`.
 - JSON: `{"schema":"mg.take_history/1","ok":true,"task":...,"chains":[{"takes":[...],"candidate":...,"proposal":...,
-  "problem":""}],"truncated":0}`.
+  "problem":null}],"truncated":0}`.
 - Never prints prompts, responses, keys, credentials or file paths.
