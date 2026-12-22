@@ -1,0 +1,136 @@
+cmake_minimum_required(VERSION 3.25)
+# MG-2985 cli.album_bible_track_controls: a changed album bible field changes the controls of exactly the tracks it
+# targets. Real midigenesis_ws (cmake -P, offline, 0 USD) over MG-1724 `studio album create --title T --keys K --tracks N`,
+# whose result track_list gives each planned track's controls (id, title, key, tempo, slot, energy):
+#  A keys C major, G major, A minor, 5 tracks: keys cycle, tempo 120 (middle of the default band), slots by position;
+#  B the second key changed to D major: t2 and t5 change key only, every other control of every track is equal;
+#  C the original keys, 2 tracks: the third key targets no track;
+#  planted: B with t3 also changed, and B with t5 put back, are rejected by the same comparison.
+# Inputs: -DWS= -DFIXTURES= (tests/fixtures) -DWORK=
+
+set(_failures 0)
+macro(fail msg)
+    message(STATUS "FAIL: ${msg}")
+    math(EXPR _failures "${_failures} + 1")
+endmacro()
+file(REMOVE_RECURSE "${WORK}")
+file(MAKE_DIRECTORY "${WORK}")
+
+function(run out_var rc_var)
+    execute_process(COMMAND "${WS}" ${ARGN} OUTPUT_VARIABLE _out ERROR_VARIABLE _err RESULT_VARIABLE _rc)
+    string(REPLACE "\r\n" "\n" _out "${_out}")
+    set(${out_var} "${_out}" PARENT_SCOPE)
+    set(${rc_var} "${_rc}" PARENT_SCOPE)
+endfunction()
+
+# The rows "id|title|key|tempo|slot|energy" of a fresh plan.
+function(plan name keys n out)
+    set(_p "${WORK}/${name}")
+    run(_o _rc import "${FIXTURES}/r6/main/songs/main-01.mgl" --into "${_p}" --json)
+    if(NOT _rc EQUAL 0)
+        message(FATAL_ERROR "${name}: import exit ${_rc}: ${_o}")
+    endif()
+    run(_c _rc studio album create --project "${_p}" --title Plan --keys "${keys}" --tracks ${n} --json)
+    if(NOT _rc EQUAL 0)
+        message(FATAL_ERROR "${name}: album create exit ${_rc}: ${_c}")
+    endif()
+    set(_rows "")
+    string(JSON _len LENGTH "${_c}" result track_list)
+    math(EXPR _last "${_len} - 1")
+    foreach(_i RANGE ${_last})
+        set(_row "")
+        foreach(_f id title key tempo slot energy)
+            string(JSON _v GET "${_c}" result track_list ${_i} ${_f})
+            if(_row STREQUAL "")
+                set(_row "${_v}")
+            else()
+                string(APPEND _row "|${_v}")
+            endif()
+        endforeach()
+        list(APPEND _rows "${_row}")
+    endforeach()
+    set(${out} "${_rows}" PARENT_SCOPE)
+endfunction()
+
+# "" when `b` equals `a` except that the rows of the `targeted` ids have the key `newkey`; else the first difference.
+function(controls_diff a b targeted newkey result)
+    list(LENGTH a _na)
+    list(LENGTH b _nb)
+    set(_r "")
+    if(NOT _na EQUAL _nb)
+        set(_r "${_na} rows against ${_nb}")
+    else()
+        math(EXPR _last "${_na} - 1")
+        foreach(_i RANGE ${_last})
+            list(GET a ${_i} _ra)
+            list(GET b ${_i} _rb)
+            string(REPLACE "|" ";" _fa "${_ra}")
+            list(GET _fa 0 _id)
+            set(_want "${_ra}")
+            if(_id IN_LIST targeted)
+                list(REMOVE_AT _fa 2)
+                list(INSERT _fa 2 "${newkey}")
+                string(REPLACE ";" "|" _want "${_fa}")
+            endif()
+            if(NOT _rb STREQUAL _want)
+                set(_r "row ${_id}: '${_rb}' want '${_want}'")
+                break()
+            endif()
+        endforeach()
+    endif()
+    set(${result} "${_r}" PARENT_SCOPE)
+endfunction()
+
+function(expect_rows rows want what)
+    if(NOT rows STREQUAL want)
+        fail("${what}: ${rows} want ${want}")
+    endif()
+endfunction()
+
+# ---- A ----
+plan(a "C_major,G_major,A_minor" 5 _a)
+expect_rows("${_a}"
+    "t1|Track 1|C major|120|opener|0.6;t2|Track 2|G major|120|up|0.8;t3|Track 3|A minor|120|down|0.4;t4|Track 4|C major|120|up|0.8;t5|Track 5|G major|120|closer|0.5"
+    "A track controls")
+
+# ---- B ----
+plan(b "C_major,D_major,A_minor" 5 _b)
+controls_diff("${_a}" "${_b}" "t2;t5" "D major" _d)
+if(_d)
+    fail("B: the changed key did not move exactly t2 and t5: ${_d}")
+endif()
+controls_diff("${_a}" "${_b}" "" "" _d)
+if(NOT _d)
+    fail("B equals A: the changed key moved nothing")
+endif()
+
+# ---- C ----
+plan(c "C_major,G_major,A_minor" 2 _c)
+expect_rows("${_c}" "t1|Track 1|C major|120|opener|0.6;t2|Track 2|G major|120|closer|0.5" "C track controls")
+
+# ---- planted ----
+set(_p1 ${_b})
+list(GET _p1 2 _row)
+string(REPLACE "|A minor|" "|D major|" _row "${_row}")
+list(REMOVE_AT _p1 2)
+list(INSERT _p1 2 "${_row}")
+controls_diff("${_a}" "${_p1}" "t2;t5" "D major" _d)
+if(NOT _d)
+    fail("planted: a non-targeted track that moved was accepted")
+endif()
+set(_p2 ${_b})
+list(GET _p2 4 _row)
+string(REPLACE "|D major|" "|G major|" _row "${_row}")
+list(REMOVE_AT _p2 4)
+list(INSERT _p2 4 "${_row}")
+controls_diff("${_a}" "${_p2}" "t2;t5" "D major" _d)
+if(NOT _d)
+    fail("planted: a targeted track that did not move was accepted")
+endif()
+message(STATUS "A ${_a}")
+message(STATUS "B ${_b}")
+
+if(_failures GREATER 0)
+    message(FATAL_ERROR "album_bible_track_controls: ${_failures} failure(s)")
+endif()
+message("album_bible_track_controls: OK")

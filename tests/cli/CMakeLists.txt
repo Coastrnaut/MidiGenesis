@@ -1222,6 +1222,13 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/album_export/album_export_contracts.cmake")
     set_tests_properties(cli.album_export_contracts PROPERTIES PASS_REGULAR_EXPRESSION "album_export_contracts: OK" TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2985: a changed bible key changes the planned controls of exactly the tracks it targets (planted lists rejected).
+    add_test(NAME cli.album_bible_track_controls
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/album_bible_track_controls"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/album_export/album_bible_track_controls.cmake")
+    set_tests_properties(cli.album_bible_track_controls PROPERTIES PASS_REGULAR_EXPRESSION "album_bible_track_controls: OK" TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 
 # MG-895: `studio analyze --composite [--weights NAME]` equals legacy `midigenesis analyze` composite on both studio hosts
