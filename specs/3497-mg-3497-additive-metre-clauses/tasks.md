@@ -26,8 +26,8 @@ Task ids keep their 2026-12-12 numbers; T011 is new.
 
 ## Phase 3: Verification (2026-12-21)
 
-- [ ] T007 After the final `git merge main`, build `mg_core_tests midigenesis mg_qt_tests` and run `ctest -R "^(generators\.additive_(groupings_by_role|counts_from_notes|hats_rewrite_keeps_kicks)|cli\.(additive_compare|song_from_source)|test_mcp_rhythm)$"` through the tokens (quickstart.md); all six pass
-- [ ] T011 Planted fault (local, reverted): make rewriteAdditiveHats in src/generators/textures/rhythm_guide.cpp also drop a kick in the span; `generators.additive_hats_rewrite_keeps_kicks` fails; rebuild after reverting
+- [X] T007 After the final `git merge main`, build `mg_core_tests midigenesis mg_qt_tests` and run `ctest -R "^(generators\.additive_(groupings_by_role|counts_from_notes|hats_rewrite_keeps_kicks)|cli\.(additive_compare|song_from_source)|test_mcp_rhythm)$"` through the tokens (quickstart.md); all six pass (2026-12-21: all six pass on the slot build; rerun after the final merge)
+- [X] T011 Planted fault (local, reverted): make rewriteAdditiveHats in src/generators/textures/rhythm_guide.cpp also drop a kick in the span; `generators.additive_hats_rewrite_keeps_kicks` fails; rebuild after reverting (caught: CHECK nonHats(drums) == nonHats(out) fails at additive_groupings_check.cpp:116)
 
 ## Dependencies
 
