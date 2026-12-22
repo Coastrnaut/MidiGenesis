@@ -12,7 +12,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Add fixtures `tests/fixtures/screen_modes/handoff_song.mgl` (a reference phrase split between a flute and a violin track, notes off the grid by 7 and 13 ticks, a chorus section at bars 17-20) and `handoff_refs.json` (`midigenesis.screen_references/1`, one source, one background piece)
+- [ ] T001 Add fixtures `tests/fixtures/screen_modes/handoff_song.mgl` (a reference phrase split between a flute and a violin track, notes off the grid by 7 and 13 ticks, a chorus section at bars 17-20) and `handoff_refs.json` (`midigenesis.screen_references/1`, one source, one background piece), and list both in `tests/fixtures/screen_modes/README.md`
 
 ## Phase 2: Foundational
 
@@ -24,7 +24,7 @@
 **Independent test**: `ctest -R "^backlog\.mg_3007\.ac0[12]_"`
 
 - [ ] T004 [US1] Implement `screenClips` in `src/analysis/originality_screen.cpp`: per kept passage (combined `spans.entries` song/reference places; top mode `passage` with `located: true`), range = [start_tick - margin bars, end_tick + margin bars] "cut at the song edges", every note of each listed track overlapping the range copied as stored (onset, length, pitch, velocity), one clip track per listed track under its name, tempo map and key copied; margin "0..4 bars, default 1"; reference side from `ScreenSource::score`, or its lines without it; names `passage-NN-song.mid` / `passage-NN-reference.mid`
-- [ ] T005 [US1] Add `clips` (dir), `clip_margin` (0..4) and their catalog entries to `src/cli/studio/studio_screen.cpp` (`cmdScreen` line 121, `screenCatalog` line 160): refusal `studio.usage.clips` exit 2 for a bad margin or a margin without clips; clip files written through the existing output path with `studio.output.exists` exit 7 without `--overwrite`; `clip` {file, sha256, tracks, margin_before, margin_after} added to each passage entry
+- [ ] T005 [US1] Add `clips` (dir), `clip_margin` (0..4) and their catalog entries to `src/cli/studio/studio_screen.cpp` (`cmdScreen` line 121, `screenCatalog` line 160): refusal `studio.usage.clips` exit 2 for a bad margin or a margin without clips; every clip target checked before any write and refused with `studio.output.exists` exit 7 without `--overwrite` (the pattern of `writeAll` in `src/cli/studio/studio_album_cues.cpp` line 80), then written with `inv.writeOutput`; `clip` {file, sha256, tracks, margin_before, margin_after} added to each passage entry
 - [ ] T006 [US1] Fill modes clips and handoff of `tests/core_standalone/screen_detail_check.cpp`: both tracks present, off-grid onsets exact, one bar of margin each side, the edge-cut margin count
 - [ ] T007 [US1] Add case `clips` to the loop at `tests/cli/CMakeLists.txt` line 1455 and to `tests/cli/studio/screen/screen_modes.cmake`: files written, sha256 equal to the report, refusal without `--overwrite`, output without `--clips` equal to before
 
@@ -40,7 +40,7 @@
 
 **Independent test**: `ctest -R "^backlog\.mg_3007\.ac04_"`
 
-- [ ] T011 [US3] Add `bool originalityScreenDetail = false;` to `BundleOptions` in `include/midigenesis/export/package.h` (line 206); in `src/export/package.cpp` lines 1601-1608, when set, screen `heard` (line 1405) and pass `noteSource` {kind "bundle", file "full.mid", sha256 of `fullBytes` (line 1473), screened: heard track names, left_out: muted track names}
+- [ ] T011 [US3] Add `bool originalityScreenDetail = false;` to `BundleOptions` in `include/midigenesis/export/package.h` (line 206); in `src/export/package.cpp` lines 1601-1608, when set, screen `heard` (line 1405) and pass `noteSource` {kind "bundle", file "full.mid", sha256 of `fullBytes` (line 1473), screened: heard track names, left_out: muted track names, empty when muted tracks are not excluded}
 - [ ] T012 [US3] Add `--originality-screen-detail` in `src/cli/studio/studio_album_export.cpp` (lines 214-217, 371-374): valid only with `--originality-screen`, else `studio.usage.originality_screen` exit 2
 - [ ] T013 [US3] Fill mode note-source of `tests/core_standalone/screen_detail_check.cpp`: a bundle without muted tracks names `full.mid`, its sha256 equals the written file, the muted track is left out; a bundle without the option is byte-identical
 
