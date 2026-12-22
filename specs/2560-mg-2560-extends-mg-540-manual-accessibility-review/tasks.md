@@ -1,0 +1,63 @@
+---
+description: "Task list for MG-2560 Extends MG-540 Manual accessibility review"
+---
+
+# Tasks: MG-2560 Extends MG-540 Manual accessibility review
+
+**Input**: specs/2560-mg-2560-extends-mg-540-manual-accessibility-review/ (spec.md, plan.md, research.md, data-model.md, contracts/)
+**Tests**: required (ledger tests `backlog.r8_287.ac01`, `backlog.r8_287.ac02`); written first in each story.
+
+**Feature CTest regex**: `^(backlog\.r8_287\.ac0[12]|test_accessibility_review|governance\.accessibility_review(_negative)?|gui\.menu_letters_free)$`
+
+**Planted faults** (each must make its test fail):
+- PF-1 (`backlog.r8_287.ac01`, slot `plantedLowContrastFails`): a QLabel `color:#777; background:#888` on the Edit page; the walk must name it. With the palette-only audit (the MG-540 state) the label is missed and the slot fails.
+- PF-2 (`backlog.r8_287.ac01`): a theme that yields no rows (walk scoped to a hidden page); the walk must fail as empty.
+- PF-3 (`governance.accessibility_review_negative`): self-test case "Surfaces section removed" (the MG-540 document) must be refused.
+- PF-4 (same): self-test cases "catalogue dock missing from Surfaces", "unknown id", "duplicate id", "new surface without AX script", "empty reason", "script name with no heading", "AX script with a URL" must each be refused.
+
+**Split**: Phase 3 = **MG-2560a** (Edit-page contrast walk); Phase 4 = **MG-2560b** (Surfaces section and scripts).
+
+## Phase 1: Setup
+
+- [ ] T001 Read tests/gui/test_theme_tokens.cpp (systemContrastPairs, line 107), tests/gui/test_accessibility_review.cpp (opts at line 59, compare at line 77), src/gui/theme_palette.cpp:100-115, tools/repo_check/checks/accessibility_review.cpp (kSections line 36, selfTestRun line 409) and the review document docs/lab/engineering/rounds/round3/evaluation/accessibility-review.md; no change
+
+## Phase 2: Foundational
+
+- [ ] T002 Register `backlog.r8_287.ac01` as `mg_studio_tests test_edit_contrast_walk` (both slots, ENVIRONMENT offscreen as the neighbouring entries, RESOURCE_LOCK qt-offscreen, TIMEOUT 300) in tests/qt/CMakeLists.txt; the new file is picked up by the tests/gui glob at line 440
+- [ ] T003 Register `backlog.r8_287.ac02` with `mg_add_repo_check(NAME backlog.r8_287.ac02 CHECK accessibility-review PASS_REGULAR_EXPRESSION "accessibility review: OK")` in tests/repo_check/batches/r6-271.cmake
+
+## Phase 3: User Story 1 - Edit-page text readable in every theme (P1, 2560a) MVP
+
+**Independent test**: `backlog.r8_287.ac01`
+
+- [ ] T004 [US1] Write tests/gui/test_edit_contrast_walk.cpp: build the studio shell (Professional level, temporary settings, two-track fixture song written to a QTemporaryDir), switch to Edit (Ctrl+2); slot `editTextContrast` loops themes light, dark, high-contrast (`MainWindow::applyTheme`) and text scales default and largest, collects WalkRows and fails on any failing row or an empty theme; slot `plantedLowContrastFails` adds PF-1 and expects exactly that object in the failures; slot `emptyWalkFails` (PF-2)
+- [ ] T005 [US1] Implement the walk helper in the same file: widgets per research.md R2 (QLabel, QAbstractButton, QTabBar tabs, QHeaderView sections, QLineEdit, QComboBox, item views one sample), `isVisibleTo(window)` only, disabled exempt; colours per research.md R1 (`ensurePolished`, foregroundRole vs background of the nearest filling ancestor, `roll::blendOver` then `roll::contrastRatio`); large = "at least 18 pt, or at least 14 pt and bold" with target 3.0, else 4.5; failure line `theme scale object fg bg ratio target`
+- [ ] T006 [US1] Fix each real failing pair the walk finds in the theme tokens (resources/design/tokens.json) or the widget's style sheet in src/gui; record each fix in quickstart.md; if a fix changes a token, rerun `test_theme_tokens`
+
+## Phase 4: User Story 2 - Review covers surfaces added since MG-540 (P1, 2560b)
+
+**Independent test**: `backlog.r8_287.ac02`, `governance.accessibility_review_negative`, `test_accessibility_review`
+
+- [ ] T007 [US2] Add the PF-3 and PF-4 self-test cases to selfTestRun in tools/repo_check/checks/accessibility_review.cpp (each built from the base document plus one change, as the existing cases at line 367)
+- [ ] T008 [US2] Add "## Surfaces" to kSections and the Surfaces rule in tools/repo_check/checks/accessibility_review.cpp per contracts/surfaces-section.md: read resources/ux/ia-catalogue.json items of kind page, dock, panel, dialog; each "id: must exist in resources/ux/ia-catalogue.json; listed once"; scripts must be `### NRn|HCn|AXn` headings; surfaces not covered by NR1..NR5 or HC1..HC3 need one NR, one HC and one AX script, or a non-empty reason; AX script bodies contain no `http`
+- [ ] T009 [US2] Write the Surfaces section and the new scripts (NR6.., HC4.., AX1..; preconditions, numbered steps with keys, expected results, evidence class owner-walkthrough, status pending; one script may cover several surfaces) in docs/lab/engineering/rounds/round3/evaluation/accessibility-review.md; AX scripts name the owner's own Axe.Windows install and no link
+- [ ] T010 [US2] Add Expected announcements rows for the controls the new NR scripts reach in the same document; `test_accessibility_review` (tableIsComplete, announcementsMatchStudio2) covers them unchanged
+- [ ] T011 [US2] Add a Remaining limitations row: no automated screen-reader or Axe.Windows run; Windows contrast theme owner-only
+
+## Phase 5: Polish
+
+- [ ] T012 Run `governance.accessibility_claims` and the forbidden-claims rule over the edited document (no "WCAG compliant", "fully accessible", "Narrator verified")
+- [ ] T013 Add rows for new tests dropped by the gate core filter to tests/governance/gate_core_step/core-step-dropped-tests.tsv (sorted), if the filter drops them
+- [ ] T014 Run the feature CTest regex through the test token; record the results in quickstart.md
+
+## Dependencies
+
+- T002 before T004; T003 before T008. US1 (2560a) and US2 (2560b) are independent (different files).
+
+## Parallel examples
+
+- T004/T005 (tests/gui) with T007/T008 (tools/repo_check) and T009 (docs).
+
+## Implementation strategy
+
+MVP = Phases 1-3 (2560a). Then Phase 4 (2560b) and the polish.
