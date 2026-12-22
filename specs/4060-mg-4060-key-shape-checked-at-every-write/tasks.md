@@ -31,11 +31,11 @@
   the common step, in `tests/core_standalone/claude_key_shape_check.cpp`
 - [ ] T007 [P] [US1] Service routes without windows: account service, vault, connect commit, old settings file, key file, each
   with a counting store, 16 values, and the length-only plant; the token of a compatible server with a foreign prefix is still
-  stored and read (FR-009), in `tests/qt/test_claude_key_writes.cpp`
+  stored and read (FR-009), in `tests/qt/claude_key_writes_check.cpp`
 - [ ] T008 [P] [US1] The person's way, offscreen: settings page Replace, Models panel Save key and both account saves, connect
-  dialog, Keys panel, in `tests/gui/test_claude_key_routes.cpp`
-- [ ] T009 [P] [US1] The command's way: `studio keys add` and `studio keys import` with a vault in memory, mode `shape` in
-  `tests/cli/studio/keys/keys_cli_check.cpp`
+  dialog, Keys panel, in `tests/gui/claude_key_routes_check.cpp`
+- [ ] T009 [P] [US1] The command's way: `studio keys add` and `studio keys import` with a vault in memory, in
+  `tests/cli/studio/keys/key_shape_commands_check.cpp`
 
 ## Phase 4: User Story 2 - A wrong value that is already stored is never sent (P1)
 
@@ -44,8 +44,8 @@
 - [ ] T010 [US2] `src/qt/key_ring_vault.cpp` reads through `readClaudeKey`; `src/qt/ai_account.cpp` (keyState, testKey),
   `src/gui/panels.cpp` (hasApiKey, status, gate reason) and `src/gui/ai_connection.cpp` name a stored value that is not usable
 - [ ] T011 [US2] Read tests: the four sources hand out nothing, a Claude request with a scripted transport makes 0 requests, in
-  `tests/qt/test_claude_key_writes.cpp`; the sentences on the settings page, in the Models panel and of the connection in
-  `tests/gui/test_claude_key_routes.cpp`
+  `tests/qt/claude_key_writes_check.cpp`; the sentences on the settings page, in the Models panel and of the connection in
+  `tests/gui/claude_key_routes_check.cpp`
 
 ## Phase 5: User Story 3 - The address of the key page is recognised (P2)
 

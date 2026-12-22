@@ -72,9 +72,9 @@ src/qt/ai_account.cpp, key_ring_vault.cpp, claude_connect_service.cpp, providers
 src/gui/panels.cpp, ai_connection.cpp        Save key; the reason for a stored value that is not usable
 tests/support/wrong_claude_keys.h            the 16 values, one list for all tests
 tests/core_standalone/claude_key_shape_check.cpp
-tests/qt/test_claude_key_writes.cpp
-tests/gui/test_claude_key_routes.cpp
-tests/cli/studio/keys/keys_cli_check.cpp     mode "shape"
+tests/qt/claude_key_writes_check.cpp
+tests/gui/claude_key_routes_check.cpp
+tests/cli/studio/keys/key_shape_commands_check.cpp
 ```
 
 **Structure Decision**: no new module. The rule lives in the core beside the connect check; the store access lives in the

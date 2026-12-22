@@ -1013,7 +1013,10 @@ void ModelManager::refreshProvider() {
         loopbackConsent_->setChecked(loopbackConsentRequired());
     }
     capabilities_->setText(qt::describeCapabilities(qt::capabilitiesFor(prov_)));
-    apiKeyStatus_->setText(hasApiKey() ? tr("API key stored in %1").arg(store_->backendName()) : tr("No API key stored"));
+    const QString bad = storedKeyProblem();
+    apiKeyStatus_->setText(hasApiKey()     ? tr("API key stored in %1").arg(store_->backendName())
+                           : bad.isEmpty() ? tr("No API key stored")
+                                           : tr("The stored value is not a usable Claude key and is never sent: %1").arg(bad));
     refreshAccounts();
     const QString why = providerGateReason();
     providerStatus_->setText(why.isEmpty() ? tr("Ready: nothing is sent until you start a request (and allow it).") : tr("Not available: %1").arg(why));
@@ -1107,11 +1110,15 @@ void ModelManager::setCredentialStore(std::shared_ptr<qt::CredentialStore> store
     refreshProvider();
 }
 bool ModelManager::hasApiKey() const {
-    auto k = store_->read(credentialTarget_);
-    return k && qt::validateApiKey(*k).ok();
+    return qt::readClaudeKey(*store_, credentialTarget_).ok();
+}
+QString ModelManager::storedKeyProblem() const {
+    const auto k = qt::readClaudeKey(*store_, credentialTarget_);
+    if (k.ok() || k.error().code == "cred.none") return {};
+    return QString::fromStdString(k.error().message);
 }
 bool ModelManager::saveApiKey(const QString& key) {
-    auto r = store_->write(credentialTarget_, key);  // validates first (MG-169)
+    auto r = qt::writeClaudeKey(*store_, credentialTarget_, key);  // MG-4060: checks first; the old key stays on a refusal
     if (apiKey_) apiKey_->clear();
     applyKeySelection();
     refreshProvider();
@@ -1170,6 +1177,8 @@ QString ModelManager::providerGateReason() const {
     if (!d.allowed) return tr("the endpoint is refused by the network policy: %1").arg(d.reason);
     if (pool_->exhausted())
         return tr("every key-file account was rejected (401/403); fix the keys, reload the key file or use Switch account");
+    if (const QString bad = hasUsableKey() ? QString() : storedKeyProblem(); !bad.isEmpty())
+        return tr("the stored value is not a usable Claude key (%1); replace or remove it").arg(bad);
     if (!hasUsableKey()) return tr("no API key stored; paste your key and choose Save key, or load a key file");
     return QString();
 }

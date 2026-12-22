@@ -1017,6 +1017,33 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(gui.r6_connect_${_mg828_name} PROPERTIES TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4060: the 16 values that are not a Claude key, on every write and read route (store double in memory, loopback
+    # stand-in) and the person's way through the windows (offscreen, scripted clipboard and model list).
+    mg_test_program(mg_qt_tests claude_key_writes_check qt/claude_key_writes_check.cpp)
+    target_link_libraries(claude_key_writes_check PRIVATE mg_core mg_qtsupport Qt6::Test Qt6::Core Qt6::Network)
+    mg_test_program(mg_studio_tests claude_key_routes_check gui/claude_key_routes_check.cpp)
+    target_link_libraries(claude_key_routes_check PRIVATE mg_core mg_gui Qt6::Test Qt6::Core Qt6::Widgets Qt6::Network)
+    foreach(_mg4060 IN ITEMS "us1_write_routes|mg_qt_tests|claude_key_writes_check|writeRoutesRefuse"
+                             "us1_old_settings_and_key_file|mg_qt_tests|claude_key_writes_check|oldSettingsAndKeyFile"
+                             "us2_stored_value_never_sent|mg_qt_tests|claude_key_writes_check|storedValueIsNeverSent"
+                             "tokens_and_rollback|mg_qt_tests|claude_key_writes_check|tokensAndRollback"
+                             "us1_settings_page|mg_studio_tests|claude_key_routes_check|settingsPageReplace"
+                             "us1_models_panel|mg_studio_tests|claude_key_routes_check|modelsPanel"
+                             "us1_connect_dialog|mg_studio_tests|claude_key_routes_check|connectDialog"
+                             "us1_keys_panel|mg_studio_tests|claude_key_routes_check|keysPanel"
+                             "us2_stored_value_named|mg_studio_tests|claude_key_routes_check|storedValueIsNamed")
+        string(REPLACE "|" ";" _mg4060 "${_mg4060}")
+        list(GET _mg4060 0 _mg4060_name)
+        list(GET _mg4060 1 _mg4060_runner)
+        list(GET _mg4060 2 _mg4060_program)
+        list(GET _mg4060 3 _mg4060_slot)
+        set_target_properties(${_mg4060_program} PROPERTIES AUTOMOC ON)
+        add_test(NAME backlog.mg_4060.${_mg4060_name} COMMAND ${_mg4060_runner} ${_mg4060_program} ${_mg4060_slot})
+        set_tests_properties(backlog.mg_4060.${_mg4060_name} PROPERTIES TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    mg_apply_flags(claude_key_writes_check)
+    mg_apply_flags(claude_key_routes_check)
     # MG-730 (R6-199) ux.r6_metric_tooltip: the Compare metrics view shows each metric's registry card text as the first
     # tooltip line, its accessible description and, on keyboard row moves, the status line (offscreen, scripted MOCK).
     mg_test_program(mg_studio_tests test_r6_metric_tooltip ${CMAKE_CURRENT_SOURCE_DIR}/r6/metric_cards/test_metric_tooltip.cpp)

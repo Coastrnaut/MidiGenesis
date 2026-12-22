@@ -270,8 +270,10 @@ StudioAiConnection::Route StudioAiConnection::build(const qt::ProviderSettings& 
     qt::ProviderChainOptions o;
     o.entry = entry;
     if (r.kind == mg::ai::ProviderKind::Claude) {
-        if (!store_->read(QString::fromLatin1(qt::kClaudeCredentialTarget))) {
-            r.unavailable = tr("no Claude key is stored; connect Claude with your API key");
+        if (const auto k = qt::readClaudeKey(*store_, QString::fromLatin1(qt::kClaudeCredentialTarget)); !k.ok()) {
+            r.unavailable = k.error().code == "cred.none"
+                                ? tr("no Claude key is stored; connect Claude with your API key")
+                                : tr("the stored value is not a usable Claude key (%1); connect Claude again").arg(QString::fromStdString(k.error().message));
             return r;
         }
         o.claude = qt::claudeConfigFrom(ps, net, qt::makeCredentialSource(store_, {}), qt::consentCheckFor(w->consentStore(), req));
@@ -462,15 +464,17 @@ AiConnectionWiring::Checker StudioAiConnection::claudeChecker() const {
             r.failure = mg::ai::makeFailure(mg::ai::FailureKind::PolicyRefused, "offer.not_accepted", "Claude was not chosen in this session; nothing was sent");
             return r;
         }
-        const auto key = store->read(QString::fromLatin1(qt::kClaudeCredentialTarget));
-        if (!key) {
-            r.failure = mg::ai::makeFailure(mg::ai::FailureKind::CredentialMissing, "status.no_key", "no Claude key is stored");
+        const auto key = qt::readClaudeKey(*store, QString::fromLatin1(qt::kClaudeCredentialTarget));
+        if (!key.ok()) {
+            const bool none = key.error().code == "cred.none";
+            r.failure = mg::ai::makeFailure(mg::ai::FailureKind::CredentialMissing, none ? "status.no_key" : "status.key_not_usable",
+                                            none ? "no Claude key is stored" : "the stored value is not a usable Claude key: " + key.error().message);
             return r;
         }
         auto s = openSettings(file);
         const qt::ProviderSettings ps = qt::loadProviderSettings(*s);
         auto port = factory ? factory() : std::make_shared<qt::HttpClaudeModelsPort>();
-        const auto v = checkKey(port, key->toStdString());
+        const auto v = checkKey(port, key.value().toStdString());
         if (!v.ok && v.error.kind != mg::ai::ConnectErrorKind::NoOpus) {
             r.failure = failureFromConnect(v.error);
             return r;
