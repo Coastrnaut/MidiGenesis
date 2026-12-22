@@ -13,6 +13,18 @@ tests backlog.mg_3048.ac01_phrase_lineage and backlog.mg_3048.ac01_lineage_in_ex
 tests/cli/studio/reports/reports.cmake:27-28). What is missing is a short answer to the AC's question: which roles
 produced this phrase, without reading every step, and the AC's own test.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Is the role list stored? â†’ A: No: it is worked out from the steps each time the record is made, like the rest of
+  the record; nothing new is written to the workspace
+- Q: Does the role list count in the record check? â†’ A: Yes: checking a record also checks that its role list matches
+  its steps, so a record with a planted role is refused (code lineage.roles)
+- Q: How are the other authors named? â†’ A: "person", "import" and "system", from the steps' author type, each at most once
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See which roles made a phrase (Priority: P1)
