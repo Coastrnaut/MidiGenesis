@@ -10,6 +10,14 @@
 only its own target file and events, so a drop in score.musicxml is never listed under the MIDI file. Test
 backlog.cap_0173.ac04_drop_report_per_file [fail: drop items for one file are also listed under another file]."
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Which kinds belong to which file, given that a key change can be a difference of both the MIDI files and the score? → A: score-only kinds are tempo_change, overlap_truncated, percussion_track, microtiming, controllers, velocities, chord_symbol, legato and top_voice_accent; MIDI-only kinds are same_pitch_overlap and muted_track (the MIDI files leave muted tracks out); key_change may be listed under either, once per file that wrote it.
+- Q: Which MIDI items are checked against the notes of their file? → A: every same_pitch_overlap item: its track (the part, named by trackName in tracks/<part>.mid), tick and pitch must be a note-on in that file; key_change items are checked for a key signature event at their tick in that file.
+- Q: Which score item does the planted fault relabel? → A: the first controllers item, relabelled as full_composition.mid; the check must fail and name it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A musician reads which file lost what (Priority: P1)
@@ -48,9 +56,10 @@ they import into the DAW, where there is none.
 ### Functional Requirements
 
 - **FR-001**: Every item of the export drop report MUST name exactly one target file, the file the difference was made in.
-- **FR-002**: Items of a MIDI file MUST be of the MIDI kinds (`same_pitch_overlap`, `key_change`, `muted_track`, and any
-  other kind made by the MIDI writer); items of `score.musicxml` MUST be of the kinds made by the score writer.
-- **FR-003**: A MIDI item with a track, tick and pitch MUST refer to a note of that pitch at that tick in that file.
+- **FR-002**: Items of a MIDI file MUST NOT be of a score-only kind and items of `score.musicxml` MUST NOT be of a
+  MIDI-only kind (lists in the Clarifications); `key_change` may be listed under each file that wrote it.
+- **FR-003**: A `same_pitch_overlap` item MUST refer to a note of that pitch at that tick in that file, and a `key_change`
+  item of a MIDI file to a key signature event at its tick in that file.
 - **FR-004**: The number of items per target MUST add up to the report's total.
 - **FR-005**: The exported files and the format of export_report.json MUST stay unchanged.
 
