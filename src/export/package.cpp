@@ -24,6 +24,7 @@
 #include "midigenesis/export/fluidsynth.h"
 #include "midigenesis/core/reference_licence.h"
 #include "midigenesis/core/seed_scope.h"
+#include "midigenesis/core/text.h"
 #include "midigenesis/generators/catalog_metadata.h"
 #include "midigenesis/generators/edit.h"
 #include "midigenesis/generators/pipeline.h"
@@ -941,6 +942,54 @@ Json reproducibilityManifest(const Composition& c, const gen::ComposeRequest* re
     return j;
 }
 
+namespace detail {
+// MG-3483: the manifest's renderer entry (contracts/bundle-renderer-entry.md in the spec folder).
+Json rendererEntry(const SoundFontUse& use, const std::string& rendererName, const std::string& rendererVersion) {
+    std::string version = text::trim(rendererVersion).empty() ? std::string("unknown") : rendererVersion;
+    if (version.size() > 64) {  // cut without splitting a UTF-8 character
+        std::size_t n = 64;
+        while (n > 0 && (static_cast<unsigned char>(version[n]) & 0xC0u) == 0x80u) --n;
+        version.resize(n);
+    }
+    Json sf = Json::object();
+    sf["name"] = use.name;
+    sf["sha256"] = text::asciiLower(use.sha256);
+    sf["version"] = text::trim(use.version).empty() ? std::string("unknown") : use.version;
+    Json r = Json::object();
+    r["name"] = rendererName;
+    r["version"] = version;
+    r["soundfont"] = sf;
+    return r;
+}
+
+// MG-3483: the renderer-entry rule of checkBundleFiles, run after every listed file matched its hash.
+Status checkRendererEntry(const fs::path& root, const Json& manifest) {
+    const std::string recordName = std::string("preview.wav") + kSoundFontRecordSuffix;
+    if (!manifest["files"].contains(recordName)) return okStatus();
+    const auto changed = [](const std::string& file, const std::string& why) { return Status::fail("bundle.changed", file + ": " + why); };
+    auto recordText = readText(pathToUtf8(root / pathFromUtf8(recordName)), 1u * 1024u * 1024u);
+    if (!recordText) return changed(recordName, "it is not a SoundFont record");
+    auto record = Json::parse(recordText.value());
+    if (!record || !record.value().isObject() || !record.value()["soundfont"].isObject())
+        return changed(recordName, "it is not a SoundFont record");
+    const Json& entry = manifest["audio"]["renderer"];
+    const Json& sf = entry["soundfont"];
+    if (!entry.isObject() || !entry["name"].isString() || !entry["version"].isString() || !sf.isObject() || !sf["name"].isString() ||
+        !sf["sha256"].isString() || !sf["version"].isString())
+        return changed("manifest.json", "the preview has a SoundFont record but no complete renderer entry (export again to add it)");
+    const Json& rsf = record.value()["soundfont"];
+    const std::pair<const char*, std::pair<std::string, std::string>> pairs[] = {
+        {"renderer", {entry["name"].asString(), record.value()["renderer"].asString()}},
+        {"SoundFont", {sf["name"].asString(), rsf["name"].asString()}},
+        {"SoundFont SHA-256", {sf["sha256"].asString(), rsf["sha256"].asString()}},
+    };
+    for (const auto& [what, values] : pairs)
+        if (values.first != values.second)
+            return changed("manifest.json", std::string("the renderer entry names ") + what + " " + values.first + " but the SoundFont record names " + values.second);
+    return okStatus();
+}
+}  // namespace detail
+
 Status checkBundleFiles(const std::string& folder) {
     const auto changed = [](const std::string& file, const std::string& why) { return Status::fail("bundle.changed", file + ": " + why); };
     const fs::path root = pathFromUtf8(folder), list = root / "manifest.json";
@@ -962,7 +1011,7 @@ Status checkBundleFiles(const std::string& folder) {
         if (!got) return changed(name, "the file cannot be read");
         if (got.value().first != hash.asString()) return changed(name, "the file was changed after the export");
     }
-    return okStatus();
+    return detail::checkRendererEntry(root, m.value());
 }
 
 ReproCheck reproduce(const Json& m, const std::string& expected) {
@@ -1422,6 +1471,9 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
         audioInfo["sampleRate"] = buf.value().sampleRate;
         audioInfo["seconds"] = buf.value().seconds();
         audioInfo["instrumentSet"] = opt.audioBackend ? opt.audioBackend->name() : std::string(audio::kInstrumentSetId);
+        // MG-3483: the renderer entry, only with a SoundFont (oscillator manifests keep their bytes).
+        if (const auto use = opt.audioBackend ? opt.audioBackend->soundFont() : std::nullopt)
+            audioInfo["renderer"] = detail::rendererEntry(*use, opt.audioBackend->nameFor(heard, opt.audio), opt.audioBackend->rendererVersion());
     }
     if (musicXml) MG_TRY(writeText("score.musicxml", musicXml->xml));
     if (textNotation) {  // MG-1524
