@@ -40,3 +40,8 @@ T008 and T009 touch different files.
 ## Strategy
 
 MVP is User Story 1; User Story 2 adds the stop path, the explicit retry and the planted fault.
+
+## Phase 5: Convergence
+
+- [ ] T011 Add a scenario with two unresolved single requests (one unknown, one response incomplete) in one session to tests/core_standalone/mg2788_resume_no_resend_check.cpp; after resume both stay pending and the counts are unchanged, per Spec Edge Cases (partial)
+- [ ] T012 Make the second-resume check in tests/core_standalone/mg2788_resume_no_resend_check.cpp assert the refusal and the unchanged counts, per Spec Edge Cases (partial)
