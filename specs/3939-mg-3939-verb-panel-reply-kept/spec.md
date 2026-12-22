@@ -14,6 +14,22 @@ In the AI verbs panel the person sends one request and pays for one reply. When 
 applied, the panel says so and forgets the text. With the Claude API the text is then gone. With Claude Code it lies in a file that nobody
 mentions. The person pays again to see the same answer.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented defaults in an autonomous run; each answer is reversible.
+
+- Q: Is the saved text of a Claude API reply the raw text or the redacted one? → A: Redacted, as transcripts are. When that changes the text,
+  the file does not count as the full text: the message says so, and closing asks.
+- Q: Does the reply of a deliberate discard stay in the panel? → A: No. Only a reply that the program could not use is kept there. The saved
+  file stays in both cases.
+- Q: What happens to a kept reply when the next one arrives? → A: It is replaced. If no file holds its full text, the person is asked before
+  the next request is sent.
+- Q: Does a failure after Apply in the window for a new song count, when the song's folder cannot be created? → A: Yes, it is the case "cannot be
+  stored". The window says so already but has no way to reach the text.
+- Q: Does deleting the kept reply also delete the call record? → A: No. Records hold names, hashes and costs, and the budget needs them.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The text of a refused reply is still there (Priority: P1)
@@ -96,7 +112,7 @@ wanted can be deleted from the panel.
 - **FR-005**: None of this may send a request, change the song or its locks, or apply a result that was refused.
 - **FR-006**: Replies saved from the Claude API MUST be redacted as transcripts are and lie beside the call records of the song, outside the
   song folder. Files of Claude Code replies stay as MG-3588 defines them. A portable archive MUST hold neither.
-- **FR-007**: The person MUST be able to delete the kept reply and its file from the panel, after a question.
+- **FR-007**: The person MUST be able to delete the kept reply and its file from the panel, after a question. The call record stays.
 - **FR-008**: All new controls MUST work by keyboard and have spoken names.
 
 ### Key Entities
