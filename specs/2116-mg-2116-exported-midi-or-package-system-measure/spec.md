@@ -52,6 +52,9 @@ outside its first bar is softer than the softest note of its first bar (arc meas
 ### Edge Cases
 
 - A one-bar section: its only bar holds the softest point.
+- A section that shares the music of an earlier one (MG-2024 copies the earlier section's humanized notes to its start): it
+  takes that section's arc with them, so it also starts soft; a copy cut short by a shorter section keeps the first-bar minimum.
+- The final-chorus lift and the lyric edit run after humanization and may raise velocities; they are unchanged by this feature.
 - Drum tracks: not humanized today; unchanged.
 - Locked notes: never changed, as today.
 - Sections that overlap or leave gaps: notes before the first section and in gaps keep today's four-bar arc; where sections
