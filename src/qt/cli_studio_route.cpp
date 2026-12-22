@@ -212,7 +212,37 @@ std::optional<CliProgram> CliStudioRoute::findProgram(const QString& givenPath) 
     CliProgram prog;
     prog.program = QFileInfo(path).absoluteFilePath();
     prog.cliVersion = version;
+    (void)probeHelp(prog);  // MG-3915: effort support only; an unreadable help leaves it off (the factory then refuses)
     return prog;
+}
+
+bool CliStudioRoute::probeHelp(CliProgram& prog) {
+    prog.helpRead = false;
+    prog.support.effort = false;
+    prog.support.effortLevels.clear();
+    if (prog.program.isEmpty() || cliLiveCallRefusal(prog.program)) return false;
+    QProcess p;
+    p.setProgram(prog.program);
+    p.setArguments(QStringList(prog.prefixArgs) << QStringLiteral("--help"));
+    if (!prog.extraEnv.empty()) {  // the fake's replay settings (test seam); credential names never pass
+        QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+        for (const auto& [k, v] : prog.extraEnv)
+            if (!ai::isCredentialVariable(k)) env.insert(QString::fromStdString(k), QString::fromStdString(v));
+        p.setProcessEnvironment(env);
+    }
+    p.start();
+    if (!p.waitForStarted(10000) || !p.waitForFinished(20000) || p.exitStatus() != QProcess::NormalExit || p.exitCode() != 0) {
+        p.kill();
+        p.waitForFinished(2000);
+        return false;
+    }
+    const std::string help = p.readAllStandardOutput().left(1 << 20).toStdString();
+    if (help.find_first_not_of(" \t\r\n") == std::string::npos) return false;
+    const ai::CliFlagReport report = ai::checkCliHelp(help, prog.fake);
+    prog.helpRead = true;
+    prog.support.effort = report.mayPass("--effort");
+    if (prog.support.effort) prog.support.effortLevels = ai::cliEffortLevels(help);
+    return true;
 }
 
 bool CliStudioRoute::ensureProgram() {
@@ -232,7 +262,7 @@ QString CliStudioRoute::consentWording(const QString& cliVersion, const QString&
                "Use Claude Code (subscription), version %1, model %2, for this project. Each send runs Claude Code on your "
                "Claude subscription: the text shown in the send preview (the instructions and your song text) leaves this "
                "computer. Before every send you see that text, your five-hour and weekly usage and the calls left. The usage "
-               "guard pauses at your five-hour limit (95% unless you set it lower) and stops at 79% of the week. Nothing is "
+               "guard pauses at your five-hour limit (95% unless you set it lower) and stops at 100% of the week. Nothing is "
                "sent without your Send, nothing is resent, and no other AI is used in its place. MidiGenesis never reads "
                "Claude Code's sign-in.")
         .arg(cliVersion, model);
@@ -583,6 +613,7 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
     const std::int64_t at = now();
     std::vector<std::string> names;
     std::string rawFile;
+    std::optional<int> exitCode;  // MG-3908: logged on the read's line
     lastUsageRawFile_.clear();
     Result<UsageReading> r = Error{"cli.usage.reader_failed", "Claude Code was not found"};
     if (program_) {
@@ -647,10 +678,12 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                         rawFile = name;
                 }
             }
+            // MG-3908: the exit code of a run that ended normally (a time-out kill or no start leaves it null).
+            if (started && p.state() == QProcess::NotRunning && p.exitStatus() == QProcess::NormalExit) exitCode = p.exitCode();
         }
     }
     lastUsageRawFile_ = rawFile;
-    if (!appendLine(usageLogFile(), usageLogEntry(r, at, delivered, names, rawFile).dump())) {
+    if (!appendLine(usageLogFile(), usageLogEntry(r, at, delivered, names, rawFile, exitCode).dump())) {
         return Error{"cli.usage.log_unwritable", "the usage reading could not be recorded; sends pause until it can be"};
     }
     return r;

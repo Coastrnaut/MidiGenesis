@@ -31,16 +31,16 @@ Open View > Panels > Composer session (the "AI composer" panel) and choose its "
    A reading is valid for 10 minutes and never after a send: enter fresh readings before every send.
 4. The first send of a song asks "Allow Claude Code (subscription)?": press "Allow".
 
-## 3a. Refusal path (testable now, weekly usage at or above 79%)
+## 3a. Refusal path (weekly usage at 100%)
 
-Follow steps 1-3 with your real readings (for example weekly 81%; press "Allow" if asked). At "Send" the window stays open and shows
-`cli.usage.weekly_stop: weekly usage is 81% (entered), at or above the 79% stop; Claude Code sends stop for this
+Follow steps 1-3 with a weekly reading of 100% (press "Allow" if asked). At "Send" the window stays open and shows
+`cli.usage.weekly_stop: weekly usage is 100% (entered), at or above the 100% stop; Claude Code sends stop for this
 session`. Nothing starts and no proof D send is used. Press "Cancel": the AI verbs tab then shows "The AI call did not
 complete (cli.usage.weekly_stop)". The refusal is in `refusals.jsonl` and the outcome in `outcomes.jsonl` (section 5);
-there is no `calls.jsonl` line. The 79% stop is fixed and is not changed for the proof. (Covered by
+there is no `calls.jsonl` line. The 100% stop is fixed (MG-3907, owner amendment 2026-12-22; it was 79%). (Covered by
 test_proof_d_cases, weeklyStopRefusalAsTheOwnerClicks, with these exact clicks.)
 
-## 3b. The four live sends (only when the weekly reading is below 79%)
+## 3b. The four live sends (only when the weekly reading is below 100%)
 
 After the weekly reset, or by your decision, follow steps 1-4 once per verb:
 
@@ -58,7 +58,7 @@ still counts, is never resent, and no other AI is used in its place.
 ## 4. How to stop
 
 - "Cancel" in the send window sends nothing; "Stop" during a send stops it (it still counts).
-- The studio stops at 79% weekly usage (`cli.usage.weekly_stop`), pauses at your five-hour limit
+- The studio stops at 100% weekly usage (`cli.usage.weekly_stop`), pauses at your five-hour limit
   (`cli.usage.five_hour_pause`) and refuses a fifth proof D send (`cli.proof.budget_spent`).
 - Untick "Use Claude Code" in Tools > Settings... > AI to turn the route off.
 

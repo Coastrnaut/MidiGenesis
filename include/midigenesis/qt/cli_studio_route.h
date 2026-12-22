@@ -45,6 +45,7 @@ struct CliProgram {
     std::function<mg::ai::EnvMap()> environmentSource;  // test seam; default: this process
     QString workRoot;               // parent of the cell folder; empty = the system temporary folder
     mg::ai::CliOptionalSupport support;
+    bool helpRead = false;          // MG-3915: `--help` answered (exit 0, some text); support.effort comes from it
     int timeoutMs = 600000;
     int idleTimeoutMs = 120000;
     int maxOutputTokens = 8192;
@@ -109,6 +110,10 @@ public:
     // Looks for the program (the given path, else `claude` on the PATH) and asks it for its version only (`--version`:
     // no prompt, nothing sent to a model). nullopt when it is missing or does not answer.
     static std::optional<CliProgram> findProgram(const QString& givenPath);
+    // MG-3915: asks the program for its option listing (`--help`: a local listing, no prompt, nothing sent to a model),
+    // under the same live-call refusal and time limits as the version probe, and fills support.effort and
+    // support.effortLevels and helpRead. support.maxTurns is left as it is. Returns helpRead.
+    static bool probeHelp(CliProgram& prog);
     // When the route is chosen and has no program yet: findProgram(saved path). Never chooses the route.
     bool ensureProgram();
     const std::optional<CliProgram>& program() const { return program_; }
@@ -137,10 +142,11 @@ public:
     bool sending() const { return sending_.load(); }
 
     // ---- MG-3662: automatic usage reader ----
-    // Runs Claude Code's own usage report (`-p /usage` with the route's isolation flags, the route's child environment,
+    // Runs Claude Code's own usage report (exactly `-p /usage`, MG-3908; the route's child environment,
     // closed input, stopped at kUsageReadTimeoutSeconds) and returns the two figures as a reading (source
     // "claude /usage"). Refuses cli.usage.api_key_set before starting when an API-key variable is set; any other failure
-    // is cli.usage.reader_failed with a plain reason. Each attempt appends one line to usageLogFile(); a line that cannot
+    // is cli.usage.reader_failed with a plain reason, or cli.usage.reader_model_reply_suspected (MG-3908: model-like text,
+    // logged with possible_send; never retried). Each attempt appends one line to usageLogFile(); a line that cannot
     // be written is cli.usage.log_unwritable. The report text is never kept. Blocking: call it on the person's action.
     Result<mg::ai::UsageReading> readUsage(std::optional<std::int64_t> delivered = std::nullopt);
     QString usageLogFile() const;  // <dataDir>/usage-log.jsonl

@@ -149,6 +149,7 @@ private slots:
     void planPilotRelease();
     void threeSongsNoRelease();
     void weeklyStopSendsNothing();
+    void weekly99Sends();
     void weeklyOnlyReadingNotReported();
     void closeBeforeApproveSendsNothing();
     void shellRoutesBatchAndOpensSong();
@@ -223,10 +224,11 @@ void TestFactoryAsk::weeklyOnlyReadingNotReported() {
     QCOMPARE(u["weekly_percent"].asDouble(), 10.0);
 }
 
-// A planted weekly reading of 79% stops the run before any send (the MG-3662 guard holds in the batch).
+// A planted weekly reading of 100% stops the run before any send (the MG-3662 guard holds in the batch; MG-3907 moved the
+// stop from 79% to 100%).
 void TestFactoryAsk::weeklyStopSendsNothing() {
     QTemporaryDir d;
-    FactoryAskView v(fakeEnv(d.filePath("runs"), 79.0));
+    FactoryAskView v(fakeEnv(d.filePath("runs"), 100.0));
     QVERIFY(v.plan(ask("make 6 funk songs")));
     QVERIFY(v.approve());
     QVERIFY(v.waitIdle(120000));
@@ -234,6 +236,18 @@ void TestFactoryAsk::weeklyStopSendsNothing() {
     QCOMPARE(v.runCode(), QStringLiteral("cli.usage.weekly_stop"));
     QCOMPARE(v.sendsTotal(), 0);
     QCOMPARE(attemptCount(v.runDir()), 0);
+}
+
+// MG-3907: a planted weekly reading of 99% no longer stops the batch; every song is sent; the plan names the 100% stop.
+void TestFactoryAsk::weekly99Sends() {
+    QTemporaryDir d;
+    FactoryAskView v(fakeEnv(d.filePath("runs"), 99.0));
+    QVERIFY(v.plan(ask("make 3 funk songs")));
+    QVERIFY2(v.planText().contains("stops at 100% of the week"), qPrintable(v.planText()));
+    QVERIFY(v.approve());
+    QVERIFY(v.waitIdle(120000));
+    QVERIFY2(v.runState() == "done", qPrintable(v.statusText() + "\n" + firstRecord(v.runDir())));
+    QCOMPARE(v.sendsTotal(), 3);
 }
 
 void TestFactoryAsk::closeBeforeApproveSendsNothing() {

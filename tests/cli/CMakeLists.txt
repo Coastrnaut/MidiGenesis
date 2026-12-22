@@ -2325,7 +2325,7 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli AND TARGE
     set_tests_properties(cli.factory_cli_route PROPERTIES PASS_REGULAR_EXPRESSION "factory_cli_route: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-3769 cli.factory_auto_usage: `factory run|rerun|interleave --auto-usage` with the fake's planted usage report
-    # (AC-1..AC-5: reader-settled sends, the 79% stop and five-hour pause, failures pause, no flag no read, credentials
+    # (AC-1..AC-5: reader-settled sends, the 100% weekly stop (MG-3907) and five-hour pause, failures pause, no flag no read, credentials
     # canaries untouched). Synthetic only; never the real claude or the network.
     mg_test_program(mg_qt_tests factory_auto_usage cli/factory/test_factory_auto_usage.cpp)
     target_link_libraries(factory_auto_usage PRIVATE Qt6::Core)
@@ -2335,6 +2335,30 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli AND TARGE
     add_dependencies(factory_auto_usage midigenesis_ws midigenesis)
     add_test(NAME cli.factory_auto_usage COMMAND mg_qt_tests factory_auto_usage)
     set_tests_properties(cli.factory_auto_usage PROPERTIES PASS_REGULAR_EXPRESSION "factory_auto_usage: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3907 factory.parallel_processes: N = 5 (and 20 when cheap) concurrent `factory run --auto-usage` processes over
+    # the fake Claude program, each with its own run folder; every run completes its own cells, nothing is shared or
+    # damaged, no network (the fake only, credential variables removed). Synthetic only.
+    mg_test_program(mg_qt_tests factory_parallel_processes cli/factory/test_factory_parallel_processes.cpp)
+    target_link_libraries(factory_parallel_processes PRIVATE Qt6::Core)
+    target_compile_definitions(factory_parallel_processes PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>"
+        MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
+    mg_apply_flags(factory_parallel_processes)
+    add_dependencies(factory_parallel_processes midigenesis_ws)
+    add_test(NAME factory.parallel_processes COMMAND mg_qt_tests factory_parallel_processes)
+    set_tests_properties(factory.parallel_processes PROPERTIES PASS_REGULAR_EXPRESSION "factory_parallel_processes: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3915 cli.factory_cli_effort: the arm's effort reaches Claude Code as `--effort <level>` once its --help lists the
+    # flag and level (the fake's help reads as 2.1.355); planted help without either, empty or failing refuses before any
+    # send; the exact full argument lists are printed. Synthetic only; never the real claude or the network.
+    mg_test_program(mg_qt_tests factory_cli_effort cli/factory/test_factory_cli_effort.cpp)
+    target_link_libraries(factory_cli_effort PRIVATE mg_qtsupport Qt6::Core)
+    target_compile_definitions(factory_cli_effort PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>"
+        MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
+    mg_apply_flags(factory_cli_effort)
+    add_dependencies(factory_cli_effort midigenesis_ws)
+    add_test(NAME cli.factory_cli_effort COMMAND mg_qt_tests factory_cli_effort)
+    set_tests_properties(cli.factory_cli_effort PROPERTIES PASS_REGULAR_EXPRESSION "factory_cli_effort: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 # MG-3684: `studio chart analyze --lead-title` with the pinned industrial lead-lane map (fixture chart, no private data).
