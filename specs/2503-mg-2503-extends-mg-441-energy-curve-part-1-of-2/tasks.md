@@ -49,3 +49,21 @@ Read spec, plan, tasks, contract and the code (src/arrange/energy_transitions.cp
 (tests/core_standalone/mg2503_energy_transitions_check.cpp). One gap found and fixed: FR-004 and US3 scenario 2 name the
 arrival note's bar, but `text()` printed only outcome, pitch and chord. The arrival line now reads
 "`<label>` arrives on `<outcome>` (bar `<n>`, pitch `<p>` over `<chord>`)" (contract updated) and ac06 checks it.
+
+| Item | Met by | Gap |
+|------|--------|-----|
+| FR-001 (AC-1, AC-7) | src/arrange/energy_transitions.cpp:143-163 (planned/measured change, thresholds :28-32, contradiction :161); tests/core_standalone/mg2503_energy_transitions_check.cpp:135-143 oracle01, :193-199 oracle07 | none |
+| FR-002 (AC-1) | src/arrange/energy_transitions.cpp:51-65 shapeOf, outlier :35-49 (order unknown, steady, build, fade, spike, dip, uneven); tests/core_standalone/mg2503_energy_transitions_check.cpp:144-151 (7 shapes) | none |
+| FR-003 (AC-5) | src/arrange/energy_transitions.cpp:135-139; tests/core_standalone/mg2503_energy_transitions_check.cpp:164-172 oracle05 | none |
+| FR-004 (AC-6) | src/arrange/energy_transitions.cpp:165-192 (first melody note in bar, first covering chord, empty pcs = root :67-71); text :97-101 now names bar and pitch; tests/core_standalone/mg2503_energy_transitions_check.cpp:175-190 oracle06 | fixed here (bar missing from text) |
+| FR-005 (AC-4) | src/arrange/energy_transitions.cpp:109-110, text :83; tests/core_standalone/mg2503_energy_transitions_check.cpp:156-161 oracle04 | none |
+| FR-006 | src/arrange/energy_transitions.cpp reads buildEnergyCurve only; tests/core_standalone/mg2503_energy_transitions_check.cpp:203-212 ac04 (curve text, song JSON, MG-441 note unchanged); no registry row (grep metric_registry: no change) | none |
+| FR-007 | tests/core_standalone/mg2503_energy_transitions_check.cpp:79 reverted(), :233-245 planted() for ac01/04/05/06/07; tests/arrangement.cmake:182-195 *_planted twins | none |
+| SC-001 | oracle01 + oracle07 (density edit clears 1 of 1) | none |
+| SC-002 | oracle01 shape loop 7 of 7; oracle05 marked == 1 | none |
+| SC-003 | oracle06 four outcomes plus the empty-pc case | none |
+| SC-004 | five planted twins; ac04 MG-441 curve text byte-equal before/after | none |
+| AC-2, AC-3 | not in this id (spec "Scope of this id": proposed split) | split, not built |
+
+Constitution: Qt-free (arrange module, mg_core), offline, deterministic; no conflict. Checklists 0 unticked.
+Coverage 7/7 FR, 4/4 SC have tasks (T003-T010). Ambiguity 0, duplication 0, critical 0.
