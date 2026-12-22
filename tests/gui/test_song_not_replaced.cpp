@@ -397,6 +397,28 @@ void TestSongNotReplaced::composedSongIsKept() {
     QVERIFY(doc->apply("unlock", [](Composition& c) { lockBass(c, false); return okStatus(); }));
     QVERIFY(w.useComposedSong().ok());
     QCOMPARE(doc->comp().title, std::string("Third"));
+
+    // MG-4051 on a kept song: that the AI plan failed is told at once and in one notice, also after the song is used.
+    const auto told = [&w] {
+        std::uint64_t n = 0;
+        for (const auto& x : notices(w).notices())
+            if ((x.title + " " + x.happened + " " + x.details).find("Compose: the AI plan failed") != std::string::npos) n += x.count;
+        return n;
+    };
+    QVERIFY(doc->apply("lock", [](Composition& c) { lockBass(c, true); return okStatus(); }));
+    const int offline = w.startComposeJob("Compose", [](JobContext) -> Result<Composition> {
+        Composition c = song("Offline", 67);
+        c.metadata["planProvenance"] = "algorithmic";
+        c.metadata["planNote"] = "provider mock failed: mock.timeout";
+        return c;
+    });
+    QTRY_COMPARE_WITH_TIMEOUT(w.keptSongJob(), std::optional<int>(offline), 10000);
+    QVERIFY2(w.statusText().contains("made offline: the AI plan failed"), qPrintable(w.statusText()));
+    QCOMPARE(told(), std::uint64_t(1));
+    QVERIFY(doc->apply("unlock", [](Composition& c) { lockBass(c, false); return okStatus(); }));
+    QVERIFY(w.useComposedSong().ok());
+    QVERIFY2(w.statusText().contains("made offline: the AI plan failed"), qPrintable(w.statusText()));
+    QCOMPARE(told(), std::uint64_t(1));
 }
 
 void TestSongNotReplaced::pageOffersTheKeptSong() {
