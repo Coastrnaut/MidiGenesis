@@ -11,6 +11,8 @@ reader limits since MG-3525, the bass found by register), others are not, or are
 "cannot tell the source format"; dropped events are summed per code; some limit messages say "exceeds limit" with no values; the key, meter and
 spelling the song is read with are never shown. This feature makes each of these explicit and holds each with a named test.
 
+Ledger map: AC-1 is US1, AC-2 (with the merged AC-4 and AC-8) is US2, AC-3 is US3, AC-5 is US4, AC-6 is US5, AC-7 is US6.
+
 ## Clarifications
 
 ### Session 2026-12-22
@@ -50,7 +52,9 @@ event, pitch bends, duplicate controller events and an unmatched note-off.
 
 1. **Given** such a file, **When** it is imported, **Then** the report has one line per kind present: controller events, duplicate controller
    events, pitch bends, SysEx messages, each unsupported meta type by number, unmatched note-offs, zero-length notes, notes closed at the track end;
-   each line gives kept, folded and dropped counts.
+   each line gives kept, folded and dropped counts. The closed list of kinds, in this order: controller, controller_duplicate, pitch_bend,
+   channel_pressure, poly_pressure, program_change, sysex, meta_<type> (one per meta type number), unmatched_note_off, zero_length_note,
+   dangling_note_on; only kinds present are listed.
 2. **Given** a dropped item, **Then** it is listed with its file track (1-based) and tick, at most 20 per kind and then "and N more".
 3. **Given** any file, **Then** the song made is the same with and without reading the report.
 
@@ -122,7 +126,7 @@ fixture's.
 ## Success Criteria
 
 - **SC-001**: 3 of 3 zip variants are refused with the actionable code; 0 bytes of an existing song change.
-- **SC-002**: The planted file's report has 8 distinct kind lines with correct counts, and every dropped item has a place.
+- **SC-002**: The planted file's report has one line for each kind it contains (at least 7 distinct kinds, two of them meta types) with correct counts, and every dropped item has a place.
 - **SC-003**: The implausible tempo line gives value and tick, and the song's tempo equals the file's.
 - **SC-004**: The notation note matches the fixture in 3 of 3 values.
 - **SC-005**: 100% of the listed limit refusals carry both numbers.
@@ -133,4 +137,5 @@ fixture's.
 - Folding is not added: the import keeps every controller event as today, so "folded" is 0 for every kind until a later id folds something; the
   count is still shown (FR-002 shape).
 - The studio's display of the report is a split for the studio window slot.
+- The feature is over 3 h and is split into three parts on one branch: part A (US1, US3, US5), part B (US2), part C (US4, US6); see plan §Splits.
 - Tests are offline and make their files in memory or in a temporary folder; no provider call or spend.
