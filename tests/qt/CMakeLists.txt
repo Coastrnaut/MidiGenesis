@@ -1073,6 +1073,7 @@ if(MIDIGENESIS_BUILD_QT)
     target_link_libraries(test_accessible_alerts PRIVATE Qt6::GuiPrivate)
     target_link_libraries(test_ai_change_announcement PRIVATE Qt6::GuiPrivate)  # MG-2430
     target_link_libraries(test_layered_roll_accessibility PRIVATE Qt6::GuiPrivate)
+    target_link_libraries(test_composer_accessibility_ext PRIVATE Qt6::GuiPrivate)  # MG-2522
     # Studio-window tests run side by side (gate speed-up, 2026-12-20). MG-1197 had put them under one RESOURCE_LOCK,
     # qt-offscreen, so they ran one at a time: the offscreen platform is per process, but the programs shared one
     # settings store (QSettings() without a settings file: the registry under HKCU on Windows) and one set of
@@ -1335,6 +1336,63 @@ if(MIDIGENESIS_BUILD_QT)
         add_test(NAME backlog.r8_157.${_ac_name} COMMAND mg_studio_tests test_ai_change_announcement ${_ac_slots})
         set_tests_properties(backlog.r8_157.${_ac_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-2557 (R8-284): contrast measured on what the studio draws (pages, focus and selection, tab bars, the AI composer
+    # dock), each with a planted variant that MG-533's palette audit misses. The glob's plain registration runs every slot.
+    set_tests_properties(test_drawn_contrast PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
+    foreach(_dc "ac01;paintedPages" "ac01_planted;paintedPagesPlanted" "ac02;focusSelectionReport" "ac02_planted;focusSelectionPlanted"
+            "ac03;tabBarLabels" "ac03_planted;tabBarLabelsPlanted" "ac04;composerTabsApprovals" "ac04_planted;composerTabsUnmarkedPlanted"
+            "ac05;composerTabsBrief" "ac05_planted;composerTabsFaintPlanted")
+        list(GET _dc 0 _dc_name)
+        list(GET _dc 1 _dc_slot)
+        add_test(NAME backlog.r8_284.${_dc_name} COMMAND mg_studio_tests test_drawn_contrast ${_dc_slot})
+        set_tests_properties(backlog.r8_284.${_dc_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-2522 (R8-249): MG-465's composer accessibility extended (region-lock words, announced roll and approval
+    # refusals, narrow composer tab strip), planted variants against a reproduction of MG-465's behaviour.
+    set_tests_properties(test_composer_accessibility_ext PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
+    foreach(_ca "ac01;lockStateNames" "ac01_planted;lockStateNamesPlanted" "ac02;refusalAnnounced" "ac02_planted;refusalAnnouncedPlanted"
+            "ac03;approvalAndNarrowTabs" "ac03_planted;approvalAndNarrowTabsPlanted")
+        list(GET _ca 0 _ca_name)
+        list(GET _ca 1 _ca_slot)
+        add_test(NAME backlog.r8_249.${_ca_name} COMMAND mg_studio_tests test_composer_accessibility_ext ${_ca_slot})
+        set_tests_properties(backlog.r8_249.${_ca_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-2382 (R8-109): MG-221's composer session extended (tools on/off compared on accepted events, the staged plan
+    # through six panel contracts, staged changes pending after a cancel), planted variants.
+    set_tests_properties(test_composer_session_ext PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
+    foreach(_cs "ac01;toolArmsCompared" "ac01_planted;toolArmsComparedPlanted" "ac02;stagedPlanContracts"
+            "ac02_planted;stagedPlanContractsPlanted" "ac03;pendingAfterCancel" "ac03_planted;pendingAfterCancelPlanted")
+        list(GET _cs 0 _cs_name)
+        list(GET _cs 1 _cs_slot)
+        add_test(NAME backlog.r8_109.${_cs_name} COMMAND mg_studio_tests test_composer_session_ext ${_cs_slot})
+        set_tests_properties(backlog.r8_109.${_cs_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-3309: a held Space never leaves a stuck note (focus loss, destroy, next press) on both keyboards; planted.
+    set_tests_properties(test_held_space_stop PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
+    foreach(_hs "ac01;heldSpaceStops" "ac01_planted;heldSpaceStopsPlanted")
+        list(GET _hs 0 _hs_name)
+        list(GET _hs 1 _hs_slot)
+        add_test(NAME backlog.mg_3309.${_hs_name} COMMAND mg_studio_tests test_held_space_stop ${_hs_slot})
+        set_tests_properties(backlog.mg_3309.${_hs_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-2558 (R8-285): MG-534's scaling suite extended (dense piano roll screen, names at every scale, boundary tie
+    # rule at 125 %), planted variants once. The glob's plain registration runs every slot at 125 %.
+    set_tests_properties(test_dpi_scaling_ext PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900 ENVIRONMENT_MODIFICATION "QT_SCALE_FACTOR=set:1.25")
+    foreach(_ds "ac01;denseRollScreen;1;" "ac01_125;denseRollScreen;1.25;" "ac01_150;denseRollScreen;1.5;" "ac01_200;denseRollScreen;2;"
+            "ac01_planted;denseRollScreenPlanted;1;" "ac02;namesAtScale;1;" "ac02_125;namesAtScale;1.25;" "ac02_150;namesAtScale;1.5;"
+            "ac02_200;namesAtScale;2;" "ac02_planted;namesAtScalePlanted;1;" "ac03;boundaryClick;1.25;" "ac03_planted;boundaryClickPlanted;1.25;")
+        list(GET _ds 0 _ds_name)
+        list(GET _ds 1 _ds_slot)
+        list(GET _ds 2 _ds_scale)
+        add_test(NAME backlog.r8_285.${_ds_name} COMMAND mg_studio_tests test_dpi_scaling_ext ${_ds_slot})
+        set_tests_properties(backlog.r8_285.${_ds_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins"
+            ENVIRONMENT_MODIFICATION "QT_SCALE_FACTOR=set:${_ds_scale}")
     endforeach()
     # MG-3779: a located finding auditioned before and after its repair at its location (one ctest for the acceptance slot).
     add_test(NAME gui.critique.finding_audition_before_after COMMAND mg_studio_tests test_finding_audition beforeAfterAtLocation)

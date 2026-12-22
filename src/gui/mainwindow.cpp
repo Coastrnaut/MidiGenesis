@@ -3,6 +3,7 @@
 #include "import_preview_dialog.h"
 #include "midigenesis/analysis/import_preview.h"
 #include "dock_reach.h"  // MG-1660
+#include "focus_ring.h"  // MG-2557
 #include "lock_warning_box.h"  // MG-2213
 #include "storage_status.h"    // MG-2808
 
@@ -23,6 +24,7 @@
 #include "text_scale.h"
 #include "motion_prefs.h"
 #include "accessible_alerts.h"
+#include "pianoroll_accessible.h"  // MG-2522
 #include "pianoroll_raster.h"
 #include "promotion_notice.h"
 #include "button_space_guard.h"
@@ -780,6 +782,16 @@ void MainWindow::build() {
         if (LayeredRollWidget* roll = shell_->layeredRoll(); roll && alerts_)
             connect(roll, &LayeredRollWidget::renderFallback, alerts_,
                     [this](const QString& text) { alerts_->post(AlertKind::Rendering, AlertLevel::Polite, text); });
+        // MG-2522: a refused roll edit is announced with the selected note and a next step; the announcement is raised
+        // on the status bar, so focus, selection and the note cursor stay where they are.
+        if (LayeredRollWidget* roll = shell_->layeredRoll(); roll && alerts_)
+            connect(roll, &LayeredRollWidget::editRefused, alerts_, [this, roll](const QString& code, const QString& message) {
+                const auto ids = roll->gesture().selectedIds();
+                const QString words = ids.size() == 1 ? describeRollNote(*roll, ids.front())
+                                      : ids.empty()   ? QString()
+                                                      : tr("%n notes", "", int(ids.size()));
+                alerts_->post(AlertKind::Edit, AlertLevel::Assertive, rollRefusalAnnouncement(code, message, words));
+            });
     } else if (!opt_.shell.isEmpty() && opt_.shell != QStringLiteral("classic"))
         statusBar()->showMessage(tr("Unknown shell \"%1\"; the classic studio is shown (use classic or studio2).").arg(opt_.shell));
     (void)installContextAiActions(this);  // MG-594: AI actions in the editors' context menus and the AI actions toolbar
@@ -1195,6 +1207,7 @@ void MainWindow::buildMenus() {
     act(view, tr("Save la&yout"), "actionSaveLayout", QKeySequence(), [this] { saveLayout(); });
     // MG-528: F6 / Shift+F6 move between the window's regions (Windows pane convention); Tab order follows regions.
     nav_ = new FocusNavigator(this);
+    FocusRing::install(this);  // MG-2557: a 3:1 keyboard focus cue in every theme
     // Application scope so F6 also works from a floating (undocked) panel window.
     act(view, tr("Ne&xt panel"), "actionNextPanel", QKeySequence(Qt::Key_F6), [this] { nav_->focusRegion(1); })->setShortcutContext(Qt::ApplicationShortcut);
     act(view, tr("Pre&vious panel"), "actionPreviousPanel", QKeySequence(Qt::SHIFT | Qt::Key_F6), [this] { nav_->focusRegion(-1); })
