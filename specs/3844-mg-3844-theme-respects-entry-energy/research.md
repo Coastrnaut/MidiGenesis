@@ -10,10 +10,11 @@
   sections from `themeSections` (changes the random sequence); re-choosing fill sections (moves the theme); rejected.
 
 ## R2: Reproduction of old packages
-- Decision: opt-in request switch `themeBelowEntryEnergy` (package key only when true) plus a fallback in `reproduce`
-  for requests without the key.
-- Rationale: follows the existing "written only when on" pattern, keeps new packages' bytes free of a new key, and old
-  packages still reproduce.
+- Decision (revised 2026-12-21, owner rule "new songs only" of MG-1544): stored requests record the new rule as
+  `themeEntryEnergy: true`; a missing key means the earlier route; no fallback in `reproduce`.
+- Rationale: a stored request or package made before MG-3844 must replay byte-identically, and only new songs get the
+  rule. Rejected: the earlier "key only when on" plus a reproduce fallback, which made old stored requests take the new
+  route on regenerate.
 
 ## R3: Which section a note belongs to
 - Decision: the MG-2964 rule in both the engine and the check: the section that holds start + 1/8 beat; a note after
