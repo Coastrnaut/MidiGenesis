@@ -48,6 +48,8 @@ Rerun off; only once the runner is gone does an unfinished send show as uncertai
 1. **Given** a live runner and a cell in mid-send, **When** the page refreshes, **Then** the cell reads sending (class live), its advice
    says to wait, and Rerun is off for it.
 2. **Given** no live runner and the same cell, **When** the page refreshes, **Then** it reads uncertain with rerun advice.
+3. **Given** a live runner and a cell in mid-send, **When** the ask view's song list refreshes, **Then** that song's line
+   reads "sending", not "uncertain"; with no live runner it reads "uncertain".
 
 ### Edge Cases
 
@@ -63,7 +65,8 @@ Rerun off; only once the runner is gone does an unfinished send show as uncertai
 - **FR-003**: A yes MUST send the cell exactly once as its next attempt; a cancel MUST send nothing and add no attempt.
 - **FR-004**: Held, failed and refused cells MUST rerun without a question, as today.
 - **FR-005**: The factory page and the ask view MUST read cell states with the runner liveness rule of MG-3772: a cell a
-  live runner is sending shows as live, with wait advice and no rerun.
+  live runner is sending shows as sending (class live), with wait advice and no rerun on the page, and as "sending" in
+  the ask view's song list.
 
 ## Success Criteria *(mandatory)*
 
@@ -74,5 +77,6 @@ Rerun off; only once the runner is gone does an unfinished send show as uncertai
 ## Assumptions
 
 - The question is a standard modal yes/no question; tests replace it with an injected answer.
-- Liveness uses the runner mark that MG-3772 defined; this feature adds no new mark.
+- Liveness is MG-3772's rule: the run folder's runner lock is held by a runner whose process is alive on this host
+  (or, from another host, whose heartbeat is fresh). This feature adds no new mark.
 - The command line already asks or refuses as MG-3772 decided; it is unchanged here.
