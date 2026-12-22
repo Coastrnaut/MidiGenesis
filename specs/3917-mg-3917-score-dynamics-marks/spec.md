@@ -138,7 +138,7 @@ scores are byte-identical to their bytes before this change.
   here.
 - A run is broken by a value equal to the one before it, or by a change of direction. Equal values at the end of a run are not
   part of it.
-- The drum part is the part on MIDI channel 10, as the score export decides today.
+- The drum part is the part the score export already writes as a percussion part (a drum role).
 - MG-3918 (controller round trip) and MG-3919 are separate parts of MG-2118 and are not in this scope; this part changes only the
   score.
 - The marks change only the score text. The export report keeps its other items as they are.
