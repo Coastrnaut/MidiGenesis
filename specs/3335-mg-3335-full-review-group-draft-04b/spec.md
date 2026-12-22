@@ -38,6 +38,18 @@ The ledger gives all ten criteria one wording. Each stands for the source ask it
 | AC-9 | CX016-0039 | Re-encoded equal files compare equal by events and maps; a silent program change is shown | US2 scenario 3, US4 scenario 1 |
 | AC-10 | CX016-0082 | Note, timing and program meaning are compared separately when a digest changes | US2 scenario 4 |
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented, reversible defaults (autonomous spec-ahead run).
+
+- Q: Are all changes of a layer listed, or only the first ones? → A: all of them, in a stable order (tick, track, channel, kind),
+  with the count; the fixtures are small and a truncated list would hide a sound change.
+- Q: Does the mg:key exact-mode text count as notation? → A: yes; key signatures and their mg:key text are both notation (seen).
+- Q: Is a velocity-only change a note change? → A: yes, it is heard and listed in the notes layer as `changed`, with both
+  velocities.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A metadata or structure change shows no sound change (Priority: P1)
@@ -111,7 +123,7 @@ whole-file scope for names and order).
   - controllers: other controllers, pitch bend, pressure, SysEx.
 - **FR-002**: The outcome MUST be `identical`, `metadata_only`, `structure_only` or `sounding`. Any heard change makes it
   `sounding`.
-- **FR-003**: Each layer MUST give its count and its changes, each with its bar and beat in A's metre. Names and track order use
+- **FR-003**: Each layer MUST give its count and all its changes in a stable order (tick, track, channel, kind), each with its bar and beat in A's metre. Names and track order use
   the scope `file`.
 - **FR-004**: Notes MUST be compared by (channel, pitch, start, length, velocity) whatever track they are on, so that a track
   reorder alone is metadata.
