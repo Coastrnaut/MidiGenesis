@@ -38,3 +38,9 @@ T001 -> T002 -> T003 -> US1 (T004-T005) -> US2 (T006-T007) -> US3 (T008) -> T009
 ## Implementation strategy
 
 MVP: US1 + US2 on the fixture copy; US3 adds the guard; T009 closes on the real rewrite.
+
+## Phase 7: Convergence
+
+- [ ] T011 Register `governance.r6_drift_clean`, `_planted`, `_unmarked` (tests/r6/experiments.cmake), `governance.r6_tables_render`, `_deterministic` and `governance.r8_manuscript_markers` (+`_selftest`, tests/repo_check/batches/mg-1120.cmake) again, retired by Phase 2 D3 cf1b87619f while the feature was pending, and list them in tests/gate_scope.cmake per SC-001, SC-002, SC-003 (missing)
+- [ ] T012 Write tests/r6/paper/drift/fixtures/base-results.json (base SHA, drift verdict counts, rendered table sha256s) named in T001, from the drift and tables runs on this branch, and compare later runs with it per FR-002, FR-003 (missing)
+- [ ] T013 Record that `governance.r6_release_*` no longer exists (retired by cf1b87619f); SC-004 is shown by `evidence.r7_claims` and `evidence.r7_release` per SC-004 (partial)
