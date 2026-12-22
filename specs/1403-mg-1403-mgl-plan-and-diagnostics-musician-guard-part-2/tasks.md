@@ -42,3 +42,7 @@ T001 -> T002 -> (T003 -> T004) -> (T005 -> T006) -> T007 -> T008 -> T009. All ta
 ## Implementation strategy
 
 MVP is US1 (DENSITY). US2 and US3 follow in the same build.
+
+## Phase 7: Convergence
+
+- [ ] T010 Remove the unreachable "is not played by the track" reason from the IN DENSITY rule in src/mgl/directives.cpp (an unplayed IN section is already the error mgl.arr.inactive_section) per FR-002 (unrequested)
