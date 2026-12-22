@@ -7,6 +7,13 @@
 and Redo makes the first track active again, so the second note a person draws goes into the wrong track. In the code since
 e34666fa73 (MG-395).
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Should the Track manager stop handing over layers, or should the hand-over keep the roll's active track? → A: Keep the active track in the hand-over (one place, every caller of it); colours, visibility and order still come from the Track manager (FR-001, FR-002).
+- Q: What counts as "the person's active track"? → A: The roll's active track at the moment of the hand-over (set by the Tracks panel, Alt+Down or a restored view) (FR-001).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Notes go into the track the person chose (Priority: P1)
