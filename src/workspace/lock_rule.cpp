@@ -74,6 +74,21 @@ Composition withListeningAidsOf(Composition after, const Composition& before) {
     return after;
 }
 
+// "clears track:Lead" and "sets section:Chorus": what a step does to the locks, without the identity keys.
+std::string lockChangeText(const Composition& before, const Composition& after, const LockDelta& delta) {
+    const auto only = [](const std::set<std::string>& in, const std::set<std::string>& notIn) {
+        std::vector<std::string> out;
+        for (const auto& k : in)
+            if (!notIn.count(k) && k.rfind("trackid:", 0) != 0 && k.rfind("trackname:", 0) != 0 && k.rfind("sectionat:", 0) != 0) out.push_back(k);
+        return out;
+    };
+    const auto cleared = only(delta.before, delta.after), set = only(delta.after, delta.before);
+    std::string out;
+    if (!cleared.empty()) out += "clears " + describeLockViolations(before, cleared);
+    if (!set.empty()) out += (out.empty() ? "sets " : " and sets ") + describeLockViolations(after, set);
+    return out.empty() ? out : "; this change " + out;
+}
+
 Status refuse(const char* code, std::string message) { return Status::fail(code, std::move(message)); }
 
 }  // namespace
@@ -100,7 +115,7 @@ LockDelta lockDelta(const Composition& before, const Composition& after) {
 
 Status checkLockRule(const Composition& before, const Composition& changed, const LockDelta& delta, LockStep step, ListeningAids aids) {
     const bool locksMayChange = step == LockStep::LockChange || step == LockStep::GoingBack;
-    if (delta.changed() && !locksMayChange) return refuse("ws.service.locked", "lock changes need kind lock_change");
+    if (delta.changed() && !locksMayChange) return refuse("ws.service.locked", "lock changes need kind lock_change" + lockChangeText(before, changed, delta));
     if (delta.before.empty()) return okStatus();  // no lock in the song: nothing below can find one
     Composition aidsKept;
     if (aids == ListeningAids::Allowed) aidsKept = withListeningAidsOf(changed, before);

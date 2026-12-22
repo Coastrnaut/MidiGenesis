@@ -39,8 +39,8 @@ still in my list, waiting.
 
 **Acceptance Scenarios**:
 
-1. **Given** a song folder with a locked Lead track and a session with two staged changes, **When** I approve the one that
-   changes Lead, **Then** the refusal names the lock, the row still waits for approval, the session record stored with the
+1. **Given** a song folder with a locked Lead track and a session with two staged changes that do not keep it, **When** I
+   approve one, **Then** the refusal names the lock, the row still waits for approval, the session record stored with the
    song says "staged", and the song has no new version.
 2. **Given** the same in a classic song, **When** I approve it, **Then** the answer is the same, and the song, its undo
    steps and its unsaved mark are unchanged.
@@ -55,12 +55,12 @@ As a musician I approve another change after the refusal. It goes into the song 
 
 **Why this priority**: today every later change contains the refused one and is refused too.
 
-**Independent Test**: after the refusal of story 1, approve the second change.
+**Independent Test**: after a refusal, the other prepared change is the same as before; after a refused save it is approved.
 
 **Acceptance Scenarios**:
 
-1. **Given** the refusal of story 1, **When** I approve a change that leaves the lock alone, **Then** it is applied as one
-   undo step and the song differs from before by that change only.
+1. **Given** a change that the song refused, **When** I approve another one that the song takes, **Then** it is applied as
+   one undo step and the song is exactly what that change was prepared to be, without anything of the refused one.
 2. **Given** the refusal of story 1, **When** I unlock the track and approve the refused change again, **Then** it is not
    applied because the song changed since, the text says to review again, and the change stays in the list.
 3. **Given** the refusal of story 1, **When** I reject the change, **Then** it is recorded as rejected, as before.
@@ -129,6 +129,9 @@ and the file is saved later by the person, so a full disk cannot refuse the appr
 
 - The lock check of a classic song is MG-3931, built just before on the same branch. MG-330 and MG-1590 define the stored
   session record and its save outcome; they are used, not changed.
+- The changes of a session keep the locks that the session's own plan has, not a lock set in the open song. A song with
+  such a lock therefore refuses every change of the session, not only one; that another change is accepted after a refusal
+  is seen with a refused save (story 3). Preparing sessions with the locks of the open song is not part of this feature.
 - After an unlock the refused change is refused as out of date, because a session is tied to the version it was prepared
   on. Preparing it anew for the changed song is not part of this feature.
 - Offline default, consent, no silent provider switch and no automatic resend are untouched: approving never sends

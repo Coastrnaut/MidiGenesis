@@ -8,12 +8,12 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm in src/gui/document.cpp that `StudioDocument::approve` leaves the song and its token as they were on every refusal, in both forms (needs MG-3931 on the branch)
+- [X] T001 Confirm in src/gui/document.cpp that `StudioDocument::approve` leaves the song and its token as they were on every refusal, in both forms (needs MG-3931 on the branch)
 
 ## Phase 2: Foundational (blocks all stories)
 
-- [ ] T002 Add `checkApproval` to include/midigenesis/orchestration/state.h and src/orchestration/state.cpp; `approve` uses it, so both give the same error; only `approve` marks an outdated change as stale
-- [ ] T003 Extend tests/unit/test_orch_state.cpp: for each code of the contract `checkApproval` equals `approve`, and pending changes, history and current state are the same before and after the question
+- [X] T002 Add `checkApproval` to include/midigenesis/orchestration/state.h and src/orchestration/state.cpp; `approve` uses it, so both give the same error; only `approve` marks an outdated change as stale
+- [X] T003 Extend tests/unit/test_orch_state.cpp: for each code of the contract `checkApproval` equals `approve`, and pending changes, history and current state are the same before and after the question
 
 ## Phase 3: User Story 1 - A refused change is still there (P1) - MVP
 
@@ -21,9 +21,9 @@
 
 **Independent test**: slot `refusedChangeStaysWaiting`
 
-- [ ] T004 [US1] New order in `ComposerSessionService::approveRow` in src/gui/composer_session.cpp: session question, song, session record; the text of contract step 4a if the last step fails
-- [ ] T005 [US1] Test `refusedChangeStaysWaiting` in tests/gui/test_composer_session.cpp, classic song and song folder: locked Lead, two staged changes; the change of Lead is refused naming the lock, the row waits, the session state has no new step, song, undo steps and main version unchanged, in the folder the stored session record says "staged", one notice "not applied"
-- [ ] T006 [US1] Test `refusedPlanStaysWaiting` in the same file (extends the brief over a locked song of MG-3931): the session still awaits the plan, no further role in the log, rejecting continues it
+- [X] T004 [US1] New order in `ComposerSessionService::approveRow` in src/gui/composer_session.cpp: session question, song, session record; the text of contract step 4a if the last step fails
+- [X] T005 [US1] Test `refusedChangeStaysWaiting` in tests/gui/test_composer_session.cpp, classic song and song folder: locked Lead, two staged changes; approving one is refused naming the lock, the row waits, the session state has no new step, song, undo steps and main version unchanged, in the folder the stored session record says "staged", one notice "not applied"
+- [X] T006 [US1] Test `refusedPlanStaysWaiting` in the same file (extends the brief over a locked song of MG-3931): the session still awaits the plan, no further role in the log, rejecting continues it
 
 ## Phase 4: User Story 2 - The other changes stay usable (P1)
 
@@ -31,7 +31,7 @@
 
 **Independent test**: the second half of `refusedChangeStaysWaiting`
 
-- [ ] T007 [US2] In tests/gui/test_composer_session.cpp: after the refusal the other change is applied; Lead is unchanged and the song equals the prepared result of that change; after an unlock the refused change is answered with "review again" and stays in the list; it can be rejected
+- [X] T007 [US2] In tests/gui/test_composer_session.cpp: after the refusal the other prepared change is the same as before; after a refused save another change is applied and the song equals its prepared result; after an unlock the refused change is answered with "review again" and stays in the list; it can be rejected
 
 ## Phase 5: User Story 3 - A failed save can be tried again (P2)
 
@@ -39,7 +39,7 @@
 
 **Independent test**: slot `failedSaveCanBeTriedAgain`
 
-- [ ] T008 [US3] Test `failedSaveCanBeTriedAgain` in tests/gui/test_composer_session.cpp, song folder: the store's statement hook gives `ws.store.io`; the row waits; hook removed, the same row is applied and main has exactly one more version
+- [X] T008 [US3] Test `failedSaveCanBeTriedAgain` in tests/gui/test_composer_session.cpp, song folder: the store's statement hook gives `ws.store.io`; the row waits; hook removed, the same row is applied and main has exactly one more version
 
 ## Phase 6: Polish
 

@@ -35,6 +35,15 @@ All facts were read in the branch `feat/locks-central`; nothing was run.
 - **Finding**: `StudioDocument::approve` changes the song only with a stored version, so its token is still the one that
   the session was prepared on, and the same row can be approved again.
 
+## D7: which changes a lock refuses
+
+- **Finding**: a session compiles its own plan (`compilePlan`), without the open song. Every prepared result is a whole
+  song with the locks of that plan. A lock that only the open song has is missing in all of them, so the song refuses all
+  of them, with the text that names the locks they would clear. A lock that the plan's song has is kept by the state,
+  which refuses to stage a change of it. "One change refused for a lock, the next accepted" cannot happen today.
+- **Decision**: story 2 is tested with what can refuse a single approval, a failed save, and for the lock by comparing
+  the other prepared change before and after. That a session ignores the locks of the open song is reported to the lead.
+
 ## D6: the reopened session
 
 - **Finding**: `approveRestored` asks the song first already and sets "applied" afterwards. A candidate that touches a lock

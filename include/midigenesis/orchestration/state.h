@@ -221,6 +221,9 @@ public:
     SnapshotPtr snapshotAt(std::uint64_t sequence) const;  // null if unknown or evicted
     StageResult stage(const ChangeRequest& request);
     CommitResult approve(const Approval& approval);
+    // MG-3932: the error that approve() would give now, or none. Changes nothing, so that an approval can be put to the
+    // song before it is recorded here.
+    StateError checkApproval(const Approval& approval) const;
     StateError reject(const std::string& pendingId);
     std::vector<PendingInfo> pending() const;
     // MG-330: the staged result of a pending change (the snapshot its approval would install), or null when unknown
@@ -236,6 +239,7 @@ private:
     };
     explicit CompositionState(StateLimits limits) : limits_(limits) {}
     void retain(const SnapshotPtr& s);
+    StateError approvalError(const Approval& approval) const;  // with mutex_ held
 
     StateLimits limits_;
     mutable std::mutex mutex_;

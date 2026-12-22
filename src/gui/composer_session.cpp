@@ -524,10 +524,14 @@ bool ComposerSessionService::approveRow(int row) {
     std::string base;
     for (const auto& info : state_->pending())
         if (info.id == p.pendingId) base = info.baseRevision;
-    const auto res = state_->approve({p.pendingId, base, orch::kUserAuthor});
-    if (!res.ok()) {
-        note_ = tr("Not applied: %1.").arg(q(res.error.code + " " + res.error.message));
-        refusedAi(q(res.error.code), q(res.error.message));
+    // MG-3932: the song is asked first. It can refuse for reasons the session does not know (a lock, a full disk); the
+    // change then keeps waiting here. What the session itself would refuse is known before.
+    const orch::Approval approval{p.pendingId, base, orch::kUserAuthor};
+    const auto prepared = state_->pendingResult(p.pendingId);
+    if (const auto no = state_->checkApproval(approval); !no.ok()) {
+        (void)state_->approve(approval);  // refused in the same way; marks an outdated change as stale
+        note_ = tr("Not applied: %1.").arg(q(no.code + " " + no.message));
+        refusedAi(q(no.code), q(no.message));
         afterDecision();
         return false;
     }
@@ -536,7 +540,7 @@ bool ComposerSessionService::approveRow(int row) {
     // came from the provider's answer; "offline" for the offline engines; none for the person), not the session's provider.
     const auto author = orch::approvalProviderRef(p.author, providerProfile_.toStdString(), providerModel_.toStdString());
     QString why;
-    if (!doc_->approve(res.snapshot->project.score, docBase_, label, &why, docBranch_, author ? q(author->profile) : QString(),
+    if (!doc_->approve(prepared->project.score, docBase_, label, &why, docBranch_, author ? q(author->profile) : QString(),
                        author ? q(author->model) : QString())) {  // one version / undo step, same checks as edits
         note_ = tr("Not applied: %1 %2").arg(doc_->lastErrorCode(), why);
         refusedAi(doc_->lastErrorCode(), why);
@@ -557,6 +561,10 @@ bool ComposerSessionService::approveRow(int row) {
     docBase_ = doc_->revisionToken();
     docBaseScore_ = doc_->comp();
     note_ = tr("Approved %1; the composition was updated (undo is available).").arg(q(p.id));
+    if (const auto res = state_->approve(approval); !res.ok()) {  // not expected: nothing else uses the state meanwhile
+        note_ = tr("The change is in the song (undo is available), but the session could not record it: %1.").arg(q(res.error.code + " " + res.error.message));
+        docBase_.clear();  // the session no longer matches the song: its next approval is refused as out of date
+    }
     if (aiChange) emit aiChangeDecided(true, aiText);  // before the count announcement that afterDecision() leads to
     afterDecision();
     return true;

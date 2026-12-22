@@ -19,6 +19,9 @@
 #include "composer_session.h"
 #include "mainwindow.h"
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/session_record.h"
+#include "midigenesis/workspace_qt/sqlite_store.h"
 
 using namespace mg;
 using namespace mg::gui;
@@ -76,6 +79,24 @@ int firstRow(const ComposerSessionPanel& p, orch::ProposalStatus s) {
         if (ps[static_cast<std::size_t>(i)].status == s) return i;
     return -1;
 }
+std::vector<std::size_t> stagedRows(const ComposerSessionPanel& p) {
+    std::vector<std::size_t> rows;
+    const auto& ps = p.coordinator()->proposals();
+    for (std::size_t i = 0; i < ps.size(); ++i)
+        if (ps[i].status == orch::ProposalStatus::Staged) rows.push_back(i);
+    return rows;
+}
+Composition songWithLockedLead() {
+    Composition song;
+    Track lead;
+    lead.id = song.allocateId();
+    lead.name = "Lead";
+    lead.role = TrackRole::Lead;
+    lead.locked = true;
+    for (int bar = 0; bar < 4; ++bar) lead.notes.push_back({song.allocateId(), bar * 1920, 480, 72, 90});
+    song.tracks = {lead};
+    return song;
+}
 }  // namespace
 
 class TestComposerSession : public QObject {
@@ -84,7 +105,9 @@ private slots:
     void accessibleNames();
     void offlineJourneyFromPlan();
     void briefJourney();
-    void briefOverALockedSong();
+    void refusedPlanStaysWaiting();
+    void refusedChangeStaysWaiting();
+    void failedSaveCanBeTriedAgain();
     void rejectAndCancel();
     void mockRemoteConsentDenied();
     void mockRemoteConsentGranted();
@@ -200,29 +223,126 @@ void TestComposerSession::briefJourney() {
     QVERIFY(p.logView()->toPlainText().contains("rhythmic_analyst"));
 }
 
-// MG-3931 AC-2: a session that starts from a brief knows nothing of the open song; its plan may not replace a locked track.
-void TestComposerSession::briefOverALockedSong() {
-    StudioDocument doc;
-    Composition song;
-    Track lead;
-    lead.id = song.allocateId();
-    lead.name = "Lead";
-    lead.role = TrackRole::Lead;
-    lead.locked = true;
-    for (int bar = 0; bar < 4; ++bar) lead.notes.push_back({song.allocateId(), bar * 1920, 480, 72, 90});
-    song.tracks = {lead};
-    doc.loadSong(song, "load");
-    const std::string before = toJson(doc.comp()).dump();
-    ComposerSessionPanel p(&doc);
-    p.genreBox()->setCurrentIndex(p.genreBox()->findData(QString("synthwave")));
-    p.durationBox()->setValue(30);
-    QVERIFY(p.startFromBrief());
-    WAIT_IDLE(p);
-    QVERIFY(!p.approveRow(0));
-    WAIT_IDLE(p);
-    QCOMPARE(toJson(doc.comp()).dump(), before);
-    QCOMPARE(doc.lastErrorCode(), QStringLiteral("ws.service.locked"));
-    QVERIFY2(p.statusText().contains("track:Lead"), qPrintable(p.statusText()));
+// MG-3931 AC-2 and MG-3932: a session that starts from a brief knows nothing of the open song. Its plan may not replace a
+// locked track, and it keeps waiting: no further role runs until the person rejects it.
+void TestComposerSession::refusedPlanStaysWaiting() {
+    StudioDocument classic, folder;
+    QTemporaryDir dir;
+    QVERIFY(folder.attachWorkspace(dir.path(), "Locks").ok());
+    for (StudioDocument* doc : {&classic, &folder}) {
+        doc->loadSong(songWithLockedLead(), "load");
+        const std::string before = toJson(doc->comp()).dump();
+        ComposerSessionPanel p(doc);
+        p.genreBox()->setCurrentIndex(p.genreBox()->findData(QString("synthwave")));
+        p.durationBox()->setValue(30);
+        QVERIFY(p.startFromBrief());
+        WAIT_IDLE(p);
+        for (int attempt = 0; attempt < 2; ++attempt) {
+            QVERIFY(!p.approveRow(0));
+            WAIT_IDLE(p);
+            QCOMPARE(toJson(doc->comp()).dump(), before);
+            QCOMPARE(doc->lastErrorCode(), QStringLiteral("ws.service.locked"));
+            QVERIFY2(p.statusText().contains("track:Lead"), qPrintable(p.statusText()));
+            QCOMPARE(p.coordinator()->status(), orch::SessionStatus::AwaitingApproval);
+            QCOMPARE(p.coordinator()->proposals()[0].status, orch::ProposalStatus::Staged);
+            QCOMPARE(p.state()->current()->sequence, std::uint64_t(1));
+            QVERIFY(!p.logView()->toPlainText().contains("rhythmic_analyst"));
+        }
+        QVERIFY(p.rejectRow(0));
+        WAIT_IDLE(p);
+        QCOMPARE(p.coordinator()->status(), orch::SessionStatus::Completed);
+        QCOMPARE(toJson(doc->comp()).dump(), before);
+    }
+}
+
+// MG-3932: the song refuses every change of a session that does not know its lock. All of them stay as they were.
+void TestComposerSession::refusedChangeStaysWaiting() {
+    StudioDocument classic, folder;
+    QTemporaryDir dir;
+    QVERIFY(folder.attachWorkspace(dir.path(), "Locks").ok());
+    for (StudioDocument* doc : {&classic, &folder}) {
+        doc->loadSong(songWithLockedLead(), "load");
+        ComposerSessionPanel p(doc);
+        p.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
+        QVERIFY(p.startFromPlan());
+        WAIT_IDLE(p);
+        const auto rows = stagedRows(p);
+        QVERIFY2(rows.size() >= 2, "the session needs two waiting changes");
+        const std::string song = toJson(doc->comp()).dump();
+        const QString token = doc->revisionToken();
+        const bool undo = doc->canUndo(), dirty = doc->dirty();
+        const auto other = p.state()->pendingResult(p.coordinator()->proposals()[rows[1]].pendingId);
+        QVERIFY(other);
+        for (int attempt = 0; attempt < 2; ++attempt) {
+            QVERIFY(!p.approveRow(static_cast<int>(rows[0])));
+            WAIT_IDLE(p);
+            QCOMPARE(doc->lastErrorCode(), QStringLiteral("ws.service.locked"));
+            QVERIFY2(p.statusText().contains("track:Lead"), qPrintable(p.statusText()));
+            QCOMPARE(stagedRows(p), rows);
+            QCOMPARE(p.state()->current()->sequence, std::uint64_t(1));
+            // The other change is still the one that was prepared: nothing of the refused change was carried into it.
+            QCOMPARE(p.state()->pendingResult(p.coordinator()->proposals()[rows[1]].pendingId), other);
+            QCOMPARE(toJson(doc->comp()).dump(), song);
+            QCOMPARE(doc->revisionToken(), token);
+            QCOMPARE(doc->canUndo(), undo);
+            QCOMPARE(doc->dirty(), dirty);
+        }
+        if (doc->attached()) {
+            const auto text = doc->draft(QString::fromUtf8(ws::kSessionDraftKey));
+            QVERIFY(text.has_value());
+            const auto stored = ws::parseSessionRecord(text->toStdString());
+            QVERIFY(stored.ok());
+            QCOMPARE(stored->proposals[rows[0]].status, std::string("staged"));
+        }
+        // After an unlock the session is out of date, as for every other change of the song; its changes stay listed.
+        QVERIFY(doc->apply("unlock", [](Composition& c) { c.tracks[0].locked = false; return okStatus(); }));
+        QVERIFY(!p.approveRow(static_cast<int>(rows[0])));
+        WAIT_IDLE(p);
+        QVERIFY2(p.statusText().contains("ws.service.stale") && p.statusText().contains("review again"), qPrintable(p.statusText()));
+        QCOMPARE(stagedRows(p), rows);
+        QVERIFY(p.rejectRow(static_cast<int>(rows[0])));
+        QCOMPARE(p.coordinator()->proposals()[rows[0]].status, orch::ProposalStatus::Rejected);
+    }
+}
+
+// MG-3932: a save that fails refuses the approval. The same change, or another one, can be approved afterwards.
+void TestComposerSession::failedSaveCanBeTriedAgain() {
+    for (const std::size_t next : {std::size_t(0), std::size_t(1)}) {
+        QTemporaryDir dir;
+        StudioDocument doc;
+        QVERIFY(doc.attachWorkspace(dir.path(), "Full disk").ok());
+        ComposerSessionPanel p(&doc);
+        p.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
+        QVERIFY(p.startFromPlan());
+        WAIT_IDLE(p);
+        const auto rows = stagedRows(p);
+        QVERIFY2(rows.size() >= 2, "the session needs two waiting changes");
+        const std::string song = toJson(doc.comp()).dump();
+        const auto versions = [&] { return doc.workspaceService()->history("main", 1000).value().size(); };
+        const std::size_t stored = versions();
+        auto* sql = dynamic_cast<ws::SqliteWorkspaceStore*>(&doc.workspaceService()->store());
+        QVERIFY(sql);
+        sql->setStatementHookForTest([](const ws::StatementInfo& s) -> std::optional<Error> {
+            if (s.phase == ws::StatementPhase::Before) return Error{"ws.store.io", "simulated full disk"};
+            return std::nullopt;
+        });
+        QVERIFY(!p.approveRow(static_cast<int>(rows[0])));
+        WAIT_IDLE(p);
+        sql->setStatementHookForTest({});
+        QVERIFY2(p.statusText().contains("Not applied") && p.statusText().contains("simulated full disk"), qPrintable(p.statusText()));
+        QCOMPARE(stagedRows(p), rows);
+        QCOMPARE(toJson(doc.comp()).dump(), song);
+        QCOMPARE(versions(), stored);
+
+        const auto wanted = p.state()->pendingResult(p.coordinator()->proposals()[rows[next]].pendingId);
+        QVERIFY(wanted);
+        QVERIFY2(p.approveRow(static_cast<int>(rows[next])), qPrintable(p.statusText()));
+        WAIT_IDLE(p);
+        QCOMPARE(p.coordinator()->proposals()[rows[next]].status, orch::ProposalStatus::Applied);
+        QCOMPARE(toJson(doc.comp()).dump(), toJson(wanted->project.score).dump());
+        QCOMPARE(versions(), stored + 1);
+        QCOMPARE(p.state()->current()->sequence, std::uint64_t(2));  // the refused attempt left no step in the session
+    }
 }
 
 void TestComposerSession::rejectAndCancel() {

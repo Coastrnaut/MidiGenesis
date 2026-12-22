@@ -144,7 +144,7 @@ anyway" is then refused for locked bars, so the question promises something that
   forms. Where the rule allows it, the question stays as it is.
 - **FR-009**: Mute, solo and group of a locked track MUST stay possible in a classic song when nothing else of the track
   changes. Its name, instrument, channel, MIDI volume, pan, notes and controllers MUST NOT change. The song folder keeps its present answer here; MG-3938 changes it.
-- **FR-010**: Song folders MUST keep their results and texts, and stored projects MUST replay unchanged.
+- **FR-010**: Song folders MUST keep their results, codes and texts (the text about other locks also names them now), and stored projects MUST replay unchanged.
 - **FR-011**: A classic song without locks MUST give the same song and the same project file as before for every edit.
 
 ### Key Entities

@@ -659,34 +659,36 @@ StageResult CompositionState::stage(const ChangeRequest& request) {
     return out;
 }
 
+StateError CompositionState::checkApproval(const Approval& approval) const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    return approvalError(approval);
+}
+
+StateError CompositionState::approvalError(const Approval& approval) const {
+    const auto n = pendingNumber(approval.pendingId);
+    const auto it = n ? pending_.find(*n) : pending_.end();
+    if (it == pending_.end()) return fail("orch.state.unknown_pending", "no pending change '" + approval.pendingId + "'");
+    const PendingInfo& info = it->second.info;
+    if (info.status != PendingStatus::Pending)
+        return fail("orch.state.not_pending", "change '" + info.id + "' is " + pendingStatusName(info.status));
+    if (approval.approver.empty() || approval.contentRevision != info.baseRevision)
+        return fail("orch.state.bad_approval", "an approval needs an approver and the content revision the change was staged on");
+    if (current_->sequence != info.baseSequence || current_->contentRevision != info.baseRevision)
+        return fail("orch.state.stale", "change '" + info.id + "' was staged on sequence " + std::to_string(info.baseSequence) +
+                                            " but the current sequence is " + std::to_string(current_->sequence));
+    if (history_.size() >= limits_.maxHistory) return fail("orch.state.limit", "revision history is full");
+    return {};
+}
+
 CommitResult CompositionState::approve(const Approval& approval) {
     CommitResult out;
     std::lock_guard<std::mutex> lock(mutex_);
-    const auto n = pendingNumber(approval.pendingId);
-    auto it = n ? pending_.find(*n) : pending_.end();
-    if (it == pending_.end()) {
-        out.error = fail("orch.state.unknown_pending", "no pending change '" + approval.pendingId + "'");
+    out.error = approvalError(approval);
+    if (!out.error.ok()) {
+        if (out.error.code == "orch.state.stale") pending_.at(*pendingNumber(approval.pendingId)).info.status = PendingStatus::Stale;
         return out;
     }
-    Pending& p = it->second;
-    if (p.info.status != PendingStatus::Pending) {
-        out.error = fail("orch.state.not_pending", "change '" + p.info.id + "' is " + pendingStatusName(p.info.status));
-        return out;
-    }
-    if (approval.approver.empty() || approval.contentRevision != p.info.baseRevision) {
-        out.error = fail("orch.state.bad_approval", "an approval needs an approver and the content revision the change was staged on");
-        return out;
-    }
-    if (current_->sequence != p.info.baseSequence || current_->contentRevision != p.info.baseRevision) {
-        p.info.status = PendingStatus::Stale;
-        out.error = fail("orch.state.stale", "change '" + p.info.id + "' was staged on sequence " + std::to_string(p.info.baseSequence) +
-                                                 " but the current sequence is " + std::to_string(current_->sequence));
-        return out;
-    }
-    if (history_.size() >= limits_.maxHistory) {
-        out.error = fail("orch.state.limit", "revision history is full");
-        return out;
-    }
+    Pending& p = pending_.at(*pendingNumber(approval.pendingId));
     Snapshot s = *p.result;
     s.sequence = current_->sequence + 1;
     s.parent = current_->sequence;

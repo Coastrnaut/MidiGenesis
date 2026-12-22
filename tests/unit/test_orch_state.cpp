@@ -143,6 +143,7 @@ private slots:
     void staleStagingRefused();
     void nothingChangesWithoutApproval();
     void approvalMustMatch();
+    void checkingAnApproval();
     void lockedMaterialRefused();
     void lockInvariantOracle();
     void authorRules();
@@ -339,6 +340,36 @@ void TestOrchState::approvalMustMatch() {
     QCOMPARE(st->approve(approvalFor(*a.pending)).error.code, std::string("orch.state.not_pending"));  // double approval
     QCOMPARE(st->history().back().approver, std::string("user"));
     QCOMPARE(st->history().back().pendingId, a.pending->id);
+}
+
+// MG-3932: the question gives the answer of approve() and changes nothing.
+void TestOrchState::checkingAnApproval() {
+    orch::StateLimits limits;
+    limits.maxHistory = 2;
+    auto st = makeState(limits);
+    auto a = st->stage(txRequest(*st->current(), {program("BASS", 40)})), b = st->stage(txRequest(*st->current(), {program("BASS", 41)}));
+    QVERIFY(a.ok() && b.ok());
+    const auto same = [&](const orch::Approval& asked, const std::string& code) {
+        const std::string before = dumpState(*st);
+        std::vector<orch::PendingStatus> waiting, after;
+        for (const auto& p : st->pending()) waiting.push_back(p.status);
+        const auto no = st->checkApproval(asked);
+        for (const auto& p : st->pending()) after.push_back(p.status);
+        const bool untouched = dumpState(*st) == before && waiting == after;
+        const auto refused = st->approve(asked).error;
+        return untouched && no.code == code && refused.code == code && refused.message == no.message;
+    };
+    QVERIFY(same({"p77", a.pending->baseRevision, "user"}, "orch.state.unknown_pending"));
+    QVERIFY(same({a.pending->id, a.pending->baseRevision, ""}, "orch.state.bad_approval"));
+    QVERIFY(st->checkApproval(approvalFor(*a.pending)).ok());
+    QCOMPARE(st->pending()[0].status, orch::PendingStatus::Pending);
+    QVERIFY(st->approve(approvalFor(*a.pending)).ok());
+    QVERIFY(same(approvalFor(*a.pending), "orch.state.not_pending"));
+    QVERIFY(same(approvalFor(*b.pending), "orch.state.stale"));
+    QCOMPARE(st->pending()[1].status, orch::PendingStatus::Stale);  // marked by approve(), not by the question
+    auto c = st->stage(txRequest(*st->current(), {program("BASS", 42)}));
+    QVERIFY(c.ok());
+    QVERIFY(same(approvalFor(*c.pending), "orch.state.limit"));
 }
 
 void TestOrchState::lockedMaterialRefused() {
