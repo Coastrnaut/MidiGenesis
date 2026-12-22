@@ -72,7 +72,7 @@ note 12 no longer present"; before the edit it shows "fact present".
 
 ### Functional Requirements
 
-- **FR-001**: Each finding MUST keep its recorded anchor (track, first bar, bars) and the revision it was resolved on, independent of later edits.
+- **FR-001**: Each finding MUST keep its recorded anchor (track, first bar, bars) and the revision it was resolved on (the revision of the findings view it was shown in, MG-2526), independent of later edits.
 - **FR-002**: Each finding MUST carry a fix status: fact present, fact partly removed, fact removed, or cannot tell (with the reason), computed by comparing its cited notes at the recorded revision and at the head of the view's branch.
 - **FR-003**: For removed notes the status MUST name the earliest revision on the branch after the recorded one in which the note is absent.
 - **FR-004**: Nothing is recomputed or measured; no metric runs; storage is read only; no provider is contacted.
