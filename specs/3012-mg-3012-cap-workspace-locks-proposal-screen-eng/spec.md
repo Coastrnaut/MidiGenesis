@@ -6,6 +6,13 @@
 **Input**: MG-3012, capability workspace-locks: proposal screen. Acceptance: "reason shown; nothing applied"; a planted run
 where it does not hold must be rejected.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: When several reasons apply at once, does the screen show all of them or one? → A: One: the first in Apply's order of checks, so the answer always equals what Apply would refuse with.
+- Q: Does asking look at the saved candidates again first, in case another window applied one? → A: Yes, it re-reads them first, as Apply does.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The reason before pressing Apply (Priority: P1)
@@ -55,6 +62,7 @@ When the screen asks on behalf of an agent or the system, the answer is "cannot 
   `candidate.unknown`, `candidate.legacy`, `candidate.orphan`, the chart patch recheck codes, `candidate.altered`,
   `candidate.applied`, `candidate.reserved`, `candidate.sibling_approved`, `candidate.stale`) and a non-empty plain reason.
 - **FR-003**: Asking MUST change nothing: no new song version, no reservation, no approval, no stored event.
+- **FR-006**: The answer MUST give the first failing check only, in Apply's order, after re-reading the saved candidates.
 - **FR-004**: Apply's refusals and their codes MUST be unchanged; Apply and the question MUST use one shared list of checks
   in the same order.
 - **FR-005**: Test `backlog.mg3012.ac01_reason_shown_nothing_applied` MUST pass, and MUST fail under a planted fault (the
