@@ -32,9 +32,9 @@ description: "Task list for MG-2363 one-region exemption and per-route honesty c
 
 ## Phase 5: Polish
 
-- [ ] T007 Build mg_core_tests and midigenesis_mcp; regenerate the MCP catalogue golden (`cmake -DREASON="MG-2363 diagnose exempt" -DCLASS=mcp -P cmake/goldens_update.cmake`) and check its diff holds only the diagnose change
-- [ ] T008 Run backlog.r8_090.ac01/ac02, test_mcp_evaluation, core.mcp_usability_standalone, mcp.stdio_*, governance.interface_index and governance.r6_test_honesty
-- [ ] T009 Plants: exemption ignored (ac01 fails); a number for an unknown metric in evaluate.metrics, and the assessment removed from evaluate.uncertainty (ac02 fails naming that route); restore after each
+- [X] T007 Build mg_core_tests and midigenesis_mcp; regenerate the MCP catalogue golden (`cmake -DREASON="MG-2363 diagnose exempt" -DCLASS=mcp -P cmake/goldens_update.cmake`) and check its diff holds only the diagnose change
+- [X] T008 Run backlog.r8_090.ac01/ac02, test_mcp_evaluation, core.mcp_usability_standalone, mcp.stdio_*, governance.interface_index and governance.r6_test_honesty
+- [X] T009 Plants: exemption ignored (ac01 fails); a number for an unknown metric in evaluate.metrics, and the assessment removed from evaluate.uncertainty (ac02 fails naming that route); restore after each
 - [ ] T010 Remove specs/2363-mg-2363-extends-mg-192-evaluation-tools/RESUME.md in the last commit
 
 ## Dependencies
