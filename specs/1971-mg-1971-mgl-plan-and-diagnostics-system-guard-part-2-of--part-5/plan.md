@@ -34,7 +34,7 @@ Post-design re-check: pass.
 ```text
 tests/mgl/integer_param_fraction_check.cpp       # new: cases paths, audit
 tests/mgl/integer_param_fraction_allow.txt       # new: reviewed allow-list (engine<TAB>param<TAB>reason), sorted
-tests/mgl/CMakeLists.txt                         # mgl.integer_param_fraction (two cases)
+tests/mgl/CMakeLists.txt                         # mgl.integer_param_fraction (paths) and mgl.integer_param_fraction_audit
 tests/fixtures/mgl/mg1971/                       # planted plans: track_param.mgl, override_param.mgl, json_param.json, truncated_param.mgl
 src/generators/engines/*.cpp                     # only the ParamSpec marks of engines the audit finds (truncated = true)
 ```
