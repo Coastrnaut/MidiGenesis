@@ -390,7 +390,12 @@ Json reproduceRun(const fs::path& root, const fs::path& build, const fs::path& o
         linesLeftOut += cmp.text(rel, readBytes(committed).value_or(""), rendered[rel], skipped);
     }
     const bool differs = !cmp.diffs.asArray().empty();
-    doc["outcome"] = Json(differs ? "differs" : "reproduced");
+    // MG-3925 (rp-statistics-wrap.md section 8): "reproduced" needs at least one compared entry; when every entry was skipped
+    // or none had a result, nothing was compared and the outcome says so (the exit is then not 0).
+    doc["outcome"] = Json(differs ? "differs" : entries == 0 ? "nothing_compared" : "reproduced");
+    if (!differs && entries == 0)
+        doc["outcome_reason"] = Json("0 entries were compared (" + std::to_string(skipped.size()) +
+                                     " skipped); nothing was reproduced");
     doc["run"] = Json(pathToUtf8(out.filename()));
     doc["pipeline"] = (*summary)["outcome"];
     Json compared = Json::object();
@@ -495,6 +500,7 @@ Command reproduceCommand() {
                 throw EvidenceError(kExitIo, "evidence.io.write", "cannot write reproduce-track.json");
             wrapped["track"] = trackDoc;
             exit = reproduceTrackPasses(trackDoc) ? kExitOk : kExitValidation;
+            if (doc["outcome"].asString() == "nothing_compared") exit = kExitValidation;  // MG-3925: never a pass with 0 compared
         }
         Outcome o = Outcome::ok(wrapped);
         o.text = text;
