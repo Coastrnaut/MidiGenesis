@@ -1,0 +1,90 @@
+# Feature Specification: Locked material and requested changes in the version diff (MG-3017)
+
+**Feature Branch**: `feat/spec-ahead-2`
+
+**Created**: 2026-12-22
+
+**Status**: Draft
+
+**Input**: Ledger MG-3017: "New capability workspace-locks: revision-diff. Requested events change; locked track events identical; planted run where it does not hold (test must reject)." The ledger states this sentence four times (AC-1 to AC-4, source rows CX015-0110, CX015-0397, CX015-0443 and CX016-0009); it is one capability here, and FR-001 to FR-006 cover all four.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - See that locked parts came through untouched (Priority: P1)
+
+The musician locked the drums and the bass, then asked for the lead in bars 9 to 16 to be rewritten. They compare the
+version before with the version after and the report says, for each locked track, "identical" (every note and every
+controller event the same) or "changed" with how many events differ. Locked notes, chords and sections on other tracks are
+reported the same way.
+
+**Why this priority**: The second half of every acceptance sentence: locked track events identical.
+
+**Independent Test**: Two versions where only the lead changed and the drums and bass are locked: both locked tracks are
+"identical". A planted version where one drum controller event moved while the drums are locked: the report says
+"changed, 1 event", and an oracle that expects "identical" rejects it.
+
+**Acceptance Scenarios**:
+
+1. **Given** a locked track whose notes and controller events are the same in both versions, **When** the versions are compared, **Then** the lock section shows that track as identical with 0 changed events.
+2. **Given** a locked track where one note or one controller event differs in any field, **When** the versions are compared, **Then** the track is shown as changed with the number of differing events, split into notes and controller events.
+3. **Given** locked notes on an unlocked track, a locked chord or a locked section, **When** the versions are compared, **Then** each is shown identical or changed in the same way.
+4. **Given** a track that was locked in the older version and unlocked in the newer one, **When** compared, **Then** the lock change is reported and the track's events are still checked against the older version.
+
+---
+
+### User Story 2 - See that the requested change happened, and only there (Priority: P1)
+
+The musician names what they asked to change (tracks and a bar range). The report says whether events inside that request
+changed (the request took effect) and whether any event outside it changed (the change spilled over).
+
+**Why this priority**: The first half of every acceptance sentence: requested events change.
+
+**Independent Test**: A request "lead, bars 9-16" with a version pair where only those notes changed: requested changed yes,
+outside 0. A planted pair where nothing in the request changed: requested changed no, and an oracle that expects a change
+rejects it. A planted pair where a pad note in bar 3 also changed: outside 1, named.
+
+**Acceptance Scenarios**:
+
+1. **Given** a request and a version pair where events inside it changed, **When** compared with the request, **Then** the report shows the request took effect with the count of changed events inside it.
+2. **Given** a version pair where nothing inside the request changed, **When** compared, **Then** the report shows the request did not take effect (0 changed inside).
+3. **Given** a version pair where events outside the request changed, **When** compared, **Then** the report shows the count outside and names up to 20 of them by track and bar.
+4. **Given** no request, **When** compared, **Then** the report has no request section and is otherwise unchanged.
+
+### Edge Cases
+
+- Identical versions: every locked item identical, request (if given) did not take effect, nothing outside.
+- No locked material in the older version: an empty lock section, not an error.
+- A locked track removed in the newer version: shown as changed, "removed".
+- A request naming a track that exists in neither version, or a bar range that is empty or reversed: refused as a usage error, nothing compared.
+- A version that cannot be read: the existing diff errors, unchanged.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001** (AC-1..AC-4): The comparison of two versions MUST list every track locked in the older version with "identical" or "changed"; identical means every note (all fields, by stable id) and every controller event (in order, all fields) are equal.
+- **FR-002** (AC-1..AC-4): A changed locked track MUST give the number of differing notes and of differing controller events, and "removed" when the track is absent from the newer version.
+- **FR-003**: Locked notes on unlocked tracks, locked chords and locked sections of the older version MUST be reported identical or changed in the same way (notes by id, chords by start, sections by start bar).
+- **FR-004** (AC-1..AC-4): When the person names a request (tracks, a bar range or both), the comparison MUST report the number of changed events inside it, whether the request took effect (at least one), and the number of changed events outside it with up to 20 named by track and bar.
+- **FR-005**: The lock and request sections MUST be offered by `studio branch diff` (new options for the request) and keep every existing field of its report unchanged; without a request there is no request section.
+- **FR-006**: The comparison MUST be read-only: no version, record or event is stored; old songs and their versions are read exactly as before.
+
+### Key Entities
+
+- **Lock check**: per locked item, the identity, identical or changed, and the differing counts.
+- **Request check**: the request, changed inside, took effect, changed outside and the named outside events.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: On a planted pair with two locked tracks untouched and one requested track edited, the report gives identical for both locked tracks and "took effect, 0 outside" (test `backlog.mg_3017.ac01_requested_changed_locked_identical`).
+- **SC-002**: A planted pair with one locked controller event moved is reported changed with 1 event, and the oracle rejects it as a lock violation (test `backlog.mg_3017.ac02_planted_locked_change_rejected`).
+- **SC-003**: A planted pair where the request did not change is reported "did not take effect", and the oracle rejects it (test `backlog.mg_3017.ac03_planted_request_unchanged_rejected`).
+- **SC-004**: The diff report of a pair without locks or request is byte-identical to the report before this feature apart from the empty lock section.
+
+## Assumptions
+
+- "Events" are notes and controller events (program, controller, pitch bend, pressure) of a track; chords and sections are checked only where they are locked.
+- The bar range is 1-based and inclusive, as in the other studio commands; a note is inside when its start lies in the range.
+- The lock state is read from the older version: what was locked when the change was asked for.
