@@ -14,6 +14,20 @@ behaviour reverted to its passed state, so this ask fails]. Full review: not cov
 critique-round records of the passed MG-374 durable critique loop (one record per evaluated round; one candidate per
 kept round). The records and their stored form stay as they are; this feature only reads them.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (group agent rules): documented reversible defaults, not owner approvals.
+
+- Q: Do the measured values (value, typical, deviation) take part in the shared fact? → A: No; they change as the song
+  is revised, so rounds attacking the same slice of the same metric would split. The fact is metric, slice kind, track,
+  first bar and bar count; the label shows the first round's measured value and typical value as context.
+- Q: Do rounds of different loops share a group? → A: No; the grouping works on one loop's records (the caller passes
+  one loop), so a group never mixes loops.
+- Q: Is there a new command or screen in this feature? → A: No; the shared rule and its test only (no new command,
+  tool or window, so no interface-index, keyboard or Alt-letter change). A later id may show it in a list.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Candidates that answer the same critique fact are grouped under one label (Priority: P1)
@@ -57,7 +71,7 @@ own unlabelled row, must be caught).
 - **FR-001**: The rounds of one loop MUST be grouped by the fact they cite: metric, slice kind, track, first bar and bar
   count; two rounds share a group exactly when all five are equal.
 - **FR-002**: Each group MUST have one label naming the fact in words (metric, the track when the slice is a track,
-  the bars), the round numbers, how many rounds and how many were kept, and the candidate branch of each kept round.
+  the bars, the first round's measured and typical value), the round numbers, how many rounds and how many were kept, and the candidate branch of each kept round.
 - **FR-003**: Groups MUST be in the order of their first round; the result MUST be the same for the same records.
 - **FR-004**: The grouping MUST read stored records only: nothing recomputed, no provider, no change to the song, the
   records or their stored form.
