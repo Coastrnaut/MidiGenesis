@@ -37,7 +37,7 @@ description: "Tasks for MG-2704 album duplicate guard controls"
 
 ## Phase 6: User Story 4 - mask specificity (P3)
 
-- [ ] T008 [US4] Implement mask rows (removed = notes before - notes after the MG-746 mask; inside = notes of declared whole uses found by onset and pitch; mask_exact) and the unrelated-copy control (first span with no masked note of the first pitched track of the first measured song, copied at the same ticks into a new track of a copy of the second measured song, guard run with the album motifs) in src/analysis/album/album_duplicate_controls.cpp
+- [ ] T008 [US4] Implement mask rows (removed = notes before - notes after the MG-746 mask; inside = notes of declared whole uses found by onset and pitch; mask_exact) and the unrelated-copy control (first span, over the pitched tracks in order, of the first measured song with no masked note, at least 16 notes and at least 8 distinct elements in a representation with a span threshold, copied at the same ticks into a new track of a copy of the second measured song, guard run with the album motifs) in src/analysis/album/album_duplicate_controls.cpp
 - [ ] T009 [US4] Implement `albumDuplicateControlsJson()` with the statement and the initial-key note in src/analysis/album/album_duplicate_controls.cpp
 
 ## Phase 7: Tests

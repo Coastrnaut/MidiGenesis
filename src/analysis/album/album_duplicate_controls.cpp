@@ -11,6 +11,7 @@
 #include <tuple>
 
 #include "midigenesis/analysis/motif_search.h"
+#include "midigenesis/analysis/similarity_representations.h"
 
 namespace mg::analysis {
 
@@ -116,10 +117,12 @@ DupPaletteRow paletteRow(const std::string& a, const Composition& ca, const std:
     return r;
 }
 
-// The unrelated-copy control: the first span of the first pitched track with notes of the first measured song that
-// holds no masked note and at least kUnrelatedMinNotes notes is copied onto a new track of a copy of the second measured
-// song, starting at the first span of that song long enough to hold it (onsets keep their offsets); the guard runs over
-// the album with that copy in place of the second song, with the album's motifs.
+// The unrelated-copy control: over the pitched tracks of the first measured song in order, the first span that holds no
+// masked note, at least kUnrelatedMinNotes notes and, in at least one representation with a span threshold, at least
+// kDupMinSpanSet distinct elements (so the guard can compare it; a span of repeated chords cannot be) is copied onto a
+// new track of a copy of the second measured song, starting at the first span of that song long enough to hold it
+// (onsets keep their offsets); the guard runs over the album with that copy in place of the second song, with the
+// album's motifs.
 Result<DupUnrelatedCopy> unrelatedCopy(const std::vector<AlbumSongInput>& songs,
                                        const std::vector<AlbumMotifInput>& motifs, const AlbumDupReport& report) {
     DupUnrelatedCopy u;
@@ -135,59 +138,69 @@ Result<DupUnrelatedCopy> unrelatedCopy(const std::vector<AlbumSongInput>& songs,
     const Composition& src = *songs[ia].song;
     u.source = songs[ia].id;
     u.target = songs[ib].id;
-    const Track* track = nullptr;
-    for (const auto& t : src.tracks)
-        if (pitchedTrack(t) && !t.notes.empty()) {
-            track = &t;
-            break;
+    bool anyPitched = false;
+    const auto& th = albumDupThresholds();
+    for (std::size_t ti = 0; ti < src.tracks.size(); ++ti) {
+        const Track* track = &src.tracks[ti];
+        if (!pitchedTrack(*track) || track->notes.empty()) continue;
+        anyPitched = true;
+        for (const auto& sp : spansOf(src)) {
+            const bool masked = std::any_of(report.masked.begin(), report.masked.end(), [&](const MaskedSpan& m) {
+                return m.song == u.source && m.track == track->name && m.bar <= sp.barLast && m.barLast >= sp.bar;
+            });
+            if (masked) continue;
+            std::vector<Note> notes;
+            for (const auto& n : track->notes)
+                if (n.start >= sp.start && n.start < sp.end) notes.push_back(n);
+            if (notes.size() < kUnrelatedMinNotes) continue;
+            bool measurable = false;
+            for (std::size_t r = 0; r < kReprs.size() && !measurable; ++r) {
+                if (!th[r].span) continue;
+                ReprSelection sel;
+                sel.track = static_cast<int>(ti);
+                sel.spanStart = sp.start;
+                sel.spanEnd = sp.end;
+                auto set = representation(src, kReprs[r], 0, sel);
+                if (!set.ok()) return Result<DupUnrelatedCopy>(set.error());
+                measurable = set->grams.size() >= kDupMinSpanSet;
+            }
+            if (!measurable) continue;
+            Tick extent = 0;
+            for (const auto& n : notes) extent = std::max(extent, n.start - sp.start + 1);
+            Composition target = *songs[ib].song;
+            const auto targetSpans = spansOf(target);
+            const auto fit = std::find_if(targetSpans.begin(), targetSpans.end(),
+                                          [&](const Span& t) { return t.end - t.start >= extent; });
+            if (fit == targetSpans.end()) continue;
+            for (auto& n : notes) n.start = n.start - sp.start + fit->start;
+            Track copy;
+            copy.name = "unrelated_copy";
+            copy.role = track->role;
+            copy.channel = 5;
+            copy.program = track->program;
+            StableId maxId = 0;
+            for (const auto& t : target.tracks) maxId = std::max(maxId, t.id);
+            copy.id = maxId + 1;
+            copy.notes = std::move(notes);
+            target.tracks.push_back(std::move(copy));
+            std::vector<AlbumSongInput> album = songs;
+            album[ib].song = &target;
+            auto rep = albumDuplicates(album, motifs);
+            if (!rep.ok()) return Result<DupUnrelatedCopy>(rep.error());
+            u.track = track->name;
+            u.label = sp.label;
+            u.bar = sp.bar;
+            u.barLast = sp.barLast;
+            u.outcome = "missed";
+            for (const auto& p : rep->pairs)
+                if (p.a == u.source && p.b == u.target && !p.flags.empty()) u.outcome = "caught";
+            return u;
         }
-    if (!track) {
-        u.outcome = "not_applicable";
-        u.reason = "the first measured song has no pitched notes";
-        return u;
-    }
-    u.track = track->name;
-    for (const auto& sp : spansOf(src)) {
-        const bool masked = std::any_of(report.masked.begin(), report.masked.end(), [&](const MaskedSpan& m) {
-            return m.song == u.source && m.track == track->name && m.bar <= sp.barLast && m.barLast >= sp.bar;
-        });
-        if (masked) continue;
-        std::vector<Note> notes;
-        for (const auto& n : track->notes)
-            if (n.start >= sp.start && n.start < sp.end) notes.push_back(n);
-        if (notes.size() < kUnrelatedMinNotes) continue;
-        Tick extent = 0;
-        for (const auto& n : notes) extent = std::max(extent, n.start - sp.start + 1);
-        Composition target = *songs[ib].song;
-        const auto targetSpans = spansOf(target);
-        const auto fit = std::find_if(targetSpans.begin(), targetSpans.end(),
-                                      [&](const Span& t) { return t.end - t.start >= extent; });
-        if (fit == targetSpans.end()) continue;
-        for (auto& n : notes) n.start = n.start - sp.start + fit->start;
-        Track copy;
-        copy.name = "unrelated_copy";
-        copy.role = track->role;
-        copy.channel = 5;
-        copy.program = track->program;
-        StableId maxId = 0;
-        for (const auto& t : target.tracks) maxId = std::max(maxId, t.id);
-        copy.id = maxId + 1;
-        copy.notes = std::move(notes);
-        target.tracks.push_back(std::move(copy));
-        std::vector<AlbumSongInput> album = songs;
-        album[ib].song = &target;
-        auto rep = albumDuplicates(album, motifs);
-        if (!rep.ok()) return Result<DupUnrelatedCopy>(rep.error());
-        u.label = sp.label;
-        u.bar = sp.bar;
-        u.barLast = sp.barLast;
-        u.outcome = "missed";
-        for (const auto& p : rep->pairs)
-            if (p.a == u.source && p.b == u.target && !p.flags.empty()) u.outcome = "caught";
-        return u;
     }
     u.outcome = "not_applicable";
-    u.reason = "no span of the track is free of masked motif uses, holds enough notes and fits a span of the target";
+    u.reason = anyPitched ? "no span of a pitched track is free of masked motif uses, holds enough notes and distinct "
+                            "elements, and fits a span of the target"
+                          : "the first measured song has no pitched notes";
     return u;
 }
 
