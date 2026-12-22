@@ -73,7 +73,8 @@ fact; no uncertainty) gives exactly one accepted finding and four rejected ones 
 - A reply object without a `findings` array (missing, or another type) gives accepted_findings 0 and an empty
   rejected_findings list, with no warning.
 - The frozen S5a prompt does not ask for a bar or an uncertainty, so a reply that follows it exactly has its findings
-  rejected; the result says so rather than presenting them (a warning names the count; recorded as an open point for research).
+  rejected; the result says so rather than presenting them (a warning names the count of rejected findings and appears only when at least one is rejected; recorded as an
+  open point for research).
 
 ## Requirements *(mandatory)*
 
@@ -84,7 +85,7 @@ fact; no uncertainty) gives exactly one accepted finding and four rejected ones 
 - **FR-002**: A finding MUST be accepted only when it (a) cites a bar (an integer field `bar` of at least 1, or the word
   "bar" or "bars" followed by a number in its problem or change text) or a note (a non-empty `note` field), (b) cites at least
   one fact id in `facts` and every cited id is one this run sent, and (c) states an uncertainty (a non-empty `uncertainty`
-  text, or a `confidence` number from 0 to 1).
+  text, or a `confidence` number from 0 to 1, both ends included).
 - **FR-003**: The s5a result MUST include accepted_findings (the number accepted) and rejected_findings (one entry per other
   finding: its 0-based index and its reasons), whenever the reply is one JSON object.
 - **FR-004**: The reasons MUST be from this fixed list: "not an object", "no bar or note", "no fact", "unknown fact <id>",

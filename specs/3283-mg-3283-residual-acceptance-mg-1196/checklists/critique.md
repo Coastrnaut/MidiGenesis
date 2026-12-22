@@ -42,12 +42,14 @@ Ownership: `[x]` means the reviewer judged the requirement-quality item met; it 
 
 ## Re-run 2026-12-21 (Skill): empty replies, warning, read-only guarantee
 
-- [ ] CHK017 Is the result defined for a reply object with no `findings` array, consistently in Clarifications, Edge Cases and the contract? [Consistency, Spec §Edge Cases, contracts/s5a-findings.md]
-- [ ] CHK018 Is it stated when the warning appears (some findings rejected) and when it does not (none rejected, or no findings array)? [Clarity, Spec §Edge Cases]
-- [ ] CHK019 Is the order of reasons for a finding that breaks several rules stated? [Clarity, Spec §Edge Cases, §FR-004]
-- [ ] CHK020 Is the read-only guarantee measurable (same reply file, hashes record, prompt and request count)? [Measurability, Spec §FR-005]
-- [ ] CHK021 Is the confidence range (0 to 1) stated with its ends, so that 0 and 1 are known to count? [Clarity, Spec §FR-002]
+- [x] CHK017 Is the result defined for a reply object with no `findings` array, consistently in Clarifications, Edge Cases and the contract? [Consistency, Spec §Edge Cases, contracts/s5a-findings.md]
+- [x] CHK018 Is it stated when the warning appears (some findings rejected) and when it does not (none rejected, or no findings array)? [Clarity, Spec §Edge Cases]
+- [x] CHK019 Is the order of reasons for a finding that breaks several rules stated? [Clarity, Spec §Edge Cases, §FR-004]
+- [x] CHK020 Is the read-only guarantee measurable (same reply file, hashes record, prompt and request count)? [Measurability, Spec §FR-005]
+- [x] CHK021 Is the confidence range (0 to 1) stated with its ends, so that 0 and 1 are known to count? [Clarity, Spec §FR-002]
 
 ## Notes
 
 - Reviewed 2026-12-21 against spec.md, plan.md, research.md, data-model.md and contracts/: all items met.
+- Re-run review 2026-12-21: CHK017-021 met; CHK018 and CHK021 after the spec stated when the warning appears and that
+  confidence 0 and 1 both count.
