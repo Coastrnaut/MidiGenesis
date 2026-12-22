@@ -682,6 +682,7 @@ Result<PostResult> postReply(const PostOptions& o) {
     auto reply = readFile(o.reply, 16u * 1024u * 1024u);
     if (!reply.ok()) return reply.error();
     // MG-3912: the runner's reply.txt of a joined song is only its last part; the song is joined.txt.
+    std::vector<std::string> seamWarnings;
     const fs::path beside = pathFromUtf8(o.reply).parent_path();
     if (auto rec = readFile(pathToUtf8(beside / "record.json")); rec.ok()) {
         const auto j = Json::parse(rec.value());
@@ -690,6 +691,7 @@ Result<PostResult> postReply(const PostOptions& o) {
             auto whole = ai::factory::songText(beside, j.value());
             if (!whole.ok()) return whole.error();
             reply = whole.value().text;
+            seamWarnings = whole.value().warnings;
         }
     }
     // MG-3689: the edit trace (MG-3649) of this chart, checked before anything is written.
@@ -841,6 +843,7 @@ Result<PostResult> postReply(const PostOptions& o) {
         if (!r.ok()) return r.error();
     }
     PostResult r;
+    r.warnings = seamWarnings;
     r.attempt = attempt;
     r.ready = reasons.size() == 0;
     r.record = record;

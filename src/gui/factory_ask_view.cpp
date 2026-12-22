@@ -320,7 +320,9 @@ bool FactoryAskView::openDelivered(int cell) {
         showError(QStringLiteral("factory.ask.open"), why);
         return false;
     }
-    status_->setText(tr("Song %1 opened as a new song.").arg(cell));
+    QString opened = tr("Song %1 opened as a new song.").arg(cell);
+    for (const auto& w : text.value().warnings) opened += tr(" Warning: %1.").arg(QString::fromStdString(w));
+    status_->setText(opened);
     return true;
 }
 

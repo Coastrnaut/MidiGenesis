@@ -1,5 +1,6 @@
 // MG-3526: the bench part of a factory attempt record and the cells reader (see midigenesis/ai/factory.h and
 // specs/3526-mg-3526-cell-charge-settings). Qt-free; reads records only, never request, reply or system text.
+#include <algorithm>
 #include <map>
 
 #include "midigenesis/ai/factory.h"
@@ -75,6 +76,15 @@ Result<SongText> songText(const fs::path& dir, const Json& r) {
     if (s.sha256 != (joined.isObject() ? joined["sha256"].asString() : s.lastReplySha256))
         return joined.isObject() ? R::fail("factory.joined_mismatch", "joined.txt does not hash to the sha256 in the attempt's record")
                                  : R::fail("factory.reply_mismatch", "reply.txt does not hash to the attempt's reply_sha256");
+    if (joined.isObject())
+        for (const auto& seam : joined["seams"].asArray()) {
+            if (seam["kind"].asString() != "cut_line") continue;
+            const std::string note = seam["note"].asString();
+            const auto colon = note.find(": ");  // the note ends with the text around the seam
+            const auto at = colon == std::string::npos ? std::string::npos : s.text.find(note.substr(colon + 2));
+            const std::string where = at == std::string::npos ? "" : " " + std::to_string(1 + std::count(s.text.begin(), s.text.begin() + static_cast<std::ptrdiff_t>(at), '\n'));
+            s.warnings.push_back("joined inside line" + where + " of joined.txt, not yet accepted by a person");
+        }
     return s;
 }
 

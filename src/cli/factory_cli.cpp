@@ -337,6 +337,7 @@ int cmdFromCell(const std::vector<std::string>& args) {
     std::cout << "from-cell: cell " << in.cell << " attempt " << r.value().attempt << " header " << r.value().headerSha256 << " fallbacks "
               << r.value().fallbacks.size() << "\n";
     for (const auto& [field, source] : r.value().fallbacks) std::cout << "fallback " << field << ": " << source << "\n";
+    for (const auto& w : r.value().warnings) std::cerr << "warning: " << w << "\n";  // MG-3912
     return 0;
 }
 
@@ -402,6 +403,9 @@ int cmdRecord(const std::vector<std::string>& args) {
             auto d = factory::resultFromAttempt(header, attempt, named, sha256Hex(bytes));
             if (!d) return factoryFail(5, d.error().code, d.error().message);
             in.data = d.value();
+            // MG-3912: a song joined inside a line is imported with a warning
+            if (auto text = ai::factory::songText(pathFromUtf8(o.values.at("attempt")).parent_path(), attempt); text.ok())
+                for (const auto& w : text.value().warnings) std::cerr << "warning: " << w << "\n";
         } else if (o.values.count("data")) {
             if (int rc = readJson(o.values.at("data"), in.data)) return rc;
         }

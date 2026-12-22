@@ -844,7 +844,8 @@ sha256 was checked. This holds for `factory record from-cell`, `factory record e
 attempt's `reply.txt` and the studio. They refuse with `factory.joined_unresolved`, `factory.joined_missing` or
 `factory.joined_mismatch`; the last part is never used in its place. An imported song's `reply.txt` is the whole song and
 `reply-last.txt` the raw last reply. A song from several replies is never a first pass (`joined_reply`). Songs that an earlier
-version imported from such a cell can hold only the last part: import them again into a new folder.
+version imported from such a cell can hold only the last part: import them again into a new folder. A record that was joined
+inside a line gives a warning that names the line: nobody has accepted that seam yet.
 
 An answer that ends with Claude Code's output limit error is held as cut off (or as continued). A reply whose text cannot be
 stored is held with `factory.reply_unsaved`, never replied.

@@ -106,6 +106,7 @@ struct SongText {
     std::string lastReplySha256;     // the raw last reply (reply.txt)
     std::string rule;                // the continuation's rule, "" without a continuation
     bool severalReplies = false;     // joined, or continued by Claude Code: never a first pass
+    std::vector<std::string> warnings;  // one per seam inside a line: its line in joined.txt; no person has accepted it yet
 };
 bool severalReplies(const Json& attemptRecord);
 Result<SongText> songText(const std::filesystem::path& attemptDir, const Json& attemptRecord);

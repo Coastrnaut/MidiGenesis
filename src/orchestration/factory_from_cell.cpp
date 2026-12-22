@@ -290,6 +290,12 @@ Result<FromCellResult> recordFromCell(const FromCellInput& in) {
         t["sha256"] = chosen.sha256;
         t["last_reply_sha256"] = chosen.lastReplySha256;
         t["rule"] = chosen.rule.empty() ? Json() : Json(chosen.rule);
+        if (!chosen.warnings.empty()) {
+            Json w = Json::array();
+            for (const auto& x : chosen.warnings) w.push(x);
+            t["warnings"] = w;
+        }
+        res.warnings = chosen.warnings;
         fc["text"] = t;
         fc["joined_reply"] = true;
     }

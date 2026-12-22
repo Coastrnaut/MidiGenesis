@@ -219,6 +219,8 @@ complete second reply. It notes in a file when it starts the second reply.
   `factory.joined_missing` and `factory.joined_mismatch`. Nothing is written.
 - **FR-018**: A song that was joined or continued MUST NOT be marked as a first pass, also when it was imported first. The
   song record's header and result event MUST name this; those of other songs MUST NOT get new fields.
+- **FR-021**: A song whose record says that it was joined inside a line MUST be imported with a visible warning that names the
+  line and says "not yet accepted by a person"; the song record MUST keep the warning.
 - **FR-019**: An error result whose text says that the output token maximum was exceeded MUST get class `continued` without the
   setting when the answer was continued, else `truncated`. The text of the last reply MUST be kept.
 - **FR-020**: When `reply.txt` or `joined.txt` cannot be written, the cell MUST be `held` with `factory.reply_unsaved` and
