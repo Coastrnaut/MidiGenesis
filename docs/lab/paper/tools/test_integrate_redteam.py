@@ -46,6 +46,18 @@ def test_two_ids_for_one_work():
     assert build_sources.duplicate_groups([preprint, other]) == {}
 
 
+def test_cited_only():
+    entry = {"key": "Lee2024x", "id": "arxiv:2401.00001", "file": "x.pdf", "sha256": "aa", "paper": "p.md", "cited_as": "Lee 2024"}
+    good = {"bib_ids": {"Lee2024x": "arxiv:2401.00001"}, "register_ids": {"doi:10.1/x"}, "papers": {"p.md": "As shown (Lee\n2024)."},
+            "hashes": {"x.pdf": "aa"}}
+    assert build_sources.cited_only_problems([entry], **good) == []
+    assert build_sources.cited_only_problems([entry], **{**good, "hashes": None}) == []
+    planted = {"bib_ids": {}, "register_ids": {"arxiv:2401.00001"}, "papers": {"p.md": "No citation."}, "hashes": {"x.pdf": "bb"}}
+    for field, bad in planted.items():  # each fault alone gives one problem
+        assert len(build_sources.cited_only_problems([entry], **{**good, field: bad})) == 1, field
+    assert len(build_sources.cited_only_problems([entry], **planted)) == 4
+
+
 def test_unrelated_locator():
     pages = ["Title page", "Results: 1,234 of 1,750 files passed (0.705).", "Methods", "Thanks to 12 people and 34 helpers."]
     finding = "Of 1750 files, 1234 passed."
@@ -60,6 +72,7 @@ def test_unrelated_locator():
 def main():
     test_cited_ids()
     test_two_ids_for_one_work()
+    test_cited_only()
     test_unrelated_locator()
     test_link_fields()
     test_search_text()
