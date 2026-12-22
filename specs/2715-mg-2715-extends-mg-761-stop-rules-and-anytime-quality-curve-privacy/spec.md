@@ -65,8 +65,9 @@ the MG-761 objective across all repair iterations and fresh samples; ties keep t
 
 **Why this priority**: AC-1's cap and budget reallocation; keeping the last instead of the best loses quality.
 
-**Independent Test**: A mock script whose round-2 song is better than round 3 keeps round 2; with fresh samples on and
-budget 6, three repair rounds then three fresh samples run, and a fresh sample that is better is kept.
+**Independent Test**: A mock script whose round-2 song is better than round 3 keeps round 2; with fresh samples on and an
+evaluation budget of 7, iteration 0 and three repair rounds use 4 evaluations, three fresh samples use the other 3, and a
+fresh sample that is better is kept.
 
 **Acceptance Scenarios**:
 
@@ -90,8 +91,7 @@ anytime record and the run summary name the same rule and iteration; a planted m
 ### Edge Cases
 
 - Defaults unchanged: without `revision_cap` and fresh samples, existing runs, scripts and stored decision logs replay
-  and give the same outcomes and steps (fixed_point can only fire where the old run repeated a revision; such stored runs
-  are not re-run).
+  and give the same outcomes and steps; every new behaviour (fixed_point, revision_cap, fresh samples) is opt-in.
 - Fresh samples use offline engines only; they never call a provider, even when the repair phase did.
 - Evaluation budget unset: fresh samples cannot be on (refused as invalid options).
 - A fresh sample equal to an evaluated revision counts against the budget and is recorded, not kept twice.
@@ -109,9 +109,12 @@ anytime record and the run summary name the same rule and iteration; a planted m
   the budget is spent or a song satisfies every hard constraint.
 - **FR-004**: The kept song MUST be the best by the MG-761 lexicographic objective over every evaluated song of the run
   (ties: earliest); when it is not the draft head at the end, it is staged once more as the final revision with a `select` step; main is never touched.
+- **FR-011**: Every evaluated song counts one evaluation against the budget: iteration 0, each repair round and each fresh
+  sample, including a fresh sample whose revision was already evaluated.
 - **FR-005**: Every fresh sample MUST have an anytime record (`phase: fresh`, seed, objective); repair records carry
   `phase: repair`.
-- **FR-006**: The run outcome MUST name the repair stop rule, and when the fresh phase ran, its end rule; the summary, the
+- **FR-006**: The run outcome MUST name the repair stop rule, and when the fresh phase ran, its end rule, written
+  `<repair rule>+<fresh end>` (for example `fixed_point+budget_evaluations`); the summary, the
   run's iteration count and the last anytime record MUST agree (AC-3).
 - **FR-007**: Defaults MUST keep existing runs, mock scripts and stored decision logs unchanged; stored projects replay
   unchanged.
