@@ -1,6 +1,7 @@
 // MG-3662: the automatic usage reader on the studio's Claude Code route, with the fake claude printing planted usage
 // reports. Nothing real runs; no credential is read.
 #include "mg_test_main.h"
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QJsonArray>
@@ -83,6 +84,44 @@ struct Rig {
 
 class TestClaudeCliUsageReader : public QObject {
     Q_OBJECT
+    struct Lane {
+        Result<UsageReading> got = Error{"x", "x"};
+        int tries = 0;
+    };
+    static int countLines(const QString& path) {
+        QFile f(path);
+        return f.open(QIODevice::ReadOnly) ? static_cast<int>(QString::fromUtf8(f.readAll()).split('\n', Qt::SkipEmptyParts).size()) : 0;
+    }
+    // n lanes on the real clock, one share folder and one start count; the read limit 1.5 s, the hold 1 s.
+    static std::vector<Lane> runLanes(QTemporaryDir& share, const char* exitCode, int hangFirst, int n) {
+        std::vector<std::unique_ptr<Rig>> rigs;
+        for (int i = 0; i < n; ++i) {
+            rigs.push_back(std::make_unique<Rig>());
+            rigs.back()->open("usage_ok.txt");
+            auto p = rigs.back()->program("usage_ok.txt", exitCode);
+            p.extraEnv["FAKE_CLAUDE_COUNT"] = share.filePath("starts.txt").toStdString();
+            p.extraEnv["FAKE_CLAUDE_USAGE_HANG_FIRST"] = std::to_string(hangFirst);
+            rigs.back()->route->setProgram(p);
+            rigs.back()->route->setUsageShareFolder(share.path());
+            rigs.back()->route->setClock([] { return static_cast<std::int64_t>(QDateTime::currentSecsSinceEpoch()); });
+            rigs.back()->route->setUsageReadTimeoutMs(1500);
+            rigs.back()->route->setUsageFailureHoldSeconds(1);
+        }
+        std::vector<Lane> lanes(n);
+        std::vector<std::thread> threads;
+        for (int i = 0; i < n; ++i)
+            threads.emplace_back([&, i] {
+                for (int t = 0; t < 4; ++t) {  // factory_host: the first try and three retries of cli.usage.reader_failed
+                    if (t > 0) std::this_thread::sleep_for(std::chrono::milliseconds(50));
+                    lanes[i].got = rigs[i]->route->readUsage();
+                    ++lanes[i].tries;
+                    if (lanes[i].got.ok() || lanes[i].got.error().code != "cli.usage.reader_failed") break;
+                }
+            });
+        for (auto& t : threads) t.join();
+        return lanes;
+    }
+
 private slots:
     void readingFeedsTheGuard() {
         Rig r;
@@ -329,6 +368,48 @@ private slots:
         auto after = b.route->readUsage();
         QVERIFY(after.ok() && after.value().weeklyPercent == 50.0);
         QCOMPARE(b.starts().size(), 1);
+    }
+
+    // Many lanes at once (lead review of MG-3929): 60 runs of one login on one lock, each with the factory's four tries
+    // (the try loop of factory_host, its waits shortened). The first read hangs until its limit, the second answers:
+    // every lane gets the reading, none pauses, two reads start in total, and the shared failure costs each lane one try.
+    void manyLanesOneHangThenAnswer() {
+        QTemporaryDir share;
+        const auto lanes = runLanes(share, "0", 1, 60);
+        QCOMPARE(countLines(share.filePath("starts.txt")), 2);
+        for (const auto& l : lanes) {
+            QVERIFY2(l.got.ok(), l.got.ok() ? "" : l.got.error().message.c_str());
+            QCOMPARE(l.got.value().weeklyPercent, 50.0);
+            QVERIFY(l.tries <= 2);
+        }
+    }
+    // Four failures in a row: every lane uses its four tries and pauses (no reading, so nothing is sent); four reads start.
+    void manyLanesFourFailuresAllPause() {
+        QTemporaryDir share;
+        const auto lanes = runLanes(share, "3", 0, 60);
+        QCOMPARE(countLines(share.filePath("starts.txt")), 4);
+        for (const auto& l : lanes) {
+            QVERIFY(!l.got.ok());
+            QCOMPARE(QString::fromStdString(l.got.error().code), QString("cli.usage.reader_failed"));
+            QCOMPARE(l.tries, 4);
+        }
+    }
+    // The test folders never move the real program off the machine-wide lock: it refuses to read while one is set.
+    void realRouteRefusesTestFolders() {
+        for (const char* name : {"MG_TEST_USAGE_LOCK_DIR", "MG_TEST_USAGE_SHARE_DIR"}) {
+            Rig r;
+            r.open("usage_ok.txt");
+            CliProgram p = r.program("usage_ok.txt");
+            p.fake = false;  // as the real program; the refusal comes before any start
+            r.route->setProgram(p);
+            qputenv(name, r.tmp.path().toUtf8());
+            auto u = r.route->readUsage();
+            qunsetenv(name);
+            QVERIFY(!u.ok());
+            QCOMPARE(QString::fromStdString(u.error().code), QString("cli.usage.test_folder_set"));
+            QVERIFY(QString::fromStdString(u.error().message).contains(QString::fromLatin1(name)));
+            QCOMPARE(r.starts().size(), 0);
+        }
     }
 
     // AC-6/AC-7: a reply's rate-limit event becomes the shared reading with no usage read; the newest by source time

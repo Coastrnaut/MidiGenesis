@@ -156,7 +156,7 @@ void headingCases() {
     EXPECT(failed(parseUsageReport("What's contributing to your usage?\r\n", 1)));
     EXPECT(suspected(parseUsageReport("You are welcome! Your usage looks fine.\n", 1)));
     EXPECT(suspected(parseUsageReport("  60%  Long sessions that stay open\nLast 24h: 120 requests\n", 1)));
-    EXPECT(kUsageReadTimeoutSeconds == 300 && kUsageLockWaitSeconds == 330 && kUsageShareMaxAgeSeconds == 300 &&
+    EXPECT(kUsageReadTimeoutSeconds == 300 && kUsageLockWaitSeconds == 390 && kUsageShareMaxAgeSeconds == 300 &&
            kUsageFailureHoldSeconds == 60);
 }
 
