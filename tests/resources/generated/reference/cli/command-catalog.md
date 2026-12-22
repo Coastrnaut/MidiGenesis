@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 186
+Catalog version: mg.studio.catalog/1 minor 189
 
-Commands: 186. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 189. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -20165,6 +20165,143 @@ Output schema (`result`):
     "decisions",
     "faults",
     "outcome"
+  ],
+  "type": "object"
+}
+```
+
+## studio auto revise
+
+MG-2720: the MG-682 bounded revision loop (located repair or resample, matched rounds) against one located constraint on a new draft branch auto/revise-N (offline only; never promotes)
+
+- Side effect: write
+- Needs: consent no, budget no, base revision optional, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio auto revise --project {project} --plan {song} --constraint {song} --arm located-repair --json` -> exit 4: the constraint must be a located constraint JSON file (a song file is refused before anything is written)
+- `studio auto revise --project {project} --plan {song} --arm best --json` -> exit 2: --arm takes located-repair or resample only
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "arm": {
+      "description": "MG-682 arm: located repair re-realises the located track in the located bars, resample the whole plan",
+      "enum": [
+        "located-repair",
+        "resample"
+      ],
+      "type": "string"
+    },
+    "brief": {
+      "description": "brief targets file; every round is re-checked against it and a round that breaks it is refused",
+      "type": "string"
+    },
+    "constraint": {
+      "description": "located constraint JSON file: track, from_bar, to_bar, kind (max_pitch, min_pitch, note_count), bound or lo and hi",
+      "type": "string"
+    },
+    "plan": {
+      "description": "MGL plan file",
+      "type": "string"
+    },
+    "rounds": {
+      "description": "evaluation rounds, the matched budget (default 4)",
+      "maximum": 8,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "seed_base": {
+      "description": "round r uses seed_base + r (default 1000; the initial realisation uses seed 1)",
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "arm",
+    "plan",
+    "constraint"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "arm": {
+      "enum": [
+        "located_repair",
+        "resample"
+      ],
+      "type": "string"
+    },
+    "branch": {
+      "type": "string"
+    },
+    "budget": {
+      "type": "integer"
+    },
+    "cost_micros": {
+      "enum": [
+        0
+      ],
+      "type": "integer"
+    },
+    "evaluations": {
+      "type": "integer"
+    },
+    "final_distance": {
+      "type": "integer"
+    },
+    "improved": {
+      "type": "boolean"
+    },
+    "initial_distance": {
+      "type": "integer"
+    },
+    "record": {
+      "description": "the midigenesis.r6.revision_arm.v1 record (rounds, seeds, distances, refusals, span hashes, curve)",
+      "type": "object"
+    },
+    "record_sha256": {
+      "description": "sha256 of the record JSON, also named in the version's reason",
+      "type": "string"
+    },
+    "revision": {
+      "description": "the one version on the branch: the best accepted song, or the initial realisation",
+      "type": "string"
+    },
+    "run": {
+      "description": "the N of the draft branch auto/revise-N",
+      "minimum": 1,
+      "type": "integer"
+    },
+    "satisfied": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "run",
+    "arm",
+    "branch",
+    "revision",
+    "budget",
+    "evaluations",
+    "initial_distance",
+    "final_distance",
+    "satisfied",
+    "improved",
+    "cost_micros",
+    "record",
+    "record_sha256"
   ],
   "type": "object"
 }

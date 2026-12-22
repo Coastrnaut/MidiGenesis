@@ -6,9 +6,9 @@
     "matcher": 3,
     "mcp": 108,
     "mcp-route": 3,
-    "schema": 377,
+    "schema": 387,
     "sidecar": 1,
-    "studio": 186,
+    "studio": 189,
     "trace": 2
   },
   "generated_by": "mg_repo_check interface-index --write (MG-3694); do not edit",
@@ -7556,6 +7556,15 @@
       "owner_source": "spec",
       "registry": "parity-map",
       "spec_path": "specs/762-mg-762-decision-log-and-promotion-guard",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
+      "name": "auto revise",
+      "owner": "MG-2720",
+      "owner_source": "spec",
+      "registry": "parity-map",
+      "spec_path": "specs/2720-mg-2720-extends-mg-767-studio-cli-for-autonomous-runs",
       "support": "supported"
     },
     {
