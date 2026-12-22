@@ -17,11 +17,11 @@ approved findings can vanish from the record without a sign.
 
 Answered with documented, reversible defaults (no owner question needed).
 
-- Q: Does an agent's approval count? â†’ A: No change from MG-745: approval is an explicit parameter of the person's merge action (never prompted,
+- Q: Does an agent's approval count? → A: No change from MG-745: approval is an explicit parameter of the person's merge action (never prompted,
   never inferred); agents' merges keep their own review rules
-- Q: Should the record be widened instead of cut? â†’ A: No: the 2000-byte limit stays (stored schema unchanged); the record cuts on a whole key
+- Q: Should the record be widened instead of cut? → A: No: the 2000-byte limit stays (stored schema unchanged); the record cuts on a whole key
   and says how many more
-- Q: Is the new test a copy of the MG-745 check? â†’ A: No: a short check under the ledger name covering listed, refused, approved and recorded,
+- Q: Is the new test a copy of the MG-745 check? → A: No: a short check under the ledger name covering listed, refused, approved and recorded,
   plus the many-findings case; the MG-745 check stays as it is
 
 ## User Scenarios & Testing *(mandatory)*

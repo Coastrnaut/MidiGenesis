@@ -19,11 +19,11 @@ produced this phrase, without reading every step, and the AC's own test.
 
 Answered with documented, reversible defaults (no owner question needed).
 
-- Q: Is the role list stored? â†’ A: No: it is worked out from the steps each time the record is made, like the rest of
+- Q: Is the role list stored? → A: No: it is worked out from the steps each time the record is made, like the rest of
   the record; nothing new is written to the workspace
-- Q: Does the role list count in the record check? â†’ A: Yes: checking a record also checks that its role list matches
+- Q: Does the role list count in the record check? → A: Yes: checking a record also checks that its role list matches
   its steps, so a record with a planted role is refused (code lineage.roles)
-- Q: How are the other authors named? â†’ A: "person", "import" and "system", from the steps' author type, each at most once
+- Q: How are the other authors named? → A: "person", "import" and "system", from the steps' author type, each at most once
 
 ## User Scenarios & Testing *(mandatory)*
 

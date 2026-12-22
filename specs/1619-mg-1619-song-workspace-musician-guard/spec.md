@@ -12,11 +12,11 @@ the chorus].
 
 Answered with documented, reversible defaults (no owner question needed).
 
-- Q: Does a note count for a section on both sides of an edit when it was moved? â†’ A: Yes: the older note's sounding span and the newer
+- Q: Does a note count for a section on both sides of an edit when it was moved? → A: Yes: the older note's sounding span and the newer
   note's sounding span both count (FR-001 "on either side")
-- Q: Do controller changes (sustain pedal, expression) count as sustained entrances? â†’ A: No: "sustained" means a note that sounds into the
+- Q: Do controller changes (sustain pedal, expression) count as sustained entrances? → A: No: "sustained" means a note that sounds into the
   section; controllers stay out of scope
-- Q: Does the studio or CLI change? â†’ A: No: they call the same section filter and get the wider result
+- Q: Does the studio or CLI change? → A: No: they call the same section filter and get the wider result
 
 ## User Scenarios & Testing *(mandatory)*
 

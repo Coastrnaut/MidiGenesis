@@ -22,11 +22,11 @@
 
 Answered with documented, reversible defaults (no owner question needed).
 
-- Q: Which sound does the audition use? â†’ A: The built-in offline renderer the loop audition (MG-1427) already uses; no
+- Q: Which sound does the audition use? → A: The built-in offline renderer the loop audition (MG-1427) already uses; no
   sound font download, no device needed for the test; the studio plays the rendering through its existing player
-- Q: Does "keep as a separate copy" give the copy a new identity? â†’ A: No: that would rewrite a workspace. The library
+- Q: Does "keep as a separate copy" give the copy a new identity? → A: No: that would rewrite a workspace. The library
   only records both locations (ambiguous, MG-2214 facts); giving a copy its own identity stays a later feature
-- Q: Where is the copy/relink choice offered outside the studio? â†’ A: On the workspace command line: `library resolve`
+- Q: Where is the copy/relink choice offered outside the studio? → A: On the workspace command line: `library resolve`
   shows each location's facts when ambiguous, and `library relink ID PATH` applies the relink; keep-copy is the default
   state, so it needs no command
 

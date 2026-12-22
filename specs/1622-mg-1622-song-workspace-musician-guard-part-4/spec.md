@@ -16,11 +16,11 @@ clear commits (recorded with the agent-session author), and it may set new locks
 
 Answered with documented, reversible defaults (no owner question needed).
 
-- Q: Which error code does the refusal use? â†’ A: `ws.service.not_permitted`, the code agents already get through the musical tools, so every
+- Q: Which error code does the refusal use? → A: `ws.service.not_permitted`, the code agents already get through the musical tools, so every
   caller sees one rule
-- Q: Does "the person's confirmation" mean a prompt inside the agent's session? â†’ A: No: the agent's own shell cannot prove a person; the
+- Q: Does "the person's confirmation" mean a prompt inside the agent's session? → A: No: the agent's own shell cannot prove a person; the
   person confirms by making the change themselves (studio or their own terminal). A stronger in-session confirmation needs an owner ruling
-- Q: Do branch create, chart close or other command-line actions change locks? â†’ A: Only commits that change the lock summary are checked;
+- Q: Do branch create, chart close or other command-line actions change locks? → A: Only commits that change the lock summary are checked;
   every command-line path reaches the same service check, so one rule covers all of them
 
 ## User Scenarios & Testing *(mandatory)*

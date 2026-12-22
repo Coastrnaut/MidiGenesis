@@ -11,11 +11,11 @@ Test `backlog.cap_0225.ac02_oversized_preference_refused_song_saved` [fail: the 
 
 Answered with documented, reversible defaults (no owner question needed).
 
-- Q: Should an oversized view be cut down to fit instead of refused? â†’ A: No: it is refused whole (the ledger says refused); the person keeps
+- Q: Should an oversized view be cut down to fit instead of refused? → A: No: it is refused whole (the ledger says refused); the person keeps
   working with the view on screen
-- Q: Where does the message appear? â†’ A: In the studio's status line and the view message the shell keeps (the existing view message
+- Q: Where does the message appear? → A: In the studio's status line and the view message the shell keeps (the existing view message
   text "The view of this song was not saved (...); the song itself is not affected.")
-- Q: Is the size check repeated every autosave? â†’ A: Yes, but the message is shown once per oversized view text, not on every autosave tick
+- Q: Is the size check repeated every autosave? → A: Yes, but the message is shown once per oversized view text, not on every autosave tick
 
 ## User Scenarios & Testing *(mandatory)*
 
