@@ -559,8 +559,8 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     // MG-4104: picking the entry that is already shown stores it too (with nothing stored the panel shows Offline).
     connect(mode_, &QComboBox::activated, this, [this](int i) { setNetworkMode(qt::NetworkMode(mode_->itemData(i).toInt())); });
     // MG-4110: with nothing stored the list shows Offline, but Claude Code still goes online until a mode is chosen.
-    modeUnchosen_ = new QLabel(tr("No network mode was chosen yet. Claude Code still goes online until you choose one here; "
-                                  "the other AI providers stay offline."),
+    modeUnchosen_ = new QLabel(tr("No network mode was chosen yet. Claude Code still goes online until you choose one in this "
+                                  "list; the other AI providers stay offline."),
                                this);
     modeUnchosen_->setObjectName("networkModeUnchosen");
     modeUnchosen_->setWordWrap(true);

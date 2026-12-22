@@ -70,6 +70,8 @@ started): read the panel note and the preview text.
 - **FR-003**: Picking any mode in the panel MUST store it, also when it is the mode already shown (MG-4104 FR-009); the notes
   then go away.
 - **FR-004**: Adding or removing an approved host or a LAN server MUST NOT store a mode while none is stored.
+- **FR-007**: MG-4104's offline refusal MUST no longer say that changing a host or LAN server stores the mode shown; the notes
+  and the refusal use the panel's own names (contracts/notes.md).
 - **FR-005**: A stored mode MUST survive a restart, and the notes MUST follow the stored state after a restart.
 - **FR-006**: Checks use an offscreen window, a fresh settings file and a planted fake Claude Code program that is never started;
   each acceptance item has a planted fault that the checks catch (Offline shown without the note; nothing stored on the pick;

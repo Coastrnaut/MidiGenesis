@@ -48,8 +48,8 @@ CliSendPreviewDialog::CliSendPreviewDialog(qt::CliStudioRoute& route, qt::CliSen
     who->setWordWrap(true);
     column->addWidget(who);
     if (!preview_.networkModeChosen) {  // MG-4110 (contracts/notes.md)
-        auto* mode = new QLabel(tr("No network mode was chosen in Models, so this send goes online. Choose Offline there to "
-                                   "stop Claude Code sends."),
+        auto* mode = new QLabel(tr("No network mode was chosen in Models > Network mode, so this send goes online. Choose "
+                                   "Offline (no network) there to stop Claude Code sends."),
                                 this);
         mode->setObjectName(QStringLiteral("cliPreviewNetworkMode"));
         mode->setWordWrap(true);
