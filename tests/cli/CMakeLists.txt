@@ -2408,6 +2408,15 @@ if(TARGET midigenesis_studio_core AND TARGET midigenesis)
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/chart_bytes_mg3527" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_bytes_mg3527.cmake")
     set_tests_properties(cli.chart_bytes_mg3527 PROPERTIES TIMEOUT 600)
 endif()
+# Branch fix/cli-chart-faults (MG-4141..4144, MG-4115): the chart exports and written charts of a fixed corpus keep the
+# bytes recorded by the base binary (fb5dd0b012); never re-recorded to pass.
+if(TARGET midigenesis)
+    add_test(NAME cli.cli_faults_bytes
+        COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DSRC=${PROJECT_SOURCE_DIR}"
+                "-DEXPECTED=${CMAKE_CURRENT_SOURCE_DIR}/cli/expected/cli_faults_bytes.tsv"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/cli_faults_bytes" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/cli_faults_bytes.cmake")
+    set_tests_properties(cli.cli_faults_bytes PROPERTIES PASS_REGULAR_EXPRESSION "cli_faults_bytes: OK" TIMEOUT 600)
+endif()
 # MG-2045: `studio melody motifs --json` lists the figures two parts share (same rhythm, same intervals) under `shared`.
 if(TARGET midigenesis_studio_core)
     add_test(NAME cli.studio_melody_motifs_shared
