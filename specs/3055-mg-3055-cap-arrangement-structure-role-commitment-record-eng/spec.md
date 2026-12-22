@@ -115,7 +115,8 @@ treats a missing field as an error.
   cross-track dependencies.
 - **FR-002**: The check MUST class every declared dependency of every role as met (by the base song or by a role task with
   a smaller merge position, naming the last such writer before the reader, else the base song) or unmet with exactly one reason: `missing_track`, `later_writer` or
-  `self_dependency`.
+  `self_dependency`, chosen in the order `self_dependency` (the role writes the track itself), then `later_writer` (only
+  writers at the same or a later position), then `missing_track` (no writer and not in the base song).
 - **FR-003**: Each unmet dependency MUST give one finding naming the role and the track; the verdict is ok only when there
   is no finding. The check reports only; it does not refuse or run a batch. Roles are listed by merge position, then
   role name.
