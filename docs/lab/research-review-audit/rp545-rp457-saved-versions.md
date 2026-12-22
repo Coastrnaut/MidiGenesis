@@ -118,24 +118,17 @@ A made-up difference between two runs (one score size changed by 1) was reported
 - **Lists.** `history` over all branches named exactly the stored versions in 25 of 25 folders. The restored song had the
   same version ids in 25 of 25. `health` found no problem.
 - **All stored objects.** Our own hash was right for 760 of 760 objects (scores, plans, locks, constraints, envelopes).
-- **Planted faults.** Refused in 25 of 25 songs, with exit code 5:
-
-| Command on the damaged copy | Refused | Names the damaged object | Names the version | Left a file behind |
-| --- | --- | --- | --- | --- |
-| `backup` | 25 | 25 | 0 | 0 |
-| `health` | 25 | 25 | 0 | - |
-| `export` of that version | 25 | 25 | 0 | 0 |
-| `restore` of the damaged backup | 25 | 0 (says that the copy does not match its recorded hash) | 0 | 0 |
-
-  Our own hash saw the change in 25 of 25.
+- **Planted faults.** `backup`, `health` and `export` of the damaged version each refused in 25 of 25 songs (exit code 5) and
+  gave the hash of the damaged object. `restore` refused the damaged backup in 25 of 25, saying only that the copy does not
+  match its recorded hash. No refused command left a backup, song or export behind. Our own hash saw the change in 25 of 25.
 
 **What a person gets to see.** The message holds a 64-character hash. It does not say which version, branch or date is damaged.
 The rule counts the hash as a name, so this is a pass, but it is little help for choosing a version that is still good.
 
 ### B. RP-457
 
-First run 14:56 to 15:34 EST; the second run is still going. Sizes are those of the database file. The folder adds a lock file of
-203 bytes and, after some reads, two side files (32 KB together).
+2026-12-22, about 14:57 to 16:10 EST. All sizes and all stored score hashes are the same in both runs. Sizes are those of the
+database file. The folder adds a lock file of 203 bytes and, after some reads, two side files (32 KB together).
 
 **Every changed version is kept as one full copy of the score.** Nothing is shared between two versions that differ in one note.
 
@@ -149,24 +142,66 @@ First run 14:56 to 15:34 EST; the second run is still going. Sizes are those of 
 - **The 12 songs with a history** (part A; 27 added versions each): 15,625 to 51,579 bytes per added version, median 39,064.
   That is 0.85 to 1.07 copies of the song's middle-sized score. It can be below 1 because 6 of the 27 are restores,
   which store no new score.
-- **Rule of thumb:** a version costs about 35 bytes per note. 1,000 versions of a 1,000-note song would be about 38 MB. That
-  is a projection, not a measurement.
+- **Per note:** the stored score takes 34 to 37 bytes per note in the made-up songs and 38 to 50 in the 24 plans (median 40).
 
-**Time in seconds, median of 5, first run / second run.** The machine was at 99 to 100% processor load all the time, so these
-are descriptive and no speed claim.
+**Time in seconds, median of 5, first run / second run.** The whole machine was at 98 to 100% processor load in
+17 of 18 pairs of readings (once 82% before), so these are descriptive and no speed claim.
 
-RUN2TABLE
+| Song | Versions | Program start only | `info` | `studio snapshot` | `health` |
+| --- | --- | --- | --- | --- | --- |
+| 1,000 notes | 1 | 0.23 / 0.13 | 0.09 / 0.14 | 0.10 / 0.24 | 0.18 / 0.23 |
+| 1,000 notes | 50 | 0.12 / 0.12 | 0.31 / 0.17 | 0.26 / 0.10 | 0.38 / 0.14 |
+| 1,000 notes | 200 | 0.23 / 0.04 | 0.45 / 0.07 | 0.31 / 0.10 | 0.49 / 0.19 |
+| 10,000 notes | 1 | 0.29 / 0.22 | 0.37 / 0.32 | 0.39 / 0.73 | 0.31 / 0.51 |
+| 10,000 notes | 50 | 0.18 / 0.30 | 0.25 / 0.34 | 0.59 / 0.32 | 0.86 / 0.78 |
+| 10,000 notes | 200 | 0.18 / 0.25 | 0.36 / 0.52 | 0.43 / 0.46 | 1.35 / 1.84 |
+| 50,000 notes | 1 | 0.54 / 0.20 | 0.57 / 0.54 | 0.68 / 0.58 | 0.58 / 0.45 |
+| 50,000 notes | 50 | 0.36 / 0.67 | 0.55 / 0.82 | 0.66 / 0.90 | 3.38 / 2.44 |
+| 50,000 notes | 200 | 0.27 / 0.12 | 0.68 / 0.50 | 0.82 / 0.62 | 8.15 / 4.95 |
 
 - Opening a song and reading its newest version hardly depends on the number of versions here; the differences are as large as
   those of the program start alone.
 - `health` reads and hashes every stored object, so its time grows with the whole history.
 
-**Not planned: saving gets slower as the history grows.** While running, each one-note edit of the large song took longer and
-longer. Median of the first 20 and of the last 20 of 199 edits, first run: 0.26 and 0.47 s (1,000 notes), 0.88 and 1.63 s
-(10,000), 2.3 and 9.6 s (50,000). The likely cause, from reading the code: before each write the command line runs the
-full integrity check over all stored objects (`src/cli_ws/studio_host.cpp:172`, `src/cli_ws/ws_cli.cpp:893`,
-`src/workspace_qt/sqlite_store.cpp:236` and `:2146`). We did not check whether the studio window does this too.
+**Not planned: saving gets slower as the history grows.** Median time of the first 20 and the last 20 of 199 one-note edits,
+first run / second run: 1,000 notes 0.26 to 0.47 s / 0.32 to 0.75 s; 10,000 notes 0.88 to 1.63 / 1.0 to 2.2; 50,000 notes 2.3 to
+9.6 / 2.5 to 7.3. The likely cause, from reading the code: before each write the command line runs the full integrity check
+over all stored objects (`src/cli_ws/studio_host.cpp:172`, `src/cli_ws/ws_cli.cpp:893`, `src/workspace_qt/sqlite_store.cpp:2146`).
 
 **Not planned: compression.** With zlib level 6, each score alone, the stored scores of the 12 songs would shrink to 20% of
 their size (10,319,633 to 2,090,604 bytes); one score of 1,000 notes to 24%, one of 10,000 to 22%. This is
 an estimate for MG-2185 AC-2, made outside the product.
+
+## Found on the way: a new part for a song with a plan cannot be accepted
+
+`studio part alternatives` stores its proposal, but `studio proposals accept` then refuses it (exit 7, `ws.merge.conflicts`,
+reason `plan_not_merged`), although nothing else in the song has changed. Tried twice, on one made-up plan. By the code it holds
+for every song whose plan is still attached, so for every song just imported from a plan.
+
+    midigenesis_ws studio part alternatives --project DIR --track 1 --start-bar 0 --end-bar 4 --n 1 --seed 5 --base-revision HEAD --json
+    midigenesis_ws studio proposals accept PROPOSAL --project DIR --base HEAD --json
+
+- Cause, from reading the code: the plan state of the candidate differs, which counts as a plan conflict
+  (`src/workspace/selective_merge.cpp:829`). The only answer offered is "keep the current one"
+  (`src/workspace/merge_conflicts.cpp:115`), so the person has nothing to decide.
+- Way round, tried twice: `midigenesis_ws merge DIR --from part-2 --into main --answers plan:plan=keep_current --base TOKEN
+  --apply`. The merge is applied, but the proposal stays listed as "staged".
+- The test we found for this command (`tests/cli/studio/part/context_section_cli.cmake`) never accepts a proposal. No ledger entry
+  holds the words `plan_not_merged` or "part alternatives"; other wordings were not searched.
+
+## Sentences in the papers
+
+By word search (backup, stored version, full copy, storage, integrity, SQLite, E08 and others) no sentence in
+`docs/lab/paper/manuscript.md` or `technical-report.md` contradicts these results. Neither paper says what a version costs.
+
+## Not checked
+
+- Songs that a person or a model worked on over days; the histories here are scripted. Nothing was listened to.
+- Damage other than one changed digit in a stored score, and a power cut or full disk while saving.
+- Whether the studio window also runs the full check before each save, and how long it takes to open a song.
+- Version 1 of each folder is empty. It counts in part A, so 352 of the 377 versions hold music.
+
+**Script change after the start.** At 15:03 EST one line of `grow.py` was corrected: a counter kept the value of the song before it, which
+could have ended the largest song too early. It had not done so. New sha256
+`f0ccf8398d0243c50ebdd09df0cf4df26499d2ba459745675e40907757bf093b`. No rule changed. The compression estimate is
+`extra_zlib.py`, sha256 `0510f733097044caf473060d256e3cb1a4c3f4dbfe23504340825eafd745e8b2`.
