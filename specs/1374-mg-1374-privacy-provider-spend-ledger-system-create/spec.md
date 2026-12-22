@@ -165,8 +165,8 @@ with the bound; a planted estimator that undercounts a long tool declaration mus
 - **FR-008**: Under an input-token or cost cap, admission MUST reserve a conservative input upper bound, not the
   heuristic estimate; the heuristic estimate stays shown, labelled as an estimate.
 - **FR-009**: The conservative bound MUST count tool declarations, output schemas, tool inputs, tool results, thinking
-  blocks and every non-ASCII byte at one token per byte, ASCII prose at the heuristic estimate x 1.25 (rounded up), plus
-  600 tokens per request when any tool is offered; it is never lower than the heuristic estimate.
+  blocks and every non-ASCII byte at one token per byte, ASCII prose at the heuristic estimate x 1.25 (rounded up), 16 tokens per turn plus
+  one preamble turn as in the estimate, and 600 tokens per request when any tool is offered; it is never lower than the heuristic estimate.
 - **FR-010**: A request carrying a content block other than text, tool call, tool result or thinking MUST be refused
   before sending under an input or cost cap with `budget.input_bound_unknown` (in-memory session budget) or
   `ws.budget.input_bound_unknown` (workspace spend ledger); nothing is reserved or sent.
