@@ -37,7 +37,7 @@ served model not compared → the served-model fixture passes; (c) a missing tim
   `order` when the same command lines appear in other positions; missing wire log → rules in `not_checked` and
   `not_run`; secret-like values replaced by `<secret-like value>`; report written, then exit 5.
 - [ ] T006 [US2] Add 9 drift fixtures (argv, order, extra, missing, exit, model_requested, model_served, effort,
-  timeout), one without a wire log, one malformed, and one with a secret-like argument under
+  timeout; the timeout drift in three variants: a different value, no `--timeout`, two different values), one without a wire log, one malformed, and one with a secret-like argument under
   `tests/evidence/provenance/fixtures/`; cases in `provenance.cmake`: each drift exit 5 with exactly its kind named,
   no wire log exit 5 with `not_checked`, malformed exit 7 with no report, secret value absent from the report.
 - [ ] T007 [US2] Register in `tests/evidence/CMakeLists.txt` (one include) `add_test(NAME evidence.provenance_check

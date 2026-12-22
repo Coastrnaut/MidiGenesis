@@ -17,7 +17,7 @@ Exit 0 pass, 5 `not_run` `provenance_mismatch` (report written first), 7 malform
 
 **Language/Version**: C++20 (tools; mg_evidence links mg_core only, no Qt)
 **Primary Dependencies**: mg_evidence command framework, `mg::Json`, existing secret-like detection (`secretLike`,
-op_verbs.cpp:371)
+`tools/evidence/secret.h:16`)
 **Storage**: one report file at `--out`
 **Testing**: `tests/evidence/provenance/provenance.cmake` (cmake -P script running mg_evidence on synthetic fixtures in
 `tests/evidence/provenance/fixtures/`), included from `tests/evidence/CMakeLists.txt`; test `evidence.provenance_check`
