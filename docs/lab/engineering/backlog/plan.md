@@ -10855,3 +10855,215 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3853 — MG-2012 part 2: studio view of the diverse candidate archive
 
 **Dependency:** MG-2012. **Spec slug:** mg-3853-mg-2012-candidate-archive-view. **Scope:** A studio view of orch::chooseDiverseArchive: the chosen members, their similarity, and opening each as its own draft; a fixture for the not_draft reason. **Acceptance:** AC-1: the view lists the members with their similarity and opens each as a draft; the not_draft reason has a fixture and is shown; keyboard route and accessible name.
+
+#### MG-3854 — MG-2239 part 2: mgl validate keeps a transposed theme's own key
+
+**Dependency:** MG-2239. **Spec slug:** mg-3854-mgl-validate-transposed-theme-key. **Scope:** AC-3 of MG-2239, not built there (its spec, Scope: a proposed split in the MGL validator and theme model): when a theme is used transposed, mgl validate keeps the theme's own key in its output and reports the transposition, instead of reporting the theme as being in the new key. **Acceptance:** AC-1: When a theme is used transposed, mgl validate keeps the theme's own key in its output and reports the transposition. Test backlog.cap_0598.ac03_keep_transposed_theme_key [fail: the transposed theme is reported in the new key with no transposition shown].
+
+#### MG-3855 — MG-2239 part 3: selected instrument and intentional doubling survive reopen
+
+**Dependency:** MG-2239. **Spec slug:** mg-3855-instrument-and-doubling-survive-reopen. **Scope:** AC-4 of MG-2239, not built there (its spec, Scope: a proposed split in project persistence and the studio): the instrument the musician selected and an intentional doubling of a line survive saving and reopening the project. **Acceptance:** AC-1: The instrument the musician selected and an intentional doubling of a line survive saving and reopening the project. Test backlog.cap_0598.ac04_keep_doubling_and_instrument_on_reopen [fail: after reopen the doubling is removed or the instrument is reset].
+
+#### MG-3856 — MG-3846 part 2: stored song request keeps the final-chorus lift and recipe roles
+
+**Dependency:** MG-3846. **Spec slug:** mg-3856-stored-request-final-chorus-lift-role-specs. **Scope:** Finding of MG-3846 (its spec, Assumptions and Edge Cases: out of scope, reported as a follow-up finding): the stored song request still drops the final-chorus lift (finalChorusLift) and the recipe roles (roleSpecs), so a replay from the stored request of a song that uses them differs from the original. Store them and read them back; requests without them store and read exactly as before. **Acceptance:** AC-1: a song made with a final-chorus lift and recipe roles replays byte-identically from its stored request; a request that uses neither is stored with the same text as before and reads into the same request; a planted drop of each of the two fields is caught; 0 existing goldens change.
+
+#### MG-3857 — MG-3329 part 2: brief read-back in the studio panel, the MCP tool and studio song create
+
+**Dependency:** MG-3329. **Spec slug:** mg-3857-brief-read-back-studio-mcp-song-create. **Scope:** MG-3329 built the brief read-back (each field's value and its source: stated span, implied word, preset default or edit) on the CLI route only. Its spec (Assumptions) proposes the rest as a split: the studio panel, the MCP tool and the studio song create read-back, which need the studio shell entries and the song-create flow. **Acceptance:** AC-1: the studio panel, an MCP tool and studio song create each show the same fields, values and sources as the CLI read-back for the MG-3329 fixtures; each writes no file and makes no provider send; a planted dropped span is caught on each surface; the studio panel has a keyboard route and an accessible name.
+
+#### MG-3858 — MG-3356 part 2: studio panel for pitch-jump track attribution and a mute-the-track audition
+
+**Dependency:** MG-3356. **Spec slug:** mg-3858-studio-pitch-jump-attribution-panel. **Scope:** MG-3356 built the track attribution of pitch-jump and density rows in the seam table (CLI and core). Its spec (Assumptions) proposes the rest as a split: the studio panel showing the attribution and a mute-the-track audition. **Acceptance:** AC-1: the studio panel shows, for each seam row with a known jump, the from and to tracks the seam table reports; a mute-the-track audition plays the seam with the named track muted; the panel has a keyboard route and an accessible name; a planted from/to swap is caught.
+
+#### MG-3859 — MG-2940 part 2: run and record the three-track reproduction audit
+
+**Dependency:** MG-2940. **Spec slug:** mg-3859-three-track-reproduction-audit-run. **Scope:** AC-2 of MG-2940, out of scope there (its spec, Input and Assumptions; converge.md open point): the three-track reproduction audit itself, run on real WSL and macOS legs of one candidate beside the Windows leg and recorded with the leg labeller MG-2940 built; it needs those machines. **Acceptance:** AC-1: the three-track reproduction audit is run on the Windows, WSL and macOS legs of one candidate and recorded; every leg record is labelled by mg_evidence reproduce label with its explanation, engine and model version and seed, and a not_run leg carries its reason.
+
+#### MG-3860 — MG-3840 part 2: W7-01 first start through the real studio program
+
+**Dependency:** MG-3840. **Spec slug:** mg-3860-w7-01-settings-isolated-first-start. **Scope:** W7-01 of MG-3840, not covered there (its spec, Scope finding: a proposed split): the first start through the real studio program. The start screen records the person's choice in the platform settings store (the registry on Windows) and the program cannot point that store at a test folder, so a product change is needed first: a settings-isolated smoke start. **Acceptance:** AC-1: the studio program can be started with its settings store pointed at a test folder; an offscreen flow test drives row W7-01 through the real program, writes nothing to the person's settings, passes and catches one planted fault; the user-flows table names the test.
+
+#### MG-3861 — MG-3840 part 3: W7-117 visuals render through projectM (owner-run)
+
+**Dependency:** MG-3840. **Spec slug:** mg-3861-w7-117-projectm-visuals-owner-run. **Scope:** W7-117 of MG-3840, not covered there (its spec, Scope finding: owner-run, a proposed split): midigenesis_visualhost render needs an OpenGL 3.3 context, which the offscreen platform lacks, and a user-installed libprojectM. Needs a desktop GL session on the owner's machine; the build and tests never download projectM. **Acceptance:** AC-1: on a desktop GL session with a user-installed libprojectM, the W7-117 flow renders visuals through midigenesis_visualhost and its result is recorded; the user-flows table names the run; without GL or projectM the flow reports the stated reason and nothing is downloaded.
+
+#### MG-3862 — MG-2641 part 2: answer key, re-check on every accept path and the repair audit
+
+**Dependency:** MG-2641. **Spec slug:** mg-3862-answer-key-recheck-paths-repair-audit. **Scope:** AC-2, AC-3 and AC-4 of MG-2641, later parts of its split (its spec, Assumptions): an independent answer-key and preservation check for arm comparison; the re-check on every accept and commit path with score-vs-plan per field; all repair strategies and an end-to-end applied-edit audit. **Acceptance:** AC-1: an independent answer-key and preservation check runs on delivered notes, and an arm comparison resting on the brief re-check alone is refused | AC-2: score-vs-plan is reported per field and the re-check runs on every accept and commit path, each path named by a test | AC-3: every repair strategy is exercised and an end-to-end audit lists each applied edit; a planted fault on each is caught.
+
+#### MG-3863 — MG-2480 part 2: the studio payload inspector shows the consent-preview rows
+
+**Dependency:** MG-2480. **Spec slug:** mg-3863-payload-inspector-preview-rows. **Scope:** MG-2480 built the consent-preview rows (shared field, type and scoped action) and proved them in core; its spec (Assumptions) leaves showing the rows inside the studio's payload inspector as a later step. **Acceptance:** AC-1: the studio payload inspector shows the consent-preview rows of the request about to be sent, equal to the core rows for the MG-2480 fixtures; the inspector has a keyboard route and an accessible name; a planted missing row is caught.
+
+#### MG-3864 — MG-2580 part 2: recoverable task destination, offline label provenance and a named Continue offline control
+
+**Dependency:** MG-2580. **Spec slug:** mg-3864-connection-fallback-task-label-continue-offline. **Scope:** AC-2, AC-3 and AC-4 of MG-2580, later parts of its split (its spec, Assumptions): a task kept recoverable naming its original destination; the offline label and the recorded provider provenance agree; a named, tested Continue offline control. **Acceptance:** AC-1: after a connection failure the task record keeps its original destination unchanged and a retry is offered, with no automatic resend | AC-2: content made by the visible offline fallback is labelled offline and its recorded provenance agrees | AC-3: the Continue offline control on the start screen and after a decline is named and a test presses it and checks the offline compose; planted faults on each are caught.
+
+#### MG-3865 — MG-2646 part 2: per-task audit aggregates
+
+**Dependency:** MG-2646. **Spec slug:** mg-3865-audit-per-task-aggregates. **Scope:** The per-task part of AC-2 of MG-2646 (its spec, Assumptions: a split, because the audit record carries no task id): report per-task aggregates of the audit fields, with provider-reported source and unknown values kept distinct. **Acceptance:** AC-1: each audit record carries its task id and the audit export reports per-task aggregates with provider-reported and unknown values counted separately; records written before the change read as before; a planted aggregate that merges unknown into reported is caught.
+
+#### MG-3866 — MG-2647 part 2: audit fields beyond per-call values
+
+**Dependency:** MG-2647. **Spec slug:** mg-3866-audit-fields-budgets-runtime-serving. **Scope:** The parts of MG-2647 its spec (Assumptions) names as a split, not delivered: comparing arms at equal measured budgets (rest of AC-1); file checksum and runtime version per call (AC-2); serving layers, weights digest and sampling (AC-3); hardware and measured capabilities (AC-4); the join with pin status, requested-form verdict and cap hits by call class (AC-5); pending reservation and retry evidence (AC-6). **Acceptance:** AC-1: arms are compared at equal measured budgets | AC-2: the actual file checksum and runtime version are recorded per call, apart from descriptive metadata | AC-3: both serving layers, the weights digest and the sampling configuration are recorded when observable and marked unknown otherwise | AC-4: actual hardware, settings and measured request capabilities are recorded | AC-5: audit fields join pin status, the requested-form verdict and cap hits by call class | AC-6: the raw stop reason, duration, pending reservation and the absence of an unauthorized retry are recorded; each item has a test with a planted fault.
+
+#### MG-3867 — MG-2535 part 2: a separate reasoning token count in the usage record
+
+**Dependency:** MG-2535. **Spec slug:** mg-3867-usage-record-reasoning-tokens. **Scope:** AC-2 of MG-2535, left to a split (its spec, Input and SC-005): a separate generation reasoning token count in the usage record, which needs a new store migration (0012). **Acceptance:** AC-1: the usage record keeps the generation reasoning token count apart from the output count, through a new store migration; records written before it read as before with the count unknown; test backlog.r8_262.ac02 with a planted merge of the two counts.
+
+#### MG-3868 — MG-2719 part 2: the form-aware regeneration flag through the CLI, MCP and studio
+
+**Dependency:** MG-2719. **Spec slug:** mg-3868-form-aware-regeneration-routes. **Scope:** MG-2719 built the opt-in form-aware flag in the selective regeneration seam (a regenerated span learns its section and declared tension); its spec (Assumptions) leaves exposing the flag on the callers (CLI, MCP, studio) as later work. **Acceptance:** AC-1: the CLI, an MCP argument and a studio control each pass the form-aware flag to the regeneration seam and get the library's result; without the flag every output is unchanged; the studio control has a keyboard route and an accessible name; a planted ignored flag is caught on each route.
+
+#### MG-3869 — MG-2313 part 2: track audio report and labelled A/B in the CLI, studio and A/B player
+
+**Dependency:** MG-2313. **Spec slug:** mg-3869-track-audio-report-labelled-ab-routes. **Scope:** MG-2313 built the measured core (per-track silent and distorted naming, loudness-matched labelled A/B); its spec (Assumptions) leaves surfacing it in a CLI command, the studio's render report and the A/B player as a later split. **Acceptance:** AC-1: a CLI command prints the per-track report naming silent and distorted parts; the studio's render report shows the same rows; the A/B player offers the loudness-matched labelled mode with the label and gain shown; each matches the core result on the MG-2313 fixtures and a planted fault is caught on each.
+
+#### MG-3870 — MG-2530 part 2: consent after decline, revocation and every grant path, and the dialog confirmation control
+
+**Dependency:** MG-2530. **Spec slug:** mg-3870-consent-decline-revocation-grant-paths. **Scope:** The parts of MG-2530 its spec (Assumptions) leaves as a proposed split: AC-2 offline continuation after a decline; AC-3 reopening a project with queued background tasks after a revocation (shown waiting, none started); AC-4 every grant path and byte identity; and a confirmation control in the consent dialog for the rights to send imported or third-party tracks (until it exists such a request is refused). **Acceptance:** AC-1: after a decline the person continues offline with no send | AC-2: a project reopened after a revocation shows its queued background tasks waiting for an explicit start and starts none | AC-3: every grant path is tested and the sent bytes are identical to the previewed ones | AC-4: the consent dialog has a confirmation control for the rights to send imported or third-party tracks, with a keyboard route and an accessible name, and a confirmed request is sent while an unconfirmed one is still refused; planted faults on each are caught.
+
+#### MG-3871 — MG-2353 part 2: missing-price refusal across restart and in reports
+
+**Dependency:** MG-2353. **Spec slug:** mg-3871-missing-price-restart-reporting. **Scope:** The rest of AC-2 of MG-2353 (its spec, Assumptions: a proposed split part): the missing-price refusal is already checked by the MG-176/RP-179 tests; its restart and reporting scope is not. **Acceptance:** AC-1: a missing-price refusal survives a restart (the refused call is not sent after reopening) and appears in the cost report with its reason; a planted restart that forgets the refusal is caught.
+
+#### MG-3872 — MG-2380 part 2: the output headroom line in the studio's request preview
+
+**Dependency:** MG-2380. **Spec slug:** mg-3872-request-preview-headroom-line. **Scope:** MG-2380 built the output headroom line in core; its spec (Assumptions) leaves showing it in the studio's request preview window as a proposed split part (a GUI change with its ia-catalogue entries). **Acceptance:** AC-1: the studio's request preview window shows the output headroom line before a long request, equal to the core line; the ia catalogue lists it; a planted missing line is caught.
+
+#### MG-3873 — MG-2520 part 2: quality alignment and the cost line in the cost panel
+
+**Dependency:** MG-2520. **Spec slug:** mg-3873-cost-quality-alignment-panel-line. **Scope:** MG-2520 built the three-way cost attribution line in core; its spec (Assumptions) leaves quality alignment (pairing each attempt's cost with the musical result it produced) and showing the line in the cost panel as a proposed split part. **Acceptance:** AC-1: each attempt's cost is paired with the musical result it produced, unknown costs never shown as zero | AC-2: the cost panel shows the attribution line equal to the core line; planted faults on each are caught.
+
+#### MG-3874 — MG-2632 part 2: notes-only adherence checks independent of metadata
+
+**Dependency:** MG-2632. **Spec slug:** mg-3874-adherence-notes-only-checks. **Scope:** Split A of MG-2632 (its spec, Proposed split): AC-3, AC-4, AC-5, AC-7 and AC-10: an independent notes-only event timeline and bar-length aggregate, notes-only checks for every named attribute (form included), realisation scores insensitive to metadata with labels for inferred versus imported evidence, and sections judged against a notes-only segmentation (the MG-920 route). **Acceptance:** AC-1: an independent notes-only event timeline and bar-length aggregate reveal a planted construction error | AC-2: declared-plan disagreement and notes-only realisation are reported separately | AC-3: notes-only checks cover every named attribute, form included | AC-4: realisation scores do not change when only metadata changes, and inferred and imported evidence are labelled | AC-5: sections are judged against a notes-only segmentation.
+
+#### MG-3875 — MG-2632 part 3: planned and heard form on the studio form strip
+
+**Dependency:** MG-2632. **Spec slug:** mg-3875-adherence-form-strip-screen. **Scope:** Split B of MG-2632 (its spec, Proposed split): AC-6, comparing the planned and the heard section form on the studio form strip screen. **Acceptance:** AC-1: the studio form strip shows the planned and the heard section form side by side with each disagreement marked; it has a keyboard route and an accessible name; test backlog.r8_359.ac06 with a planted fault.
+
+#### MG-3876 — MG-2632 part 4: adherence report after each compile with bar durations and pass rates
+
+**Dependency:** MG-2632. **Spec slug:** mg-3876-adherence-report-after-compile. **Scope:** Split C of MG-2632 (its spec, Proposed split): AC-9 and AC-11: the adherence report produced after each compile, bar durations as a field, and per-field pass rates across songs. **Acceptance:** AC-1: the adherence report is produced after each compile without a separate command | AC-2: bar durations are a report field | AC-3: per-field pass rates across a set of songs are reported; planted faults on each are caught.
+
+#### MG-3877 — MG-2327 part 2: the producing layer of each diagnostic
+
+**Dependency:** MG-2327. **Spec slug:** mg-3877-diagnostic-producing-layer. **Scope:** AC-1 of MG-2327 (its spec, Scope of this feature: a proposed split): every diagnostic code gains a layer (parser, validator, lint, analysis) and the CLI prints it. **Acceptance:** AC-1: every diagnostic record carries its producing layer (parser, validator, lint or analysis) and the CLI prints it. Test backlog.r8_054.ac01 [fail: planted: the layer dropped or wrong].
+
+#### MG-3878 — MG-2327 part 3: the parity map names studio actions without a headless route
+
+**Dependency:** MG-2327. **Spec slug:** mg-3878-parity-map-no-headless-route. **Scope:** AC-2 of MG-2327 (its spec, Scope of this feature: a proposed split): the parity map lists each studio action with its CLI or MCP route or "no headless route". **Acceptance:** AC-1: the parity map lists every studio action with its CLI or MCP route, or "no headless route". Test backlog.r8_054.ac02 [fail: planted: a studio action left out of the map].
+
+#### MG-3879 — MG-2673 part 2: failed-draft replay and interrupted-script rollback
+
+**Dependency:** MG-2673. **Spec slug:** mg-3879-failed-draft-replay-script-rollback. **Scope:** The AC-1 parts of MG-2673 that are not album-arc scope (its spec, Assumptions: a proposed split): replay of a failed draft naming its sections, and an interrupted-script rollback with distinct checks. **Acceptance:** AC-1: a failed draft can be replayed and the replay names its sections | AC-2: an interrupted script rolls back to the head it started from, and each check reports on its own; planted faults on each are caught.
+
+#### MG-3880 — MG-2667 part 2: album signatures, distributions and suite re-assertions
+
+**Dependency:** MG-2667. **Spec slug:** mg-3880-album-signatures-distributions-suites. **Scope:** The parts of MG-2667 its spec (Assumptions) names as a proposed split: AC-2 note-based signatures compared separately from declared inter-song relations; AC-3 within and cross distributions with a matched project-family denominator and a defined interpretation; AC-4..AC-7 re-assertions of the MG-695 suites (exact 90th percentile, the named suites and thresholds, no-profile combinations with realised constraints and the duplicate screen). **Acceptance:** AC-1: note-based signatures and declared inter-song relations are compared and reported separately | AC-2: within and cross distributions are returned with a matched project-family denominator and a defined interpretation | AC-3: the exact 90th percentile is asserted | AC-4: each named album suite and threshold is asserted | AC-5: the no-profile decision combined with realised constraints and the duplicate screen is asserted; planted faults on each are caught.
+
+#### MG-3881 — MG-2674 part 2: album transition audition, shuffles, song relations and the album loop
+
+**Dependency:** MG-2674. **Spec slug:** mg-3881-album-motif-audition-shuffles-loop. **Scope:** The AC-1 parts of MG-2674 its spec (Assumptions) names as a proposed split, owned by other album features: transition audition behind an album coherence outlier, locked-order shuffles, song-to-song relations, permutation sequencing, the near-duplicate guard and the album loop. **Acceptance:** AC-1: an album coherence outlier offers a transition audition | AC-2: shuffles keep locked positions | AC-3: song-to-song relations are reported | AC-4: permutation sequencing is offered | AC-5: a near-duplicate song is flagged by the guard | AC-6: the album plays as a loop; planted faults on each are caught.
+
+#### MG-3882 — MG-2306 part 1: arrangement metric values shown in the reports
+
+**Dependency:** MG-2306. **Spec slug:** mg-3882-arrangement-metrics-report-part. **Scope:** The report part of MG-2306 (ROSTER 2026-12-22 03:00: split into a report part and a metric-row part; no spec folder yet): AC-1 the climax curve range on the energy-curve screen and AC-4 the raw span spacing beside the voicing bins, shown from values the metrics already compute, with no new metric row. **Acceptance:** AC-1: the energy-curve report shows the climax curve range. Test backlog.r8_033.ac01 [fail: planted: MG-081 behaviour reverted] | AC-2: the voicing report shows the raw span spacing beside the bins. Test backlog.r8_033.ac04 [fail: planted: MG-081 behaviour reverted] | AC-3: 0 metric rows and 0 runtime pins change.
+
+#### MG-3883 — MG-2306 part 2: arrangement metric rows, with the pin re-recording
+
+**Dependency:** MG-2306. **Spec slug:** mg-3883-arrangement-metrics-metric-rows. **Scope:** The metric-row part of MG-2306 (ROSTER 2026-12-22 03:00): AC-2 note-instance orchestration, AC-3 silence-pattern texture variance, AC-5 legato, pad and pedal sustain kept apart, and AC-6 active tracks per section compared with the plan and a reference set; these add or change metric rows, so the Windows, Linux and macOS runtime pin sets are re-recorded in the same change. **Acceptance:** AC-1: orchestration is measured per note instance. Test backlog.r8_033.ac02 | AC-2: texture variance includes the silence pattern. Test backlog.r8_033.ac03 | AC-3: legato, pad and pedal sustain are reported separately. Test backlog.r8_033.ac05 | AC-4: the metric lists active tracks per section and compares them with the plan and a reference set. Test backlog.r8_033.ac06 | AC-5: every changed metric row and pin is listed with its new value and the Linux and macOS pin sets are re-recorded; each test fails on a planted MG-081 revert.
+
+#### MG-3884 — MG-2718 part a: musician selection recorded apart from the ranker
+
+**Dependency:** MG-2718. **Spec slug:** mg-3884-musician-selection-apart-from-ranker. **Scope:** Part a of the MG-2718 split (ROSTER 2026-12-22 03:10, a-d): the musician's selection of a candidate is recorded apart from the ranker's order. **Acceptance:** AC-1: when the musician picks a candidate, the record keeps the musician's choice and the ranker's order as separate fields, and neither overwrites the other; a planted overwrite is caught.
+
+#### MG-3885 — MG-2718 part b: novelty measure and selection pressure
+
+**Dependency:** MG-2718. **Spec slug:** mg-3885-novelty-measure-selection-pressure. **Scope:** Part b of the MG-2718 split: a novelty measure for candidates and the selection pressure it applies, reported with each selection. **Acceptance:** AC-1: each candidate carries a novelty value and each selection reports the selection pressure used; the same seed gives the same values; a planted constant novelty is caught.
+
+#### MG-3886 — MG-2718 part c: pool diversity against a reference corpus
+
+**Dependency:** MG-2718. **Spec slug:** mg-3886-pool-diversity-reference-corpus. **Scope:** Part c of the MG-2718 split: the candidate pool's diversity is compared with a reference corpus, with a stop or a penalty when the pool collapses. Needs an owner-approved reference corpus (no copied music; any corpus stays outside the repository). **Acceptance:** AC-1: with an owner-approved reference corpus, the pool's diversity is reported against it and a collapsing pool stops or is penalised; without the corpus the check reports it as unavailable and never passes silently.
+
+#### MG-3887 — MG-2718 part d: bind the eight-repeat guard case and its ordering
+
+**Dependency:** MG-2718. **Spec slug:** mg-3887-eight-repeat-guard-ordering. **Scope:** Part d of the MG-2718 split (AC-2 of MG-2718): the guard and archive negative controls exist; the exact eight-repeat case and its ordering are bound by a test. **Acceptance:** AC-1: a test feeds eight repeats of one candidate and asserts the exact guard and archive result and the order of the survivors; a planted reorder is caught.
+
+#### MG-3888 — MG-2379 part 2: critique as MGL changes across the compose and evolve surfaces
+
+**Dependency:** MG-2379. **Spec slug:** mg-3888-critique-mgl-changes-surfaces. **Scope:** AC-4 of MG-2379 (its spec, Input: a proposed split, not built there): critique as MGL changes quoting tool facts across the other surfaces: midigenesis_ws compose --rounds, the MCP song.compose_draft tool and the evolve.refine, refine_keep, search and rank guard bands. **Acceptance:** AC-1: midigenesis_ws compose --rounds, MCP song.compose_draft and the evolve refine, refine_keep, search and rank tools each return critique as MGL changes that quote the tool facts they rest on, with the MG-2379 iteration policies applied; a planted unquoted change is caught on each surface.
+
+#### MG-3889 — MG-2472 part 2: citation identity, repair choice, coverage, done-claims, fault sets and the chord-tone prompt fact
+
+**Dependency:** MG-2472. **Spec slug:** mg-3889-critique-loop-citations-prompt-facts. **Scope:** The parts of MG-2472 its spec (Assumptions) names as a proposed split: AC-3, AC-4, AC-5, AC-6 and AC-8 (constraint identity of citations, model input and deterministic repair choice, coverage and grammar of citations, broad role done-claims, fault-set differences) and AC-9 (the revision prompt payload carries the chord-tone fact for the planted bar; needs the provider prompt builder), with their surfacing in the CLI diagnose output. **Acceptance:** AC-1: a metric citation is checked for constraint identity | AC-2: the model input and a deterministic repair choice are recorded | AC-3: missing citation coverage and bad citation grammar are rejected | AC-4: every role done-claim is checked, not only the critique-loop stop | AC-5: pre and post fault sets are compared | AC-6: the revision prompt payload includes the chord-tone fact for the planted bar | AC-7: the CLI diagnose output shows these items; planted faults on each are caught.
+
+#### MG-3890 — MG-2472 part 3: real audio comparison of the changed passage
+
+**Dependency:** MG-2472. **Spec slug:** mg-3890-critique-revision-audio-compare. **Scope:** AC-12 of MG-2472 (its spec, Assumptions: a proposed split): opening the changed passage and comparing real rendered audio before a revision is endorsed; it needs rendering outside the offline tests, and no listening result is claimed. **Acceptance:** AC-1: before a revision is endorsed the person can open the changed passage and play the rendered audio of the before and after versions; the render is produced from the song, not a stand-in; a test checks that both renders exist and differ only in the changed passage, with no listening claim.
+
+#### MG-3891 — Move the macOS CI Qt pin to an AGL-free release
+
+**Dependency:** MG-2780. **Spec slug:** mg-3891-macos-ci-qt-pin-agl-free. **Scope:** AC-2 and AC-4 of MG-2780 (its spec, Out of scope: deferred, proposed split): move the macOS CI Qt pin to a release without AGL. It means a new CI download and a Qt version different from the 6.8.3 that windows-ci, linux-ci and macos-ci share, so it starts on an owner decision on the Qt version for all three workflows. **Acceptance:** AC-1: the macOS CI job installs the Qt release the owner chose, without AGL. Test backlog.r8_507.ac02 | AC-2: the pin is recorded beside the other workflows' pins. Test backlog.r8_507.ac04; each fails on a planted MG-993 revert.
+
+#### MG-3892 — Piano-roll notice of an intervening change with a Reapply button
+
+**Dependency:** MG-2440. **Spec slug:** mg-3892-piano-roll-reapply-notice. **Scope:** The piano-roll part of MG-2440 (its spec, Out of scope: a proposed split): a notice in the studio piano roll when a change intervened since the gesture's base, with a Reapply button calling the two document-bridge functions MG-2440 adds; a stale gesture is still refused unless the person reapplies. **Acceptance:** AC-1: after an intervening change, the piano roll shows a notice naming it and a Reapply button; Reapply applies the gesture on the current version and the discarded redo revision stays reachable; without Reapply nothing changes; the notice and button have a keyboard route and an accessible name; a planted silent reapply is caught.
+
+#### MG-3893 — Backlog and plan files in backlog words
+
+**Dependency:** MG-1194. **Spec slug:** mg-3893-backlog-plan-files-backlog-words. **Scope:** Part 2 of the MG-1194 3-way split (specs/1194-*/evidence/sizing-note.md on feat/r7-g113-build): docs/lab/engineering/backlog.md and backlog/plan.md in backlog words, about 2,260 live round-word lines, nearly all identifiers and allocation entries to list as kept lines. **Acceptance:** AC-1: governance.no_round_wording reports 0 live round-word lines in docs/lab/engineering/backlog.md and backlog/plan.md, every kept identifier line is listed in kept-lines.tsv, and links still resolve (MG-1053 check).
+
+#### MG-3894 — steer.md in backlog words
+
+**Dependency:** MG-1194. **Spec slug:** mg-3894-steer-md-backlog-words. **Scope:** Part 3 of the MG-1194 3-way split (sizing-note.md): docs/lab/engineering/steer.md, the PM's living steering document (53 live round-word lines); the sizing note leaves it to a new id or a PM decision. **Acceptance:** AC-1: governance.no_round_wording reports 0 live round-word lines in steer.md, or the PM's decision to keep it as a dated record is recorded and it is listed as untouched; links still resolve.
+
+#### MG-3895 — MG-795 part 2: the real clean-room rebuild run
+
+**Dependency:** MG-795, MG-825. **Spec slug:** mg-3895-clean-room-real-run. **Scope:** Open task T012 of MG-795: the real clean-room run on the evidence commit against the bundle of record, run by E26 (MG-825), after MG-769. **Acceptance:** AC-1: the clean-room comparator runs on the evidence commit against the bundle of record through E26; the result (identity, or each difference with its file and first offset and class) is recorded with a manifest; the worktree is removed afterwards and the main checkout's status is unchanged.
+
+#### MG-3896 — Fold and retire check tools that delete nothing
+
+**Dependency:** none. **Spec slug:** mg-3896-fold-retire-check-tools. **Scope:** The check-tools part of MG-1123, MG-1124 and MG-1125 (ROSTER 2026-12-22 05:00: blocked on X06 and deletes; split the check tools): mg_repo_check locator-rows (governance.r8_locator_rows), the fold-readers check (governance.r8_fold_readers), mg_repo_check wave-rows (governance.r8_wave_rows) and the locator-aware comparison of mg_ledger registration-unchanged, each with a planted-row self-test, built and green before any fold. No file is moved or deleted. **Acceptance:** AC-1: each check passes on main and fails on its planted rows (a missing blob, a wrong sha256, a remaining reader, a wave row absent from the count record, a folded registration path without a locator row) | AC-2: the change moves and deletes no tracked file and the registration files are byte-unchanged.
+
+#### MG-3897 — Derived chord map after plan migration
+
+**Dependency:** none. **Spec slug:** mg-3897-derived-chord-map-plan-migration. **Scope:** The prerequisite MG-1957 needs (ROSTER 2026-12-22 01:05 and 02:10: AC-1 is unmet under the lead decision of no derived chord map, outputs byte-identical): a chord map derived for a migrated plan, so metrics.cadence-coverage has chords to measure. It changes outputs, so every changed golden is listed. **Acceptance:** AC-1: after plan migration a chord map is derived and cadence_coverage is a number, not unknown (test backlog.cap_0407.ac01_show_cadence_coverage_after_plan_mig); every changed golden is listed with its new hash; a planted skipped derivation is caught.
+
+#### MG-3898 — Theme sections chosen at or above the theme track's entry energy
+
+**Dependency:** MG-3844. **Spec slug:** mg-3898-theme-sections-at-entry-energy. **Scope:** The follow-up of MG-3844 (its spec, Clarifications: a separate id): choose the theme sections only among sections at or above the theme track's entry energy, so a song keeps its theme statements; this re-chooses statements, against MG-3844 FR-002 and FR-003, and changes default songs. **Acceptance:** AC-1: in every default song each theme statement falls in a section at or above the theme track's entry energy and the count of statements is kept where enough such sections exist; every changed default song and golden is listed with its new hash; a planted choice of a quiet section is caught.
+
+#### MG-3899 — MGL lint: form and recurrence, infeasible phrases and strong-beat thinning
+
+**Dependency:** MG-1403. **Spec slug:** mg-3899-mgl-lint-form-recurrence-infeasible-phrase. **Scope:** AC-3 and AC-4 of MG-1403 (its spec, Out of scope: recorded for a follow-up): a form and recurrence lint (a new lint code and brief recurrence reading), refusing infeasible phrases before render, and promoting the strong-beat thinning note to a warning naming the bars; these add codes and change corpus diagnostics and the diagnostic census. **Acceptance:** AC-1: mgl validate warns, with a lint code and the plan location, when a plan has no form section list or a requested recurring section never repeats. Test mgl.lint.form_and_recurrence | AC-2: a phrase that cannot fit its section is refused before any render with its location, and a thinning that removes strong-beat onsets raises a warning naming the bars. Test mgl.validate.infeasible_phrase_refused | AC-3: the diagnostic census and corpus diagnostics changes are listed.
+
+#### MG-3900 — Studio panel to audition the four seam-edit takes
+
+**Dependency:** MG-3021. **Spec slug:** mg-3900-seam-edit-preview-studio-panel. **Scope:** The follow-up of MG-3021 (its spec, Clarifications: a proposed follow-up id): a studio panel that plays the tension-only, texture-only, combined and original takes of a seam edit through the A/B audition of MG-500; it needs IA catalogue entries and a keyboard route. **Acceptance:** AC-1: the studio panel lists the four takes of a seam-edit preview and plays each through the A/B audition; the panel has a keyboard route and an accessible name and its IA catalogue entries; a planted missing take is caught.
+
+#### MG-3901 — MG-2241 part 1: solo audition on a separate output
+
+**Dependency:** MG-2241. **Spec slug:** mg-3901-solo-audition-separate-output. **Scope:** AC-1 of MG-2241 (ROSTER: split into 4, one per ask): route a solo audition to a separate output while the arrangement keeps playing. **Acceptance:** AC-1: The musician can route a solo audition to a separate output, such as headphones, while the arrangement keeps playing on the main output, and each can be stopped on its own. Test backlog.cap_0600.ac01_route_solo_to_separate_output [fail: the solo replaces the main playback, or stopping one stops both].
+
+#### MG-3902 — MG-2241 part 2: switch versions on the beat during playback
+
+**Dependency:** MG-2241. **Spec slug:** mg-3902-switch-version-on-beat. **Scope:** AC-2 of MG-2241: switching between two versions during playback lands on the beat. **Acceptance:** AC-1: When the musician switches between two versions during playback, the first onset of the new version sounds within one tick of the switch point on the beat. Test backlog.cap_0600.ac02_switch_version_on_beat [fail: the new version starts from its beginning or late].
+
+#### MG-3903 — MG-2241 part 3: real audio backend smoke test
+
+**Dependency:** MG-2241. **Spec slug:** mg-3903-real-backend-audio-smoke. **Scope:** AC-3 of MG-2241: one smoke test with the real audio backend. **Acceptance:** AC-1: One smoke test renders a short song with the real audio backend and checks it with the existing audio metrics (for example audio.rms_dbfs above silence); without the backend it skips with a stated reason. Test backlog.cap_0600.ac03_real_backend_audio_smoke_test [fail: audio is tested only with the built-in oscillator].
+
+#### MG-3904 — MG-2241 part 4: visuals follow the sounding envelope
+
+**Dependency:** MG-2241. **Spec slug:** mg-3904-visuals-follow-sounding-envelope. **Scope:** AC-4 of MG-2241: the visuals follow the sounding envelope. **Acceptance:** AC-1: The visuals follow the sounding envelope, so a sustained pad keeps its visual intensity while it sounds, and simultaneous cues are each shown. Test backlog.cap_0600.ac04_visuals_follow_sounding_envelope [fail: a sustained note's visual fades after the attack, or one of two simultaneous cues is lost].
+
+#### MG-3905 — A/B loop MIDI output path
+
+**Dependency:** none. **Spec slug:** mg-3905-ab-loop-midi-output-path. **Scope:** The prerequisite of MG-1388 (ROSTER 2026-12-21 22:05: not built, needs a MIDI loop output path first): an A/B loop output path that sends MIDI events, including controllers such as CC64, at the loop seam, so the seam sustain rule of MG-1388 has a path to act on. **Acceptance:** AC-1: an A/B loop plays through a MIDI output path that sends the score's controller events in order, and the events sent at a loop wrap are observable by a test; a planted dropped controller at the seam is caught.
+
+#### MG-3906 — Pin provider connections to the checked address (MG-170 follow-up)
+
+**Dependency:** MG-170. **Spec slug:** mg-3906-pin-provider-connection-checked-address. **Scope:** Security follow-up of MG-170: guardedPostJson in src/qt/llm.cpp checks the resolved addresses but connects by host name (QNetworkRequest nreq(out.decision.url), line 348), and plainHttpGet connects by host name too (socket.connectToHost(url.host()), around line 246), so a resolver that changes its answer between the check and the connection could send the request to an address that was never checked. **Acceptance:** AC-1: provider connections go to the exact checked address, keeping the host name for TLS SNI, certificate checking and the Host header | AC-2: a test whose planted resolver changes its answer between the check and the connection is refused or pinned, and never connects elsewhere.
