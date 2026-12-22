@@ -79,3 +79,4 @@ tests/merge_faults_r7.cmake                                 registrations (share
 | Command line `midigenesis_ws merge` and `studio branch merge` | `runMergeAction` (merge_action.h:69; the one action for both) | merge_check case 3 |
 | Studio window | `stageMerge` + `commitMerge` on the person's `DocumentBridge` (merge_dialog.cpp) | merge_check case 3 |
 | MCP `song.merge` | MCP server tool, then runMergeAction | mcp_check |
+| Promotion of a draft | `runMergeAction` with `promote` (stagePromotion, then mergeEnvelopes) | merge_check case 3 |

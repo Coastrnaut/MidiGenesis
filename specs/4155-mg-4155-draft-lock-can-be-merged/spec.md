@@ -125,7 +125,8 @@ conflict with only "keep current", as today (AC-4).
 
 - **SC-001**: In the fixture, 1 of 1 preview without conflicts is followed by 1 stored version (today 0 of 1).
 - **SC-002**: The four lock kinds are each named once, and 100% of the draft's other changes are in the stored version.
-- **SC-003**: The three ways give 1 distinct score hash and the same left-out list.
+- **SC-003**: Every door of FR-004 (studio window, command line, MCP, promotion of a draft the person made) gives
+  1 distinct score hash and the same left-out list for the fixture.
 - **SC-004**: The planted fault (today's lock handling) makes the AC-1 test fail; the target-lock case is unchanged.
 
 ## Assumptions
