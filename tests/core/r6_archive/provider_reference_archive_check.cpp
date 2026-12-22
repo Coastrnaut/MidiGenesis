@@ -50,7 +50,7 @@ MG_TEST_MAIN_ARGS(provider_reference_archive_check, int argc, char** argv) {
         std::fprintf(stderr, "usage: provider_reference_archive_check <work folder>\n");
         return 2;
     }
-    const fs::path work = fs::u8path(argv[1]);
+    const fs::path work = mg::pathFromUtf8(argv[1]);
     std::error_code ec;
     fs::remove_all(work, ec);
     fs::create_directories(work / "song", ec);
