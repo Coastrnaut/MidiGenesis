@@ -9,7 +9,7 @@
 
 ## Phase 2: Foundational
 
-- [ ] T002 Write the script skeleton tests/governance/portability/macos_deployment_target_test.cmake: first line `cmake_minimum_required(VERSION 3.25)`, header citing docs/lab/macos.md:243 (MAC-PKG-001) and MG-983, usage check of ROOT, WORK and PART (`ac01` or `ac02`), helpers to find a configure preset by name, read `inherits` (string or list) and decide the macOS set ("own Darwin condition, or chain reaches one"), and one `_judge(<json> <part> <out_reason>)` that returns the first refusal reason or empty
+- [ ] T002 Write the script skeleton tests/governance/portability/macos_deployment_target_test.cmake: first line `cmake_minimum_required(VERSION 3.25)`, header citing docs/lab/macos.md:243 (MAC-PKG-001) and MG-983, usage check of ROOT, WORK and PART (`ac01` or `ac02`), helpers to find a configure preset by name, read `inherits` (string or list) and decide the macOS set ("own Darwin condition, or chain reaches one"), and one `_judge(<json> <part> <out_reason>)` that returns the first refusal reason or empty (a JSON parse error of the file is itself a refusal reason, spec Edge Cases)
 
 ## Phase 3: User Story 1 - the value (P1)
 
