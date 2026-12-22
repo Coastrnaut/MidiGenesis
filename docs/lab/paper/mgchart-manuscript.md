@@ -54,10 +54,10 @@ non-claims (CT-N) -->
 
 ## 1. Introduction
 
-General language models can write symbolic music in text notations such as ABC, LilyPond or live-coding languages
-(Yuan et al. 2024; Zhou et al. 2024; Spanio et al. 2026; Kim et al. 2026; Ding 2026). Most of this work asks whether the
-output is valid, how well the model reads music, or whether listeners like the result. A question that gets less
-attention sits between the model and the music. When a model writes a directive, such as "swell the strings over these
+Language models, both general and fine-tuned, can write symbolic music in text notations such as ABC, LilyPond or
+live-coding languages (Yuan et al. 2024; Zhou et al. 2024; Spanio et al. 2026; Kim et al. 2026; Ding 2026). Most of this
+work asks whether the output is valid, how well the model reads music, or whether listeners like the result. In the
+works we read, a question gets less attention: what happens between the model and the music. When a model writes a directive, such as "swell the strings over these
 two bars", does the software that turns the text into MIDI carry it out? And if it does not, does anyone find out? A
 notation can be valid and still lose meaning on the way to sound. A checker that accepts a text says nothing about
 whether each line had an effect.
@@ -207,8 +207,9 @@ d94d66ce6, binary ab39eba3…, file 7853e87f…, body 0b5a3d58…); research-han
 On the funk titles, a loop of agents and offline tools revised charts. An agent proposed an explicit edit to a lane or
 section. Tools carried it out through `chart-extract`/`chart-write`, exported MIDI and scored the result with the
 product's `suggest` command. They then registered the step, with its parent, hashes and term values, in an append-only
-step ledger. The loop is CPU-heavy by design: deterministic tools can score many variants of an edit at no model cost,
-and every registered step can be replayed. A registration script (stepreg) applies the guards in force at the time and
+step ledger. The loop is CPU-heavy by design: scoring a variant needs no model call. Each registered step records its
+parent, hashes and term values, which is meant to allow replay; a replay of the whole ledger on a gated build is planned
+and has not been run (section 7). A registration script (stepreg) applies the guards in force at the time and
 flags candidates; an acceptance script (accept.py) gives the strict verdict against the rule stamp, using audibility
 receipts where a guard needs them.
 <!-- CT-A1 (design); CT-A7 (writer field); src: research-r/r7/report.md §1 (suggest call, guards);
@@ -428,8 +429,8 @@ rises on at least 25% of titles. Failed rows stay in the denominator. Intervals 
 research-r7-d-v2.md §1.1 B3 (prereg wording) -->
 
 **Noise floor.** Of the 1,000 primary no-op rows, 996 were scored, and every one had a CHART delta of exactly zero.
-So the threshold stayed at 0.0606, and the round trip through extract, write and export is exact wherever it runs. It
-is not total: 5 no-op rows (4 primary, 1 secondary) failed because chart-write refused to rewrite an unchanged lane whose take overlapped a same-pitch note in a
+On the 996 scored no-op rows of the 200 funk O charts, extract, write and export left CHART unchanged, so the threshold
+stayed at 0.0606. The round trip is not total: 5 no-op rows (4 primary, 1 secondary) failed because chart-write refused to rewrite an unchanged lane whose take overlapped a same-pitch note in a
 neighbouring section.
 <!-- CT-B6; src: research-r/r7/report.md §2 (996 of 1000 primary; secondary 279 of 280; 5 failures, 4 primary and 1 secondary) -->
 
@@ -863,8 +864,8 @@ written directives fall outside any scope where they could act, and that neither
 
 The same simulation on charts written by the loop's tools gives zero. Across the 786 ledger steps of the snapshot,
 scripted tools wrote 1,783 control lines in 719 steps, a Codex session 331 lines in 7 steps, and unrecorded writers 70
-lines in 60 steps: 2,184 lines, none outside scope. So the loss is a property of how the legacy dialect was written in
-first replies, not a fault of the reader. The control has a limit: these charts descend from O charts whose controls
+lines in 60 steps: 2,184 lines, none outside scope. This is consistent with the loss coming from how the legacy dialect
+was written in first replies rather than from the reader, within the limits of the control described next. The control has a limit: these charts descend from O charts whose controls
 were already in place, and the tools mostly edit notes, so they are not first replies.
 <!-- CT-A3 (positive control, context of the legacy-loss row); src: research-r/r5codex/answers.md a-strata table and
 notes; research-r8-assessment.md Part A §37 N1c. Note: the §1.3 table has no separate row for the positive control. -->
@@ -949,8 +950,8 @@ as they stand, MG-3682 re-derivation as a dated amendment). -->
 ### 5.6 The fidelity claim, stated once
 
 The layer is designed to take effect or report. The legacy dialect measurably did not: 1,766 of 3,376 control lines in
-235 of 386 first-reply charts fell outside scope under simulation, unreported, while the same reader placed all 2,184
-lines in scripted edits. As of 2026-12-17 the format documents leave 17 of 50 manifest directive ids undefined. Placed-versus-emitted
+235 of 386 first-reply charts fell outside scope under simulation, unreported, while under the same simulation none of
+the 2,184 lines in scripted edits fell outside scope. As of 2026-12-17 the format documents leave 17 of 50 manifest directive ids undefined. Placed-versus-emitted
 fidelity on the product export, the no-model conformance rate, and the effect of the revised dialect are not measured.
 <!-- CT-A1, CT-A3; CT-C1, CT-C2, CT-C3 -->
 
@@ -1068,7 +1069,8 @@ paper uses listening.
 ## 8. Related work
 
 We group prior work under four themes, and each paragraph ends with where our position differs. Every source below was
-read in a cached full text or extract. Many are preprints, as the bibliography marks. We make no priority claim over
+checked against a cached copy; for three works (Yuan et al. 2024, Ding 2026 and Gao 2026 in the conformance paragraph,
+marked "abstract" in the comments) the statement rests on the abstract of that copy. Many are preprints, as the bibliography marks. We make no priority claim over
 any system named here.
 
 **Language models and symbolic music as text.** Benchmarks test general models on notations made for people or
@@ -1081,15 +1083,24 @@ random in music reasoning" (Yuan et al. 2024). MuPT and NotaGen train music mode
 StruSpec checks model-written Strudel against executable contracts: 81.03% of 4,000 generations compiled, but only
 15.98% met every hard constraint (Ding 2026). Closest in aim are systems that check edits: persistent ABC editing behind
 an admission checker (Fernandes et al. 2026), scoped and validated MusicXML patches (Gao 2026), and a
-generate-verify-repair harness for twelve-tone writing (Dai et al. 2026). *Where we differ.* These works borrow a
-notation and ask whether the model reads or writes it well, or whether an edit stays in scope. MGChart is written for
-the model, and our question is narrower: does each written directive survive translation into MIDI, or is its loss
-reported? Like StruSpec, we find that a valid text is not a faithful one (section 5).
+generate-verify-repair harness for twelve-tone writing (Dai et al. 2026). Three more systems stand between the model and MIDI,
+as plan-to-MIDI translation or score-steered revision. In M6(GPT)3 a model writes a JSON song plan that non-neural engines (a genetic
+algorithm, rules and Markov chains) turn into multitrack MIDI (Poćwiardowski et al. 2025). In Text2Score a model writes
+a bar-wise structural plan that a trained decoder renders as ABC (Bhandari et al. 2026). Libretto has the model write an
+LLM-native note grammar, rendered to MIDI by direct encoding, and revises it against corpus-percentile structural axes
+(Xu 2026). *Where we differ.* Most of these works borrow a notation and ask whether the model reads or writes it well,
+or whether an edit stays in scope. Like Libretto's LLM-native grammar (Xu 2026), MGChart is written for the model. Our
+question is narrower: does each written directive survive translation into MIDI, or is its loss reported? Like StruSpec, we find that a valid text is not a faithful one (section 5).
 <!-- citations checked in docs/lab/pdf: Zhou2024can (arxiv-2407.21531.txt), Li2024music (arxiv-2406.15885.pdf),
 Zhao2025abceval (2509.23350.pdf), Spanio2026can (2606.08722.pdf), Yuan2024chatmusician (arxiv-2402.16153.txt; quote
 from the abstract), Qu2024mupt, Wang2025notagen, Kim2026decomposer, Ding2026executable (engrxiv-7995.txt abstract),
 Fernandes2026from, Gao2026seraedit (zenodo-23117392-seraedit_softwarex.md), Dai2026verifierguided. RP-392 L7, L8,
-L10, L12 not cited: no cached text. CT-N (no priority claim, research-r7-d-v2.md §1.1 D6) -->
+L10, L12 not cited: no cached text. CT-N (no priority claim, research-r7-d-v2.md §1.1 D6).
+Added from RP-260 (research-review-audit/rp260-novelty-matrix.md §3, §5 items 2-3), register keys in sources.json:
+M6(GPT)3 doi:10.1109/icmew68306.2025.11152218 (ICMEW 2025; read as arxiv-2409.12638v3.txt, IEEE version not read;
+paper CC BY-NC-SA 4.0, code without a licence file, so described and cited, not reused), Text2Score
+arxiv:2605.13431 = Bhandari2026textscore (arxiv-2605.13431.pdf, v2), Libretto arxiv:2606.22708 (arxiv-2606.22708.pdf;
+cells from the 2026-12-03 full-text reading, novelty-matrix.md:168, 190). M6(GPT)3 and Libretto have no bibkey yet. -->
 
 **Evaluating generated music, and metrics as targets.** CHART belongs to the family of objective, feature-based
 measures. Yang and Lerch (2020) proposed such measures as a reproducible complement to listening tests, while holding
@@ -1109,7 +1120,9 @@ model tuned to PESQ reached a state-of-the-art PESQ value but scored very poorly
 2025). *Where we differ.* These studies optimise a reward by training or sampling. We audit a fixed symbolic score that
 steered an editing loop: preregistered mechanical edits of real parents (section 4.1), and the dated record of guards
 added after each failure (section 4.4). We found no audit of this kind for a symbolic music score in the sources we
-checked. That is a statement about our search, not a claim of priority.
+checked. The nearest are Libretto, which checks its axes for redundancy and genre signal, and StruSpec, which validates
+its constraint checker; neither tests whether mechanical edits raise its score (Xu 2026; Ding 2026). That is a statement
+about our search, not a claim of priority.
 <!-- citations checked: Yang2020on (yang-lerch2020.pdf), Lerch2025survey (arxiv-2506.05104.pdf), Wu2020the
 (arxiv-2008.01307.txt), Theis2016a (arxiv-1511.01844.pdf), Gao2023scaling (arxiv-2210.10760.txt), Pan2022the
 (arxiv-2201.03544.pdf), Skalse2022defining (arxiv-2209.13085.txt), Jonason2025smart (2504.16839.pdf), Wu2026generative
@@ -1143,14 +1156,16 @@ symbolic generation models in a four-step pipeline (Liang et al. 2024), and Musi
 music tools (Yu et al. 2023). Loop Copilot has a language model pick specialised models across a multi-round dialogue (Zhang et al.
 2023). IteraSong maps natural-language requests to editing primitives exposed as MCP tools in a web DAW (Lu et al.
 2026). Self-Refine, outside music, alternates generation and feedback with one model (Madaan et al. 2023). *Where we
-differ.* These systems judge output with another model, an aesthetics model or people. Our loop judged with a
-deterministic symbolic score. Our contribution is an audit of that score and of the record the loop left, not a
-comparison of output quality, which we do not make.
+differ.* ComposerX and CoComposer judge output with listeners or an aesthetics model; ByteComposer adds symbolic
+checks, and Libretto (Xu 2026) revises against deterministic corpus-percentile axes. Our loop also judged with a
+deterministic symbolic score; what we add is an audit of that score and of the record the loop left, not a comparison of
+output quality, which we do not make.
 <!-- citations checked: Louie2020noviceai (louie2020-chi-cococo-authorcopy.pdf), Huang2020ai (arxiv-2010.05388.pdf),
 Malandro2023composers (arxiv-2301.12525.txt), Wu2022ai (arxiv-2110.01691.pdf), Deng2024composerx
 (arxiv-2404.18081.txt), Xing2025cocomposer (arxiv-2509.00132.txt), Liang2024bytecomposer (arxiv-2402.17785.txt),
 Yu2023musicagent (arxiv-2310.11954.txt), Zhang2023loop (arxiv-2310.12404.pdf), Lu2026iterasong (arxiv-2611.29225.txt),
-Madaan2023selfrefine (arxiv-2303.17651.txt). RP-392 L24, L25, L27 not cited. CT-N (no quality comparison) -->
+Madaan2023selfrefine (arxiv-2303.17651.txt). RP-392 L24, L25, L27 not cited. CT-N (no quality comparison). Wording of
+the "Where we differ" line from RP-260 §5 item 1; Libretto is register key arxiv:2606.22708 (see the first paragraph). -->
 
 ## 9. Limitations
 
