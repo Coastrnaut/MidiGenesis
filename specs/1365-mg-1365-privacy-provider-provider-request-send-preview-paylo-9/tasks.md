@@ -21,9 +21,9 @@
 
 ## Phase 3: User Story 1 - no proxy bypass (P1)
 
-- [ ] T002 [US1] Add case `proxyVariableIgnored` to `tests/qt/test_redirect_allowlist.cpp`: a fake proxy and a fake provider on 127.0.0.1, the provider admitted as an approved test entry; HTTPS_PROXY/HTTP_PROXY set for the test process only; option off -> proxy 0 connections, provider 1; option on -> proxy used and `viaSystemProxy` true; PF-1.
+- [ ] T002 [US1] Add case `proxyVariableIgnored` to `tests/qt/test_redirect_allowlist.cpp`: (a) the pure `proxyChoice(const PolicyDecision&)` on planted decisions: `net.ok_allowlisted` without the option -> NoProxy, with it -> system proxy, `net.ok_loopback` -> NoProxy either way; (b) end to end on loopback: HTTPS_PROXY/HTTP_PROXY set to a fake proxy on 127.0.0.1 for the test process only, a fake provider on 127.0.0.1 -> the proxy counts 0 connections; PF-1 (the old rule restored) makes (a) fail for `net.ok_allowlisted`. A real remote TLS endpoint is not used (no certificates in the fixtures).
 - [ ] T003 [US1] Add `bool useSystemProxy = false;` to `AllowlistEntry` and `PolicyDecision` in `include/midigenesis/qt/netpolicy.h`; save `"use_system_proxy"` only when true and read a missing key as false in `src/qt/netpolicy.cpp`; set `PolicyDecision.useSystemProxy` from the admitted entry.
-- [ ] T004 [US1] In `src/qt/llm.cpp` `guardedPostJson`: `NoProxy` unless `decision.useSystemProxy` (loopback always `NoProxy`); set `GuardedHttpResult::viaSystemProxy` (new, `include/midigenesis/qt/llm.h`).
+- [ ] T004 [US1] Add `proxyChoice(const PolicyDecision&)` to `include/midigenesis/qt/llm.h` / `src/qt/llm.cpp` and use it in `guardedPostJson` in place of the rule at llm.cpp:348: `NoProxy` unless `decision.useSystemProxy` (loopback always `NoProxy`); set `GuardedHttpResult::viaSystemProxy` (new, `include/midigenesis/qt/llm.h`).
 - [ ] T005 [US1] Add `bool viaSystemProxy = false;` to `StructuredResponse` (`include/midigenesis/ai/provider.h`, "never serialised to a provider") and copy it in the adapters found in T001; `AuditRecord` (`include/midigenesis/ai/audit.h`) writes `"via_system_proxy": true` only when set.
 - [ ] T006 [US1] Register `backlog.cap_0079.ac01_close_redirect_proxy_allowlist_bypas` (`mg_qt_tests test_redirect_allowlist proxyVariableIgnored`) in `tests/qt/CMakeLists.txt` with the ENVIRONMENT of lines 681-683.
 
@@ -38,7 +38,7 @@
 
 - [ ] T011 [P] [US3] Add case `role_output_budget` to `tests/ai/scope/content_scope_check.cpp`: role run with `output_budget` 600 and `min_tool_tokens` 200 against a recording scripted provider reporting usage; every request's maxTokens <= what is left; tools withheld once less than 200 is left; no truncated tool call runs; without the parameter the recorded requests equal today's bytes; PF-4.
 - [ ] T012 [US3] In `src/mcp/studio/studio_roles.cpp` read `output_budget` ("0 or 1..65536", refusal `studio.usage.output_budget`) and `min_tool_tokens` ("1..65536, default 128") and set `opts.outputBudgetTokens` / `opts.minToolCallTokens` only when the budget is non-zero.
-- [ ] T013 [US3] Register `backlog.cap_0079.ac03_set_role_call_token_limit_budget` running the T011 case, next to the existing registration of `content_scope_check`.
+- [ ] T013 [US3] Register `backlog.cap_0079.ac03_set_role_call_token_limit_budget` running the T011 case, next to the existing registration of `content_scope_check` in `tests/ai/scope/scope.cmake:4-5`.
 
 ## Phase 6: Polish
 

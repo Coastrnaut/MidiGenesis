@@ -26,7 +26,7 @@
 
 A person's computer has HTTPS_PROXY set to a host that is not approved. A request to an approved provider goes straight to that provider, or is refused. It never goes through the proxy. Someone who needs a corporate proxy can turn on "use this computer's proxy" for one approved provider, and that choice is announced and recorded.
 
-**Independent Test**: a fake proxy and a fake provider on 127.0.0.1 ports, with the provider admitted as an approved test endpoint. With HTTPS_PROXY pointing at the fake proxy, the proxy sees 0 connections and the provider sees 1. With the option turned on, the proxy sees the connection and the call record names the proxy setting. A 302 to an unlisted host is still refused.
+**Independent Test**: the proxy choice for planted admitted-remote decisions is "none" without the option and "this computer's proxy" with it; end to end on 127.0.0.1, with HTTPS_PROXY pointing at a fake proxy, the proxy sees 0 connections. A 302 to an unlisted host is still refused. (No real remote endpoint is contacted; the test has no certificates for one.)
 
 **Acceptance Scenarios**:
 
@@ -87,7 +87,7 @@ A studio role task runs with a token budget. Each request's limit is set from wh
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: 0 proxy connections with the option off, in 1 of 1 planted cases.
+- **SC-001**: For every planted admitted-remote decision with the option off, the proxy chosen is none (1 of 1), and the loopback fake proxy sees 0 connections.
 - **SC-002**: 1 local-share line per brief send. The planted unlogged send is refused.
 - **SC-003**: 0 requests over the remaining budget, and 0 truncated tool calls run.
 
