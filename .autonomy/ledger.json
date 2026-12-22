@@ -213395,13 +213395,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-22T15:25:17+00:00",
+      "updated_utc": "2026-12-22T17:42:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner decision 344 (via the lead, 2026-12-22), for Music's next build. Change to passed factory features gets a new id (cycle-time rule 8)"
+        "Owner decision 344 (via the lead, 2026-12-22), for Music's next build. Change to passed factory features gets a new id (cycle-time rule 8)",
+        "lead correction 2026-12-22: the scope sentence \"a failed or refused reading ends the polling\" holds only for a suspected model reply or an API key; a failed reading or one without figures keeps the run paused and is asked again about every 10 minutes until the maximum wait"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -213935,14 +213936,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-22T17:31:19+00:00",
+      "updated_utc": "2026-12-22T17:42:28+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "f200 rehearsal usage logs and x311-funk/run/usage-raw-20261222T170151Z.txt in MidiGenesis-tmp (read only); lead brief 2026-12-22; extends MG-3908, MG-3773, MG-3911",
-        "lead correction 2026-12-22: the recorded streams show that a manual reset lowers the figure and keeps the reset time"
+        "lead correction 2026-12-22: the recorded streams show that a manual reset lowers the figure and keeps the reset time",
+        "lead correction 2026-12-22: the scope sentence \"within one weekly window the shared figure never goes down\" no longer holds; AC-6 governs: the newest figure by source time counts, also when it is lower"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -213950,7 +213952,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-22T17:41:04+00:00",
+  "updated_utc": "2026-12-22T17:43:52+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
