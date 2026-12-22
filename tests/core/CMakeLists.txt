@@ -2693,3 +2693,21 @@ foreach(_g146 findings:album_finding_located tie:album_arc_identical_tie motif:a
              "${CMAKE_CURRENT_BINARY_DIR}/cli_studio_${_g146_name}")
     set_tests_properties(cli.studio.${_g146_name} PROPERTIES PASS_REGULAR_EXPRESSION "album_g146_check: OK ${_g146_mode}" TIMEOUT 600)
 endforeach()
+# R7-G147 album checks (MG-1422, MG-1423, MG-1880, MG-1983, MG-1984): one in-process driver on a memory workspace
+# (mg_studio_cli, Qt-free, every preset; synthetic MGL songs written by the test). Sources in tests/cli/studio/album_g147.
+mg_test_program(mg_core_tests album_g147_check "${PROJECT_SOURCE_DIR}/tests/cli/studio/album_g147/album_g147_check.cpp")
+target_link_libraries(album_g147_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(album_g147_check)
+foreach(_g147 boundaries:album_boundaries lowenergy:album_low_energy_profile continuity:album_continuity_percentile seamwindow:album_seam_onset_window biblecheck:album_bible_check)
+    string(REPLACE ":" ";" _g147 "${_g147}")
+    list(GET _g147 0 _g147_mode)
+    list(GET _g147 1 _g147_name)
+    add_test(NAME cli.studio.${_g147_name} COMMAND mg_core_tests album_g147_check ${_g147_mode}
+             "${CMAKE_CURRENT_BINARY_DIR}/cli_studio_${_g147_name}")
+    set_tests_properties(cli.studio.${_g147_name} PROPERTIES PASS_REGULAR_EXPRESSION "album_g147_check: OK ${_g147_mode}" TIMEOUT 600)
+endforeach()
+# MG-1984 AC-1: the album bible guard with one repair turn (scripted repair steps, no provider).
+add_test(NAME backlog.cap_0417.ac01_guard_album_bible_one_repair_turn COMMAND mg_core_tests album_g147_check bibleguard
+         "${CMAKE_CURRENT_BINARY_DIR}/backlog_cap_0417_ac01")
+set_tests_properties(backlog.cap_0417.ac01_guard_album_bible_one_repair_turn PROPERTIES
+                     PASS_REGULAR_EXPRESSION "album_g147_check: OK bibleguard" TIMEOUT 600)
