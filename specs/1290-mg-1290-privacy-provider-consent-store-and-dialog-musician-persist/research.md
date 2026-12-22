@@ -19,4 +19,5 @@ workspace need not link the ai library.
 - F1 (send scope as proof of rights): a planted view rule that reports `answer: "yes"` whenever a song grant exists; the
   check records mock consent with no rights answer and expects `not_answered` -> the planted rule fails the check.
 - F2 (asks but drops the answer): a planted writer that returns ok without calling update; the check reopens the store
-  and expects the answer -> fails. The window dialog's own drop fault is part of MG-1290-gui.
+  and expects the answer -> fails. The window question's own drop fault is
+  planted in tests/gui/test_send_rights.cpp.

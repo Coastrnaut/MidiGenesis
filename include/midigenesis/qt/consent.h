@@ -61,6 +61,10 @@ public:
     void grant(const ConsentRequest& r, ConsentScope scope);  // Session: memory only; Persistent: the shared store
     void revoke(const ConsentRequest& r);                      // removes session and persistent grants, notifies listeners
     void revokeAll();
+    // MG-1291: the recipient (provider, destination, model) this window used or confirmed last; in memory only. isSwitch is
+    // true when `r` is another one: it is shown to the person before anything goes there, also when a grant exists.
+    bool isSwitch(const ConsentRequest& r) const { return !lastRecipient_.isEmpty() && lastRecipient_ != consentKey(r); }
+    void noteRecipient(const ConsentRequest& r) { lastRecipient_ = consentKey(r); }
     // The song grant (scope mock|replay) that the studio CLI recorded for this song: the same entry point the CLI reads.
     bool songGrant(mg::ws::WorkspaceService& song, const QString& scope);
     // MG-1290: the person's answer to the rights question about this song's imported material (`origin`), kept in the
@@ -74,6 +78,7 @@ public:
     void removeRevocationListener(int id);
 
 private:
+    QString lastRecipient_;  // MG-1291: consentKey, "" before the first request of this window
     QString settingsFile_;
     std::unique_ptr<mg::ws::ConsentStoreFile> shared_;
     QString lastError_;

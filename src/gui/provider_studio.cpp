@@ -887,16 +887,14 @@ bool ProviderStudio::switchAccount(const QString& selection) {
 }
 
 bool ProviderStudio::ensureConsent(const qt::ConsentRequest& request) {
-    if (consent_->grantFor(request) != qt::ConsentScope::None) return true;
-    ++prompts_;
-    const qt::ConsentScope scope = prompter_ ? prompter_(request) : [&] {
-        ConsentDialog dlg(request, this);
+    const auto ask = [this](const qt::ConsentRequest& r) {
+        ++prompts_;
+        if (prompter_) return prompter_(r);
+        ConsentDialog dlg(r, this);
         dlg.exec();
         return dlg.chosenScope();
-    }();
-    if (scope == qt::ConsentScope::None) return false;
-    consent_->grant(request, scope);
-    return true;
+    };
+    return confirmRecipient(*consent_, request, true, tr("checking the connection"), ask, this) != qt::ConsentScope::None;  // MG-1291
 }
 
 // ---------------- the one provider action ----------------
