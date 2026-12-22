@@ -451,7 +451,8 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
                 tr.child = children[x.trace.key]++;
                 tr.key = x.trace.key + ">" + job.label + ".c" + std::to_string(tr.child);
                 placed.push_back({o.to, at, o.has("len") ? o.get("len", 0) : x.length, ps, clampInt(pyInt(x.vel + o.get("vel", 0)), 1, 127), x.marks, "", "", std::move(tr)});
-                placed.back().early = std::max(0.0, x.early - o.get("later", 0) * kStep);  // MG-4037: the parent's push
+                // MG-4037: the parent's push, less any later shift; an earlier shift is not the note's own late
+                placed.back().early = o.get("later", 0) >= 0 ? std::max(0.0, x.early - o.get("later", 0) * kStep) : x.early;
                 placed.back().pattern = x.pattern;
             }
         }
