@@ -58,6 +58,11 @@ def test_cited_only():
     assert len(build_sources.cited_only_problems([entry], **planted)) == 4
 
 
+def test_version_in_notes():
+    assert build_sources.version_in_notes(["workshop paper", "arXiv v2 preprint"], "2401.00001") == 2
+    assert build_sources.version_in_notes(["published"], "2401.00001") is None
+
+
 def test_unrelated_locator():
     pages = ["Title page", "Results: 1,234 of 1,750 files passed (0.705).", "Methods", "Thanks to 12 people and 34 helpers."]
     finding = "Of 1750 files, 1234 passed."
@@ -73,6 +78,7 @@ def main():
     test_cited_ids()
     test_two_ids_for_one_work()
     test_cited_only()
+    test_version_in_notes()
     test_unrelated_locator()
     test_link_fields()
     test_search_text()

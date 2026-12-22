@@ -157,6 +157,15 @@ def version_number_after(text, names):
     return ""
 
 
+def version_in_notes(notes, arxiv_id):
+    """The first arXiv version that a version note gives for this paper, such as 2 for "arXiv v2 preprint", or None."""
+    for note in notes:
+        number = version_number_after(plain_lower(note), [plain_lower(arxiv_id), "arxiv "])
+        if number:
+            return int(number)
+    return None
+
+
 def is_arxiv_file_name(name):
     """True for names such as arxiv-2401.01234v2.pdf, ax-2401.01234.pdf or cs_0112017.pdf (an older arXiv id)."""
     name = plain_lower(name).removesuffix("\n")
@@ -1052,10 +1061,7 @@ def main():
             number = version_number_after(cf, [aid])
             if number:
                 ver = int(number)
-            for note in w["version_notes"]:
-                number = version_number_after(plain_lower(note), [plain_lower(aid), "arxiv "])
-                if number and not ver:
-                    ver = int(number)
+            ver = ver or version_in_notes(w["version_notes"], aid)
             hint = ver
             if a.check_arxiv and cache_sha and is_arxiv_file:
                 arxiv_check = arxiv_version_check(net, rc, aid, cache_sha,
@@ -1078,7 +1084,7 @@ def main():
         elif oa.get("best_oa_pdf_url") and oa["best_oa_pdf_url"].startswith("https://"):
             pdf_url, method = oa["best_oa_pdf_url"], "openalex-oa"
         elif m.get("arxiv"):
-            ver = am.get("latest_version")
+            ver = version_in_notes(w["version_notes"], m["arxiv"])
             pdf_url, method = f"https://arxiv.org/pdf/{m['arxiv']}" + (f"v{ver}" if ver else ""), "arxiv"
         else:
             if not (m.get("doi") or m.get("openalex")):
