@@ -1124,6 +1124,14 @@
       "value": "branch promote"
     },
     {
+      "coverage": "none",
+      "id": "dialog:QInputDialog:Restore backup",
+      "kind": "dialog",
+      "name": "Restore backup (choose the copy)",
+      "task": "song",
+      "value": "workspace backup, archive and storage upkeep of the studio; not a musical command"
+    },
+    {
       "coverage": "studio",
       "id": "dialog:QInputDialog:Restore version",
       "kind": "dialog",
@@ -1911,6 +1919,12 @@
     },
     {
       "command": "score-check",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
+      "command": "seam-preview",
       "coverage": "legacy",
       "program": "midigenesis",
       "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
@@ -2754,11 +2768,11 @@
         "studio": 17
       },
       "ia": {
-        "none": 106,
+        "none": 107,
         "studio": 48
       },
       "legacy": {
-        "legacy": 100,
+        "legacy": 101,
         "planned": 5,
         "studio": 20
       },
@@ -2769,8 +2783,8 @@
       }
     },
     "experiments": 18,
-    "ia": 154,
-    "legacy": 125,
+    "ia": 155,
+    "legacy": 126,
     "mcp": 102,
     "unmapped": 0,
     "violations": 0

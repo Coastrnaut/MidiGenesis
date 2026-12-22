@@ -241,6 +241,7 @@ void addBuiltinCommands(Registry& r) {
     addReproduceCommand(r);  // MG-670
     addLabCommand(r);  // MG-720
     addTheoryCommands(r);    // MG-757
+    addHarmonyNotesCommand(r);  // MG-3320
     addSongMeasureCommands(r);  // MG-1647..1649
     addSongReportCommands(r);   // MG-3039, MG-2992, MG-3048
     addSongReplayCommand(r);    // MG-2609
@@ -266,6 +267,7 @@ void addBuiltinCommands(Registry& r) {
     addLabLockCasesCommand(r);  // MG-922
     addListenCommands(r);  // MG-1140
     addMusicInputCommands(r);  // MG-917..919
+    addSmfRisksCommand(r);  // MG-3334
     addCorpusCommands(r);    // MG-913
     addChartCommands(r);     // MG-3572..3574
     addProofDCommands(r);    // MG-3592

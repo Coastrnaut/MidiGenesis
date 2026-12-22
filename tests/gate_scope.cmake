@@ -112,7 +112,7 @@ set(MG_GATE_GOVERNANCE
     r8_repo_check_subcommands_selftest r8_resources_digests r8_resources_manifest r8_source_paths
     r8_source_paths_selftest r8_test_paths r8_test_paths_selftest r8_timing_summary_selftest
     reconcile_no_side_effects release_docs release_docs_negative release_readiness
-    release_readiness_negative repo_check_skip repo_search_selftest screenshot_inventory
+    release_readiness_negative repo_check_skip repo_search_selftest rng_draw_order rng_draw_order_selftest screenshot_inventory
     screenshot_inventory_selftest threat_model threat_model_negative workspace_access
     workspace_access_negative workspace_access_negative_sql workspace_adr workspace_adr_negative
     workspace_envelope_oracle workspace_fault_oracle workspace_schema_oracle workspace_sqlite_oracle

@@ -13,6 +13,7 @@
 //   6. refusals (tail 0, head over 600 s, gap over 600 s) and byte-identical SMF on a second run.
 #include "mg_test_main.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <string>

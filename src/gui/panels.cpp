@@ -1463,7 +1463,11 @@ void ExtensionsDialog::refreshRow(int i) {
     table_->setItem(i, 1, new QTableWidgetItem(m.name));
     table_->setItem(i, 2, new QTableWidgetItem(m.version));
     table_->setItem(i, 3, new QTableWidgetItem(m.license));
-    QString st = !m.valid ? tr("refused: %1").arg(m.problem) : host_->enabled(m.id) ? tr("enabled (isolated process)") : tr("disabled");
+    QString st = !m.valid                       ? tr("refused: %1").arg(m.problem)
+                 : host_->enabled(m.id)         ? tr("enabled (isolated process)")
+                 : host_->workerStopped(m.id)   ? tr("unavailable: its worker process stopped; enable it again")  // MG-1741
+                 : !host_->startProblem(m.id).isEmpty() ? tr("disabled (could not start: %1)").arg(host_->startProblem(m.id))
+                                                : tr("disabled");
     auto* item = new QTableWidgetItem(st);
     item->setToolTip(st);
     table_->setItem(i, 4, item);

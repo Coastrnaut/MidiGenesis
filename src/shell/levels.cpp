@@ -129,7 +129,7 @@ const std::vector<std::string_view>& catalogueItems() {
         "dialog:QInputDialog:Named backup", "dialog:QInputDialog:Tuning", "dialog:QFileDialog:Run folder",
         "dialog:QMessageBox:A factory run is going", "dialog:QInputDialog:Add a drum row",
         "dialog:QInputDialog:Set velocity", "dialog:QInputDialog:Promote candidate",
-        "dialog:QInputDialog:Restore version", "dialog:QInputDialog:Switch branch", "dialog:QMessageBox",
+        "dialog:QInputDialog:Restore backup", "dialog:QInputDialog:Restore version", "dialog:QInputDialog:Switch branch", "dialog:QMessageBox",
         "dialog:QMessageBox:About MidiGenesis", "dialog:QMessageBox:Backup status", "dialog:QMessageBox:Cancel run",
         "dialog:QMessageBox:Consent needed", "dialog:QMessageBox:Delete composition",
         "dialog:QMessageBox:Delete this request?", "dialog:QMessageBox:Delete transcripts",

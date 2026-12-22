@@ -1452,13 +1452,17 @@ class api:
 
     @staticmethod
     def smf_diff(client, *words, a: str = None, b: str = None, branch: str = None, drop_report: str = None,
-                 what: str = None, **host) -> Result:
+                 events: bool = None, what: str = None, **host) -> Result:
         return client.call("smf diff", *words, **given(locals()))
 
     @staticmethod
     def smf_dump(client, *words, branch: str = None, input: str = None, maps: bool = None, notes: bool = None,
                  **host) -> Result:
         return client.call("smf dump", *words, **given(locals()))
+
+    @staticmethod
+    def smf_risks(client, *words, branch: str = None, **host) -> Result:
+        return client.call("smf risks", *words, **given(locals()))
 
     @staticmethod
     def smf_write(client, *words, branch: str = None, from_: str = None, layout: str = None, like: str = None,
@@ -1597,6 +1601,10 @@ class api:
     def theory_fixtures_write_manifest(client, *words, definitions: str = None, out: str = None, overwrite: bool = None,
                                        root: str = None, **host) -> Result:
         return client.call("theory fixtures write-manifest", *words, **given(locals()))
+
+    @staticmethod
+    def theory_harmony_notes(client, *words, branch: str = None, **host) -> Result:
+        return client.call("theory harmony-notes", *words, **given(locals()))
 
     @staticmethod
     def theory_key(client, *words, bars: str = None, bass_weight: str = None, batch: bool = None, branch: str = None,

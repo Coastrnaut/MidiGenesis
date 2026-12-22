@@ -228,3 +228,20 @@ if(TARGET mg_repo_check)
     set_tests_properties(governance.interface_index_selftest PROPERTIES TIMEOUT 120
         PASS_REGULAR_EXPRESSION "interface-index self-test: OK")
 endif()
+
+# MG-3839 (MG-2199 part 2, user flow W7-106): the song workspace tool server midigenesis_ws_mcp over stdio end to end
+# (initialize, tools/list, song.read, song.propose, clean exit, workspace reopened), driven interactively; the same
+# checker fails on the MG-968 stand-in's planted modes (wrong read reply, error on propose, buffering, hang, stray line)
+# and passes on its faithful relay. Qt builds only (the workspace store); own temporary folder, so not RUN_SERIAL.
+if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws_mcp AND TARGET mg_workspace_qt)
+    mg_test_program(mg_qt_tests ws_stdio_flow "${CMAKE_CURRENT_SOURCE_DIR}/mcp/ws_stdio_flow_test.cpp")
+    target_link_libraries(ws_stdio_flow PRIVATE mg_core mg_workspace_qt Qt6::Test Qt6::Core)
+    target_compile_definitions(ws_stdio_flow PRIVATE MG_WS_MCP_EXE="$<TARGET_FILE:midigenesis_ws_mcp>"
+                                                     MG_CORE_TESTS_EXE="$<TARGET_FILE:mg_core_tests>")
+    set_target_properties(ws_stdio_flow PROPERTIES AUTOMOC ON)
+    mg_apply_flags(ws_stdio_flow)
+    add_dependencies(ws_stdio_flow midigenesis_ws_mcp)
+    add_test(NAME mcp.ws_stdio_flow COMMAND mg_qt_tests ws_stdio_flow)
+    set_tests_properties(mcp.ws_stdio_flow PROPERTIES TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
