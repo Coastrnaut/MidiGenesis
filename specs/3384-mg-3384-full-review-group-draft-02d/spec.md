@@ -8,6 +8,14 @@
 
 **Input**: User description: "Full-review group DRAFT-02d (1 ask, pg CX007-0069): a tempo written with a beat unit keeps the unit, the original notation and the elapsed time it implies, in preview and export. AC-1: 72 dotted quarters, three bars of 6/8 last the same as 108 quarters; AC-2: export and re-import keep the elapsed time." Source draft: DRAFT-02d "Tempo keeps its beat unit" (docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md at c16e2d982b). Residual of MG-1408 (pass), which already converts a beat-unit tempo to quarter notes per minute and announces both values (core.brief.tempo_beat_unit).
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Where is the elapsed-time proof exposed, a new command or a check? → A: A Qt-free core check only; no new CLI flag or MCP tool (recommended default, autonomous run).
+- Q: When does a saved beat unit "disagree" with the plan tempo? → A: When the plan tempo differs by more than 0.01 BPM from the written number times the unit, limited to 40-200 BPM (recommended default).
+- Q: What does a range with a beat unit record as written per minute? → A: The midpoint of the written range (63 for "dotted quarter = 60-66"), the same rule as the converted value (recommended default).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A dotted-quarter tempo plays at the time it implies (Priority: P1)
@@ -68,9 +76,10 @@ The musician exports the jig to a MIDI file and opens it again; three bars still
 
 - **FR-001**: When the first stated tempo of a prompt was written with a note value other than a quarter, the offline plan MUST record the beat unit in quarters, the number as written per minute and the written text.
 - **FR-002**: The recorded beat unit MUST be written to the plan's saved form only when set, and read back unchanged; a saved plan without it MUST load and compose as before.
-- **FR-003**: A recorded beat unit that disagrees with the plan tempo (written number times unit, before the 40-200 clamp) MUST be refused when a saved plan is loaded, with a typed error.
+- **FR-003**: A recorded beat unit that disagrees with the plan tempo (more than 0.01 BPM from the written number times the unit, limited to 40-200 BPM) MUST be refused when a saved plan is loaded, with a typed error.
 - **FR-004**: The composed song MUST run at the converted quarter tempo, so the elapsed time of N bars equals N bars at the converted tempo, within 1 ms, in the song's tempo map and the preview schedule.
 - **FR-005**: An SMF export and re-import of that song MUST keep every bar line within one tick of the original position and within 1 ms of the original elapsed time.
+- **FR-006a**: The checks run as a Qt-free core check; no CLI flag or MCP tool is added.
 - **FR-006**: A check MUST reject the two planted faults: a song at the written number as quarters (AC-1 failing fixture) and a re-import off by more than one tick per bar (AC-2 failing fixture).
 - **FR-007**: Nothing is sent; no provider is contacted. Tempo words are not touched (MG-1405).
 
