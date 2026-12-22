@@ -86,6 +86,7 @@ gives `goal` authentic, `planned.after` deceptive, `goal_met.after` false.
 
 ### Edge Cases
 
+- A harmony with several `CADENCE` goals: the last one declared is the section's goal.
 - A revision on a locked bar is refused before any preview (unchanged MG-188 behaviour, `mcp.harmony.locked_bar`).
 - A harmony used by several sections: every section whose last bar falls in a revised bar's span is listed once, in
   song order.
