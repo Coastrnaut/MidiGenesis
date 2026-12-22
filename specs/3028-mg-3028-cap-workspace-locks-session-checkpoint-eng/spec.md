@@ -1,0 +1,81 @@
+# Feature Specification: Cancel keeps the last playable section and the missing coverage (MG-3028)
+
+**Feature Branch**: `feat/spec-ahead-2`
+
+**Created**: 2026-12-22
+
+**Status**: Draft
+
+**Input**: Ledger MG-3028: "New capability workspace-locks: session-checkpoint. Cancel keeps last playable section and missing coverage; planted run where it does not hold (test must reject)." One acceptance sentence (AC-1, source row CX013-0311).
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Cancel a compose and keep what is playable (Priority: P1)
+
+The musician starts composing a whole song and cancels it halfway. The compose stops before the next part (no part is cut off
+mid-write), every part already written stays on the draft, and the report names the last playable section: the last section
+whose every part was written. The musician can play that much and continue later.
+
+**Why this priority**: "cancel keeps last playable section" of the acceptance sentence.
+
+**Independent Test**: A planted compose cancelled after the parts of sections 1 and 2 and some parts of section 3 are written:
+the draft holds exactly those parts, the report names section 2 as the last playable section and sections 1 and 2 as complete.
+A planted report naming section 3 is rejected.
+
+**Acceptance Scenarios**:
+
+1. **Given** a compose in progress, **When** the person cancels, **Then** no part starts after the cancel, the parts already written stay on the draft, and the report gives the complete sections and the last playable section.
+2. **Given** a cancel before any section is complete, **When** the report is read, **Then** it says no section is playable yet and still lists what was written.
+
+---
+
+### User Story 2 - See what is missing after a cancel (Priority: P1)
+
+After the cancel the report lists the missing coverage: for each section that is not complete, the tracks and bars that were
+not written, in plan order, so the musician knows what a later compose must still write.
+
+**Why this priority**: "missing coverage" of the acceptance sentence.
+
+**Independent Test**: In the planted cancel, the missing list equals exactly the parts not written (section, track, bars, stage);
+a planted report that leaves one out or lists a written part is rejected.
+
+**Acceptance Scenarios**:
+
+1. **Given** a cancelled compose, **When** the report is read, **Then** every part not written appears once in the missing list with its section, track, bars and stage, and no written part appears there.
+2. **Given** a cancel, **When** the run ends, **Then** the review stage does not run and the report says it was skipped because of the cancel.
+
+### Edge Cases
+
+- A cancel after the last part is written: the compose is complete; no stop record is made (the report is as today).
+- A cancel and a time limit both reached: the first one checked before a part stops it; the record names that reason only.
+- A part already in flight when the cancel arrives finishes and is kept or refused by the usual checks; nothing is resent.
+- Reports of composes that were not cancelled, including time stops, keep their exact bytes.
+- The main version never changes; only the drafts hold the kept parts, and the person approves as now.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001** (AC-1): The compose MUST accept a cancel request from its caller and, once it is requested, start no further part; parts not started are recorded as cancelled.
+- **FR-002** (AC-1): Every part written before the cancel MUST stay on the drafts; the final draft is the last merged draft.
+- **FR-003** (AC-1): The report MUST record a cancel stop: a message naming the cancel, the complete sections (every part written or nothing to write) ascending, the last playable section (the highest complete section, absent when none), and the missing coverage (each part not written: section, track, first and last bar, stage) in plan order.
+- **FR-004**: After a cancel the review stage MUST NOT run and the report MUST say it was skipped because of the cancel; no request is resent.
+- **FR-005**: Reports without a cancel (normal, time-stopped) MUST keep their exact bytes; the cancel stop appears in the report's data only when a cancel stopped the compose.
+
+### Key Entities
+
+- **Cancel stop**: message, complete sections, last playable section, missing coverage.
+- **Missing part**: section, track, first bar, last bar, stage, part key.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: In a planted compose cancelled after sections 1 and 2 and part of 3, the report names section 2 as last playable and the draft holds exactly the written parts (test `backlog.mg_3028.ac01_cancel_keeps_last_playable_section`).
+- **SC-002**: The missing list equals the unwritten parts exactly, and the review stage did not run (test `backlog.mg_3028.ac01_cancel_lists_missing_coverage`).
+- **SC-003**: Planted false reports (a wrong last playable section, a missing part left out, a written part listed as missing) are rejected in 3 of 3, and the time-stop test still passes unchanged (test `backlog.mg_3028.ac01_planted_cancel_record_rejected`).
+
+## Assumptions
+
+- "Playable" means complete as the time stop (MG-1631) defines it; the cancel record uses the same rule and the same missing-part shape.
+- The caller (CLI, MCP, studio) passes the cancel request; wiring a cancel button in the studio window is outside this feature.
