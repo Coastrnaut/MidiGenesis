@@ -5,9 +5,10 @@
   (src/cli/main.cpp), and the lab arm generateLikeCli (src/evolution/lab_commands.cpp), which replays recorded
   experiment prompts.
 - Decision: route enum with the MG-2603 route as the explicit "earlier" value; the CLI passes Ranges; the lab arm passes
-  Ranges only for `tempo_words: "ranges"` (ArmRequest field; the studio lab command that fills ArmRequest is another
-  slot's file and is not changed, so its requests keep the earlier route). Rationale: owner rule "new songs only"
-  (MG-1544, MG-3844): a missing field is the earlier route, no fallback.
+  Ranges unless `tempo_words: "earlier"` (ArmRequest field; the studio lab command that fills ArmRequest is another
+  slot's file and is not changed). Rationale (implement-time correction): the P-text arm is defined as equal to
+  `generate --prompt` (MG-2603, cli.r6_studio_lab_commands), so its default follows generate; runs of record are
+  reproduced at their frozen revision, and "earlier" re-runs a recorded prompt with the MG-2603 band.
 - Decision: value = clamp(preset value, range) so the genre still shapes the tempo inside the range.
   Alternative: the range midpoint (rejected: ignores the genre).
 - Decision: only "upbeat" becomes its own kind; "up-tempo"/"uptempo" stay fast (clarification 3).

@@ -133,7 +133,7 @@ Result<Composition> generateLikeCli(const std::string& prompt, std::uint64_t see
     // requestFrom), in the same order: plan from the prompt (no model), preset override, tempo override, seed.
     // MG-2603: requestFrom reads the prompt's tempo words before the plan, so this does too.
     auto pc = ai::compilePrompt(prompt);
-    ai::applyTempoWords(pc, prompt, route);  // MG-1405: PresetBand unless the request names the ranges route
+    ai::applyTempoWords(pc, prompt, route);  // MG-1405: the generate route unless the request says "earlier"
     auto plan = ai::planFromConstraints(pc, seed);
     if (!plan) return plan.error();
     gen::ComposeRequest r = ai::requestFromPlan(plan.value(), seed);
@@ -221,9 +221,9 @@ Result<ArmOutput> runArm(const ArmRequest& q) {
         return usage<ArmOutput>("arm", "unknown arm '" + q.arm + "' (A0, A1, A2, A3, P-text, P-hint)");
     if (q.budget < 1 || q.budget > 10000) return usage<ArmOutput>("budget", "--budget must be 1..10000");
     if (q.prompt.empty()) return usage<ArmOutput>("prompt", "--prompt must not be empty");
-    if (q.tempoWords && *q.tempoWords != "ranges")  // MG-1405
-        return usage<ArmOutput>("tempo_words", "tempo_words must be \"ranges\" or absent, not '" + *q.tempoWords + "'");
-    const ai::TempoWordRoute route = q.tempoWords ? ai::TempoWordRoute::Ranges : ai::TempoWordRoute::PresetBand;
+    if (q.tempoWords && *q.tempoWords != "earlier")  // MG-1405
+        return usage<ArmOutput>("tempo_words", "tempo_words must be \"earlier\" or absent, not '" + *q.tempoWords + "'");
+    const ai::TempoWordRoute route = q.tempoWords ? ai::TempoWordRoute::PresetBand : ai::TempoWordRoute::Ranges;
     const bool parserOnly = q.arm == "P-text" || q.arm == "P-hint";
     ai::ConstraintSet cs;
     Result<Composition> comp = Result<Composition>::fail("lab.arm", "not generated");

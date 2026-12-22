@@ -7,7 +7,7 @@
 Add a second tempo-word route. The MG-2603 route (preset band) stays for stored and recorded work; the new MG-1405
 route clamps the preset value into a fixed range per word (slow 60-80, fast 130-160, upbeat 110-130) and the tempo
 note names the word and its range. `midigenesis generate --prompt` (every new brief) takes the new route; the lab arm
-takes it only when its request has `tempo_words: "ranges"`.
+takes it too unless its request has `tempo_words: "earlier"` (MG-2603 parity of P-text and generate).
 
 ## Technical Context
 
@@ -40,7 +40,7 @@ include/midigenesis/ai/ai.h            TempoWordRoute; applyTempoWords(c, prompt
 src/ai/ai.cpp                          the Ranges route and its tempo note
 src/cli/main.cpp                       the three generate --prompt callers pass Ranges (shared file, small change)
 include/midigenesis/evolution/lab_commands.h, src/evolution/lab_commands.cpp
-                                       ArmRequest::tempoWords ("ranges" or missing); generateLikeCli route parameter
+                                       ArmRequest::tempoWords ("earlier" or missing); generateLikeCli route parameter
 tests/core_standalone/brief_tempo_words_mg1405_check.cpp, tests/core/CMakeLists.txt
 tests/cli/CMakeLists.txt               cli.prompt_fields.tempo_slow, tempo_fast, all_fields regexes
 ```

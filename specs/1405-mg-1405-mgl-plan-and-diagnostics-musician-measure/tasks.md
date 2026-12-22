@@ -26,7 +26,7 @@
 
 ## Phase 5: Tests
 
-- [ ] T008 tests/core_standalone/brief_tempo_words_mg1405_check.cpp registered as core.brief.tempo_words in tests/core/CMakeLists.txt: every preset x slow/fast/upbeat in range on Ranges; note names word and range; PresetBand equals the MG-2603 values; lab arm without the field keeps PresetBand, with "ranges" takes Ranges, another value is refused; planted fault: PresetBand on a new brief leaves the range for at least one preset
+- [ ] T008 tests/core_standalone/brief_tempo_words_mg1405_check.cpp registered as core.brief.tempo_words in tests/core/CMakeLists.txt: every preset x slow/fast/upbeat in range on Ranges; note names word and range; PresetBand equals the MG-2603 values; lab arm without the field takes Ranges (as generate), with "earlier" keeps PresetBand, another value is refused; planted fault: PresetBand on a new brief leaves the range for at least one preset
 
 ## Phase 6: Polish
 

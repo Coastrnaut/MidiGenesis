@@ -9,4 +9,4 @@
 
 Note line: `prompt tempo: <bpm> BPM (tempo word "<word>": the <lo>-<hi> BPM range, preset <id> <min>-<max> BPM)`;
 moderate words keep `the default of preset <id>, <min>-<max> BPM`. Later words are listed as before.
-Lab arm: `tempo_words: "ranges"` selects this; missing keeps MG-2603.
+Lab arm: missing selects this (as generate); `tempo_words: "earlier"` keeps MG-2603.

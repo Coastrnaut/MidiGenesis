@@ -1,8 +1,8 @@
 // MG-1405 (AC-4, specs/1405-mg-1405-mgl-plan-and-diagnostics-musician-measure) core.brief.tempo_words: on the ranges
 // route (new briefs) "slow", "fast" and "upbeat" give a tempo inside 60-80, 130-160 and 110-130 BPM for every preset,
 // and the tempo note names the word and its range; the MG-2603 preset-band route (stored and recorded work) keeps the
-// preset low, high or default; the lab arm keeps that route unless its request says tempo_words "ranges", and refuses
-// another value. Planted fault: the preset-band route used for a new brief leaves a range for at least one preset.
+// preset low, high or default; the lab arm follows generate (ranges) unless its request says tempo_words "earlier"
+// (then the MG-2603 route), and refuses another value. Planted fault: the preset-band route used for a new brief leaves a range for at least one preset.
 // Qt-free, offline.
 #include "mg_test_main.h"
 
@@ -75,17 +75,17 @@ MG_TEST_MAIN(brief_tempo_words_mg1405_check) {
         ai::applyTempoWords(c, "slow house at 124 bpm", ai::TempoWordRoute::Ranges);
         expect(c.tempo && std::abs(*c.tempo - 124) < 1e-9 && c.tempoResolution.unusedWord == "slow", "a stated tempo did not win");
     }
-    // The lab arm: missing field = the MG-2603 route; "ranges" = the new route; another value refused.
+    // The lab arm: missing field = the generate (ranges) route; "earlier" = the MG-2603 route; another value refused.
     {
         const std::string prompt = "a slow lofi hip hop beat";
         const auto lofi = gen::findPreset("lofi_hiphop");
-        auto oldSong = labcmd::generateLikeCli(prompt, 1, std::nullopt, std::nullopt);
-        auto newSong = labcmd::generateLikeCli(prompt, 1, std::nullopt, std::nullopt, ai::TempoWordRoute::Ranges);
+        auto oldSong = labcmd::generateLikeCli(prompt, 1, std::nullopt, std::nullopt, ai::TempoWordRoute::PresetBand);
+        auto newSong = labcmd::generateLikeCli(prompt, 1, std::nullopt, std::nullopt);
         expect(oldSong.ok() && newSong.ok(), "lab generation failed");
         if (oldSong.ok() && newSong.ok() && lofi.ok()) {
             const double o = oldSong.value().timeMap.bpmAt(0), n = newSong.value().timeMap.bpmAt(0);
-            expect(std::abs(o - lofi.value().tempoMin) < 0.01, "lab arm without the field left the MG-2603 route: " + ai::formatBpm(o));
-            expect(n >= 60 && n <= 80, "lab arm with ranges is outside 60-80: " + ai::formatBpm(n));
+            expect(std::abs(o - lofi.value().tempoMin) < 0.01, "lab arm with earlier left the MG-2603 route: " + ai::formatBpm(o));
+            expect(n >= 60 && n <= 80, "lab arm without the field is outside 60-80: " + ai::formatBpm(n));
         }
         labcmd::ArmRequest q;
         q.arm = "P-text";

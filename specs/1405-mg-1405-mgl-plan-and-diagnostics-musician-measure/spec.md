@@ -15,8 +15,8 @@ line). This feature builds AC-4. AC-1, AC-2 and AC-6 each stand alone and are pr
 
 ### Session 2026-12-22
 
-- Q: Which commands are "new briefs" that take the ranges route? → A: Every `midigenesis generate --prompt` run (the request it builds and the tempo note it prints); the lab arm takes it only when its request says so.
-- Q: How does a lab arm request name the ranges route? → A: With the field `tempo_words: "ranges"`; any other value is refused as a usage error, and a missing field keeps the MG-2603 route (recorded experiments replay unchanged).
+- Q: Which commands are "new briefs" that take the ranges route? → A: Every `midigenesis generate --prompt` run (the request it builds and the tempo note it prints); the lab P-text arm takes it too, so it stays equal to `generate --prompt` (MG-2603 parity, test cli.r6_studio_lab_commands); a request can ask for the earlier reading.
+- Q: How does a lab arm request re-run a recorded prompt with the earlier reading? → A: With the field `tempo_words: "earlier"`; any other value is refused as a usage error, and a missing field takes the route of `generate --prompt`. (Implement-time correction: the first answer kept the MG-2603 route as the default, which broke the MG-2603 parity of P-text and `generate --prompt` in cli.r6_studio_lab_commands; runs of record are reproduced at their frozen revision.)
 - Q: Which words count as slow and fast? → A: The existing MG-2603 lists: slow = slow, slowly, laid back, laid-back, largo, adagio; fast = fast, quick, up-tempo, uptempo, allegro, presto; "upbeat" moves from fast to its own kind.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -44,19 +44,19 @@ and "upbeat" is treated as "fast". The musician wants the word to mean the same 
 
 ### User Story 2 - Stored work replays unchanged (Priority: P1)
 
-A stored request (a project's saved request) keeps its numeric tempo. A recorded experiment prompt replayed by the lab
-arm keeps the earlier MG-2603 reading unless its request names the new route. Nothing stored changes.
+A stored request (a project's saved request) keeps its numeric tempo. A recorded experiment prompt re-run by the lab
+arm with `tempo_words: "earlier"` keeps the earlier MG-2603 reading. Nothing stored changes.
 
 **Why this priority**: provenance (owner rule "new songs only", MG-1544 / MG-3844).
 
-**Independent Test**: replay a lab arm with and without the new-route field; without it the tempo equals the MG-2603
-value; a stored project request replays byte-identically.
+**Independent Test**: run a lab arm with and without the earlier-route field; with it the tempo equals the MG-2603
+value, without it the tempo equals `generate --prompt`; a stored project request replays byte-identically.
 
 **Acceptance Scenarios**:
 
-1. **Given** a lab arm request without the route field, **When** it replays a prompt with "slow", **Then** the tempo is
-   the preset's lowest tempo as before.
-2. **Given** the same request with the route field set to the ranges route, **Then** the tempo is in 60-80 BPM.
+1. **Given** a lab arm request with `tempo_words: "earlier"`, **When** it re-runs a prompt with "slow", **Then** the
+   tempo is the preset's lowest tempo as before.
+2. **Given** the same request without the field, **Then** the tempo is in 60-80 BPM, as `generate --prompt` gives.
 
 ### Edge Cases
 
@@ -78,8 +78,8 @@ value; a stored project request replays byte-identically.
 - **FR-003**: For a new brief, "upbeat" MUST give a tempo in 110-130 BPM: the preset's default tempo clamped into
   that range.
 - **FR-004**: The tempo note MUST say the value came from a tempo word and name the word, its range and the preset.
-- **FR-005**: Stored requests and recorded lab prompts MUST replay with the MG-2603 reading unless their request names
-  the ranges route (`tempo_words: "ranges"`); a missing field means the MG-2603 route; any other value is a usage error.
+- **FR-005**: Stored requests MUST replay with their numeric tempo; a lab arm request with `tempo_words: "earlier"`
+  MUST use the MG-2603 reading; a missing field means the route of `generate --prompt`; any other value is a usage error.
 - **FR-006**: Every golden or test whose expected output changes for new briefs MUST be named in the report with old
   and new values.
 - **FR-007**: Test `core.brief.tempo_words` MUST exist, pass and catch its planted fault (the preset tempo used for a
@@ -96,7 +96,7 @@ value; a stored project request replays byte-identically.
 
 - **SC-001**: For every preset, "slow", "fast" and "upbeat" prompts give tempos inside 60-80, 130-160 and 110-130 BPM.
 - **SC-002**: 100% of tempo notes for word tempos name the word and its range.
-- **SC-003**: Replays of stored requests and lab prompts without the route field equal their MG-2603 tempos (0 changes).
+- **SC-003**: Replays of stored requests, and lab prompts run with `tempo_words: "earlier"`, equal their MG-2603 tempos (0 changes).
 
 ## Scope
 
