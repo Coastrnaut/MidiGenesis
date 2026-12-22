@@ -218,13 +218,36 @@ MG_TEST_MAIN(mg2788_resume_no_resend_check) {
         std::printf("scenario in flight at a stop via save, reopen and resume: sends on resume %d, new requests %d\n",
                     after.senderCalls - before.senderCalls, static_cast<int>(after.attempts - before.attempts));
         // A second resume is refused and sends nothing.
-        check(!r.controls->resume(r.sid, TaskActor::user()).ok() || r.snap().senderCalls == after.senderCalls, "C second resume sends nothing");
+        check(!r.controls->resume(r.sid, TaskActor::user()).ok(), "C second resume refused (nothing to resume)");
+        check(r.snap() == after, "C second resume changed nothing");
         // US2/AC2: the person's explicit retry records exactly one new request (the person's decision, not resume's).
         ws::ResolveOptions o;
         o.acknowledgePossibleDuplicateCharge = true;
         auto retry = r.journal->resolve(a.value(), ws::Resolution::Retry, ws::Actor::user(), o);
         check(retry.ok() && retry.value().retryAttempt.has_value(), "C person's retry accepted");
         check(r.snap().attempts == after.attempts + 1 && r.senderCalls == after.senderCalls, "C retry records 1 new request, sends nothing yet");
+    }
+    // Scenario D (edge case): two unresolved single requests in one session, one unknown and one response incomplete.
+    {
+        Rig r(ws::SessionMode::Guided, "main");
+        check(r.error.empty(), "D rig");
+        check(r.approveAndStart().ok(), "D approve and start");
+        check(r.startTask("form@song").ok() && r.startTask("rhythm@s01").ok(), "D start two tasks");
+        auto u = r.dispatchedRequest("form@song", 4);
+        auto i = r.dispatchedRequest("rhythm@s01", 5);
+        check(u.ok() && i.ok(), "D two dispatched requests");
+        check(r.journal->recordIncomplete(i.value(), "stream.incomplete", ws::Usage{}).ok(), "D incomplete answer");
+        check(r.journal->recover().ok(), "D recover (the other one becomes unknown)");
+        const RunCounts before = r.snap();
+        check(r.controls->pause(r.sid, TaskActor::user()).ok(), "D pause");
+        auto res = r.controls->resume(r.sid, TaskActor::user());
+        check(res.ok(), std::string("D resume") + (res.ok() ? "" : ": " + res.error().code));
+        const RunCounts after = r.snap();
+        check(before == after, "D snapshot unchanged");
+        check(r.pendingWith(u.value(), ws::Outcome::Unknown) && r.pendingWith(i.value(), ws::Outcome::ResponseIncomplete),
+              "D both still pending decisions");
+        std::printf("scenario two unresolved requests in one session: sends on resume %d, pending %d of 2\n",
+                    after.senderCalls - before.senderCalls, static_cast<int>(after.pending.size()));
     }
     if (failures) return 1;
     std::printf("mg2788_resume_no_resend_check: OK\n");
