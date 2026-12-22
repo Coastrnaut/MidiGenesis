@@ -20,7 +20,7 @@ harmony ending on `V` with a half-cadence goal, confirmed by dry run. (3) A fixe
 `mg_core_tests` standalone driver and the QtTest unit suite
 **Storage**: none new (briefs and plans are inputs; candidates are in-memory plan revisions)
 **Testing**: CTest; new `backlog.r8_103.ac01..ac03` (standalone checks in `tests/core_standalone/`, registered in
-`tests/adherence.cmake`), plus the existing `OrchForm` QtTest cases unchanged
+`tests/adherence.cmake`), plus the existing `test_orch_form` QtTest suite unchanged
 **Target Platform**: Windows x64 of record; Linux and macOS dev
 **Project Type**: desktop application with CLI (`midigenesis adherence`)
 **Performance Goals**: theme-return item over a 200-bar, 16-track score in under 1 s (pair count <= 256 per section)
@@ -59,7 +59,7 @@ src/analysis/adherence/brief_parse.cpp               # sectionFrom(): accept "th
 src/analysis/adherence/structure_adherence.cpp       # evaluateStructureAdherence(): emit section.theme_return; validate label
 include/midigenesis/orchestration/form_specialist.h  # FormDevice::Open, name "open"; FormReview unchanged
 src/orchestration/specialists/form_specialist.cpp    # proposeForm() open branch; formReviewToJson() metrics_label
-src/analysis/CMakeLists.txt (or the mg_core source list that holds adherence/*.cpp)  # add theme_return.cpp
+(src/CMakeLists.txt globs src/<module>/**/*.cpp, so the new file needs no list edit)
 tests/core_standalone/mg2376_form_extensions_check.cpp (new)  # ac01 (adherence), ac02 (open + song.mid), ac03 (label)
 tests/adherence.cmake                                  # register backlog.r8_103.ac01..ac03
 docs/cli/README.md#adherence                           # document theme_return
