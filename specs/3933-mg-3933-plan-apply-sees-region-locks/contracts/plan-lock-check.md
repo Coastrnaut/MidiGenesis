@@ -10,7 +10,7 @@ read. The one question for "compile over the open song?".
 | Step | With locks in the open song | Result of a refusal |
 | --- | --- | --- |
 | typing | plan check over the song, as before | as before |
-| Preview | plan check, then compile with the chosen seed and ask the rule | problem `locks.refused` with the text of the rule; Apply off; preview returns "no" |
+| Preview | plan check, then compile with the chosen seed and ask the rule | problem `locks.refused` with the text of the rule; the outline of the plan is still shown; Apply off; preview returns "no" |
 | Apply | the same again, before the song or a version changes | problem `locks.refused`; nothing changes |
 
 If the compile itself refuses, its own problems are shown, as Apply does today.

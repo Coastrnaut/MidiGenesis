@@ -106,24 +106,26 @@ As a musician whose song has no locks, or only locked tracks, notes or chords, I
 - A track lock and a region lock on the same track: each is checked; the refusal names each lock that is touched.
 - The preview was accepted and then the seed is changed: Apply checks the song it is about to make, not the previewed one.
 - Two locked sections of one name: the refusal says the bars.
+- After any refusal here the song, its undo steps and, in a song folder, its versions are as before.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
 - **FR-001**: A song counts as locked when it has a region lock, or stored region locks that cannot be read, as well as when a
-  track, note, chord or section is locked. There is one such question for the plan editor, the workbench and the preview of a
-  plan fix.
+  track, note, chord or section is locked. There is one such question for the plan editor, the workbench, the preview of a
+  plan fix and the commands that make a song from a plan.
 - **FR-002**: The preview of the plan editor MUST make the song with the chosen seed when the open song has locks, and check it
   with the rule that is used before saving. On a refusal it MUST show the reason of that rule (which lock, which bars, what
   to do) and keep Apply off. Apply MUST make the same check again and change nothing on a refusal. The check while the person
-  types makes no song and does not name such a refusal.
+  types makes no song and does not name such a refusal. A refused preview still shows the outline of the plan.
 - **FR-003**: Loading a plan in the workbench MUST make the same check before the song or its undo steps change.
 - **FR-004**: The comparison of a workbench proposal MUST refuse a candidate that the rule used before saving would refuse,
   with the reason of that rule. Approval MUST repeat the check.
 - **FR-005**: The record of locked material that the workbench compares MUST hold the region locks and the protected notes,
   controllers and chords inside locked sections and region locks. It changes when a note there changes or a region lock is
-  added, changed or removed. It does not change for a note outside.
+  added, changed or removed. It does not change for a note outside. A note is inside when any part of it sounds there. For a
+  region lock that protects only the timing, or only pitch, loudness and expression, the record holds only that part.
 - **FR-006**: For a song without locked sections and region locks, the record of locked material MUST be the same as before,
   byte for byte, because stored evidence holds its fingerprint.
 - **FR-007**: A song without locks MUST be made from a plan byte for byte as before. A song with only track, note or chord locks
@@ -158,7 +160,9 @@ As a musician whose song has no locks, or only locked tracks, notes or chords, I
 - The rule used before saving (MG-3558) is right and is not changed here. Its texts are used as they are.
 - Compiling a plan drops the controllers of the song. The rule already knows this case and says so.
 - Refused preview: the musician can change the plan or the seed, unlock the region, or leave the song as it is.
-- The command line already refuses such plans when it saves (MG-3558, MG-3561). It is not changed.
+- The commands that make a song from a plan already refuse a plan that changes locked bars when they save (MG-3558,
+  MG-3561); this stays, with the same texts. One answer changes through FR-001: a plan that leaves the locked bars of a song
+  with only region locks alone was refused, because the lock itself was lost; now it goes through.
 - Nothing here contacts a provider or sends anything.
 
 ## Dependencies

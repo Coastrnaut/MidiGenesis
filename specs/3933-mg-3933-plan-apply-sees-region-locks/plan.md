@@ -20,7 +20,7 @@ sections or region locks.
 
 **Storage**: no format changes; `lock_table_sha256` in stored evidence keeps its value (FR-006)
 
-**Testing**: CTest `core.composer_workbench` (Qt-free), `test_mgl_editor_support`, `test_composer_workbench_core`,
+**Testing**: CTest `core.composer_workbench_standalone` (Qt-free), `test_mgl_editor_support`, `test_composer_workbench_core`,
 `test_mgl_editor` and `test_composer_workbench` (offscreen, classic song and song folder)
 
 **Target Platform**: Windows x64 (of record), Linux, macOS
