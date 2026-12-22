@@ -20,6 +20,7 @@
 #include "midigenesis/orchestration/revision_specialist.h"
 #include "midigenesis/orchestration/specialist_stage.h"
 #include "midigenesis/orchestration/rhythm_specialist.h"
+#include "midigenesis/orchestration/session_locks.h"
 #include "midigenesis/orchestration/theorist.h"
 #include "midigenesis/orchestration/transition_specialist.h"
 #include "midigenesis/workspace/workbench_bridge.h"
@@ -936,7 +937,12 @@ SessionStatus Coordinator::run() {
         // MG-611/MG-179: every request of the step (prompts, tool loop turns) carries the song's tracks, so the privacy
         // layer of the provider chain withholds their names (tool results included) unless the person shares them.
         std::optional<ai::SongScopedProvider> scoped;
-        if (ctx.provider) ctx.provider = &scoped.emplace(*ctx.provider, snap->project.score);
+        std::optional<LockNotedProvider> noted;
+        if (ctx.provider) {
+            ctx.provider = &scoped.emplace(*ctx.provider, snap->project.score);
+            // MG-3947: what is locked, in front of the layer that withholds track names. Without locks no byte is added.
+            if (std::string note = lockNote(snap->project.score); !note.empty()) ctx.provider = &noted.emplace(*ctx.provider, std::move(note));
+        }
         attachTools(role, stage, snap, ctx);
         StepOutput out = runRole(role, snap, ctx);
         if (ctx.tools) {  // MG-611: proposals staged through the propose tool join the role's proposals

@@ -4,8 +4,8 @@
 
 - `compileOverSong(plan, options, song)`: compiles the plan. When `song` has locks, it compiles over the song and asks the lock
   rule. Result: a composition; or diagnostics and, when a lock is in the way, `lockReason` (one sentence that names the lock).
-- `lockedMusicText(song, maxChars)`: what is locked, as a list; empty without locks. It never gives the reason of a region lock.
-- `LockNotedProvider`: adds the lock text to the system text of each request; everything else passes through.
+- `lockedMusicText(song, maxChars)` (in `lock_check.h`): what is locked, as a list; empty without locks. It never gives the reason of a region lock.
+- `lockNote(song)` and `LockNotedProvider`: the lock text, and a step that adds it to the system text of each request; everything else passes through.
 - `withLocksOf(song, result)`: `result` with the locks of `song`; the same bytes when `song` has none.
 - `onlyLocksAdded(before, after)`: true when `after` is `before` with at least one more lock and no other difference.
 
@@ -15,7 +15,7 @@
 
 
 Locked music (the person keeps it as it is; a change to it is refused): track 'Lead'; section 'Chorus' (bars 9-16); region
-rl1, bars 5-8 of track 'Bass' (notes); chord Dm in bar 3; 2 single notes of track 'Pad' in bars 1, 4. Propose changes to other
+rl1, bars 5-8 of 'Bass' (notes); chord Dm in bar 3; 2 single notes of track 'Pad' in bars 1, 4. Propose changes to other
 music only.
 ```
 

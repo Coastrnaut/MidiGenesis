@@ -26,6 +26,7 @@
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/mcp/role_tools.h"
+#include "midigenesis/orchestration/session_locks.h"
 #include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/workspace/durable_tool_loop.h"
 #include "midigenesis/mgl/compiler.h"
@@ -46,24 +47,44 @@ QString q(const std::string& s) { return QString::fromStdString(s); }
 const char* kSessionSeedPlan = "MGL 1\nCOMPOSITION \"Composer session\"\nTEMPO 120\nSECTION A 4 BARS\nTRACK P { ENGINE pad_voice_led; ROLE pad }\n";
 constexpr const char* kSessionAgentRole = "composer";
 
-std::optional<mgl::Project> compilePlan(const QString& text, QString* why, const gen::PadBassGuard& guard) {
+// The plan and the score that a session starts with, or why it cannot start.
+struct StartingScore {
+    std::optional<mgl::Project> project;
+    QString why;
+    bool lockInTheWay = false;
+
+    // "Cannot start: ..." or "Not resumed: ..."; a lock in the way also says what the person can do (MG-3947).
+    QString refusal(const QString& problem, const QString& lock) const {
+        if (!lockInTheWay) return problem.arg(why);
+        return lock.arg(why) + QLatin1Char(' ') + QObject::tr("Nothing was sent. Unlock it, or start from a plan of the open song.");
+    }
+};
+
+// MG-3947: over the locks of the open song, so that the session's changes keep what the person locked.
+StartingScore compilePlan(const QString& text, const gen::PadBassGuard& guard, const Composition& song) {
+    StartingScore out;
     auto parsed = mgl::parseText(text.toStdString());
     if (!parsed.ok()) {
-        *why = parsed.diagnostics.empty() ? QStringLiteral("the plan does not parse") : q(mgl::formatDiagnostic(parsed.diagnostics.front()));
-        return std::nullopt;
+        out.why = parsed.diagnostics.empty() ? QStringLiteral("the plan does not parse") : q(mgl::formatDiagnostic(parsed.diagnostics.front()));
+        return out;
     }
-    mgl::Project p;
-    p.plan = *parsed.document;
     mgl::CompileOptions options;
     options.guardPadBass = guard.on;  // MG-1544: stored with the score, so every plan of the session keeps it
     options.oneNoteRiff = guard.oneNoteRiff;
-    auto c = mgl::compile(p.plan, options);
-    if (!c.ok()) {
-        *why = c.diagnostics.empty() ? QStringLiteral("the plan does not compile") : q(mgl::formatDiagnostic(c.diagnostics.front()));
-        return std::nullopt;
+    auto c = orch::compileOverSong(*parsed.document, options, song);
+    if (!c.lockReason.empty()) {
+        out.why = q(c.lockReason);
+        out.lockInTheWay = true;
+        return out;
     }
-    p.score = *c.composition;
-    return p;
+    if (!c.made.ok()) {
+        out.why = c.made.diagnostics.empty() ? QStringLiteral("the plan does not compile") : q(mgl::formatDiagnostic(c.made.diagnostics.front()));
+        return out;
+    }
+    out.project.emplace();
+    out.project->plan = *parsed.document;
+    out.project->score = std::move(*c.made.composition);
+    return out;
 }
 
 QTableWidget* makeTable(QWidget* parent, const QStringList& headers, const QString& name, const QString& accessible) {
@@ -180,10 +201,9 @@ bool ComposerSessionService::startFromBrief(const StartParams& p) {
         emit updated();
         return false;
     }
-    QString why;
-    auto seedProject = compilePlan(QString::fromUtf8(kSessionSeedPlan), &why, gen::PadBassGuard{doc_->newSongGuard(), {}});
-    if (!seedProject) {
-        setStatus(tr("Cannot start: %1").arg(why));
+    auto seed = compilePlan(QString::fromUtf8(kSessionSeedPlan), gen::PadBassGuard{doc_->newSongGuard(), {}}, doc_->comp());
+    if (!seed.project) {
+        setStatus(seed.refusal(tr("Cannot start: %1"), tr("Not started: %1.")));
         emit updated();
         return false;
     }
@@ -194,7 +214,7 @@ bool ComposerSessionService::startFromBrief(const StartParams& p) {
     brief.title = "Composer session";
     params_ = p;
     origin_ = QStringLiteral("brief");
-    return start(std::move(*seedProject), brief);
+    return start(std::move(*seed.project), brief);
 }
 
 bool ComposerSessionService::startFromPlan(const StartParams& p) {
@@ -223,10 +243,10 @@ bool ComposerSessionService::startFromPlanText(const QString& text, const StartP
         emit updated();
         return false;
     }
-    QString why;
-    auto project = compilePlan(text, &why, gen::padBassGuardFor(&doc_->comp(), doc_->stepGuard(), {}));
+    auto compiled = compilePlan(text, gen::padBassGuardFor(&doc_->comp(), doc_->stepGuard(), {}), doc_->comp());
+    auto& project = compiled.project;
     if (!project) {
-        setStatus(tr("Cannot start: %1").arg(why));
+        setStatus(compiled.refusal(tr("Cannot start: %1"), tr("Not started: %1.")));
         emit updated();
         return false;
     }
@@ -513,8 +533,10 @@ bool ComposerSessionService::approveRow(int row) {
         if (aiChange) emit aiChangeDecided(false, q(shell::aiChangeRefusedText(aiRole, code.toStdString(), reason.toStdString())));
     };
     // MG-327: the song may have changed since the session started (manual edits, another writer). Refuse before the
-    // session records an approval, so the panel and the document never disagree; nothing is overwritten.
-    if (doc_->revisionToken() != docBase_) {
+    // session records an approval, so the panel and the document never disagree; nothing is overwritten. MG-3947: a lock that the
+    // person added meanwhile changes no music. The change takes it over, and the song refuses only what the lock protects.
+    const QString songNow = doc_->revisionToken();
+    if (songNow != docBase_ && !(!docBase_.isEmpty() && orch::onlyLocksAdded(docBaseScore_, doc_->comp()))) {
         note_ = tr("Not applied: ws.service.stale the song changed since this session was prepared; start a new session or review again.") +
                 harmonyNote(p.pendingId);
         refusedAi(QStringLiteral("ws.service.stale"), tr("the song changed since this session was prepared"));
@@ -540,7 +562,7 @@ bool ComposerSessionService::approveRow(int row) {
     // came from the provider's answer; "offline" for the offline engines; none for the person), not the session's provider.
     const auto author = orch::approvalProviderRef(p.author, providerProfile_.toStdString(), providerModel_.toStdString());
     QString why;
-    if (!doc_->approve(prepared->project.score, docBase_, label, &why, docBranch_, author ? q(author->profile) : QString(),
+    if (!doc_->approve(orch::withLocksOf(doc_->comp(), prepared->project.score), songNow, label, &why, docBranch_, author ? q(author->profile) : QString(),
                        author ? q(author->model) : QString())) {  // one version / undo step, same checks as edits
         note_ = tr("Not applied: %1 %2").arg(doc_->lastErrorCode(), why);
         refusedAi(doc_->lastErrorCode(), why);
@@ -789,7 +811,8 @@ Status ComposerSessionService::persist() {
             auto result = state_->pendingResult(p.pendingId);
             if (!result) continue;
             const std::string reason = "composer session candidate " + p.id + " (" + p.role + ")";
-            auto env = ws::envelopeWithScore(bridge->head().envelope, result->project.score, reason);
+            // MG-3947: with a lock that the person added since, as an approval would store it.
+            auto env = ws::envelopeWithScore(bridge->head().envelope, orch::withLocksOf(doc_->comp(), result->project.score), reason);
             if (!env.ok()) continue;
             auto saved = ws::saveCandidate(*svc, bridge->head(), "session/" + p.id, env.value(), kSessionAgentRole, reason,
                                            "composer session proposal " + p.id,
@@ -1001,10 +1024,10 @@ bool ComposerSessionService::resumeRun(std::shared_ptr<ai::ModelProvider> provid
                                                choice == LoopChoice::Retry, true);
         if (!st.ok()) return refuse(tr("Not resumed: %1 (%2)").arg(q(st.error().message), q(st.error().code)));
     }
-    QString why;
-    auto project = compilePlan(q(resume_->plan), &why,
-                               gen::padBassGuardFor(&doc_->comp(), resume_->padBassGuard ? resume_->padBassGuard : doc_->padBassGuard(), {}));
-    if (!project) return refuse(tr("Not resumed: %1").arg(why));
+    auto compiled = compilePlan(q(resume_->plan),
+                                gen::padBassGuardFor(&doc_->comp(), resume_->padBassGuard ? resume_->padBassGuard : doc_->padBassGuard(), {}), doc_->comp());
+    auto& project = compiled.project;
+    if (!project) return refuse(compiled.refusal(tr("Not resumed: %1"), tr("Not resumed: %1.")));
     const ResumeRecord rec = *resume_;
     params_ = rec.params;
     origin_ = QStringLiteral("plan");
