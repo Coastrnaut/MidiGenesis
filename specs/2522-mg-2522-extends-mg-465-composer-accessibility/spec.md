@@ -34,8 +34,9 @@ Autonomous run: documented reversible defaults under the owner's standing instru
 - Q: Which edit key triggers the refused roll edit in the check? → A: Up (raise the selected note's pitch by one
   semitone) on a note of a locked track, focus on the roll.
 - Q: How are the checks registered? → A: backlog.r8_249.ac01..ac03 with ac01_planted, ac02_planted and ac03_planted, each
-  a slot of one Qt test, offscreen with a 600 s timeout. The planted variants switch the new behaviour off through a
-  test-only seam (the region-lock words, the roll refusal announcement, the approval refusal announcement).
+  a slot of one Qt test, offscreen with a 600 s timeout. The planted variants apply the same oracle to a reproduction of
+  MG-465's passed behaviour (names without region-lock words; a roll and an inbox wired to their status lines only), so
+  the product carries no test-only switch.
 
 ## Gap found in MG-465's passed behaviour
 
