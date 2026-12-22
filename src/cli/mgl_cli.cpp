@@ -147,11 +147,36 @@ int refuseLocked(const Composition& before, const Composition& after, orch::Cont
     return code(CliExit::Validation);
 }
 
-void printDiagnostics(const std::string& file, const std::vector<mgl::Diagnostic>& ds) {
-    for (const auto& d : ds) std::cerr << file << ": " << mgl::formatDiagnostic(d) << "\n";
+// MG-2238: formatDiagnostic with the offending text quoted after its location ("7:15 \"pianno\": error ..."), only when
+// the source text is given and the quote is not empty; without a text the line is formatDiagnostic's.
+std::string quotedDiagnostic(const mgl::Diagnostic& d, std::string_view text) {
+    std::string line = mgl::formatDiagnostic(d);
+    if (text.empty()) return line;
+    const std::string q = mgl::diagnosticQuote(d, text);
+    if (q.empty()) return line;
+    const std::string at = d.location.known() ? std::to_string(d.location.line) + ":" + std::to_string(d.location.column)
+                                              : (d.path.empty() ? std::string() : mgl::sanitizeText(d.path));
+    if (at.empty() || line.rfind(at + ": ", 0) != 0) return line;
+    return at + " \"" + q + "\"" + line.substr(at.size());
 }
 
-Json diagnosticsJson(const std::vector<mgl::Diagnostic>& ds) {
+// The same for a lint finding with a source location.
+std::string quotedLintFinding(const mgl::LintFinding& f, std::string_view text) {
+    std::string line = mgl::formatLintFinding(f);
+    if (!f.location.known()) return line;
+    mgl::Diagnostic d;
+    d.location = f.location;
+    const std::string q = mgl::diagnosticQuote(d, text);
+    const std::string at = std::to_string(f.location.line) + ":" + std::to_string(f.location.column);
+    if (q.empty() || line.rfind(at + ": ", 0) != 0) return line;
+    return at + " \"" + q + "\"" + line.substr(at.size());
+}
+
+void printDiagnostics(const std::string& file, const std::vector<mgl::Diagnostic>& ds, std::string_view text = {}) {
+    for (const auto& d : ds) std::cerr << file << ": " << quotedDiagnostic(d, text) << "\n";
+}
+
+Json diagnosticsJson(const std::vector<mgl::Diagnostic>& ds, std::string_view text = {}) {
     Json a = Json::array();
     for (const auto& d : ds) {
         Json e = Json::object();
@@ -162,6 +187,8 @@ Json diagnosticsJson(const std::vector<mgl::Diagnostic>& ds) {
         if (d.location.known()) { e["line"] = d.location.line; e["column"] = d.location.column; }
         if (!d.hint.empty()) e["hint"] = d.hint;
         if (!d.fixes.empty()) e["fixes"] = mgl::fixesToJson(d);  // MG-750: additive, the shared serialiser
+        if (!text.empty())
+            if (const std::string q = mgl::diagnosticQuote(d, text); !q.empty()) e["quote"] = q;  // MG-2238: additive
         a.push(e);
     }
     return a;
@@ -217,9 +244,11 @@ int refuseLexFailure(const std::string& path, const std::string& text) {
 }
 
 // MGL text, or JSON migrated to the current version (MG-156).
-std::optional<mgl::Document> loadPlan(const std::string& path, int& exitCode) {
+// MG-2238: with `textOut` the read text is handed back and the load diagnostics quote it.
+std::optional<mgl::Document> loadPlan(const std::string& path, int& exitCode, std::string* textOut = nullptr) {
     auto text = readInput(path, exitCode);
     if (!text) return std::nullopt;
+    if (textOut) *textOut = *text;
     std::vector<mgl::Diagnostic> ds;
     std::optional<mgl::Document> doc;
     if (looksLikeJson(*text)) {
@@ -243,7 +272,7 @@ std::optional<mgl::Document> loadPlan(const std::string& path, int& exitCode) {
         ds = r.diagnostics;
         doc = r.document;
     }
-    printDiagnostics(path, ds);
+    printDiagnostics(path, ds, textOut ? std::string_view(*text) : std::string_view());
     if (!doc) {
         CliExit e = mgl::cliExitCode(ds);
         if (e == CliExit::Ok) e = CliExit::Parse;
@@ -358,13 +387,13 @@ int cmdValidate(const Args& a) {
     }
     // MG-1723: `--lint` in text mode prints each problem once and one summary line (printed below, after the lint ran).
     const bool lintText = a.has("lint") && !a.has("json") && check.document.has_value();
-    if (!lintText) printDiagnostics(a.positional[0], check.diagnostics);
+    if (!lintText) printDiagnostics(a.positional[0], check.diagnostics, *text);  // MG-2238: quoted
     if (a.has("json") && !a.has("lint")) {
         // MG-750: plain `validate --json` prints {ok, diagnostics} (the MCP mgl_validate shape, with offered fixes) on
         // stdout; the stderr text and the exit code are unchanged. Before MG-750 --json was ignored here.
         Json out = Json::object();
         out["ok"] = Json(check.ok());
-        out["diagnostics"] = diagnosticsJson(check.diagnostics);
+        out["diagnostics"] = diagnosticsJson(check.diagnostics, *text);
         if (!check.flags.empty()) out["flags"] = mgl::songFlagsJson(check.flags);  // MG-1982
         std::cout << out.dump(2) << "\n";
         if (!check.document) {
@@ -386,7 +415,7 @@ int cmdValidate(const Args& a) {
         const auto lint = mgl::lintPlan(*doc, lo);
         if (a.has("json")) {
             Json out = mgl::lintReportJson(lint);
-            out["validation"] = diagnosticsJson(r.diagnostics);
+            out["validation"] = diagnosticsJson(r.diagnostics, *text);
             out["validationOk"] = Json(r.ok);
             if (!check.flags.empty()) out["flags"] = mgl::songFlagsJson(check.flags);  // MG-1982
             std::cout << out.dump(2) << "\n";
@@ -411,11 +440,11 @@ int cmdValidate(const Args& a) {
                     });
                     if (repeated) continue;
                 }
-                std::cerr << a.positional[0] << ": " << mgl::formatDiagnostic(d) << "\n";
+                std::cerr << a.positional[0] << ": " << quotedDiagnostic(d, *text) << "\n";
                 tally(d.severity);
             }
             for (const auto& f : lint.findings) {
-                std::cout << a.positional[0] << ": " << mgl::formatLintFinding(f) << "\n";
+                std::cout << a.positional[0] << ": " << quotedLintFinding(f, *text) << "\n";
                 tally(f.severity);
             }
             for (const auto& [rule, why] : lint.rulesSkipped) std::cout << a.positional[0] << ": skipped " << rule << ": " << why << "\n";
@@ -617,10 +646,11 @@ int cmdCompile(const Args& a) {
         if (!base) return ec;
         o.base = &*base;
     }
-    auto doc = loadPlan(a.positional[0], ec);
+    std::string planText;  // MG-2238: the diagnostics quote it
+    auto doc = loadPlan(a.positional[0], ec, &planText);
     if (!doc) return ec;
     auto r = mgl::compile(*doc, o);
-    printDiagnostics(a.positional[0], r.diagnostics);
+    printDiagnostics(a.positional[0], r.diagnostics, planText);
     for (const auto& e : r.phraseStructure) {  // MG-1474: only with --song-theme
         std::cerr << "phrase structure: " << e.track << " " << e.section << ":";
         for (const auto& l : e.labels) std::cerr << " " << l;
