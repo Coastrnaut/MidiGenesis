@@ -127,7 +127,8 @@ USD appears only on its own line.
   the totals as before, with the count of unknown cells reported.
 - **FR-008**: A cell key (arm, prompt, seed) appearing twice MUST be refused.
 - **FR-009**: The presentation MUST read only the named folder, write nothing but its report, start no program, read
-  no credential or environment variable and open no connection; the report holds labels, counts and amounts only.
+  no credential or environment variable and open no connection; the report holds identifiers (arm, prompt id, seed),
+  labels, counts and amounts only.
 - **FR-010**: Tests MUST use planted mock-made records only, with zero outbound connections; mock records never count
   as real-model evidence.
 
