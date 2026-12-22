@@ -14,6 +14,21 @@ the person contains a raw path. AC-3 (`backlog.r8_186.ac03`): after the process 
 reopening reports the newest change as unresolved while the prior committed content stays retrievable. Each test must
 fail with the planted fault "MG-350 behaviour reverted to its passed state".
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: What exactly does "unresolved" mean when the song is reopened after a save was cut off? → A: The recovery scan
+  says the session needs recovery (condition dirty, not clean), the latest checkpoint still holds the draft of the
+  change and that draft differs from the stored head, and the save status of the reopened song is not "Saved" for it.
+- Q: How is "a second writer of the same project" made? → A: A second attempt to take the per-project lock on the same
+  project folder while the first session holds it; it must report the lock as held by another and write nothing.
+- Q: What counts as a raw path in a person-facing text? → A: Any drive letter followed by a colon and a slash or
+  backslash, any text containing a slash or backslash between two names, the test's temporary folder, and any project or
+  storage file name (".sqlite", ".mgproj"). The tests feed store errors whose own messages contain such paths.
+- Q: What is the export in AC-1? → A: Writing the stored song after the successful retry as a project file in another
+  folder; it must load back as the edited music.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The person sees the safe version and can carry on once the disk is writable (Priority: P1)
@@ -134,7 +149,7 @@ The last committed version opens and reads back exactly.
 - Faults come from the existing fault oracle only: the engine's page limit (disk full), a second connection holding the
   write lock, a read-only file, and the test statement hook (I/O). No real disk is filled or damaged; all files live in
   temporary folders.
-- "Export" means writing the song as a project file through the existing export path.
+- "Export" means writing the stored song as a project file in another folder after the retry (see Clarifications).
 - Termination is a real child process killed by the test while it waits inside the commit.
 - The tests run offline; no provider is contacted and nothing is spent.
 - MG-350 (pass) is the only predecessor.
