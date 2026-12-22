@@ -84,6 +84,7 @@ private slots:
     void accessibleNames();
     void offlineJourneyFromPlan();
     void briefJourney();
+    void briefOverALockedSong();
     void rejectAndCancel();
     void mockRemoteConsentDenied();
     void mockRemoteConsentGranted();
@@ -197,6 +198,31 @@ void TestComposerSession::briefJourney() {
     QVERIFY(!doc.comp().sections.empty());
     QCOMPARE(mg::toJson(doc.comp()).dump(), mg::toJson(p.state()->current()->project.score).dump());
     QVERIFY(p.logView()->toPlainText().contains("rhythmic_analyst"));
+}
+
+// MG-3931 AC-2: a session that starts from a brief knows nothing of the open song; its plan may not replace a locked track.
+void TestComposerSession::briefOverALockedSong() {
+    StudioDocument doc;
+    Composition song;
+    Track lead;
+    lead.id = song.allocateId();
+    lead.name = "Lead";
+    lead.role = TrackRole::Lead;
+    lead.locked = true;
+    for (int bar = 0; bar < 4; ++bar) lead.notes.push_back({song.allocateId(), bar * 1920, 480, 72, 90});
+    song.tracks = {lead};
+    doc.loadSong(song, "load");
+    const std::string before = toJson(doc.comp()).dump();
+    ComposerSessionPanel p(&doc);
+    p.genreBox()->setCurrentIndex(p.genreBox()->findData(QString("synthwave")));
+    p.durationBox()->setValue(30);
+    QVERIFY(p.startFromBrief());
+    WAIT_IDLE(p);
+    QVERIFY(!p.approveRow(0));
+    WAIT_IDLE(p);
+    QCOMPARE(toJson(doc.comp()).dump(), before);
+    QCOMPARE(doc.lastErrorCode(), QStringLiteral("ws.service.locked"));
+    QVERIFY2(p.statusText().contains("track:Lead"), qPrintable(p.statusText()));
 }
 
 void TestComposerSession::rejectAndCancel() {
