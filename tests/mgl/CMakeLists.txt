@@ -134,6 +134,10 @@ add_test(NAME mgl.genre.kept_and_checked COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGE
 add_test(NAME mgl.genre_style_field COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFX=${MG_MGL_FX}/mg1959"
          "-DDIR=${MG_MGL_OUT}/genre_style" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_genre_style.cmake")
 set_tests_properties(mgl.genre_style_field PROPERTIES PASS_REGULAR_EXPRESSION "mgl_genre_style: OK" TIMEOUT 300)
+# MG-1978: `mgl validate --brief` warns when the plan length is outside the brief duration tolerance.
+add_test(NAME cli.mgl_validate_brief_duration COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFX=${MG_MGL_FX}/mg1978"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_validate_brief_duration.cmake")
+set_tests_properties(cli.mgl_validate_brief_duration PROPERTIES PASS_REGULAR_EXPRESSION "mgl_validate_brief_duration: OK" TIMEOUT 300)
 # MG-1424: TUNING names a tuning table; the exported MIDI plays it with pitch bends (Qt-free).
 mg_test_program(mg_core_tests tuning_table_check core_standalone/tuning_table_check.cpp)
 target_link_libraries(tuning_table_check PRIVATE mg_core)

@@ -513,6 +513,34 @@ void fallbackMode() {
     EXPECT(status.code == 0 && status.result()["step"].asString() == "plan", "status after the abandoned attempt");
 }
 
+// MG-1978: a mock plan reply of 1:00 for a brief of 3:00 carries length_fit with the contract text; a fitting reply none.
+std::string lengthPlan(int bars) {
+    return "MGL 1\nCOMPOSITION \"Length study\"\nKEY C_MAJOR\nTEMPO 120\nMETER 4/4\nSECTION A " + std::to_string(bars) +
+           " BARS { TYPE VERSE }\nHARMONY main { C | F | G | C }\nTRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER C2..C3 }\n"
+           "TRACK LEAD { ENGINE contour_arch; ROLE LEAD; REGISTER C4..C6 }\n";
+}
+
+void lengthFitCase() {
+    const std::string briefFile =
+        writeFile("brief-180.json", "{\"schema\": \"mg.composer.brief/1\", \"prompt\": \"A song for bass and lead.\", \"tempo\": 120, "
+                                    "\"meter\": {\"numerator\": 4, \"denominator\": 4}, \"duration_seconds\": 180}");
+    for (const int bars : {30, 90}) {
+        Json reply = Json::object();
+        reply["mgl"] = lengthPlan(bars);
+        const std::string script = mockScript("length-" + std::to_string(bars), {reply.dump()}, "");
+        const std::string name = "length-" + std::to_string(bars);
+        project(name);
+        consentAndBudget(name);
+        auto r = run(create(name, briefFile, "plan", {"--provider", "mock:" + script}));
+        EXPECT(r.code == 0 && r.result()["plan"]["source"].asString() == "model", "length " + std::to_string(bars) + " bars: " + describe(r));
+        if (bars == 30)
+            EXPECT(r.result()["plan"]["length_fit"].asString() == "The plan lasts 1:00; your brief asked for 3:00 (allowed 2:42 to 3:18).",
+                   "length: a 1:00 plan for a 3:00 brief carries length_fit: " + r.result()["plan"]["length_fit"].asString());
+        else
+            EXPECT(!r.result()["plan"].contains("length_fit"), "length: a fitting plan carries no length_fit");
+    }
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(r6_studio_song_flow_check, int argc, char** argv) {
@@ -529,6 +557,7 @@ MG_TEST_MAIN_ARGS(r6_studio_song_flow_check, int argc, char** argv) {
     fs::create_directories(g_work, ec);
     if (mode == "flow") {
         flowMode();
+        lengthFitCase();  // MG-1978
     } else if (mode == "fallback") {
         fallbackMode();
     } else {

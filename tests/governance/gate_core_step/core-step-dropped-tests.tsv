@@ -846,6 +846,7 @@ cli.mgl_transitions_set	same test, same sources, runs in test-release	yes
 cli.mgl_usage_no_subcommand	same test, same sources, runs in test-release	yes
 cli.mgl_usage_unknown_option	same test, same sources, runs in test-release	yes
 cli.mgl_usage_unknown_subcommand	same test, same sources, runs in test-release	yes
+cli.mgl_validate_brief_duration	same test, same sources, runs in test-release	yes
 cli.mgl_validate_brief_values	same test, same sources, runs in test-release	yes
 cli.mgl_validate_decompiled	same test, same sources, runs in test-release	yes
 cli.mgl_validate_json_ok	same test, same sources, runs in test-release	yes
@@ -1319,6 +1320,7 @@ mgl.motif.out_of_key_named	same test, same sources, runs in test-release	yes
 mgl.name_validation	same test, same sources, runs in test-release	yes
 mgl.phrase_end_report	same test, same sources, runs in test-release	yes
 mgl.pitched_drum_bass_clash	same test, same sources, runs in test-release	yes
+mgl.plan_duration_fit	same test, same sources, runs in test-release	yes
 mgl.precondition_parity	same test, same sources, runs in test-release	yes
 mgl.r6_decompile_overlap_lossless	same test, same sources, runs in test-release	yes
 mgl.register_warning	same test, same sources, runs in test-release	yes
