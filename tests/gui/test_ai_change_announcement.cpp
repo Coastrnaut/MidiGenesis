@@ -1,0 +1,216 @@
+// MG-2430 (specs/2430-mg-2430-extends-mg-308-accessibility-research): an AI role's change that the person approves is
+// announced to screen readers through the accessibility tree: one polite "AI change applied" announcement naming the
+// role, what changed, the author, the version and that Undo reverts it; focus stays and no window opens. A refused
+// approval is announced as not applied; the person's own edit is not announced. Studio 2.0 window, song workspace,
+// offline engines only (no provider). Planted: the MG-308 passed wiring (only the count of changes waiting is
+// announced) must be caught by the same check. Automated offscreen evidence only, not a screen reader walkthrough.
+#include "mg_test_main.h"
+#include <QAccessible>
+#include <QApplication>
+#include <QTemporaryDir>
+#include <QtGui/private/qguiapplication_p.h>
+#include <QtTest>
+#include <qpa/qplatformaccessibility.h>
+#include <qpa/qplatformintegration.h>
+#include <algorithm>
+#include <vector>
+
+#include "accessible_alerts.h"
+#include "composer_session.h"
+#include "document.h"
+#include "mainwindow.h"
+#include "midigenesis/qt/midi_devices.h"
+
+using namespace mg;
+using namespace mg::gui;
+
+namespace {
+
+struct Event {
+    QString text;
+    bool assertive = false;
+};
+std::vector<Event>* g_events = nullptr;
+void record(QAccessibleEvent* e) {
+    if (!g_events || e->type() != QAccessible::Announcement) return;
+    auto* a = static_cast<QAccessibleAnnouncementEvent*>(e);
+    g_events->push_back({a->message(), a->politeness() == QAccessible::AnnouncementPoliteness::Assertive});
+}
+class Recording {
+public:
+    explicit Recording(std::vector<Event>& v) { g_events = &v; }
+    ~Recording() { g_events = nullptr; }
+    void stop() { g_events = nullptr; }
+    Recording(const Recording&) = delete;
+    Recording& operator=(const Recording&) = delete;
+};
+bool activateAccessibility() {
+    QPlatformIntegration* integration = QGuiApplicationPrivate::platformIntegration();
+    QPlatformAccessibility* platform = integration ? integration->accessibility() : nullptr;
+    if (!platform) return false;
+    platform->setActive(true);
+    return QAccessible::isActive();
+}
+
+MainWindow::Options opts(QTemporaryDir& d) {
+    MainWindow::Options o;
+    o.shell = QStringLiteral("studio2");
+    o.settingsFile = d.filePath("settings.ini");
+    o.journalPath = d.filePath("recovery.mgj");
+    o.libraryPath = d.filePath("library.sqlite");
+    o.autosaveMs = 0;
+    o.audioDevice = false;
+    o.midiInputPortFactory = [] { return std::unique_ptr<qt::MidiInputPort>(new qt::MockMidiInputPort()); };
+    o.midiOutputPortFactory = [] { return std::unique_ptr<qt::MidiOutputPort>(new qt::MockMidiOutputPort()); };
+    return o;
+}
+Composition seed() {
+    Composition c;
+    Track t;
+    t.id = c.allocateId();
+    t.name = "Keys";
+    for (int b = 0; b < 8; ++b) t.notes.push_back({c.allocateId(), Tick(b) * 1920, 480, 60 + b, 90});
+    c.tracks.push_back(t);
+    return c;
+}
+
+QList<Event> aiEvents(const std::vector<Event>& ev, const QString& start) {
+    QList<Event> out;
+    for (const Event& e : ev)
+        if (e.text.startsWith(start)) out << e;
+    return out;
+}
+// The AC-1 check over the announcements recorded around one approval: empty when exactly one polite "AI change
+// applied" announcement names the role, what changed, the author, the version and "Undo reverts it".
+QString appliedFinding(const std::vector<Event>& ev, const QString& role) {
+    const QList<Event> ai = aiEvents(ev, QStringLiteral("AI change applied"));
+    if (ai.size() != 1) {
+        QStringList all;
+        for (const Event& e : ev) all << e.text;
+        return QStringLiteral("%1 AI change announcements, not 1 (announced: %2)").arg(ai.size()).arg(all.join(" | "));
+    }
+    const QString t = ai.front().text;
+    QStringList missing;
+    if (!t.contains(role)) missing << "role";
+    if (!t.contains(QStringLiteral(" bar")) && !t.contains(QStringLiteral("song settings"))) missing << "what";
+    if (!t.contains(QStringLiteral(", by "))) missing << "author";
+    if (!t.contains(QStringLiteral("version "))) missing << "version";
+    if (!t.contains(QStringLiteral("Undo reverts it"))) missing << "undo";
+    if (ai.front().assertive) missing << "polite level";
+    return missing.isEmpty() ? QString() : QStringLiteral("'%1' lacks %2").arg(t, missing.join(", "));
+}
+
+class Studio {
+public:
+    QTemporaryDir dir;
+    std::unique_ptr<MainWindow> w;
+    ComposerSessionService* svc = nullptr;
+    bool open() {
+        w = std::make_unique<MainWindow>(opts(dir));
+        w->show();
+        if (!QTest::qWaitForWindowExposed(w.get())) return false;
+        if (!w->document()->attachWorkspace(dir.filePath("song"), QStringLiteral("AI change")).ok()) return false;
+        w->document()->setComposition(seed(), QStringLiteral("seed"));
+        svc = w->composerSession()->service();
+        ComposerSessionService::StartParams p;  // offline engines; no provider
+        p.durationSeconds = 16;
+        p.maxSteps = 6;
+        if (!svc->startFromBrief(p)) return false;
+        svc->waitForRun();
+        QApplication::processEvents();
+        return true;
+    }
+    int approvable() const {
+        const auto rows = svc->proposalRows();
+        for (int i = 0; i < int(rows.size()); ++i)
+            if (rows[std::size_t(i)].approvable) return i;
+        return -1;
+    }
+    QString roleOf(int row) const { return QString::fromStdString(svc->coordinator()->proposals()[std::size_t(row)].role); }
+};
+
+}  // namespace
+
+class TestAiChangeAnnouncement : public QObject {
+    Q_OBJECT
+private slots:
+    void initTestCase() {
+        QVERIFY2(activateAccessibility(), "the platform accessibility could not be activated");
+        QAccessible::installUpdateHandler(record);
+    }
+    void cleanupTestCase() {
+        QAccessible::installUpdateHandler(nullptr);
+        g_events = nullptr;
+    }
+    void announced();
+    void announcedPlanted();
+    void refusedAndManual();
+};
+
+void TestAiChangeAnnouncement::announced() {
+    Studio s;
+    QVERIFY(s.open());
+    const int row = s.approvable();
+    QVERIFY2(row >= 0, "the offline session staged no change");
+    const QString role = s.roleOf(row);
+    QWidget* focusBefore = QApplication::focusWidget();
+    const int windowsBefore = int(QApplication::topLevelWidgets().size());
+    std::vector<Event> ev;
+    Recording rec(ev);
+    QVERIFY(s.svc->approveRow(row));
+    QApplication::processEvents();
+    rec.stop();
+    const QString finding = appliedFinding(ev, role);
+    QVERIFY2(finding.isEmpty(), qPrintable(finding));
+    qInfo("announced: %s", qPrintable(aiEvents(ev, QStringLiteral("AI change applied")).front().text));
+    QCOMPARE(QApplication::focusWidget(), focusBefore);
+    QCOMPARE(QApplication::activeModalWidget(), nullptr);
+    QCOMPARE(int(QApplication::topLevelWidgets().size()), windowsBefore);
+    // The alert also shows as status text and stays in the alert history (MG-537), as an AI change alert.
+    const auto& h = s.w->alertCenter()->history();
+    QVERIFY(std::any_of(h.begin(), h.end(), [](const Alert& a) { return a.kind == AlertKind::AiChange; }));
+}
+
+void TestAiChangeAnnouncement::announcedPlanted() {
+    Studio s;
+    QVERIFY(s.open());
+    s.w->setAiChangeAnnouncements(false);  // the MG-308 passed wiring: only the count of changes waiting is announced
+    const int row = s.approvable();
+    QVERIFY(row >= 0);
+    std::vector<Event> ev;
+    Recording rec(ev);
+    QVERIFY(s.svc->approveRow(row));
+    QApplication::processEvents();
+    rec.stop();
+    const QString finding = appliedFinding(ev, s.roleOf(row));
+    QVERIFY2(!finding.isEmpty(), "the planted passed state was not caught");
+    qInfo("planted passed state caught: %s", qPrintable(finding));
+}
+
+void TestAiChangeAnnouncement::refusedAndManual() {
+    Studio s;
+    QVERIFY(s.open());
+    const int row = s.approvable();
+    QVERIFY(row >= 0);
+    std::vector<Event> ev;
+    Recording rec(ev);
+    // The person's own edit: no AI change announcement.
+    QVERIFY(s.w->document()->apply(QStringLiteral("Manual edit"), [](Composition& c) {
+        c.tracks.front().notes.push_back({c.allocateId(), 0, 240, 72, 80});
+        return okStatus();
+    }));
+    QApplication::processEvents();
+    QCOMPARE(aiEvents(ev, QStringLiteral("AI change")).size(), 0);
+    // The song changed since the session was prepared: the approval is refused and announced as not applied.
+    QVERIFY(!s.svc->approveRow(row));
+    QApplication::processEvents();
+    rec.stop();
+    const QList<Event> refused = aiEvents(ev, QStringLiteral("AI change not applied"));
+    QCOMPARE(refused.size(), 1);
+    QVERIFY2(refused.front().text.contains(QStringLiteral("ws.service.stale")), qPrintable(refused.front().text));
+    QCOMPARE(aiEvents(ev, QStringLiteral("AI change applied")).size(), 0);
+    qInfo("refused: %s", qPrintable(refused.front().text));
+}
+
+MG_QTEST_MAIN(test_ai_change_announcement, TestAiChangeAnnouncement)
+#include "test_ai_change_announcement.moc"

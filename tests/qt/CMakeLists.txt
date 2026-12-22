@@ -956,6 +956,7 @@ if(MIDIGENESIS_BUILD_QT)
         message(FATAL_ERROR "Qt6::GuiPrivate (private Qt GUI headers) is required by the accessibility tests")
     endif()
     target_link_libraries(test_accessible_alerts PRIVATE Qt6::GuiPrivate)
+    target_link_libraries(test_ai_change_announcement PRIVATE Qt6::GuiPrivate)  # MG-2430
     target_link_libraries(test_layered_roll_accessibility PRIVATE Qt6::GuiPrivate)
     # Studio-window tests run side by side (gate speed-up, 2026-12-20). MG-1197 had put them under one RESOURCE_LOCK,
     # qt-offscreen, so they ran one at a time: the offscreen platform is per process, but the programs shared one
@@ -1209,6 +1210,15 @@ if(MIDIGENESIS_BUILD_QT)
         list(GET _ax 1 _ax_slot)
         add_test(NAME backlog.r8_514.${_ax_name} COMMAND mg_studio_tests test_accessibility_gate_ext ${_ax_slot})
         set_tests_properties(backlog.r8_514.${_ax_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-2430: an AI change is announced on the accessibility tree (planted: the MG-308 count-only wiring is caught).
+    foreach(_ac "ac01;announced refusedAndManual" "ac01_planted;announcedPlanted")
+        list(GET _ac 0 _ac_name)
+        list(GET _ac 1 _ac_slots)
+        separate_arguments(_ac_slots)
+        add_test(NAME backlog.r8_157.${_ac_name} COMMAND mg_studio_tests test_ai_change_announcement ${_ac_slots})
+        set_tests_properties(backlog.r8_157.${_ac_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     # MG-3779: a located finding auditioned before and after its repair at its location (one ctest for the acceptance slot).
