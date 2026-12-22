@@ -703,6 +703,9 @@ void MainWindow::build() {
             for (const auto& row : svc->proposalRows()) awaiting += row.approvable ? 1 : 0;
             alerts_->onComposer(svc->statusText(), svc->providerNotice(), awaiting);
         });
+        connect(svc, &ComposerSessionService::aiChangeDecided, alerts_, [this](bool, const QString& text) {
+            if (aiChangeAnnouncements_) alerts_->post(AlertKind::AiChange, AlertLevel::Polite, text);  // MG-2430
+        });
     }
 
     // MG-382: the active branch, as text (never colour only); shown for song workspaces.
