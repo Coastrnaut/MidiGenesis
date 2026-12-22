@@ -188,7 +188,7 @@ Scripts written after step 1: `again.py` `11a34f59d3d877a1abc3ec6ff309a52d6a50da
 table), `look.py` `02c6db53d688617f5f3643a82e195ea339e021c51f40a9c41528e4cd9ffb03e5` (whole songs). No rule or limit was
 changed after a result.
 
-## Checked afterwards by the research lead (2026-12-22, 14:37 to 14:45 EST, not planned)
+## Checked afterwards by the research lead (2026-12-22, 14:37 to 14:40 EST, not planned)
 
 The page above says that the "same bars" claim was not checked on the 9 songs. It was then checked: `repair2.py same`
 (repair at base 9000, 8 tries) and `lead_check.py` (sha256 f56bad2889991f02..., the fresh arm at the same base). The seeds
