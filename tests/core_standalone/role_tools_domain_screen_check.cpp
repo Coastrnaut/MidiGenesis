@@ -224,7 +224,8 @@ MG_TEST_MAIN(role_tools_domain_screen_check) {
         EXPECT(svc.commit(req, ws::Actor::user()).ok());
         const std::string before = svc.snapshot("main").value().revision.id.str();
         mcp::RoleToolRun run;
-        auto tools = mcp::buildRoleClientTools(mcp::inAppRegistry(), "lead_composer", svc, run);
+        const auto registry = mcp::inAppRegistry();  // the handlers refer to it: it outlives them
+        auto tools = mcp::buildRoleClientTools(registry, "music_theorist", svc, run);
         EXPECT(tools.ok());
         const ai::ClientTool* cadence = nullptr;
         if (tools.ok())
@@ -236,6 +237,8 @@ MG_TEST_MAIN(role_tools_domain_screen_check) {
             o.limit = 2000;  // keeps the real run short: a pairwise design
             auto real = mcp::screenTools({*cadence}, [](const std::string&, const Json&, const ai::ToolOutcome&) { return std::optional<std::string>{}; }, o);
             EXPECT(real.tools.size() == 1 && real.tools[0].refused.empty());
+            for (std::size_t f = 0; f < real.failedCalls.size() && f < 3; ++f)
+                std::printf("failed call %s: %s\n", real.failedCalls[f].arguments.dump().c_str(), real.failedCalls[f].content.substr(0, 300).c_str());
             EXPECT(real.failedCalls.empty() && real.verdict == "pass");
             bool hasSeed = false;
             for (const auto& d : real.tools[0].domains) hasSeed = hasSeed || d.kind == "seed";
