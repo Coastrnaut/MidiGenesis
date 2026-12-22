@@ -71,7 +71,8 @@ As a musician I approve another change after the refusal. It goes into the song 
 
 As a musician I approve a change while the disk is full. After making room I approve it again.
 
-**Why this priority**: rarer, same loss.
+**Why this priority**: rarer, same loss. It concerns song folders: approving in a classic song changes the open song only,
+and the file is saved later by the person, so a full disk cannot refuse the approval there.
 
 **Independent Test**: let one save fail, approve twice.
 
@@ -86,9 +87,13 @@ As a musician I approve a change while the disk is full. After making room I app
 
 - The session's own record cannot take the approval (the change is no longer waiting, or the record is full): refused
   before the song is asked, so the song never holds a change that the session does not know as approved.
+- The song took a change and the session still cannot record it (not expected, because of FR-004): the text says that the
+  change is in the song and can be undone, and that the session did not record it. Nothing is applied a second time.
+- The session record itself cannot be saved after a decision: said as MG-1590 defines, unchanged.
 - An approval that the song accepts: same song, version author, notice and session record as before this feature.
-- A session reopened from a stored song: it already asks the song first and keeps the row; it stays as it is and is part
-  of the tests.
+- A session reopened from a stored song: it already asks the song first and keeps the row, and stays as it is. A change
+  that touches a lock was never stored with the session, because the song folder refuses it as a candidate; after reopening
+  its row cannot be approved, as today.
 - The notice of an AI change that was not applied is given once per attempt, as before.
 
 ## Requirements *(mandatory)*
@@ -113,12 +118,12 @@ As a musician I approve a change while the disk is full. After making room I app
 
 ### Measurable Outcomes
 
-- **SC-001**: In the refused cases of stories 1 and 3, 100% of the refused changes are still in the list and approvable or
-  rejectable, in a classic song and in a song folder.
+- **SC-001**: In the refused cases of stories 1 and 3, 100% of the refused changes are still in the list with their
+  content. While the song is unchanged they can be approved again or rejected; after the song changed they can be rejected.
 - **SC-002**: After a refusal the next accepted change differs from the song by its own content only (compared as whole
   songs).
 - **SC-003**: With the old order planted (session first), the tests of stories 1, 2 and 3 fail.
-- **SC-004**: The existing composer session tests pass unchanged.
+- **SC-004**: The existing composer session tests pass unchanged, except where they pinned the old order.
 
 ## Assumptions
 

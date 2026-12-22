@@ -14,5 +14,6 @@ outdated change.
 | 2. the session can take it | the codes above | "Not applied: `code` `text`." | as `approve` left it before |
 | 3. the song takes it (lock rule, save) | e.g. `ws.service.locked`, `ws.store.io` | "Not applied: `code` `text`" | row waits, session copy unchanged |
 | 4. the session records it | - | "Approved …" | `applied`; the other rows are prepared anew as before |
+| 4a. it cannot (not expected) | the codes of step 2 | "The change is in the song (undo is available), but the session could not record it: `code` `text`." | the song has the change; the next approval is refused by step 1 |
 
 An AI change gives one notice per attempt, "applied" or "not applied". No step sends a request to a provider.
