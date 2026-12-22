@@ -206806,13 +206806,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-21T02:17:06+00:00",
+      "updated_utc": "2026-12-22T14:05:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Lead allocation under owner decision 322 (2026-12-20), from the PM's relay of a research finding; not urgent, behind Wave 1."
+        "Lead allocation under owner decision 322 (2026-12-20), from the PM's relay of a research finding; not urgent, behind Wave 1.",
+        "Research pattern report 2026-12-22 (MidiGenesis-tmp/research-r/mg3796-patterns/REPORT.md, descriptive only): 18 of 21 faulty new replies have bar-count faults, 46 lines; crash, crash2 and china rows carry 32. A crash row longer than a bar is faulty in 21 of 691 new against 5 of 1,422 old. The shape is whole bars plus one short group starting with a hit on the next downbeat, mostly 4 steps; 15 of 46 use a (..)xN repeat, none old. Odd metres and song size do not track. Fix directions for engineering: a cymbal row ends on the bar, with the next-downbeat crash in the next bar, and (..)xN expansion length is checked against bars. Any prompt change gets its own id; F200 results stay as they are."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -211609,7 +211610,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-22T14:03:38+00:00",
+  "updated_utc": "2026-12-22T14:06:14+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
