@@ -15,19 +15,19 @@
 
 **Independent test**: base, two writes by another writer, list from the base.
 
-- [ ] T003 [US1] Write the listing part of tests/core_standalone/stale_reapply_check.cpp (two versions listed in order with kind and author; empty at head; foreign base refused `ws.reapply.base`)
+- [ ] T003 [US1] Write the listing part of tests/core_standalone/gesture_reapply_check.cpp (two versions listed in order with kind and author; empty at head; foreign base refused `ws.reapply.base`)
 
 ## Phase 4: User Story 2 - reapply (P1)
 
 **Independent test**: disjoint change stored once with both changes; same-note change refused, nothing stored.
 
 - [ ] T004 [US2] Implement reapplyPreview and reapplyGesture in src/workspace/stale_reapply.cpp (refresh, mergeEnvelopes with the base envelope + edited score as incoming, whole-song scope; clean -> bridge.edit(score, "reapply: <label>"); clashes -> `ws.reapply.conflicts` naming `kind:identity (reason)`; nothing to reapply -> `ws.bridge.noop`)
-- [ ] T005 [US2] Add the reapply cases to tests/core_standalone/stale_reapply_check.cpp: clean (1 version, kind manual_edit, label, both changes), clash (0 versions, head and undo state unchanged, preview lists the clash and 2 intervening versions), locked clash, nothing to reapply, read-only, and a head moved by another writer between preview and store (refused `ws.service.stale`, nothing stored); with an attached plan the stored version has the plan detached
+- [ ] T005 [US2] Add the reapply cases to tests/core_standalone/gesture_reapply_check.cpp: clean (1 version, kind manual_edit, label, both changes), clash (0 versions, head and undo state unchanged, preview lists the clash and 2 intervening versions), locked clash, nothing to reapply, read-only, and a head moved by another writer between preview and store (refused `ws.service.stale`, nothing stored); with an attached plan the stored version has the plan detached
 - [ ] T006 [US2] Planted fault for AC-1 in the same file: run the assertions against a stand-in with MG-327's passed behaviour (gesture dropped, empty listing) and require them to fail; print `backlog.r8_167.ac01: OK (... planted refused)`
 
 ## Phase 5: User Story 3 - discarded redo reachable (P2)
 
-- [ ] T007 [US3] AC-2 part in tests/core_standalone/stale_reapply_check.cpp: edit A, edit B, undo, edit C; B opens by id with B's exact score, canRedo false, B in history, verifyGraph(true) no defect; planted: the same reachability check on an id the store never held must fail; print `backlog.r8_167.ac02: OK (...)`
+- [ ] T007 [US3] AC-2 part in tests/core_standalone/gesture_reapply_check.cpp: edit A, edit B, undo, edit C; B opens by id with B's exact score, canRedo false, B in history, verifyGraph(true) no defect; planted: the same reachability check on an id the store never held must fail; print `backlog.r8_167.ac02: OK (...)`
 
 ## Phase 6: Polish
 

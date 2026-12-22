@@ -105,11 +105,11 @@ set_tests_properties(mcp.score_motifs_shared PROPERTIES PASS_REGULAR_EXPRESSION 
 
 # MG-2440 (extends MG-327): a stale gesture shows the intervening change and can be reapplied (ac01); a redo version
 # discarded by a new edit after undo stays reachable (ac02). Each part runs its assertions against a planted fault too.
-mg_test_program(mg_core_tests stale_reapply_check core_standalone/stale_reapply_check.cpp)
-target_link_libraries(stale_reapply_check PRIVATE mg_core)
-mg_apply_flags(stale_reapply_check)
+mg_test_program(mg_core_tests gesture_reapply_check core_standalone/gesture_reapply_check.cpp)
+target_link_libraries(gesture_reapply_check PRIVATE mg_core)
+mg_apply_flags(gesture_reapply_check)
 foreach(_part IN ITEMS ac01 ac02)
-    add_test(NAME backlog.r8_167.${_part} COMMAND mg_core_tests stale_reapply_check ${_part})
+    add_test(NAME backlog.r8_167.${_part} COMMAND mg_core_tests gesture_reapply_check ${_part})
     set_tests_properties(backlog.r8_167.${_part} PROPERTIES PASS_REGULAR_EXPRESSION "backlog\\.r8_167\\.${_part}: OK"
                          FAIL_REGULAR_EXPRESSION "(^|\n)FAIL ")
 endforeach()

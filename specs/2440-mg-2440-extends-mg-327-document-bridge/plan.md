@@ -34,7 +34,7 @@ edit path. Two CTest checks in `mg_core_tests` cover AC-1 and AC-2, each with a 
 ```text
 include/midigenesis/workspace/stale_reapply.h   (new)
 src/workspace/stale_reapply.cpp                 (new, picked up by the src glob)
-tests/core_standalone/stale_reapply_check.cpp    (new)
+tests/core_standalone/gesture_reapply_check.cpp    (new)
 tests/workspace_bridges.cmake                    (two test registrations)
 tests/governance/gate_core_step/core-step-dropped-tests.tsv  (only if the gate's core filter drops them)
 ```

@@ -20,3 +20,8 @@
   empty listing) and requires the checks to fail on it.
 - AC-2: a planted check against a missing id (an id the store never held) must fail, showing the reachability check reads
   the store rather than passing vacuously.
+
+## R5 Relation to MG-1633
+- `stale_edit.h` (MG-1633) re-prepares an AI part (a scoped proposal) on the current song. This feature covers a person's
+  own gesture in the document bridge; it reuses the MG-384 merge instead. The check program is named
+  `gesture_reapply_check` because `stale_reapply_check` is MG-1633's.

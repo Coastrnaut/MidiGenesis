@@ -1,6 +1,6 @@
 // MG-2440 (extends MG-327): a stale gesture shows the intervening change and can be reapplied (backlog.r8_167.ac01);
 // a redo version discarded by a new edit after undo stays reachable (backlog.r8_167.ac02). Qt-free, links only mg_core.
-// Usage: mg_core_tests stale_reapply_check ac01|ac02. Each part also runs its assertions against a planted fault and
+// Usage: mg_core_tests gesture_reapply_check ac01|ac02. Each part also runs its assertions against a planted fault and
 // requires them to fail there.
 #include "mg_test_main.h"
 #include <cstdio>
@@ -245,7 +245,7 @@ int ac02(int& planted) {
 
 }  // namespace
 
-MG_TEST_MAIN_ARGS(stale_reapply_check, int argc, char** argv) {
+MG_TEST_MAIN_ARGS(gesture_reapply_check, int argc, char** argv) {
     const std::string part = argc > 1 ? argv[1] : "";
     if (part == "ac01") {
         const int fails = ac01(real());
@@ -269,6 +269,6 @@ MG_TEST_MAIN_ARGS(stale_reapply_check, int argc, char** argv) {
         std::printf("backlog.r8_167.ac02: OK (discarded redo version reachable by id, history and graph; %d planted refused)\n", planted);
         return 0;
     }
-    std::fprintf(stderr, "usage: stale_reapply_check ac01|ac02\n");
+    std::fprintf(stderr, "usage: gesture_reapply_check ac01|ac02\n");
     return 2;
 }
