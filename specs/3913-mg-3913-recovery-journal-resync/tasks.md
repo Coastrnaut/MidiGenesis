@@ -12,7 +12,7 @@
 
 ## Phase 3: Polish
 
-- [ ] T005 Build the targets and run quickstart.md's regex
+- [x] T005 Build the targets and run quickstart.md's regex
 
 ## Dependencies
 
