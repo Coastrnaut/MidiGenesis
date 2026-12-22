@@ -5,8 +5,8 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Record the before table of every chart fixture's `midi-export` with the binary of main 9a930de72b (both dialects, with and without `--sound-programs`) in tests/fixtures/chart/mg4037/before.tsv
-- [ ] T002 Reproduce the refusal on a synthetic chart with `late=-20` on a later section's first step and `late=-30` on the first section's, with the binary of main 9a930de72b (research.md)
+- [X] T001 Record the before table of every chart fixture's `midi-export` with the binary of main 9a930de72b (both dialects, with and without `--sound-programs`) in tests/fixtures/chart/mg4037/before.tsv
+- [X] T002 Reproduce the refusal on a synthetic chart with `late=-20` on a later section's first step and `late=-30` on the first section's, with the binary of main 9a930de72b (research.md)
 
 ## Phase 2: Foundational
 
