@@ -117,7 +117,7 @@ std::string diffText(const VersionDiff& d) {
 
 AlternateProbe probe(WorkspaceService& svc, const SavedCandidate& alt, const std::string& against) {
     AlternateProbe p;
-    auto snap = svc.snapshotAt(alt.revision);
+    auto snap = svc.snapshotAt(alt.revision.str());
     if (snap.ok()) {
         p.loads = true;
         p.hash = snap->token.contentHash;
@@ -323,11 +323,11 @@ int caseAc01(const QString& root) {
     CHECK(probe(*s.svc, alt.value(), mainAtSave) == before);
     CHECK_OK(s.svc->cleanupCandidates({alt->revision}, code, Actor::user()));
     CHECK(s.open());
-    CHECK(!s.svc->snapshotAt(alt->revision).ok());
+    CHECK(!s.svc->snapshotAt(alt->revision.str()).ok());
     for (const auto& id : otherRevisions) {
         auto r = RevisionId::parse(id);
         CHECK_OK(r);
-        CHECK(s.svc->snapshotAt(r.value()).ok());
+        CHECK(s.svc->snapshotAt(id).ok());
     }
     {
         auto rd = s.store->read();
