@@ -165314,14 +165314,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:07+00:00",
+      "updated_utc": "2026-12-22T19:47:34+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-379 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-681 (pass). Full review: AC-1 not_covered. Full review adds AC-2 from covered eng-e1-remainder-receipts:55",
-        "[on MG-681] full review 2026-12-12: full review covered eng-e1-remainder-receipts:55 (codex-handoff-3-review:86): partial; residual allocated as a new id: Suite checks stale fixtures and song validity. Need complete mapping to named planting set plus historical run verdict. || full review research_a R-IDEA-1032 (research-a-review-01:41): delivered; covered by MG-681 tests/core_standalone/r6_fault_set_check.cpp:297 governance.r6_fault_set_manifest || full review research_a R-IDEA-3032 (research-a-review-03:130): delivered; covered by MG-681 tests/core_standalone/r6_fault_set_check.cpp:1 governance.r6_fault_set_manifest (tests/core/CMakeLists.txt:467) || full review research_a R-IDEA-5037 (research-a-review-06:13): delivered; covered by MG-681 tests/core_standalone/r6_fault_set_check.cpp:162-322 (governance.r6_fault_set_manifest: 120 seeded faults on 24 songs, answer key, tamper and stale-file planted)"
+        "[on MG-681] full review 2026-12-12: full review covered eng-e1-remainder-receipts:55 (codex-handoff-3-review:86): partial; residual allocated as a new id: Suite checks stale fixtures and song validity. Need complete mapping to named planting set plus historical run verdict. || full review research_a R-IDEA-1032 (research-a-review-01:41): delivered; covered by MG-681 tests/core_standalone/r6_fault_set_check.cpp:297 governance.r6_fault_set_manifest || full review research_a R-IDEA-3032 (research-a-review-03:130): delivered; covered by MG-681 tests/core_standalone/r6_fault_set_check.cpp:1 governance.r6_fault_set_manifest (tests/core/CMakeLists.txt:467) || full review research_a R-IDEA-5037 (research-a-review-06:13): delivered; covered by MG-681 tests/core_standalone/r6_fault_set_check.cpp:162-322 (governance.r6_fault_set_manifest: 120 seeded faults on 24 songs, answer key, tamper and stale-file planted)",
+        "research 2026-12-22 (rp-loop-handoff.md): the offline engines cannot answer AC-1; at the same seed repair and fresh start write the same 8 bars in 8 of 9 songs, and the ninth differs only through MG-4039. Do not build the comparison on them; it needs a repairer that reads the fault, such as a model. Stays pending."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -218592,13 +218593,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-22T19:29:54+00:00",
+      "updated_utc": "2026-12-22T19:47:34+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "finding of the R7-G041/G042 spec work 2026-12-22; src/ai/ai.cpp:1063"
+        "finding of the R7-G041/G042 spec work 2026-12-22; src/ai/ai.cpp:1063",
+        "one rule with MG-4039: shorten the earlier note, never drop the later one; locked notes are never touched."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -218688,9 +218690,177 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4037",
+      "name": "A chart note played ahead of a section's first beat no longer refuses the whole song",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3747"
+      ],
+      "slug": "mg-4037-chart-early-note-section-start",
+      "spec_path": "specs/4037-mg-4037-chart-early-note-section-start",
+      "scope": "Found by Music 2026-12-22: src/mgl/chart_expand.cpp:533 stops with StopIteration when a pattern with a legal negative late starts on a section's first step. Two finished songs were refused. Charts that build today stay byte-identical",
+      "acceptance": "AC-1: a note early only by its own late belongs to the section's first bar and sounds at the end of the section before; in the song's first section it is clamped to tick 0 with a remark [planted: the note is counted into the section before] | AC-2: a note outside its bars for another reason is still refused, and the message names lane, bar and pattern | AC-3: existing chart fixtures give byte-identical output",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T19:47:05+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Music, 2026-12-22 14:41; src/mgl/chart_expand.cpp:533"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4038",
+      "name": "A command shows how each section leads into the next: thinning, sweep and ramp",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1986"
+      ],
+      "slug": "mg-4038-transition-devices-command",
+      "spec_path": "specs/4038-mg-4038-transition-devices-command",
+      "scope": "The detectors of MG-1986 and the window length of MG-1549 AC-3 are reached by no command, tool or window. Follows research's ruling e10dc6abed (rp-loop-handoff.md); with MG-3373",
+      "acceptance": "AC-1: a studio command reports for every boundary the devices found, the ramp's kind (velocity or density) and the window length asked for, and it refuses a window outside 1 to 8 bars | AC-2: usage is boundaries with a device divided by all boundaries, and is undefined only without a boundary [planted: a note deleted in the last bar of a section whose density is not between its neighbours' must be reported as a change]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T19:47:05+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research ruling e10dc6abed; src/analysis/transition_detectors.cpp:157-187"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4039",
+      "name": "Repairing a phrase keeps a note that starts again while the same pitch still sounds",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1836"
+      ],
+      "slug": "mg-4039-region-replace-keeps-restart",
+      "spec_path": "specs/4039-mg-4039-region-replace-keeps-restart",
+      "scope": "replaceRegion (src/mgl/transaction.cpp:105) drops a new note that overlaps the same pitch, while a compile keeps it and the MIDI export shortens the first note. One rule with MG-4033: shorten the earlier note, never lose the later one",
+      "acceptance": "AC-1: with the same plan and seed, repair and compile start the same notes in the region; the earlier note ends where the later one starts [planted: the later note is dropped, 33 notes instead of 34] | AC-2: a locked note is never shortened, moved or removed; a new note that would overlap it is left out and named in the receipt | AC-3: notes outside the region are unchanged",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T19:47:05+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research, 2026-12-22 (rp-loop-handoff.md), finding 1; src/mgl/transaction.cpp:122-131"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4040",
+      "name": "Automatic revision keeps the song's pad and bass guard",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1544"
+      ],
+      "slug": "mg-4040-revise-keeps-pad-bass-guard",
+      "spec_path": "specs/4040-mg-4040-revise-keeps-pad-bass-guard",
+      "scope": "runArm compiles with default options (revision_arms.cpp:125 and :182), so a song that had the guard on comes back without the setting",
+      "acceptance": "AC-1: importing a song with the guard on, revising it and exporting it leaves pad_bass_guard on, and every candidate is made with the guard [planted: the default options are used and the setting is gone] | AC-2: a song without the setting gives byte-identical results to before | AC-3: other settings stored with the song that change a compile are listed, and each is kept or its loss is stated",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T19:47:05+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research, 2026-12-22 (rp-loop-handoff.md), finding 2; revision_arms.cpp:125, 182"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4041",
+      "name": "The recurrence report scores a theme moved along the scale in scale steps too",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1986"
+      ],
+      "slug": "mg-4041-recurrence-match-scale-steps",
+      "spec_path": "specs/4041-mg-4041-recurrence-match-scale-steps",
+      "scope": "hook_recurrence.cpp:251 compares semitones only, so a return marked as moved in scale scores 0.571. The present return_match keeps its meaning and value; a second value is added",
+      "acceptance": "AC-1: a theme that returns two scale steps higher gives 1.0 in the new scale-step value, next to the unchanged semitone value [planted: semitones used for both] | AC-2: without a known key the new value is absent with a reason | AC-3: return_match is unchanged on every existing fixture",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T19:47:05+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research, 2026-12-22 (rp-loop-handoff.md), finding 3; src/analysis/hook_recurrence.cpp:251"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4042",
+      "name": "The description of groove.complementary_coverage says that a late double can look like an interlock",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1986"
+      ],
+      "slug": "mg-4042-coverage-lag-edge-stated",
+      "spec_path": "specs/4042-mg-4042-coverage-lag-edge-stated",
+      "scope": "A bass that doubles the kick 60 ticks late scores 0.333, like a true interlock; at 59 ticks it scores 0. Text only: no value, metric version, registry row or frozen hash changes",
+      "acceptance": "AC-1: the metric's documentation names the edge at 60 ticks with both values, and a test measures the two cases and compares them with the text [planted: the text gives another number]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T19:47:05+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research, 2026-12-22 (rp-loop-handoff.md), finding 4"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-22T19:47:04+00:00",
+  "updated_utc": "2026-12-22T19:48:09+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -218966,7 +219136,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2750,
+    "count": 2756,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
