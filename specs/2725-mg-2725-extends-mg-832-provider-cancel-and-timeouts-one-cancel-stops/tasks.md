@@ -54,3 +54,8 @@ Parallel: T003 and T004 touch different headers [can overlap]; T005-T006 (durabl
 MVP is US1 (AC-1). US2 adds AC-2, US3 adds AC-3. Split: the on-screen mute acknowledgement and the studio display of the
 round fields and verification verdicts (src/gui/track_mixer.cpp, src/gui/agent_findings_panel.cpp,
 src/gui/provider_studio.cpp) need a new id in the studio window slot.
+
+## Phase 7: Convergence
+
+- [ ] T017 In tests/core_standalone/cancel_aftermath_check.cpp (`ac01`) cancel a loop during its second round (the cancel flag set by the offline critique after round 1 is stored): round 1's stored record keeps its bytes and no record exists for the stopped round per FR-005 (partial)
+- [ ] T018 Exercise the rendering-failure branch of the round's rendered change (a version whose MIDI export fails) and check the record says so (`orch.critique.render`, no fingerprints, not "changed") per FR-003 (partial)
