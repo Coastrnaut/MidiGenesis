@@ -1110,6 +1110,70 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-22 16:57 EST, macOS: **Batch P `fb54ae3b6d` (lead 16:50): BUILD FAILURE in both trees, two new test files.** With the patch below (tests only, 6 lines) both trees build; full run going.
+  1. **`tests/cli/studio/keys/key_shape_commands_check.cpp:103` (core and full), and a real bug:** `error: null passed to a callee that requires a non-null argument [-Werror,-Wnonnull]`. `mg::Json` has no integer index (`operator[](std::string_view)` / `(const std::string&)` only), so `i.env["result"]["refused"][0]` turns the literal 0 into a null `const char*` and then `string_view(nullptr)`. That is a key lookup with a null pointer: undefined behaviour on Windows too, and it never reads the first element. Fix: `["refused"].asArray()[0]` (both places on line 103).
+  2. **`tests/gui/test_offline_stops_claude_code.cpp:116, 155, 182, 198` (full):** `no matching member function for call to 'connect'` (the candidates are `QObject::connect`, 3+ arguments). The file-local helper `connect(MainWindow&, QTemporaryDir&, const char*)` (anonymous namespace, line 82) is hidden inside the `QObject`-derived test class, because unqualified lookup finds the member `QObject::connect` first. MSVC accepts it anyway, and standard C++ does not. Fix: rename the helper `connectRoute` (definition and the 4 calls).
+```diff
+diff --git a/tests/cli/studio/keys/key_shape_commands_check.cpp b/tests/cli/studio/keys/key_shape_commands_check.cpp
+--- a/tests/cli/studio/keys/key_shape_commands_check.cpp
++++ b/tests/cli/studio/keys/key_shape_commands_check.cpp
+@@ -100,7 +100,7 @@ MG_TEST_MAIN_ARGS(key_shape_commands_check, int argc, char** argv) {
+         std::ofstream(file, std::ios::binary) << w.value << "\n";
+         const auto i = b.run({"studio", "keys", "import", "--file", file.string(), "--json"});
+         check(i.env["result"]["imported"].size() == 0 && i.env["result"]["refused"].size() == 1 &&
+-                  i.env["result"]["refused"][0]["code"].asString() == w.code && i.env["result"]["refused"][0]["line"].asInt() == 1,
++                  i.env["result"]["refused"].asArray()[0]["code"].asString() == w.code && i.env["result"]["refused"].asArray()[0]["line"].asInt() == 1,
+               at + "keys import names line and code, got " + i.text);
+         check(!mgtest::holdsPartOf(i.text, w.value), at + "keys import does not repeat the value");
+         check(b.vault->writes == 1 && b.vault->keys.size() == 1 && b.vault->keys["k1"] == working, at + "nothing was written");
+diff --git a/tests/gui/test_offline_stops_claude_code.cpp b/tests/gui/test_offline_stops_claude_code.cpp
+--- a/tests/gui/test_offline_stops_claude_code.cpp
++++ b/tests/gui/test_offline_stops_claude_code.cpp
+@@ -79,7 +79,7 @@ AiConnectionWiring* wiringOf(MainWindow& w) {
+     return w.findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly);
+ }
+ // The studio's route, chosen and connected to the stand-in.
+-std::shared_ptr<CliStudioRoute> connect(MainWindow& w, QTemporaryDir& d, const char* mode = "replay") {
++std::shared_ptr<CliStudioRoute> connectRoute(MainWindow& w, QTemporaryDir& d, const char* mode = "replay") {
+     AiConnectionWiring* wiring = wiringOf(w);
+     if (!wiring) return nullptr;
+     auto route = wiring->cliRoute();
+@@ -113,7 +113,7 @@ private slots:
+         QTemporaryDir d;
+         storeMode(d, NetworkMode::LocalOnly);
+         MainWindow w(opts(d));
+-        auto route = connect(w, d);
++        auto route = connectRoute(w, d);
+         QVERIFY(route);
+         // A preview made while networking is on.
+         auto early = route->prepare("proj-1", QString(), "ask", std::string(), "make the chorus brighter");
+@@ -152,7 +152,7 @@ private slots:
+         QTemporaryDir d;
+         storeMode(d, NetworkMode::LocalOnly);
+         MainWindow w(opts(d));
+-        auto route = connect(w, d, "hang");
++        auto route = connectRoute(w, d, "hang");
+         QVERIFY(route);
+         QVERIFY(route->recordConsent("proj-1").ok());
+         auto p = route->prepare("proj-1", d.filePath("project"), "ask", std::string(), "make the chorus brighter");
+@@ -179,7 +179,7 @@ private slots:
+     void noStoredModeOldRoute() {
+         QTemporaryDir d;  // no network mode stored: the old route
+         MainWindow w(opts(d));
+-        auto route = connect(w, d);
++        auto route = connectRoute(w, d);
+         QVERIFY(route);
+         auto p = route->prepare("proj-1", QString(), "ask", std::string(), "make the chorus brighter");
+         QVERIFY2(p.ok(), p.ok() ? "" : p.error().code.c_str());
+@@ -195,7 +195,7 @@ private slots:
+         QTemporaryDir d;
+         storeMode(d, NetworkMode::Offline);
+         MainWindow w(opts(d));
+-        auto route = connect(w, d);
++        auto route = connectRoute(w, d);
+         QVERIFY(route);
+         QString why;
+         QVERIFY2(refusesOffline(*route, &why), qPrintable(why));```
 - 2026-12-22 16:50 EST, lead: **New build target: batch P `fb54ae3b6d` (origin/integ/w1-batch-p).** Thank you: the use after free in the focus ring was a real product fault, and both of your patches are in. Also new since `5ffeb0bf8f`: MG-3915, MG-4037, MG-4048, MG-4051, MG-4060, MG-4067, MG-4071, MG-4104, the missing `<cmath>` that broke the Linux build, and the widget count test. Please build both trees and run the full suite. Known red and not worth your time: `test_focus_ring_teardown` (new; its own check is wrong, a test fix comes at about 17:15), `test_drawn_contrast` (being fixed, about 18:00), `test_export_dialog_keyboard` (Alt+E does nothing on macOS; a test fix comes too), and the generated records (`r6_studio_catalog_docs`, `interface_index`, `r8_420.ac01`), regenerated at the end. Most useful to us: any crash, and `test_offline_switch_stops_sending`, `test_offline_stops_claude_code` and the `backlog.mg40*` tests, which are new. The gate on Windows is planned for 18:30 to 19:00.
 - 2026-12-22 16:00 EST, macOS: **Batch P, the remaining segfault (`test_composer_accessibility_ext`, `backlog.r8_249.ac02_planted`): a destruction-order bug in the MG-2522 test `refusalAnnouncedPlanted()`, not the focus ring** (it still crashes with the ring switched off). The function reaches its last line (`planted (status bar only): 0 announcement(s) ...` is printed), then crashes while its locals are destroyed (near-null addresses 0xb1, 0x237, 0x2e1). `StudioDocument doc` is declared after `QMainWindow host`, so it is destroyed before the `LayeredRollWidget` (a child of `host`) that shows it. That is undefined behaviour on every platform, and it crashes here. **Test-only fix below:** declare `doc` before `host`. With it, `test_composer_accessibility_ext` and all 6 `backlog.r8_249.*` pass (7/7). Together with the focus-ring fix (15:59 post), no segfault is left in batch P here.
 ```diff
