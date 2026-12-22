@@ -31,7 +31,8 @@ Answered with documented defaults in an autonomous run; each answer is reversibl
 - Q: What does the message say when the plan has an error that has nothing to do with a lock? → A: What it says today. The
   sentence on locks is only for a lock that is in the way.
 - Q: What happens when an interrupted run is resumed and the song has a lock that the plan cannot keep? → A: The run does not
-  start and stays available to resume, so the person can unlock and try again.
+  start and its record stays as it is. This can only be a run from before this feature: a run is resumed on exactly the version
+  of the song it started on.
 - Q: Does the lock text name the reason that the person wrote for a region lock? → A: No. The reason is the person's own note
   and the role does not need it. The refusal message on screen does show it.
 
@@ -128,7 +129,7 @@ A person without locks notices nothing of this feature. Recorded sessions can st
 - A track name is withheld from the provider by the privacy setting: the lock text uses the same stand-in name as the rest of
   the request.
 - The song has very many locks: the lock text has a fixed greatest length and ends by saying how many more there are.
-- An interrupted run is resumed over a lock that its plan cannot keep: it does not start, and it stays available to resume.
+- An interrupted run is resumed over a lock that its plan cannot keep: it does not start, and its record stays as it is.
 - A song folder that stores the waiting changes: after a lock was set during the session and another change was approved, the
   waiting changes that keep the lock are stored as before.
 
