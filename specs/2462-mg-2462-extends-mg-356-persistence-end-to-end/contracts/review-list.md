@@ -5,7 +5,8 @@
 ## RequestJournal::availableProposals(limit)
 - Returns `reviewList(limit).entries[*].proposal` (same type as before). With no retries it equals the old result.
 ## Folded proposals
-- Stay pending and loadable by `proposal(id)`; never deleted or rejected by folding.
+- Stay pending and loadable by `proposal(id)`; never deleted or rejected by folding. Approving one by its id is
+  still the person's explicit choice (audit path); the list never offers it.
 
 ## Tests
 | Test | Program | Planted case |

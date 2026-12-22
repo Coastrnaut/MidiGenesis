@@ -5,7 +5,8 @@
   pending proposals created by `recordReceipt` for a dispatched attempt.
 - Rationale: it is the only candidate list tied to attempts: `ws::CandidateRecord::attempt` (store.h:190) and
   `StoreReader::candidateForAttempt` (store.h:391). The MG-363 `orch::listCandidates` is per task without attempts and
-  already folds equal results (candidate_store.cpp:92).
+  already folds equal results (candidate_store.cpp:92). `availableProposals` has no caller in src/ outside
+  request_journal.cpp today, so folding changes no current studio surface.
 - Alternatives: add an attempt to the MG-363 event payload (rejected: callers in parallel_roles.cpp and variant_jobs.cpp
   do not hold attempts; would add a stored member).
 

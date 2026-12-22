@@ -14,3 +14,8 @@ Run: speckit-analyze, 2026-12-22 (read-only pass; remediation in the next commit
 **Constitution**: no issues. **Unmapped tasks**: none.
 
 **Metrics**: 8 FR, 4 SC, 11 tasks, coverage 100%, CRITICAL 0, HIGH 0, MEDIUM 1, LOW 3.
+
+## Remediation (applied)
+
+- C1: T005 asserts both records load after folding. U1: research R1 notes no current caller. I1: contract states the
+  by-id audit path. A1: T008 names the kill helper.
