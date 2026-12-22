@@ -8,6 +8,19 @@
 
 **Input**: Ledger MG-3041 (capability evaluation-metrics, calibrated metric bands), AC-1: "each metric reported per role" (CX012-0007); a planted run where it does not hold must be rejected.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: How is the per-role view asked for? → A: With a new `--by-role` option of `midigenesis analyze`; it adds one `byRole` part to the output and changes nothing else.
+- Q: Which metrics does each role list? → A: Every registered metric (the set `--all` lists), with or without `--all`, because the ask is "each metric".
+- Q: In what order are roles listed? → A: The score model's role order (drums, bass, piano, lead, pad, strings, arpeggio, guitar, winds, brass, chords, percussion, other); only roles with at least one part appear.
+- Q: Do `--melody-track`, `--weights` and `--brief` apply to the per-role songs? → A: No: each role-only song is read with the default rules (its own melody line); those options keep acting on the song-wide output only, and the role entry says so.
+- Q: How long may the view take? → A: One full registry pass per role present (at most 13); no limit beyond that, since it is opt-in.
+
 ## Background
 
 The full analysis lists every registered metric once, for the whole song. A reader who wants to know how the bass or the drums score on a metric cannot see that: everything is mixed into one number. The calibrated metric bands (style bands built from the project's synthetic reference pieces) are also song-wide.
@@ -46,9 +59,9 @@ A person runs the analysis with the per-role option and sees, for each role (for
 
 ### Functional Requirements
 
-- **FR-001**: The analysis MUST offer an opt-in per-role option; without it the output does not change in any byte.
-- **FR-002**: With the option, the output MUST list each role present in the song once, in a fixed order (the role order of the score model), with the names of its parts.
-- **FR-003**: For each role, every registered metric MUST be listed once, in registry order, with its value or "unknown" and its reason, computed on a song that keeps only that role's parts and every song-level element (chords, sections, key, tempo and metre).
+- **FR-001**: The analysis MUST offer an opt-in `--by-role` option that adds one per-role part; without it the output does not change in any byte.
+- **FR-002**: With the option, the output MUST list each role present in the song once, in the score model's role order (drums, bass, piano, lead, pad, strings, arpeggio, guitar, winds, brass, chords, percussion, other), with the names of its parts; roles without parts are left out.
+- **FR-003**: For each role, every registered metric MUST be listed once, in registry order, with its value or "unknown" and its reason, computed on a song that keeps only that role's parts and every song-level element (chords, sections, key, tempo and metre), read with the default rules: the song-wide options `--melody-track`, `--weights` and `--brief` do not apply to it.
 - **FR-004**: Each per-role value MUST equal the song-wide value of the same metric computed on that role-only song.
 - **FR-005**: Per-role values MUST NOT be fed to the CHART, a range profile, a stored score, a song's revisions or any gate; no metric, metric meaning or registry row changes.
 - **FR-006**: The feature's test MUST reject three planted wrong reports: a role missing a metric; a per-role value that differs from the role-only song's value; an unknown value shown as 0.
