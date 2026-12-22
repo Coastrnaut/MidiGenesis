@@ -8,6 +8,18 @@
 
 **Input**: Ledger MG-3020: "New capability workspace-locks: window-status. Each window shown attempted, accepted or never attempted with source response; planted run where it does not hold (test must reject)." The ledger states this sentence five times (AC-1 to AC-5, source rows CX016-0237, CX016-0323, CX016-0334, CX017-0035 and CX017-0037); it is one capability here, and FR-001 to FR-006 cover all five.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Decided with documented defaults under the standing rule for autonomous work (no owner question).
+
+- Q: Where is "never attempted" decided from? → A: From the window's own record: no attempt reached the transport (no attempts, or every attempt failed before sending, or the outcome is budget exhausted or cancelled with no sent attempt). It is not inferred from a missing answer (FR-002).
+- Q: How is the not-sent reason named? → A: One of `time_stop` (the window is in the run's time-stop remaining list), `budget`, `cancel`, `halt` (the failure code names a halt, cap, gate or deadline) or `before_sending` otherwise (FR-004).
+- Q: Which response does an accepted window name when it needed repairs? → A: The response whose answer passed the checks and was merged, which is its last attempt (FR-003).
+- Q: How is a window matched to its request records? → A: By the window key the request records already carry; the last record of that window in send order is the last response (FR-003).
+- Q: Does the summary need a new schema version? → A: No. The added counts are new properties of mg.fullsong_summary/1 rows; older readers ignore them and old rows have none (FR-005, FR-006).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Know which windows were tried and what came back (Priority: P1)
@@ -63,8 +75,8 @@ number of windows.
 
 - **FR-001** (AC-1..AC-5): Every window of a run's records MUST have exactly one attempt state: accepted, attempted or never_attempted.
 - **FR-002** (AC-1..AC-5): A window is never_attempted only when no request of it reached the transport; it is accepted only when its result was merged; otherwise attempted.
-- **FR-003** (AC-1..AC-5): An accepted or attempted provider window MUST name its source response: the request id, the SHA-256 of the answer text, the stop reason and the failure code (empty when none), taken from the run's own request records; for an accepted window the response whose answer was merged, for an attempted one the last response. When the request record is missing, the response is "not recorded".
-- **FR-004**: A never_attempted window MUST give the reason it was not sent (budget, time stop, cancel, halt, before sending) and no response.
+- **FR-003** (AC-1..AC-5): An accepted or attempted provider window MUST name its source response: the request id, the SHA-256 of the answer text, the stop reason and the failure code (empty when none), taken from the run's own request records matched by window key; for an accepted window the response whose answer was merged, for an attempted one the last response. When the request record is missing, the response is "not recorded".
+- **FR-004**: A never_attempted window MUST give the reason it was not sent (`time_stop`, `budget`, `cancel`, `halt` or `before_sending`) and no response.
 - **FR-005**: The batch summary MUST give per cell the count of each attempt state; for records without attempt states it MUST keep the old counts and show the new ones as not recorded.
 - **FR-006**: Every existing field of the window outcomes and the summary MUST keep its value; the records stay byte-identical apart from the added fields; writing them contacts no provider.
 
