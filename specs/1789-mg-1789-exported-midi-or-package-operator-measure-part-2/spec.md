@@ -41,8 +41,8 @@ nothing else.
 **Acceptance Scenarios**:
 
 1. **Given** revision B differs from A by one note's pitch, **When** the operator compares A with B with the note list asked
-   for, **Then** exactly one entry is listed (kind changed, fields `pitch`, before and after values), and the counts are 0
-   added, 0 removed, 1 changed.
+   for, **Then** exactly one entry is listed (kind `modified`, fields `pitch`, before and after values), and the counts are 0
+   added, 0 removed, 1 modified, 0 moved.
 2. **Given** B adds one note and removes another in a different bar, **When** compared, **Then** exactly two entries are listed.
 3. **Given** A compared with itself, **When** compared, **Then** the list is empty and every bar has note F1 1.0.
 
@@ -69,7 +69,7 @@ below 1.0.
 - A bar empty in one revision only: F1 0.0.
 - Revisions with different metres or lengths: bars are counted on the newer revision's time map; bars past the older song's end
   compare against no notes.
-- A moved note (start or track changed) is listed once as changed, not as a removal plus an addition.
+- A moved note (start or track changed) is listed once with kind `moved`, not as a removal plus an addition.
 - An unknown revision reference: refused as today (`ws.diff.unknown`), nothing printed as a result.
 - Without the new option, the command's output is byte-identical to today.
 
@@ -77,8 +77,8 @@ below 1.0.
 
 ### Functional Requirements
 
-- **FR-001**: The version compare (`studio branch diff`) MUST offer an option (`--notes`) that adds the list of changed notes: one entry per added, removed or
-  changed note, with note id, kind, track, bar, beat, the changed fields and the before and after values.
+- **FR-001**: The version compare (`studio branch diff`) MUST offer an option (`--notes`) that adds the list of changed notes: one entry per added, removed,
+  modified or moved note (the four kinds the counts already use), with note id, kind, track, bar, beat, the changed fields and the before and after values.
 - **FR-002**: The list MUST contain no entry for an unchanged note and exactly one entry per changed note.
 - **FR-003**: With the option, the output MUST also give one row per bar (bar number, notes in each revision, matched, F1),
   where F1 matches notes by track, onset tick and pitch, counting repeated notes.
@@ -89,7 +89,7 @@ below 1.0.
 
 ### Key Entities
 
-- **Changed note entry**: note id, kind (added, removed, changed), track, bar, beat, changed fields, before, after.
+- **Changed note entry**: note id, kind (added, removed, modified, moved), track, bar, beat, changed fields, before, after.
 - **Bar match row**: bar, notes in the older revision, notes in the newer revision, matched, F1.
 
 ## Success Criteria *(mandatory)*
