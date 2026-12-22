@@ -157,7 +157,7 @@ the table back: equal to the edited table.
 - A ring ledger that cannot be read (corrupt): the route reports `keyring.ledger_corrupt` and does not fall back to the
   saved key silently; the musician sees the reason (no silent switch).
 - The ring's active key loses its secret between resolution and send: the send fails with the ring's existing
-  credential-missing refusal; nothing is resent.
+  credential-missing refusal (MG-871 behaviour, covered by its tests); nothing is resent.
 - Local server list changes between offer and choice: the choice is checked against the list read at choice time.
 - More than one chat model with the same display name: offers are told apart by id.
 - A routing save that fails to write or reads back different: reported with `routing.save_failed`; the table in memory
@@ -177,9 +177,11 @@ the table back: equal to the edited table.
   model; an id that is not offered is refused with `detect.not_offered` and changes nothing. Choosing sends nothing.
 - **FR-003**: The studio's Claude key source MUST be resolved by one rule: the ring's active usable key (usable, not
   exhausted, not removed, its secret stored) first, else the one saved key, else none; the result names its source and
-  is announced once per connection.
-- **FR-004**: A ring source MUST send through the ring's caps and announced rollover (MG-871 rules unchanged); no switch
-  between ring and saved key happens during a connection.
+  carries its announcement text. Showing the announcement once per connection is done by the studio window (GUI split).
+- **FR-004**: A ring source MUST be usable to send through the ring's caps and announced rollover (MG-871 rules
+  unchanged), and no switch between ring and saved key may happen during a connection. This feature supplies the
+  resolved source and its credential; wrapping the studio's sends and keeping the source fixed per connection is
+  delivered by the route-wiring GUI split (plan, Splits).
 - **FR-005**: Without a ring ledger file, the key source MUST be the saved key exactly as before (old route); a corrupt
   ledger MUST be reported, not skipped.
 - **FR-006**: The keys panel and the command line MUST locate the ring ledger through one shared location rule, so both

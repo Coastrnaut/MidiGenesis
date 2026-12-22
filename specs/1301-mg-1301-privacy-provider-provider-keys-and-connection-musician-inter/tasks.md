@@ -34,7 +34,7 @@
 **Independent test**: `backlog.cap_0015.ac03_manage_api_key_ring_gui`
 
 - [ ] T010 [US3] Make `qt::defaultKeyRingLedgerPath()` in src/qt/key_ring_vault.cpp return `mg::ai::keyRingLedgerLocation(processEnv, currentPlatform)` (QString from UTF-8; empty on `keyring.no_location`)
-- [ ] T011 [US3] In src/cli_ws/studio_host.cpp `openKeyRing`: compute `defaultLedger` with `mg::ai::keyRingLedgerLocation` on Windows and macOS (same paths as today); on Linux without a test prefix return a read-only access (no vault, `defaultLedger` from the rule) instead of `studio.host.no_key_store`; `keys add/remove/caps` still refuse there with `studio.host.no_key_store`
+- [ ] T011 [US3] In src/cli_ws/studio_host.cpp `openKeyRing`: compute `defaultLedger` with `mg::ai::keyRingLedgerLocation` on Windows and macOS (same paths as today); on Linux without a test prefix return a read-only access (no vault, `defaultLedger` from the rule) instead of `studio.host.no_key_store`; `keys add/remove/caps` still refuse there with `studio.host.no_key_store`; the Qt-free host's existing refusals (tests/cli/studio/keys/keys_cli_check.cpp:407, :612) stay unchanged
 - [ ] T012 [US3] Write tests/qt/ring_location_check.cpp: for planted environments of each platform `keyRingLedgerLocation` gives the documented path; `qt::defaultKeyRingLedgerPath()` equals the rule for this process; using the panel's operations (`addKey`, `setCap`, `saveKeyRingLedger`) on a scratch ledger, then `midigenesis_ws studio keys list --ledger <file> --json` (QProcess, test key prefix, no network) lists the label and cap; plant (panel writing a different file) must fail
 - [ ] T013 [US3] Register `backlog.cap_0015.ac03_manage_api_key_ring_gui` in tests/qt/CMakeLists.txt with `add_test(... COMMAND mg_qt_tests ring_location_check $<TARGET_FILE:midigenesis_ws> <work dir>)` inside `if(TARGET midigenesis_ws)`, offscreen environment as in `mg_add_backlog_qtest`
 
@@ -42,7 +42,7 @@
 
 **Independent test**: `backlog.cap_0015.ac04_cli_key_ring_vs_gui_saving_one_api_k`
 
-- [ ] T014 [US4] Add `std::function<bool()> hasSavedKey` to `KeyRingAccess` in src/cli/studio/studio_core.h; fill it in src/cli_ws/studio_host.cpp from the presence of `MidiGenesis/claude-api-key` (test prefix runs: `<test prefix>saved-key`; presence only, the secret is never read into memory beyond the platform call)
+- [ ] T014 [US4] Add `std::function<bool()> hasSavedKey` to `KeyRingAccess` in src/cli/studio/studio_core.h; fill it in src/cli_ws/studio_host.cpp from the presence of `MidiGenesis/claude-api-key` (Windows Credential Manager; macOS Keychain; Linux: no port, present false; test prefix runs: `<test prefix>saved-key`; presence only, the secret is never read into memory beyond the platform call)
 - [ ] T015 [US4] In src/cli/studio/studio_keys.cpp `cmdKeysList`: add `"saved_key": {"present": bool, "used": bool}` with `used` from `mg::ai::chooseClaudeKeySource`; absent port → present false; add `saved_key` to the required output schema of the `keys list` row (:503)
 - [ ] T016 [US4] Add mode `saved_key` to tests/cli/studio/keys/keys_cli_check.cpp: planted saved key + two ring keys → present true, used false, both rows; ring emptied → used true; no saved key → present false; the transcript holds no planted key text; ledger bytes and secrets unchanged by listing; plant (listing without `saved_key`) must fail
 - [ ] T017 [US4] Register `backlog.cap_0015.ac04_cli_key_ring_vs_gui_saving_one_api_k` (`r6_studio_keys_cli_check saved_key ...`, PASS_REGULAR_EXPRESSION "r6_studio_keys_cli_check: OK saved_key") in tests/cli/studio/keys/keys.cmake
@@ -60,7 +60,7 @@
 - [ ] T021 Add rows for the five new tests to tests/governance/gate_core_step/core-step-dropped-tests.tsv if the core filter drops them (kept sorted)
 - [ ] T022 Regenerate tests/resources/generated/reference/interfaces/interface-index.json (keys list output schema) and check it with `-DMODE=check` (0 defects); check test honesty for the new PASS_REGULAR_EXPRESSION test (tests/r6/end_user_paths/honesty-reasons.json if needed)
 - [ ] T023 Build the touched targets through the build token and run the targeted regex above; record results in RESUME.md
-- [ ] T024 Note the GUI splits (local model picker, route wiring in src/gui/ai_connection.cpp, routing editor) for the lead in RESUME.md
+- [ ] T024 Note the GUI splits (local model picker, route wiring in src/gui/ai_connection.cpp including FR-004's ring send wrapping and the once-per-connection announcement, routing editor) for the lead in RESUME.md
 
 ## Dependencies
 
