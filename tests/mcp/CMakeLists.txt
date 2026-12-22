@@ -196,6 +196,18 @@ mg_apply_flags(resource_grant_check)
 add_test(NAME backlog.r8_093.ac01 COMMAND mg_core_tests resource_grant_check)
 set_tests_properties(backlog.r8_093.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "resource_grant_check: OK" TIMEOUT 300)
 
+# MG-2369 (extends MG-201): `midigenesis mgl validate --json` equals MCP mgl.validate over the MG-831 corpus, the examples
+# and a plan with over 100 diagnostics (ac01); paged score tools show each item and each bar once (ac02). Planted faults:
+# the MG-201-era CLI shape and repeating/skipping pagers. Offline.
+mg_test_program(mg_core_tests validate_page_parity_check mcp/validate_page_parity_check.cpp)
+target_link_libraries(validate_page_parity_check PRIVATE mg_mcp)
+mg_apply_flags(validate_page_parity_check)
+add_test(NAME backlog.r8_096.ac01 COMMAND mg_core_tests validate_page_parity_check validate $<TARGET_FILE:midigenesis>
+         "${PROJECT_SOURCE_DIR}/tests/r6/mgl_parity/corpus" "${PROJECT_SOURCE_DIR}/examples" "${CMAKE_CURRENT_BINARY_DIR}/backlog_r8_096_ac01")
+set_tests_properties(backlog.r8_096.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "validate_page_parity_check: OK validate" TIMEOUT 600)
+add_test(NAME backlog.r8_096.ac02 COMMAND mg_core_tests validate_page_parity_check paging)
+set_tests_properties(backlog.r8_096.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "validate_page_parity_check: OK paging" TIMEOUT 300)
+
 # MG-3634 (F25): CLI and MCP parity of the MG Chart commands (map coverage, equal outcomes, refusals, size caps, client
 # path refusal, budget cancellation). tests/mcp/chart_cli_parity.cmake runs the CLI, chart_cli_parity_check the tools.
 mg_test_program(mg_core_tests chart_cli_parity_check mcp/chart_cli_parity_check.cpp)
