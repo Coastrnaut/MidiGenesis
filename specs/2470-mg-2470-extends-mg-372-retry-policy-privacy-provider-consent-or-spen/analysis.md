@@ -31,3 +31,11 @@
 **Metrics**: 13 requirements, 12 tasks, coverage 100% after fix, ambiguity 0, duplication 0, critical 0.
 
 **Resolution (applied after the report)**: E1 fixed in T004; F1 fixed by reordering FR-012/FR-013.
+
+## Second run, before the build (2026-12-22)
+
+| ID | Category | Severity | Location(s) | Summary | Resolution |
+|----|----------|----------|-------------|---------|------------|
+| - | - | - | FR-001..FR-014, SC-001..SC-005, T001..T012 | No finding: every requirement has a task (FR-012 T002, FR-013 T004, FR-014 T008), numbers and codes agree between spec, plan, contract and tasks | - |
+
+14 FR, 5 SC, 12 tasks, 0 critical, 0 unmapped tasks.

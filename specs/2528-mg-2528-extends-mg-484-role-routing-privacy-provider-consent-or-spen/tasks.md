@@ -2,9 +2,7 @@
 
 **Input**: spec.md, plan.md, research.md, data-model.md, contracts/routing-privacy.md, quickstart.md
 
-**Feature test regex**: `^(backlog\.r8_255\.ac0[1-4]|core\.provider_routing|qt\.test_sent_effort_adapters)$`
-(the last name is whatever `mg_add_qtest` registers for `tests/qt/test_sent_effort_adapters.cpp`; confirm with
-`ctest -N -R sent_effort` and use that name).
+**Feature test regex**: `^(backlog\.r8_255\.ac0[1-4]|core\.provider_routing|test_sent_effort_adapters|test_consent_dialog|test_consent)$`
 
 **Planted faults** (research.md):
 - P1 the summary includes the system text -> `backlog.r8_255.ac01` fails (planted secret found).

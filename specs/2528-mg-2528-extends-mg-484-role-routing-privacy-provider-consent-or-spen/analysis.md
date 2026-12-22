@@ -14,3 +14,11 @@ FR-012 T004. SC-001..005 covered by T006, T008, T010, T011.
 **Metrics**: 12 FR, 15 tasks, coverage 100%, ambiguity 0, duplication 0, critical 0.
 
 **Resolution (applied after the report)**: U1 and E1 fixed.
+
+## Second run, before the build (2026-12-22)
+
+| ID | Category | Severity | Location(s) | Summary | Resolution |
+|----|----------|----------|-------------|---------|------------|
+| F1 | Coverage | MEDIUM | tasks regex | The consent dialog half of FR-002 (T005) was not in the regex, and the effort test had a provisional name | Regex names `test_consent_dialog`, `test_consent` and `test_sent_effort_adapters` |
+
+13 FR, 5 SC, 15 tasks, 0 critical, 0 unmapped tasks.
