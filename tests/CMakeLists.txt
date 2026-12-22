@@ -134,6 +134,8 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_import.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_versions.cmake")
 # Studio 2.0 versions and alternatives (MG-382..MG-386): branch switch, version diff, selective merge, conflicts, restore.
 include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_alternatives.cmake")
+# Merge faults of the 2026-12-22 re-check (MG-4155, MG-4156, MG-4120, MG-4109).
+include("${CMAKE_CURRENT_SOURCE_DIR}/merge_faults_r7.cmake")
 # Studio 2.0 candidate decisions (MG-507..MG-511): keep as alternative, selective acceptance, reject and retain, export.
 include("${CMAKE_CURRENT_SOURCE_DIR}/candidate_decisions.cmake")
 # Studio 2.0 agent contribution visualization (MG-467..MG-481): Qt-free checks in every preset.

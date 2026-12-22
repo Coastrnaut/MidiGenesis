@@ -13,12 +13,12 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Create `tests/merge_faults_r7.cmake` and include it from `tests/CMakeLists.txt` next to line 136
+- [X] T001 Create `tests/merge_faults_r7.cmake` and include it from `tests/CMakeLists.txt` next to line 136
   (`workspace_alternatives.cmake`).
 
 ## Phase 2: Foundational
 
-- [ ] T002 In `src/workspace/selective_merge.cpp`, add `keepLocksOfCommon(StagedMerge& out)` in the anonymous
+- [X] T002 In `src/workspace/selective_merge.cpp`, add `keepLocksOfCommon(StagedMerge& out)` in the anonymous
   namespace, called right after `separateChannels(...)` (:569), using the contract rules:
   - tracks and notes by number, chords by `start`, sections by `startBar`;
   - for an item with a common counterpart whose `locked` differs, set it back to the common flag;
@@ -26,19 +26,19 @@
   - name `lock:<kind>:<identity>` with `lock_not_merged`; name nothing when the current flag equals the draft's flag
     (a lock is yes/no, so there is no both-changed case);
   - recompute `out.incoming.locks = orch::lockSummaryOf(out.incoming.score)`.
-- [ ] T003 Update the MergeLeftOut comment in `include/midigenesis/workspace/selective_merge.h:69-71` (new part
+- [X] T003 Update the MergeLeftOut comment in `include/midigenesis/workspace/selective_merge.h:69-71` (new part
   `lock:<kind>:<identity>`).
 
 ## Phase 3: User Story 1 + 2 - preview agrees, lock named (P1)
 
-- [ ] T004 [US1] Write `tests/core_standalone/mg4155_draft_lock_merge_check.cpp` (mg_core, MemoryWorkspaceStore). Fixture:
+- [X] T004 [US1] Write `tests/core_standalone/mg4155_draft_lock_merge_check.cpp` (mg_core, MemoryWorkspaceStore). Fixture:
   1. main with Bass and Lead;
   2. branch `draft` (BranchKind::Draft) where the person commits kind LockChange: Bass locked;
   3. then a ManualEdit there: a Lead note +2.
 
   Case 1 (AC-1): `runMergeAction` preview (apply false) has no conflicts. Apply with the preview's token stores a
   version: bass unlocked, lead note +2. Includes PF-1.
-- [ ] T005 [US2] Same file, case 2 (AC-2), on `mergeEnvelopes` directly:
+- [X] T005 [US2] Same file, case 2 (AC-2), on `mergeEnvelopes` directly:
   - a draft that locks a note, a chord and a section → each named once and the other changes taken;
   - the unlock of a target-locked track → named, and the lock stays;
   - a new locked note → arrives unlocked and is named;
@@ -49,23 +49,23 @@
 
 ## Phase 4: User Story 3 - doors (P2)
 
-- [ ] T006 [US3] Same file, case 3. One fixture, merged through `runMergeAction` (command line and studio branch
+- [X] T006 [US3] Same file, case 3. One fixture, merged through `runMergeAction` (command line and studio branch
   family) and through `stageMerge` + `commitMerge` on the person's `DocumentBridge` (studio window). It is also promoted:
   an assistant candidate saved from the draft's head by `saveCandidate`, then `runMergeAction` with promote. The common
   version is the fork point, so the draft's lock is a difference there too. Equal score
   hashes; the same `left_out` names the lock.
-- [ ] T007 [US3] Write `tests/core_standalone/mg4155_draft_lock_mcp_check.cpp` (links mg_mcp; harness as in
+- [X] T007 [US3] Write `tests/core_standalone/mg4155_draft_lock_mcp_check.cpp` (links mg_mcp; harness as in
   `tests/core_standalone/r6_mcp_promote_merge_check.cpp`): `song.merge` preview, then apply. It stores the same score hash
   as case 3, and `left_out` holds `lock:track:<n>`.
 
 ## Phase 5: User Story 4 - target lock protects (P1)
 
-- [ ] T008 [US4] Same file as T004, case 4: main's Bass locked, the draft changes a Bass note → the preview has a
+- [X] T008 [US4] Same file as T004, case 4: main's Bass locked, the draft changes a Bass note → the preview has a
   `locked` conflict, apply is refused with `ws.merge.conflicts`, and main is unchanged.
 
 ## Phase 6: Registration and checks
 
-- [ ] T009 Register in `tests/merge_faults_r7.cmake`:
+- [X] T009 Register in `tests/merge_faults_r7.cmake`:
   - `ws.mg4155_draft_lock_merge`: mg_core, PASS "mg4155_draft_lock_merge_check: OK";
   - `ws.mg4155_draft_lock_mcp`: mg_mcp, PASS "mg4155_draft_lock_mcp_check: OK".
 - [ ] T010 After the gate: build only the targets (`mg_core_tests`, `midigenesis_ws`) through the token, `-j 5`. Run the
