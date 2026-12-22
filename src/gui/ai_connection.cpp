@@ -800,6 +800,12 @@ StudioAiConnection* installStudioAiConnection(MainWindow* window, mg::ai::Online
         wiring->setClaudeChecker(c->claudeChecker());
         wiring->setKeyTester(c->keyTester());
         wiring->setCredentialStore(c->credentialStore());
+        // MG-4104: Offline chosen in the Models panel ends a Claude Code program that is running; what arrived is kept by
+        // the send, which reports it cancelled, and nothing is resent.
+        if (ModelManager* m = window->models())
+            QObject::connect(m, &ModelManager::providerChanged, wiring, [wiring] {
+                if (auto route = wiring->cliRoute(); route && route->offlineChosen()) route->cancel();
+            });
         QObject::connect(wiring, &AiConnectionWiring::providerSettingsChanged, c, &StudioAiConnection::configurationChanged);
     }
     // MG-594: the contextual AI actions route through this connection (installed before or after the shell).
