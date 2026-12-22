@@ -52,7 +52,7 @@ A musician asks for "a happy pop song in D minor" where the pop preset's default
 
 - A short form joined to the note ("in Em") states the mode (minor).
 - A full mode word anywhere ("e minor", "D dorian") states the mode.
-- "in B-flat" (hyphenated accidental, no mode) is a stated tonic with the mode not stated (draft AC-3, already parsed by MG-064/MG-2603).
+- "in B-flat" (hyphenated accidental, no mode) is a stated tonic with the mode not stated (draft AC-3, already parsed by MG-064/MG-2603 and proven by core.prompt_key and cli.prompt_key_flat).
 - `--key` overrides keep their existing line ("overridden by --key ...").
 - A prompt with no key keeps the existing "notice: key not stated; using ... (default of preset ...)" line.
 
@@ -60,11 +60,11 @@ A musician asks for "a happy pop song in D minor" where the pop preset's default
 
 ### Functional Requirements
 
-- **FR-001**: The prompt reading MUST record, with a stated key, whether its mode was stated (mode word, short form) or not (bare tonic).
+- **FR-001**: The prompt reading MUST record, with a stated key, whether its mode was stated (a full mode word, "maj"/"min" after a space, or "m" joined to the note) or not (bare tonic). With several keys, the first key is used (existing rule) and its mode source is recorded. The historical Round1 grammar needs a full mode word, so every key it reads is recorded as mode stated and the pinned MG-286 reports are unchanged.
 - **FR-002**: The announced key line for a bare tonic MUST read `prompt key: <key> (tonic stated "<text>"; mode not stated, major by default)`; a key with a stated mode keeps `prompt key: <key> (stated "<text>")`.
 - **FR-003**: The key used for a bare tonic MUST stay the major key of that tonic (the documented rule), so songs written from such prompts are byte-identical to before.
-- **FR-004**: A stated mode MUST never be replaced by a preset default: for every built-in preset, a prompt stating the mode opposite to the preset's default mode gives a plan key equal to the stated key.
-- **FR-005**: The existing CLI tests that pinned the old bare-tonic line (cli.prompt_key_bare, cli.prompt_fields.lowercase_key) MUST be amended to the new line; the old and new expected text are named in the report.
+- **FR-004**: A stated mode MUST never be replaced by a preset default (the preset's default key, tonic and mode): for every built-in preset, a prompt stating the mode opposite to the preset's default mode gives a plan key equal to the stated key.
+- **FR-005**: The existing CLI tests that pinned the old bare-tonic line MUST be amended to the new line: cli.prompt_key_bare from `prompt key: E major (stated "in E")` to `prompt key: E major (tonic stated "in E"; mode not stated, major by default)`, and cli.prompt_fields.lowercase_key from `prompt key: Eb major (stated "in e-flat")` to `prompt key: Eb major (tonic stated "in e-flat"; mode not stated, major by default)`. No golden file changes.
 - **FR-006**: Nothing is sent; no provider is contacted.
 
 ### Key Entities
@@ -75,10 +75,10 @@ A musician asks for "a happy pop song in D minor" where the pop preset's default
 
 ### Measurable Outcomes
 
-- **SC-001**: 100% of bare-tonic prompts in the MG-286 prompt set and the MG-2603 lowercase forms are recorded with mode not stated; 100% of prompts with a mode word or short form are recorded with mode stated.
+- **SC-001**: 100% of bare-tonic prompts in the expected-key list of the MG-064 prompt-key check (core.prompt_key) and its MG-2603 lowercase forms are recorded with mode not stated; 100% of prompts with a mode word or short form are recorded with mode stated.
 - **SC-002**: For every built-in preset, a stated mode opposite to the preset default is kept (0 overrides).
 - **SC-003**: For each bare-tonic prompt checked, the plan and MIDI bytes are identical whether the mode flag reads stated or not stated (the flag is provenance only).
-- **SC-004**: Planted fault: recording every stated key as mode stated makes the new checks fail.
+- **SC-004**: Planted fault: recording every stated key as mode stated makes backlog.mg3381.ac01_bare_tonic_mode_unstated, cli.prompt_key_bare and cli.prompt_fields.lowercase_key fail.
 
 ## Assumptions
 
