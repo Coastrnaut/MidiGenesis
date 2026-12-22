@@ -147,7 +147,7 @@ void first() {
     for (const auto& p : early.value().doc.problems)
         if (p.code == "chart.note.early_start")
             check(p.message.find("\"Open\"") != std::string::npos && p.message.find("lane BASS") != std::string::npos &&
-                      p.message.find("late=-30") != std::string::npos && p.severity == Severity::Note,
+                      p.message.find("late=-30") != std::string::npos && p.severity == Severity::Info,
                   "first: the remark names section, lane and late: " + p.message);
     check(twin.value().song.table.size() == 1 && early.value().song.table.size() == 1 &&
               twin.value().song.table[0].events == early.value().song.table[0].events,
@@ -168,9 +168,17 @@ void outside() {
               "outside: the refusal names lane, pattern, section and tick: " + m);
     }
     // The same layer under an early parent: the copy is earlier than the parent's own late and is refused too.
-    const std::string earlyLayered = replaceAll(laterChart(-20), "SECTION \"One\"", "LAYER SYNB from BASS later=-1\nSECTION \"One\"");
+    const std::string earlyLayered = replaceAll(laterChart(-20), "SECTION \"One\"", "LAYER SYNB from BASS later=-1 in Two\nSECTION \"One\"");
     auto e = compileChart(earlyLayered, Dialect::Funk);
     check(!e.ok(), "outside: an early parent's copy moved a further sixteenth earlier is refused");
+    if (!e.ok())
+        check(e.error().message.find("lane SYNB") != std::string::npos && e.error().message.find("pattern push") != std::string::npos &&
+                  e.error().message.find("\"Two\"") != std::string::npos,
+              "outside: the refusal names the copy's lane, its parent's pattern and section Two: " + e.error().message);
+    // The same layer one sixteenth later: the copy is inside section 2 and builds.
+    const std::string inside = replaceAll(laterChart(-20), "SECTION \"One\"", "LAYER SYNB from BASS later=1 in Two\nSECTION \"One\"");
+    auto ok = compileChart(inside, Dialect::Funk);
+    check(ok.ok(), std::string("outside: a copy one sixteenth later builds") + (ok.ok() ? "" : ": " + ok.error().message));
 }
 
 void neighbours() {
