@@ -2806,6 +2806,17 @@ Importing or checking a MIDI file (`midigenesis validate`, `midigenesis_ws impor
 | `import.meter_denominator_out_of_range` | denominator 1 to 64 (exponent 0 to 6); a larger one is imported as 64 |
 | `import.too_long` | at most 1024 bars (the MGL section limit) |
 
+The other `midigenesis` commands that read a song file (`render`, `analyze` and the rest) print the same warnings on the
+error output, one line each: the line above after `warning `, every other import warning as `warning [<code>] <message>`
+(for example `import.meta_unsupported` for a lyric the song cannot keep). Their output and files do not change (MG-2742).
+
+`midigenesis_ws import` also (MG-2742):
+
+- keeps a track whose chunk is complete but has no End Of Track mark, with the warning `import.missing_eot xN` (N tracks;
+  every other reader still refuses such a file with `midi.missing_eot`);
+- says which of tempo, time signature and key signature the file does not set at tick 0, so that 120 qpm, 4/4 or no key
+  were assumed: `import.defaults_assumed: the file sets no key signature at tick 0; the import assumed no key`.
+
 ### MIDI files from other programs
 
 Where a MIDI file is opened as a song (`midigenesis` commands that take a song file, `midigenesis_ws import` and `reimport`, and the Studio's

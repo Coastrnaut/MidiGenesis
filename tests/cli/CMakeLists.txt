@@ -960,6 +960,18 @@ if(TARGET midigenesis_ws AND TARGET midigenesis)
     set_tests_properties(cli.r6_smf_plausibility_warnings PROPERTIES TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
+# MG-2742 (extends MG-879): import warnings on render/analyze, a track without End Of Track and assumed defaults on
+# midigenesis_ws import (planted files written by mg2742_import_warnings_check).
+if(TARGET midigenesis_ws AND TARGET midigenesis)
+    foreach(_mg_case ac01 ac02 ac03)
+        add_test(NAME backlog.r8_469.${_mg_case}
+            COMMAND ${CMAKE_COMMAND} -DCASE=${_mg_case} "-DTOOL=$<TARGET_FILE:mg_core_tests>" "-DMG=$<TARGET_FILE:midigenesis>"
+                    "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DREPO=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg2742_${_mg_case}"
+                    -P "${PROJECT_SOURCE_DIR}/tests/cli/mg2742/import_warnings.cmake")
+        set_tests_properties(backlog.r8_469.${_mg_case} PROPERTIES TIMEOUT 900
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+    endforeach()
+endif()
 # MG-729: the operator wrapper end to end (runner self-test E93 on the planted root through op plan and op run,
 # `studio info` through midigenesis_ws, the session verbs and tampered copies); cmake -P, offline.
 if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND Python3_EXECUTABLE)
