@@ -234,6 +234,30 @@ Result<DuplicationScreen> duplicationScreen(const Album& a, const std::vector<co
                                            std::optional<double> threshold = std::nullopt);
 Json duplicationScreenToJson(const DuplicationScreen& d);
 
+// MG-2667 graded timbre consistency (contract: specs/2667-mg-2667-extends-mg-695-album-checks-palette-signature-arc-baseline-a/
+// contracts/studio-album-timbre.md). Pitched part = role not Drums/Percussion, channel != 9, at least one note. exact =
+// parts whose program is a palette program / parts; family = parts whose GM family (program / 8) is a palette family /
+// parts; distance = 1 - exact. A descriptor of the declared palette, never a quality judgement; it changes no check.
+struct TrackTimbre {
+    std::string track;
+    bool measured = false;      // false: no song version
+    std::size_t parts = 0;
+    std::vector<int> programs;  // sorted unique
+    std::optional<double> exact, family, distance;  // absent when parts == 0 or not measured
+};
+struct AlbumTimbre {
+    std::string status;  // measured | not_measured | not_applicable
+    std::string reason;
+    std::vector<int> palettePrograms, paletteFamilies;
+    std::vector<TrackTimbre> tracks;
+    std::size_t measured = 0;  // tracks with parts > 0
+    std::optional<double> meanExact, meanFamily, minExact, maxExact;
+    std::vector<std::string> notMeasured;  // tracks without a song version
+};
+// `scores` parallel to a.tracks (nullptr = no song version). Errors: ws.album.metrics (sizes).
+Result<AlbumTimbre> timbreConsistency(const Album& a, const std::vector<const Composition*>& scores);
+Json timbreToJson(const AlbumTimbre& t);  // values rounded to 6 decimals
+
 // MG-1417 album links (contract: specs/1417-mg-1417-album-musician-guard/contracts/album-links.md). The figures, the
 // hold-out of declared motifs and the link count are MG-1234's (mg::analysis::albumLinks, lead decision 2026-12-12):
 // six notes of one voice line, four steps of interval and timing class. MG-1417 adds the undeclared figures with their
