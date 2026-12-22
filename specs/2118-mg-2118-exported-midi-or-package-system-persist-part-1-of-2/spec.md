@@ -29,6 +29,23 @@ Context found in the code (2026-12-22):
 - Expression lanes (MG-424) replace only the edited span.
 - Template adaptation already carries tempo changes with their sections (MG-1585).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented, reversible defaults (autonomous spec-ahead run, no owner question).
+
+- Q: How is a tuned note kept when no channel is free for its bend? → A: with a MIDI Tuning Standard real-time single-note
+  tuning change (universal real-time SysEx) for that key before the note, restored after it; the file says so in the export
+  report as `tuning_gap` with disposition `changed` ("tuned by key, not by bend").
+- Q: What counts as a swell for a hairpin? → A: a run of controller 11 or 7 values that keeps one direction and changes by at
+  least 16 over at least one beat.
+- Q: Which tempo changes become words? → A: two or more successive tempo points that all fall ("rit.") or all rise ("accel."),
+  written at the first of them.
+- Q: Do scores and MIDI files of existing songs change? → A: only songs that have controller swells, sustain or tempo runs (the
+  score gains marks) or tuning gaps (the MIDI gains tuning messages); every other song exports byte-identically. These are
+  intended changes, and the plan names every committed golden that holds such a song.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Tuned notes keep their tuning (Priority: P2)
@@ -42,7 +59,7 @@ in the written file.
 **Acceptance Scenarios**:
 
 1. **Given** a tuned song whose notes need more bend channels than are free, **When** exported to MIDI, **Then** every note's tuning
-   is in the file and the export report has no `dropped` MIDI item.
+   is in the file and the export report has no `dropped` MIDI item (the kept notes are listed as `changed`).
 2. **Given** a song with no tuning, **When** exported, **Then** the file is byte-identical to today.
 
 ### User Story 2 - The score shows the dynamics (Priority: P2)
@@ -102,8 +119,8 @@ change is at bar 3 of the new bridge.
 ### Functional Requirements
 
 - **FR-001**: The "named list" of MIDI export drops MUST be the list in this spec: notes of a tuned song that find no free channel
-  for their bend (tuning gaps). Each MUST be kept in the file; any note that still cannot be kept MUST be an export report item
-  `tuning_gap` with disposition `dropped`.
+  for their bend (tuning gaps). Each MUST be kept in the file by key tuning and listed as `tuning_gap` / `changed`; a note that still
+  cannot be kept (the tuning record cannot be read) MUST be listed as `tuning_gap` / `dropped`.
 - **FR-002**: The score export MUST write expression-controller swells (controller 11 and 7) as crescendo or diminuendo hairpins,
   sustain (controller 64) as pedal marks, and a slowing or quickening tempo as "rit." or "accel."; what it still cannot write stays in
   the `controllers` item, counted.
