@@ -25,11 +25,11 @@
 
 ## Phase 6: User Story 5 - existing audition proof (P3)
 
-- [ ] T007 [US5] Run `^core\.ab_audition$` (MG-500) as the AC-1 proof; no code change
+- [X] T007 [US5] Run `^core\.ab_audition$` (MG-500) as the AC-1 proof; no code change
 
 ## Phase 7: Polish
 
-- [ ] T008 Build `mg_core_tests test_composer_workbench` and run `^(core\.edit_impact|core\.ab_audition|test_composer_workbench)$` through the test token (Qt test offscreen)
+- [X] T008 Build `mg_core_tests test_composer_workbench` and run `^(core\.edit_impact|core\.ab_audition|test_composer_workbench)$` through the test token (Qt test offscreen)
 
 ## Dependencies
 

@@ -29,4 +29,4 @@ T001 → T002 → T003..T005 (same file, in order) → T006. MVP = all of US1.
 
 ## Phase 5: Convergence
 
-- [ ] T007 Set `q.usageReported = u.reported` where real_validation's full-song recorder fills each RequestRecord (tests/tools/real_validation.cpp), so a request whose provider reported usage keeps its counts per FR-001 (partial)
+- [X] T007 Set `q.usageReported = u.reported` where real_validation's full-song recorder fills each RequestRecord (tests/tools/real_validation.cpp), so a request whose provider reported usage keeps its counts per FR-001 (partial)

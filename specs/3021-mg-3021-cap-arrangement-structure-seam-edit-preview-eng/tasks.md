@@ -26,8 +26,8 @@
 
 ## Phase 5: Polish
 
-- [ ] T009 Regenerate tests/resources/generated/reference/interfaces/interface-index.json (new command and schema) and check it (0 defects); run `mg_repo_check cmake-script-policy`
-- [ ] T010 Re-run `cmake --preset windows-msvc-ninja`, build `seam_preview_check midigenesis`, run `^core\.seam_edit_preview$` and the CLI suite regex through the tokens
+- [X] T009 Regenerate tests/resources/generated/reference/interfaces/interface-index.json (new command and schema) and check it (0 defects); run `mg_repo_check cmake-script-policy`
+- [X] T010 Re-run `cmake --preset windows-msvc-ninja`, build `seam_preview_check midigenesis`, run `^core\.seam_edit_preview$` and the CLI suite regex through the tokens
 
 ## Dependencies
 
