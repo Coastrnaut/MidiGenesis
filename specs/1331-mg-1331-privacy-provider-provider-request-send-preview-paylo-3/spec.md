@@ -1,0 +1,116 @@
+# Feature Specification: MG-1331 A key-ring connect never certifies the pin without a matching reply; the local plan call proves its grant, its one call and its destination
+
+**Feature Branch**: `feat/spec-ahead-3` (spec ahead; build branch chosen by the lead)
+**Created**: 2026-12-22
+**Status**: Draft
+**Ledger**: MG-1331 (CAP-0045, operator, R7-G019 privacy/provider). Builds on MG-1329 (key-ring connect held to the pinned
+model; spec ahead, not on main). Input: "Ring-only connect on fresh process, two served models; detect mismatch or missing
+returned ID without falsely certifying pinned service. || Fresh project issues local plan call to observed stub; without
+grant typed refusal/exit 8 and no call, with grant exactly one and recorded destination. Plant loopback bypass."
+
+**Already on main (AC-2)**: `studio critique run --provider local:qwen` on a freshly imported project (MG-1459, test
+`cli.studio_critique.local_qwen`, tests/cli/studio/critique/critique_local_ws_check.cpp: no consent exit 8
+`studio.consent.required` with zero connections; one POST with a grant; provenance `endpoint` equal to the stand-in's
+origin and `calls` 1) and `studio critique s5a` (MG-1196, `cli.studio_critique_s5a_loopback`). Only the loopback-bypass
+plant is missing; this feature adds it and names the proof.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - The pin is certified only by a reply that names it (Priority: P1)
+
+The operator connects with a key from the key ring only (no key file) in a process that has never connected before. The
+provider lists two models, the pinned one and another. The connect checks the list, but it does not claim that the pinned
+model serves the requests: that is said only after a reply names exactly the pinned model. A reply naming the other model,
+or naming none, stops the session with a reason that tells the two apart, and the record never says the pin was confirmed.
+
+**Why this priority**: a connect that certifies the pin from the list alone lets runs be recorded as "pinned model" when
+another model (or an unknown one) answered.
+
+**Independent Test**: with a planted key ring, a scripted list of two models and scripted replies (the pin; the other
+model; no model), the record says confirmed only in the first case and shows a mismatch or not-reported in the others.
+
+**Acceptance Scenarios**:
+
+1. **Given** a fresh process, a ring-only connect and a list of two models including the pin, **When** the connect
+   finishes, **Then** the pin status is "unconfirmed" (listed, no reply yet), never "confirmed".
+2. **Given** the first reply names exactly the pin, **When** it is recorded, **Then** the pin status becomes "confirmed".
+3. **Given** the first reply names the other listed model, **When** it arrives, **Then** the session stops with the
+   mismatch reason, the status is "mismatch", the served id is recorded and nothing further is sent.
+4. **Given** the first reply names no model, **When** it arrives, **Then** the session stops with the not-reported reason,
+   the status is "not reported" (not "confirmed", not "mismatch") and nothing further is sent.
+5. **Given** a build that certifies the pin from the list, or that accepts any listed model, or treats a missing id as the
+   pin, **When** the check runs, **Then** it fails.
+
+---
+
+### User Story 2 - The local plan call cannot bypass the loopback rule (Priority: P2)
+
+The operator runs the local plan call on a fresh project. Without a grant it is refused (exit 8) and nothing connects;
+with a grant exactly one call goes to the granted loopback server and the record names that destination. Endpoints that
+only look local (a trailing dot, a short or decimal address, the any-address, a mapped address, a look-alike name) are
+refused before any connection.
+
+**Why this priority**: the grant and one-call proof exist on main; the missing piece is evidence that a bypassed loopback
+rule would be caught.
+
+**Independent Test**: the existing local critique proof plus bypass-form endpoints aimed at the stand-in's port: each is
+refused with zero connections; a test-local copy of the rule that accepts every host connects for at least one of them,
+which proves the cases would catch a bypass.
+
+**Acceptance Scenarios**:
+
+1. **Given** a fresh project and no grant, **When** the local call runs, **Then** exit 8 with the consent reason and zero
+   connections (as on main).
+2. **Given** a grant, **When** it runs, **Then** exactly one call, and the record's destination equals the granted origin.
+3. **Given** each bypass-form endpoint, **When** it runs with a grant for that form, **Then** exit 7 not-loopback and zero
+   connections.
+4. **Given** the planted rule that accepts every host, **When** the same forms are tried against it, **Then** at least one
+   reaches the stand-in, so the check would fail on a bypassed build.
+
+### Edge Cases
+
+- A ring label with no key, or a malformed label: refused before any request (MG-1329 rules hold).
+- The list holds only the pin, or the pin is not listed: today's rules (connect, or `connect.pinned_unavailable`).
+- A later reply naming another model after a confirmed one: the session stops with the mismatch reason (MG-1329).
+- No pin set: no pin status is written; behaviour unchanged.
+- A local server that is not reachable: exit 7 `studio.provider.unavailable`, nothing recorded (as on main).
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: A pinned connect MUST record a pin status of "unconfirmed" when it finishes; the list check alone MUST NOT
+  set "confirmed".
+- **FR-002**: The pin status MUST become "confirmed" only on a reply whose served model equals the pin exactly.
+- **FR-003**: A reply naming another model MUST stop the session with the mismatch reason and status "mismatch"; a reply
+  naming no model MUST stop it with a separate not-reported reason and status "not reported".
+- **FR-004**: After a stop, nothing MUST be resent or sent to another model or provider; the operator reconnects.
+- **FR-005**: A fresh process MUST start with status "unconfirmed" whatever an earlier process recorded.
+- **FR-006**: Unpinned connects and stored records without a pin status MUST read as today (no status shown; the old route).
+- **FR-007**: The local plan call proof MUST cover: no grant (exit 8, zero connections), a grant (one call, recorded
+  destination equal to the granted origin), and bypass-form endpoints (exit 7, zero connections).
+- **FR-008**: The bypass proof MUST include a planted always-accept rule showing the cases are sensitive to a bypass.
+- **FR-009**: Tests MUST use planted key rings, scripted stand-ins and a loopback stand-in server only; no provider call,
+  0 USD; stand-ins never count as real models; keys are planted at run time and never logged.
+
+### Key Entities
+
+- **Pin status**: unconfirmed | confirmed | mismatch | not reported; recorded with the session when a pin is set.
+- **Bypass-form endpoint**: an address that may look local but is not one of the three loopback names the rule accepts.
+
+## Success Criteria *(mandatory)*
+
+- **SC-001**: In 1 of 3 scripted reply cases (the pin) the status is confirmed; in the other 2 it is mismatch and not
+  reported respectively; 0 further sends after either stop.
+- **SC-002**: 3 planted faults on the pin (certify from the list, accept any listed model, missing id taken as the pin) are
+  each detected.
+- **SC-003**: Every bypass-form endpoint (at least 6) is refused with 0 connections; the planted always-accept rule reaches
+  the stand-in for at least 1.
+- **SC-004**: Without a grant 0 connections; with a grant exactly 1, with the destination recorded.
+
+## Assumptions
+
+- MG-1329 (key-ring connect, served-model refusal) is built first; this feature refines its single refusal into mismatch
+  and not-reported and adds the pin status.
+- "Fresh process" is a new connect flow and session with no state carried over; the pin status is never read back at start.
+- The local plan call is the existing local critique on a project (MG-1459) and the S5a plan call (MG-1196); no new command.
