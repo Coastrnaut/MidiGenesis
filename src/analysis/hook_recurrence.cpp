@@ -519,7 +519,7 @@ ReturnEntry returnEntry(const Composition& c, const std::string& name, const std
             if (from <= firstLast) continue;
             for (int b = from; b <= lastBarOf(p); ++b) bars.push_back(b + 1);
         }
-        std::sort(bars.begin(), bars.end());
+        std::stable_sort(bars.begin(), bars.end());  // ints: the order is total either way (unspecified-order guard)
         bars.erase(std::unique(bars.begin(), bars.end()), bars.end());
         e.bars = bars;
     }

@@ -88,7 +88,7 @@ std::vector<Span> spansOf(const Composition& c) {
 
 std::optional<double> median(std::vector<double> v) {
     if (v.empty()) return std::nullopt;
-    std::sort(v.begin(), v.end());
+    std::stable_sort(v.begin(), v.end());  // doubles: the order is total either way (unspecified-order guard)
     const std::size_t n = v.size();
     return n % 2 ? v[n / 2] : (v[n / 2 - 1] + v[n / 2]) / 2.0;
 }
