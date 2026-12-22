@@ -49,6 +49,19 @@ void usage() {
                  "the studio. Exit 2 usage, 3 cannot open, 7 workspace in use.\n");
 }
 
+// MG-1710: an empty, "." or ".." segment, or a leading or trailing '/'.
+bool pathLikeBranch(const std::string& b) {
+    if (b.empty() || b.front() == '/' || b.back() == '/') return true;
+    std::size_t start = 0;
+    for (;;) {
+        const std::size_t slash = b.find('/', start);
+        const std::string seg = b.substr(start, slash == std::string::npos ? std::string::npos : slash - start);
+        if (seg.empty() || seg == "." || seg == "..") return true;
+        if (slash == std::string::npos) return false;
+        start = slash + 1;
+    }
+}
+
 bool writeMessage(const std::string& line) {
     if (std::fwrite(line.data(), 1, line.size(), stdout) != line.size()) return false;
     if (std::fputc('\n', stdout) == EOF) return false;
@@ -106,6 +119,10 @@ int main(int argc, char** cargv) {
                 std::fprintf(stderr, "midigenesis_ws_mcp: --grant-merge needs a branch name (1..128 of A-Z a-z 0-9 _ . / -)\n");
                 return 2;
             }
+            if (pathLikeBranch(b)) {  // MG-1710: a grant names a branch, never a path
+                std::fprintf(stderr, "midigenesis_ws_mcp: --grant-merge '%s' is path-like (empty, . or .. segment, or a leading or trailing /)\n", b.c_str());
+                return 2;
+            }
             mergeTarget = b;
         } else if (a == "--verbose" || a == "-v") {
             options.logLevel = mcp::LogLevel::Debug;
@@ -158,6 +175,16 @@ int main(int argc, char** cargv) {
     if (!service.ok()) {
         std::fprintf(stderr, "midigenesis_ws_mcp: %s: %s\n", service.error().code.c_str(), service.error().message.c_str());
         return 3;
+    }
+    if (mergeTarget) {  // MG-1710: the granted branch must exist (and not be archived) in this workspace
+        auto branches = service.value().branches();
+        bool found = false;
+        if (branches.ok())
+            for (const auto& br : branches.value()) found = found || (br.name == *mergeTarget && !br.archived);
+        if (!found) {
+            std::fprintf(stderr, "midigenesis_ws_mcp: --grant-merge: no branch '%s' in this workspace\n", mergeTarget->c_str());
+            return 2;
+        }
     }
     if (propose && !options.permissions.grantFromLaunch("candidate.write").ok()) return 2;
     if (mergeTarget) {
