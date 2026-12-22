@@ -2429,6 +2429,12 @@ target_link_libraries(musicxml_keeps_or_reports_check PRIVATE mg_core)
 mg_apply_flags(musicxml_keeps_or_reports_check)
 add_test(NAME backlog.cap_0502.ac01_musicxml_keeps_tempo_key_or_reports COMMAND mg_core_tests musicxml_keeps_or_reports_check)
 set_tests_properties(backlog.cap_0502.ac01_musicxml_keeps_tempo_key_or_reports PROPERTIES PASS_REGULAR_EXPRESSION "musicxml_keeps_or_reports_check: OK" TIMEOUT 120)
+# MG-3916 (part a of MG-2118): tuned notes without a free bend channel are tuned by key and reported.
+mg_test_program(mg_core_tests tuning_gap_kept_check core_standalone/tuning_gap_kept_check.cpp)
+target_link_libraries(tuning_gap_kept_check PRIVATE mg_core)
+mg_apply_flags(tuning_gap_kept_check)
+add_test(NAME backlog.cap_0501.ac01_fix_remaining_midi_export_drop COMMAND mg_core_tests tuning_gap_kept_check)
+set_tests_properties(backlog.cap_0501.ac01_fix_remaining_midi_export_drop PROPERTIES PASS_REGULAR_EXPRESSION "tuning_gap_kept_check: OK" TIMEOUT 120)
 # MG-2742 (extends MG-879): the planted files and core rules of backlog.r8_469.ac01..ac03 (tests in tests/cli/CMakeLists.txt).
 mg_test_program(mg_core_tests mg2742_import_warnings_check core_standalone/mg2742_import_warnings_check.cpp)
 target_link_libraries(mg2742_import_warnings_check PRIVATE mg_core)

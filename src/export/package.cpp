@@ -1320,6 +1320,17 @@ ExportDropReport makeExportDropReport(const MusicXmlReport* score, const std::ve
         }
         for (const auto& k : m.keyApprox)
             r.items.push_back({target, "key_change", "changed", -1, "", k.tick, -1, keyApproxDetail(k)});
+        for (const auto& g : m.tuningGaps) {  // MG-3916: tuning gaps are listed, never silent
+            if (g.track < 0) {
+                r.items.push_back({target, "tuning_gap", "dropped", -1, "", 0, -1, "the tuning record cannot be read"});
+                continue;
+            }
+            if (g.keyTuned > 0)
+                r.items.push_back({target, "tuning_gap", "changed", g.track, g.trackName, 0, -1, std::to_string(g.keyTuned) + " notes tuned by key, not by bend"});
+            if (g.notKept > 0)
+                r.items.push_back({target, "tuning_gap", "dropped", g.track, g.trackName, 0, -1,
+                                   std::to_string(g.notKept) + " notes kept on the channel's bend (same key overlap or bend change during the note)"});
+        }
     }
     if (score) {
         r.items.insert(r.items.end(), score->drops.begin(), score->drops.end());

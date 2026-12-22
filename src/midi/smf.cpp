@@ -477,8 +477,13 @@ std::vector<std::string> SmfExportReport::describe() const {
     }
     for (const auto& g : tuningGaps) {  // MG-1424
         out.push_back(g.track < 0 ? "the song's tuning cannot be read, so the file has the ordinary tuning"
-                                  : "track " + std::to_string(g.track + 1) + " '" + g.trackName + "': " + std::to_string(g.notes) +
-                                        " notes could not be tuned, because the file's 15 melodic channels are used");
+                                  : g.keyTuned == 0
+                                      ? "track " + std::to_string(g.track + 1) + " '" + g.trackName + "': " + std::to_string(g.notes) +
+                                            " notes could not be tuned, because the file's 15 melodic channels are used"
+                                      : "track " + std::to_string(g.track + 1) + " '" + g.trackName + "': " + std::to_string(g.notes) +
+                                            " notes found no free channel for their bend, because the file's 15 melodic channels are used; " +
+                                            std::to_string(g.keyTuned) + " tuned by key" +
+                                            (g.notKept > 0 ? ", " + std::to_string(g.notKept) + " could not be tuned" : std::string()));
     }
     return out;
 }

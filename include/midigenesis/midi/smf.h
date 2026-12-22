@@ -131,7 +131,9 @@ struct SmfKeyApprox {
 struct SmfTuningGap {
     int track = 0;
     std::string trackName;
-    int notes = 0;
+    int notes = 0;     // notes that found no free channel for their bend
+    int keyTuned = 0;  // MG-3916: of these, kept by a key tuning message (MIDI Tuning Standard single-note change)
+    int notKept = 0;   // MG-3916: of these, left on the channel's bend (same-key overlap or a bend change during the note)
 };
 struct SmfExportReport {
     std::vector<SmfOverlapRewrite> rewrites;  // in track order, then in note order
