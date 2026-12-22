@@ -8,6 +8,17 @@
 
 **Input**: Ledger MG-3028: "New capability workspace-locks: session-checkpoint. Cancel keeps last playable section and missing coverage; planted run where it does not hold (test must reject)." One acceptance sentence (AC-1, source row CX013-0311).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Decided with documented defaults under the standing rule for autonomous work (no owner question).
+
+- Q: How does the caller request a cancel? → A: Through a cancel check the caller supplies (asked before every part starts, like the time limit); none supplied = never cancelled, so existing callers are unchanged (FR-001, FR-005).
+- Q: Is the cancel record a new kind of report entry or the time-stop entry? → A: A separate cancel entry with the same shape as the time stop, so time-stop reports keep their bytes and readers can tell the two apart (FR-003, FR-005).
+- Q: Which parts are "missing"? → A: The parts that were not written because of the cancel (recorded as cancelled); parts refused for other reasons (conflict, failed) are not part of the cancel's missing list and keep their own outcome (FR-003).
+- Q: Does "complete section" count parts refused for other reasons? → A: No: a section with any part not merged is not complete, whatever the reason, as in the time stop (FR-003).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Cancel a compose and keep what is playable (Priority: P1)
@@ -56,9 +67,9 @@ a planted report that leaves one out or lists a written part is rejected.
 
 ### Functional Requirements
 
-- **FR-001** (AC-1): The compose MUST accept a cancel request from its caller and, once it is requested, start no further part; parts not started are recorded as cancelled.
+- **FR-001** (AC-1): The compose MUST accept a cancel check from its caller, asked before every part starts, and, once it is requested, start no further part; parts not started are recorded as cancelled.
 - **FR-002** (AC-1): Every part written before the cancel MUST stay on the drafts; the final draft is the last merged draft.
-- **FR-003** (AC-1): The report MUST record a cancel stop: a message naming the cancel, the complete sections (every part written or nothing to write) ascending, the last playable section (the highest complete section, absent when none), and the missing coverage (each part not written: section, track, first and last bar, stage) in plan order.
+- **FR-003** (AC-1): The report MUST record a cancel stop: a message naming the cancel, the complete sections (every part written or nothing to write) ascending, the last playable section (the highest complete section, absent when none), and the missing coverage (each part not written because of the cancel: section, track, first and last bar, stage, key) in plan order.
 - **FR-004**: After a cancel the review stage MUST NOT run and the report MUST say it was skipped because of the cancel; no request is resent.
 - **FR-005**: Reports without a cancel (normal, time-stopped) MUST keep their exact bytes; the cancel stop appears in the report's data only when a cancel stopped the compose.
 
