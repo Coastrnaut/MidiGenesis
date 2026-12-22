@@ -33,8 +33,8 @@
 
 ## Phase 6: Polish
 
-- [ ] T010 Build mg_core_tests through the token and run `ctest -R "^(export\.bundle_safety|unit\.render_evidence|governance\.(interface_index|r6_test_honesty))$"`; all pass
-- [ ] T011 Remove RESUME.md; final commit
+- [X] T010 Build mg_core_tests through the token and run `ctest -R "^(export\.bundle_safety|unit\.render_evidence|governance\.(interface_index|r6_test_honesty))$"`; all pass
+- [X] T011 Remove RESUME.md; final commit
 
 ## Dependencies
 
@@ -47,3 +47,5 @@ T002 and T003 are in different headers ([P] possible); stories are sequential be
 ## Implementation strategy
 
 MVP = US1 (the entry); then the check (US2) and the oscillator guard (US3).
+
+Run 2026-12-22: export.bundle_safety, test_render_evidence (the unit.render_evidence name in T010 is registered as test_render_evidence), oracle.export_bundle, core.soundfont_record, cli.av_package, governance.interface_index and governance.r6_test_honesty pass in the 550-test targeted run.
