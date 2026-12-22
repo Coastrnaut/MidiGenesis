@@ -37,7 +37,7 @@ approvals.
 - Q: Who sends the retry: the existing key-ring send wrapper or a separate step? → A: A separate, opt-in retry step
   around the existing wrapper, used only by callers that pass a cell id; the wrapper keeps its "one send, one call" rule.
 - Q: How does the key ring know an authorization came from a person? → A: Through the person-facing studio CLI keys
-  command with an explicit flag (`--i-authorize`); the same action reached through MCP tools or role tools is refused
+  command with an explicit flag (`--i-authorize`); no MCP or role tool exposes these actions, and a session call by any actor other than a person is refused
   with `keyring.not_permitted`.
 - Q: How is an uncertain attempt resolved so the cell can run again? → A: By a person-only command that records the
   outcome of that attempt (`answered` or `not_billed`) with time; until then any replay is refused.
@@ -129,7 +129,8 @@ attempt, sends nothing more, and a planted replay of the cell is refused with `k
   rejection; it follows the existing preflight rollover and is not counted as a retry attempt.
 - A credit rejection with reported usage above zero tokens is not "before processing": it is charged as reported and not
   retried.
-- A cancellation by the person ends the cell; nothing is retried.
+- A cancellation by the person ends the cell; nothing is retried. It is recorded `cancelled` and, because the request
+  may already have reached the provider, it blocks a replay like an uncertain attempt until a person resolves it.
 - The bound counts attempts per cell across keys; a person may start a new run of the cell later, which is a new attempt
   number with its own entry, never a silent resend.
 - Removing a key's retry authorization takes effect for the next decision; an attempt in flight is not cancelled by it.
@@ -151,7 +152,8 @@ attempt, sends nothing more, and a planted replay of the cell is refused with `k
 - **FR-005**: Every attempt MUST have its own entry in the key-ring ledger: cell id, attempt number, key label, request
   content hash, outcome (`answered`, `credit_rejected`, `refused`, `uncertain`, `cancelled`), time, and mock flag.
   Attempt 1's entry is never changed by later attempts.
-- **FR-006**: An uncertain outcome (disconnect, timeout, overload, server error, malformed reply, cancellation) MUST
+- **FR-006**: An uncertain outcome (disconnect, timeout, overload, server error, malformed reply; and a cancellation,
+  recorded `cancelled`) MUST
   NOT trigger a retry or a key change by this feature, and any replay of a cell with an unresolved uncertain attempt
   MUST be refused with `keyring.retry_uncertain` until a person records that attempt's outcome (`answered` or
   `not_billed`).
@@ -180,7 +182,8 @@ attempt, sends nothing more, and a planted replay of the cell is refused with `k
 - **SC-002**: In every planted case with an unauthorized or ineligible next key, 0 retries are sent.
 - **SC-003**: In every planted ambiguous case (disconnect, timeout, overload, rate limit), 0 retries and 0 key changes
   happen, and the planted replay is refused.
-- **SC-004**: No cell ever exceeds the attempt bound across 100 planted runs.
+- **SC-004**: No cell ever exceeds the attempt bound across 100 planted runs (seeded mixes of credit rejections and
+  answers over 1 to 5 keys with 0 to 4 authorized).
 - **SC-005**: All existing key-ring tests pass unchanged on ledgers without the new fields.
 
 ## Traceability

@@ -30,4 +30,5 @@ Cap: 10,000 attempts (kMaxRolloverRecords); full → `keyring.log_full`, nothing
 Inputs: ledger snapshot, cell id, last attempt, worst micros, HasCredential. Output: `Retry{key}` or
 `Stop{code}` with code in `keyring.retry_not_confirmed` (not a confirmed credit rejection: the caller gets the failure),
 `keyring.retry_not_authorized`, `keyring.retry_ineligible`, `keyring.retry_bound`, `keyring.all_keys_exhausted`.
-Before attempt 1: `keyring.retry_uncertain` when the cell has an unresolved uncertain attempt.
+Before attempt 1: `keyring.retry_uncertain` when the cell has an unresolved `uncertain` or `cancelled` attempt;
+`resolved` may be set on either.

@@ -24,7 +24,8 @@ Exit codes as the existing keys rows (0 ok, 2 usage, 7 refused). Nothing is sent
 
 ## Codes
 `keyring.retry_not_confirmed`, `keyring.retry_not_authorized`, `keyring.retry_ineligible`, `keyring.retry_bound`,
-`keyring.retry_changed`, `keyring.retry_uncertain`, `keyring.retry_cell`, `keyring.not_permitted`.
+`keyring.retry_changed`, `keyring.retry_uncertain`, `keyring.retry_cell`, `keyring.not_permitted`; existing codes reused:
+`keyring.all_keys_exhausted`, `keyring.unknown_label`, `keyring.log_full`.
 
 ## Privacy
 No key text, prompt, response or e-mail in any entry, notice or CLI output.
