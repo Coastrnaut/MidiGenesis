@@ -16,3 +16,15 @@
 - Decision: CRLF and LF are normalised by stripping a trailing '\r' from each line. Rationale: Windows checkouts with
   autocrlf.
 - No outside sources were needed (no new claim about music; the statement describes the program's own coverage).
+
+## Results (2026-12-21, slot 1, Release Ninja build)
+
+- `ctest -R "^(cli\.aliases|core\.profile_calibration_examples)"`: 16/16 pass (new: cli.aliases_scope,
+  cli.aliases_options_exclusive, cli.aliases_profiles, cli.aliases_page, cli.aliases_page_current,
+  cli.aliases_page_stale_planted, cli.aliases_page_markers_planted, core.profile_calibration_examples). First run
+  caught two test mistakes (profile order in the regex, fixture path); fixed.
+- Planted faults caught: a stale table row (aliases.page_stale, exit 6), a page without markers (aliases.page_markers),
+  two options at once (usage, exit 2), a doubled cadence weight (the calibration example no longer matches).
+- Interface index: write then check, 977 rows, 0 defects, no change. Test honesty: OK (2313 tests, 82 reasons).
+- docs/guides/engines.md: the hand table is now the generated block; its 148 alias rows are unchanged, the scope
+  statement and the 59-row profile table are added (15 authored, 38 derived, 6 neutral).
