@@ -28,7 +28,7 @@ touched areas: `core\.brief.*`, `cli\.mgl.*`, `mgl\..*` and `ctest --preset agen
 - [ ] T003 Mode `field`: a brief without the field gives a byte-equal `canonicalBriefText` and `briefHash` to the stored
   fixture; a brief with it round-trips; 65 items and a 17-byte item are refused
 - [ ] T003b In tests/core_standalone/brief_progression_check.cpp mode `field`: the offline song request
-  (composer `songRequestFromBrief`, MG-1399) and every planner prompt text built from a brief are byte-equal for the same
+  (`composer::requestFromBrief`, include/midigenesis/composer/brief.h:102, MG-1399) and every planner prompt text built from a brief are byte-equal for the same
   brief with and without `progression` (FR-007: the progression is never sent to a model)
 - [ ] T004 Give MG-1966's `BriefValues` a `progression` member and fill it in src/cli/brief_options.cpp (if MG-1966 is not
   built yet, build its `BriefValues` reader as its spec states, shared files noted in spec Notes)
