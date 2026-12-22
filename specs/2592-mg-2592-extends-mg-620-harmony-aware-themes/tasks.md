@@ -7,7 +7,7 @@ ac03 = US2 section scale, ac04 = US3 RELATIVE in grammar/JSON/formatter and byte
 **Planted faults** (each must turn a test red):
 - PF-1: chord-beat share judged against the old chord -> ac01 fails (1.0 instead of 0.0).
 - PF-2: section rows read in the song key -> ac03 fails (section B below 0.7).
-- PF-3: RELATIVE realised as TRANSPOSE -> ac02 fails (F# instead of F over A major).
+- PF-3: RELATIVE realised as TRANSPOSE -> ac02 fails (C instead of C# over A major).
 - PF-4: RELATIVE word dropped by the formatter or JSON -> ac04 round trip fails.
 - PF-5: MG-620 behaviour (no new fields, no mode) -> all four fail.
 
@@ -28,13 +28,13 @@ ac03 = US2 section scale, ac04 = US3 RELATIVE in grammar/JSON/formatter and byte
 
 ## Phase 4: User Story 2 - in scale for the section's key (P1)
 
-- [ ] T007 [US2] Write ac03: C major song, KEY_CHANGE to E major at section B, melody in B uses G# and C# -> `sections[B].tracks[melody].in_scale_time` 1.0 with key "E major" and key_source key_change, song-level `in_scale_time` unchanged and below 0.7 for B's notes; a one-key song gives section rows equal to the song-key share; a song without sections gives the 8-bar windows (PF-2).
+- [ ] T007 [US2] Write ac03: C major song, KEY_CHANGE to E major at section B, melody in B uses G# and C# -> `sections[B].tracks[melody].in_scale_time` 1.0 with key "E major" and key_source key_change, the song-level `in_scale_time` field unchanged (its value counts G# and C# as out of the C major scale); a one-key song gives section rows equal to the song-key share; a song without sections gives the 8-bar windows (PF-2).
 - [ ] T008 [US2] Implement section rows in src/analysis/chord_beat_fit.cpp from `sectionCadencesLocalKey(c)` (include/midigenesis/analysis/section_cadence.h): per section the key, keySource (via `sectionCadenceKeyName`) and per track the duration share of notes starting inside the section that are in that key's scale; null for a track with no note in the section.
 - [ ] T009 [US2] Add the `sections` array to the chord_fit block in src/analysis/adherence/adherence_instrument.cpp and its description in src/cli/studio/studio_adherence.cpp.
 
 ## Phase 5: User Story 3 - harmony-relative theme (P2)
 
-- [ ] T010 [US3] Write ac02: theme C-E-G-A, `FOLLOW HARMONY main RELATIVE`, harmony | A | G7 | -> compiled melody bars A C# E F and G B D E; TRANSPOSE on the same plan gives A C# E F# (compared in the test); a seventh role over a triad lands on the root an octave up; a note over no chord stays; a locked note keeps its pitch (PF-3).
+- [ ] T010 [US3] Write ac02: theme C-E-G-A, `FOLLOW HARMONY main RELATIVE`, harmony | A | G7 | -> compiled melody bars A C# E F and G B D E; TRANSPOSE on the same plan gives A C E F (diatonic steps C->A) (compared in the test); a seventh role over a triad lands on the root an octave up; a note over no chord stays; a locked note keeps its pitch (PF-3).
 - [ ] T011 [US3] Realise `FollowMode::Relative` in `followHarmony` (src/mgl/theme_follow.cpp:95) per plan.md design notes (reference = start-key tonic triad plus diatonic seventh; role -> same role of the sounding chord nearest the role octave; step -> k key-scale steps, or s semitones when out of scale, above the preceding realised role note; fold 0..127; starts, durations, velocities and motif ids kept).
 - [ ] T012 [US3] Write ac04: parse `FOLLOW HARMONY main RELATIVE`, JSON round trip `"mode":"relative"`, formatter prints ` RELATIVE`; the MG-620 pre-repair fixture (tests/fixtures/round5/pre-repair/) and every existing plan without RELATIVE compile byte-identically (PF-4).
 - [ ] T013 [US3] Accept RELATIVE in src/mgl/parser.cpp (~1419; expected text "SNAP, TRANSPOSE or RELATIVE after the followed harmony name"), src/mgl/ast_json.cpp:637 and :982, src/mgl/format.cpp:271; name RELATIVE beside SNAP and TRANSPOSE in src/mgl/directives.cpp:780-812 and the guide text in src/mgl/examples.cpp:244.

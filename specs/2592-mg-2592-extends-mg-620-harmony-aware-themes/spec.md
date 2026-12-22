@@ -19,9 +19,10 @@ a harmony-relative abstract theme melody (round 7 idea inventory, ideas.tsv:10).
 Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
 approvals.
 
-- Q: Which test case shows RELATIVE differs from TRANSPOSE? → A: A chord outside the key: theme C-E-G-A over C major
-  realised on A major. TRANSPOSE moves chromatically by -3 and gives A-C#-E-F#; RELATIVE gives A-C#-E-F (roles land on
-  the A major chord tones; the step note is one key-scale step above the fifth). On G7 (in key) both give G-B-D-E.
+- Q: Which test case shows RELATIVE differs from TRANSPOSE? → A: A chord whose quality is outside the key: theme
+  C-E-G-A over C major realised on A major. TRANSPOSE moves by the diatonic steps from C to A (the root A is in the
+  scale) and gives A-C-E-F, keeping the scale's minor third; RELATIVE gives A-C#-E-F (roles land on the A major chord
+  tones; the step note is one key-scale step above the fifth). On G7 (in key) both give G-B-D-E.
 - Q: What is "the note sounding at a chord change" for the chord-beat share? → A: The note that starts at the change
   tick or started before it and still sounds; a chord change is the start tick of every chord event after the first
   whose root or pitch classes differ from the previous event's.
@@ -93,7 +94,7 @@ moves by the same number of scale steps from its preceding role note.
 **Why this priority**: AC-2 and AC-4.
 
 **Independent Test**: a theme C-E-G-A over C major realised on an A major chord gives A-C#-E-F (TRANSPOSE gives
-A-C#-E-F#); on a G7 chord both give G-B-D-E.
+A-C-E-F, a minor third on a major chord); on a G7 chord both give G-B-D-E.
 
 **Acceptance Scenarios**:
 
