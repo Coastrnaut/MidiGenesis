@@ -18,14 +18,14 @@
 
 **Independent test**: the GUI slot lists 7 rows (4 kept, 3 left out) with their codes after Choose unlike candidates.
 
-- [ ] T006 [US1] In src/gui/candidate_browser_panel.{h,cpp} add "Choose unl&ike candidates" (candidateBrowserChooseUnlike), "Similarit&y limit:" spin box (candidateBrowserUnlikeLimit, 0.00-1.00 step 0.05, default 0.80) and the table candidateBrowserUnlike (Place, Candidate, Branch, Similarity, Reason) filled from describeDiverseArchive over the shown rows' record hashes; status texts as the contract; refusal shows message and code and keeps the table; the status names how many shown rows were read (the list it was chosen from); a test entry `chooseUnlike(double limit)` and row accessors
+- [X] T006 [US1] In src/gui/candidate_browser_panel.{h,cpp} add "Choose unl&ike candidates" (candidateBrowserChooseUnlike), "Similarit&y limit:" spin box (candidateBrowserUnlikeLimit, 0.00-1.00 step 0.05, default 0.80) and the table candidateBrowserUnlike (Place, Candidate, Branch, Similarity, Reason) filled from describeDiverseArchive over the shown rows' record hashes; status texts as the contract; refusal shows message and code and keeps the table; the status names how many shown rows were read (the list it was chosen from); a test entry `chooseUnlike(double limit)` and row accessors
 
 ## Phase 4: User Story 2 - Open a member as its own draft (P1)
 
 **Independent test**: Open as draft emits the member's branch; a moved branch is refused with `archive.moved`; no event written.
 
-- [ ] T007 [US2] In src/gui/candidate_browser_panel.{h,cpp} add "Open as draft (Alt+W)" (candidateBrowserOpenDraft), disabled for left-out rows with the tooltip "Only kept members open as a draft"; it calls openArchiveMember and emits `draftOpenRequested(branch)`
-- [ ] T008 [US2] Forward the signal in src/gui/compare_dock.{h,cpp} and connect it in src/gui/studio_shell.cpp to `MainWindow::switchBranchInteractive(branch)`
+- [X] T007 [US2] In src/gui/candidate_browser_panel.{h,cpp} add "Open as draft (Alt+W)" (candidateBrowserOpenDraft), disabled for left-out rows with the tooltip "Only kept members open as a draft"; it calls openArchiveMember and emits `draftOpenRequested(branch)`
+- [X] T008 [US2] Forward the signal in src/gui/compare_dock.{h,cpp} and connect it in src/gui/studio_shell.cpp to `MainWindow::switchBranchInteractive(branch)`
 
 ## Phase 5: User Story 3 - Keyboard and assistive technology (P2)
 

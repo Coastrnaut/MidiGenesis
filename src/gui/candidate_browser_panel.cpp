@@ -2,6 +2,7 @@
 #include "candidate_browser_panel.h"
 
 #include <QComboBox>
+#include <QDoubleSpinBox>
 #include <QEvent>
 #include <QFormLayout>
 #include <QHBoxLayout>
@@ -121,6 +122,58 @@ CandidateBrowserPanel::CandidateBrowserPanel(ws::WorkspaceService& song, orch::S
         connect(sc, &QShortcut::activated, button, [button] { if (button->isEnabled()) button->click(); });
         b->setAccessibleDescription(tr("Shortcut %1").arg(k.toString(QKeySequence::NativeText)));
     }
+    // MG-3853: the unlike-candidates view over the shown rows.
+    auto* unlikeRow = new QHBoxLayout();
+    chooseUnlike_ = new QPushButton(tr("Choose unl&ike candidates"), this);
+    chooseUnlike_->setObjectName("candidateBrowserChooseUnlike");
+    chooseUnlike_->setAccessibleName(tr("Choose unlike candidates"));
+    chooseUnlike_->setAccessibleDescription(
+        tr("Keep, in the shown order, each shown candidate whose note lines are less alike than the limit to every kept one; "
+           "nothing is changed"));
+    auto* limitLabel = new QLabel(tr("Similarit&y limit:"), this);
+    unlikeLimit_ = new QDoubleSpinBox(this);
+    unlikeLimit_->setObjectName("candidateBrowserUnlikeLimit");
+    unlikeLimit_->setRange(0.0, 1.0);
+    unlikeLimit_->setSingleStep(0.05);
+    unlikeLimit_->setDecimals(2);
+    unlikeLimit_->setValue(0.80);
+    unlikeLimit_->setAccessibleName(tr("Similarity limit"));
+    unlikeLimit_->setAccessibleDescription(tr("A pair of candidates at or above this share of note lines is too alike (0 to 1)"));
+    limitLabel->setBuddy(unlikeLimit_);
+    unlikeRow->addWidget(chooseUnlike_);
+    unlikeRow->addWidget(limitLabel);
+    unlikeRow->addWidget(unlikeLimit_);
+    unlikeRow->addStretch(1);
+    root->addLayout(unlikeRow);
+    unlike_ = new QTableWidget(0, 5, this);
+    unlike_->setObjectName("candidateBrowserUnlike");
+    unlike_->setAccessibleName(tr("Unlike candidates"));
+    unlike_->setAccessibleDescription(tr("Each shown candidate: kept with its place, branch and highest similarity, or left out with the reason and code"));
+    unlike_->setHorizontalHeaderLabels({tr("Place"), tr("Candidate"), tr("Branch"), tr("Similarity"), tr("Reason")});
+    unlike_->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    unlike_->setSelectionBehavior(QAbstractItemView::SelectRows);
+    unlike_->setSelectionMode(QAbstractItemView::SingleSelection);
+    unlike_->setTabKeyNavigation(false);
+    unlike_->horizontalHeader()->setStretchLastSection(true);
+    root->addWidget(unlike_);
+    openDraft_ = new QPushButton(tr("Open as draft (Alt+W)"), this);
+    openDraft_->setObjectName("candidateBrowserOpenDraft");
+    openDraft_->setAccessibleName(tr("Open the selected member as its own draft"));
+    openDraft_->setEnabled(false);
+    root->addWidget(openDraft_);
+    {
+        auto* sc = new QShortcut(QKeySequence(Qt::ALT | Qt::Key_W), this);
+        sc->setContext(Qt::WidgetWithChildrenShortcut);
+        connect(sc, &QShortcut::activated, this, [this] { if (openDraft_->isEnabled()) openDraft_->click(); });
+        openDraft_->setAccessibleDescription(tr("Shortcut %1; re-reads the member's draft branch and switches the studio to it")
+                                                 .arg(QKeySequence(Qt::ALT | Qt::Key_W).toString(QKeySequence::NativeText)));
+    }
+    setTabOrder(chooseUnlike_, unlikeLimit_);
+    setTabOrder(unlikeLimit_, unlike_);
+    setTabOrder(unlike_, openDraft_);
+    connect(chooseUnlike_, &QPushButton::clicked, this, [this] { (void)chooseUnlike(); });
+    connect(openDraft_, &QPushButton::clicked, this, [this] { (void)openUnlikeAsDraft(unlike_->currentRow()); });
+    connect(unlike_, &QTableWidget::itemSelectionChanged, this, [this] { updateOpenDraft(); });
     connect(generate_, &QPushButton::clicked, this, [this] { generateForSelection(); });
     connect(audition_, &QPushButton::clicked, this, [this] { auditionArchive(archive_->currentRow()); });
     statusLabel_ = new QLabel(this);
@@ -229,6 +282,8 @@ void CandidateBrowserPanel::applyFilter() {
     }
     if (table_->rowCount() > 0) table_->selectRow(0);
     open_->setEnabled(table_->rowCount() > 0);
+    chooseUnlike_->setEnabled(table_->rowCount() > 0);  // MG-3853
+    chooseUnlike_->setToolTip(table_->rowCount() > 0 ? QString() : tr("No candidate is shown, so there is nothing to choose from"));
     if (all_.rows.empty()) statusLabel_->setText(tr("No candidates are stored for this song."));
     else if (shown_.rows.empty()) statusLabel_->setText(tr("No candidate matches the chosen filters (%1 stored). Nothing was changed.").arg(all_.rows.size()));
     else statusLabel_->setText(tr("Showing %1 of %2 stored candidate(s). Browsing never changes the song.").arg(shown_.rows.size()).arg(all_.rows.size()));
@@ -318,6 +373,102 @@ bool CandidateBrowserPanel::auditionArchive(int row) {
     }
     statusLabel_->setText(tr("Auditioning archive place %1 (version %2). Nothing was changed.").arg(row + 1).arg(archiveRevisions_[row].left(12)));
     emit auditionRequested(archiveRevisions_[row]);
+    return true;
+}
+
+// MG-3853: the unlike-candidates view.
+bool CandidateBrowserPanel::chooseUnlike() { return chooseUnlike(unlikeLimit_->value()); }
+
+bool CandidateBrowserPanel::chooseUnlike(double limit) {
+    std::vector<std::string> hashes;
+    std::vector<std::string> keys;
+    for (const auto& r : shown_.rows) {
+        hashes.push_back(r.candidate);
+        keys.push_back(r.taskKey.empty() ? r.task.str() : r.taskKey);
+    }
+    if (hashes.empty()) {
+        statusLabel_->setText(tr("No candidate is shown, so there is nothing to choose from. Nothing was changed."));
+        return false;
+    }
+    orch::DiverseArchiveOptions o;
+    o.threshold = limit;
+    auto a = orch::chooseDiverseArchive(*song_, hashes, o);
+    if (!a.ok()) {
+        statusLabel_->setText(tr("Not chosen: %1 (%2). Nothing was changed.").arg(q(a.error().message), q(a.error().code)));
+        return false;
+    }
+    unlikeArchive_ = std::move(a).take();
+    unlikeRows_ = orch::describeDiverseArchive(unlikeArchive_, hashes);
+    unlike_->setRowCount(0);
+    for (std::size_t i = 0; i < unlikeRows_.size(); ++i) {
+        const auto& r = unlikeRows_[i];
+        std::size_t k = 0;
+        while (k < hashes.size() && hashes[k] != r.recordHash) ++k;
+        const QString candidate = q(k < keys.size() ? keys[k] : std::string()) + " " + q(r.recordHash.substr(0, 12));
+        const QString sim = r.kept ? (r.highest ? QString::number(*r.highest, 'f', 3) : tr("none (only member)"))
+                                   : (r.reason == "similar" ? QString::number(r.similarity, 'f', 3) : QString());
+        const QString reason = r.kept ? tr("kept")
+                               : r.reason == "similar" ? tr("too like place %1 (similar)").arg(r.likePlace)
+                               : r.reason == "not_draft" ? tr("not a draft branch (not_draft)")
+                                                         : tr("its branch moved (%1)").arg(q(r.reason));
+        const QString text = candidate + ": " + q(r.text) + tr(" (record %1)").arg(q(r.recordHash));
+        const int row = unlike_->rowCount();
+        unlike_->insertRow(row);
+        const QStringList cells = {r.kept ? QString::number(r.place) : tr("left out"), candidate, q(r.branch), sim, reason};
+        for (int c = 0; c < cells.size(); ++c) {
+            auto* item = new QTableWidgetItem(cells[c]);
+            item->setData(Qt::AccessibleTextRole, text);
+            item->setToolTip(text);
+            unlike_->setItem(row, c, item);
+        }
+    }
+    if (unlike_->rowCount() > 0) unlike_->selectRow(0);
+    updateOpenDraft();
+    statusLabel_->setText(tr("Chose %1 unlike of %2 shown (limit %3); %4 left out. Nothing was changed.")
+                              .arg(unlikeArchive_.members.size())
+                              .arg(hashes.size())
+                              .arg(QString::number(limit, 'f', 2))
+                              .arg(unlikeArchive_.leftOut.size()));
+    return true;
+}
+
+int CandidateBrowserPanel::unlikeRowCount() const { return unlike_->rowCount(); }
+QString CandidateBrowserPanel::unlikeRowText(int row) const {
+    auto* it = unlike_->item(row, 0);
+    return it ? it->data(Qt::AccessibleTextRole).toString() : QString();
+}
+QString CandidateBrowserPanel::unlikeCell(int row, int column) const {
+    auto* it = unlike_->item(row, column);
+    return it ? it->text() : QString();
+}
+bool CandidateBrowserPanel::selectUnlikeRow(int row) {
+    if (row < 0 || row >= unlike_->rowCount()) return false;
+    unlike_->selectRow(row);
+    unlike_->setCurrentCell(row, 0);
+    updateOpenDraft();
+    return true;
+}
+
+void CandidateBrowserPanel::updateOpenDraft() {
+    const int r = unlike_->currentRow();
+    const bool kept = r >= 0 && r < static_cast<int>(unlikeRows_.size()) && unlikeRows_[static_cast<std::size_t>(r)].kept;
+    openDraft_->setEnabled(kept);
+    openDraft_->setToolTip(kept || r < 0 ? QString() : tr("Only kept members open as a draft"));
+}
+
+bool CandidateBrowserPanel::openUnlikeAsDraft(int row) {
+    if (row < 0 || row >= static_cast<int>(unlikeRows_.size())) {
+        statusLabel_->setText(tr("Select a kept member to open as a draft."));
+        return false;
+    }
+    const auto& r = unlikeRows_[static_cast<std::size_t>(row)];
+    auto snap = orch::openArchiveMember(*song_, unlikeArchive_, r.recordHash);
+    if (!snap.ok()) {
+        statusLabel_->setText(tr("Not opened: %1 (%2). Nothing was changed.").arg(q(snap.error().message), q(snap.error().code)));
+        return false;
+    }
+    statusLabel_->setText(tr("Opening draft %1 (version %2).").arg(q(r.branch), q(r.revision.substr(0, 12))));
+    emit draftOpenRequested(q(r.branch));
     return true;
 }
 
