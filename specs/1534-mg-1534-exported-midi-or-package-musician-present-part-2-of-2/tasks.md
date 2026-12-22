@@ -48,7 +48,7 @@ split b adds `^backlog\.cap_0179\.ac02_studio_rewrites_equal_cli$`). Touched-are
 
 ## Phase 5: Polish
 
-- [ ] T015 Check MIDI bytes: the mode `readback` also requires `full_composition.mid` (fault unset) to equal `midi::writeSmf(midi::compositionToSmf(song))` byte for byte; no MIDI golden changes expected (name any that does)
+- [ ] T015 Check MIDI bytes: the mode `readback` also requires `full_composition.mid` (fault unset, default options: no AI mark, licence, song marks or muted tracks) to equal `midi::writeSmf(midi::compositionToSmf(song))` byte for byte (src/export/package.cpp:1397); no MIDI golden changes expected (name any that does)
 - [ ] T016 [P] Document `writtenTracks` in docs/guides/professional.md where export_report.json is described
 - [ ] T017 Run the feature regex and touched-area tests through the test token; add rows for new tests to tests/governance/gate_core_step/core-step-dropped-tests.tsv if the core filter drops them; run `^governance\.(interface_index|r6_test_honesty)$`
 
