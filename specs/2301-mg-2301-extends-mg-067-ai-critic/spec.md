@@ -11,6 +11,18 @@ critique-round-record" (test backlog.r8_028.ac01). The critic's findings drive t
 (MG-374), which records every round and may revise any bar a finding names, including a bar the person wrote against
 the measured norm on purpose.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run: documented reversible defaults under the owner's standing instruction, not owner approvals.
+
+- Q: What happens when a recorded loop is resumed with different exceptions? → A: Refused with `orch.critique.options`
+  and nothing written; the recorded exceptions are the loop's.
+- Q: Does a round rolled back for an exception count toward stopping for stagnation? → A: Yes, like any rejected round.
+- Q: Against which version is "changes a note in an exception bar" judged? → A: The loop's base; kept rounds never change
+  those bars, so the base and the current version agree there.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The loop leaves a bar the person marked as intentional (Priority: P1)
@@ -64,12 +76,15 @@ behaviour) fail the same bar check that the exception run passes.
 - **FR-001**: A loop MUST accept up to 16 intentional exceptions, each a first bar (1-based), a bar count and a reason
   of 1..200 bytes.
 - **FR-002**: Invalid exceptions MUST be refused with `orch.critique.options` before anything is written.
-- **FR-003**: A round whose revision changes, adds or removes any note starting in an exception bar MUST NOT be kept;
+- **FR-003**: A round whose revision changes, adds or removes any note starting in an exception bar (judged against the
+  loop's base) MUST NOT be kept;
   its reason MUST name the first such exception's bars and reason.
 - **FR-004**: Every kept candidate MUST have exactly the base's notes in every exception bar.
 - **FR-005**: Every round record of a loop with exceptions MUST list them; records of a loop without exceptions MUST be
   byte-identical to the passed behaviour.
-- **FR-006**: Resuming a loop with the same exceptions MUST end exactly like an uninterrupted run.
+- **FR-006**: Resuming a loop with the same exceptions MUST end exactly like an uninterrupted run; resuming with
+  different exceptions MUST be refused with `orch.critique.options` and write nothing.
+- **FR-006a**: A round rolled back for an exception MUST count toward stagnation like any rejected round.
 - **FR-007**: Findings in exception bars MUST still be measured and counted (no finding is hidden).
 - **FR-008**: No MCP tool, command or screen element is added; the loop stays offline.
 
