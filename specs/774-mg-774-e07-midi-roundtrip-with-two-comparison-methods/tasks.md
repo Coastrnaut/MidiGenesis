@@ -29,3 +29,7 @@
 ## Dependencies
 
 T001 first; T002 before T003; T005 before T006; T003 before T006 (same file); T010 waits on MG-769. MVP: Phase 2.
+
+## Phase 5: Convergence
+
+- [ ] T011 Resolve the evidence layout of the recorded E07 run per FR-009 (partial): the committed registry record (4a638e5a2a, frozen `mg_evidence results write`) holds result.md, result.json (coverage per unit, secondary paths and drop report), manifest.json and deviations.md, but no separate units.json (per-unit counts of both methods) or roundtrip-paths.json; the frozen record is not rewritten by an agent, so the lead either records a wording note that FR-009's files are the registry's result.json sections, or copies the two files from the run folder of record if it still holds them (lead or owner decision)
