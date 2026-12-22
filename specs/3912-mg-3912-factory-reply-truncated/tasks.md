@@ -34,7 +34,7 @@
 - [x] T009 [US3] Class `continued`, the record block and the refused import in src/ai/factory/factory_run.cpp, factory_cells.cpp and src/orchestration/factory_record.cpp (FR-009, FR-011)
 - [x] T010 [US4] The arm setting `allow_continuation` in src/ai/factory/factory_spec.cpp, shown by src/cli/factory_batch_cli.cpp, and the rule without a guess, its name and each reply's file (FR-012 to FR-015)
 - [x] T011 [US3] The fake Claude program notes the start of a second reply (tests/tools/fake_claude_cli.cpp); planted streams without song text in tests/fixtures/claude_cli/
-- [ ] T012 [US3] Tests of Stories 3 and 4 in tests/core_standalone/factory_run_check.cpp and tests/cli/factory/test_factory_cli_route.cpp; include the refused import of a continued attempt (FR-009); run them once against a planted build that reads only the final stop reason (FR-007, SC-004, SC-005)
+- [x] T012 [US3] Tests of Stories 3 and 4 in tests/core_standalone/factory_run_check.cpp and tests/cli/factory/test_factory_cli_route.cpp; include the refused import of a continued attempt (FR-009); run them once against a planted build that reads only the final stop reason (FR-007, SC-004, SC-005)
 - [x] T013 The class, the code and the setting in docs/cli/README.md (FR-006)
 
 ## Phase 6: User Story 5 - later steps use the whole song (P1)
@@ -47,18 +47,18 @@
 - [x] T026 [US4] The warning for effort `max` without the setting in src/ai/factory/factory_spec.cpp and src/cli/factory_batch_cli.cpp; tests of the words, of the unchanged `run.json`, request and plan hash in the same two test files; docs/cli/README.md (FR-027)
 - [ ] T027 [US4] The same words in the studio's plan views: src/gui/factory_run_page.cpp and src/gui/factory_ask_view.cpp; test in tests/gui/test_factory_panel.cpp (FR-027)
 - [x] T028 [US5] The warning for a join at a line end in src/ai/factory/factory_cells.cpp, and for a post of the imported text in src/orchestration/factory_post.cpp; tests of a line-end join, a join inside a line and a one-reply song in tests/core_standalone/factory_run_check.cpp and tests/cli/factory_from_cell.cmake (FR-021)
-- [ ] T029 [US5] The words that tell who accepted a join (nobody yet, the BAR rule, a person), the mark `joined.bar_rule`, and `accept-join` for a join at a line end, in src/ai/factory/factory_join.cpp, factory_run.cpp and factory_cells.cpp; tests in tests/core_standalone/factory_run_check.cpp, tests/cli/factory_from_cell.cmake and tests/cli/factory/test_factory_cli_route.cpp (FR-021, FR-023)
-- [ ] T017 [US5] Tests: import and post of a planted two-part song, three refusals, unchanged plain import in tests/cli/factory_from_cell.cmake; limit error with its own code and failed save in tests/core_standalone/factory_run_check.cpp and tests/cli/factory/test_factory_cli_route.cpp; run them once against a planted build that reads reply.txt (SC-006)
+- [x] T029 [US5] The words that tell who accepted a join (nobody yet, the BAR rule, a person), the mark `joined.bar_rule`, and `accept-join` for a join at a line end, in src/ai/factory/factory_join.cpp, factory_run.cpp and factory_cells.cpp; tests in tests/core_standalone/factory_run_check.cpp, tests/cli/factory_from_cell.cmake and tests/cli/factory/test_factory_cli_route.cpp (FR-021, FR-023)
+- [x] T017 [US5] Tests: import and post of a planted two-part song, three refusals, unchanged plain import in tests/cli/factory_from_cell.cmake; limit error with its own code and failed save in tests/core_standalone/factory_run_check.cpp and tests/cli/factory/test_factory_cli_route.cpp; run them once against a planted build that reads reply.txt (SC-006)
 - [x] T018 [US5] docs/cli/README.md: what an import and a post read, and the new codes (FR-006)
 
 ## Phase 7: The BAR rule and a person's acceptance
 
-- [ ] T019 [US4] The BAR rule, exact joins, seam lines and the message with the marked seam in src/ai/factory/factory_join.cpp (FR-013, FR-022)
-- [ ] T020 [US5] `offerJoin`, `acceptJoin` and `withAcceptedJoin` in src/ai/factory/factory_cells.cpp; `factory accept-join` in src/cli/factory_batch_cli.cpp; used by the import, the post, the provenance record and src/gui/factory_ask_view.cpp (FR-023)
-- [ ] T021 [US5] The marks in src/ai/factory/factory_run.cpp, src/orchestration/factory_from_cell.cpp, factory_post.cpp and factory_songs.cpp (FR-024)
-- [ ] T030 [US4] Repeated lines at a seam: which are joined once and which hold the cell, the lines taken out in the record and the warning, in src/ai/factory/factory_join.cpp, factory_run.cpp and factory_cells.cpp; tests in tests/core_standalone/factory_run_check.cpp; run once against the rule of before, which must fail (FR-028)
-- [ ] T022 Tests with synthetic charts in tests/core_standalone/factory_run_check.cpp and the acceptance in tests/cli/factory_from_cell.cmake; run once against a planted build without the BAR rule
-- [ ] T023 docs/cli/README.md: the BAR rule and `factory accept-join` (FR-006)
+- [x] T019 [US4] The BAR rule, exact joins, seam lines and the message with the marked seam in src/ai/factory/factory_join.cpp (FR-013, FR-022)
+- [x] T020 [US5] `offerJoin`, `acceptJoin` and `withAcceptedJoin` in src/ai/factory/factory_cells.cpp; `factory accept-join` in src/cli/factory_batch_cli.cpp; used by the import, the post, the provenance record and src/gui/factory_ask_view.cpp (FR-023)
+- [x] T021 [US5] The marks in src/ai/factory/factory_run.cpp, src/orchestration/factory_from_cell.cpp, factory_post.cpp and factory_songs.cpp (FR-024)
+- [x] T030 [US4] Repeated lines at a seam: which are joined once and which hold the cell, the lines taken out in the record and the warning, in src/ai/factory/factory_join.cpp, factory_run.cpp and factory_cells.cpp; tests in tests/core_standalone/factory_run_check.cpp; run once against the rule of before, which must fail (FR-028)
+- [x] T022 Tests with synthetic charts in tests/core_standalone/factory_run_check.cpp and the acceptance in tests/cli/factory_from_cell.cmake; run once against a planted build without the BAR rule
+- [x] T023 docs/cli/README.md: the BAR rule and `factory accept-join` (FR-006)
 
 ## Dependencies
 
@@ -71,9 +71,9 @@ T026), then the BAR rule, a person's acceptance and the studio's warning (T019 t
 
 ## Phase 8: Convergence
 
-- [ ] T031 Hold a join when whole M, G, S or A lines come again, however short they are, in src/ai/factory/factory_join.cpp, with a test of two short lines in tests/core_standalone/factory_run_check.cpp per FR-028 (partial)
-- [ ] T032 Name a reply's own file that cannot be stored, like the other files, in src/ai/factory/factory_run.cpp, with a test in tests/core_standalone/factory_run_check.cpp per FR-015 (partial)
-- [ ] T033 Say in docs/cli/README.md which joins `factory accept-join` cannot take yet: one with a line-end join and repeated lines taken out, and how a held whole line without a line break looks per FR-023 (partial)
+- [x] T031 Hold a join when whole M, G, S or A lines come again, however short they are, in src/ai/factory/factory_join.cpp, with a test of two short lines in tests/core_standalone/factory_run_check.cpp per FR-028 (partial)
+- [x] T032 Name a reply's own file that cannot be stored, like the other files, in src/ai/factory/factory_run.cpp, with a test in tests/core_standalone/factory_run_check.cpp per FR-015 (partial)
+- [x] T033 Say in docs/cli/README.md which joins `factory accept-join` cannot take yet: one with a line-end join and repeated lines taken out, and how a held whole line without a line break looks per FR-023 (partial)
 
 ## Phase 9: A whole drum line at the seam, and the joined text read as a chart (lead 2026-12-22)
 
