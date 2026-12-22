@@ -10,33 +10,33 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all fields of a reclassified bar named? [Completeness, Spec §FR-003]
-- [ ] CHK002 Is the comparison basis (metrics, threshold, precision) stated? [Completeness, Spec §FR-001, §FR-002]
-- [ ] CHK003 Is the "after" version defined for kept and rolled-back rounds? [Completeness, Spec §Clarifications]
+- [x] CHK001 Are all fields of a reclassified bar named? [Completeness, Spec §FR-003]
+- [x] CHK002 Is the comparison basis (metrics, threshold, precision) stated? [Completeness, Spec §FR-001, §FR-002]
+- [x] CHK003 Is the "after" version defined for kept and rolled-back rounds? [Completeness, Spec §Clarifications]
 
 ## Requirement Clarity
 
-- [ ] CHK004 Is "song reference" defined as a specific measured quantity? [Clarity, Spec §Assumptions]
-- [ ] CHK005 Is the explanation text fixed, including number formatting? [Clarity, Spec §FR-003]
-- [ ] CHK006 Is the entry order and bound stated? [Clarity, Spec §FR-003]
+- [x] CHK004 Is "song reference" defined as a specific measured quantity? [Clarity, Spec §Assumptions]
+- [x] CHK005 Is the explanation text fixed, including number formatting? [Clarity, Spec §FR-003]
+- [x] CHK006 Is the entry order and bound stated? [Clarity, Spec §FR-003]
 
 ## Requirement Consistency
 
-- [ ] CHK007 Do the "written only when non-empty" rule and the reclassified_total field agree? [Consistency, Spec §FR-003, §FR-004]
-- [ ] CHK008 Do edge cases (unknown values, slice kinds) agree with FR-002? [Consistency]
+- [x] CHK007 Do the "written only when non-empty" rule and the reclassified_total field agree? [Consistency, Spec §FR-003, §FR-004]
+- [x] CHK008 Do edge cases (unknown values, slice kinds) agree with FR-002? [Consistency]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK009 Does SC-001 guard against a vacuous pass (at least one listed bar)? [Measurability, Spec §SC-001]
-- [ ] CHK010 Are the planted faults stated? [Measurability, Spec §SC-002]
+- [x] CHK009 Does SC-001 guard against a vacuous pass (at least one listed bar)? [Measurability, Spec §SC-001]
+- [x] CHK010 Are the planted faults stated? [Measurability, Spec §SC-002]
 
 ## Compatibility and Scope
 
-- [ ] CHK011 Is byte-identity of records without reclassification stated? [Coverage, Spec §US1 AS3]
-- [ ] CHK012 Is loading of older records without the field stated? [Coverage, Spec §US1 AS4]
-- [ ] CHK013 Is the no-rewrite-on-resume rule stated? [Coverage, Spec §FR-001]
-- [ ] CHK014 Are AC-2 and AC-3 dispositions (covered elsewhere) recorded? [Scope, Spec §Assumptions]
-- [ ] CHK015 Are offline, 0 USD, no metric/CHART change and no UI stated? [Non-Functional, Spec §FR-005]
+- [x] CHK011 Is byte-identity of records without reclassification stated? [Coverage, Spec §US1 AS3]
+- [x] CHK012 Is loading of older records without the field stated? [Coverage, Spec §US1 AS4]
+- [x] CHK013 Is the no-rewrite-on-resume rule stated? [Coverage, Spec §FR-001]
+- [x] CHK014 Are AC-2 and AC-3 dispositions (covered elsewhere) recorded? [Scope, Spec §Assumptions]
+- [x] CHK015 Are offline, 0 USD, no metric/CHART change and no UI stated? [Non-Functional, Spec §FR-005]
 
 ## Notes
 

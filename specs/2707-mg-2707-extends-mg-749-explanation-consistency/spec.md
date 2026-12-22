@@ -57,8 +57,8 @@ reference before and after the round.
 - **FR-001**: Each new durable critique round compares the bar slices of the critic's default localised metrics (MG-749
   threshold 0.15) in the version before the round with those of the version the round measured (kept or rolled back);
   records already stored are never rewritten.
-- **FR-002**: A bar is reclassified when both local values are known, differ by at most the MG-749 precision (0.005), and
-  its flagged state differs.
+- **FR-002**: A bar is reclassified when both local values are known, differ by at most the MG-749 precision (0.005), its
+  flagged state differs, and the song reference is known in both versions (an unknown side is never listed).
 - **FR-003**: Each reclassified bar is recorded with metric, 1-based bar, the local value (before), the song reference
   before and after, flagged before and after, and the explanation "local value unchanged; the song reference moved from
   <before> to <after>" (4 decimals); entries are ordered by metric, then bar, at most 64, with `reclassified_total`
