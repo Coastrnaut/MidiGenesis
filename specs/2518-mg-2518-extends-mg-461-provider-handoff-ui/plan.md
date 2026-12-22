@@ -51,7 +51,7 @@ code contradicts it. What changed:
   `budget check --calls`) and MG-2725 (`budget verify`) rows from this group branch; `handoff show` goes after
   `budget breaker-reset`, and the interface index is regenerated once for all of them.
 - `HandoffStamp handoff` is the last member of `CandidateProvenance` (after MG-3798 `servedModel`), because several
-  callers build the struct positionally; the launcher sets `servedModel` with `withServedModel` (candidate_store.h:47).
+  callers build the struct positionally; the launcher sets `servedModel` with `withServedModel` (candidate_store.h:46).
 - provider_handoff.cpp has no event writer today: the approval event is appended through one `store().write()`
   transaction with `appendEvent` (as the MG-485 ledger does) and hashed with `sha256Hex` (core/project.h).
 
