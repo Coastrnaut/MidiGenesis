@@ -74,6 +74,19 @@ bool zip64Values(const unsigned char* extra, std::size_t len, bool needU, bool n
     return false;
 }
 
+// MG-3850: the data length of the ZIP64 extra field, or -1 when the entry has none (or the extra block is malformed,
+// which zip64Values reports where a value is needed).
+int zip64ExtraLength(const unsigned char* extra, std::size_t len) {
+    std::size_t at = 0;
+    while (at + 4 <= len) {
+        const std::uint16_t id = get16(extra + at), size = get16(extra + at + 2);
+        if (at + 4 + size > len) return -1;
+        if (id == kZip64ExtraId) return size;
+        at += 4 + size;
+    }
+    return -1;
+}
+
 struct Prepared {
     std::string name;
     std::uint32_t crc = 0;
@@ -157,7 +170,9 @@ Status writeContainer(const std::string& target, const std::vector<ContainerSour
         prepared.push_back(std::move(p));
     }
     if (total > options.maxBytes)
-        return failStatus("ws.archive.too_large", options.maxBytes == kFull32 ? "the archive would exceed 4 GiB" : "the archive would exceed the size limit");
+        return failStatus("ws.archive.too_large", options.maxBytes == kPortableArchiveMaxBytes ? "the archive would exceed 64 GiB"
+                                                  : options.maxBytes == kFull32                 ? "the archive would exceed 4 GiB"
+                                                                                                : "the archive would exceed the size limit");
     std::ofstream o(out, std::ios::binary | std::ios::trunc);
     if (!o) return failStatus("ws.archive.io", "the archive file cannot be created");
     std::uint64_t pos = 0;
@@ -354,9 +369,13 @@ Result<std::vector<ContainerEntry>> readContainerDirectory(const std::string& pa
         en.externalAttributes = get32(c + 38);
         en.localHeaderOffset = get32(c + 42);
         if (at + 46 + nameLen + extraLen + commentLen > cd.size()) return bad("the archive directory is malformed");
+        const int marked = (en.uncompressedSize == kFull32 ? 1 : 0) + (en.compressedSize == kFull32 ? 1 : 0) + (en.localHeaderOffset == kFull32 ? 1 : 0);
         if (!zip64Values(c + 46 + nameLen, extraLen, en.uncompressedSize == kFull32, en.compressedSize == kFull32,
                          en.localHeaderOffset == kFull32, en.uncompressedSize, en.compressedSize, en.localHeaderOffset))
             return bad("an entry's ZIP64 sizes are missing");
+        // MG-3850: a ZIP64 record holds exactly the fields its 32-bit counterparts mark (APPNOTE 4.5.3).
+        if (const int z = zip64ExtraLength(c + 46 + nameLen, extraLen); z >= 0 && z != 8 * marked)
+            return bad("an entry's 32-bit fields do not match its ZIP64 record");
         if (nameLen > limits.maxNameBytes) return R::fail("ws.archive.limit", "an entry name is too long");
         en.name.assign(reinterpret_cast<const char*>(c + 46), nameLen);
         at += 46 + nameLen + extraLen + commentLen;
@@ -370,11 +389,14 @@ Result<std::vector<ContainerEntry>> readContainerDirectory(const std::string& pa
             return bad("an entry's local header is truncated");
         en.dataOffset = en.localHeaderOffset + 30 + lName + lExtra;
         std::uint64_t localComp = get32(lh + 18), localUncomp = get32(lh + 22), unusedOffset = 0;
-        if (localComp == kFull32 || localUncomp == kFull32) {  // MG-1616: sizes in the local ZIP64 extra field
+        if (lExtra || localComp == kFull32 || localUncomp == kFull32) {  // MG-1616: sizes in the local ZIP64 extra field
             std::vector<unsigned char> lx(lExtra);
+            const int localMarked = (localComp == kFull32 ? 1 : 0) + (localUncomp == kFull32 ? 1 : 0);
             if (en.dataOffset > cdOffset || (lExtra && !readAt(in, en.localHeaderOffset + 30 + lName, lx.data(), lExtra)) ||
                 !zip64Values(lx.data(), lx.size(), localUncomp == kFull32, localComp == kFull32, false, localUncomp, localComp, unusedOffset))
                 return bad("an entry's local ZIP64 sizes are missing");
+            if (const int z = zip64ExtraLength(lx.data(), lx.size()); z >= 0 && z != 8 * localMarked)  // MG-3850
+                return bad("an entry's 32-bit fields do not match its ZIP64 record");
         }
         en.localMatchesCentral = localName == en.name && get16(lh + 6) == en.flags && get16(lh + 8) == en.method &&
                                  get32(lh + 14) == en.crc32 && localComp == en.compressedSize && localUncomp == en.uncompressedSize;
