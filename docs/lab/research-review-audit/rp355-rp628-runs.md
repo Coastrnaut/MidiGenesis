@@ -53,4 +53,103 @@ sha256 of the list `914a4672a3837d05...`), `run.py` (`0dfa64eba491d596...`), `an
 
 ## Results
 
-Not run yet.
+Run on 2026-12-22, 13:49 to 13:57 EST. 917 program calls, all with exit code 0; none was repeated. Nothing was left out and the scripts were not
+changed after the first result. No quiet window was set.
+
+### R1: the plan decides more than the seed
+
+Controls: all 46 plans gave equal files and equal metrics twice. With the labels shuffled the ratio was 0.68, interval 0.41 to 1.22, which
+contains 1. This second control is weak: its interval is wide, because shuffled pairs fall in two groups, near and far, and the median can
+land in either.
+
+All 46 plans compiled. Of 133 metrics, 96 were kept, 32 were empty in at least one file and 5 were constant.
+
+| | Between plans | Between seeds | Ratio | 95% interval |
+|---|---|---|---|---|
+| All 96 metrics (the verdict) | 0.514 | 0.083 | 6.17 | 5.25 to 7.34 |
+| Only the 94 metrics that the seed can change (added check) | 0.520 | 0.085 | 6.10 | 5.17 to 7.30 |
+
+The whole interval is above 1, so the pass rule gives: **the plan decides more than the seed**, on these metrics. The ratio is above 1 in
+all 23 briefs, from 2.35 to 28.76.
+
+| Genre hint | Brief | Between plans | Between seeds | Ratio |
+|---|---|---|---|---|
+| ambient | P022 | 0.5772 | 0.1383 | 4.17 |
+| baroque | P019 | 0.5270 | 0.0183 | 28.76 |
+| celtic | P021 | 0.4826 | 0.0748 | 6.45 |
+| chiptune | P016 | 0.3422 | 0.0676 | 5.07 |
+| chorale | P010 | 0.5116 | 0.0735 | 6.96 |
+| cinematic | P003 | 0.6636 | 0.0655 | 10.13 |
+| electronic | P012 | 0.3186 | 0.1358 | 2.35 |
+| folk | P009 | 0.4818 | 0.0836 | 5.76 |
+| funk | P008 | 0.8838 | 0.1209 | 7.31 |
+| gospel | P024 | 0.2177 | 0.0837 | 2.60 |
+| hiphop | P020 | 0.5305 | 0.1153 | 4.60 |
+| house | P005 | 0.5779 | 0.1005 | 5.75 |
+| indie | P015 | 0.4935 | 0.1103 | 4.47 |
+| jazz | P004 | 0.6135 | 0.1278 | 4.80 |
+| lullaby | P006 | 0.4442 | 0.0833 | 5.33 |
+| minimal | P011 | 0.7761 | 0.0458 | 16.96 |
+| pastoral | P026 | 0.4721 | 0.1029 | 4.59 |
+| pop | P002 | 0.3324 | 0.0812 | 4.09 |
+| reggae | P018 | 0.6094 | 0.0761 | 8.01 |
+| rock | P007 | 0.4812 | 0.0951 | 5.06 |
+| swing | P017 | 0.7125 | 0.0848 | 8.40 |
+| synthwave | P025 | 0.2210 | 0.0768 | 2.88 |
+| tango | P023 | 0.8239 | 0.0583 | 14.14 |
+
+What this does not show:
+- Which song is better, or how large the difference is to a listener.
+- What the original X8 plans would give. These are rerun plans from one model, two per brief.
+- Anything about chords or form. Most of the 32 empty metrics are of that kind; the MIDI files give them no value.
+- A result for other kinds of plan. 45 of the 46 plans write their tunes out as themes, which leaves the seed less to decide.
+
+### P-M3: the pass rule is met, but it is an easy one
+
+Controls passed: the same request twice gave the same five versions; planted changes in another part and after the bars were found; a song against
+itself kept everything and counted as identical.
+
+- **Pass rule:** 20 of 20 songs gave five versions with none identical (95% interval 0.84 to 1.00), always from the first five seeds. No note
+  outside the bars changed in any of the 100 versions. **Met.**
+- **What is kept in bars 1-4:** only 7 songs have lead notes there. Median of the song medians: 0.17 of the notes (0.08 to 0.28), 0.83 of the
+  onsets (0.75 to 0.86) and all of the pitch classes (0.75 to 1.00). In the other 13 songs the lead was silent there and the command wrote a
+  new line.
+- **Added count, the four bars where the lead first plays, 20 songs:** 0.28 of the notes (0.13 to 0.37), 0.83 of the onsets (0.81 to 0.88), all
+  of the pitch classes (1.00 to 1.00). Again five different versions in 20 of 20 and no change outside.
+
+Each share is the median of five versions, with the lowest and highest in brackets.
+
+| Song | Lead part | Bars | Old notes | Notes kept | Onsets kept | Pitch classes kept |
+|---|---|---|---|---|---|---|
+| main-05 | RIFF_GTR | 1-4 | 26 | 0.08 (0.04-0.12) | 0.77 (0.77-0.85) | 1.00 (1.00-1.00) |
+| main-06 | LEAD | 13-16 | 14 | 0.07 (0.00-0.07) | 0.79 (0.64-1.00) | 1.00 (1.00-1.00) |
+| main-07 | HORN | 5-8 | 8 | 0.00 (0.00-0.00) | 0.88 (0.50-1.00) | 1.00 (0.83-1.00) |
+| main-08 | LEAD | 5-8 | 8 | 0.38 (0.12-0.38) | 0.88 (0.38-1.00) | 1.00 (0.80-1.00) |
+| main-09 | LEAD | 5-8 | 9 | 0.33 (0.22-0.44) | 0.89 (0.56-1.00) | 1.00 (0.86-1.00) |
+| main-10 | FIDDLE | 3-6 | 14 | 0.29 (0.21-0.36) | 0.79 (0.79-0.93) | 1.00 (0.75-1.00) |
+| main-11 | PIPE | 1-4 | 18 | 0.28 (0.22-0.28) | 0.83 (0.56-0.94) | 1.00 (1.00-1.00) |
+| main-12 | VOICE | 1-4 | 14 | 0.36 (0.29-0.43) | 0.86 (0.79-0.93) | 1.00 (1.00-1.00) |
+| main-13 | BELL | 9-12 | 3 | 0.67 (0.67-0.67) | 1.00 (1.00-1.00) | 1.00 (1.00-1.00) |
+| main-14 | HIGH | 9-12 | 3 | 0.33 (0.33-0.33) | 1.00 (0.67-1.00) | 1.00 (1.00-1.00) |
+| main-15 | MELODY | 17-20 | 6 | 0.50 (0.50-0.67) | 0.83 (0.67-1.00) | 1.00 (1.00-1.00) |
+| main-16 | LEAD | 17-20 | 20 | 0.10 (0.05-0.10) | 0.80 (0.70-0.90) | 1.00 (1.00-1.00) |
+| main-17 | LEAD | 33-36 | 8 | 0.38 (0.25-0.50) | 1.00 (0.62-1.00) | 0.75 (0.75-0.75) |
+| main-18 | LEAD | 33-36 | 32 | 0.06 (0.03-0.12) | 0.81 (0.72-0.94) | 1.00 (0.80-1.00) |
+| main-19 | LEAD | 9-12 | 20 | 0.15 (0.15-0.30) | 0.75 (0.65-0.95) | 1.00 (1.00-1.00) |
+| main-20 | LEAD | 21-24 | 27 | 0.48 (0.41-0.52) | 0.81 (0.70-0.85) | 1.00 (0.83-1.00) |
+| main-21 | LEAD | 9-12 | 12 | 0.50 (0.42-0.58) | 0.83 (0.75-1.00) | 0.80 (0.80-0.80) |
+| main-22 | VIOLIN | 1-4 | 20 | 0.20 (0.15-0.30) | 0.75 (0.70-0.85) | 1.00 (1.00-1.00) |
+| main-23 | LEAD | 1-4 | 10 | 0.00 (0.00-0.10) | 0.90 (0.70-1.00) | 1.00 (1.00-1.00) |
+| main-24 | VIOLIN | 1-4 | 12 | 0.17 (0.17-0.25) | 0.83 (0.67-0.83) | 0.75 (0.75-0.75) |
+
+For six of the seven songs with lead notes in bars 1-4 this is also the main result. The seventh, `main-10`, has 7 old notes there: 0.14, 0.71 and 0.75 kept.
+
+What this does not show:
+- **Whether the kinds of variant differ, the question of RP-628.** Only one kind could be run. It needs a build with `--context`.
+- That the versions follow the song's tune. 19 of 20 lead parts are written themes with no recorded engine, so the program used its default,
+  `contour_arch`. The theme is replaced, not varied.
+- That the rhythm is kept on purpose. Seen after the run: in the added count the versions have more notes than the old bars in 17 of 20 songs, about
+  twice as many at the median. A denser line meets more of the old onsets by chance.
+- How the versions sound.
+
+Record: `inputs.sha256`, `run.py` and `analyse.py` are unchanged from the hashes above; `calls.jsonl` is `de83e172117ccf50...`.
