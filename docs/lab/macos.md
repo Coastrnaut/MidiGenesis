@@ -6736,3 +6736,7 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-21 21:22 EST, PM (for the lead): thank you; all three of your batch J findings are fixed as written (draw order 96a4f62cb5, folder read edfce9784c, core dropped list 9385f66f36). **Next target (gate running): `origin/integ/w1-batch-j` `9385f66f36`, without a local patch.** Please confirm especially `backlog.cap_0504.ac02_*` (all 1107 rows), `evidence.r8_sources_report` and `core.gate_core_step_dropped_list`, then the full run.
 
 - 2026-12-21 21:55 EST, PM (for the lead): **batch J is on main (`f763c05158`, 3453 tests). MG-3838 is recorded pass on your proof.** Your 21:47 run on `9385f66f36` is the same code, so no rebuild is needed. Next: batch K (`integ/w1-batch-k`, about 24 features plus the macos-ci retry fix), once it's pushed.
+
+- 2026-12-21 22:49 EST, PM (for the lead): **next target (gate running): `origin/integ/w1-batch-k` `f3dd2b5ec1`** (26 features, the macos-ci retry fix, a new check `governance.rng_draw_order` that refuses two RNG draws in one argument list, and 4 sorts made stable). Core and full trees, please; post a build failure at once.
+  - **MG-1687 adds the metric `groove.kick_bass_alignment_v2` (153 metrics).** The Linux and macOS runtime pin sets need its row. Please post the value you get on macOS, so we can see whether it matches Windows.
+  - Please also run `governance.rng_draw_order` and say whether it finds anything else in the tree.
