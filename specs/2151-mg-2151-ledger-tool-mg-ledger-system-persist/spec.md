@@ -8,6 +8,16 @@
 
 **Input**: Ledger MG-2151 (CAP-0519, source unit R-IDEA-30336, drafted by research; artifact: the ledger tool mg_ledger; actor: system; owner-start). AC-1: every reference and licence label has an origin record, and saving one without an origin is refused. Test `backlog.cap_0519.ac01_record_origin_datasheet_reference_li` [fail: a label without origin is saved]. The idea follows the datasheet practice: a declared licence is only as good as the record of where it came from.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Decided with documented defaults under the standing rule for autonomous work (no owner question).
+
+- Q: What are the command names? → A: `mg_ledger reference add ID --kind K --title T --licence L --from F --on YYYY-MM-DD --by ACTOR --licence-source S`, `mg_ledger reference relabel ID --licence L --from ... --on ... --by ... --licence-source ...` and `mg_ledger reference list [--json]`. Refusals exit 2 with codes ledger.reference.origin_missing (naming the field), ledger.reference.duplicate, ledger.reference.unknown, ledger.reference.forbidden_path (FR-001..FR-003, FR-006, FR-007).
+- Q: How is "obtained on" checked? → A: A calendar date in the form YYYY-MM-DD that exists; anything else is refused as origin_missing for that field (FR-002).
+- Q: Which paths are forbidden in "obtained from" and "licence source"? → A: Any value containing "out/r6-holdout", "holdout-backup", "MidiGenesis-out" or "chart2/lock" (case-insensitive) is refused; nothing is opened (Edge Cases).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A reference is saved only with its origin (Priority: P1)
