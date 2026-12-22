@@ -9,6 +9,27 @@ and 323. Acceptance: "Supply timestamped mocked status feed and independent fail
 incident, ambiguous feed and unrelated failures. Plant outage inferred from one 429." Tests `backlog.cap_0037.acNN`.
 Depends on MG-1351 (the shared outage rule and the saved status feed shape), specified in parallel.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: Is the view a new command or an option of MG-1351's outage command? → A: A separate command, `outage-explain`,
+  taking the same inputs (`--wire` repeated in run order, `--status-feed`, `--mock`); MG-1351's command and output stay
+  unchanged.
+- Q: When is a feed "older than the failure"? → A: When its saved time is strictly earlier than the failure's time; a
+  feed saved at the same second covers it.
+- Q: How does the view end and what are its exit codes? → A: It prints the rows and the verdict and exits 0 whether or
+  not there is an outage; 2 wrong usage, 3 unreadable file, 7 the shared rule's refusals (damaged line, two providers,
+  malformed or other-provider feed, refused path), 5 a disagreement between rows and verdict.
+- Q: What does the view print? → A: One text line per failure (position, time, kind, sent, attribution, reason,
+  incident id, counted) and the verdict line; with `--json` one document `mg.evidence.outage_explain/1` holding the rows,
+  a summary (answered, failed, counted) and the shared verdict object unchanged.
+- Q: Does the view list incidents that cover no failure? → A: Yes, under `incidents` with the ids of the failures each
+  covers (an empty list when none), so a confirmed incident beside a single 429 is visible but explains nothing.
+
 ## Who runs what
 
 - **Operator only, never an agent**: running paid lanes, saving a real provider status feed into a file, and every
@@ -90,6 +111,7 @@ failures in a row; a no-outage verdict never sits beside a counted failure attri
 
 ### Edge Cases
 
+- A feed saved at the same second as a failure covers it; saved strictly earlier: the failure is ambiguous (feed older).
 - No feed given: every provider-side failure is attributed ambiguous (no feed); unrelated kinds stay unrelated.
 - A request failed before sending: listed as not sent, attributed unrelated (nothing reached the provider), never
   counted.
@@ -117,6 +139,9 @@ failures in a row; a no-outage verdict never sits beside a counted failure attri
   NOT compute an outage by any rule of its own.
 - **FR-006**: The view MUST report a disagreement as an error (exit 5) if an attribution contradicts the verdict as
   described in User Story 3; with correct inputs and rule this never happens.
+- **FR-008**: The view MUST be a separate command taking the same inputs as the shared rule's command, MUST exit 0
+  whether or not there is an outage, 2 on wrong usage, 3 on an unreadable file, 7 on the shared rule's refusals and 5 on
+  a disagreement, and MUST list every feed incident with the failures it covers (possibly none).
 - **FR-007**: The view MUST be read-only: it never pauses, switches keys, resends, fetches a page, starts a program or
   reads credentials; tests use planted wire logs and feeds only (zero outbound connections).
 
