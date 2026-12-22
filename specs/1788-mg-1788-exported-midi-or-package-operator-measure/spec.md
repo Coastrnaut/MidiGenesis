@@ -77,8 +77,8 @@ unless the operator passes the command's explicit replace option.
 
 - The destination path names an existing file where a folder is needed: refused with exit 7 (`*.exists`), nothing changed.
 - A missing folder inside the workspace or project directory: still refused (`inside_workspace` / `inside_project`) before any
-  folder is created.
-- A folder that cannot be created (permission, invalid name): exit 3 with the command's `*.io` code; nothing is left behind.
+  folder is created, with their current codes and exits (unchanged).
+- A folder that cannot be created (permission, invalid name, a part of the path is an existing file, a missing drive): exit 3 with the command's `*.io` code; nothing is left behind.
 - Non-export commands that take `--out` (validity, theory fixtures, audit) keep their current missing-folder refusal.
 - `--dry-run` never creates folders.
 

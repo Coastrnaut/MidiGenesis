@@ -10,35 +10,35 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are the in-scope export commands listed by name, and the excluded ones named with a reason? [Completeness, Spec §FR-001, §Assumptions]
-- [ ] CHK002 Is "destination" defined for both file outputs and folder outputs? [Completeness, Spec §Key Entities, §Clarifications]
-- [ ] CHK003 Is cleanup after a failed export required, including which folders are removed? [Completeness, Spec §FR-002]
-- [ ] CHK004 Is the help and catalog wording change named? [Completeness, Spec §FR-007]
+- [x] CHK001 Are the in-scope export commands listed by name, and the excluded ones named with a reason? [Completeness, Spec §FR-001, §Assumptions]
+- [x] CHK002 Is "destination" defined for both file outputs and folder outputs? [Completeness, Spec §Key Entities, §Clarifications]
+- [x] CHK003 Is cleanup after a failed export required, including which folders are removed? [Completeness, Spec §FR-002]
+- [x] CHK004 Is the help and catalog wording change named? [Completeness, Spec §FR-007]
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is the exit code and error code given for each refusal (existing destination, folder that cannot be made, inside workspace)? [Clarity, Spec §FR-003, §Clarifications, §Edge Cases]
-- [ ] CHK006 Is the order "refusal checks before any folder is created" stated? [Clarity, Spec §FR-004]
-- [ ] CHK007 Is the existing-but-empty `--out` folder case stated? [Clarity, Spec §Clarifications]
+- [x] CHK005 Is the exit code and error code given for each refusal (existing destination, folder that cannot be made, inside workspace)? [Clarity, Spec §FR-003, §Clarifications, §Edge Cases]
+- [x] CHK006 Is the order "refusal checks before any folder is created" stated? [Clarity, Spec §FR-004]
+- [x] CHK007 Is the existing-but-empty `--out` folder case stated? [Clarity, Spec §Clarifications]
 
 ## Requirement Consistency
 
-- [ ] CHK008 Does the production "never replaced" rule agree with the --overwrite rule? [Consistency, Spec §US2 scenario 3, §FR-003]
-- [ ] CHK009 Do the exit codes in the context table agree with FR-003 and the clarifications? [Consistency, Spec §Input table]
+- [x] CHK008 Does the production "never replaced" rule agree with the --overwrite rule? [Consistency, Spec §US2 scenario 3, §FR-003]
+- [x] CHK009 Do the exit codes in the context table agree with FR-003 and the clarifications? [Consistency, Spec §Input table]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK010 Are SC-001..SC-003 counted over the same five commands? [Measurability, Spec §SC-001..003]
-- [ ] CHK011 Is "left byte-identical" measurable (sha256 of every existing file)? [Measurability, Spec §US2 Independent Test]
+- [x] CHK010 Are SC-001..SC-003 counted over the same five commands? [Measurability, Spec §SC-001..003]
+- [x] CHK011 Is "left byte-identical" measurable (sha256 of every existing file)? [Measurability, Spec §US2 Independent Test]
 
 ## Scenario Coverage
 
-- [ ] CHK012 Is `--dry-run` required to create nothing? [Coverage, Spec §FR-005]
-- [ ] CHK013 Are the non-export commands using `--out` required to keep their current refusal? [Coverage, Spec §FR-006]
-- [ ] CHK014 Are a path through an existing file and a missing drive addressed? [Edge Case, Spec §Edge Cases]
+- [x] CHK012 Is `--dry-run` required to create nothing? [Coverage, Spec §FR-005]
+- [x] CHK013 Are the non-export commands using `--out` required to keep their current refusal? [Coverage, Spec §FR-006]
+- [x] CHK014 Are a path through an existing file and a missing drive addressed? [Edge Case, Spec §Edge Cases]
 
 ## Constraints and Dependencies
 
-- [ ] CHK015 Are the planted failures defined without a new product switch? [Constraint, plan §Design 7, research R4]
-- [ ] CHK016 Is it stated that exported bytes and stored data do not change? [Constraint, Spec §FR-008, §Assumptions]
-- [ ] CHK017 Is the split of the older CLI's export commands recorded with its reason? [Dependency, Spec §Notes]
+- [x] CHK015 Are the planted failures defined without a new product switch? [Constraint, plan §Design 7, research R4]
+- [x] CHK016 Is it stated that exported bytes and stored data do not change? [Constraint, Spec §FR-008, §Assumptions]
+- [x] CHK017 Is the split of the older CLI's export commands recorded with its reason? [Dependency, Spec §Notes]
