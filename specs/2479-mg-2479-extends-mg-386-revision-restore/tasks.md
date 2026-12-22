@@ -26,7 +26,7 @@
 
 - [ ] T006 [US2] Implement `beginAudition` in src/workspace/revision_audition.cpp: verified `snapshotAt(target)`, label "Listening to version N of <branch>, saved <UTC>" (" (the current version)" when the target is the head), `resumeAt = now`; errors as in FR-004; writes nothing
 - [ ] T007 [US2] Implement `endAudition`: reads the head at end time, returns its score and `resumeAt`
-- [ ] T008 [US2] In the check: audition version 2 of 4 gives version 2's score and label; the song, head and undo depth are unchanged; a commit made during the audition is the head `endAudition` returns; an unknown id is refused with ws.restore.unknown; auditioning the head says "(the current version)"
+- [ ] T008 [US2] In the check: audition version 2 of 4 gives version 2's score and label; the song, head and undo depth are unchanged; a commit made during the audition is the head `endAudition` returns; an unknown id is refused with ws.restore.unknown; auditioning the head says "(the current version)"; the same browse and audition on a read-only service succeed and write nothing (edge case)
 - [ ] T009 [US2] Planted audition that commits the target envelope into the song must fail the before/after comparison (`backlog.r8_206.ac02_planted_audition_rejected`)
 
 ## Phase 5: Polish

@@ -13,7 +13,7 @@ A Qt-free audition source in a new include/midigenesis/workspace/revision_auditi
   writes nothing; label "Listening to version N of <branch>, saved <UTC>" (or "... (the current version)").
 - `Result<AuditionEnd> endAudition(WorkspaceService&, std::string_view branch, const Audition&)`: returns the current head's
   score and `resumeAt` (the head may have moved; FR-003, edge case).
-- `struct BrowseState { std::string headToken; std::string branchId; std::size_t undoDepth; PlaybackPosition position; }`,
+- `struct BrowseState { std::string headToken; std::string branchId; std::size_t undoDepth; PlaybackPosition position; std::size_t versionCount; std::vector<std::pair<std::string, std::string>> branchHeads; }`,
   `browseState(service, branch, position)` and `sameBrowseState(a, b)`: the oracle the tests use for FR-001.
 
 Browsing itself is the existing `history` and `previewRestore` reads; the tests prove they leave the BrowseState and the store
