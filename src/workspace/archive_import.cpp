@@ -124,8 +124,9 @@ Result<std::vector<ContainerEntry>> validateArchiveEntries(const std::string& ar
         if ((e.compressedSize == 0 && e.uncompressedSize > 0) ||
             (e.compressedSize > 0 && e.uncompressedSize / e.compressedSize >= limits.maxRatio && e.uncompressedSize > e.compressedSize))
             return R::fail("ws.archive.ratio", "entry " + shown(e.name) + " declares an expansion out of proportion");
-        if (e.method != 0) return R::fail("ws.archive.method", "entry " + shown(e.name) + " is compressed; only stored entries are imported");
-        if (e.compressedSize != e.uncompressedSize)
+        // MG-3851: DEFLATE entries (method 8) are imported too; every other method is still refused.
+        if (e.method != 0 && e.method != 8) return R::fail("ws.archive.method", "entry " + shown(e.name) + " is compressed; only stored entries are imported");
+        if (e.method == 0 && e.compressedSize != e.uncompressedSize)
             return R::fail("ws.archive.ratio", "entry " + shown(e.name) + " declares a size different from its stored size");
         // Allowed entry set and per-kind limits.
         std::uint64_t cap = 0;
