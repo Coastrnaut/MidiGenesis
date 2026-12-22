@@ -38,6 +38,10 @@ inline constexpr const char* kSongConsentAnchorKey = "anchor";
 inline constexpr int kConsentTextVersion = 1;
 inline constexpr int kLocalConsentTextVersion = 2;
 inline constexpr const char* kLegacySongConsentFormat = "mg.studio.consent";
+// MG-2530: the rights statement a provider grant can carry: the person confirmed they may send imported or third-party
+// material (a song read from a MIDI file or a song text). The same statement MG-3449 asks for per request
+// (ai::sendrights::kStatementVersion). Stored as `rights` only when set, so a plain grant is written as before.
+inline constexpr const char* kConsentRightsStatement = "send-rights-v1";
 
 struct ConsentGrant {
     std::string kind;  // "song" | "provider"
@@ -50,6 +54,7 @@ struct ConsentGrant {
     std::string destination;
     std::string model;
     int textVersion = kConsentTextVersion;  // written to the file only when above 1
+    std::string rights;                      // MG-2530: "" or the confirmed rights statement; written only when set
     // both
     std::string actor;       // cli | studio
     std::string recordedAt;  // UTC text
@@ -93,7 +98,7 @@ public:
                                                      int textVersion = kConsentTextVersion) const;
     Status recordProvider(std::string_view provider, std::string_view destination, std::string_view model, std::string_view actor,
                           UtcTime at, std::string_view source = "recorded", std::string_view importMarker = {},
-                          int textVersion = kConsentTextVersion);
+                          int textVersion = kConsentTextVersion, std::string_view rights = {});
     Status revokeProvider(std::string_view provider, std::string_view destination, std::string_view model);
     Status revokeAll();  // every grant; markers stay
     Result<std::vector<ConsentGrant>> providerGrants() const;  // sorted by provider, destination, model
@@ -102,6 +107,10 @@ private:
     std::filesystem::path path_;
     ConsentStoreOptions options_;
 };
+
+// MG-2530: does this grant cover the request's material? The person's own material: any grant. Imported or third-party
+// material: only a grant carrying the current rights statement (an unknown or older statement does not cover it).
+bool consentCoversMaterial(const ConsentGrant& grant, bool importedMaterial);
 
 // The song's consent anchor, if it has one.
 Result<std::optional<std::string>> songConsentAnchor(WorkspaceService& song);

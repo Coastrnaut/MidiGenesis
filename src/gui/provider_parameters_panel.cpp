@@ -172,7 +172,23 @@ void ProviderParametersPanel::refresh() {
     }
     auto automatic = mg::ai::deriveParameters(*m);
     if (automatic.ok()) automatic_ = automatic.value();
-    if (auto cur = store_->current(kind_)) showValues(*cur);
+    if (auto cur = store_->current(kind_)) {
+        showValues(*cur);
+        showContextFit(*cur);
+    }
+}
+
+// MG-2577: one planned request that does not fit the loaded context is warned in the message line (never blocks).
+void ProviderParametersPanel::showContextFit(const mg::ai::DerivedParameters& p) {
+    const auto fit = mg::ai::contextFit(p, plannedInput_);
+    if (fit.state != mg::ai::ContextFitState::TooSmall) return;
+    const QString warning = QString::fromStdString(fit.message);
+    message_->setText(message_->text().isEmpty() ? warning : message_->text() + QStringLiteral("\n") + warning);
+}
+
+void ProviderParametersPanel::setPlannedInputTokens(std::int64_t tokens) {
+    plannedInput_ = tokens;
+    refresh();
 }
 
 mg::ai::ParameterOverrides ProviderParametersPanel::collect() const {
@@ -202,6 +218,7 @@ bool ProviderParametersPanel::apply() {
     }
     showValues(r.value());
     message_->setText(tr("Applied."));
+    showContextFit(r.value());
     emit applied();
     return true;
 }

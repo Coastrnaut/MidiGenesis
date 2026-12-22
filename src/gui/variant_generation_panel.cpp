@@ -9,10 +9,13 @@
 #include <QLabel>
 #include <QListWidget>
 #include <QPushButton>
+#include <QShortcut>
 #include <QSpinBox>
 #include <QTableWidget>
 #include <QVBoxLayout>
 #include <QtConcurrent/QtConcurrentRun>
+#include <initializer_list>
+#include <utility>
 #include <algorithm>
 #include <set>
 
@@ -36,6 +39,8 @@ QString rowStateText(const mg::orch::VariantRow& row) {
         case VariantRowState::Refused:
             return QObject::tr("refused: %1").arg(QString::fromStdString(row.result ? row.result->code : std::string()));
         case VariantRowState::Failed:
+            if (row.result && !row.result->message.empty() && !row.result->code.empty())  // MG-3852: the refusal's code too
+                return QObject::tr("failed: %1 (%2)").arg(QString::fromStdString(row.result->message), QString::fromStdString(row.result->code));
             if (row.result && !row.result->message.empty()) return QObject::tr("failed: %1").arg(QString::fromStdString(row.result->message));
             return QObject::tr("failed: %1").arg(QString::fromStdString(row.result ? row.result->code : std::string()));
         case VariantRowState::NotRun: {
@@ -129,6 +134,18 @@ VariantGenerationPanel::VariantGenerationPanel(mg::orch::VariantJobService& jobs
     maxSeconds_->setSuffix(tr(" s"));
     maxSeconds_->setObjectName(QStringLiteral("variantMaxSeconds"));
     name(maxSeconds_, tr("Time limit"), tr("Most elapsed seconds for this job, summed over every run"));
+    // MG-3852: the context arm and the chosen context section of the offline engine.
+    contextArm_ = new QCheckBox(tr("Read context, one bar each side (Alt+X)"), this);
+    contextArm_->setObjectName(QStringLiteral("variantContextArm"));
+    name(contextArm_, tr("Read context"),
+         tr("The offline engine reads the music around the bars (one bar each side, or the chosen section on its side)"));
+    contextSection_ = new QSpinBox(this);
+    contextSection_->setRange(0, 999);
+    contextSection_->setSpecialValueText(tr("none"));
+    contextSection_->setObjectName(QStringLiteral("variantContextSection"));
+    name(contextSection_, tr("Context section"),
+         tr("A section of the song, counted from 1, that the offline engine reads as a whole on its side instead of one bar; "
+            "needs Read context; none = one bar"));
     auto addRow = [&](const QString& text, QWidget* w) {
         auto* l = new QLabel(text, this);
         l->setBuddy(w);
@@ -141,6 +158,19 @@ VariantGenerationPanel::VariantGenerationPanel(mg::orch::VariantJobService& jobs
     addRow(tr("&Request limit:"), maxRequests_);
     addRow(tr("T&oken limit:"), maxTokens_);
     addRow(tr("Ti&me limit:"), maxSeconds_);
+    form->addRow(QString(), contextArm_);
+    addRow(tr("Context section (Alt+T):"), contextSection_);
+    // MG-3852: panel shortcuts (as the other panels' keys), not mnemonics: Alt+X ticks Read context, Alt+T goes to the section.
+    for (const auto& [key, w] : std::initializer_list<std::pair<Qt::Key, QWidget*>>{{Qt::Key_X, contextArm_}, {Qt::Key_T, contextSection_}}) {
+        auto* sc = new QShortcut(QKeySequence(Qt::ALT | key), this);
+        sc->setContext(Qt::WidgetWithChildrenShortcut);
+        QWidget* target = w;
+        connect(sc, &QShortcut::activated, this, [this, target] {
+            if (!target->isEnabled()) return;
+            if (target == contextArm_) contextArm_->toggle();
+            else target->setFocus(Qt::ShortcutFocusReason);
+        });
+    }
     layout->addLayout(form);
 
     limits_ = new QLabel(this);
@@ -215,7 +245,9 @@ VariantGenerationPanel::VariantGenerationPanel(mg::orch::VariantJobService& jobs
     setTabOrder(tracks_, maxRequests_);
     setTabOrder(maxRequests_, maxTokens_);
     setTabOrder(maxTokens_, maxSeconds_);
-    setTabOrder(maxSeconds_, acknowledge_);
+    setTabOrder(maxSeconds_, contextArm_);
+    setTabOrder(contextArm_, contextSection_);
+    setTabOrder(contextSection_, acknowledge_);
     setTabOrder(acknowledge_, generate_);
     setTabOrder(generate_, continue_);
     setTabOrder(continue_, cancel_);
@@ -232,6 +264,8 @@ VariantGenerationPanel::VariantGenerationPanel(mg::orch::VariantJobService& jobs
     connect(offline_, &QPushButton::clicked, this, [this] { useOfflineEngine(); });
     connect(trySeed_, &QPushButton::clicked, this, [this] { tryAnotherSeed(); });
     connect(results_, &QTableWidget::itemSelectionChanged, this, [this] { updateEnabled(); });
+    connect(contextArm_, &QCheckBox::toggled, this, [this] { updateEngineLabel(); });  // MG-3852
+    connect(contextSection_, qOverload<int>(&QSpinBox::valueChanged), this, [this] { updateEngineLabel(); });
     connect(jobsBox_, qOverload<int>(&QComboBox::currentIndexChanged), this, [this](int i) {
         if (i >= 0 && i < static_cast<int>(views_.size())) showJob(views_[static_cast<std::size_t>(i)]);
         updateEnabled();
@@ -271,10 +305,7 @@ void VariantGenerationPanel::setEngine(const QString& engine, const QString& pro
     mock_ = mock;
     tokensPerVariant_ = tokensPerVariant;
     generator_ = std::move(generator);
-    if (engine_ == QLatin1String(mg::orch::kNativeVariantEngine))
-        engineLabel_->setText(tr("offline native engine (no provider request)"));
-    else
-        engineLabel_->setText(tr("%1, model %2%3").arg(engine_, model_, mock_ ? tr(" (mock)") : QString()));
+    updateEngineLabel();
     updateLimits();
     updateEnabled();
 }
@@ -319,6 +350,30 @@ bool VariantGenerationPanel::useOfflineEngine() {
 }
 
 QString VariantGenerationPanel::engineText() const { return engineLabel_->text(); }
+
+void VariantGenerationPanel::updateEngineLabel() {
+    if (engine_ == QLatin1String(mg::orch::kNativeVariantEngine))
+        engineLabel_->setText(tr("offline native engine (no provider request)") + contextText());
+    else
+        engineLabel_->setText(tr("%1, model %2%3").arg(engine_, model_, mock_ ? tr(" (mock)") : QString()));
+}
+
+// MG-3852: ", context section N" / ", context one bar each side" / ", context section N without the context arm"; "" by default.
+QString VariantGenerationPanel::contextText() const {
+    if (providerEngine()) return {};
+    const int n = contextSection_->value();
+    if (n > 0) return contextArm_->isChecked() ? tr(", context section %1").arg(n) : tr(", context section %1 without Read context").arg(n);
+    return contextArm_->isChecked() ? tr(", context one bar each side") : QString();
+}
+
+// MG-3852: with the defaults the engine the host set (unchanged); otherwise the offline engine with the context options.
+mg::orch::VariantGenerator VariantGenerationPanel::activeGenerator() const {
+    if (providerEngine() || (!contextArm_->isChecked() && contextSection_->value() == 0)) return generator_;
+    mg::orch::NativeVariantOptions o;
+    o.contextAware = contextArm_->isChecked();
+    if (contextSection_->value() > 0) o.contextSection = contextSection_->value();
+    return mg::orch::nativeVariantGenerator(o);
+}
 
 QString VariantGenerationPanel::summaryText() const { return summary_->text(); }
 
@@ -471,6 +526,8 @@ void VariantGenerationPanel::updateEnabled() {
     for (QWidget* w : {static_cast<QWidget*>(count_), static_cast<QWidget*>(seed_), static_cast<QWidget*>(tracks_),
                        static_cast<QWidget*>(maxRequests_), static_cast<QWidget*>(maxTokens_), static_cast<QWidget*>(maxSeconds_)})
         w->setEnabled(!busy_);
+    for (QWidget* w : {static_cast<QWidget*>(contextArm_), static_cast<QWidget*>(contextSection_)})  // MG-3852
+        w->setEnabled(!busy_ && !readOnly_ && !providerEngine());
 }
 
 bool VariantGenerationPanel::generate() {
@@ -490,7 +547,7 @@ bool VariantGenerationPanel::generate() {
         updateEnabled();
         return false;
     }
-    setStatus(tr("Job saved. Generating variant 1 of %1...").arg(job.value().spec.count));
+    setStatus(tr("Job saved. Generating variant 1 of %1%2...").arg(job.value().spec.count).arg(contextText()));
     startRun(job.value().id);
     return true;
 }
@@ -666,7 +723,7 @@ void VariantGenerationPanel::step() {
     setStatus(tr("Generating variant %1 (seed %2)...").arg(work_->index + 1).arg(work_->seed));
     workStartMs_ = QDateTime::currentMSecsSinceEpoch();
     const mg::orch::VariantWork copy = *work_;
-    const mg::orch::VariantGenerator gen = generator_;
+    const mg::orch::VariantGenerator gen = activeGenerator();  // MG-3852: the context options of the offline engine
     watcher_->setFuture(QtConcurrent::run([copy, gen]() -> mg::Result<mg::orch::VariantProduct> { return gen(copy); }));
 }
 

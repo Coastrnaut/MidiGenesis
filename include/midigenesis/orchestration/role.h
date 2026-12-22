@@ -79,6 +79,7 @@ struct Provenance {
     int calls = 0;
     int toolCalls = 0;      // MG-611: tool calls executed in tool loops
     bool toolLoop = false;  // MG-611: the provider was consulted through a tool loop
+    int callsPerTurn = 8;   // MG-1953: the run's calls-per-turn setting of the tool loop (recorded only when not 8)
     ai::TokenUsage usage;
     std::string fallbackReason;  // why a consulted provider's answer was not used
     // MG-832: answer time in ms when an ok answer arrived after the role deadline (0 = on time). The answer is kept; its

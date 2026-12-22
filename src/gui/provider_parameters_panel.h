@@ -5,6 +5,7 @@
 // and Reset to automatic. Reusable for Claude (Connect Claude dialog) and local models (MG-589/590). Keyboard operable;
 // every value, source and editor has an accessible name.
 #include <QWidget>
+#include <cstdint>
 #include <map>
 #include <memory>
 #include <string>
@@ -34,6 +35,8 @@ public:
     bool hasModel() const { return hasModel_; }
     QString valueText(const QString& key) const;
     QString sourceText(const QString& key) const;
+    // MG-2577: the plan's input per request for the context-fit warning (default ai::kPlannedRequestInputTokens); refreshes.
+    void setPlannedInputTokens(std::int64_t tokens);
 
 signals:
     void applied();
@@ -41,6 +44,7 @@ signals:
 private:
     mg::ai::ParameterOverrides collect() const;
     void showValues(const mg::ai::DerivedParameters& p);
+    void showContextFit(const mg::ai::DerivedParameters& p);
 
     std::shared_ptr<qt::ProviderParameterStore> store_;
     mg::ai::ProviderKind kind_;
@@ -58,6 +62,7 @@ private:
     QLabel* message_ = nullptr;
     QPushButton* apply_ = nullptr;
     QPushButton* reset_ = nullptr;
+    std::int64_t plannedInput_ = mg::ai::kPlannedRequestInputTokens;
 };
 
 }  // namespace mg::gui

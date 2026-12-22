@@ -2,13 +2,20 @@
 // of two tasks appear with their status in words; the section and status filters narrow the rows exactly like the
 // Qt-free filter; Enter on a row emits the record hash; browsing stores nothing. Scripted fixtures only.
 #include "mg_test_main.h"
+#include <QAbstractButton>
+#include <QApplication>
 #include <QComboBox>
+#include <QDoubleSpinBox>
+#include <QLabel>
 #include <QPushButton>
+#include <QShortcut>
 #include <QSignalSpy>
 #include <QTableWidget>
 #include <QtTest>
 
+#include "../core_standalone/candidate_archive_fixture.h"
 #include "../core_standalone/session_mode_fixture.h"
+#include "midigenesis/orchestration/candidate_archive.h"
 #include "accessible_naming.h"
 #include "candidate_browser_panel.h"
 #include "midigenesis/orchestration/candidate_annotations.h"
@@ -184,6 +191,144 @@ private slots:
         const auto after = song.branches().value();
         QCOMPARE(after.size(), heads.size());
         for (std::size_t i = 0; i < after.size(); ++i) QVERIFY(after[i].head == heads[i].head);
+    }
+
+    // MG-3853 gui.candidate_browser.unlike_archive: "Choose unlike candidates" over the six MG-2012 lines plus the shared
+    // not_draft record keeps 4 and lists 3 left out with their codes; the highest similarity is shown; limit 1.0 leaves
+    // out only the exact copy and the not_draft record; Open as draft (Alt+W) emits each member's own branch; a left-out
+    // row disables it; a moved branch is refused with archive.moved; a refused choice keeps the table; the keys and
+    // names; nothing is written.
+    void unlikeArchive() {
+        ws::MemoryWorkspaceStore store;
+        ws::IdGenerator ids;
+        auto song = ws::WorkspaceService::create(store, "unlike", ids).take();
+        auto person = ws::DocumentBridge::attach(song).take();
+        QVERIFY(person.edit(mgtest::archiveSong(), "seed").ok());
+        std::vector<std::string> h;
+        int at = 0;
+        for (const auto& l : mgtest::archiveLines()) {
+            auto r = mgtest::storeArchiveLine(song, ids, l, at++);
+            QVERIFY(r.ok());
+            h.push_back(r.value());
+        }
+        auto nd = mgtest::storeNotDraftRecord(song, ids, h[0]);
+        QVERIFY(nd.ok());
+        h.push_back(nd.value());
+        SessionService sessions(store, ids, mgtest::StepClock{});
+        CandidateBrowserPanel panel(song, sessions);
+        panel.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&panel));
+        panel.activateWindow();
+        QVERIFY(QTest::qWaitForWindowActive(&panel));
+        QCOMPARE(panel.rowCount(), 7);
+        // The shown order (the browser's own) is the order chosen from; the oracle is the library over that order.
+        std::vector<std::string> shown;
+        for (int r = 0; r < panel.rowCount(); ++r) shown.push_back(panel.recordHashAt(r).toStdString());
+        auto lib = chooseDiverseArchive(song, shown);
+        QVERIFY(lib.ok());
+        QCOMPARE(lib.value().members.size(), std::size_t(4));
+        const std::size_t before = store.read().value()->events(100000).value().size();
+
+        auto* choose = panel.findChild<QPushButton*>("candidateBrowserChooseUnlike");
+        auto* limit = panel.findChild<QDoubleSpinBox*>("candidateBrowserUnlikeLimit");
+        auto* table = panel.findChild<QTableWidget*>("candidateBrowserUnlike");
+        auto* open = panel.findChild<QPushButton*>("candidateBrowserOpenDraft");
+        QVERIFY(choose && limit && table && open);
+        for (QWidget* w : {static_cast<QWidget*>(choose), static_cast<QWidget*>(limit), static_cast<QWidget*>(table), static_cast<QWidget*>(open)}) {
+            QVERIFY2(!w->accessibleName().isEmpty() && !w->accessibleDescription().isEmpty(), qPrintable(w->objectName()));
+            QVERIFY2(w->focusPolicy() & Qt::TabFocus, qPrintable(w->objectName()));
+        }
+        QCOMPARE(limit->value(), 0.80);
+        // Mnemonics unique in the panel; none of the menu letters F E G N V H.
+        QStringList letters;
+        for (auto* l : panel.findChildren<QLabel*>())
+            if (const int i = l->text().indexOf('&'); i >= 0 && i + 1 < l->text().size()) letters << l->text().mid(i + 1, 1).toLower();
+        for (auto* b : panel.findChildren<QAbstractButton*>())
+            if (const int i = b->text().indexOf('&'); i >= 0 && i + 1 < b->text().size()) letters << b->text().mid(i + 1, 1).toLower();
+        for (const QString& x : letters) QVERIFY2(letters.count(x) == 1, qPrintable("mnemonic used twice: " + x));
+        for (auto* sc : panel.findChildren<QShortcut*>())
+            if (sc->key().count() == 1 && sc->key()[0].keyboardModifiers() == Qt::AltModifier)
+                letters << QKeySequence(sc->key()[0].key()).toString().toLower();
+        for (const QString& x : letters) QVERIFY2(letters.count(x) == 1, qPrintable("key used twice: " + x));
+        QVERIFY(letters.contains("i") && letters.contains("y") && letters.contains("w"));
+        for (const char* menu : {"f", "e", "g", "n", "v", "h", "u"}) QVERIFY2(!letters.contains(menu), menu);
+
+        // Keyboard: Alt+I chooses.
+        panel.findChild<QTableWidget*>("candidateBrowserTable")->setFocus();
+        QTRY_VERIFY(QApplication::focusWidget() != nullptr);
+        QTest::keyClick(QApplication::focusWidget(), Qt::Key_I, Qt::AltModifier);
+        QCOMPARE(panel.unlikeRowCount(), 7);
+        QVERIFY2(panel.statusText().startsWith("Chose 4 unlike of 7 shown (limit 0.80); 3 left out."), qPrintable(panel.statusText()));
+        int kept = 0, similar = 0, notDraft = 0;
+        for (int r = 0; r < 7; ++r) {
+            const QString text = panel.unlikeRowText(r);
+            qInfo().noquote() << "row" << r << text;
+            QVERIFY(text.contains(QString::fromStdString(shown[static_cast<std::size_t>(r)])));
+            bool member = false;
+            for (const auto& m : lib.value().members) member = member || m.recordHash == shown[static_cast<std::size_t>(r)];
+            QCOMPARE(panel.unlikeCell(r, 4) == "kept", member);  // planted-fault oracle: a left-out row shown as kept fails
+            if (member) {
+                ++kept;
+                QVERIFY(text.contains("highest similarity to another member 0."));
+                QVERIFY(!panel.unlikeCell(r, 2).isEmpty() && panel.unlikeCell(r, 2) != "main");
+            }
+            if (panel.unlikeCell(r, 4).contains("(similar)")) ++similar;
+            if (panel.unlikeCell(r, 4).contains("(not_draft)")) {
+                ++notDraft;
+                QVERIFY(text.contains("left out (not_draft): not a draft branch"));
+                QCOMPARE(shown[static_cast<std::size_t>(r)], h[6]);
+            }
+        }
+        QCOMPARE(kept, 4);
+        QCOMPARE(similar, 2);
+        QCOMPARE(notDraft, 1);
+
+        // Open as draft: each member's own branch (Alt+W); a left-out row disables the action.
+        QSignalSpy spy(&panel, &CandidateBrowserPanel::draftOpenRequested);
+        for (int r = 0; r < 7; ++r) {
+            QVERIFY(panel.selectUnlikeRow(r));
+            const bool member = panel.unlikeCell(r, 4) == "kept";
+            QCOMPARE(open->isEnabled(), member);
+            if (!member) {
+                QCOMPARE(open->toolTip(), QString("Only kept members open as a draft"));
+                QVERIFY(!panel.openUnlikeAsDraft(r));
+                continue;
+            }
+            const int n = spy.count();
+            QTest::keyClick(table, Qt::Key_W, Qt::AltModifier);
+            QCOMPARE(spy.count(), n + 1);
+            QCOMPARE(spy.last().at(0).toString(), panel.unlikeCell(r, 2));
+            QVERIFY(panel.statusText().startsWith("Opening draft " + panel.unlikeCell(r, 2)));
+        }
+        QCOMPARE(spy.count(), 4);
+        QCOMPARE(store.read().value()->events(100000).value().size(), before);
+
+        // A refused choice shows its code and keeps the table.
+        QVERIFY(!panel.chooseUnlike(1.5));
+        QVERIFY2(panel.statusText().contains("(archive.options)"), qPrintable(panel.statusText()));
+        QCOMPARE(panel.unlikeRowCount(), 7);
+
+        // Limit 1.0: only the exact copy (A up a fourth) and the not_draft record are left out.
+        limit->setValue(1.0);
+        QVERIFY(panel.chooseUnlike());
+        QVERIFY2(panel.statusText().startsWith("Chose 5 unlike of 7 shown (limit 1.00); 2 left out."), qPrintable(panel.statusText()));
+
+        // A member whose branch moved after the choice is refused with archive.moved.
+        int first = -1;
+        for (int r = 0; r < 7 && first < 0; ++r)
+            if (panel.unlikeCell(r, 4) == "kept") first = r;
+        QVERIFY(first >= 0);
+        {
+            auto moved = ws::DocumentBridge::attach(song, panel.unlikeCell(first, 2).toStdString());
+            QVERIFY(moved.ok());
+            Composition edited = mgtest::archiveSong();
+            edited.title = "moved";
+            QVERIFY(moved.value().edit(edited, "moved on").ok());
+        }
+        const int n = spy.count();
+        QVERIFY(!panel.openUnlikeAsDraft(first));
+        QVERIFY2(panel.statusText().contains("(archive.moved)"), qPrintable(panel.statusText()));
+        QCOMPARE(spy.count(), n);
     }
 
     // MG-1456 (CAP-0135) gui.candidate_browser.empty_starts_generation: with no stored candidates the panel offers

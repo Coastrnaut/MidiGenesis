@@ -32,6 +32,10 @@ Answers recorded from the R6-179 Spec Kit prompt (Q1-Q4) and one lead default (Q
   `studio theory export-notes` and `studio theory check`; engine output from R6-004 briefs comes in through the same
   songs (lead default: the songs are the engines' output for those briefs). The pre-build test uses two songs.
 
+### Session 2026-12-22
+
+- Q: Where does the E51 disagreement evidence live, given that the committed run record cannot be split? → A: disagreements.json (counts, labelled, songs) stays a run output file that `mg_evidence entry analyze --entry E51` writes into the run's output folder (not committed, not in the record's manifest); the committed evidence is the frozen record's result.json fields `secondary.disagreements`, `secondary.kappa` and `secondary.three_way_agreement` (lead decision under owner decision 322, reversible: frozen records are never rewritten or split).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Per-rule accuracy against construction labels (Priority: P1)
@@ -63,7 +67,7 @@ all candidate locations with a passage-cluster bootstrap interval (descriptive, 
 categorised as definition difference, product error or reference error by a mechanical brute-force application of the
 written definition (the exhaustive detector of the fixture generator).
 
-**Independent Test**: planted disagreements in the simulation land in the expected category and in disagreements.json.
+**Independent Test**: planted disagreements in the simulation land in the expected category of the disagreements.json run output (the planted test reads that file in the run's output folder).
 
 **Acceptance Scenarios**:
 
@@ -79,7 +83,7 @@ written definition (the exhaustive detector of the fixture generator).
 After MG-769 (evidence build) and MG-721 (validated `wilson_ci`, `cluster_bootstrap_ci`, `cohen_kappa`) pass, the lead
 runs `python -I scripts/experiments/run_experiment.py E51` on the evidence build from a clean tree; the result
 (including null or contrary, or not_estimable with its reason) is recorded with its manifest under
-docs/lab/engineering/rounds/round6/results/E-51/ with disagreements.json. This task stays open in this pre-build.
+docs/lab/engineering/rounds/round6/results/E-51/ (result.md, result.json); disagreements.json stays in the run's output folder. This task stays open in this pre-build.
 
 ### Edge Cases
 
@@ -109,8 +113,9 @@ docs/lab/engineering/rounds/round6/results/E-51/ with disagreements.json. This t
   count is reported to research as a preregistration wording mismatch (no change to the entry).
 - **FR-003**: The two control checkers MUST be scored; a control inside the passing range voids the scoring.
 - **FR-004**: Secondaries: F1, false alarms on hard negatives, reference precision and recall, per-rule kappa with a
-  passage-cluster percentile bootstrap (10,000 resamples, seed 20261203), disagreement categories with counts,
-  written to disagreements.json, and three-way agreement product/reference/brute-force detector per rule; descriptive
+  passage-cluster percentile bootstrap (10,000 resamples, seed 20261203), disagreement categories with counts
+  (written to the disagreements.json run output; recorded in result.json `secondary.disagreements`, with the kappa in
+  `secondary.kappa` and the three-way agreement in `secondary.three_way_agreement`), and three-way agreement product/reference/brute-force detector per rule; descriptive
   only.
 - **FR-005**: Outcome: `support` when every rule holds and both controls are outside; `contrary` when a rule fails
   (named); `null` when no rule fails but some are undetermined (listed); `not_estimable` with a reason when the studio

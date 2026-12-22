@@ -60,6 +60,7 @@ CompareDock::CompareDock(WorkspaceSource workspace, qt::TransportService* transp
     addHost("browser", tr("Candidates"), tr("the candidate browser"), [this](ComposerServices& s, QWidget* p) -> QWidget* {
         auto* b = new CandidateBrowserPanel(s.song, s.sessions, p);
         connect(b, &CandidateBrowserPanel::candidateChosen, this, [this](const QString& hash) { (void)openCandidate(hash); });
+        connect(b, &CandidateBrowserPanel::draftOpenRequested, this, &CompareDock::draftOpenRequested);  // MG-3853
         return b;
     });
     addHost("diff", tr("Differences"), tr("the before and after differences"),

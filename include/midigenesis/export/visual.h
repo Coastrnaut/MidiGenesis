@@ -41,6 +41,9 @@ Result<VisualEventsSummary> validateVisualEvents(const Json& doc);
 struct AvOptions {
     audio::RenderOptions audio;
     std::string failAfterFile;  // test hook: simulate a failure after writing this file (output must not appear)
+    // MG-2973 test hook: delay the rendered audio by this many silent frames (negative = 0) to plant a misalignment;
+    // no command sets it, and 0 leaves every byte unchanged.
+    int delayFramesForTest = 0;
 };
 struct AlignmentPoint {
     std::string kind;   // "first_onset" or "section_start"

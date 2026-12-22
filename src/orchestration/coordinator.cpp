@@ -543,7 +543,8 @@ void Coordinator::attachTools(const std::string& role, SessionStage stage, const
     ctx.tools = std::make_shared<RoleToolSession>(role, snap, policy);
     ctx.tools->setCancelCheck([this] { return cancelRequested(); });
     log_.add(role, sessionStageName(stage), "tools",
-             "tool loop offered: up to " + std::to_string(calls) + " provider call(s); turns recorded " + policy->loopLabel);
+             "tool loop offered: up to " + std::to_string(calls) + " provider call(s); turns recorded " + policy->loopLabel +
+                 (policy->callsPerTurn() != kDefaultToolCallsPerTurn ? "; calls per turn " + std::to_string(policy->callsPerTurn()) : std::string()));
 }
 
 RoleOutcome roleOutcomeOf(const Provenance& p, const std::string& stage) {

@@ -18,6 +18,12 @@ readonly_parent bundle.io nothing_written
 repeat_identity ok mid_json_musicxml_identical wav_reported_separately identity_block
 repeat_path_lists same_paths
 planted_byte_change detected
+renderer_entry ok name version=2.3.4 soundfont=a.sf2 sha256 sfversion=2.01
+renderer_unknown_versions ok version=unknown sfversion=unknown
+renderer_other_soundfont entries_differ repeat_same_bytes
+planted_entry_removed bundle.changed says_missing
+planted_other_soundfont bundle.changed names_both
+renderer_oscillator ok no_entry no_record
 stopped_before_moves child_stopped old_at_target one_partial
 stopped_before_moves_next ok new_at_target no_notes
 stopped_between_moves child_stopped target_missing one_previous

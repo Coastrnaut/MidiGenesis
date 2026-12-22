@@ -30,6 +30,10 @@ inline constexpr int kDefaultRoleToolTurns = 4;
 inline constexpr int kMinRoleToolTurns = 2;
 inline constexpr int kMaxRoleToolTurns = 8;
 inline constexpr std::size_t kMaxToolProposalsPerRole = 4;
+// MG-1953: calls one assistant turn may make in a role tool loop (the product default; a study arm may set 1).
+inline constexpr int kDefaultToolCallsPerTurn = 8;
+inline constexpr int kMinToolCallsPerTurn = 1;
+inline constexpr int kMaxToolCallsPerTurn = 8;
 
 // Runs one tool loop (role id for labelling and durable records). Must honour opts and never resend on its own.
 using ToolLoopRunner = std::function<ai::ToolLoopResult(std::string_view role, ai::ModelProvider& provider, const ai::StructuredRequest& req,
@@ -41,6 +45,9 @@ struct RoleToolPolicy {
     bool enabled = true;
     std::set<std::string> disabledRoles;
     int maxTurnsPerRole = kDefaultRoleToolTurns;  // clamped to 2..8
+    // MG-1953: a per-run setting (clamped to 1..8); a turn with more calls is refused with tool.too_many_calls and the
+    // role record names the setting when it is not the default 8.
+    int maxCallsPerTurn = kDefaultToolCallsPerTurn;
     RegistryToolResolver registryTool;            // null: registry entries are not offered
     ToolLoopRunner runner;                        // null: ai::runToolLoop in memory
     std::string loopLabel = "in memory (not durable)";  // run-log wording of where turns are recorded
@@ -49,6 +56,7 @@ struct RoleToolPolicy {
     // True when `role` may use tools under this policy (enabled, not switched off, has a session set).
     bool allows(std::string_view role) const;
     int turns() const;
+    int callsPerTurn() const;  // MG-1953
 };
 
 class RoleToolSession {
