@@ -45,7 +45,8 @@ hints and the header hints. AC-2 is the existing guide example lint check.
    over all tracks, or null), margin_ticks (downbeat - first note, or null), sounds_before_downbeat}`. Not added to
    `failed`; key order fixed; written after the existing parts.
 3. Tests: `tests/core_standalone/adherence_pickup_check.cpp` (mg_core) as `backlog.r8_451.ac01` in tests/adherence.cmake;
-   `tests/r6/mgl_parity/hint_text_check.cpp` (links mg_mcp like parity_check) as `backlog.r8_451.ac03` (engine hints) and
+   `tests/r6/mgl_parity/hint_text_check.cpp` (mg_core; runs the `midigenesis` and `midigenesis_mcp` executables like
+   parity_check) as `backlog.r8_451.ac03` (engine hints) and
    `backlog.r8_451.ac04` (header hints); `backlog.r8_451.ac02` = `mgl_guide_examples_lint_check` with the repo root.
 
 ## Constitution Check

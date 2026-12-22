@@ -16,10 +16,12 @@ touched areas: `core\.r6_adherence.*`, `mcp\..*adherence.*`, `cli\.studio.*adher
 
 ## Phase 1: Setup
 
-- [ ] T001 Add tests/core_standalone/adherence_pickup_check.cpp (mg_core; prints "adherence_pickup_check: OK") and register
+- [ ] T001 Add tests/core_standalone/adherence_pickup_check.cpp (links mg_core and mg_mcp, as
+  r6_evaluate_adherence_check does in tests/adherence.cmake, for the MCP case; prints "adherence_pickup_check: OK") and register
   `backlog.r8_451.ac01` in tests/adherence.cmake (TIMEOUT 300, PASS_REGULAR_EXPRESSION on the OK line)
-- [ ] T002 Add tests/r6/mgl_parity/hint_text_check.cpp (links mg_core and mg_mcp like parity_check.cpp; modes `engine` and
-  `header`) and register `backlog.r8_451.ac03` (`engine`) and `backlog.r8_451.ac04` (`header`) in tests/mcp/CMakeLists.txt
+- [ ] T002 Add tests/r6/mgl_parity/hint_text_check.cpp (links mg_core only and runs the `midigenesis` and
+  `midigenesis_mcp` executables passed as arguments, as parity_check.cpp does, tests/mcp/CMakeLists.txt:167-170; modes
+  `engine` and `header`) and register `backlog.r8_451.ac03` (`engine`) and `backlog.r8_451.ac04` (`header`) in tests/mcp/CMakeLists.txt
   next to `unit.r6_mcp_validate_matches_cli`; register `backlog.r8_451.ac02` in tests/mgl/CMakeLists.txt as
   `mg_core_tests mgl_guide_examples_lint_check "${PROJECT_SOURCE_DIR}"` (same program as `core.mgl_guide_examples_lint`)
 

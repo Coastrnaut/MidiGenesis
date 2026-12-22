@@ -75,8 +75,10 @@ first note sounds before the downbeat.
 
 ### Edge Cases
 
-- A song read from a MIDI file with no time map pickup has realised pickup 0; the part still reports it.
-- A pickup longer than one bar is refused by the plan check today; the report never sees it.
+- A song read from a MIDI file without a pickup bar has its first downbeat at the end of its first full bar; the part
+  still reports it, and the margin shows the difference from the realised pickup.
+- A pickup at least as long as bar 1 is refused by the plan check today (`mgl.time.pickup_too_long`); the report never
+  sees it.
 - A meter change at bar 1 does not move the downbeat tick.
 - The pickup part never changes the existing pass and fail lists of the report or the baseline attainment (MG-2632).
 
