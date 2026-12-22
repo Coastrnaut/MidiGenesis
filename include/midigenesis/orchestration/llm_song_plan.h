@@ -132,6 +132,9 @@ struct PlanPromptOptions {
     bool lessons = false;  // MG-1975: add the advisory plan.lessons v1 block to the system text (not v1)
     bool counterexamples = false;  // MG-2708: end a repair turn with the typed counterexamples and the statements to keep (not v1)
     bool grammar = false;  // MG-2709: end the system text with plan.grammar v1 and the MGL grammar (EBNF), as `mgl grammar` prints it (not v1)
+    // MG-1965: send a tempo or metre nobody chose as a marked default line (planRequestBriefText) and record
+    // `defaultsMarked: true` on the request event (not v1). Off: every request is byte-identical to before.
+    bool markDefaults = false;
 };
 struct PlanCheckOptions {
     bool lintErrorsRefuse = false;  // MG-619 lint errors become refusal reasons (the planner sets this for model replies)
@@ -228,6 +231,12 @@ struct PlanRepairPayload {
 std::string planConflictSetText(const std::vector<PlanReason>& hard, const std::vector<PlanReason>& soft);
 ai::StructuredRequest llmPlanRepairRequest(const PlanDraft& base, const std::string& model, int maxTokens, const PlanRepairPayload& repair,
                                      const PlanPromptOptions& options);
+// MG-1965: the brief lines of a plan request. planBriefText(base) unless options.markDefaults is set (version 2 and
+// later); then a tempo or metre nobody chose is sent as "Tempo: 120 BPM (a default: the person did not choose it, so the
+// plan may set another)" (the same for Metre), in planBriefText's order. The stored session brief never carries the mark.
+inline constexpr const char* kPlanDefaultMark = " (a default: the person did not choose it, so the plan may set another)";
+std::string planRequestBriefText(const PlanDraft& base, const PlanPromptOptions& options);
+bool planRequestMarksDefaults(const PlanPromptOptions& options);  // markDefaults and not version 1
 std::string llmPlanRequestDigest(const ai::StructuredRequest& req);  // SHA-256 hex of the canonical request JSON
 std::optional<std::string> extractMgl(std::string_view reply);
 

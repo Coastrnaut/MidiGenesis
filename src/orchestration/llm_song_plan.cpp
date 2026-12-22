@@ -419,6 +419,29 @@ std::vector<mgl::PlanCounterexample> planCounterexamplesOf(const PlanRepairPaylo
 }
 }  // namespace
 
+bool planRequestMarksDefaults(const PlanPromptOptions& options) {
+    return options.markDefaults && isPlanPromptVersion(options.version) && options.version != kPlanPromptVersionMg593;
+}
+
+std::string planRequestBriefText(const PlanDraft& base, const PlanPromptOptions& options) {
+    if (!planRequestMarksDefaults(options) || !(base.defaults.tempo || base.defaults.metre)) return planBriefText(base);
+    // MG-1965: the brief with every value line present, then the mark after each line nobody chose. The lines follow the
+    // prompt, so they are searched for after it.
+    PlanDraft shown = base;
+    shown.defaults.tempo = shown.defaults.metre = false;
+    std::string text = planBriefText(shown);
+    const auto mark = [&](bool nobodyChose, const std::string& line) {
+        if (!nobodyChose) return;
+        const std::size_t at = text.find(line, base.brief.prompt.size());
+        if (at == std::string::npos) return;
+        const std::size_t end = at + line.size();
+        if (end == text.size() || text[end] == '\n') text.insert(end, kPlanDefaultMark);
+    };
+    mark(base.defaults.tempo, "Tempo: " + std::to_string(base.brief.tempoBpm) + " BPM");
+    mark(base.defaults.metre, "Metre: " + meterText(base.brief.meterNumerator, base.brief.meterDenominator));
+    return text;
+}
+
 ai::StructuredRequest llmPlanRepairRequest(const PlanDraft& base, const std::string& model, int maxTokens, const PlanRepairPayload& repair,
                                      const PlanPromptOptions& options) {
     const std::vector<PlanReason>& repairReasons = repair.reasons;
@@ -435,7 +458,7 @@ ai::StructuredRequest llmPlanRepairRequest(const PlanDraft& base, const std::str
     r.maxTokens = maxTokens > 0 ? maxTokens : planTokensForLayers(base.brief.layers);
     r.reasoning = ai::validReasoningSetting(options.reasoning) ? options.reasoning : std::string(kDefaultPlanReasoning);
     const std::string names = layerNamesText(base.brief);  // MG-3538
-    std::string user = "Brief for the song session:\n" + planBriefText(base) + (names.empty() ? names : "\n\n" + names);
+    std::string user = "Brief for the song session:\n" + planRequestBriefText(base, options) + (names.empty() ? names : "\n\n" + names);
     if (version != kPlanPromptVersionMg593 && base.defaults.planDecides) user += "\n\n" + render("plan.names.user", 1, {});  // MG-3553
     user += "\n\nReply with the MGL plan for this song only.";
     if (!repairReasons.empty()) {
@@ -785,7 +808,8 @@ namespace {
 
 // One request event in its own transaction; returns the event id text.
 Result<std::string> recordRequest(ws::WorkspaceService& song, ws::IdGenerator& ids, ws::UtcTime at, const std::string& attempt, int turn,
-                                  const std::string& digest, const std::string& briefHash, const PlanProviderLabel& who, bool continuation = false) {
+                                  const std::string& digest, const std::string& briefHash, const PlanProviderLabel& who, bool continuation = false,
+                                  bool defaultsMarked = false) {
     if (song.readOnly()) return fail("ws.service.read_only", "the workspace is open read-only; nothing was sent");
     auto eid = ids.next<ws::IdKind::Event>();
     if (!eid.ok()) return eid.error();
@@ -800,6 +824,7 @@ Result<std::string> recordRequest(ws::WorkspaceService& song, ws::IdGenerator& i
     p["model"] = Json(clip(who.model, 64));
     p["mock"] = Json(who.mock);
     if (continuation) p["kind"] = Json("continuation");  // MG-1128 (absent on first and repair requests)
+    if (defaultsMarked) p["defaultsMarked"] = Json(true);  // MG-1965 (absent when the request carried no marks)
     auto tx = song.store().write();
     if (!tx.ok()) return mapTxError(tx.error());
     auto& w = *tx.value();
@@ -818,7 +843,7 @@ Result<PlanAsk> SongSessionPlanner::begin(const PlanDraft& base, std::string bri
     ask.options = options_;
     ask.request = llmPlanRequest(base, who.model, maxTokens, {}, ask.options);
     ask.digest = llmPlanRequestDigest(ask.request);
-    auto id = recordRequest(*song_, *ids_, now(), "", 1, ask.digest, ask.briefHash, who);
+    auto id = recordRequest(*song_, *ids_, now(), "", 1, ask.digest, ask.briefHash, who, false, planRequestMarksDefaults(ask.options));
     if (!id.ok()) return id.error();
     ask.attempt = id.value();
     ask.digests.push_back(ask.digest);
@@ -869,7 +894,8 @@ Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredR
         if (continuation_.reserve) refused = continuation_.reserve(next);
         if (!refused) {
             const std::string digest = llmPlanRequestDigest(next);
-            auto rec = recordRequest(*song_, *ids_, now(), ask.attempt, ask.turn + 1, digest, ask.briefHash, ask.who, true);
+            auto rec = recordRequest(*song_, *ids_, now(), ask.attempt, ask.turn + 1, digest, ask.briefHash, ask.who, true,
+                                     planRequestMarksDefaults(ask.options));
             if (!rec.ok()) return rec.error();
             ask.turn += 1;
             ask.continuationTurns += 1;
@@ -914,7 +940,8 @@ Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredR
             ai::StructuredRequest next = llmPlanRepairRequest(ask.base, ask.who.model, ask.request.maxTokens,
                                                         PlanRepairPayload{check.reasons, check.advisories, check.sentMgl, check.lintText}, ask.options);
             const std::string digest = llmPlanRequestDigest(next);
-            auto rec = recordRequest(*song_, *ids_, now(), ask.attempt, ask.turn + 1, digest, ask.briefHash, ask.who);
+            auto rec = recordRequest(*song_, *ids_, now(), ask.attempt, ask.turn + 1, digest, ask.briefHash, ask.who, false,
+                                     planRequestMarksDefaults(ask.options));
             if (!rec.ok()) return rec.error();
             ask.turn += 1;
             ask.repairTurns += 1;

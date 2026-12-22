@@ -1318,6 +1318,14 @@ target_link_libraries(studio_song_accept_plan_value_check PRIVATE mg_studio_cli 
 mg_apply_flags(studio_song_accept_plan_value_check)
 add_test(NAME core.studio_song_accept_plan_value COMMAND mg_core_tests studio_song_accept_plan_value_check "${CMAKE_CURRENT_BINARY_DIR}/studio_song_accept_plan_value")
 set_tests_properties(core.studio_song_accept_plan_value PROPERTIES PASS_REGULAR_EXPRESSION "studio_song_accept_plan_value_check: OK" TIMEOUT 600)
+# MG-1965: ai.prompt_defaults_marked. A tempo or metre nobody chose is sent as a marked, changeable default; stated values
+# are plain and kept; new `studio song create` flows are marked, a flow record from before keeps its request. Scripted mock
+# provider; Qt-free, every preset (specs/1965-mg-1965-mgl-plan-and-diagnostics-system-create-part-2-of-part-4).
+mg_test_program(mg_core_tests prompt_defaults_check cli/studio/song/prompt_defaults_check.cpp)
+target_link_libraries(prompt_defaults_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(prompt_defaults_check)
+add_test(NAME ai.prompt_defaults_marked COMMAND mg_core_tests prompt_defaults_check "${CMAKE_CURRENT_BINARY_DIR}/prompt_defaults_marked")
+set_tests_properties(ai.prompt_defaults_marked PROPERTIES PASS_REGULAR_EXPRESSION "prompt_defaults_check: OK" TIMEOUT 600)
 # MG-3793: core.studio_song_plan_prompt. `studio song create --plan-prompt 4` sends the plan request of prompt version 4 (role
 # ranges, engine minimums, lint-clean examples), proven by the recorded request digest; without the flag the default request is
 # unchanged; a bad value, the offline planner or a flow that has a plan is refused. Scripted mock provider; Qt-free, every preset.
