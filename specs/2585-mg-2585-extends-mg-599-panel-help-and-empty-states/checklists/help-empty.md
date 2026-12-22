@@ -10,35 +10,35 @@
 
 ## Empty section vs song
 
-- [ ] CHK001 Are the empty-section and empty-song texts both defined, with the section name rule? [Clarity, Spec §FR-001, Clarifications]
-- [ ] CHK002 Are the no-section and out-of-range cases defined? [Edge Case, Spec Edge Cases]
-- [ ] CHK003 Is the chords-but-no-notes case consistent with the song rule? [Consistency, Spec Edge Cases]
-- [ ] CHK004 Is the scope (which panels use the section rule) stated? [Scope, Spec Assumptions]
+- [x] CHK001 Are the empty-section and empty-song texts both defined, with the section name rule? [Clarity, Spec §FR-001, Clarifications]
+- [x] CHK002 Are the no-section and out-of-range cases defined? [Edge Case, Spec Edge Cases]
+- [x] CHK003 Is the chords-but-no-notes case consistent with the song rule? [Consistency, Spec Edge Cases]
+- [x] CHK004 Is the scope (which panels use the section rule) stated? [Scope, Spec Assumptions]
 
 ## Help view
 
-- [ ] CHK005 Are all five fields, their order and the missing-field text defined? [Completeness, Spec §FR-002, contracts]
-- [ ] CHK006 Is "home" defined in words a reader can predict? [Clarity, Clarifications]
-- [ ] CHK007 Is focus return on Escape defined, including the opener? [Accessibility, Spec §FR-003, US2 scenario 2]
-- [ ] CHK008 Is the one-view-at-a-time rule stated? [Edge Case, Spec §FR-003]
-- [ ] CHK009 Are the accessible name and the no-colour reading stated? [Accessibility, Spec §FR-002, US2 scenario 4]
-- [ ] CHK010 Is the keyboard reach of the help button stated without a new shortcut? [Spec §FR-009, Clarifications]
+- [x] CHK005 Are all five fields, their order and the missing-field text defined? [Completeness, Spec §FR-002, contracts]
+- [x] CHK006 Is "home" defined in words a reader can predict? [Clarity, Clarifications]
+- [x] CHK007 Is focus return on Escape defined, including the opener? [Accessibility, Spec §FR-003, US2 scenario 2]
+- [x] CHK008 Is the one-view-at-a-time rule stated? [Edge Case, Spec §FR-003]
+- [x] CHK009 Are the accessible name and the no-colour reading stated? [Accessibility, Spec §FR-002, US2 scenario 4]
+- [x] CHK010 Is the keyboard reach of the help button stated without a new shortcut? [Spec §FR-009, Clarifications]
 
 ## Session tab
 
-- [ ] CHK011 Is "a session exists" defined, with the three session cases? [Clarity, Spec §FR-004, §SC-003]
-- [ ] CHK012 Is the guidance text and the no-action rule defined? [Completeness, contracts]
+- [x] CHK011 Is "a session exists" defined, with the three session cases? [Clarity, Spec §FR-004, §SC-003]
+- [x] CHK012 Is the guidance text and the no-action rule defined? [Completeness, contracts]
 
 ## Jobs and Library proofs
 
-- [ ] CHK013 Are the Jobs and Library proofs stated as what is shown, not only rule presence? [Spec §FR-005, §FR-006, US4]
+- [x] CHK013 Are the Jobs and Library proofs stated as what is shown, not only rule presence? [Spec §FR-005, §FR-006, US4]
 
 ## Planted cases and acceptance
 
-- [ ] CHK014 Are the planted cases listed for every new check? [Measurability, Spec §FR-008, §SC-005]
-- [ ] CHK015 Are SC-001..SC-004 countable? [Measurability, Spec Success Criteria]
+- [x] CHK014 Are the planted cases listed for every new check? [Measurability, Spec §FR-008, §SC-005]
+- [x] CHK015 Are SC-001..SC-004 countable? [Measurability, Spec Success Criteria]
 
 ## Unchanged behaviour
 
-- [ ] CHK016 Is it stated that other empty states, catalogue text, layouts and songs are unchanged? [Spec §FR-007, Assumptions]
-- [ ] CHK017 Is it stated that no provider runs in tests and nothing touches the CHART or metric rows? [Spec §FR-009, Assumptions]
+- [x] CHK016 Is it stated that other empty states, catalogue text, layouts and songs are unchanged? [Spec §FR-007, Assumptions]
+- [x] CHK017 Is it stated that no provider runs in tests and nothing touches the CHART or metric rows? [Spec §FR-009, Assumptions]
