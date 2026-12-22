@@ -113,6 +113,14 @@ MG_TEST_MAIN(adherence_load_check) {
     CHECK(noBrief["songs"].size() == 1 && noBrief["songs"].asArray()[0]["part"].asString() == "score_vs_plan");
     CHECK(noBrief["songs"].asArray()[0]["load"].asInt() > 0);
 
+    // A given field whose verdict is not stated is given, not passed; the rate is rounded to 6 decimals (1 of 3).
+    Json unknown = reports[3];
+    unknown["plan_vs_brief"]["metre"]["pass"] = Json(nullptr);
+    unknown["plan_vs_brief"]["key"]["pass"] = Json(false);
+    const Json third = adherenceByConstraintLoadJson({unknown});
+    CHECK(rowsMatch(third, {{3, 1, 3, 1, 0}}));
+    CHECK(third["rows"].asArray()[0]["rate"].asDouble() == 0.333333);
+
     // No inputs: no rows, zero totals, null rate.
     const Json none = adherenceByConstraintLoadJson({});
     CHECK(none["rows"].size() == 0 && none["totals"]["songs"].asInt() == 0 && none["totals"]["rate"].isNull());
