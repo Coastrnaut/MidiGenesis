@@ -13,6 +13,17 @@
 MG-611 (role tool loops and their provenance). No predecessor is open. The Study-400 preregistration that sets and
 records the option for its arm is research's, not part of this feature.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (group agent rules): documented reversible defaults, not owner approvals.
+
+- Q: Which check decides that a plan is valid? → A: The same checks as `midigenesis mgl validate` (and the `mgl.validate` MCP tool): valid exactly when that validation reports ok.
+- Q: Where does a run set calls per turn? → A: On the run's role tool policy, the one setting every role tool loop of that run reads; the run log line that offers a tool loop also names the setting when it is not 8.
+- Q: How is a plan-check message worded? → A: `line <n>: <rule>: <message>`, one per diagnostic, in validation order; line 0 when the diagnostic has no line.
+- Q: What does the plan loop return when it stops? → A: The plan text of the call whose check reported valid, ok true; the provider is not asked for a closing text.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A study arm turns parallel tool use off (Priority: P1)
@@ -90,8 +101,8 @@ model can fix it. As soon as a check reports the plan valid, the loop ends with 
   the default MUST be unchanged byte for byte.
 - **FR-005**: `midigenesis_mcp` MUST exit with code 0, within 15 seconds, when a reply cannot be written because the
   client closed the output pipe, also while its input stays open; it MUST NOT be killed by a broken-pipe signal.
-- **FR-006**: The plan loop MUST offer one read-only plan-check tool that runs the same checks as MGL validation.
-- **FR-007**: Every plan-check message MUST name its line number and its rule id.
+- **FR-006**: The plan loop MUST offer one read-only plan-check tool that runs the same checks as MGL validation (`midigenesis mgl validate`); a plan is valid exactly when that validation reports ok.
+- **FR-007**: Every plan-check message MUST name its line number and its rule id, worded `line <n>: <rule>: <message>` (line 0 when unknown).
 - **FR-008**: The plan loop MUST end, without another provider request, after the turn in which a plan check reported
   the plan valid, returning that plan.
 - **FR-009**: Offline only: tests use scripted providers and local processes; no provider is called and nothing is spent.
