@@ -12,7 +12,7 @@ gets past it. MG-3563 promises that every part a merge does not take is either t
 
 ### Session 2026-12-22
 
-- Q: When the song and the draft both changed the same lock, but differently, what does the merge do? → A: It keeps the song's lock and names the part once, with the reason `both_changed`, as MG-3563 does for the other song-wide parts.
+- Q: When the song and the draft both changed the same lock, but differently, what does the merge do? → A: For a lock this cannot happen: a lock is set or not set, so when both versions changed it, they changed it the same way, and nothing new comes from the draft. Nothing is named then (analyze I1).
 - Q: Does an answer to a conflict (take the draft's value) bring the draft's lock along? → A: No. Every value taken from the draft, whether directly or by an answer, comes with the song's lock flag; the lock stays named.
 - Q: Is the lock difference counted against the common version or against the song? → A: Against the common version, as every other merge decision is; when the draft's flag equals the common version's, nothing is named.
 
@@ -93,8 +93,8 @@ conflict with only "keep current", as today (AC-4).
 - A lock change both in the song and in the draft (both set the same lock): nothing new from the draft, so nothing
   is named.
 - Region locks keep their MG-3563 handling (named as `region_lock:<id>`).
-- A draft whose only change is a lock: the merge takes nothing, names the lock, and apply stores a version equal to
-  the song (or reports that nothing changed, as an empty merge does today).
+- A draft whose only change is a lock: the merge takes nothing and names the lock. Apply is never refused with
+  `ws.service.locked`; it stores a version or reports "nothing changed" exactly as a merge that takes nothing does today.
 - Stored songs and drafts replay unchanged. Merges without lock changes give the same result and report as before.
 
 ## Requirements *(mandatory)*
@@ -105,8 +105,7 @@ conflict with only "keep current", as today (AC-4).
   stored version, given the same versions and the token from the preview.
 - **FR-002** (AC-2): A merge MUST NOT set or clear a lock on a track, note, chord or section. Each lock difference that
   comes only from the merged-in version is named once in the report's left-out list as `lock:<kind>:<identity>` with
-  the reason `lock_not_merged` (or `both_changed` when the song changed the same lock differently), and the item's
-  other changes are merged as before. A value taken by an answer to a conflict also comes with the song's lock flag.
+  the reason `lock_not_merged`, and the item's other changes are merged as before. A value taken by an answer to a conflict also comes with the song's lock flag.
 - **FR-003**: A new item that is locked in the merged-in version MUST arrive unlocked, and its lock is named.
 - **FR-004** (AC-3): The studio window, the command line, the MCP tool and a promotion MUST give the same stored version
   and the same left-out list for the same versions.

@@ -23,8 +23,8 @@
   - tracks and notes by number, chords by `start`, sections by `startBar`;
   - for an item with a common counterpart whose `locked` differs, set it back to the common flag;
   - for a new item with `locked == true`, set `false`;
-  - name `lock:<kind>:<identity>` with `lock_not_merged`, or `both_changed` when the current flag differs from both
-    the common flag and the draft's flag; name nothing when the current flag equals the draft's flag;
+  - name `lock:<kind>:<identity>` with `lock_not_merged`; name nothing when the current flag equals the draft's flag
+    (a lock is yes/no, so there is no both-changed case);
   - recompute `out.incoming.locks = orch::lockSummaryOf(out.incoming.score)`.
 - [ ] T003 Update the MergeLeftOut comment in `include/midigenesis/workspace/selective_merge.h:69-71` (new part
   `lock:<kind>:<identity>`).
@@ -43,13 +43,16 @@
   - the unlock of a target-locked track → named, and the lock stays;
   - a new locked note → arrives unlocked and is named;
   - both locked the same → nothing named;
-  - the song locked it and the draft changed the flag back (same as common) → nothing named.
+  - the song locked it and the draft changed the flag back (same as common) → nothing named;
+  - a draft whose only change is a lock → the lock is named, nothing is taken, and apply is not refused with
+    `ws.service.locked`.
 
 ## Phase 4: User Story 3 - doors (P2)
 
 - [ ] T006 [US3] Same file, case 3. One fixture, merged through `runMergeAction` (command line and studio branch
   family) and through `stageMerge` + `commitMerge` on the person's `DocumentBridge` (studio window). It is also promoted:
-  an assistant candidate saved from the draft's head by `saveCandidate`, then `runMergeAction` with promote. Equal score
+  an assistant candidate saved from the draft's head by `saveCandidate`, then `runMergeAction` with promote. The common
+  version is the fork point, so the draft's lock is a difference there too. Equal score
   hashes; the same `left_out` names the lock.
 - [ ] T007 [US3] Write `tests/core_standalone/mg4155_draft_lock_mcp_check.cpp` (links mg_mcp; harness as in
   `tests/core_standalone/r6_mcp_promote_merge_check.cpp`): `song.merge` preview, then apply. It stores the same score hash
