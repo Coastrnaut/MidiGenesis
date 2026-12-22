@@ -287,6 +287,20 @@ ToolOutcome constrained(const Json& a, ToolContext&) {
                                {{"max_leap", Json(c.maxLeap)}, {"anchors", Json(static_cast<std::int64_t>(anchors.size()))}}));
     }
     auto notes = gen::constrainedMelody(c, bc.input.ctx, rng);
+    if (!notes.ok() && notes.error().code == "search.infeasible") {
+        // MG-2239 AC-1: name the smallest group of the musician's constraints that cannot hold together.
+        const gen::MelodyConflict mc = gen::minimalMelodyConflict(c, bc.input.ctx);
+        std::string why;
+        if (mc.kind == gen::MelodyConflict::Kind::Conflict) {
+            why = "; minimal conflict set: ";
+            for (std::size_t i = 0; i < mc.names.size(); ++i) why += (i ? ", " : "") + mc.names[i];
+        } else if (mc.kind == gen::MelodyConflict::Kind::BackgroundOnly) {
+            why = "; no constraint set is to blame: the bars, key and chords allow no melody";
+        } else {
+            why = "; a melody exists, but the search found none within its beam width";
+        }
+        return fail(notes.error().code, notes.error().message + why);
+    }
     if (!notes.ok()) return fail(notes.error());
     if (auto e = tooMany(notes.value().size())) return *e;
     return ok(melodyResult("melody.constrained", notes.value(), bc, seed,

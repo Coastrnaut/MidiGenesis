@@ -471,6 +471,10 @@ if(MIDIGENESIS_BUILD_QT)
             set_tests_properties(${n} PROPERTIES TIMEOUT 300)
         endif()
     endforeach()
+    # MG-2213: the ledger name of the lock warning test (tests/gui/test_tempo_key_lock_warning.cpp, offscreen).
+    add_test(NAME backlog.cap_0572.ac01_warn_tempo_key_edit_over_locks COMMAND mg_studio_tests test_tempo_key_lock_warning)
+    set_tests_properties(backlog.cap_0572.ac01_warn_tempo_key_edit_over_locks PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-3661: the Song factory panel (tests/gui/test_factory_panel.cpp, offscreen, scratch folders, no provider).
     set_tests_properties(test_factory_panel PROPERTIES TIMEOUT 300)
     # MG-3635 (F26): the experiment monitor panel (tests/gui/test_experiment_monitor.cpp, offscreen, bounded).
@@ -781,6 +785,17 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-1650 (CAP-0234 AC-3/AC-4): music synonyms list their command with its keys; keyboard selection names the target.
     add_test(NAME backlog.cap_0234.ac03_palette_music_term_synonyms COMMAND mg_studio_tests test_command_palette musicSynonymsListKeysAndTarget)
     set_tests_properties(backlog.cap_0234.ac03_palette_music_term_synonyms PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2789 (R8-516, extends MG-598): palette history and use ranking (AC-1), focus into the opened panel with the song
+    # intact (AC-2), the F1 keyboard reference and shortcut refusals of MG-538/MG-527 (AC-3), every available panel entry
+    # opens a visible panel in both shells (AC-4/AC-5). Offscreen.
+    add_test(NAME backlog.r8_516.ac01 COMMAND mg_studio_tests test_command_palette historyRanksRecentAndPersists)
+    add_test(NAME backlog.r8_516.ac02_panel_focus_song_intact COMMAND mg_studio_tests test_command_palette panelOpenFocusesPanelSongIntact)
+    add_test(NAME backlog.r8_516.ac03_f1_reference_lists_live_map COMMAND mg_studio_tests test_shortcut_help rowsMatchLiveMap)
+    add_test(NAME backlog.r8_516.ac03_shortcut_refusals COMMAND mg_studio_tests test_keyboard_action_map assignClearResetAndRefusals)
+    add_test(NAME backlog.r8_516.ac04_every_panel_entry_opens COMMAND mg_studio_tests test_palette_catalogue everyAvailablePanelEntryOpens)
+    set_tests_properties(backlog.r8_516.ac01 backlog.r8_516.ac02_panel_focus_song_intact backlog.r8_516.ac03_f1_reference_lists_live_map
+        backlog.r8_516.ac03_shortcut_refusals backlog.r8_516.ac04_every_panel_entry_opens PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1503, MG-1556, MG-1560, MG-1566, MG-1574, MG-1575: tools of the layered piano roll (offscreen; written, not run).
     add_test(NAME backlog.cap_0164.ac01_fold_drum_lane_used_rows COMMAND mg_studio_tests test_layered_roll_tools foldedDrums)

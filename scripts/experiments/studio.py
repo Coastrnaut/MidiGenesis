@@ -891,6 +891,11 @@ class api:
         return client.call("auto log", *words, **given(locals()))
 
     @staticmethod
+    def auto_revise(client, *words, arm: str = None, brief: str = None, constraint: str = None, plan: str = None,
+                    rounds: int = None, seed_base: int = None, **host) -> Result:
+        return client.call("auto revise", *words, **given(locals()))
+
+    @staticmethod
     def auto_run(client, *words, arm: str = None, brief: str = None, budget: str = None, continue_run: int = None,
                  guard_pad_bass: bool = None, mock_script: str = None, n: int = None, novelty_guard: str = None,
                  plan: str = None, provider: str = None, stop: str = None, **host) -> Result:
@@ -1104,6 +1109,10 @@ class api:
                originality_screen: bool = None, out: str = None, overwrite: bool = None, phrase: str = None,
                revision: str = None, song_marks: bool = None, **host) -> Result:
         return client.call("export", *words, **given(locals()))
+
+    @staticmethod
+    def export_verify(client, *words, file: str = None, **host) -> Result:
+        return client.call("export verify", *words, **given(locals()))
 
     @staticmethod
     def history_list(client, *words, branch: str = None, limit: str = None, **host) -> Result:

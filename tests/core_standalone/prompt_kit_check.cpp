@@ -51,6 +51,8 @@ const Pin kPins[] = {
     {"melody.hooks.user", 2, "0bfcf911aad532655620961baeb24d49fe344ec50f568d1f35a8f49ad76bf003"},
     {"plan.channels", 1, "0b66899d0c3396227f5847baf362a3198093e0998ef255241dd44c96bdd13e98"},
     {"plan.detail", 1, "170aa3d56873f2acfe08aea7d30f0f65728fe27496a5562ae5363fec516f18d3"},
+    // MG-2709: header of the optional grammar reference (new; no earlier pin changed).
+    {"plan.grammar", 1, "ce85541eff98e7be5490b79591d927d216067920572566705eea16e52debea4b"},
     {"plan.layers", 1, "f0721d871bedec8a371fc389d0b33fb03bba6f5bb6dbffb0396b456441a01bda"},
     {"plan.lessons", 1, "961d606b33a1262d5549d8d2af2dfe033a4df7ba75b892bc759fedeb001363eb"},
     {"plan.names.user", 1, "9e7bd0b8bd7c72b8fe9785a3775d549c7f75ab4f3cb7c33de47341040b451f5b"},

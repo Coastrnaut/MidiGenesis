@@ -8,6 +8,12 @@
 //   prompt_key_check unsupported           the cases below, and the same cases against the planted fault (the notice
 //                                          dropped), which must fail on every case that has words
 //   prompt_key_check unsupported-planted   only the planted side (exits 1)
+// MG-3381 (DRAFT-02c): a bare tonic states the tonic only; the mode source is recorded apart from it.
+//   prompt_key_check modesource            every stated key above records whether its mode was stated, the Round1
+//                                          grammar always records it, the announced line says "tonic stated ...; mode
+//                                          not stated, major by default", and the plan and MIDI bytes are the same
+//                                          with the flag flipped (provenance only)
+//   prompt_key_check modesource presets    every built-in preset keeps a stated mode opposite to its default key
 #include "mg_test_main.h"
 
 #include <cctype>
@@ -20,6 +26,8 @@
 
 #include "midigenesis/ai/ai.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/generators/song.h"
+#include "midigenesis/midi/smf.h"
 
 namespace {
 int failures = 0;
@@ -233,10 +241,95 @@ int unsupportedMode(bool plantedOnly) {
 }
 }  // namespace
 
+// ---- MG-3381 ----
+// The expected-key entries above that name no mode (a bare tonic, read as major by the documented rule).
+const char* kBareTonicIds[] = {"P004", "P007", "P011", "P013", "P017", "P018", "P024", "X01", "X06", "X10", "X11",
+                               "X12", "X17", "X18", "X21", "X22", "X23", "X24", "X25"};
+bool isBareTonic(const char* id) {
+    for (const char* b : kBareTonicIds)
+        if (std::string(b) == id) return true;
+    return false;
+}
+std::vector<std::uint8_t> songBytes(const ai::SongPlan& plan) {
+    auto comp = gen::composeSong(ai::requestFromPlan(plan, 7));
+    if (!comp.ok()) return {};
+    return midi::writeSmf(midi::compositionToSmf(comp.value()));
+}
+int modeSourceMode() {
+    int bare = 0, stated = 0;
+    auto visit = [&](const Expect& e) {
+        const auto c = ai::compilePrompt(e.text);
+        const bool wantBare = isBareTonic(e.id);
+        check(c.keyResolution.stated, std::string(e.id) + " key stated");
+        check(c.keyResolution.modeStated == !wantBare, std::string(e.id) + " mode source " + (wantBare ? "not stated" : "stated") + " for '" + e.text + "'");
+        if (wantBare) {
+            ++bare;
+            check(c.key && c.key->scale == "major", std::string(e.id) + " bare tonic keeps the major key");
+            check(c.keyResolution.announcement.find("mode not stated, major by default") != std::string::npos, std::string(e.id) + " resolution says mode not stated: " + c.keyResolution.announcement);
+            ai::FallbackReport rep;
+            auto plan = ai::planWithFallback(nullptr, e.text, 1, 1, &rep);
+            const std::string tail = " major (tonic stated \"" + c.keyResolution.matched + "\"; mode not stated, major by default)";
+            check(plan.ok() && rep.keyNote.rfind("prompt key: ", 0) == 0 && rep.keyNote.size() > tail.size() &&
+                      rep.keyNote.compare(rep.keyNote.size() - tail.size(), tail.size(), tail) == 0,
+                  std::string(e.id) + " announced: '" + rep.keyNote + "'");
+            check(rep.keyNote.find(" (stated ") == std::string::npos, std::string(e.id) + " never 'stated' major");
+            // provenance only: the plan and the written song are the same with the flag flipped
+            auto flipped = c;
+            flipped.keyResolution.modeStated = true;
+            auto p1 = ai::planFromConstraints(c, 11), p2 = ai::planFromConstraints(flipped, 11);
+            check(p1.ok() && p2.ok() && ai::planToJson(p1.value()).dump() == ai::planToJson(p2.value()).dump(), std::string(e.id) + " plan unchanged by the flag");
+            if (p1.ok() && p2.ok() && bare <= 3) {
+                const auto b1 = songBytes(p1.value()), b2 = songBytes(p2.value());
+                check(!b1.empty() && b1 == b2, std::string(e.id) + " MIDI bytes unchanged by the flag");
+            }
+        } else {
+            ++stated;
+            check(c.keyResolution.announcement.find("(stated \"") != std::string::npos, std::string(e.id) + " stated mode keeps 'stated': " + c.keyResolution.announcement);
+        }
+    };
+    for (const auto& e : kTuning) visit(e);
+    for (const auto& e : kPhrasings) visit(e);
+    std::printf("mode source: %d bare tonics, %d stated modes\n", bare, stated);
+    check(bare == static_cast<int>(std::size(kBareTonicIds)), "every listed bare tonic was seen");
+    // the Round1 grammar needs a full mode word, so every key it reads has a stated mode (MG-286 reports unchanged)
+    for (const auto& e : kTuning)
+        for (const auto& k : ai::statedKeysInPrompt(e.text, ai::PromptKeyGrammar::Round1)) check(k.modeStated, std::string("round1 mode stated for ") + e.id);
+    // several keys: the first key's mode source is recorded
+    check(!ai::compilePrompt("a tune in E, later in A minor").keyResolution.modeStated, "first key (bare) decides the mode source");
+    check(ai::compilePrompt("a tune in A minor, later in E").keyResolution.modeStated, "first key (stated) decides the mode source");
+    // no key: nothing stated
+    const auto none = ai::compilePrompt("a song in a dark mood");
+    check(!none.keyResolution.stated && !none.keyResolution.modeStated, "no key: neither tonic nor mode stated");
+    if (failures) { std::printf("prompt_key_check: %d failures\n", failures); return 1; }
+    std::printf("prompt_key_check: OK\n");
+    return 0;
+}
+int presetMode() {
+    int n = 0;
+    for (const auto& preset : gen::genrePresets()) {
+        const bool major = preset.defaultKey.scale == "major";
+        const std::string mode = major ? "minor" : "major";
+        const std::string prompt = preset.id + " in D " + mode;
+        auto c = ai::compilePrompt(prompt);
+        c.genre = preset.id;  // the preset is chosen whatever the genre words matched
+        auto plan = ai::planFromConstraints(c, 3);
+        check(c.key && c.keyResolution.modeStated, preset.id + ": mode stated in '" + prompt + "'");
+        check(plan.ok() && plan.value().key.tonic == 2 && plan.value().key.scale == mode,
+              preset.id + ": stated D " + mode + " kept over the default " + ai::describeKey(preset.defaultKey) + " (got " + (plan.ok() ? ai::describeKey(plan.value().key) : std::string("no plan")) + ")");
+        ++n;
+    }
+    std::printf("presets checked: %d\n", n);
+    check(n > 0, "at least one preset");
+    if (failures) { std::printf("prompt_key_check: %d failures\n", failures); return 1; }
+    std::printf("prompt_key_check: OK\n");
+    return 0;
+}
+
 MG_TEST_MAIN_ARGS(prompt_key_check, int argc, char** argv) {
     if (argc < 2) { std::printf("usage: prompt_key_check REPO\n"); return 2; }
     if (std::string(argv[1]) == "unsupported" || std::string(argv[1]) == "unsupported-planted")
         return unsupportedMode(std::string(argv[1]) == "unsupported-planted");
+    if (std::string(argv[1]) == "modesource") return argc > 2 && std::string(argv[2]) == "presets" ? presetMode() : modeSourceMode();
     // the embedded phrasings are the committed MG-286 tuning prompts, verbatim and complete
     {
         auto j = Json::parse(readFile(std::string(argv[1]) + "/docs/lab/engineering/protocol/prompts/tuning.json"));
@@ -292,7 +385,8 @@ MG_TEST_MAIN_ARGS(prompt_key_check, int argc, char** argv) {
         ai::FallbackReport rep;
         auto plan = ai::planWithFallback(nullptr, kTuning[6].text, 1, 1, &rep);
         check(plan.ok() && plan.value().key.tonic == 4 && plan.value().key.scale == "major", "P007 plan in E major");
-        check(rep.keyNote == "prompt key: E major (stated \"in E\")", "P007 key note: '" + rep.keyNote + "'");
+        // MG-3381 amended this expectation: a bare tonic states the tonic only (was "prompt key: E major (stated "in E")")
+        check(rep.keyNote == "prompt key: E major (tonic stated \"in E\"; mode not stated, major by default)", "P007 key note: '" + rep.keyNote + "'");
         ai::FallbackReport rep2;
         (void)ai::planWithFallback(nullptr, kTuning[7].text, 1, 1, &rep2);
         check(rep2.keyNote == "prompt key: Bb minor (stated \"in B-flat minor\")", "P008 key note: '" + rep2.keyNote + "'");

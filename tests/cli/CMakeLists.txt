@@ -673,7 +673,7 @@ add_test(NAME cli.prompt_preset_override COMMAND midigenesis generate --prompt "
 set_tests_properties(cli.prompt_preset_override PROPERTIES PASS_REGULAR_EXPRESSION "prompt preset: lofi_hiphop overridden by --preset jazz")
 # MG-064 fix (research RP-164 X8): generate reads a bare tonic and a hyphenated accidental, and announces the default key.
 add_test(NAME cli.prompt_key_bare COMMAND midigenesis generate --prompt "Driving rock verse in E with power-chord guitar and steady eighth-note bass" --seed 2026 --out "${MG_CLI_OUT}/prompt_key_bare.mid")
-set_tests_properties(cli.prompt_key_bare PROPERTIES PASS_REGULAR_EXPRESSION "prompt key: E major [(]stated \"in E\"[)]")
+set_tests_properties(cli.prompt_key_bare PROPERTIES PASS_REGULAR_EXPRESSION "prompt key: E major [(]tonic stated \"in E\"; mode not stated, major by default[)]")  # MG-3381 amended
 add_test(NAME cli.prompt_key_flat COMMAND midigenesis generate --prompt "Funky clavinet riff in B-flat minor over syncopated kick and slap bass" --seed 2026 --out "${MG_CLI_OUT}/prompt_key_flat.mid")
 set_tests_properties(cli.prompt_key_flat PROPERTIES PASS_REGULAR_EXPRESSION "prompt key: Bb minor [(]stated \"in B-flat minor\"[)]")
 add_test(NAME cli.prompt_key_default COMMAND midigenesis generate --prompt "a song in a dark mood" --seed 1 --out "${MG_CLI_OUT}/prompt_key_default.mid")
@@ -685,6 +685,18 @@ add_test(NAME cli.prompt_tempo_range COMMAND midigenesis generate --prompt "hous
 set_tests_properties(cli.prompt_tempo_range PROPERTIES PASS_REGULAR_EXPRESSION "prompt tempo: 124 BPM [(]stated \"120-128 bpm\", midpoint of the range[)]")
 add_test(NAME cli.prompt_tempo_default COMMAND midigenesis generate --prompt "a song in a dark mood" --seed 1 --out "${MG_CLI_OUT}/prompt_tempo_default.mid")
 set_tests_properties(cli.prompt_tempo_default PROPERTIES PASS_REGULAR_EXPRESSION "notice: tempo not stated; using [0-9]+ BPM [(]default of preset progressive_trance[)]")
+# MG-3329 (DRAFT-02a): generate --prompt --read-back shows the brief's fields with their sources and writes nothing.
+foreach(_case text json nofile needs_prompt edit)
+    set(_name "cli.mg3329.read_back_${_case}")
+    if(_case STREQUAL "nofile")
+        set(_name "cli.mg3329.read_back_writes_nothing")
+    elseif(_case STREQUAL "edit")
+        set(_name "cli.mg3329.edit_used_by_generate")
+    endif()
+    add_test(NAME ${_name} COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis> "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/brief_read_back"
+        -DCASE=${_case} -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/brief_read_back.cmake")
+    set_tests_properties(${_name} PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "brief_read_back: OK")
+endforeach()
 # MG-2603: every prompt field is honoured or announced: tempo words read the chosen preset's band, the metre and the length
 # get a line (stated or default), lowercase keys with a joined accidental are read, and an unknown genre is named.
 add_test(NAME cli.prompt_fields.tempo_slow COMMAND midigenesis generate --prompt "a slow lofi hip hop beat" --seed 1 --out "${MG_CLI_OUT}/prompt_fields_slow.mid")
@@ -704,11 +716,28 @@ set_tests_properties(cli.prompt_fields.all_fields PROPERTIES PASS_REGULAR_EXPRES
 add_test(NAME cli.prompt_fields.defaults_announced COMMAND midigenesis generate --prompt "a song about the sea" --seed 1 --out "${MG_CLI_OUT}/prompt_fields_defaults.mid")
 set_tests_properties(cli.prompt_fields.defaults_announced PROPERTIES PASS_REGULAR_EXPRESSION "notice: key not stated; using [^\n]+\nnotice: tempo not stated; using [^\n]+\nnotice: meter not stated; using 4/4\nnotice: length not stated; using the form of preset progressive_trance [(][0-9]+ bars, [0-9.]+ seconds[)]\nnotice: no genre word")
 add_test(NAME cli.prompt_fields.lowercase_key COMMAND midigenesis generate --prompt "lofi hip hop in e-flat, 2 minutes" --seed 1 --out "${MG_CLI_OUT}/prompt_fields_key.mid")
-set_tests_properties(cli.prompt_fields.lowercase_key PROPERTIES PASS_REGULAR_EXPRESSION "prompt key: Eb major [(]stated \"in e-flat\"[)].*prompt length: 120 seconds [(]stated \"2 minutes\"[)]")
+set_tests_properties(cli.prompt_fields.lowercase_key PROPERTIES PASS_REGULAR_EXPRESSION "prompt key: Eb major [(]tonic stated \"in e-flat\"; mode not stated, major by default[)].*prompt length: 120 seconds [(]stated \"2 minutes\"[)]")
 add_test(NAME cli.prompt_fields.unknown_genre_named COMMAND midigenesis generate --prompt "a shoegaze song in E" --seed 1 --out "${MG_CLI_OUT}/prompt_fields_genre.mid")
 set_tests_properties(cli.prompt_fields.unknown_genre_named PROPERTIES PASS_REGULAR_EXPRESSION "notice: no genre word in the prompt matched a preset; using the default preset progressive_trance [^\n]*\"shoegaze\" names no preset [(]did you mean rock[?][)]")
 add_test(NAME cli.prompt_fields.meter_flag_wins COMMAND midigenesis generate --prompt "a waltz" --meter 4/4 --bars 8 --seed 1 --out "${MG_CLI_OUT}/prompt_fields_flags.mid")
 set_tests_properties(cli.prompt_fields.meter_flag_wins PROPERTIES PASS_REGULAR_EXPRESSION "prompt meter: \"waltz\" overridden by --meter 4/4\nprompt length: not stated; overridden by --bars 8")
+# MG-2969 (additions to MG-064): prompt conflicts are printed and stored with the key and tempo lines; MIDI bytes unchanged.
+foreach(_mg2969 lines project)
+    if(_mg2969 STREQUAL "lines")
+        set(_mg2969_name cli.mg2969_prompt_key_conflicts)
+    else()
+        set(_mg2969_name cli.mg2969_prompt_project_metadata)
+    endif()
+    add_test(NAME ${_mg2969_name}
+        COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg2969_${_mg2969}" -DMODE=${_mg2969}
+                -P "${PROJECT_SOURCE_DIR}/tests/cli/prompt/mg2969_prompt_conflicts.cmake")
+    set_tests_properties(${_mg2969_name} PROPERTIES PASS_REGULAR_EXPRESSION "mg2969_prompt_conflicts ${_mg2969}: OK" TIMEOUT 300)
+endforeach()
+# MG-2341: mgl diff compares canonical forms
+add_test(NAME cli.mg2341_mgl_diff
+    COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis> -DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg2341_mgl_diff
+            -DREPO=${PROJECT_SOURCE_DIR} -P "${PROJECT_SOURCE_DIR}/tests/cli/mgl/mg2341_mgl_diff.cmake")
+set_tests_properties(cli.mg2341_mgl_diff PROPERTIES PASS_REGULAR_EXPRESSION "mg2341_mgl_diff: OK" TIMEOUT 300)
 add_test(NAME cli.prompt_tempo_override COMMAND midigenesis generate --prompt "house groove at 124 bpm" --tempo 100 --seed 1 --out "${MG_CLI_OUT}/prompt_tempo_override.mid")
 set_tests_properties(cli.prompt_tempo_override PROPERTIES PASS_REGULAR_EXPRESSION "prompt tempo: 124 BPM overridden by --tempo 100")
 add_test(NAME cli.analyze_profile_setup COMMAND midigenesis generate --preset house --seed 1 --out "${MG_CLI_OUT}/house.mid" --project "${MG_CLI_OUT}/house.mgproj")
@@ -1023,6 +1052,13 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET midigenes
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_lab_arm_minor_mode"
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/lab/r6_lab_arm_minor_mode.cmake")
     set_tests_properties(cli.r6_lab_arm_minor_mode PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_lab_arm_minor_mode: OK" TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+    # MG-2830: the P001 key report names its denominator and pitched instruments; joined fixture and F# bound.
+    add_test(NAME cli.mg2830_p001_fsharp_joined
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DREPO=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg2830_p001_fsharp_joined"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/lab/mg2830_p001_fsharp_joined.cmake")
+    set_tests_properties(cli.mg2830_p001_fsharp_joined PROPERTIES PASS_REGULAR_EXPRESSION "cli.mg2830_p001_fsharp_joined: OK" TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
     set_tests_properties(cli.r6_studio_lab_plant_detect_rank PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_studio_lab_plant_detect_rank: OK"
         TIMEOUT 900 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
@@ -1937,6 +1973,20 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET mg_repo_c
                     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_auto_${_mg767_mode}"
                     -P "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/cli/auto_cli.cmake")
         set_tests_properties(cli.r6_auto_${_mg767_mode} PROPERTIES PASS_REGULAR_EXPRESSION "r6_auto_${_mg767_mode}: OK" TIMEOUT 900
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+endif()
+# MG-2720 (extends MG-767) backlog.r8_447.ac01: `studio auto revise`, the product entry point of the MG-682 bounded
+# revision loop; backlog.r8_447.ac02: the whole studio auto command/exit matrix never moves main or records a promote.
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    foreach(_mg2720_mode ac01 ac02)
+        add_test(NAME backlog.r8_447.${_mg2720_mode}
+            COMMAND ${CMAKE_COMMAND} "-DMODE=${_mg2720_mode}" "-DWS=$<TARGET_FILE:midigenesis_ws>"
+                    "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DFIXTURES=${MG_FIXTURE_DIR}"
+                    "-DHERE=${PROJECT_SOURCE_DIR}/tests/r6/autonomy/cli" "-DROOT=${PROJECT_SOURCE_DIR}"
+                    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r8_447_${_mg2720_mode}"
+                    -P "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/cli/auto_revise.cmake")
+        set_tests_properties(backlog.r8_447.${_mg2720_mode} PROPERTIES PASS_REGULAR_EXPRESSION "auto_revise_${_mg2720_mode}: OK" TIMEOUT 900
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
 endif()

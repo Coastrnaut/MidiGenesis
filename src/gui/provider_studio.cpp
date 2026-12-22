@@ -21,6 +21,7 @@
 #include <QLineEdit>
 #include <QPushButton>
 #include <QSettings>
+#include <QShortcut>
 #include <QSignalBlocker>
 #include <QSpinBox>
 #include <QVBoxLayout>
@@ -245,12 +246,16 @@ void ProviderStudio::build() {
     batchOffer_ = named(new QPushButton(tr("Show the batch offer"), batchBox), "studioBatchOffer", tr("Show the batch offer; nothing is sent"));
     batchSend_ = named(new QPushButton(tr("Accept and send this batch"), batchBox), "studioBatchSend", tr("Accept the batch offer and send the batch once"));
     batchCollect_ = named(new QPushButton(tr("Get the batch results"), batchBox), "studioBatchCollect", tr("Ask once for the results of the open batch"));
+    // MG-3847: Stop asks the provider once to cancel the open batch; nothing is sent again. Alt+W takes no menu access key and no other shortcut (Alt+B is the Generators dock's Keep as B).
+    batchStop_ = named(new QPushButton(tr("Stop the batch (Alt+W)"), batchBox), "studioBatchStop", tr("Stop the open batch; nothing is sent again"));
+    batchStop_->setAccessibleDescription(tr("Shortcut %1").arg(QKeySequence(Qt::ALT | Qt::Key_W).toString(QKeySequence::NativeText)));
     batchNote_ = named(new QLabel(batchBox), "studioBatchNote", tr("Batch route note"));
     batchNote_->setWordWrap(true);
     batchForm->addRow(batchOptIn_);
     batchForm->addRow(batchOffer_);
     batchForm->addRow(batchSend_);
     batchForm->addRow(batchCollect_);
+    batchForm->addRow(batchStop_);
     batchForm->addRow(batchNote_);
     root->addWidget(batchBox);
 
@@ -294,6 +299,15 @@ void ProviderStudio::build() {
     connect(batchOffer_, &QPushButton::clicked, this, [this] { batchNote_->setText(offerBatch()); });
     connect(batchSend_, &QPushButton::clicked, this, [this] { batchNote_->setText(sendBatch()); });
     connect(batchCollect_, &QPushButton::clicked, this, [this] { batchNote_->setText(collectBatches()); });
+    connect(batchStop_, &QPushButton::clicked, this, [this] { batchNote_->setText(stopBatches()); });
+    {
+        auto* stopKey = new QShortcut(QKeySequence(Qt::ALT | Qt::Key_W), this);  // MG-3847
+        stopKey->setContext(Qt::WidgetWithChildrenShortcut);
+        stopKey->setProperty("mgKeyId", QStringLiteral("providerStudio.stopBatch"));  // one id in both shells (keyboard.md)
+        stopKey->setProperty("mgKeyLabel", tr("Provider studio: Stop the batch"));
+        connect(stopKey, &QShortcut::activated, batchStop_, [this] { if (batchStop_->isEnabled()) batchStop_->click(); });
+        setTabOrder(batchCollect_, batchStop_);
+    }
     auto applyBudget = [this] { setBudget(maxRequests_->value(), maxTokens_->value(), maxCost_->value()); };
     connect(maxRequests_, &QSpinBox::valueChanged, this, applyBudget);
     connect(maxTokens_, &QSpinBox::valueChanged, this, applyBudget);
@@ -527,6 +541,7 @@ void ProviderStudio::withdrawBatchOffer() {
     if (batch_) batch_->offerId = 0;
     batchSend_->setEnabled(false);
     batchCollect_->setEnabled(batch_ && !batch_->busy && !batch_->open.empty());
+    batchStop_->setEnabled(batch_ && !batch_->busy && !batch_->open.empty());  // MG-3847
 }
 
 void ProviderStudio::bookBatches() {
@@ -628,6 +643,41 @@ QString ProviderStudio::collectBatches() {
             else if (!i.response.ok) said << tr("Batch %1 is finished. The request failed: %2.").arg(name, QString::fromStdString(i.response.failure.message));
             else said << tr("Batch %1 is finished. Claude answered \"%2\".").arg(name, QString::fromStdString(i.response.text).left(40));
         }
+    }
+    b.busy = false;
+    bookBatches();
+    refresh();
+    readSongBatches();
+    return said.join(QLatin1Char(' '));
+}
+
+// MG-3847 (specs/3847-mg-3847-provider-batch-stop-button): one cancel per open batch, then one read of what the provider
+// still returns; the batch is closed and its record says which requests were answered and which were cancelled. Never
+// submits anything.
+QString ProviderStudio::stopBatches() {
+    if (!batch_ || batch_->busy || batch_->open.empty()) return tr("There is no open batch.");
+    Batch& b = batch();
+    const auto cfg = batchConfig();
+    if (!cfg) return tr("The batch was not stopped: choose Claude again first. The batch stays open.");
+    b.route.setConfig(*cfg);
+    QStringList said;
+    const auto open = b.open;
+    b.busy = true;
+    for (const std::string& id : open) {
+        const mg::ai::BatchCollected c = runOffUiThread<mg::ai::BatchCollected>([&b, &id] { return b.sender.cancel(id); });
+        const QString name = QString::fromStdString(id);
+        if (c.pending || c.code == mg::ai::kBatchUnknownCode) {
+            said << tr("Batch %1 was not stopped: %2.").arg(name, QString::fromStdString(c.message));
+            continue;
+        }
+        QStringList answered, cancelled;
+        for (const auto& i : c.items) {
+            const bool wasCancelled = i.missing || (!i.response.ok && i.response.failure.kind == mg::ai::FailureKind::Cancelled);
+            (wasCancelled ? cancelled : answered) << QString::fromStdString(i.name);
+        }
+        const QString none = tr("none");
+        said << tr("Batch %1 was stopped. Answered: %2. Cancelled: %3. Nothing was sent again.")
+                    .arg(name, answered.isEmpty() ? none : answered.join(QStringLiteral(", ")), cancelled.isEmpty() ? none : cancelled.join(QStringLiteral(", ")));
     }
     b.busy = false;
     bookBatches();

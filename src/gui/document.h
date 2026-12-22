@@ -67,6 +67,11 @@ public:
     const Composition& comp() const;
     // Applies a mutation as one undoable step; returns false (and leaves the document unchanged) on failure.
     bool apply(const QString& label, const std::function<Status(Composition&)>& op, QString* error = nullptr);
+    // MG-2213: asked by apply() before it commits a change whose tempo, metre or key reaches locked sections, region locks
+    // or locked tracks (orch::tempoKeyLockWarning), with the warning text; false cancels: apply() returns false with
+    // doc.lock_warning.cancelled and nothing changes. Unset (the default, agents and tests): never asked.
+    using LockWarningConfirm = std::function<bool(const QString& warning)>;
+    void setLockWarningConfirm(LockWarningConfirm confirm) { lockWarningConfirm_ = std::move(confirm); }
     void setComposition(const Composition& c, const QString& label);
     // MG-1562: the same, and the song is another one. MG-3794: `report` = the details of its MIDI import, kept with the
     // song for this session (undo back to the song finds them again); they are not saved with the project.
@@ -354,6 +359,7 @@ signals:
     void backupStatusChanged();       // MG-348
 
 private:
+    LockWarningConfirm lockWarningConfirm_;  // MG-2213
     std::optional<bool> padBassGuard_;  // MG-1544
     bool guardNewSongs_ = true;
     std::vector<gen::PadBassRepair> padBassRepairs_;

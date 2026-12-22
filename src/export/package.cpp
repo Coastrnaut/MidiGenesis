@@ -772,8 +772,19 @@ Json requestJsonImpl(const gen::ComposeRequest& r) {
     j["form"] = r.form;
     if (r.totalBars) j["totalBars"] = *r.totalBars;  // MG-1395
     Json secs = Json::array();
-    for (const auto& s : r.sections) { Json e = Json::object(); e["label"] = s.label; e["type"] = s.type; e["bars"] = s.bars; e["energy"] = s.energy; secs.push(e); }
+    for (const auto& s : r.sections) {
+        Json e = Json::object(); e["label"] = s.label; e["type"] = s.type; e["bars"] = s.bars; e["energy"] = s.energy;
+        if (s.tension) e["tension"] = *s.tension;  // MG-3846: written only when declared
+        secs.push(e);
+    }
     j["sections"] = secs;
+    if (r.tempoEnd) j["tempoEnd"] = *r.tempoEnd;  // MG-3846 (MG-2550 end tempo): written only when set
+    {  // MG-3846: chord snap per role, written only when a role carries it (an explicit 0 included)
+        Json snap = Json::object();
+        for (const auto& [ro, params] : r.roleParams)
+            if (auto x = params.find("chord_snap"); x != params.end()) snap[roleName(ro)] = x->second;
+        if (!snap.asObject().empty()) j["chordSnap"] = snap;
+    }
     Json roles = Json::array(); for (auto ro : r.roles) roles.push(roleName(ro)); j["roles"] = roles;
     Json ov = Json::object(); for (auto& [ro, s] : r.strategyOverride) ov[roleName(ro)] = s; j["strategyOverride"] = ov;
     // MG-1543/MG-1544 opt-in song switches: written only when on, so existing packages stay byte-identical; a package
@@ -807,7 +818,13 @@ gen::ComposeRequest requestFromImpl(const Json& j) {
     if (j["meter"].size() == 2) { r.meterNumerator = static_cast<int>(j["meter"].asArray()[0].asInt()); r.meterDenominator = static_cast<int>(j["meter"].asArray()[1].asInt()); }
     r.form = j["form"].asString();
     if (j.contains("totalBars")) r.totalBars = static_cast<int>(j["totalBars"].asInt());
-    for (const auto& s : j["sections"].asArray()) r.sections.push_back({s["label"].asString(), s["type"].asString(), static_cast<int>(s["bars"].asInt()), s["energy"].asDouble()});
+    for (const auto& s : j["sections"].asArray()) {
+        r.sections.push_back({s["label"].asString(), s["type"].asString(), static_cast<int>(s["bars"].asInt()), s["energy"].asDouble()});
+        if (s["tension"].isNumber()) r.sections.back().tension = s["tension"].asDouble();  // MG-3846
+    }
+    if (j["tempoEnd"].isNumber()) r.tempoEnd = j["tempoEnd"].asDouble();  // MG-3846
+    for (const auto& [k, v] : j["chordSnap"].asObject())               // MG-3846
+        if (auto x = roleFromName(k); x && v.isNumber()) r.roleParams[x.value()]["chord_snap"] = v.asDouble();
     for (const auto& ro : j["roles"].asArray()) { auto x = roleFromName(ro.asString()); if (x) r.roles.push_back(x.value()); }
     for (const auto& [k, v] : j["strategyOverride"].asObject()) { auto x = roleFromName(k); if (x) r.strategyOverride[x.value()] = v.asString(); }
     r.reuseTheme = j["reuseTheme"].asBool(false);            // MG-1543

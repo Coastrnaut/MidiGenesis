@@ -325,8 +325,11 @@ backlog.cap_0543.ac04_report_cross_role_harmony_clashes	same test, same sources,
 backlog.cap_0564.ac01_role_to_instrument_routing_dictionary	same test, same sources, runs in test-release	yes
 backlog.cap_0566.ac01_name_unsupported_prompt_words	same test, same sources, runs in test-release	yes
 backlog.cap_0567.ac01_generate_with_chosen_section_context	same test, same sources, runs in test-release	yes
+backlog.cap_0573.ac01_library_facts_per_location	same test, same sources, runs in test-release	yes
 backlog.cap_0577.ac01_piano_roll_earcons	same test, same sources, runs in test-release	yes
+backlog.cap_0581.ac01	same test, same sources, runs in test-release	yes
 backlog.cap_0593.ac01_infer_bass_role_from_register	same test, same sources, runs in test-release	yes
+backlog.cap_0598.ac01_minimal_conflict_set	same test, same sources, runs in test-release	yes
 backlog.cx016_0216.ac01_stage_progress_and_time	same test, same sources, runs in test-release	yes
 backlog.mg_1604.release_velocity_is_named	same test, same sources, runs in test-release	yes
 backlog.mg_2599.ac05_energy_inputs	same test, same sources, runs in test-release	yes
@@ -370,6 +373,7 @@ backlog.r8_026.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_121.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_265.ac02_retry_rules	same test, same sources, runs in test-release	yes
 backlog.r8_265.ac03_run_trace	same test, same sources, runs in test-release	yes
+backlog.r8_310.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_315.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_315.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_316.ac01	same test, same sources, runs in test-release	yes
@@ -419,6 +423,7 @@ backlog.r8_493.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_523.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_526.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_526.ac02	same test, same sources, runs in test-release	yes
+backlog.r_idea_23204.ac01	same test, same sources, runs in test-release	yes
 benchmark.comparative_reduced	same test, same sources, runs in test-release	yes
 benchmark.comparative_report	same test, same sources, runs in test-release	yes
 benchmark.round1_baseline	same test, same sources, runs in test-release	yes
@@ -619,6 +624,10 @@ cli.locks_before_saving_commands	same test, same sources, runs in test-release	y
 cli.locks_before_saving_function	same test, same sources, runs in test-release	yes
 cli.memory	same test, same sources, runs in test-release	yes
 cli.metrics_batch	same test, same sources, runs in test-release	yes
+cli.mg2341_mgl_diff	same test, same sources, runs in test-release	yes
+cli.mg2830_p001_fsharp_joined	same test, same sources, runs in test-release	yes
+cli.mg2969_prompt_key_conflicts	same test, same sources, runs in test-release	yes
+cli.mg2969_prompt_project_metadata	same test, same sources, runs in test-release	yes
 cli.mgl_arrange_energy_project	same test, same sources, runs in test-release	yes
 cli.mgl_compile_a	same test, same sources, runs in test-release	yes
 cli.mgl_compile_b	same test, same sources, runs in test-release	yes
@@ -1093,6 +1102,7 @@ mcp.chord_snap_candidate_gate	same test, same sources, runs in test-release	yes
 mcp.critique_sources	same test, same sources, runs in test-release	yes
 mcp.end_to_end	same test, same sources, runs in test-release	yes
 mcp.export_musicxml_xsd	same test, same sources, runs in test-release	yes
+mcp.gate_draft_branch	same test, same sources, runs in test-release	yes
 mcp.lane_id_fields	same test, same sources, runs in test-release	yes
 mcp.literature_metrics	same test, same sources, runs in test-release	yes
 mcp.melody_harmonize	same test, same sources, runs in test-release	yes

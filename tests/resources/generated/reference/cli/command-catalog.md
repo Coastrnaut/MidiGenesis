@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 192
+Catalog version: mg.studio.catalog/1 minor 194
 
-Commands: 192. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 194. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -5556,7 +5556,7 @@ Parameter schema:
       "type": "boolean"
     },
     "export_report": {
-      "description": "mid and musicxml: also write song.<format>.export_report.json, which lists what the file says differently and names the version; package: name the version in export_report.json",
+      "description": "mid and musicxml: also write song.<format>.export_report.json, which lists what the file says differently and names the version (mid: also the take, the sha256 of song.mid, checked by studio export verify); package: name the version in export_report.json",
       "type": "boolean"
     },
     "format": {
@@ -5794,6 +5794,76 @@ Output schema (`result`):
     "manifest",
     "engine_version",
     "written"
+  ],
+  "type": "object"
+}
+```
+
+## studio export verify
+
+MG-3524: check that an exported MIDI file and its export report are from the same export (--file song.mid); read-only
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation)
+- Outcomes (`result.outcome`): `same_take`, `no_report`, `unmarked_report`
+
+Examples:
+
+- `studio export verify --json` -> exit 2: --file is required
+- `studio export verify --file {outdir}/missing.mid --json` -> exit 3: a file that does not exist cannot be read
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "file": {
+      "description": "the exported MIDI file; its report is the file name plus .export_report.json beside it",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "file"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "midi_take": {
+      "description": "sha256 of the MIDI file",
+      "type": "string"
+    },
+    "pair": {
+      "description": "same_take: the report names this MIDI file; no_report: none beside it; unmarked_report: a report written before takes were recorded",
+      "enum": [
+        "same_take",
+        "no_report",
+        "unmarked_report"
+      ],
+      "type": "string"
+    },
+    "report": {
+      "description": "the report's file name",
+      "type": "string"
+    },
+    "report_take": {
+      "description": "the report's take_sha256; absent when there is no report or it names no take",
+      "type": "string"
+    }
+  },
+  "required": [
+    "pair",
+    "midi_take",
+    "report"
   ],
   "type": "object"
 }
@@ -20591,6 +20661,143 @@ Output schema (`result`):
     "decisions",
     "faults",
     "outcome"
+  ],
+  "type": "object"
+}
+```
+
+## studio auto revise
+
+MG-2720: the MG-682 bounded revision loop (located repair or resample, matched rounds) against one located constraint on a new draft branch auto/revise-N (offline only; never promotes)
+
+- Side effect: write
+- Needs: consent no, budget no, base revision optional, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio auto revise --project {project} --plan {song} --constraint {song} --arm located-repair --json` -> exit 4: the constraint must be a located constraint JSON file (a song file is refused before anything is written)
+- `studio auto revise --project {project} --plan {song} --arm best --json` -> exit 2: --arm takes located-repair or resample only
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "arm": {
+      "description": "MG-682 arm: located repair re-realises the located track in the located bars, resample the whole plan",
+      "enum": [
+        "located-repair",
+        "resample"
+      ],
+      "type": "string"
+    },
+    "brief": {
+      "description": "brief targets file; every round is re-checked against it and a round that breaks it is refused",
+      "type": "string"
+    },
+    "constraint": {
+      "description": "located constraint JSON file: track, from_bar, to_bar, kind (max_pitch, min_pitch, note_count), bound or lo and hi",
+      "type": "string"
+    },
+    "plan": {
+      "description": "MGL plan file",
+      "type": "string"
+    },
+    "rounds": {
+      "description": "evaluation rounds, the matched budget (default 4)",
+      "maximum": 8,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "seed_base": {
+      "description": "round r uses seed_base + r (default 1000; the initial realisation uses seed 1)",
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "arm",
+    "plan",
+    "constraint"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "arm": {
+      "enum": [
+        "located_repair",
+        "resample"
+      ],
+      "type": "string"
+    },
+    "branch": {
+      "type": "string"
+    },
+    "budget": {
+      "type": "integer"
+    },
+    "cost_micros": {
+      "enum": [
+        0
+      ],
+      "type": "integer"
+    },
+    "evaluations": {
+      "type": "integer"
+    },
+    "final_distance": {
+      "type": "integer"
+    },
+    "improved": {
+      "type": "boolean"
+    },
+    "initial_distance": {
+      "type": "integer"
+    },
+    "record": {
+      "description": "the midigenesis.r6.revision_arm.v1 record (rounds, seeds, distances, refusals, span hashes, curve)",
+      "type": "object"
+    },
+    "record_sha256": {
+      "description": "sha256 of the record JSON, also named in the version's reason",
+      "type": "string"
+    },
+    "revision": {
+      "description": "the one version on the branch: the best accepted song, or the initial realisation",
+      "type": "string"
+    },
+    "run": {
+      "description": "the N of the draft branch auto/revise-N",
+      "minimum": 1,
+      "type": "integer"
+    },
+    "satisfied": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "run",
+    "arm",
+    "branch",
+    "revision",
+    "budget",
+    "evaluations",
+    "initial_distance",
+    "final_distance",
+    "satisfied",
+    "improved",
+    "cost_micros",
+    "record",
+    "record_sha256"
   ],
   "type": "object"
 }

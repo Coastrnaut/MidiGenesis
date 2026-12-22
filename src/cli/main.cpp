@@ -37,6 +37,7 @@
 #include <vector>
 
 #include "midigenesis/ai/ai.h"
+#include "midigenesis/ai/brief_readback.h"
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/analysis/corpus.h"
 #include "midigenesis/theory/low_tuning.h"
@@ -143,7 +144,8 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"generate", {{"preset", "prompt", "seed", "tempo", "key", "form", "bars", "meter", "strategy", "out", "project", "title", "one-note-riff", "drum-rules",
                        "bass-budget", "duration", "mood", "instruments", "constraints", "layers", "tuning", "lyrics", "beats",
                        "chords", "fit-parent", "dialect", "section", "lane", "fit-report"},
-                      {"strict", "reuse-theme", "independent-bass", "guard-pad-bass", "no-guard-pad-bass", "drums-follow-bass", "drums-follow-parts", "kick-bass", "boundary-melody"}}},
+                      {"strict", "reuse-theme", "independent-bass", "guard-pad-bass", "no-guard-pad-bass", "drums-follow-bass", "drums-follow-parts", "kick-bass", "boundary-melody",
+                       "read-back", "json"}}},
         {"beat-feel", {{"track", "delay-beats", "delay-ms", "swing", "regions", "out"}, {}}},
         {"bass-lag", {{"bass", "drums", "window"}, {}}},
         {"kick-lock", {{"bass", "drums", "window", "kick-pitches", "dialect", "out"}, {"json"}}},
@@ -227,6 +229,7 @@ const char* usageText() {
                  "exit codes: 0 ok, 2 bad argument (unknown option, value or name), 3 file not readable or writable, 4 input not understood, 5 refused by a rule, 6 export or write failed, 7 unknown (chart check)\n"
                  "  midigenesis --version [--json]   (--json: build provenance as one JSON object)\n"
                  "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N | --duration SECONDS|M:SS] [--meter N/D] [--beats dotted] [--instruments A,B] [--mood TEXT] [--constraints A;B] [--layers N] [--tuning ID] [--lyrics TEXT] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--drums-follow-bass | --drums-follow-parts | --kick-bass [--bass-budget N]] [--drum-rules 1|2] [--no-guard-pad-bass | --one-note-riff ROLE[,ROLE]] [--boundary-melody] --out FILE.mid [--project FILE.mgproj] [--chords PLAN | --fit-parent CHART --dialect D --section N|NAME|KIND[N]|KIND[last] [--lane CODE]] [--fit-report FILE.json]\n"
+                 "  midigenesis generate --prompt TEXT --read-back [--json] [--tempo BPM] [--key NOTE:scale] [--meter N/D] [--bars N] [--seed N]   (MG-3329: how the brief was read; writes no file)\n"
                  "  midigenesis validate FILE.mid|FILE.musicxml [--lenient]   (does not list mistakes in the notation of a score; score-check does)\n"
                  "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--weight-details] [--all] [--brief BRIEF.json] [--melody-track NAME]   (--all: every catalogue metric, not only the 39 baseline ones; --brief: compare the genre the plan states with the brief; --melody-track: exact name of one pitched track)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
@@ -660,7 +663,50 @@ int writeFitReport(const Args& a, const FitSetup& f, const std::vector<ChordEven
     return 0;
 }
 
+// MG-3329: `generate --prompt TEXT --read-back [--json]`: the brief's six fields with their sources, before any notes
+// exist; the --tempo, --key, --meter and --bars flags are the edits. Writes no file and builds no provider.
+int cmdReadBack(const Args& a) {
+    if (!a.has("prompt")) return fail(2, "--read-back needs --prompt");
+    if (a.has("out") || a.has("project")) std::cerr << "notice: --read-back writes no file; --out and --project are ignored\n";
+    ai::ReadBackEdits edits;
+    if (a.has("tempo")) {
+        auto t = cli::parseNumber(a.get("tempo"));
+        if (!t) return fail(2, "--tempo needs a complete finite number, got '" + a.get("tempo") + "'");
+        edits.tempo = *t;
+    }
+    if (a.has("key")) {
+        const std::string k = a.get("key");
+        const auto colon = k.find(':');
+        auto tonic = theory::pitchClassFromName(k.substr(0, colon));
+        if (!tonic) return fail(2, tonic.error().message);
+        edits.key = KeySignature{tonic.value(), colon == std::string::npos ? "major" : k.substr(colon + 1)};
+    }
+    if (a.has("meter")) {
+        auto m = parseMeter(a.get("meter"));
+        if (!m) return fail(2, "--meter needs N/D, for example 3/4, got '" + a.get("meter") + "'");
+        edits.meter = *m;
+    }
+    if (a.has("bars")) {
+        auto b = cli::wholeOption("bars", a.get("bars"), a.has("strict"), nullptr);
+        if (auto* f = std::get_if<cli::ParseFailure>(&b)) return fail(f->exitCode, f->message);
+        if (std::get<long long>(b) < 1) return fail(2, "--bars needs a whole number >= 1");
+        edits.bars = static_cast<int>(std::min<long long>(std::get<long long>(b), 100000));
+    }
+    std::uint64_t seed = 1;
+    if (a.has("seed")) {
+        auto v = cli::parseNumber(a.get("seed"));
+        if (!v || *v < 0) return fail(2, "--seed needs a whole number >= 0");
+        seed = static_cast<std::uint64_t>(std::floor(*v));
+    }
+    auto r = ai::briefReadBack(a.get("prompt"), edits, seed);
+    if (!r) return fail(5, r.error().message);
+    if (a.has("json")) std::cout << ai::readBackJson(r.value()).dump() << "\n";
+    else std::cout << ai::readBackText(r.value());
+    return 0;
+}
+
 int cmdGenerate(const Args& a) {
+    if (a.has("read-back")) return cmdReadBack(a);  // MG-3329
     if (!a.has("out")) return fail(2, "--out is required");
     // MG-653: whole-number and numeric options are parsed completely; a fractional --seed warns or (--strict) fails.
     const bool strict = a.has("strict");
@@ -740,8 +786,10 @@ int cmdGenerate(const Args& a) {
     exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(a.get("out")).filename()), midiReport);
     // MG-064 fix (research RP-164 X8): the key is the one the prompt states, or an announced default (never silent).
     std::string keyLine, tempoLine;
+    std::vector<std::string> conflictLines;  // MG-2969: the prompt's conflicts, one printed line each (never resolved silently)
     if (a.has("prompt")) {
         auto pc = ai::compilePrompt(a.get("prompt"));
+        for (const auto& conflict : pc.conflicts) conflictLines.push_back("conflict: " + conflict);
         ai::applyTempoWords(pc, a.get("prompt"));  // MG-2603: as requestFrom read it
         // MG-064 tempo fix (research RP-164 X8): likewise the tempo is the stated one or an announced default.
         if (a.has("tempo"))
@@ -760,6 +808,11 @@ int cmdGenerate(const Args& a) {
         withReq.metadata["request"] = exporter::requestToJson(req.value()).dump();
         if (!keyLine.empty()) withReq.metadata["promptKey"] = keyLine;
         if (!tempoLine.empty()) withReq.metadata["promptTempo"] = tempoLine;
+        if (!conflictLines.empty()) {  // MG-2969: the printed conflict lines, joined with a line feed
+            std::string joined;
+            for (const auto& line : conflictLines) joined += (joined.empty() ? "" : "\n") + line;
+            withReq.metadata["promptConflicts"] = joined;
+        }
         if (!brief.unused.empty()) withReq.metadata["brief"] = composer::canonicalBriefText(brief.brief);  // MG-1645
         auto ps = saveProject(a.get("project"), withReq);
         if (!ps) return fail(3, ps.error().message);
@@ -821,6 +874,7 @@ int cmdGenerate(const Args& a) {
             std::cout << "notice: " << res.announcement << "\n";
         else
             std::cout << "prompt preset: " << res.announcement << "\n";
+        for (const auto& line : conflictLines) std::cout << line << "\n";  // MG-2969
     }
     if (!brief.parts.empty()) std::cout << partsLine(req.value(), brief.parts) << "\n";  // MG-1645
     if (brief.brief.durationSeconds) {  // MG-1645: whole bars, so the length made stands beside the length asked for

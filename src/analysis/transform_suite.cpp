@@ -16,6 +16,18 @@
 
 namespace mg::analysis {
 
+// MG-3466: onset, pitch, then duration and velocity, so two equal note sets (a label and its occurrence) give one
+// sequence whatever their input order; notes left tied are equal in every field.
+std::vector<SuiteNote> suiteNotesInOrder(const Json& notes, Tick base, const char* role) {
+    std::vector<SuiteNote> v;
+    for (const auto& n : notes.asArray()) {
+        if (role && n["role"].asString() != role) continue;
+        v.push_back(SuiteNote{n["start"].asInt() - base, n["duration"].asInt(), static_cast<int>(n["pitch"].asInt()), static_cast<int>(n["velocity"].asInt())});
+    }
+    std::sort(v.begin(), v.end(), [](const SuiteNote& a, const SuiteNote& b) { return std::tie(a.off, a.pitch, a.dur, a.vel) < std::tie(b.off, b.pitch, b.dur, b.vel); });
+    return v;
+}
+
 namespace {
 
 // ---- frozen parameter grid (generator version 1; the E04 grid) ----
@@ -520,16 +532,8 @@ bool parseFrac(const std::string& s, int& num, int& den) {
     return den > 0 && num > 0;
 }
 
-struct Rel { Tick off; Tick dur; int pitch; int vel; };
-std::vector<Rel> rel(const Json& notes, Tick base, const char* role = nullptr) {
-    std::vector<Rel> v;
-    for (const auto& n : notes.asArray()) {
-        if (role && n["role"].asString() != role) continue;
-        v.push_back(Rel{n["start"].asInt() - base, n["duration"].asInt(), static_cast<int>(n["pitch"].asInt()), static_cast<int>(n["velocity"].asInt())});
-    }
-    std::sort(v.begin(), v.end(), [](const Rel& a, const Rel& b) { return std::tie(a.off, a.pitch) < std::tie(b.off, b.pitch); });
-    return v;
-}
+using Rel = SuiteNote;
+std::vector<Rel> rel(const Json& notes, Tick base, const char* role = nullptr) { return suiteNotesInOrder(notes, base, role); }
 
 void checkRelation(const Composition& input, const Json& label, const Json& occ, std::vector<std::string>& problems) {
     const std::string t = label["transform"].asString();

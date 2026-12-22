@@ -236,6 +236,7 @@
         "auto_album_cli.cmake",
         "mcp_adversarial_fixture.cmake",
         "auto_cli.cmake",
+        "auto_revise.cmake",
         "auto_trace_cli.cmake",
         "autogen_guard_test.cmake",
         "av_package_test.cmake",
@@ -429,6 +430,7 @@
         "regenimportoracle.cmake",
         "motifimportoracle.cmake",
         "additive_compare.cmake",
+        "brief_read_back.cmake",
         "archive_deep_path.cmake",
         "beat_feel.cmake",
         "catalog_control_response.cmake",
@@ -1017,6 +1019,27 @@
         "seam_preview.cmake"
       ],
       "reason": "MG-3021 seam edit preview (core.seam_edit_preview): a failing core check stops at once with message(FATAL_ERROR); every wrong file count, schema, take, count, exit code or overwrite is counted and a non-zero count ends with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is the last statement, so the pattern adds nothing to the exit code. Reviewed 2026-12-21 (feat/g-runs-3)."
+    },
+    {
+      "id": "mgl-diff-mg2341",
+      "programs": [
+        "mg2341_mgl_diff.cmake"
+      ],
+      "reason": "MG-2341 `midigenesis mgl diff` on formatting-only, changed, unparsable, missing and one-argument inputs. Every wrong exit code or output line is collected and ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only when none failed, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "p001-fsharp-joined-mg2830",
+      "programs": [
+        "mg2830_p001_fsharp_joined.cmake"
+      ],
+      "reason": "MG-2830 P001 key report on arms A1 and A2. A changed rerun byte, a denominator or per-track sum that does not add up, a histogram share off its tick counts, a difference from the joined fixture or an F# share of 0.01 or more is counted and ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only when none failed, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "prompt-conflicts-mg2969",
+      "programs": [
+        "mg2969_prompt_conflicts.cmake"
+      ],
+      "reason": "MG-2969 prompt key, tempo and conflict lines and their project metadata (both modes of one script). Every missing, extra or different line, metadata field or MIDI hash is counted and ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only when none failed, so the pattern adds nothing to the exit code."
     }
   ]
 }
