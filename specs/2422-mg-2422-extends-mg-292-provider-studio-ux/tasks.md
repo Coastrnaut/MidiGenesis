@@ -6,7 +6,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Write RESUME.md (stage, open tasks) in specs/2422-mg-2422-extends-mg-292-provider-studio-ux/RESUME.md
+- [X] T001 Write RESUME.md (stage, open tasks) in specs/2422-mg-2422-extends-mg-292-provider-studio-ux/RESUME.md
 
 ## Phase 2: Foundational
 
