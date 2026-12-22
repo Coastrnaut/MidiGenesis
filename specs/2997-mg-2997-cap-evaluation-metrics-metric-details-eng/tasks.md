@@ -11,8 +11,8 @@
 ## Phase 2: Foundational
 
 - [ ] T002 In `src/analysis/metric_details.cpp`: dispatch by id; refusals `analysis.details.unknown_metric` (lists the four ids), `analysis.details.track` (unknown name lists the track names; a track given for an id other than `texture.onset_alignment_excess`); common fields schema, metric, raw, value, unknown_reason; parity guard: raw, value and unknown equal to the id's MetricValue from `computeAllMetrics`/`computeExtendedMetrics`, else `analysis.details.parity`; when unknown, raw and value are null and the family section holds only what the metric reports
-- [ ] T003 Add `src/cli/studio/studio_metric_details.cpp` with `addMetricDetailsCommand` (positional id, value option `track`, reads `--input`, prints the result, exit 2 on the usage refusals, exit 1 on parity); declare it in `src/cli/studio/studio_core.h` beside line 243 and call it in `src/cli/studio/studio_commands.cpp` after line 233; add the source to the studio CLI sources list where `studio_metric_cards.cpp` is listed
-- [ ] T004 Create `tests/core_standalone/metric_details_check.cpp` (modes harmony, form, alignment, grid, planted; songs built in code) and register the five tests `backlog.mg_2997.*` in `tests/core/CMakeLists.txt` after lines 168-174
+- [ ] T003 Add `src/cli/studio/studio_metric_details.cpp` with `addMetricDetailsCommand` (positional id, value option `track`, reads `--input`, prints the result, exit 2 on the usage refusals, exit 1 on parity); declare it in `src/cli/studio/studio_core.h` beside line 243 and call it in `src/cli/studio/studio_commands.cpp` after line 233; no CMake source edit (`src/cli/studio/studio_sources.cmake` globs `studio_*.cpp`), re-run `cmake --preset` after adding the file
+- [ ] T004 Create `tests/core_standalone/metric_details_check.cpp` (modes harmony, form, alignment, grid, planted; songs built in code) and register the five tests `backlog.mg_2997.*` in `tests/core/CMakeLists.txt` after lines 168-174 (PASS_REGULAR_EXPRESSION `metric_details_check: OK [(]<mode>[)]`, planted `metric_details_check: OK planted [(]6 rejected[)]`, TIMEOUT 300)
 
 ## Phase 3: User Story 1 - tracks, roles, chord source (P1)
 
