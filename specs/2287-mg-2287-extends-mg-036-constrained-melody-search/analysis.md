@@ -1,8 +1,12 @@
 # Specification Analysis Report: MG-2287
 
+Produced by the analyze step over spec.md, plan.md and tasks.md (it replaces a draft committed early with the tasks step).
+
 | ID | Category | Severity | Location(s) | Summary | Recommendation |
 |----|----------|----------|-------------|---------|----------------|
-| U1 | Underspecification | LOW | spec.md US3 | Beam width 1 losing a line depends on the fixture | Test builds a fixture where width 1 fails and the exact check succeeds, asserting both |
+| U1 | Underspecification | LOW | spec.md US3 | "beam of width 1 lost it" depends on the fixture | Test asserts both the exact check (line exists) and the beam refusal on its own fixture |
+| I1 | Inconsistency | LOW | plan.md D4 vs FR-005 | Skipped candidates draw no rng value only when a pattern is set | Consistent with FR-005 (defaults unchanged); keep |
+| C1 | Coverage | LOW | tasks.md T010 | MG-036 test name not listed | T010 runs the generator tests that hold MG-036's checks |
 
 ## Coverage
 
@@ -15,4 +19,5 @@
 | FR-006 | yes | T010 |
 | SC-001..003 | yes | T002, T010 |
 
-Constitution: no conflict. Unmapped tasks: none. Metrics: 6 FR + 3 SC, 10 tasks, coverage 100%, critical 0.
+Constitution: no conflict. Unmapped tasks: none. Metrics: 6 FR + 3 SC, 10 tasks, coverage 100%, ambiguities 0,
+duplicates 0, critical 0. Next: implement.
