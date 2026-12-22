@@ -29,8 +29,8 @@ description: "Task list for MG-2010 Re-preview waiting work after an equivalent 
 
 - [ ] T005 [US1] In `buildApprovalInbox` (src/orchestration/approval_inbox.cpp, where `it.stale` is set and `baseSnap` is read) set `it.equivalentHead = it.stale && baseSnap.value().revision.envelopeHash == head.value().revision.envelopeHash`; store nothing; `InboxItem::text()` says the song is back to the prepared version instead of the stale refusal sentence when set
 - [ ] T006 [US1] Implement `repreviewEquivalent()`: rebuild the inbox; for each Patch item with `equivalentHead && replacedBy.empty()` call the helper of T004 as `TaskActorKind::System`; decide nothing, approve nothing, no provider
-- [ ] T007 [US1] Driver path 1: edit the song (new head), `undo` (ChangeKind::Undo), run `repreviewEquivalent`; expect one Offered preview, the replacement's notes byte-identical to the original's, original `replacedBy` set, approval through `ApprovalInboxActions::decide` succeeds and main changes only then
-- [ ] T008 [US1] Driver path 2: same with `restoreVersion` (include/midigenesis/workspace/revision_restore.h) of V; same expectations; then F1-F3 and a read-only store (`MemoryWorkspaceStore::setReadOnly(true)`) giving `recorded == false` and nothing stored
+- [ ] T007 [US1] Driver path 1: edit the song (new head), `DocumentBridge::undo()` (include/midigenesis/workspace/document_bridge.h, records ChangeKind::Undo), run `repreviewEquivalent`; expect one Offered preview, the replacement's notes byte-identical to the original's, original `replacedBy` set, approval through `ApprovalInboxActions::decide` succeeds and main changes only then
+- [ ] T008 [US1] Driver path 2: same with `restoreVersion(bridge, V, reason)` (include/midigenesis/workspace/revision_restore.h, the person's bridge on the session branch); same expectations; then F1-F3 and a read-only store (`MemoryWorkspaceStore::setReadOnly(true)`) giving `recorded == false` and nothing stored
 
 ## Phase 4: Polish
 

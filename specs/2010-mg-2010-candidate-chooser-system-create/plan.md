@@ -10,7 +10,7 @@ In `include/midigenesis/orchestration/approval_inbox.h` / `src/orchestration/app
 2. **Re-preview** (system action): `ApprovalInboxActions::repreviewEquivalent() -> Result<std::vector<ReplacementPreview>>`. It rebuilds the inbox, and for every Patch item with `equivalentHead && replacedBy.empty()` runs the same re-check as `previewReplacement` (`rebaseCandidate` of `include/midigenesis/orchestration/conflict_resolution.h` with the item's `IngestScope` and `ReadSet{}` on the session branch head). The body of `previewReplacement` after its actor and stale checks moves into one private helper used by both, so the person path (MG-1454) and the system path stay one rule. Actor: `TaskActorKind::System`; it decides nothing and approves nothing.
 3. **Idempotent**: `rebaseCandidate` records are idempotent per (record, checked version) (MG-365); items with `replacedBy` set are skipped, so a repeat run stores nothing.
 
-Both paths of the acceptance are head moves through the workspace service: `ChangeKind::Undo` after an edit, and `restoreVersion` (`include/midigenesis/workspace/revision_restore.h`) of the base version. Each makes a new revision (no ABA) whose envelope hash equals the base's.
+Both paths of the acceptance are head moves through the workspace service: `DocumentBridge::undo()` (ChangeKind::Undo) after an edit, and `restoreVersion` (`include/midigenesis/workspace/revision_restore.h`) of the base version. Each makes a new revision (no ABA) whose envelope hash equals the base's.
 
 ## Technical Context
 
