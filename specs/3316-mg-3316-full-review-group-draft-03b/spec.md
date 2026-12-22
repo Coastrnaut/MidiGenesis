@@ -62,7 +62,7 @@ already says F major) or whether the plan was right and the notes went elsewhere
 - Brief and plan disagree and the notes follow neither: one parse-stage and one realisation-stage finding.
 - The notes give no key (too few notes, or a tie): the realisation stage is not estimable, not a mismatch, and the property is labelled not estimable (neither honoured nor coincidental default).
 - Unstated value, plan default and notes disagree: unknown from the brief; a realisation-stage finding between plan and notes; no coincidental-default label.
-- Tempo compares within 0.01 BPM at the song start; metre compares the first metre of the song.
+- Tempo and metre use MG-1054's rules: the brief and the plan agree within 0.5 BPM (tempo) or exactly (metre), and the realised song is checked on every tempo and metre event, one realisation finding per differing event.
 
 ## Requirements *(mandatory)*
 
