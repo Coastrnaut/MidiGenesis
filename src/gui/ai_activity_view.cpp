@@ -123,6 +123,12 @@ bool AiActivityView::refresh() {
     for (const auto& s : v.sessions) row(sessionsItem, QString::fromStdString(s.text()), &s.link);
     if (v.settledSessions)
         row(sessionsItem, tr("%n other open session(s) have every task finished.", nullptr, int(v.settledSessions)), nullptr);
+    // MG-2583: a cancelled song stays visible, with what was sent after the cancel.
+    auto* cancelledItem = section(tree_, tr("Recently cancelled"), int(v.cancelled.size()));
+    if (v.cancelled.empty()) row(cancelledItem, tr("None."), nullptr);
+    for (const auto& c : v.cancelled) row(cancelledItem, QString::fromStdString(c.text()), &c.link);
+    if (v.earlierCancelled)
+        row(cancelledItem, tr("%n earlier cancelled session(s).", nullptr, int(v.earlierCancelled)), nullptr);
     auto* actions = section(tree_, tr("Contextual actions needing attention"), int(v.actions.size()));
     if (v.actions.empty()) row(actions, tr("None."), nullptr);
     for (const auto& x : v.actions) row(actions, QString::fromStdString(x.label + " - " + x.stateText), &x.link);

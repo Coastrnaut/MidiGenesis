@@ -8,6 +8,9 @@
 #include "midigenesis/orchestration/role_task_cards.h"
 #include "midigenesis/workspace/cost_token_view.h"
 
+#include <algorithm>
+#include <set>
+
 namespace mg::orch {
 
 namespace {
@@ -86,11 +89,26 @@ std::string ActivityCost::text() const {
     if (openAttempts) t += ", " + std::to_string(openAttempts) + " open";
     if (uncertainAttempts) t += ", " + std::to_string(uncertainAttempts) + " uncertain";
     t += ". " + totals + " Costs are estimates from your prices and the recorded usage; the provider's bill is not known here.";
+    // MG-2583: what was never recorded is named, never shown as zero.
+    if (unknownCostAttempts || unknownUsageAttempts) {
+        auto n = [](int k) { return std::to_string(k) + (k == 1 ? " attempt" : " attempts"); };
+        t += " Unknown: cost of " + n(unknownCostAttempts) + ", token use of " + n(unknownUsageAttempts) + "; they are not counted as zero.";
+        if (unknownCostAttempts > 0 && knownCostAttempts == 0)
+            t += " The cost is unknown.";
+    }
     return t;
 }
 
+std::string ActivityCancelled::text() const {
+    std::string t = (label.empty() ? std::string("Song session") : label) + " - " + mode + ", cancelled at " + ws::formatUtc(cancelledAt) + " - ";
+    if (requestsAfter == 0) return t + "no provider request was recorded after the cancel";
+    return t + std::to_string(requestsAfter) + (requestsAfter == 1 ? " provider request by its roles was" : " provider requests by its roles were") +
+           " recorded after the cancel";
+}
+
 bool AiActivity::empty() const {
-    return now.empty() && sessions.empty() && settledSessions == 0 && approvals.empty() && !cost && actions.empty();
+    return now.empty() && sessions.empty() && settledSessions == 0 && approvals.empty() && !cost && actions.empty() && cancelled.empty() &&
+           earlierCancelled == 0;
 }
 
 std::string AiActivity::summary() const {
@@ -128,6 +146,11 @@ std::string AiActivity::text() const {
     for (const auto& s : sessions) t += "  " + s.text() + "\n";
     if (settledSessions)
         t += "  " + std::to_string(settledSessions) + " other open session" + (settledSessions == 1 ? " has" : "s have") + " every task finished\n";
+    t += "Recently cancelled:\n";  // MG-2583
+    if (cancelled.empty()) t += "  none\n";
+    for (const auto& c : cancelled) t += "  " + c.text() + "\n";
+    if (earlierCancelled)
+        t += "  " + std::to_string(earlierCancelled) + " earlier cancelled session" + (earlierCancelled == 1 ? "" : "s") + "\n";
     t += "Waiting for your approval:\n";
     if (approvals.empty()) t += "  nothing waits\n";
     for (const auto& a : approvals) t += "  " + a.text + "\n";
@@ -143,7 +166,26 @@ Result<AiActivity> buildAiActivity(ws::WorkspaceService& song, SessionService& s
     AiActivity out;
     auto list = sessions.list();
     if (!list.ok()) return list.error();
+    std::vector<ActivityCancelled> cancelled;  // MG-2583
     for (const auto& rec : list.value()) {
+        if (rec.status == ws::SessionStatus::Cancelled) {
+            auto view = sessions.load(rec.id);
+            ActivityCancelled c;
+            c.session = rec.id.str();
+            c.mode = modeName(rec.mode);
+            c.cancelledAt = rec.updatedAt;
+            c.link = ActivityLink{ActivityLinkKind::Session, c.session, c.session};
+            if (!view.ok()) {
+                out.notes.push_back("cancelled session " + c.session + " could not be read: " + view.error().message);
+            } else {
+                c.label = firstLine(view.value().brief);
+                std::set<std::string> roles;
+                for (const auto& t : view.value().tasks) roles.insert(t.record.role);
+                c.roles.assign(roles.begin(), roles.end());
+            }
+            cancelled.push_back(std::move(c));
+            continue;
+        }
         if (!openStatus(rec.status)) continue;
         auto view = sessions.load(rec.id);
         if (!view.ok()) {
@@ -230,6 +272,27 @@ Result<AiActivity> buildAiActivity(ws::WorkspaceService& song, SessionService& s
     // MG-463 cost of the newest recorded period.
     auto periods = ws::budgetPeriods(song.store(), configuredLabels);
     if (!periods.ok()) return periods.error();
+    // MG-2583: provider requests by a cancelled session's roles sent after its cancel, over every stored period.
+    if (!cancelled.empty()) {
+        for (const auto& p : periods.value()) {
+            auto v = ws::costTokenView(song.store(), p.label);
+            if (!v.ok()) continue;  // the period's note is added below when it is the one shown
+            for (const auto& row : v.value().attempts) {
+                const auto& a = row.record;
+                if (!a.dispatched) continue;
+                for (auto& c : cancelled)
+                    if (a.createdAt > c.cancelledAt && std::binary_search(c.roles.begin(), c.roles.end(), a.role)) ++c.requestsAfter;
+            }
+        }
+        std::sort(cancelled.begin(), cancelled.end(), [](const ActivityCancelled& x, const ActivityCancelled& y) {
+            return x.cancelledAt != y.cancelledAt ? x.cancelledAt > y.cancelledAt : x.session < y.session;
+        });
+        if (cancelled.size() > kMaxListedCancelled) {
+            out.earlierCancelled = cancelled.size() - kMaxListedCancelled;
+            cancelled.resize(kMaxListedCancelled);
+        }
+        out.cancelled = std::move(cancelled);
+    }
     for (auto it = periods.value().rbegin(); it != periods.value().rend(); ++it) {
         auto v = ws::costTokenView(song.store(), it->label);
         if (!v.ok()) {
@@ -249,6 +312,10 @@ Result<AiActivity> buildAiActivity(ws::WorkspaceService& song, SessionService& s
         c.inputTokens = u.inputTokens;
         c.outputTokens = u.outputTokens;
         c.knownCostMicros = u.knownCostMicros;
+        for (const auto& row : v.value().attempts) {  // MG-2583
+            if (row.record.dispatched && !row.record.usageKnown && row.tokenSource == ws::TokenSource::ReservedEstimate) ++c.unknownUsageAttempts;
+            if (row.costSource == ws::CostSource::Estimate || row.costSource == ws::CostSource::ReservedEstimate) ++c.knownCostAttempts;
+        }
         c.currency = v.value().currency.empty() ? u.currency : v.value().currency;
         c.totals = ws::totalsText(v.value());
         c.link = ActivityLink{ActivityLinkKind::Cost, c.label, {}};

@@ -359,6 +359,7 @@ backlog.r8_026.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_121.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_265.ac02_retry_rules	same test, same sources, runs in test-release	yes
 backlog.r8_265.ac03_run_trace	same test, same sources, runs in test-release	yes
+backlog.r8_310.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_315.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_315.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_316.ac01	same test, same sources, runs in test-release	yes
