@@ -189,6 +189,7 @@ void addAlbumSequenceCommand(Registry& r) {
                    "best order of the album's measured tracks under its relation plan and an optional order profile, with the permutation baseline (positions among the album's orders, not quality)",
                    nullptr, true, {0, 1, 2, 3, 4, 5, 7}, cmdAlbumSequence};
     row.catalog = sequenceCatalog();
+    row.flags = {"continuity"};  // MG-1880
     r.add(std::move(row));
 }
 

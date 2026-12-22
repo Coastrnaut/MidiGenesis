@@ -4,6 +4,7 @@
 //   album_g147_check boundaries <scratch>   cli.studio.album_boundaries (MG-1422 part 2; the excerpt only in <scratch>)
 //   album_g147_check lowenergy <scratch>    cli.studio.album_low_energy_profile (MG-1423 AC-3)
 //   album_g147_check continuity <scratch>   cli.studio.album_continuity_percentile (MG-1880 AC-1)
+//   album_g147_check seamwindow <scratch>   cli.studio.album_seam_onset_window (MG-1983 AC-1)
 // Each prints "album_g147_check: OK <mode>".
 #include "mg_test_main.h"
 
@@ -21,7 +22,9 @@
 #include <vector>
 
 #include "midigenesis/analysis/album_relations.h"
+#include "midigenesis/analysis/seam_onset_window.h"
 #include "midigenesis/composer/album.h"
+#include "midigenesis/generators/generators.h"
 #include "midigenesis/composer/album_metrics.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/workspace/album_store.h"
@@ -508,11 +511,91 @@ int modeContinuity(const fs::path& work) {
     return 0;
 }
 
+// ---------------- seam window (MG-1983 AC-1) ----------------
+mg::Composition trackSong(TestProject& p, std::size_t pos) {
+    auto svc = ws::WorkspaceService::open(*p.store);
+    ws::AlbumService albums(svc.value());
+    auto h = albums.head();
+    auto in = albums.exportInputs(h.value()->album);
+    return *in.value()[pos].score;
+}
+
+std::string valuesOf(const Json& reading) {
+    std::string out;
+    for (const auto& b : reading["boundaries"].asArray()) out += b["values"].dump() + b["unknown"].dump() + b["cadence"].dump() + ";";
+    return out;
+}
+
+int modeSeamWindow(const fs::path& work) {
+    EXPECT(mg::analysis::kOnsetWindowDefault == mg::HumanizeOptions{}.maxOffsetTicks, "default window = the humaniser's maximum onset shift");
+    const fs::path song = work / "grid.mgl", flat = work / "flat.mgl";
+    std::ofstream(song, std::ios::binary) << "MGL 1\nCOMPOSITION \"Grid\"\nKEY C_MAJOR\nTEMPO 100\nMETER 4/4\n"
+                                             "SECTION A 4 BARS { TYPE VERSE }\nSECTION B 4 BARS { TYPE CHORUS }\n"
+                                             "HARMONY main { C | F | G | C }\nTHEME TUNE { MOTIF C5 E5 G5 A5; RHYTHM 1/4 1/4 1/4 1/4 }\n"
+                                             "TRACK LEAD { ROLE LEAD; REGISTER C4..D6; THEME TUNE; PROGRAM 0 }\n";
+    writeSong(flat, "Flat", "C_MAJOR", 100, 0, repeat(kMotif, 4), repeat(kMotifRhythm, 4), "C | F | G | C");
+    const fs::path albumFile = work / "album.json";
+    writeAlbum(albumFile, false);
+    TestProject p;
+    p.dir = work / "project";
+    if (!makeAlbum(p, albumFile, {{"t1", song}, {"t2", flat}})) return 1;
+    const std::string before = albumHead(p);
+
+    auto r = p.run({"album", "seam-window", "--track", "t1"});
+    const Json reading = r.env["result"]["reading"];
+    EXPECT(r.code == 0 && r.env["result"]["outcome"].asString() == "read" && reading["schema"].asString() == "mg.seam_onset_window/1" &&
+               reading["window"].asInt() == 20 && reading["moved"].asInt() == 0 && reading["boundaries"].asArray().size() == 1,
+           "grid song read at the default window: " + r.err + r.out);
+    const mg::Composition grid = trackSong(p, 0);
+    const auto plainGrid = mg::analysis::onsetWindowReading(grid, 0);
+    EXPECT(valuesOf(reading) == valuesOf(mg::analysis::onsetWindowReadingJson(plainGrid.value())),
+           "grid song: the windowed values equal the plain frozen reading");
+
+    // Planted: the first note of section B moved 12 ticks before the boundary (a humanised onset that crossed it).
+    const mg::Tick boundary = plainGrid.value().report.boundaries.empty() ? 0 : plainGrid.value().report.boundaries[0].tick;
+    mg::Composition shifted = grid;
+    int planted = 0;
+    for (auto& t : shifted.tracks)
+        for (auto& n : t.notes)
+            if (n.start == boundary && boundary > 0) n.start -= 12, ++planted;
+    for (auto& t : shifted.tracks)
+        std::stable_sort(t.notes.begin(), t.notes.end(), [](const mg::Note& a, const mg::Note& b) { return a.start < b.start; });
+    EXPECT(planted > 0, "a grid onset at the boundary was planted");
+    const auto atDefault = mg::analysis::onsetWindowReading(shifted, mg::analysis::kOnsetWindowDefault);
+    const auto atZero = mg::analysis::onsetWindowReading(shifted, 0);
+    const Json jd = mg::analysis::onsetWindowReadingJson(atDefault.value()), jz = mg::analysis::onsetWindowReadingJson(atZero.value());
+    EXPECT(valuesOf(jd) == valuesOf(reading) && jd["moved"].asInt() == planted, "default window: the shifted song reads like the grid song: " + jd.dump());
+    EXPECT(valuesOf(jz) != valuesOf(reading) && jz["moved"].asInt() == 0, "window 0: the plain reading differs: " + jz.dump());
+    const auto at11 = mg::analysis::onsetWindowReading(shifted, 11);
+    EXPECT(valuesOf(mg::analysis::onsetWindowReadingJson(at11.value())) == valuesOf(jz), "a window smaller than the shift moves nothing");
+
+    // Options and errors.
+    auto w0 = p.run({"album", "seam-window", "--track", "t1", "--onset-window", "0"});
+    EXPECT(w0.code == 0 && w0.env["result"]["reading"]["window"].asInt() == 0, "window 0 accepted: " + w0.out);
+    for (const char* bad : {"481", "x"}) {
+        auto b = p.run({"album", "seam-window", "--track", "t1", "--onset-window", bad});
+        EXPECT(b.code != 0 && b.env["error"]["code"].asString() == "studio.usage.onset_window", std::string("window ") + bad + " refused: " + b.out);
+    }
+    EXPECT(!mg::analysis::onsetWindowReading(grid, -1).ok() && !mg::analysis::onsetWindowReading(grid, 481).ok() &&
+               mg::analysis::onsetWindowReading(grid, 480).ok(), "core range 0..480");
+    auto unknown = p.run({"album", "seam-window", "--track", "nope"});
+    EXPECT(unknown.code != 0 && unknown.env["error"]["code"].asString() == "studio.usage.track", "unknown track refused: " + unknown.out);
+    auto none = p.run({"album", "seam-window", "--track", "t2"});
+    EXPECT(none.code == 0 && none.env["result"]["reading"]["boundaries"].asArray().empty() && none.env["result"]["reading"]["moved"].asInt() == 0,
+           "one-section song: no boundaries, nothing moved: " + none.out);
+    EXPECT(p.run({"album", "seam-window", "--track", "t1"}).out == r.out, "byte-identical rerun");
+    EXPECT(albumHead(p) == before, "the album is unchanged");
+
+    if (g_failures) return std::fprintf(stderr, "%d failure(s)\n", g_failures), 1;
+    std::printf("album_g147_check: OK seamwindow\n");
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(album_g147_check, int argc, char** argv) {
     if (argc != 3) {
-        std::fprintf(stderr, "usage: album_g147_check boundaries|lowenergy|continuity SCRATCH\n");
+        std::fprintf(stderr, "usage: album_g147_check boundaries|lowenergy|continuity|seamwindow SCRATCH\n");
         return 2;
     }
     const std::string mode = argv[1];
@@ -523,6 +606,7 @@ MG_TEST_MAIN_ARGS(album_g147_check, int argc, char** argv) {
         if (mode == "boundaries") return modeBoundaries(argv[2]);
         if (mode == "lowenergy") return modeLowEnergy(argv[2]);
         if (mode == "continuity") return modeContinuity(argv[2]);
+        if (mode == "seamwindow") return modeSeamWindow(argv[2]);
     } catch (const std::exception& e) {
         std::fprintf(stderr, "exception: %s\n", e.what());
         return 1;
