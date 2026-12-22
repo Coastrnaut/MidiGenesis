@@ -179,7 +179,7 @@ four rounds, at several times the calls. But see Huang et al. (2024). There, mul
 self-consistency with an equal number of responses. So reported multi-agent gains may come from larger inference
 budgets. One reason for roles is that explicit staged workflows make failures attributable to a stage or role. Support
 for it is partial. People traced errors to a step in chained or part-by-part tools (Wu, Terry and Cai 2022; Louie et
-al. 2020). But automated attribution found the decisive step in 14.2% of failure logs (Zhang et al. 2025). So we
+al. 2020). But in one study automated attribution found the decisive step in only 14.2% of failure logs (Zhang et al. 2025). So we
 conceded this reason. Our own records show failures by cause, not by role: 334 failed tool-loop cells were coded, and a
 second coder agreed on the cause in 22 of 22 codable sample cells and on the causing step in 16 of 22
 (`rules/RP-723-rules.md#rp-242`, rule 16). MidiGenesis has 20 role profiles, but only 9 run in its AI song flow. We did not test roles
@@ -1509,7 +1509,7 @@ hash column gives the first 16 digits.
 | E08 | contrast | result | 0 of 1,000 histories lost a revision [0, 0.0038]; raw p 0.000043; 595 histories had a process killed, 0 of 595 lost [0, 0.0064], p 0.0025 on those (not registered) | 1,000 histories, 595 kills | 0.0069 | - | E08-r2 | `951d8eaa38735ab8` |
 | E09 | check | result | ICC(1) 0.996 [0.989, 0.999]; fixed plans, only the generated parts vary | 24 briefs x 20 seeds | - | - | E09-r2 | `ab4f9dbbccdc314e` |
 | E10 | contrast | result | shift 0.0 [0.0, 0.0]; raw p 0.125, the smallest possible with 3 differing songs; guard not computed | 24 songs (3 non-zero) | d 1.56 | - | E10-r2 | `33671abc9de1500c` |
-| E11 | census | result | pass rate 0.75 for each of 4 rankers; 0 pools differ, by construction (one pass value per pool) | 48 pools | - | - | E11-r2 | `28c842d98b03c7a0` |
+| E11 | census | result | pass rate 0.75 for each of 4 rankers; the pass value differs in 0 pools, by construction (one per pool); first picks differ in 24 | 48 pools | - | - | E11-r2 | `28c842d98b03c7a0` |
 | E13 | census | not estimable | 14 recorded source files missing | 0 | - | 23, 25, 26, 42 | E13-r2 | `c9aa16df770caf31` |
 | E14 | check | not estimable | 21 of 21 cells not observed: no such setting in the build | 0 of 21 cells | - | - | E14-r2 | `b31bd475f895c990` |
 | E15 | check | not run | evidence bundle too large to write; every step had completed | 0 | - | 26, 65, 69 | E15-r3, E15-r4 | - |

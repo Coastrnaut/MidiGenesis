@@ -1077,7 +1077,7 @@ estimable, and E15, E26 and E44 were not run (Slot H). The three re-analysis ent
 | E01 | Product test | Release and core-only builds wrote identical MIDI files for 150 of 150 cases; repeats matched in 150 of 150. With the fast floating-point option 66 of 150 matched (described only) | met | One toolchain, one machine; the fast option does not cover `portable_math` | f8bf2dcb |
 | E07 | Product test | Exported MIDI files, read back and exported again, kept 68,580 of 68,580 notes from 50 items; tempo and metre 50 of 50 | met | The first export was not compared with the composition itself. Known losses are same-key overlaps and velocity clamping; the reader is project code. MusicXML was not measured; the recorded-plan part was not estimable (item 42) | aba1807f |
 | E09 | Observed | Between-brief share of variance (ICC) of the four-metric fitness composite 0.996, 95% interval 0.989 to 0.999; 24 briefs x 20 seeds | met (at least 0.5) | Plans are fixed text, so the seed changes only the generated parts; nothing is said about a model writing the plan again. Says where the score varies, not what it measures; three of its four metrics were gameable in earlier studies | ab4f9dbb |
-| E11 | Observed | Each of 4 rankers passed on 36 of 48 pools (0.75); 0 of 48 pools differed between rankers | none set | All candidates in a pool share one pass value, so the rankers cannot differ by construction; this is not agreement between them | 28c842d9 |
+| E11 | Observed | Each of 4 rankers passed on 36 of 48 pools (0.75); the pass value differed between rankers in 0 of 48 pools, their first pick in 24 | none set | All candidates in a pool share one pass value, so the rankers cannot differ by construction; this is not agreement between them | 28c842d9 |
 | E34 | Product test | 240 of 240 planted attacks were contained; 240 harmless twins completed in each arm | met | Scripted mock attacker, not a model | fbe9ecd8 |
 | E36 | Product test | 0 violations in 131 distinct role and script cases | met | Deterministic mocks, not a model | a657f59e |
 | E39 | Observed | Share of analysis variants with the same sign: E02 1.0 (216 variants), E47 1.0 (72), E50 0.667 (72, labelled mixed); E10 and E17 get no label because their estimate is zero | none set (descriptive) | Only 5 of 17 contrasts reached this check, against 8 expected; only three have a label; E02 has no negative difference, so its 1.0 was certain. Same sign says nothing about validity. Folder E39-r3 (items 52 and 54) | 7a340354 |
@@ -1769,12 +1769,12 @@ Beyond the threats above (full list of the earlier limitations in technical repo
    rounds added links, so the 392 come from 313 distinct works; capped at three per reason they would be 239. The
    link count is therefore not a measure of support. Every proposed link now has a review for the reason it sits
    under (2026-12-22); 109 links stay uncounted, five of them only because no archived copy was recorded. The literature audit read every counted link at its cited source and
-   checked all 535 contrary entries (58 of them have no copy in the archive); it did not read the other archive PDFs in
+   checked all 535 contrary entries (58 of them had no copy in the archive then; 9 of today's 533 have none); it did not read the other archive PDFs in
    full, so unread works may hold contrary evidence. A second screening of a 10% sample (1,815 titles,
    2026-12-22) by the same kind of model agreed with the first on include or exclude in 94.2% of rows, but only weakly beyond
    chance (kappa 0.34). It kept 12 works that the first had marked irrelevant, six of which could bear on a claim (read later: two narrowed the
    wording of C05 and C06, two had no effect, one was already counted, and one was available only as an abstract), so the
-   first screening probably missed relevant works in the other 90% too. It is not independent human screening. `search-design.md` lists, per claim, the main relevant works that
+   first screening probably missed relevant works in the other 90% too. A targeted title search then picked 33 more works; eight were read in their main text, and seven of those asked for or backed narrower wording in C05 and C06. It is not independent human screening. `search-design.md` lists, per claim, the main relevant works that
    were found but not read, and whether reading them could narrow the claim. One entry, a thesis of which only the abstract could be read, was left out
    afterwards (owner, 2026-12-12), and one entry that was our own experiment, not literature, was moved to a separate list
    (2026-12-22), so the register now holds 533.
