@@ -1,4 +1,5 @@
 # RESUME MG-3483
-Done: specify..analyze. Next: implement T002..T011 (see tasks.md).
-Build: cmake -P cmake/msvc_env.cmake -- cmake -DSLOTS=5 -P cmake/build_token.cmake -- cmake --build --preset agent-ninja-release -j 5 --target mg_core_tests
-Test: ctest -R "^export\.bundle_safety$" via -DPOOL=test -DSLOTS=3
+Done: T001-T009; export.bundle_safety passes (52 outcomes incl. r1-r6).
+Next: T010 regression (QUIET/gate held the token): build mg_qt_tests midigenesis, then ctest -R
+"^(test_fluidsynth_backend|test_render_evidence|test_fluidsynth_loader|oracle[.]export_bundle|oracle[.]cli_bundle|core[.]fluidsynth_standalone|core[.]soundfont_record|cli[.]av_package|export[.]bundle_safety|governance[.](interface_index|r6_test_honesty))$"
+then T011 (remove this file), converge.

@@ -373,7 +373,8 @@ MG_TEST_MAIN_ARGS(bundle_safety_check, int argc, char** argv) {
             got.push_back("renderer_entry " + checkCode(da) + (nameOk ? " name" : " wrong_name") + " version=" + e["version"].asString() +
                           " soundfont=" + e["soundfont"]["name"].asString() + (hashOk ? " sha256" : " wrong_sha256") +
                           " sfversion=" + e["soundfont"]["version"].asString());
-            const Json& en = manifestOf(dn)["audio"]["renderer"];
+            const Json mn = manifestOf(dn);
+            const Json& en = mn["audio"]["renderer"];
             got.push_back("renderer_unknown_versions " + checkCode(dn) + " version=" + en["version"].asString() + " sfversion=" +
                           en["soundfont"]["version"].asString());
             const bool differ = manifestOf(db)["audio"]["renderer"].dump(0) != e.dump(0);
