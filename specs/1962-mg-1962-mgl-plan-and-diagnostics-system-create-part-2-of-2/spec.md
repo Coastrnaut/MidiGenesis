@@ -17,6 +17,23 @@ The lint rule `lint.theme.bar_sum` does not: it adds the upbeat to the bars. Tod
 `THEME M { PICKUP 1/4; MOTIF G4 C5 E5 G5 C6 }` (one upbeat quarter, then one full 4/4 bar) gets the warning
 "THEME M lasts 5/4 whole notes, which is not a whole number of 1-whole-note bars", although the theme is correct.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is the recommended option, recorded as a reversible lead decision.
+
+- Q: What exact words does the bar-sum warning use for a theme with an upbeat that still does not fill whole bars? → A: The
+  existing sentence with the length after the upbeat and the upbeat named: "THEME M lasts 1/2 whole notes after its 1/4
+  upbeat, which is not a whole number of 1-whole-note bars"; the hint keeps its form ("add X (a rest or a longer last
+  note) to fill N bar(s)", plus ", or shorten it to N bar(s)" when at least one whole bar is there), counted after the
+  upbeat. No MG-750 fixer reads this message, so no fix changes.
+- Q: Which test program and plans prove the rule? → A: One new check program in the MGL test folder lints in-memory plans
+  (the two User Story 1 examples, the short pickup theme, a 5/4 theme without upbeat with its old message pinned word for
+  word); the test `mgl.lint_pickup` runs it. The planted fault is a test-only switch-free rerun: the program also lints the
+  pickup example as a theme without its PICKUP item but with the same notes, which must still be warned (showing the
+  check would catch counting the upbeat in the bars).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A correct theme with an upbeat lints clean (Priority: P1)
