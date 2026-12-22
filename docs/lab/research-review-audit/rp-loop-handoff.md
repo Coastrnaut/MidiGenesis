@@ -126,3 +126,43 @@ on main. Please confirm it was meant, or put the count test back under MG-1126. 
 - `cli-backend-runbook.md:14, 31, 32` still says the studio never uses the command-line backend (`rp-loop-x.md` has the text).
 - RP-522 confirmed: in 24 exported scores 236 of 9,358 rests have a wrong written value, all in 5 songs, and 0 of 23,430 notes. Tasks 1 and 2 of `rp-loop-j.md` stand.
 - `songs/index.csv` names the model's sample number `engine_seed`; a clearer name would prevent a wrong rebuild (`rp-loop-y.md`, last section).
+
+## Rulings for engineering's specs (2026-12-22)
+
+By code reading at 4ed0625108; nothing was run.
+
+**MG-2269, the brief's progression field: store and check it, do not send it.** FR-007 stays as written. Every finding
+says that the field is not sent to the planner, so a differing bar is not read as the planner ignoring a request. Sending
+it is a separate feature with its own MG id and a new prompt version. The present prompt stays byte-identical, and songs
+made with the new version are labelled and not pooled with earlier ones.
+
+**MG-3373b, transition usage (reading of CX015-0133 as quoted in the MG-3373 spec; research has not read the source row).**
+
+- *Usage:* section boundaries with at least one device present (thinning, sweep or ramp, `analysis::transitions`), divided
+  by the boundaries where a device could be evaluated. Counts per device are given beside it.
+- *Contrast:* `longform.transition_smoothness`, unchanged. It needs at least three sections and sees only the note density
+  of whole sections.
+- *Against what:* the same song in the other mode, paired boundary by boundary. Never another song, a genre value or a
+  target. If the boundaries differ, or none can be evaluated, the result is undefined, with the reason.
+- *No direction is better,* and there is no new registry row and no CHART term.
+- *Planted cases:* (1) the same file twice: no observed change. (2) One section thinned evenly throughout: smoothness
+  changes, devices do not. (3) Only the velocities of the last bar before a boundary rise, from flat: a ramp appears,
+  smoothness is exactly the same. (4) One note moved in the middle of a section, onset count kept: neither changes.
+
+**MG-1833, wire-log field names: use the names the paid-run tool writes** (`tests/tools/real_validation.cpp:1221-1300`),
+not the kit's `attempt_id`, `model_requested` and `model_served`.
+
+| Needed | Row and field |
+|---|---|
+| which call | `id`, the same in the `dispatch` and the `result` row |
+| requested model | `model` in the row with `event` = `dispatch` |
+| served model | `response_model` in the row with `event` = `result` |
+| effort | not in the wire log |
+
+- *Effort* is checked from the recorded command line (`--effort`), like the timeout. If the command line does not state it,
+  the report says so and the rule is not passed. A later log may add an optional `effort` to the dispatch row; old logs stay
+  readable. AC-2 needs a wording note, because it says the wire log holds the effort.
+- *Served model* must equal the registered served id exactly, without prefix matching.
+- A `result` with `ok` false and no `response_model`, or a `dispatch` without a `result`, has an unknown served model: list
+  it as not checked, never as a match. `refused` rows were never sent and are counted separately. Other events are skipped.
+- `tests/fixtures/r6/spend_safety/mg286/wire.jsonl` is a committed file in this format (334 dispatch and 334 result rows).
