@@ -17,6 +17,12 @@
   served model observed when the model was reported (`modelReported`; workspace rows: `model` non-empty) with that id,
   and the requested id shown when `requestedModel` differs. Count per fact. `mock == true` records are counted only as
   `mock_calls`.
+- Amendment (implement, 2026-12-22, slot 2): the stored schema hash is never empty (it hashes `{output_schema, tools}`
+  even when both are absent), so "schemaHash non-empty" would observe structured output on every call. A structure
+  counts as requested only on a call that offered no tools and whose schema hash differs from the hash of a request
+  with no output schema and no tools. With tools offered the record cannot tell (the tool schemas are not stored), so
+  structured output is not observed from that call; observations are positive only, so this can only leave a fact
+  assumed, never claim it.
 - Rationale: these fields already exist in both record types; nothing new is stored.
 - Alternatives: a probe request (forbidden: no probe is ever sent, `capabilityProbe` is always not_probed).
 
