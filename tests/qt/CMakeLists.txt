@@ -595,6 +595,10 @@ if(MIDIGENESIS_BUILD_QT)
              COMMAND mg_studio_tests test_provider_entrypoints drumsFollowPartsReachesEverySong)
     set_tests_properties(backlog.cap_0477c.drums_follow_parts_routes_window PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2797: the evaluation dock's plot follows the dark and high-contrast themes; the light image is unchanged.
+    add_test(NAME backlog.r8_524.ac01 COMMAND mg_studio_tests test_evaluation_dark_theme)
+    set_tests_properties(backlog.r8_524.ac01 PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2574: the declined-consent-to-offline-compose journey (offscreen, planted consent prompt, MOCK counters only).
     add_test(NAME backlog.r8_301.ac01 COMMAND mg_studio_tests test_declined_consent_offline)
     set_tests_properties(backlog.r8_301.ac01 PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
