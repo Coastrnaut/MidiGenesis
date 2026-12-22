@@ -214,27 +214,27 @@ MG_TEST_MAIN_ARGS(mg3356_seam_attribution, int argc, char** argv) {
         return 1;
     }
     if (mode == "planted-swap") {  // the from and to tracks swapped
-        Json r0 = rows[0];
+        Json r0 = rows.asArray()[0];
         const Json from = r0["pitch_jump_from_track"];
         r0["pitch_jump_from_track"] = r0["pitch_jump_to_track"];
         r0["pitch_jump_to_track"] = from;
         Json fixed = Json::array();
         fixed.push(r0);
-        fixed.push(rows[1]);
+        fixed.push(rows.asArray()[1]);
         rows = fixed;
     } else if (mode == "planted-guess") {  // a track named although the jump is unknown
-        Json r1 = rows[1];
+        Json r1 = rows.asArray()[1];
         r1["pitch_jump_from_track"] = "Lead B";
         Json fixed = Json::array();
-        fixed.push(rows[0]);
+        fixed.push(rows.asArray()[0]);
         fixed.push(r1);
         rows = fixed;
     } else if (mode != "attribution") {
         std::fprintf(stderr, "unknown mode %s\n", mode.c_str());
         return 2;
     }
-    const Json& r0 = rows[0];
-    const Json& r1 = rows[1];
+    const Json r0 = rows.asArray()[0];
+    const Json r1 = rows.asArray()[1];
     // US1: the pitch-jump tracks
     expect(numOr(r0["pitch_jump_semitones"], -1) == 12, "row 0 jump is 12 (got " + r0["pitch_jump_semitones"].dump() + ")");
     expect(str(r0["pitch_jump_from_track"]) == "Lead A" && str(r0["pitch_jump_to_track"]) == "Lead B" && str(r0["pitch_jump_attribution"]) == "reproduced",

@@ -121,7 +121,7 @@ int fieldsMode() {
 }
 
 int editsMode() {
-    const std::string brief = "calm piano piece in D minor";
+    const std::string brief = "calm piano piece in D minor at 70 bpm";  // a stated tempo, so the planted reset shows
     const auto base = readBack(brief);
     struct Case { const char* name; mg::ai::ReadBackEdits e; std::vector<std::string> changes; };
     mg::ai::ReadBackEdits key, tempo, meter, bars;
@@ -141,9 +141,11 @@ int editsMode() {
         const auto* first = get(r, c.changes.front());
         check(first && first->source == "edited", std::string("edit ") + c.name + ": source edited");
     }
-    const auto* k = get(readBack(brief, key), "key");
+    const auto keyed = readBack(brief, key);
+    const auto* k = get(keyed, "key");
     check(k && k->value == "E minor", "key edit reads E minor");
-    const auto* s = get(readBack(brief, bars), "sections");
+    const auto barred = readBack(brief, bars);
+    const auto* s = get(barred, "sections");
     int total = 0;
     if (s) {
         std::size_t p = 0;
@@ -169,7 +171,8 @@ int equivalentMode() {
         check(t && t->value == "90 BPM" && t->source == "stated", std::string("'") + f + "' tempo 90 stated");
     }
     for (const char* f : {"ninety people dancing", "a one-twenty bpm groove", "tempo of one song"}) {
-        const auto* t = get(readBack(f), "tempo");
+        const auto none = readBack(f);
+        const auto* t = get(none, "tempo");
         check(t && t->source == "default", std::string("'") + f + "' states no tempo");
     }
     check(mg::ai::compilePrompt("one hundred twenty bpm techno").tempo.value_or(0) == 120, "one hundred twenty bpm reads 120");
