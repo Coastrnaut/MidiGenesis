@@ -553,8 +553,14 @@ std::string tempoAnnouncement(const ConstraintSet& c, double used, const std::st
     if (!c.tempoResolution.word.empty()) {  // MG-2603: a tempo word read the preset's band
         auto p = gen::findPreset(c.tempoResolution.wordPreset);
         const std::string end = c.tempoResolution.wordKind == "slow" ? "the low end" : c.tempoResolution.wordKind == "fast" ? "the high end" : "the default";
-        std::string line = "prompt tempo: " + formatBpm(used) + " BPM (tempo word \"" + c.tempoResolution.word + "\": " + end + " of preset " + c.tempoResolution.wordPreset;
-        if (p) line += ", " + formatBpm(p.value().tempoMin) + "-" + formatBpm(p.value().tempoMax) + " BPM";
+        std::string line = "prompt tempo: " + formatBpm(used) + " BPM (tempo word \"" + c.tempoResolution.word + "\": ";
+        if (c.tempoResolution.rangeHigh > 0)  // MG-1405: the word's fixed range, then the preset band
+            line += "the " + formatBpm(c.tempoResolution.rangeLow) + "-" + formatBpm(c.tempoResolution.rangeHigh) + " BPM range, preset " + c.tempoResolution.wordPreset +
+                    (p ? " " + formatBpm(p.value().tempoMin) + "-" + formatBpm(p.value().tempoMax) + " BPM" : std::string());
+        else {
+            line += end + " of preset " + c.tempoResolution.wordPreset;
+            if (p) line += ", " + formatBpm(p.value().tempoMin) + "-" + formatBpm(p.value().tempoMax) + " BPM";
+        }
         if (std::abs(used - *c.tempo) > 1e-9) line += ", clamped to 40-200 BPM";
         line += ")";
         if (!c.tempoResolution.otherWords.empty()) {
@@ -597,7 +603,7 @@ std::vector<TempoWord> tempoWordsInPrompt(const std::string& prompt) {
     return out;
 }
 
-void applyTempoWords(ConstraintSet& c, const std::string& prompt) {
+void applyTempoWords(ConstraintSet& c, const std::string& prompt, TempoWordRoute route) {
     const auto words = tempoWordsInPrompt(prompt);
     if (words.empty()) return;
     if (c.tempoResolution.stated) { c.tempoResolution.unusedWord = words.front().word; return; }
@@ -605,13 +611,23 @@ void applyTempoWords(ConstraintSet& c, const std::string& prompt) {
     auto p = gen::findPreset(preset);
     if (!p) return;
     const auto& w = words.front();
-    const double bpm = w.kind == "slow" ? p.value().tempoMin : w.kind == "fast" ? p.value().tempoMax : p.value().tempoDefault;
+    double bpm = w.kind == "slow" ? p.value().tempoMin : w.kind == "fast" ? p.value().tempoMax : p.value().tempoDefault;
+    std::string kind = w.kind;
+    double lo = 0, hi = 0;
+    if (route == TempoWordRoute::Ranges) {  // MG-1405
+        if (w.word == "upbeat") { kind = "upbeat"; bpm = p.value().tempoDefault; lo = 110; hi = 130; }
+        else if (kind == "slow") { lo = 60; hi = 80; }
+        else if (kind == "fast") { lo = 130; hi = 160; }
+        if (hi > 0) bpm = std::clamp(bpm, lo, hi);
+    }
     c.tempo = bpm;
     c.explicitChoices.push_back("tempo");
     c.tempoResolution = {true, w.word, false, 1};
     c.tempoResolution.word = w.word;
-    c.tempoResolution.wordKind = w.kind;
+    c.tempoResolution.wordKind = kind;
     c.tempoResolution.wordPreset = preset;
+    c.tempoResolution.rangeLow = lo;
+    c.tempoResolution.rangeHigh = hi;
     for (std::size_t i = 1; i < words.size(); ++i) c.tempoResolution.otherWords.push_back(words[i].word);
 }
 

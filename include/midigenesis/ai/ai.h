@@ -155,6 +155,9 @@ struct TempoResolution {
     // moderate) and the preset whose band it read; otherWords are later tempo words, unusedWord a tempo word that a
     // stated tempo overrode.
     std::string word, wordKind, wordPreset;
+    // MG-1405: the fixed range of the word on the TempoWordRoute::Ranges route (0 = no range: a moderate word or the
+    // MG-2603 route).
+    double rangeLow = 0, rangeHigh = 0;
     std::vector<std::string> otherWords;
     std::string unusedWord;
 };
@@ -213,7 +216,12 @@ std::vector<TempoWord> tempoWordsInPrompt(const std::string& prompt);
 // When c states no tempo, the first tempo word sets c.tempo from the band of c's preset (the matched genre, else the
 // fallback preset) and c.tempoResolution records it; with a stated tempo the first word is kept as unusedWord. Used by
 // `midigenesis generate --prompt` only; compilePrompt itself never reads tempo words.
-void applyTempoWords(ConstraintSet& c, const std::string& prompt);
+// MG-1405: the route. PresetBand is the MG-2603 reading above (stored and recorded work: a request without the
+// MG-1405 field replays it). Ranges, for new briefs: slow -> the preset low clamped into 60-80 BPM, fast -> the preset
+// high clamped into 130-160, "upbeat" (its own kind on this route) -> the preset default clamped into 110-130; moderate
+// words keep the preset default.
+enum class TempoWordRoute { PresetBand, Ranges };
+void applyTempoWords(ConstraintSet& c, const std::string& prompt, TempoWordRoute route = TempoWordRoute::PresetBand);
 
 // ---------------- MG-065 hierarchical planner ----------------
 // The instrument words that a prompt and `generate --instruments` know, with their parts ("flute" -> Winds).

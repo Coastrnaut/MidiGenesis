@@ -445,7 +445,7 @@ Result<gen::ComposeRequest> requestFrom(const Args& a, const cli::BriefOptions& 
         // CLI never contacts a model: the algorithmic planner of planWithFallback(nullptr, ...), plus the MG-2603 tempo
         // words, read before the plan so a stated length is counted in bars at that tempo.
         auto pc = ai::compilePrompt(a.get("prompt"));
-        ai::applyTempoWords(pc, a.get("prompt"));
+        ai::applyTempoWords(pc, a.get("prompt"), ai::TempoWordRoute::Ranges);  // MG-1405: a new brief
         auto plan = ai::planFromConstraints(pc, seed);
         if (!plan) return plan.error();
         r = ai::requestFromPlan(plan.value(), seed);
@@ -744,7 +744,7 @@ int cmdGenerate(const Args& a) {
     if (a.has("prompt")) {
         auto pc = ai::compilePrompt(a.get("prompt"));
         for (const auto& conflict : pc.conflicts) conflictLines.push_back("conflict: " + conflict);
-        ai::applyTempoWords(pc, a.get("prompt"));  // MG-2603: as requestFrom read it
+        ai::applyTempoWords(pc, a.get("prompt"), ai::TempoWordRoute::Ranges);  // MG-2603/MG-1405: as requestFrom read it
         // MG-064 tempo fix (research RP-164 X8): likewise the tempo is the stated one or an announced default.
         if (a.has("tempo"))
             tempoLine = "prompt tempo: " + (pc.tempoResolution.stated ? ai::formatBpm(*pc.tempo) + " BPM" : std::string("not stated;")) + " overridden by --tempo " + a.get("tempo");
@@ -796,7 +796,7 @@ int cmdGenerate(const Args& a) {
     if (a.has("prompt")) {  // MG-2603: every field is honoured or announced: the metre and the length too
         const auto pc = ai::compilePrompt(a.get("prompt"));
         auto tw = pc;
-        ai::applyTempoWords(tw, a.get("prompt"));
+        ai::applyTempoWords(tw, a.get("prompt"), ai::TempoWordRoute::Ranges);  // MG-1405
         if (!tw.tempoResolution.unusedWord.empty() && !a.has("tempo"))
             std::cout << "notice: tempo word \"" << tw.tempoResolution.unusedWord << "\" not used: the stated tempo wins\n";
         const auto& song = c.value();

@@ -16,6 +16,7 @@
 #include <utility>
 #include <vector>
 
+#include "midigenesis/ai/ai.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
@@ -40,6 +41,9 @@ struct ArmRequest {
     std::optional<std::string> genreHint;
     int budget = kDefaultArmBudget;  // A1 and A3 refinement proposals (1..10000)
     bool keyReport = false;          // MG-889: add key_report (opt-in; without it the result is unchanged)
+    // MG-1405: "ranges" reads the prompt's tempo words with the fixed ranges of new briefs; missing (recorded
+    // experiment prompts) keeps the MG-2603 preset band; any other value is the usage error lab.usage.tempo_words.
+    std::optional<std::string> tempoWords;
 };
 struct ArmOutput {
     Json result;      // arm, constraint_set, defaulted, midi_sha256, bars, tracks, notes, manifest [, key_report]
@@ -49,7 +53,7 @@ struct ArmOutput {
 Result<ArmOutput> runArm(const ArmRequest& request);
 // P-text / P-hint request exactly as `midigenesis generate --prompt --seed [--tempo] [--preset]` builds it.
 Result<Composition> generateLikeCli(const std::string& prompt, std::uint64_t seed, std::optional<double> tempo,
-                                    std::optional<std::string> preset);
+                                    std::optional<std::string> preset, ai::TempoWordRoute route = ai::TempoWordRoute::PresetBand);
 
 // Every A0 cell (status ok) of an MG-286 report re-realised for its prompt and seed: match | drift | prompt_missing.
 // Errors: lab.report (not a report with a cells array).
