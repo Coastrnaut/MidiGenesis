@@ -556,9 +556,9 @@ int checkTakenBack() {
     FlushResult text;
     text.takenBack = {"Add note"};
     CHECK(takenBackText(text).empty());  // no refusal
-    text.error = Error{"ws.service.read_only", "x"};
+    text.error = mg::Error{"ws.service.read_only", "x"};
     CHECK(takenBackText(text) == "Taken back: Add note. Reason: the song folder is open for reading only.");
-    text.error = Error{"ws.service.locked", "track \"Bass\" is locked."};
+    text.error = mg::Error{"ws.service.locked", "track \"Bass\" is locked."};
     CHECK(takenBackText(text) == "Taken back: Add note. Reason: track \"Bass\" is locked.");
     text.takenBack.clear();
     for (int i = 0; i < 100; ++i) text.takenBack.push_back("Edit number " + std::to_string(100 + i));

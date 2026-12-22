@@ -8,7 +8,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Keep a copy of the program built without this change outside the repository, for the comparison of bytes (FR-004)
+- [x] T001 Keep a copy of the program built without this change outside the repository, for the comparison of bytes (FR-004)
 
 ## Phase 2: Foundational
 
