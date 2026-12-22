@@ -8,6 +8,19 @@
 
 **Input**: Ledger MG-3027 (capability evaluation-metrics, phrase-boundary screen). AC-1: "inferred breaks and actual durations shown" (CX012-0206). AC-2: "inferred boundaries shown; cadence without rest handled" (CX012-0201). For each, a planted run where it does not hold must be rejected.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: Which melody line does the report read? → A: The one the phrase-length metric reads: the Lead track, else the pitched track with the highest mean pitch, top note per onset, notes with length only.
+- Q: Which cadence kinds count as a cadence boundary? → A: Every kind the cadence check names (PAC, IAC, HC, PC, DC); "none" and the check's not-applicable reasons are shown as reasons, not as cadences.
+- Q: Which check settings are used? → A: The settings the seam metrics use (the realised-notes check with the onset-only quantisation guard and outer-voice separation), so the report and the seam cadence metric agree at the same section end.
+- Q: Where does the report appear? → A: As a `phrases` part of the normal `midigenesis analyze` output for any song analyze reads (.mgproj, MGL or MIDI); it is left out of `analyze --all`, which stays byte-identical.
+- Q: In what unit are durations and rests shown? → A: Quarter notes (unrounded, as the metric), plus start and end as bar and beat; the rest before a phrase is its first onset minus the latest note end of the phrase before.
+
 ## Background
 
 The form metrics already split the melody line into phrases: a new phrase starts when a note begins at least one beat after every earlier note has ended (a rest of at least one beat). The phrase lengths feed the phrase-length metric, but nobody can see where the breaks fell, how long each phrase really lasted or how long each rest was. A phrase that ends on a cadence and runs straight into the next one with no rest is not split at all, and nothing tells the reader that.
@@ -59,10 +72,10 @@ A person sees the section ends where the cadence check finds a cadence and the m
 
 ### Functional Requirements
 
-- **FR-001**: The analysis MUST show a phrase report listing the melody-line phrases split by the rule the phrase-length metric uses (a rest of at least one beat), in order.
-- **FR-002**: Each phrase MUST show its start and end (bar and beat), its real duration in quarter notes (end of its latest note minus its first onset), and, from the second phrase on, the rest length before it in quarter notes.
+- **FR-001**: The normal analysis view (not the full listing) MUST show a phrase report for any song it reads, listing the phrases of the melody line the phrase-length metric reads (Lead track, else the pitched track with the highest mean pitch) split by the rule the phrase-length metric uses (a rest of at least one beat), in order.
+- **FR-002**: Each phrase MUST show its start and end (bar and beat), its real duration in quarter notes (end of its latest note minus its first onset), and, from the second phrase on, the rest length before it in quarter notes (its first onset minus the latest note end of the phrase before).
 - **FR-003**: The phrase durations MUST equal, value for value, the phrase lengths the phrase-length metric reads.
-- **FR-004**: The report MUST list each section end at which the cadence check finds a cadence (its kind), and mark it "no rest" when the first melody onset at or after that section end does not start a rest-split phrase, or "rest" when it does.
+- **FR-004**: The report MUST list each section end at which the cadence check (with the settings the seam metrics use) finds a cadence (its kind: PAC, IAC, HC, PC or DC), and mark it "no rest" when the first melody onset at or after that section end does not start a rest-split phrase, or "rest" when it does.
 - **FR-005**: A section end without a cadence, or where the check cannot decide, MUST show the reason and no cadence kind.
 - **FR-006**: No metric value, metric meaning, stored project or song, and no line of the full analysis listing changes; the report is read-only.
 - **FR-007**: The feature's test MUST reject planted wrong reports: a phrase duration that differs from the metric's length; a rest break shown for a gap under one beat; a no-rest cadence boundary missing on the planted song of US2.
