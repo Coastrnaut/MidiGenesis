@@ -15,6 +15,16 @@ requests: the person may name locked bass notes as deliberate timing rubs, and m
 syncopated (off-beat) kicks. Without them every MG-208 output stays byte-identical, so stored requests replay unchanged.
 Proposals stay staged changes the person approves; no provider is called.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (group agent rules): documented reversible defaults, not owner approvals.
+
+- Q: Does a deliberate rub stay a rub when the kick near it moves? → A: The rub rule is checked on each request against the current kicks; a note that is no longer near a kick is refused with `orch.bass.rub`, so the person sees that the rub lost its partner instead of a silent pass.
+- Q: Which kicks count as syncopated in a metre change? → A: Each kick is judged against the beat of its own bar (the bar's metre denominator note), so a 6/8 bar uses eighth-note beats.
+- Q: Does the syncopated term change the MG-208 kick-alignment term? → A: No; MG-208's term stays as it is and the syncopated share is added as a separate weighted term only when the switch is on.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - My deliberate rub survives an edit (Priority: P1)
@@ -64,6 +74,7 @@ fails its oracle.
 
 ### Edge Cases
 
+- A named rub whose kick has moved away is refused (`orch.bass.rub`) on the next request.
 - A kick exactly on the bass start is aligned, not a rub; a named note there is refused (not within the flam window).
 - A rub outside the proposed section is kept by MG-208's lock rule and listed as kept.
 - A candidate whose dry run would lose a rub (never expected while locks hold) is dropped with "lost deliberate rub".
