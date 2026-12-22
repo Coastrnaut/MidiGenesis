@@ -11,6 +11,20 @@
 **Dependency and data ownership**: Builds on MG-331 (song workspace host) and MG-196 (permission refusal). No open
 predecessor. The host's argument handling is shared with the studio CLI group (slot 3).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (group agent rules): documented reversible defaults, not owner approvals.
+
+- Q: Should the hint name only --grant-propose, or also keep the general wording? → A: The host replaces the
+  "midigenesis_mcp --grant CAP" sentence with one naming `midigenesis_ws_mcp --grant-propose`; the capability
+  (candidate.write) stays named in the first sentence (WSCLI-020 still holds).
+- Q: Which refusals get the hint? → A: Refusals whose missing capability is candidate.write; project.mutate refusals keep
+  their wording (the merge tools exist only with --grant-merge).
+- Q: Does "a value that is another option" mean any value starting with "-"? → A: Values starting with "--" only;
+  a folder named "-x" stays allowed.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A tool error reads once (Priority: P1)
