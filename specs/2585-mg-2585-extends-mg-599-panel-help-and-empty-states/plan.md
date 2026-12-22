@@ -10,7 +10,7 @@ Three studio changes in src/gui/panel_help.cpp and one Qt-free helper. (1) `Empt
 
 **Language/Version**: C++20; Qt 6 Widgets; the section helper is mg_core (Qt-free)
 **Primary Dependencies**: `EmptyRule`/`emptyRules()` (panel_help.cpp:195-240), the per-dock refresh (330-360), `songHasNotes` (293), `PanelHelpHeader` (panel_help.h), `IaItem` fields keys/homeType/homeTarget/panelsGroup/current (ia_catalogue.h:14-30), `IaCatalogue::panelsGroups` (54), `ComposerSessionService::hasSession` (composer_session.h:184), the section combo of SectionEditPanel
-**Testing**: test_panel_help (its own Qt test target, tests/shell.cmake:196-198, TIMEOUT 300, offscreen) with new slots; `core.shell_song_content` style check for sectionHasContent added to the existing song-content Qt-free test
+**Testing**: test_panel_help (its own Qt test target, tests/shell.cmake:196-198, TIMEOUT 300, offscreen) with new slots; `core.shell_simple` (tests/core_standalone/shell_simple_check.cpp, which already checks songHasContent) extended with sectionHasContent cases
 **Constraints**: no catalogue text change; no new shortcut; every other panel's empty state unchanged; one help view at a time
 **Scale/Scope**: about 3.5 h; split 2585a (US1, US3, US4) / 2585b (US2)
 
