@@ -77,13 +77,13 @@ The export is a review of what was recorded. It sends nothing, spends nothing an
 
 ### Functional Requirements
 
-- **FR-001**: The `studio audit export` result MUST hold a cost block with: the known total (sum of the costs that are known), the number of unknown calls, one entry per call with its sequence number, basis (known, upper_bound or unbounded) and its cost or bound, the session upper bound, approvals, cost per approval with its reason when null, and the per-approval upper bound.
+- **FR-001**: The `studio audit export` result MUST hold a cost block with: the known total (sum of the costs that are known), the counts of known, upper-bounded and unbounded calls, the counts of ceilings used and unused, one entry per call with its sequence number, basis (known, upper_bound or unbounded) and its cost or bound, the session upper bound, approvals, cost per approval with its reason when null, and the per-approval upper bound.
 - **FR-002**: A call's cost is known when it is a mock or replay call (0 USD) or when the person's price for its model and its reported usage give a cost; any other call (failed calls included) is unknown. Totals are plain sums with no rounding.
 - **FR-003**: An unknown call MUST have an upper bound only when the person gave a reservation ceiling for that call; otherwise its basis is unbounded and its bound is null. No other source (preflight estimate, declared output limit, other calls) may make a bound.
 - **FR-004**: The session upper bound MUST be the known total plus every unknown call's ceiling, and null when any unknown call is unbounded; when it is null the block names the unbounded calls' count.
 - **FR-005**: With zero approvals the cost per approval and the per-approval upper bound MUST be null, with reason "no approvals".
 - **FR-006**: With approvals and any unknown call the cost per approval MUST be null with reason "cost unknown"; the per-approval upper bound is the session upper bound divided by approvals when that bound exists, else null.
-- **FR-007**: Ceilings are given as an optional parameter list of (sequence number, USD ceiling); an unknown sequence number, a negative or non-number ceiling or a repeated sequence number MUST be refused with a usage error (exit 2) and nothing written.
+- **FR-007**: Ceilings are given as an optional parameter list of at most 4096 (sequence number, USD ceiling) entries; more entries, an unknown sequence number, a negative or non-number ceiling or a repeated sequence number MUST be refused with a usage error (exit 2) and nothing written.
 - **FR-008**: The export MUST make no provider call, spend nothing, write no saving field and leave the JSON-lines file bytes unchanged.
 
 ### Key Entities
