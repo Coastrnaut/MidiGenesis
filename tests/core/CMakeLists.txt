@@ -1586,6 +1586,13 @@ target_link_libraries(r6_construct_levels_check PRIVATE mg_core)
 mg_apply_flags(r6_construct_levels_check)
 add_test(NAME core.r6_construct_levels COMMAND mg_core_tests r6_construct_levels_check "${MG_FIXTURE_DIR}/r6/main/songs" "${CMAKE_CURRENT_SOURCE_DIR}/r6/metamorphic/levels-v2")
 set_tests_properties(core.r6_construct_levels PROPERTIES PASS_REGULAR_EXPRESSION "r6_construct_levels_check: OK" TIMEOUT 600)
+# MG-1875 core.r6_varied_repeat_levels: the varied-repeat plant at fixture fractions 0, 0.25, 0.5, 1; an independent
+# recount equals the label (repeat_notes, varied_notes, achieved_fraction); a planted label defect is reported.
+mg_test_program(mg_core_tests r6_varied_repeat_check r6/metamorphic/levels/varied_repeat_check.cpp)
+target_link_libraries(r6_varied_repeat_check PRIVATE mg_core)
+mg_apply_flags(r6_varied_repeat_check)
+add_test(NAME core.r6_varied_repeat_levels COMMAND mg_core_tests r6_varied_repeat_check)
+set_tests_properties(core.r6_varied_repeat_levels PROPERTIES PASS_REGULAR_EXPRESSION "r6_varied_repeat_check: OK" TIMEOUT 300)
 mg_test_program(mg_core_tests r6_construct_labels_check r6/metamorphic/levels/construct_labels_check.cpp)
 target_link_libraries(r6_construct_labels_check PRIVATE mg_core)
 mg_apply_flags(r6_construct_labels_check)
