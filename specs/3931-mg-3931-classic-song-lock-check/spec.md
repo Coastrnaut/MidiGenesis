@@ -11,6 +11,20 @@ folder." Lead rulings of 2026-12-22: the sentence in spec 443 that classic edits
 they have no lock check; a tempo, metre or key change that a lock forbids is refused at once, without the question of
 MG-2213; loading a song into the comparison is the one named way around the check.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented defaults in an autonomous run; each answer is reversible.
+
+- Q: Which song is an edit compared with? → A: The song shown at that moment, the one the edit was made on.
+- Q: May one step set a new lock and also change music that was not locked before? → A: Yes, as in a song folder. Only
+  music that was locked before the step must stay the same in it.
+- Q: Which settings of a locked track may still change in a classic song? → A: Mute, solo and group only. Name, instrument,
+  channel, MIDI volume, pan, notes and controllers are part of the locked track, as in a song folder.
+- Q: What does the approval of a result do when the result has other locks than the song? → A: It is refused with
+  `ws.service.locked`, as in a song folder; the text says that only a lock change may change locks.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The studio keeps a song in one of two forms. A **classic song** is one project file. A **song folder** keeps every version.
@@ -108,10 +122,11 @@ anyway" is then refused for locked bars, so the question promises something that
 ### Functional Requirements
 
 - **FR-001**: In a classic song every edit made through the studio's edit path MUST be checked against the locks of the
-  song shown before anything changes. Undo in a track or passage is such an edit.
+  song shown at that moment, before anything changes. Undo in a track or passage is such an edit.
 - **FR-002**: The check MUST be the rule of a song folder, taken from there unchanged and used by both, so that the two
   forms cannot drift apart: locked tracks, notes, chords, sections and regions keep their content, their locks are changed
-  only by a step that changes nothing else in the locked music, and locked bars are heard as before.
+  only by a step that changes nothing else in the locked music, and locked bars are heard as before. A step may set a new
+  lock and change music that was not locked before it.
 - **FR-003**: A refusal MUST carry the same code in both forms (`ws.service.locked`, or `ws.service.lock_change_content`
   for a step that changes locks and locked music together), name each lock that is touched, with the reason of a region
   lock, and leave the song, its undo steps, its unsaved mark and its files unchanged.
@@ -125,7 +140,7 @@ anyway" is then refused for locked bars, so the question promises something that
 - **FR-008**: A tempo, metre or key change that the rule forbids MUST be refused before the question of MG-2213, in both
   forms. Where the rule allows it, the question stays as it is.
 - **FR-009**: Mute, solo and group of a locked track MUST stay possible in a classic song when nothing else of the track
-  changes. The song folder keeps its present answer here; MG-3938 changes it.
+  changes. Its name, instrument, channel, MIDI volume, pan, notes and controllers MUST NOT change. The song folder keeps its present answer here; MG-3938 changes it.
 - **FR-010**: Song folders MUST keep their results and texts, and stored projects MUST replay unchanged.
 - **FR-011**: A classic song without locks MUST give the same song and the same project file as before for every edit.
 
