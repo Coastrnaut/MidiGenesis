@@ -17,6 +17,21 @@ counting tool activity as improved music). AC-1: compare tool on/off region even
 accept/reject) over the MG-218 coordinator; MG-374/MG-375 per-role tools and the plan-only versus tool-use measurement
 (tools can be switched off per role); MG-202 composition state (one undo step per approval).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: documented reversible defaults under the owner's standing instruction, not owner approvals.
+
+- Q: How are tools switched off for the second arm? → A: Through the session's per-role tool switch (MG-374), with every
+  role's tools disabled; the first arm leaves the defaults. Both arms run offline from the same MGL plan.
+- Q: Which change is "accepted" in each arm? → A: The first staged proposal in table order, approved through the panel;
+  the compared result is the score after that one approval.
+- Q: When are two accepted changes event-identical? → A: When the sorted lists of notes (track name, pitch, start,
+  length, velocity) inside the union bar range are equal in both results; notes outside the range are ignored.
+- Q: How are the checks registered? → A: backlog.r8_109.ac01..ac03 with ac01_planted, ac02_planted and ac03_planted, slots
+  of one Qt test, offscreen, 600 s timeout.
+
 ## Gap found in MG-221's passed behaviour
 
 - A session run with role tools on and the same run with tools off are never compared on the music they change. The
