@@ -24,7 +24,7 @@ fail with the planted fault "MG-350 behaviour reverted to its passed state".
 - Q: How is "a second writer of the same project" made? → A: A second attempt to take the per-project lock on the same
   project folder while the first session holds it; it must report the lock as held by another and write nothing.
 - Q: What counts as a raw path in a person-facing text? → A: Any drive letter followed by a colon and a slash or
-  backslash, any text containing a slash or backslash between two names, the test's temporary folder, and any project or
+  backslash, any word with a slash or backslash between two names of two or more characters ("I/O" is not a path), the test's temporary folder, and any project or
   storage file name (".sqlite", ".mgproj"). The tests feed store errors whose own messages contain such paths.
 - Q: What is the export in AC-1? → A: Writing the stored song after the successful retry as a project file in another
   folder; it must load back as the edited music.

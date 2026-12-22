@@ -3,8 +3,9 @@
 ```cpp
 namespace mg::ws {
 // True when `text` holds something that looks like a file-system path or a storage file name: a drive letter with
-// ":\" or ":/", a "/" or "\" between two non-space characters, a text starting with "/" or "~/", or a word ending in
-// ".sqlite", ".mgproj", ".db", "-wal" or "-shm". Pure; never touches the disk.
+// ":\" or ":/", a text starting with "~/", a word with two or more "/" or "\" separators, a word with one separator
+// and at least two characters on each side ("I/O" is not a path), or a word ending in ".sqlite", ".mgproj", ".db",
+// "-wal" or "-shm". Pure; never touches the disk.
 bool containsRawPath(std::string_view text);
 // The text shown to the person for a failure: e.message when it is not empty and holds no path, else
 // classifyStoreFailure(e).message. Never contains a path.

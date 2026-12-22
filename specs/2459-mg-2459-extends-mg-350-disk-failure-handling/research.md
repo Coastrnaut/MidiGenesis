@@ -11,8 +11,7 @@
   the raw message with the classifier sentence (breaks existing pins without a path).
 
 ## R2 Path detector
-- Decision: `containsRawPath(text)`: true when text holds a drive letter + ':' + '/' or '\\', a '/' or '\\' between two
-  non-space characters, a leading "/" path or "~/" , or a name ending ".sqlite", ".mgproj", ".db", "-wal", "-shm".
+- Decision: `containsRawPath(text)`: true for a drive letter with ":\\" or ":/", a text starting with "~/", a word with two or more "/" or "\\" separators or one separator with two or more characters on each side ("I/O" stays allowed), or a word ending ".sqlite", ".mgproj", ".db", "-wal", "-shm".
 - Rationale: matches the spec's clarification; simple to read; no regex.
 - Alternatives: std::filesystem probing (platform dependent, can touch the disk).
 

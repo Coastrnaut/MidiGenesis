@@ -69,16 +69,14 @@ bool endsWithWord(std::string_view word, std::string_view suffix) {
 }  // namespace
 
 bool containsRawPath(std::string_view text) {
-    if (text.starts_with("/") || text.starts_with("~/") || text.starts_with("\\")) return true;
-    for (std::size_t i = 0; i < text.size(); ++i) {
-        const char ch = text[i];
-        if (isLetter(ch) && i + 2 < text.size() && text[i + 1] == ':' && (text[i + 2] == '\\' || text[i + 2] == '/') &&
+    if (text.starts_with("~/")) return true;
+    for (std::size_t i = 0; i + 2 < text.size(); ++i)
+        if (isLetter(text[i]) && text[i + 1] == ':' && (text[i + 2] == '\\' || text[i + 2] == '/') &&
             (i == 0 || !isLetter(text[i - 1])))
-            return true;
-        if ((ch == '/' || ch == '\\') && i > 0 && i + 1 < text.size() && !isSpace(text[i - 1]) && !isSpace(text[i + 1]))
-            return true;
-    }
-    // Words that name a storage or project file (trailing punctuation is ignored).
+            return true;  // a drive letter
+    // Word by word: a word with two or more separators ("/home/someone", "\\server\\share") or one separator with at
+    // least two characters on each side ("song/workspace") is a path; "I/O" is not. Words naming a storage or
+    // project file count too (trailing punctuation is ignored).
     std::size_t start = 0;
     while (start < text.size()) {
         while (start < text.size() && isSpace(text[start])) ++start;
@@ -88,6 +86,15 @@ bool containsRawPath(std::string_view text) {
         while (!word.empty() && (word.back() == '.' || word.back() == ',' || word.back() == ';' || word.back() == ':' ||
                                  word.back() == ')' || word.back() == '"' || word.back() == '\''))
             word.remove_suffix(1);
+        while (!word.empty() && (word.front() == '(' || word.front() == '"' || word.front() == '\''))
+            word.remove_prefix(1);
+        std::size_t separators = 0, first = 0;
+        for (std::size_t k = 0; k < word.size(); ++k)
+            if (word[k] == '/' || word[k] == '\\') {
+                if (separators++ == 0) first = k;
+            }
+        if (separators >= 2) return true;
+        if (separators == 1 && first >= 2 && word.size() - first - 1 >= 2) return true;
         for (std::string_view suffix : {std::string_view(".sqlite"), std::string_view(".mgproj"), std::string_view(".db"),
                                         std::string_view("-wal"), std::string_view("-shm")})
             if (endsWithWord(word, suffix)) return true;

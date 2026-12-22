@@ -360,7 +360,7 @@ int caseAc02(const QString& root) {
     for (const std::string& p : {dbPath, folderPath, nativePath, std::string("workspace.sqlite-wal"),
                                  std::string("C:\\Users\\someone\\Music\\song.mgproj"), std::string("/home/someone/song")})
         CHECK(containsRawPath("unable to open database file " + p));
-    for (const char* plain : {"The disk is full, so the change could not be saved.", "checkpoint write failed",
+    for (const char* plain : {"The disk is full, so the change could not be saved.", "checkpoint write failed", "disk I/O error",
                               "simulated I/O error at the commit statement", "database or disk is full"})
         CHECK(!containsRawPath(plain));
     std::size_t kinds = 0;
