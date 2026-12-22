@@ -139,3 +139,10 @@ target_link_libraries(mg2570_no_resend_check PRIVATE mg_core)
 mg_apply_flags(mg2570_no_resend_check)
 add_test(NAME backlog.r8_297.ac01 COMMAND mg_core_tests mg2570_no_resend_check)
 set_tests_properties(backlog.r8_297.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2570_no_resend_check: OK" TIMEOUT 300)
+
+# MG-2353 (R8-080, extends MG-176): a capped request without a positive max_tokens is refused before sending.
+mg_test_program(mg_core_tests mg2353_max_tokens_cap_check core_standalone/mg2353_max_tokens_cap_check.cpp)
+target_link_libraries(mg2353_max_tokens_cap_check PRIVATE mg_core)
+mg_apply_flags(mg2353_max_tokens_cap_check)
+add_test(NAME backlog.r8_080.ac01 COMMAND mg_core_tests mg2353_max_tokens_cap_check)
+set_tests_properties(backlog.r8_080.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2353_max_tokens_cap_check: OK" TIMEOUT 300)
