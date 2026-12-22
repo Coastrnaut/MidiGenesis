@@ -91,7 +91,9 @@ tools/evidence/run_preflight.cpp, run.cpp and runall.cpp are not planned by any 
 specs/1322..1352 and specs/1374, 1377 on 2026-12-22); MG-1335 (specs/1335-...) adds a different preflight check in the
 same file and names this plan. tests/evidence/CMakeLists.txt is shared by every evidence test. No function, command or
 test name here is planned by a sibling folder (`stream` group, `readStream`, `streamLockName`, codes `stream_*`,
-`key_fenced`, `over_stream_cap`).
+`key_fenced`, `over_stream_cap`). include/midigenesis/ai/budget_journal.h is read only (`BudgetJournal::create`,
+`open`, `readOut`); MG-1336 (`spend-reconcile`, `journalRequestDetails()`) and MG-1338 change that file, this plan does
+not. MG-1336's per-lane subtotals can read a stream's `ledger.jsonl` like any lane journal.
 
 ## Splits
 
